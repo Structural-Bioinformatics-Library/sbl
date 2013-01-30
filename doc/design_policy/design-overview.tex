@@ -1,0 +1,1344 @@
+\documentclass{article}
+\usepackage{amssymb}
+\usepackage{amsmath}
+\usepackage{float}
+\usepackage{graphicx}
+\usepackage{color}
+\usepackage{boxedminipage}
+\usepackage{url}
+\usepackage{verbatim}%%block comment
+\usepackage{hyperref}
+\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{hyperref}
+\usepackage[strings]{underscore}
+
+%%Writing in French!
+%\usepackage[latin1]{inputenc}
+%\usepackage[utf8]{inputenc}
+%\usepackage[french]{babel}
+
+%% FC's macros and stuff!
+% \newcommand{\wfchome}[0]{/home/fcazals}
+% \newcommand{\wfclatex}[0]{/home/fcazals/latex}
+% \newcommand{\wfcb}[0]{\wfclatex/bib}
+% %\input{\wfclatex/sty/FCMacros.sty}
+% \input{\wfclatex/sty/FCWhere.sty}
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+\input{sty-abs/macros-comments.sty}
+%%\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-symbols.sty}
+\input{sty-abs/macros-code.sty}
+%%\input{../macros-local.sty}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\setlength{\voffset}{-1.5cm}
+\textheight 23cm
+\topmargin 0.5cm
+\textwidth 16cm
+\oddsidemargin 0.5cm
+\evensidemargin 0cm
+
+\restylefloat{figure}
+\restylefloat{table}
+
+\title{Segmentation of the packages}
+\author{}
+
+
+\begin{document}
+\maketitle
+
+
+\tableofcontents
+
+\newpage
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Definitions and Notations}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Components, concepts and models.}
+A {\em component} is a minimal self-contained definition of a part of
+the package. It is represented by a {\em physical interface} (ideally
+one file .hpp) and a {\em physical definition} (ideally one file
+.cpp). Since our code has to be generic, there is no physical
+definition. The name of a component is the name of its physical
+interface. By convention, we write it with minuscule characters except
+for the first letter of the first word, and all words are separated by
+an underscore.
+%%
+Classes declared in the physical interface have an abstract
+representation called the {\em concept} and a physical representation
+called the {\em model}. While the concept describes the definition of
+the class, the model describes its implementation. Note that several
+models may match one concept, but each model has a unique concept. 
+
+Note that the notions of concept and model apply both to algorithms and template
+parameters of classes.  At this stage, we do not use any mechanism to
+enforce the fact that a model complies with a concept 
+\footnote{One option would be to use the The Boost Concept Check
+  Library (BCCL), see
+  \url{http://www.boost.org/doc/libs/1_52_0/libs/concept_check/concept_check.htm}. Another
+  option is to wait for compilers to provide this functionality.}.
+\medskip
+
+By convention, the name of a concept is written with only the initials
+in capital and all words attached; the name of a model of a concept is
+written with minuscule characters except for the first letter of the
+first word, and all words are separated by an underscore.
+%%
+For example, TraitsClassForAlgorithmOne is a concept, while
+Traits_class_for_algorithm_one is a model.
+
+\paragraph{Dependencies.}
+A component may have dependencies. The {\em dependency level} is an
+integer representing the level of dependency of a package. It is
+computed as follows: if the component depends only on external classes
+(to the package containing the component), it is 0; otherwise, it is
+one plus the highest dependency level of its internal dependencies.
+
+In the following, we describe how to design and segment all the
+algorithms in terms of components, physical interfaces, dependency
+levels and concepts.
+
+
+\subsection{Structure of the ABS packages}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+It is made of three directories:
+\begin{itemize}
+\item \abscore: it corresponds to the include files. It is designed so
+  as to be a generic library and should contain only header files. The
+  overall hierarchy follows the one of CGAL.  See section
+  \ref{sec:abs-core}.
+
+\item \absmodels: it corresponds to data structures and traits
+  classes defining biological models.
+
+\item \absapplis: it corresponds to the main applications of the ABS
+  software suite. In particular, it contains C++ applications, plugins
+  and documentation for each application.
+\end{itemize}
+%%
+The hierarchy is shown in Fig. \ref{fig:ABS-suite-overview}.
+
+
+\begin{figure}[H] 
+\centerline{ \includegraphics[width=15cm]{FIG/abs-suite-software-overview-v2}}
+\caption{}
+\label{fig:ABS-suite-overview} 
+\end{figure}
+
+There are also cmake files and a doxygen file allowing to construct
+and document the whole project.
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\abscore}
+\label{sec:abs-core}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Overview}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Directories.}
+The \abscore directory contains two directories:
+\begin{itemize}
+\item {\bf include}. It contains it self one directory \abslib,
+  containing it self five subdirectories: \absutils, containing all
+  headers for system tools, such as the timer tree; \abscads,
+  containing all headers related to the combinatorial aspect of the
+  library; \absgt, containing all headers related to the geometrical
+  and topological aspect of the library; \abscsb, containing all
+  headers related to generic algorithms totally embedded in the
+  structural biology context; \absvisualcsb, containing all headers
+  related to the visual framework.
+%%
+  In the include directory, each subdirectory is accompagned by a
+  header file with the same name including all the files directly
+  included in the subdirectory: such a header is called an {\em
+    includer}.
+%%
+Note that the goal of an includer is twofold:
+\begin{itemize}
+\item it guarantees that there is no cyclic dependency within amongst
+  all the files included.
+\item it eases the re-usability, since a single include allows using
+  all these files.
+\end{itemize}
+
+
+\td{For the moment, we do not mention CTest for two reasons:
+\begin{itemize}
+\item We do not use it for the moment and we have not the framework
+  for understanding how it works precisely. I will mention it when I
+  will use it
+\item Furthermore, I think that CTest works for checking that what is
+  computed is correct, but not for testing if the code is
+  syntactically correct. Thus, the example just aims to show all the
+  functionnality of a component, not to be run over a particular data
+  set, and does not require any particular framework for testing. It
+  will probably be mentioned with the applications.
+\end{itemize}}
+
+
+\item {\bf examples}. It has exactly the same hierarchy of directories
+  than the include directory. For each header that is not an includer,
+  there is a .cpp file with the same name defining a simple example
+  for the corresopnding header file.
+%%
+\toblue This example is a unitary test of the header file and has to
+show how work and check the entire logical interface defined in the
+header file.
+%%
+There are two kind of unitary tests: the {\em black box} test that
+checks the logical interface from the user point of view, and the {\em
+  white box} that checks the logical interface from the developper
+point of view. The examples are black box unitary tests. \toblack
+%%
+Note that each directory containing at least one .cpp file contains a
+CMakeLists.txt file allowing to compile the examples.
+\end{itemize}
+
+\paragraph{Dependencies.}
+We now focus on the include directory. All not includer files have a
+{\em dependency level}: if a header depends only on external packages,
+its dependency level is $0$; it is one more than the highest
+dependency level among all included files otherwise.
+%%
+Note that some groups of headers have a high dependency between them
+(meaning that the maximal dependency level of the headers is high),
+but no dependency with the other headers (meaning that there is no
+other header that includes one of the above header). For example,
+there are particular data structures and algorithms that are defined
+for the Compoundly Weighted Voronoi Diagram, but they have no use for
+the other components. To handle this high dependency, we group these
+headers in a subdirectory (for example CWVD for the Compoundly
+Weighted Voronoi Diagram), except the ones that are at the top of the
+dependency levels.
+
+Therefore, for each of the four subdirectories of the include
+directory, all the files but the includer file should have a
+dependency level of $0$ in this sub-directory.
+%%
+Now, if we consider the four subdirectories of the include directory
+as a whole, we obtained the following hierarchy:
+\begin{itemize}
+\item
+  files in Utilities have a dependency level of $0$;
+\item
+  files in CADS have a dependency level from $0$ to $1$;
+\item
+  files in GT have a dependency level from $0$ to $2$;
+\item
+  files in CSB have a dependency level from $0$ to $3$.
+\end{itemize}
+
+\paragraph{Namespaces.}
+This design allows to have independent components in a directory, that
+make a more maintanable and more reliable library. In particular, if a
+component is modified in CADS, there is no use to check all other
+components of CADS since there is no dependency.
+
+To emphasize this hierarchy, we embed all components in at most three
+{\bf nested} namespaces: the first one is {\bf ABS}, that is mandatory
+for all components in all subdirectories of the include directory;
+%%
+the second one is for the grouped headers, allowing to separate the
+different semantics related to different combinatorial, geometrical,
+topological or biological objects. For example, the components of
+CGVOL will be embedded in the {\bf CGVOL} namespace and the components
+of CWVD will be embedded in the {\bf CWVD} namespace.
+%%
+Finally, the third namespace {\bf internal} should be used for any
+component related to internal code of a sub-package.\\
+%%
+Now, we detail the hierarchy of each subdirectory of the include
+directory by presenting the unpacked headers, and for each
+sub-package, their headers. Each header is followed by its
+dependencies and its dependency level inside the package, or
+sub-package.
+
+\begin{figure}[H] 
+\centerline{ 
+\includegraphics[height=5cm]{FIG/ABS-core-dependencies}}
+\caption{{\bf Dependencies within \abscore}} 
+\label{fig:ABS-core-dependencies} 
+\end{figure} 
+
+
+
+
+\subsection{\absutils}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Unpacked components.}
+%%
+\begin{itemize}
+%%
+\item Timer_tree.hpp:
+  \begin{itemize} 
+    \item dependencies: boost_timer
+    \item level: 0
+  \end{itemize}
+%%
+\end{itemize}
+
+
+\subsection{\abscads}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\fc{We must add (i) algo for all maximal cliques ie without the -c -d tags (ii) MCES (iii) MCIS}
+
+\paragraph{Unpacked components.}
+%%
+\begin{itemize}
+%%
+\item Max_k_cover_greedy_approximation.hpp:
+  \begin{itemize} 
+    \item dependencies: boost_graph
+    \item level: 0
+  \end{itemize}
+%%
+\item Union_find.hpp
+  \begin{itemize}
+    \item dependencies: boost_iterator
+    \item level: 0
+  \end{itemize}
+%%
+\item Hasse_diagram_data_structure.hpp
+  \begin{itemize}
+    \item dependencies: boost_graph, boost_iterator
+    \item level: 0
+  \end{itemize}
+%%
+\item Weighted_edge_graph_filter.hpp (has to be independent from
+  Hasse diagram, may be by providing a traits class for supporting BGL
+  graphs and Hasse diagrams in the same way)
+  \begin{itemize}
+    \item dependencies: boost_graph
+    \item level: 0
+  \end{itemize}
+  %%
+\item Find_cliques.hpp (find cliques and c-cliques in a graph,
+  provide also traits class for product graphs and MCS output)
+  \begin{itemize}
+    \item dependencies: boost_graph
+    \item level: 0
+  \end{itemize}
+%%
+\end{itemize}
+
+\subsection{\absgt}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\fc{Hausdorff dist is naive: specify the objects}
+
+\paragraph{Unpacked components.}
+%%
+\begin{itemize}
+\item Haussdorff_squared_distance_3.hpp
+  \begin{itemize}
+    \item dependencies: CGAL
+    \item level: 0
+  \end{itemize}
+\end{itemize}
+
+\fc{I would rename MAUB as Union_of_balls. then, we should have 3 high-level functionalities: 
+%%
+\begin{itemize}
+\item 
+HDS_boundary_of_the_union: available in binding-patches/cpp/Vorpatch, see files
+HDS_for_boundary_of_UoB__with_alpha_shape_handles.h
+Traits_hds_boundary__with_alpha_shape_handles.h.
+NB: we may have 3 nested constructions level: only vertices, vertices+circle arcs, vertices+circle arcs + spherical polygons
+%%
+%%
+\item Medial_axis_of_the_union: should provide all high  level functions. here too, we may have 3 levels
+%%
+\item 
+Betti_number_of_the_union: coded by seb. in
+Vorlume/include/CGVOL/internal/Computing_Betti.h
+\end{itemize}}
+
+
+
+
+\paragraph{MAUB.}
+%%
+\begin{itemize}
+%%
+\item Boundary_points_of_union_of_spheres_kernel.hpp:
+  \begin{itemize} 
+    \item dependencies: CGAL
+    \item level: 0
+  \end{itemize}
+%%
+\item  Construct_boundary_points_of_union_of_spheres.hpp:
+  \begin{itemize} 
+    \item dependencies: Boundary_points_of_union_of_spheres_kernel.hpp
+    \item level: 1
+  \end{itemize}
+%%
+\item Tag_vertices_of_medial_axis_of_union_of_spheres.hpp:
+  \begin{itemize} 
+    \item dependencies: Boundary_points_of_union_of_spheres_kernel.hpp
+    \item level: 1
+  \end{itemize}
+%%
+\item
+  Construct_maximal_spheres_of_medial_axis_of_union_of_spheres.hpp:
+  \begin{itemize} 
+    \item dependencies: Construct_boundary_points_of_union_of_spheres.hpp,
+      Tag_vertices_of_medial_axis_of_union_of_spheres.hpp
+    \item level: 2
+  \end{itemize}
+%%
+\item
+  Medial_axis_of_union_of_spheres_data_structure.hpp:
+  \begin{itemize} 
+     \item dependencies: boost_iterator,
+      Construct_boundary_points_of_union_of_spheres.hpp,
+      Tag_vertices_of_medial_axis_of_union_of_spheres.hpp
+    \item level: 2
+  \end{itemize}
+%%
+\end{itemize}
+
+\paragraph{CWVD.}
+%%
+\begin{itemize}
+\item
+  Compoundly_weighted_point_kernel.hpp (defining the different
+  weighted points that may be used for the CWVD):
+  \begin{itemize} 
+     \item dependencies: CGAL
+    \item level: 0
+  \end{itemize}
+%%
+\item
+  Compoundly_weighted_Voronoi_diagram_linear_kernel.hpp:
+  \begin{itemize} 
+     \item dependencies: CGAL
+     \item level: 0
+  \end{itemize}
+%%
+\item
+  Compoundly_weighted_Voronoi_diagram_geometric_kernel.hpp:
+  \begin{itemize} 
+     \item dependencies: Compoundly_weighted_point_kernel.hpp,
+       Compoundly_weighted_Voronoi_diagram_linear_kernel.hpp
+     \item level: 1
+  \end{itemize}
+%%
+\item
+  Compoundly_weighted_Voronoi_diagram_dual_data_structure.hpp:
+  \begin{itemize} 
+     \item dependencies:
+       Hasse_diagram_data_structure.hpp,
+       Compoundly_weighted_Voronoi_diagram_geometric_kernel.hpp
+     \item level: 2
+  \end{itemize}
+%%
+\item
+  Compoundly_weighted_point_localizer.hpp:
+  \begin{itemize} 
+     \item dependencies:
+       Compoundly_weighted_Voronoi_diagram_geometric_kernel.hpp
+     \item level: 2
+  \end{itemize}
+%%
+\item
+  Compoundly_weighted_point_conflict_finder.hpp:
+  \begin{itemize} 
+     \item dependencies:
+       Compoundly_weighted_point_localizer.hpp
+     \item level: 3
+  \end{itemize}
+%%
+\item
+  Compoundly_weighted_Voronoi_diagram_dual.hpp:
+  \begin{itemize} 
+     \item dependencies:
+       Compoundly_weighted_point_conflict_finder.hpp,
+       Compoundly_weighted_Voronoi_diagram_dual_data_structure.hpp
+     \item level: 4
+  \end{itemize}
+%%
+\item
+  Lambda_complex.hpp:
+  \begin{itemize} 
+     \item dependencies:
+       Compoundly_weighted_Voronoi_diagram_dual.hpp
+     \item level: 5
+  \end{itemize}
+%%
+\end{itemize}
+
+\fc{for CGVOL: prepare a proposal for the re-structuring, before Seb's visit next week}
+
+\paragraph{CGVOL.}
+%%
+To be restructured because of high non explicit dependencies (very
+hard to maintain)
+%%
+\begin{itemize}
+\item
+  Point_converter.hpp:
+  \begin{itemize} 
+     \item dependencies: None
+    \item level: 0
+  \end{itemize}
+%%
+\item
+  Interval_functions.hpp:
+  \begin{itemize} 
+     \item dependencies: CGAL
+    \item level: 0
+  \end{itemize}
+%%
+\item
+  Area_comp.hpp:
+  \begin{itemize} 
+     \item dependencies: CGAL, Interval_functions.hpp,
+       Point_converter.hpp
+    \item level: 1
+  \end{itemize}
+%%
+\end{itemize}
+
+\subsection{\abscsb}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Note: it is possible to make the concepts in the following way:
+
+-- a pure virtual class that is not templated (i.e an interface)
+
+-- a header file that requires a .cpp file
+
+With the second way, the problem is that we do not have a hpp library.
+
+Note also that we should add a visual library for facilitating the
+visual applications
+
+How to design the concept as a virtual class ?
+
+Example of the density map. We should define what is a density map in
+a generic way, but may be we have different kind of density maps
+depending on the applications. For example, we have the threee
+following density maps:
+
+-- from computation (e.g IMP)
+
+-- from experiments (e.g cryo EM)
+
+-- from energy landscape (e.g sampling from GROMACS)
+
+All have the common thing that they can be represented as a grid in a
+n-dimensional space, each point of the grid being weighted by a
+density. We should implement a way to trvale through the density map,
+even if we do not know the semantic of construction of the density map
+itself.
+
+Other example: the segmentation of a density map. In order to make a
+generic design, all algorithms that segment a density map should have
+the same entries and the same output... 
+
+
+Here, we should define the concepts for biology and structures, and in
+models, we should instantiate them. For example, the
+Density_map_data_structure in a generic way, but may be the
+definition differs for different uses, e.g NPC_density_map, or
+Energy_landscape.
+
+In any cases, the algorithms defined here uses the concepts defined
+here for working efficiently
+
+Density_map_segmenter.hpp
+
+Toleranced_model_designer.hpp
+
+Graph_matcher.hpp
+
+\paragraph{Intervor.}
+%%
+
+\begin{itemize}
+%%
+\item
+  General_timers.h (dependency level 0, \absutils):\\
+%%
+Timer class. 
+%%
+\item gen_stats.h (dependency level 0, \absutils since it is not
+  combinatorial nor geometrical, and really low level component):\\
+  %% 
+How to generate various statistics without taking account of the
+semantic of the data.
+%%
+\item Interf_stats.h (dependency level 0, \abscsb, but should be
+  merged into the component where the stats are made):\\
+  %% 
+  Record various statistics about the interface between molecules.
+%%
+\item
+  Intervor_biochem_types.h (dependency level 0, \absmodels, it is a
+  traits class depending on a geometric kernel):\\
+%%
+It defines types from the ESBTL and CGAL (definition of a point from
+CGAL, and of types for biology from ESBTL) and makes wrappers for
+ESBTL functionality (see struct T_ESBTL_static_wrapper, templated by
+an atom classifier and an edge classifier)
+%%
+\item Intervor_ABW_interface_types.h (dependency level 0):\\
+%%
+Mentionned to be automatically generated by ./prep_interfs_types.pl
+%%
+It is a list of enums defining the type of interfaces, atoms at
+interface and edges at interface.
+%%
+N.B: we should create a directory scripts in models that contains all
+the python scripts generating this kind of file (It is also the case
+for the NPC protein types).
+%%
+\item DT_AS_toolbox.h (dependency level 0):\\
+%%
+Define some basic operations on DT and alpha shape such as length of
+Voronoi edges, curvature, specific accessors. Also, there is a class
+T_GeomTools defining the surface area of a Voronoi facet.
+%%
+%%
+\item DT_ABW_biochem_toolbox.h (dependency level 1, depending on the 3
+  last components):\\
+%%
+it seems to be an adaptor class of the DT_AS_toolbox to an equivalent
+DS with molecular knowledge. In particular, it computes angles between
+edges of atoms, or areas...
+%%
+%%
+\item Intervor_ABW_interface_atoms_marker.h (dependency level 2,
+  depending on the last component):\\
+%%
+class recording the edges at an interface and giving easy access to
+the kind of interfaces where is the edges or the atoms.
+%%
+\item Intervor_geom_types.h (dependency level 3, depending on the last
+  component):\\
+%%
+Traits component defining all the template parameters for all
+geometric classes. In particular, vertices of triangulation are
+enriched with a complete DS taking account of the biology. note the
+class T_Distance_list define in the component and also used in the DS
+of the vertex.
+%%
+\item Interf_data_structures.h (dependency level 4, depending on the
+  last component):\\
+%%
+This is the main DS to record all the CC...
+%%
+What is a CC ?
+%%
+list of classes:
+%%
+{\bf CC_loop}: an index integer, an edge type, some facets and a link
+to a CC_loop (mentioned for union find). \tored The loops could be
+commented out : they have not been used for any statistical analysis.
+\toblack
+%%
+{\bf Surf_areas}: contains two sets of doubles corresponding to areas.
+%%
+{\bf CC_record}: has a CC_record pointer (mentionned for union find),
+Surf_areas, a manifold type, an edge type, some CC_loop, some Edges, a
+set of vertices, a set of interior edges and some doubles.
+%%
+{\bf Manifold_interface}: has a type, a list of CC_record, a
+Surf_areas, some stats and angles.
+%%
+{\bf Manifold_interfaces}: a map from manifold type to manifold
+interface, and a Surf_areas ????
+%%
+\item Atoms_residues.h (dependency level 4, depending on
+  Intervor_geom_types):\\
+%%
+Class filtering edges and atoms in an interface ??
+%%
+\item Shells_explorer.h (dependency level 4, depending on
+  Intervor_geom_types):\\
+%%
+Algorithm computing the shelling order of the Voronoi facets of the
+ABW interface (VSO). N.B: there is another shelling engine used in
+vorpatch to compute the shelling order of the HDS of a binding
+patch. The generic version of the shelling engine has been implemented
+in vorpatch.
+%%
+\item Patch_analyzer.h (dependency level 5, depending on
+  Interf_data_structures):\\
+%%
+Patch: a CC of ABW interface (to be checked)
+%%
+\item Interf_explorer.h (dependency level 6, depending on
+   Patch_analyzer):
+%%
+\item Interf_explorer_SO.h (dependency level 7, depending on
+  Interf_explorer):
+%%
+\end{itemize}
+
+\subsection{\absvisualcsb}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\absmodels}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\fc{this should be consistent with the entries in the middle column of fig 1}
+
+Density_map_data_structure.hpp
+
+Toleranced_model.hpp
+
+Protein_type.hpp
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{\absapplis}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{Input and output directories}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-% 
+
+\fc{how come that we have some much commented text below: outdated? such detailed comments should be in the code, handled by doxygen}
+
+
+\begin{comment}
+\section{Greedy Selection Algorithm}
+
+\subsection{Physical Design}
+
+\paragraph{Component Boundary_points_of_union_of_spheres_kernel.}
+%%
+This is a part of the Geometrical package.
+%%
+It is a special kernel used for computing exact Delaunay triangulation
+of boundary points of the union of sphere.
+%%
+The dependencies are: CGAL (external package). The level of dependency
+is 0.
+%%
+It contains the following concepts:
+\begin{itemize}
+\item BoundaryPointsOfUnionOfSpheresKernel
+\item BoundaryPointsOfUnionOfSpheresKernelBase
+\item PointWithBoundedSpheres2
+\item PointWithBoundedSpheres3
+\item SideOfOrientedSphere2
+\item SideOfOrientedSphere3
+\item CoplanarSideOfBoundedCircle2
+\item CoplanarSideOfBoundedCircle3
+\item Orientation2
+\item Orientation3
+\item ConstructBBox2
+\item ConstructBBox3
+\item ConstructCoordIterator
+\item ConstructPoint2
+\item ConstructPoint3
+\item ConstructPoint3
+\end{itemize}
+
+\paragraph{Component Construct_boundary_points_of_union_of_spheres.}
+%%
+This is a part of the Geometrical package.
+%%
+Given DTB, it computes the set of boundary points of the input spheres
+and return a map from these points to their associated singular or
+regular facet in DTB.
+%%
+The dependencies are: CGAL (external package) and
+Boundary_points_of_union_of_spheres_kernel. The level of
+dependency is 1.
+%%
+It contains the following concepts:
+%%
+\begin{itemize}
+\item ConstructBoundaryPointsOfUnionOfSpheres
+\end{itemize}
+
+\paragraph{Component Tag_vertices_of_medial_axis_of_union_of_spheres.}
+%%
+This is a part of the Geometrical package.
+%%
+Given DTB and DTV, it is just a combinatorial algorithm over geometric
+objects, then it does not require any construction in principle.
+%%
+The dependencies are: CGAL (external package) and
+Boundary_points_of_union_of_spheres_kernel. The level of
+dependency is 1.
+%%
+It contains the following concepts:
+%%
+\begin{itemize}
+\item TagVerticesOfMedialAxisOfUnionOfSpheres
+\end{itemize}
+
+\paragraph{Component Construct_maximal_spheres_of_medial_axis_of_union_of_spheres.}
+%%
+This is a part of the Geometrical package.
+%%
+Inputs are a set of input spheres, or DTB, or DTB and DTV. It computes
+the set of maximal spheres centered on vertices of the medial axis of
+input spheres, using the last component.
+%%
+The dependencies are: CGAL (external package),
+Construct_boundary_points_of_union_of_spheres and
+Tag_vertices_of_medial_axis_of_union_of_spheres. The level of
+dependency is 2.
+%%
+It contains the following concepts:
+%%
+\begin{itemize}
+\item ConstructMaximalSpheresOfMedialAxisOfUnionOfSpheres
+\end{itemize}
+
+\paragraph{Component Medial_axis_of_union_of_spheres_data_structure.}
+%%
+This is a part of the Geometrical package.
+%%
+It is a data structure representing the medial-axis of a union of
+spheres. It is constructed from a set of input spheres, or from DTB,
+or from DTB and DTV.
+%%
+The dependencies are: CGAL (external package),
+Construct_boundary_points_of_union_of_spheres and
+Tag_vertices_of_medial_axis_of_union_of_spheres. The level of
+dependency is 2.
+%%
+It contains the following concepts:
+\begin{itemize}
+\item MedialAxisOfUnionOfSpheresDataStructure
+\end{itemize}
+
+\paragraph{Component MaxKCoverGreedyApproximation.}
+%%
+This is a part of the Combinatorial package.
+%%
+It encodes the greedy selection algorithm, that is an aproximation of
+max-k-cover. Here again, it may be interesting to design it in a
+generic manner, such that we can use it in different ways. The main
+input parameters are: the set of arrangement to select (for example, a
+set of integers), a score function (for example, the number of
+integers not already selected in a set) and possibly a filter (a
+condition for two arrangements for having an overlap, for example two
+sets of integers having at least one common integer). We should also
+provide parameters for stopping the algorithm like $k$, the size of
+the selection, or $r$, the ratio between the desired final score for
+the selection and the total score
+%%
+There is no dependency (may be boost bgl ? in any cases, we should
+just put a minimal set of dependencies, and as most as possible, only
+.hpp dependencies, that does not require any -l linker flag. These
+flags may be used only in applications). The level of dependency is 0.
+%%
+It contains the following concepts:
+\begin{itemize}
+\item MaxKCoverGreedyApproximation.
+\end{itemize}
+
+
+
+\subsection{BoundaryPointsOfUnionOfSpheresKernel}
+
+It is templated by a number type {\bf Expr} and a sphere
+representation {\bf SphereRep}.
+
+\subsection{Base}
+
+\paragraph{Point2.}
+The template parameters are:
+\begin{itemize}
+\item {\bf Expr}. Number type of the coordinates.
+\item {\bf SphereRep}. Representation of spheres bounded by this point.
+\end{itemize}
+%%
+The constructors are:
+%%
+\begin{itemize}
+\item {\bf Point2()}. Default constructor, initialize the point to the
+  origin.
+\item {\bf Point2(Expr x, Expr y)}. Constructor creating a point from its
+  coordinates.
+\item {\bf template $<$InputIterator$>$ Point2(Expr x, Expr y,
+  InputIterator begin, InputIterator end)}. Constructor creating a
+  point from its coordinates that bounds all the spheres in between
+  [begin, end). Precondition: all the spheres are 2 dimensional and
+    this point bounds all the spheres in between [begin, end).
+\item {\bf template $<$Point$>$ Point2(Point p)}. Copy a point of any compatible
+  type. Precondition: p is 2 dimensional.
+\item {\bf template $<$Point, InputIterator$>$ Point2(Point p,
+  InputIterator begin, InputIterator end)}. Copy a point of any
+  compatible type that bounds all the spheres in between [begin,
+    end). Precondition: p is 2 dimensional and all the spheres are 2
+    dimensional and bounds all the spheres in between [begin,
+      end).
+\end{itemize}
+%%
+The accessors are:
+%%
+\begin{itemize}
+\item {\bf Expr x()}. Const access to the x coordinate.
+\item {\bf Expr y()}. Const access to the y coordinate.
+\item {\bf template $<$OutputIterator$>$ get_spheres(OutputIterator
+  out)}. Copy all the registered spheres bounded by this point.
+\end{itemize}
+%%
+The queries are:
+%%
+\begin{itemize}
+\item {\bf friend bool operator$==$(Point2 p, Point2 q)}. Compare the coordinates.
+\item {\bf friend bool operator$!=$(Point2 p, Point2 q)}. Compare the coordinates.
+\item {\bf static int number_of_common_spheres(Point2 p, Point2 q)}.
+\item {\bf static int number_of_common_spheres(Point2 p, Point2 q, Point2 r)}. 
+\item {\bf static int number_of_common_spheres(Point2 p, Point2 q, Point2 r, Point2 s)}. 
+\end{itemize}
+\paragraph{Point3.}
+The template parameters are:
+\begin{itemize}
+\item {\bf Expr}. Number type of the coordinates.
+\item {\bf SphereRep}. Representation of spheres bounded by this point.
+\end{itemize}
+%%
+The constructors are:
+%%
+\begin{itemize}
+\item {\bf Point3()}. Default constructor, initialize the point to the
+  origin.
+\item {\bf Point3(Expr x, Expr y, Expr z)}. Constructor creating a
+  point from its coordinates.
+\item {\bf template $<$InputIterator$>$ Point3(Expr x, Expr y, Expr z,
+  InputIterator begin, InputIterator end)}. Constructor creating a
+  point from its coordinates that bounds all the spheres in between
+  [begin, end). Precondition: all the spheres are 3 dimensional and
+    this point bounds all the spheres in between [begin, end).
+\item {\bf template $<$Point$>$ Point3(Point p)}. Copy a point of any
+  compatible type. Precondition: p is 3 dimensional.
+\item {\bf template $<$Point, InputIterator$>$ Point3(Point p,
+  InputIterator begin, InputIterator end)}. Copy a point of any
+  compatible type that bounds all the spheres in between [begin,
+    end). Precondition: p is 3 dimensional and all the spheres are 3
+    dimensional and p bounds all the spheres in between [begin, end).
+\end{itemize}
+%%
+The accessors are:
+%%
+\begin{itemize}
+\item {\bf Expr x()}. Const access to the x coordinate.
+\item {\bf Expr y()}. Const access to the y coordinate.
+\item {\bf Expr z()}. Const access to the z coordinate.
+\item {\bf template $<$OutputIterator$>$ get_spheres(OutputIterator
+  out)}. Copy all the registered spheres bounded by this point.
+\end{itemize}
+%%
+The queries are:
+%%
+\begin{itemize}
+\item {\bf friend bool operator$==$(Point3 p, Point3 q)}. Compare the coordinates.
+\item {\bf friend bool operator$!=$(Point3 p, Point3 q)}. Compare the coordinates.
+\item {\bf static int number_of_common_spheres(Point3 p, Point3 q)}. 
+\item {\bf static int number_of_common_spheres(Point3 p, Point3 q, Point3 r)}. 
+\item {\bf static int number_of_common_spheres(Point3 p, Point3 q, Point3 r, Point3 s)}. 
+\item {\bf static int number_of_common_spheres(Point3 p, Point3 q, Point3 r, Point3 s, Point3 t)}. 
+\end{itemize}
+
+
+\subsection{Predicates}
+
+\paragraph{SideOfOrientedSphere2.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf Kernel}. Geometric Kernel used for this kernel.
+\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
+  Kernel}.
+\item {\bf SphereRep}. Representation of spheres bounded by a boundary
+  point.
+\end{itemize}
+%%
+The type definitions are:
+%%
+\begin{itemize}
+\item {\bf result_type}: it is {\bf CGAL::Oriented_side}. 
+\item {\bf KernelBase}: it is the base of this kernel. 
+\end{itemize}
+%%
+The constructors are:
+\begin{itemize}
+\item {\bf SideOfOrientedSphere2(KernelBase K)}.
+\end{itemize}
+%%
+The functors are:
+%%
+\begin{itemize}
+\item {\bf result_type operator()(Point2 p, Point2 q, Point2 r,
+  Point2 s)}: Find the side of the 2D oriented sphere defined by p, q
+  and r that contains s.
+\end{itemize}
+
+\paragraph{SideOfOrientedSphere3.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf Kernel}. Geometric Kernel used for this kernel.
+\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
+  Kernel}.
+\item {\bf SphereRep}. Representation of spheres bounded by a boundary
+  point.
+\end{itemize}
+%%
+The type definitions are:
+%%
+\begin{itemize}
+\item {\bf result_type}: it is {\bf CGAL::Oriented_side}. 
+\item {\bf KernelBase}: it is the base of this kernel. 
+\end{itemize}
+%%
+The constructors are:
+\begin{itemize}
+\item {\bf SideOfOrientedSphere3(KernelBase K)}.
+\end{itemize}
+%%
+The functors are:
+%%
+\begin{itemize}
+\item {\bf result_type operator()(Point3 p, Point3 q, Point3 r,
+  Point3 s, Point3 t)}: Find the side of the 3D oriented sphere
+  defined by p, q, r and s that contains t.
+\end{itemize}
+
+\paragraph{CoplanarSideOfBoundedCircle2.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf Kernel}. Geometric Kernel used for this kernel.
+\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
+  Kernel}.
+\item {\bf SphereRep}. Representation of spheres bounded by a boundary
+  point.
+\end{itemize}
+%%
+The type definitions are:
+%%
+\begin{itemize}
+\item {\bf result_type}: it is {\bf
+  BasicKernel::CoplanarSideOfBoundedCircle2::result_type}.
+\item {\bf KernelBase}: it is the base of this kernel. 
+\end{itemize}
+%%
+The constructors are:
+\begin{itemize}
+\item {\bf CoplanarSideOfBoundedCircle2(KernelBase K)}.
+\end{itemize}
+%%
+The functors are:
+%%
+\begin{itemize}
+\item {\bf result_type operator()(Point2 p, Point2 q, Point2 r)}:
+  Find the bounded side of the segment defined by 2 2D points on which
+  a third point lies ??
+\end{itemize}
+
+\paragraph{CoplanarSideOfBoundedCircle3.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf Kernel}. Geometric Kernel used for this kernel.
+\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
+  Kernel}.
+\item {\bf SphereRep}. Representation of spheres bounded by a boundary
+  point.
+\end{itemize}
+%%
+The type definitions are:
+%%
+\begin{itemize}
+\item {\bf result_type}: it is {\bf
+  BasicKernel::CoplanarSideOfBoundedCircle3::result_type}.
+\item {\bf KernelBase}: it is the base of this kernel. 
+\end{itemize}
+%%
+The constructors are:
+\begin{itemize}
+\item {\bf CoplanarSideOfBoundedCircle3(KernelBase K)}.
+\end{itemize}
+%%
+The functors are:
+%%
+\begin{itemize}
+\item {\bf result_type operator()(Point3 p, Point3 q, Point3 r,
+  Point3 s)}: Find the bounded side of the 3D circle defined by 3 3D
+  points on which a fourth point lies.
+\end{itemize}
+
+\paragraph{Orientation2.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf Kernel}. Geometric Kernel used for this kernel.
+\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
+  Kernel}.
+\item {\bf SphereRep}. Representation of spheres bounded by a boundary
+  point.
+\end{itemize}
+%%
+The type definitions are:
+%%
+\begin{itemize}
+\item {\bf result_type}: it is {\bf
+  BasicKernel::Orientation2::result_type}.
+\item {\bf KernelBase}: it is the base of this kernel. 
+\end{itemize}
+%%
+The constructors are:
+\begin{itemize}
+\item {\bf Orientation2(KernelBase K)}.
+\end{itemize}
+%%
+The functors are:
+%%
+\begin{itemize}
+\item {\bf result_type operator()(Point2 p, Point2 q, Point2 r)}:
+  Find the orientation of a segment in 2D w.r.t a query point ??
+\end{itemize}
+
+\paragraph{Orientation3.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf Kernel}. Geometric Kernel used for this kernel.
+\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
+  Kernel}.
+\item {\bf SphereRep}. Representation of spheres bounded by a boundary
+  point.
+\end{itemize}
+%%
+The type definitions are:
+%%
+\begin{itemize}
+\item {\bf result_type}: it is {\bf
+  BasicKernel::Orientation3::result_type}.
+\item {\bf KernelBase}: it is the base of this kernel. 
+\end{itemize}
+%%
+The constructors are:
+\begin{itemize}
+\item {\bf Orientation3(KernelBase K)}.
+\end{itemize}
+%%
+The functors are:
+%%
+\begin{itemize}
+\item {\bf result_type operator()(Point3 p, Point3 q, Point3 r)}:
+  Find the orientation of a circle in 3D w.r.t a query point ??
+\end{itemize}
+
+
+\subsection{Constructions}
+
+\paragraph{ConstructBBox2.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf ConstructBBox2Base}. Base functor from which this functor
+  inherits.
+\end{itemize}
+%%
+The type definitions are:
+%%
+\begin{itemize}
+\item {\bf Bbox_2}: it is {\bf CGAL::Bbox_2}.
+\end{itemize}
+%%
+The functors are:
+%%
+\begin{itemize}
+\item {\bf template$<$Point2$>$ Bbox_2 operator()(Point2 p)}: Construct
+  the bounding box of p. Precondition: p is a 2D point.
+\end{itemize}
+
+\paragraph{ConstructBBox3.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf ConstructBBox3Base}. Base functor from which this functor
+  inherits.
+\end{itemize}
+%%
+The type definitions are:
+%%
+\begin{itemize}
+\item {\bf Bbox_3}: it is {\bf CGAL::Bbox_3}.
+\end{itemize}
+%%
+The functors are:
+%%
+\begin{itemize}
+\item {\bf template$<$Point3$>$ Bbox_3 operator()(Point3 p)}: Construct
+  the bounding box of p. Precondition: p is a 3D point.
+\end{itemize}
+
+
+\paragraph{ConstructCoordIterator.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf RT}. Number type of coordinates of a point.
+\end{itemize}
+%%
+The functors are:
+%%
+\begin{itemize}
+\item {\bf template$<$Point$>$ const RT* operator()(Point p)}: Pointer to the x
+  coordinate of p. Precondition: p is a 2D or a 3D point.
+\item {\bf template$<$Point$>$ const RT* operator()(Point p, int)}: Pointer to a
+  coordinate of p. Precondition: p is a 2D or a 3D point.
+\end{itemize}
+
+TODO: ConstructPoint2 and ConstructPoint3
+
+\paragraph{ConstructPoint2.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf Kernel}. Geometric Kernel used for this kernel.
+\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
+  Kernel}.
+\item {\bf SphereRep}. Representation of spheres bounded by a boundary
+  point.
+\end{itemize}
+%%
+The type definitions are:
+%%
+\begin{itemize}
+\item {\bf result_type}: it is a {\bf Point_2}.
+\end{itemize}
+The functors are:
+%%
+\begin{itemize}
+\item {\bf Rep operator()(Return_base_tag, Origin o)}: Construct the
+  origin 2D point.
+\end{itemize}
+
+\paragraph{ConstructPoint3.}
+%%
+The template parameters are:
+\begin{itemize}
+\item {\bf Kernel}. Geometric Kernel used for this kernel.
+\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
+  Kernel}.
+\item {\bf SphereRep}. Representation of spheres bounded by a boundary
+  point.
+\end{itemize}
+%%
+The type definitions are:
+%%
+\begin{itemize}
+\item {\bf result_type}: it is a {\bf Point_3}.
+\end{itemize}
+The functors are:
+%%
+\begin{itemize}
+\item {\bf Rep operator()(Return_base_tag, Origin o)}: Construct the
+  origin 3D point.
+\end{itemize}
+
+\subsection{MedialAxisOfUnionOfSpheresDataStructure}
+
+It is templated by a Geometric Kernel and a number type.
+
+The geometric Kernel is used for the instantiation of the weighted
+alpha shape (e.g, EPICK, EPECK, etc...).
+
+The number type is used for the DTV kernel (e.g, double, BigFloat,
+Expr, etc..). It is by default the number type of the geometric Kernel.
+
+Thus, three modes for the medial axis:
+
+All exact, with only EPECKWS -> EPECK
+
+Exact Combinatorial Inexact Construction, with EPICK and Expr -> EPICK
+
+All inexact, with only EPICK -> IPICK
+
+The type definitions are:
+%%
+%%
+The constructors are:
+%%
+\begin{itemize}
+\item default constructor
+\item with a collection of balls
+\item with a weighted alpha-shape
+\end{itemize}
+%%
+The accessors are:
+%%
+\begin{itemize}
+\item the couple (semantic, index) of a face containing a particular
+  point
+\end{itemize}
+%%
+
+returning the squared radius of a maximal sphere centered on the medial axis
+
+returning a maximal sphere centered on the medial axis
+
+returning the number of faces with a particular semantic
+
+returning the couple (semantic, index) of the face containing a
+particular point, if any.
+
+returning the face pointed by the semantic and the index containing a
+particular point, if any.
+
+Traversals:
+
+traversal of vertices
+
+traversal of maximal spheres on vertices
+
+traversal of singular vertices
+
+traversal of singular edges
+
+traversal of singular facets
+
+traversal of clipped Voronoi facets
+
+traversal of full Voronoi facets
+
+blabla
+
+
+\subsection{ConstructBoundaryPointsOfUnionOfSpheres}
+
+blabla
+
+
+\subsection{ConstructMedialAxisOfUnionOfSpheres}
+
+blabla
+
+\subsection{MaxKCoverGreedyApproximation}
+
+blabla
+\end{comment}
+
+\end{document}
