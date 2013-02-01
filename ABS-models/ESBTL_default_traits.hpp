@@ -40,12 +40,6 @@ public:
   //! \brief Geoemtric Kernel from CGAL library used for atom representation.
   typedef ESBTL::CGAL::EPIC_kernel_with_atom                          Geometric_kernel;
 
-  //! \brief Selector by default of a line when reading a PDB file.
-  typedef ESBTL::PDB_line_selector                                    PDB_line_selector;
-
-  //! \brief Format by default of a line when reading a PDB file.
-  typedef ESBTL::PDB::Line_format<>                                   PDB_line_format;
-
   //! \brief Molecular system by default.
   typedef ESBTL::Default_system                                       Molecular_system;
 
@@ -59,9 +53,48 @@ public:
   typedef ESBTL::All_atom_system_builder
   <Molecular_system>                                                  All_atom_system_builder;
 
+  //! \brief Selector by default of a line when reading a PDB file.
+  typedef ESBTL::PDB_line_selector                                    PDB_line_selector;
+
+  //! \brief Selector by default of a line when reading a PDB file.
+  typedef ESBTL::PDB_line_selector_chain                              PDB_line_selector_chain;
+
+  //! \brief Format by default of a line when reading a PDB file.
+  typedef ESBTL::PDB::Line_format<>                                   PDB_line_format;
+
+  //! \brief Format by default of a line when reading a PDB file.
+  typedef ESBTL::Line_reader<PDB_line_format, 
+			     PDB_line_selector,
+			     All_atom_system_builder>                 PDB_line_reader;
+
+  //! \brief Format by default of a line when reading a PDB file.
+  typedef ESBTL::Line_reader<PDB_line_format, 
+			     PDB_line_selector_chain,
+			     All_atom_system_builder>                 PDB_line_reader_chain;
+
+  //! \brief Default occupancy policy of atoms when reading a PDB file.
+  typedef ESBTL::No_occupancy_policy
+  <PDB_line_format>                                                   No_occupancy_policy;
+
+  //! \brief Default occupancy policy of atoms when reading a PDB file.
+  typedef ESBTL::Accept_all_occupancy_policy
+  <PDB_line_format>                                                   Accept_all_occupancy_policy;
+
   //! \brief Default occupancy policy of atoms when reading a PDB file.
   typedef ESBTL::Accept_none_occupancy_policy
   <PDB_line_format>                                                   Accept_none_occupancy_policy;
+
+  //! \brief Default occupancy policy of atoms when reading a PDB file.
+  typedef ESBTL::Min_occupancy_policy
+  <PDB_line_format>                                                   Min_occupancy_policy;
+
+  //! \brief Default occupancy policy of atoms when reading a PDB file.
+  typedef ESBTL::Max_occupancy_policy
+  <PDB_line_format>                                                   Max_occupancy_policy;
+
+  //! \brief Default occupancy policy of atoms when reading a PDB file.
+  typedef ESBTL::Atom_list_occupancy_policy
+  <PDB_line_format>                                                   Atom_list_occupancy_policy;
 
   //! \brief Default accessor to properties associated to an atom (here, its name and its radius).
   typedef ESBTL::Generic_classifier
