@@ -122,6 +122,14 @@ public:
       }
   }
 
+  //! \brief Return the Interface_edge_type as a string.
+  inline static std::string get_interface_edge_type_as_string(const Interface_edge_type& ie_type)
+  {
+    return 
+      Self::get_partner_type_as_string(ie_type.first) + 
+      Self::get_partner_type_as_string(ie_type.second);
+  }
+
   //! @}
 
 };//end struct ABW_partner_traits
