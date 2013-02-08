@@ -118,6 +118,8 @@ public:
 					  ABW_partner_traits::B_TYPE);
       case  1: return Interface_edge_type(ABW_partner_traits::A_TYPE, 
 					  ABW_partner_traits::Wi_TYPE);
+      case  2: return Interface_edge_type(ABW_partner_traits::B_TYPE, 
+					  ABW_partner_traits::Wi_TYPE);
       default: assert(false);
       }
   }
