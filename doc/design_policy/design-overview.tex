@@ -68,7 +68,7 @@
 \subsection{Definitions and Notations}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\paragraph{Components, concepts and models.}
+\paragraph{Components.}
 A {\em component} is a minimal self-contained definition of a part of
 the package. It is represented by a {\em physical interface} (ideally
 one file .hpp) and a {\em physical definition} (ideally one file
@@ -76,17 +76,30 @@ one file .hpp) and a {\em physical definition} (ideally one file
 definition. The name of a component is the name of its physical
 interface. By convention, we write it with minuscule characters except
 for the first letter of the first word, and all words are separated by
-an underscore.
-%%
+an underscore. For example, {\bf Traits_class_for_algorithm_one} is a
+component.
+
+\paragraph{Dependencies.}
+A {\em dependency} of a component $C$ is a component $C'$ that should
+be included in the component $C$ for $C$ to be self-contained. We
+distinguish two kind of dependencies: the {\em internal} dependencies
+refer to components defined in the same package than $C$, and the {\em
+  external} dependencies refer to components defined in other packages
+than $C$. Assuming that dependencies are acyclic, a component $C$ has
+a {\em dependency level} representing the depth of internal dependence
+of $C$. It is computed as follows: if there is no internal dependency,
+it is 0; otherwise, it is one plus the highest dependency level of its
+internal dependencies.
+
+\paragraph{Concepts and models.}
 Classes declared in the physical interface have an abstract
 representation called the {\em concept} and a physical representation
 called the {\em model}. While the concept describes the definition of
-the class, the model describes its implementation. Note that several
-models may match one concept, but each model has a unique concept. 
+the class, the model describes its implementation.
 
-Note that the notions of concept and model apply both to algorithms and template
-parameters of classes.  At this stage, we do not use any mechanism to
-enforce the fact that a model complies with a concept 
+Note that the notions of concept and model apply both to algorithms
+and template parameters of classes.  At this stage, we do not use any
+mechanism to enforce the fact that a model complies with a concept
 \footnote{One option would be to use the The Boost Concept Check
   Library (BCCL), see
   \url{http://www.boost.org/doc/libs/1_52_0/libs/concept_check/concept_check.htm}. Another
@@ -98,20 +111,79 @@ in capital and all words attached; the name of a model of a concept is
 written with minuscule characters except for the first letter of the
 first word, and all words are separated by an underscore.
 %%
-For example, TraitsClassForAlgorithmOne is a concept, while
-Traits_class_for_algorithm_one is a model.
+For example, {\bf TraitsClassForAlgorithmOne} is a concept, while {\bf
+  Traits_class_for_algorithm_one is a model}.
 
-\paragraph{Dependencies.}
-A component may have dependencies. The {\em dependency level} is an
-integer representing the level of dependency of a package. It is
-computed as follows: if the component depends only on external classes
-(to the package containing the component), it is 0; otherwise, it is
-one plus the highest dependency level of its internal dependencies.
+\paragraph{Templates.}
+Since each component in the package is designed so as to be generic,
+we use the template paradigm for coding the components. Each template
+class (or method) has {\em template parameters}, that are concepts
+used in the template class (or method).
+%%
+We distinguish three types of template parameters:
+\begin{itemize}
+\item
+  the {\em self-induced} parameter: only for template methods, the
+  model of such a template parameter is induced by the arguments of
+  the template method. For example, {\bf InputIterator} is a concept
+  for an iterator over a container that is an input of a template
+  method.
+\item
+  the {\em internal} parameter: there is a model of such a template
+  parameter defined in the component or in a package included in the
+  component of this class. A default model is always provided. For
+  example {\bf SequenceContainer} is a concept for a container that
+  will be used for storing the data in a template class, and the model
+  {\bf std::vector} from the STL may be used as the default model.
+\item
+  the {\em external} parameter: there is no model of such a template
+  parameter defined in the component nor in a package included in the
+  component of this class. In our package, an external parameter
+  represents the concept for a structural biological traits class or
+  data structure. Contrarily to the internal parameters, the external
+  parameters has no default model since we cannot privilege a
+  biological system to another. Models for these concepts are provided
+  out of this package (see next section), and are not included in the
+  component. An example of such a concept is {\bf PartnerTraits}, that
+  defines tags for labeling atoms part of the same macro-molecule.
+\end{itemize}
 
-In the following, we describe how to design and segment all the
-algorithms in terms of components, physical interfaces, dependency
-levels and concepts.
+By convention, the name of a template class follows the same semantic
+than the name of a model, but with a supplemental T_ at the beginning
+of the name. For example, {\bf T_Traits_class_for_algorithm_one} is a
+template class.
 
+\paragraph{Internal Conventions.}
+We use the following conventions:
+\begin{itemize}
+\item
+  {\em include guards}: each file included in a component are
+  surrounded by a {\bf ifndef}, {\bf endif} directive, where the name
+  of the macro is the name of the file with capitals, and all
+  characters that are not alpha-numerical are replace by an
+  underscore. The role of includes guards are double: not including
+  twice a header file, and saving compilation time.
+\item
+  {\em list of classes}: after the {\bf include} directives, the list
+  of all classes and structures defined in the component are listed.
+  This allows to have a quick overview of the elements of the
+  component, and to use independently all the elements defined in the
+  component.
+\item
+  {\em attribute names}: the name of all the non-static attributes
+  are prefixed by m_; the name of all the static attributes that are
+  not constant are prefixed by s_; the name of all the const-static
+  attributes are written with capitals.
+\item
+  {\em declaration before definition}: all the methods of a class are
+  defined at the end of the file, after a section called
+  implementation. This allows to have a light version of the class for
+  a quick overview of the features that the class provides.
+\item
+  {\em doxygen documentation}: we use doxygen for documenting the
+  code. Except the internal remarks, all the documentation should be
+  before the implementation section.
+\end{itemize}
 
 \subsection{Structure of the ABS packages}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
@@ -123,12 +195,13 @@ It is made of three directories:
   overall hierarchy follows the one of CGAL.  See section
   \ref{sec:abs-core}.
 
-\item \absmodels: it corresponds to data structures and traits
-  classes defining biological models.
+\item \absmodels: it corresponds to data structures and traits classes
+  defining biological models. See section \ref{sec:abs-models}.
 
 \item \absapplis: it corresponds to the main applications of the ABS
   software suite. In particular, it contains C++ applications, plugins
-  and documentation for each application.
+  and documentation for each application. See section
+  \ref{sec:abs-applis}.
 \end{itemize}
 %%
 The hierarchy is shown in Fig. \ref{fig:ABS-suite-overview}.
@@ -177,71 +250,54 @@ Note that the goal of an includer is twofold:
   all these files.
 \end{itemize}
 
-
-\td{For the moment, we do not mention CTest for two reasons:
-\begin{itemize}
-\item We do not use it for the moment and we have not the framework
-  for understanding how it works precisely. I will mention it when I
-  will use it
-\item Furthermore, I think that CTest works for checking that what is
-  computed is correct, but not for testing if the code is
-  syntactically correct. Thus, the example just aims to show all the
-  functionnality of a component, not to be run over a particular data
-  set, and does not require any particular framework for testing. It
-  will probably be mentioned with the applications.
-\end{itemize}}
-
-
 \item {\bf examples}. It has exactly the same hierarchy of directories
   than the include directory. For each header that is not an includer,
   there is a .cpp file with the same name defining a simple example
   for the corresopnding header file.
 %%
-\toblue This example is a unitary test of the header file and has to
-show how work and check the entire logical interface defined in the
-header file.
+This example is a unitary test of the header file and has to show how
+work and check the entire logical interface defined in the header
+file.
 %%
 There are two kind of unitary tests: the {\em black box} test that
 checks the logical interface from the user point of view, and the {\em
-  white box} that checks the logical interface from the developper
-point of view. The examples are black box unitary tests. \toblack
+  white box} that checks the logical interface from the developer
+point of view. The examples are black box unitary tests.
 %%
 Note that each directory containing at least one .cpp file contains a
 CMakeLists.txt file allowing to compile the examples.
 \end{itemize}
 
 \paragraph{Dependencies.}
-We now focus on the include directory. All not includer files have a
-{\em dependency level}: if a header depends only on external packages,
-its dependency level is $0$; it is one more than the highest
-dependency level among all included files otherwise.
 %%
-Note that some groups of headers have a high dependency between them
-(meaning that the maximal dependency level of the headers is high),
-but no dependency with the other headers (meaning that there is no
-other header that includes one of the above header). For example,
-there are particular data structures and algorithms that are defined
-for the Compoundly Weighted Voronoi Diagram, but they have no use for
-the other components. To handle this high dependency, we group these
+Some groups of headers have a high dependency between them (meaning
+that the maximal dependency level of the headers is high), but no
+dependency with the other headers (meaning that there is no other
+header that includes one of the above header). For example, there are
+particular data structures and algorithms that are defined for the
+Compoundly Weighted Voronoi Diagram, but they have no use for the
+other components. To handle this high dependency, we group these
 headers in a subdirectory (for example CWVD for the Compoundly
-Weighted Voronoi Diagram), except the ones that are at the top of the
-dependency levels.
-
-Therefore, for each of the four subdirectories of the include
-directory, all the files but the includer file should have a
-dependency level of $0$ in this sub-directory.
+Weighted Voronoi Diagram).
 %%
-Now, if we consider the four subdirectories of the include directory
+Therefore, for each of the five subdirectories of the include
+directory, all the files but the includer file should have a
+dependency level that does not depend on the other files of this
+subdirectory.
+%%
+Now, if we consider the five subdirectories of the include directory
 as a whole, we obtained the following hierarchy:
 \begin{itemize}
 \item
-  files in Utilities have a dependency level of $0$;
+  files in Utils have a dependency level of $0$;
 \item
   files in CADS have a dependency level from $0$ to $1$;
 \item
   files in GT have a dependency level from $0$ to $2$;
 \item
   files in CSB have a dependency level from $0$ to $3$.
+\item
+  files in VisualCSB have a dependency level from $0$ to $4$.
 \end{itemize}
 
 \paragraph{Namespaces.}
@@ -254,14 +310,15 @@ To emphasize this hierarchy, we embed all components in at most three
 {\bf nested} namespaces: the first one is {\bf ABS}, that is mandatory
 for all components in all subdirectories of the include directory;
 %%
-the second one is for the grouped headers, allowing to separate the
-different semantics related to different combinatorial, geometrical,
-topological or biological objects. For example, the components of
-CGVOL will be embedded in the {\bf CGVOL} namespace and the components
-of CWVD will be embedded in the {\bf CWVD} namespace.
+the second one is for each subdirectory of the include directory,
+namely {\bf Utils}, {\bf CADS}, {\bf GT}, {\bf CSB} and {\bf
+  VisualCSB};
 %%
-Finally, the third namespace {\bf internal} should be used for any
-component related to internal code of a sub-package.\\
+finally, the third one is for the grouped headers, allowing to
+separate the different semantics related to different combinatorial,
+geometrical, topological or biological objects. For example, the
+components of CGVOL will be embedded in the {\bf CGVOL} namespace and
+the components of CWVD will be embedded in the {\bf CWVD} namespace.
 %%
 Now, we detail the hierarchy of each subdirectory of the include
 directory by presenting the unpacked headers, and for each
@@ -289,111 +346,157 @@ sub-package.
 \item 
   Dependency level: 0.
 \item
-  External dependencies: CGAL (for exact number representation).
+  External dependencies: CGAL (for dealing with exact number representation).
 \item
   Contents: static methods allowing to compute basic statistics over a
   range of data.
 \end{itemize}
 
-\subsubsection{To be done}
-
-\begin{comment}
-
-\paragraph{Unpacked components.}
-%%
+\paragraph{VMD_file_writer.hpp}
 \begin{itemize}
-%%
-\item Timer_tree.hpp:
-  \begin{itemize} 
-    \item dependencies: boost_timer
-    \item level: 0
-  \end{itemize}
-%%
+\item 
+  Dependency level: 0.
+\item
+  External dependencies: CGAL (for dealing with exact number representation).
+\item
+  Contents: data structure providing methods for writing a VMD file
+  containing basic geometric objects.
 \end{itemize}
 
-\end{comment}
+\subsubsection{To be done}
+
+\paragraph{Timer_tree.hpp}
+\begin{itemize}
+\item 
+  Dependency level: 0.
+\item
+  External dependencies: BOOST  (for the timer).
+\item
+  Contents: tree data structure recording hierarchical computation
+  times of an application.
+\end{itemize}
 
 \subsection{\abscads: Combinatorial Algorithms and Data Structures}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \subsubsection{Done}
 
+\paragraph{Union_find_engine.hpp}
 \begin{itemize}
 \item 
-  component {\bf Union_find_engine.hpp}:
+  Dependency level: 0.
+\item
+  External dependencies: BOOST (for specific iterators).
+\item
+  Contents: generic data structure providing Union-Find algorithm and
+  utilities over the connected components recorded by the Union-Find
+  data structure.
 \end{itemize}
 
 \subsubsection{To be done}
 
-\begin{comment}
-
-\fc{We must add (i) algo for all maximal cliques ie without the -c -d tags (ii) MCES (iii) MCIS}
-
-\paragraph{Unpacked components.}
-%%
+\paragraph{Max_k_cover_greedy_approximation.hpp}
 \begin{itemize}
-%%
-\item Max_k_cover_greedy_approximation.hpp:
-  \begin{itemize} 
-    \item dependencies: boost_graph
-    \item level: 0
-  \end{itemize}
-%%
-\item Union_find.hpp
-  \begin{itemize}
-    \item dependencies: boost_iterator
-    \item level: 0
-  \end{itemize}
-%%
-\item Hasse_diagram_data_structure.hpp
-  \begin{itemize}
-    \item dependencies: boost_graph, boost_iterator
-    \item level: 0
-  \end{itemize}
-%%
-\item Weighted_edge_graph_filter.hpp (has to be independent from
-  Hasse diagram, may be by providing a traits class for supporting BGL
-  graphs and Hasse diagrams in the same way)
-  \begin{itemize}
-    \item dependencies: boost_graph
-    \item level: 0
-  \end{itemize}
-  %%
-\item Find_cliques.hpp (find cliques and c-cliques in a graph,
-  provide also traits class for product graphs and MCS output)
-  \begin{itemize}
-    \item dependencies: boost_graph
-    \item level: 0
-  \end{itemize}
-%%
+\item 
+  Dependency level: 0.
+\item
+  External dependencies: BOOST (for graph representation).
+\item
+  Contents: generic algorithm that approximates the max k-cover
+  problem using a greedy strategy.
 \end{itemize}
 
-\end{comment}
+\paragraph{Hasse_diagram.hpp}
+\begin{itemize}
+\item 
+  Dependency level: 0.
+\item
+  External dependencies: BOOST (for specific iterators and graph
+  representation).
+\item
+  Contents: generic data structure providing a hierarchical
+  representation of a data set and utilities for constructing such a
+  diagram from a set of data.
+\end{itemize}
+
+\paragraph{Weighted_edge_graph_filter.hpp}
+\begin{itemize}
+\item 
+  Dependency level: 0.
+\item
+  External dependencies: BOOST (for graph representation).
+\item
+  Contents: generic algorithm that creates the Hasse diagram
+  associated to a an edge weighted graph.
+\end{itemize}
+
+\paragraph{Find_cliques.hpp}
+\begin{itemize}
+\item 
+  Dependency level: 0.
+\item
+  External dependencies: BOOST (for graph representation).
+\item
+  Contents: generic algorithm that records all the cliques of an input
+  graph.
+\end{itemize}
+
+\paragraph{Find_c_cliques.hpp}
+\begin{itemize}
+\item 
+  Dependency level: 0.
+\item
+  External dependencies: BOOST (for graph representation).
+\item
+  Contents: generic algorithm that records all the c-cliques of an
+  input \{c,d\}-graph.
+\end{itemize}
 
 \subsection{\absgt: Geometry and Topology}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \subsubsection{Done}
 
+\paragraph{Triangulation_toolbox.hpp}
 \begin{itemize}
 \item 
-  component {\bf Triangulation_toolbox.hpp}:
+  Dependency level: 0.
+\item
+  External dependencies: CGAL (for area computation).
+\item
+  Contents: traits class providing basic predicates and constructions
+  over a triangulation.
 \end{itemize}
+
+\paragraph{Serialized_regular_triangulation_toolbox.hpp}
+\begin{itemize}
+\item 
+  Dependency level: 0.
+\item
+  External dependencies: BOOST (for serialization).
+\item
+  Contents: traits class providing serialized data structures for the
+  simplices of a regular triangulation and their dual.
+\end{itemize}
+
 
 \subsubsection{To be done}
 
+\paragraph{Point\_set\_Haussdorff_squared_distance_d.hpp}
+\begin{itemize}
+\item 
+  Dependency level: 0.
+\item
+  External dependencies: CGAL (for distance calculations).
+\item
+  Contents: functor for computing the Haussdorff squared distance
+  between two sets of points in any dimension.
+\end{itemize}
+
 \begin{comment}
-\fc{Hausdorff dist is naive: specify the objects}
 
 \paragraph{Unpacked components.}
 %%
-\begin{itemize}
-\item Haussdorff_squared_distance_3.hpp
-  \begin{itemize}
-    \item dependencies: CGAL
-    \item level: 0
-  \end{itemize}
-\end{itemize}
 
 \fc{I would rename MAUB as Union_of_balls. then, we should have 3 high-level functionalities: 
 %%
@@ -537,7 +640,7 @@ hard to maintain)
 \item
   Point_converter.hpp:
   \begin{itemize} 
-     \item dependencies: None
+     \item dependencies: none.
     \item level: 0
   \end{itemize}
 %%
@@ -559,149 +662,68 @@ hard to maintain)
 \end{itemize}
 
 \end{comment}
+
 \subsection{\abscsb: Computational Structural Biology}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \subsubsection{Done}
 
+\paragraph{Construct_regular_triangulation_of_molecular_system.hpp}
 \begin{itemize}
+\item 
+  Dependency level: 0.
 \item
-  component {\bf Construct_regular_triangulation_of_molecular_system}:
+  External dependencies: ESBTL (for molecular model representation).
 \item
-  component {\bf Interface_atoms_marker}:
+  Contents: functor allowing to construct the regular triangulation
+  and the alpha-complex of a molecular system.
+\end{itemize}
+
+\paragraph{Interface_atoms_marker.hpp}
+\begin{itemize}
+\item 
+  Dependency level: 0.
 \item
-  component {\bf Merged_interface}:
+  External dependencies: none.
+\item
+  Contents: data structure recording edges of the alpha-complex of a
+  molecular system that are at the interface between some given
+  partners in the molecular system.
+\end{itemize}
+
+\paragraph{Manifold_interface_explorer.hpp}
+\begin{itemize}
+\item 
+  Dependency level: 1.
+\item
+  External dependencies: BOOST (for serialization and specific iterators).
+\item
+  Contents: data structure allowing to explore the manifold interfaces
+  of a molecular system with a specified hierarchy of
+  subsystems.
 \end{itemize}
 
 \subsubsection{To be done}
 
-\begin{comment}
-
-\paragraph{Intervor.}
-%%
-
+\paragraph{Shelling_order.hpp}
 \begin{itemize}
-%%
+\item 
+  Dependency level: ??.
 \item
-  General_timers.h (dependency level 0, \absutils):\\
-%%
-Timer class. 
-%%
-\item gen_stats.h (dependency level 0, \absutils since it is not
-  combinatorial nor geometrical, and really low level component):\\
-  %% 
-How to generate various statistics without taking account of the
-semantic of the data.
-%%
-\item Interf_stats.h (dependency level 0, \abscsb, but should be
-  merged into the component where the stats are made):\\
-  %% 
-  Record various statistics about the interface between molecules.
-%%
+  External dependencies: ??.
 \item
-  Intervor_biochem_types.h (dependency level 0, \absmodels, it is a
-  traits class depending on a geometric kernel):\\
-%%
-It defines types from the ESBTL and CGAL (definition of a point from
-CGAL, and of types for biology from ESBTL) and makes wrappers for
-ESBTL functionality (see struct T_ESBTL_static_wrapper, templated by
-an atom classifier and an edge classifier)
-%%
-\item Intervor_ABW_interface_types.h (dependency level 0):\\
-%%
-Mentionned to be automatically generated by ./prep_interfs_types.pl
-%%
-It is a list of enums defining the type of interfaces, atoms at
-interface and edges at interface.
-%%
-N.B: we should create a directory scripts in models that contains all
-the python scripts generating this kind of file (It is also the case
-for the NPC protein types).
-%%
-\item DT_AS_toolbox.h (dependency level 0):\\
-%%
-Define some basic operations on DT and alpha shape such as length of
-Voronoi edges, curvature, specific accessors. Also, there is a class
-T_GeomTools defining the surface area of a Voronoi facet.
-%%
-%%
-\item DT_ABW_biochem_toolbox.h (dependency level 1, depending on the 3
-  last components):\\
-%%
-it seems to be an adaptor class of the DT_AS_toolbox to an equivalent
-DS with molecular knowledge. In particular, it computes angles between
-edges of atoms, or areas...
-%%
-%%
-\item Intervor_ABW_interface_atoms_marker.h (dependency level 2,
-  depending on the last component):\\
-%%
-class recording the edges at an interface and giving easy access to
-the kind of interfaces where is the edges or the atoms.
-%%
-\item Intervor_geom_types.h (dependency level 3, depending on the last
-  component):\\
-%%
-Traits component defining all the template parameters for all
-geometric classes. In particular, vertices of triangulation are
-enriched with a complete DS taking account of the biology. note the
-class T_Distance_list define in the component and also used in the DS
-of the vertex.
-%%
-\item Interf_data_structures.h (dependency level 4, depending on the
-  last component):\\
-%%
-This is the main DS to record all the CC...
-%%
-What is a CC ?
-%%
-list of classes:
-%%
-{\bf CC_loop}: an index integer, an edge type, some facets and a link
-to a CC_loop (mentioned for union find). \tored The loops could be
-commented out : they have not been used for any statistical analysis.
-\toblack
-%%
-{\bf Surf_areas}: contains two sets of doubles corresponding to areas.
-%%
-{\bf CC_record}: has a CC_record pointer (mentionned for union find),
-Surf_areas, a manifold type, an edge type, some CC_loop, some Edges, a
-set of vertices, a set of interior edges and some doubles.
-%%
-{\bf Manifold_interface}: has a type, a list of CC_record, a
-Surf_areas, some stats and angles.
-%%
-{\bf Manifold_interfaces}: a map from manifold type to manifold
-interface, and a Surf_areas ????
-%%
-\item Atoms_residues.h (dependency level 4, depending on
-  Intervor_geom_types):\\
-%%
-Class filtering edges and atoms in an interface ??
-%%
-\item Shells_explorer.h (dependency level 4, depending on
-  Intervor_geom_types):\\
-%%
-Algorithm computing the shelling order of the Voronoi facets of the
-ABW interface (VSO). N.B: there is another shelling engine used in
-vorpatch to compute the shelling order of the HDS of a binding
-patch. The generic version of the shelling engine has been implemented
-in vorpatch.
-%%
-\item Patch_analyzer.h (dependency level 5, depending on
-  Interf_data_structures):\\
-%%
-Patch: a CC of ABW interface (to be checked)
-%%
-\item Interf_explorer.h (dependency level 6, depending on
-   Patch_analyzer):
-%%
-\item Interf_explorer_SO.h (dependency level 7, depending on
-  Interf_explorer):
-%%
+  Contents: ??.
 \end{itemize}
 
-\end{comment}
+\paragraph{Patch_analyzer.hpp}
+\begin{itemize}
+\item 
+  Dependency level: ??.
+\item
+  External dependencies: ??.
+\item
+  Contents: ??.
+\end{itemize}
 
 \subsection{\absvisualcsb: Visual Combinatorial Structural Biology}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
@@ -710,6 +732,7 @@ Patch: a CC of ABW interface (to be checked)
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{\absmodels}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\label{sec:abs-models} 
 
 In the following, we list the concepts and show the models that we
 provide for these concepts:
@@ -756,6 +779,7 @@ provide for these concepts:
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{\absapplis}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\label{sec:abs-applis} 
 
 \subsection{Organization}
 
