@@ -279,8 +279,25 @@ sub-package.
 
 
 
-\subsection{\absutils}
+\subsection{\absutils: Utils}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\subsubsection{Done}
+
+\paragraph{Basic_statistics.hpp}
+\begin{itemize}
+\item 
+  Dependency level: 0.
+\item
+  External dependencies: CGAL (for exact number representation).
+\item
+  Contents: static methods allowing to compute basic statistics over a
+  range of data.
+\end{itemize}
+
+\subsubsection{To be done}
+
+\begin{comment}
 
 \paragraph{Unpacked components.}
 %%
@@ -294,9 +311,21 @@ sub-package.
 %%
 \end{itemize}
 
+\end{comment}
 
-\subsection{\abscads}
+\subsection{\abscads: Combinatorial Algorithms and Data Structures}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\subsubsection{Done}
+
+\begin{itemize}
+\item 
+  component {\bf Union_find_engine.hpp}:
+\end{itemize}
+
+\subsubsection{To be done}
+
+\begin{comment}
 
 \fc{We must add (i) algo for all maximal cliques ie without the -c -d tags (ii) MCES (iii) MCIS}
 
@@ -339,9 +368,21 @@ sub-package.
 %%
 \end{itemize}
 
-\subsection{\absgt}
+\end{comment}
+
+\subsection{\absgt: Geometry and Topology}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
+\subsubsection{Done}
+
+\begin{itemize}
+\item 
+  component {\bf Triangulation_toolbox.hpp}:
+\end{itemize}
+
+\subsubsection{To be done}
+
+\begin{comment}
 \fc{Hausdorff dist is naive: specify the objects}
 
 \paragraph{Unpacked components.}
@@ -517,58 +558,24 @@ hard to maintain)
 %%
 \end{itemize}
 
-\subsection{\abscsb}
+\end{comment}
+\subsection{\abscsb: Computational Structural Biology}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-Note: it is possible to make the concepts in the following way:
+\subsubsection{Done}
 
--- a pure virtual class that is not templated (i.e an interface)
+\begin{itemize}
+\item
+  component {\bf Construct_regular_triangulation_of_molecular_system}:
+\item
+  component {\bf Interface_atoms_marker}:
+\item
+  component {\bf Merged_interface}:
+\end{itemize}
 
--- a header file that requires a .cpp file
+\subsubsection{To be done}
 
-With the second way, the problem is that we do not have a hpp library.
-
-Note also that we should add a visual library for facilitating the
-visual applications
-
-How to design the concept as a virtual class ?
-
-Example of the density map. We should define what is a density map in
-a generic way, but may be we have different kind of density maps
-depending on the applications. For example, we have the threee
-following density maps:
-
--- from computation (e.g IMP)
-
--- from experiments (e.g cryo EM)
-
--- from energy landscape (e.g sampling from GROMACS)
-
-All have the common thing that they can be represented as a grid in a
-n-dimensional space, each point of the grid being weighted by a
-density. We should implement a way to trvale through the density map,
-even if we do not know the semantic of construction of the density map
-itself.
-
-Other example: the segmentation of a density map. In order to make a
-generic design, all algorithms that segment a density map should have
-the same entries and the same output... 
-
-
-Here, we should define the concepts for biology and structures, and in
-models, we should instantiate them. For example, the
-Density_map_data_structure in a generic way, but may be the
-definition differs for different uses, e.g NPC_density_map, or
-Energy_landscape.
-
-In any cases, the algorithms defined here uses the concepts defined
-here for working efficiently
-
-Density_map_segmenter.hpp
-
-Toleranced_model_designer.hpp
-
-Graph_matcher.hpp
+\begin{comment}
 
 \paragraph{Intervor.}
 %%
@@ -694,7 +701,9 @@ Patch: a CC of ABW interface (to be checked)
 %%
 \end{itemize}
 
-\subsection{\absvisualcsb}
+\end{comment}
+
+\subsection{\absvisualcsb: Visual Combinatorial Structural Biology}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 
@@ -702,643 +711,89 @@ Patch: a CC of ABW interface (to be checked)
 \section{\absmodels}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\fc{this should be consistent with the entries in the middle column of fig 1}
-
-Density_map_data_structure.hpp
-
-Toleranced_model.hpp
-
-Protein_type.hpp
+In the following, we list the concepts and show the models that we
+provide for these concepts:
+\begin{itemize}
+\item
+  concept {\bf ESBTLTraits}: defines the common types related to the
+  ESBTL libary. In particular, it uses to define the representation of
+  molecular models and how to parse pdb files.
+%%
+  \begin{itemize}
+  \item model {\bf ESBTL_default_traits}
+  \end{itemize}
+\item
+  concept {\bf InterfacePartnerTraits}: defines the partner types and
+  the mediator types for molecular interfaces. The number of partners
+  and mediators has to be known. It also provides a hierarchy of
+  partner types using the static method
+  InterfacePartnerTraits::get_parent_of()
+%%
+  \begin{itemize}
+  \item model {\bf AB_partner_traits}
+  \item model {\bf ABW_partner_traits}
+  \end{itemize}
+%%
+\item
+  concept {\bf AlphaComplexOfMolecularSystemTraits}: defines the two
+  main traits classes for using alpha-complexes with molecular
+  systems: ESBTL_traits and the Alpha_complex type.
+%%
+  \begin{itemize}
+  \item model {\bf Alpha_complex_of_molecular_system_traits}
+  \end{itemize}
+%%
+\item
+  concept {\bf AlphaComplexOfMolecularInterfaceTraits}: defines the
+  three main traits classes for using alpha-complexes with molecular
+  interfaces: ESBTL_traits, Partner_traits and the Alpha_complex type.
+  \begin{itemize}
+  \item model {\bf Alpha_complex_of_molecular_interface_traits}
+  \end{itemize}
+%%
+\end{itemize}
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \section{\absapplis}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-\subsection{Input and output directories}
+\subsection{Organization}
+
+Each folder in this directory corresponds to a specific application in
+Computational Biology that uses algorithms and data structures
+developed in \abscore, instantiated with models in \absmodels. Each
+application follows this architecture:
+\begin{itemize}
+\item
+  {\bf blind}: it contains the main C++ application that manages the
+  application.
+\item
+  {\bf visu}: it contains a GUI C++ application using the blind
+  application.
+\item
+  {\bf plugins}: it contains some plugins for known applications in
+  Computational Biology, such as VMD or pymol.
+\item
+  {\bf test-suite}: it contains real data for testing the blind
+  application.
+\item
+  {\bf report}: it contains the INRIA technical report associated to
+  this application.
+\item
+  {\bf web}: it contains the website source code from which the
+  application is publicly accessible.
+\end{itemize}
+
+\subsection{intervor}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-% 
 
-\fc{how come that we have some much commented text below: outdated? such detailed comments should be in the code, handled by doxygen}
+It is an application dedicated to the exploration of molecular
+interfaces using Voronoi diagrams.
 
+\subsection{intervor-ig}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-% 
 
-\begin{comment}
-\section{Greedy Selection Algorithm}
-
-\subsection{Physical Design}
-
-\paragraph{Component Boundary_points_of_union_of_spheres_kernel.}
-%%
-This is a part of the Geometrical package.
-%%
-It is a special kernel used for computing exact Delaunay triangulation
-of boundary points of the union of sphere.
-%%
-The dependencies are: CGAL (external package). The level of dependency
-is 0.
-%%
-It contains the following concepts:
-\begin{itemize}
-\item BoundaryPointsOfUnionOfSpheresKernel
-\item BoundaryPointsOfUnionOfSpheresKernelBase
-\item PointWithBoundedSpheres2
-\item PointWithBoundedSpheres3
-\item SideOfOrientedSphere2
-\item SideOfOrientedSphere3
-\item CoplanarSideOfBoundedCircle2
-\item CoplanarSideOfBoundedCircle3
-\item Orientation2
-\item Orientation3
-\item ConstructBBox2
-\item ConstructBBox3
-\item ConstructCoordIterator
-\item ConstructPoint2
-\item ConstructPoint3
-\item ConstructPoint3
-\end{itemize}
-
-\paragraph{Component Construct_boundary_points_of_union_of_spheres.}
-%%
-This is a part of the Geometrical package.
-%%
-Given DTB, it computes the set of boundary points of the input spheres
-and return a map from these points to their associated singular or
-regular facet in DTB.
-%%
-The dependencies are: CGAL (external package) and
-Boundary_points_of_union_of_spheres_kernel. The level of
-dependency is 1.
-%%
-It contains the following concepts:
-%%
-\begin{itemize}
-\item ConstructBoundaryPointsOfUnionOfSpheres
-\end{itemize}
-
-\paragraph{Component Tag_vertices_of_medial_axis_of_union_of_spheres.}
-%%
-This is a part of the Geometrical package.
-%%
-Given DTB and DTV, it is just a combinatorial algorithm over geometric
-objects, then it does not require any construction in principle.
-%%
-The dependencies are: CGAL (external package) and
-Boundary_points_of_union_of_spheres_kernel. The level of
-dependency is 1.
-%%
-It contains the following concepts:
-%%
-\begin{itemize}
-\item TagVerticesOfMedialAxisOfUnionOfSpheres
-\end{itemize}
-
-\paragraph{Component Construct_maximal_spheres_of_medial_axis_of_union_of_spheres.}
-%%
-This is a part of the Geometrical package.
-%%
-Inputs are a set of input spheres, or DTB, or DTB and DTV. It computes
-the set of maximal spheres centered on vertices of the medial axis of
-input spheres, using the last component.
-%%
-The dependencies are: CGAL (external package),
-Construct_boundary_points_of_union_of_spheres and
-Tag_vertices_of_medial_axis_of_union_of_spheres. The level of
-dependency is 2.
-%%
-It contains the following concepts:
-%%
-\begin{itemize}
-\item ConstructMaximalSpheresOfMedialAxisOfUnionOfSpheres
-\end{itemize}
-
-\paragraph{Component Medial_axis_of_union_of_spheres_data_structure.}
-%%
-This is a part of the Geometrical package.
-%%
-It is a data structure representing the medial-axis of a union of
-spheres. It is constructed from a set of input spheres, or from DTB,
-or from DTB and DTV.
-%%
-The dependencies are: CGAL (external package),
-Construct_boundary_points_of_union_of_spheres and
-Tag_vertices_of_medial_axis_of_union_of_spheres. The level of
-dependency is 2.
-%%
-It contains the following concepts:
-\begin{itemize}
-\item MedialAxisOfUnionOfSpheresDataStructure
-\end{itemize}
-
-\paragraph{Component MaxKCoverGreedyApproximation.}
-%%
-This is a part of the Combinatorial package.
-%%
-It encodes the greedy selection algorithm, that is an aproximation of
-max-k-cover. Here again, it may be interesting to design it in a
-generic manner, such that we can use it in different ways. The main
-input parameters are: the set of arrangement to select (for example, a
-set of integers), a score function (for example, the number of
-integers not already selected in a set) and possibly a filter (a
-condition for two arrangements for having an overlap, for example two
-sets of integers having at least one common integer). We should also
-provide parameters for stopping the algorithm like $k$, the size of
-the selection, or $r$, the ratio between the desired final score for
-the selection and the total score
-%%
-There is no dependency (may be boost bgl ? in any cases, we should
-just put a minimal set of dependencies, and as most as possible, only
-.hpp dependencies, that does not require any -l linker flag. These
-flags may be used only in applications). The level of dependency is 0.
-%%
-It contains the following concepts:
-\begin{itemize}
-\item MaxKCoverGreedyApproximation.
-\end{itemize}
-
-
-
-\subsection{BoundaryPointsOfUnionOfSpheresKernel}
-
-It is templated by a number type {\bf Expr} and a sphere
-representation {\bf SphereRep}.
-
-\subsection{Base}
-
-\paragraph{Point2.}
-The template parameters are:
-\begin{itemize}
-\item {\bf Expr}. Number type of the coordinates.
-\item {\bf SphereRep}. Representation of spheres bounded by this point.
-\end{itemize}
-%%
-The constructors are:
-%%
-\begin{itemize}
-\item {\bf Point2()}. Default constructor, initialize the point to the
-  origin.
-\item {\bf Point2(Expr x, Expr y)}. Constructor creating a point from its
-  coordinates.
-\item {\bf template $<$InputIterator$>$ Point2(Expr x, Expr y,
-  InputIterator begin, InputIterator end)}. Constructor creating a
-  point from its coordinates that bounds all the spheres in between
-  [begin, end). Precondition: all the spheres are 2 dimensional and
-    this point bounds all the spheres in between [begin, end).
-\item {\bf template $<$Point$>$ Point2(Point p)}. Copy a point of any compatible
-  type. Precondition: p is 2 dimensional.
-\item {\bf template $<$Point, InputIterator$>$ Point2(Point p,
-  InputIterator begin, InputIterator end)}. Copy a point of any
-  compatible type that bounds all the spheres in between [begin,
-    end). Precondition: p is 2 dimensional and all the spheres are 2
-    dimensional and bounds all the spheres in between [begin,
-      end).
-\end{itemize}
-%%
-The accessors are:
-%%
-\begin{itemize}
-\item {\bf Expr x()}. Const access to the x coordinate.
-\item {\bf Expr y()}. Const access to the y coordinate.
-\item {\bf template $<$OutputIterator$>$ get_spheres(OutputIterator
-  out)}. Copy all the registered spheres bounded by this point.
-\end{itemize}
-%%
-The queries are:
-%%
-\begin{itemize}
-\item {\bf friend bool operator$==$(Point2 p, Point2 q)}. Compare the coordinates.
-\item {\bf friend bool operator$!=$(Point2 p, Point2 q)}. Compare the coordinates.
-\item {\bf static int number_of_common_spheres(Point2 p, Point2 q)}.
-\item {\bf static int number_of_common_spheres(Point2 p, Point2 q, Point2 r)}. 
-\item {\bf static int number_of_common_spheres(Point2 p, Point2 q, Point2 r, Point2 s)}. 
-\end{itemize}
-\paragraph{Point3.}
-The template parameters are:
-\begin{itemize}
-\item {\bf Expr}. Number type of the coordinates.
-\item {\bf SphereRep}. Representation of spheres bounded by this point.
-\end{itemize}
-%%
-The constructors are:
-%%
-\begin{itemize}
-\item {\bf Point3()}. Default constructor, initialize the point to the
-  origin.
-\item {\bf Point3(Expr x, Expr y, Expr z)}. Constructor creating a
-  point from its coordinates.
-\item {\bf template $<$InputIterator$>$ Point3(Expr x, Expr y, Expr z,
-  InputIterator begin, InputIterator end)}. Constructor creating a
-  point from its coordinates that bounds all the spheres in between
-  [begin, end). Precondition: all the spheres are 3 dimensional and
-    this point bounds all the spheres in between [begin, end).
-\item {\bf template $<$Point$>$ Point3(Point p)}. Copy a point of any
-  compatible type. Precondition: p is 3 dimensional.
-\item {\bf template $<$Point, InputIterator$>$ Point3(Point p,
-  InputIterator begin, InputIterator end)}. Copy a point of any
-  compatible type that bounds all the spheres in between [begin,
-    end). Precondition: p is 3 dimensional and all the spheres are 3
-    dimensional and p bounds all the spheres in between [begin, end).
-\end{itemize}
-%%
-The accessors are:
-%%
-\begin{itemize}
-\item {\bf Expr x()}. Const access to the x coordinate.
-\item {\bf Expr y()}. Const access to the y coordinate.
-\item {\bf Expr z()}. Const access to the z coordinate.
-\item {\bf template $<$OutputIterator$>$ get_spheres(OutputIterator
-  out)}. Copy all the registered spheres bounded by this point.
-\end{itemize}
-%%
-The queries are:
-%%
-\begin{itemize}
-\item {\bf friend bool operator$==$(Point3 p, Point3 q)}. Compare the coordinates.
-\item {\bf friend bool operator$!=$(Point3 p, Point3 q)}. Compare the coordinates.
-\item {\bf static int number_of_common_spheres(Point3 p, Point3 q)}. 
-\item {\bf static int number_of_common_spheres(Point3 p, Point3 q, Point3 r)}. 
-\item {\bf static int number_of_common_spheres(Point3 p, Point3 q, Point3 r, Point3 s)}. 
-\item {\bf static int number_of_common_spheres(Point3 p, Point3 q, Point3 r, Point3 s, Point3 t)}. 
-\end{itemize}
-
-
-\subsection{Predicates}
-
-\paragraph{SideOfOrientedSphere2.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf Kernel}. Geometric Kernel used for this kernel.
-\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
-  Kernel}.
-\item {\bf SphereRep}. Representation of spheres bounded by a boundary
-  point.
-\end{itemize}
-%%
-The type definitions are:
-%%
-\begin{itemize}
-\item {\bf result_type}: it is {\bf CGAL::Oriented_side}. 
-\item {\bf KernelBase}: it is the base of this kernel. 
-\end{itemize}
-%%
-The constructors are:
-\begin{itemize}
-\item {\bf SideOfOrientedSphere2(KernelBase K)}.
-\end{itemize}
-%%
-The functors are:
-%%
-\begin{itemize}
-\item {\bf result_type operator()(Point2 p, Point2 q, Point2 r,
-  Point2 s)}: Find the side of the 2D oriented sphere defined by p, q
-  and r that contains s.
-\end{itemize}
-
-\paragraph{SideOfOrientedSphere3.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf Kernel}. Geometric Kernel used for this kernel.
-\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
-  Kernel}.
-\item {\bf SphereRep}. Representation of spheres bounded by a boundary
-  point.
-\end{itemize}
-%%
-The type definitions are:
-%%
-\begin{itemize}
-\item {\bf result_type}: it is {\bf CGAL::Oriented_side}. 
-\item {\bf KernelBase}: it is the base of this kernel. 
-\end{itemize}
-%%
-The constructors are:
-\begin{itemize}
-\item {\bf SideOfOrientedSphere3(KernelBase K)}.
-\end{itemize}
-%%
-The functors are:
-%%
-\begin{itemize}
-\item {\bf result_type operator()(Point3 p, Point3 q, Point3 r,
-  Point3 s, Point3 t)}: Find the side of the 3D oriented sphere
-  defined by p, q, r and s that contains t.
-\end{itemize}
-
-\paragraph{CoplanarSideOfBoundedCircle2.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf Kernel}. Geometric Kernel used for this kernel.
-\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
-  Kernel}.
-\item {\bf SphereRep}. Representation of spheres bounded by a boundary
-  point.
-\end{itemize}
-%%
-The type definitions are:
-%%
-\begin{itemize}
-\item {\bf result_type}: it is {\bf
-  BasicKernel::CoplanarSideOfBoundedCircle2::result_type}.
-\item {\bf KernelBase}: it is the base of this kernel. 
-\end{itemize}
-%%
-The constructors are:
-\begin{itemize}
-\item {\bf CoplanarSideOfBoundedCircle2(KernelBase K)}.
-\end{itemize}
-%%
-The functors are:
-%%
-\begin{itemize}
-\item {\bf result_type operator()(Point2 p, Point2 q, Point2 r)}:
-  Find the bounded side of the segment defined by 2 2D points on which
-  a third point lies ??
-\end{itemize}
-
-\paragraph{CoplanarSideOfBoundedCircle3.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf Kernel}. Geometric Kernel used for this kernel.
-\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
-  Kernel}.
-\item {\bf SphereRep}. Representation of spheres bounded by a boundary
-  point.
-\end{itemize}
-%%
-The type definitions are:
-%%
-\begin{itemize}
-\item {\bf result_type}: it is {\bf
-  BasicKernel::CoplanarSideOfBoundedCircle3::result_type}.
-\item {\bf KernelBase}: it is the base of this kernel. 
-\end{itemize}
-%%
-The constructors are:
-\begin{itemize}
-\item {\bf CoplanarSideOfBoundedCircle3(KernelBase K)}.
-\end{itemize}
-%%
-The functors are:
-%%
-\begin{itemize}
-\item {\bf result_type operator()(Point3 p, Point3 q, Point3 r,
-  Point3 s)}: Find the bounded side of the 3D circle defined by 3 3D
-  points on which a fourth point lies.
-\end{itemize}
-
-\paragraph{Orientation2.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf Kernel}. Geometric Kernel used for this kernel.
-\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
-  Kernel}.
-\item {\bf SphereRep}. Representation of spheres bounded by a boundary
-  point.
-\end{itemize}
-%%
-The type definitions are:
-%%
-\begin{itemize}
-\item {\bf result_type}: it is {\bf
-  BasicKernel::Orientation2::result_type}.
-\item {\bf KernelBase}: it is the base of this kernel. 
-\end{itemize}
-%%
-The constructors are:
-\begin{itemize}
-\item {\bf Orientation2(KernelBase K)}.
-\end{itemize}
-%%
-The functors are:
-%%
-\begin{itemize}
-\item {\bf result_type operator()(Point2 p, Point2 q, Point2 r)}:
-  Find the orientation of a segment in 2D w.r.t a query point ??
-\end{itemize}
-
-\paragraph{Orientation3.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf Kernel}. Geometric Kernel used for this kernel.
-\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
-  Kernel}.
-\item {\bf SphereRep}. Representation of spheres bounded by a boundary
-  point.
-\end{itemize}
-%%
-The type definitions are:
-%%
-\begin{itemize}
-\item {\bf result_type}: it is {\bf
-  BasicKernel::Orientation3::result_type}.
-\item {\bf KernelBase}: it is the base of this kernel. 
-\end{itemize}
-%%
-The constructors are:
-\begin{itemize}
-\item {\bf Orientation3(KernelBase K)}.
-\end{itemize}
-%%
-The functors are:
-%%
-\begin{itemize}
-\item {\bf result_type operator()(Point3 p, Point3 q, Point3 r)}:
-  Find the orientation of a circle in 3D w.r.t a query point ??
-\end{itemize}
-
-
-\subsection{Constructions}
-
-\paragraph{ConstructBBox2.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf ConstructBBox2Base}. Base functor from which this functor
-  inherits.
-\end{itemize}
-%%
-The type definitions are:
-%%
-\begin{itemize}
-\item {\bf Bbox_2}: it is {\bf CGAL::Bbox_2}.
-\end{itemize}
-%%
-The functors are:
-%%
-\begin{itemize}
-\item {\bf template$<$Point2$>$ Bbox_2 operator()(Point2 p)}: Construct
-  the bounding box of p. Precondition: p is a 2D point.
-\end{itemize}
-
-\paragraph{ConstructBBox3.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf ConstructBBox3Base}. Base functor from which this functor
-  inherits.
-\end{itemize}
-%%
-The type definitions are:
-%%
-\begin{itemize}
-\item {\bf Bbox_3}: it is {\bf CGAL::Bbox_3}.
-\end{itemize}
-%%
-The functors are:
-%%
-\begin{itemize}
-\item {\bf template$<$Point3$>$ Bbox_3 operator()(Point3 p)}: Construct
-  the bounding box of p. Precondition: p is a 3D point.
-\end{itemize}
-
-
-\paragraph{ConstructCoordIterator.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf RT}. Number type of coordinates of a point.
-\end{itemize}
-%%
-The functors are:
-%%
-\begin{itemize}
-\item {\bf template$<$Point$>$ const RT* operator()(Point p)}: Pointer to the x
-  coordinate of p. Precondition: p is a 2D or a 3D point.
-\item {\bf template$<$Point$>$ const RT* operator()(Point p, int)}: Pointer to a
-  coordinate of p. Precondition: p is a 2D or a 3D point.
-\end{itemize}
-
-TODO: ConstructPoint2 and ConstructPoint3
-
-\paragraph{ConstructPoint2.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf Kernel}. Geometric Kernel used for this kernel.
-\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
-  Kernel}.
-\item {\bf SphereRep}. Representation of spheres bounded by a boundary
-  point.
-\end{itemize}
-%%
-The type definitions are:
-%%
-\begin{itemize}
-\item {\bf result_type}: it is a {\bf Point_2}.
-\end{itemize}
-The functors are:
-%%
-\begin{itemize}
-\item {\bf Rep operator()(Return_base_tag, Origin o)}: Construct the
-  origin 2D point.
-\end{itemize}
-
-\paragraph{ConstructPoint3.}
-%%
-The template parameters are:
-\begin{itemize}
-\item {\bf Kernel}. Geometric Kernel used for this kernel.
-\item {\bf BasicKernel}. Geometric Kernel that is a base for {\bf
-  Kernel}.
-\item {\bf SphereRep}. Representation of spheres bounded by a boundary
-  point.
-\end{itemize}
-%%
-The type definitions are:
-%%
-\begin{itemize}
-\item {\bf result_type}: it is a {\bf Point_3}.
-\end{itemize}
-The functors are:
-%%
-\begin{itemize}
-\item {\bf Rep operator()(Return_base_tag, Origin o)}: Construct the
-  origin 3D point.
-\end{itemize}
-
-\subsection{MedialAxisOfUnionOfSpheresDataStructure}
-
-It is templated by a Geometric Kernel and a number type.
-
-The geometric Kernel is used for the instantiation of the weighted
-alpha shape (e.g, EPICK, EPECK, etc...).
-
-The number type is used for the DTV kernel (e.g, double, BigFloat,
-Expr, etc..). It is by default the number type of the geometric Kernel.
-
-Thus, three modes for the medial axis:
-
-All exact, with only EPECKWS -> EPECK
-
-Exact Combinatorial Inexact Construction, with EPICK and Expr -> EPICK
-
-All inexact, with only EPICK -> IPICK
-
-The type definitions are:
-%%
-%%
-The constructors are:
-%%
-\begin{itemize}
-\item default constructor
-\item with a collection of balls
-\item with a weighted alpha-shape
-\end{itemize}
-%%
-The accessors are:
-%%
-\begin{itemize}
-\item the couple (semantic, index) of a face containing a particular
-  point
-\end{itemize}
-%%
-
-returning the squared radius of a maximal sphere centered on the medial axis
-
-returning a maximal sphere centered on the medial axis
-
-returning the number of faces with a particular semantic
-
-returning the couple (semantic, index) of the face containing a
-particular point, if any.
-
-returning the face pointed by the semantic and the index containing a
-particular point, if any.
-
-Traversals:
-
-traversal of vertices
-
-traversal of maximal spheres on vertices
-
-traversal of singular vertices
-
-traversal of singular edges
-
-traversal of singular facets
-
-traversal of clipped Voronoi facets
-
-traversal of full Voronoi facets
-
-blabla
-
-
-\subsection{ConstructBoundaryPointsOfUnionOfSpheres}
-
-blabla
-
-
-\subsection{ConstructMedialAxisOfUnionOfSpheres}
-
-blabla
-
-\subsection{MaxKCoverGreedyApproximation}
-
-blabla
-\end{comment}
+It is an application dedicated to the exploration of molecular
+interfaces of immuno-globulin using Voronoi diagrams.
 
 \end{document}
