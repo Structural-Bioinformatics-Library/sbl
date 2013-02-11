@@ -12,9 +12,9 @@
 #include <ESBTL/default.h>
 #endif
 
-#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
-#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
+#ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
+#define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #endif
 
 #ifndef _ESBTL_ATOM_CLASSIFIER_H_
@@ -23,10 +23,11 @@
 #endif
 
 //List of classes
-struct ESBTL_default_traits;
+template <class GeometricKernel> struct T_ESBTL_default_traits;
 
 //! \brief Traits class defining the default types related to the ESBTL library.
-struct ESBTL_default_traits
+template <class _GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel>
+struct T_ESBTL_default_traits
 {
   
   //! \name Public Types
@@ -34,20 +35,25 @@ struct ESBTL_default_traits
 
 public:
 
+  typedef _GeometricKernel                                            GeometricKernel;
+
   //! \brief The class it self.
-  typedef ESBTL_default_traits                                        Self;
+  typedef T_ESBTL_default_traits<GeometricKernel>                     Self;
 
   //! \brief Geoemtric Kernel from CGAL library used for atom representation.
-  typedef ESBTL::CGAL::EPIC_kernel_with_atom                          Geometric_kernel;
+  typedef GeometricKernel                                             Geometric_kernel;
+
+  typedef typename Geometric_kernel::Point_3                          Point_3;
 
   //! \brief Molecular system by default.
-  typedef ESBTL::Default_system                                       Molecular_system;
+  typedef ESBTL::Molecular_system<ESBTL::Default_system_items,
+				  Point_3>                            Molecular_system;
 
   //! \brief Model by default of a molecular system.
-  typedef Molecular_system::Model                                     Model;
+  typedef typename Molecular_system::Model                            Model;
 
   //! \brief Representation of an atom in a default molecular system.
-  typedef Molecular_system::Atom                                      Atom;
+  typedef typename Molecular_system::Atom                             Atom;
   
   //! \brief Functor building molecular systems from an input file.
   typedef ESBTL::All_atom_system_builder

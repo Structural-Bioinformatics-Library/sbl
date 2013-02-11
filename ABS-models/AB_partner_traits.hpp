@@ -36,7 +36,7 @@ public:
   enum Partner_type
     {
       A_TYPE = 0,
-      B_TYPE,
+      B_TYPE = 1,
       X_TYPE
     };
 
