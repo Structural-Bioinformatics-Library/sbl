@@ -35,8 +35,8 @@ public:
   //! \brief Enum representing the different partners. It has to start at 0.
   enum Partner_type
     {
-      X_TYPE = 0,
-      W_TYPE
+      W_TYPE = 0,
+      X_TYPE
     };
 
   //! @}

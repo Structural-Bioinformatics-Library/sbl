@@ -30,7 +30,7 @@ struct Ig_partner_traits
 public:
 
   //! \brief The class itself.
-  typedef Ig_partner_traits Self;
+  typedef Ig_partner_traits          Self;
 
   //! \brief Enum representing the different partners. It has to start at 0.
   enum Partner_type
@@ -93,6 +93,6 @@ public:
 
   //! @}
 
-};//end struct Ig_partner_traits
+};//end struct T_Ig_partner_traits
 
 #endif

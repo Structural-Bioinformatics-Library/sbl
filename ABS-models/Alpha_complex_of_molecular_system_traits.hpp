@@ -3,7 +3,7 @@
 
 //! \file Alpha_complex_of_molecular_system_traits.hpp
 //!
-//! \brief Define Model of AlphaComplexOfMolecularSystemTraits and AlphaComplexOfMolecularInterfaceTraits
+//! \brief Define Model of AlphaComplexOfMolecularSystemTraits
 //!
 //! \details Dependency level: 0
 
@@ -40,12 +40,8 @@
 //List of classes
 template <typename ESBTLTraits>
 struct T_Atom_representation_in_triangulation;
-template <typename ESBTLTraits, typename PartnerTraits>
-struct T_Atom_representation_in_triangulation_with_partners;
 template <typename AtomRep>
 struct T_Alpha_complex_of_molecular_system_traits;
-template <typename ESBTLTraits, typename PartnerTraits>
-struct T_Alpha_complex_of_molecular_interface_traits;
 
 //! \brief Representation of an atom in a triangulation
 //! \details Aims to be the Info attached to a vertex.
@@ -78,9 +74,6 @@ private:
   //! \brief The ESBTL atom
   Atom  m_atom;
 
-  //! \brief index allowing to find the biochemical properties of this atom
-  int   m_biochemical_type;
-
   //! @}
   //! \name Accessors
   //! @{
@@ -90,11 +83,6 @@ public:
   inline const Atom& get_atom(void)const
   {
     return this->m_atom;
-  }
-
-  inline int get_biochemical_type(void)const
-  {
-    return this->m_biochemical_type;
   }
 
   //! @}
@@ -108,79 +96,9 @@ public:
     this->m_atom = atom;
   }
 
-  inline void set_biochemical_type(int biochemical_type)
-  {
-    this->m_biochemical_type = biochemical_type;
-  }
-
   //! @}
 
 };//end struct T_Atom_representation_in_triangulation
-
-//! \brief Representation of an atom in a triangulation with attached information about its partner type.
-//! \details Aims to be the Info attached to a vertex.
-//! \tparam _ESBTLTraits Traits class defining structures used in ESBTL.
-//! \tparam _PartnerTraits Traits class defining the partner types in an interface.
-template <typename _ESBTLTraits, typename _PartnerTraits>
-struct T_Atom_representation_in_triangulation_with_partners :
-  public T_Atom_representation_in_triangulation<_ESBTLTraits>
-{
-
-  //! \name Public Types
-  //! @{
-
-public:
-  
-  //! \brief Traits class defining structures used in ESBTL.
-  typedef _ESBTLTraits                                         ESBTLTraits;
-  
-  //! \brief Traits class defining the partner types in an interface.
-  typedef _PartnerTraits                                       PartnerTraits;
-  
-  //! \brief The class itself.
-  typedef T_Atom_representation_in_triangulation_with_partners
-  <ESBTLTraits, PartnerTraits>                                 Self;
-
-  //! \brief Base class, that the base representation of an atom in a triangulation.
-  typedef T_Atom_representation_in_triangulation<ESBTLTraits>  Base;
-
-  //! \brief Representation of the type of a partner.
-  typedef typename PartnerTraits::Partner_type                 Partner_type; 
-
-  //! @}
-  //! \name Attributes
-  //! @{
-
-private:
-  
-  //! \brief Partner_type attached to this atom.
-  Partner_type m_p_type;
-
-  //! @}
-  //! \name Accessors
-  //! @{
-
-public:
-
-  inline Partner_type get_partner_type(void)const
-  {
-    return this->m_p_type;
-  }
-
-  //! @}
-  //! \name Modifiers
-  //! @{
-
-public:
-
-  inline void set_partner_type(Partner_type p_type)
-  {
-    this->m_p_type = p_type;
-  }
-
-  //! @}
-
-};//end struct T_Atom_representation_in_triangulation_with_partners
 
 //! \brief Default traits class for an alpha-complex of molecular system.
 //! \tparam _AtomRep Representation of an atom in a triangulation.
@@ -236,38 +154,5 @@ public:
   //! @}
 
 };//end struct T_Alpha_complex_of_molecular_system_traits
-
-template <typename _ESBTLTraits, typename _PartnerTraits>
-struct T_Alpha_complex_of_molecular_interface_traits :
-  public T_Alpha_complex_of_molecular_system_traits
-<T_Atom_representation_in_triangulation_with_partners<_ESBTLTraits, _PartnerTraits> >
-{
-
-  //! \name Public Types
-  //! @{
-
-public:
-
-  //! \brief Traits class defining structures used in ESBTL.
-  typedef _ESBTLTraits                                  ESBTLTraits;
-
-  //! \brief Traits class defining the partner types in an interface.
-  typedef _PartnerTraits                                PartnerTraits;
-
-  //! \brief The class itself.
-  typedef T_Alpha_complex_of_molecular_interface_traits
-  <ESBTLTraits, PartnerTraits>                          Self;
-
-  //! \brief Base traits class, that defines the alpha-complex of a molecular system.
-  typedef T_Alpha_complex_of_molecular_system_traits
-  <T_Atom_representation_in_triangulation_with_partners
-  <ESBTLTraits, PartnerTraits> >                        Base;
-
-  //! \brief Synonym of PartnerTraits.
-  typedef PartnerTraits                                 Partner_traits;
-
-  //! @}
-
-};//end struct T_Alpha_complex_of_molecular_interface_traits
 
 #endif

@@ -1,9 +1,9 @@
-#ifndef _ABS_MODELS_DEFAULT_MEDIATOR_TRAITS_HPP_
-#define _ABS_MODELS_DEFAULT_MEDIATOR_TRAITS_HPP_
+#ifndef _ABS_MODELS_NO_MEDIATOR_TRAITS_HPP_
+#define _ABS_MODELS_NO_MEDIATOR_TRAITS_HPP_
 
-//! \file Default_mediator_traits.hpp
+//! \file No_mediator_traits.hpp
 //!
-//! \brief Model of PartnerTraits
+//! \brief Model of MediatorTraits
 //!
 //! \details Dependency level: 0
 
@@ -18,10 +18,10 @@
 #endif
 
 //List of classes
-struct Default_mediator_traits;
+struct No_mediator_traits;
 
 //! \brief Traits class defining Partner_types for no mediator.
-struct Default_mediator_traits
+struct No_mediator_traits
 {
 
   //! \name Public Types
@@ -30,12 +30,12 @@ struct Default_mediator_traits
 public:
 
   //! \brief The class itself.
-  typedef Default_mediator_traits Self;
+  typedef No_mediator_traits Self;
 
   //! \brief Enum representing the different partners. It has to start at 0.
   enum Partner_type
     {
-      X_TYPE = 0,
+      X_TYPE = 0
     };
 
   //! @}
@@ -72,6 +72,6 @@ public:
 
   //! @}
 
-};//end struct Default_mediator_traits
+};//end struct No_mediator_traits
 
 #endif

@@ -20,7 +20,7 @@
 //List of classes
 struct AB_partner_traits;
 
-//! \brief Traits class defining Partner_type and Interface_edge_type.
+//! \brief Traits class defining Partner_types for immuno-globulins.
 struct AB_partner_traits
 {
 
@@ -30,18 +30,14 @@ struct AB_partner_traits
 public:
 
   //! \brief The class itself.
-  typedef AB_partner_traits Self;
+  typedef AB_partner_traits          Self;
 
   //! \brief Enum representing the different partners. It has to start at 0.
   enum Partner_type
     {
       A_TYPE = 0,
-      B_TYPE = 1,
-      X_TYPE
+      B_TYPE
     };
-
-  //! \brief Representation of the type of an interface edge.
-  typedef std::pair<Partner_type, Partner_type> Interface_edge_type;
 
   //! @}
   //! \name Static Accessors
@@ -49,81 +45,36 @@ public:
 
 public:
 
-  //! \brief Check that the traits class authorize water molecules (always false).
-  inline static bool is_with_water(void)
+  //! \brief Return the number of main partners.
+  inline static unsigned get_number_of_partner_types(void)
   {
-    return false;
+    return 2;
   }
 
-  //! \brief Return the X_TYPE.
-  inline static Partner_type get_water_type(void)
+  //! \brief Return the direct parent of the type, or the type itself if it has no parent.
+  inline static Partner_type get_parent_of(Partner_type type)
   {
-    return X_TYPE;
+    switch(type)
+      {
+      case A_TYPE : return A_TYPE;
+      case B_TYPE : return B_TYPE;
+      default     :assert(false);
+      }
   }
 
-  //! \brief Return the X_TYPE.
-  inline static Partner_type get_water_interface_type(void)
+  //! \brief Return a string corresponding to the type
+  static std::string to_string(Partner_type type)
   {
-    return X_TYPE;
-  }
-
-  //! \brief Return the X_TYPE.
-  inline static Partner_type get_water_bulk_type(void)
-  {
-    return X_TYPE;
-  }
-
-  //! \brief Return the number of Partner_type (always 3).
-  inline static unsigned get_number_of_types(void)
-  {
-    return X_TYPE + 1;
-  }
-  
-  //! \brief Return the number of Interface_edge_type (always 1).
-  inline static unsigned get_number_of_interface_edge_types(void)
-  {
-    return 1;
-  }
-
-  //! \brief Return the number of main partners (always 2).
-  inline static unsigned get_number_of_partners(void)
-  {
-    return X_TYPE;
-  }
-
-  //! \brief Return the Partner_type as a string.
-  inline static std::string get_partner_type_as_string(Partner_type p_type)
-  {
-    switch(p_type)
+    switch(type)
       {
       case A_TYPE : return "A";
       case B_TYPE : return "B";
-      case X_TYPE : return "X";
-      default     : assert(false);
+      default     :assert(false);
       }
-  }
-  
-  //! \brief Return the ith Interface_edge_type.
-  inline static Interface_edge_type get_interface_edge_type(unsigned i)
-  {
-    switch(i)
-      {
-      case 0 : return Interface_edge_type(AB_partner_traits::A_TYPE, 
-					  AB_partner_traits::B_TYPE);
-      default: assert(false);
-      }
-  }
-
-  //! \brief Return the Interface_edge_type as a string.
-  inline static std::string get_interface_edge_type_as_string(const Interface_edge_type& ie_type)
-  {
-    return 
-      Self::get_partner_type_as_string(ie_type.first) + 
-      Self::get_partner_type_as_string(ie_type.second);
   }
 
   //! @}
 
-};//end struct AB_partner_traits
+};//end struct T_AB_partner_traits
 
 #endif
