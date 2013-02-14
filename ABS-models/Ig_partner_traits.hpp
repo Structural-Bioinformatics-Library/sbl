@@ -11,10 +11,9 @@
 #include <assert.h>
 #endif
 
-//! \page partner-traits
+//! \ingroup partner-traits
 //! \struct Ig_partner_traits
 //! \brief Traits class defining Partner_types for immuno-globulins.
-//! \details Traits class defining Partner_types for immuno-globulins.
 struct Ig_partner_traits
 {
 

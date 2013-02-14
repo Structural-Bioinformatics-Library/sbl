@@ -2,13 +2,13 @@
   <!-- Navigation index tabs for HTML output -->
   <navindex>
     <tab type="mainpage" visible="yes" title="Home"/>
-    <tab type="pages" visible="yes" title="User Manual" intro=" "/>
-    <tab type="modules" visible="yes" title="" intro=""/>
+    <tab type="pages" visible="yes" title="ABS-Applications" intro=""/>
+    <tab type="modules" visible="yes" title="ABS-Models" intro=""/>
     <tab type="namespaces" visible="yes" title="">
       <tab type="namespacelist" visible="yes" title="" intro=""/>
       <tab type="namespacemembers" visible="yes" title="" intro=""/>
     </tab>
-    <tab type="classes" visible="yes" title="Reference Manual">
+    <tab type="classes" visible="yes" title="ABS-Core">
       <tab type="classlist" visible="yes" title="" intro=""/>
       <tab type="classindex" visible="$ALPHABETICAL_INDEX" title=""/> 
       <tab type="hierarchy" visible="yes" title="" intro=""/>
@@ -19,6 +19,7 @@
       <tab type="globals" visible="yes" title="" intro=""/>
     </tab>
     <tab type="examples" visible="yes" title="" intro=""/>  
+    <tab type="user" visible="yes" url="@ref abs-design" title="ABS-Design"/>
   </navindex>
 
   <!-- Layout definition for a class page -->
