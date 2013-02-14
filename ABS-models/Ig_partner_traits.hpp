@@ -1,12 +1,6 @@
 #ifndef _ABS_MODELS_IG_PARTNER_TRAITS_HPP_
 #define _ABS_MODELS_IG_PARTNER_TRAITS_HPP_
 
-//! \file IG_partner_traits.hpp
-//!
-//! \brief Model of PartnerTraits
-//!
-//! \details Dependency level: 0
-
 #ifndef _STL_STRING_
 #define _STL_STRING_
 #include <string>
@@ -17,22 +11,17 @@
 #include <assert.h>
 #endif
 
-//List of classes
-struct Ig_partner_traits;
-
+//! \page partner-traits
+//! \struct Ig_partner_traits
 //! \brief Traits class defining Partner_types for immuno-globulins.
+//! \details Traits class defining Partner_types for immuno-globulins.
 struct Ig_partner_traits
 {
 
-  //! \name Public Types
-  //! @{
-
 public:
 
-  //! \brief The class itself.
   typedef Ig_partner_traits          Self;
 
-  //! \brief Enum representing the different partners. It has to start at 0.
   enum Partner_type
     {
       A_TYPE = 0,
@@ -45,19 +34,13 @@ public:
       L2_TYPE
     };
 
-  //! @}
-  //! \name Static Accessors
-  //! @{
-
 public:
 
-  //! \brief Return the number of main partners.
   inline static unsigned get_number_of_partner_types(void)
   {
     return 8;
   }
 
-  //! \brief Return the direct parent of the type, or the type itself if it has no parent.
   inline static Partner_type get_parent_of(Partner_type type)
   {
     switch(type)
@@ -74,7 +57,6 @@ public:
       }
   }
 
-  //! \brief Return a string corresponding to the type
   static std::string to_string(Partner_type type)
   {
     switch(type)
@@ -91,8 +73,6 @@ public:
       }
   }
 
-  //! @}
-
-};//end struct T_Ig_partner_traits
+};//end struct Ig_partner_traits
 
 #endif

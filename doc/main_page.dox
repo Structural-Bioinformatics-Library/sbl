@@ -1,0 +1,39 @@
+//! \mainpage Home
+//!
+//! \ref user-manual\n\n
+//! \ref abs-core\n\n
+//! \ref abs-models\n\n
+//! \ref abs-applications\n\n
+
+
+//! \page user-manual User Manual
+//!
+//! \subpage abs-core
+//!
+//! \subpage abs-models
+//!
+//! \subpage abs-applications
+
+//! \page abs-core ABS-Core
+//!
+//! Here are the stuff related to the Core
+//!
+//! \subpage module-gt
+//!
+//! \subpage module-cads
+//!
+//! \subpage module-utils
+
+//! \page module-gt GT
+//!
+//! Here are the stuff related to GT
+
+//! \page module-cads CADS
+//!
+//! Here are the stuff related to CADS
+
+//! \page module-utils Utils
+//!
+//! Here are the stuff related to Utils
+
+
