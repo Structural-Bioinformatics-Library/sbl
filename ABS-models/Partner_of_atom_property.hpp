@@ -18,9 +18,9 @@
 #endif
 
 //List of classes
-template <class SystemTraits, class Atom> struct T_Partner_of_atom_property;
+template <class SystemTypeTraits, class Atom> struct T_Partner_of_atom_property;
 
-template <class _SystemTraits, class _Atom>
+template <class _SystemTypeTraits, class _Atom>
 struct T_Partner_of_atom_property
 {
 
@@ -29,30 +29,27 @@ struct T_Partner_of_atom_property
 
 public:
 
-  typedef _SystemTraits                           SystemTraits;
+  typedef _SystemTypeTraits                           SystemTypeTraits;
 
   typedef _Atom                                   Atom;
 
   typedef T_Partner_of_atom_property
-  <SystemTraits, Atom>                            Self;
+  <SystemTypeTraits, Atom>                            Self;
 
-  typedef typename SystemTraits::
+  typedef typename SystemTypeTraits::
   Partner_traits                                  Partner_traits;
-
-  typedef typename SystemTraits::
-  Mediator_traits                                 Mediator_traits;
 
   typedef typename Partner_traits::
   Partner_type                                    Partner_type;
 
+  typedef typename SystemTypeTraits::
+  Mediator_traits                                 Mediator_traits;
+
   typedef typename Mediator_traits::
   Partner_type                                    Mediator_type;
 
-  union System_type
-  {
-    Partner_type  partner;
-    Mediator_type mediator;
-  };
+  typedef typename SystemTypeTraits::
+  System_type                                     System_type;
 
   //! @}
   //! \name Concept Types
@@ -72,7 +69,8 @@ public:
 
 private:
 
-  bool            m_is_partner;
+  //0 for X, 1 for partner and 2 for mediator
+  unsigned        m_which_type;
 
   System_type     m_type;
 
@@ -89,7 +87,9 @@ public:
   //position in the property vector.
   inline T_Partner_of_atom_property(std::stringstream& ss, unsigned index);
 
-  inline T_Partner_of_atom_property(bool is_partner, System_type type, unsigned index);
+  inline T_Partner_of_atom_property(unsigned index);
+
+  inline T_Partner_of_atom_property(unsigned which_type, System_type type, unsigned index);
 
   //! @}
   //! \name Accessors
@@ -99,7 +99,11 @@ public:
 
   inline bool is_partner(void)const;
 
-  inline unsigned get_type(void)const;
+  inline bool is_mediator(void)const;
+
+  inline bool is_X_type(void)const;
+
+  inline int get_type(void)const;
 
   //! @}
   //! \name Concept Methods
@@ -144,56 +148,83 @@ public:
 
 //Implementation
 
-template <class SystemTraits, class Atom> 
-T_Partner_of_atom_property<SystemTraits, Atom>::
+template <class SystemTypeTraits, class Atom> 
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
 T_Partner_of_atom_property(std::stringstream& ss, unsigned index)
   : m_index(index)	
 {
-  ss >> this->m_is_partner >> this->m_type;
+  ss >> this->m_which_partner >> this->m_type;
 }
 
-template <class SystemTraits, class Atom> 
-T_Partner_of_atom_property<SystemTraits, Atom>::
-T_Partner_of_atom_property(bool is_partner, System_type type, unsigned index)
-  : m_is_partner(is_partner), 
+template <class SystemTypeTraits, class Atom> 
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
+T_Partner_of_atom_property(unsigned index)
+  : m_which_type(0), 
+    m_index(index)
+{
+}
+
+template <class SystemTypeTraits, class Atom> 
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
+T_Partner_of_atom_property(unsigned which_type, System_type type, unsigned index)
+  : m_which_type(which_type), 
     m_index(index),
     m_type(type)
 {
 }
 
-template <class SystemTraits, class Atom> 
+template <class SystemTypeTraits, class Atom> 
 bool
-T_Partner_of_atom_property<SystemTraits, Atom>::
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
 is_partner(void)const
 {
-  return this->m_is_partner;
+  return this->m_which_type == 1;
 }
 
-template <class SystemTraits, class Atom> 
-unsigned
-T_Partner_of_atom_property<SystemTraits, Atom>::
+template <class SystemTypeTraits, class Atom> 
+bool
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
+is_mediator(void)const
+{
+  return this->m_which_type == 2;
+}
+
+template <class SystemTypeTraits, class Atom> 
+bool
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
+is_X_type(void)const
+{
+  return !this->is_partner() && !this->is_mediator();
+}
+
+template <class SystemTypeTraits, class Atom> 
+int
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
 get_type(void)const
 {
   if(this->is_partner())
     return this->m_type.partner;
-  else
+  else if(this->is_mediator())
     return this->m_type.mediator;
+  else 
+    return SystemTypeTraits::get_X_type();
 }
 
-template <class SystemTraits, class Atom> 
-typename T_Partner_of_atom_property<SystemTraits, Atom>::Key_type
-T_Partner_of_atom_property<SystemTraits, Atom>::
+template <class SystemTypeTraits, class Atom> 
+typename T_Partner_of_atom_property<SystemTypeTraits, Atom>::Key_type
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
 make_key(const Query_type& query)
 {
   return query.system_index();
 }
 
-template <class SystemTraits, class Atom> 
+template <class SystemTypeTraits, class Atom> 
 template <class Dictionary, class Vector_properties>
 unsigned
-T_Partner_of_atom_property<SystemTraits, Atom>::
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
 default_loader(Dictionary& dict, Vector_properties& vect)
 {
+  //Partners
   int system_index = 0;
   for(unsigned i = 0; i < Partner_traits::get_number_of_partner_types(); i++)
     {
@@ -206,11 +237,12 @@ default_loader(Dictionary& dict, Vector_properties& vect)
 	{
 	  dict[system_index] = system_index;
 	  System_type type; type.partner = (Partner_type)i;
-	  vect.push_back(Self(true, type, system_index));
+	  vect.push_back(Self(1, type, system_index));
 	  system_index++;
 	}
     }
 
+  //Mediators
   for(unsigned i = 0; i < Mediator_traits::get_number_of_partner_types(); i++)
     {
       bool is_leaf = true;
@@ -222,10 +254,16 @@ default_loader(Dictionary& dict, Vector_properties& vect)
 	{
 	  dict[system_index] = system_index;
 	  System_type type; type.mediator = (Mediator_type)i;
-	  vect.push_back(Self(false, type, system_index));
+	  vect.push_back(Self(2, type, system_index));
 	  system_index++;
 	}
     }
+
+  //X_TYPE
+  dict[system_index] = system_index;
+  System_type type;
+  vect.push_back(Self(system_index));
+  system_index++;
 
   index_of_default() = system_index - 1;
 
@@ -233,10 +271,10 @@ default_loader(Dictionary& dict, Vector_properties& vect)
 }
 
 
-template <class SystemTraits, class Atom> 
+template <class SystemTypeTraits, class Atom> 
 template <class Dictionary>
 unsigned
-T_Partner_of_atom_property<SystemTraits, Atom>::
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
 add_classification(std::stringstream& ss, Dictionary& dict)
 {
   int system_index;
@@ -247,16 +285,16 @@ add_classification(std::stringstream& ss, Dictionary& dict)
   return prop;
 }
 
-template <class SystemTraits, class Atom> 
+template <class SystemTypeTraits, class Atom> 
 void
-T_Partner_of_atom_property<SystemTraits, Atom>::
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
 handle_extra(std::stringstream& ss)
 {
 }
 
-template <class SystemTraits, class Atom> 
+template <class SystemTypeTraits, class Atom> 
 int&
-T_Partner_of_atom_property<SystemTraits, Atom>::
+T_Partner_of_atom_property<SystemTypeTraits, Atom>::
 index_of_default(void)
 {
   static int index_of_default=-1;

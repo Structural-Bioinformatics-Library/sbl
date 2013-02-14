@@ -35,8 +35,7 @@ public:
   //! \brief Enum representing the different partners. It has to start at 0.
   enum Partner_type
     {
-      W_TYPE = 0,
-      X_TYPE
+      W_TYPE = 0
     };
 
   //! @}
@@ -48,7 +47,7 @@ public:
   //! \brief Return the number of main partners.
   inline static unsigned get_number_of_partner_types(void)
   {
-    return 2;
+    return 1;
   }
 
   //! \brief Return the direct parent of the type, or the type itself if it has no parent.
@@ -56,7 +55,6 @@ public:
   {
     switch(type)
       {
-      case X_TYPE : return X_TYPE;
       case W_TYPE : return W_TYPE;
       default     :assert(false);
       }
@@ -67,7 +65,6 @@ public:
   {
     switch(type)
       {
-      case X_TYPE : return "X";
       case W_TYPE : return "W";
       default     :assert(false);
       }
