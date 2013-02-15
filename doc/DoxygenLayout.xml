@@ -2,9 +2,9 @@
   <!-- Navigation index tabs for HTML output -->
   <navindex>
     <tab type="mainpage" visible="yes" title="Home"/>
-    <tab type="pages" visible="yes" title="ABS-Applications" intro="Here is a list of all the applications."/>
-    <tab type="modules" visible="yes" title="ABS-Models" intro=" Here is a list of all the models sorted by concepts."/>
-    <tab type="namespaces" visible="yes" title="ABS-Core" intro="">
+    <tab type="pages" visible="yes" title="ABS-applications" intro="Here is a list of all the applications."/>
+    <tab type="modules" visible="yes" title="ABS-models" intro=" Here is a list of all the models sorted by concepts."/>
+    <tab type="namespaces" visible="yes" title="ABS-core" intro="">
       <tab type="namespacelist" visible="yes" title="" intro=""/>
       <tab type="namespacemembers" visible="yes" title="" intro=""/>
     </tab>
@@ -133,11 +133,11 @@
     <briefdescription visible="yes"/>
     <groupgraph visible="$GROUP_GRAPHS"/>
     <memberdecl>
-      <nestedgroups visible="yes" title=""/>
+      <nestedgroups visible="yes" title="Biological Concepts"/>
       <dirs visible="yes" title=""/>
       <files visible="yes" title=""/>
       <namespaces visible="yes" title=""/>
-      <classes visible="yes" title=""/>
+      <classes visible="yes" title="Has Models"/>
       <defines title=""/>
       <typedefs title=""/>
       <enums title=""/>
@@ -153,24 +153,7 @@
       <friends title=""/>
       <membergroups visible="yes"/>
     </memberdecl>
-    <detaileddescription title=""/>
-    <memberdef>
-      <pagedocs/>
-      <inlineclasses title=""/>
-      <defines title=""/>
-      <typedefs title=""/>
-      <enums title=""/>
-      <enumvalues title=""/>
-      <functions title=""/>
-      <variables title=""/>
-      <signals title=""/>
-      <publicslots title=""/>
-      <protectedslots title=""/>
-      <privateslots title=""/>
-      <events title=""/>
-      <properties title=""/>
-      <friends title=""/>
-    </memberdef>
+    <detaileddescription title="Requirements"/>
     <authorsection visible="yes"/>
   </group>
 

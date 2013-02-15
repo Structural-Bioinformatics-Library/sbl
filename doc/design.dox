@@ -1,5 +1,267 @@
-//! \mainpage
-//! \subpage abs-design
-//! \page abs-design ABS-Design
-//!
-//! Here is described the design of the library.
+/**
+
+\page abs-design ABS-design
+
+\brief Here is described the design of the library.
+
+\details
+
+\tableofcontents
+
+\section design-introduction Introduction
+
+\subsection design-definitions Definitions and Notations
+
+\subsubsection design-components Components
+
+A \em component is a minimal self-contained definition of a part of
+the package. It is represented by a <em> physical interface </em>
+(ideally one file .hpp) and a <em> physical definition </em> (ideally
+one file .cpp). Since our code has to be generic, there is no physical
+definition. The name of a component is the name of its physical
+interface. By convention, we write it with minuscule characters except
+for the first letter of the first word, and all words are separated by
+an underscore. For example, LABS::Utils::Basic_statistics.
+
+\subsubsection design-dependencies Dependencies
+
+A \em dependency of a component C is a component C' that should be
+included in the component C for C to be self-contained. We distinguish
+two kind of dependencies: the \em internal dependencies refer to
+components defined in the same package than C, and the \em external
+dependencies refer to components defined in other packages than
+C. Assuming that dependencies are acyclic, a component C has a <em>
+dependency level </em> representing the depth of internal dependence
+of C. It is computed as follows: if there is no internal dependency,
+it is 0; otherwise, it is one plus the highest dependency level of its
+internal dependencies.
+
+\subsubsection design-concepts Concepts and models
+
+Classes declared in the physical interface have an abstract
+representation called the \em concept and a physical representation
+called the \em model. While the concept describes the definition of
+the class, the model describes its implementation.\n
+
+Note that the notions of concept and model apply both to algorithms
+and template parameters of classes.  At this stage, we do not use any
+mechanism to enforce the fact that a model complies with a concept.
+(One option would be to use the The Boost Concept Check Library
+(BCCL), see <a
+href="http://www.boost.org/doc/libs/1_52_0/libs/concept_check/concept_check.htm">documentation</a>. Another
+option is to wait for compilers to provide this functionality.)\n
+
+By convention, the name of a concept is written with only the initials
+in capital and all words attached; the name of a model of a concept is
+written with minuscule characters except for the first letter of the
+first word, and all words are separated by an underscore. For example,
+\ref partner-traits is a concept, while Ig_partner_traits is a model.
+
+\subsubsection design-templates Templates
+
+Since each component in the package is designed so as to be generic,
+we use the template paradigm for coding the components. Each template
+class (or method) has <em> template parameters </em>, that are
+concepts used in the template class (or method). We distinguish three
+types of template parameters:
+
+\li the \em self-induced parameter: only for template methods, the
+  model of such a template parameter is induced by the arguments of
+  the template method. For example, \b InputIterator is a concept for
+  an iterator over a container that is an input of a template method.
+
+\li the \em internal parameter: there is a model of such a template
+  parameter defined in the component or in a package included in the
+  component of this class. A default model is always provided. For
+  example \b SequenceContainer is a concept for a container that will
+  be used for storing the data in a template class, and the model \b
+  std::vector from the STL may be used as the default model.
+
+\li the \em external parameter: there is no model of such a template
+  parameter defined in the component nor in a package included in the
+  component of this class. In our package, an external parameter
+  represents the concept for a structural biological traits class or
+  data structure. Contrarily to the internal parameters, the external
+  parameters has no default model since we cannot privilege a
+  biological system to another. Models for these concepts are provided
+  out of this package (see section \ref design-abs-models), and are
+  not included in the component. An example of such a concept is \ref
+  partner-traits, that defines tags for labeling atoms part of the
+  same macro-molecule.\n
+
+By convention, the name of a template class follows the same semantic
+than the name of a model, but with a supplemental T_ at the beginning
+of the name. For example, LABS::GT::T_Triangulation_toolbox is a template class.
+
+\subsubsection design-internal Internal Conventions
+
+We use the following conventions:
+
+\li <em> include guards </em>: each file included in a component are
+  surrounded by a \b ifndef, \b endif directive, where the name of the
+  macro is the name of the file with capitals, and all characters that
+  are not alpha-numerical are replace by an underscore. The role of
+  includes guards are double: not including twice a header file, and
+  saving compilation time.
+
+\li <em> list of classes </em>: after the \b include directives, the
+  list of all classes and structures defined in the component are
+  listed.  This allows to have a quick overview of the elements of the
+  component, and to use independently all the elements defined in the
+  component.
+
+\li <em> attribute names </em>: the name of all the non-static
+  attributes are prefixed by m_; the name of all the static attributes
+  that are not constant are prefixed by s_; the name of all the
+  const-static attributes are written with capitals.
+
+\li <em> declaration before definition </em>: all the methods of a
+  class are defined at the end of the file, after a section called
+  implementation. This allows to have a light version of the class for
+  a quick overview of the features that the class provides.
+
+\li <em> doxygen documentation </em>: we use doxygen for documenting
+  the code. Except the internal remarks, all the documentation should
+  be before the implementation section.
+
+\subsection design-abs-structure Structure of the ABS packages
+
+It is made of three directories:
+
+\li \ref LABS "ABS-core": it corresponds to the generic code of the library. It
+  should contain only header files. The overall hierarchy follows the
+  one of CGAL. See section \ref design-abs-core.
+
+\li \ref abs-models "ABS-models": it corresponds to data structures and traits classes
+  defining biological models. See section \ref design-abs-models.
+
+\li \ref abs-applications "ABS-applications": it corresponds to the
+  main applications of the ABS software suite. In particular, it
+  contains C++ applications, plugins and documentation for each
+  application. See section \ref design-abs-applications.\n
+
+The hierarchy is shown in the following figure:
+
+\image html "abs-suite-software-overview.jpg" 
+
+There are also cmake files and a doxygen file allowing to construct
+and document the whole project.
+
+\section design-abs-core ABS-core
+
+\subsection design-abs-core-overview Overview
+
+\subsubsection design-abs-core-directories Directories
+
+The ABS-core directory contains two directories:
+
+\li \b include. It contains it self one directory LABS, containing it
+  self five subdirectories: LABS::Utils, containing all headers for
+  system tools, such as the timer tree; LABS::CADS, containing all
+  headers related to the combinatorial aspect of the library;
+  LABS::GT, containing all headers related to the geometrical and
+  topological aspect of the library; LABS::CSB, containing all headers
+  related to generic algorithms totally embedded in the structural
+  biology context; LABS::VisualCSB, containing all headers related to
+  the visual framework. In the include directory, each subdirectory is
+  accompagned by a header file with the same name including all the
+  files directly included in the subdirectory: such a header is called
+  an \em includer. Note that the goal of an includer is twofold: it
+  guarantees that there is no cyclic dependency within amongst all the
+  files included, and it eases the re-usability, since a single
+  include allows using all these files.
+
+\li \b examples. It has exactly the same hierarchy of directories than
+  the include directory. For each header that is not an includer,
+  there is a .cpp file with the same name defining a simple example
+  for the corresopnding header file. This example is a unitary test of
+  the header file and has to show how work and check the entire
+  logical interface defined in the header file. There are two kind of
+  unitary tests: the <em> black box </em> test that checks the logical
+  interface from the user point of view, and the <em> white box </em>
+  that checks the logical interface from the developer point of
+  view. The examples are black box unitary tests. Note that each
+  directory containing at least one .cpp file contains a
+  CMakeLists.txt file allowing to compile the examples.
+
+\subsubsection design-abs-core-dependencies Dependencies
+
+Some groups of headers have a high dependency between them (meaning
+that the maximal dependency level of the headers is high), but no
+dependency with the other headers (meaning that there is no other
+header that includes one of the above header). For example, there are
+particular data structures and algorithms that are defined for the
+Compoundly Weighted Voronoi Diagram, but they have no use for the
+other components. To handle this high dependency, we group these
+headers in a subdirectory (for example CWVD for the Compoundly
+Weighted Voronoi Diagram). Therefore, for each of the five
+subdirectories of the include directory, all the files but the
+includer file should have a dependency level that does not depend on
+the other files of this subdirectory. Now, if we consider the five
+subdirectories of the include directory as a whole, we obtained the
+following hierarchy:
+
+\li files in LABS::Utils have a dependency level of 0;
+
+\li files in LABS::CADS have a dependency level from 0 to 1;
+
+\li files in LABS::GT have a dependency level from 0 to 2;
+
+\li files in LABS::CSB have a dependency level from 0 to 3.
+
+\li files in LABS::VisualCSB have a dependency level from 0 to 4.
+
+\subsubsection design-abs-core-namespaces Namespaces
+
+This design allows to have independent components in a directory, that
+make a more maintanable and more reliable library. In particular, if a
+component is modified in LABS::CADS, there is no use to check all
+other components of LABS::CADS since there is no dependency. To
+emphasize this hierarchy, we embed all components in at most three
+nested namespaces: the first one is LABS, that is mandatory for all
+components in all subdirectories of the include directory; the second
+one is for each subdirectory of the include directory, namely
+LABS::Utils, LABS::CADS, LABS::GT, LABS::CSB and LABS::VisualCSB;
+finally, the third one is for the grouped headers, allowing to
+separate the different semantics related to different combinatorial,
+geometrical, topological or biological objects. For example, the
+components of CGVOL will be embedded in the LABS::GT::CGVOL namespace
+and the components of CWVD will be embedded in the LABS::GT::CWVD
+namespace. Now, we detail the hierarchy of each subdirectory of the
+include directory by presenting the unpacked headers, and for each
+sub-package, their headers. Each header is followed by its
+dependencies and its dependency level inside the package, or
+sub-package.
+
+\image html "ABS-core-dependencies.jpg" 
+
+\section design-abs-models ABS-models
+
+\section design-abs-applications ABS-applications
+
+\subsection design-abs-aplpications-organization Organization
+
+Each folder in this directory corresponds to a specific application in
+Computational Biology that uses algorithms and data structures
+developed in ABS-core, instantiated with models in ABS-models. Each
+application follows this architecture:
+
+\li \b blind: it contains the main C++ application that manages the
+  application.
+
+\li \b visu: it contains a GUI C++ application using the blind
+  application.
+
+\li \b plugins: it contains some plugins for known
+  applications in Computational Biology, such as VMD or pymol.  
+
+\li \b test-suite: it contains real data for testing the blind
+  application.  
+
+\li \b report: it contains the INRIA technical report associated to
+  this application.  
+
+\li \b web: it contains the website source code from which the
+  application is publicly accessible.
+
+*/
