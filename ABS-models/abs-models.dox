@@ -1,0 +1,33 @@
+/**
+ \anchor abs-models
+ \defgroup concepts Concepts
+*/
+
+/**
+ \ingroup concepts
+ @{
+
+ \defgroup partner-traits PartnerTraits
+
+ \code
+ //Here are the stuff related to the PartnerTraits concept
+ struct PartnerTraits
+ {
+ 
+   //Enumarate all the partners.
+   enum Partner_type;
+ 
+   //Return the number of partners.
+   inline static unsigned get_number_of_partner_types(void);
+ 
+   //Return the parent of the partner, or the partner itself if it has no parent.
+   inline static Partner_type get_parent_of(Partner_type);
+ 
+   //Return a string representing the partner.
+   static std::string to_string(Partner_type);
+ 
+ };
+ \endcode
+
+ @}
+*/
