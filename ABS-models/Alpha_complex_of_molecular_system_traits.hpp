@@ -100,6 +100,7 @@ public:
 
 };//end struct T_Atom_representation_in_triangulation
 
+//! \ingroup alpha-complex-traits
 //! \brief Default traits class for an alpha-complex of molecular system.
 //! \tparam _AtomRep Representation of an atom in a triangulation.
 template <typename _AtomRep>

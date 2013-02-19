@@ -31,3 +31,118 @@
 
  @}
 */
+
+
+
+/**
+ \ingroup concepts
+ @{
+
+ \defgroup esbtl-traits ESBTLTraits
+
+ \code
+ //Here are the stuff related to the ESBTLTraits concept
+ struct ESBTLTraits
+ {
+ 
+  //Kernel from the CGAL library that defines geometric objects such as a 3D point.
+  struct Geometric_kernel;
+
+  //Model of molecular system of a molecular assembly from the ESBTL library.
+  struct Molecular_system;
+
+  //Model of molecular model of a molecular system from the ESBTL library.
+  struct Molecular_model;
+
+  //Model of molecular chain of a molecular model from the ESBTL library.
+  struct Molecular_chain;
+
+  //Model of molecular residue of a molecular chain from the ESBTL library.
+  struct Molecular_residue;
+
+  //Model of molecular atom of a molecular residue from the ESBTL library.
+  struct Molecular_atom;
+
+  //Model of a builder of molecular systems from an input file,
+  //defined in the ESBTL library.
+  struct All_atom_system_builder;
+
+  struct PDB_line_selector;
+
+  struct PDB_line_selector_chain;
+
+  struct PDB_line_format;
+
+  struct PDB_line_reader;
+
+  struct PDB_line_reader_chain;
+
+  struct No_occupancy_policy;
+
+  struct Accept_all_occupancy_policy;
+
+  struct Accept_none_occupancy_policy;
+
+  struct Min_occupancy_policy;
+
+  struct Max_occupancy_policy;
+
+  struct Atom_list_occupancy_policy;
+
+  struct Atom_classifier;
+
+ };
+ \endcode
+
+ @}
+*/
+
+
+
+/**
+ \ingroup concepts
+ @{
+
+ \defgroup alpha-complex-traits AlphaComplexOfMolecularSystemTraits
+
+ \code
+ //Here are the stuff related to the PartnerTraits concept
+ struct AlphaComplexOfMolecularSystemTraits
+ {
+
+   struct Atom_representation_in_alpha_complex;
+
+   struct Alpha_complex;
+ 
+ };
+ \endcode
+
+ @}
+*/
+
+/**
+ \ingroup concepts
+ @{
+
+ \defgroup alpha-complex-interface-traits AlphaComplexOfMolecularInterfaceTraits
+
+ \code
+ //Here are the stuff related to the AlphaComplexOfMolecularInterfaceTraits concept
+ struct AlphaComplexOfMolecularInterfaceTraits
+ {
+
+   struct Partner_traits;
+
+   struct Mediator_traits;
+
+   struct Atom_representation_in_alpha_complex;
+
+   struct Alpha_complex;
+ 
+ };
+ \endcode
+
+ @}
+*/
+
+

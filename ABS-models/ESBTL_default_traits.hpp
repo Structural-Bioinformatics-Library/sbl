@@ -25,6 +25,7 @@
 //List of classes
 template <class GeometricKernel> struct T_ESBTL_default_traits;
 
+//! \ingroup esbtl-traits
 //! \brief Traits class defining the default types related to the ESBTL library.
 template <class _GeometricKernel = CGAL::Exact_predicates_inexact_constructions_kernel>
 struct T_ESBTL_default_traits
