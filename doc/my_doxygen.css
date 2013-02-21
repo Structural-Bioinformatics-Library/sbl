@@ -12,6 +12,18 @@ div {
         counter-reset: sub-sub-section; 
 }
 
+div.example {
+
+	font-weight: bold;
+	background-color: gray;
+        color: skyblue;
+}
+
+div.example:before {
+
+	content: "Example. ";
+}
+
 /* @group Heading Levels */
 
 h1 {

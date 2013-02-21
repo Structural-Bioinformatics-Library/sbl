@@ -1,6 +1,19 @@
 #ifndef _ABS_MODELS_ESBTL_DEFAULT_TRAITS_HPP_
 #define _ABS_MODELS_ESBTL_DEFAULT_TRAITS_HPP_
 
+//Je veux forcer la correspondance entre systemes et types
+
+//SystemTraits va definir les bases pour  Select_by_primitive_type
+
+//En fait c'est l'ordre dans le Generic_line_selector qui va etre
+//determinant... Pour eviter la redondance, on fait un
+//Select_by_primitive_type<System_type> qui templetera le
+//Generic_line_selector
+
+//Interface_classifier supposera que l'ordre des
+//Select_by_primitive_type est le meme que celui definit dans
+//system_traits, d'abord pour les partners, ensuite pour les mediators
+
 //! \file ESBTL_default_traits.hpp
 //!
 //! \brief Model of ESBTLTraits

@@ -7,97 +7,38 @@
  \ingroup concepts
  @{
 
- \defgroup partner-traits PartnerTraits
+ \defgroup partner-traits SystemTraits
 
  \code
- //Here are the stuff related to the PartnerTraits concept
- struct PartnerTraits
+ //Here are the stuff related to the SystemTraits concept
+ struct SystemTraits
  {
  
-   //Enumarate all the partners.
-   enum Partner_type;
+   //Enumerate all the types of systems.
+   enum System_type;
  
-   //Return the number of partners.
-   inline static unsigned get_number_of_partner_types(void);
+   //Return the number of types of systems.
+   inline static unsigned get_number_of_systems_types(void);
  
-   //Return the parent of the partner, or the partner itself if it has no parent.
-   inline static Partner_type get_parent_of(Partner_type);
+   //Return the parent of the system, or the system itself if it has no parent.
+   inline static System_type get_parent_of(System_type);
  
-   //Return a string representing the partner.
-   static std::string to_string(Partner_type);
+   //Return a string representing the system.
+   static std::string to_string(System_type);
+
+   //Functor allowing ESBTL to select an atom as a function of the
+   system type during the parsing of a data file.
+   template <System_type SYSTEM_TYPE> Select_by_primitive_type;
+
+   //Instantiation of the Generic_line_selector of the ESBTL library
+   //for selecting the primitive systems
+   struct Primitive_system_line_selector;
  
  };
  \endcode
 
  @}
 */
-
-
-
-/**
- \ingroup concepts
- @{
-
- \defgroup esbtl-traits ESBTLTraits
-
- \code
- //Here are the stuff related to the ESBTLTraits concept
- struct ESBTLTraits
- {
- 
-  //Kernel from the CGAL library that defines geometric objects such as a 3D point.
-  struct Geometric_kernel;
-
-  //Model of molecular system of a molecular assembly from the ESBTL library.
-  struct Molecular_system;
-
-  //Model of molecular model of a molecular system from the ESBTL library.
-  struct Molecular_model;
-
-  //Model of molecular chain of a molecular model from the ESBTL library.
-  struct Molecular_chain;
-
-  //Model of molecular residue of a molecular chain from the ESBTL library.
-  struct Molecular_residue;
-
-  //Model of molecular atom of a molecular residue from the ESBTL library.
-  struct Molecular_atom;
-
-  //Model of a builder of molecular systems from an input file,
-  //defined in the ESBTL library.
-  struct All_atom_system_builder;
-
-  struct PDB_line_selector;
-
-  struct PDB_line_selector_chain;
-
-  struct PDB_line_format;
-
-  struct PDB_line_reader;
-
-  struct PDB_line_reader_chain;
-
-  struct No_occupancy_policy;
-
-  struct Accept_all_occupancy_policy;
-
-  struct Accept_none_occupancy_policy;
-
-  struct Min_occupancy_policy;
-
-  struct Max_occupancy_policy;
-
-  struct Atom_list_occupancy_policy;
-
-  struct Atom_classifier;
-
- };
- \endcode
-
- @}
-*/
-
-
 
 /**
  \ingroup concepts
@@ -106,11 +47,11 @@
  \defgroup alpha-complex-traits AlphaComplexOfMolecularSystemTraits
 
  \code
- //Here are the stuff related to the PartnerTraits concept
+ //Here are the stuff related to the alpha complex of a molecular system 
  struct AlphaComplexOfMolecularSystemTraits
  {
 
-   struct Atom_representation_in_alpha_complex;
+   struct Molecular_system;
 
    struct Alpha_complex;
  
