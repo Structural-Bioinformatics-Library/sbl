@@ -14,9 +14,8 @@ div {
 
 div.example {
 
-	font-weight: bold;
-	background-color: gray;
-        color: skyblue;
+	font-weight: italic;
+	background-color: silver;
 }
 
 div.example:before {

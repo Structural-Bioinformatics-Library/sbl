@@ -593,7 +593,7 @@ LAYOUT_FILE            = "doc/DoxygenLayout.xml"
 # of the bibliography can be controlled using LATEX_BIB_STYLE. To use this
 # feature you need bibtex and perl available in the search path.
 
-CITE_BIB_FILES         =
+CITE_BIB_FILES         = "ABS-applications/intervor/report/tex/intervor.bib"
 
 #---------------------------------------------------------------------------
 # configuration options related to warning and progress messages
