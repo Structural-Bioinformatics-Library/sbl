@@ -12,6 +12,10 @@ div {
         counter-reset: sub-sub-section; 
 }
 
+body {
+	counter-reset: example;
+}
+
 div.example {
 
 	font-weight: italic;
@@ -19,8 +23,9 @@ div.example {
 }
 
 div.example:before {
-
-	content: "Example. ";
+        counter-increment: example;
+	text-decoration: underline;
+	content: "Example " counter(example) ".";
 }
 
 /* @group Heading Levels */
