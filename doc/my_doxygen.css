@@ -6,38 +6,38 @@ body, table, div, p, dl {
 	line-height: 1.3;
 }
 
+body {
+        counter-reset: remark;
+	counter-reset: example;
+}
+
 div {
         counter-reset: section; 
         counter-reset: sub-section; 
         counter-reset: sub-sub-section; 
 }
 
-body {
-	counter-reset: example;
-	counter-reset: remark;
-}
-
 div.example {
-
+        counter-increment: example;
 	font-weight: italic;
 	background-color: silver;
 }
 
 div.example:before {
-        counter-increment: example;
+	font-weight: bold;
 	text-decoration: underline;
 	content: "Example " counter(example) ".";
 }
 
 
 div.remark {
-
+        counter-increment: remark;
 	font-weight: italic;
 	background-color: silver;
 }
 
 div.remark:before {
-        counter-increment: remark;
+	font-weight: bold;
 	text-decoration: underline;
 	content: "Remark " counter(remark) ".";
 }
