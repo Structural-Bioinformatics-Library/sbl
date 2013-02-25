@@ -1,7 +1,7 @@
 doc:
 
-	doxygen Doxyfile;
+	doxygen MyDoxyfile;
 
 forms:
 
-	rm -rf doc/html/form_*.png;  doxygen Doxyfile;
+	rm -rf doc/html/form_*.png;  doxygen MyDoxyfile;

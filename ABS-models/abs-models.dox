@@ -7,33 +7,28 @@
  \ingroup concepts
  @{
 
- \defgroup partner-traits SystemTraits
+ \defgroup system-label-traits SystemLabelTraits
 
  \code
- //Here are the stuff related to the SystemTraits concept
- struct SystemTraits
+ //The SystemLabelTraits concept defines all the features related to
+ //partners' or mediators' labels
+ struct SystemLabelTraits
  {
  
-   //Enumerate all the types of systems.
-   enum System_type;
+   //Enumerate all the systems' labels of a kind (partners or mediators).
+   enum System_label;
  
-   //Return the number of types of systems.
-   inline static unsigned get_number_of_systems_types(void);
+   //Return the number of systems' labels of a kind (partners or
+   //mediators).
+   inline static unsigned get_number_of_systems_labels(void);
  
-   //Return the parent of the system, or the system itself if it has no parent.
-   inline static System_type get_parent_of(System_type);
+   //Return the parent of the input label, or the label itself if it
+   //has no parent.  
+   inline static System_label get_parent_of(System_label label);
  
-   //Return a string representing the system.
-   static std::string to_string(System_type);
+   //Return a string representing the label.
+   static std::string to_string(System_label label);
 
-   //Functor allowing ESBTL to select an atom as a function of the
-   system type during the parsing of a data file.
-   template <System_type SYSTEM_TYPE> Select_by_primitive_type;
-
-   //Instantiation of the Generic_line_selector of the ESBTL library
-   //for selecting the primitive systems
-   struct Primitive_system_line_selector;
- 
  };
  \endcode
 
@@ -44,17 +39,19 @@
  \ingroup concepts
  @{
 
- \defgroup alpha-complex-traits AlphaComplexOfMolecularSystemTraits
+ \defgroup alpha-complex-of-molecular-complex-traits AlphaComplexOfMolecularComplexTraits
 
  \code
- //Here are the stuff related to the alpha complex of a molecular system 
- struct AlphaComplexOfMolecularSystemTraits
+ //The AlphaComplexOfMolecularComplexTraits concept defines all the
+ //features related to the alpha-complex for molecular complexes.
  {
 
+   //Data structure for a system (from the ESBTL library).
    struct Molecular_system;
 
-   struct Alpha_complex;
- 
+   //Data structure for an alpha-complex (from the CGAL library).
+   struct Alpha_complex; 
+
  };
  \endcode
 
@@ -65,20 +62,24 @@
  \ingroup concepts
  @{
 
- \defgroup alpha-complex-interface-traits AlphaComplexOfMolecularInterfaceTraits
+ \defgroup alpha-complex-of-molecular-interface-traits AlphaComplexOfMolecularInterfaceTraits
 
  \code
- //Here are the stuff related to the AlphaComplexOfMolecularInterfaceTraits concept
- struct AlphaComplexOfMolecularInterfaceTraits
+ //The AlphaComplexOfMolecularInterfaceTraits concept defines all the
+ //features related to the alpha-complex for molecular interfaces.
  {
 
-   struct Partner_traits;
+   //Data structure for a system (from the ESBTL library).
+   struct Molecular_system;
 
-   struct Mediator_traits;
+   //Data structure for an alpha-complex (from the CGAL library).
+   struct Alpha_complex; 
 
-   struct Atom_representation_in_alpha_complex;
+   //Traits class defining the labels for the partners.
+   struct Partner_label_traits;
 
-   struct Alpha_complex;
+   //Traits class defining the labels for the mediators.
+   struct Mediator_label_traits;
  
  };
  \endcode
