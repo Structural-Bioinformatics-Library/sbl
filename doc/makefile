@@ -4,4 +4,7 @@ doc:
 
 forms:
 
-	rm -rf doc/html/form_*.png;  doxygen MyDoxyfile;
+	rm -rf html/form_*.png;  doxygen MyDoxyfile;
+
+clean: 
+	rm -rf html latex;
