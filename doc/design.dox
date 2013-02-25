@@ -54,7 +54,7 @@ By convention, the name of a concept is written with only the initials
 in capital and all words attached; the name of a model of a concept is
 written with minuscule characters except for the first letter of the
 first word, and all words are separated by an underscore. For example,
-\ref partner-traits is a concept, while Ig_partner_traits is a model.
+\ref system-label-traits is a concept, while IG_label_traits is a model.
 
 \subsubsection design-templates Templates
 
@@ -85,7 +85,7 @@ types of template parameters:
   biological system to another. Models for these concepts are provided
   out of this package (see section \ref design-abs-models), and are
   not included in the component. An example of such a concept is \ref
-  partner-traits, that defines tags for labeling atoms part of the
+  system-label-traits, that defines tags for labeling atoms part of the
   same macro-molecule.\n
 
 By convention, the name of a template class follows the same semantic
