@@ -55,6 +55,7 @@
 #include "Water_label_traits.hpp"
 #endif
 
+//! \ingroup alpha-complex-of-molecular-complex-traits
 //! \ingroup alpha-complex-of-molecular-interface-traits
 //! \brief Model of a traits class defining the alpha-complex and labels for a hierarchical interface betwen an immunoglobulin (IG) and an antigen (Ag) mediated by water molecules.
 struct Alpha_complex_of_IGAgW_interface_traits

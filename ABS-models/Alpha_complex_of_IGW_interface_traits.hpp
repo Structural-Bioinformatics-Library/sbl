@@ -55,12 +55,11 @@
 #include "Water_label_traits.hpp"
 #endif
 
+//! \ingroup alpha-complex-of-molecular-complex-traits
 //! \ingroup alpha-complex-of-molecular-interface-traits
 //! \brief Model of a traits class defining the alpha-complex and labels for a hierarchical interface inside an immunoglobulin (IG) mediated by water molecules.
 struct Alpha_complex_of_IGW_interface_traits
 {
-
-private:
  
   //! \brief Geometric Kernel with inexact constructions used for defining an atom and the alpha-complex.
   typedef CGAL::Exact_predicates_inexact_constructions_kernel Geometric_kernel;

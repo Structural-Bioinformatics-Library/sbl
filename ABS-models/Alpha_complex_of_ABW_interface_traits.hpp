@@ -55,6 +55,7 @@
 #include "Water_label_traits.hpp"
 #endif
 
+//! \ingroup alpha-complex-of-molecular-complex-traits
 //! \ingroup alpha-complex-of-molecular-interface-traits
 //! \brief Model of a traits class defining the alpha-complex and labels for a simple ABW interface.
 struct Alpha_complex_of_ABW_interface_traits

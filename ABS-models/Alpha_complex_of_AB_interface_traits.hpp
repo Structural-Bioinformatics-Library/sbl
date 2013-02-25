@@ -55,6 +55,7 @@
 #include "No_label_traits.hpp"
 #endif
 
+//! \ingroup alpha-complex-of-molecular-complex-traits
 //! \ingroup alpha-complex-of-molecular-interface-traits
 //! \brief Model of a traits class defining the alpha-complex and labels for a simple AB interface.
 struct Alpha_complex_of_AB_interface_traits
