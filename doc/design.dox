@@ -141,7 +141,7 @@ It is made of three directories:
 
 The hierarchy is shown in the following figure:
 
-\image html "abs-suite-software-overview.jpg" 
+\image html "abs-suite-software-overview.pdf.jpg" 
 
 There are also cmake files and a doxygen file allowing to construct
 and document the whole project.
@@ -232,7 +232,7 @@ sub-package, their headers. Each header is followed by its
 dependencies and its dependency level inside the package, or
 sub-package.
 
-\image html "ABS-core-dependencies.jpg" 
+\image html "ABS-core-dependencies.pdf.jpg" 
 
 \section design-abs-models ABS-models
 

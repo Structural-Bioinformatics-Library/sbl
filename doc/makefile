@@ -1,5 +1,4 @@
 doc:
-
 	doxygen MyDoxyfile;
 
 forms:
@@ -8,3 +7,6 @@ forms:
 
 clean: 
 	rm -rf html latex;
+
+jpg:
+	echo 'rm -rf FIG/*jpg; for x in FIG/*pdf; convert -antialias $$x $$x.jpg;'
