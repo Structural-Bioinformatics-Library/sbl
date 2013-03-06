@@ -60,6 +60,12 @@
 //! \brief Model of a traits class defining the alpha-complex and labels for a simple ABW interface.
 struct Alpha_complex_of_ABW_interface_traits
 {
+
+   //! \brief Traits class defining the labels for the partners.
+  typedef AB_label_traits                                     Partner_label_traits;
+
+   //! \brief Traits class defining the labels for the mediators.
+  typedef Water_label_traits                                  Mediator_label_traits;
  
   //! \brief Geometric Kernel with inexact constructions used for defining an atom and the alpha-complex.
   typedef CGAL::Exact_predicates_inexact_constructions_kernel Geometric_kernel;
@@ -74,6 +80,23 @@ struct Alpha_complex_of_ABW_interface_traits
   //! \brief Representation of an atom in the molecular system.
   typedef Molecular_system::Molecular_atom                    Molecular_atom;
 
+  union System_label
+  {
+    Partner_label_traits::System_label partner;
+    Mediator_label_traits::System_label mediator;
+  };
+
+  struct Atom_representation
+  {
+    Molecular_atom atom;
+
+    System_label   label;
+
+    bool           is_partner;
+
+    bool           is_mediator;
+  };
+
   //! \brief Traits class for the regular triangulation in 3D.
   typedef CGAL::Regular_triangulation_euclidean_traits_3
   <Geometric_kernel>                                          Triangulation_traits;
@@ -84,7 +107,7 @@ struct Alpha_complex_of_ABW_interface_traits
 
   //! \brief Base class for the representation of a vertex with an attached atom.
   typedef CGAL::Triangulation_vertex_base_with_info_3
-  <Molecular_atom, Triangulation_traits, Vertex_base>         Vertex_base_with_atom;
+  <Atom_representation, Triangulation_traits, Vertex_base>    Vertex_base_with_atom;
 
   //! \brief Base class for the representation of a cell in the alpha-complex.
   typedef CGAL::Fixed_alpha_shape_cell_base_3
@@ -100,12 +123,6 @@ struct Alpha_complex_of_ABW_interface_traits
 
    //! \brief Data structure for an alpha-complex (from the CGAL library).
   typedef CGAL::Fixed_alpha_shape_3<Regular_triangulation>    Alpha_complex;
-
-   //! \brief Traits class defining the labels for the partners.
-  typedef AB_label_traits                                     Partner_label_traits;
-
-   //! \brief Traits class defining the labels for the mediators.
-  typedef Water_label_traits                                  Mediator_label_traits;
 
 };
 
