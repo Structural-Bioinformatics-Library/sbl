@@ -12,6 +12,11 @@
 #include <string>
 #endif
 
+#ifndef _STL_MAP_
+#define _STL_MAP_
+#include <map>
+#endif
+
 #ifndef _STL_ASSERT_H_
 #define _STL_ASSERT_H_
 #include <assert.h>
@@ -53,7 +58,52 @@ struct Water_label_traits
       default     :assert(false);
       }
   }
+
+
+  //! \brief Predicate checking that an atom has to be assigned to one of the primitive labels.
+  struct Select_by_primitive_label
+  {
+
+  private:
+
+    static std::map<int, System_label>    s_system_indices;
+
+  public:
+
+    template <class Atom>
+    bool operator()(const Atom& atom)const
+    {
+      if(atom.first.get_element(atom.second).compare("H") == 0)
+	return false;
+      return atom.first.get_residue_name(atom.second).find("HOH") != std::string::npos;
+    }
+
+    static bool has_system_index(int index)
+    {
+      return 
+	Select_by_primitive_label::s_system_indices.find(index) !=
+	Select_by_primitive_label::s_system_indices.end();
+    }
+
+    static System_label get_system_label(int index)
+    {
+      assert(Select_by_primitive_label::has_system_index(index));
+      return Select_by_primitive_label::s_system_indices.find(index)->second;
+    }
+
+    static void add_system_index(int index, System_label label)
+    {
+      assert(!Select_by_primitive_label::has_system_index(index));
+      Select_by_primitive_label::s_system_indices.insert(std::make_pair(index, label));
+    }
+
+  };
   
 };
+
+std::map<int, Water_label_traits::System_label>
+Water_label_traits::Select_by_primitive_label::
+s_system_indices;
+
 
 #endif

@@ -50,6 +50,35 @@ struct No_label_traits
       default     :assert(false);
       }
   }
+
+  //! \brief Predicate checking that an atom has to be assigned to one of the primitive labels.
+  template <System_label PRIMITIVE_LABEL>
+  struct Select_by_primitive_label
+  {
+
+  public:
+
+    template <class Atom>
+    bool operator()(const Atom& atom)const
+    {
+      return false;
+    }
+
+    static System_label get_system_label(int index)
+    {
+      return (System_label)0;
+    }
+
+    static int get_system_index(System_label label)
+    {
+      return -1;
+    }
+
+    static void set_system_index(System_label label, int index)
+    {
+    }
+
+  };
   
 };
 
