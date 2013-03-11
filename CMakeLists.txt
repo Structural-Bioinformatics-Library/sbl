@@ -21,6 +21,8 @@ if ( CGAL_FOUND )
   		 ABS-core/examples/CSB/System_label_forest.cpp)
   add_executable(Molecular_interface_classifier 
   		 ABS-core/examples/CSB/Molecular_interface_classifier.cpp)
+  add_executable(Molecular_interface_explorer 
+  		 ABS-core/examples/CSB/Molecular_interface_explorer.cpp)
 
 
 else()
