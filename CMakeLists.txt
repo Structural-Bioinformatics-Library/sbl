@@ -23,6 +23,8 @@ if ( CGAL_FOUND )
   		 ABS-core/examples/CSB/Molecular_interface_classifier.cpp)
   add_executable(Molecular_interface_explorer 
   		 ABS-core/examples/CSB/Molecular_interface_explorer.cpp)
+  add_executable(Molecular_interface_data_structures
+  		 ABS-core/examples/CSB/Molecular_interface_data_structures.cpp)
 
 
 else()
