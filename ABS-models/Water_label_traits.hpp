@@ -24,6 +24,7 @@
 
 //! \ingroup system-label-traits
 //! \brief Traits class defining mediators' labels for water.
+template <class _Dummy = void>
 struct Water_label_traits
 {
 
@@ -101,9 +102,9 @@ struct Water_label_traits
   
 };
 
-std::map<int, Water_label_traits::System_label>
-Water_label_traits::Select_by_primitive_label::
+template <class Dummy>
+std::map<int, typename Water_label_traits<Dummy>::System_label>
+Water_label_traits<Dummy>::Select_by_primitive_label::
 s_system_indices;
-
 
 #endif

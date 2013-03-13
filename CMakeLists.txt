@@ -26,6 +26,15 @@ if ( CGAL_FOUND )
   add_executable(Molecular_interface_data_structures
   		 ABS-core/examples/CSB/Molecular_interface_data_structures.cpp)
 
+  
+  target_link_libraries(Molecular_interface_data_structures boost_serialization)
+  
+  
+  
+  add_executable(intervor.exe ABS-applications/intervor/blind/Application_manager.cpp ABS-applications/intervor/blind/intervor.cpp)
+
+  target_link_libraries(intervor.exe boost_program_options boost_serialization)
+  
 
 else()
     message(STATUS "This program requires the CGAL library, and will not be compiled.")

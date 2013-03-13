@@ -29,6 +29,7 @@
 
 //! \ingroup system-label-traits
 //! \brief Traits class defining partners' labels for binary molecular complexes A and B.
+template <class _Dummy = void>
 struct AB_label_traits
 {
 
@@ -119,8 +120,9 @@ struct AB_label_traits
   
 };
 
-std::map<int, AB_label_traits::System_label>
-AB_label_traits::Select_by_primitive_label::
+template <class Dummy>
+std::map<int, typename AB_label_traits<Dummy>::System_label>
+AB_label_traits<Dummy>::Select_by_primitive_label::
 s_system_indices;
 
 #endif

@@ -29,6 +29,7 @@
 
 //! \ingroup system-label-traits
 //! \brief Traits class defining  hierarchical partners' labels for immunoglobulin (IG).
+template <class _Dummy = void>
 struct IG_label_traits
 {
 
@@ -135,9 +136,9 @@ struct IG_label_traits
   
 };
 
-std::map<int, IG_label_traits::System_label>
-IG_label_traits::Select_by_primitive_label::
+template <class Dummy>
+std::map<int, typename IG_label_traits<Dummy>::System_label>
+IG_label_traits<Dummy>::Select_by_primitive_label::
 s_system_indices;
-
 
 #endif
