@@ -16,6 +16,7 @@ if ( CGAL_FOUND )
 
   include_directories (ABS-core/include ./)
   include_directories (ABS-models ./)
+  
 
   add_executable(System_label_forest 
   		 ABS-core/examples/CSB/System_label_forest.cpp)
@@ -30,7 +31,7 @@ if ( CGAL_FOUND )
   target_link_libraries(Molecular_interface_data_structures boost_serialization)
   
   
-  
+    
   add_executable(intervor.exe ABS-applications/intervor/blind/Application_manager.cpp ABS-applications/intervor/blind/intervor.cpp)
 
   target_link_libraries(intervor.exe boost_program_options boost_serialization)
