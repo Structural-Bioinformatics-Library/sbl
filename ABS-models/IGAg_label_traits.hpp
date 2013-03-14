@@ -33,7 +33,7 @@ template <class _Dummy = void>
 struct IGAg_label_traits
 {
 
-  //! \brief Enumerate all the systems' labels of a kind (partners or mediators).
+  //! \brief Enumerate the hierarchical labels in a IG-Ag complex.
   enum System_label
     {
       IG_TYPE = 0,
@@ -46,13 +46,13 @@ struct IGAg_label_traits
       L2_TYPE
     };
 
-  //! \brief Return the number of systems' labels of a kind (partners or mediators).
+  //! \brief Count the number of labels, that is always 8.
   inline static unsigned get_number_of_systems_labels(void)
   {
     return 8;
   }
 
-  //! \brief Return the parent of the input label, or the label itself if it has no parent.  
+  //! \brief IG and Ag are the roots of the hierarchy, and H1, L1, H2, L2 and Ag are the leaves of the hierarchy. 
   inline static System_label get_parent_of(System_label label)
   {
     switch(label)
@@ -86,17 +86,21 @@ struct IGAg_label_traits
       }
   }
 
+  //! \brief Predicate selecting input atoms if they are in the specified molecular chains.
   struct Select_by_primitive_label
   {
 
   private:
 
+    //! \brief ESBTL predicate selecting input atoms if they are in the specified molecular chains.
     ESBTL::Select_by_chainids  m_selector;
 
+    //! \brief Map for indices of molecular systems to their corresponding primitive labels.
     static std::map<int, System_label>    s_system_indices;
 
   public:
 
+    //! \brief The predicate is initialized with a set of molecular chains represented by their name in the string partners.
     Select_by_primitive_label(const std::string& partners)
       : m_selector(partners)
     {
@@ -104,6 +108,7 @@ struct IGAg_label_traits
 
   public:
 
+    //! \brief The predicate itself: note that hetero-atoms and hydrogen are automatically discarded.
     template <class Atom>
     bool operator()(const Atom& atom)const
     {
@@ -114,6 +119,7 @@ struct IGAg_label_traits
       return this->m_selector(atom);
     }
 
+    //! \brief Check that a given system index is associated to a primitive label.
     static bool has_system_index(int index)
     {
       return 
@@ -121,12 +127,16 @@ struct IGAg_label_traits
 	Select_by_primitive_label::s_system_indices.end();
     }
 
+    //! \brief Access to the primitive label associated to a system index.
+    //! \pre The system index is associated to a primitive label.
     static System_label get_system_label(int index)
     {
       assert(Select_by_primitive_label::has_system_index(index));
       return Select_by_primitive_label::s_system_indices.find(index)->second;
     }
 
+    //! \brief Associate a system index to a primitive label.
+    //! \pre The system index is not yet associated to a primitive label.
     static void add_system_index(int index, System_label label)
     {
       assert(!Select_by_primitive_label::has_system_index(index));

@@ -28,19 +28,19 @@ template <class _Dummy = void>
 struct Water_label_traits
 {
 
-  //! \brief Enumerate all the systems' labels of a kind (partners or mediators).
+  //! \brief Enumerate one label for the water.
   enum System_label
     {
       W_TYPE = 0
     };
 
-  //! \brief Return the number of systems' labels of a kind (partners or mediators).
+  //! \brief Count the number of labels, that is always 1.
   inline static unsigned get_number_of_systems_labels(void)
   {
     return 1;
   }
 
-  //! \brief Return the parent of the input label, or the label itself if it has no parent.  
+  //! \brief Since there is only one label, return the label itself.  
   inline static System_label get_parent_of(System_label label)
   {
     switch(label)
@@ -61,16 +61,18 @@ struct Water_label_traits
   }
 
 
-  //! \brief Predicate checking that an atom has to be assigned to one of the primitive labels.
+  //! \brief Predicate selecting input atoms if they are in the specified molecular chains.
   struct Select_by_primitive_label
   {
 
   private:
 
+    //! \brief Map for indices of molecular systems to their corresponding primitive labels.
     static std::map<int, System_label>    s_system_indices;
 
   public:
 
+    //! \brief The predicate itself: note that it uses the residue name of the atom for checking if it is water (hydrogens are discarded). 
     template <class Atom>
     bool operator()(const Atom& atom)const
     {
@@ -79,6 +81,7 @@ struct Water_label_traits
       return atom.first.get_residue_name(atom.second).find("HOH") != std::string::npos;
     }
 
+    //! \brief Check that a given system index is associated to a primitive label.
     static bool has_system_index(int index)
     {
       return 
@@ -86,12 +89,16 @@ struct Water_label_traits
 	Select_by_primitive_label::s_system_indices.end();
     }
 
+    //! \brief Access to the primitive label associated to a system index.
+    //! \pre The system index is associated to a primitive label.
     static System_label get_system_label(int index)
     {
       assert(Select_by_primitive_label::has_system_index(index));
       return Select_by_primitive_label::s_system_indices.find(index)->second;
     }
 
+    //! \brief Associate a system index to a primitive label.
+    //! \pre The system index is not yet associated to a primitive label.
     static void add_system_index(int index, System_label label)
     {
       assert(!Select_by_primitive_label::has_system_index(index));
