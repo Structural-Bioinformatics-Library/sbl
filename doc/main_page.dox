@@ -13,4 +13,8 @@ Here is a link to all the sections:
 
 \li \subpage abs-design
 
+\todo I have to remove the namespace LABS, and to put namespaces for
+packages. Then in ABS CORE, each package will be described in its own
+namespace...
+
 */
