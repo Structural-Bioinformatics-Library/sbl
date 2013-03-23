@@ -20,7 +20,7 @@ one file .cpp). Since our code has to be generic, there is no physical
 definition. The name of a component is the name of its physical
 interface. By convention, we write it with minuscule characters except
 for the first letter of the first word, and all words are separated by
-an underscore. For example, LABS::Utils::Basic_statistics.
+an underscore. For example, Utils::Basic_statistics.
 
 \subsubsection design-dependencies Dependencies
 
@@ -90,7 +90,7 @@ types of template parameters:
 
 By convention, the name of a template class follows the same semantic
 than the name of a model, but with a supplemental T_ at the beginning
-of the name. For example, LABS::GT::T_Triangulation_toolbox is a template class.
+of the name. For example, GT::T_Triangulation_toolbox is a template class.
 
 \subsubsection design-internal Internal Conventions
 
@@ -127,7 +127,7 @@ We use the following conventions:
 
 It is made of three directories:
 
-\li \ref LABS "ABS-core": it corresponds to the generic code of the library. It
+\li ABS-core: it corresponds to the generic code of the library. It
   should contain only header files. The overall hierarchy follows the
   one of CGAL. See section \ref design-abs-core.
 
@@ -154,21 +154,21 @@ and document the whole project.
 
 The ABS-core directory contains two directories:
 
-\li \b include. It contains it self one directory LABS, containing it
-  self five subdirectories: LABS::Utils, containing all headers for
-  system tools, such as the timer tree; LABS::CADS, containing all
-  headers related to the combinatorial aspect of the library;
-  LABS::GT, containing all headers related to the geometrical and
-  topological aspect of the library; LABS::CSB, containing all headers
-  related to generic algorithms totally embedded in the structural
-  biology context; LABS::VisualCSB, containing all headers related to
-  the visual framework. In the include directory, each subdirectory is
-  accompagned by a header file with the same name including all the
-  files directly included in the subdirectory: such a header is called
-  an \em includer. Note that the goal of an includer is twofold: it
-  guarantees that there is no cyclic dependency within amongst all the
-  files included, and it eases the re-usability, since a single
-  include allows using all these files.
+\li \b include. It contains it self five subdirectories: Utils,
+  containing all headers for system tools, such as the timer tree;
+  CADS, containing all headers related to the combinatorial
+  aspect of the library; GT, containing all headers related to
+  the geometrical and topological aspect of the library; CSB,
+  containing all headers related to generic algorithms totally
+  embedded in the structural biology context; VisualCSB,
+  containing all headers related to the visual framework. In the
+  include directory, each subdirectory is accompagned by a header file
+  with the same name including all the files directly included in the
+  subdirectory: such a header is called an \em includer. Note that the
+  goal of an includer is twofold: it guarantees that there is no
+  cyclic dependency within amongst all the files included, and it
+  eases the re-usability, since a single include allows using all
+  these files.
 
 \li \b examples. It has exactly the same hierarchy of directories than
   the include directory. For each header that is not an includer,
@@ -200,37 +200,35 @@ the other files of this subdirectory. Now, if we consider the five
 subdirectories of the include directory as a whole, we obtained the
 following hierarchy:
 
-\li files in LABS::Utils have a dependency level of 0;
+\li files in Utils have a dependency level of 0;
 
-\li files in LABS::CADS have a dependency level from 0 to 1;
+\li files in CADS have a dependency level from 0 to 1;
 
-\li files in LABS::GT have a dependency level from 0 to 2;
+\li files in GT have a dependency level from 0 to 2;
 
-\li files in LABS::CSB have a dependency level from 0 to 3.
+\li files in CSB have a dependency level from 0 to 3.
 
-\li files in LABS::VisualCSB have a dependency level from 0 to 4.
+\li files in VisualCSB have a dependency level from 0 to 4.
 
 \subsubsection design-abs-core-namespaces Namespaces
 
 This design allows to have independent components in a directory, that
 make a more maintanable and more reliable library. In particular, if a
-component is modified in LABS::CADS, there is no use to check all
-other components of LABS::CADS since there is no dependency. To
-emphasize this hierarchy, we embed all components in at most three
-nested namespaces: the first one is LABS, that is mandatory for all
-components in all subdirectories of the include directory; the second
-one is for each subdirectory of the include directory, namely
-LABS::Utils, LABS::CADS, LABS::GT, LABS::CSB and LABS::VisualCSB;
-finally, the third one is for the grouped headers, allowing to
-separate the different semantics related to different combinatorial,
-geometrical, topological or biological objects. For example, the
-components of CGVOL will be embedded in the LABS::GT::CGVOL namespace
-and the components of CWVD will be embedded in the LABS::GT::CWVD
-namespace. Now, we detail the hierarchy of each subdirectory of the
-include directory by presenting the unpacked headers, and for each
-sub-package, their headers. Each header is followed by its
-dependencies and its dependency level inside the package, or
-sub-package.
+component is modified in CADS, there is no use to check all other
+components of CADS since there is no dependency. To emphasize this
+hierarchy, we embed all components in at most three nested namespaces:
+the first one is for each subdirectory of the include directory,
+namely Utils, CADS, GT, CSB and VisualCSB; the second one is for the
+grouped headers, allowing to separate the different semantics related
+to different combinatorial, geometrical, topological or biological
+objects. For example, the components of CGVOL will be embedded in the
+GT::CGVOL namespace and the components of CWVD will be embedded in the
+GT::CWVD namespace. Finally, the third one corresponds to internal
+classes of the different packages. Now, we detail the hierarchy of
+each subdirectory of the include directory by presenting the unpacked
+headers, and for each sub-package, their headers. Each header is
+followed by its dependencies and its dependency level inside the
+package, or sub-package.
 
 \image html "ABS-core-dependencies.pdf.jpg" 
 
