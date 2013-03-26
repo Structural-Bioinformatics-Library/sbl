@@ -12,6 +12,8 @@ a diagram with the 3 layers
    d'expressions booleenne en C++, pour la classification des atomes
    dans Intervor. (e.g: Chain A && (Res ALA || RES SER) )
 
+\todo integrate the Tomato algorithm
+
 */
 
 Timeline: 
