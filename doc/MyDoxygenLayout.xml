@@ -2,16 +2,16 @@
   <!-- Navigation index tabs for HTML output -->
   <navindex>
     <tab type="mainpage" visible="yes" title="Home"/>
-    <tab type="pages" visible="yes" title="ABS-applications" intro="Here is a list of all the applications."/>
-    <tab type="modules" visible="yes" title="ABS-models" intro=" Here is a list of all the models sorted by concepts."/>
-    <tab type="namespaces" visible="yes" title="ABS-core" intro="">
-      <tab type="namespacelist" visible="yes" title="" intro=""/>
+    <tab type="pages" visible="yes" title="ABS-applications" intro="Applications per name"/>
+    <tab type="modules" visible="yes" title="ABS-models" intro="Models per concept"/>
+    <tab type="namespaces" anchor="abs-core" visible="yes" title="ABS-core" intro="ABS Core">
+      <tab type="namespacelist" visible="yes" title="Namespaces" intro="Packages per namespace."/>
       <tab type="namespacemembers" visible="yes" title="" intro=""/>
     </tab>
-    <tab type="classes" visible="yes" title="Reference manual" intro="">
+    <tab type="classes" visible="yes" title="Reference Manual" intro="Reference Manual">
       <tab type="classlist" visible="yes" title=""/>
       <tab type="classindex" visible="$ALPHABETICAL_INDEX" title=""/> 
-      <tab type="hierarchy" visible="no" title="" intro=""/>
+      <tab type="hierarchy" visible="yes" title="" intro=""/>
       <tab type="classmembers" visible="no" title="" intro=""/>
     </tab>
     <tab type="files" visible="yes" title="">
@@ -81,14 +81,14 @@
     <briefdescription visible="yes"/>
     <memberdecl>
       <nestednamespaces visible="yes" title=""/>
-      <classes visible="yes" title=""/>
+      <classes visible="no" title=""/>
       <typedefs title=""/>
       <enums title=""/>
       <functions title=""/>
       <variables title=""/>
       <membergroups visible="yes"/>
     </memberdecl>
-    <detaileddescription title=""/>
+    <detaileddescription title="Packages"/>
     <memberdef>
       <inlineclasses title=""/>
       <typedefs title=""/>

@@ -131,10 +131,10 @@ It is made of three directories:
   should contain only header files. The overall hierarchy follows the
   one of CGAL. See section \ref design-abs-core.
 
-\li \ref abs-models "ABS-models": it corresponds to data structures and traits classes
+\li ABS-models: it corresponds to data structures and traits classes
   defining biological models. See section \ref design-abs-models.
 
-\li \ref abs-applications "ABS-applications": it corresponds to the
+\li ABS-applications: it corresponds to the
   main applications of the ABS software suite. In particular, it
   contains C++ applications, plugins and documentation for each
   application. See section \ref design-abs-applications.\n

@@ -1,14 +1,33 @@
 /**
 \todo put the general todo here
-*/
 
--- Using the CGAL mesher:
+\todo Using the CGAL mesher:
 * nice picture of a meshed molecule for sebastien
-* do we use the meshed as recommended to proect circle arcs etc?
+* do we use the mesher as recommended to protect circle arcs etc?
 
--- Doxygen mini-doc  in abs-soft-commons: split the explanation using 
+\todo git mini-doc  in abs-soft-commons: split the explanation using 
 a diagram with the 3 layers
 
--- Intervor, selecting partners: Chercher ou faire un parser
+\todo Intervor, selecting partners: Chercher ou faire un parser
    d'expressions booleenne en C++, pour la classification des atomes
-   dans Intervor.
+   dans Intervor. (e.g: Chain A && (Res ALA || RES SER) )
+
+*/
+
+Timeline: 
+1) design du design
+
+2) design de HDS
+
+3) finir SGP
+
+3 bis) finir cpack + ctest + dashboard(jenkins) 
+
+4) finir Intervor (ABW + Ig)
+
+5) Vorlume
+
+6) VorPatch ComPatch
+
+7) vmd et pymol plugins
+
