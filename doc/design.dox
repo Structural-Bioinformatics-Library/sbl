@@ -236,7 +236,7 @@ package, or sub-package.
 
 \section design-abs-applications ABS-applications
 
-\subsection design-abs-aplpications-organization Organization
+\subsection design-abs-applications-organization Organization
 
 Each folder in this directory corresponds to a specific application in
 Computational Biology that uses algorithms and data structures
@@ -260,5 +260,70 @@ application follows this architecture:
 
 \li \b web: it contains the website source code from which the
   application is publicly accessible.
+
+\section design-documentation Documentation design
+
+What I want:
+
+The hierarchy of the suite follows that:
+
+-- ABS-models: contains all the biological models
+
+-- ABS-applications: contains all the applications
+
+-- ABS-core: contains all the headers
+
+for ABS-models: 
+
+-- All models of the same concept are grouped in a directory of the
+   name of the concept.
+
+-- This directory contains: a doc directory, and an include directory.
+
+for ABS-applications: 
+
+-- Each application is contained in a folder with the name of the
+   application
+
+-- This folder contains: a doc directory, include directory,
+   applications directory, data directory, plugins directory
+
+for ABS-core: 
+
+-- There are at least three directories GT, CADS and CSB. Each
+   directory groups the packages that are related. For each package,
+   there is a directory with the name of the package.
+
+-- This folder contains: a doc directory, include directory, example
+   directory, test directory and data directory.
+
+The documentation for each part has to contain:
+
+-- for ABS-models: Only definition of the concept and list of the models (using group command)
+
+-- for ABS-applications: Only user's manual about the applications and the plugins (using subpages)
+
+-- for ABS-core: user's manual and reference manual about the headers (using namespaces)
+
+
+CGAL like documentation:
+
+ -- the documentation settings fixed in a directory Documentation
+    (contains also biblio, etc..)
+
+ -- each package Pack with its doc directory containing at least a
+    file Pack.dox providing the user's manual for this package, and
+    also a directory fig with the figures of the documentation.
+
+ -- the reference manual is defined in each header file.
+
+ -- each concept Concept with its doc directory containing at least  a
+    file Concept.dox providing the user's manual for this concept, and
+    also a directory fig with the figures of the documentation.
+
+
+What I need:
+
+-- to write some macros dedicated to each operation: see ALIASES in Doxyfile.
 
 */
