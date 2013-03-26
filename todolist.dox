@@ -1,3 +1,14 @@
 /**
 \todo put the general todo here
 */
+
+-- Using the CGAL mesher:
+* nice picture of a meshed molecule for sebastien
+* do we use the meshed as recommended to proect circle arcs etc?
+
+-- Doxygen mini-doc  in abs-soft-commons: split the explanation using 
+a diagram with the 3 layers
+
+-- Intervor, selecting partners: Chercher ou faire un parser
+   d'expressions booleenne en C++, pour la classification des atomes
+   dans Intervor.
