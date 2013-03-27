@@ -265,45 +265,67 @@ application follows this architecture:
 
 What I want:
 
-The hierarchy of the suite follows that:
-
--- ABS-models: contains all the biological models
-
--- ABS-applications: contains all the applications
-
--- ABS-core: contains all the headers
-
-for ABS-models: 
-
--- All models of the same concept are grouped in a directory of the
-   name of the concept.
-
--- This directory contains: a doc directory, and an include directory.
-
-for ABS-applications: 
-
--- Each application is contained in a folder with the name of the
-   application
-
--- This folder contains: a doc directory, include directory,
-   applications directory, data directory, plugins directory
-
-for ABS-core: 
-
--- There are at least three directories GT, CADS and CSB. Each
-   directory groups the packages that are related. For each package,
-   there is a directory with the name of the package.
-
--- This folder contains: a doc directory, include directory, example
-   directory, test directory and data directory.
+\image html "abs-suite-software-overview-v2.pdf.jpg" 
 
 The documentation for each part has to contain:
 
--- for ABS-models: Only definition of the concept and list of the models (using group command)
+-- for ABS-models: 
+       ** Concept.dox contains overview, the requirements and the list of models.
+       ** Models contain the reference manual related to this model.
 
--- for ABS-applications: Only user's manual about the applications and the plugins (using subpages)
+-- for ABS-applications:
+       ** Application.dox contains overview, user's manual of application and a list of examples of use of the applications.
+       ** sources and headers contains the reference manual.
 
--- for ABS-core: user's manual and reference manual about the headers (using namespaces)
+-- for ABS-core: 
+       ** Package.dox contains overview, user's manual of package and the list of classes of this package.
+       ** headers (.hpp) contains the reference manual
+       ** tests and examples (.cpp) are self-sufficient ???
+
+What I want in the Navigation tree of the doc:
+
+-- ABS Software Suite
+
+-- -- Getting started
+
+-- -- Suite Overview (equivalent to Package overview)
+
+-- -- -- ABS-applications
+
+-- -- -- -- Intervor (here only overview, but reference to the page of Intervor user's manual)
+
+-- -- -- ABS-models
+
+-- -- -- -- SystemLabelTraits (here only overview, but reference to the page of SystemLabelTraits user's manual)
+
+-- -- -- ABS-core
+
+-- -- -- -- CADS
+
+-- -- -- -- -- UnionFind (here only overview, but reference to the page of UnionFind user's manual and to the page listing all the classes of the package)
+
+-- -- Bibliography (equivalent to Acknowledging CGAL in CGAL doxygen doc)
+
+-- -- Reference manual (equivalent to Class list)
+
+-- -- -- CADS
+
+-- -- -- -- T_Union_find_engine
+
+-- -- -- same for CSB and GT
+
+-- -- -- AB_label_traits
+
+I can do one separated doc for each item: Package, Application and
+Concept, allowing to use the different macros independently
+Then, the overview doc is just a link to all these docs
+
+Note: for ABS-models, it is too small to do a separate documentation.
+However, I have to conserve the same principle, How to do ?  Note that
+there is no real reference manual for models since all is described in
+the concept
+
+May be it will be included directly in the main documentation, to see...
 
 
 CGAL like documentation:
@@ -325,5 +347,118 @@ CGAL like documentation:
 What I need:
 
 -- to write some macros dedicated to each operation: see ALIASES in Doxyfile.
+
+-- a name for packages:
+
+--------------------------------------
+PACKAGE NAMES
+--------------------------------------
+
+
+CADS
+
+ ** Union_find
+
+ ** Hasse_diagram
+
+ ** Greedy_max_k_cover
+
+ ** Cell_complex_sheller
+
+ ** Customized_iterators (for Container_of_container_iterator)
+GT
+
+ ** Spherical_kernel_3_toolbox
+
+ ** Triangulation_3_toolbox
+
+ ** Regular_triangulation_3_toolbox
+
+ ** Alpha_complex_3_toolbox
+
+ ** Union_of_balls_boundary_3 (HDS + algo) (note: 3 layers, 0-cells, 0+1-cells and 0+1+2-cells)
+
+ ** Union_of_balls_volume_3
+
+ ** Union_of_balls_medial_axis_3
+
+CSB
+
+ ** Molecular_system_labels_forest
+
+ ** Atomic_complex_1_skeleton_classifier
+    (Interface_atoms_marker
+    Molecular_interface_classifier
+    Atom_in_complex_classifier)
+
+ ** Molecular_interface_data_structures
+
+ ** Molecular_interface_builder
+
+STATS
+
+ ** Statistical_utils
+
+ 
+
+For serialization: each data structure described in DS.hpp requiring a
+serialization gives rise to IO/DS_serializer.hpp
+
+For VMD output: each data structure described in DS.hpp requiring a
+serialization gives rise to IO/DS_vmd_writer.hpp
+
+Models
+
+ ** BoundaryOfUnionOfBalls
+
+ ** MolecularInterface
+
+ ** Geometric Kernel Complements
+
+
+
+
+
+
+
+
+
+
+
+For ABS-models, the macros are:
+
+ALIASES += \initABSConcepts="\defgroup abs-concepts Concepts"
+ALIASES += \defABSConcept{2}="\addtogroup \1 \2 \ingroup abs-concepts"
+ALIASES += \addToABSConcept{1}="\ingroup \1"
+ALIASES += \startABSConceptRequirements="\code"
+ALIASES += \endABSConceptRequirements="\endcode"
+
+For ABS-applications, the macros are:
+
+ALIASES += \defABSApplication{2}="\page \1 \2"
+ALIASES += \sectionAppOverview="\section sec-app-overview Overview"
+ALIASES += \refAppOverview="\ref sec-app-overview"
+ALIASES += \sectionAppWorkflow="\section sec-app-workflow Workflow"
+ALIASES += \refAppWorkflow="\ref sec-app-workflow"
+ALIASES += \sectionAppModels="\section sec-app-models Biophysical Models"
+ALIASES += \refAppModels="\ref sec-app-models"
+ALIASES += \sectionAppDSA="\section sec-app-dsa Data Structures and Algorithms"
+ALIASES += \refAppDSA="\ref sec-app-dsa"
+ALIASES += \sectionAppExamples="\section sec-app-examples Examples"
+ALIASES += \refAppExamples="\ref sec-app-examples"
+ALIASES += \startAppExample="<div class=\"example\">"
+ALIASES += \endAppExample="</div>"
+ALIASES += \startAppRemark="<div class=\"remark\">"
+ALIASES += \endAppRemark="</div>"
+
+For ABS-core, the macros are:
+
+Steps for making all the stuff:
+
+1) Making a package / application / concept independently
+
+2) join them
+
+
 
 */
