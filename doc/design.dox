@@ -1,7 +1,7 @@
 /**
 \page abs-design ABS-design
 
-\brief Here is described the design of the library.
+\brief Here is described the design of the software suite.
 
 \details
 
@@ -10,6 +10,17 @@
 \section design-introduction Introduction
 
 \subsection design-definitions Definitions and Notations
+
+\subsubsection design-packages Packages
+
+A \em package is an ensemble of headers and source files aiming to
+solve a well-defined problem. Even if a package has dependencies from
+another package, it is self-contained (there is no need to include
+supplemental header files of another package for using this
+package). For example, the Union_of_balls_boundary package defines the
+headers for representing the boundary of an union of balls, while the
+Intervor package defines headers and sources for investigating the
+molecular interface of distinct components of a molecular complex.
 
 \subsubsection design-components Components
 
@@ -123,52 +134,81 @@ We use the following conventions:
   the code. Except the internal remarks, all the documentation should
   be before the implementation section.
 
-\subsection design-abs-structure Structure of the ABS packages
+\subsection design-abs-structure Structure of the ABS soft suite
 
-It is made of three directories:
+It is made of five directories:
 
-\li ABS-core: it corresponds to the generic code of the library. It
-  should contain only header files. The overall hierarchy follows the
-  one of CGAL. See section \ref design-abs-core.
+\li ABS-core: it corresponds to the generic packages of the
+  library. The overall hierarchy follows the one of CGAL. See section
+  \ref design-abs-core. Note that classes in ABS-core are all embedded
+  in a namespace corresponding to a group of package: CADS, CSB, GT or
+  STATS
 
 \li ABS-models: it corresponds to data structures and traits classes
   defining biological models. See section \ref design-abs-models.
 
-\li ABS-applications: it corresponds to the
-  main applications of the ABS software suite. In particular, it
-  contains C++ applications, plugins and documentation for each
-  application. See section \ref design-abs-applications.\n
+\li ABS-applications: it corresponds to the main applications of the
+  ABS software suite. In particular, it contains C++ applications and
+  plugins for each application. See section \ref design-abs-applications.
+
+\li Documentation: it contains all the scripts and configuration files
+    used for the doxygen documentation of packages.
+
+\li Scripts: it contains diverse scripts allowing to manage the
+    software suite (e.g. preparing the hierarchy of directories for a new package).
 
 The hierarchy is shown in the following figure:
 
-\image html "abs-suite-software-overview.pdf.jpg" 
+\image html "abs-suite-software-overview-v2.pdf.jpg" 
 
-There are also cmake files and a doxygen file allowing to construct
-and document the whole project.
+\section design-packages Packages
 
-\section design-abs-core ABS-core
+The packages are dispatched in ABS-core, ABS-models and
+ABS-applications, following that they correspond to generic code,
+biophysical concept or application. The design of the packages is the
+same for each directory, but some differences are notable. In the
+following, we list what a package should contain, with a tag
+indicating if we refer to all directories (all), to ABS-core (core) or
+to ABS-applications (applications):
 
-\subsection design-abs-core-overview Overview
+\li include (all): contains the header files
 
-\subsubsection design-abs-core-directories Directories
+\li doc (all): contains the documentation of the package
 
-The ABS-core directory contains two directories:
+\li test (core): contains the black-box tests of the package
 
-\li \b include. It contains it self five subdirectories: Utils,
-  containing all headers for system tools, such as the timer tree;
-  CADS, containing all headers related to the combinatorial
-  aspect of the library; GT, containing all headers related to
-  the geometrical and topological aspect of the library; CSB,
-  containing all headers related to generic algorithms totally
-  embedded in the structural biology context; VisualCSB,
-  containing all headers related to the visual framework. In the
-  include directory, each subdirectory is accompagned by a header file
-  with the same name including all the files directly included in the
-  subdirectory: such a header is called an \em includer. Note that the
-  goal of an includer is twofold: it guarantees that there is no
-  cyclic dependency within amongst all the files included, and it
-  eases the re-usability, since a single include allows using all
-  these files.
+\li examples (core): contains the examples of the package
+
+\li sources (applications): contains the .cpp files for blind and visu applications
+
+\li plugins (applications): contains the plugins for VMD and pymol
+ 
+\li web (applications): contains the .html files for the web page
+
+Note that packages in ABS-models contain only include and doc
+directories.
+
+\subsection design-include Include directory
+
+It contains it self a directory with the name of the directory that
+will contain
+
+It contains all the header files related to the corresponding
+package. 
+
+five subdirectories: Utils, containing all headers
+for system tools, such as the timer tree; CADS, containing all headers
+related to the combinatorial aspect of the library; GT, containing all
+headers related to the geometrical and topological aspect of the
+library; CSB, containing all headers related to generic algorithms
+totally embedded in the structural biology context; VisualCSB,
+containing all headers related to the visual framework. In the include
+directory, each subdirectory is accompagned by a header file with the
+same name including all the files directly included in the
+subdirectory: such a header is called an \em includer. Note that the
+goal of an includer is twofold: it guarantees that there is no cyclic
+dependency within amongst all the files included, and it eases the
+re-usability, since a single include allows using all these files.
 
 \li \b examples. It has exactly the same hierarchy of directories than
   the include directory. For each header that is not an includer,
@@ -384,9 +424,12 @@ GT
 
 CSB
 
+ ** Alpha_complex_of_molecular_complex
+ (contains the classes Atom_representation_default, Atom_representation_at_interface and Regular_triangulation_of_molecular_complex)
+
  ** Molecular_system_labels_forest
 
- ** Atomic_complex_1_skeleton_classifier
+ ** Molecular_complex_1_skeleton_classifier
     (Interface_atoms_marker
     Molecular_interface_classifier
     Atom_in_complex_classifier)
@@ -406,15 +449,6 @@ serialization gives rise to IO/DS_serializer.hpp
 
 For VMD output: each data structure described in DS.hpp requiring a
 serialization gives rise to IO/DS_vmd_writer.hpp
-
-Models
-
- ** BoundaryOfUnionOfBalls
-
- ** MolecularInterface
-
- ** Geometric Kernel Complements
-
 
 
 
