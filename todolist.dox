@@ -16,6 +16,11 @@ a diagram with the 3 layers
 
 \todo Finalize the reversible union-find
 
+\todo Union of balls boundary: actually, the exterior cc of faces are
+the ones with an infinite incident tetrahedron. this is not true:
+example of a cup with a ball inside, the ball inside is exterior but
+not incident to the infinite tetrahedron.
+
 */
 
 Timeline: 
