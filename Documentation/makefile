@@ -9,4 +9,4 @@ clean:
 	rm -rf html;
 
 jpg:
-	echo 'rm -rf FIG/*jpg; for x in FIG/*pdf; convert -antialias $$x $$x.jpg;'
+	echo 'rm -rf fig/*jpg; for x in fig/*pdf; convert -antialias $$x $$x.jpg;'

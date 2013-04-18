@@ -46,6 +46,8 @@ class ABS_package_manager:
             os.system("mkdir %s/include/GT" % package_dir) 
         elif self.package_type in "core-csb":
             os.system("mkdir %s/include/CSB" % package_dir) 
+        elif self.package_type in "core-stats":
+            os.system("mkdir %s/include/STATS" % package_dir) 
         elif self.package_type in "applications":
             os.system("mkdir %s/include/%s" % (package_dir, self.package_name)) 
 
@@ -130,6 +132,8 @@ class ABS_package_manager:
             typeP = "GT"
         elif "core-csb" in self.package_type:
             typeP = "CSB"
+        elif "core-stats" in self.package_type:
+            typeP = "STATS"
         elif "models" in self.package_type:
             typeP = "Models"
         elif "applications" in self.package_type:
@@ -339,7 +343,7 @@ class ABS_package_manager:
 parser = OptionParser()
 parser.add_option("-d", dest="main_directory", type="string", default="..", help="Main directory (default is the parent one)")
 parser.add_option("-P", dest="package_name", type="string", default="all", help="Name of the package (default are all)")
-parser.add_option("-t", dest="package_type", type="string",  help="Type of the package (core-cads, core-gt, core-csb, models, applications)")
+parser.add_option("-t", dest="package_type", type="string",  help="Type of the package (core-cads, core-gt, core-csb, core-stats, models, applications)")
 
 parser.add_option("-m", dest="manage_mode", type="string", default="new", help="Mode of management of packages (new or merge, default is new)")
 
