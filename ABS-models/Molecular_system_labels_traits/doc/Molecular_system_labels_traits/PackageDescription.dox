@@ -1,0 +1,9 @@
+/**
+\startModelsPackage{my-package, My Package Overview}
+Here, you should provide an overview of your package (5 lines maximally).
+\endModelsPackage
+*/
+/**
+\page user-manual-page My Package User Manual
+Here, you should provide the User Manual of your package.
+*/
