@@ -167,7 +167,7 @@ class ABS_package_manager:
 
         main_doc_dir = "%s/Documentation" % self.main_directory
         package_doc_dir  =  "%s/doc/%s" % (self.get_package_directory(self.package_name, self.package_type), self.package_name)
-        os.system("cp %s/ABSDoxygen.css %s/Doxygen.css" % (main_doc_dir, package_doc_dir))
+        os.system("cp %s/Doxygen.css %s/Doxygen.css" % (main_doc_dir, package_doc_dir))
 
 
 #i################################################################################
