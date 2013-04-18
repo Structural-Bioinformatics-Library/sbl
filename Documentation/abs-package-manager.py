@@ -146,7 +146,7 @@ class ABS_package_manager:
         f.write("*/\n")
 
         f.write("/**\n")
-        f.write("\\mainpage My Package User Manual\n")
+        f.write("\\page user-manual-page My Package User Manual\n")
         f.write("Here, you should provide the User Manual of your package.\n")
         f.write("*/\n")
 
