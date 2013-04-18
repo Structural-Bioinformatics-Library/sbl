@@ -1,0 +1,17 @@
+/**
+
+\startApplicationsPackage{my-applications-package, My Applications Package} 
+
+   Here, you should provide an overview of your package (5 lines maximally).
+
+\endCADSPackage
+
+*/
+
+/**
+
+\mainpage My Applications Package
+
+   Here, you should provide the User Manual of your package
+
+*/

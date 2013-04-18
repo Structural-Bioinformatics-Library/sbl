@@ -1,0 +1,17 @@
+/**
+
+\startCADSPackage{my-core-cads-package, My Core CADS Package} 
+
+   Here, you should provide an overview of your package (5 lines maximally).
+
+\endCADSPackage
+
+*/
+
+/**
+
+\mainpage My Core CADS Package
+
+   Here, you should provide the User Manual of your package
+
+*/

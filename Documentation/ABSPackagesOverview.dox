@@ -1,0 +1,18 @@
+/**
+\defgroup abs-core-overview ABS-core Overview
+
+\defgroup abs-models-overview ABS-models Overview
+
+\defgroup abs-applications-overview ABS-applications Overview
+*/
+
+/**
+\addtogroup abs-core-overview
+@{
+\defgroup abs-core-cads-overview CADS Overview
+
+\defgroup abs-core-gt-overview GT Overview
+
+\defgroup abs-core-csb-overview CSB Overview
+@}
+*/
