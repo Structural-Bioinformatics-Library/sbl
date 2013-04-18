@@ -119,7 +119,54 @@ class ABS_package_manager:
 #i################################################################################
 #i################################################################################
 
+    def make_package_description_file(self):
+
+        package_dir = self.get_package_directory(self.package_name, self.package_type)
+        doc_dir = "%s/doc/%s" % (package_dir, self.package_name)
+
+        if "core-cads" in self.package_type:
+            typeP = "CADS"
+        elif "core-gt" in self.package_type:
+            typeP = "GT"
+        elif "core-csb" in self.package_type:
+            typeP = "CSB"
+        elif "models" in self.package_type:
+            typeP = "Models"
+        elif "applications" in self.package_type:
+            typeP = "Applications"
+        else:
+            sys.exit("Error: %s is not a package type !" % self.package_type)
+
+        f = open("%s/PackageDescription.dox" % doc_dir , "w")
+
+        f.write("/**\n")
+        f.write("\\start%sPackage{my-package, My Package Overview}\n" % typeP)
+        f.write("Here, you should provide an overview of your package (5 lines maximally).\n")
+        f.write("\\end%sPackage\n" % typeP)
+        f.write("*/\n")
+
+        f.write("/**\n")
+        f.write("\\mainpage My Package User Manual\n")
+        f.write("Here, you should provide the User Manual of your package.\n")
+        f.write("*/\n")
+
+        f.close()
+#i################################################################################
+
+    def make_doxyfile_file(self):
+
+        main_doc_dir = "%s/Documentation" % self.main_directory
+        package_doc_dir  =  "%s/doc/%s" % (self.get_package_directory(self.package_name, self.package_type), self.package_name)
+        os.system("cp %s/ABSPackageDoxyfile %s/Doxyfile" % (main_doc_dir, package_doc_dir))
+
+
+#i################################################################################
+#i################################################################################
+
     def prepare_documentation(self):
+
+        self.make_package_description_file()
+        self.make_doxyfile_file()
 
         if "core-cads" in self.package_type:
             typeP = "CoreCADS"
@@ -136,7 +183,6 @@ class ABS_package_manager:
 
         main_doc_dir = "%s/Documentation" % self.main_directory
         package_doc_dir  =  "%s/doc/%s" % (self.get_package_directory(self.package_name, self.package_type), self.package_name)
-        os.system("cp %s/ABS%sPackageDescription.dox %s/PackageDescription.dox" % (main_doc_dir, typeP, package_doc_dir))
         os.system("cp %s/ABS%sDoxyfile %s/Doxyfile" % (main_doc_dir, typeP, package_doc_dir))
         os.system("cp %s/ABSDoxygen.css %s/Doxygen.css" % (main_doc_dir, package_doc_dir))
         os.system("cp %s/ABSPackageDoxygenLayout.xml %s/DoxygenLayout.xml" % (main_doc_dir, package_doc_dir))
