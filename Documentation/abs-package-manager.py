@@ -151,6 +151,7 @@ class ABS_package_manager:
         f.write("*/\n")
 
         f.close()
+
 #i################################################################################
 
     def make_doxyfile_file(self):
@@ -161,31 +162,32 @@ class ABS_package_manager:
 
 
 #i################################################################################
+
+    def make_doxygen_style_sheet_file(self):
+
+        main_doc_dir = "%s/Documentation" % self.main_directory
+        package_doc_dir  =  "%s/doc/%s" % (self.get_package_directory(self.package_name, self.package_type), self.package_name)
+        os.system("cp %s/ABSDoxygen.css %s/Doxygen.css" % (main_doc_dir, package_doc_dir))
+
+
+#i################################################################################
+
+    def make_doxygen_layout_file(self):
+
+        main_doc_dir = "%s/Documentation" % self.main_directory
+        package_doc_dir  =  "%s/doc/%s" % (self.get_package_directory(self.package_name, self.package_type), self.package_name)
+        os.system("cp %s/ABSPackageDoxygenLayout.xml %s/DoxygenLayout.xml" % (main_doc_dir, package_doc_dir))
+
+
+#i################################################################################
 #i################################################################################
 
     def prepare_documentation(self):
 
         self.make_package_description_file()
         self.make_doxyfile_file()
-
-        if "core-cads" in self.package_type:
-            typeP = "CoreCADS"
-        elif "core-gt" in self.package_type:
-            typeP = "CoreGT"
-        elif "core-csb" in self.package_type:
-            typeP = "CoreCSB"
-        elif "models" in self.package_type:
-            typeP = "Models"
-        elif "applications" in self.package_type:
-            typeP = "Applications"
-        else:
-            sys.exit("Error: %s is not a package type !" % self.package_type)
-
-        main_doc_dir = "%s/Documentation" % self.main_directory
-        package_doc_dir  =  "%s/doc/%s" % (self.get_package_directory(self.package_name, self.package_type), self.package_name)
-        os.system("cp %s/ABS%sDoxyfile %s/Doxyfile" % (main_doc_dir, typeP, package_doc_dir))
-        os.system("cp %s/ABSDoxygen.css %s/Doxygen.css" % (main_doc_dir, package_doc_dir))
-        os.system("cp %s/ABSPackageDoxygenLayout.xml %s/DoxygenLayout.xml" % (main_doc_dir, package_doc_dir))
+        self.make_doxygen_style_sheet_file()
+        self.make_doxygen_layout_file()
 
 #i################################################################################
 #i################################################################################
