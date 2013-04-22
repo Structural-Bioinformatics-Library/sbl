@@ -1,9 +1,9 @@
 doc:
-	doxygen MainDoxyfile;
+	doxygen Doxyfile;
 
 forms:
 
-	rm -rf html/form_*.png;  doxygen MainDoxyfile;
+	rm -rf html/form_*.png;  doxygen Doxyfile;
 
 clean: 
 	rm -rf html;
