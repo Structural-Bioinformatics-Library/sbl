@@ -193,16 +193,23 @@ TAB_SIZE               = 8
 # will result in a user-defined paragraph with heading "Side Effects:".
 # You can put \n's in the value part of an alias to insert newlines.
 
-ALIASES                = startCADSPackage{2}="\mainpage"
-ALIASES                += endCADSPackage=""
-ALIASES                += startGTPackage{2}="\mainpage"
-ALIASES                += endGTPackage=""
-ALIASES                += startCSBPackage{2}="\mainpage"
-ALIASES                += endCSBPackage=""
-ALIASES                += startModelsPackage{2}="\mainpage"
-ALIASES                += endModelsPackage=""
-ALIASES                += startApplicationsPackage{2}="\mainpage"
-ALIASES                += endApplicationsPackage=""
+ALIASES                = newCADSPackage{1}=""
+ALIASES                += newGTPackage{1}=""
+ALIASES                += newCSBPackage{1}=""
+ALIASES                += newSTATSPackage{1}=""
+ALIASES                += newModelsPackage{1}=""
+ALIASES                += newApplicationsPackage{1}=""
+
+ALIASES                += startPackageOverview{1}="\mainpage Overview"
+ALIASES                += endPackageOverview{1}=""
+
+ALIASES                += startPackageUserManual{1}="\page \1-user-manual User Manual"
+ALIASES                += endPackageUserManual{1}=""
+
+ALIASES                += startPackageReferenceManual{1}="\page \1-reference-manual Reference Manual"
+ALIASES                += endPackageReferenceManual{1}="blabla"
+
+
 
 # This tag can be used to specify a number of word-keyword mappings (TCL only).
 # A mapping has the form "name=value". For example adding
@@ -308,7 +315,7 @@ SUBGROUPING            = YES
 # section (for LaTeX and RTF).
 
 INLINE_GROUPED_CLASSES = NO
-
+		       
 # When the INLINE_SIMPLE_STRUCTS tag is set to YES, structs, classes, and
 # unions with only public data fields will be shown inline in the documentation
 # of the scope in which they are defined (i.e. file, namespace, or group

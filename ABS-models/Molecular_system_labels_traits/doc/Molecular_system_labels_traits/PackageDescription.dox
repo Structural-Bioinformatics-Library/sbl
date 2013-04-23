@@ -1,9 +1,18 @@
 /**
-\startModelsPackage{my-package, My Package Overview}
-Here, you should provide an overview of your package (5 lines maximally).
-\endModelsPackage
+\newModelsPackage{Molecular_system_labels_traits}
 */
 /**
-\page user-manual-page My Package User Manual
+\startPackageOverview{Molecular_system_labels_traits}
+Here, you should provide an overview of your package (5 lines maximally).
+\endPackageOverview{Molecular_system_labels_traits}
+*/
+/**
+\startPackageUserManual{Molecular_system_labels_traits}
 Here, you should provide the User Manual of your package.
+\endPackageUserManual{Molecular_system_labels_traits}
+*/
+/**
+\startPackageReferenceManual{Molecular_system_labels_traits}
+Here, you should provide the Reference Manual of your package.
+\endPackageReferenceManual{Molecular_system_labels_traits}
 */

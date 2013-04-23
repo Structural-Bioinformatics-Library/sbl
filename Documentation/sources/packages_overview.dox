@@ -1,18 +1,22 @@
 /**
-\defgroup abs-core-overview ABS-core Overview
+\defgroup abs-core ABS-core
 
-\defgroup abs-models-overview ABS-models Overview
+\defgroup abs-models ABS-models
 
-\defgroup abs-applications-overview ABS-applications Overview
+\defgroup abs-applications ABS-applications
 */
 
 /**
-\addtogroup abs-core-overview
+\addtogroup abs-core
 @{
-\defgroup abs-core-cads-overview CADS Overview
 
-\defgroup abs-core-gt-overview GT Overview
+\defgroup abs-core-cads CADS
 
-\defgroup abs-core-csb-overview CSB Overview
+\defgroup abs-core-gt GT
+
+\defgroup abs-core-csb CSB
+
+\defgroup abs-core-stats STATS
+
 @}
 */

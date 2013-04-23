@@ -3,15 +3,14 @@
 
 The ABS software suite is divided on three main categories:
 
-\li \subpage abs-applications-overview "ABS-applications" group all
-the applications. An overview is available here.
+\li \ref abs-applications group all the applications. An overview is
+available here.
 
-\li \subpage abs-models-overview "ABS-models" define a number of
-biological concepts to be used in the applications. Each concept is
-instantiated by a number of models.
+\li \ref abs-models define a number of biological concepts to be used
+in the applications. Each concept is instantiated by a number of
+models.
 
-\li \subpage abs-core-overview "ABS-core" group all the packages of
-the library
+\li \ref abs-core group all the packages of the library
 
 You can visit how is designed the library here: \subpage abs-design "ABS-design".
 
