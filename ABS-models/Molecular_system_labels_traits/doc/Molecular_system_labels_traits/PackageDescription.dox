@@ -1,10 +1,5 @@
 /**
-\newModelsPackage{Molecular_system_labels_traits}
-*/
-/**
-\startPackageOverview{Molecular_system_labels_traits}
-Here, you should provide an overview of your package (5 lines maximally).
-\endPackageOverview{Molecular_system_labels_traits}
+\newModelsPackage{Molecular_system_labels_traits, Here you should provide an overview of your package}
 */
 /**
 \startPackageUserManual{Molecular_system_labels_traits}

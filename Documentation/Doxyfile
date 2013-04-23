@@ -193,12 +193,13 @@ TAB_SIZE               = 8
 # will result in a user-defined paragraph with heading "Side Effects:".
 # You can put \n's in the value part of an alias to insert newlines.
 
-ALIASES                = newCADSPackage{1}="\addtogroup abs-core-cads\n @{ \n \defgroup \1-package \1 \n @}"
-ALIASES                += newGTPackage{1}="\addtogroup abs-core-gt\n @{ \n \defgroup \1-package \1 \n @}"
-ALIASES                += newCSBPackage{1}="\addtogroup abs-core-csb\n @{ \n \defgroup \1-package \1 \n @}"
-ALIASES                += newSTATSPackage{1}="\addtogroup abs-core-stats\n @{ \n \defgroup \1-package \1 \n @}"
-ALIASES                += newModelsPackage{1}="\addtogroup abs-models\n @{ \n \defgroup \1-package \1 \n @}"
-ALIASES                += newApplicationsPackage{1}="\addtogroup abs-applications\n @{ \n \defgroup \1-package \1 \n @}"
+ALIASES                = newCADSPackage{2}="\addtogroup abs-core-cads\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
+ALIASES                += newGTPackage{2}="\addtogroup abs-core-gt\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
+ALIASES                += newCSBPackage{2}="\addtogroup abs-core-csb\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
+ALIASES                += newSTATSPackage{2}="\addtogroup abs-core-stats\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
+
+ALIASES                += newModelsPackage{2}="\addtogroup abs-models\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
+ALIASES                += newApplicationsPackage{2}="\addtogroup abs-applications\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
 
 ALIASES                += startPackageOverview{1}="\addtogroup \1-package \n @{ \defgroup \1-overview Overview"
 ALIASES                += endPackageOverview{1}="\n \ref \1-user-manual \ref \1-reference-manual \n @}"

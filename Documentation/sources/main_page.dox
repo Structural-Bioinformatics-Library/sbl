@@ -12,8 +12,8 @@ models.
 
 \li \ref abs-core group all the packages of the library
 
-You can visit how is designed the library here: \subpage abs-design "ABS-design".
+You can visit how is designed the library here: \ref abs-design "ABS-design".
 
-The bibliography is accessible here: \subpage citelist "Bibliography".
+The bibliography is accessible here: \ref citelist "Bibliography".
 
 */

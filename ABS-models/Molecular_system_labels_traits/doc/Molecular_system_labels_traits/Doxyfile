@@ -207,7 +207,7 @@ ALIASES                += startPackageUserManual{1}="\page \1-user-manual User M
 ALIASES                += endPackageUserManual{1}=""
 
 ALIASES                += startPackageReferenceManual{1}="\page \1-reference-manual Reference Manual"
-ALIASES                += endPackageReferenceManual{1}="blabla"
+ALIASES                += endPackageReferenceManual{1}=""
 
 
 

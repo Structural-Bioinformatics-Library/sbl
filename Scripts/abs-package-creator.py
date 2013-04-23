@@ -142,14 +142,17 @@ class ABS_package_creator:
         f = open("%s/PackageDescription.dox" % doc_dir , "w")
 
         f.write("/**\n")
-        f.write("\\start%sPackage{%s}\n" % (typeP, self.package_name))
-        f.write("Here, you should provide an overview of your package (5 lines maximally).\n")
-        f.write("\\end%sPackage{%s}\n" % (typeP, self.package_name))
+        f.write("\\new%sPackage{%s, Here you should put an abstract of your package}\n" % (typeP, self.package_name))
         f.write("*/\n\n")
 
         f.write("/**\n")
         f.write("\\userManual{%s}\n" % self.package_name)
         f.write("Here, you should provide the User Manual of your package.\n")
+        f.write("*/\n")
+
+        f.write("/**\n")
+        f.write("\\referenceManual{%s}\n" % self.package_name)
+        f.write("Here, you should provide the Reference Manual of your package.\n")
         f.write("*/\n")
 
         f.close()
