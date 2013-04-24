@@ -208,6 +208,12 @@ ALIASES                += endPackageUserManual{1}=""
 
 ALIASES                +=addPackageComponent{1}=""
 
+ALIASES                += startExample="<div class=\"example\">"
+ALIASES                += endExample="</div>"
+
+ALIASES                += startRemark="<div class=\"remark\">"
+ALIASES                += endRemark="</div>"
+
 
 
 # This tag can be used to specify a number of word-keyword mappings (TCL only).
@@ -914,7 +920,7 @@ HTML_FOOTER            =
 # the style sheet file to the HTML output directory, so don't put your own
 # style sheet in the HTML output directory as well, or it will be erased!
 
-HTML_STYLESHEET        =
+HTML_STYLESHEET        = "Doxygen.css"
 
 # The HTML_EXTRA_FILES tag can be used to specify one or more extra images or
 # other source files which should be copied to the HTML output directory. Note
