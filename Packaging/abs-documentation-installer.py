@@ -32,6 +32,9 @@ class ABS_documentation_installer:
         directories = os.listdir(input_dir)
         for directory in directories:
             os.system("cp -r %s/%s/doc/* %s" % (input_dir, directory, output_dir))
+            fp = open("%s/doc/Doxyfile" % self.output_directory, "a")
+            fp.write("IMAGE_PATH += \"%s/%s/fig\"\n" % (output_dir, directory))
+            fp.close()
 
 #i################################################################################
 

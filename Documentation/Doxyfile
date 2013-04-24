@@ -88,7 +88,7 @@ BRIEF_MEMBER_DESC      = YES
 # Note: if both HIDE_UNDOC_MEMBERS and BRIEF_MEMBER_DESC are set to NO, the
 # brief descriptions will be completely suppressed.
 
-REPEAT_BRIEF           = YES
+REPEAT_BRIEF           = NO
 
 # This tag implements a quasi-intelligent brief description abbreviator
 # that is used to form the text in various listings. Each string
@@ -193,22 +193,21 @@ TAB_SIZE               = 8
 # will result in a user-defined paragraph with heading "Side Effects:".
 # You can put \n's in the value part of an alias to insert newlines.
 
-ALIASES                = newCADSPackage{2}="\addtogroup abs-core-cads\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
-ALIASES                += newGTPackage{2}="\addtogroup abs-core-gt\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
-ALIASES                += newCSBPackage{2}="\addtogroup abs-core-csb\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
-ALIASES                += newSTATSPackage{2}="\addtogroup abs-core-stats\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
+ALIASES                 = refUserManual{1}="\ref \1-user-manual"
+ALIASES                += refReferenceManual{1}="\ref \1-reference-manual"
 
-ALIASES                += newModelsPackage{2}="\addtogroup abs-models\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
-ALIASES                += newApplicationsPackage{2}="\addtogroup abs-applications\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \ref \1-user-manual \ref \1-reference-manual @} \n @}"
+ALIASES                += newCADSPackage{2}="\addtogroup abs-core-cads\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n @} \n @}"
+ALIASES                += newGTPackage{2}="\addtogroup abs-core-gt\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n  @} \n @}"
+ALIASES                += newCSBPackage{2}="\addtogroup abs-core-csb\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n  @} \n @}"
+ALIASES                += newSTATSPackage{2}="\addtogroup abs-core-stats\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n @} \n @}"
 
-ALIASES                += startPackageOverview{1}="\addtogroup \1-package \n @{ \defgroup \1-overview Overview"
-ALIASES                += endPackageOverview{1}="\n \ref \1-user-manual \ref \1-reference-manual \n @}"
+ALIASES                += newModelsPackage{2}="\addtogroup abs-models\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n  @} \n @}"
+ALIASES                += newApplicationsPackage{2}="\addtogroup abs-applications\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n @} \n @}"
 
 ALIASES                += startPackageUserManual{1}="\addtogroup \1-package\n @{ \defgroup \1-user-manual User Manual"
 ALIASES                += endPackageUserManual{1}="\n @}"
 
-ALIASES                += startPackageReferenceManual{1}="\addtogroup \1-package\n @{ \defgroup \1-reference-manual Reference Manual"
-ALIASES                += endPackageReferenceManual{1}="\n @}"
+ALIASES                +=addPackageComponent{1}="\addtogroup \1-reference-manual"
 
 # This tag can be used to specify a number of word-keyword mappings (TCL only).
 # A mapping has the form "name=value". For example adding
@@ -608,7 +607,7 @@ LAYOUT_FILE            =
 # of the bibliography can be controlled using LATEX_BIB_STYLE. To use this
 # feature you need bibtex and perl available in the search path.
 
-CITE_BIB_FILES         = "abs-soft-suite.bib"
+CITE_BIB_FILES         = "sources/abs-soft-suite.bib"
 
 #---------------------------------------------------------------------------
 # configuration options related to warning and progress messages

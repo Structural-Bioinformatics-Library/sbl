@@ -193,21 +193,20 @@ TAB_SIZE               = 8
 # will result in a user-defined paragraph with heading "Side Effects:".
 # You can put \n's in the value part of an alias to insert newlines.
 
-ALIASES                = newCADSPackage{1}=""
-ALIASES                += newGTPackage{1}=""
-ALIASES                += newCSBPackage{1}=""
-ALIASES                += newSTATSPackage{1}=""
-ALIASES                += newModelsPackage{1}=""
-ALIASES                += newApplicationsPackage{1}=""
+ALIASES                 = refUserManual{1}=""
+ALIASES                += refReferenceManual{1}=""
 
-ALIASES                += startPackageOverview{1}="\mainpage Overview"
-ALIASES                += endPackageOverview{1}=""
+ALIASES                = newCADSPackage{2}=""
+ALIASES                += newGTPackage{2}=""
+ALIASES                += newCSBPackage{2}=""
+ALIASES                += newSTATSPackage{2}=""
+ALIASES                += newModelsPackage{2}=""
+ALIASES                += newApplicationsPackage{2}=""
 
-ALIASES                += startPackageUserManual{1}="\page \1-user-manual User Manual"
+ALIASES                += startPackageUserManual{1}="\mainpage"
 ALIASES                += endPackageUserManual{1}=""
 
-ALIASES                += startPackageReferenceManual{1}="\page \1-reference-manual Reference Manual"
-ALIASES                += endPackageReferenceManual{1}=""
+ALIASES                +=addPackageComponent{1}=""
 
 
 
@@ -609,7 +608,7 @@ LAYOUT_FILE            =
 # of the bibliography can be controlled using LATEX_BIB_STYLE. To use this
 # feature you need bibtex and perl available in the search path.
 
-CITE_BIB_FILES         =
+CITE_BIB_FILES         = "abs-soft-suite.bib"
 
 #---------------------------------------------------------------------------
 # configuration options related to warning and progress messages
@@ -751,7 +750,7 @@ EXAMPLE_RECURSIVE      = YES
 # directories that contain image that are included in the documentation (see
 # the \image command).
 
-IMAGE_PATH             =
+IMAGE_PATH             = "fig"
 
 # The INPUT_FILTER tag can be used to specify a program that doxygen should
 # invoke to filter for each input file. Doxygen will invoke the filter program
@@ -1269,7 +1268,8 @@ PAPER_TYPE             = a4
 # The EXTRA_PACKAGES tag can be to specify one or more names of LaTeX
 # packages that should be included in the LaTeX output.
 
-EXTRA_PACKAGES         =
+EXTRA_PACKAGES         = amssymb \
+                         amsmath
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until

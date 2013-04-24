@@ -139,6 +139,7 @@ class ABS_package_creator:
         else:
             sys.exit("Error: %s is not a package type !" % self.package_type)
 
+        os.system("mkdir %s/fig")
         f = open("%s/PackageDescription.dox" % doc_dir , "w")
 
         f.write("/**\n")
@@ -150,39 +151,7 @@ class ABS_package_creator:
         f.write("Here, you should provide the User Manual of your package.\n")
         f.write("*/\n")
 
-        f.write("/**\n")
-        f.write("\\referenceManual{%s}\n" % self.package_name)
-        f.write("Here, you should provide the Reference Manual of your package.\n")
-        f.write("*/\n")
-
         f.close()
-
-#i################################################################################
-
-    def make_doxyfile_file(self):
-
-        main_doc_dir = "%s/Documentation" % self.main_directory
-        package_doc_dir  =  "%s/doc/%s" % (self.get_package_directory(self.package_name, self.package_type), self.package_name)
-        os.system("cp %s/ABSPackageDoxyfile %s/Doxyfile" % (main_doc_dir, package_doc_dir))
-
-
-#i################################################################################
-
-    def make_doxygen_style_sheet_file(self):
-
-        main_doc_dir = "%s/Documentation" % self.main_directory
-        package_doc_dir  =  "%s/doc/%s" % (self.get_package_directory(self.package_name, self.package_type), self.package_name)
-        os.system("cp %s/Doxygen.css %s/Doxygen.css" % (main_doc_dir, package_doc_dir))
-
-
-#i################################################################################
-
-    def make_doxygen_layout_file(self):
-
-        main_doc_dir = "%s/Documentation" % self.main_directory
-        package_doc_dir  =  "%s/doc/%s" % (self.get_package_directory(self.package_name, self.package_type), self.package_name)
-        os.system("cp %s/ABSPackageDoxygenLayout.xml %s/DoxygenLayout.xml" % (main_doc_dir, package_doc_dir))
-
 
 #i################################################################################
 #i################################################################################
@@ -190,9 +159,6 @@ class ABS_package_creator:
     def prepare_documentation(self):
 
         self.make_package_description_file()
-        self.make_doxyfile_file()
-        self.make_doxygen_style_sheet_file()
-        self.make_doxygen_layout_file()
 
 #i################################################################################
 #i################################################################################
