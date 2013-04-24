@@ -2,7 +2,7 @@
   <!-- Navigation index tabs for HTML output -->
   <navindex>
     <tab type="mainpage" visible="yes" title="User Manual"/>
-    <tab type="pages" visible="yes" title="Manuals" intro="Manuals"/>
+    <tab type="pages" visible="no" title="Manuals" intro="Manuals"/>
     <tab type="modules" visible="no" title="" intro=""/>
     <tab type="namespaces" visible="no" title="" intro="">
       <tab type="namespacelist" visible="no" title="" intro=""/>
