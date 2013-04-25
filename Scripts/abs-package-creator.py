@@ -46,8 +46,6 @@ class ABS_package_creator:
             os.system("mkdir %s/include/CSB" % package_dir) 
         elif self.package_type in "core-stats":
             os.system("mkdir %s/include/STATS" % package_dir) 
-        elif self.package_type in "applications":
-            os.system("mkdir %s/include/%s" % (package_dir, self.package_name)) 
 
 #i################################################################################
             
