@@ -30,7 +30,6 @@ class ABS_documentation_installer:
             os.system("cp -r %s/%s/doc/* %s" % (input_dir, directory, output_dir))
             fp = open("%s/doc/Doxyfile" % self.output_directory, "a")
             if os.path.isdir("%s/%s/include" % (input_dir, directory)):
-                print "%s/%s/include" % (input_dir, directory)
                 fp.write("INPUT += \"%s/%s/include\"\n" % (input_dir, directory))
             if os.path.isdir("%s/%s/examples" % (input_dir, directory)):
                 fp.write("EXAMPLE_PATH += \"%s/%s/examples\"\n" % (input_dir, directory))

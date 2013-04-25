@@ -1,7 +1,7 @@
 /**
 \page abs-design ABS-design
 
-<fc> Use numbering: 1 1.1 1.1.1 etc</fc>
+<td> Problem with table of contents, I try to fix it </td>
 
 \brief In the following, we describe the design of the software suite.
 
@@ -152,15 +152,16 @@ The hierarchy is shown in the following figure:
 
 \image html "abs-suite-software-overview-v2.pdf.jpg" 
 
-\section sec-package Packages's Development Architecture
+\section sec-package Development Architecture
 
-The packages are dispatched in ABS-core, ABS-models and
-ABS-applications, depending on whether they correspond to the generic
-library, to a biophysical concept or to an application. The design of
-the packages is the same for each directory, but some differences are
-notable. In the following, we list what a package should contain, with
-a tag indicating if we refer to all directories (all), to ABS-core
-(core) or to ABS-applications (applications):
+The library is organized in packages, that are dispatched in ABS-core,
+ABS-models and ABS-applications, depending on whether they correspond
+to the generic library, to a biophysical concept or to an
+application. The design of the packages is the same for each
+directory, but some differences are notable. In the following, we list
+what a package should contain, with a tag indicating if we refer to
+all directories (all), to ABS-core (core) or to ABS-applications
+(applications):
 
 \li include (all): contains the header files
 
@@ -267,7 +268,7 @@ the corresponding package.
 
 <td>
 
-\section sec-package-del-archi Library's Delivery Architecture
+\section sec-package-del-archi Delivery Architecture
 
 Once packed, the architecture of the library changed. We have now the
 following directories:
@@ -280,24 +281,17 @@ physical interfaces of components of this namespace.
 directory per package in ABS-models, that is the original include
 directory of this package.
 
-\li ABS-applications : it contains two directories, include and
-source, each of them containing one directory per package in
-ABS-applications, that are the original directories of this package.
+\li ABS-applications : it contains one directory per package in
+ABS-applications, each of them containing a source and an include
+directory.
 
 \li examples : it contains one directory per package in ABS-core, that
 is the original directory of this package, plus a CMakeLists.txt file
 allowing to compile the examples in the package.
 
-\li tests : it contains one directory per package in ABS-core, that is
-the original directory of this package, plus a CMakeLists.txt file
-allowing to compile the tests in the package.
-
 \li doc : it contains all the files and directories of the original
 Documentation directory, plus one directory per package in the library
 that are the original doc directories of this package.
-
-\li web : it contains one directory per package in ABS-applications,
-that is the original web directory of this package.
 
 \li plugins : it contains two directories, vmd and pymol, each of them
 containing one directory per package in ABS-applications, that are the
