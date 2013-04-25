@@ -37,15 +37,20 @@ class ABS_package_creator:
 
     def make_include(self, package_dir):
 
-        os.system("mkdir %s/include" % package_dir) 
+        if self.package_type not in "applications":
+            os.system("mkdir %s/include" % package_dir) 
+        if "core" in self.package_type:
+            os.system("mkdir %s/include/abs-core" % package_dir) 
+        if "models" in self.package_type:
+            os.system("mkdir %s/include/abs-models" % package_dir) 
         if self.package_type in "core-cads":
-            os.system("mkdir %s/include/CADS" % package_dir) 
+            os.system("mkdir %s/include/abs-core/CADS" % package_dir) 
         elif self.package_type in "core-gt":
-            os.system("mkdir %s/include/GT" % package_dir) 
+            os.system("mkdir %s/include/abs-core/GT" % package_dir) 
         elif self.package_type in "core-csb":
-            os.system("mkdir %s/include/CSB" % package_dir) 
+            os.system("mkdir %s/include/abs-core/CSB" % package_dir) 
         elif self.package_type in "core-stats":
-            os.system("mkdir %s/include/STATS" % package_dir) 
+            os.system("mkdir %s/include/abs-core/STATS" % package_dir) 
 
 #i################################################################################
             
@@ -72,22 +77,19 @@ class ABS_package_creator:
 
     def make_sources(self, package_dir):
 
-        os.system("mkdir %s/sources" % package_dir) 
-        os.system("mkdir %s/sources/%s" % (package_dir, self.package_name)) 
+        os.system("mkdir %s/src" % package_dir) 
 
 #i################################################################################
 
     def make_plugins(self, package_dir):
 
         os.system("mkdir %s/plugins" % package_dir) 
-        os.system("mkdir %s/plugins/%s" % (package_dir, self.package_name)) 
 
 #i################################################################################
 
     def make_web(self, package_dir):
 
         os.system("mkdir %s/web" % package_dir) 
-        os.system("mkdir %s/web/%s" % (package_dir, self.package_name)) 
 
 #i################################################################################
 
@@ -100,7 +102,9 @@ class ABS_package_creator:
 
         os.system("mkdir %s" % package_dir) 
 
-        self.make_include(package_dir)
+        if self.package_type not in "applications":
+            self.make_include(package_dir)
+
         self.make_doc(package_dir)
 
         if self.package_type not in "models" and self.package_type not in "applications":
@@ -137,7 +141,7 @@ class ABS_package_creator:
         else:
             sys.exit("Error: %s is not a package type !" % self.package_type)
 
-        os.system("mkdir %s/fig")
+        os.system("mkdir %s/fig" % doc_dir)
         f = open("%s/PackageDescription.dox" % doc_dir , "w")
 
         f.write("/**\n")
