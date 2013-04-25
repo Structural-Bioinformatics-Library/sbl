@@ -150,7 +150,7 @@ The main directory of our library contains five sub-directories:
 
 The hierarchy is shown in the following figure:
 
-\image html "abs-suite-software-overview-v2.pdf.jpg" 
+\image html "abs-suite-software-overview-v2.jpg" 
 
 \section sec-package Development Architecture
 
