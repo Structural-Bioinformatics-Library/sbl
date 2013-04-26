@@ -1,8 +1,6 @@
 /**
 \page abs-design ABS-design
 
-<td> Problem with table of contents, I try to fix it </td>
-
 \brief In the following, we describe the design of the software suite.
 
 \details
@@ -148,6 +146,11 @@ The main directory of our library contains five sub-directories:
 \li Scripts: it contains diverse scripts allowing to manage the
     software suite.
 
+\li Packaging: it contains a CMakeLists.txt allowing to prepare the library for the distribution.
+
+\li Installation: it contains a CMakeLists.txt allowing to compile all
+the sources in the library, and to install the applications.
+
 The hierarchy is shown in the following figure:
 
 \image html "abs-suite-software-overview-v2.jpg" 
@@ -160,28 +163,29 @@ to the generic library, to a biophysical concept or to an
 application. The design of the packages is the same for each
 directory, but some differences are notable. In the following, we list
 what a package should contain, with a tag indicating if we refer to
-all directories (all), to ABS-core (core) or to ABS-applications
-(applications):
+all directories (all), to ABS-core (core), to ABS-models (models) or
+to ABS-applications (applications):
 
-\li include (all): contains the header files
+\li doc (all): contains the user manual documentation of the package
 
-\li doc (all): contains <td> the user manual documentation </td> of the package
+\li include (core and models): contains the header files
 
-\li test (core): contains the black-box tests of the package
+\li test (core): contains the black-box tests of the package. Note
+that the associated CMakeLists.txt has to specify that the executables
+in this directory are tests.
 
 \li examples (core): contains the examples of the package
 
-\li sources (applications): contains the .cpp files for blind
-application (i.e. the command line application), and the visual
-application (i.e. the application providing 2D and/or 3D viewing
-facilities).
+\li src (applications): contains the .cpp files for blind application
+(i.e. the command line application), and the visual application
+(i.e. the application providing 2D and/or 3D viewing facilities). Note
+that the associated CMakeLists.txt has to specify that the executables
+in this directory have to be installed in a bin directory, if anyone
+was declared.
 
 \li plugins (applications): contains the plugins for VMD and pymol
  
 \li web (applications): contains the .html files for the web page
-
-Note that packages in ABS-models contain only include and doc
-directories.\n
 
 In the Scripts directory, one can find a python script <em>
 abs-package-creator.py </em> generating automatically all the
@@ -200,10 +204,13 @@ package. Note that when packaging the whole library, generic headers
 are packed by namespace while the other headers are packed by
 package. Thus, if the package is part of the generic library
 (ABS-core), the include directory contains itself one sub-directory
-corresponding to the name of the namespace of the package, this
-sub-directory containing all the header files. If the package is an
-application (ABS-application) or a biophysical concept (ABS-models),
-all the header files are included directly in the include directory.
+abs-core, containing it-self one sub-directory corresponding to the
+name of the namespace of the package, this sub-directory containing
+all the header files. If the package is a biophysical concept
+(ABS-models), it contains one sub-directory (abs-models) containing
+all the headers. Finally, if the package is an application
+(ABS-application) all the header files are included directly in the
+src directory.
 
 \subsection subsec-package-doc Documentation directory
 
@@ -216,11 +223,10 @@ PackageDescription.dox is composed as follows:
 
 \li the second macro is for the User Manual
 
-<td> 
-
-Note that the Reference Manual is automatically generated from the
-source code. It is possible to test the local documentation using the
-python script abs-package-doc-tester.py : 
+Note that the Reference Manual is generated from the source code (one
+should use the macro \\addPackageComponent{NameOfPackage} before each
+documented item). It is possible to test the local documentation using
+the python script abs-package-doc-tester.py :
 
 \verbatim
 > ./abs-package-doc-tester.py -t applications -P Intervor [-d /path/to/abs-soft-suite/directory]
@@ -231,8 +237,6 @@ directory containing a copy of all the files and directories in the
 original one, plus a number of configuration files allowing to test
 independently the documentation of the package using the doxygen
 command.
-
-</td>
 
 \subsection subsec-package-test Test directory
 
@@ -266,22 +270,29 @@ sub-directories, one for VMD plugins, and one for PyMol plugins.
 Contains the html files defining a web-site previously existing for
 the corresponding package.
 
-<td>
-
 \section sec-package-del-archi Delivery Architecture
 
-Once packed, the architecture of the library changed. We have now the
+The library is delivered packed using cpack with the CMakeLists.txt in
+the Packaging directory. An example of run of cpack is the following
+(the working directory here is Packaging):
+
+\verbatim
+
+> mkdir build
+> cd build
+> cmake ..
+> cpack -C CPackConfig.cmake
+
+\endverbatim
+
+One of the output is the compressed library ABSSoftSuite.tar.gz. Once
+uncompressed, the architecture of the library changed. We have now the
 following directories:
 
-\li ABS-core : it contains an include directory, which contains one
-directory per namespace. Each namespace directory contains all the
-physical interfaces of components of this namespace.
+\li include : it contains two directories (abs-core and abs-models),
+each of them following the same previous architecture.
 
-\li ABS-models : it contains an include directory, which contains one
-directory per package in ABS-models, that is the original include
-directory of this package.
-
-\li ABS-applications : it contains one directory per package in
+\li applications : it contains one directory per package in
 ABS-applications, each of them containing a source and an include
 directory.
 
@@ -297,12 +308,48 @@ that are the original doc directories of this package.
 containing one directory per package in ABS-applications, that are the
 original plugins directories of this package.
 
-\li cmake : it contains one directory, modules, containing
-configuration files for cmake.
-
 In addition, there is a CMakeLists.txt file allowing to compile the
 examples, tests and applications of the library.
 
-</td>
+\section sec-package-install Installation
+
+Note that this is a header-only library: its installation consists
+only one moving the include directory to the desired
+location. However, a number of sources are given, and a CMakeLists.txt
+is given for compiling them:
+
+\verbatim
+
+> cmake .
+> make install
+
+\endverbatim
+
+These commands will just put on the /usr/include directory the include
+directory of the library. To change the destination, just use the
+variable CMAKE_INSTALL_PREFIX like that:
+
+\verbatim
+
+> cmake . -DCMAKE_INSTALL_PREFIX=/your/own/prefix
+> make install
+
+\endverbatim
+
+It is possible to compile the tests, examples and applications by
+setting the variables WITH_TESTS, WITH_EXAMPLES and WITH_APPLICATIONS
+to True. If the tests are compiled, you can type make test for
+checking that the generic headers testing good. If the applications
+are compiled, they are installed in the bin directory prefixed by
+CMAKE_INSTALL_PREFIX:
+
+\verbatim
+
+> cmake . -DWITH_TESTS=True -DWITH_APPLICATIONS=True -DCMAKE_INSTALL_PREFIX=/your/own/prefix
+> make
+> make test
+> make install
+
+\endverbatim
 
 */
