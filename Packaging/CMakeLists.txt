@@ -38,6 +38,9 @@ foreach(dir ${ABS_CORE_CONFIGURED_PACKAGES})
   endif()
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/examples) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/examples DESTINATION .)
+  endif() 
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/tests) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/tests DESTINATION .)
   endif()
 endforeach()
 
@@ -78,6 +81,11 @@ foreach(dir ${ABS_APPLICATIONS_CONFIGURED_PACKAGES})
   endif()
 endforeach()
 
+#--------------------------------------------------------------------#
+#                            Installing CMakeLists             #
+#--------------------------------------------------------------------#
+
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../Installation/CMakeLists.txt DESTINATION .)
 
 
 include(CPack) 
