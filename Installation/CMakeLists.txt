@@ -13,7 +13,9 @@ file(GLOB EXAMPLES_DIR RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/examples" "${CMAKE_
 
 #include CMakeLists.txt
 foreach(dir ${EXAMPLES_DIR})
-    include(${CMAKE_CURRENT_SOURCE_DIR}/examples/${dir}/CMakeLists.txt)
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/examples/${dir}/CMakeLists.txt) 
+      add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/examples/${dir})
+    endif()
 endforeach()
 
 endif()
@@ -25,7 +27,9 @@ file(GLOB TESTS_DIR RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/tests" "${CMAKE_CURREN
 
 #include CMakeLists.txt
 foreach(dir ${TESTS_DIR})
-    include(${CMAKE_CURRENT_SOURCE_DIR}/tests/${dir}/CMakeLists.txt) 
+    if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/tests/${dir}/CMakeLists.txt) 
+      add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/tests/${dir}) 
+    endif()
 endforeach()
 
 endif()
@@ -35,9 +39,15 @@ if ( WITH_APPLICATIONS )
 # list applications in ABS-applications
 file(GLOB APPLICATIONS_DIR RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/applications" "${CMAKE_CURRENT_SOURCE_DIR}/applications/*")
 
+#set the bin dir
+set(CMAKE_ABS_APPLICATIONS_BIN_DIR "${CMAKE_INSTALL_PREFIX}/bin")
+message("${CMAKE_ABS_APPLICATIONS_BIN_DIR}")
+
 #include CMakeLists.txt
 foreach(dir ${APPLICATIONS_DIR})
-    include(${CMAKE_CURRENT_SOURCE_DIR}/applications/${dir}/src/CMakeLists.txt)
+    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/applications/${dir}/src/CMakeLists.txt) 
+      add_subdirectory(${CMAKE_CURRENT_SOURCE_DIR}/applications/${dir}/src)
+    endif()
 endforeach()
 
 endif()
