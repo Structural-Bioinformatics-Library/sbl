@@ -32,6 +32,8 @@ foreach(dir ${TESTS_DIR})
     endif()
 endforeach()
 
+include (CTest)
+
 endif()
 
 if ( WITH_APPLICATIONS )
