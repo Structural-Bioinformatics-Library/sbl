@@ -10,7 +10,6 @@ if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )  
 endif()
 
-
 #--------------------------------------------------------------------#
 #                            Installing Documentation                #
 #--------------------------------------------------------------------#
@@ -88,4 +87,12 @@ endforeach()
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Installation/CMakeLists.txt DESTINATION .)
 
 
+#--------------------------------------------------------------------#
+#                            Generation of tar.gz only for the moment#
+#--------------------------------------------------------------------#
+
+set(CPACK_GENERATOR "TGZ")
+
 include(CPack) 
+
+
