@@ -15,8 +15,8 @@ endif()
 #                            Installing Documentation                #
 #--------------------------------------------------------------------#
 
-if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../Documentation/doc) 
-  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../Documentation/doc DESTINATION .)
+if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/doc) 
+  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/doc DESTINATION .)
 endif()
 
 #--------------------------------------------------------------------#
@@ -26,21 +26,21 @@ endif()
 
 
 # list packages in ABS-core
-file(GLOB ABS_CORE_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core" "${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/*")
+file(GLOB ABS_CORE_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/ABS-core" "${CMAKE_CURRENT_SOURCE_DIR}/ABS-core/*")
 	       
 # install ABS-core
 foreach(dir ${ABS_CORE_CONFIGURED_PACKAGES})
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/include) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/include DESTINATION .)
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-core/${dir}/include) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-core/${dir}/include DESTINATION .)
   endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/doc) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/doc DESTINATION .)
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-core/${dir}/doc) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-core/${dir}/doc DESTINATION .)
   endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/examples) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/examples DESTINATION .)
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-core/${dir}/examples) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-core/${dir}/examples DESTINATION .)
   endif() 
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/tests) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-core/${dir}/tests DESTINATION .)
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-core/${dir}/tests) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-core/${dir}/tests DESTINATION .)
   endif()
 endforeach()
 
@@ -49,15 +49,15 @@ endforeach()
 #--------------------------------------------------------------------#
 
 # list packages in ABS-models
-file(GLOB ABS_MODELS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../ABS-models" "${CMAKE_CURRENT_SOURCE_DIR}/../ABS-models/*")
+file(GLOB ABS_MODELS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/ABS-models" "${CMAKE_CURRENT_SOURCE_DIR}/ABS-models/*")
 
 # install ABS-models
 foreach(dir ${ABS_MODELS_CONFIGURED_PACKAGES})
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-models/${dir}/include) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-models/${dir}/include DESTINATION .)
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-models/${dir}/include) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-models/${dir}/include DESTINATION .)
   endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-models/${dir}/doc) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-models/${dir}/doc DESTINATION .)
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-models/${dir}/doc) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-models/${dir}/doc DESTINATION .)
   endif()
 endforeach()
 
@@ -66,18 +66,18 @@ endforeach()
 #--------------------------------------------------------------------#
 
 # list packages in ABS-applications
-file(GLOB ABS_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/../ABS-applications" "${CMAKE_CURRENT_SOURCE_DIR}/../ABS-applications/*")
+file(GLOB ABS_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications" "${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/*")
 
 # install ABS-applications
 foreach(dir ${ABS_APPLICATIONS_CONFIGURED_PACKAGES})
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-applications/${dir}/src) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-applications/${dir}/src DESTINATION applications/${dir})
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/${dir}/src) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/${dir}/src DESTINATION applications/${dir})
   endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-applications/${dir}/doc) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-applications/${dir}/doc DESTINATION .)
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/${dir}/doc) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/${dir}/doc DESTINATION .)
   endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-applications/${dir}/plugins) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/../ABS-applications/${dir}/plugins DESTINATION applications/${dir})
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/${dir}/plugins) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/${dir}/plugins DESTINATION applications/${dir})
   endif()
 endforeach()
 
@@ -85,7 +85,7 @@ endforeach()
 #                            Installing CMakeLists             #
 #--------------------------------------------------------------------#
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/../Installation/CMakeLists.txt DESTINATION .)
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Installation/CMakeLists.txt DESTINATION .)
 
 
 include(CPack) 
