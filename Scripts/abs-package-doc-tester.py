@@ -9,12 +9,16 @@ import pdb
 class ABS_package_doc_tester:
 
     def __init__(self, options):
-
+        self.m_options = options
+        
         self.main_directory = options.main_directory
-
         self.package_name = options.package_name
-
         self.browser = options.browser
+
+
+        self.abs_software_suite = self.getenv("ABS_SOFT_SUITE")
+        if self.abs_software_suite in "NULL":
+            self.abs_software_suite = self.main_directory
 
 ## Accessing environment variable
 #i################################################################################
@@ -25,7 +29,15 @@ class ABS_package_doc_tester:
             return os.environ.get(name)
 
 #i################################################################################
+    def overall_doc(self):
+        # test whether the var exists
 
+        main_doc_dir = "%s/Documentation/doc" % self.abs_software_suite
+        os.chdir(main_doc_dir)
+        os.system("doxygen")
+        os.system("%s html/index.html" % self.browser)
+
+#i################################################################################
     def make_package_dox_files(self):
 
         # test whether the var exists
@@ -33,7 +45,7 @@ class ABS_package_doc_tester:
         if main_dir in "NULL":
             main_dir = self.main_directory
 
-        main_doc_dir = "%s/Documentation/package-config-files" % main_dir
+        main_doc_dir = "%s/Documentation/package-config-files" % self.abs_software_suite 
         find_cmd = "find %s -maxdepth 2 -name %s" % (main_dir, self.package_name)
         for path in os.popen(find_cmd).readlines():
             rem_line = re.search(r'(.*)\n', path)
@@ -47,10 +59,12 @@ class ABS_package_doc_tester:
                 os.system("%s html/index.html" % self.browser)
 
 #i################################################################################
-
+                
     def run(self):
-
-        self.make_package_dox_files()
+        if self.m_options.overall_doc:
+            self.overall_doc()
+        else:
+            self.make_package_dox_files()
 
 #i################################################################################
 
@@ -63,10 +77,12 @@ parser = OptionParser()
 parser.add_option("-d", dest="main_directory", type="string", default="..", help="Main directory (default is the parent one)")
 parser.add_option("-P", dest="package_name", type="string", help="Name of the package (default are all)")
 parser.add_option("-e", dest="browser", type="string", default="NULL", help="Execute also the doxygen command and launch html/index.html using the mentioned web browser")
+parser.add_option("-o", action="store_true", dest="overall_doc", default=False, help="Generate the overall doc")
+
 
 (options, args) = parser.parse_args()
 
-if options.package_name:
+if options.package_name or options.overall_doc:
     manager = ABS_package_doc_tester(options)
     manager.run()
 else:
