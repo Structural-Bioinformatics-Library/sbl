@@ -9,6 +9,22 @@
 
 \section sec-intro Introduction
 
+\subsection subsec-overview Overview
+
+In the following, we distinguish:
+
+\li The <b> internal architcture</b>: the architecture used on the git server. 
+
+\li The <b>released architecture</b>: the structure obtained upon processing
+the latter with cpack, on which one runs cmake and make.
+
+\li The <b>installed architecture</b>: the structure obtained upon running
+make install on the latter.
+
+
+--fc: small fig to show the workflow and the main  command
+
+
 \subsection subsec-intro-def Definitions and Notations
 
 \subsubsection subsubsec-intro-def-package Packages
@@ -72,7 +88,7 @@ three types of template parameters:
 \li the \em self-induced parameter: only for template methods, the
   model of such a template parameter is induced by the arguments of
   the template method. For example, \b InputIterator is a concept for
-  an iterator over a container that is an input of a template method.
+  an iterator over a container which is an input of a template method.
 
 \li the \em internal parameter: there is a model of such a template
   parameter defined in the component itself or in a dependency of this
@@ -90,9 +106,8 @@ three types of template parameters:
   we shall see later, models for these concepts are provided in the
   models part of our library.\n
 
-By convention, the name of a template class follows the same semantic
-than the name of a model, but with a supplemental T_ at the beginning
-of the name.
+By convention, the name of a template class is set as that of a model,
+but with a supplemental T_ at the beginning of the name.
 
 \subsubsection subsubsec-intro-def-internal Internal Conventions
 
@@ -102,7 +117,7 @@ We use the following conventions:
   surrounded by a \b ifndef, \b endif directive, where the name of the
   macro is the name of the file with capitals, and all characters that
   are not alpha-numerical are replace by an underscore. The role of
-  includes guards are double: not including twice a header file, and
+  includes guards is double: not including a header file twice, and
   saving compilation time.
 
 \li <em> list of classes </em>: after the \b include directives, the
@@ -116,82 +131,102 @@ We use the following conventions:
   that are not constant are prefixed by s_; the name of all the
   const-static attributes are written with capitals.
 
+
+\li <em> code organization</em> In a given class, functionalities are
+grouped semantically -- all functions concerned with the same data
+members are grouped together. Moreover, in such a <b> section</b>,
+trival functions appear before non trivial ones. The latter are
+targetted by unit tests, see below.
+
 \li <em> declaration before definition </em>: all the methods of a
-  class are defined at the end of the file, after a section called
-  implementation. This allows to have a light version of the class for
-  a quick overview of the features that the class provides.
+class are defined at the end of the file, in a section called
+implementation. The separation declaration vs implementation allows a
+quick overview of the features provided by the class.
 
 \li <em> doxygen documentation </em>: we use doxygen for documenting
   the code. See section \ref subsec-package-doc for more details.
 
-\subsection subsec-intro-struct Structure of the ABS soft suite
+--fc: check all occurences of lib, and qualify--
 
-The main directory of our library contains five sub-directories:
+The internal library consists of five sub-directories:
 
-\li ABS-core: it contains the generic packages of the library. The
-  overall hierarchy follows the one of CGAL. Note that classes in
+\li ABS-core: contains the generic packages. Note that classes in
   ABS-core are all embedded in a namespace corresponding to a group of
   package: CADS, CSB, GT or STATS
 
-\li ABS-models: it contains the data structures and traits classes
-  defining biological models.
+\li ABS-models: contains the data structures and traits classes
+  defining biological models. These models are grouped by packages,
+  each such package corresponding to a concept in the C++ sense.
 
-\li ABS-applications: it contains the main applications of the ABS
-  software suite. In particular, it contains C++ applications and
-  plugins for each application.
+\li ABS-applications: it contains the end-user applications, each of
+them targetting a specific problem in structural biology. For each
+applications, are provided the C++ files and the plugins for reference
+modeling systems (in particular: VMD, pymol).
 
-\li Documentation: it contains all the configuration files and sources
-    used for the doxygen documentation of the whole library.
+\li Documentation: contains the configuration files and sources used
+    for the doxygen documentation of the whole library.
 
-\li Scripts: it contains diverse scripts allowing to manage the
-    software suite.
+\li Scripts: contains various scripts easing the managment of the library.
 
-\li Packaging: it contains a CMakeLists.txt allowing to prepare the library for the distribution.
+\li Packaging: contains a CMakeLists.txt used to prepare the
+distribution of the library.
 
-\li Installation: it contains a CMakeLists.txt allowing to compile all
-the sources in the library, and to install the applications.
+\li Installation: contains a CMakeLists.txt used to compile all the
+sources in the library, and to install the applications.
 
-The hierarchy is shown in the following figure:
+The hierarchy just discussed is shown in the following figure:
 
 \image html "abs-suite-software-overview-v2.jpg" 
 
 \section sec-package Development Architecture
 
-The library is organized in packages, that are dispatched in ABS-core,
-ABS-models and ABS-applications, depending on whether they correspond
-to the generic library, to a biophysical concept or to an
-application. The design of the packages is the same for each
-directory, but some differences are notable. In the following, we list
-what a package should contain, with a tag indicating if we refer to
-all directories (all), to ABS-core (core), to ABS-models (models) or
-to ABS-applications (applications):
+\subsection subsec-struct-overviwe Overview
 
-\li doc (all): contains the user manual documentation of the package
+The library is organized into packages located within three
+directories (ABS-core, ABS-models, ABS-applications), depending on
+whether they correspond to the generic library, to a biophysical
+concept or to an application. The structure of the packages is the
+same for each directory, but some differences are noteworthy. In the
+following, we outline this structure, a tag (all, ABS-core,
+ABS-models, ABS-applications) indicating the validity range of the
+structure.
 
-\li include (core and models): contains the header files
+\li doc (all): contains the user manual documentation of the package.
 
-\li test (core): contains the black-box tests of the package. Note
-that the associated CMakeLists.txt has to specify that the executables
-in this directory are tests.
+\li include (ABS-core, ABS-models): contains the header files.
 
-\li examples (core): contains the examples of the package
+\li test (ABS-core): contains the black-box unit tests of the
+package. By unit test, we refer to a test for a non trival group of
+functionalies of a component.  Note that the associated CMakeLists.txt
+has to specify that the executables in this directory are tests.
 
-\li src (applications): contains the .cpp files for blind application
-(i.e. the command line application), and the visual application
-(i.e. the application providing 2D and/or 3D viewing facilities). Note
-that the associated CMakeLists.txt has to specify that the executables
-in this directory have to be installed in a bin directory, if anyone
-was declared.
+\li examples (ABS-core): contains the examples of the package.
 
-\li plugins (applications): contains the plugins for VMD and pymol
+\li src (ABS-applications): contains the .cpp files for blind
+application (i.e. the command line application), and the visual
+application (i.e. the application providing 2D and/or 3D viewing
+facilities). Note that the associated CMakeLists.txt has to specify
+that the executables in this directory have to be installed in a bin
+directory, if anyone was declared.
+
+\li plugins (applications): contains the plugins for VMD and pymol.
  
 \li web (applications): contains the .html files for the web page
+presenting the application.
 
-In the Scripts directory, one can find a python script <em>
-abs-package-creator.py </em> generating automatically all the
-hierarchy of directories of a package. For example, for creating the
-package Test_package of ABS-core, in namespace GT, one should run the
-following command line:\n
+--fc: for dir names which are not packages and are are not acronyms: minuscule
+ie packaging documentation etc--
+
+In the scripts directory, the python script <em>
+abs-package-creator.py </em> generates the hierarchy of directories
+for a package. For example, for creating the package Test_package of
+ABS-core, in namespace GT, one should run the following command
+line:\n
+
+--fc: in the command line, use the std names ie ABS-core instead of
+  core--
+
+--fc: -d optional if ABS_SOfT_SUITE defined--
 
 \verbatim
 > ./abs-package-creator.py -t core-gt -P Test_package [-d /path/to/abs-soft-suite/directory]
@@ -199,34 +234,38 @@ following command line:\n
 
 \subsection subsec-package-include Include directory
 
-It contains all the header files related to the corresponding
-package. Note that when packaging the whole library, generic headers
-are packed by namespace while the other headers are packed by
-package. Thus, if the package is part of the generic library
-(ABS-core), the include directory contains itself one sub-directory
-abs-core, containing it-self one sub-directory corresponding to the
-name of the namespace of the package, this sub-directory containing
-all the header files. If the package is a biophysical concept
-(ABS-models), it contains one sub-directory (abs-models) containing
-all the headers. Finally, if the package is an application
-(ABS-application) all the header files are included directly in the
-src directory.
+--fc: abs-core  mispelled or not? macro \ABScore???--
+
+--fc: concise example better: run tree and copy-paste the result--
+
+Contains the header files of a package. Note that when packaging the
+whole library, generic headers are packed by namespace while the other
+headers are packed by package. Thus, if the package is part of the
+generic library (ABS-core), the include directory contains itself one
+sub-directory ABS-core, containing it-self one sub-directory
+corresponding to the name of the namespace of the package, this
+sub-directory containing all the header files. If the package is a
+biophysical concept (ABS-models), it contains one sub-directory
+(abs-models) containing all the headers. Finally, if the package is an
+application (ABS-application) all the header files are included
+directly in the src directory.
 
 \subsection subsec-package-doc Documentation directory
 
-It contains all the files documenting the package. By default, it
-contains one sub-directory with the name of the package, that contains
-itself a PackageDescription.dox file and a fig directory. The
-PackageDescription.dox is composed as follows:
+Contains the documentation of the user manual of the pacakge. By
+default, it contains one sub-directory with the name of the package,
+containing itself a PackageDescription.dox file and a fig
+directory. The PackageDescription.dox is composed as follows:
 
-\li the first macro describes the name of the package and an abstract of it.
+\li the first macro describes the name of the package and a package
+abstract.
 
-\li the second macro is for the User Manual
+\li the second macro is a shell for the User Manual.
 
 Note that the Reference Manual is generated from the source code (one
 should use the macro \\addPackageComponent{NameOfPackage} before each
-documented item). It is possible to test the local documentation using
-the python script abs-package-doc-tester.py :
+documented item). The script abs-package-doc-tester.py allows
+generating locally the documentation of a pacakge:
 
 \verbatim
 > ./abs-package-doc-tester.py -t applications -P Intervor [-d /path/to/abs-soft-suite/directory]
@@ -240,25 +279,24 @@ command.
 
 \subsection subsec-package-test Test directory
 
-Contains all the sources testing the package. By default, it contains
-one sub-directory with the name of the package, that contains itself
-all the source files and a CMakeLists.txt file for compiling them. A
-source file testing the package is a black box test that should test
-only one particular feature of the package. Note that the name of all
-the source files starts with "test_".
+Contains one sub-directory with the name of the package, containing
+itself the source files of unit tests, and a CMakeLists.txt file for
+compiling them. A source file testing the package is a black box test
+that should test only one particular feature of the package. Note that
+the name of all the source files starts with "test_".
 
 \subsection subsec-package-examples Examples directory
 
-Contains all the sources of the package that are simple examples of
-use. By default, it contains one sub-directory with the name of the
-package, that contains itself all the source files and a
-CMakeLists.txt file for compiling them. Note that the name of all the
-source files starts with "example_".
+Contains one sub-directory with the name of the package, containing
+itself the source files of simple uses of functionalities from the
+pacakge, and a CMakeLists.txt file for compiling them. Note that the
+name of all the source files starts with "example_".
 
 \subsection subsec-package-sources Sources directory
 
-Contains all the sources of the package allowing to define an
-application and a CMakeLists.txt file for compiling them.
+Contains all the sources files of a pacakge, and a CMakeLists.txt file
+for compiling them.  Note that this directory is only found in
+ABS-applications.
 
 \subsection subsec-package-plugins Plugins directory
 
@@ -267,8 +305,8 @@ sub-directories, one for VMD plugins, and one for PyMol plugins.
 
 \subsection subsec-package-web Web directory
 
-Contains the html files defining a web-site previously existing for
-the corresponding package.
+Contains the html files used for the web site presenting 
+the  corresponding package.
 
 \section sec-package-del-archi Delivery Architecture
 
