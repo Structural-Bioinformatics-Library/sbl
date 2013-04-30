@@ -21,9 +21,10 @@ the latter with cpack, on which one runs cmake and make.
 \li The <b>installed architecture</b>: the structure obtained upon running
 make install on the latter.
 
+\image html "abs-soft-suite-architectures.jpg"
 
---fc: small fig to show the workflow and the main  command
-
+We first introduce some definitions, notations and conventions, and
+then we describe how the different architectures are built.
 
 \subsection subsec-intro-def Definitions and Notations
 
@@ -42,7 +43,7 @@ the package. It is represented by a <em> physical interface </em>
 (ideally one file .hpp) and a <em> physical definition </em> (ideally
 one file .cpp).Note that generic components have no physical interface
 (as we shall see, it is the case for all components of all packages of
-the core library). By convention, we write it with minuscule
+the \ABSC library). By convention, we write it with minuscule
 characters except for the first letter of the first word, and all
 words are separated by an underscore.
 
@@ -79,7 +80,7 @@ first word, and all words are separated by an underscore.
 
 \subsubsection subsubsec-intro-def-template Templates
 
-Packages of our core library are designed so as to be generic: we use
+Packages of our \ABSC library are designed so as to be generic: we use
 the template paradigm for coding the components of such packages. Each
 template class (or method) has <em> template parameters </em>, that
 are concepts used in the template class (or method). We distinguish
@@ -99,12 +100,12 @@ three types of template parameters:
 
 \li the \em external parameter: there is no model of such a template
   parameter defined in the component nor a dependency of this
-  component. In our library, an external parameter is a concept for a
-  structural biological traits class or data structure. Contrarily to
-  the internal parameters, the external parameters has no default
-  model since we do not privilege a biological system to another. As
-  we shall see later, models for these concepts are provided in the
-  models part of our library.\n
+  component. In the \ABSC library, an external parameter is a concept
+  for a structural biological traits class or data
+  structure. Contrarily to the internal parameters, the external
+  parameters has no default model since we do not privilege a
+  biological system to another. As we shall see later, models for
+  these concepts are provided in the \ABSM library.\n
 
 By convention, the name of a template class is set as that of a model,
 but with a supplemental T_ at the beginning of the name.
@@ -131,7 +132,6 @@ We use the following conventions:
   that are not constant are prefixed by s_; the name of all the
   const-static attributes are written with capitals.
 
-
 \li <em> code organization</em> In a given class, functionalities are
 grouped semantically -- all functions concerned with the same data
 members are grouped together. Moreover, in such a <b> section</b>,
@@ -146,19 +146,22 @@ quick overview of the features provided by the class.
 \li <em> doxygen documentation </em>: we use doxygen for documenting
   the code. See section \ref subsec-package-doc for more details.
 
---fc: check all occurences of lib, and qualify--
+\section sec-package Internal Architecture
 
-The internal library consists of five sub-directories:
+\subsection subsec-struct-overviwe Overview
 
-\li ABS-core: contains the generic packages. Note that classes in
-  ABS-core are all embedded in a namespace corresponding to a group of
+The internal architecture of our library consists of six
+sub-directories:
+
+\li \ABSC: contains the generic packages. Note that classes in
+  \ABSC are all embedded in a namespace corresponding to a group of
   package: CADS, CSB, GT or STATS
 
-\li ABS-models: contains the data structures and traits classes
+\li \ABSM: contains the data structures and traits classes
   defining biological models. These models are grouped by packages,
   each such package corresponding to a concept in the C++ sense.
 
-\li ABS-applications: it contains the end-user applications, each of
+\li \ABSA: it contains the end-user applications, each of
 them targetting a specific problem in structural biology. For each
 applications, are provided the C++ files and the plugins for reference
 modeling systems (in particular: VMD, pymol).
@@ -168,87 +171,84 @@ modeling systems (in particular: VMD, pymol).
 
 \li Scripts: contains various scripts easing the managment of the library.
 
-\li Packaging: contains a CMakeLists.txt used to prepare the
-distribution of the library.
-
-\li Installation: contains a CMakeLists.txt used to compile all the
-sources in the library, and to install the applications.
+\li Installation: contains a CMakeLists.txt used to compile and
+install all the sources in the entire library.
 
 The hierarchy just discussed is shown in the following figure:
 
 \image html "abs-suite-software-overview-v2.jpg" 
 
-\section sec-package Development Architecture
+\subsection subsec-struct-package-organ Package Organization
 
-\subsection subsec-struct-overviwe Overview
-
-The library is organized into packages located within three
-directories (ABS-core, ABS-models, ABS-applications), depending on
-whether they correspond to the generic library, to a biophysical
-concept or to an application. The structure of the packages is the
-same for each directory, but some differences are noteworthy. In the
-following, we outline this structure, a tag (all, ABS-core,
-ABS-models, ABS-applications) indicating the validity range of the
-structure.
+The internal architecture of the library consists on packages located
+within three directories (\ABSC, \ABSM, \ABSA), depending on whether
+they correspond to the generic library, to a biophysical concept or to
+an application. The structure of the packages is the same for each
+directory, but some differences are noteworthy. In the following, we
+outline this structure, a tag (all, \ABSC, \ABSM, \ABSA) indicating
+the validity range of the structure.
 
 \li doc (all): contains the user manual documentation of the package.
 
-\li include (ABS-core, ABS-models): contains the header files.
+\li include (\ABSC, \ABSM): contains the header files with the code
+and the reference manual.
 
-\li test (ABS-core): contains the black-box unit tests of the
-package. By unit test, we refer to a test for a non trival group of
-functionalies of a component.  Note that the associated CMakeLists.txt
-has to specify that the executables in this directory are tests.
+\li test (\ABSC): contains the black-box unit tests of the package. By
+unit test, we refer to a test for a section of functionality.  Note
+that the associated CMakeLists.txt has to specify that the executables
+in this directory are tests.
 
-\li examples (ABS-core): contains the examples of the package.
+\li examples (\ABSC): contains the examples of the package.
 
-\li src (ABS-applications): contains the .cpp files for blind
-application (i.e. the command line application), and the visual
-application (i.e. the application providing 2D and/or 3D viewing
-facilities). Note that the associated CMakeLists.txt has to specify
-that the executables in this directory have to be installed in a bin
-directory, if anyone was declared.
+\li src (\ABSA): contains the .cpp files for blind application
+(i.e. the command line application), and the visual application
+(i.e. the application providing 2D and/or 3D viewing facilities). Note
+that the associated CMakeLists.txt has to specify that the executables
+in this directory have to be installed in a bin directory, if anyone
+was declared.
 
-\li plugins (applications): contains the plugins for VMD and pymol.
+\li plugins (\ABSA): contains the plugins for VMD and pymol.
  
-\li web (applications): contains the .html files for the web page
+\li web (\ABSA): contains the .html files for the web page
 presenting the application.
-
---fc: for dir names which are not packages and are are not acronyms: minuscule
-ie packaging documentation etc--
 
 In the scripts directory, the python script <em>
 abs-package-creator.py </em> generates the hierarchy of directories
 for a package. For example, for creating the package Test_package of
-ABS-core, in namespace GT, one should run the following command
+\ABSC, in namespace GT, one should run the following command
 line:\n
 
---fc: in the command line, use the std names ie ABS-core instead of
-  core--
-
---fc: -d optional if ABS_SOfT_SUITE defined--
-
 \verbatim
-> ./abs-package-creator.py -t core-gt -P Test_package [-d /path/to/abs-soft-suite/directory]
+> ./abs-package-creator.py -t ABS-core::GT -p Test_package [-d /path/to/abs-soft-suite/directory]
 \endverbatim
 
 \subsection subsec-package-include Include directory
 
---fc: abs-core  mispelled or not? macro \ABScore???--
+The architecture of the include directory differs following that it
+concerns a package in the ABS-core library or in the ABS-models
+library:
 
---fc: concise example better: run tree and copy-paste the result--
+\verbatim
 
-Contains the header files of a package. Note that when packaging the
-whole library, generic headers are packed by namespace while the other
-headers are packed by package. Thus, if the package is part of the
-generic library (ABS-core), the include directory contains itself one
-sub-directory ABS-core, containing it-self one sub-directory
-corresponding to the name of the namespace of the package, this
-sub-directory containing all the header files. If the package is a
-biophysical concept (ABS-models), it contains one sub-directory
-(abs-models) containing all the headers. Finally, if the package is an
-application (ABS-application) all the header files are included
-directly in the src directory.
+ABS-core/Molecular_system_labels_forest/include
+└── ABS-core
+    └── CSB
+        └── System_label_forest.hpp
+
+\endverbatim
+
+
+\verbatim
+
+ABS-models/Molecular_system_labels_traits/include
+└── ABS-models
+    ├── AB_label_traits.hpp
+    ├── IGAg_label_traits.hpp
+    ├── IG_label_traits.hpp
+    ├── No_label_traits.hpp
+    └── Water_label_traits.hpp
+
+\endverbatim
 
 \subsection subsec-package-doc Documentation directory
 
@@ -268,7 +268,7 @@ documented item). The script abs-package-doc-tester.py allows
 generating locally the documentation of a pacakge:
 
 \verbatim
-> ./abs-package-doc-tester.py -t applications -P Intervor [-d /path/to/abs-soft-suite/directory]
+> ./abs-package-doc-tester.py -t ABS-applications -p Intervor [-d /path/to/abs-soft-suite/directory]
 \endverbatim
 
 This script creates in the doc directory of the package a test
@@ -295,8 +295,7 @@ name of all the source files starts with "example_".
 \subsection subsec-package-sources Sources directory
 
 Contains all the sources files of a pacakge, and a CMakeLists.txt file
-for compiling them.  Note that this directory is only found in
-ABS-applications.
+for compiling them.  Note that this directory is only found in \ABSA.
 
 \subsection subsec-package-plugins Plugins directory
 
@@ -308,7 +307,7 @@ sub-directories, one for VMD plugins, and one for PyMol plugins.
 Contains the html files used for the web site presenting 
 the  corresponding package.
 
-\section sec-package-del-archi Delivery Architecture
+\section sec-package-del-archi Released Architecture
 
 The library is delivered packed using cpack with the CMakeLists.txt in
 the Packaging directory. An example of run of cpack is the following
@@ -327,29 +326,28 @@ One of the output is the compressed library ABSSoftSuite.tar.gz. Once
 uncompressed, the architecture of the library changed. We have now the
 following directories:
 
-\li include : it contains two directories (abs-core and abs-models),
+\li include : it contains two directories (\ABSC and \ABSM),
 each of them following the same previous architecture.
 
-\li applications : it contains one directory per package in
-ABS-applications, each of them containing a source and an include
-directory.
+\li applications : it contains one directory per package in \ABSA,
+each of them containing a src and a plugins directory.
 
-\li examples : it contains one directory per package in ABS-core, that
+\li examples : it contains one directory per package in \ABSC, that
 is the original directory of this package, plus a CMakeLists.txt file
 allowing to compile the examples in the package.
+
+\li tests : it contains one directory per package in \ABSC, that
+is the original directory of this package, plus a CMakeLists.txt file
+allowing to compile the tests in the package.
 
 \li doc : it contains all the files and directories of the original
 Documentation directory, plus one directory per package in the library
 that are the original doc directories of this package.
 
-\li plugins : it contains two directories, vmd and pymol, each of them
-containing one directory per package in ABS-applications, that are the
-original plugins directories of this package.
-
 In addition, there is a CMakeLists.txt file allowing to compile the
 examples, tests and applications of the library.
 
-\section sec-package-install Installation
+\section sec-package-install Installed Architecture
 
 Note that this is a header-only library: its installation consists
 only one moving the include directory to the desired
@@ -359,6 +357,7 @@ is given for compiling them:
 \verbatim
 
 > cmake .
+> make
 > make install
 
 \endverbatim
@@ -370,6 +369,7 @@ variable CMAKE_INSTALL_PREFIX like that:
 \verbatim
 
 > cmake . -DCMAKE_INSTALL_PREFIX=/your/own/prefix
+> make
 > make install
 
 \endverbatim

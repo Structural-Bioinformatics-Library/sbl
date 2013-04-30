@@ -20,7 +20,6 @@ class ABS_package_doc_tester:
         if self.abs_software_suite in "NULL":
             self.abs_software_suite = self.main_directory
 
-## Accessing environment variable
 #i################################################################################
     def getenv(self, name):
         if not(name in os.environ.keys()):

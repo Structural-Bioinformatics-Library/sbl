@@ -11,13 +11,23 @@ class ABS_package_creator:
 
     def __init__(self, options):
 
-        self.main_directory = options.main_directory
+        if options.main_directory:
+            self.main_directory = options.main_directory
+        else:
+            self.main_directory = self.getenv("ABS_SOFT_SUITE")
 
         self.package_name = options.package_name
 
         self.package_type = options.package_type
 
 #i################################################################################
+
+    def getenv(self, name):
+        if not(name in os.environ.keys()):
+            sys.exit("%s is not defined !" % name)
+        else:
+            return os.environ.get(name)
+
 #i################################################################################
 
     def get_package_directory(self, package_name, package_type):
@@ -39,18 +49,20 @@ class ABS_package_creator:
 
         if self.package_type not in "applications":
             os.system("mkdir %s/include" % package_dir) 
+
         if "core" in self.package_type:
-            os.system("mkdir %s/include/abs-core" % package_dir) 
+            os.system("mkdir %s/include/ABS-core" % package_dir) 
         if "models" in self.package_type:
-            os.system("mkdir %s/include/abs-models" % package_dir) 
-        if self.package_type in "core-cads":
-            os.system("mkdir %s/include/abs-core/CADS" % package_dir) 
-        elif self.package_type in "core-gt":
-            os.system("mkdir %s/include/abs-core/GT" % package_dir) 
-        elif self.package_type in "core-csb":
-            os.system("mkdir %s/include/abs-core/CSB" % package_dir) 
-        elif self.package_type in "core-stats":
-            os.system("mkdir %s/include/abs-core/STATS" % package_dir) 
+            os.system("mkdir %s/include/ABS-models" % package_dir) 
+
+        if "CADS" in self.package_type:
+            os.system("mkdir %s/include/ABS-core/CADS" % package_dir) 
+        elif "GT" in self.package_type:
+            os.system("mkdir %s/include/ABS-core/GT" % package_dir) 
+        elif "CSB" in self.package_type:
+            os.system("mkdir %s/include/ABS-core/CSB" % package_dir) 
+        elif "STATS" in self.package_type:
+            os.system("mkdir %s/include/ABS-core/STATS" % package_dir) 
 
 #i################################################################################
             
@@ -126,13 +138,13 @@ class ABS_package_creator:
         package_dir = self.get_package_directory(self.package_name, self.package_type)
         doc_dir = "%s/doc/%s" % (package_dir, self.package_name)
 
-        if "core-cads" in self.package_type:
+        if "CADS" in self.package_type:
             typeP = "CADS"
-        elif "core-gt" in self.package_type:
+        elif "GT" in self.package_type:
             typeP = "GT"
-        elif "core-csb" in self.package_type:
+        elif "CSB" in self.package_type:
             typeP = "CSB"
-        elif "core-stats" in self.package_type:
+        elif "STATS" in self.package_type:
             typeP = "STATS"
         elif "models" in self.package_type:
             typeP = "Models"
@@ -187,14 +199,14 @@ class ABS_package_creator:
 #i################################################################################
 
 parser = OptionParser()
-parser.add_option("-d", dest="main_directory", type="string", default="..", help="Main directory (default is the parent one)")
-parser.add_option("-P", dest="package_name", type="string", default="all", help="Name of the package (default are all)")
+parser.add_option("-d", dest="main_directory", type="string", help="Main directory (default is the parent one)")
+parser.add_option("-p", dest="package_name", type="string", default="all", help="Name of the package (default are all)")
 parser.add_option("-t", dest="package_type", type="string",  help="Type of the package (core-cads, core-gt, core-csb, core-stats, models, applications)")
 
 (options, args) = parser.parse_args()
 
-if options.package_type:
+if options.package_type and options.package_name:
     manager = ABS_package_creator(options)
     manager.run()
 else:
-    sys.exit("You should provide a type of package !")
+    sys.exit("You should provide a type of package and a name !")
