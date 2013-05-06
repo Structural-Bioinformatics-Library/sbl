@@ -13,15 +13,19 @@
 
 In the following, we distinguish:
 
+\internal
 \li The <b> internal architcture</b>: the architecture used on the git server. 
+\endinternal
 
-\li The <b>released architecture</b>: the structure obtained upon processing
-the latter with cpack, on which one runs cmake and make.
+\li The <b>released architecture</b>: the delivered architecture, on
+which one runs cmake and make.
 
 \li The <b>installed architecture</b>: the structure obtained upon running
 make install on the latter.
 
+\internal
 \image html "abs-soft-suite-architectures.jpg"
+\endinternal
 
 We first introduce some definitions, notations and conventions, and
 then we describe how the different architectures are built.
@@ -145,6 +149,9 @@ quick overview of the features provided by the class.
 
 \li <em> doxygen documentation </em>: we use doxygen for documenting
   the code. See section \ref subsec-package-doc for more details.
+
+
+\internal
 
 \section sec-package Internal Architecture
 
@@ -307,11 +314,15 @@ sub-directories, one for VMD plugins, and one for PyMol plugins.
 Contains the html files used for the web site presenting 
 the  corresponding package.
 
+\endinternal
+
 \section sec-package-del-archi Released Architecture
 
+\internal
+
 The library is delivered packed using cpack with the CMakeLists.txt in
-the Packaging directory. An example of run of cpack is the following
-(the working directory here is Packaging):
+the main directory. An example of run of cpack is the following (the
+working directory here is Packaging):
 
 \verbatim
 
@@ -322,9 +333,12 @@ the Packaging directory. An example of run of cpack is the following
 
 \endverbatim
 
-One of the output is the compressed library ABSSoftSuite.tar.gz. Once
-uncompressed, the architecture of the library changed. We have now the
-following directories:
+One of the output is the compressed library ABSSoftSuite.tar.gz.
+
+\endinternal
+
+The delivered library ABSSoftSuite is composed of the following
+directories:
 
 \li include : it contains two directories (\ABSC and \ABSM),
 each of them following the same previous architecture.
