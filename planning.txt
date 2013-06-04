@@ -1,25 +1,36 @@
-Package                      Time 
+Package                      Time(d == day, w == week)
 
-Union_find                   2d
+Union_find                      2d
 
-Hasse_diagram                2d
+Hasse_diagram                   2d
 
-Customized_iterators         2d
+Customized_iterators            2d
 
-Alpha_complex_3_toolbox      3d
-(+ Triangulation + Regular + Spherical)
+Triangulation_3_toolbox         1d
 
-Intervor                     1w
-(+ all molecular packages)
+Regular_triangulation_3_toolbox 1d
 
-Subgraphs_finder             3d
+Alpha_complex_3_toolbox         1d
 
-Hausdorff                    2d
+Spherical_kernel_3_toolbox      1d
 
-Union_of_balls_3_boundary    1w
+Molecular interface packages    1w
 
-Union_of_balls_3_medial_axis 2w
+Intervor                        1d
 
-Union_of_balls_3_volume      1w
+Shelling Packages               2w
+(VorPatch + ComPatch)
+
+Subgraphs_finder                3d
+
+Hausdorff                       2d
+
+Union_of_balls_3_boundary       1w
+
+Union_of_balls_3_medial_axis    2w
+
+Union_of_balls_3_volume         1w
+
+Greedy_algorithm                2w
 
 
