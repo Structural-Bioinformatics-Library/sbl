@@ -1,10 +1,14 @@
-Package                      Time(d == day, w == week)
+Package                         Time(d == day, w == week, m == month)
+
+-----------------------------------
 
 Union_find                      2d
 
 Hasse_diagram                   2d
 
 Customized_iterators            2d
+
+-----------------------------------
 
 Triangulation_3_toolbox         1d
 
@@ -16,12 +20,16 @@ Spherical_kernel_3_toolbox      1d
 
 Molecular interface packages    1w
 
-Intervor                        1d
+Intervor                        2d
 
-Shelling Packages               2w
+Shelling Packages               3w
 (VorPatch + ComPatch)
 
+-----------------------------------
+
 Subgraphs_finder                3d
+
+-----------------------------------
 
 Hausdorff                       2d
 
@@ -32,5 +40,17 @@ Union_of_balls_3_medial_axis    2w
 Union_of_balls_3_volume         1w
 
 Greedy_algorithm                2w
+
+-----------------------------------
+
+Compoundly Weighted VD          1m
+
+Toleranced Model                1w
+
+Density Map                     (???)
+
+Hasse_diagram_analyser          1w
+
+Graph_matcher                   1w
 
 
