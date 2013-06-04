@@ -1,0 +1,25 @@
+Package                      Time 
+
+Union_find                   2d
+
+Hasse_diagram                2d
+
+Customized_iterators         2d
+
+Alpha_complex_3_toolbox      3d
+(+ Triangulation + Regular + Spherical)
+
+Intervor                     1w
+(+ all molecular packages)
+
+Subgraphs_finder             3d
+
+Hausdorff                    2d
+
+Union_of_balls_3_boundary    1w
+
+Union_of_balls_3_medial_axis 2w
+
+Union_of_balls_3_volume      1w
+
+
