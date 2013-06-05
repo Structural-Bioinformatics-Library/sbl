@@ -13,8 +13,12 @@ class ABS_package_doc_tester:
         
         self.main_directory = options.main_directory
         self.package_name = options.package_name
-        self.browser = options.browser
 
+        if options.browser == "f":
+            self.browser = "firefox"
+        elif options.browser == "g":
+            self.browser = "google-chrome"
+            
 
         self.abs_software_suite = self.getenv("ABS_SOFT_SUITE")
         if self.abs_software_suite in "NULL":
@@ -75,7 +79,7 @@ class ABS_package_doc_tester:
 parser = OptionParser()
 parser.add_option("-d", dest="main_directory", type="string", default="..", help="Main directory (default is the parent one)")
 parser.add_option("-P", dest="package_name", type="string", help="Name of the package (default are all)")
-parser.add_option("-e", dest="browser", type="string", default="firefox", help="Execute also the doxygen command and launch html/index.html using the mentioned web browser")
+parser.add_option("-e", dest="browser", type="string", default="f", help="Browser used: f:firefox  g:chrome")
 parser.add_option("-o", action="store_true", dest="overall_doc", default=False, help="Generate the overall doc")
 
 
