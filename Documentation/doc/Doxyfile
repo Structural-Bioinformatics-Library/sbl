@@ -215,7 +215,7 @@ ALIASES                += endExample="</div>"
 ALIASES                += startRemark="<div class=\"remark\">"
 ALIASES                += endRemark="</div>"
 
-
+ALIASES                +=ABSS="ABS-Software-Suite"
 ALIASES                +=ABSC="ABS-core"
 ALIASES                +=ABSM="ABS-models"
 ALIASES                +=ABSA="ABS-applications"

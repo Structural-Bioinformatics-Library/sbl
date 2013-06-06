@@ -11,6 +11,43 @@
 
 \subsection subsec-overview Overview
 
+The \ABSS consists of three main parts:
+
+
+\li \ABSC: contains C++ generic headers, organized into three
+categories:
+
+-- -- CADS: Combinatorial Algorithms and Data Structures
+-- -- CSB: Computational Structural Biology
+-- -- GT: Geometry and Topology
+-- -- STATS: Statistical tools
+
+\li \ABSM: contains C++ classes defining structural biology models
+(e.g. atomic models, coarse-grain models).
+
+\li \ABSA: contains sources and plugins (VMD, Pymol) of the
+applications presented in section \ref{hyperlink}
+
+
+
+
+
+\li \ABSC: contains generic packages. Note that classes in
+  \ABSC are all embedded in a namespace corresponding to a group of
+  package: CADS, CSB, GT or STATS
+
+\li \ABSM: contains the data structures and traits classes
+  defining biological models. These models are grouped by packages,
+  each such package corresponding to a concept in the C++ sense.
+
+\li \ABSA: it contains the end-user applications, each of
+them targetting a specific problem in structural biology. For each
+applications, are provided the C++ files and the plugins for reference
+modeling systems (in particular: VMD, pymol).
+
+
+
+
 In the following, we distinguish:
 
 \internal
@@ -37,7 +74,7 @@ then we describe how the different architectures are built.
 A \em package is an ensemble of headers and source files aiming to
 solve a well-defined problem. Even if a package has dependencies from
 another package, it is <em> self-contained </em>, i.e there is no need
-to include supplemental header files of another package for using this
+to include supplemental header files of another package to use this
 package.
 
 \subsubsection subsubsec-intro-def-component Components
@@ -86,30 +123,23 @@ first word, and all words are separated by an underscore.
 
 Packages of our \ABSC library are designed so as to be generic: we use
 the template paradigm for coding the components of such packages. Each
-template class (or method) has <em> template parameters </em>, that
-are concepts used in the template class (or method). We distinguish
-three types of template parameters:
+template class has <em> template parameters </em>, that are concepts
+used in the template class. We distinguish two types of template
+parameters:
 
-\li the \em self-induced parameter: only for template methods, the
-  model of such a template parameter is induced by the arguments of
-  the template method. For example, \b InputIterator is a concept for
-  an iterator over a container which is an input of a template method.
+\li the \em internal type. For such a type, at least one model is
+ defined in the component itself or in a dependency of this component,
+ and a default model is always provided. For example \b
+ SequenceContainer is a concept for a container that will be used for
+ storing the data in a template class, and the model \b std::vector
+ from the STL may be used as the default model.
 
-\li the \em internal parameter: there is a model of such a template
-  parameter defined in the component itself or in a dependency of this
-  component. A default model is always provided. For example \b
-  SequenceContainer is a concept for a container that will be used for
-  storing the data in a template class, and the model \b std::vector
-  from the STL may be used as the default model.
-
-\li the \em external parameter: there is no model of such a template
-  parameter defined in the component nor a dependency of this
-  component. In the \ABSC library, an external parameter is a concept
-  for a structural biological traits class or data
-  structure. Contrarily to the internal parameters, the external
-  parameters has no default model since we do not privilege a
-  biological system to another. As we shall see later, models for
-  these concepts are provided in the \ABSM library.\n
+\li the \em external type.  For such a type, no model is provided ---
+neither in the component nor in a dependency of this component.  As
+opposed to the internal type, no default model is provided since these
+types are application dependent. For example, the external types of
+classes in the \ABSC library are classes with a biological semantic,
+which are defined within the \ABSM library.
 
 By convention, the name of a template class is set as that of a model,
 but with a supplemental T_ at the beginning of the name.
@@ -160,18 +190,7 @@ quick overview of the features provided by the class.
 The internal architecture of our library consists of six
 sub-directories:
 
-\li \ABSC: contains the generic packages. Note that classes in
-  \ABSC are all embedded in a namespace corresponding to a group of
-  package: CADS, CSB, GT or STATS
-
-\li \ABSM: contains the data structures and traits classes
-  defining biological models. These models are grouped by packages,
-  each such package corresponding to a concept in the C++ sense.
-
-\li \ABSA: it contains the end-user applications, each of
-them targetting a specific problem in structural biology. For each
-applications, are provided the C++ files and the plugins for reference
-modeling systems (in particular: VMD, pymol).
+toto
 
 \li Documentation: contains the configuration files and sources used
     for the doxygen documentation of the whole library.
