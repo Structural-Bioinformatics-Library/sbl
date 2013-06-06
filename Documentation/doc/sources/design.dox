@@ -1,4 +1,6 @@
 /**
+\todo update the names of the scripts
+
 \page abs-design ABS-design
 
 \brief In the following, we describe the design of the software suite.
@@ -28,22 +30,10 @@ categories:
 \li \ABSA: contains sources and plugins (VMD, Pymol) of the
 applications presented in section \ref{hyperlink}
 
+\todo hyperlink
 
 
 
-
-\li \ABSC: contains generic packages. Note that classes in
-  \ABSC are all embedded in a namespace corresponding to a group of
-  package: CADS, CSB, GT or STATS
-
-\li \ABSM: contains the data structures and traits classes
-  defining biological models. These models are grouped by packages,
-  each such package corresponding to a concept in the C++ sense.
-
-\li \ABSA: it contains the end-user applications, each of
-them targetting a specific problem in structural biology. For each
-applications, are provided the C++ files and the plugins for reference
-modeling systems (in particular: VMD, pymol).
 
 
 
@@ -190,7 +180,19 @@ quick overview of the features provided by the class.
 The internal architecture of our library consists of six
 sub-directories:
 
-toto
+\todo reuse the text from the top
+\li \ABSC: contains generic packages. Note that classes in
+  \ABSC are all embedded in a namespace corresponding to a group of
+  package: CADS, CSB, GT or STATS
+
+\li \ABSM: contains the data structures and traits classes
+  defining biological models. These models are grouped by packages,
+  each such package corresponding to a concept in the C++ sense.
+
+\li \ABSA: contains the end-user applications, each of
+them targetting a specific problem in structural biology. For each
+applications, are provided the C++ files and the plugins for reference
+modeling systems (in particular: VMD, pymol).
 
 \li Documentation: contains the configuration files and sources used
     for the doxygen documentation of the whole library.
@@ -204,13 +206,25 @@ The hierarchy just discussed is shown in the following figure:
 
 \image html "abs-suite-software-overview-v2.jpg" 
 
+
 \subsection subsec-struct-package-organ Package Organization
+
+\todo for the internal architecture: focus on the package level
+
+\todo for the deliv architecture: focus on the namespace level
 
 The internal architecture of the library consists on packages located
 within three directories (\ABSC, \ABSM, \ABSA), depending on whether
 they correspond to the generic library, to a biophysical concept or to
-an application. The structure of the packages is the same for each
-directory, but some differences are noteworthy. In the following, we
+an application.  A package consists of a subset of the following
+folders (for each folder, an enumeration lists the directories
+containing such packages):
+
+
+
+
+
+ but some differences are noteworthy. In the following, we
 outline this structure, a tag (all, \ABSC, \ABSM, \ABSA) indicating
 the validity range of the structure.
 
@@ -239,13 +253,13 @@ was declared.
 presenting the application.
 
 In the scripts directory, the python script <em>
-abs-package-creator.py </em> generates the hierarchy of directories
+absss-package-manager.py </em> generates the hierarchy of directories
 for a package. For example, for creating the package Test_package of
 \ABSC, in namespace GT, one should run the following command
 line:\n
 
 \verbatim
-> ./abs-package-creator.py -t ABS-core::GT -p Test_package [-d /path/to/abs-soft-suite/directory]
+> ./absss-package-manager.py -t ABS-core::GT -p Test_package [-d /path/to/abs-soft-suite/directory]
 \endverbatim
 
 \subsection subsec-package-include Include directory
@@ -336,6 +350,9 @@ the  corresponding package.
 \endinternal
 
 \section sec-package-del-archi Released Architecture
+
+\todo prepare on fig for the structure of the released lib, similar to the "internal fig"
+\todo prepare on fig for the structure of the installed lib, similar to the "internal fig"
 
 \internal
 
