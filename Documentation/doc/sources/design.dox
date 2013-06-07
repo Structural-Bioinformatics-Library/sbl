@@ -1,6 +1,4 @@
 /**
-\todo update the names of the scripts
-
 \page abs-design ABS-design
 
 \brief In the following, we describe the design of the software suite.
@@ -9,57 +7,38 @@
 
 \tableofcontents
 
-\section sec-intro Introduction
-
-\subsection subsec-overview Overview
+\section sec-overview Overview
 
 The \ABSS consists of three main parts:
 
-
-\li \ABSC: contains C++ generic headers, organized into three
+<ul>
+<li> \ref abs-core : contains C++ generic headers, organized into four
 categories:
 
--- -- CADS: Combinatorial Algorithms and Data Structures
--- -- CSB: Computational Structural Biology
--- -- GT: Geometry and Topology
--- -- STATS: Statistical tools
+<ul>
+  <li> \ref abs-core-cads : Combinatorial Algorithms and Data Structures
 
-\li \ABSM: contains C++ classes defining structural biology models
-(e.g. atomic models, coarse-grain models).
+  <li> \ref abs-core-csb : Computational Structural Biology
 
-\li \ABSA: contains sources and plugins (VMD, Pymol) of the
-applications presented in section \ref{hyperlink}
+  <li> \ref abs-core-gt : Geometry and Topology
 
-\todo hyperlink
+  <li> \ref abs-core-stats : Statistical tools
 
+</ul>
+   
+<li> \ref abs-models : contains C++ classes defining structural biology models.
 
+<li> \ref abs-applications : contains sources and plugins (VMD, Pymol) of the
+applications of \ABSS.
 
+</ul>
 
+\section sec-definitions Definitions and Notations
 
+We now define all the terms used in the documentation for describing
+the library.
 
-
-In the following, we distinguish:
-
-\internal
-\li The <b> internal architcture</b>: the architecture used on the git server. 
-\endinternal
-
-\li The <b>released architecture</b>: the delivered architecture, on
-which one runs cmake and make.
-
-\li The <b>installed architecture</b>: the structure obtained upon running
-make install on the latter.
-
-\internal
-\image html "abs-soft-suite-architectures.jpg"
-\endinternal
-
-We first introduce some definitions, notations and conventions, and
-then we describe how the different architectures are built.
-
-\subsection subsec-intro-def Definitions and Notations
-
-\subsubsection subsubsec-intro-def-package Packages
+\subsection subsec-definitions-package Packages
 
 A \em package is an ensemble of headers and source files aiming to
 solve a well-defined problem. Even if a package has dependencies from
@@ -67,7 +46,7 @@ another package, it is <em> self-contained </em>, i.e there is no need
 to include supplemental header files of another package to use this
 package.
 
-\subsubsection subsubsec-intro-def-component Components
+\subsection subsec-definitions-component Components
 
 A \em component is a minimal self-contained definition of a part of
 the package. It is represented by a <em> physical interface </em>
@@ -78,7 +57,7 @@ the \ABSC library). By convention, we write it with minuscule
 characters except for the first letter of the first word, and all
 words are separated by an underscore.
 
-\subsubsection subsubsec-intro-def-dependency Dependencies
+\subsection subsec-definitions-dependency Dependencies
 
 A \em dependency of a component C is a component D that should be
 included in the component C in order for C to be self-contained. We
@@ -91,7 +70,7 @@ dependence of C. It is computed as follows: if there is no internal
 dependency, it is 0; otherwise, it is one plus the highest dependency
 level of its internal dependencies.
 
-\subsubsection subsubsec-intro-def-concepts Concepts and models
+\subsection subsec-definitions-concepts Concepts and models
 
 In the ideal setting, each class implemented in the physical interface
 is a model i.e. an implementation of an abstract specification called
@@ -109,7 +88,7 @@ in capital and all words attached; the name of a model of a concept is
 written with minuscule characters except for the first letter of the
 first word, and all words are separated by an underscore.
 
-\subsubsection subsubsec-intro-def-template Templates
+\subsection subsec-definitions-template Templates
 
 Packages of our \ABSC library are designed so as to be generic: we use
 the template paradigm for coding the components of such packages. Each
@@ -134,7 +113,7 @@ which are defined within the \ABSM library.
 By convention, the name of a template class is set as that of a model,
 but with a supplemental T_ at the beginning of the name.
 
-\subsubsection subsubsec-intro-def-internal Internal Conventions
+\subsection subsec-definitions-internal Internal Conventions
 
 We use the following conventions:
 
@@ -170,63 +149,16 @@ quick overview of the features provided by the class.
 \li <em> doxygen documentation </em>: we use doxygen for documenting
   the code. See section \ref subsec-package-doc for more details.
 
+\section sec-package Package Design
 
-\internal
+We now describe how each package is designed in \ABSS.
 
-\section sec-package Internal Architecture
-
-\subsection subsec-struct-overviwe Overview
-
-The internal architecture of our library consists of six
-sub-directories:
-
-\todo reuse the text from the top
-\li \ABSC: contains generic packages. Note that classes in
-  \ABSC are all embedded in a namespace corresponding to a group of
-  package: CADS, CSB, GT or STATS
-
-\li \ABSM: contains the data structures and traits classes
-  defining biological models. These models are grouped by packages,
-  each such package corresponding to a concept in the C++ sense.
-
-\li \ABSA: contains the end-user applications, each of
-them targetting a specific problem in structural biology. For each
-applications, are provided the C++ files and the plugins for reference
-modeling systems (in particular: VMD, pymol).
-
-\li Documentation: contains the configuration files and sources used
-    for the doxygen documentation of the whole library.
-
-\li Scripts: contains various scripts easing the managment of the library.
-
-\li Installation: contains a CMakeLists.txt used to compile and
-install all the sources in the entire library.
-
-The hierarchy just discussed is shown in the following figure:
-
-\image html "abs-suite-software-overview-v2.jpg" 
-
-
-\subsection subsec-struct-package-organ Package Organization
-
-\todo for the internal architecture: focus on the package level
-
-\todo for the deliv architecture: focus on the namespace level
-
-The internal architecture of the library consists on packages located
-within three directories (\ABSC, \ABSM, \ABSA), depending on whether
-they correspond to the generic library, to a biophysical concept or to
-an application.  A package consists of a subset of the following
-folders (for each folder, an enumeration lists the directories
-containing such packages):
-
-
-
-
-
- but some differences are noteworthy. In the following, we
-outline this structure, a tag (all, \ABSC, \ABSM, \ABSA) indicating
-the validity range of the structure.
+A package may be classified in \ABSC, \ABSM or \ABSA depending on
+whether it corresponds to generic C++ headers, to a biophysical
+concept or to an application. All packages in the same category have
+exactly the same structure of folders, but the structure of packages
+in different categories slightly change (for each folder, an
+enumeration lists the categories of packages having such folder) :
 
 \li doc (all): contains the user manual documentation of the package.
 
@@ -252,21 +184,30 @@ was declared.
 \li web (\ABSA): contains the .html files for the web page
 presenting the application.
 
-In the scripts directory, the python script <em>
-absss-package-manager.py </em> generates the hierarchy of directories
-for a package. For example, for creating the package Test_package of
-\ABSC, in namespace GT, one should run the following command
-line:\n
+\image html "abs-suite-software-overview-v2.jpg" 
 
-\verbatim
-> ./absss-package-manager.py -t ABS-core::GT -p Test_package [-d /path/to/abs-soft-suite/directory]
-\endverbatim
+We now detail the structure of each mentionned folder.
 
-\subsection subsec-package-include Include directory
+\subsection subsec-package-doc Folder doc
 
-The architecture of the include directory differs following that it
-concerns a package in the ABS-core library or in the ABS-models
-library:
+Contains the documentation of the user manual of the pacakge. By
+default, it contains one sub-directory with the name of the package,
+containing itself a PackageDescription.dox file and a fig
+directory. The PackageDescription.dox is composed as follows:
+
+\li the first macro describes the name of the package and a package
+abstract.
+
+\li the second macro is a shell for the User Manual.
+
+Note that the Reference Manual is generated from the source code (one
+should use the macro \\addPackageComponent{NameOfPackage} before each
+documented item). 
+
+\subsection subsec-package-include Folder include
+
+The architecture of the include folder differs following that it
+concerns an \ABSC package or an \ABSM package:
 
 \verbatim
 
@@ -290,75 +231,88 @@ ABS-models/Molecular_system_labels_traits/include
 
 \endverbatim
 
-\subsection subsec-package-doc Documentation directory
-
-Contains the documentation of the user manual of the pacakge. By
-default, it contains one sub-directory with the name of the package,
-containing itself a PackageDescription.dox file and a fig
-directory. The PackageDescription.dox is composed as follows:
-
-\li the first macro describes the name of the package and a package
-abstract.
-
-\li the second macro is a shell for the User Manual.
-
-Note that the Reference Manual is generated from the source code (one
-should use the macro \\addPackageComponent{NameOfPackage} before each
-documented item). The script abs-package-doc-tester.py allows
-generating locally the documentation of a pacakge:
-
-\verbatim
-> ./abs-package-doc-tester.py -t ABS-applications -p Intervor [-d /path/to/abs-soft-suite/directory]
-\endverbatim
-
-This script creates in the doc directory of the package a test
-directory containing a copy of all the files and directories in the
-original one, plus a number of configuration files allowing to test
-independently the documentation of the package using the doxygen
-command.
-
-\subsection subsec-package-test Test directory
+\subsection subsec-package-test Folder test
 
 Contains one sub-directory with the name of the package, containing
 itself the source files of unit tests, and a CMakeLists.txt file for
 compiling them. A source file testing the package is a black box test
-that should test only one particular feature of the package. Note that
-the name of all the source files starts with "test_".
+that should test only one functionality of the package. Note that the
+name of all the source files starts with "test_".
 
-\subsection subsec-package-examples Examples directory
+\subsection subsec-package-examples Folder examples
 
 Contains one sub-directory with the name of the package, containing
 itself the source files of simple uses of functionalities from the
 pacakge, and a CMakeLists.txt file for compiling them. Note that the
 name of all the source files starts with "example_".
 
-\subsection subsec-package-sources Sources directory
+\subsection subsec-package-sources Folder src
 
-Contains all the sources files of a pacakge, and a CMakeLists.txt file
-for compiling them.  Note that this directory is only found in \ABSA.
+Contains all the sources files of a package, and a CMakeLists.txt file
+for compiling them.
 
-\subsection subsec-package-plugins Plugins directory
+\subsection subsec-package-plugins Folder plugins
 
 Contains all the plugins of the package. By default, there are two
 sub-directories, one for VMD plugins, and one for PyMol plugins.
 
-\subsection subsec-package-web Web directory
+\subsection subsec-package-web Folder web
 
 Contains the html files used for the web site presenting 
 the  corresponding package.
 
-\endinternal
+\section sec-architecture Library Architectures
 
-\section sec-package-del-archi Released Architecture
+The architecture of the \ABSS library differs depending on the use of the library:
 
-\todo prepare on fig for the structure of the released lib, similar to the "internal fig"
-\todo prepare on fig for the structure of the installed lib, similar to the "internal fig"
+\li The <b>internal architecture</b> refers to the architecture used
+for developing the packages of the library.
 
-\internal
+\li The <b>released architecture</b> refers to the delivered library,
+on which one runs cmake and make.
+
+\li The <b>installed architecture</b> refers to the structure obtained
+upon running make install on the latter.
+
+\image html "abs-soft-suite-architectures.jpg"
+
+In the following, we describe the structure of each architecture.
+
+\subsection subsec-architecture-internal Internal Architecture
+
+The internal architecture of the \ABSS library consists of six
+sub-directories:
+
+\li \ABSC: contains the generic packages. Note that classes of
+  packages in \ABSC are all embedded in a namespace corresponding to
+  CADS, CSB, GT or STATS
+
+\li \ABSM: contains the data structures and traits classes
+  defining biological models. These models are grouped by packages,
+  each such package corresponding to a concept in the C++ sense.
+
+\li \ABSA: contains the end-user applications, each of
+them targetting a specific problem in structural biology. For each
+applications, are provided the C++ files and the plugins for reference
+modeling systems (in particular: VMD, pymol).
+
+\li Documentation: contains the configuration files and sources used
+    for the doxygen documentation of the whole library.
+
+\li scripts: contains various scripts easing the managment of the library.
+
+\li Installation: contains a CMakeLists.txt used to compile and
+install all the sources in the entire library.
+
+There is also a CMakeLists.txt file allowing to create the delivery
+architecture from this current architecture.
+
+\subsection subsec-architecture-released Released Architecture
 
 The library is delivered packed using cpack with the CMakeLists.txt in
-the main directory. An example of run of cpack is the following (the
-working directory here is Packaging):
+the main directory of the internal architecture. An example of run of
+cpack is the following (the current directory is the one containing
+the CMakeLists.txt file):
 
 \verbatim
 
@@ -368,10 +322,6 @@ working directory here is Packaging):
 > cpack -C CPackConfig.cmake
 
 \endverbatim
-
-One of the output is the compressed library ABSSoftSuite.tar.gz.
-
-\endinternal
 
 The delivered library ABSSoftSuite is composed of the following
 directories:
@@ -394,15 +344,16 @@ allowing to compile the tests in the package.
 Documentation directory, plus one directory per package in the library
 that are the original doc directories of this package.
 
-In addition, there is a CMakeLists.txt file allowing to compile the
-examples, tests and applications of the library.
+In addition, there is a CMakeLists.txt file in the main directory
+allowing to compile the examples, tests and applications of the
+library.
 
-\section sec-package-install Installed Architecture
+\subsection subsec-architecture-installed Installed Architecture
 
 Note that this is a header-only library: its installation consists
-only one moving the include directory to the desired
-location. However, a number of sources are given, and a CMakeLists.txt
-is given for compiling them:
+only one moving the include folder to the desired location. However, a
+number of sources are given, and the CMakeLists.txt in the main
+directory of the released architecture is given for compiling them:
 
 \verbatim
 
@@ -439,5 +390,39 @@ CMAKE_INSTALL_PREFIX:
 > make install
 
 \endverbatim
+
+\section sec-developing How To Develop
+
+In this section, we describe the available utilities for developing a
+package of the \ABSS library: the script directory of the internal
+architecture of the library contains python scripts allowing to manage
+different aspects of the library.
+
+\subsection sec-developing-package Creating a New Package
+
+The python script <em> absss-package-manager.py </em> generates the
+hierarchy of directories for a package. For example, for creating the
+package Test_package of \ABSC, in namespace GT, one should run the
+following command line:
+
+\verbatim
+> ./absss-package-manager.py -t ABS-core::GT -p Test_package [-d /path/to/abs-soft-suite/directory]
+\endverbatim
+
+\subsection sec-developing-doc Managing Documentation
+
+The script <em> absss-doc-manager.py </em> allows generating locally
+the documentation of a package:
+
+\verbatim
+> ./abss-doc-manager.py -t ABS-applications -p Intervor [-d /path/to/abs-soft-suite/directory] [-b]
+\endverbatim
+
+This script creates in the doc directory of the package a test
+directory containing a copy of all the files and directories in the
+original one, plus a number of configuration files allowing to test
+independently the documentation of the package using the doxygen
+command. It also runs the main html file (html/index.html) of this
+documentation in a selected browser (firefox by default)
 
 */
