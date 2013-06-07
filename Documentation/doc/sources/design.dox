@@ -160,28 +160,28 @@ exactly the same structure of folders, but the structure of packages
 in different categories slightly change (for each folder, an
 enumeration lists the categories of packages having such folder) :
 
-\li doc (all): contains the user manual documentation of the package.
+\li Folder doc (all): contains the user manual documentation of the package.
 
-\li include (\ABSC, \ABSM): contains the header files with the code
+\li Folder include (\ABSC, \ABSM): contains the header files with the code
 and the reference manual.
 
-\li test (\ABSC): contains the black-box unit tests of the package. By
+\li Folder test (\ABSC): contains the black-box unit tests of the package. By
 unit test, we refer to a test for a section of functionality.  Note
 that the associated CMakeLists.txt has to specify that the executables
 in this directory are tests.
 
-\li examples (\ABSC): contains the examples of the package.
+\li Folder examples (\ABSC): contains the examples of the package.
 
-\li src (\ABSA): contains the .cpp files for blind application
+\li Folder src (\ABSA): contains the .cpp files for blind application
 (i.e. the command line application), and the visual application
 (i.e. the application providing 2D and/or 3D viewing facilities). Note
 that the associated CMakeLists.txt has to specify that the executables
 in this directory have to be installed in a bin directory, if anyone
 was declared.
 
-\li plugins (\ABSA): contains the plugins for VMD and pymol.
+\li Folder plugins (\ABSA): contains the plugins for VMD and pymol.
  
-\li web (\ABSA): contains the .html files for the web page
+\li Folder web (\ABSA): contains the .html files for the web page
 presenting the application.
 
 \image html "abs-suite-software-overview-v2.jpg" 
@@ -304,7 +304,7 @@ modeling systems (in particular: VMD, pymol).
 \li Installation: contains a CMakeLists.txt used to compile and
 install all the sources in the entire library.
 
-There is also a CMakeLists.txt file allowing to create the delivery
+There is also a CMakeLists.txt file allowing to create the released
 architecture from this current architecture.
 
 \subsection subsec-architecture-released Released Architecture
@@ -323,7 +323,7 @@ the CMakeLists.txt file):
 
 \endverbatim
 
-The delivered library ABSSoftSuite is composed of the following
+The released library ABSSoftSuite is composed of the following
 directories:
 
 \li include : it contains two directories (\ABSC and \ABSM),
@@ -350,10 +350,9 @@ library.
 
 \subsection subsec-architecture-installed Installed Architecture
 
-Note that this is a header-only library: its installation consists
-only one moving the include folder to the desired location. However, a
-number of sources are given, and the CMakeLists.txt in the main
-directory of the released architecture is given for compiling them:
+Since the \ABSC and the \ABSM parts of the library are header-only, it
+is possible to use these parts only by copying the include directory
+in the desired location, that is done by the following commands:
 
 \verbatim
 
@@ -375,12 +374,12 @@ variable CMAKE_INSTALL_PREFIX like that:
 
 \endverbatim
 
-It is possible to compile the tests, examples and applications by
-setting the variables WITH_TESTS, WITH_EXAMPLES and WITH_APPLICATIONS
-to True. If the tests are compiled, you can type make test for
-checking that the generic headers testing good. If the applications
-are compiled, they are installed in the bin directory prefixed by
-CMAKE_INSTALL_PREFIX:
+There are also cpp files corresponding to the tests, the examples and
+the applications. It is possible to compile them by setting the
+variables WITH_TESTS, WITH_EXAMPLES and WITH_APPLICATIONS to True. If
+the tests are compiled, you can type make test for checking that the
+generic packages testing good. If the applications are compiled, they
+are installed in the bin directory prefixed by CMAKE_INSTALL_PREFIX:
 
 \verbatim
 
