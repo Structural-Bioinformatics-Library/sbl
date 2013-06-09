@@ -9,11 +9,11 @@
 
 \section sec-overview Overview
 
-The \ABSS consists of three main parts:
+The \ABSS consists of three main \b parts:
 
 <ul>
-<li> \ref abs-core : contains C++ generic headers, organized into four
-categories:
+<li> \ref abs-core : contains C++ generic classes, organized into four
+\b sections:
 
 <ul>
   <li> \ref abs-core-cads : Combinatorial Algorithms and Data Structures
@@ -28,8 +28,8 @@ categories:
    
 <li> \ref abs-models : contains C++ classes defining structural biology models.
 
-<li> \ref abs-applications : contains sources and plugins (VMD, Pymol) of the
-applications of \ABSS.
+<li> \ref abs-applications : contains the applications of \ABSS,
+namely the source files and plugins (VMD, Pymol).
 
 </ul>
 
@@ -115,7 +115,7 @@ but with a supplemental T_ at the beginning of the name.
 
 \subsection subsec-definitions-internal Internal Conventions
 
-We use the following conventions:
+In developing components, the following principles have been used:
 
 \li <em> include guards </em>: each file included in a component are
   surrounded by a \b ifndef, \b endif directive, where the name of the
@@ -151,47 +151,52 @@ quick overview of the features provided by the class.
 
 \section sec-package Package Design
 
-We now describe how each package is designed in \ABSS.
+\todo the title of the section is misleading: this seems to be of interest for the
+internal architecture, but not for the released or installed one, right?
 
-A package may be classified in \ABSC, \ABSM or \ABSA depending on
-whether it corresponds to generic C++ headers, to a biophysical
-concept or to an application. All packages in the same category have
-exactly the same structure of folders, but the structure of packages
-in different categories slightly change (for each folder, an
-enumeration lists the categories of packages having such folder) :
+We now describe the design of each pacakge from \ABSS, depending on
+which part it belong to, namely \ABSC (generic C++ headers), \ABSM
+(biophysical concepts), \ABSA (applications).
 
-\li Folder doc (all): contains the user manual documentation of the package.
+All packages in the same part have exactly the same structure of
+folders, but the structure in terms of folders, but this structure
+slightly across parts. In the following, we list all folders, and for
+each of them, the relevant parts:
 
-\li Folder include (\ABSC, \ABSM): contains the header files with the code
+\li Folder doc (parts: all): contains the user manual documentation of the package.
+
+\li Folder include (parts: \ABSC, \ABSM): contains the header files with the source code
 and the reference manual.
 
-\li Folder test (\ABSC): contains the black-box unit tests of the package. By
-unit test, we refer to a test for a section of functionality.  Note
+\li Folder test (part: \ABSC): contains the black-box unit tests of the package. By
+unit test, we refer to a test for a section of functionalities.  Note
 that the associated CMakeLists.txt has to specify that the executables
 in this directory are tests.
 
-\li Folder examples (\ABSC): contains the examples of the package.
+\li Folder examples (part: \ABSC): contains the examples of the package.
 
-\li Folder src (\ABSA): contains the .cpp files for blind application
+\li Folder src (part: \ABSA): contains the .cpp files for blind application
 (i.e. the command line application), and the visual application
 (i.e. the application providing 2D and/or 3D viewing facilities). Note
 that the associated CMakeLists.txt has to specify that the executables
 in this directory have to be installed in a bin directory, if anyone
 was declared.
 
-\li Folder plugins (\ABSA): contains the plugins for VMD and pymol.
+\li Folder plugins (part: \ABSA): contains the plugins for VMD and pymol.
  
-\li Folder web (\ABSA): contains the .html files for the web page
-presenting the application.
+\li Folder web (part: \ABSA): contains the .html files for the web
+page presenting the application.
+
+\todo mention \b part and \b section on the picture?
 
 \image html "abs-suite-software-overview-v2.jpg" 
 
-We now detail the structure of each mentionned folder.
+We now detail the structure of the  aforementioned folders.
 
 \subsection subsec-package-doc Folder doc
 
 Contains the documentation of the user manual of the pacakge. By
-default, it contains one sub-directory with the name of the package,
+default, it contains one directory with the name of the package,
 containing itself a PackageDescription.dox file and a fig
 directory. The PackageDescription.dox is composed as follows:
 
@@ -206,8 +211,17 @@ documented item).
 
 \subsection subsec-package-include Folder include
 
-The architecture of the include folder differs following that it
-concerns an \ABSC package or an \ABSM package:
+The architecture of the include folder depends on the part the  package
+belong to:
+
+\li \ABSC: the name of the part is followed by the name of the
+corresponding namespace.
+
+\li \ABSM: the name of the part is not followed by the name of the
+corresponding namespace.
+
+As an illustration, the following has been generated by the tree
+command:
 
 \verbatim
 
@@ -233,7 +247,7 @@ ABS-models/Molecular_system_labels_traits/include
 
 \subsection subsec-package-test Folder test
 
-Contains one sub-directory with the name of the package, containing
+Contains one directory with the name of the package, containing
 itself the source files of unit tests, and a CMakeLists.txt file for
 compiling them. A source file testing the package is a black box test
 that should test only one functionality of the package. Note that the
@@ -241,7 +255,7 @@ name of all the source files starts with "test_".
 
 \subsection subsec-package-examples Folder examples
 
-Contains one sub-directory with the name of the package, containing
+Contains one directory with the name of the package, containing
 itself the source files of simple uses of functionalities from the
 pacakge, and a CMakeLists.txt file for compiling them. Note that the
 name of all the source files starts with "example_".
@@ -254,7 +268,7 @@ for compiling them.
 \subsection subsec-package-plugins Folder plugins
 
 Contains all the plugins of the package. By default, there are two
-sub-directories, one for VMD plugins, and one for PyMol plugins.
+directories, one for VMD plugins, and one for PyMol plugins.
 
 \subsection subsec-package-web Folder web
 
@@ -263,10 +277,11 @@ the  corresponding package.
 
 \section sec-architecture Library Architectures
 
-The architecture of the \ABSS library differs depending on the use of the library:
+Three architectures i.e. hierarchies of directories are actually used
+for \ABSS:
 
 \li The <b>internal architecture</b> refers to the architecture used
-for developing the packages of the library.
+for developing the library.
 
 \li The <b>released architecture</b> refers to the delivered library,
 on which one runs cmake and make.
@@ -281,7 +296,7 @@ In the following, we describe the structure of each architecture.
 \subsection subsec-architecture-internal Internal Architecture
 
 The internal architecture of the \ABSS library consists of six
-sub-directories:
+directories:
 
 \li \ABSC: contains the generic packages. Note that classes of
   packages in \ABSC are all embedded in a namespace corresponding to
@@ -304,12 +319,16 @@ modeling systems (in particular: VMD, pymol).
 \li Installation: contains a CMakeLists.txt used to compile and
 install all the sources in the entire library.
 
-There is also a CMakeLists.txt file allowing to create the released
-architecture from this current architecture.
+There is also a CMakeLists.txt used to create the released
+architecture from the internal architecture, as explained below.
 
 \subsection subsec-architecture-released Released Architecture
 
-The library is delivered packed using cpack with the CMakeLists.txt in
+\todo we should have a script to do this, since we shall need to use 
+some version number etc
+
+The bundle containing the released architecture is generated
+using cpack, as specified in the CMakeLists.txt contained in
 the main directory of the internal architecture. An example of run of
 cpack is the following (the current directory is the one containing
 the CMakeLists.txt file):
@@ -326,21 +345,23 @@ the CMakeLists.txt file):
 The released library ABSSoftSuite is composed of the following
 directories:
 
-\li include : it contains two directories (\ABSC and \ABSM),
+\todo make a ref to the corresponding section?
+
+\li include : contains two directories (\ABSC and \ABSM),
 each of them following the same previous architecture.
 
-\li applications : it contains one directory per package in \ABSA,
+\li applications : contains one directory per package in \ABSA,
 each of them containing a src and a plugins directory.
 
-\li examples : it contains one directory per package in \ABSC, that
+\li examples : contains one directory per package in \ABSC, that
 is the original directory of this package, plus a CMakeLists.txt file
-allowing to compile the examples in the package.
+to compile the examples in the package.
 
-\li tests : it contains one directory per package in \ABSC, that
+\li tests : contains one directory per package in \ABSC, that
 is the original directory of this package, plus a CMakeLists.txt file
-allowing to compile the tests in the package.
+to compile the tests of the package.
 
-\li doc : it contains all the files and directories of the original
+\li doc : contains all the files and directories of the original
 Documentation directory, plus one directory per package in the library
 that are the original doc directories of this package.
 
@@ -350,9 +371,9 @@ library.
 
 \subsection subsec-architecture-installed Installed Architecture
 
-Since the \ABSC and the \ABSM parts of the library are header-only, it
-is possible to use these parts only by copying the include directory
-in the desired location, that is done by the following commands:
+Since \ABSC and \ABSM are header-only, it is possible to use these
+parts by copying the include directories in the desired location,
+which is done by the following commands:
 
 \verbatim
 
@@ -376,10 +397,13 @@ variable CMAKE_INSTALL_PREFIX like that:
 
 There are also cpp files corresponding to the tests, the examples and
 the applications. It is possible to compile them by setting the
-variables WITH_TESTS, WITH_EXAMPLES and WITH_APPLICATIONS to True. If
-the tests are compiled, you can type make test for checking that the
-generic packages testing good. If the applications are compiled, they
-are installed in the bin directory prefixed by CMAKE_INSTALL_PREFIX:
+variables WITH_TESTS, WITH_EXAMPLES and WITH_APPLICATIONS to True:
+
+\li Once the tests have been compiled, run <em> make test</em> 
+to execute them.
+
+\li Once the applications have been compiled, they are installed in
+the bin directory prefixed by CMAKE_INSTALL_PREFIX:
 
 \verbatim
 
@@ -390,12 +414,7 @@ are installed in the bin directory prefixed by CMAKE_INSTALL_PREFIX:
 
 \endverbatim
 
-\section sec-developing How To Develop
-
-In this section, we describe the available utilities for developing a
-package of the \ABSS library: the script directory of the internal
-architecture of the library contains python scripts allowing to manage
-different aspects of the library.
+\section sec-developing Developing a Package within \ABSS
 
 \subsection sec-developing-package Creating a New Package
 
@@ -408,7 +427,7 @@ following command line:
 > ./absss-package-manager.py -t ABS-core::GT -p Test_package [-d /path/to/abs-soft-suite/directory]
 \endverbatim
 
-\subsection sec-developing-doc Managing Documentation
+\subsection sec-developing-doc Managing the Documentation
 
 The script <em> absss-doc-manager.py </em> allows generating locally
 the documentation of a package:
@@ -417,11 +436,16 @@ the documentation of a package:
 > ./abss-doc-manager.py -t ABS-applications -p Intervor [-d /path/to/abs-soft-suite/directory] [-b]
 \endverbatim
 
+\todo unclear: (i) original dir = ? (ii) why do you say "to test the
+doc"!? I think that what is missing is a comment on the overall
+structure of the doc. it would seem fair to have to doc of a package
+developed locally, and then possibly moved somewhere else.
+
 This script creates in the doc directory of the package a test
 directory containing a copy of all the files and directories in the
-original one, plus a number of configuration files allowing to test
-independently the documentation of the package using the doxygen
-command. It also runs the main html file (html/index.html) of this
-documentation in a selected browser (firefox by default)
+original one, plus the configuration files needed to test the
+documentation of the package using the doxygen command. It also runs
+the main html file (html/index.html) of this documentation in a
+selected browser (firefox by default)
 
 */
