@@ -199,14 +199,13 @@ files starts with "test_".
 
 \subsubsection subsubsec-library-doc Folder doc
 
-\toblue{
-\todo unclear
-
-This folder contains one directory html, itself containing at least an
-index.html file, that is the home page of the documentation of the
-\ABSS.
-
-}
+This folder contains one directory called html, containing general
+information on the library (description of the design, bibliography,
+configuration files for the documentation), together with the user
+manuals of all packages and links to all reference manuals (since
+these are defined with the source code in the include directory).
+These pieces of information are accessible from the main page
+index.html.
 
 \subsection subsec-architecture-installed Installed Architecture
 
@@ -263,10 +262,6 @@ section is an intermediate architecture of the \ABSS library provided
 for the users, not for the developers.
 
 
-\toblue{
-the pict is missing
-}
-
 \image html "abs-soft-suite-internal-architectures.jpg"
 
 In this section, we present the internal architecture used by the 
@@ -293,11 +288,11 @@ modeling systems (in particular: VMD, pymol).
 \li Installation: contains a CMakeLists.txt used to compile and
 install all the sources in the entire library.
 
-\toblue{ The generation of the bundle containing the released
-architecture from the internal architecture is specified in a
-CMakeLists.txt.  More precisely, this latter file specifies how the
-different elements (parts, sections, packages...) are bundled, and
-also manages the version number.  }
+The generation of the bundle containing the released architecture from
+the internal architecture is specified in the file CMakeLists.txt.
+More precisely, CMakeLists.txt specifies how the different elements
+(parts, sections, packages...) are bundled, and also manages the
+version number.
 
 The bundle containing the released architecture is generated using
 cpack. An example of run of cpack is the following (the current
@@ -486,19 +481,9 @@ following command line:
 
 \subsection sec-developing-doc Managing the Documentation
 
-\toblue{below: what does the overall doc consist of?}
-
-There are two levels of documentation:
-
-\li at the package level, the documentation consists of a reference
-manual included in the code, and of a user manual included in the doc
-folder,
-
-\li at the library level, the documentation consists of the doc folder
-in the Documentation directory.
-
-The script <em> absss-doc-manager.py </em> allows generating the
-documentation at the package or global levels.
+There are two levels of documentation described in section \ref
+subsubsec-library-doc. The script <em> absss-doc-manager.py </em>
+allows generating the documentation at the package or global levels.
 
 For a package documentation:
 \verbatim
@@ -514,14 +499,22 @@ For the overall documentation:
 
 \toblue{
 
-In its first version, the script creates a new directory in the doc
-folder of the package where all the required files for generating the
-doc of the package will be copied. Then, the doxygen command is
-running for compiling the documentation, creating a html directory
+package description: user mnanual
+
+<p> At the pacakge level, the script (i) creates a new directory 
+containing all files 
+
+(configuration files, PackageDescription.dox)
+
+in the
+doc folder of the package 
+
+the doc of the package will be copied, and (ii) launches doxygen to
+compile the documentation, resulting in the html directory which
 containing the index.html file representing the home page of the
 documentation.
 
-In its second version, the script creates a new html directory in the
+At the library level,  the script creates a new html directory in the
 doc folder of the Documentation directory. In this case, only the
 documentation of the library (without the reference and user manuals
 of the packages) is compiled. 
