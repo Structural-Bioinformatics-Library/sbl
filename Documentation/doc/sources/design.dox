@@ -122,7 +122,7 @@ for \ABSS:
 on which one runs cmake and make.
 
 \li The <b>installed architecture</b> refers to the structure obtained
-upon running make install on the latter.
+upon running make install on the released architecture.
 
 \image html "abs-soft-suite-architectures.jpg"
 
@@ -159,51 +159,52 @@ library.
 
 We now detail the composition of the folders:
 
-\toblue{
+
 
 \subsubsection subsubsec-library-include Folder include
 
-It contains two directories:
+This folder consists of two directories:
 
-\li \ABSC: it contains itself one directory per section, each of them
-containing the C++ headers of all packages defined in the
-corresponding section.
+\li \ABSC: contains one directory per section, containing the C++
+headers of all packages defined in that section.
 
-\li \ABSM: it contains all the C++ headers of all the concepts defined
+\li \ABSM: contains the C++ headers of all the concepts defined
 in this part.
 
 \subsubsection subsubsec-library-applications Folder applications
 
-It contains one directory per package in \ABSA, each of them
-containing two directories:
+This folder contains one directory per package in \ABSA, this directory consisting of 
+two sub-directories:
 
-\li src: it contains itself all the C++ source files of the
-application with a CMakeLists.txt for compiling them,
+\li src: contains the C++ source files of the application with a
+CMakeLists.txt to compile them.
 
-\li plugins: it contains itself one directory per target software (in
-particular VMD and PyMol), each of them containing the source code for
-the plugins of the corresponding software.
+\li plugins: contains one directory per target software (in particular
+VMD and PyMol).
 
 \subsubsection subsubsec-library-examples Folder examples
 
-It contains one directory per package in \ABSC, containing itself the
-source files of simple uses of functionalities from the package, and a
-CMakeLists.txt file for compiling them. Note that the name of all the
-source files starts with "example_".
+This folder contains one directory per package in \ABSC, consisting of
+source files using simple functionalities of the package, together
+with a CMakeLists.txt.  Note that the name of all the source files
+starts with "example_".
 
 \subsubsection subsubsec-library-tests Folder tests
 
-It contains one directory per package in \ABSC, containing itself the
-source files of unit tests, and a CMakeLists.txt file for compiling
-them. A source file testing the package is a black box test that
-should test only one functionality of the package. Note that the name
-of all the source files starts with "test_".
+This folder contains one directory per package in \ABSC, consisting of
+source files of unit tests, together with a CMakeLists.txt. A source
+file testing the package is a black box test focusing on a unique
+functionality of the package. Note that the name of all the source
+files starts with "test_".
 
 \subsubsection subsubsec-library-doc Folder doc
 
-It contains one directory html, itself containing at least an
+\toblue{
+\todo unclear
+
+This folder contains one directory html, itself containing at least an
 index.html file, that is the home page of the documentation of the
-ABSSoftSuite.
+\ABSS.
 
 }
 
@@ -257,16 +258,19 @@ the bin directory prefixed by CMAKE_INSTALL_PREFIX:
 \section sec-internal-architecture Internal Library Architecture
 
 
-\toblue{
 The released architecture just discussed in the \ref sec-architecture
 section is an intermediate architecture of the \ABSS library provided
 for the users, not for the developers.
 
+
+\toblue{
+the pict is missing
+}
+
 \image html "abs-soft-suite-internal-architectures.jpg"
 
-In this section, we present the internal architecture, that is the one
-for developers. It consists of six directories:
-}
+In this section, we present the internal architecture used by the 
+developers, which consists of six directories:
 
 \li \ABSC: contains the generic packages. Note that classes of
   packages in \ABSC are all embedded in a namespace corresponding to
@@ -289,13 +293,11 @@ modeling systems (in particular: VMD, pymol).
 \li Installation: contains a CMakeLists.txt used to compile and
 install all the sources in the entire library.
 
-\toblue{
-There is also a CMakeLists.txt used to create the released
-architecture from the internal architecture. This CMakeLists.txt
-defines the way to pack the different elements (parts, sections,
-packages...) of the library, and set the values depending on the
-packing of the library (e.g, the version number). 
-}
+\toblue{ The generation of the bundle containing the released
+architecture from the internal architecture is specified in a
+CMakeLists.txt.  More precisely, this latter file specifies how the
+different elements (parts, sections, packages...) are bundled, and
+also manages the version number.  }
 
 The bundle containing the released architecture is generated using
 cpack. An example of run of cpack is the following (the current
@@ -484,29 +486,33 @@ following command line:
 
 \subsection sec-developing-doc Managing the Documentation
 
-\toblue{
+\toblue{below: what does the overall doc consist of?}
+
 There are two levels of documentation:
 
-\li the package level, consisting on a reference manual included in
-the code, and a user manual included in the doc folder,
+\li at the package level, the documentation consists of a reference
+manual included in the code, and of a user manual included in the doc
+folder,
 
-\li the overall level, consisting on the doc folder in the
-Documentation directory.
+\li at the library level, the documentation consists of the doc folder
+in the Documentation directory.
 
 The script <em> absss-doc-manager.py </em> allows generating the
-documentation of a package or the overall documentation:
+documentation at the package or global levels.
 
+For a package documentation:
 \verbatim
 > ./abss-doc-manager.py -t ABS-applications -p Intervor [-d /path/to/abs-soft-suite/directory][-f] [-e]
 \endverbatim
 
-for a package documentation, and
-
+For the overall documentation:
 \verbatim
 > ./abss-doc-manager.py -o [-d /path/to/abs-soft-suite/directory] [-f] [-e]
 \endverbatim
 
-for the overall documentation.
+
+
+\toblue{
 
 In its first version, the script creates a new directory in the doc
 folder of the package where all the required files for generating the
