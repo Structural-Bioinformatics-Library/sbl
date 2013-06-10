@@ -487,43 +487,39 @@ allows generating the documentation at the package or global levels.
 
 For a package documentation:
 \verbatim
-> ./abss-doc-manager.py -t ABS-applications -p Intervor [-d /path/to/abs-soft-suite/directory][-f] [-e]
+> ./abss-doc-manager.py -p Intervor [-d /path/to/abs-soft-suite/directory][-f] [-b]
 \endverbatim
 
 For the overall documentation:
 \verbatim
-> ./abss-doc-manager.py -o [-d /path/to/abs-soft-suite/directory] [-f] [-e]
+> ./abss-doc-manager.py -o [-d /path/to/abs-soft-suite/directory] [-f] [-b]
 \endverbatim
-
-\toblue{
 
 <p> At the package level, the script (i) creates a new directory
 containing the configuration files for compiling the package
 documentation, and the user manual (UserManual.dox file), and (ii)
 launches doxygen to compile the documentation, resulting in the html
 directory which contains the index.html file representing the home
-page of the package documentation. Remind that the reference manual of
-the package is defined with the c++ code of the package: to include it
-in the documentation, only a link to the include directory is
-required, that is done in the configuration files.
+page of the package documentation. Recall  that the reference manual of
+the package is defined with its C++, which means that its inclusion
+in the documentation is achieved thanks to a reference.
 
-
-<p> At the library level, the script creates a new html directory in
+At the library level, the script creates a new html directory in
 the doc folder of the Documentation directory. In this case, only the
-documentation of the library (without the package documentations) is
-compiled.
+overall (i.e. package excluded) documentation of the library is
+compiled
 
-<p> In both cases, it is possible to precise the main directory of the
-\ABSS library (the one containing the three parts and the
-Documentation directory) with the option "-d". By default, you can set
-the environment variable "$ABS_SOFT_SUITE" for avoiding this option.
+<p> Additional remarks:
 
-<p> Since html does not support the inclusion of images in pdf format, the
-"-f" option allows to convert all pdf figures in the fig directory of
+\li The directory of \ABSS containing the Documentation folder can be
+specified with the option -d. As an alternative, one can specify the
+"$ABS_SOFT_SUITE" environment variable.
+
+\li Since html does not support the inclusion of images in pdf format, the
+-f option allows to convert all pdf figures in the fig directory of
 the target documentation into jpg images.
 
-<p> Finally, the "-b" command allows to run the index.html file in a
-browser immediately after its compilation.
-}
+\li  The -b pops up a  browser with the main page opened.
+
 
 */
