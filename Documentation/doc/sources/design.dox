@@ -351,8 +351,8 @@ We now detail the structure of the  aforementioned folders.
 
 Contains the documentation of the user manual of the pacakge. By
 default, it contains one directory with the name of the package,
-containing itself a PackageDescription.dox file and a fig
-directory. The PackageDescription.dox is composed as follows:
+containing itself a UserManual.dox file and a fig
+directory. The UserManual.dox is composed as follows:
 
 \li the first macro describes the name of the package and a package
 abstract.
@@ -495,40 +495,34 @@ For the overall documentation:
 > ./abss-doc-manager.py -o [-d /path/to/abs-soft-suite/directory] [-f] [-e]
 \endverbatim
 
-
-
 \toblue{
 
-package description: user mnanual
+<p> At the package level, the script (i) creates a new directory
+containing the configuration files for compiling the package
+documentation, and the user manual (UserManual.dox file), and (ii)
+launches doxygen to compile the documentation, resulting in the html
+directory which contains the index.html file representing the home
+page of the package documentation. Remind that the reference manual of
+the package is defined with the c++ code of the package: to include it
+in the documentation, only a link to the include directory is
+required, that is done in the configuration files.
 
-<p> At the pacakge level, the script (i) creates a new directory 
-containing all files 
 
-(configuration files, PackageDescription.dox)
+<p> At the library level, the script creates a new html directory in
+the doc folder of the Documentation directory. In this case, only the
+documentation of the library (without the package documentations) is
+compiled.
 
-in the
-doc folder of the package 
-
-the doc of the package will be copied, and (ii) launches doxygen to
-compile the documentation, resulting in the html directory which
-containing the index.html file representing the home page of the
-documentation.
-
-At the library level,  the script creates a new html directory in the
-doc folder of the Documentation directory. In this case, only the
-documentation of the library (without the reference and user manuals
-of the packages) is compiled. 
-
-In both cases, it is possible to precise the main directory of the
+<p> In both cases, it is possible to precise the main directory of the
 \ABSS library (the one containing the three parts and the
 Documentation directory) with the option "-d". By default, you can set
 the environment variable "$ABS_SOFT_SUITE" for avoiding this option.
 
-Since html does not support the inclusion of images in pdf format, the
+<p> Since html does not support the inclusion of images in pdf format, the
 "-f" option allows to convert all pdf figures in the fig directory of
 the target documentation into jpg images.
 
-Finally, the "-e" command allows to run the index.html file in a
+<p> Finally, the "-b" command allows to run the index.html file in a
 browser immediately after its compilation.
 }
 

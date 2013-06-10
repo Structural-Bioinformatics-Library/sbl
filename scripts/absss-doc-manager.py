@@ -100,7 +100,7 @@ parser = OptionParser()
 parser.add_option("-d", dest="main_directory", type="string", default="..", help="Main directory (default is the parent one)")
 parser.add_option("-f", action="store_true", dest="generate_fig", default=False, help="Generate the figures from the pdf")
 parser.add_option("-p", dest="package_name", type="string", help="Name of the package (default are all)")
-parser.add_option("-e", dest="browser", choices=["NULL", "f","g"], default="NULL", help="Browser used: f:firefox  g:chrome")
+parser.add_option("-b", dest="browser", choices=["NULL", "f","g"], default="NULL", help="Browser used: f:firefox  g:chrome")
 parser.add_option("-o", action="store_true", dest="overall_doc", default=False, help="Generate the overall doc")
 
 

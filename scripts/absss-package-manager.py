@@ -154,7 +154,7 @@ class ABS_package_creator:
             sys.exit("Error: %s is not a package type !" % self.package_type)
 
         os.system("mkdir %s/fig" % doc_dir)
-        f = open("%s/PackageDescription.dox" % doc_dir , "w")
+        f = open("%s/UserManual.dox" % doc_dir , "w")
 
         f.write("/**\n")
         f.write("\\new%sPackage{%s, Here you should put an abstract of your package}\n" % (typeP, self.package_name))
