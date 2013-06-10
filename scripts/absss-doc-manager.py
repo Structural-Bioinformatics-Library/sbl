@@ -14,7 +14,9 @@ class ABS_package_doc_tester:
         self.main_directory = options.main_directory
         self.package_name = options.package_name
 
-        if options.browser == "f":
+        if not options.browser:
+            self.browser = "NULL"
+        if options.browser == "f" or options.browser == "":
             self.browser = "firefox"
         elif options.browser == "g":
             self.browser = "google-chrome"
@@ -30,6 +32,19 @@ class ABS_package_doc_tester:
             return "NULL"
         else:
             return os.environ.get(name)
+
+#i################################################################################
+    def generate_figures(self):
+        # test whether the var exists
+
+        main_doc_dir = "%s/Documentation/doc/fig" % self.abs_software_suite
+        
+        dirList=os.listdir(main_doc_dir)
+        for fname in dirList:
+            m = re.search(r'(.*)\.pdf$', fname)
+            if m:
+                os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (main_doc_dir, m.group(1), main_doc_dir, m.group(1)))
+
 
 #i################################################################################
     def overall_doc(self):
@@ -56,14 +71,19 @@ class ABS_package_doc_tester:
             os.system("mkdir %s/%s_test" % (package_doc_dir, self.package_name))
             os.system("cp -r %s/%s/* %s/%s_test" % (package_doc_dir, self.package_name, package_doc_dir, self.package_name))
             os.system("cp -r %s/* %s/%s_test" % (main_doc_dir, package_doc_dir, self.package_name))
+
+            os.chdir("%s/%s_test" % (package_doc_dir, self.package_name))
+            os.system("doxygen")
             if self.browser not in "NULL":
-                os.chdir("%s/%s_test" % (package_doc_dir, self.package_name))
-                os.system("doxygen")
                 os.system("%s html/index.html" % self.browser)
 
 #i################################################################################
                 
     def run(self):
+
+        if self.m_options.generate_fig:
+            self.generate_figures()
+
         if self.m_options.overall_doc:
             self.overall_doc()
         else:
@@ -78,8 +98,9 @@ class ABS_package_doc_tester:
 
 parser = OptionParser()
 parser.add_option("-d", dest="main_directory", type="string", default="..", help="Main directory (default is the parent one)")
-parser.add_option("-P", dest="package_name", type="string", help="Name of the package (default are all)")
-parser.add_option("-e", dest="browser", type="string", default="f", help="Browser used: f:firefox  g:chrome")
+parser.add_option("-f", action="store_true", dest="generate_fig", default=False, help="Generate the figures from the pdf")
+parser.add_option("-p", dest="package_name", type="string", help="Name of the package (default are all)")
+parser.add_option("-e", dest="browser", choices=["NULL", "f","g"], default="NULL", help="Browser used: f:firefox  g:chrome")
 parser.add_option("-o", action="store_true", dest="overall_doc", default=False, help="Generate the overall doc")
 
 
