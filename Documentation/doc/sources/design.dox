@@ -1,9 +1,6 @@
 /**
 \page abs-design ABS-design
 
-\red{Now you can write in red}
-\blue{Now you can write in blue}
-
 \brief In the following, we describe the design of the software suite.
 
 \details
@@ -14,9 +11,9 @@
 
 The \ABSS consists of three main \b parts:
 
-<ul>
-<li> \ref abs-core : contains C++ generic classes, organized into four
-\b sections:
+<ul> <li> \ref abs-core : contains C++ generic classes, organized into
+four \b sections (as we shall see later each section corresponds to
+one C++ namespace):
 
 <ul>
   <li> \ref abs-core-cads : Combinatorial Algorithms and Data Structures
@@ -277,7 +274,9 @@ directories, one for VMD plugins, and one for PyMol plugins.
 Contains the html files used for the web site presenting 
 the  corresponding package.
 
-\section sec-architecture Library Architectures
+\section sec-architecture Library Architecture
+
+\section sec-internal-architecture Internal Library Architecture
 
 Three architectures i.e. hierarchies of directories are actually used
 for \ABSS:
@@ -326,8 +325,7 @@ architecture from the internal architecture, as explained below.
 
 \subsection subsec-architecture-released Released Architecture
 
-\todo we should have a script to do this, since we shall need to use 
-some version number etc
+\todo how do you handle the version number?
 
 The bundle containing the released architecture is generated
 using cpack, as specified in the CMakeLists.txt contained in
@@ -436,6 +434,8 @@ the documentation of a package:
 \verbatim
 > ./abss-doc-manager.py -t ABS-applications -p Intervor [-d /path/to/abs-soft-suite/directory] [-b]
 \endverbatim
+
+\todo explain the difference between local and global doc ???
 
 \todo unclear: (i) original dir = ? (ii) why do you say "to test the
 doc"!? I think that what is missing is a comment on the overall

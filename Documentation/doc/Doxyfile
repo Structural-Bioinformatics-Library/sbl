@@ -215,8 +215,8 @@ ALIASES                += endExample="</div>"
 ALIASES                += startRemark="<div class=\"remark\">"
 ALIASES                += endRemark="</div>"
 
-ALIASES                += red{1}="<div class=\"redcomment\"> \1 </div>"
-ALIASES                += blue{1}="<div class=\"bluecomment\"> \1 </div>"
+ALIASES                += tored{1}="<div class=\"redcomment\"> \1 </div>"
+ALIASES                += toblue{1}="<div class=\"bluecomment\"> \1 </div>"
 
 
 
