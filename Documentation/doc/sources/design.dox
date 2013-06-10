@@ -1,6 +1,9 @@
 /**
 \page abs-design ABS-design
 
+\red{Now you can write in red}
+\blue{Now you can write in blue}
+
 \brief In the following, we describe the design of the software suite.
 
 \details
@@ -23,7 +26,6 @@ The \ABSS consists of three main \b parts:
   <li> \ref abs-core-gt : Geometry and Topology
 
   <li> \ref abs-core-stats : Statistical tools
-
 </ul>
    
 <li> \ref abs-models : contains C++ classes defining structural biology models.
@@ -245,7 +247,7 @@ ABS-models/Molecular_system_labels_traits/include
 
 \endverbatim
 
-\subsection subsec-package-test Folder test
+\subsection subsec-package-tests Folder tests
 
 Contains one directory with the name of the package, containing
 itself the source files of unit tests, and a CMakeLists.txt file for
@@ -260,7 +262,7 @@ itself the source files of simple uses of functionalities from the
 pacakge, and a CMakeLists.txt file for compiling them. Note that the
 name of all the source files starts with "example_".
 
-\subsection subsec-package-sources Folder src
+\subsection subsec-package-src Folder src
 
 Contains all the sources files of a package, and a CMakeLists.txt file
 for compiling them.
@@ -345,23 +347,22 @@ the CMakeLists.txt file):
 The released library ABSSoftSuite is composed of the following
 directories:
 
-\todo make a ref to the corresponding section?
-
-\li include : contains two directories (\ABSC and \ABSM),
+\li \ref subsec-package-include : contains two directories (\ABSC and \ABSM),
 each of them following the same previous architecture.
 
-\li applications : contains one directory per package in \ABSA,
-each of them containing a src and a plugins directory.
+\li Folder applications : contains one directory per package in \ABSA,
+each of them containing a \ref subsec-package-src and a \ref
+subsec-package-plugins directory.
 
-\li examples : contains one directory per package in \ABSC, that
+\li \ref subsec-package-examples : contains one directory per package in \ABSC, that
 is the original directory of this package, plus a CMakeLists.txt file
 to compile the examples in the package.
 
-\li tests : contains one directory per package in \ABSC, that
+\li \ref subsec-package-tests : contains one directory per package in \ABSC, that
 is the original directory of this package, plus a CMakeLists.txt file
 to compile the tests of the package.
 
-\li doc : contains all the files and directories of the original
+\li \ref subsec-package-doc : contains all the files and directories of the original
 Documentation directory, plus one directory per package in the library
 that are the original doc directories of this package.
 

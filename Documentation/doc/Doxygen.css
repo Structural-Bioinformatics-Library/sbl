@@ -17,6 +17,16 @@ div {
         counter-reset: sub-sub-section; 
 }
 
+div.redcomment {
+        color: red;
+	font-weight: bold;
+}
+
+div.bluecomment {
+        color: blue;
+	font-weight: bold;
+}
+
 div.example {
         counter-increment: example;
 	font-weight: italic;
