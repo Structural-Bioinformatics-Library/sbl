@@ -37,13 +37,16 @@ class ABS_package_doc_tester:
     def generate_figures(self):
         # test whether the var exists
 
-        main_doc_dir = "%s/Documentation/doc/fig" % self.abs_software_suite
+        if self.m_options.overall_doc:
+            fig_dir = "%s/Documentation/doc/fig" % self.abs_software_suite
+        else:
+            return 0
         
-        dirList=os.listdir(main_doc_dir)
+        dirList=os.listdir(fig_dir)
         for fname in dirList:
             m = re.search(r'(.*)\.pdf$', fname)
             if m:
-                os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (main_doc_dir, m.group(1), main_doc_dir, m.group(1)))
+                os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (fig_dir, m.group(1), fig_dir, m.group(1)))
 
 
 #i################################################################################
@@ -73,6 +76,17 @@ class ABS_package_doc_tester:
             os.system("cp -r %s/* %s/%s_test" % (main_doc_dir, package_doc_dir, self.package_name))
 
             os.chdir("%s/%s_test" % (package_doc_dir, self.package_name))
+
+            #convert figs if option allows
+            if self.m_options.generate_fig:
+                fig_dir = "%s/%s_test/fig" % (package_doc_dir, self.package_name)
+                dirList=os.listdir(fig_dir)
+                for fname in dirList:
+                    m = re.search(r'(.*)\.pdf$', fname)
+                    if m:
+                        os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (fig_dir, m.group(1), fig_dir, m.group(1)))
+
+
             os.system("doxygen")
             if self.browser not in "NULL":
                 os.system("%s html/index.html" % self.browser)
