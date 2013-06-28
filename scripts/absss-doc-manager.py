@@ -6,7 +6,7 @@ import os
 from optparse import OptionParser
 import pdb
 
-class ABS_package_doc_tester:
+class ABS_package_doc_manager:
 
     def __init__(self, options):
         self.m_options = options
@@ -21,6 +21,7 @@ class ABS_package_doc_tester:
         elif options.browser == "g":
             self.browser = "google-chrome"
             
+        self.list_packages = options.list_packages
 
         self.abs_software_suite = self.getenv("ABS_SOFT_SUITE")
         if self.abs_software_suite in "NULL":
@@ -48,6 +49,53 @@ class ABS_package_doc_tester:
             if m:
                 os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (fig_dir, m.group(1), fig_dir, m.group(1)))
 
+
+#i################################################################################
+    def list_part_packages(self, part_name):
+
+        main_dir = self.getenv("ABS_SOFT_SUITE")
+        if main_dir in "NULL":
+            main_dir = self.main_directory
+        find_cmd = "find %s/%s -mindepth 1 -maxdepth 1" % (main_dir, part_name)
+        for path in os.popen(find_cmd).readlines():
+            rem_package_name = re.search(r'ABS-.+/(.+)', path)
+            print rem_package_name.group(1)
+
+
+
+#i################################################################################
+    def list_core_packages(self):
+
+        print "\n###################"
+        print "#ABS-core packages#"
+        print "###################\n"
+        self.list_part_packages("ABS-core")
+
+
+#i################################################################################
+    def list_models_packages(self):
+
+        print "\n#####################"
+        print "#ABS-models packages#"
+        print "#####################\n"
+        self.list_part_packages("ABS-models")
+
+
+#i################################################################################
+    def list_applications_packages(self):
+
+        print "\n###########################"
+        print "#ABS-applications packages#"
+        print "###########################\n"
+        self.list_part_packages("ABS-applications")
+
+
+#i################################################################################
+    def list_all_packages(self):
+
+        self.list_core_packages()
+        self.list_models_packages()
+        self.list_applications_packages()
 
 #i################################################################################
     def overall_doc(self):
@@ -95,6 +143,9 @@ class ABS_package_doc_tester:
                 
     def run(self):
 
+        if self.list_packages:
+            self.list_all_packages()
+
         if self.m_options.generate_fig:
             self.generate_figures()
 
@@ -116,12 +167,13 @@ parser.add_option("-f", action="store_true", dest="generate_fig", default=False,
 parser.add_option("-p", dest="package_name", type="string", help="Name of the package (default are all)")
 parser.add_option("-b", dest="browser", choices=["NULL", "f","g"], default="NULL", help="Browser used: f:firefox  g:chrome")
 parser.add_option("-o", action="store_true", dest="overall_doc", default=False, help="Generate the overall doc")
+parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages")
 
 
 (options, args) = parser.parse_args()
 
-if options.package_name or options.overall_doc:
-    manager = ABS_package_doc_tester(options)
+if options.package_name or options.overall_doc or options.list_packages:
+    manager = ABS_package_doc_manager(options)
     manager.run()
 else:
     sys.exit("You should provide a type and a name of package !")
