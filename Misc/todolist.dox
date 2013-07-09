@@ -49,10 +49,13 @@ A priori, the params of a program fall within 3 categories:
 compulsory, can be inferred automatically, user-define case-sensitive
 / check that compulsory options have been
 
-\subsection Button example on web sites
+\subsection Demos / tutorials
 
 \todo Web servers: add button example to plug automatically an example
 (cf the demos from the ADT bio-sciences)
+
+\todo  Nice tutorials at : https://wiki.inria.fr/popix/Home_page
+
 
 \subsection Videos
 
