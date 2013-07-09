@@ -1,4 +1,7 @@
 /**
+
+\section General - Misc
+
 \todo put the general todo here
 
 \todo Using the CGAL mesher:
@@ -8,13 +11,58 @@
 \todo git mini-doc  in abs-soft-commons: split the explanation using 
 a diagram with the 3 layers
 
+\section Packages
+
+\subsection CADS
+
+\todo integrate the Tomato algorithm
+
+\todo integrate the mutable priority queue
+
+\subsection Intervor
+
 \todo Intervor, selecting partners: Chercher ou faire un parser
    d'expressions booleenne en C++, pour la classification des atomes
    dans Intervor. (e.g: Chain A && (Res ALA || RES SER) )
 
-\todo integrate the Tomato algorithm
 
+\section Diffusion
+
+\subsection Specifications for workflows
+
+\todo Final applications: use xml specification for inputs (could we
+couple with the the boost command line parser)?
+
+// examples from David Sherman: 
+https://github.com/thata/galaxy-dist/blob/master/tools/encode/gencode_partition.xml
+https://github.com/thata/galaxy-dist/blob/master/tools/fasta_tools/fasta_compute_length.xml
+
+
+Voici un exemple plus compliqué avec un peu de logique dans la construction de la ligne de commande :
+
+https://github.com/thata/galaxy-dist/blob/master/tools/sr_mapping/mosaik.xml
+
+A priori, the params of a program fall within 3 categories:
+compulsory, can be inferred automatically, user-define case-sensitive
+/ check that compulsory options have been
+
+\subsection Button example on web sites
+
+\todo Web servers: add button example to plug automatically an example
+(cf the demos from the ADT bio-sciences)
+
+\subsection Videos
+
+\todo Add videos and / or tutorials: examples
+http://nano-d.inrialpes.fr/gallery/
 */
+
+\section Licences and software protection
+
+\todo ABS soft-suite: depots: APP + fiche soft Inria (BIL?)
+
+
+\section Timeline
 
 Timeline: 
 1) design du design
@@ -32,4 +80,6 @@ Timeline:
 6) VorPatch ComPatch
 
 7) vmd et pymol plugins
+
+
 
