@@ -1,0 +1,13 @@
+/**
+\newGTPackage{Triangulation_3_toolbox, Here you should provide an overview of your package}
+*/
+/**
+\startPackageUserManual{Triangulation_3_toolbox}
+Here, you should provide the User Manual of your package.
+\endPackageUserManual{Triangulation_3_toolbox}
+*/
+/**
+\startPackageReferenceManual{Triangulation_3_toolbox}
+Here, you should provide the Reference Manual of your package.
+\endPackageReferenceManual{Triangulation_3_toolbox}
+*/

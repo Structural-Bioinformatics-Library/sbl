@@ -14,12 +14,12 @@ class ABS_package_doc_manager:
         self.main_directory = options.main_directory
         self.package_name = options.package_name
 
-        if not options.browser:
-            self.browser = "NULL"
         if options.browser == "f" or options.browser == "":
             self.browser = "firefox"
         elif options.browser == "g":
             self.browser = "google-chrome"
+        else:
+            self.browser = "NULL"
             
         self.list_packages = options.list_packages
 
@@ -33,22 +33,6 @@ class ABS_package_doc_manager:
             return "NULL"
         else:
             return os.environ.get(name)
-
-#i################################################################################
-    def generate_figures(self):
-        # test whether the var exists
-
-        if self.m_options.overall_doc:
-            fig_dir = "%s/Documentation/doc/fig" % self.abs_software_suite
-        else:
-            return 0
-        
-        dirList=os.listdir(fig_dir)
-        for fname in dirList:
-            m = re.search(r'(.*)\.pdf$', fname)
-            if m:
-                os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (fig_dir, m.group(1), fig_dir, m.group(1)))
-
 
 #i################################################################################
     def list_part_packages(self, part_name):
@@ -101,10 +85,26 @@ class ABS_package_doc_manager:
     def overall_doc(self):
         # test whether the var exists
 
-        main_doc_dir = "%s/Documentation/doc" % self.abs_software_suite
-        os.chdir(main_doc_dir)
-        os.system("doxygen")
-        os.system("%s html/index.html" % self.browser)
+        os.system("mkdir tmp_build")
+        os.chdir("tmp_build")
+        os.system("cmake %s" % self.abs_software_suite)
+        os.system("make; make install;")
+        os.chdir("doc")
+
+#make the figures
+        if self.m_options.generate_fig:
+            find_cmd = "find . -maxdepth 2 -name fig"
+            for path in os.popen(find_cmd).readlines():
+                rem_line = re.search(r'(.*)\n', path)
+                dirList=os.listdir(rem_line.group(1))
+                for fname in dirList:
+                    m = re.search(r'(.*)\.pdf$', fname)
+                    if m:
+                        os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (rem_line.group(1), m.group(1), rem_line.group(1), m.group(1)))
+
+        os.system("doxygen Doxyfile > doxy.log")
+        if not (self.browser in "NULL"):
+            os.system("%s html/index.html" % self.browser)
 
 #i################################################################################
     def make_package_dox_files(self):
@@ -135,8 +135,8 @@ class ABS_package_doc_manager:
                         os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (fig_dir, m.group(1), fig_dir, m.group(1)))
 
 
-            os.system("doxygen")
-            if self.browser not in "NULL":
+            os.system("doxygen > doxy.log")
+            if not (self.browser in "NULL"):
                 os.system("%s html/index.html" % self.browser)
 
 #i################################################################################
@@ -146,15 +146,10 @@ class ABS_package_doc_manager:
         if self.list_packages:
             self.list_all_packages()
 
-        if self.m_options.generate_fig:
-            self.generate_figures()
-
-        if self.m_options.overall_doc:
-            self.overall_doc()
-        else:
+        if self.m_options.package_name:
             self.make_package_dox_files()
-
-#i################################################################################
+        else:
+            self.overall_doc()
 
 
 
@@ -166,14 +161,10 @@ parser.add_option("-d", dest="main_directory", type="string", default="..", help
 parser.add_option("-f", action="store_true", dest="generate_fig", default=False, help="Generate the figures from the pdf")
 parser.add_option("-p", dest="package_name", type="string", help="Name of the package (default are all)")
 parser.add_option("-b", dest="browser", choices=["NULL", "f","g"], default="NULL", help="Browser used: f:firefox  g:chrome")
-parser.add_option("-o", action="store_true", dest="overall_doc", default=False, help="Generate the overall doc")
 parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages")
 
 
 (options, args) = parser.parse_args()
 
-if options.package_name or options.overall_doc or options.list_packages:
-    manager = ABS_package_doc_manager(options)
-    manager.run()
-else:
-    sys.exit("You should provide a type and a name of package !")
+manager = ABS_package_doc_manager(options)
+manager.run()

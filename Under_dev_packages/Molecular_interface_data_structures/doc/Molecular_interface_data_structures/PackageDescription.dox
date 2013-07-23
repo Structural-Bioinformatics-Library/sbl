@@ -1,0 +1,13 @@
+/**
+\newCSBPackage{Molecular_interface_data_structures, Here you should provide an overview of your package}
+*/
+/**
+\startPackageUserManual{Molecular_interface_data_structures}
+Here, you should provide the User Manual of your package.
+\endPackageUserManual{Molecular_interface_data_structures}
+*/
+/**
+\startPackageReferenceManual{Molecular_interface_data_structures}
+Here, you should provide the Reference Manual of your package.
+\endPackageReferenceManual{Molecular_interface_data_structures}
+*/

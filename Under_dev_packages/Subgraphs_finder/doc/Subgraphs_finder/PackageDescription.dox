@@ -1,0 +1,8 @@
+/**
+\newCADSPackage{Subgraphs_finder, Here you should put an abstract of your package}
+*/
+
+/**
+\userManual{Subgraphs_finder}
+Here, you should provide the User Manual of your package.
+*/

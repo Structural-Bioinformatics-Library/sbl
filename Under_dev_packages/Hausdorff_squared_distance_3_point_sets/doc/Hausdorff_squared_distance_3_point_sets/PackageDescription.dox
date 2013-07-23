@@ -1,0 +1,13 @@
+/**
+\newGTPackage{Hausdorff_squared_distance_3_point_sets, Here you should provide an overview of your package}
+*/
+/**
+\startPackageUserManual{Hausdorff_squared_distance_3_point_sets}
+Here, you should provide the User Manual of your package.
+\endPackageUserManual{Hausdorff_squared_distance_3_point_sets}
+*/
+/**
+\startPackageReferenceManual{Hausdorff_squared_distance_3_point_sets}
+Here, you should provide the Reference Manual of your package.
+\endPackageReferenceManual{Hausdorff_squared_distance_3_point_sets}
+*/

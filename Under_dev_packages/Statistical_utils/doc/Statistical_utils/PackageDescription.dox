@@ -1,0 +1,13 @@
+/**
+\newSTATSPackage{Statistical_utils, Here you should provide an overview of your package}
+*/
+/**
+\startPackageUserManual{Statistical_utils}
+Here, you should provide the User Manual of your package.
+\endPackageUserManual{Statistical_utils}
+*/
+/**
+\startPackageReferenceManual{Statistical_utils}
+Here, you should provide the Reference Manual of your package.
+\endPackageReferenceManual{Statistical_utils}
+*/

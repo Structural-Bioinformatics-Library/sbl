@@ -1,0 +1,13 @@
+/**
+\newGTPackage{Union_of_balls_3_boundary, Here you should provide an overview of your package}
+*/
+/**
+\startPackageUserManual{Union_of_balls_3_boundary}
+Here, you should provide the User Manual of your package.
+\endPackageUserManual{Union_of_balls_3_boundary}
+*/
+/**
+\startPackageReferenceManual{Union_of_balls_3_boundary}
+Here, you should provide the Reference Manual of your package.
+\endPackageReferenceManual{Union_of_balls_3_boundary}
+*/

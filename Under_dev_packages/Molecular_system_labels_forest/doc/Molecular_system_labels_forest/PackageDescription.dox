@@ -1,0 +1,13 @@
+/**
+\newCSBPackage{Molecular_systems_labels_forest, Here you should provide an overview of your package}
+*/
+/**
+\startPackageUserManual{Molecular_systems_labels_forest}
+Here, you should provide the User Manual of your package.
+\endPackageUserManual{Molecular_systems_labels_forest}
+*/
+/**
+\startPackageReferenceManual{Molecular_systems_labels_forest}
+Here, you should provide the Reference Manual of your package.
+\endPackageReferenceManual{Molecular_systems_labels_forest}
+*/
