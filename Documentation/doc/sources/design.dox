@@ -322,7 +322,9 @@ each of them, the relevant parts:
 documentation of the package.
 
 \li \ref subsec-package-include (parts: \ABSC, \ABSM): contains the
-header files with the source code and the reference manual.
+header files with the source code and the reference manual. It also
+may contain a IO directory defining particular Input / Output related
+to the data structures of the package (e.g, output for VMD).
 
 \li \ref subsec-package-tests (part: \ABSC): contains the black-box
 unit tests of the package. By unit test, we refer to a test for a

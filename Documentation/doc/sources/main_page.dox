@@ -1,6 +1,10 @@
 /**
 \mainpage Home
 
+\tableofcontents
+
+\section home-introduction Introduction
+
 The ABS software suite is divided on three main categories:
 
 \li \ref abs-applications group all the applications. An overview is
@@ -15,5 +19,43 @@ models.
 You can visit how is designed the library here: \ref abs-design "ABS-design".
 
 The bibliography is accessible here: \ref citelist "Bibliography".
+
+\section home-dependencies Dependencies
+
+  A number of packages have external dependencies, such that you will
+ need to install external libraries for using all the packages of our
+ library. For each package, at the end of the implementation section,
+ the external dependencies of the package are indicated such that you
+ will know if you need a library for using a package. All the external
+ dependencies are listed in the following.
+
+\subsection home-dependencies-Boost Boost
+
+ Boost provides a lot of utility that are used in almost all the
+ packages of our library. You can visit the <a
+ href="http://www.boost.org">Boost home page</a> for more details. If
+ Boost is installed in a classical path, you have no environment
+ variable to set. In the other cases, you have to set the
+ BOOST_ROOT environment variable to the root directory of Boost.
+
+\todo add some info on how to link in cmake for the libraries
+
+\subsection home-dependencies-CGAL CGAL
+
+ CGAL for Computational Geometry Algorithms Library. You can visit the
+ <a href="http://www.cgal.org">CGAL home page</a> for more details. It
+ is used in almost all GT packages, and so in almost all CSB and
+ application packages. If CGAL is installed in a classical path, you
+ have no environment variable to set. In the other cases, you have to
+ set the CGAL_DIR environment variable to the root directory of CGAL.
+
+\subsection home-dependencies-ESBTL ESBTL
+
+ ESBTL for Easy Structural Biology Template Library is used for
+ representing molecular complexes in our algorithms. You can visit the
+ <a href="http://esbtl.sourceforge.net">ESBTL home page</a> for more
+ details. If ESBTL is installed in a classical path, you have no
+ environment variable to set. In the other cases, you have to set the
+ ESBTL_INC_DIR environment variable to the include directory of ESBTL.
 
 */
