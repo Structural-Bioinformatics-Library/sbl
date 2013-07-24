@@ -161,8 +161,10 @@ class ABS_package_creator:
         f.write("*/\n\n")
 
         f.write("/**\n")
-        f.write("\\userManual{%s}\n" % self.package_name)
-        f.write("Here, you should provide the User Manual of your package.\n")
+        f.write("\\startPackageUserManual{%s}\n\n" % self.package_name)
+        f.write("\\tableofcontents.\n\n")
+        f.write("Here, you should provide the User Manual of your package.\n\n")
+        f.write("\\endPackageUserManual{%s}\n" % self.package_name)
         f.write("*/\n")
 
         f.close()

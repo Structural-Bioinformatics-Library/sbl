@@ -22,7 +22,18 @@
 \todo git mini-doc  in abs-soft-commons: split the explanation using 
 a diagram with the 3 layers
 
+\todo short stuff about Jenkins and the important stuffs on how to
+work with it.
+
 \section Packages
+
+\subsection IO
+
+\todo VMD package 
+
+\todo PyMol package 
+
+\todo Serialization package 
 
 \subsection CADS
 
