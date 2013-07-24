@@ -25,10 +25,10 @@ a diagram with the 3 layers
 \todo short stuff about Jenkins and the important stuffs on how to
 work with it.
 
-\todo in Home page, describe the dependencies, link to them, and if
+\todo in Home page, describe the dependencies, web link to them, and if
 any, environment variables to be set.
 
-\todo turn CGAL on VM to Debug mode (for ubuntu and fedora).
+\todo in VM, git is called twice: I have to check that.
 
 \section Packages
 
