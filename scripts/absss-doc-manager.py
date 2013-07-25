@@ -145,8 +145,7 @@ class ABS_package_doc_manager:
 
         if self.list_packages:
             self.list_all_packages()
-
-        if self.m_options.package_name in "all":
+        elif self.m_options.package_name in "all":
             self.overall_doc()
         else:
             self.make_package_dox_files()
