@@ -157,7 +157,10 @@ class ABS_package_doc_manager:
 
 parser = OptionParser()
 parser.add_option("-d", dest="main_directory", type="string", default="..", help="Main directory (default is the parent one)")
-parser.add_option("-f", action="store_true", dest="generate_fig", default=False, help="Generate the figures from the pdf")
+
+parser.add_option("-f", action="store_true", dest="generate_fig", default=False, help="Generate the jpg pictures from the pdf\
+--- for the package specified with -p if any; if not, for all packages")
+
 parser.add_option("-p", dest="package_name", type="string", default="all", help="Name of the package (default are all)")
 parser.add_option("-b", dest="browser", choices=["NULL", "f","g"], default="NULL", help="Browser used: f:firefox  g:chrome")
 parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages")
