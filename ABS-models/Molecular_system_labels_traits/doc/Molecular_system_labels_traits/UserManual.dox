@@ -1,0 +1,10 @@
+/**
+\newModelsPackage{Molecular_system_labels_traits, Concept representing the labels of a molecular system}
+*/
+/**
+\startPackageUserManual{Molecular_system_labels_traits}
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Molecular_system_labels_traits}
+*/
