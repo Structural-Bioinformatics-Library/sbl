@@ -1,0 +1,39 @@
+/**
+\page abs-glossary Glossary
+
+\brief Description of the terms used in the library
+
+\details
+
+\tableofcontents
+
+\section sec-computational Computational Sciences Glossary
+
+\li \anchor gloss-delaunay <b> Delaunay triangulation </b>: it is a
+triangulation in dimension d such that all the circumscribed balls of
+the d-simplices of the triangulation do not contain in their interior
+any vertex of the triangulation. Its dual structure is the \ref
+gloss-voronoi "Voronoi diagram".
+
+\li \anchor gloss-voronoi <b> Voronoi diagram </b>: given a set of
+input points, it is the partition of the space into cells such that a
+cell contains all the points of the space closer to an input point
+than any other input point. Its dual structure is the \ref
+gloss-delaunay "Delaunay triangulation".
+
+\section sec-bio Structural Biology Glossary
+
+\li \anchor gloss-molecular-system <b> Molecular system </b>: it is a
+molecule composed of at least two atoms. It refers also to the
+hierarchical data structure representing (a component of) a molecule
+provided by the <a
+href=http://esbtl.sourceforge.net/refman/doc/html/index.html> ESBTL
+library</a>
+
+\li \anchor gloss-pdb <b> PDB </b>: <a href=http://www.rcsb.org>
+Protein Data Bank </a>, also refers to a file format describing a
+molecule of the data bank.
+
+
+
+*/

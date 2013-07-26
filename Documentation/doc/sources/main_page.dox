@@ -20,6 +20,8 @@ You can visit how is designed the library here: \ref abs-design "ABS-design".
 
 The bibliography is accessible here: \ref citelist "Bibliography".
 
+A glossary is available here: \ref abs-glossary "Glossary".
+
 \section home-dependencies Dependencies
 
   A number of packages have external dependencies, such that you will
