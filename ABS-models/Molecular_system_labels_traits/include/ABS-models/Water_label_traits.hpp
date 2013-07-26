@@ -31,7 +31,7 @@ struct Water_label_traits
   //! \brief Enumerate one label for the water.
   enum System_label
     {
-      W_TYPE = 0
+      W_LABEL = 0
     };
 
   //! \brief Count the number of labels, that is always 1.
@@ -45,7 +45,7 @@ struct Water_label_traits
   {
     switch(label)
       {
-      case W_TYPE : return W_TYPE;
+      case W_LABEL : return W_LABEL;
       default     :assert(false);
       }
   }
@@ -55,7 +55,7 @@ struct Water_label_traits
   {
     switch(label)
       {
-      case W_TYPE : return "W";
+      case W_LABEL : return "W";
       default     :assert(false);
       }
   }

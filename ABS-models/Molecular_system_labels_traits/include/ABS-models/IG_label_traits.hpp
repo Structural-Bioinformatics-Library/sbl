@@ -36,13 +36,13 @@ struct IG_label_traits
   //! \brief Enumerate the hierarchical labels in IG.
   enum System_label
     {
-      IG_TYPE = 0,
-      C1_TYPE,
-      C2_TYPE,
-      H1_TYPE,
-      L1_TYPE,
-      H2_TYPE,
-      L2_TYPE
+      IG_LABEL = 0,
+      C1_LABEL,
+      C2_LABEL,
+      H1_LABEL,
+      L1_LABEL,
+      H2_LABEL,
+      L2_LABEL
     };
 
   //! \brief Count the number of labels, that is always 7.
@@ -56,13 +56,13 @@ struct IG_label_traits
   {
     switch(label)
       {
-      case IG_TYPE : return IG_TYPE;
-      case C1_TYPE : return IG_TYPE;
-      case C2_TYPE : return IG_TYPE;
-      case H1_TYPE : return C1_TYPE;
-      case L1_TYPE : return C1_TYPE;
-      case H2_TYPE : return C2_TYPE;
-      case L2_TYPE : return C2_TYPE;
+      case IG_LABEL : return IG_LABEL;
+      case C1_LABEL : return IG_LABEL;
+      case C2_LABEL : return IG_LABEL;
+      case H1_LABEL : return C1_LABEL;
+      case L1_LABEL : return C1_LABEL;
+      case H2_LABEL : return C2_LABEL;
+      case L2_LABEL : return C2_LABEL;
       default     :assert(false);
       }
   }
@@ -72,13 +72,13 @@ struct IG_label_traits
   {
     switch(label)
       {
-      case IG_TYPE : return "IG";
-      case C1_TYPE : return "C1";
-      case C2_TYPE : return "C2";
-      case H1_TYPE : return "H1";
-      case L1_TYPE : return "L1";
-      case H2_TYPE : return "H2";
-      case L2_TYPE : return "L2";
+      case IG_LABEL : return "IG";
+      case C1_LABEL : return "C1";
+      case C2_LABEL : return "C2";
+      case H1_LABEL : return "H1";
+      case L1_LABEL : return "L1";
+      case H2_LABEL : return "H2";
+      case L2_LABEL : return "L2";
       default     :assert(false);
       }
   }

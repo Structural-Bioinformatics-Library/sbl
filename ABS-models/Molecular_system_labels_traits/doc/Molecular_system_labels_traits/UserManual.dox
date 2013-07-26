@@ -4,7 +4,129 @@
 /**
 \startPackageUserManual{Molecular_system_labels_traits}
 
-Here, you should provide the User Manual of your package.
+\tableofcontents
+
+\section mol-system-label-traits-intro Introduction
+
+   This package aims to define a concept for a hierarchical
+   decomposition of a molecular complex.
+
+   Let \f$L\f$ be a list of labels, defined as the union of three lists,
+   respectively called the list of partners' (\f$L_P\f$) / mediators'
+   (\f$L_M\f$) / extra (\f$L_X\f$) labels: \f$ L = L_P \cup L_M \cup L_X \f$.
+
+   We assume that the labels in each of these three lists correspond to
+   the vertices of rooted trees in a forest. The leaves of these trees are
+   called <b>primitive labels</b>, and the internal vertices are called
+   <b>hierarchical labels</b>. The set of all primitive labels is denoted
+   \f$P\f$, and given a label \f$l\f$, the set of primitive labels in the
+   sub-tree rooted at \f$l\f$ is denoted \f$P(l)\f$. Note that if \f$l\f$
+   is a primitive label, then \f$P(l)=\{l\}\f$.
+
+   Given a list of atoms \f$ \cal A \f$, \f$L\f$ induces a unique
+   partition of \f$ \cal A \f$, so that the <b>atom classifier</b>
+   associated with \f$L\f$ is the mapping from \f$ \cal{A}\f$ to the list
+   of all primitive labels \f$P\f$: \f$f_L: {\cal A} \mapsto P\f$.
+
+   A <b>molecular system</b> associated with a label\f$l\f$,
+   \f$l\f$-system for short, is the pre-image of \f$ P(l) \f$ under
+   the atom classifier \f$ f_L \f$, i.e
+   \f$f_L^{(-1)}(P(l))\f$. Phrased differently, the system consists of
+   the atoms having the label \f$ l \f$.
+
+   The semantics associated with the three aforementioned lists of labels
+   is the following:
+
+   \li the <b>partners' labels</b>: these labels identify all the atoms
+   involved in interfaces of interest.
+
+   \li the <b>mediators' labels</b>: these labels identify all the atoms
+   sandwiched in-between two atoms whose labels are partners' labels.
+
+   \li the <b>extra labels</b>: these labels identify all the
+   remaining atoms (ions, metabolites, etc).
+
+   Note that abusing terminology, we may use partner and mediator to
+   refer either to the labels or the systems associated to these labels.
+
+   Since labels are assumed to have a hierarchical structures in terms
+   of rooted trees, the forest associated to the partners is called
+   the <b>partners' forest</b>, and the one associated to the
+   mediators is called the <b>mediators' forest</b>.
+
+   \startExample The simple case corresponds to a protein-protein
+   complex, with the partners' forest reduced to two trees, each
+   reduced to its root, which defines a primitive label. \endExample
+
+   \startExample An antibody (or immunoglobulin or IG) is a
+   molecule from the immune system coming in several isotypes, see the <a
+   HREF="http://en.wikipedia.org/wiki/Antibody"> Wikipedia Antibody </a>
+   page.  Consider an antibody whose isotype is IgD or IgE or IgG --- the
+   IG involves one monomer of two heavy and two light chains, and assume
+   this IG makes up an IG - Ag complex.  Such a complex can be modeled
+   with two partners' labels, that of the receptor (the IG) and that of
+   the ligand (the Ag). Moreover, the partner label for the IG can be
+   modeled in a hierarchical fashion: the IG has two fragment antigen
+   binding (FAB) regions, each involving one heavy and one light
+   chain. This results in a partners' forest with five primitive labels
+   (the Ag, the two heavy chains and the two light chains of IG), and
+   three hierarchical labels (the two FAB regions and the IG itself).
+   
+   Note that the decomposition can even be refined, since the variable
+   domain of each chain can be decomposed into three complementarity
+   determining regions (CDR) flanked by four framework regions.
+   \endExample  
+
+   \n
+
+   \startRemark Consider the situation where the mediators'
+   forest is composed of several trees: one can add an abstract mediator
+   as the root of all the mediators' trees, allowing to aggregate all the
+   mediators.\endRemark
+
+\section mol-system-label-traits-requirements Requirements
+
+  The Molecular_system_labels_traits concept defines all the features
+  common to a system's labels forest of one of the three
+  aforementioned semantic (partner, mediator or extra). It has five
+  requirements:
+
+  \li the <em> System_label </em> enum type: it enumerates all the
+  labels of the forest,
+
+  \li the <em> get_number_of_systems_labels </em> static method: it
+  returns the number of labels in the forest,
+
+  \li the <em> get_parent_of </em> static method: given a label of the
+  forest, it returns its parent if any, the label itself otherwise,
+
+  \li the <em> to_string </em> static method: given a label of the
+  forest, it returns its string version,
+
+  \li the <em> Select_by_primitve_label </em> structure: todo, think
+  of a more intuitive structure
+
+\section mol-system-label-traits-models Models
+
+ There are three models for the partner's labels forest:
+
+\li AB_label_traits : it contains only two primitives labels
+AB_label_traits::A_LABEL and AB_label_traits::B_LABEL.
+
+\li IG_label_traits : it hierarchically decomposes an immunoglobulin
+onto heavy and light chains.
+
+\li IGAg_label_traits : same as previously, but add also a primitive
+label for an antibody.
+
+There are two models for the mediator's labels forest:
+
+\li No_label_traits : it contains no label.
+
+\li Water_label_traits : it contains a unique label representing the water.
+
+Note that the No_label_traits model is also used as a model for the
+extra's labels forest.
 
 \endPackageUserManual{Molecular_system_labels_traits}
 */

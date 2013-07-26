@@ -36,8 +36,8 @@ struct AB_label_traits
   //! \brief Enumerate the two possible labels A and B.
   enum System_label
     {
-      A_TYPE = 0,
-      B_TYPE
+      A_LABEL = 0,
+      B_LABEL
     };
 
   //! \brief Count the number of labels, that is always 2.
@@ -51,8 +51,8 @@ struct AB_label_traits
   {
     switch(label)
       {
-      case A_TYPE : return A_TYPE;
-      case B_TYPE : return B_TYPE;
+      case A_LABEL : return A_LABEL;
+      case B_LABEL : return B_LABEL;
       default     :assert(false);
       }
   }
@@ -62,8 +62,8 @@ struct AB_label_traits
   {
     switch(label)
       {
-      case A_TYPE : return "A";
-      case B_TYPE : return "B";
+      case A_LABEL : return "A";
+      case B_LABEL : return "B";
       default     :assert(false);
       }
   }
