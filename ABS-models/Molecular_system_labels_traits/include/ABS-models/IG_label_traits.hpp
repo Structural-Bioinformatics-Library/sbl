@@ -90,17 +90,16 @@ struct IG_label_traits
 
   private:
 
-    //! \brief ESBTL predicate selecting input atoms if they are in the specified molecular chains.
-    ESBTL::Select_by_chainids  m_selector;
+    std::string                              m_partners;
 
     //! \brief Map for indices of molecular systems to their corresponding primitive labels.
-    static std::map<int, System_label>    s_system_indices;
+    static std::map<unsigned, System_label>  s_system_indices;
 
   public:
 
     //! \brief The predicate is initialized with a set of molecular chains represented by their name in the string partners.
     Select_by_primitive_label(const std::string& partners)
-      : m_selector(partners)
+      : m_partners(partners)
     {
     }
 
@@ -110,11 +109,11 @@ struct IG_label_traits
     template <class Atom>
     bool operator()(const Atom& atom)const
     {
-      if(atom.first.is_hetatm()) 
+      if(ESBTL::get_is_hetatm(atom)) 
 	return false;
-      if(atom.first.get_element(atom.second).compare("H") == 0)
+      if(ESBTL::get_element(atom).compare("H") == 0)
 	return false;
-      return this->m_selector(atom);
+      return this->m_partners.find(ESBTL::get_chain_identifier(atom)) != string::npos;
     }
 
     //! \brief Check that a given system index is associated to a primitive label.
