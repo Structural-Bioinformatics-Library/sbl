@@ -12,43 +12,38 @@
 #include <string>
 #endif
 
-#ifndef _STL_MAP_
-#define _STL_MAP_
-#include <map>
-#endif
-
 #ifndef _STL_ASSERT_H_
 #define _STL_ASSERT_H_
 #include <assert.h>
 #endif
 
-#ifndef _ESBTL_ATOM_SELECTORS_H_
-#define _ESBTL_ATOM_SELECTORS_H_
-#include <ESBTL/atom_selectors.h>
-#endif
-
 //! \ingroup system-label-traits
 //! \brief Traits class defining  hierarchical partners' labels for immunoglobulin (IG).
-template <class _Dummy = void>
 struct IG_label_traits
 {
 
   //! \brief Enumerate the hierarchical labels in IG.
   enum System_label
     {
-      IG_LABEL = 0,
-      C1_LABEL,
-      C2_LABEL,
-      H1_LABEL,
-      L1_LABEL,
-      H2_LABEL,
-      L2_LABEL
+      H1_LABEL = 1,
+      L1_LABEL = 2,
+      H2_LABEL = 3,
+      L2_LABEL = 4,
+      IG_LABEL = 5,
+      C1_LABEL = 6,
+      C2_LABEL = 7
     };
 
   //! \brief Count the number of labels, that is always 7.
   inline static unsigned get_number_of_systems_labels(void)
   {
     return 7;
+  }
+
+  //! \brief Count the number of primitive labels, that is always 4.
+  inline static unsigned get_number_of_primitive_systems_labels(void)
+  {
+    return 4;
   }
 
   //! \brief IG is the only root of the hierarchy, and H1, L1, H2, L2 are the leaves of the hierarchy.  
@@ -83,70 +78,6 @@ struct IG_label_traits
       }
   }
 
-
-  //! \brief Predicate selecting input atoms if they are in the specified molecular chains.
-  struct Select_by_primitive_label
-  {
-
-  private:
-
-    std::string                              m_partners;
-
-    //! \brief Map for indices of molecular systems to their corresponding primitive labels.
-    static std::map<unsigned, System_label>  s_system_indices;
-
-  public:
-
-    //! \brief The predicate is initialized with a set of molecular chains represented by their name in the string partners.
-    Select_by_primitive_label(const std::string& partners)
-      : m_partners(partners)
-    {
-    }
-
-  public:
-
-    //! \brief The predicate itself: note that hetero-atoms and hydrogen are automatically discarded.
-    template <class Atom>
-    bool operator()(const Atom& atom)const
-    {
-      if(ESBTL::get_is_hetatm(atom)) 
-	return false;
-      if(ESBTL::get_element(atom).compare("H") == 0)
-	return false;
-      return this->m_partners.find(ESBTL::get_chain_identifier(atom)) != string::npos;
-    }
-
-    //! \brief Check that a given system index is associated to a primitive label.
-    static bool has_system_index(int index)
-    {
-      return 
-	Select_by_primitive_label::s_system_indices.find(index) !=
-	Select_by_primitive_label::s_system_indices.end();
-    }
-
-    //! \brief Access to the primitive label associated to a system index.
-    //! \pre The system index is associated to a primitive label.
-    static System_label get_system_label(int index)
-    {
-      assert(Select_by_primitive_label::has_system_index(index));
-      return Select_by_primitive_label::s_system_indices.find(index)->second;
-    }
-
-    //! \brief Associate a system index to a primitive label.
-    //! \pre The system index is not yet associated to a primitive label.
-    static void add_system_index(int index, System_label label)
-    {
-      assert(!Select_by_primitive_label::has_system_index(index));
-      Select_by_primitive_label::s_system_indices.insert(std::make_pair(index, label));
-    }
-
-  };
-  
 };
-
-template <class Dummy>
-std::map<int, typename IG_label_traits<Dummy>::System_label>
-IG_label_traits<Dummy>::Select_by_primitive_label::
-s_system_indices;
 
 #endif

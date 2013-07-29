@@ -88,23 +88,26 @@
 
   The Molecular_system_labels_traits concept defines all the features
   common to a system's labels forest of one of the three
-  aforementioned semantic (partner, mediator or extra). It has five
+  aforementioned semantic (partner, mediator or extra). It has four
   requirements:
 
   \li the <em> System_label </em> enum type: it enumerates all the
-  labels of the forest,
+  labels of the forest; in particular, it enumerates first the
+  primitive labels with consecutive increasing integers starting at 1,
+  and then all the other labels (this is for compatibility with the
+  ESBTL library),
 
   \li the <em> get_number_of_systems_labels </em> static method: it
   returns the number of labels in the forest,
+
+  \li the <em> get_number_of_primitive_systems_labels </em> static
+  method: it returns the number of primitive labels in the forest,
 
   \li the <em> get_parent_of </em> static method: given a label of the
   forest, it returns its parent if any, the label itself otherwise,
 
   \li the <em> to_string </em> static method: given a label of the
-  forest, it returns its string version,
-
-  \li the <em> Select_by_primitve_label </em> structure: todo, think
-  of a more intuitive structure
+  forest, it returns its string version.
 
 \section mol-system-label-traits-models Models
 

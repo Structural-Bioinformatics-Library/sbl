@@ -33,6 +33,12 @@ struct No_label_traits
     return 0;
   }
 
+  //! \brief Count the number of primitive labels, that is always 0. 
+  inline static unsigned get_number_of_primitive_systems_labels(void)
+  {
+    return 0;
+  }
+
   //! \brief There is no parent since there is no label. 
   inline static System_label get_parent_of(System_label label)
   {
@@ -51,32 +57,6 @@ struct No_label_traits
       }
   }
 
-  //! \brief Predicate selecting input atoms if they are in the specified molecular chains.
-  struct Select_by_primitive_label
-  {
-
-  public:
-
-    //! \brief The predicate itself: note that it returns always false.
-    template <class Atom>
-    bool operator()(const Atom& atom)const
-    {
-      return false;
-    }
-
-    //! \brief Access to no label.
-    static System_label get_system_label(int index)
-    {
-      return (System_label)0;
-    }
-
-    //! \brief Does not add a system index, since there is no label.
-    static void add_system_index(int index, System_label label)
-    {
-    }
-
-  };
-  
 };
 
 #endif
