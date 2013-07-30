@@ -326,6 +326,10 @@ header files with the source code and the reference manual. It also
 may contain a IO directory defining particular Input / Output related
 to the data structures of the package (e.g, output for VMD).
 
+\li \toblue{\ref subsec-package-dependencies (parts: \ABSC, \ABSA):
+contains the dependencies of the package that are in the \ABSS
+library.}
+
 \li \ref subsec-package-tests (part: \ABSC): contains the black-box
 unit tests of the package. By unit test, we refer to a test for a
 section of functionalities.  Note that the associated CMakeLists.txt
@@ -400,6 +404,13 @@ ABS-models/Molecular_system_labels_traits/include
     └── Water_label_traits.hpp
 
 \endverbatim
+
+\subsection subsec-package-dependencies Folder dependencies
+
+\toblue{Contains one include directory corresponding to the set of
+files required for the examples and tests compilation of the
+package. This folder makes the package a totally independent piece of
+the \ABSS library.}
 
 \subsection subsec-package-tests Folder tests
 
