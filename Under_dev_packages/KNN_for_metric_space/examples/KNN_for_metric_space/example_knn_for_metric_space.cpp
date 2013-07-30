@@ -47,22 +47,24 @@ int main( int argc, char **argv ){
   //the properties of the distance in between the different steps
 
   std::cout << "Pivots: " << std::endl;
-  for(KNN_for_metric_space::Point_iterator 
+  for(KNN_for_metric_space::Index_iterator 
 	it = knn.pivots_begin(); it != knn.pivots_end(); it++)
-    std::cout << *it << std::endl;
+    std::cout << knn.get_point_of_index(*it) << std::endl;
 
-  std::cout << "Nearest Neighbor of [50, 50]: " << knn.nearest_neighbor(knn.get_point_index(Point(50, 50))) << std::endl;
+  knn.set_looseness(-0.6);
 
-  std::vector<Point> results;
-  knn.k_nearest_neighbors(knn.get_point_index(Point(50, 50)), 3, std::back_inserter(results)); 
-  std::cout << "3 Nearest Neighbors of [50, 50]: ";
+  std::cout << "Nearest Neighbor of [50, 50]: " <<  knn.get_point_of_index(knn.nearest_neighbor_of_index(knn.get_point_index(Point(50, 50)))) << std::endl;
+
+  std::vector<unsigned> results;
+  knn.k_nearest_neighbors_of_index(knn.get_point_index(Point(50, 50)), 10, std::back_inserter(results)); 
+  std::cout << "10 Nearest Neighbors of [50, 50]: " << std::endl;
   for(unsigned i = 0; i < results.size(); i++)
-    std::cout << results[i] << std::endl;
+    std::cout <<  knn.get_point_of_index(results[i]) << std::endl;
 
   results.clear();
-  knn.nearest_neighbors_by_range(knn.get_point_index(Point(50, 50)), 2, std::back_inserter(results)); 
-  std::cout << "Nearest Neighbors of [50, 50] at range 2.: ";
+  knn.nearest_neighbors_by_range_of_index(knn.get_point_index(Point(50, 50)), 3, std::back_inserter(results)); 
+  std::cout << "Nearest Neighbors of [50, 50] at range 3.: " << std::endl;
   for(unsigned i = 0; i < results.size(); i++)
-    std::cout << results[i] << std::endl;
+    std::cout << knn.get_point_of_index(results[i]) << std::endl;
   return 0;
 };
