@@ -30,6 +30,9 @@ any, environment variables to be set.
 
 \todo in VM, git is called twice: I have to check that.
 
+\todo Problem with internal dependencies: do we have to configure the
+CMakeLists.txt, or an environment variable or to copy the headers ?
+
 \section Packages
 
 \subsection IO
