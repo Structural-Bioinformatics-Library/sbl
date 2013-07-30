@@ -93,9 +93,8 @@
 
   \li the <em> System_label </em> enum type: it enumerates all the
   labels of the forest; in particular, it enumerates first the
-  primitive labels with consecutive increasing integers starting at 1,
-  and then all the other labels (this is for compatibility with the
-  ESBTL library),
+  primitive labels, and then the hierarchical labels, with consecutive
+  increasing integers starting at 1,
 
   \li the <em> get_number_of_systems_labels </em> static method: it
   returns the number of labels in the forest,
