@@ -114,20 +114,20 @@ class ABS_package_creator:
 
         os.system("mkdir %s" % package_dir) 
 
-        if self.package_type not in "applications":
+        if self.package_type not in "ABS-applications":
             self.make_include(package_dir)
 
         self.make_doc(package_dir)
 
-        if self.package_type not in "models" and self.package_type not in "applications":
+        if self.package_type not in "ABS-models" and self.package_type not in "ABS-applications":
             self.make_tests(package_dir)
-        if self.package_type not in "models" and self.package_type not in "applications":
+        if self.package_type not in "ABS-models" and self.package_type not in "ABS-applications":
             self.make_examples(package_dir)
-        if self.package_type in "applications":
+        if self.package_type in "ABS-applications":
             self.make_sources(package_dir)
-        if self.package_type in "applications":
+        if self.package_type in "ABS-applications":
             self.make_plugins(package_dir)
-        if self.package_type in "applications":
+        if self.package_type in "ABS-applications":
             self.make_web(package_dir)
 
 #i################################################################################
