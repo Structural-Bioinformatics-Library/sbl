@@ -11,14 +11,18 @@ class ABS_package_creator:
 
     def __init__(self, options):
 
-        if options.main_directory:
-            self.main_directory = options.main_directory
-        else:
-            self.main_directory = self.getenv("ABS_SOFT_SUITE")
 
-        self.package_name = options.package_name
+
+        if options.package_name:
+            self.package_name = options.package_name
+        else:
+            sys.exit("You should provide a name for the package to be created !")
 
         self.package_type = options.package_type
+
+        self.abs_software_suite = self.getenv("ABS_SOFT_SUITE")
+        if self.abs_software_suite in "NULL":
+            sys.exit("ABS_SOFT_SUITE environment variable is not defined !")
 
 #i################################################################################
 
@@ -41,7 +45,7 @@ class ABS_package_creator:
         else:
             sys.exit("Error: %s is not a package type !" % package_type)
 
-        return "%s/%s/%s" % (self.main_directory, type_dir, package_name)
+        return "%s/%s/%s" % (self.abs_software_suite, type_dir, package_name)
 
 #i################################################################################
 
@@ -181,9 +185,6 @@ class ABS_package_creator:
 
     def create_new_package(self):
 
-        if self.package_name in "all":
-            sys.exit("You should provide a name for the package to be created !")
-
         self.make_hierarchy_of_directories()
         self.prepare_documentation()
         
@@ -201,9 +202,8 @@ class ABS_package_creator:
 #i################################################################################
 
 parser = OptionParser()
-parser.add_option("-d", dest="main_directory", type="string", help="Main directory (default is the parent one)")
-parser.add_option("-p", dest="package_name", type="string", default="all", help="Name of the package (default are all)")
-parser.add_option("-t", dest="package_type", type="string",  help="Type of the package (core-cads, core-gt, core-csb, core-stats, models, applications)")
+parser.add_option("-p", dest="package_name", type="string", help="Name of the new package")
+parser.add_option("-t", dest="package_type", type="string",  help="Type of the new package (ABS-core::CADS, ABS-core::GT, ABS-core::CSB, ABS-models, ABS-applications)")
 
 (options, args) = parser.parse_args()
 

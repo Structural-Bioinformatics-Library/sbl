@@ -11,12 +11,11 @@ class ABS_package_doc_manager:
     def __init__(self, options):
         self.m_options = options
         
-        self.main_directory = options.main_directory
         self.package_name = options.package_name
 
         if options.browser == "f" or options.browser == "":
             self.browser = "firefox"
-        elif options.browser == "g":
+        elif options.browser == "g" or options.browser == "c":
             self.browser = "google-chrome"
         else:
             self.browser = "NULL"
@@ -25,7 +24,7 @@ class ABS_package_doc_manager:
 
         self.abs_software_suite = self.getenv("ABS_SOFT_SUITE")
         if self.abs_software_suite in "NULL":
-            self.abs_software_suite = self.main_directory
+            sys.exit("ABS_SOFT_SUITE environment variable is not defined !")
 
 #i################################################################################
     def getenv(self, name):
@@ -37,10 +36,7 @@ class ABS_package_doc_manager:
 #i################################################################################
     def list_part_packages(self, part_name):
 
-        main_dir = self.getenv("ABS_SOFT_SUITE")
-        if main_dir in "NULL":
-            main_dir = self.main_directory
-        find_cmd = "find %s/%s -mindepth 1 -maxdepth 1" % (main_dir, part_name)
+        find_cmd = "find %s/%s -mindepth 1 -maxdepth 1" % (self.abs_software_suite, part_name)
         for path in os.popen(find_cmd).readlines():
             rem_package_name = re.search(r'ABS-.+/(.+)', path)
             print rem_package_name.group(1)
@@ -100,6 +96,7 @@ class ABS_package_doc_manager:
                 for fname in dirList:
                     m = re.search(r'(.*)\.pdf$', fname)
                     if m:
+                        print "converting %s/%s.pdf" % (rem_line.group(1), m.group(1))
                         os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (rem_line.group(1), m.group(1), rem_line.group(1), m.group(1)))
 
         os.system("doxygen Doxyfile > doxy.log")
@@ -110,12 +107,9 @@ class ABS_package_doc_manager:
     def make_package_dox_files(self):
 
         # test whether the var exists
-        main_dir = self.getenv("ABS_SOFT_SUITE")
-        if main_dir in "NULL":
-            main_dir = self.main_directory
 
         main_doc_dir = "%s/Documentation/package-config-files" % self.abs_software_suite 
-        find_cmd = "find %s -maxdepth 2 -name %s" % (main_dir, self.package_name)
+        find_cmd = "find %s -maxdepth 2 -name %s" % (self.abs_software_suite, self.package_name)
         for path in os.popen(find_cmd).readlines():
             rem_line = re.search(r'(.*)\n', path)
             package_doc_dir  =  "%s/doc" % rem_line.group(1)
@@ -156,13 +150,12 @@ class ABS_package_doc_manager:
 #i################################################################################
 
 parser = OptionParser()
-parser.add_option("-d", dest="main_directory", type="string", default="..", help="Main directory (default is the parent one)")
 
 parser.add_option("-f", action="store_true", dest="generate_fig", default=False, help="Generate the jpg pictures from the pdf\
 --- for the package specified with -p if any; if not, for all packages")
 
 parser.add_option("-p", dest="package_name", type="string", default="all", help="Name of the package (default are all)")
-parser.add_option("-b", dest="browser", choices=["NULL", "f","g"], default="NULL", help="Browser used: f:firefox  g:chrome")
+parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
 parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages")
 
 
