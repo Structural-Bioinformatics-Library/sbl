@@ -23,7 +23,7 @@ struct IG_label_traits
 {
 
   //! \brief Enumerate the hierarchical labels in IG.
-  enum System_label
+  enum Label
     {
       H1_LABEL = 1,
       L1_LABEL = 2,
@@ -35,19 +35,19 @@ struct IG_label_traits
     };
 
   //! \brief Count the number of labels, that is always 7.
-  inline static unsigned get_number_of_systems_labels(void)
+  inline static unsigned get_number_of_labels(void)
   {
     return 7;
   }
 
   //! \brief Count the number of primitive labels, that is always 4.
-  inline static unsigned get_number_of_primitive_systems_labels(void)
+  inline static unsigned get_number_of_primitive_labels(void)
   {
     return 4;
   }
 
   //! \brief IG is the only root of the hierarchy, and H1, L1, H2, L2 are the leaves of the hierarchy.  
-  inline static System_label get_parent_of(System_label label)
+  inline static Label get_parent_of(Label label)
   {
     switch(label)
       {
@@ -63,7 +63,7 @@ struct IG_label_traits
   }
 
   //! \brief Return a string representing the label.
-  static std::string to_string(System_label label)
+  static std::string to_string(Label label)
   {
     switch(label)
       {

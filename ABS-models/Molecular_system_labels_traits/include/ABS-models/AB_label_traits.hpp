@@ -23,26 +23,26 @@ struct AB_label_traits
 {
 
   //! \brief Enumerate the two possible labels A and B.
-  enum System_label
+  enum Label
     {
       A_LABEL = 1,
       B_LABEL = 2
     };
 
   //! \brief Count the number of labels, that is always 2.
-  inline static unsigned get_number_of_systems_labels(void)
+  inline static unsigned get_number_of_labels(void)
   {
     return 2;
   }
 
   //! \brief Count the number of primitive labels, that is always 2.
-  inline static unsigned get_number_of_primitive_systems_labels(void)
+  inline static unsigned get_number_of_primitive_labels(void)
   {
     return 2;
   }
   
   //! \brief All labels being primitives, return the input label itself.
-  inline static System_label get_parent_of(System_label label)
+  inline static Label get_parent_of(Label label)
   {
     switch(label)
       {
@@ -53,7 +53,7 @@ struct AB_label_traits
   }
 
   //! \brief Return the string representation of the labels.
-  static std::string to_string(System_label label)
+  static std::string to_string(Label label)
   {
     switch(label)
       {

@@ -23,7 +23,7 @@ struct IGAg_label_traits
 {
 
   //! \brief Enumerate the hierarchical labels in a IG-Ag complex.
-  enum System_label
+  enum Label
     {
       AG_LABEL = 1,
       H1_LABEL = 2,
@@ -36,19 +36,19 @@ struct IGAg_label_traits
     };
 
   //! \brief Count the number of labels, that is always 8.
-  inline static unsigned get_number_of_systems_labels(void)
+  inline static unsigned get_number_of_labels(void)
   {
     return 8;
   }
 
   //! \brief Count the number of primitive labels, that is always 5.
-  inline static unsigned get_number_of_primitive_systems_labels(void)
+  inline static unsigned get_number_of_primitive_labels(void)
   {
     return 5;
   }
 
   //! \brief IG and Ag are the roots of the hierarchy, and H1, L1, H2, L2 and Ag are the leaves of the hierarchy. 
-  inline static System_label get_parent_of(System_label label)
+  inline static Label get_parent_of(Label label)
   {
     switch(label)
       {
@@ -65,7 +65,7 @@ struct IGAg_label_traits
   }
 
   //! \brief Return a string representing the label.
-  static std::string to_string(System_label label)
+  static std::string to_string(Label label)
   {
     switch(label)
       {

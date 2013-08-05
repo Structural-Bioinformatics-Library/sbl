@@ -23,26 +23,26 @@ struct Water_label_traits
 {
 
   //! \brief Enumerate one label for the water.
-  enum System_label
+  enum Label
     {
       W_LABEL = 1
     };
 
   //! \brief Count the number of labels, that is always 1.
-  inline static unsigned get_number_of_systems_labels(void)
+  inline static unsigned get_number_of_labels(void)
   {
     return 1;
   }
 
   //! \brief Count the number of primitive labels, that is always 1. 
-  inline static unsigned get_number_of_primitive_systems_labels(void)
+  inline static unsigned get_number_of_primitive_labels(void)
   {
     return 1;
   }
 
 
   //! \brief Since there is only one label, return the label itself.  
-  inline static System_label get_parent_of(System_label label)
+  inline static Label get_parent_of(Label label)
   {
     switch(label)
       {
@@ -52,7 +52,7 @@ struct Water_label_traits
   }
 
   //! \brief Return a string representing the label.
-  static std::string to_string(System_label label)
+  static std::string to_string(Label label)
   {
     switch(label)
       {

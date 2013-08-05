@@ -23,24 +23,24 @@ struct No_label_traits
 {
 
   //! \brief Enumerate no label.
-  enum System_label
+  enum Label
     {
     };
 
   //! \brief Count the number of labels, that is always 0. 
-  inline static unsigned get_number_of_systems_labels(void)
+  inline static unsigned get_number_of_labels(void)
   {
     return 0;
   }
 
   //! \brief Count the number of primitive labels, that is always 0. 
-  inline static unsigned get_number_of_primitive_systems_labels(void)
+  inline static unsigned get_number_of_primitive_labels(void)
   {
     return 0;
   }
 
   //! \brief There is no parent since there is no label. 
-  inline static System_label get_parent_of(System_label label)
+  inline static Label get_parent_of(Label label)
   {
     switch(label)
       {
@@ -49,7 +49,7 @@ struct No_label_traits
   }
 
   //! \brief Return a string representing the label.
-  static std::string to_string(System_label label)
+  static std::string to_string(Label label)
   {
     switch(label)
       {
