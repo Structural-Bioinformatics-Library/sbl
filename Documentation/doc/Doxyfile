@@ -218,6 +218,7 @@ ALIASES                += endRemark="</div>"
 ALIASES                += tored{1}="<div class=\"redcomment\"> \1 </div>"
 ALIASES                += toblue{1}="<div class=\"bluecomment\"> \1 </div>"
 
+ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 
 ALIASES                +=ABSS="ABS-Software-Suite"
 ALIASES                +=ABSC="ABS-core"
