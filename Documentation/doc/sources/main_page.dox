@@ -5,33 +5,41 @@
 
 \section home-introduction Introduction
 
-The ABS software suite is divided on three main categories:
+The ABS software suite is a generic library that provides
+combinatorial, geometric and topological tools for solving problems in
+structural biology. It is divided on three main categories:
 
-\li \ref abs-applications group all the applications. An overview is
-available here.
+\li \ref abs-applications groups all the applications.
 
-\li \ref abs-models define a number of biological concepts to be used
+\li \ref abs-models defines a number of biological concepts to be used
 in the applications. Each concept is instantiated by a number of
 models.
 
-\li \ref abs-core group all the packages of the library
+\li \ref abs-core groups all the generic packages of the library.
 
-You can visit how is designed the library here: \ref abs-design "ABS-design".
+In the following, we first indicates you how to use the ABS software
+suite. Then, we introduce the combinatorial, geometric, topological
+and biological terminology that are used in the ABS software suite.
 
-The bibliography is accessible here: \ref citelist "Bibliography".
+You can also visit the \ref abs-design "ABS-design" for a precise
+description of the design of the ABS software suite. 
 
-A glossary is available here: \ref abs-glossary "Glossary".
+All the bibliography reported in the ABS software suite is accessible
+at the \ref citelist "Bibliography" page.
 
-\section home-dependencies Dependencies
+\section home-getting-started Getting started
 
-  A number of packages have external dependencies, such that you will
- need to install external libraries for using all the packages of our
- library. For each package, at the end of the implementation section,
- the external dependencies of the package are indicated such that you
- will know if you need a library for using a package. All the external
- dependencies are listed in the following.
+\subsection home-getting-started-prerequisites Prerequisites
 
-\subsection home-dependencies-Boost Boost
+ A number of generic packages have external dependencies, such that
+ you will need to install external libraries for using all the
+ packages of our library. For each package, at the end of the
+ implementation section of the User Manual, the external dependencies
+ of the package are indicated such that you will know if you need a
+ library for using a package. All the external dependencies are listed
+ in the following.
+
+\subsubsection home-getting-started-prerequisites-Boost Boost
 
  Boost provides a lot of utility that are used in almost all the
  packages of our library. You can visit the <a
@@ -42,7 +50,7 @@ A glossary is available here: \ref abs-glossary "Glossary".
 
 \todo add some info on how to link in cmake for the libraries
 
-\subsection home-dependencies-CGAL CGAL
+\subsubsection home-getting-started-prerequisites-CGAL CGAL
 
  CGAL for Computational Geometry Algorithms Library. You can visit the
  <a href="http://www.cgal.org">CGAL home page</a> for more details. It
@@ -51,7 +59,7 @@ A glossary is available here: \ref abs-glossary "Glossary".
  have no environment variable to set. In the other cases, you have to
  set the CGAL_DIR environment variable to the root directory of CGAL.
 
-\subsection home-dependencies-ESBTL ESBTL
+\subsubsection home-getting-started-prerequisites-ESBTL ESBTL
 
  ESBTL for Easy Structural Biology Template Library is used for
  representing molecular complexes in our algorithms. You can visit the
@@ -59,5 +67,155 @@ A glossary is available here: \ref abs-glossary "Glossary".
  details. If ESBTL is installed in a classical path, you have no
  environment variable to set. In the other cases, you have to set the
  ESBTL_INC_DIR environment variable to the include directory of ESBTL.
+
+\subsection home-getting-started-installation Installation
+
+The ABS software suite is designed as a generic library, meaning that
+all the sources files (except the examples, the tests and the
+applications) are headers. In the tarball, one can find a
+CMakeLists.txt file and four main directories:
+
+\li include: it contains all the generic header files of the library,
+each header file containing the source code and the reference manual
+of the generic packages.
+
+\li examples: it contains all the examples of the library, allowing to
+understand the different functionality of the generic packages.
+
+\li tests: it contains all the tests of the library, allowing to check
+that all the generic packages compile and run good on your computer.
+
+\li applications: it contains all the applications of the library.
+
+We now explain how to install the library on Unix and Windows systems
+
+\subsubsection home-getting-started-installation-unix Unix systems
+
+If you are root on your computer, you can type the following commands
+for installing the generic packages on the /usr/include directory:
+
+\verbatim
+> cmake .
+> make
+> make install
+\endverbatim
+
+You can change the installation prefix by setting the
+CMAKE_INSTALL_PREFIX variable to your own path:
+
+\verbatim
+> cmake . -DCMAKE_INSTALL_PREFIX=/your/own/prefix
+> make
+> make install
+\endverbatim
+
+You can also compile the examples, the tests and the applications by
+setting to True the variables WITH_TESTS, WITH_EXAMPLES and
+WITH_APPLICATIONS:
+
+\verbatim
+> cmake . -DWITH_EXAMPLES=True -DWITH_TESTS=True -DWITH_APPLICATIONS=True
+> make
+> make install
+\endverbatim
+
+Note that the make install command will affect only the applications
+by installing the corresponding binaries on /usr/bin (or
+/your/own/prefix/bin if you set your own installation prefix): the
+examples and the tests are only compiled locally, but not
+installed. Then you can run all the tests with the command:
+
+\verbatim
+> make test
+\endverbatim
+
+Finally, you can select the build type for the examples, the tests and
+the applications by setting the variable CMAKE_BUILD_TYPE:
+
+\verbatim
+> cmake . -DWITH_TESTS=True -CMAKE_BUILD_TYPE=Debug
+> make
+> make test
+> make install
+\endverbatim
+
+The default build type is Release, that allows an efficient run time
+of the compiled applications.
+
+\subsubsection home-getting-started-installation-windows Windows systems
+
+\todo See how to do with windows: not so hard since all is done with cmake gui.
+
+\subsection home-getting-started-how-to-use How to use
+
+Assuming that the entire ABS software suite was installed, we now
+explain how to exploit the three main categories of the ABS software
+suite.
+
+\subsubsection home-getting-started-how-to-use-applications ABS-applications
+
+Each application has its own user manual explaining how it
+works. Furthermore, the command "--help" will list the mandatory or
+optional commands of the application.
+
+\subsubsection home-getting-started-how-to-use-core ABS-core
+
+Since the ABS-core category is header-only designed, it is sufficient
+to include the headers in your own code for using them. However, some
+packages require the installation of external libraries. In
+particular, if an external library is not header-only designed, you
+will need to link the library during the linking step of the
+compilation. If you are using cmake, a CMakeLists.txt file is provided
+on the example directory of the package, giving the linking commands
+to use (target_link_libraries cmake command).
+
+\subsubsection home-getting-started-how-to-use-models ABS-models
+
+The biological models are grouped by biological concepts: the User
+Manual of each biological concept explains their own requirements. A
+number of models are provided, but you can implement your own
+biological model. Then, you can test it with an example that uses a
+model of the same biological concept: you just have to modify the
+example by replacing the previous biological model by your own model.
+
+\section home-combinatorial-objects Combinatorial terminology
+
+\section home-geometric-topological-objects Geometric and topological terminology
+
+The ABS software suite uses a number of geometric and topological
+tools, that are now introduced.
+
+\subsection home-geometric-topological-objects-voronoi Voronoi diagram, Delaunay triangulation and \f$\alpha\f$-complex
+
+\todo explain Voronoi, Delaunay and alpha complex
+
+\section home-biological-objects Biological terminology
+
+The ABS software suite dealing with structural biology problems, we
+now introduce the general terminology used in the different packages.
+
+\subsection home-biological-objects-structure Molecular structure
+
+A <b> molecular structure </b> is a generic representation of one or
+more molecules. For example, an atomic structure represents one or
+more molecules with their atoms, while a coarse grain structure
+represents one or more molecules using atomic entities (e.g. a
+residue). There are two viewpoints on a molecular structure:
+
+\li the <b> molecular model </b> is an embedding of the structure in
+the space. For example, the atomic structures solved by NMR have
+several models;
+
+\li the <b> molecular system </b> is a grouping of the atomic entities
+of the structure. Given a molecular structure, a set of labels and a
+mapping from each atomic entity of the structure to a label, the
+molecular system associated to a label l is the set of all the atomic
+entities having l as label. For example, if the set of labels is
+composed of the names of the chains of an input protein, each chain of
+this protein is a molecular system. If the set of labels is reduced to
+the name of the protein, the whole protein is a molecular system.
+
+
+
 
 */
