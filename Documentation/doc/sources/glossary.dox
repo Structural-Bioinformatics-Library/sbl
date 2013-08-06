@@ -35,10 +35,5 @@ root is a vertex u that has no in-going edge.
 
 \section sec-gloss-csb Computational Structural Biology Glossary
 
-\li \anchor gloss-pdb <b> PDB </b>: <a href=http://www.rcsb.org>
-Protein Data Bank </a>, also refers to a file format describing a
-molecule of the data bank.
-
-
 
 */
