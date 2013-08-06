@@ -40,12 +40,23 @@ molecular structure (e.g an atomic structure), a molecular model is an
 embedding of the structure in the space. For example, the atomic
 structures solved by NMR have several models.
 
+\li \anchor gloss-molecular-structure <b> Molecular structure </b>: A
+molecular structure is a generic representation of one or more
+molecules. For example, an atomic structure represents one or more
+molecules with their atoms, while a coarse grain structure represents
+one or more molecules using .  Given a molecular structure (e.g an
+atomic structure), a molecular model is an embedding of the structure
+in the space. For example, the atomic structures solved by NMR have
+several models.
+
 \li \anchor gloss-molecular-system <b> Molecular system </b>: Given a
 molecular structure (e.g an atomic structure), a set of labels and a
 mapping from each atomic entity of the structure (e.g an atom) to a
-label, a molecular system associated to a label l is a decomposition
-of all the atomic entities having l as label. For example, each chain
-of a protein is a molecular system, providing that the name of each
-chain is a label.
+label, the molecular system associated to a label l is the set of all
+the atomic entities having l as label. For example, if the set of
+labels is composed of the names of the chains of an input protein,
+each chain of this protein is a molecular system. If the set of labels
+is reduced to name of the protein, the whole protein is a molecular
+system.
 
 */
