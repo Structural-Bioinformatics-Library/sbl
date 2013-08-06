@@ -35,5 +35,17 @@ root is a vertex u that has no in-going edge.
 
 \section sec-gloss-csb Computational Structural Biology Glossary
 
+\li \anchor gloss-molecular-model <b> Molecular model </b>: Given a
+molecular structure (e.g an atomic structure), a molecular model is an
+embedding of the structure in the space. For example, the atomic
+structures solved by NMR have several models.
+
+\li \anchor gloss-molecular-system <b> Molecular system </b>: Given a
+molecular structure (e.g an atomic structure), a set of labels and a
+mapping from each atomic entity of the structure (e.g an atom) to a
+label, a molecular system associated to a label l is a decomposition
+of all the atomic entities having l as label. For example, each chain
+of a protein is a molecular system, providing that the name of each
+chain is a label.
 
 */
