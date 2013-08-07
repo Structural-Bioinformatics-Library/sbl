@@ -1,58 +1,60 @@
-[01;34mABS-applications[00m
-├── [01;36mCompatch[00m -> [01;34m../Under_development/Compatch[00m
-│   ├── [01;34mplugins[00m
-│   └── [01;34msrc[00m
-├── [01;34mIntervor[00m
-│   ├── [01;34mplugins[00m
-│   └── [01;34msrc[00m
-├── [01;36mVoratom[00m -> [01;34m../Under_development/Voratom[00m
-│   ├── [01;34mplugins[00m
-│   └── [01;34msrc[00m
-├── [01;36mVorlume[00m -> [01;34m../Under_development/Vorlume[00m
-│   ├── [01;34mplugins[00m
-│   └── [01;34msrc[00m
-└── [01;36mVorpatch[00m -> [01;34m../Under_development/Vorpatch[00m
-    ├── [01;34mplugins[00m
-    └── [01;34msrc[00m
-[01;34mABS-core[00m
-├── [01;34mAlpha_complex_of_molecular_systems[00m
-│   └── [01;34minclude[00m
-├── [01;34mDirected_acyclic_graph[00m
-│   └── [01;34minclude[00m
-├── [01;36mHausdorff_squared_distance_3_implicit_surfaces[00m -> [01;34m../Under_development/Hausdorff_squared_distance_3_implicit_surfaces[00m
-│   └── [01;34minclude[00m
-├── [01;36mHausdorff_squared_distance_3_point_sets[00m -> [01;34m../Under_development/Hausdorff_squared_distance_3_point_sets[00m
-│   └── [01;34minclude[00m
-├── [01;34mHierarchical_labels_forest[00m
-│   └── [01;34minclude[00m
-├── [01;36mKNN_for_metric_space[00m -> [01;34m../Under_development/KNN_for_metric_space[00m
-│   └── [01;34minclude[00m
-├── [01;34mMolecular_complex_1_skeleton_classifier[00m
-│   └── [01;34minclude[00m
-├── [01;34mMolecular_interface_builder[00m
-│   └── [01;34minclude[00m
-├── [01;34mMolecular_interface_data_structures[00m
-│   └── [01;34minclude[00m
-├── [01;34mSpecialized_iterators[00m
-│   └── [01;34minclude[00m
-├── [01;34mSpherical_kernel_3_extension[00m
-│   └── [01;34minclude[00m
-├── [01;36mSubgraphs_finder[00m -> [01;34m../Under_development/Subgraphs_finder[00m
-│   └── [01;34minclude[00m
-├── [01;34mTriangulations_extensions[00m
-│   └── [01;34minclude[00m
-├── [01;34mUnion_find[00m
-│   └── [01;34minclude[00m
-├── [01;36mUnion_of_balls_3_boundary[00m -> [01;34m../Under_development/Union_of_balls_3_boundary[00m
-│   └── [01;34minclude[00m
-├── [01;36mUnion_of_balls_3_medial_axis[00m -> [01;34m../Under_development/Union_of_balls_3_medial_axis[00m
-│   └── [01;34minclude[00m
-└── [01;36mUnion_of_balls_3_volume[00m -> [01;34m../Under_development/Union_of_balls_3_volume[00m
-    └── [01;34minclude[00m
-[01;34mABS-models[00m
-├── [01;36mMolecular_entity[00m -> [01;34m../Under_development/Molecular_entity[00m
-│   └── [01;34minclude[00m
-├── [01;34mMolecular_system_labels_traits[00m
-│   └── [01;34minclude[00m
-└── [01;36mProtein_types_traits[00m -> [01;34m../Under_development/Protein_types_traits[00m
-    └── [01;34minclude[00m
+ABS-applications
+├── Compatch -> Under_development
+│   ├── plugins
+│   └── src
+├── Intervor
+│   ├── plugins
+│   └── src
+├── Voratom -> Under_development
+│   ├── plugins
+│   └── src
+├── Vorlume -> Under_development
+│   ├── plugins
+│   └── src
+└── Vorpatch -> Under_development
+    ├── plugins
+    └── src
+ABS-core
+├── Alpha_complex_of_molecular_systems
+│   └── include
+├── Directed_acyclic_graph
+│   └── include
+├── Hausdorff_squared_distance_3_implicit_surfaces -> Under_development
+│   └── include
+├── Hausdorff_squared_distance_3_point_sets -> Under_development
+│   └── include
+├── Hierarchical_labels_forest
+│   └── include
+├── KNN_for_metric_space -> Under_development
+│   └── include
+├── Molecular_complex_1_skeleton_classifier
+│   └── include
+├── Molecular_interface_builder
+│   └── include
+├── Molecular_interface_data_structures
+│   └── include
+├── Specialized_iterators
+│   └── include
+├── Spherical_kernel_3_extension
+│   └── include
+├── Subgraphs_finder -> Under_development
+│   └── include
+├── Triangulations_extensions
+│   └── include
+├── Union_find
+│   └── include
+├── Union_of_balls_3_boundary -> Under_development
+│   └── include
+├── Union_of_balls_3_medial_axis -> Under_development
+│   └── include
+└── Union_of_balls_3_volume -> Under_development
+    └── include
+ABS-models
+├── Atomic_resolution_traits -> Under_development
+│   └── include
+├── Coarse_grain_traits -> Under_development
+│   └── include
+├── Molecular_system_labels_traits
+│   └── include
+└── Protein_types_traits -> Under_development
+    └── include

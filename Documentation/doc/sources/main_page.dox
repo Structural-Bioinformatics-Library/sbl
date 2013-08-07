@@ -196,11 +196,12 @@ now introduce the general terminology used in the different packages.
 
 \subsection home-biological-objects-structure Molecular structure
 
-A <b> molecular structure </b> is a generic representation of one or
-more molecules. For example, an atomic structure represents one or
-more molecules with their atoms, while a coarse grain structure
-represents one or more molecules using atomic entities (e.g. a
-residue). There are two viewpoints on a molecular structure:
+A <b> molecular structure </b> is a representation of one or more
+molecules consisting of an ensemble of primitives called the <b>
+molecular primitives </b>. For example, an atomic resolution structure
+represents one or more molecules with their atoms, while a coarse
+grain structure represents one or more molecules using pseudo-atoms
+(e.g. a residue). There are two viewpoints on a molecular structure:
 
 \li the <b> molecular model </b> is an embedding of the structure in
 the space. For example, the atomic structures solved by NMR have
