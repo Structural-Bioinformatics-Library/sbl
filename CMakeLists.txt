@@ -96,11 +96,13 @@ endforeach()
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Installation/CMakeLists.txt DESTINATION .)
 
 
-#--------------------------------------------------------------------#
-#                            Generation of tar.gz only for the moment#
-#--------------------------------------------------------------------#
+#-----------------------------------------------------------------------#
+#                            Generation of tar.gz and zip for the moment#
+#-----------------------------------------------------------------------#
 
-set(CPACK_GENERATOR "TGZ")
+include(InstallRequiredSystemLibraries)
+
+set(CPACK_GENERATOR "TGZ" "ZIP")
 
 include(CPack) 
 

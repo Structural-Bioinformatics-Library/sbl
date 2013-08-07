@@ -185,9 +185,37 @@ example by replacing the previous biological model by your own model.
 The ABS software suite uses a number of geometric and topological
 tools, that are now introduced.
 
-\subsection home-geometric-topological-objects-voronoi Voronoi diagram, Delaunay triangulation and \f$\alpha\f$-complex
+\subsection home-geometric-topological-objects-voronoi Voronoi diagram, Delaunay triangulation and alpha-complex
 
-\todo explain Voronoi, Delaunay and alpha complex
+Given a finite set of points P, the Euclidean Voronoi diagram of these
+points is the partition of the space in Voronoi cells such that each
+Voronoi cell contains the points of the space closer to a point of P
+than any other point of P (w.r.t the Euclidean distance). The
+intersection of two adjacent Voronoi cells is the bisector of the two
+corresponding points of P, i.e the loci of all the points equidistant
+to both points. The notion of bisector can be generalized to any
+number of adjacent Voronoi cells. In dimension d, the bisector of k
+adjacent Voronoi cells is an object of dimension (d-k+1) that is
+called a (d-k+1) Voronoi face.
+
+There are two ways to generalize the Voronoi diagram:
+
+\li replacing the points of P by other geometric primitives
+(e.g. spheres)
+
+\li replacing the Euclidean distance by a generalized distance between
+a geometric primitive and a point of the space (e.g. the Power
+distance or the Apollonius distance)
+
+For example, the Voronoi diagram of a set of spheres w.r.t the Power
+distance leads to the so called Power diagram, while the Voronoi
+diagram of a set of spheres w.r.t the Apollonius distance leads to the
+so called Apollonius diagram. While Voronoi cells of Euclidean Voronoi
+diagrams and Power diagrams are affine Voronoi diagrams (in the sense
+that the bisectors are affine), the bisectors of the Apollonius
+diagram are degree two algebraic curves. 
+
+There are also 
 
 \section home-biological-objects Biological terminology
 
