@@ -1,0 +1,95 @@
+\documentclass{article}
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{nicefrac}
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{xspace}
+%\usepackage{underscore}
+
+\usepackage{hyperref}
+\usepackage{url}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+
+%% writing in French!
+%\usepackage[latin1]{inputenc}
+%warning:  Missing \endcsname inserted + \unhbox
+\usepackage[utf8]{inputenc}
+%\usepackage[french]{babel}
+
+% beamer
+\usepackage[usenames,dvipsnames]{color} % beamer: no
+%\usepackage{multimedia} % beamer: yes
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+%\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-comments.sty}
+%\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-symbols.sty}
+
+%\input{macros-local.sty}
+%\renewcommand{	ored}{color{black}}
+%\renewcommand{	oblue}{color{black}}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\setlength{\voffset}{-1.5cm}
+\textheight 23cm
+\topmargin 0.5cm
+\textwidth 16cm
+\oddsidemargin 0.5cm
+\evensidemargin 0cm
+
+\restylefloat{figure}
+\restylefloat{table}
+
+\title{\absssuite: Reporting at t0+12}
+\author{Tom.Dreyfus@inria.fr}
+
+\begin{document}
+\maketitle
+
+
+
+\begin{verbatim}
+  
+
+- Context: project-team, underlying scientific aspects and objectives of the ADT ( 1 to 2 pages max)
+
+- Reminder of the working plan for the current year and the methodology used (e.g. agile) (1 to 2 pages max)
+
+- More details on how the work has been done, and justifications of possible changes in the original plan (1 or 3 pages max)
+    + what has been done, and not done
+    + what took less time than expected, with effective timing
+    + what has been done and wasn't exepected
+    + what took more time than expected, with effective timing
+    + what was not be done but was expected to be done
+
+- Personal contributions (tools used and personal experience) (1 to 2 pages max)
+
+- Conclusions and perspectives (1 page)
+\end{verbatim}
+
+
+\bibliographystyle{alpha}
+\bibliographystyle{unsrt}
+\bibliography{\wmybib/abs}
+
+%% For journals like Proteins etc
+%\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
+%\renewcommand{\tablename}{Table S~}
+%\setcounter{figure}{0}
+%\setcounter{table}{0}
+\end{document}
