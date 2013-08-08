@@ -36,6 +36,7 @@
 \input{.latex_location_macros.sty}
 
 %\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-applications.sty}
 \input{sty-abs/macros-comments.sty}
 \input{sty-abs/macros-code.sty}
 \input{sty-abs/macros-symbols.sty}
@@ -62,14 +63,14 @@
 \maketitle
 
 \begin{abstract}
-This document summarizes the development of the \absssuite done for
-the ten months I worked as a research engineer in the ABS team (since
-...). Until now, this development was divided on three steps: (i) the
+This document summarizes the development of the \absssuite that I have
+done for the ten months I worked as a research engineer in the ABS
+team (since ...). This development is divided on three steps: (i) the
 repackaging of the applications of the ABS team, (ii) the creation of
-the whole documentation of the \absssuite, and in particular the
-formal specification of the problems solved by the applications, (iii)
-and the deployment of the \absssuite on Unix and Windows systems using
-a continuous integration platform. I will also discuss the development
+the whole documentation of the \absssuite, and possibly a new
+specification of the problems solved by the applications, (iii) and
+the deployment of the \absssuite on Unix and Windows systems using a
+continuous integration platform. I will also discuss the development
 of two applications in collaboration with the Pasteur institute
 (Paris) during the past year, that will be integrated in the
 \absssuite. Finally, the next steps of the development of the
@@ -89,19 +90,35 @@ NB: do not forget to mention the month {\em conges maladie}.
 \section{Introduction}
 
 
-\paragraph{Computational Structural Biology and Biophysics.}
-An antibody - antigen or an enzyme - substrate complex illustrate the
-fact that biological mechanisms, the immune response and the
-metabolism for these examples, rely on protein complexes. Understanding
-the stability and the specificity of such interactions raises
-multi-disciplinary challenges involving biology, biophysics, applied
-mathematics, and computer science.
-%%
-Within the \abs{} project team, we develop novel geometric and
-topological descriptors of complexes, together with the accompanying
-software, and validate them by exhibiting correlations with biological data.
+\subsection{Computational Structural Biology and Biophysics}
 
-\paragraph{Software and challenges.}
+An antibody - antigen or an enzyme - substrate complex illustrates the
+fact that biological mechanisms, the immune response and the
+metabolism for these examples, rely on protein
+complexes. Understanding the stability and the specificity of such
+interactions raises multi-disciplinary challenges involving biology,
+biophysics, applied mathematics, and computer science.
+%%
+The \abs{} project team aims to develop novel geometric and
+topological descriptors of complexes, together with the accompanying
+software, and validate them by exhibiting correlations with biological
+data.
+
+In modeling protein complexes, three complementary topics are
+investigated within \abs{}:\\
+%%
+(I) Modeling static atomic resolution protein complexes [static high
+  resolution models].\\ 
+%%
+(II) Modeling static large protein assemblies [static low resolution
+  i.e. coarse grain models].\\ 
+%%
+(III) Modeling the flexibility of proteins [dynamic high resolution
+  models].
+\medskip
+
+\subsection{Software and challenges}
+
 The molecular models are represented as union of balls (van der Waals
 models), or using so-called internal coordinates (distances and angles
 between the atoms). 
@@ -109,60 +126,14 @@ between the atoms).
 Software development in this context is especially challenging, due to
 the interactions between complex biophysical models (coding the
 physical and chemical properties) and advanced algorithms (geometric,
-topological, combinatorial).
-
-\paragraph{Punchline of this ADT.} 
-Based on the achievements of \abs{} and the software already
-developed, we wish to create the reference software suite \absssuite
-for CSB and biophysics. This ADT is coupled to the publication of two
-books by Springer, respectively presenting the algorithms
-\cite{fc-geom-topo-modeling} and software applications
-\cite{fc-geom-topo-modeling-soft} developed by \abs{}.
-
-
-\paragraph{Importance for ABS. } This ADT is  key  for ABS, for two reasons.
-First, as outlined by the following quotes from the 2009 evaluation
-report of ABS, software development is critical:
-
-\begin{center}
-\begin{minipage}[t]{12cm}
-The project appears to lack sufficient post-doc resources and will
-soon lose necessary technical support. \dots Currently the team is
-thin at its base and has no dedicated engineer.
-\end{minipage}
-\end{center}
-\smallskip
-
-\noindent Second, a pregnant recommendation of INRIA is to enlarge the
-project-team, as it only consists of one permanent---\abs{} has been
-reviewed during the {\em Comite des projets de Janvier 2012}.
+topological, combinatorial). 
 %%
-%%
-Clearly, a suite such as \abssuite{} would be a very strong
-incentive to convince an applied to group to setup a joint venture.
-
-
-\subsection{Scientific context}
-\label{sec:sc-context}
-%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-
-%%\paragraph{The structure-to-function paradigm.} 
-
-In modeling protein complexes, three complementary topics are investigated within
-\abs{}:\\
-%%
-(I)  Modeling static atomic resolution protein complexes [static high resolution models].\\
-(II)  Modeling static large protein assemblies [static low resolution i.e. coarse grain models].\\
-(III)  Modeling the flexibility of proteins [dynamic high resolution models].
-\medskip
-
-As mentioned in introduction, writing software for these applications
-is especially difficult. The geometric part alone requires matching
-the quality level of CGAL : since the models of interest typically
-involve from $10^4\dots 10^6$ atoms, (almost) degenerate cases are
-always encountered, so that a great care must be devoted to the
-numerics as well as the asymptotic properties of the algorithms.
-\medskip
+The geometric part alone requires matching the quality level of the
+Computational Geometry Algorithms Library (CGAL) : since the models of
+interest typically involve from $10^4\dots 10^6$ atoms, (almost)
+degenerate cases are always encountered, so that a great care must be
+devoted to the numerics as well as the asymptotic properties of the
+algorithms.
 
 Competing applications, which typically emanate from biophysicists and
 bio-informaticians, are less general and less robust, which we
@@ -182,52 +153,43 @@ unified approach, based on so-called $\alpha$-shapes, which in
 addition provides sharper insights
 \cite{fc:cpj-rdppi-06,fc:bgnc-svipp-09,fc:mmmii-10}.
 
-Thus, our approaches are both more general and more robust. This is
-warranted by the following quotes.
+Thus, our approaches are both more general and more robust.
 
-\paragraph{Assessment of the research carried out within \abs{}.} To
-backup the previous statements, we provides quotes from the INRIA
-evaluation of ABS, performed by international experts in November
-2009:
 
-{\small
- {\tt Section Innovation}: \question{ innovation is one of the greatest
-strengths of the project};
-
--- {\tt Section Approach}: \question{the present methods appears to be an
-important methodological improvement\dots no other group to our
-knowledge is pursuing such an approach to this level of depth and
-generality}\\
-
-\question{
-This area of research has the potential to fundamentally change how we
-model protein interactions and the cellular networks they create}
-}
-
-\paragraph{Coupling to the Springer books.} The originality of
-our research motivated two books, to be published by Springer. This
-first one \cite{fc-geom-topo-modeling} is a textbook presenting
-concepts and algorithms. The second one
-\cite{fc-geom-topo-modeling-soft} is directly
-related to this ADT: it ambitions to present reference 
-data-structures and algorithms, with a clear focus on the interface
-and applications---and not the implementations. 
+\subsection{Objectives of this ADT}
+ 
+The \absssuite is based on the achievements of \abs{} and the software
+already developed. This ADT is coupled to the publication of two books
+by Springer, respectively presenting the algorithms
+\cite{fc-geom-topo-modeling} and software applications
+\cite{fc-geom-topo-modeling-soft} developed by \abs{}. 
 %%
-The part of the book dealing with \abslib{} will follow the spirit of
-the book on the Boost Graph Library \cite{siek2001boost}, while that
-presenting the applications of \absapplis{} will be closer in spirit
-from the Open Inventor book \cite{wernecke1994inventor}, to quote two
-examples.
+More precisely, the software of the \abs{} team are repackaged on
+three main categories within the \absssuite:
+\begin{itemize}
+\item
+  ABS-core: it contains the generic code of the library (header-only)
+  corresponding to the definition of the data structures and
+  algorithms developed within \abs{}.
+\item
+  ABS-models: it contains biological models grouped by concepts
+  corresponding to template parameters of generic classes of the
+  ABS-core library (e.g. models for representing an atom, or a
+  pseudo-atom).
+\item
+  ABS-applications: it contains the applications developed within
+  \abs{} instantiating the data structures and algorithms of the
+  ABS-core library with the models of ABS-models. In particular, it
+  contains C++ source files and plugins for known structural biology
+  software (e.g. VMD or Pymol).
+\end{itemize}
 
+\td{here put an image}
 
-Before accepting these book projects, Springer sought advice from
-anonymous experts. To quote one of them:
-%
-\question{\small
-Dr Cazals is a specialist of algorithmic geometry. He is the one
-person in France who developed applications to bio-structures, and one
-of a handful in the world.}\\
-
+Since we aim to release the \absssuite in a large scale within the
+structural biology community, we use a continuous integration platform
+coupled with a dashboard for maintaining the generic packages and the
+applications on Unix and Windows systems.
 
 
 \begin{comment}
@@ -236,6 +198,132 @@ of a handful in the world.}\\
 
 
 \end{comment}
+
+\section{Working plan and Methodology}
+
+The working plan for the first year consisted of repackaging
+sequentially the applications of \abs{}, the processing of a given
+application being a four-stage process:
+%%
+\begin{itemize}
+\item Step 1: populating ABS-core by extracting the template classes
+  of interest.
+
+\item Step 2: populating ABS-models by writing traits classes
+  dedicated to specific systems, typically an atomic or coarse-grain
+  representation.
+
+\item Step 3: populating ABS-applications by regenerating the
+  application, using classes of ABS-core and ABS-models.
+
+\item Step 4: running tests on the application, to check correctness
+  and portability, using a  continuous integration platform.
+\end{itemize}
+%%
+Note that this is a safe way to proceed, as processing the application
+$n+1$ will require reusing the classes of ABS-core written up to stage
+$n$, thus checking the consistency of the whole libraries ABS-core and
+ABS-models.
+%%
+
+\paragraph{Preparation of the tools.} First, the working environment
+will be organized: the git repository, the dashboard to monitor the
+tests and the compilations, and the virtual machines to run the
+compilations.
+
+We wish to support the following operating systems: RedHat / Fedora; 
+Debian / Ubuntu; MacOS.
+
+\paragraph{Repackaging of the applications.}
+The eight applications to be refactored are listed on
+Fig. \ref{fig:adt-overview}, with the man-months in parenthesis.  We
+plan a backup of one month. The schedule seems tight, but manageable
+since the initial design has been done in advanced C++ terms.
+%%
+In the following, we briefly overview the main classes to be
+abstracted into \abscore{} and instantiated within \abslib{}:
+%%
+\begin{enumerate}
+\item \task{1, 1MM} \intervor{}, \url{http://cgal.inria.fr/abs/Intervor/}.
+Intervor is a software implementing our Voronoi based model of protein
+interfaces \cite{fc:mmmii-10}. 
+%%
+The refactoring will consist of extracting two template classes
+(i) identifying the atoms defining a Voronoi interface, and (ii)
+representing a Voronoi interface.
+
+\item \task{2, 1MM} \vorlume{}, \url{http://cgal.inria.fr/abs/Intervor/}. \vorlume{}
+  is our software computing a certified estimate of the surface area
+  and volume of a union of balls \cite{fc:ckl-cvub-11}.
+%%
+The refactoring will consist of extracting template classes (i)
+representing the boundary of a union of balls (coded as a half-edge
+data structure with holes), and (ii) performing a certified surface area and
+volume calculations.
+
+\item \task{3, 1MM} and \task{4, 1MM} \vorpatch{} and \compatch{}
+  \url{http://cgal.inria.fr/abs/vorpatch-compatch/} \vorpatch{} is a
+  software providing a topological encoding of a protein binding
+  patch---the collection of atoms interacting with a partner molecule,
+  see \cite{mdbc-bp-2011}.  \compatch{} provides dynamic programming
+  based algorithms to compare such patches
+  \cite{fc:bp-matching-prib:11}.
+%%
+The refactoring will consist of extracting template classes 
+%%
+(i) computing the shelling order of a cell complex in general and a
+half-edge data structure in particular
+%%
+(ii) providing representations for binding patches based on the
+shelling order
+%%
+(iii) comparing binding patches using dynamic programming---the type
+of comparison (geometric versus topological) being abstracted within the
+traits class.
+
+
+\item \voratom{} \url{http://cgal.inria.fr/abs/voratom/} \voratom{} is
+  the software suite meant to handle molecular models plagued with
+  uncertainties, within our toleranced model framework
+  \cite{fc:cd-tolm-cw-10,compbio-book-cdr-chapter-12}. It actually
+  consists of:
+
+\begin{enumerate}
+\item \task{5, 2MM} \dmapseg{} A program to perform the segmentation of the
+  molecular density map of a complex into regions---one per molecule
+  of the complex. The program \dmapseg{} needs to be redesigned to
+  accommodate any algorithm performing a segmentation of the map
+  compliant with specific constraints (stoichiometry and volume of the
+  proteins).
+
+\item \task{6, 2MM} \tomdes{} A TOleranced Model (TOM) is a molecular representation
+  inherently representing uncertainties of a molecular complex. \\ The
+  program \tomdes{} computes such a model from a density map, but only
+  accommodates weighted points associated with a compoundly weighted
+  Voronoi diagram. We therefore wish to redesign \tomdes{}, in order
+  to be able to accommodate more diverse weighted points (e.g. those
+  associated with a Moebius diagram).
+
+\item \task{7, 2MM} \hdengine{} A TOM is inherently coupled to a growth process
+  tantamount to a Voronoi diagram: one grows the molecules of the
+  complex, and in doing so, records collisions between growing
+  proteins, yielding a so-called {\em protein contact history}. We
+  shall abstract a class performing the computation of the collisions,
+  and another one encoding the protein contact history as a directed
+  acyclic graph (Hasse diagram).
+
+\item \task{8, 1MM} \graphmat{} This application compares molecular graphs in terms 
+of Maximum Common Induced/Edge Sub-graphs. We shall abstract the graph
+algorithms, and write the traits classes providing the graph
+representations required by these algorithms 
+from Toleranced Models.
+\end{enumerate}
+
+
+
+\end{enumerate}
+
+
 
 \begin{comment}
 
@@ -249,16 +337,67 @@ of a handful in the world.}\\
 
 \end{comment}
 
+\section{Achievements}
+
+The work I will show here has been done in ten months.
+
+\subsection{Preparation of the tools}
+%%
+The working environment was setup during the first month and consisted on:
+\begin{itemize}
+\item
+  creation of the git repository on the INRIA Gforge with the main
+  directories of the \absssuite,
+\item
+  creation of an account on the continuous integration platform of
+  INRIA,
+\item
+  creation of Linux virtual machines (Centos and Ubuntu 32 bits and 64
+  bits) on the cloudstack of INRIA, 
+\item
+  setup of one small package on the Jenkins dashboard for testing the
+  whole working environment.
+\end{itemize} 
+
+The main problems I encountered concerned the setup of the working
+environment on Fedora and MacOS engines. For Fedora, there was no
+template available for a 64 bits virtual machine at the beginning
+(that is not the case now, and is updated). For MacOS, there is no
+virtual machine available. One solution was to use a real machine
+instead (that is done now). Another solution was to wait the creation
+of MacOs virtual machines on the cloudstack.
+
+I also successfully test the portability of the \absssuite on Windows
+systems by compiling it on a virtual machine. Windows virtual machines
+were added to the continuous integration platform, but there are not
+used for the moment due to a problem of compatibility between the
+Boost library and the compiler that I use (MinGW).
+
+Finally, the architecture of the \absssuite changes: since we aim to
+release the source code, the ABS-lib was replaced by ABS-models that
+contains only the traits classes. This is a simpler and more pragmatic
+architecture.
+
+\subsection{Repackaging \intervor{}}
+
+We repackaged \intervor{} on two steps: (i) we redistribute as
+mentioned the code between ABS-core, ABS-models and ABS-applications
+
 \begin{comment}
 
 - Personal contributions (tools used and personal experience) (1 to 2 pages max)
 
 \end{comment}
 
+\section{Personal contributions}
+
 \begin{comment}
 - Conclusions and perspectives (1 page)
 
 \end{comment}
+
+\section{Conclusion and Perspectives}
+
 
 
 \bibliographystyle{alpha}
