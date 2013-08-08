@@ -99,13 +99,13 @@ complexes. Understanding the stability and the specificity of such
 interactions raises multi-disciplinary challenges involving biology,
 biophysics, applied mathematics, and computer science.
 %%
-The \abs{} project team aims to develop novel geometric and
+The \abs project team aims to develop novel geometric and
 topological descriptors of complexes, together with the accompanying
 software, and validate them by exhibiting correlations with biological
 data.
 
 In modeling protein complexes, three complementary topics are
-investigated within \abs{}:\\
+investigated within \abs:\\
 %%
 (I) Modeling static atomic resolution protein complexes [static high
   resolution models].\\ 
@@ -158,19 +158,19 @@ Thus, our approaches are both more general and more robust.
 
 \subsection{Objectives of this ADT}
  
-The \absssuite is based on the achievements of \abs{} and the software
+The \absssuite is based on the achievements of \abs and the software
 already developed. This ADT is coupled to the publication of two books
 by Springer, respectively presenting the algorithms
 \cite{fc-geom-topo-modeling} and software applications
-\cite{fc-geom-topo-modeling-soft} developed by \abs{}. 
+\cite{fc-geom-topo-modeling-soft} developed by \abs. 
 %%
-More precisely, the software of the \abs{} team are repackaged on
+More precisely, the software of the \abs team are repackaged on
 three main categories within the \absssuite:
 \begin{itemize}
 \item
   ABS-core: it contains the generic code of the library (header-only)
   corresponding to the definition of the data structures and
-  algorithms developed within \abs{}.
+  algorithms developed within \abs.
 \item
   ABS-models: it contains biological models grouped by concepts
   corresponding to template parameters of generic classes of the
@@ -178,7 +178,7 @@ three main categories within the \absssuite:
   pseudo-atom).
 \item
   ABS-applications: it contains the applications developed within
-  \abs{} instantiating the data structures and algorithms of the
+  \abs instantiating the data structures and algorithms of the
   ABS-core library with the models of ABS-models. In particular, it
   contains C++ source files and plugins for known structural biology
   software (e.g. VMD or Pymol).
@@ -202,7 +202,7 @@ applications on Unix and Windows systems.
 \section{Working plan and Methodology}
 
 The working plan for the first year consisted of repackaging
-sequentially the applications of \abs{}, the processing of a given
+sequentially the applications of \abs, the processing of a given
 application being a four-stage process:
 %%
 \begin{itemize}
@@ -241,10 +241,10 @@ plan a backup of one month. The schedule seems tight, but manageable
 since the initial design has been done in advanced C++ terms.
 %%
 In the following, we briefly overview the main classes to be
-abstracted into \abscore{} and instantiated within \abslib{}:
+abstracted into \abscore and instantiated within \abslib:
 %%
 \begin{enumerate}
-\item \task{1, 1MM} \intervor{}, \url{http://cgal.inria.fr/abs/Intervor/}.
+\item \task{1, 1MM} \intervor, \url{http://cgal.inria.fr/abs/Intervor/}.
 Intervor is a software implementing our Voronoi based model of protein
 interfaces \cite{fc:mmmii-10}. 
 %%
@@ -252,7 +252,7 @@ The refactoring will consist of extracting two template classes
 (i) identifying the atoms defining a Voronoi interface, and (ii)
 representing a Voronoi interface.
 
-\item \task{2, 1MM} \vorlume{}, \url{http://cgal.inria.fr/abs/Intervor/}. \vorlume{}
+\item \task{2, 1MM} \vorlume, \url{http://cgal.inria.fr/abs/Intervor/}. \vorlume
   is our software computing a certified estimate of the surface area
   and volume of a union of balls \cite{fc:ckl-cvub-11}.
 %%
@@ -261,11 +261,11 @@ representing the boundary of a union of balls (coded as a half-edge
 data structure with holes), and (ii) performing a certified surface area and
 volume calculations.
 
-\item \task{3, 1MM} and \task{4, 1MM} \vorpatch{} and \compatch{}
-  \url{http://cgal.inria.fr/abs/vorpatch-compatch/} \vorpatch{} is a
+\item \task{3, 1MM} and \task{4, 1MM} \vorpatch and \compatch
+  \url{http://cgal.inria.fr/abs/vorpatch-compatch/} \vorpatch is a
   software providing a topological encoding of a protein binding
   patch---the collection of atoms interacting with a partner molecule,
-  see \cite{mdbc-bp-2011}.  \compatch{} provides dynamic programming
+  see \cite{mdbc-bp-2011}.  \compatch provides dynamic programming
   based algorithms to compare such patches
   \cite{fc:bp-matching-prib:11}.
 %%
@@ -282,29 +282,29 @@ of comparison (geometric versus topological) being abstracted within the
 traits class.
 
 
-\item \voratom{} \url{http://cgal.inria.fr/abs/voratom/} \voratom{} is
+\item \voratom \url{http://cgal.inria.fr/abs/voratom/} \voratom is
   the software suite meant to handle molecular models plagued with
   uncertainties, within our toleranced model framework
   \cite{fc:cd-tolm-cw-10,compbio-book-cdr-chapter-12}. It actually
   consists of:
 
 \begin{enumerate}
-\item \task{5, 2MM} \dmapseg{} A program to perform the segmentation of the
+\item \task{5, 2MM} \dmapseg A program to perform the segmentation of the
   molecular density map of a complex into regions---one per molecule
-  of the complex. The program \dmapseg{} needs to be redesigned to
+  of the complex. The program \dmapseg needs to be redesigned to
   accommodate any algorithm performing a segmentation of the map
   compliant with specific constraints (stoichiometry and volume of the
   proteins).
 
-\item \task{6, 2MM} \tomdes{} A TOleranced Model (TOM) is a molecular representation
+\item \task{6, 2MM} \tomdes A TOleranced Model (TOM) is a molecular representation
   inherently representing uncertainties of a molecular complex. \\ The
-  program \tomdes{} computes such a model from a density map, but only
+  program \tomdes computes such a model from a density map, but only
   accommodates weighted points associated with a compoundly weighted
-  Voronoi diagram. We therefore wish to redesign \tomdes{}, in order
+  Voronoi diagram. We therefore wish to redesign \tomdes, in order
   to be able to accommodate more diverse weighted points (e.g. those
   associated with a Moebius diagram).
 
-\item \task{7, 2MM} \hdengine{} A TOM is inherently coupled to a growth process
+\item \task{7, 2MM} \hdengine A TOM is inherently coupled to a growth process
   tantamount to a Voronoi diagram: one grows the molecules of the
   complex, and in doing so, records collisions between growing
   proteins, yielding a so-called {\em protein contact history}. We
@@ -312,7 +312,7 @@ traits class.
   and another one encoding the protein contact history as a directed
   acyclic graph (Hasse diagram).
 
-\item \task{8, 1MM} \graphmat{} This application compares molecular graphs in terms 
+\item \task{8, 1MM} \graphmat This application compares molecular graphs in terms 
 of Maximum Common Induced/Edge Sub-graphs. We shall abstract the graph
 algorithms, and write the traits classes providing the graph
 representations required by these algorithms 
@@ -378,24 +378,31 @@ release the source code, the ABS-lib was replaced by ABS-models that
 contains only the traits classes. This is a simpler and more pragmatic
 architecture.
 
-\subsection{Repackaging \intervor{}}
+\subsection{Repackaging \intervor}
 
-We repackaged \intervor{} on two steps: 
+We repackaged \intervor on two steps: 
 
 we redistributed as mentioned the code between ABS-core, ABS-models
-and ABS-applications and generalized the functionality of \intervor{}
-for three months. The specification of the new version of \intervor{}
+and ABS-applications and generalized the functionality of \intervor
+for three months. The specification of the new version of \intervor
 was a particularly hard task, and just redacting the user manual took
 more than one month.
 
 however, It took one more month to repackage correctly the whole since
 we were not with a package format.
 
-\subsection{Repackaging \vorlume{}}
+\subsection{Repackaging \vorlume}
 
-\subsection{Repackaging \vorpatch{} and \compatch{}}
+nothing done
 
-\subsection{Repackaging \voratom{}}
+\subsection{Repackaging \vorpatch and \compatch}
+
+vorpatch: HDS of the boundary of union of balls and predicates (2
+weeks)
+
+compatch: ??
+
+\subsection{Repackaging \voratom}
 
 SubGraph finder, graph matcher (2 weeks)
 
@@ -403,20 +410,12 @@ SubGraph finder, graph matcher (2 weeks)
 
 KNN, Hausdorff, Implicit surface for union of balls (2 weeks for all), Greedy selection (2 months)
 
+\subsection{Delay}
+
 I have 9 months with the two conge maladies and the noel hollidays + 2
 weeks of hollidays in August and the two other weeks of August, it
 makes 10 months
 
-We repackaged \intervor{} on two steps: 
-
-we redistributed as mentioned the code between ABS-core, ABS-models
-and ABS-applications and generalized the functionality of \intervor{}
-for three months. The specification of the new version of \intervor{}
-was a particularly hard task, and just redacting the user manual took
-more than one month.
-
-however, It took one more month to repackage correctly the whole since
-we were not with a package format.
 
 \begin{comment}
 
