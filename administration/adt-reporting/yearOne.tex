@@ -12,7 +12,7 @@
 \usepackage{float}
 \usepackage{rotating}
 \usepackage{xspace}
-%\usepackage{underscore}
+\usepackage{underscore}
 
 \usepackage{hyperref}
 \usepackage{url}
@@ -24,7 +24,8 @@
 %% writing in French!
 %\usepackage[latin1]{inputenc}
 %warning:  Missing \endcsname inserted + \unhbox
-\usepackage[utf8]{inputenc}
+\usepackage{fontspec}
+%\setmainfont[Ligatures=TeX]{Linux Libertine O}
 %\usepackage[french]{babel}
 
 % beamer
@@ -65,20 +66,17 @@
 \begin{abstract}
 This document summarizes the development of the \absssuite that I have
 done for the ten months I worked as a research engineer in the ABS
-team (since ...). This development is divided on three steps: (i) the
-repackaging of the applications of the ABS team, (ii) the creation of
-the whole documentation of the \absssuite, and possibly a new
-specification of the problems solved by the applications, (iii) and
-the deployment of the \absssuite on Unix and Windows systems using a
-continuous integration platform. I will also discuss the development
-of two applications in collaboration with the Pasteur institute
-(Paris) during the past year, that will be integrated in the
-\absssuite. Finally, the next steps of the development of the
-\absssuite will be discussed.
+team (since ...). This development was divided on three steps: (i) the
+repackaging of the applications of the ABS project-team, with a
+possible new specification of the biological problems solved by the
+applications, (ii) the deployment of the \absssuite on Unix systems
+using a continuous integration platform, and (iii) the sequential
+public releases of the \absssuite each time a new application is
+integrated. I will also discuss the integration of new applications to
+be included in the \absssuite and show the next steps of the
+development of the \absssuite.
 \end{abstract}
 
-
-NB: do not forget to mention the month {\em conges maladie}.
 
 \begin{comment}
 
@@ -155,7 +153,6 @@ addition provides sharper insights
 
 Thus, our approaches are both more general and more robust.
 
-
 \subsection{Objectives of this ADT}
  
 The \absssuite is based on the achievements of \abs and the software
@@ -168,20 +165,15 @@ More precisely, the software of the \abs team are repackaged on
 three main categories within the \absssuite:
 \begin{itemize}
 \item
-  ABS-core: it contains the generic code of the library (header-only)
-  corresponding to the definition of the data structures and
-  algorithms developed within \abs.
+  the \abscore library, stemming from the repackaging of the existing
+  code into generic C++ classes
 \item
-  ABS-models: it contains biological models grouped by concepts
-  corresponding to template parameters of generic classes of the
-  ABS-core library (e.g. models for representing an atom, or a
-  pseudo-atom).
+  the \abslib library, which will consist of instantiations of classes
+  of \abscore, to represent molecular systems at different scales
+  (atomic resolution, coarse grain).
 \item
-  ABS-applications: it contains the applications developed within
-  \abs instantiating the data structures and algorithms of the
-  ABS-core library with the models of ABS-models. In particular, it
-  contains C++ source files and plugins for known structural biology
-  software (e.g. VMD or Pymol).
+  updated versions of the applications currently available, based on
+  \abslib. 
 \end{itemize}
 
 \td{here put an image}
@@ -189,7 +181,7 @@ three main categories within the \absssuite:
 Since we aim to release the \absssuite in a large scale within the
 structural biology community, we use a continuous integration platform
 coupled with a dashboard for maintaining the generic packages and the
-applications on Unix and Windows systems.
+applications on Unix systems.
 
 
 \begin{comment}
@@ -202,19 +194,20 @@ applications on Unix and Windows systems.
 \section{Working plan and Methodology}
 
 The working plan for the first year consisted of repackaging
-sequentially the applications of \abs, the processing of a given
-application being a four-stage process:
+sequentially eight applications of \abs (\intervor, \vorlume,
+\vorpatch \compatch, \dmapseg, \tomdes, \hdengine and \graphmat), the
+processing of a given application being a four-stage process:
 %%
 \begin{itemize}
 \item Step 1: populating ABS-core by extracting the template classes
   of interest.
 
-\item Step 2: populating ABS-models by writing traits classes
+\item Step 2: populating ABS-libs by writing the traits classes
   dedicated to specific systems, typically an atomic or coarse-grain
   representation.
 
 \item Step 3: populating ABS-applications by regenerating the
-  application, using classes of ABS-core and ABS-models.
+  application, using classes of ABS-libs.
 
 \item Step 4: running tests on the application, to check correctness
   and portability, using a  continuous integration platform.
@@ -223,45 +216,49 @@ application being a four-stage process:
 Note that this is a safe way to proceed, as processing the application
 $n+1$ will require reusing the classes of ABS-core written up to stage
 $n$, thus checking the consistency of the whole libraries ABS-core and
-ABS-models.
+ABS-libs.
 %%
 
-\paragraph{Preparation of the tools.} First, the working environment
-will be organized: the git repository, the dashboard to monitor the
-tests and the compilations, and the virtual machines to run the
-compilations.
+\subsection{Preparation of the tools} 
 
-We wish to support the following operating systems: RedHat / Fedora; 
+First, the working environment will be organized: the git repository,
+the dashboard to monitor the tests and the compilations, and the
+virtual machines to run the compilations.
+
+We wish to support the following operating systems: RedHat / Fedora;
 Debian / Ubuntu; MacOS.
 
-\paragraph{Repackaging of the applications.}
-The eight applications to be refactored are listed on
-Fig. \ref{fig:adt-overview}, with the man-months in parenthesis.  We
-plan a backup of one month. The schedule seems tight, but manageable
-since the initial design has been done in advanced C++ terms.
+\subsection{Repackaging of the applications}
+
+The eight applications to be repackaged are enumareted in this
+section, with the person-months (PM) in parenthesis. The total
+person-months is 11 PM, planning a backup of one month. Note that the
+initial design has been done in advanced C++ terms.
 %%
 In the following, we briefly overview the main classes to be
 abstracted into \abscore and instantiated within \abslib:
 %%
 \begin{enumerate}
-\item \task{1, 1MM} \intervor, \url{http://cgal.inria.fr/abs/Intervor/}.
-Intervor is a software implementing our Voronoi based model of protein
-interfaces \cite{fc:mmmii-10}. 
+\item \task{1, 1 PM} \intervor,
+  \url{http://cgal.inria.fr/abs/Intervor/}.  Intervor is a software
+  implementing our Voronoi based model of protein interfaces
+  \cite{fc:mmmii-10}.
 %%
-The refactoring will consist of extracting two template classes
-(i) identifying the atoms defining a Voronoi interface, and (ii)
+The repackaging consists of extracting two template classes (i)
+identifying the atoms defining a Voronoi interface, and (ii)
 representing a Voronoi interface.
 
-\item \task{2, 1MM} \vorlume, \url{http://cgal.inria.fr/abs/Intervor/}. \vorlume
-  is our software computing a certified estimate of the surface area
-  and volume of a union of balls \cite{fc:ckl-cvub-11}.
+\item \task{2, 1 PM} \vorlume,
+  \url{http://cgal.inria.fr/abs/Vorlume/}. \vorlume is our software
+  computing a certified estimate of the surface area and volume of a
+  union of balls \cite{fc:ckl-cvub-11}.
 %%
-The refactoring will consist of extracting template classes (i)
+The repackaging consists of extracting template classes (i)
 representing the boundary of a union of balls (coded as a half-edge
-data structure with holes), and (ii) performing a certified surface area and
-volume calculations.
+data structure with holes), and (ii) performing a certified surface
+area and volume calculations.
 
-\item \task{3, 1MM} and \task{4, 1MM} \vorpatch and \compatch
+\item \task{3, 1 PM} and \task{4, 1 PM} \vorpatch and \compatch
   \url{http://cgal.inria.fr/abs/vorpatch-compatch/} \vorpatch is a
   software providing a topological encoding of a protein binding
   patch---the collection of atoms interacting with a partner molecule,
@@ -269,7 +266,7 @@ volume calculations.
   based algorithms to compare such patches
   \cite{fc:bp-matching-prib:11}.
 %%
-The refactoring will consist of extracting template classes 
+The repackaging consists of extracting template classes 
 %%
 (i) computing the shelling order of a cell complex in general and a
 half-edge data structure in particular
@@ -280,7 +277,6 @@ shelling order
 (iii) comparing binding patches using dynamic programming---the type
 of comparison (geometric versus topological) being abstracted within the
 traits class.
-
 
 \item \voratom \url{http://cgal.inria.fr/abs/voratom/} \voratom is
   the software suite meant to handle molecular models plagued with
@@ -296,30 +292,28 @@ traits class.
   compliant with specific constraints (stoichiometry and volume of the
   proteins).
 
-\item \task{6, 2MM} \tomdes A TOleranced Model (TOM) is a molecular representation
-  inherently representing uncertainties of a molecular complex. \\ The
-  program \tomdes computes such a model from a density map, but only
-  accommodates weighted points associated with a compoundly weighted
-  Voronoi diagram. We therefore wish to redesign \tomdes, in order
-  to be able to accommodate more diverse weighted points (e.g. those
-  associated with a Moebius diagram).
+\item \task{6, 2MM} \tomdes A TOleranced Model (TOM) is a molecular
+  representation inherently representing uncertainties of a molecular
+  complex. \\ The program \tomdes computes such a model from a density
+  map, but only accommodates weighted points associated with a
+  compoundly weighted Voronoi diagram. We therefore wish to redesign
+  \tomdes, in order to be able to accommodate more diverse weighted
+  points (e.g. those associated with a Moebius diagram).
 
-\item \task{7, 2MM} \hdengine A TOM is inherently coupled to a growth process
-  tantamount to a Voronoi diagram: one grows the molecules of the
-  complex, and in doing so, records collisions between growing
+\item \task{7, 2MM} \hdengine A TOM is inherently coupled to a growth
+  process tantamount to a Voronoi diagram: one grows the molecules of
+  the complex, and in doing so, records collisions between growing
   proteins, yielding a so-called {\em protein contact history}. We
   shall abstract a class performing the computation of the collisions,
   and another one encoding the protein contact history as a directed
   acyclic graph (Hasse diagram).
 
-\item \task{8, 1MM} \graphmat This application compares molecular graphs in terms 
-of Maximum Common Induced/Edge Sub-graphs. We shall abstract the graph
-algorithms, and write the traits classes providing the graph
-representations required by these algorithms 
-from Toleranced Models.
+\item \task{8, 1MM} \graphmat This application compares molecular
+  graphs in terms of Maximum Common Induced/Edge Sub-graphs. We shall
+  abstract the graph algorithms, and write the traits classes
+  providing the graph representations required by these algorithms
+  from Toleranced Models.
 \end{enumerate}
-
-
 
 \end{enumerate}
 
@@ -339,11 +333,34 @@ from Toleranced Models.
 
 \section{Achievements}
 
-The work I will show here has been done in ten months.
+The work I will show here has been done in ten months from
+November. Over these ten months, there were two weeks of holidays in
+December, two weeks of sick leave in January (shoulder dislocation),
+one month of sick leave in May (broken elbows), and two weeks of
+holidays in August. Thus, the total amount of works was done over a
+period of eight months. The packages designed during this period are
+shown on Fig. \ref{fig:absss-tree}. Note that the ones with the
+mention "Under_development" are not yet integrated to the \absssuite.
+
+
+\begin{figure}
+\label{fig:absss-tree}
+\begin{center}
+\input{abs-soft-suite-tree}
+\end{center}
+\caption{Tree representing the \absssuite packages. It is composed of
+  three main categories: \abscore, \absmodels and \absapplis. The
+  packages not yet integrated but with partially repacked code are
+  mentioned with the tag Under_development.}
+\end{figure}
 
 \subsection{Preparation of the tools}
 %%
-The working environment was setup during the first month and consisted on:
+
+\paragraph{What is done.}
+%%
+The working environment was setup during the first month and consisted
+on:
 \begin{itemize}
 \item
   creation of the git repository on the INRIA Gforge with the main
@@ -352,70 +369,147 @@ The working environment was setup during the first month and consisted on:
   creation of an account on the continuous integration platform of
   INRIA,
 \item
-  creation of Linux virtual machines (Centos and Ubuntu 32 bits and 64
-  bits) on the cloudstack of INRIA, 
+  creation of Linux virtual machines on the cloudstack of INRIA, 
 \item
   setup of one small package on the Jenkins dashboard for testing the
   whole working environment.
 \end{itemize} 
+%%
+There were some troubles for working with Fedora virtual machines
+since there was no 64 bits version available on the cloudstack. This
+problem is now solved and the \absssuite is running on Fedora virtual
+machines 32 bits and 64 bits. Also, there is no MacOS virtual machine
+available on the cloudstack. Two solutions were proposed: (i) waiting
+for the integration of MacOS virtual machines, or (ii) using physical
+machines on the Jenkins dashboard. I chose the second option and now
+\absssuite is running on a MacOS 64 bits physical machine.
 
-The main problems I encountered concerned the setup of the working
-environment on Fedora and MacOS engines. For Fedora, there was no
-template available for a 64 bits virtual machine at the beginning
-(that is not the case now, and is updated). For MacOS, there is no
-virtual machine available. One solution was to use a real machine
-instead (that is done now). Another solution was to wait the creation
-of MacOs virtual machines on the cloudstack.
+\paragraph{What is changed.}
+%%
+Three main changes were done:
+\begin{itemize}
+\item
+  we decided to create unitary packages (one package solve one
+  problem) in the \abscore library; while there were only three
+  packages at the beginning (CADS for Combinatorial Algorithms and
+  Data Structures, GT for Geometry and Topology, CSB for Computational
+  Structural Biology), this segmentation made harder the maintenance
+  of the source code and of the documentation,
+\item
+  we replaced the \abslib library by a simpler library \absmodels that
+  contains only traits classes grouped by biological concepts; this
+  change allows a simpler architecture of the \absssuite, in
+  particular for the released of the source code of the \abscore and
+  \absmodels library,
+\item
+  we decided to port the \absssuite on Windows systems due to the
+  possible variety of users; while the actual \absssuite works on
+  Windows systems, there is not yet Windows virtual machines
+  integrated to the Jenkins dashboard,
+\end{itemize} 
 
-I also successfully test the portability of the \absssuite on Windows
-systems by compiling it on a virtual machine. Windows virtual machines
-were added to the continuous integration platform, but there are not
-used for the moment due to a problem of compatibility between the
-Boost library and the compiler that I use (MinGW).
-
-Finally, the architecture of the \absssuite changes: since we aim to
-release the source code, the ABS-lib was replaced by ABS-models that
-contains only the traits classes. This is a simpler and more pragmatic
-architecture.
+\paragraph{What is remaining.}
+%%
+The only remaining tasks are the integration of MacOS and Windows
+virtual machines to the Jenkins dashboard.
 
 \subsection{Repackaging \intervor}
 
-We repackaged \intervor on two steps: 
+\paragraph{What is done.}
+%%
+\intervor was repacked on 3 PM (instead of 1) for two reasons:
+\begin{itemize}
+\item
+  first, the generalization of the \intervor application implied a new
+  specification of the problem of the Voronoi interfaces of
+  molecules. This new specification was particularly challenging and
+  took one month of work.
+\item
+  second, the repackaging itself of \intervor onto \abscore,
+  \absmodels and \absapplis took two months. As mentioned before, we
+  revisit the definition of a package during the repackaging of
+  \intervor, and we spent time for moving from the previous
+  architecture to the new one (in particular, redoing the
+  documentation for each package instead of a unique documentation for
+  the whole application).
+\end{itemize}
+%%
+Note that the repackaging of \intervor helped us a lot for the setup
+of the working environment and the architecture of the \absssuite and
+of its documentation. While a lot of time was spent to fix the design
+of the \absssuite, the repackaging of the future applications should
+take a lot less time.
 
-we redistributed as mentioned the code between ABS-core, ABS-models
-and ABS-applications and generalized the functionality of \intervor
-for three months. The specification of the new version of \intervor
-was a particularly hard task, and just redacting the user manual took
-more than one month.
+\paragraph{What is new.}
+%%
+As mentioned before, we generalize the \intervor application and we
+made a new specification of the problem of the Voronoi interfaces of
+molecules. In particular, while the previous version was able to
+compute the Voronoi interface between two partners, the new version is
+able to handle any number of partners. Furthermore, the partners may
+be specified hierarchically, meaning that two partners may be grouped
+onto a unique partner. This new specification leaded use to define new
+data structures, algorithms and biological concepts.
 
-however, It took one more month to repackage correctly the whole since
-we were not with a package format.
+\paragraph{What is remaining.}
+%%
+The C++ source code is actually done, and fully integrated to the
+Jenkins dashboard. The documentation of all the packages implied in
+\intervor has to be reviewed one last time. It remains to implement
+the plugins of \intervor for VMD and Pymol.
+
 
 \subsection{Repackaging \vorlume}
 
-nothing done
+\paragraph{What is remaining.}
+We did not repackage \vorlume yet. However, the packages corresponding
+to (i) the representation of the boundary of a union of balls as a
+half-edge data structure, and (ii) the certified surface area and
+volume calculations, are done but not yet integrated to the \abscore
+library. Half of a PM should be necessary for documenting \vorlume.
 
 \subsection{Repackaging \vorpatch and \compatch}
 
-vorpatch: HDS of the boundary of union of balls and predicates (2
-weeks)
-
-compatch: ??
+\paragraph{What is remaining.}
+We did not repackage \vorpatch nor \compatch yet, and the packages
+remain under development. These applications should be the next steps
+in the development of \absssuite and should take two PM.
 
 \subsection{Repackaging \voratom}
 
-SubGraph finder, graph matcher (2 weeks)
+\paragraph{What is remaining.}
+We did not repackage \voratom yet. Over the four applications of
+\voratom, \dmapseg and \tomdes are the ones that will require a lot of
+time for redesigning the architecture. Each of them should require two
+PM of work.
+%%
+Note that the \hdengine application is the largest and most
+challenging application among the four, since it implements the exact
+construction of the so called Compoundly Weighted Voronoi
+diagram. Even if this construction is already implemented in a generic
+way, some algorithmic questions are pending: its integration to the
+\absssuite should require two PM.
+%%
+Note also that the \graphmat application was already reviewed the past
+year and redesigned such that it will be easy to integrate it to the
+\absssuite: less than one PM will be needed.
 
-\subsection{Other packages}
+The total amount of time for integrating \voratom to the \absssuite
+should be less than seven PM.
 
-KNN, Hausdorff, Implicit surface for union of balls (2 weeks for all), Greedy selection (2 months)
+\subsection{Other packages under development}
 
-\subsection{Delay}
-
-I have 9 months with the two conge maladies and the noel hollidays + 2
-weeks of hollidays in August and the two other weeks of August, it
-makes 10 months
-
+\paragraph{What is new.}
+During the past years, I collaborate with Valerie Doyle (Pasteur
+Institute) for a new application \greedysel (ref), an application
+creating a coarse grain model from a molecular structure, with volume
+preservation. This application was designed so as to be integrated in
+the \absssuite. The generation of the code and the redaction of the
+paper took two PM.
+%%
+Furthermore, I helped my team members by implementing some small
+algorithms that will be integrated in the \absssuite. The
+implementation of these algorithms took half of a PM.
 
 \begin{comment}
 
@@ -425,6 +519,39 @@ makes 10 months
 
 \section{Personal contributions}
 
+I can classify my personal contributions on 3 ways:
+\begin{itemize}
+\item
+  the concepts:
+\begin{itemize}
+\item Large-Scale C++ Software Design (thanks to the book of John
+  Lakos, and to the Geometrica and Titane INRIA project-team members)
+\item Documentation of a library
+\end{itemize}
+\item
+  the software and platforms:
+\begin{itemize}
+\item the Continuous Integration platform of INRIA
+\item the Jenkins dashboard
+\item the cloudstack
+\item the cmake, cpack and ctest software.
+\item the use of Windows and MacOS machines (for compiling the
+  \absssuite)
+\item doxygen (for the documentation)
+\item the use of the cluster (nef)
+\item the use of Windows virtual machine.
+\end{itemize}
+\item
+  the human side:
+\begin{itemize}
+\item helping to develop some small algorithms or some scripts in python
+\item advising for the architecture of some algorithms
+\item debugging some programs
+\end{itemize}
+
+\end{itemize} 
+
+
 \begin{comment}
 - Conclusions and perspectives (1 page)
 
@@ -432,7 +559,37 @@ makes 10 months
 
 \section{Conclusion and Perspectives}
 
-
+For the past ten months, we increased our knowledge of how to design a
+whole library, and updated constantly the architecture of the
+\absssuite until we reached a satisfying design. The actual design is
+now fixed, even if small changes may occur. We have intensively test
+this design when repackaging \intervor and testing its deployment on
+the continuous integration platform. Tor the next year, we can focus
+on the three following objectives:
+\begin{itemize}
+\item
+  Release of a first version of the \absssuite with the available
+  source code. The feedback of the users will be the key point of this
+  release, helping us to understand more and more the necessities of
+  the structural biology community. The first release will be followed
+  by sequential releases each time a new application will be available
+  in the \absssuite, increasing the number of potential users of the
+  \absssuite.
+\item
+  Repackaging of the seven aforementioned applications and integration
+  into the \absssuite. As discussed before, less than ten PM should be
+  necessary for these tasks (two weeks for \vorlume, two PM for
+  \vorpatch and \compatch, and less than seven PM for \voratom).
+\item
+  Integration of further applications to the \absssuite. As discussed
+  before, some applications already exist but were not planed to be
+  integrated to the \absssuite during the first year. This is the case
+  for the \greedysel developed in collaboration with Valerie Doyle, or
+  of the \hdmorse application that remain under development, but
+  should be finalized in few months. Counting two PM for \hdmorse
+  and one PM for the \greedysel, a total of three PM will be
+  necessary for integrating these two applications.
+\end{itemize}
 
 \bibliographystyle{alpha}
 \bibliographystyle{unsrt}

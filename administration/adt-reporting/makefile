@@ -1,3 +1,3 @@
 
 all:
-	pdflatex yearOne; bibtex yearOne; pdflatex yearOne
+	xelatex yearOne; bibtex yearOne; xelatex yearOne
