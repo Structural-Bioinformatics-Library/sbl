@@ -168,21 +168,29 @@ three main categories within the \absssuite:
   the \abscore library, stemming from the repackaging of the existing
   code into generic C++ classes
 \item
-  the \abslib library, which will consist of instantiations of classes
+  the \abslib library, which will consist to instantiate the classes
   of \abscore, to represent molecular systems at different scales
   (atomic resolution, coarse grain).
 \item
-  updated versions of the applications currently available, based on
-  \abslib. 
+  the \absapplis library, updated versions of the applications
+  currently available, based on \abslib.
 \end{itemize}
-
-\td{here put an image}
 
 Since we aim to release the \absssuite in a large scale within the
 structural biology community, we use a continuous integration platform
-coupled with a dashboard for maintaining the generic packages and the
-applications on Unix systems.
+consisting on a dashboard (Jenkins) coupled with virtual machines
+(CloudStack) for maintaining the generic packages and the applications
+on Unix systems. The willing process for this ADT, from the
+repackaging of the different applications to the release of the
+\absssuite and the users downloads, is drawn on Fig. \ref{fig:flow}.
 
+\begin{figure}
+\label{fig:flow}
+\center{\includegraphics[height=15cm]{FIG/absss-flow}}
+\caption{Flowchart of the willing process for this ADT. The white
+  boxes are the physical objects while the gray ellipses are the
+  sub-processes. }
+\end{figure}
 
 \begin{comment}
 
@@ -369,17 +377,17 @@ on:
   creation of an account on the continuous integration platform of
   INRIA,
 \item
-  creation of Linux virtual machines on the cloudstack of INRIA, 
+  creation of Linux virtual machines on the CloudStack of INRIA, 
 \item
   setup of one small package on the Jenkins dashboard for testing the
   whole working environment.
 \end{itemize} 
 %%
 There were some troubles for working with Fedora virtual machines
-since there was no 64 bits version available on the cloudstack. This
+since there was no 64 bits version available on the CloudStack. This
 problem is now solved and the \absssuite is running on Fedora virtual
 machines 32 bits and 64 bits. Also, there is no MacOS virtual machine
-available on the cloudstack. Two solutions were proposed: (i) waiting
+available on the CloudStack. Two solutions were proposed: (i) waiting
 for the integration of MacOS virtual machines, or (ii) using physical
 machines on the Jenkins dashboard. I chose the second option and now
 \absssuite is running on a MacOS 64 bits physical machine.
@@ -533,7 +541,7 @@ I can classify my personal contributions on 3 ways:
 \begin{itemize}
 \item the Continuous Integration platform of INRIA
 \item the Jenkins dashboard
-\item the cloudstack
+\item the CloudStack
 \item the cmake, cpack and ctest software.
 \item the use of Windows and MacOS machines (for compiling the
   \absssuite)
