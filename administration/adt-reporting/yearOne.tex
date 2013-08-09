@@ -24,7 +24,6 @@
 %% writing in French!
 %\usepackage[latin1]{inputenc}
 %warning:  Missing \endcsname inserted + \unhbox
-\usepackage{fontspec}
 %\setmainfont[Ligatures=TeX]{Linux Libertine O}
 %\usepackage[french]{babel}
 
@@ -199,10 +198,9 @@ Fig. \ref{fig:flow}.
 
 - Reminder of the working plan for the current year and the methodology used (e.g. agile) (1 to 2 pages max)
 
-
 \end{comment}
 
-\section{Working plan and Methodology}
+\section{Methodology}
 
 The working plan for the first year consisted of repackaging
 sequentially eight applications of \abs (\intervor, \vorlume,
@@ -242,99 +240,6 @@ predictive side:
  along the \absssuite development.
 \end{itemize}
 
-\subsection{Preparation of the tools} 
-
-First, the working environment will be organized: the git repository,
-the dashboard to monitor the tests and the compilations, and the
-virtual machines to run the compilations.
-
-We wish to support the following operating systems: RedHat / Fedora;
-Debian / Ubuntu; MacOS.
-
-\subsection{Repackaging of the applications}
-
-The eight applications to be repackaged are enumareted in this
-section, with the person-months (PM) in parenthesis. The total
-person-months is 11 PM, planning a backup of one month. Note that the
-initial design has been done in advanced C++ terms.
-%%
-In the following, we briefly overview the main classes to be
-abstracted into \abscore and instantiated within \abslib:
-%%
-\begin{enumerate}
-
-
-\item \task{2, 1 PM} \vorlume,
-  \url{http://cgal.inria.fr/abs/Vorlume/}. \vorlume is our software
-  computing a certified estimate of the surface area and volume of a
-  union of balls \cite{fc:ckl-cvub-11}.
-%%
-The repackaging consists of extracting template classes (i)
-representing the boundary of a union of balls (coded as a half-edge
-data structure with holes), and (ii) performing a certified surface
-area and volume calculations.
-
-\item \task{3, 1 PM} and \task{4, 1 PM} \vorpatch and \compatch
-  \url{http://cgal.inria.fr/abs/vorpatch-compatch/} \vorpatch is a
-  software providing a topological encoding of a protein binding
-  patch---the collection of atoms interacting with a partner molecule,
-  see \cite{mdbc-bp-2011}.  \compatch provides dynamic programming
-  based algorithms to compare such patches
-  \cite{fc:bp-matching-prib:11}.
-%%
-The repackaging consists of extracting template classes 
-%%
-(i) computing the shelling order of a cell complex in general and a
-half-edge data structure in particular
-%%
-(ii) providing representations for binding patches based on the
-shelling order
-%%
-(iii) comparing binding patches using dynamic programming---the type
-of comparison (geometric versus topological) being abstracted within the
-traits class.
-
-\item \voratom \url{http://cgal.inria.fr/abs/voratom/} \voratom is
-  the software suite meant to handle molecular models plagued with
-  uncertainties, within our toleranced model framework
-  \cite{fc:cd-tolm-cw-10,compbio-book-cdr-chapter-12}. It actually
-  consists of:
-
-\begin{enumerate}
-\item \task{5, 2MM} \dmapseg A program to perform the segmentation of the
-  molecular density map of a complex into regions---one per molecule
-  of the complex. The program \dmapseg needs to be redesigned to
-  accommodate any algorithm performing a segmentation of the map
-  compliant with specific constraints (stoichiometry and volume of the
-  proteins).
-
-\item \task{6, 2MM} \tomdes A TOleranced Model (TOM) is a molecular
-  representation inherently representing uncertainties of a molecular
-  complex. \\ The program \tomdes computes such a model from a density
-  map, but only accommodates weighted points associated with a
-  compoundly weighted Voronoi diagram. We therefore wish to redesign
-  \tomdes, in order to be able to accommodate more diverse weighted
-  points (e.g. those associated with a Moebius diagram).
-
-\item \task{7, 2MM} \hdengine A TOM is inherently coupled to a growth
-  process tantamount to a Voronoi diagram: one grows the molecules of
-  the complex, and in doing so, records collisions between growing
-  proteins, yielding a so-called {\em protein contact history}. We
-  shall abstract a class performing the computation of the collisions,
-  and another one encoding the protein contact history as a directed
-  acyclic graph (Hasse diagram).
-
-\item \task{8, 1MM} \graphmat This application compares molecular
-  graphs in terms of Maximum Common Induced/Edge Sub-graphs. We shall
-  abstract the graph algorithms, and write the traits classes
-  providing the graph representations required by these algorithms
-  from Toleranced Models.
-\end{enumerate}
-
-\end{enumerate}
-
-
-
 \begin{comment}
 
 - More details on how the work has been done, and justifications of possible changes in the original plan (1 or 3 pages max)
@@ -350,7 +255,11 @@ traits class.
 \section{Reporting by Task}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-Our reporting by task is organized as follows:
+The different tasks of the first year are enumareted in the following
+sections, with the person-months (PM) expected and used. The total
+person-months expected was 11 PM, planning a backup of one month. Note
+that the initial design has been done in advanced C++ terms. Our
+reporting by task is organized as follows:
 %%
 \begin{itemize}
 \item Initial plan: a copy-paste from the proposal
@@ -363,47 +272,32 @@ Our reporting by task is organized as follows:
 \label{sec:pres}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
+
 The work I will show here has been done in ten months from
 November. Over these ten months, there were two weeks of holidays in
 December, two weeks of sick leave in January (shoulder dislocation),
 one month of sick leave in May (broken elbows), and two weeks of
-holidays in August. Thus, the total amount of works was done over a
-period of eight months. The packages designed during this period are
-shown on Fig. \ref{fig:absss-tree}. Note that the ones with the
-mention "Under_development" are not yet integrated to the \absssuite.
+holidays in August. Thus, the total amount of works was done over 8
+PM. The packages designed during this period are shown on
+Fig. \ref{fig:absss-tree}. Note that the ones with the mention
+"Under_development" are not yet integrated to the \absssuite.
 
 
-
-
-\subsection{Task 0: Preparation of the tools}
+\subsection{Task 0: preparation of the tools}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\paragraph{Initial plan.}
+\paragraph{Initial plan.} Timeline expected: 1/2 PM.
+%%
+First, the working environment will be organized: the git repository,
+the dashboard to monitor the tests and the compilations, and the
+virtual machines to run the compilations.
+%%
+We wish to support the following operating systems: RedHat / Fedora;
+Debian / Ubuntu; MacOS.
 
 \paragraph{Work completed.} Progress status: 100\%.
 
-\paragraph{Deviations and additions.} 
-
-redoing the documentation for each package instead
-  of a unique documentation for the whole application).
-
-\paragraph{What is done.}
-%%
-The working environment was setup during the first month and consisted
-on:
-\begin{itemize}
-\item
-  creation of the git repository on the INRIA Gforge with the main
-  directories of the \absssuite,
-\item
-  creation of an account on the continuous integration platform of
-  INRIA,
-\item
-  creation of Linux virtual machines on the CloudStack of INRIA, 
-\item
-  setup of a job of one small package on the Jenkins dashboard for
-  testing the whole working environment.
-\end{itemize} 
+\paragraph{Deviations and additions.} Timeline used: 1 PM.
 %%
 There were some troubles for working with Fedora virtual machines
 since there was no 64 bits version available on the CloudStack. This
@@ -413,10 +307,10 @@ available on the CloudStack. Two solutions were proposed: (i) waiting
 for the integration of MacOS virtual machines, or (ii) using physical
 machines on the Jenkins dashboard. I chose the second option and now
 \absssuite is running on a MacOS 64 bits physical machine.
-
-\paragraph{What is changed.}
 %%
-Three main changes were done:
+
+There was also three main changes in the general design of the
+\absssuite:
 \begin{itemize}
 \item
   we decided to create unitary packages (one package solve one
@@ -430,38 +324,33 @@ Three main changes were done:
   contains only traits classes grouped by biological concepts; this
   change allows a simpler architecture of the \absssuite, in
   particular for the released of the source code of the \abscore and
-  \absmodels library,
+  \absmodels libraries,
 \item
   we decided to port the \absssuite on Windows systems due to the
   possible variety of users; while the actual \absssuite works on
   Windows systems, there is not yet Windows virtual machines
-  integrated to the Jenkins dashboard,
+  integrated to the Jenkins dashboard.
 \end{itemize} 
-
-\paragraph{What is remaining.}
-%%
-The only remaining tasks are the integration of MacOS and Windows
-virtual machines to the Jenkins dashboard.
 
 \subsection{Task 1: repackaging \intervor}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\paragraph{Initial plan.}
-
-\task{1, 1 PM} \intervor, \url{http://cgal.inria.fr/abs/Intervor/}.
+\paragraph{Initial plan.} Timeline expected: 1PM.
+%%
 Intervor is a software implementing our Voronoi based model of protein
-interfaces \cite{fc:mmmii-10}.
+interfaces \cite{fc:mmmii-10}, available at
+\url{http://cgal.inria.fr/abs/Intervor/}.
 %%
 The repackaging consists of extracting two template classes (i)
 identifying the atoms defining a Voronoi interface, and (ii)
 representing a Voronoi interface.
 
 \paragraph{Work completed.} Progress status: 95\%. 
-
+%%
 The documentation has bot been reviewed.
 
-\paragraph{Deviations.} Timeline: 3PM instead of 1.
-
+\paragraph{Deviations and additions.} Timeline used: 3PM.
+%%
 \intervor is our most elaborate software, yet, it underwent a major
 re-specification. To see why, recall that the initial \intervor was
 meant to study the interface between two partners (say two
@@ -479,58 +368,139 @@ Overall, the significant effort on \intervor has been very helpful in
 setting up the whole process, in particular regarding the fine
 architecture of the library and that of its documentation.
  
-\subsection{Repackaging \vorlume}
+\subsection{Task 2: repackaging \vorlume}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\paragraph{What is remaining.}
-We did not repackage \vorlume yet. However, the packages corresponding
-to (i) the representation of the boundary of a union of balls as a
-half-edge data structure, and (ii) the certified surface area and
-volume calculations, are done but not yet integrated to the \abscore
-library. Half of a PM should be necessary for documenting \vorlume.
-
-\subsection{Repackaging \vorpatch and \compatch}
-
-\paragraph{What is remaining.}
-We did not repackage \vorpatch nor \compatch yet, and the packages
-remain under development. The repackaging of these two applications
-should take two PM.
-
-\subsection{Repackaging \voratom}
-
-\paragraph{What is remaining.}
-We did not repackage \voratom yet. Over the four applications of
-\voratom, \dmapseg and \tomdes are the ones that will require a lot of
-time for redesigning the architecture. Each of them should require two
-PM of work.
+\paragraph{Initial plan.} Timeline expected: 1 PM.
 %%
-Note that the \hdengine application is the largest and most
-challenging application among the four, since it implements the exact
-construction of the so called Compoundly Weighted Voronoi
-diagram. Even if this construction is already implemented in a generic
-way, some algorithmic questions are pending: its integration to the
-\absssuite should require also two PM.
+\vorlume is our software computing a certified estimate of the surface
+area and volume of a union of balls \cite{fc:ckl-cvub-11}, available
+at \url{http://cgal.inria.fr/abs/Vorlume/}.
 %%
-Note also that the \graphmat application was already reviewed the past
-year and redesigned such that it will be easy to integrate it to the
-\absssuite: one PM will be needed.
+The repackaging consists of extracting template classes (i)
+representing the boundary of a union of balls (coded as a half-edge
+data structure with holes), and (ii) performing a certified surface
+area and volume calculations.
 
-The total amount of time for integrating \voratom to the \absssuite
-should be seven PM.
-
-\subsection{Other packages under development}
-
-\paragraph{What is new.}
-During the past years, I collaborate with Valerie Doyle (Pasteur
-Institute) for a new application \greedysel (ref??), an application
-creating a coarse grain model from a molecular structure, with volume
-preservation. This application was designed so as to be integrated in
-the \absssuite. The generation of the code and the redaction of the
-paper took two PM.
+\paragraph{Work completed.} Progress status: 66\%.
 %%
-Furthermore, I helped my team members by implementing algorithms that
-will be integrated in the \absssuite. The implementation of these
-algorithms took half of a PM.
+The packages corresponding to (i) the representation of the boundary
+of a union of balls as a half-edge data structure, and (ii) the
+certified surface area and volume calculations, are done but not yet
+integrated to the \abscore library, the overall documentation and the
+main application being no yet finalized.
+
+\paragraph{Deviations and additions.} Timeline used: 1/2 PM.
+%%
+The generic code of \vorlume was repacked earlier than expected. Only
+1 week shoud be necessary to finalize the application integration.
+
+\subsection{Task 3 and 4: repackaging \vorpatch and \compatch} 
+
+\paragraph{Initial plan.} Timeline expected: 2 PM.
+%%
+\vorpatch is a software providing a topological encoding of a protein
+binding patch---the collection of atoms interacting with a partner
+molecule, see \cite{mdbc-bp-2011}. \compatch provides dynamic
+programming based algorithms to compare such patches
+\cite{fc:bp-matching-prib:11}.
+%%
+The applications are available at
+\url{http://cgal.inria.fr/abs/vorpatch-compatch/}.
+%%
+The repackaging consists of extracting template classes 
+%%
+(i) computing the shelling order of a cell complex in general and a
+half-edge data structure in particular
+%%
+(ii) providing representations for binding patches based on the
+shelling order
+%%
+(iii) comparing binding patches using dynamic programming---the type
+of comparison (geometric versus topological) being abstracted within the
+traits class.
+
+\paragraph{Work completed.} Progress status: 30\%.
+%%
+The representation of the boundary of a union of balls as a half-edge
+data structure was already done for the \vorlume application, that is
+the most difficult part of this application. 1 PM should be necessary
+for finalizing these applications.
+
+\paragraph{Deviations and additions.} Timeline used: 0 PM and 0 PM.
+%%
+
+\subsection{Task 5 to 8: repackaging \voratom}
+
+\paragraph{Initial plan.} Timeline expected: 7 PM.
+%%
+\voratom is the software suite meant to handle molecular models
+plagued with uncertainties, within our toleranced model framework
+\cite{fc:cd-tolm-cw-10,compbio-book-cdr-chapter-12}, available at
+\url{http://cgal.inria.fr/abs/voratom/}. It actually consists of:
+
+\begin{enumerate}
+\item \dmapseg (2 PM). A program to perform the segmentation of the
+  molecular density map of a complex into regions---one per molecule
+  of the complex. The program \dmapseg needs to be redesigned to
+  accommodate any algorithm performing a segmentation of the map
+  compliant with specific constraints (stoichiometry and volume of the
+  proteins).
+
+\item \tomdes (2 PM). A TOleranced Model (TOM) is a molecular
+  representation inherently representing uncertainties of a molecular
+  complex. \\ The program \tomdes computes such a model from a density
+  map, but only accommodates weighted points associated with a
+  compoundly weighted Voronoi diagram. We therefore wish to redesign
+  \tomdes, in order to be able to accommodate more diverse weighted
+  points (e.g. those associated with a Moebius diagram).
+
+\item \hdengine (2PM). A TOM is inherently coupled to a growth process
+  tantamount to a Voronoi diagram: one grows the molecules of the
+  complex, and in doing so, records collisions between growing
+  proteins, yielding a so-called {\em protein contact history}. We
+  shall abstract a class performing the computation of the collisions,
+  and another one encoding the protein contact history as a directed
+  acyclic graph (Hasse diagram).
+
+\item \graphmat (1 PM). This application compares molecular graphs in
+  terms of Maximum Common Induced/Edge Sub-graphs. We shall abstract
+  the graph algorithms, and write the traits classes providing the
+  graph representations required by these algorithms from Toleranced
+  Models.
+\end{enumerate}
+
+
+\paragraph{Work completed.} Progress status: 50\%.
+%%
+\begin{enumerate}
+\item \dmapseg (50 \%): I helped a master student in designing an
+  algorithm aiming to do this segmentation. Repackaging this code
+  should take at most 1 PM.
+
+\item \tomdes (90 \%). Before my ADT position, I worked on a new
+  application \greedysel aiming at creating a coarse grain model from
+  a molecular structure, with volume preservation. This application
+  was finalized during my current position (2 PM) and will be
+  integrated in the \tomdes application. Note that only the
+  documentation and the main application remains to do, that should
+  take 1/2 PM.
+
+\item \hdengine (0 \%). This is the largest application of \voratom,
+  since it implements the construction of the Coumpondly Weighted
+  Voronoi diagram. However, this construction was the main geometric
+  construction of my PhD Thesis. As expected previously, 2 PM should
+  be necessary for finalizing \hdengine.
+
+\item \graphmat (60 \%). This application was already reviewed the
+  past year (1PM) and redesigned such that it will be easy to
+  integrate it to the \absssuite: 1/2 PM will be needed to finalize it.
+\end{enumerate}
+
+\paragraph{Deviations and additions.} Timeline used: 3,5 PM.
+%%
+The development of the applications in \voratom started earlier than
+expected.
 
 \begin{comment}
 
@@ -598,7 +568,7 @@ Two following points need to be stressed about the previous year:
 \item The development process has been slightly less linear than
   expected: to keep all our software operational, work on the low
   level packages (in particular the HDS which is involved in
-  \compatch) triggered work on \graphmatch and \tomdesigner.
+  \compatch) triggered work on \graphmat and \tomdesigner.
 
 \item Overall, the goal was to have completed the whole refactoring
   after 12 PM: we are in time with this goal, given that as of the

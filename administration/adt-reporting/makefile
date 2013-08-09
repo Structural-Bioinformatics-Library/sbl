@@ -1,6 +1,6 @@
 
 all:
-	xelatex yearOne; bibtex yearOne; xelatex yearOne
+	pdflatex yearOne; bibtex yearOne; pdflatex yearOne
 
 supp:
 	pdflatex supportLetterYearOne.tex
