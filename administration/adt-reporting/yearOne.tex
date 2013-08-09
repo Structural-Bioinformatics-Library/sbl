@@ -65,10 +65,10 @@
 
 \begin{abstract}
 This document summarizes the development of the \absssuite that I have
-done for the ten months I worked as a research engineer in the ABS
-team (since ...). This development was divided on three steps: (i) the
-repackaging of the applications of the ABS project-team, with a
-possible new specification of the biological problems solved by the
+done for the ten months I worked as a research engineer in the \abs
+project-team (since ...). This development was divided on three steps:
+(i) the repackaging of the applications of the \abs project-team, with
+a possible new specification of the biological problems solved by the
 applications, (ii) the deployment of the \absssuite on Unix systems
 using a continuous integration platform, and (iii) the sequential
 public releases of the \absssuite each time a new application is
@@ -97,7 +97,7 @@ complexes. Understanding the stability and the specificity of such
 interactions raises multi-disciplinary challenges involving biology,
 biophysics, applied mathematics, and computer science.
 %%
-The \abs project team aims to develop novel geometric and
+The \abs project-team aims to develop novel geometric and
 topological descriptors of complexes, together with the accompanying
 software, and validate them by exhibiting correlations with biological
 data.
@@ -143,8 +143,8 @@ floating point arithmetic. As we have shown in \cite{fc:ckl-cvub-11},
 using interval arithmetic and certified calculations on algebraic
 numbers, their output can be off by 20\% or even more.\\
 %%
-Second, biophysicists  have been modeling protein interfaces for
-decades.  But their approaches typically involve as many different
+Second, biophysicists have been modeling protein interfaces for
+decades. But their approaches typically involve as many different
 programs as parameters studied
 \cite{sj-jmt-appiusp-97,rpb-pc-fr-jj-dsnsppi-04}. Instead, we have a
 unified approach, based on so-called $\alpha$-shapes, which in
@@ -161,16 +161,16 @@ by Springer, respectively presenting the algorithms
 \cite{fc-geom-topo-modeling} and software applications
 \cite{fc-geom-topo-modeling-soft} developed by \abs. 
 %%
-More precisely, the software of the \abs team are repackaged on
-three main categories within the \absssuite:
+More precisely, the software of the \abs project-team are repackaged on
+three main libraries within the \absssuite:
 \begin{itemize}
 \item
   the \abscore library, stemming from the repackaging of the existing
   code into generic C++ classes
 \item
-  the \abslib library, which will consist to instantiate the classes
-  of \abscore, to represent molecular systems at different scales
-  (atomic resolution, coarse grain).
+  the \abslib library, which consists to instantiate the classes of
+  \abscore, to represent molecular systems at different scales (atomic
+  resolution, coarse grain).
 \item
   the \absapplis library, updated versions of the applications
   currently available, based on \abslib.
@@ -180,16 +180,15 @@ Since we aim to release the \absssuite in a large scale within the
 structural biology community, we use a continuous integration platform
 consisting on a dashboard (Jenkins) coupled with virtual machines
 (CloudStack) for maintaining the generic packages and the applications
-on Unix systems. The willing process for this ADT, from the
-repackaging of the different applications to the release of the
-\absssuite and the users downloads, is drawn on Fig. \ref{fig:flow}.
+on Unix systems. The process of this ADT, from the repackaging of the
+different applications to the release of the \absssuite, is shown on
+Fig. \ref{fig:flow}.
 
 \begin{figure}
 \label{fig:flow}
 \center{\includegraphics[height=15cm]{FIG/absss-flow}}
-\caption{Flowchart of the willing process for this ADT. The white
-  boxes are the physical objects while the gray ellipses are the
-  sub-processes. }
+\caption{Flowchart of the process of this ADT. The white boxes are the
+  physical objects while the gray ellipses are the sub-processes.}
 \end{figure}
 
 \begin{comment}
@@ -207,25 +206,37 @@ sequentially eight applications of \abs (\intervor, \vorlume,
 processing of a given application being a four-stage process:
 %%
 \begin{itemize}
-\item Step 1: populating ABS-core by extracting the template classes
+\item Step 1: populating \abscore by extracting the template classes
   of interest.
 
-\item Step 2: populating ABS-libs by writing the traits classes
+\item Step 2: populating \abslibs by writing the traits classes
   dedicated to specific systems, typically an atomic or coarse-grain
   representation.
 
-\item Step 3: populating ABS-applications by regenerating the
-  application, using classes of ABS-libs.
+\item Step 3: populating \absapplis by regenerating the
+  application, using classes of \abslibs.
 
 \item Step 4: running tests on the application, to check correctness
-  and portability, using a  continuous integration platform.
+  and portability, using a continuous integration platform.
 \end{itemize}
 %%
 Note that this is a safe way to proceed, as processing the application
-$n+1$ will require reusing the classes of ABS-core written up to stage
-$n$, thus checking the consistency of the whole libraries ABS-core and
-ABS-libs.
+$n+1$ will require reusing the classes of \abscore written up to stage
+$n$, thus checking the consistency of the whole libraries \abscore and
+\abslibs.
 %%
+Note also that our methodology is in between the adaptive and the
+predictive side:
+\begin{itemize}
+\item 
+  predictive side: all the applications to be integrated on \absssuite
+  were already determined by the previous work of the \abs
+  project-team,
+\item
+ adaptive side: the package based development and the use of a
+ continuous integration platform allows to incorporate new packages
+ along the \absssuite development.
+\end{itemize}
 
 \subsection{Preparation of the tools} 
 
@@ -357,9 +368,9 @@ mention "Under_development" are not yet integrated to the \absssuite.
 \input{abs-soft-suite-tree}
 \end{center}
 \caption{Tree representing the \absssuite packages. It is composed of
-  three main categories: \abscore, \absmodels and \absapplis. The
-  packages not yet integrated but with partially repacked code are
-  mentioned with the tag Under_development.}
+  three main libraries: \abscore, \absmodels and \absapplis. The
+  packages not yet integrated but partially repacked are mentioned
+  with the tag Under_development.}
 \end{figure}
 
 \subsection{Preparation of the tools}
@@ -379,8 +390,8 @@ on:
 \item
   creation of Linux virtual machines on the CloudStack of INRIA, 
 \item
-  setup of one small package on the Jenkins dashboard for testing the
-  whole working environment.
+  setup of a job of one small package on the Jenkins dashboard for
+  testing the whole working environment.
 \end{itemize} 
 %%
 There were some troubles for working with Fedora virtual machines
@@ -401,8 +412,8 @@ Three main changes were done:
   problem) in the \abscore library; while there were only three
   packages at the beginning (CADS for Combinatorial Algorithms and
   Data Structures, GT for Geometry and Topology, CSB for Computational
-  Structural Biology), this segmentation made harder the maintenance
-  of the source code and of the documentation,
+  Structural Biology), this new architecture make easier the
+  maintenance of the source code and of the documentation,
 \item
   we replaced the \abslib library by a simpler library \absmodels that
   contains only traits classes grouped by biological concepts; this
@@ -434,18 +445,17 @@ virtual machines to the Jenkins dashboard.
   took one month of work.
 \item
   second, the repackaging itself of \intervor onto \abscore,
-  \absmodels and \absapplis took two months. As mentioned before, we
-  revisit the definition of a package during the repackaging of
-  \intervor, and we spent time for moving from the previous
-  architecture to the new one (in particular, redoing the
-  documentation for each package instead of a unique documentation for
-  the whole application).
+  \absmodels and \absapplis took two months. Since we revisited the
+  definition of a package during the repackaging of \intervor, we
+  spent time for moving from the previous architecture to the new one
+  (in particular, redoing the documentation for each package instead
+  of a unique documentation for the whole application).
 \end{itemize}
 %%
 Note that the repackaging of \intervor helped us a lot for the setup
 of the working environment and the architecture of the \absssuite and
 of its documentation. While a lot of time was spent to fix the design
-of the \absssuite, the repackaging of the future applications should
+of the \absssuite, the repackaging of the other applications should
 take a lot less time.
 
 \paragraph{What is new.}
@@ -457,7 +467,8 @@ compute the Voronoi interface between two partners, the new version is
 able to handle any number of partners. Furthermore, the partners may
 be specified hierarchically, meaning that two partners may be grouped
 onto a unique partner. This new specification leaded use to define new
-data structures, algorithms and biological concepts.
+data structures, algorithms and biological concepts into the \abscore
+and the \absmodels libraries.
 
 \paragraph{What is remaining.}
 %%
@@ -480,8 +491,8 @@ library. Half of a PM should be necessary for documenting \vorlume.
 
 \paragraph{What is remaining.}
 We did not repackage \vorpatch nor \compatch yet, and the packages
-remain under development. These applications should be the next steps
-in the development of \absssuite and should take two PM.
+remain under development. The repackaging of these two applications
+should take two PM.
 
 \subsection{Repackaging \voratom}
 
@@ -496,28 +507,28 @@ challenging application among the four, since it implements the exact
 construction of the so called Compoundly Weighted Voronoi
 diagram. Even if this construction is already implemented in a generic
 way, some algorithmic questions are pending: its integration to the
-\absssuite should require two PM.
+\absssuite should require also two PM.
 %%
 Note also that the \graphmat application was already reviewed the past
 year and redesigned such that it will be easy to integrate it to the
-\absssuite: less than one PM will be needed.
+\absssuite: one PM will be needed.
 
 The total amount of time for integrating \voratom to the \absssuite
-should be less than seven PM.
+should be seven PM.
 
 \subsection{Other packages under development}
 
 \paragraph{What is new.}
 During the past years, I collaborate with Valerie Doyle (Pasteur
-Institute) for a new application \greedysel (ref), an application
+Institute) for a new application \greedysel (ref??), an application
 creating a coarse grain model from a molecular structure, with volume
 preservation. This application was designed so as to be integrated in
 the \absssuite. The generation of the code and the redaction of the
 paper took two PM.
 %%
-Furthermore, I helped my team members by implementing some small
-algorithms that will be integrated in the \absssuite. The
-implementation of these algorithms took half of a PM.
+Furthermore, I helped my team members by implementing algorithms that
+will be integrated in the \absssuite. The implementation of these
+algorithms took half of a PM.
 
 \begin{comment}
 
@@ -585,18 +596,21 @@ on the three following objectives:
   \absssuite.
 \item
   Repackaging of the seven aforementioned applications and integration
-  into the \absssuite. As discussed before, less than ten PM should be
-  necessary for these tasks (two weeks for \vorlume, two PM for
-  \vorpatch and \compatch, and less than seven PM for \voratom).
+  into the \absssuite. As discussed before, ten PM should be necessary
+  for these tasks (two weeks for \vorlume, two PM for \vorpatch and
+  \compatch, and seven PM for \voratom).
 \item
   Integration of further applications to the \absssuite. As discussed
   before, some applications already exist but were not planed to be
   integrated to the \absssuite during the first year. This is the case
   for the \greedysel developed in collaboration with Valerie Doyle, or
-  of the \hdmorse application that remain under development, but
-  should be finalized in few months. Counting two PM for \hdmorse
-  and one PM for the \greedysel, a total of three PM will be
-  necessary for integrating these two applications.
+  of \hdmorse, an application performing the analysis of a so-called
+  energy landscape (prosaically, a {\em mountain} defined over a
+  high-dimensional domain), in terms of critical points and
+  (un-)stable manifolds (prosaically, {\em basins} or {\em watersheds}
+  of the mountain). Counting two PM for \hdmorse and one PM for the
+  \greedysel, a total of three PM will be necessary for integrating
+  these two applications.
 \end{itemize}
 
 \bibliographystyle{alpha}
