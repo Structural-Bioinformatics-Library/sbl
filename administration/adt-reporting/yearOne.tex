@@ -360,6 +360,7 @@ Our reporting by task is organized as follows:
 \end{itemize}
 
 \subsection{Effective Presence}
+\label{sec:pres}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 The work I will show here has been done in ten months from
@@ -584,16 +585,33 @@ On the human side, the experience has also been very positive:
 \section{Conclusion and Perspectives}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+Two following points need to be stressed about the previous year:
+%%
+\begin{itemize}
+\item The design of the whole library (code, examples, test,
+  documentation) has been more challenging than expected. We updated
+  constantly this design and the corresponding architecture, which
+  finally converged.  The \intervor application, which is our more
+  complex one, turned out to be very useful to challenge this design,
+  and also the deployment on the continuous integration platform.
 
-stress: non linear process
+\item The development process has been slightly less linear than
+  expected: to keep all our software operational, work on the low
+  level packages (in particular the HDS which is involved in
+  \compatch) triggered work on \graphmatch and \tomdesigner.
 
-For the past ten months, we increased our knowledge of how to design a
-whole library, and updated constantly the architecture of the
-\absssuite until we reached a satisfying design. The actual design is
-now fixed, even if small changes may occur. We have intensively test
-this design when repackaging \intervor and testing its deployment on
-the continuous integration platform. Tor the next year, we can focus
-on the three following objectives:
+\item Overall, the goal was to have completed the whole refactoring
+  after 12 PM: we are in time with this goal, given that as of the
+  01/09/2013, 8 PM of work have been invested (see section
+  \ref{sec:pres}).
+\end{itemize}
+
+\fc{shorten the sequel: only keep deviation with respect to the
+  initial plan}
+
+The next year will consist of following the initial objectives, in
+particular:
+%%
 \begin{itemize}
 \item
   Release of a first version of the \absssuite with the available
@@ -603,6 +621,7 @@ on the three following objectives:
   by sequential releases each time a new application will be available
   in the \absssuite, increasing the number of potential users of the
   \absssuite.
+
 \item
   Repackaging of the seven aforementioned applications and integration
   into the \absssuite. As discussed before, ten PM should be necessary
