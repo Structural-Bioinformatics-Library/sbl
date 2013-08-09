@@ -88,7 +88,7 @@ An antibody - antigen or an enzyme - substrate complex illustrates the
 fact that biological mechanisms, the immune response and the
 metabolism for these examples, rely on protein
 complexes. Understanding the stability and the specificity of such
-interactions raises multi-disciplinary challenges involving biology,
+interactions raises multidisciplinary challenges involving biology,
 biophysics, applied mathematics, and computer science.
 %%
 The \abs project-team aims to develop novel geometric and
@@ -124,12 +124,12 @@ The geometric part alone requires matching the quality level of the
 Computational Geometry Algorithms Library (CGAL) : since the models of
 interest typically involve from $10^4\dots 10^6$ atoms, (almost)
 degenerate cases are always encountered, so that a great care must be
-devoted to the numerics as well as the asymptotic properties of the
+devoted to the numeric as well as the asymptotic properties of the
 algorithms.
 
 Competing applications, which typically emanate from biophysicists and
-bio-informaticians, are less general and less robust, which we
-illustrate with two  examples.
+bioinformaticians, are less general and less robust, which we
+illustrate with two examples.
 
 First, although biophysicists have been computing molecular
 surfaces and volumes for 40 years, all their programs use
@@ -237,7 +237,7 @@ predictive side:
 - More details on how the work has been done, and justifications of possible changes in the original plan (1 or 3 pages max)
     + what has been done, and not done
     + what took less time than expected, with effective timing
-    + what has been done and wasn't exepected
+    + what has been done and wasn't expected
     + what took more time than expected, with effective timing
     + what was not be done but was expected to be done
 
@@ -247,7 +247,7 @@ predictive side:
 \section{Reporting by Task}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-The different tasks of the first year are enumareted in the following
+The different tasks of the first year are enumerated in the following
 sections, with the person-months (PM) expected and used. The total
 person-months expected was 11 PM, planning a backup of one month.  Our
 reporting by task is organized as follows:
@@ -277,7 +277,7 @@ Fig. \ref{fig:absss-tree}. Note that the ones with the mention
 \subsection{Task 0: preparation of the tools}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\paragraph{Initial plan.} \underline{Timeline expected: 1/2 PM}.
+\paragraph{Initial plan.} \underline{Time-line expected: 1/2 PM}.
 %%
 First, the working environment will be organized: the git repository,
 the dashboard to monitor the tests and the compilations, and the
@@ -288,7 +288,7 @@ Debian / Ubuntu; MacOS.
 
 \paragraph{Work completed.} \underline{Progress status: 100\%}.
 
-\paragraph{Deviations and additions.} \underline{Timeline used: 1 PM}.
+\paragraph{Deviations and additions.} \underline{Time-line used: 1 PM}.
 %%
 We faced difficulties with Fedora virtual machines since there was no
 64 bits version available on the CloudStack. This problem is now
@@ -314,9 +314,9 @@ There was also three main changes in the general design of the
 \item
   we replaced the \abslib library by the \absmodels library, which
   only contains traits classes grouped by biological concepts. This
-  change allows a simpler architecture of the \absssuite: abstract
-  template classes parameterized by C++ concepts on the one side, and
-  C++ models on the other side.
+  change allows a simpler architecture of the \absssuite: template
+  classes parametrized by C++ concepts in \abscore on the one side,
+  and C++ models in \absmodels on the other side.
 
 \item
   we decided to port the \absssuite on Windows to get more users.
@@ -327,7 +327,7 @@ There was also three main changes in the general design of the
 \subsection{Task 1: repackaging \intervor}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\paragraph{Initial plan.} \underline{Timeline expected: 1PM}.
+\paragraph{Initial plan.} \underline{Time-line expected: 1PM}.
 %%
 Intervor is a software implementing our Voronoi based model of protein
 interfaces \cite{fc:mmmii-10}, available at
@@ -341,7 +341,7 @@ representing a Voronoi interface.
 %%
 The documentation has bot been fully reviewed.
 
-\paragraph{Deviations and additions.} \underline{Timeline used: 3PM}.
+\paragraph{Deviations and additions.} \underline{Time-line used: 3PM}.
 %%
 \intervor is our most elaborate software, yet, it underwent a major
 re-specification. To see why, recall that the initial \intervor was
@@ -364,7 +364,7 @@ architecture of the library and that of its documentation.
 \subsection{Task 2: repackaging \vorlume}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\paragraph{Initial plan.} \underline{Timeline expected: 1 PM}.
+\paragraph{Initial plan.} \underline{Time-line expected: 1 PM}.
 %%
 \vorlume is our software computing a certified estimate of the surface
 area and volume of a union of balls \cite{fc:ckl-cvub-11}, available
@@ -383,14 +383,14 @@ surface area and volume calculations are ready, but not integrated to
 the \abscore library yet. The overall documentation and the main
 application have not been finalized yet.
 
-\paragraph{Deviations and additions.} \underline{Timeline used: 1/2 PM}.
+\paragraph{Deviations and additions.} \underline{Time-line used: 1/2 PM}.
 %%
 The generic code of \vorlume was repacked earlier than expected. Only
-1 week shoud be necessary to finalize the application integration.
+1 week should be necessary to finalize the application integration.
 
 \subsection{Task 3 and 4: repackaging \vorpatch and \compatch} 
 
-\paragraph{Initial plan.} \underline{Timeline expected: 2 PM}.
+\paragraph{Initial plan.} \underline{Time-line expected: 2 PM}.
 %%
 \vorpatch is a software providing a topological encoding of a protein
 binding patch---the collection of atoms interacting with a partner
@@ -420,15 +420,15 @@ data structure was already done for the \vorlume application. This is
 the most difficult part of this application. 1 PM should be necessary
 for finalizing these applications.
 
-\paragraph{Deviations and additions.} \underline{Timeline used: 0 PM}.
+\paragraph{Deviations and additions.} \underline{Time-line used: 0 PM}.
 %%
 
 \subsection{Task 5 to 8: repackaging \voratom}
 
-\paragraph{Initial plan.} \underline{Timeline expected: 7 PM}.
+\paragraph{Initial plan.} \underline{Time-line expected: 7 PM}.
 %%
 \voratom is the software suite meant to handle molecular models
-plagued with uncertainties, within our toleranced model framework
+plagued with uncertainties, within our Toleranced Model framework
 \cite{fc:cd-tolm-cw-10,compbio-book-cdr-chapter-12}, available at
 \url{http://cgal.inria.fr/abs/voratom/}. It actually consists of:
 
@@ -480,7 +480,7 @@ plagued with uncertainties, within our toleranced model framework
   take 1/2 PM.
 
 \item \hdengine (0 \%). This is the largest application of \voratom,
-  since it implements the construction of the Coumpondly Weighted
+  since it implements the construction of the compoundly weighted
   Voronoi diagram. However, this construction was the main geometric
   construction of my PhD Thesis. As expected previously, 2 PM should
   be necessary for finalizing \hdengine.
@@ -490,7 +490,7 @@ plagued with uncertainties, within our toleranced model framework
   \absssuite: 1/2 PM will be needed to finalize it.
 \end{enumerate}
 
-\paragraph{Deviations and additions.} \underline{Timeline used: 3,5 PM}.
+\paragraph{Deviations and additions.} \underline{Time-line used: 3,5 PM}.
 %%
 The development of the applications in \voratom started earlier than
 expected.
@@ -564,7 +564,7 @@ Two following points need to be stressed about the previous year:
   \compatch) triggered work on \graphmat and \tomdesigner (\greedysel
   to be precise).
 
-\item Overall, the goal was to have the whole refactoring
+\item Overall, the goal was to have the whole repackaging
 complete  after 12 PM: we are in time with this goal, given that as of the
   01/09/2013, 8 PM of work have been invested (see section
   \ref{sec:pres}).
