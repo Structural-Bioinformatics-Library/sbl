@@ -63,17 +63,8 @@
 \maketitle
 
 \begin{abstract}
-This document summarizes the development of the \absssuite that I have
-done for the ten months I worked as a research engineer in the \abs
-project-team (since ...). This development was divided on three steps:
-(i) the repackaging of the applications of the \abs project-team, with
-a possible new specification of the biological problems solved by the
-applications, (ii) the deployment of the \absssuite on Unix systems
-using a continuous integration platform, and (iii) the sequential
-public releases of the \absssuite each time a new application is
-integrated. I will also discuss the integration of new applications to
-be included in the \absssuite and show the next steps of the
-development of the \absssuite.
+This document summarizes the development of the \absssuite carried out
+during the first year of my position as engineer, within the \abs project-team.
 \end{abstract}
 
 
@@ -149,7 +140,7 @@ numbers, their output can be off by 20\% or even more.\\
 Second, biophysicists have been modeling protein interfaces for
 decades. But their approaches typically involve as many different
 programs as parameters studied
-\cite{sj-jmt-appiusp-97,rpb-pc-fr-jj-dsnsppi-04}. Instead, we have a
+\cite{sj-jt-pppi-96,rpb-pc-fr-jj-dsnsppi-04}. Instead, we have a
 unified approach, based on so-called $\alpha$-shapes, which in
 addition provides sharper insights
 \cite{fc:cpj-rdppi-06,fc:bgnc-svipp-09,fc:mmmii-10}.
@@ -161,8 +152,9 @@ Thus, our approaches are both more general and more robust.
 The \absssuite is based on the achievements of \abs and the software
 already developed. This ADT is coupled to the publication of two books
 by Springer, respectively presenting the algorithms
-\cite{fc-geom-topo-modeling} and software applications
-\cite{fc-geom-topo-modeling-soft} developed by \abs. 
+and software applications developed by \abs. 
+% \cite{fc-geom-topo-modeling} and software applications
+% \cite{fc-geom-topo-modeling-soft} developed by \abs. 
 %%
 More precisely, the software of the \abs project-team are repackaged on
 three main libraries within the \absssuite:
@@ -179,13 +171,13 @@ three main libraries within the \absssuite:
   currently available, based on \abslib.
 \end{itemize}
 
-Since we aim to release the \absssuite in a large scale within the
-structural biology community, we use a continuous integration platform
-consisting on a dashboard (Jenkins) coupled with virtual machines
-(CloudStack) for maintaining the generic packages and the applications
-on Unix systems. The process of this ADT, from the repackaging of the
-different applications to the release of the \absssuite, is shown on
-Fig. \ref{fig:flow}.
+We aim at releasing \absssuite at a large scale in the structural
+biology community. To ensure the best quality and robustness, we use a
+continuous integration platform consisting on a dashboard (Jenkins)
+coupled with virtual machines (CloudStack) for maintaining the generic
+packages and the applications on Unix systems. The process of this
+ADT, from the repackaging of the different applications to the release
+of the \absssuite, is shown on Fig. \ref{fig:flow}.
 
 \begin{figure}
 \label{fig:flow}
@@ -257,12 +249,11 @@ predictive side:
 
 The different tasks of the first year are enumareted in the following
 sections, with the person-months (PM) expected and used. The total
-person-months expected was 11 PM, planning a backup of one month. Note
-that the initial design has been done in advanced C++ terms. Our
+person-months expected was 11 PM, planning a backup of one month.  Our
 reporting by task is organized as follows:
 %%
 \begin{itemize}
-\item Initial plan: a copy-paste from the proposal
+\item Initial plan: a copy-paste from the proposal.
 \item Work completed: in particular, we express the progress with
   respect to the initial goal by a  percentage.
 \item Deviations: comments on the deviations faced, if any.
@@ -275,8 +266,8 @@ reporting by task is organized as follows:
 
 The work I will show here has been done in ten months from
 November. Over these ten months, there were two weeks of holidays in
-December, two weeks of sick leave in January (shoulder dislocation),
-one month of sick leave in May (broken elbows), and two weeks of
+December, two weeks of medical leave in January (shoulder dislocation),
+one month of medical leave in May (broken elbows), and two weeks of
 holidays in August. Thus, the total amount of works was done over 8
 PM. The packages designed during this period are shown on
 Fig. \ref{fig:absss-tree}. Note that the ones with the mention
@@ -299,37 +290,38 @@ Debian / Ubuntu; MacOS.
 
 \paragraph{Deviations and additions.} \underline{Timeline used: 1 PM}.
 %%
-There were some troubles for working with Fedora virtual machines
-since there was no 64 bits version available on the CloudStack. This
-problem is now solved and the \absssuite is running on Fedora virtual
-machines 32 bits and 64 bits. Also, there is no MacOS virtual machine
-available on the CloudStack. Two solutions were proposed: (i) waiting
-for the integration of MacOS virtual machines, or (ii) using physical
-machines on the Jenkins dashboard. I chose the second option and now
-\absssuite is running on a MacOS 64 bits physical machine.
+We faced difficulties with Fedora virtual machines since there was no
+64 bits version available on the CloudStack. This problem is now
+solved and the \absssuite is running on Fedora virtual machines 32
+bits and 64 bits. Also, there is no MacOS virtual machine available on
+the CloudStack. Two solutions were proposed: (i) waiting for the
+integration of MacOS virtual machines, or (ii) using physical machines
+on the Jenkins dashboard. I chose the second option and now \absssuite
+is running on a MacOS 64 bits physical machine.
 %%
 
 There was also three main changes in the general design of the
 \absssuite:
 \begin{itemize}
 \item
-  we decided to create unitary packages (one package solve one
-  problem) in the \abscore library; while there were only three
+  we decided to create unitary packages (one package solves one
+  problem) in the \abscore library, while there were only three
   packages at the beginning (CADS for Combinatorial Algorithms and
   Data Structures, GT for Geometry and Topology, CSB for Computational
-  Structural Biology), this new architecture make easier the
-  maintenance of the source code and of the documentation,
+  Structural Biology). This  new architecture make easier the
+  maintenance of the source code and of the documentation.
+
 \item
-  we replaced the \abslib library by a simpler library \absmodels that
-  contains only traits classes grouped by biological concepts; this
-  change allows a simpler architecture of the \absssuite, in
-  particular for the released of the source code of the \abscore and
-  \absmodels libraries,
+  we replaced the \abslib library by the \absmodels library, which
+  only contains traits classes grouped by biological concepts. This
+  change allows a simpler architecture of the \absssuite: abstract
+  template classes parameterized by C++ concepts on the one side, and
+  C++ models on the other side.
+
 \item
-  we decided to port the \absssuite on Windows systems due to the
-  possible variety of users; while the actual \absssuite works on
-  Windows systems, there is not yet Windows virtual machines
-  integrated to the Jenkins dashboard.
+  we decided to port the \absssuite on Windows to get more users.
+  (NB: while the actual \absssuite works on Windows, there is not yet
+  Windows virtual machines integrated to the Jenkins dashboard.)
 \end{itemize} 
 
 \subsection{Task 1: repackaging \intervor}
@@ -347,7 +339,7 @@ representing a Voronoi interface.
 
 \paragraph{Work completed.} \underline{Progress status: 95\%}. 
 %%
-The documentation has bot been reviewed.
+The documentation has bot been fully reviewed.
 
 \paragraph{Deviations and additions.} \underline{Timeline used: 3PM}.
 %%
@@ -356,16 +348,17 @@ re-specification. To see why, recall that the initial \intervor was
 meant to study the interface between two partners (say two
 proteins). Users, who are actually collaborators, asked us to expand
 it in two directions: (i) to accommodate any number of partners, and
-(ii) to model hierarchical complexes. Completing a specification
-matching these two requirements turned out to be particularly
-challenging and took one month of work.
+(ii) to model hierarchical complexes (immunoglobulins for our
+collaborators). Completing a specification matching these two
+requirements turned out to be particularly challenging and took one
+month of work.
 
 Along the way, the initial code was expanded, and split into sections
 of \abscore, \absmodels and \absapplis.
 \medskip
 
 Overall, the significant effort on \intervor has been very helpful in
-setting up the whole process, in particular regarding the fine
+setting up the whole development process, in particular regarding the fine
 architecture of the library and that of its documentation.
  
 \subsection{Task 2: repackaging \vorlume}
@@ -384,11 +377,11 @@ area and volume calculations.
 
 \paragraph{Work completed.} \underline{Progress status: 66\%}.
 %%
-The packages corresponding to (i) the representation of the boundary
-of a union of balls as a half-edge data structure, and (ii) the
-certified surface area and volume calculations, are done but not yet
-integrated to the \abscore library, the overall documentation and the
-main application being no yet finalized.
+The packages corresponding to the representation of the boundary of a
+union of balls as a half-edge data structure, and to the certified
+surface area and volume calculations are ready, but not integrated to
+the \abscore library yet. The overall documentation and the main
+application have not been finalized yet.
 
 \paragraph{Deviations and additions.} \underline{Timeline used: 1/2 PM}.
 %%
@@ -401,7 +394,7 @@ The generic code of \vorlume was repacked earlier than expected. Only
 %%
 \vorpatch is a software providing a topological encoding of a protein
 binding patch---the collection of atoms interacting with a partner
-molecule, see \cite{mdbc-bp-2011}. \compatch provides dynamic
+molecule, see \cite{cazals-bpatches-2012}.  \compatch provides dynamic
 programming based algorithms to compare such patches
 \cite{fc:bp-matching-prib:11}.
 %%
@@ -423,7 +416,7 @@ traits class.
 \paragraph{Work completed.} \underline{Progress status: 30\%}.
 %%
 The representation of the boundary of a union of balls as a half-edge
-data structure was already done for the \vorlume application, that is
+data structure was already done for the \vorlume application. This is
 the most difficult part of this application. 1 PM should be necessary
 for finalizing these applications.
 
@@ -475,8 +468,8 @@ plagued with uncertainties, within our toleranced model framework
 %%
 \begin{enumerate}
 \item \dmapseg (50 \%): I helped a master student in designing an
-  algorithm aiming to do this segmentation. Repackaging this code
-  should take at most 1 PM.
+  algorithm performing this segmentation. Repackaging this code should
+  take at most 1 PM.
 
 \item \tomdes (90 \%). Before my ADT position, I worked on a new
   application \greedysel aiming at creating a coarse grain model from
@@ -492,9 +485,9 @@ plagued with uncertainties, within our toleranced model framework
   construction of my PhD Thesis. As expected previously, 2 PM should
   be necessary for finalizing \hdengine.
 
-\item \graphmat (60 \%). This application was already reviewed the
-  past year (1PM) and redesigned such that it will be easy to
-  integrate it to the \absssuite: 1/2 PM will be needed to finalize it.
+\item \graphmat (60 \%). This application was already reviewed (1PM)
+  and redesigned such that it will be easy to integrate it to the
+  \absssuite: 1/2 PM will be needed to finalize it.
 \end{enumerate}
 
 \paragraph{Deviations and additions.} \underline{Timeline used: 3,5 PM}.
@@ -511,15 +504,15 @@ expected.
 \section{Personal contributions}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-During the process, I learned or improved my skills in the following
-directions:
+During the previous year, I learned or improved my skills in the
+following directions:
 
 \begin{itemize}
 \item Large-Scale C++ Software Design. One source of information has
   been the book by J.  Lakos. Colleagues from \geometrica and \titane
   were also very helpful.
 
-\item Documentation of a library. We are using doxygen.
+\item documentation of a library using doxygen.
 
 \item the Continuous Integration platform of INRIA
 
@@ -559,36 +552,38 @@ Two following points need to be stressed about the previous year:
 %%
 \begin{itemize}
 \item The design of the whole library (code, examples, test,
-  documentation) has been more challenging than expected. We updated
-  constantly this design and the corresponding architecture, which
-  finally converged.  The \intervor application, which is our more
-  complex one, turned out to be very useful to challenge this design,
-  and also the deployment on the continuous integration platform.
+  documentation) has been more challenging than expected. We
+  iteratively polished this design, until convergence.  The \intervor
+  application, which is our more complex one, turned out to be very
+  useful to challenge this design, and also the deployment on the
+  continuous integration platform.
 
 \item The development process has been slightly less linear than
   expected: to keep all our software operational, work on the low
   level packages (in particular the HDS which is involved in
-  \compatch) triggered work on \graphmat and \tomdesigner.
+  \compatch) triggered work on \graphmat and \tomdesigner (\greedysel
+  to be precise).
 
-\item Overall, the goal was to have completed the whole refactoring
-  after 12 PM: we are in time with this goal, given that as of the
+\item Overall, the goal was to have the whole refactoring
+complete  after 12 PM: we are in time with this goal, given that as of the
   01/09/2013, 8 PM of work have been invested (see section
   \ref{sec:pres}).
 \end{itemize}
 
-\fc{shorten the sequel: only keep deviation with respect to the
-  initial plan}
-
-The next year will consist of following the initial objectives, in
-particular:
+The next year will consist of following the initial objectives. In 
+particular, the following two milestones will be critical:
 %%
 \begin{itemize}
 \item Upon completion of the repackaging, all software will be deposit
   to the APP.
 
 \item
-  Release of a first version of the \absssuite with the available
-  source code. The feedback of the users will be the key point of this
+Right after, the first version of the \absssuite will be released, so
+as to get feedback from users as soon as possible.
+\end{itemize}
+
+\begin{comment}
+of the users will be the key point of this
   release, helping us to understand more and more the necessities of
   the structural biology community. The first release will be followed
   by sequential releases each time a new application will be available
@@ -613,10 +608,11 @@ particular:
   \greedysel, a total of three PM will be necessary for integrating
   these two applications.
 \end{itemize}
+\end{comment}
+
 
 \bibliographystyle{alpha}
-\bibliographystyle{unsrt}
-\bibliography{\wmybib/abs}
+\bibliography{\wmybib/abs,\wmybib/biogeom,\wmybib/mcs}
 
 \newpage
 \begin{figure}
