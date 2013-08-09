@@ -209,12 +209,12 @@ processing of a given application being a four-stage process:
 \item Step 1: populating \abscore by extracting the template classes
   of interest.
 
-\item Step 2: populating \abslibs by writing the traits classes
+\item Step 2: populating \abslib by writing the traits classes
   dedicated to specific systems, typically an atomic or coarse-grain
   representation.
 
 \item Step 3: populating \absapplis by regenerating the
-  application, using classes of \abslibs.
+  application, using classes of \abslib.
 
 \item Step 4: running tests on the application, to check correctness
   and portability, using a continuous integration platform.
@@ -223,7 +223,7 @@ processing of a given application being a four-stage process:
 Note that this is a safe way to proceed, as processing the application
 $n+1$ will require reusing the classes of \abscore written up to stage
 $n$, thus checking the consistency of the whole libraries \abscore and
-\abslibs.
+\abslib.
 %%
 Note also that our methodology is in between the adaptive and the
 predictive side:
