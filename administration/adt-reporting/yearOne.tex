@@ -79,13 +79,17 @@ development of the \absssuite.
 
 
 \begin{comment}
+Todolist:
 
-  
 - Context: project-team, underlying scientific aspects and objectives of the ADT ( 1 to 2 pages max)
-
 \end{comment}
 
+{\small
+\tableofcontents}
+
+\newpage
 \section{Introduction}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 \subsection{Computational Structural Biology and Biophysics}
@@ -258,14 +262,7 @@ In the following, we briefly overview the main classes to be
 abstracted into \abscore and instantiated within \abslib:
 %%
 \begin{enumerate}
-\item \task{1, 1 PM} \intervor,
-  \url{http://cgal.inria.fr/abs/Intervor/}.  Intervor is a software
-  implementing our Voronoi based model of protein interfaces
-  \cite{fc:mmmii-10}.
-%%
-The repackaging consists of extracting two template classes (i)
-identifying the atoms defining a Voronoi interface, and (ii)
-representing a Voronoi interface.
+
 
 \item \task{2, 1 PM} \vorlume,
   \url{http://cgal.inria.fr/abs/Vorlume/}. \vorlume is our software
@@ -350,7 +347,20 @@ traits class.
 
 \end{comment}
 
-\section{Achievements}
+\section{Reporting by Task}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Our reporting by task is organized as follows:
+%%
+\begin{itemize}
+\item Initial plan: a copy-paste from the proposal
+\item Work completed: in particular, we express the progress with
+  respect to the initial goal by a  percentage.
+\item Deviations: comments on the deviations faced, if any.
+\end{itemize}
+
+\subsection{Effective Presence}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 The work I will show here has been done in ten months from
 November. Over these ten months, there were two weeks of holidays in
@@ -362,19 +372,19 @@ shown on Fig. \ref{fig:absss-tree}. Note that the ones with the
 mention "Under_development" are not yet integrated to the \absssuite.
 
 
-\begin{figure}
-\label{fig:absss-tree}
-\begin{center}
-\input{abs-soft-suite-tree}
-\end{center}
-\caption{Tree representing the \absssuite packages. It is composed of
-  three main libraries: \abscore, \absmodels and \absapplis. The
-  packages not yet integrated but partially repacked are mentioned
-  with the tag Under_development.}
-\end{figure}
 
-\subsection{Preparation of the tools}
-%%
+
+\subsection{Task 0: Preparation of the tools}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Initial plan.}
+
+\paragraph{Work completed.} Progress status: 100\%.
+
+\paragraph{Deviations and additions.} 
+
+redoing the documentation for each package instead
+  of a unique documentation for the whole application).
 
 \paragraph{What is done.}
 %%
@@ -432,53 +442,44 @@ Three main changes were done:
 The only remaining tasks are the integration of MacOS and Windows
 virtual machines to the Jenkins dashboard.
 
-\subsection{Repackaging \intervor}
+\subsection{Task 1: repackaging \intervor}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-\paragraph{What is done.}
+\paragraph{Initial plan.}
+
+\task{1, 1 PM} \intervor, \url{http://cgal.inria.fr/abs/Intervor/}.
+Intervor is a software implementing our Voronoi based model of protein
+interfaces \cite{fc:mmmii-10}.
 %%
-\intervor was repacked on 3 PM (instead of 1) for two reasons:
-\begin{itemize}
-\item
-  first, the generalization of the \intervor application implied a new
-  specification of the problem of the Voronoi interfaces of
-  molecules. This new specification was particularly challenging and
-  took one month of work.
-\item
-  second, the repackaging itself of \intervor onto \abscore,
-  \absmodels and \absapplis took two months. Since we revisited the
-  definition of a package during the repackaging of \intervor, we
-  spent time for moving from the previous architecture to the new one
-  (in particular, redoing the documentation for each package instead
-  of a unique documentation for the whole application).
-\end{itemize}
-%%
-Note that the repackaging of \intervor helped us a lot for the setup
-of the working environment and the architecture of the \absssuite and
-of its documentation. While a lot of time was spent to fix the design
-of the \absssuite, the repackaging of the other applications should
-take a lot less time.
+The repackaging consists of extracting two template classes (i)
+identifying the atoms defining a Voronoi interface, and (ii)
+representing a Voronoi interface.
 
-\paragraph{What is new.}
-%%
-As mentioned before, we generalize the \intervor application and we
-made a new specification of the problem of the Voronoi interfaces of
-molecules. In particular, while the previous version was able to
-compute the Voronoi interface between two partners, the new version is
-able to handle any number of partners. Furthermore, the partners may
-be specified hierarchically, meaning that two partners may be grouped
-onto a unique partner. This new specification leaded use to define new
-data structures, algorithms and biological concepts into the \abscore
-and the \absmodels libraries.
+\paragraph{Work completed.} Progress status: 95\%. 
 
-\paragraph{What is remaining.}
-%%
-The C++ source code is actually done, and fully integrated to the
-Jenkins dashboard. The documentation of all the packages implied in
-\intervor has to be reviewed one last time. It remains to implement
-the plugins of \intervor for VMD and Pymol.
+The documentation has bot been reviewed.
 
+\paragraph{Deviations.} Timeline: 3PM instead of 1.
 
+\intervor is our most elaborate software, yet, it underwent a major
+re-specification. To see why, recall that the initial \intervor was
+meant to study the interface between two partners (say two
+proteins). Users, who are actually collaborators, asked us to expand
+it in two directions: (i) to accommodate any number of partners, and
+(ii) to model hierarchical complexes. Completing a specification
+matching these two requirements turned out to be particularly
+challenging and took one month of work.
+
+Along the way, the initial code was expanded, and split into sections
+of \abscore, \absmodels and \absapplis.
+\medskip
+
+Overall, the significant effort on \intervor has been very helpful in
+setting up the whole process, in particular regarding the fine
+architecture of the library and that of its documentation.
+ 
 \subsection{Repackaging \vorlume}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 \paragraph{What is remaining.}
 We did not repackage \vorlume yet. However, the packages corresponding
@@ -537,38 +538,42 @@ algorithms took half of a PM.
 \end{comment}
 
 \section{Personal contributions}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-I can classify my personal contributions on 3 ways:
+During the process, I learned or improved my skills in the following
+directions:
+
 \begin{itemize}
-\item
-  the concepts:
-\begin{itemize}
-\item Large-Scale C++ Software Design (thanks to the book of John
-  Lakos, and to the Geometrica and Titane INRIA project-team members)
-\item Documentation of a library
-\end{itemize}
-\item
-  the software and platforms:
-\begin{itemize}
+\item Large-Scale C++ Software Design. One source of information has
+  been the book by J.  Lakos. Colleagues from \geometrica and \titane
+  were also very helpful.
+
+\item Documentation of a library. We are using doxygen.
+
 \item the Continuous Integration platform of INRIA
+
 \item the Jenkins dashboard
+
 \item the CloudStack
+
 \item the cmake, cpack and ctest software.
+
 \item the use of Windows and MacOS machines (for compiling the
   \absssuite)
-\item doxygen (for the documentation)
-\item the use of the cluster (nef)
-\item the use of Windows virtual machine.
-\end{itemize}
-\item
-  the human side:
-\begin{itemize}
-\item helping to develop some small algorithms or some scripts in python
-\item advising for the architecture of some algorithms
-\item debugging some programs
-\end{itemize}
 
-\end{itemize} 
+\item the use of the cluster (nef)
+
+\item the use of Windows virtual machine
+\end{itemize}
+\medskip
+
+On the human side, the experience has also been very positive:
+%%
+\begin{itemize}
+\item I advised master students on software development.
+
+\item I helped PhD students to debug and optimize their programs.
+\end{itemize}
 
 
 \begin{comment}
@@ -577,6 +582,10 @@ I can classify my personal contributions on 3 ways:
 \end{comment}
 
 \section{Conclusion and Perspectives}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+stress: non linear process
 
 For the past ten months, we increased our knowledge of how to design a
 whole library, and updated constantly the architecture of the
@@ -617,6 +626,17 @@ on the three following objectives:
 \bibliographystyle{unsrt}
 \bibliography{\wmybib/abs}
 
+\newpage
+\begin{figure}
+\label{fig:absss-tree}
+\begin{center}
+\input{abs-soft-suite-tree}
+\end{center}
+\caption{Tree representing the \absssuite packages. It is composed of
+  three main libraries: \abscore, \absmodels and \absapplis. The
+  packages not yet integrated but partially repacked are mentioned
+  with the tag Under_development.}
+\end{figure}
 %% For journals like Proteins etc
 %\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
 %\renewcommand{\tablename}{Table S~}
