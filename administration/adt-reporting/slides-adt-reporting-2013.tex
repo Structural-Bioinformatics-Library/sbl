@@ -66,6 +66,15 @@
 
 \author{Tom Dreyfus}
 
+
+\begin{comment}
+TODOLIST:
+
+-- charts and figures help, in particular to see the timeline
+  
+\end{comment}
+
+
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \begin{document}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -179,17 +188,26 @@
   \frametitle{Introduction: Software and Challenges}
   \small
 
-    \begin{tabbing}
+
+\sred{Challenging software development due to}
+
+\begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Representation of molecular models with balls\\
-      \> Challenging software development due to:\\
+
+
       \> \> complex biophysical models\\
+\>\>      \> Representation of molecular models with balls\\
+
       \> \> degenerate cases encountered in geometry\\
       \> Lack of robust and general algorithms due to:\\
-      \> \> No use of interval arithmetic\\
-      \> \> A lot of parameters\\
-      \> we propose unified and robust algorithms
-    \end{tabbing}
+\>\>Floating point calculations\\
+\>      \> \> No use of interval arithmetic\\
+      \> \> Various classes of parameters: geometry, biophysics\\
+
+\end{tabbing}
+
+\sred{Our goal:} unified and robust algorithms integrated within a
+single C++ library
 
 \end{frame}
 %%endslide
@@ -220,7 +238,7 @@
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Methodology}
+\section{Software Development: Methodology}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
