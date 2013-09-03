@@ -1,0 +1,449 @@
+\documentclass{beamer}
+\usepackage{multimedia}
+\usepackage{hyperref}
+\usepackage{verbatim}
+\usepackage[latin1]{inputenc}
+
+\usepackage{nicefrac}
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{xspace}
+\usepackage{underscore}
+
+
+\newif\ifDRAFT
+\DRAFTtrue
+\DRAFTfalse
+
+\newif\ifLONG
+\LONGtrue
+\LONGfalse
+
+\newif\ifFCSLIDES
+\FCSLIDEStrue
+
+%\usetheme{Hannover}
+%\usetheme{Goettingen}
+%\usetheme{Malmoe} % sommaire vertical titre sur fond blanc +
+%\usetheme{Montpellier}
+%\usetheme{Singapore}
+%\usetheme{PaloAlto} %cool to click!
+%\usetheme{Pittsburgh}
+%\usetheme{default}
+
+%%%%%%%%%%%%%% FC's macros and stuff!
+% \newcommand{\wfchome}[0]{/home/fcazals}
+% \newcommand{\wfclatex}[0]{/home/fcazals/latex}
+% \newcommand{\fcb}[0]{\wfclatex/cvs50-bib}
+
+%\input{\wfclatex/sty/FCMacros-beamer.sty}
+%\input{\wfclatex/sty/FCWhere.sty}
+%\input{\wfclatex/sty/FCColors.sty}
+%\input{\wfclatex/sty/FCSymbols.sty}
+%\input{\wfclatex/cvs50-bib/FCSymbols-delvor.sty}
+
+%\input{\wfclatex/sty/interf-macros.sty}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\addtobeamertemplate{footline}{\hfill\insertframenumber /
+  \inserttotalframenumber}
+
+\input{.latex_location_macros.sty}
+\input{sty-abs/macros-applications.sty}
+\input{sty-abs/macros-comments.sty}
+\input{sty-abs/macros-code.sty}
+
+%\newcommand{\wfdelvorpow}[0]{\wfchome/latex/50-FIG/FIG-DELVORPOW}
+%\newcommand{\wpmolsstolen}[0]{\wfchome/latex/50-FIG/PICT-MOLS-STOLEN}
+%\newcommand{\wpmcsstolen}[0]{\wfchome/latex/50-FIG/PICT-MCS-STOLEN}
+%\newcommand{\WTDnpc}[0]{\wfchome/projects/proj-research/td-papers/npc/trunk/tex}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\title{\absssuite}
+
+\author{Tom Dreyfus}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \begin{comment}
+% %%startslide 
+% \begin{frame}
+% \frametitle{Style to be used}
+% \small
+% %\footnotesize
+% \scriptsize
+% %\tiny
+
+% \stl{} \rred{Modeling with uncertainties}
+% \begin{tabbing}
+% \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+% \> -- fact one\\
+% \> -- fact two\\
+% \> \> more details
+% \end{tabbing} 
+
+% \begin{columns}[t]
+% \column{.45\textwidth}
+% \stl{} \rred{Column 1}
+
+% \column{.45\textwidth}
+% \stl{} \rred{Column 2}
+
+% \end{columns}
+
+
+
+% \end{frame}
+% %%endslide
+% \end{comment}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{frame}
+  \frametitle{\centerline{\absssuite}}
+  %\small
+  %\footnotesize
+  %\scriptsize
+  %\tiny
+
+  \maketitle
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\begin{frame}
+  \frametitle{Outline}
+  %\small
+  %\footnotesize
+  %\scriptsize
+  %\tiny
+
+  \tableofcontents
+
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Computational Structural Biology and Biophysics}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Introduction: Computational Structural Biology and Biophysics}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Importance of Protein Complexes\\
+      \> Multidisiplinary Study Involving Biology, Mathematics and Computer Science\\
+      \> Three topics investigated by \abs:\\
+      \> \> static high resolution models\\
+      \> \> static low resolution i.e coarse grain models\\
+      \> \> dynamic high resolution models\\
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Software and Challenges}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Introduction: Software and Challenges}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Representation of molecular models with balls\\
+      \> Challenging software development due to:\\
+      \> \> complex biophysical models\\
+      \> \> degenerate cases encountered in geometry\\
+      \> Lack of robust and general algorithms due to:\\
+      \> \> No use of interval arithmetic\\
+      \> \> A lot of parameters\\
+      \> we propose unified and robust algorithms
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Objectives of this ADT}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Introduction: Objectives of this ADT}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Decomposition of \absssuite on three parts:\\
+      \> \> \abscore\\
+      \> \> \absmodels\\
+      \> \> \absapplis\\
+      \> Deployment on continuous integration platform and\\
+      \> sequential releases (flowchart)
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Methodology}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%startslide
+\begin{frame}
+  \frametitle{Methodology}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Methodology in-between adaptive and predictive sides:\\
+      \> \> adaptive: package based allowing to integrate a variety of functionality\\
+      \> \> predictive: a precise schedule for developpign the bases of the \absssuite\\
+      \> Development with four non linear steps:\\
+      \> \> populating \abscore\\
+      \> \> populating \absmodels\\
+      \> \> populating \absapplis\\
+      \> \> running tests on applications, cjeck correctness, portability using Jenkins
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Reporting by Task}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Effective Presence}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task: Effective Presence}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> 10 months of work from November 2012:\\
+      \> \> 1/2 month of holidays in December\\
+      \> \> 1/2 month of medical leave in January\\
+      \> \> 1 month of medical leave in May\\
+      \> \> 1/2 month of holidays in August\\
+      \> Total of 8 months of work until now.
+    \end{tabbing}
+
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Task 0: Preparation of the Tools}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task: Task 0, Preparation of the Tools}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Initial plan:\\
+      \> Work completed:\\
+      \> Deviations and additions:
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Task 1: Repackaging \intervor}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task: Task 1, Repackaging \intervor}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Initial plan:\\
+      \> Work completed:\\
+      \> Deviations and additions:
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Task 2: Repackaging \vorlume}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task: Task 2, Repackaging \vorlume}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Initial plan:\\
+      \> Work completed:\\
+      \> Deviations and additions:
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Task 3: Repackaging \vorpatch and \compatch}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task: Task 3, Repackaging \vorpatch and \compatch}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Initial plan:\\
+      \> Work completed:\\
+      \> Deviations and additions:
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Task 4: Repackaging \voratom}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Reporting by Task: Task 4, Repackaging \voratom}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Initial plan:\\
+      \> Work completed:\\
+      \> Deviations and additions:
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Personal Contributions}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%startslide
+\begin{frame}
+  \frametitle{Personal contributions}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> Improved and learned skills:\\
+      \> Other positive experiences during this past year:
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Conclusion and Perspectives}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%startslide
+\begin{frame}
+  \frametitle{Conclusion and Perspectives}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> points to be stressed:\\
+      \> \> challenging design for the library (\intervor)\\
+      \> \> development less linear than expected\\
+      \> \> time-line based on 12 PM, but only 8 PM were used until now.\\
+      \> perspectives for next year:\\
+      \> \> all mentioned software will be redesigned\\
+      \> \>  right after, release of \absssuite and wait for feedback.
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+\end{document}
