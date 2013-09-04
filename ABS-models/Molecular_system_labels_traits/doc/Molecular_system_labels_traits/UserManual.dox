@@ -9,7 +9,7 @@
 \section mol-system-label-traits-intro Introduction
 
    This package aims to define a concept for a hierarchical
-   decomposition of a molecular complex.
+   decomposition of a molecular system.
 
    Let \f$L\f$ be a list of labels, defined as the union of three lists,
    respectively called the list of partners' (\f$L_P\f$) / mediators'
@@ -23,28 +23,21 @@
    sub-tree rooted at \f$l\f$ is denoted \f$P(l)\f$. Note that if \f$l\f$
    is a primitive label, then \f$P(l)=\{l\}\f$.
 
-   Given a list of atoms \f$ \cal A \f$, \f$L\f$ induces a unique
-   partition of \f$ \cal A \f$, so that the <b>atom classifier</b>
-   associated with \f$L\f$ is the mapping from \f$ \cal{A}\f$ to the list
-   of all primitive labels \f$P\f$: \f$f_L: {\cal A} \mapsto P\f$.
+   Given the list of molecular primitives of a molecular system \f$ \cal
+   A \f$, \f$P\f$ induces a unique partition of \f$ \cal A \f$.
 
-   A <b>molecular system</b> associated with a label\f$l\f$,
-   \f$l\f$-system for short, is the pre-image of \f$ P(l) \f$ under
-   the atom classifier \f$ f_L \f$, i.e
-   \f$f_L^{(-1)}(P(l))\f$. Phrased differently, the system consists of
-   the atoms having the label \f$ l \f$.
+   The semantics associated with the three aforementioned lists of
+   labels is the following:
 
-   The semantics associated with the three aforementioned lists of labels
-   is the following:
+   \li the <b>partners' labels</b>: these labels identify all the
+   molecular primitives involved in molecular interfaces of interest.
 
-   \li the <b>partners' labels</b>: these labels identify all the atoms
-   involved in interfaces of interest.
-
-   \li the <b>mediators' labels</b>: these labels identify all the atoms
-   sandwiched in-between two atoms whose labels are partners' labels.
+   \li the <b>mediators' labels</b>: these labels identify all the
+   molecular primitives sandwiched in-between two molecular primitives
+   whose labels are partners' labels.
 
    \li the <b>extra labels</b>: these labels identify all the
-   remaining atoms (ions, metabolites, etc).
+   remaining molecular primitives (ions, metabolites, etc).
 
    Note that abusing terminology, we may use partner and mediator to
    refer either to the labels or the systems associated to these labels.

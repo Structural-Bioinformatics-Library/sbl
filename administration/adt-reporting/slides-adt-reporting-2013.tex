@@ -164,14 +164,28 @@ TODOLIST:
   \frametitle{Introduction: Computational Structural Biology and Biophysics}
   \small
 
+  \sred{Biological Mechanisms rely on protein complexes:}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Importance of Protein Complexes\\
-      \> Multidisiplinary Study Involving Biology, Mathematics and Computer Science\\
-      \> Three topics investigated by \abs:\\
-      \> \> static high resolution models\\
-      \> \> static low resolution i.e coarse grain models\\
-      \> \> dynamic high resolution models\\
+      \> antibody-antigen $\rightarrow$ immune response\\
+      \> enzymes $\rightarrow$ metabolism
+    \end{tabbing}
+
+  \sred{Stability and Specificity of such interactions involve:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf biology} $\rightarrow$ understanding mechanisms at the cell scale,\\
+      \> {\bf biophysics} $\rightarrow$ understanding mechanisms at the molecular level,\\
+      \> {\bf applied mathematics} $\rightarrow$ modeling static or dynamic systems,\\
+      \> {\bf computer science} $\rightarrow$ solving well-defined problems with algorithms.
+    \end{tabbing}
+
+  \sred{\abs develop novel Geometric and Topological\\ \hspace{0.05\linewidth} descriptors and algorithms for modeling:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> atomic resolution protein complexes $\rightarrow$ {\bf static high} resolution models\\
+      \> large protein assemblies $\rightarrow$ {\bf static low} resolution models\\
+      \> flexibility of proteins $\rightarrow$ {\bf dynamic high} resolution models
     \end{tabbing}
 
 \end{frame}
@@ -188,26 +202,33 @@ TODOLIST:
   \frametitle{Introduction: Software and Challenges}
   \small
 
-
-\sred{Challenging software development due to}
-
+\sred{Molecular models are represented using:}
 \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-
-
-      \> \> complex biophysical models\\
-\>\>      \> Representation of molecular models with balls\\
-
-      \> \> degenerate cases encountered in geometry\\
-      \> Lack of robust and general algorithms due to:\\
-\>\>Floating point calculations\\
-\>      \> \> No use of interval arithmetic\\
-      \> \> Various classes of parameters: geometry, biophysics\\
-
+      \> union of balls (van der Waals models)\\
+      \> internal coordinates (distances and angles between atoms)
 \end{tabbing}
 
-\sred{Our goal:} unified and robust algorithms integrated within a
-single C++ library
+\sred{Challenging software development due to:}
+\begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> complex biophysical models\\
+      \> \> $\rightarrow$ coding physical and chemical properties\\
+      \> advanced algorithms (geometric, topological, combinatorial)\\
+      \> \> $\rightarrow$ dealing with degenerate cases
+\end{tabbing}
+
+\sred{Most of current algorithms in bioinformatics are:}
+\begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf not robust}:\\
+      \> \> no used of certified calculations nor interval arithmetic\\
+      \> {\bf not general}:\\
+      \> \> as many different programs as parameters studied
+\end{tabbing}
+
+\sred{Our goal:} {\bf unified} and {\bf robust} algorithms integrated
+within a single C++ library.
 
 \end{frame}
 %%endslide
@@ -223,15 +244,31 @@ single C++ library
   \frametitle{Introduction: Objectives of this ADT}
   \small
 
+  \sred{Three steps:}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Decomposition of \absssuite on three parts:\\
-      \> \> \abscore\\
+      \> {\bf Repackaging} \abs applications on three main parts:\\
+      \> \> \abscore \\
+      \> \> \> $\rightarrow$ generating generic C++ code,\\
       \> \> \absmodels\\
-      \> \> \absapplis\\
-      \> Deployment on continuous integration platform and\\
-      \> sequential releases (flowchart)
+      \> \> \> $\rightarrow$ generating C++ models of biophysical concepts,\\
+      \> \> \absapplis \\
+      \> \> \> $\rightarrow$ redesigning \abs applications and associated plugins.\\
+      \> {\bf Deploying} \absssuite  on a continuous integration platform\\
+      \> \> $\rightarrow$ using Jenkins and the CI platform of Inria.\\
+      \> {\bf Releasing} sequentially \absssuite\\
+      \> \> after each new integrated application.
     \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Introduction: Objectives of this ADT}
+  \small
+
+\center{\includegraphics[height=8cm]{FIG/absss-flow}}
 
 \end{frame}
 %%endslide
@@ -252,16 +289,19 @@ single C++ library
   \frametitle{Methodology}
   \small
 
+  \sred{Methodology in-between predictive and adaptive sides:}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Methodology in-between adaptive and predictive sides:\\
-      \> \> adaptive: package based allowing to integrate a variety of functionality\\
-      \> \> predictive: a precise schedule for developpign the bases of the \absssuite\\
-      \> Development with four non linear steps:\\
-      \> \> populating \abscore\\
-      \> \> populating \absmodels\\
-      \> \> populating \absapplis\\
-      \> \> running tests on applications, cjeck correctness, portability using Jenkins
+      \> {\bf predictive}: precise schedule for developing the bases of the \absssuite\\
+      \> {\bf adaptive}: package based library\\
+      \> \> $\rightarrow$ easy integration of a variety of new functionality\\
+    \end{tabbing}
+
+    \sred{Non linear development of the different parts of \absssuite:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> $\rightarrow$ internal use of packages before the release.\\
+      \> $\rightarrow$ possible completions of already designed packages.\\
     \end{tabbing}
 
 \end{frame}
@@ -290,15 +330,16 @@ single C++ library
   \frametitle{Reporting by Task: Effective Presence}
   \small
 
+  \sred{10 months from November 2012 to September 2013 with:}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> 10 months of work from November 2012:\\
-      \> \> 1/2 month of holidays in December\\
-      \> \> 1/2 month of medical leave in January\\
-      \> \> 1 month of medical leave in May\\
-      \> \> 1/2 month of holidays in August\\
-      \> Total of 8 months of work until now.
+      \> 1/2 month of holidays in December\\
+      \> 1/2 month of medical leave in January\\
+      \> 1 month of medical leave in May\\
+      \> 1/2 month of holidays in August\\
     \end{tabbing}
+
+    \sred{Work done using 8 months until now.}
 
 
 \end{frame}
@@ -315,12 +356,32 @@ single C++ library
   \frametitle{Reporting by Task: Task 0, Preparation of the Tools}
   \small
 
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Initial plan:\\
-      \> Work completed:\\
-      \> Deviations and additions:
-    \end{tabbing}
+  \sred{Initial plan (1/2 PM expected).}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Organization of the working environment:\\
+    \> \> creation of the git repository\\
+    \> \> creation of an account on the CI platform and Jenkins\\
+    \> \> creation of virtual machines\\
+    \> \> \> (RedHat / Fedora; Debian Ubuntu; MacOS)
+  \end{tabbing}
+
+  \sred{Work completed (100$\%$).} Done.
+  \medskip
+
+  \sred{Deviations and additions (1 PM used).}
+
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> 64 bits Fedora virtual machines not available\\
+    \> \> (now fixed).\\
+    \> MacOS virtual machine not yet available\\
+    \> \> (use of a real machine instead).\\
+    \> Creation of unitary packages\\
+    \> \> (instead of one package per application).\\
+    \> Portability to Windows \\
+    \> \> (not yet integrated to the CI platform)\\
+  \end{tabbing}
 
 \end{frame}
 %%endslide
@@ -336,12 +397,30 @@ single C++ library
   \frametitle{Reporting by Task: Task 1, Repackaging \intervor}
   \small
 
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Initial plan:\\
-      \> Work completed:\\
-      \> Deviations and additions:
-    \end{tabbing}
+  \sred{Initial plan (1 PM expected).}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Goal: implementation of Voronoi based model of protein interfaces\\
+    \> Todo: extracting two template classes:\\
+    \> \> identification of atoms defining the Voronoi interface\\
+    \> \> representation of the Voronoi interface\\
+  \end{tabbing}
+
+  \sred{Work completed (95$\%$).}\\
+  \hspace{0.05\linewidth} The documentation has not been fully reviewed.
+  \medskip
+
+  \sred{Deviations and additions (3 PM used).}
+
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Major re-specification of the application:\\
+    \> \> possibility to handle any number of partners at the interface,\\
+    \> \> hierarchical representation of protein complexes.\\
+    \> Use of \intervor for setting up the methodology and the work-space:\\
+    \> \> for the fine architecture of the library,\\
+    \> \> for the documentation of an application.
+  \end{tabbing}
 
 \end{frame}
 %%endslide
@@ -357,12 +436,27 @@ single C++ library
   \frametitle{Reporting by Task: Task 2, Repackaging \vorlume}
   \small
 
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Initial plan:\\
-      \> Work completed:\\
-      \> Deviations and additions:
-    \end{tabbing}
+  \sred{Initial plan (1 PM expected).}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Goal: certified estimation of the volume of a union of balls\\
+    \> Todo: extracting two template classes:\\
+    \> \> representation of the boundary of a union of balls,\\
+    \> \> calculation of a certified surface area and volume.\\
+  \end{tabbing}
+
+  \sred{Work completed (66$\%$).}\\
+  \hspace{0.05\linewidth} Packages are already designed by not
+  integrated to \absssuite.
+  \medskip
+
+  \sred{Deviations and additions (1/2 PM used).}
+
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> The generic code of \vorlume was repacked earlier than expected.\\
+    \> 1 week required for finalizing its integration to \absssuite\\
+  \end{tabbing}
 
 \end{frame}
 %%endslide
@@ -378,12 +472,23 @@ single C++ library
   \frametitle{Reporting by Task: Task 3, Repackaging \vorpatch and \compatch}
   \small
 
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Initial plan:\\
-      \> Work completed:\\
-      \> Deviations and additions:
-    \end{tabbing}
+  \sred{Initial plan (2 PM expected).}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Goal: topological encoding of a protein binding patch and\\
+    \> \> comparison of such patches\\
+    \> Todo: extracting three template classes:\\
+    \> \> computation of the shelling order of a half-edge data structure,\\
+    \> \> representation of binding patches based on the shelling order,\\
+    \> \> comparison of the binding patches using dynamic programming.\\
+  \end{tabbing}
+
+  \sred{Work completed (30$\%$).}\\
+  \hspace{0.05\linewidth} The representation of a union of balls with
+  a half-edge data structure is done.
+  \medskip
+
+  \sred{Deviations and additions (0 PM used).}
 
 \end{frame}
 %%endslide
@@ -399,12 +504,27 @@ single C++ library
   \frametitle{Reporting by Task: Task 4, Repackaging \voratom}
   \small
 
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Initial plan:\\
-      \> Work completed:\\
-      \> Deviations and additions:
-    \end{tabbing}
+  \sred{Initial plan (7 PM expected).}
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> Goal: certified estimation of the volume of a union of balls\\
+    \> Todo: extracting two template classes:\\
+    \> \> representation of the boundary of a union of balls,\\
+    \> \> calculation of a certified surface area and volume.\\
+  \end{tabbing}
+
+  \sred{Work completed (66$\%$).}\\
+  \hspace{0.05\linewidth} Packages are already designed by not
+  integrated to \absssuite.
+  \medskip
+
+  \sred{Deviations and additions (1/2 PM used).}
+
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> The generic code of \vorlume was repacked earlier than expected.\\
+    \> 1 week required for finalizing its integration to \absssuite\\
+  \end{tabbing}
 
 \end{frame}
 %%endslide
