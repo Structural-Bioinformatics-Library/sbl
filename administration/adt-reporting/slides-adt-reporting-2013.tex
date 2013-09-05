@@ -167,8 +167,8 @@ TODOLIST:
   \sred{Biological Mechanisms rely on protein complexes:}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> antibody-antigen $\rightarrow$ immune response\\
-      \> enzymes $\rightarrow$ metabolism
+      \> antibody-antigen complex $\rightarrow$ immune response\\
+      \> enzyme complex $\rightarrow$ metabolism
     \end{tabbing}
 
   \sred{Stability and Specificity of such interactions involve:}
@@ -180,7 +180,9 @@ TODOLIST:
       \> {\bf computer science} $\rightarrow$ solving well-defined problems with algorithms.
     \end{tabbing}
 
-  \sred{\abs develop novel Geometric and Topological\\ \hspace{0.05\linewidth} descriptors and algorithms for modeling:}
+  \sred{\abs develops novel Geometric and
+    Topological\\ \hspace{0.05\linewidth} descriptors and algorithms
+    for modeling:}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
       \> atomic resolution protein complexes $\rightarrow$ {\bf static high} resolution models\\
@@ -218,13 +220,13 @@ TODOLIST:
       \> \> $\rightarrow$ dealing with degenerate cases
 \end{tabbing}
 
-\sred{Most of current algorithms in bioinformatics are:}
+\sred{Most of the algorithms currently available in structural bioinformatics are:}
 \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
       \> {\bf not robust}:\\
       \> \> no used of certified calculations nor interval arithmetic\\
       \> {\bf not general}:\\
-      \> \> as many different programs as parameters studied
+      \> \> \bblue{as many different programs as parameters studied???}
 \end{tabbing}
 
 \sred{Our goal:} {\bf unified} and {\bf robust} algorithms integrated
@@ -247,19 +249,19 @@ within a single C++ library.
   \sred{Three steps:}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> {\bf Repackaging} \abs applications on three main parts:\\
+      \> {\bf Repackaging} \abs applications into:\\
       \> \> \abscore \\
-      \> \> \> $\rightarrow$ generating generic C++ code,\\
+      \> \> \> $\rightarrow$ low-level generic (templated) C++ code,\\
       \> \> \absmodels\\
-      \> \> \> $\rightarrow$ generating C++ models of biophysical concepts,\\
+      \> \> \> $\rightarrow$ C++ models of biophysical concepts to\\
+      \>\>\>instantiate classes from \abscore,\\
       \> \> \absapplis \\
-      \> \> \> $\rightarrow$ redesigning \abs applications and associated plugins.\\
+      \> \> \> $\rightarrow$ redesigned \abs applications and associated plugins.\\
       \> {\bf Deploying} \absssuite  on a continuous integration platform\\
       \> \> $\rightarrow$ using Jenkins and the CI platform of Inria.\\
       \> {\bf Releasing} sequentially \absssuite\\
       \> \> after each new integrated application.
     \end{tabbing}
-
 \end{frame}
 %%endslide
 
@@ -292,7 +294,7 @@ within a single C++ library.
   \sred{Methodology in-between predictive and adaptive sides:}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> {\bf predictive}: precise schedule for developing the bases of the \absssuite\\
+      \> {\bf predictive}: precise schedule for developing the various   parts\\
       \> {\bf adaptive}: package based library\\
       \> \> $\rightarrow$ easy integration of a variety of new functionality\\
     \end{tabbing}
@@ -300,8 +302,8 @@ within a single C++ library.
     \sred{Non linear development of the different parts of \absssuite:}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> $\rightarrow$ internal use of packages before the release.\\
-      \> $\rightarrow$ possible completions of already designed packages.\\
+      \> $\rightarrow$ internal use of packages before the release\\
+      \> $\rightarrow$ possible completions of already designed packages\\
     \end{tabbing}
 
 \end{frame}
@@ -376,7 +378,7 @@ within a single C++ library.
     \> 64 bits Fedora virtual machines not available\\
     \> \> (now fixed).\\
     \> MacOS virtual machine not yet available\\
-    \> \> (use of a real machine instead).\\
+    \> \> (real machine used instead).\\
     \> Creation of unitary packages\\
     \> \> (instead of one package per application).\\
     \> Portability to Windows \\
@@ -385,6 +387,22 @@ within a single C++ library.
 
 \end{frame}
 %%endslide
+
+
+%%startslide 
+\begin{frame}
+\frametitle{TODO}
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+one synthetic slide with status per package, on a progress bar. this
+way, you may focus on the problematic cases.
+
+\end{frame}
+%%endslide
+
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
