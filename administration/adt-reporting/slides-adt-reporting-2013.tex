@@ -463,13 +463,13 @@ within a single C++ library.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Task 3: Repackaging \vorpatch and \compatch}
+\subsection{Task 3 and 4: Repackaging \vorpatch and \compatch}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%startslide
 \begin{frame}
-  \frametitle{Reporting by Task: Task 3, Repackaging \vorpatch and \compatch}
+  \frametitle{Reporting by Task: Task 3 and 4, Repackaging \vorpatch and \compatch}
   \small
 
   \sred{Initial plan (2 PM expected).}
@@ -495,36 +495,38 @@ within a single C++ library.
 
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Task 4: Repackaging \voratom}
+\subsection{Task 5 to 8: Repackaging \voratom}
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 %%startslide
 \begin{frame}
-  \frametitle{Reporting by Task: Task 4, Repackaging \voratom}
+  \frametitle{Reporting by Task: Task 5 to 8, Repackaging \voratom}
   \small
 
   \sred{Initial plan (7 PM expected).}
   \begin{tabbing}
     \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-    \> Goal: certified estimation of the volume of a union of balls\\
-    \> Todo: extracting two template classes:\\
-    \> \> representation of the boundary of a union of balls,\\
-    \> \> calculation of a certified surface area and volume.\\
+    \> Goal: handling molecular models plagued with uncertainties\\
+    \> Todo: \voratom is divided on four parts that has to be redesigned:\\
+    \> \> \dmapseg (2 PM)\\
+    \> \> \> segmentation of a molecular density map of a protein complex\\
+    \> \> \tomdes (2 PM)\\
+    \> \> \>  calculation of a TOleranced Model (TOM) from a density map\\
+    \> \> \hdengine (2 PM)\\
+    \> \> \>  calculation of the {\em protein contact history} of a TOM\\
+    \> \> \graphmat (1 PM)\\
+    \> \> \> search of known templates of protein complexes within a TOM\\
   \end{tabbing}
 
-  \sred{Work completed (66$\%$).}\\
-  \hspace{0.05\linewidth} Packages are already designed by not
-  integrated to \absssuite.
+  \sred{Work completed (50$\%$).}\\
+  \hspace{0.05\linewidth} Excepting \hdengine, all other parts are
+  partially integrated\\
+  \hspace{0.05\linewidth} (collaboration with master student and Pasteur Institute) 
   \medskip
 
-  \sred{Deviations and additions (1/2 PM used).}
-
-  \begin{tabbing}
-    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-    \> The generic code of \vorlume was repacked earlier than expected.\\
-    \> 1 week required for finalizing its integration to \absssuite\\
-  \end{tabbing}
+  \sred{Deviations and additions (3 + 1/2 PM used).}\\
+  \hspace{0.05\linewidth} It started earlier than expected.
 
 \end{frame}
 %%endslide
@@ -545,11 +547,22 @@ within a single C++ library.
   \frametitle{Personal contributions}
   \small
 
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Improved and learned skills:\\
-      \> Other positive experiences during this past year:
-    \end{tabbing}
+  \sred{Improved and learned skills:}\\
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> documentation with doxygen,\\
+    \> the CI of Inria, the Jenkins dashboard and the Cloudstack,\\
+    \> the cmake, cpack and ctest software,\\
+    \> the use of Windows and MacOS machines\\
+    \> \> (for compilation of applications of \absssuite).\\
+  \end{tabbing}
+
+  \sred{Other positive experiences during this past year:}\\
+  \begin{tabbing}
+    \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+    \> I advised master students on software development,\\
+    \> I helped PhD students to debug and optimize their program.
+  \end{tabbing}
 
 \end{frame}
 %%endslide
@@ -570,15 +583,19 @@ within a single C++ library.
   \frametitle{Conclusion and Perspectives}
   \small
 
+  \sred{Points to be stressed.}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> points to be stressed:\\
-      \> \> challenging design for the library (\intervor)\\
-      \> \> development less linear than expected\\
-      \> \> time-line based on 12 PM, but only 8 PM were used until now.\\
-      \> perspectives for next year:\\
-      \> \> all mentioned software will be redesigned\\
-      \> \>  right after, release of \absssuite and wait for feedback.
+      \> Challenging design for the library (c.f \intervor).\\
+      \> Development less linear than expected.\\
+      \> Time-line based on 12 PM, but only 8 PM were used until now.
+    \end{tabbing}
+
+    \sred{Perspectives for the next year.}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> All mentioned software will be redesigned\\
+      \> Right after, release of \absssuite and wait for feedback.
     \end{tabbing}
 
 \end{frame}
