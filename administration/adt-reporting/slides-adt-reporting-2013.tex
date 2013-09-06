@@ -224,9 +224,9 @@ TODOLIST:
 \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
       \> {\bf not robust}:\\
-      \> \> no used of certified calculations nor interval arithmetic\\
+      \> \> no use of certified calculations nor interval arithmetic\\
       \> {\bf not general}:\\
-      \> \> \bblue{as many different programs as parameters studied???}
+      \> \> dedicated programs as opposed to generic ones (packages)
 \end{tabbing}
 
 \sred{Our goal:} {\bf unified} and {\bf robust} algorithms integrated
@@ -243,13 +243,15 @@ within a single C++ library.
 
 %%startslide
 \begin{frame}
-  \frametitle{Introduction: Objectives of this ADT}
+\frametitle{\absssuite: Objectives of this ADT}
   \small
 
-  \sred{Three steps:}
+\sred{\abs applications:} \url{https://team.inria.fr/abs/software/}
+\vfill
+
+\sred{Repackaging \abs applications: three steps:}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> {\bf Repackaging} \abs applications into:\\
       \> \> \abscore \\
       \> \> \> $\rightarrow$ low-level generic (templated) C++ code,\\
       \> \> \absmodels\\
@@ -267,8 +269,8 @@ within a single C++ library.
 
 %%startslide
 \begin{frame}
-  \frametitle{Introduction: Objectives of this ADT}
-  \small
+\frametitle{\absssuite: Workflow}
+\small
 
 \center{\includegraphics[height=8cm]{FIG/absss-flow}}
 
