@@ -1,0 +1,13 @@
+/**
+\newModelsPackage{Particle_traits, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Particle_traits}
+
+\tableofcontents.
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Particle_traits}
+*/

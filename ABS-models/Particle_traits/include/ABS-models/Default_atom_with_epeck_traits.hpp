@@ -1,0 +1,148 @@
+#ifndef _ABS_MODELS_DEFAULT_ATOM_WITH_EPECK_TRAITS_HPP_
+#define _ABS_MODELS_DEFAULT_ATOM_WITH_EPECK_TRAITS_HPP_
+
+//! \file Default_atom_with_epeck_traits.hpp
+//!
+//! \brief Model of ParticleTraits for defining atoms.
+//!
+//! \details Dependency level: 0
+
+#ifndef _ESBTL_DEFAULT_H_
+#define _ESBTL_DEFAULT_H_
+#include <ESBTL/default.h>
+#endif
+
+#ifndef _ESBTL_ATOM_CLASSIFIER_H_
+#define _ESBTL_ATOM_CLASSIFIER_H_
+#include <ESBTL/atom_classifier.h>
+#endif
+
+#ifndef _CGAL_EXACT_PREDICATES_EXACT_CONSTRUCTIONS_KERNEL_H_
+#define _CGAL_EXACT_PREDICATES_EXACT_CONSTRUCTIONS_KERNEL_H_
+#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
+#endif
+
+#ifndef _CGAL_WEIGHTED_POINT_H_
+#define _CGAL_WEIGHTED_POINT_H_
+#include <CGAL/Weighted_point.h>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
+#include <boost/serialization/split_member.hpp>
+#endif
+
+struct Default_atom_with_epeck_traits
+{
+
+public:
+
+  typedef CGAL::Exact_predicates_exact_constructions_kernel   Geometric_kernel;
+
+  typedef ESBTL::Molecular_system<ESBTL::Default_system_items, 
+				  Geometric_kernel::Point_3>   Molecular_system;
+
+  typedef Molecular_system::Atom                               Atom;
+
+  struct Particle
+  {
+
+  private:
+
+    Atom             m_particle;
+
+  public:
+
+    const Atom& get_particle(void)const
+    {
+      return this->m_particle;
+    }
+
+  public:
+
+    void set_particle(const Atom& particle)
+    {
+      this->m_particle = particle;
+    }
+
+      //! @}
+      //! \name Serialization
+      //! @{
+
+    public:
+      
+    //! \brief Requirement for boost serialization.
+    friend class boost::serialization::access;
+      
+    //! \brief Requirement for boost serialization: allow to serialize in an archive this data structure.
+    template<class Archive>
+    void save(Archive& ar, const unsigned version)const
+    {
+      std::string atom_name = this->m_particle.atom_name();
+      ar & boost::serialization::make_nvp("atom_name", atom_name);
+      std::string element = this->m_particle.element();
+      ar & boost::serialization::make_nvp("element", element);
+      int atom_serial_number = this->m_particle.atom_serial_number();
+      ar & boost::serialization::make_nvp("atom_serial_number", atom_serial_number);
+      std::string residue_name = this->m_particle.residue_name();
+      ar & boost::serialization::make_nvp("residue_name", residue_name);
+      int residue_sequence_number = this->m_particle.residue_sequence_number();
+      ar & boost::serialization::make_nvp("residue_sequence_number", residue_sequence_number);
+      char chain_identifier = this->m_particle.chain_identifier();
+      ar & boost::serialization::make_nvp("chain_identifier", chain_identifier);
+      int system_index = this->m_particle.system_index();
+      ar & boost::serialization::make_nvp("system_index", system_index);
+    }
+      
+    //! \brief Requirement for boost serialization: allow to load a serialized data structure.
+    //! \details Cannot be used !
+    template<class Archive> 
+    void load(Archive& ar, const unsigned version)
+    {
+      assert(false);
+    }
+            
+    //! \brief Allow to save a data structure without requirement for loading it.
+    BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+    //! @}
+
+  };//end struct Particle
+
+  struct Get_weighted_point_from_particle
+  {
+
+  public:
+
+    typedef Geometric_kernel::Point_3          Point_3;
+
+    typedef Geometric_kernel::FT               FT;
+
+    typedef CGAL::Weighted_point<Point_3, FT>  Weighted_point;
+
+  private:
+
+    typedef ESBTL::Generic_classifier
+    <ESBTL::Radius_of_atom<FT, Atom> >          Atom_classifier;
+
+    Atom_classifier m_atom_classifier;
+
+  public:
+
+    Weighted_point operator()(const Atom& A, const FT& added_weight)const
+    {
+      FT w = m_atom_classifier.get_properties(A).value() + added_weight;
+      w *= w;
+      return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
+    }
+
+  };//end struct Get_weighted_point_from_particle
+
+};//end struct Default_atom_with_epeck_traits
+
+#endif
