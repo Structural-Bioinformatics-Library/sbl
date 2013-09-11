@@ -144,7 +144,7 @@ of the compiled applications.
 
 \subsubsection home-getting-started-installation-windows Windows systems
 
-\todo See how to do with windows: not so hard since all is done with cmake gui.
+\todo See how to do with windows (use of installer).
 
 \subsection home-getting-started-how-to-use How to use
 
@@ -181,29 +181,31 @@ example by replacing the previous biological model by your own model.
 \section home-terminology Terminology
 
 We now introduce the general terminology used in the different
-packages of the ABS software suite.
+packages of the ABS software suite. For an overview of the definition
+of the used biological concepts, we refer you to the \ref abs-models
+"main page of ABS-models".
 
 \subsection home-terminology-structure Molecular structure
 
 A <b> molecular structure </b> is a representation of one or more
-molecules consisting of an ensemble of primitives called the <b>
-molecular primitives </b>. For example, an atomic resolution structure
-represents one or more molecules with their atoms, while a coarse
-grain structure represents one or more molecules using pseudo-atoms
-(e.g. a residue). There are two viewpoints on a molecular structure:
+molecules consisting of an ensemble of <b> particles </b>. For
+example, an atomic resolution structure represents one or more
+molecules with their atoms, while a coarse grain structure represents
+one or more molecules using pseudo-atoms (e.g. a residue). There are
+two viewpoints on a molecular structure:
 
 \li the <b> molecular model </b> is an embedding of the structure in
 the space. For example, the atomic structures solved by NMR have
 several models;
 
-\li the <b> molecular system </b> is a grouping of the atomic entities
-of the structure. Given a molecular structure, a set of labels and a
-mapping from each atomic entity of the structure to a label, the
-molecular system associated to a label l is the set of all the atomic
-entities having l as label. For example, if the set of labels is
-composed of the names of the chains of an input protein, each chain of
-this protein is a molecular system. If the set of labels is reduced to
-the name of the protein, the whole protein is a molecular system.
+\li the <b> molecular system </b> is a grouping of the particles of
+the structure. Given a molecular structure, a set of labels and a
+mapping from each particle of the structure to a label, the molecular
+system associated to a label l is the set of all the particles having
+l as label. For example, if the set of labels is composed of the names
+of the chains of an input protein, each chain of this protein is a
+molecular system. If the set of labels is reduced to the name of the
+protein, the whole protein is a molecular system.
 
 
 
