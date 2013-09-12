@@ -18,13 +18,14 @@
 #endif
 
 /**
-\addPackageComponent{MolecularSystemLabelsTraits}
-@{
+   \addPackageComponent{MolecularSystemLabelsTraits}
+   @{
 
-\struct AB_label_traits
+   \struct AB_label_traits
 
-\brief Traits class defining partners' labels for binary molecular complexes A and B.
-@}
+   \brief Traits class defining partners' labels for binary molecular complexes A and B.
+   @}
+   \nosubgrouping
 */
 struct AB_label_traits
 {

@@ -18,13 +18,14 @@
 #endif
 
 /**
-\addPackageComponent{MolecularSystemLabelsTraits}
-@{
+   \addPackageComponent{MolecularSystemLabelsTraits}
+   @{
 
-\struct No_label_traits
+   \struct No_label_traits
 
-\brief Traits class defining no system's label.
-@}
+   \brief Traits class defining no system's label.
+   @}
+   \nosubgrouping
 */
 struct No_label_traits
 {

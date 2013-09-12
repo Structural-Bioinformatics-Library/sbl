@@ -18,13 +18,14 @@
 #endif
 
 /**
-\addPackageComponent{MolecularSystemLabelsTraits}
-@{
+   \addPackageComponent{MolecularSystemLabelsTraits}
+   @{
 
-\struct IG_label_traits
+   \struct IG_label_traits
 
-\brief Traits class defining  hierarchical partners' labels for immunoglobulin (IG).
-@}
+   \brief Traits class defining  hierarchical partners' labels for immunoglobulin (IG).
+   @}
+   \nosubgrouping
 */
 struct IG_label_traits
 {
