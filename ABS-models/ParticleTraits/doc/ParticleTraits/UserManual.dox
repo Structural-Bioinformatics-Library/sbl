@@ -1,9 +1,9 @@
 /**
-\newModelsPackage{Particle_traits, Concept defining types related to a particule}
+\newModelsPackage{ParticleTraits, Concept defining types related to a particule}
 */
 
 /**
-\startPackageUserManual{Particle_traits}
+\startPackageUserManual{ParticleTraits}
 
 \tableofcontents.
 
@@ -15,7 +15,7 @@
 
 \section particle-traits-requirements Requirements
 
-  The Particle_traits concept has three requirements:
+  The ParticleTraits concept has three requirements:
 
   \li the <em> Geometric_kernel </em> type: it defines a number of
   geometric primitives for dealing with 3D geometric objects (in
@@ -50,5 +50,5 @@ coordinates.
 coarse atom from the ESBTL, with an exact representation of the
 coordinates.
 
-\endPackageUserManual{Particle_traits}
+\endPackageUserManual{ParticleTraits}
 */

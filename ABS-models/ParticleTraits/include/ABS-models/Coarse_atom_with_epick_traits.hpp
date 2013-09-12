@@ -1,7 +1,7 @@
-#ifndef _ABS_MODELS_COARSE_ATOM_WITH_EPECK_TRAITS_HPP_
-#define _ABS_MODELS_COARSE_ATOM_WITH_EPECK_TRAITS_HPP_
+#ifndef _ABS_MODELS_COARSE_ATOM_WITH_EPICK_TRAITS_HPP_
+#define _ABS_MODELS_COARSE_ATOM_WITH_EPICK_TRAITS_HPP_
 
-//! \file Coarse_atom_with_epeck_traits.hpp
+//! \file Coarse_atom_with_epick_traits.hpp
 //!
 //! \brief Model of ParticleTraits for defining coarse atoms.
 //!
@@ -17,9 +17,9 @@
 #include <ESBTL/coarse_classifier.h>
 #endif
 
-#ifndef _CGAL_EXACT_PREDICATES_EXACT_CONSTRUCTIONS_KERNEL_H_
-#define _CGAL_EXACT_PREDICATES_EXACT_CONSTRUCTIONS_KERNEL_H_
-#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
+#ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
+#define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #endif
 
 #ifndef _CGAL_WEIGHTED_POINT_H_
@@ -37,12 +37,14 @@
 #include <boost/serialization/split_member.hpp>
 #endif
 
-struct Coarse_atom_with_epeck_traits
+//! \ingroup particle-traits
+//! \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+struct Coarse_atom_with_epick_traits
 {
 
 public:
 
-  typedef CGAL::Exact_predicates_exact_constructions_kernel    Geometric_kernel;
+  typedef CGAL::Exact_predicates_inexact_constructions_kernel Geometric_kernel;
 
   typedef ESBTL::Molecular_system<ESBTL::System_items_with_coarse_grain, 
 				  Geometric_kernel::Point_3>   Molecular_system;
@@ -133,6 +135,6 @@ public:
 
   };//end struct Get_weighted_point_from_particle
 
-};//end struct T_Coarse_atom_with_epeck_traits
+};//end struct T_Coarse_atom_with_epick_traits
 
 #endif

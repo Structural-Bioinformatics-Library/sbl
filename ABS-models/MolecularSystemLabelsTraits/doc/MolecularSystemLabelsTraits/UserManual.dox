@@ -1,8 +1,8 @@
 /**
-\newModelsPackage{Molecular_system_labels_traits, Concept representing the labels of a molecular system}
+\newModelsPackage{MolecularSystemLabelsTraits, Concept representing the labels of a molecular system}
 */
 /**
-\startPackageUserManual{Molecular_system_labels_traits}
+\startPackageUserManual{MolecularSystemLabelsTraits}
 
 \tableofcontents
 
@@ -79,7 +79,7 @@
 
 \section mol-system-label-traits-requirements Requirements
 
-  The Molecular_system_labels_traits concept defines all the features
+  The MolecularSystemLabelsTraits concept defines all the features
   common to a system's labels forest of one of the three
   aforementioned semantic (partner, mediator or extra). It has four
   requirements:
@@ -123,5 +123,5 @@ There are two models for the mediator's labels forest:
 Note that the No_label_traits model is also used as a model for the
 extra's labels forest.
 
-\endPackageUserManual{Molecular_system_labels_traits}
+\endPackageUserManual{MolecularSystemLabelsTraits}
 */

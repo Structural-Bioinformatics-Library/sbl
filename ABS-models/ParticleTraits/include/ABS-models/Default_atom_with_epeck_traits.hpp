@@ -1,7 +1,7 @@
-#ifndef _ABS_MODELS_DEFAULT_ATOM_WITH_EPICK_TRAITS_HPP_
-#define _ABS_MODELS_DEFAULT_ATOM_WITH_EPICK_TRAITS_HPP_
+#ifndef _ABS_MODELS_DEFAULT_ATOM_WITH_EPECK_TRAITS_HPP_
+#define _ABS_MODELS_DEFAULT_ATOM_WITH_EPECK_TRAITS_HPP_
 
-//! \file Default_atom_with_epick_traits.hpp
+//! \file Default_atom_with_epeck_traits.hpp
 //!
 //! \brief Model of ParticleTraits for defining atoms.
 //!
@@ -17,9 +17,9 @@
 #include <ESBTL/atom_classifier.h>
 #endif
 
-#ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
-#define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
-#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+#ifndef _CGAL_EXACT_PREDICATES_EXACT_CONSTRUCTIONS_KERNEL_H_
+#define _CGAL_EXACT_PREDICATES_EXACT_CONSTRUCTIONS_KERNEL_H_
+#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #endif
 
 #ifndef _CGAL_WEIGHTED_POINT_H_
@@ -37,12 +37,14 @@
 #include <boost/serialization/split_member.hpp>
 #endif
 
-struct Default_atom_with_epick_traits
+//! \ingroup particle-traits
+//! \brief Traits class defining atoms traits (biophysical and geometric properties).
+struct Default_atom_with_epeck_traits
 {
 
 public:
 
-  typedef CGAL::Exact_predicates_inexact_constructions_kernel Geometric_kernel;
+  typedef CGAL::Exact_predicates_exact_constructions_kernel   Geometric_kernel;
 
   typedef ESBTL::Molecular_system<ESBTL::Default_system_items, 
 				  Geometric_kernel::Point_3>   Molecular_system;
@@ -143,6 +145,6 @@ public:
 
   };//end struct Get_weighted_point_from_particle
 
-};//end struct Default_atom_with_epick_traits
+};//end struct Default_atom_with_epeck_traits
 
 #endif
