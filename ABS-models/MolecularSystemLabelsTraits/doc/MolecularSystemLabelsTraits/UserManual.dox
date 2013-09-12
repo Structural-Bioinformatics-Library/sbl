@@ -101,27 +101,5 @@
   \li the <em> to_string </em> static method: given a label of the
   forest, it returns its string version.
 
-\section mol-system-label-traits-models Models
-
- There are three models for the partner's labels forest:
-
-\li AB_label_traits : it contains only two primitives labels
-AB_label_traits::A_LABEL and AB_label_traits::B_LABEL.
-
-\li IG_label_traits : it hierarchically decomposes an immunoglobulin
-onto heavy and light chains.
-
-\li IGAg_label_traits : same as previously, but add also a primitive
-label for an antibody.
-
-There are two models for the mediator's labels forest:
-
-\li No_label_traits : it contains no label.
-
-\li Water_label_traits : it contains a unique label representing the water.
-
-Note that the No_label_traits model is also used as a model for the
-extra's labels forest.
-
 \endPackageUserManual{MolecularSystemLabelsTraits}
 */

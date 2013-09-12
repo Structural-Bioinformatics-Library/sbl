@@ -1,11 +1,11 @@
 /**
-\newModelsPackage{ParticleTraits, Concept defining types related to a particule}
+\newModelsPackage{ParticleTraits, Concept defining geometric and biophysical properties of a particule}
 */
 
 /**
 \startPackageUserManual{ParticleTraits}
 
-\tableofcontents.
+\tableofcontents
 
 \section particle-traits-intro Introduction
 
@@ -29,26 +29,6 @@
 
   \li the <em> Get_weighted_point_from_particle </em> type: it is a
   functor returning a weighted point representing the particle.
-
-\section particle-traits-models Models
-
- There are four models for the particles:
-
-\li Default_atom_with_epick_traits : it defines types for using the
-default atom from the ESBTL, with a floating representation of the
-coordinates.
-
-\li Default_atom_with_epeck_traits : it defines types for using the
-default atom from the ESBTL, with an exact representation of the
-coordinates.
-
-\li Coarse_atom_with_epick_traits : it defines types for using the
-coarse atom from the ESBTL, with a floating representation of the
-coordinates.
-
-\li Coarse_atom_with_epeck_traits : it defines types for using the
-coarse atom from the ESBTL, with an exact representation of the
-coordinates.
 
 \endPackageUserManual{ParticleTraits}
 */

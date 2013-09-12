@@ -37,8 +37,15 @@
 #include <boost/serialization/split_member.hpp>
 #endif
 
-//! \ingroup particle-traits
-//! \brief Traits class defining atoms traits (biophysical and geometric properties).
+/**
+\addPackageComponent{ParticleTraits}
+@{
+
+\struct Default_atom_with_epick_traits
+
+\brief Traits class defining atoms traits (biophysical and geometric properties).
+@}
+*/
 struct Default_atom_with_epick_traits
 {
 

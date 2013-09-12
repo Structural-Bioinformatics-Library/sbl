@@ -17,8 +17,15 @@
 #include <assert.h>
 #endif
 
-//! \ingroup system-label-traits
-//! \brief Traits class defining no system's label.
+/**
+\addPackageComponent{MolecularSystemLabelsTraits}
+@{
+
+\struct No_label_traits
+
+\brief Traits class defining no system's label.
+@}
+*/
 struct No_label_traits
 {
 

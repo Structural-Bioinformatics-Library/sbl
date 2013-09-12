@@ -17,8 +17,15 @@
 #include <assert.h>
 #endif
 
-//! \ingroup system-label-traits
-//! \brief Traits class defining partners' labels for binary molecular complexes A and B.
+/**
+\addPackageComponent{MolecularSystemLabelsTraits}
+@{
+
+\struct AB_label_traits
+
+\brief Traits class defining partners' labels for binary molecular complexes A and B.
+@}
+*/
 struct AB_label_traits
 {
 

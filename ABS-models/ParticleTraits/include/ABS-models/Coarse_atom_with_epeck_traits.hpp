@@ -37,8 +37,15 @@
 #include <boost/serialization/split_member.hpp>
 #endif
 
-//! \ingroup particle-traits
-//! \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+/**
+\addPackageComponent{ParticleTraits}
+@{
+
+\struct Coarse_atom_with_epeck_traits
+
+\brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+@}
+*/
 struct Coarse_atom_with_epeck_traits
 {
 

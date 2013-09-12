@@ -17,8 +17,15 @@
 #include <assert.h>
 #endif
 
-//! \ingroup system-label-traits
-//! \brief Traits class defining  hierarchical partners' labels for immunoglobulin (IG).
+/**
+\addPackageComponent{MolecularSystemLabelsTraits}
+@{
+
+\struct IG_label_traits
+
+\brief Traits class defining  hierarchical partners' labels for immunoglobulin (IG).
+@}
+*/
 struct IG_label_traits
 {
 

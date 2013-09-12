@@ -133,11 +133,11 @@
     <briefdescription visible="yes"/>
     <groupgraph visible="$GROUP_GRAPHS"/>
     <memberdecl>
-      <nestedgroups visible="yes" title=""/>
+      <nestedgroups visible="yes" title="Packages"/>
       <dirs visible="yes" title=""/>
       <files visible="yes" title=""/>
       <namespaces visible="yes" title=""/>
-      <classes visible="yes" title=""/>
+      <classes visible="yes" title="Reference Manual"/>
       <defines title=""/>
       <typedefs title=""/>
       <enums title=""/>
@@ -153,7 +153,7 @@
       <friends title=""/>
       <membergroups visible="yes"/>
     </memberdecl>
-    <detaileddescription visible="no" title=""/>
+    <detaileddescription  visible="yes" title="User Manual"/>
     <authorsection visible="yes"/>
   </group>
 

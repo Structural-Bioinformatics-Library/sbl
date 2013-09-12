@@ -193,21 +193,22 @@ TAB_SIZE               = 8
 # will result in a user-defined paragraph with heading "Side Effects:".
 # You can put \n's in the value part of an alias to insert newlines.
 
-ALIASES                 = refUserManual{1}="\ref \1-user-manual"
-ALIASES                += refReferenceManual{1}="\ref \1-reference-manual"
+ALIASES                 = refUserManual{1}="\ref \1-package"
+ALIASES                += refReferenceManual{1}="\ref \1-package"
+ALIASES                += refPackage{1}="\ref \1-package"
 
-ALIASES                += newCADSPackage{2}="\addtogroup abs-core-cads\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n @} \n @}"
-ALIASES                += newGTPackage{2}="\addtogroup abs-core-gt\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n  @} \n @}"
-ALIASES                += newCSBPackage{2}="\addtogroup abs-core-csb\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n  @} \n @}"
-ALIASES                += newSTATSPackage{2}="\addtogroup abs-core-stats\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n @} \n @}"
+ALIASES                += newCADSPackage{2}="\addtogroup abs-core-cads\n @{ \n \defgroup \1-package \1 \n @{ \brief \2  \n @} \n @}"
+ALIASES                += newGTPackage{2}="\addtogroup abs-core-gt\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \n  @} \n @}"
+ALIASES                += newCSBPackage{2}="\addtogroup abs-core-csb\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \n  @} \n @}"
+ALIASES                += newSTATSPackage{2}="\addtogroup abs-core-stats\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \n @} \n @}"
 
-ALIASES                += newModelsPackage{2}="\addtogroup abs-models\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n  @} \n @}"
-ALIASES                += newApplicationsPackage{2}="\addtogroup abs-applications\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \defgroup \1-reference-manual Reference Manual \n @{ \n @} \n @} \n @}"
+ALIASES                += newModelsPackage{2}="\addtogroup abs-models\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \n  @} \n @}"
+ALIASES                += newApplicationsPackage{2}="\addtogroup abs-applications\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \n @} \n @}"
 
-ALIASES                += startPackageUserManual{1}="\addtogroup \1-package\n @{ \defgroup \1-user-manual User Manual"
+ALIASES                += startPackageUserManual{1}="\addtogroup \1-package\n @{"
 ALIASES                += endPackageUserManual{1}="\n @}"
 
-ALIASES                +=addPackageComponent{1}="\addtogroup \1-reference-manual"
+ALIASES                +=addPackageComponent{1}="\addtogroup \1-package"
 
 ALIASES                += startExample="<div class=\"example\">"
 ALIASES                += endExample="</div>"
@@ -442,7 +443,7 @@ HIDE_UNDOC_CLASSES     = YES
 # If set to NO (the default) these declarations will be included in the
 # documentation.
 
-HIDE_FRIEND_COMPOUNDS  = NO
+HIDE_FRIEND_COMPOUNDS  = YES
 
 # If the HIDE_IN_BODY_DOCS tag is set to YES, Doxygen will hide any
 # documentation blocks found inside the body of a function.

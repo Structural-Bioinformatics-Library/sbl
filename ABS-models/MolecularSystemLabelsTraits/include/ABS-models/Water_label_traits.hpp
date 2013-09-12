@@ -17,8 +17,14 @@
 #include <assert.h>
 #endif
 
-//! \ingroup system-label-traits
-//! \brief Traits class defining mediators' labels for water.
+/**
+\addPackageComponent{MolecularSystemLabelsTraits}
+@{
+
+\struct Water_label_traits
+
+\brief Traits class defining mediators' labels for water.
+@}
 struct Water_label_traits
 {
 
