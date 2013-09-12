@@ -1,7 +1,7 @@
 #ifndef _GT_BOUNDARY_OF_UNION_OF_BALLS_HALF_EDGE_DATA_STRUCTURE_HPP_
 #define _GT_BOUNDARY_OF_UNION_OF_BALLS_HALF_EDGE_DATA_STRUCTURE_HPP_
 
-//! \file Boundary_of_union_of_balls_half_edge_data_structure.hpp
+//! \file Union_of_balls_boundary_builder.hpp
 //!
 //! \details Dependency level: 1
 //!
