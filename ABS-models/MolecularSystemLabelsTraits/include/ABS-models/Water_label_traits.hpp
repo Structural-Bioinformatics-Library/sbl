@@ -1,11 +1,18 @@
 #ifndef _ABS_MODELS_WATER_LABEL_TRAITS_HPP_
 #define _ABS_MODELS_WATER_LABEL_TRAITS_HPP_
 
-//! \file Water_label_traits.hpp
-//!
-//! \brief Model of SystemLabelTraits for the water mediator's label.
-//!
-//! \details Dependency level: 0
+/* \file Water_label_traits.hpp
+   \brief Model of MolecularSystemLabelTraits for the water mediator's label.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :  None\n
+*/
 
 #ifndef _STL_STRING_
 #define _STL_STRING_

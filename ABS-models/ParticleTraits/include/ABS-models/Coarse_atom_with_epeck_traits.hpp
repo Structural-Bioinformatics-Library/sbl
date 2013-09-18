@@ -1,11 +1,24 @@
 #ifndef _ABS_MODELS_COARSE_ATOM_WITH_EPECK_TRAITS_HPP_
 #define _ABS_MODELS_COARSE_ATOM_WITH_EPECK_TRAITS_HPP_
 
-//! \file Coarse_atom_with_epeck_traits.hpp
-//!
-//! \brief Model of ParticleTraits for defining coarse atoms.
-//!
-//! \details Dependency level: 0
+/* \file Coarse_atom_with_epeck_traits.hpp
+   \brief Model of ParticleTraits for defining coarse atoms.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :  
+
+   \li ESBTL
+
+   \li CGAL
+
+   \li boost/serialization
+*/
 
 #ifndef _ESBTL_DEFAULT_H_
 #define _ESBTL_DEFAULT_H_
@@ -52,15 +65,21 @@ struct Coarse_atom_with_epeck_traits
 
 public:
 
+  //! \brief Geometric primitives for representing coarse atoms with exact coordinates, from the CGAL library.
   typedef CGAL::Exact_predicates_exact_constructions_kernel    Geometric_kernel;
 
+  //! \brief Representation of a molecular system using the ESBTL library.
   typedef ESBTL::Molecular_system<ESBTL::System_items_with_coarse_grain, 
 				  Geometric_kernel::Point_3>   Molecular_system;
 
+  //! \brief Representation of an atom of a molecular system.
   typedef Molecular_system::Atom                               Atom;
 
+  //! \brief Rerpesentation of a coarse atom of a molecular system.
   typedef ESBTL::Coarse_atom<Atom, Geometric_kernel::Point_3>  Coarse_atom;
 
+  //! \brief Wrapper representing the coarse atom.
+  //! \details In particular, the data structure is serializible.
   struct Particle
   {
 
@@ -82,16 +101,10 @@ public:
       this->m_particle = particle;
     }
 
-      //! @}
-      //! \name Serialization
-      //! @{
-
-    public:
+  public:
       
-    //! \brief Requirement for boost serialization.
     friend class boost::serialization::access;
       
-    //! \brief Requirement for boost serialization: allow to serialize in an archive this data structure.
     template<class Archive>
     void save(Archive& ar, const unsigned version)const
     {
@@ -99,21 +112,17 @@ public:
       ar & boost::serialization::make_nvp("index", index);
     }
       
-    //! \brief Requirement for boost serialization: allow to load a serialized data structure.
-    //! \details Cannot be used !
     template<class Archive> 
     void load(Archive& ar, const unsigned version)
     {
       assert(false);
     }
             
-    //! \brief Allow to save a data structure without requirement for loading it.
     BOOST_SERIALIZATION_SPLIT_MEMBER();
-
-    //! @}
 
   };//end struct Particle
 
+  //! \brief Functor returning a weighted point representing the coarse atom.
   struct Get_weighted_point_from_particle
   {
     
@@ -143,6 +152,6 @@ public:
 
   };//end struct Get_weighted_point_from_particle
 
-};//end struct T_Coarse_atom_with_epeck_traits
+};//end struct Coarse_atom_with_epeck_traits
 
 #endif

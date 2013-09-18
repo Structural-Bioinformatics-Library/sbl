@@ -1,11 +1,24 @@
 #ifndef _ABS_MODELS_DEFAULT_ATOM_WITH_EPECK_TRAITS_HPP_
 #define _ABS_MODELS_DEFAULT_ATOM_WITH_EPECK_TRAITS_HPP_
 
-//! \file Default_atom_with_epeck_traits.hpp
-//!
-//! \brief Model of ParticleTraits for defining atoms.
-//!
-//! \details Dependency level: 0
+/* \file Default_atom_with_epeck_traits.hpp
+   \brief Model of ParticleTraits for defining atoms.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :  
+
+   \li ESBTL
+
+   \li CGAL
+
+   \li boost/serialization
+*/
 
 #ifndef _ESBTL_DEFAULT_H_
 #define _ESBTL_DEFAULT_H_
@@ -52,13 +65,18 @@ struct Default_atom_with_epeck_traits
 
 public:
 
+  //! \brief Geometric primitives for representing atoms with exact coordinates, from the CGAL library.
   typedef CGAL::Exact_predicates_exact_constructions_kernel   Geometric_kernel;
 
+  //! \brief Representation of a molecular system using the ESBTL library.
   typedef ESBTL::Molecular_system<ESBTL::Default_system_items, 
 				  Geometric_kernel::Point_3>   Molecular_system;
 
+  //! \brief Representation of an atom of a molecular system.
   typedef Molecular_system::Atom                               Atom;
 
+  //! \brief Wrapper representing the atom.
+  //! \details In particular, the data structure is serializible.
   struct Particle
   {
 
@@ -80,16 +98,10 @@ public:
       this->m_particle = particle;
     }
 
-      //! @}
-      //! \name Serialization
-      //! @{
-
-    public:
+  public:
       
-    //! \brief Requirement for boost serialization.
     friend class boost::serialization::access;
       
-    //! \brief Requirement for boost serialization: allow to serialize in an archive this data structure.
     template<class Archive>
     void save(Archive& ar, const unsigned version)const
     {
@@ -109,21 +121,17 @@ public:
       ar & boost::serialization::make_nvp("system_index", system_index);
     }
       
-    //! \brief Requirement for boost serialization: allow to load a serialized data structure.
-    //! \details Cannot be used !
     template<class Archive> 
     void load(Archive& ar, const unsigned version)
     {
       assert(false);
     }
             
-    //! \brief Allow to save a data structure without requirement for loading it.
     BOOST_SERIALIZATION_SPLIT_MEMBER();
-
-    //! @}
 
   };//end struct Particle
 
+  //! \brief Functor returning a weighted point representing the atom.
   struct Get_weighted_point_from_particle
   {
 

@@ -1,11 +1,18 @@
 #ifndef _ABS_MODELS_NO_LABEL_TRAITS_HPP_
 #define _ABS_MODELS_NO_LABEL_TRAITS_HPP_
 
-//! \file No_label_traits.hpp
-//!
-//! \brief Model of SystemLabelTraits for no label.
-//!
-//! \details Dependency level: 0
+/* \file No_label_traits.hpp
+   \brief Model of MolecularSystemLabelTraits for no label.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :  None\n
+*/
 
 #ifndef _STL_STRING_
 #define _STL_STRING_

@@ -1,11 +1,18 @@
 #ifndef _ABS_MODELS_AB_LABEL_TRAITS_HPP_
 #define _ABS_MODELS_AB_LABEL_TRAITS_HPP_
 
-//! \file AB_label_traits.hpp
-//!
-//! \brief Model of SystemLabelTraits for binary molecular complexes A and B.
-//!
-//! \details Dependency level: 0
+/* \file AB_label_traits.hpp
+   \brief Model of MolecularSystemLabelTraits for binary molecular complexes A and B.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :  None\n
+*/
 
 #ifndef _STL_STRING_
 #define _STL_STRING_

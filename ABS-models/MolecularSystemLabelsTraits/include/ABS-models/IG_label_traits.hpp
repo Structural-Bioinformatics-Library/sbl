@@ -1,11 +1,18 @@
 #ifndef _ABS_MODELS_IG_LABEL_TRAITS_HPP_
 #define _ABS_MODELS_IG_LABEL_TRAITS_HPP_
 
-//! \file IG_label_traits.hpp
-//!
-//! \brief Model of SystemLabelTraits for immunoglobulin (IG) hierarchical partners' labels.
-//!
-//! \details Dependency level: 0
+/* \file IG_label_traits.hpp
+   \brief Model of MolecularSystemLabelTraits for immunoglobulin (IG) hierarchical partners' labels.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :  None\n
+*/
 
 #ifndef _STL_STRING_
 #define _STL_STRING_
