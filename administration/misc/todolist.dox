@@ -5,9 +5,13 @@
 -- Look at Spherical_kernel_3_extension User Manual
 -- Look at Triangulations_extensions User Manual
 
--- Look at Molecular_system_labels_traits User Manual
--- Look at Molecular_system_labels_forest User Manual
--- Look at Alpha_complex_of_molecular_systems User Manual
+-- Look at MolecularSystemLabelsTraits User Manual
+-- Look at ParticleTraits User Manual
+
+-- Look at Hierarchical_labels_forest User Manual
+-- Look at Alpha_complex_of_molecular_model User Manual
+-- Look at Molecular_model_1_skeleton_classifier User Manual
+-- Look at Molecular_interface_data_structures User Manual
 
 
 \section Todo Tom
