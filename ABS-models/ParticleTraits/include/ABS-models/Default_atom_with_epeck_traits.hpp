@@ -51,14 +51,12 @@
 #endif
 
 /**
-   \addPackageComponent{ParticleTraits}
-   @{
-
+   \addPackageComponent{ParticleTraits,
+   
    \struct Default_atom_with_epeck_traits
 
    \brief Traits class defining atoms traits (biophysical and geometric properties).
-   @}
-   \nosubgrouping
+   }
 */
 struct Default_atom_with_epeck_traits
 {

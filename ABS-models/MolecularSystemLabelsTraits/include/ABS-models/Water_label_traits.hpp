@@ -25,14 +25,12 @@
 #endif
 
 /**
-   \addPackageComponent{MolecularSystemLabelsTraits}
-   @{
-
+   \addPackageComponent{MolecularSystemLabelsTraits,
+   
    \struct Water_label_traits
 
    \brief Traits class defining mediators' labels for water.
-   @}
-   \nosubgrouping
+   }
 */
 struct Water_label_traits
 {

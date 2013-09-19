@@ -25,14 +25,12 @@
 #endif
 
 /**
-   \addPackageComponent{MolecularSystemLabelsTraits}
-   @{
-
+   \addPackageComponent{MolecularSystemLabelsTraits,
+   
    \struct IGAg_label_traits
 
    \brief Traits class defining  hierarchical partners' labels for immunoglobulin (IG) with an antigen (Ag).
-   @}
-   \nosubgrouping
+   }
 */
 struct IGAg_label_traits
 {

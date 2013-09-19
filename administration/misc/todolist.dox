@@ -26,8 +26,6 @@
 
 COMPILER AND TOOLS
 
--- Native compiler of MacOS is clang: I have to compile with it
-
 -- sanitizer of google -> detects memory leaks at run time. Integrated in gcc4.8, available in fedora 18.
 
 DEPENDENCIES

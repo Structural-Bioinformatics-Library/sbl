@@ -208,7 +208,10 @@ ALIASES                += newApplicationsPackage{2}="\addtogroup abs-application
 ALIASES                += startPackageUserManual{1}="\addtogroup \1-package\n @{"
 ALIASES                += endPackageUserManual{1}="\n @}"
 
-ALIASES                +=addPackageComponent{1}="\addtogroup \1-package"
+ALIASES                +=addPackageComponent{2}="\addtogroup \1-package \n @{ \n \2 \n @} \n \nosubgrouping"
+
+ALIASES                +=addPackageInternalComponent{2}="\internal \addtogroup \1-package \n @{ \n \2 \n @} \n \nosubgrouping"
+
 
 ALIASES                += startExample="<div class=\"example\">"
 ALIASES                += endExample="</div>"
@@ -566,7 +569,7 @@ GENERATE_DEPRECATEDLIST= YES
 # The ENABLED_SECTIONS tag can be used to enable conditional
 # documentation sections, marked by \if sectionname ... \endif.
 
-ENABLED_SECTIONS       =
+ENABLED_SECTIONS       = 
 
 # The MAX_INITIALIZER_LINES tag determines the maximum number of lines
 # the initial value of a variable or macro consists of for it to appear in
@@ -718,7 +721,7 @@ RECURSIVE              = YES
 # Note that relative paths are relative to the directory from which doxygen is
 # run.
 
-EXCLUDE                =
+EXCLUDE                = "../include/ESBTL"
 
 # The EXCLUDE_SYMLINKS tag can be used to select whether or not files or
 # directories that are symbolic links (a Unix file system feature) are excluded
@@ -1666,14 +1669,14 @@ DOT_FONTPATH           =
 # indirect inheritance relations. Setting this tag to YES will force the
 # CLASS_DIAGRAMS tag to NO.
 
-CLASS_GRAPH            = YES
+CLASS_GRAPH            = NO
 
 # If the COLLABORATION_GRAPH and HAVE_DOT tags are set to YES then doxygen
 # will generate a graph for each documented class showing the direct and
 # indirect implementation dependencies (inheritance, containment, and
 # class references variables) of the class with other documented classes.
 
-COLLABORATION_GRAPH    = YES
+COLLABORATION_GRAPH    = NO
 
 # If the GROUP_GRAPHS and HAVE_DOT tags are set to YES then doxygen
 # will generate a graph for groups, showing the direct groups dependencies

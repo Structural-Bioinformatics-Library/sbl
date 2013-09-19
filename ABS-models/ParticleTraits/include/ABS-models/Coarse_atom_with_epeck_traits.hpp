@@ -51,14 +51,12 @@
 #endif
 
 /**
-   \addPackageComponent{ParticleTraits}
-   @{
-
+   \addPackageComponent{ParticleTraits,
+   
    \struct Coarse_atom_with_epeck_traits
 
    \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
-   @}
-   \nosubgrouping
+   }
 */
 struct Coarse_atom_with_epeck_traits
 {
