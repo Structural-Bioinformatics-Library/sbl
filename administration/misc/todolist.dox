@@ -16,29 +16,23 @@
 
 \section Todo Tom
 
-COMPILER AND TOOLS
-
--- Native compiler of MacOS is clang: I have to compile with it
-
--- Intel compiler icc is strict too, but not free -> we skip for now.
-
--- Replace _ at the beginning of template parameters by P_ (forbidden by some compilers)
-
--- sanitizer of google -> detects memory leaks at run time. Integrated in gcc4.8, available in fedora 18.
-
--- meld: nice tool to compare directory and apply diffs
-
-
--- I have to incorporate the serialization to Triangulation_extensions and Alpha_complex_of_molecular_systems User Manuals
+-- find a way to remove the relative paths from the CMakeLists.txt
 
    PDB nomenclature
 
 -- we need to have a glossary to define terms, and position them wrt
    PDB nomenclature
 
-DEPENDENCIES
 
--- Integrate ESBTL to third_party_libraries directory, and use the findPackage command of cmake
+COMPILER AND TOOLS
+
+-- Native compiler of MacOS is clang: I have to compile with it
+
+-- Replace _ at the beginning of template parameters by P_ (forbidden by some compilers)
+
+-- sanitizer of google -> detects memory leaks at run time. Integrated in gcc4.8, available in fedora 18.
+
+DEPENDENCIES
 
 -- Integrate PALSE to  third_party_libraries directory
 
@@ -112,6 +106,13 @@ TIMELINE
 --  first release with Intervor and volurme
 -- second with vorpatch-compatch and greedy
 -- third with voratom
+
+\section TODO DONE
+
+
+-- meld: nice tool to compare directory and apply diffs
+
+-- Intel compiler icc is strict too, but not free -> we skip for now.
 
 
 \section General - Misc
