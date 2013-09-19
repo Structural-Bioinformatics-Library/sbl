@@ -16,6 +16,11 @@ endif()
 
 if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/doc) 
   install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/doc DESTINATION .)
+  if(INTERNAL_RELEASE)
+    file(APPEND ./doc/Doxyfile "INTERNAL_DOCS = YES")
+  else()
+    file(APPEND ./doc/Doxyfile "INTERNAL_DOCS = NO")
+  endif()
 endif()
 
 #--------------------------------------------------------------------#

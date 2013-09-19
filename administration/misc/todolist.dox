@@ -28,8 +28,6 @@ COMPILER AND TOOLS
 
 -- Native compiler of MacOS is clang: I have to compile with it
 
--- Replace _ at the beginning of template parameters by P_ (forbidden by some compilers)
-
 -- sanitizer of google -> detects memory leaks at run time. Integrated in gcc4.8, available in fedora 18.
 
 DEPENDENCIES
@@ -113,6 +111,8 @@ TIMELINE
 -- meld: nice tool to compare directory and apply diffs
 
 -- Intel compiler icc is strict too, but not free -> we skip for now.
+
+-- Replace _ at the beginning of template parameters by P_ (forbidden by some compilers)
 
 
 \section General - Misc
