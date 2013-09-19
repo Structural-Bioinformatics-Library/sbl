@@ -90,7 +90,23 @@ foreach(dir ${ABS_APPLICATIONS_CONFIGURED_PACKAGES})
 endforeach()
 
 #--------------------------------------------------------------------#
-#                            Installing CMakeLists             #
+#                            Installing Third party libraries        #
+#--------------------------------------------------------------------#
+
+#get last version of ESBTL
+file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
+
+install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION .)
+
+#get last version of ESBTL
+file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
+
+install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
+
+
+
+#--------------------------------------------------------------------#
+#                            Installing CMakeLists                   #
 #--------------------------------------------------------------------#
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Installation/CMakeLists.txt DESTINATION .)

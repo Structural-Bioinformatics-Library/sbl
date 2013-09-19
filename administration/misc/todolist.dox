@@ -16,12 +16,103 @@
 
 \section Todo Tom
 
+COMPILER AND TOOLS
+
+-- Native compiler of MacOS is clang: I have to compile with it
+
+-- Intel compiler icc is strict too, but not free -> we skip for now.
+
+-- Replace _ at the beginning of template parameters by P_ (forbidden by some compilers)
+
+-- sanitizer of google -> detects memory leaks at run time. Integrated in gcc4.8, available in fedora 18.
+
+-- meld: nice tool to compare directory and apply diffs
+
+
 -- I have to incorporate the serialization to Triangulation_extensions and Alpha_complex_of_molecular_systems User Manuals
 
    PDB nomenclature
 
 -- we need to have a glossary to define terms, and position them wrt
    PDB nomenclature
+
+DEPENDENCIES
+
+-- Integrate ESBTL to third_party_libraries directory, and use the findPackage command of cmake
+
+-- Integrate PALSE to  third_party_libraries directory
+
+
+COMPILATION
+
+-- cmake allows compiling in static: some tag BUILD_STATICS=ON (???)
+   be positioned, so as to use the static version of CGAL
+
+INSTALLATION
+
+-- reference the page "Install CGAL for Windows" from cgal.org
+
+DOCUMENTATION
+
+-- manage the 2 modes to compile the doc: internal, and public.
+
+-- for the public mode, only expose what will be used, and use
+   internal otherwise. this will save ensuring backward compatibility
+   upon making modifications.
+
+-- in the user manuals, assuming that the application has been built:
+   include the output of "application --help" automatically -> this
+   ensures that the doc is up to date.
+
+REMARKS ON THE CODE AND ON THE PACKAGES
+
+
+-- specialized iterators: check with join iterators in CGAL
+
+-- Meshing the boundary of a union of balls. should be possible with
+   Mesh_3, as follows:
+
+* compute the vertices on the boundary of the union (aka corners)
+* sample the circle arcs
+* protect the corners and the points on the circle arcs (??? for the latter)
+* relaunch the mesher
+
+-- Partial_ordered_set -> Partially_ordered_set
+
+-- serialization: change names, since serial. refers to output
+   only. also indicate what is being serialized (eg triangles, or
+   tets). change the classes to methods???
+
+-- predicate to orient a circle arc: 
+* only if tets not present
+* once documented, pass it to Sebastien for Spherical_kernel_3
+
+-- boundary of the union of balls:  specify the NT for input and output. does with work for Gmp?
+
+-- MA of the union: same rmk as for the boundary
+
+-- MA of the union: mention M. Hemmer / ask him? NB: he as an Inria
+   employee by then
+
+-- Vorlume
+
+*  biogeom_a / Vorlume-add_cavity_volume : to be debugged
+
+-- Greedy / geom selection:
+
+* cpp_code / Geom_select/ mini_greedy: generic greedy selection by
+  Sebastien. anything to be fished out?
+
+LICENCES
+
+-- ATT: check whether Cecill is compatible with  GPL
+
+TIMELINE
+
+--  first release with Intervor and volurme
+-- second with vorpatch-compatch and greedy
+-- third with voratom
+
 
 \section General - Misc
 
