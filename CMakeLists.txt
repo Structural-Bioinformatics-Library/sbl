@@ -7,7 +7,7 @@ set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
 set(CMAKE_INSTALL_PREFIX ".")
 
 if ( COMMAND cmake_policy )
-  cmake_policy( SET CMP0003 NEW )  
+  cmake_policy( SET CMP0012 NEW )  
 endif()
 
 #--------------------------------------------------------------------#
@@ -16,6 +16,16 @@ endif()
 
 if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/doc) 
   install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/doc DESTINATION .)
+endif()
+
+if(${INTERNAL_DOCS})
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/internal/Doxyfile) 
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/internal/Doxyfile DESTINATION doc)
+  endif()
+else()
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/public/Doxyfile) 
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/public/Doxyfile DESTINATION doc)
+  endif()
 endif()
 
 #--------------------------------------------------------------------#
