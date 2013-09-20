@@ -49,6 +49,8 @@
 #define _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
 #include <boost/serialization/split_member.hpp>
 #endif
+      
+using namespace boost::serialization;
 
 /**
    \addPackageComponent{ParticleTraits,
@@ -97,8 +99,8 @@ public:
     }
 
   public:
-      
-    friend class boost::serialization::access;
+
+    friend class access;
       
     template<class Archive>
     void save(Archive& ar, const unsigned version)const

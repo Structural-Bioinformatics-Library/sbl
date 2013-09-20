@@ -83,7 +83,7 @@ class ABS_package_doc_manager:
 
         os.system("mkdir tmp_build")
         os.chdir("tmp_build")
-        os.system("cmake %s" % self.abs_software_suite)
+        os.system("cmake -DINTERNAL_DOCS=true %s" % self.abs_software_suite)
         os.system("make; make install;")
         os.chdir("doc")
 
