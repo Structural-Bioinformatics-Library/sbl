@@ -10,8 +10,6 @@ class ABS_package_doc_manager:
 
     def __init__(self, options):
         self.m_options = options
-        
-        self.package_name = options.package_name
 
         if options.browser == "f" or options.browser == "":
             self.browser = "firefox"
@@ -19,7 +17,9 @@ class ABS_package_doc_manager:
             self.browser = "google-chrome"
         else:
             self.browser = "NULL"
-            
+                   
+        self.internal_docs = options.internal_docs
+
         self.list_packages = options.list_packages
 
         self.abs_software_suite = self.getenv("ABS_SOFT_SUITE")
@@ -81,57 +81,16 @@ class ABS_package_doc_manager:
     def overall_doc(self):
         # test whether the var exists
 
-        os.system("mkdir tmp_build")
-        os.chdir("tmp_build")
-        os.system("cmake -DINTERNAL_DOCS=true %s" % self.abs_software_suite)
+        if self.internal_docs:
+            os.system("cmake -DINTERNAL_DOCS=true %s" % self.abs_software_suite)
+        else:
+            os.system("cmake -DINTERNAL_DOCS=false %s" % self.abs_software_suite)
         os.system("make; make install;")
         os.chdir("doc")
-
-#make the figures
-        if self.m_options.generate_fig:
-            find_cmd = "find . -maxdepth 2 -name fig"
-            for path in os.popen(find_cmd).readlines():
-                rem_line = re.search(r'(.*)\n', path)
-                dirList=os.listdir(rem_line.group(1))
-                for fname in dirList:
-                    m = re.search(r'(.*)\.pdf$', fname)
-                    if m:
-                        print "converting %s/%s.pdf" % (rem_line.group(1), m.group(1))
-                        os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (rem_line.group(1), m.group(1), rem_line.group(1), m.group(1)))
 
         os.system("doxygen Doxyfile > doxy.log")
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)
-
-#i################################################################################
-    def make_package_dox_files(self):
-
-        # test whether the var exists
-
-        main_doc_dir = "%s/Documentation/package-config-files" % self.abs_software_suite 
-        find_cmd = "find %s -maxdepth 2 -name %s" % (self.abs_software_suite, self.package_name)
-        for path in os.popen(find_cmd).readlines():
-            rem_line = re.search(r'(.*)\n', path)
-            package_doc_dir  =  "%s/doc" % rem_line.group(1)
-            os.system("mkdir %s/%s_test" % (package_doc_dir, self.package_name))
-            os.system("cp -r %s/%s/* %s/%s_test" % (package_doc_dir, self.package_name, package_doc_dir, self.package_name))
-            os.system("cp -r %s/* %s/%s_test" % (main_doc_dir, package_doc_dir, self.package_name))
-
-            os.chdir("%s/%s_test" % (package_doc_dir, self.package_name))
-
-            #convert figs if option allows
-            if self.m_options.generate_fig:
-                fig_dir = "%s/%s_test/fig" % (package_doc_dir, self.package_name)
-                dirList=os.listdir(fig_dir)
-                for fname in dirList:
-                    m = re.search(r'(.*)\.pdf$', fname)
-                    if m:
-                        os.system("convert -antialias %s/%s.pdf  %s/%s.jpg" % (fig_dir, m.group(1), fig_dir, m.group(1)))
-
-
-            os.system("doxygen > doxy.log")
-            if not (self.browser in "NULL"):
-                os.system("%s html/index.html" % self.browser)
 
 #i################################################################################
                 
@@ -139,10 +98,8 @@ class ABS_package_doc_manager:
 
         if self.list_packages:
             self.list_all_packages()
-        elif self.m_options.package_name in "all":
-            self.overall_doc()
         else:
-            self.make_package_dox_files()
+            self.overall_doc()
 
 
 
@@ -151,10 +108,7 @@ class ABS_package_doc_manager:
 
 parser = OptionParser()
 
-parser.add_option("-f", action="store_true", dest="generate_fig", default=False, help="Generate the jpg pictures from the pdf\
---- for the package specified with -p if any; if not, for all packages")
-
-parser.add_option("-p", dest="package_name", type="string", default="all", help="Name of the package (default are all)")
+parser.add_option("-i", action="store_true", dest="internal_docs", default=False, help="Make the internal version of the documentation")
 parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
 parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages")
 

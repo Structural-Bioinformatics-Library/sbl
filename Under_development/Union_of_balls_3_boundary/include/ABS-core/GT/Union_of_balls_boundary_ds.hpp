@@ -125,7 +125,7 @@ namespace GT{
       unsigned get_index(void)const;
 
       //! @}
-      //! \Queries
+      //! \name Queries
       //! @{
 
     public:
