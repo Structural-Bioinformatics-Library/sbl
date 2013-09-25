@@ -17,6 +17,8 @@ class ABS_package_doc_manager:
             self.browser = "google-chrome"
         else:
             self.browser = "NULL"
+
+        self.output_directory = options.directory_output
                    
         self.internal_docs = options.internal_docs
 
@@ -33,7 +35,12 @@ class ABS_package_doc_manager:
 
 #i################################################################################
     def overall_doc(self):
-        # test whether the var exists
+
+        if not os.path.isdir(self.output_directory):
+            print "Creating directory %s ..." % self.output_directory
+            os.system("mkdir %s" % self.output_directory)
+            
+        os.chdir("%s" % self.output_directory)
 
         if self.internal_docs:
             os.system("cmake -DINTERNAL_DOCS=true %s" % self.abs_software_suite)
@@ -59,6 +66,7 @@ class ABS_package_doc_manager:
 
 parser = OptionParser()
 
+parser.add_option("-d", dest="directory_output", default=".", help="Output directory containing the built documentation")
 parser.add_option("-i", action="store_true", dest="internal_docs", default=False, help="Make the internal version of the documentation")
 parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
 

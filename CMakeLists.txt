@@ -106,11 +106,6 @@ endforeach()
 #get last version of ESBTL
 file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
 
-install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION .)
-
-#get last version of ESBTL
-file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
-
 install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
 
 
@@ -118,6 +113,8 @@ install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
 #--------------------------------------------------------------------#
 #                            Installing CMakeLists                   #
 #--------------------------------------------------------------------#
+
+install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION .)
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Installation/CMakeLists.txt DESTINATION .)
 
