@@ -16,9 +16,22 @@ class ABS_package_creator:
         if options.package_name:
             self.package_name = options.package_name
         else:
-            sys.exit("You should provide a name for the package to be created !")
+            self.package_name = False
 
-        self.package_type = options.package_type
+        if options.package_type:
+            self.package_type = options.package_type
+        else:
+            self.package_type = False
+
+        if options.package_rename:
+            self.package_rename = options.package_rename
+        else:
+            self.package_rename = False
+
+        if options.list_packages:
+            self.list_packages = options.list_packages
+        else:
+            self.list_packages = False
 
         self.abs_software_suite = self.getenv("ABS_SOFT_SUITE")
         if self.abs_software_suite in "NULL":
@@ -31,6 +44,50 @@ class ABS_package_creator:
             sys.exit("%s is not defined !" % name)
         else:
             return os.environ.get(name)
+
+#i################################################################################
+    def list_part_packages(self, part_name):
+
+        find_cmd = "find %s/%s -mindepth 1 -maxdepth 1" % (self.abs_software_suite, part_name)
+        for path in os.popen(find_cmd).readlines():
+            rem_package_name = re.search(r'ABS-.+/(.+)', path)
+            print rem_package_name.group(1)
+
+
+
+#i################################################################################
+    def list_core_packages(self):
+
+        print "\n###################"
+        print "#ABS-core packages#"
+        print "###################\n"
+        self.list_part_packages("ABS-core")
+
+
+#i################################################################################
+    def list_models_packages(self):
+
+        print "\n#####################"
+        print "#ABS-models packages#"
+        print "#####################\n"
+        self.list_part_packages("ABS-models")
+
+
+#i################################################################################
+    def list_applications_packages(self):
+
+        print "\n###########################"
+        print "#ABS-applications packages#"
+        print "###########################\n"
+        self.list_part_packages("ABS-applications")
+
+
+#i################################################################################
+    def list_all_packages(self):
+
+        self.list_core_packages()
+        self.list_models_packages()
+        self.list_applications_packages()
 
 #i################################################################################
 
@@ -46,6 +103,64 @@ class ABS_package_creator:
             sys.exit("Error: %s is not a package type !" % package_type)
 
         return "%s/%s/%s" % (self.abs_software_suite, type_dir, package_name)
+
+
+#i################################################################################
+    def rename_core_package(self):
+
+        package_dir = self.get_package_directory(self.package_name, self.package_type)
+        new_package_dir = self.get_package_directory(self.package_rename, self.package_type)
+        os.system("mv %s %s\n" % (package_dir, new_package_dir))
+
+        doc_dir = "%s/doc/%s" % (new_package_dir, self.package_name)
+        new_doc_dir = "%s/doc/%s" % (new_package_dir, self.package_rename)
+        os.system("mv %s %s\n" % (doc_dir, new_doc_dir))
+
+        examples_dir = "%s/examples/%s" % (new_package_dir, self.package_name)
+        new_examples_dir = "%s/examples/%s" % (new_package_dir, self.package_rename)
+        os.system("mv %s %s\n" % (examples_dir, new_examples_dir))
+
+        tests_dir = "%s/tests/%s" % (new_package_dir, self.package_name)
+        new_tests_dir = "%s/tests/%s" % (new_package_dir, self.package_rename)
+        os.system("mv %s %s\n" % (tests_dir, new_tests_dir))
+
+
+
+#i################################################################################
+    def rename_models_package(self):
+
+        package_dir = self.get_package_directory(self.package_name, self.package_type)
+        new_package_dir = self.get_package_directory(self.package_rename, self.package_type)
+        os.system("mv %s %s\n" % (package_dir, new_package_dir))
+
+        doc_dir = "%s/doc/%s" % (new_package_dir, self.package_name)
+        new_doc_dir = "%s/doc/%s" % (new_package_dir, self.package_rename)
+        os.system("mv %s %s\n" % (doc_dir, new_doc_dir))
+
+
+        
+
+#i################################################################################
+    def rename_applications_package(self):
+
+        package_dir = self.get_package_directory(self.package_name, self.package_type)
+        new_package_dir = self.get_package_directory(self.package_rename, self.package_type)
+        os.system("mv %s %s\n" % (package_dir, new_package_dir))
+
+        doc_dir = "%s/doc/%s" % (new_package_dir, self.package_name)
+        new_doc_dir = "%s/doc/%s" % (new_package_dir, self.package_rename)
+        os.system("mv %s %s\n" % (doc_dir, new_doc_dir))
+
+
+#i################################################################################
+    def rename_package(self):
+
+        if "core" in self.package_type:
+            self.rename_core_package()
+        elif "models" in self.package_type:
+            self.rename_models_package()
+        elif "applications" in self.package_type:
+            self.rename_applications_package()
 
 #i################################################################################
 
@@ -192,7 +307,12 @@ class ABS_package_creator:
 
     def run(self):
 
-        self.create_new_package()
+        if self.list_packages:
+            self.list_all_packages()
+        elif self.package_rename:
+            self.rename_package()
+        else:
+            self.create_new_package()
 
 #i################################################################################
 
@@ -205,10 +325,14 @@ parser = OptionParser()
 parser.add_option("-p", dest="package_name", type="string", help="Name of the new package")
 parser.add_option("-t", dest="package_type", type="string",  help="Type of the new package (ABS-core::CADS, ABS-core::GT, ABS-core::CSB, ABS-models, ABS-applications)")
 
+parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages")
+
+parser.add_option("-r", dest="package_rename", type="string", help="Rename an existing package")
+
 (options, args) = parser.parse_args()
 
-if options.package_type and options.package_name:
+if (options.package_type and options.package_name) or options.list_packages:
     manager = ABS_package_creator(options)
     manager.run()
 else:
-    sys.exit("You should provide a type of package and a name !")
+    sys.exit("You should provide one of the options (package creation, renaming or listing) !")
