@@ -27,7 +27,7 @@ class ABS_package_doc_manager:
         if self.abs_software_suite in "NULL":
             self.abs_software_suite = self.getenv("ABS_SOFT_SUITE")
         elif self.abs_software_suite in "andrea":
-            self.abs_software_suite = self.getenv("ABS_SOFT_SUITE_ANDREA")
+            self.abs_software_suite = "%s/projects/proj-research/andrea-thesis/trunk/abs-soft-suite" % self.getenv("HOME")
 
         if self.abs_software_suite in "NULL":
             sys.exit("environment variable is not defined !")
