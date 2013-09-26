@@ -71,10 +71,6 @@ REMARKS ON THE CODE AND ON THE PACKAGES
 * protect the corners and the points on the circle arcs (??? for the latter)
 * relaunch the mesher
 
--- serialization: change names, since serial. refers to output
-   only. also indicate what is being serialized (eg triangles, or
-   tets). change the classes to methods???
-
 -- predicate to orient a circle arc: 
 * only if tets not present
 * once documented, pass it to Sebastien for Spherical_kernel_3
@@ -115,6 +111,10 @@ TIMELINE
 -- Replace _ at the beginning of template parameters by P_ (forbidden by some compilers)
 
 -- Partial_ordered_set -> Partially_ordered_set
+
+-- serialization: change names, since serial. refers to output
+   only. also indicate what is being serialized (eg triangles, or
+   tets). change the classes to methods???
 
 
 \section General - Misc
