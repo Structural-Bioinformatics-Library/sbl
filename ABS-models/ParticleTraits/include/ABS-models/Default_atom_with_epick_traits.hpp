@@ -50,7 +50,9 @@
 #include <boost/serialization/split_member.hpp>
 #endif
 
+//! \cond
 using namespace boost::serialization;
+//! \endcond
 
 /**
    \addPackageComponent{ParticleTraits,
