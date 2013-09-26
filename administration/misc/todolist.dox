@@ -2,6 +2,10 @@
 
 \section Todo Frederic
 
+-- Look at Union_find User Manual
+-- Look at Directed_acyclic_graph User Manual
+-- Look at Specialized_iterators User Manual
+
 -- Look at Spherical_kernel_3_extension User Manual
 -- Look at Triangulations_extensions User Manual
 
@@ -67,8 +71,6 @@ REMARKS ON THE CODE AND ON THE PACKAGES
 * protect the corners and the points on the circle arcs (??? for the latter)
 * relaunch the mesher
 
--- Partial_ordered_set -> Partially_ordered_set
-
 -- serialization: change names, since serial. refers to output
    only. also indicate what is being serialized (eg triangles, or
    tets). change the classes to methods???
@@ -111,6 +113,8 @@ TIMELINE
 -- Intel compiler icc is strict too, but not free -> we skip for now.
 
 -- Replace _ at the beginning of template parameters by P_ (forbidden by some compilers)
+
+-- Partial_ordered_set -> Partially_ordered_set
 
 
 \section General - Misc
