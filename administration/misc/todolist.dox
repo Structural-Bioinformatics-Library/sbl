@@ -117,6 +117,17 @@ TIMELINE
 
 \todo put the general todo here
 
+\todo @{ let M be the collection of balls of the molecule, and let P
+be the probe:
+
+the volume of the portion of the probe outside the molecule is given
+by outsideVolume = Volume (M union P) - Volume (M).
+
+the volume of the probe covered by atoms is given by coveredVol =
+Volume (P ) - outsideVolume.
+
+the index is outsideVolume / coveredVolume.@}
+
 \todo Using the CGAL mesher:
 * nice picture of a meshed molecule for sebastien
 * do we use the mesher as recommended to protect circle arcs etc?
