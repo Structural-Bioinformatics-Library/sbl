@@ -116,6 +116,9 @@ TIMELINE
    only. also indicate what is being serialized (eg triangles, or
    tets). change the classes to methods???
 
+ARCHITECTURE
+
+-- Add some stuff on how I organized  Jenkins
 
 \section General - Misc
 

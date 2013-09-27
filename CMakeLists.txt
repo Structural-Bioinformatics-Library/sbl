@@ -108,6 +108,11 @@ file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_li
 
 install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
 
+#get last version of PALSE
+file(GLOB PALSE_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/PALSE/*")
+
+install(DIRECTORY ${PALSE_VERSIONS_DIRECTORIES}/src DESTINATION scripts/python)
+
 
 
 #--------------------------------------------------------------------#
