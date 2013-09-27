@@ -30,21 +30,14 @@
 
 COMPILER AND TOOLS
 
--- sanitizer of google -> detects memory leaks at run time. Integrated in gcc4.8, available in fedora 18.
-
-DEPENDENCIES
-
--- Integrate PALSE to  third_party_libraries directory
+-- sanitizer of google -> detects memory leaks at run time. Integrated
+   in gcc4.8, available in fedora 18.
 
 
 COMPILATION
 
 -- cmake allows compiling in static: some tag BUILD_STATICS=ON (???)
    be positioned, so as to use the static version of CGAL
-
-INSTALLATION
-
--- reference the page "Install CGAL for Windows" from cgal.org
 
 DOCUMENTATION
 
@@ -59,9 +52,6 @@ DOCUMENTATION
    ensures that the doc is up to date.
 
 REMARKS ON THE CODE AND ON THE PACKAGES
-
-
--- specialized iterators: check with join iterators in CGAL
 
 -- Meshing the boundary of a union of balls. should be possible with
    Mesh_3, as follows:
@@ -101,8 +91,22 @@ TIMELINE
 -- second with vorpatch-compatch and greedy
 -- third with voratom
 
+ARCHITECTURE
+
+-- Add some stuff on how I organized  Jenkins
+
 \section TODO DONE
 
+-- reference the page "Install CGAL for Windows" from cgal.org
+
+-- specialized iterators: check with join iterators in CGAL
+
+TD: checked: join iterators allow to associate a creator function
+object to an iterator, exactly like boost::transform_iterator
+
+-- Integrate PALSE to  third_party_libraries directory
+
+-- Integrate ESBTL to  third_party_libraries directory
 
 -- meld: nice tool to compare directory and apply diffs
 
@@ -115,10 +119,6 @@ TIMELINE
 -- serialization: change names, since serial. refers to output
    only. also indicate what is being serialized (eg triangles, or
    tets). change the classes to methods???
-
-ARCHITECTURE
-
--- Add some stuff on how I organized  Jenkins
 
 \section General - Misc
 

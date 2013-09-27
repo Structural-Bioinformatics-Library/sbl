@@ -29,6 +29,25 @@ at the \ref citelist "Bibliography" page.
 
 \section home-getting-started Getting started
 
+\subsection home-getting-started-third-party Third Party Libraries
+
+A number of libraries are automatically given with the ABS software suite.
+
+\subsubsection home-getting-started-prerequisites-ESBTL ESBTL
+
+ ESBTL for Easy Structural Biology Template Library is used for
+ representing molecular complexes in our algorithms. You can visit the
+ <a href="http://esbtl.sourceforge.net">ESBTL home page</a> for more
+ details. 
+
+\subsubsection home-getting-started-prerequisites-PALSE PALSE
+
+Consider a computing pipeline consisting of raw data generation, raw
+data parsing, and data analysis, i.e graphical and statistical
+analysis. PALSE addresses these last two steps by leveraging the
+hierarchical structure of XML documents.
+
+
 \subsection home-getting-started-prerequisites Prerequisites
 
  A number of generic packages have external dependencies, such that
@@ -58,15 +77,6 @@ at the \ref citelist "Bibliography" page.
  application packages. If CGAL is installed in a classical path, you
  have no environment variable to set. In the other cases, you have to
  set the CGAL_DIR environment variable to the root directory of CGAL.
-
-\subsubsection home-getting-started-prerequisites-ESBTL ESBTL
-
- ESBTL for Easy Structural Biology Template Library is used for
- representing molecular complexes in our algorithms. You can visit the
- <a href="http://esbtl.sourceforge.net">ESBTL home page</a> for more
- details. If ESBTL is installed in a classical path, you have no
- environment variable to set. In the other cases, you have to set the
- ESBTL_INC_DIR environment variable to the include directory of ESBTL.
 
 \subsection home-getting-started-installation Installation
 
@@ -144,7 +154,15 @@ of the compiled applications.
 
 \subsubsection home-getting-started-installation-windows Windows systems
 
-\todo See how to do with windows (use of installer).
+For the external dependencies, we refer to their own documentation:
+
+\li <a href="http://www.boost.org/doc/libs/1_35_0/more/getting_started/windows.html"> Boost installation</a>
+
+\li <a href="http://www.cgal.org/windows_installation.html"> CGAL installation</a>
+
+An installer is provided for compiling and installing the ABS Software
+Suite on Windows...
+\todo explain how for Windows
 
 \subsection home-getting-started-how-to-use How to use
 
