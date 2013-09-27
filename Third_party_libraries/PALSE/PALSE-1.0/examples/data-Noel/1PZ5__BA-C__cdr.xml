@@ -1,0 +1,267 @@
+<?xml version="1.0" encoding="utf-8"?>
+
+<Document>
+<Name>1PZ5__BA-C_</Name>
+<Type>CDR Analysis</Type>
+
+<Exposed_Atoms>
+	<Partner_Level>
+		<NB_Interface_Atoms>103</NB_Interface_Atoms>
+		<NB_Non_Interface_Atoms>1841</NB_Non_Interface_Atoms>
+		<NB_Interfacial_Water_Molecules>24</NB_Interfacial_Water_Molecules>
+	</Partner_Level>
+	<Chain_Level>
+		<Heavy_Chain>
+			<NB_Interface_Atoms>62</NB_Interface_Atoms>
+			<NB_Non_Interface_Atoms>905</NB_Non_Interface_Atoms>
+		</Heavy_Chain>
+		<Light_Chain>
+			<NB_Interface_Atoms>41</NB_Interface_Atoms>
+			<NB_Non_Interface_Atoms>936</NB_Non_Interface_Atoms>
+		</Light_Chain>
+	</Chain_Level>
+	<CDR_Level>
+		<CDR1>
+			<NB_Interface_Atoms>14</NB_Interface_Atoms>
+			<NB_Non_Interface_Atoms>31</NB_Non_Interface_Atoms>
+		</CDR1>
+		<CDR2>
+			<NB_Interface_Atoms>9</NB_Interface_Atoms>
+			<NB_Non_Interface_Atoms>43</NB_Non_Interface_Atoms>
+		</CDR2>
+		<CDR3>
+			<NB_Interface_Atoms>23</NB_Interface_Atoms>
+			<NB_Non_Interface_Atoms>14</NB_Non_Interface_Atoms>
+		</CDR3>
+		<CDR4>
+			<NB_Interface_Atoms>18</NB_Interface_Atoms>
+			<NB_Non_Interface_Atoms>40</NB_Non_Interface_Atoms>
+		</CDR4>
+		<CDR5>
+			<NB_Interface_Atoms>3</NB_Interface_Atoms>
+			<NB_Non_Interface_Atoms>12</NB_Non_Interface_Atoms>
+		</CDR5>
+		<CDR6>
+			<NB_Interface_Atoms>19</NB_Interface_Atoms>
+			<NB_Non_Interface_Atoms>14</NB_Non_Interface_Atoms>
+		</CDR6>
+		<NCDR>
+			<NB_Interface_Atoms>17</NB_Interface_Atoms>
+			<NB_Non_Interface_Atoms>1687</NB_Non_Interface_Atoms>
+		</NCDR>
+	</CDR_Level>
+</Exposed_Atoms>
+
+<Exposed_Residues>
+	<Partner_Level>
+		<NB_Interface_Residues>32</NB_Interface_Residues>
+		<NB_Non_Interface_Residues>363</NB_Non_Interface_Residues>
+	</Partner_Level>
+	<Chain_Level>
+		<Heavy_Chain>
+			<NB_Interface_Residues>20</NB_Interface_Residues>
+			<NB_Non_Interface_Residues>179</NB_Non_Interface_Residues>
+		</Heavy_Chain>
+		<Light_Chain>
+			<NB_Interface_Residues>12</NB_Interface_Residues>
+			<NB_Non_Interface_Residues>184</NB_Non_Interface_Residues>
+		</Light_Chain>
+	</Chain_Level>
+	<CDR_Level>
+		<CDR1>
+			<NB_Interface_Residues>3</NB_Interface_Residues>
+			<NB_Non_Interface_Residues>5</NB_Non_Interface_Residues>
+			<NB_Residues>8</NB_Residues>
+			<Largest_Gap_Size>0</Largest_Gap_Size>
+			<IR_Sequence>0000XXXX0111</IR_Sequence>
+		</CDR1>
+		<CDR2>
+			<NB_Interface_Residues>4</NB_Interface_Residues>
+			<NB_Non_Interface_Residues>6</NB_Non_Interface_Residues>
+			<NB_Residues>10</NB_Residues>
+			<Largest_Gap_Size>2</Largest_Gap_Size>
+			<IR_Sequence>0110010010</IR_Sequence>
+		</CDR2>
+		<CDR3>
+			<NB_Interface_Residues>7</NB_Interface_Residues>
+			<NB_Non_Interface_Residues>3</NB_Non_Interface_Residues>
+			<NB_Residues>11</NB_Residues>
+			<Largest_Gap_Size>0</Largest_Gap_Size>
+			<IR_Sequence>001111XX11100</IR_Sequence>
+		</CDR3>
+		<CDR4>
+			<NB_Interface_Residues>5</NB_Interface_Residues>
+			<NB_Non_Interface_Residues>6</NB_Non_Interface_Residues>
+			<NB_Residues>11</NB_Residues>
+			<Largest_Gap_Size>1</Largest_Gap_Size>
+			<IR_Sequence>000011X10101</IR_Sequence>
+		</CDR4>
+		<CDR5>
+			<NB_Interface_Residues>1</NB_Interface_Residues>
+			<NB_Non_Interface_Residues>2</NB_Non_Interface_Residues>
+			<NB_Residues>3</NB_Residues>
+			<Largest_Gap_Size>0</Largest_Gap_Size>
+			<IR_Sequence>10XXXXXXX0</IR_Sequence>
+		</CDR5>
+		<CDR6>
+			<NB_Interface_Residues>5</NB_Interface_Residues>
+			<NB_Non_Interface_Residues>3</NB_Non_Interface_Residues>
+			<NB_Residues>8</NB_Residues>
+			<Largest_Gap_Size>0</Largest_Gap_Size>
+			<IR_Sequence>0011XXXXX1110</IR_Sequence>
+		</CDR6>
+		<NCDR>
+			<NB_Interface_Residues>6</NB_Interface_Residues>
+			<NB_Non_Interface_Residues>168</NB_Non_Interface_Residues>
+			<NB_Residues>174</NB_Residues>
+		</NCDR>
+	</CDR_Level>
+</Exposed_Residues>
+
+<Face_Connected_Components>
+	<Partner_Level>
+		<NB_CC>2</NB_CC>
+		<CC_Description>
+			<CC_ID>1</CC_ID>
+			<SO_Range>[ 1, 5 ]</SO_Range>
+			<Atom_List>[ 229 230 231 236 241 242 243 244 255 256 257 270 271 272 273 274 275 276 421 431 432 433 740 741 742 743 746 747 750 752 753 754 755 757 759 761 762 766 767 773 774 1881 1887 1892 1894 1898 1903 1904 1905 1906 1907 1908 1909 1910 1911 1927 2033 2034 2035 2054 2055 2056 2071 2073 2074 2075 2082 2104 2105 2106 2131 2140 2143 2144 2146 2147 2148 2149 2152 2195 2467 2468 2469 2470 2472 2473 2474 2475 2476 2477 2478 2480 2481 2484 2487 2488 2489 2490 2491 2492 2495 2500 2502 ]</Atom_List>
+		</CC_Description>
+		<CC_Description>
+			<CC_ID>2</CC_ID>
+			<SO_Range>[ 1, 1 ]</SO_Range>
+			<Atom_List>[ 743 2495 2500 2502 ]</Atom_List>
+		</CC_Description>
+	</Partner_Level>
+	<Chain_Level>
+		<Heavy_Chain>
+			<NB_CC>3</NB_CC>
+			<CC_Description>
+				<CC_ID>1</CC_ID>
+				<SO_Range>[ 1, 1 ]</SO_Range>
+				<Atom_List>[ 2495 2500 ]</Atom_List>
+			</CC_Description>
+			<CC_Description>
+				<CC_ID>2</CC_ID>
+				<SO_Range>[ 1, 1 ]</SO_Range>
+				<Atom_List>[ 2502 ]</Atom_List>
+			</CC_Description>
+			<CC_Description>
+				<CC_ID>3</CC_ID>
+				<SO_Range>[ 1, 5 ]</SO_Range>
+				<Atom_List>[ 1881 1887 1892 1894 1898 1903 1904 1905 1906 1907 1908 1909 1910 1911 1927 2033 2034 2035 2054 2055 2056 2071 2073 2074 2075 2082 2104 2105 2106 2131 2140 2143 2144 2146 2147 2148 2149 2152 2195 2467 2468 2469 2470 2472 2473 2474 2475 2476 2477 2478 2480 2481 2484 2487 2488 2489 2490 2491 2492 2495 2500 2502 ]</Atom_List>
+			</CC_Description>
+		</Heavy_Chain>
+		<Light_Chain>
+			<NB_CC>2</NB_CC>
+			<CC_Description>
+				<CC_ID>1</CC_ID>
+				<SO_Range>[ 1, 4 ]</SO_Range>
+				<Atom_List>[ 229 230 231 236 241 242 243 244 255 256 257 270 271 272 273 274 275 276 421 431 432 433 740 741 742 743 746 747 750 752 753 754 755 757 759 761 762 766 767 773 774 ]</Atom_List>
+			</CC_Description>
+			<CC_Description>
+				<CC_ID>2</CC_ID>
+				<SO_Range>[ 1, 1 ]</SO_Range>
+				<Atom_List>[ 743 ]</Atom_List>
+			</CC_Description>
+		</Light_Chain>
+	</Chain_Level>
+	<CDR_Level>
+		<CDR1>
+			<NB_CC>2</NB_CC>
+			<CC_Description>
+				<CC_ID>1</CC_ID>
+				<SO_Range>[ 1, 4 ]</SO_Range>
+				<Atom_List>[ 1881 1887 1892 1894 1898 1903 1904 1905 1906 1907 1908 1909 1910 1911 ]</Atom_List>
+			</CC_Description>
+			<CC_Description>
+				<CC_ID>2</CC_ID>
+				<SO_Range>[ 1, 1 ]</SO_Range>
+				<Atom_List>[ 1894 ]</Atom_List>
+			</CC_Description>
+		</CDR1>
+		<CDR2>
+			<NB_CC>1</NB_CC>
+			<CC_Description>
+				<CC_ID>1</CC_ID>
+				<SO_Range>[ 1, 2 ]</SO_Range>
+				<Atom_List>[ 2071 2073 2074 2075 2082 2104 2105 2106 2131 ]</Atom_List>
+			</CC_Description>
+		</CDR2>
+		<CDR3>
+			<NB_CC>3</NB_CC>
+			<CC_Description>
+				<CC_ID>1</CC_ID>
+				<SO_Range>[ 1, 1 ]</SO_Range>
+				<Atom_List>[ 2495 2500 ]</Atom_List>
+			</CC_Description>
+			<CC_Description>
+				<CC_ID>2</CC_ID>
+				<SO_Range>[ 1, 5 ]</SO_Range>
+				<Atom_List>[ 2467 2468 2469 2470 2472 2473 2474 2475 2476 2477 2478 2480 2481 2484 2487 2488 2489 2490 2491 2492 2495 2500 2502 ]</Atom_List>
+			</CC_Description>
+			<CC_Description>
+				<CC_ID>3</CC_ID>
+				<SO_Range>[ 1, 1 ]</SO_Range>
+				<Atom_List>[ 2502 ]</Atom_List>
+			</CC_Description>
+		</CDR3>
+		<CDR4>
+			<NB_CC>1</NB_CC>
+			<CC_Description>
+				<CC_ID>1</CC_ID>
+				<SO_Range>[ 1, 4 ]</SO_Range>
+				<Atom_List>[ 229 230 231 236 241 242 243 244 255 256 257 270 271 272 273 274 275 276 ]</Atom_List>
+			</CC_Description>
+		</CDR4>
+		<CDR5>
+			<NB_CC>1</NB_CC>
+			<CC_Description>
+				<CC_ID>1</CC_ID>
+				<SO_Range>[ 1, 2 ]</SO_Range>
+				<Atom_List>[ 431 432 433 ]</Atom_List>
+			</CC_Description>
+		</CDR5>
+		<CDR6>
+			<NB_CC>2</NB_CC>
+			<CC_Description>
+				<CC_ID>1</CC_ID>
+				<SO_Range>[ 1, 4 ]</SO_Range>
+				<Atom_List>[ 740 741 742 743 746 747 750 752 753 754 755 757 759 761 762 766 767 773 774 ]</Atom_List>
+			</CC_Description>
+			<CC_Description>
+				<CC_ID>2</CC_ID>
+				<SO_Range>[ 1, 1 ]</SO_Range>
+				<Atom_List>[ 743 ]</Atom_List>
+			</CC_Description>
+		</CDR6>
+		<NCDR>
+			<NB_CC>2</NB_CC>
+			<CC_Description>
+				<CC_ID>1</CC_ID>
+				<SO_Range>[ 1, 1 ]</SO_Range>
+				<Atom_List>[ 421 ]</Atom_List>
+			</CC_Description>
+			<CC_Description>
+				<CC_ID>2</CC_ID>
+				<SO_Range>[ 1, 4 ]</SO_Range>
+				<Atom_List>[ 1927 2033 2034 2035 2054 2055 2056 2140 2143 2144 2146 2147 2148 2149 2152 2195 ]</Atom_List>
+			</CC_Description>
+		</NCDR>
+	</CDR_Level>
+</Face_Connected_Components>
+
+<Circle_Arc_Count>
+	<Perimeter_Like>
+		<H>61</H>
+		<L>72</L>
+		<H_union_L>95</H_union_L>
+		<H_inter_L>19</H_inter_L>
+	</Perimeter_Like>
+	<Area_Like>
+		<H>178</H>
+		<L>169</L>
+		<H_union_L>328</H_union_L>
+	</Area_Like>
+</Circle_Arc_Count>
+
+</Document>

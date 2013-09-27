@@ -1,0 +1,59 @@
+# Todo list
+# -> conversion from .csv to xml
+# -> parsing boost-serialized std::map 
+#
+
+
+# -- Q: all the functions of PALSE_xml_DB which do not use (database/filenames/input_dir)
+# could go into the the static class Python_dico_vs_XML_Etree:
+# Examples: get_leftmost_value_from_tree(), is_value_in_tree()
+# This would clarify things. ok?
+
+# --> NMD: these sub-function were originaly not supposed to be called directly.
+#  it is a strange code designed that a class-member function need to use an external class function to perform 
+
+
+
+
+# -- Q: get_leftmost_value_from_tree(): is the name consistent with get_leftmost_serialized_list_from_tree()
+# xml parser
+
+# --> NMD: yes, both functions retrieve the leftmost (i.e. first) value (for get_leftmost_value_from_tree)
+#     or boost-serialised list (for get_leftmost_serialized_list_from_tree) that is pointed by the XPath query
+
+
+# -- Q: in the function get_leftmost_value_from_tree(): do we leave or remove the condition
+#          if len(value_list)<1:  ???????
+
+# --> NMD: The idea is to force having lists having the same lenght (= number of trees) so that
+#   index in a list always reflect the tree from where the data come from (usefull for filtering)
+
+
+# Q: class PALSE_DS_manipulator: 
+# * make all the functions static ???
+# * rename as PALSE_DS_manipulator
+
+# --> NMD: ok, but in that case, maybe is should contain tree related
+# --> thngs, removing the Python_dico_vs_XML_Etree class
+
+
+
+
+
+
+
+# Q. class PALSE_statistic_handle: make all the functions static ???
+
+# --> NMD: OK
+
+
+
+
+
+
+# Q. the trick of the rooted dico is not user friendly, that is
+# dico_R = {}
+# dico_R['root'] = fname_to_nb_exposed_atoms
+
+# --> NMD: Element trees are rooted trees, so this can not be avoided.
+
