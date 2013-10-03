@@ -1,7 +1,7 @@
 #ifndef _ABS_MODELS_IGAg_LABEL_TRAITS_HPP_
 #define _ABS_MODELS_IGAg_LABEL_TRAITS_HPP_
 
-/* \file IGAg_label_traits.hpp
+/** \file IGAg_label_traits.hpp
    \brief Model of MolecularSystemLabelTraits for immunoglobulin (IG) hierarchical partners' labels with its antigen (Ag).
    \author Tom Dreyfus
    \details 

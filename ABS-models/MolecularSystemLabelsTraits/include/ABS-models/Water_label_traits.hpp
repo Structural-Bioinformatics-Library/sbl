@@ -1,7 +1,7 @@
 #ifndef _ABS_MODELS_WATER_LABEL_TRAITS_HPP_
 #define _ABS_MODELS_WATER_LABEL_TRAITS_HPP_
 
-/* \file Water_label_traits.hpp
+/** \file Water_label_traits.hpp
    \brief Model of MolecularSystemLabelTraits for the water mediator's label.
    \author Tom Dreyfus
    \details 

@@ -1,7 +1,7 @@
 #ifndef _ABS_MODELS_AB_LABEL_TRAITS_HPP_
 #define _ABS_MODELS_AB_LABEL_TRAITS_HPP_
 
-/* \file AB_label_traits.hpp
+/** \file AB_label_traits.hpp
    \brief Model of MolecularSystemLabelTraits for binary molecular complexes A and B.
    \author Tom Dreyfus
    \details 

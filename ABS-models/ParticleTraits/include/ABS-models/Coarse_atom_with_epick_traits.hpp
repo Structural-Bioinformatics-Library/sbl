@@ -1,7 +1,7 @@
 #ifndef _ABS_MODELS_COARSE_ATOM_WITH_EPICK_TRAITS_HPP_
 #define _ABS_MODELS_COARSE_ATOM_WITH_EPICK_TRAITS_HPP_
 
-/* \file Coarse_atom_with_epick_traits.hpp
+/** \file Coarse_atom_with_epick_traits.hpp
    \brief Model of ParticleTraits for defining coarse atoms.
    \author Tom Dreyfus
    \details 

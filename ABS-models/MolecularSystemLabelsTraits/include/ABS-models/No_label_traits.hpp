@@ -1,7 +1,7 @@
 #ifndef _ABS_MODELS_NO_LABEL_TRAITS_HPP_
 #define _ABS_MODELS_NO_LABEL_TRAITS_HPP_
 
-/* \file No_label_traits.hpp
+/** \file No_label_traits.hpp
    \brief Model of MolecularSystemLabelTraits for no label.
    \author Tom Dreyfus
    \details 
