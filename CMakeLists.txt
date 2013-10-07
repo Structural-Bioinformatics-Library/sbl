@@ -119,6 +119,8 @@ install(DIRECTORY ${PALSE_VERSIONS_DIRECTORIES}/src DESTINATION scripts/python)
 #                            Installing CMakeLists                   #
 #--------------------------------------------------------------------#
 
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/ABSSSConfig.cmake DESTINATION .)
+
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION .)
 
 install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Installation/CMakeLists.txt DESTINATION .)
