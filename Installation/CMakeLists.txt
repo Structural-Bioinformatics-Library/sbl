@@ -6,7 +6,17 @@ if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )  
 endif()
 
+#take the current config file
+set(CMAKE_PREFIX_PATH ${CMAKE_PREFIX_PATH} ${CMAKE_CURRENT_SOURCE_DIR})
+
+#install the headers
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include DESTINATION ${CMAKE_INSTALL_PREFIX})
+
+#install the cmake modules
+file(GLOB CONFIG_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/*")
+foreach(config_file ${CONFIG_FILES})
+  install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/${config_file} DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/ABSSS)
+endforeach()
 
 if ( WITH_EXAMPLES ) 
 

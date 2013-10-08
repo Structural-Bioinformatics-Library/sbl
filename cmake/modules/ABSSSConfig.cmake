@@ -8,7 +8,12 @@
 
 set(ABSSS_INTERNAL_ARCHITECTURE OFF)
 
-set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${ABSSS_DIR}/cmake/modules" )
-
 set(ABSSS_FOUND TRUE)
-set(ABSSS_USE_FILE "UseABSSS")
+
+if(EXISTS ${ABSSS_DIR}/UseABSSS.cmake)
+ set(ABSSS_USE_FILE "${ABSSS_DIR}/UseABSSS.cmake")
+else()
+  if(EXISTS ${ABSSS_DIR}/cmake/modules/UseABSSS.cmake)
+   set(ABSSS_USE_FILE "${ABSSS_DIR}/cmake/modules/UseABSSS.cmake")
+  endif()
+endif()

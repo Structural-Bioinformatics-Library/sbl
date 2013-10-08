@@ -29,8 +29,23 @@ if(ABSSS_INTERNAL_ARCHITECTURE)
   endif()
   endforeach()
 
+  # Third party libraries to be used
+  file(GLOB ESBTL_PACKAGE RELATIVE "${ABSSS_DIR}/Third_party_libraries/ESBTL" "${ABSSS_DIR}/Third_party_libraries/ESBTL/*")
+  foreach(dir ${ESBTL_PACKAGE})
+  if (EXISTS ${ABSSS_DIR}/Third_party_libraries/ESBTL/${dir}/include) 
+    include_directories(${ABSSS_DIR}/Third_party_libraries/ESBTL/${dir}/include)
+  endif()
+  endforeach()
 
-#if not, we just add the main include
+#if not, two cases: ABSSS is installed or not
 else()
-  include(${ABSSS_DIR}/include)
+  if(EXISTS ${ABSSS_DIR}/cmake/modules/UseABSSS.cmake)
+    include_directories(${ABSSS_DIR}/include)
+  else()
+   if(EXISTS $ENV{ABSSS_DIR})
+    include_directories($ENV{ABSSS_DIR}/include)
+   endif()
+  endif()
 endif()
+
+message("${ABSSS_DIR}")
