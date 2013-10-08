@@ -33,7 +33,7 @@ DOCUMENTATION
    include the output of "application --help" automatically -> this
    ensures that the doc is up to date.
 
--- todo: document the creation of packages and the use of find_package (UseABSSS, FindABSSS and ABSSSConfig)
+-- document the creation of packages and the use of find_package (UseABSSS, FindABSSS and ABSSSConfig)
 
 COMPILER AND TOOLS
 
