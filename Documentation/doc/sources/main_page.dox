@@ -129,18 +129,17 @@ WITH_APPLICATIONS:
 > make install
 \endverbatim
 
-Note that the make install command will affect only the applications
-by installing the corresponding binaries on /usr/bin (or
-/your/own/prefix/bin if you set your own installation prefix): the
-examples and the tests are only compiled locally, but not
-installed. Then you can run all the tests with the command:
+Note that the make install command will install the applications in
+the /usr/bin directory (or /your/own/prefix/bin directory), while the
+examples an tests will not be installed. Then you can run all the
+tests with the command:
 
 \verbatim
 > make test
 \endverbatim
 
-Finally, you can select the build type for the examples, the tests and
-the applications by setting the variable CMAKE_BUILD_TYPE:
+You can select the build type for the examples, the tests and the
+applications by setting the variable CMAKE_BUILD_TYPE:
 
 \verbatim
 > cmake . -DWITH_TESTS=True -CMAKE_BUILD_TYPE=Debug
@@ -150,7 +149,18 @@ the applications by setting the variable CMAKE_BUILD_TYPE:
 \endverbatim
 
 The default build type is Release, that allows an efficient run time
-of the compiled applications.
+of the compiled applications. You can also compile static versions of
+the applications by setting to True the option
+WITH_STATIC_APPLICATIONS (instead of WITH_APPLICATIONS):
+
+\verbatim
+> cmake . -DWITH_STATIC_APPLICATIONS=True -CMAKE_BUILD_TYPE=Release
+> make
+> make install
+\endverbatim
+
+Note that you will probably need to install the static libraries used
+by the ABS Software Suite (in particular CGAL and Boost).
 
 \subsubsection home-getting-started-installation-windows Windows systems
 

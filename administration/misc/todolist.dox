@@ -20,24 +20,12 @@
 
 \section Todo Tom
 
--- find a way to remove the relative paths from the CMakeLists.txt
-
-   PDB nomenclature
-
--- we need to have a glossary to define terms, and position them wrt
-   PDB nomenclature
-
 
 COMPILER AND TOOLS
 
 -- sanitizer of google -> detects memory leaks at run time. Integrated
    in gcc4.8, available in fedora 18.
 
-
-COMPILATION
-
--- cmake allows compiling in static: some tag BUILD_STATICS=ON (???)
-   be positioned, so as to use the static version of CGAL
 
 DOCUMENTATION
 
@@ -96,6 +84,18 @@ ARCHITECTURE
 -- Add some stuff on how I organized  Jenkins
 
 \section TODO DONE
+
+COMPILATION
+
+-- cmake allows compiling in static: some tag BUILD_STATICS=ON (???)
+   be positioned, so as to use the static version of CGAL
+
+   PDB nomenclature
+
+-- we need to have a glossary to define terms, and position them wrt
+   PDB nomenclature
+
+-- find a way to remove the relative paths from the CMakeLists.txt
 
 -- reference the page "Install CGAL for Windows" from cgal.org
 

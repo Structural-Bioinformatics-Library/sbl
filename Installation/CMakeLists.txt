@@ -38,14 +38,10 @@ include (CTest)
 
 endif()
 
-if ( WITH_APPLICATIONS )
+if ( WITH_APPLICATIONS OR WITH_STATIC_APPLICATIONS )
 
 # list applications in ABS-applications
 file(GLOB APPLICATIONS_DIR RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/applications" "${CMAKE_CURRENT_SOURCE_DIR}/applications/*")
-
-#set the bin dir
-set(CMAKE_ABS_APPLICATIONS_BIN_DIR "${CMAKE_INSTALL_PREFIX}/bin")
-message("${CMAKE_ABS_APPLICATIONS_BIN_DIR}")
 
 #include CMakeLists.txt
 foreach(dir ${APPLICATIONS_DIR})
