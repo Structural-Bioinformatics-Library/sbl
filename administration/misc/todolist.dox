@@ -21,12 +21,6 @@
 \section Todo Tom
 
 
-COMPILER AND TOOLS
-
--- sanitizer of google -> detects memory leaks at run time. Integrated
-   in gcc4.8, available in fedora 18.
-
-
 DOCUMENTATION
 
 -- manage the 2 modes to compile the doc: internal, and public.
@@ -38,6 +32,12 @@ DOCUMENTATION
 -- in the user manuals, assuming that the application has been built:
    include the output of "application --help" automatically -> this
    ensures that the doc is up to date.
+
+
+COMPILER AND TOOLS
+
+-- sanitizer of google -> detects memory leaks at run time. Integrated
+   in gcc4.8, available in fedora 18.
 
 REMARKS ON THE CODE AND ON THE PACKAGES
 
