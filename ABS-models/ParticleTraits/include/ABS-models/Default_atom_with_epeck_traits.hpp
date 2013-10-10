@@ -79,7 +79,7 @@ public:
 
   //! \brief Wrapper representing the atom.
   //! \details In particular, the data structure is serializible.
-  struct Particle
+  struct Particle_base
   {
 
   private:
@@ -131,7 +131,7 @@ public:
             
     BOOST_SERIALIZATION_SPLIT_MEMBER();
 
-  };//end struct Particle
+  };//end struct Particle_base
 
   //! \brief Functor returning a weighted point representing the atom.
   struct Get_weighted_point_from_particle
