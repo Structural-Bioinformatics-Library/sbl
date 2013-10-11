@@ -109,6 +109,18 @@ public:
     }
 
   public:
+
+    friend inline bool operator<(const Particle_base& a, const Particle_base& b)
+    {
+      return a.get_index() < b.get_index();
+    }
+
+    friend inline bool operator==(const Particle_base& a, const Particle_base& b)
+    {
+      return a.get_index() == b.get_index();
+    }
+
+  public:
       
     friend class access;
       

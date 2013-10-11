@@ -91,21 +91,33 @@ public:
 
   public:
 
-    const Coarse_atom& get_particle(void)const
+    inline const Coarse_atom& get_particle(void)const
     {
       return this->m_particle;
     }
 
-    unsigned get_index(void)const
+    inline unsigned get_index(void)const
     {
       return this->m_particle.index();
     }
 
   public:
 
-    void set_particle(const Coarse_atom& particle)
+    inline void set_particle(const Coarse_atom& particle)
     {
       this->m_particle = particle;
+    }
+
+  public:
+
+    friend inline bool operator<(const Particle_base& a, const Particle_base& b)
+    {
+      return a.get_index() < b.get_index();
+    }
+
+    friend inline bool operator==(const Particle_base& a, const Particle_base& b)
+    {
+      return a.get_index() == b.get_index();
     }
 
   public:
