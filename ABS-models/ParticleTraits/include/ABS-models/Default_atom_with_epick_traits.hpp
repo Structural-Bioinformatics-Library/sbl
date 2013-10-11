@@ -93,6 +93,11 @@ public:
       return this->m_particle;
     }
 
+    unsigned get_index(void)const
+    {
+      return this->m_particle.atom_serial_number();
+    }
+
   public:
 
     void set_particle(const Atom& particle)

@@ -96,6 +96,11 @@ public:
       return this->m_particle;
     }
 
+    unsigned get_index(void)const
+    {
+      return this->m_particle.index();
+    }
+
   public:
 
     void set_particle(const Coarse_atom& particle)
