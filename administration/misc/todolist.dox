@@ -1,10 +1,8 @@
 /**
 
 \section Todo Frederic
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- Look at Union_find User Manual
--- Look at Directed_acyclic_graph User Manual
--- Look at Specialized_iterators User Manual
 
 -- Look at Spherical_kernel_3_extension User Manual
 -- Look at Triangulations_extensions User Manual
@@ -19,6 +17,7 @@
 
 
 \section Todo Tom
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 DOCUMENTATION
@@ -84,7 +83,136 @@ ARCHITECTURE
 
 -- Add some stuff on how I organized  Jenkins
 
+
+
+
+\section General - Misc
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\todo put the general todo here
+
+\todo @{ let M be the collection of balls of the molecule, and let P
+be the probe:
+
+the volume of the portion of the probe outside the molecule is given
+by outsideVolume = Volume (M union P) - Volume (M).
+
+the volume of the probe covered by atoms is given by coveredVol =
+Volume (P ) - outsideVolume.
+
+the index is outsideVolume / coveredVolume.@}
+
+\todo Using the CGAL mesher:
+* nice picture of a meshed molecule for sebastien
+* do we use the mesher as recommended to protect circle arcs etc?
+
+\todo git mini-doc  in abs-soft-commons: split the explanation using 
+a diagram with the 3 layers
+
+\todo short stuff about Jenkins and the important stuffs on how to
+work with it.
+
+\todo in Home page, describe the dependencies, web link to them, and if
+any, environment variables to be set.
+
+\todo in VM, git is called twice: I have to check that.
+
+\todo Problem with internal dependencies: do we have to configure the
+CMakeLists.txt, or an environment variable or to copy the headers ?
+
+\section Packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection IO
+
+\todo VMD package 
+
+\todo PyMol package 
+
+\todo Serialization package 
+
+\subsection CADS
+
+\todo integrate the Tomato algorithm
+
+\todo integrate the mutable priority queue
+
+\todo finish up the meshing code started with MY and Sebastien
+
+
+\subsection Intervor
+
+\todo Intervor, selecting partners: Chercher ou faire un parser
+   d'expressions booleenne en C++, pour la classification des atomes
+   dans Intervor. (e.g: Chain A && (Res ALA || RES SER) )
+
+
+\section Diffusion
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection Specifications for workflows
+
+\todo Final applications: use xml specification for inputs (could we
+couple with the the boost command line parser)?
+
+// examples from David Sherman: 
+https://github.com/thata/galaxy-dist/blob/master/tools/encode/gencode_partition.xml
+https://github.com/thata/galaxy-dist/blob/master/tools/fasta_tools/fasta_compute_length.xml
+
+
+Voici un exemple plus compliqué avec un peu de logique dans la construction de la ligne de commande :
+
+https://github.com/thata/galaxy-dist/blob/master/tools/sr_mapping/mosaik.xml
+
+A priori, the params of a program fall within 3 categories:
+compulsory, can be inferred automatically, user-define case-sensitive
+/ check that compulsory options have been
+
+\subsection Demos / tutorials
+
+\todo Web servers: add button example to plug automatically an example
+(cf the demos from the ADT bio-sciences)
+
+\todo  Nice tutorials at : https://wiki.inria.fr/popix/Home_page
+
+
+\subsection Videos
+
+\todo Add videos and / or tutorials: examples
+http://nano-d.inrialpes.fr/gallery/
+*/
+
+\section Licences and software protection
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\todo ABS soft-suite: depots: APP + fiche soft Inria (BIL?)
+
+
+\section Timeline
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Timeline: 
+1) design du design
+
+2) design de HDS
+
+3) finir SGP
+
+3 bis) finir cpack + ctest + dashboard(jenkins) 
+
+4) finir Intervor (ABW + Ig)
+
+5) Vorlume
+
+6) VorPatch ComPatch
+
+7) vmd et pymol plugins
+
+
+
+
 \section TODO DONE
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 COMPILATION
 
@@ -120,123 +248,3 @@ object to an iterator, exactly like boost::transform_iterator
 -- serialization: change names, since serial. refers to output
    only. also indicate what is being serialized (eg triangles, or
    tets). change the classes to methods???
-
-\section General - Misc
-
-\todo put the general todo here
-
-\todo @{ let M be the collection of balls of the molecule, and let P
-be the probe:
-
-the volume of the portion of the probe outside the molecule is given
-by outsideVolume = Volume (M union P) - Volume (M).
-
-the volume of the probe covered by atoms is given by coveredVol =
-Volume (P ) - outsideVolume.
-
-the index is outsideVolume / coveredVolume.@}
-
-\todo Using the CGAL mesher:
-* nice picture of a meshed molecule for sebastien
-* do we use the mesher as recommended to protect circle arcs etc?
-
-\todo git mini-doc  in abs-soft-commons: split the explanation using 
-a diagram with the 3 layers
-
-\todo short stuff about Jenkins and the important stuffs on how to
-work with it.
-
-\todo in Home page, describe the dependencies, web link to them, and if
-any, environment variables to be set.
-
-\todo in VM, git is called twice: I have to check that.
-
-\todo Problem with internal dependencies: do we have to configure the
-CMakeLists.txt, or an environment variable or to copy the headers ?
-
-\section Packages
-
-\subsection IO
-
-\todo VMD package 
-
-\todo PyMol package 
-
-\todo Serialization package 
-
-\subsection CADS
-
-\todo integrate the Tomato algorithm
-
-\todo integrate the mutable priority queue
-
-\todo finish up the meshing code started with MY and Sebastien
-
-
-\subsection Intervor
-
-\todo Intervor, selecting partners: Chercher ou faire un parser
-   d'expressions booleenne en C++, pour la classification des atomes
-   dans Intervor. (e.g: Chain A && (Res ALA || RES SER) )
-
-
-\section Diffusion
-
-\subsection Specifications for workflows
-
-\todo Final applications: use xml specification for inputs (could we
-couple with the the boost command line parser)?
-
-// examples from David Sherman: 
-https://github.com/thata/galaxy-dist/blob/master/tools/encode/gencode_partition.xml
-https://github.com/thata/galaxy-dist/blob/master/tools/fasta_tools/fasta_compute_length.xml
-
-
-Voici un exemple plus compliqué avec un peu de logique dans la construction de la ligne de commande :
-
-https://github.com/thata/galaxy-dist/blob/master/tools/sr_mapping/mosaik.xml
-
-A priori, the params of a program fall within 3 categories:
-compulsory, can be inferred automatically, user-define case-sensitive
-/ check that compulsory options have been
-
-\subsection Demos / tutorials
-
-\todo Web servers: add button example to plug automatically an example
-(cf the demos from the ADT bio-sciences)
-
-\todo  Nice tutorials at : https://wiki.inria.fr/popix/Home_page
-
-
-\subsection Videos
-
-\todo Add videos and / or tutorials: examples
-http://nano-d.inrialpes.fr/gallery/
-*/
-
-\section Licences and software protection
-
-\todo ABS soft-suite: depots: APP + fiche soft Inria (BIL?)
-
-
-\section Timeline
-
-Timeline: 
-1) design du design
-
-2) design de HDS
-
-3) finir SGP
-
-3 bis) finir cpack + ctest + dashboard(jenkins) 
-
-4) finir Intervor (ABW + Ig)
-
-5) Vorlume
-
-6) VorPatch ComPatch
-
-7) vmd et pymol plugins
-
-
-
