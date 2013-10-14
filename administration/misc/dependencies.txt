@@ -1,3 +1,5 @@
+Direct dependencies:
+
 Alpha_complex_of_molecular_model/include/ABS-core/CSB/Alpha_complex_of_molecular_model.hpp:22:#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 Alpha_complex_of_molecular_model/include/ABS-core/CSB/Alpha_complex_of_molecular_model.hpp:27:#include <CGAL/Triangulation_vertex_base_with_info_3.h>
 Alpha_complex_of_molecular_model/include/ABS-core/CSB/Alpha_complex_of_molecular_model.hpp:32:#include <CGAL/Regular_triangulation_3.h>
@@ -31,3 +33,15 @@ Molecular_system_classifier/include/ABS-core/CSB/Hierarchical_labels_forest.hpp:
 Molecular_system_classifier/include/ABS-core/CSB/Hierarchical_labels_forest.hpp:40:#include <boost/iterator/transform_iterator.hpp>
 Molecular_system_classifier/include/ABS-core/CSB/Molecular_system_particle_traits.hpp:27:#include <boost/serialization/nvp.hpp>
 Molecular_system_classifier/include/ABS-core/CSB/Molecular_system_particle_traits.hpp:32:#include <boost/serialization/split_member.hpp>
+
+
+Other dependencies:
+
+-- GMP (required in CGAL)
+-- MPFR (required in CGAL)
+-- MPFI (optional in CGAL, but required for future packages in ABS-core)
+-- Boost.Thread (required in CGAL)
+-- Boost.System (required in CGAL)
+-- Eigen (optional in CGAL, but required for future packages in ABS-core)
+-- ESBTL (required in ABS-models)
+
