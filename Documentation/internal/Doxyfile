@@ -210,6 +210,7 @@ ALIASES                += endPackageUserManual{1}="\n @}"
 
 ALIASES                +=addPackageComponent{2}="\addtogroup \1-package \n @{ \n \2 \n @} \n \nosubgrouping"
 
+
 ALIASES                +=addPackageInternalComponent{2}="\internal \addtogroup \1-package \n @{ \n \2 \n @} \n \nosubgrouping"
 
 
