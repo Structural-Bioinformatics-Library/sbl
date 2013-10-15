@@ -20,6 +20,16 @@
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
+NAMING
+
+-- molecular model -> molecular geometric model (possible confusion with biophysical models)
+
+-- Molecular_system_traits -> Molecular_structure_traits
+
+PACKAGE
+
+-- do Intervor-IG application
+
 DOCUMENTATION
 
 -- manage the 2 modes to compile the doc: internal, and public.
