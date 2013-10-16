@@ -77,6 +77,8 @@ public:
   //! \brief Representation of an atom of a molecular system.
   typedef Molecular_system::Atom                               Atom;
 
+public:
+
   //! \brief Wrapper representing the atom.
   //! \details In particular, the data structure is serializible.
   struct Particle_base
