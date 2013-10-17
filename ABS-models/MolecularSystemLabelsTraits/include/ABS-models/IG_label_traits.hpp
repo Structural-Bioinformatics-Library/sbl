@@ -38,10 +38,10 @@ struct IG_label_traits
   //! \brief Enumerate the hierarchical labels in IG.
   enum Label
     {
-      H1_LABEL = 1,
-      L1_LABEL = 2,
-      H2_LABEL = 3,
-      L2_LABEL = 4,
+      L1_LABEL = 1,
+      H1_LABEL = 2,
+      L2_LABEL = 3,
+      H2_LABEL = 4,
       IG_LABEL = 5,
       C1_LABEL = 6,
       C2_LABEL = 7
