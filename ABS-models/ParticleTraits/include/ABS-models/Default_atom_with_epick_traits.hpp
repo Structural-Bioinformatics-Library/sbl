@@ -167,7 +167,9 @@ public:
   private:
 
     typedef ESBTL::Generic_classifier
-    <ESBTL::Name_and_radius_of_atom<FT, Atom> >          Atom_classifier;
+    <ESBTL::Name_and_radius_of_atom<FT, Atom> > Atom_classifier;
+
+  private:
 
     Atom_classifier m_atom_classifier;
 
@@ -175,9 +177,8 @@ public:
 
     Weighted_point operator()(const Atom& A, const FT& added_weight)const
     {
-      FT w = m_atom_classifier.get_properties(A).radius + added_weight;
-      w *= w;
-      return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
+      FT w = this->m_atom_classifier.get_properties(A).radius + added_weight;
+      return Weighted_point(Point_3(A.x(), A.y(), A.z()), w*w);
     }
 
   };//end struct Get_weighted_point_from_particle

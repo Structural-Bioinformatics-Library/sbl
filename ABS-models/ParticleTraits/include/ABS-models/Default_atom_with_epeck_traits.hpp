@@ -173,7 +173,7 @@ public:
 
     Weighted_point operator()(const Atom& A, const FT& added_weight)const
     {
-      FT w = m_atom_classifier.get_properties(A).radius + added_weight;
+      FT w = this->m_atom_classifier.get_properties(A).radius + added_weight;
       w *= w;
       return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
     }
