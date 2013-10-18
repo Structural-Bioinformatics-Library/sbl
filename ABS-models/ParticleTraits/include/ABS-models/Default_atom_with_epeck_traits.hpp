@@ -82,6 +82,10 @@ public:
   struct Particle_base
   {
 
+  public:
+
+    typedef Atom    Particle_value_type;
+
   private:
 
     Atom             m_particle;

@@ -85,6 +85,10 @@ public:
   struct Particle_base
   {
 
+  public:
+
+    typedef Coarse_atom    Particle_value_type;
+
   private:
 
     Coarse_atom  m_particle;

@@ -39,10 +39,10 @@ struct IGAg_label_traits
   enum Label
     {
       AG_LABEL = 1,
-      H1_LABEL = 2,
-      L1_LABEL = 3,
-      H2_LABEL = 4,
-      L2_LABEL = 5,
+      L1_LABEL = 2,
+      H1_LABEL = 3,
+      L2_LABEL = 4,
+      H2_LABEL = 5,
       IG_LABEL = 6,
       C1_LABEL = 7,
       C2_LABEL = 8
