@@ -57,12 +57,13 @@ using namespace boost::serialization;
 /**
    \addPackageComponent{ParticleTraits,
 
-   \struct Coarse_atom_with_epick_traits
+   \struct T_Coarse_atom_with_epick_traits
 
    \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
    }
 */
-struct Coarse_atom_with_epick_traits
+template <class Dummy = void>
+struct T_Coarse_atom_with_epick_traits
 {
 
 public:
@@ -91,7 +92,24 @@ public:
 
   private:
 
-    Coarse_atom  m_particle;
+    Coarse_atom     m_particle;
+
+    static unsigned s_count;
+
+    unsigned        m_index;
+
+  public:
+
+    Particle_base(void)
+      : m_index(Particle_base::s_count++)
+    {
+    }
+
+    Particle_base(const Particle_base& other)
+      : m_particle(other.m_particle),
+	m_index(other.m_index)
+    {
+    }
 
   public:
 
@@ -102,7 +120,7 @@ public:
 
     unsigned get_index(void)const
     {
-      return this->m_particle.index();
+      return this->m_index;
     }
 
   public:
@@ -131,8 +149,8 @@ public:
     template<class Archive>
     void save(Archive& ar, const unsigned version)const
     {
-      int index = this->m_particle.index();
-      ar & boost::serialization::make_nvp("index", index);
+      int index = this->get_index();
+      ar << boost::serialization::make_nvp("index", index);
     }
       
     template<class Archive> 
@@ -175,6 +193,11 @@ public:
 
   };//end struct Get_weighted_point_from_particle
 
-};//end struct Coarse_atom_with_epick_traits
+};//end struct T_Coarse_atom_with_epick_traits
+
+template <class Dummy>
+unsigned T_Coarse_atom_with_epick_traits<Dummy>::Particle_base::s_count = 0;
+
+typedef T_Coarse_atom_with_epick_traits<> Coarse_atom_with_epick_traits;
 
 #endif
