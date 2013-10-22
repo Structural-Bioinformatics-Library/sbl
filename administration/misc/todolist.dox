@@ -101,6 +101,8 @@ ARCHITECTURE
 
 \todo put the general todo here
 
+\todo VORATOM: find a way to couple it to IMP (Sali et al). 
+
 \todo @{ let M be the collection of balls of the molecule, and let P
 be the probe:
 
