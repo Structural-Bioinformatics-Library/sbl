@@ -50,11 +50,9 @@ package.
 A \em component is a minimal self-contained definition of a part of
 the package. It is represented by a <em> physical interface </em>
 (ideally one file .hpp) and a <em> physical definition </em> (ideally
-one file .cpp).Note that generic components have no physical interface
-(as we shall see, it is the case for all components of all packages of
-the \ABSC library). By convention, we write it with minuscule
-characters except for the first letter of the first word, and all
-words are separated by an underscore.
+one file .cpp). Note that generic components have no physical
+interface (as we shall see, it is the case for all components of all
+packages of the \ABSC and \ABSM libraries).
 
 \subsection subsec-definitions-dependency Dependencies
 

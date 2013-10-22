@@ -55,7 +55,7 @@ using namespace boost::serialization;
 //! \endcond
 
 /**
-   \addPackageComponent{ParticleTraits,
+   \addPackageInternalComponent{ParticleTraits,
 
    \struct T_Coarse_atom_with_epick_traits
 
@@ -198,6 +198,17 @@ public:
 template <class Dummy>
 unsigned T_Coarse_atom_with_epick_traits<Dummy>::Particle_base::s_count = 0;
 
-typedef T_Coarse_atom_with_epick_traits<> Coarse_atom_with_epick_traits;
+/**
+   \addPackageComponent{ParticleTraits,
+
+   \struct Coarse_atom_with_epick_traits
+
+   \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+   }
+*/
+struct Coarse_atom_with_epick_traits
+  : public T_Coarse_atom_with_epick_traits<>
+{
+};
 
 #endif
