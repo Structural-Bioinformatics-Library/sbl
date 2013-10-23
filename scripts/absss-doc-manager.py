@@ -25,7 +25,7 @@ class ABS_package_doc_manager:
         self.abs_software_suite = options.abs_software_suite
 
         if self.abs_software_suite in "NULL":
-            self.abs_software_suite = self.getenv("ABS_SOFT_SUITE")
+            self.abs_software_suite = self.getenv("ABSSS_DIR")
         elif self.abs_software_suite in "andrea":
             self.abs_software_suite = "%s/projects/proj-research/andrea-thesis/trunk/abs-soft-suite" % self.getenv("HOME")
 
