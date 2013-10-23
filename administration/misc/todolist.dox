@@ -101,6 +101,9 @@ ARCHITECTURE
 
 \todo put the general todo here
 
+\todo Intervor coarse grain: to experiment, create a
+coarse grain model by using 2 atoms per AA, using greedy.
+
 \todo VORATOM: find a way to couple it to IMP (Sali et al). 
 
 \todo @{ let M be the collection of balls of the molecule, and let P
