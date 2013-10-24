@@ -18,5 +18,18 @@
 
 \defgroup abs-core-stats STATS
 
+\defgroup abs-core-internal internal
+
 @}
+
+\addtogroup abs-models
+@{
+\defgroup abs-models-internal internal
+@}
+
+\addtogroup abs-applications
+@{
+\defgroup abs-applications-internal internal
+@}
+
 */

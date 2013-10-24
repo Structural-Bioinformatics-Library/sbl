@@ -30,7 +30,7 @@ class ABS_package_doc_manager:
             self.abs_software_suite = "%s/projects/proj-research/andrea-thesis/trunk/abs-soft-suite" % self.getenv("HOME")
 
         if self.abs_software_suite in "NULL":
-            sys.exit("environment variable is not defined !")
+            sys.exit("environment variable ABSSS_DIR is not defined !")
 
 #i################################################################################
     def getenv(self, name):
