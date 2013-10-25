@@ -468,6 +468,12 @@ quick overview of the features provided by the class.
 \li <em> doxygen documentation </em>: we use doxygen for documenting
   the code. See section \ref subsec-package-doc for more details.
 
+\li <em> functionality documentation </em>: when using inheritance for
+  modifying an existing functionality of a class, all public and
+  protected methods in the re-implemented functionality has to be
+  re-implemented. In this way, we ensure the coherency of the
+  functionality and of its documentation. 
+
 \subsection sec-developing-package Creating a New Package
 
 The python script <em> absss-package-manager.py </em> generates the

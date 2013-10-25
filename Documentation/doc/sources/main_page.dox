@@ -82,8 +82,10 @@ hierarchical structure of XML documents.
 
 The ABS software suite is designed as a generic library, meaning that
 all the sources files (except the examples, the tests and the
-applications) are headers. In the tarball, one can find a
-CMakeLists.txt file and four main directories:
+applications) are headers. First, assume that you have downloaded the
+tarball, the extracted directory from the tarball is called
+\<distribution_dir\>: in this directory, one can find a CMakeLists.txt
+file and four main directories:
 
 \li include: it contains all the generic header files of the library,
 each header file containing the source code and the reference manual
@@ -97,7 +99,8 @@ that all the generic packages compile and run good on your computer.
 
 \li applications: it contains all the applications of the library.
 
-We now explain how to install the library on Unix and Windows systems
+Assuming that you are located in the \<distribution_dir\> directory, we
+now explain how to install the library on Unix and Windows systems
 
 \subsubsection home-getting-started-installation-unix Unix systems
 
