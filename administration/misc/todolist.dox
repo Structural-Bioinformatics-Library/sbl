@@ -3,9 +3,12 @@
 \section Todo Frederic
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+-- Look at User Manuals in GT and CSB and propose introductions
 
 -- Look at Spherical_kernel_3_extension User Manual
--- Look at Triangulations_extensions User Manual
+-- Look at Triangulations_3_extensions User Manual
+-- Look at Alpha_complexes_3_extensions User Manual
+-- Look at Union_of_balls_3_boundary User Manual
 
 -- Look at MolecularSystemLabelsTraits User Manual
 -- Look at ParticleTraits User Manual

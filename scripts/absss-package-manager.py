@@ -33,9 +33,9 @@ class ABS_package_creator:
         else:
             self.list_packages = False
 
-        self.abs_software_suite = self.getenv("ABS_SOFT_SUITE")
+        self.abs_software_suite = self.getenv("ABSSS_DIR")
         if self.abs_software_suite in "NULL":
-            sys.exit("ABS_SOFT_SUITE environment variable is not defined !")
+            sys.exit("ABSSS_DIR environment variable is not defined !")
 
 #i################################################################################
 
