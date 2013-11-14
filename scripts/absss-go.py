@@ -113,7 +113,7 @@ class ABS_go:
                 
     def run(self):
 
-        os.chdir(self.go_path)
+        print self.go_path
 
 
 
