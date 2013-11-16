@@ -628,7 +628,6 @@ LAYOUT_FILE            =
 
 #CITE_BIB_FILES         = "sources/abs-soft-suite.bib"
 CITE_BIB_FILES         = "sources/abs.bib" "sources/biogeom.bib" "sources/mcs.bib"
-
 #---------------------------------------------------------------------------
 # configuration options related to warning and progress messages
 #---------------------------------------------------------------------------
