@@ -9,6 +9,16 @@
 if(ABSSS_INTERNAL_ARCHITECTURE)
   #add includes of all packages in ABS-core
 
+  # list packages in ABS-experimental
+  file(GLOB ABS_EXPERIMENTAL_CONFIGURED_PACKAGES RELATIVE "${ABSSS_DIR}/Under_development" "${ABSSS_DIR}/Under_development/*")
+	       
+  # include ABS-experimental
+  foreach(dir ${ABS_EXPERIMENTAL_CONFIGURED_PACKAGES})
+  if (EXISTS ${ABSSS_DIR}/Under_development/${dir}/include) 
+    include_directories(${ABSSS_DIR}/Under_development/${dir}/include)
+  endif()
+  endforeach()
+
   # list packages in ABS-core
   file(GLOB ABS_CORE_CONFIGURED_PACKAGES RELATIVE "${ABSSS_DIR}/ABS-core" "${ABSSS_DIR}/ABS-core/*")
 	       
