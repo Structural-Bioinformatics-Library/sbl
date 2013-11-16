@@ -225,6 +225,9 @@ ALIASES                +=ABSC="ABS-core"
 ALIASES                +=ABSM="ABS-models"
 ALIASES                +=ABSA="ABS-applications"
 
+ALIASES                += \intervor="Intervor-atomic-ABW"
+
+
 # This tag can be used to specify a number of word-keyword mappings (TCL only).
 # A mapping has the form "name=value". For example adding
 # "class=itcl::class" will allow you to use the command class in the
@@ -623,7 +626,8 @@ LAYOUT_FILE            =
 # of the bibliography can be controlled using LATEX_BIB_STYLE. To use this
 # feature you need bibtex and perl available in the search path.
 
-CITE_BIB_FILES         = "sources/abs-soft-suite.bib"
+#CITE_BIB_FILES         = "sources/abs-soft-suite.bib"
+CITE_BIB_FILES         = "sources/abs.bib" "sources/biogeom.bib" "sources/mcs.bib"
 
 #---------------------------------------------------------------------------
 # configuration options related to warning and progress messages

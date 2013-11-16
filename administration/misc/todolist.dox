@@ -26,6 +26,11 @@
 \section Todo Tom
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+-- remove ./package-config-files/Doxyfile
+and find a way to switch between ./internal/Doxyfile and ./public/Doxyfile
+
+
+-- tell us how to insert comments!
 
 NAMING
 
