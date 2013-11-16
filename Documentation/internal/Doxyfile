@@ -561,7 +561,7 @@ LAYOUT_FILE            =
 # feature you need bibtex and perl available in the search path.
 
 # CITE_BIB_FILES         = "sources/abs-soft-suite.bib"
-CITE_BIB_FILES         = "sources/abs.bib biogeom.bib mcs.bib"
+CITE_BIB_FILES         = "sources/abs.bib sources/biogeom.sources/bib mcs.bib"
 
 
 #---------------------------------------------------------------------------
