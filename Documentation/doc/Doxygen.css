@@ -9,6 +9,7 @@ body, table, div, p, dl {
 body {
         counter-reset: remark;
 	counter-reset: example;
+	counter-reset: definition;
 }
 
 div {
@@ -25,6 +26,18 @@ div.redcomment {
 div.bluecomment {
         color: blue;
 	font-weight: bold;
+}
+
+div.definition {
+        counter-increment: definition;
+	font-weight: italic;
+	background-color: silver;
+}
+
+div.definition:before {
+	font-weight: bold;
+	text-decoration: underline;
+	content: "Definition " counter(definition) ".";
 }
 
 div.example {

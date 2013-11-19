@@ -113,6 +113,98 @@ public:
 
   public:
 
+    inline std::string to_pdb(void)const
+    {
+      std::ostringstream pdb_line;
+      if(this->m_particle.is_hetatm())
+	pdb_line << "HETATM";
+      else
+	pdb_line << "ATOM  ";
+      if(this->m_particle.atom_serial_number() < 10)
+	pdb_line << "    " << this->m_particle.atom_serial_number();
+      else if(this->m_particle.atom_serial_number() < 100)
+	pdb_line << "   " << this->m_particle.atom_serial_number();
+      else if(this->m_particle.atom_serial_number() < 1000)
+	pdb_line << "  " << this->m_particle.atom_serial_number();
+      else if(this->m_particle.atom_serial_number() < 10000)
+	pdb_line << " " << this->m_particle.atom_serial_number();
+      else if(this->m_particle.atom_serial_number() < 100000)
+	pdb_line << this->m_particle.atom_serial_number();
+      else
+	assert(false);
+
+      pdb_line << " ";
+
+      assert(5 > this->m_particle.atom_name().size());
+      for(unsigned i = 0; i < 4 - this->m_particle.atom_name().size(); i++)
+	pdb_line << " ";
+      pdb_line << this->m_particle.atom_name();
+
+      pdb_line << this->m_particle.alternate_location();
+
+      assert(3 == this->m_particle.residue_name().size());
+      pdb_line << this->m_particle.residue_name();
+
+      pdb_line << " " << this->m_particle.chain_identifier();
+
+      if(this->m_particle.residue_sequence_number() < 10)
+	pdb_line << "   " << this->m_particle.residue_sequence_number();
+      else if(this->m_particle.residue_sequence_number() < 100)
+	pdb_line << "  " << this->m_particle.residue_sequence_number();
+      else if(this->m_particle.residue_sequence_number() < 1000)
+	pdb_line << " " << this->m_particle.residue_sequence_number();
+      else if(this->m_particle.residue_sequence_number() < 10000)
+	pdb_line << this->m_particle.residue_sequence_number();
+      else
+	assert(false);
+
+      pdb_line << this->m_particle.insertion_code();
+
+      pdb_line << "   ";
+
+      std::ostringstream x; x << std::setprecision(5) << this->m_particle.x();
+      for(unsigned i = 0; i < 8 - x.str().size(); i++)
+	pdb_line << " ";
+      pdb_line << x.str();
+
+      std::ostringstream y; y << std::setprecision(5) << this->m_particle.y();
+      for(unsigned i = 0; i < 8 - y.str().size(); i++)
+	pdb_line << " ";
+      pdb_line << y.str();
+
+      std::ostringstream z; z << std::setprecision(5) << this->m_particle.z();
+      for(unsigned i = 0; i < 8 - z.str().size(); i++)
+	pdb_line << " ";
+      pdb_line << z.str();
+
+      std::ostringstream occ; occ << std::setprecision(3) << this->m_particle.occupancy();
+      for(unsigned i = 0; i < 6 - occ.str().size(); i++)
+	pdb_line << " ";
+      pdb_line << occ.str();
+
+      std::ostringstream temp; temp << std::setprecision(4) << this->m_particle.temperature_factor();
+      for(unsigned i = 0; i < 6 - temp.str().size(); i++)
+	pdb_line << " ";
+      pdb_line << temp.str();
+
+      pdb_line << "          ";
+
+      if(this->m_particle.element().size() == 1)
+	pdb_line << " " << this->m_particle.element();
+      else if(this->m_particle.element().size() == 2)
+	pdb_line << this->m_particle.element();
+      else
+	assert(false);
+
+      //pdb_line << this->m_particle.charge();
+      pdb_line << "  ";
+
+      assert(pdb_line.str().size() == 80);
+      return pdb_line.str();
+    }
+
+  public:
+
     friend inline bool operator<(const Particle_base& a, const Particle_base& b)
     {
       return a.get_index() < b.get_index();

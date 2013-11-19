@@ -132,6 +132,13 @@ public:
 
   public:
 
+    inline std::string to_pdb(void)const
+    {
+      return "";
+    }
+
+  public:
+
     friend inline bool operator<(const Particle_base& a, const Particle_base& b)
     {
       return a.get_index() < b.get_index();

@@ -26,8 +26,13 @@
 \section Todo Tom
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- remove ./package-config-files/Doxyfile
-and find a way to switch between ./internal/Doxyfile and ./public/Doxyfile
+-- confusion between model of esbtl, and our model: the next todo should resolve that
+
+-- in intervor manager, the line selector should be generic. Example: put all in the model creator...
+
+-- problem for dumping PDB files: what happens when input is coarse grain model ?
+
+-- and find a way to switch between ./internal/Doxyfile and ./public/Doxyfile
 
 
 -- tell us how to insert comments!
@@ -37,10 +42,6 @@ NAMING
 -- molecular model -> molecular geometric model (possible confusion with biophysical models)
 
 -- Molecular_system_traits -> Molecular_structure_traits
-
-PACKAGE
-
--- do Intervor-IG application
 
 DOCUMENTATION
 
@@ -240,6 +241,13 @@ Timeline:
 
 \section TODO DONE
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+-- remove ./package-config-files/Doxyfile
+
+PACKAGE
+
+-- do Intervor-IG application
 
 COMPILATION
 

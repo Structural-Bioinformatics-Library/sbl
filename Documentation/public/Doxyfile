@@ -197,21 +197,24 @@ ALIASES                 = refUserManual{1}="\ref \1-package"
 ALIASES                += refReferenceManual{1}="\ref \1-package"
 ALIASES                += refPackage{1}="\ref \1-package"
 
-ALIASES                += newCADSPackage{2}="\addtogroup abs-core-cads\n @{ \n \defgroup \1-package \1 \n @{ \brief \2  \n @} \n @} \addtogroup abs-core-internal\n @{ \n \defgroup \1-internal-package \1 \n @} "
-ALIASES                += newGTPackage{2}="\addtogroup abs-core-gt\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \n  @} \n @} \addtogroup abs-core-internal\n @{ \n \defgroup \1-internal-package \1 \n @} "
-ALIASES                += newCSBPackage{2}="\addtogroup abs-core-csb\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \n  @} \n @} \addtogroup abs-core-internal\n @{ \n \defgroup \1-internal-package \1 \n @}"
-ALIASES                += newSTATSPackage{2}="\addtogroup abs-core-stats\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \n @} \n @} \addtogroup abs-core-internal\n @{ \n \defgroup \1-internal-package \1 \n @}"
+ALIASES                += newCADSPackage{2}="\addtogroup abs-core-cads\n @{\n \defgroup \1-package \1 \n @{ \brief \2 \n @} \n @}"
+ALIASES                += newGTPackage{2}="\addtogroup abs-core-gt\n @{\n \defgroup \1-package \1 \n @{ \brief \2 @}\n @}"
+ALIASES                += newCSBPackage{2}="\addtogroup abs-core-csb\n @{\n \defgroup \1-package \1-test \n @{ \brief \2 \n  @} \n @}"
+ALIASES                += newSTATSPackage{2}="\addtogroup abs-core-stats\n @{\n \defgroup \1-package \1 \n @{ \brief \2 \n @} \n @}"
 
-ALIASES                += newModelsPackage{2}="\addtogroup abs-models\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \n  @} \n @} \addtogroup abs-models-internal\n @{ \n \defgroup \1-internal-package \1 \n @}"
-ALIASES                += newApplicationsPackage{2}="\addtogroup abs-applications\n @{ \n \defgroup \1-package \1  \n @{ \brief \2 \n @} \n @} \addtogroup abs-applications-internal\n @{ \n \defgroup \1-internal-package \1 \n @}"
+ALIASES                += newModelsPackage{2}="\addtogroup abs-models\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \n  @} \n @}"
+ALIASES                += newApplicationsPackage{2}="\addtogroup abs-applications\n @{ \defgroup \1-package \1 \n @{ \brief \2 \n @} \n @}"
 
-ALIASES                += startPackageUserManual{1}="\addtogroup \1-package\n @{"
+ALIASES                += startPackageUserManual{1}="\addtogroup \1-package \n @{ \n"
 ALIASES                += endPackageUserManual{1}="\n @}"
 
 ALIASES                +=addPackageComponent{2}="\addtogroup \1-package \n @{ \n \2 \n @} \n \nosubgrouping"
 
-ALIASES                +=addPackageInternalComponent{2}="\addtogroup \1-internal-package \n @{ \n \2 \n @} \n \nosubgrouping"
+ALIASES                +=addPackageInternalComponent{2}="\addtogroup \1-package \n @{ \n \2 \n @} \n \nosubgrouping"
 
+
+ALIASES                += startDefinition="<div class=\"definition\">"
+ALIASES                += endDefinition="</div>"
 
 ALIASES                += startExample="<div class=\"example\">"
 ALIASES                += endExample="</div>"
