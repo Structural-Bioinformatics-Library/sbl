@@ -238,5 +238,12 @@ of the chains of an input protein, each chain of this protein is a
 molecular system. If the set of labels is reduced to the name of the
 protein, the whole protein is a molecular system.
 
+\subsection home-terminology-sas Solvent Accessible Model
+
+The <b> Solvent Accessible Model </b> is a model of an atomic
+molecular structure where the radii of all atoms is increased by the
+mean radius of a water molecule (\f$1.4\AA\f$). This model aims to
+represent the direct interactions between the atoms by filling the
+holes in the structure where no solvent have any access.
 
 */
