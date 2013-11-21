@@ -38,25 +38,21 @@ struct IG_label_traits
   //! \brief Enumerate the hierarchical labels in IG.
   enum Label
     {
-      L1_LABEL = 1,
-      H1_LABEL = 2,
-      L2_LABEL = 3,
-      H2_LABEL = 4,
-      IG_LABEL = 5,
-      C1_LABEL = 6,
-      C2_LABEL = 7
+      L_LABEL = 1,
+      H_LABEL = 2,
+      IG_LABEL = 3
     };
 
   //! \brief Count the number of labels, that is always 7.
   inline static unsigned get_number_of_labels(void)
   {
-    return 7;
+    return 3;
   }
 
   //! \brief Count the number of primitive labels, that is always 4.
   inline static unsigned get_number_of_primitive_labels(void)
   {
-    return 4;
+    return 2;
   }
 
   //! \brief IG is the only root of the hierarchy, and H1, L1, H2, L2 are the leaves of the hierarchy.  
@@ -64,13 +60,9 @@ struct IG_label_traits
   {
     switch(label)
       {
+      case L_LABEL  : return IG_LABEL;
+      case H_LABEL  : return IG_LABEL;
       case IG_LABEL : return IG_LABEL;
-      case C1_LABEL : return IG_LABEL;
-      case C2_LABEL : return IG_LABEL;
-      case H1_LABEL : return C1_LABEL;
-      case L1_LABEL : return C1_LABEL;
-      case H2_LABEL : return C2_LABEL;
-      case L2_LABEL : return C2_LABEL;
       default     :assert(false);
       }
   }
@@ -80,13 +72,9 @@ struct IG_label_traits
   {
     switch(label)
       {
+      case L_LABEL  : return "L";
+      case H_LABEL  : return "H";
       case IG_LABEL : return "IG";
-      case C1_LABEL : return "C1";
-      case C2_LABEL : return "C2";
-      case H1_LABEL : return "H1";
-      case L1_LABEL : return "L1";
-      case H2_LABEL : return "H2";
-      case L2_LABEL : return "L2";
       default     :assert(false);
       }
   }

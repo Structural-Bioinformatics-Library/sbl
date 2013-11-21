@@ -142,6 +142,7 @@ public:
 
       //gives the system index associated to the particle
       int label_index = pb.residue().chain().model().system().index();
+      assert(label_index > 0);
       if(label_index <= PartnerLabelsTraits::get_number_of_primitive_labels())
 	{
 	  this->m_is_partner = true;

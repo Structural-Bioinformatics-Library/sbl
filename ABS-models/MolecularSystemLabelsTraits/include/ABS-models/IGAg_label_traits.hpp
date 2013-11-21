@@ -38,26 +38,22 @@ struct IGAg_label_traits
   //! \brief Enumerate the hierarchical labels in a IG-Ag complex.
   enum Label
     {
-      AG_LABEL = 1,
-      L1_LABEL = 2,
-      H1_LABEL = 3,
-      L2_LABEL = 4,
-      H2_LABEL = 5,
-      IG_LABEL = 6,
-      C1_LABEL = 7,
-      C2_LABEL = 8
+      L_LABEL = 1,
+      H_LABEL = 2,
+      AG_LABEL = 3,
+      IG_LABEL = 4
     };
 
   //! \brief Count the number of labels, that is always 8.
   inline static unsigned get_number_of_labels(void)
   {
-    return 8;
+    return 4;
   }
 
   //! \brief Count the number of primitive labels, that is always 5.
   inline static unsigned get_number_of_primitive_labels(void)
   {
-    return 5;
+    return 3;
   }
 
   //! \brief IG and Ag are the roots of the hierarchy, and H1, L1, H2, L2 and Ag are the leaves of the hierarchy. 
@@ -65,14 +61,10 @@ struct IGAg_label_traits
   {
     switch(label)
       {
-      case IG_LABEL : return IG_LABEL;
+      case L_LABEL  : return IG_LABEL;
+      case H_LABEL  : return IG_LABEL;
       case AG_LABEL : return AG_LABEL;
-      case C1_LABEL : return IG_LABEL;
-      case C2_LABEL : return IG_LABEL;
-      case H1_LABEL : return C1_LABEL;
-      case L1_LABEL : return C1_LABEL;
-      case H2_LABEL : return C2_LABEL;
-      case L2_LABEL : return C2_LABEL;
+      case IG_LABEL : return IG_LABEL;
       default     :assert(false);
       }
   }
@@ -82,14 +74,10 @@ struct IGAg_label_traits
   {
     switch(label)
       {
-      case IG_LABEL : return "IG";
+      case L_LABEL  : return "L";
+      case H_LABEL  : return "H";
       case AG_LABEL : return "Ag";
-      case C1_LABEL : return "C1";
-      case C2_LABEL : return "C2";
-      case H1_LABEL : return "H1";
-      case L1_LABEL : return "L1";
-      case H2_LABEL : return "H2";
-      case L2_LABEL : return "L2";
+      case IG_LABEL : return "IG";
       default     :assert(false);
       }
   }
