@@ -30,6 +30,11 @@
 #include <ESBTL/coarse_classifier.h>
 #endif
 
+#ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
+#define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+#endif
+
 #ifndef _CGAL_EXACT_PREDICATES_EXACT_CONSTRUCTIONS_KERNEL_H_
 #define _CGAL_EXACT_PREDICATES_EXACT_CONSTRUCTIONS_KERNEL_H_
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
@@ -45,31 +50,41 @@
 #include <boost/serialization/nvp.hpp>
 #endif
 
-#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#ifndef _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
 #define _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
 #include <boost/serialization/split_member.hpp>
 #endif
+
+#ifndef _ABS_MODELS_DEFAULT_ATOM_TRAITS_HPP_
+#include "Default_atom_traits.hpp"
+#endif
+
 
 //! \cond
 using namespace boost::serialization;
 //! \endcond
 
+//List of classes
+template <class GeometricKernel> struct T_Coarse_atom_traits;
+struct Coarse_atom_with_epeck_traits;
+struct Coarse_atom_with_epick_traits;
+
 /**
    \addPackageInternalComponent{ParticleTraits,
    
-   \struct T_Coarse_atom_with_epeck_traits
+   \struct T_Coarse_atom_traits
 
    \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
    }
 */
-template <class Dummy = void>
-struct T_Coarse_atom_with_epeck_traits
+template <class GeometricKernel>
+struct T_Coarse_atom_traits
 {
 
 public:
 
   //! \brief Geometric primitives for representing coarse atoms with exact coordinates, from the CGAL library.
-  typedef CGAL::Exact_predicates_exact_constructions_kernel    Geometric_kernel;
+  typedef GeometricKernel                                      Geometric_kernel;
 
   //! \brief Representation of a molecular system using the ESBTL library.
   typedef ESBTL::Molecular_system<ESBTL::System_items_with_coarse_grain, 
@@ -201,10 +216,10 @@ public:
 
   };//end struct Get_weighted_point_from_particle
 
-};//end struct T_Coarse_atom_with_epeck_traits
+};//end struct T_Coarse_atom_traits
 
-template <class Dummy>
-unsigned T_Coarse_atom_with_epeck_traits<Dummy>::Particle_base::s_count = 0;
+template <class GeometricKernel>
+unsigned T_Coarse_atom_traits<GeometricKernel>::Particle_base::s_count = 0;
 
 /**
    \addPackageComponent{ParticleTraits,
@@ -215,7 +230,20 @@ unsigned T_Coarse_atom_with_epeck_traits<Dummy>::Particle_base::s_count = 0;
    }
 */
 struct Coarse_atom_with_epeck_traits
-  : public T_Coarse_atom_with_epeck_traits<>
+  : public T_Coarse_atom_traits<CGAL::Exact_predicates_exact_constructions_kernel>
+{
+};
+
+/**
+   \addPackageComponent{ParticleTraits,
+
+   \struct Coarse_atom_with_epick_traits
+
+   \brief Traits class defining pseudo-atoms traits (biophysical and geometric properties).
+   }
+*/
+struct Coarse_atom_with_epick_traits
+  : public T_Coarse_atom_traits<CGAL::Exact_predicates_inexact_constructions_kernel>
 {
 };
 
