@@ -130,14 +130,14 @@
 
   <!-- Layout definition for a group page -->
   <group>
-    <briefdescription visible="yes"/>
+    <briefdescription visible="no"/>
     <groupgraph visible="$GROUP_GRAPHS"/>
     <memberdecl>
       <nestedgroups visible="yes" title="Packages"/>
       <dirs visible="yes" title=""/>
       <files visible="yes" title=""/>
       <namespaces visible="yes" title=""/>
-      <classes visible="yes" title="Reference Manual"/>
+      <classes visible="yes" title="Classes"/>
       <defines title=""/>
       <typedefs title=""/>
       <enums title=""/>
@@ -153,7 +153,7 @@
       <friends title=""/>
       <membergroups visible="yes"/>
     </memberdecl>
-    <detaileddescription  visible="yes" title="User Manual"/>
+    <detaileddescription  visible="yes" title="Description"/>
     <authorsection visible="yes"/>
   </group>
 

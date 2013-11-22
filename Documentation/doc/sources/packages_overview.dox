@@ -4,6 +4,8 @@
 \defgroup abs-models ABS-models
 
 \defgroup abs-applications ABS-applications
+
+\defgroup abs-ref-manuals Reference Manuals
 */
 
 /**
@@ -18,18 +20,6 @@
 
 \defgroup abs-core-stats STATS
 
-\defgroup abs-core-internal internal
-
-@}
-
-\addtogroup abs-models
-@{
-\defgroup abs-models-internal internal
-@}
-
-\addtogroup abs-applications
-@{
-\defgroup abs-applications-internal internal
 @}
 
 */

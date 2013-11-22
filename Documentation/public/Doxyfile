@@ -197,20 +197,21 @@ ALIASES                 = refUserManual{1}="\ref \1-package"
 ALIASES                += refReferenceManual{1}="\ref \1-package"
 ALIASES                += refPackage{1}="\ref \1-package"
 
-ALIASES                += newCADSPackage{2}="\addtogroup abs-core-cads\n @{\n \defgroup \1-package \1 \n @{ \brief \2 \n @} \n @}"
-ALIASES                += newGTPackage{2}="\addtogroup abs-core-gt\n @{\n \defgroup \1-package \1 \n @{ \brief \2 @}\n @}"
-ALIASES                += newCSBPackage{2}="\addtogroup abs-core-csb\n @{\n \defgroup \1-package \1-test \n @{ \brief \2 \n  @} \n @}"
-ALIASES                += newSTATSPackage{2}="\addtogroup abs-core-stats\n @{\n \defgroup \1-package \1 \n @{ \brief \2 \n @} \n @}"
+ALIASES                += newCADSPackage{2}="\addtogroup abs-ref-manuals \n @{ \n \defgroup \1-ref-manual \1 \n @} \n \addtogroup abs-core-cads\n @{\n \defgroup \1-package \1 \n @{ \brief \2  \n \ref \1-ref-manual -- \ref \1-user-manual\n @} \n @}"
+ALIASES                += newGTPackage{2}="\addtogroup abs-core-gt\n @{\n \defgroup \1-package \1 \n @{ \brief \2 \n \ref \ref \1-ref-manual -- \1-user-manual @}\n @}"
+ALIASES                += newCSBPackage{2}="\addtogroup abs-core-csb\n @{\n \defgroup \1-package \1-test \n @{ \brief \2 \n \ref \1-ref-manual -- \ref \1-user-manual \n  @} \n @}"
+ALIASES                += newSTATSPackage{2}="\addtogroup abs-core-stats\n @{\n \defgroup \1-package \1 \n @{ \brief \2 \n \ref \1-ref-manual -- \ref \1-user-manual \n @} \n @}"
 
-ALIASES                += newModelsPackage{2}="\addtogroup abs-models\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \n  @} \n @}"
-ALIASES                += newApplicationsPackage{2}="\addtogroup abs-applications\n @{ \defgroup \1-package \1 \n @{ \brief \2 \n @} \n @}"
+ALIASES                += newModelsPackage{2}="\addtogroup abs-models\n @{ \n \defgroup \1-package \1 \n @{ \brief \2 \n \ref \1-ref-manual -- \ref \1-user-manual \n  @} \n @}"
+ALIASES                += newApplicationsPackage{2}="\addtogroup abs-applications\n @{ \defgroup \1-package \1 \n @{ \brief \2 \n \ref \1-ref-manual -- \ref \1-user-manual \n @} \n @}"
 
-ALIASES                += startPackageUserManual{1}="\addtogroup \1-package \n @{ \n"
-ALIASES                += endPackageUserManual{1}="\n @}"
+# ALIASES                += startPackageUserManual{1}="\addtogroup \1-package \n @{ \n"
+ALIASES                += startPackageUserManual{1}="\page \1-user-manual User Manual"
+ALIASES                += endPackageUserManual{1}=""
 
-ALIASES                +=addPackageComponent{2}="\addtogroup \1-package \n @{ \n \2 \n @} \n \nosubgrouping"
+ALIASES                +=addPackageComponent{2}="\addtogroup \1-ref-manual Reference Manual \n @{ \n \2 \n @} \n \nosubgrouping"
 
-ALIASES                +=addPackageInternalComponent{2}="\addtogroup \1-package \n @{ \n \2 \n @} \n \nosubgrouping"
+ALIASES                +=addPackageInternalComponent{2}="\addtogroup \1-ref-manual Reference Manual \n @{ \n \2 \n @} \n \nosubgrouping"
 
 
 ALIASES                += startDefinition="<div class=\"definition\">"
@@ -627,7 +628,7 @@ WARN_LOGFILE           =
 # directories like "/usr/src/myproject". Separate the files or directories
 # with spaces.
 
-INPUT                  = "." "../include"
+INPUT                  = "." "../include" "../applications"
 
 # This tag can be used to specify the character encoding of the source files
 # that doxygen parses. Internally doxygen uses the UTF-8 encoding, which is

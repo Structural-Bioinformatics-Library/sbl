@@ -65,7 +65,7 @@ struct Default_atom_with_epeck_traits;
 struct Default_atom_with_epick_traits;
 
 /**
-   \addPackageComponent{ParticleTraits,
+   \addPackageInternalComponent{ParticleTraits,
    
    \struct T_Default_atom_traits
 
