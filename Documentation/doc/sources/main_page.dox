@@ -5,107 +5,127 @@
 
 \section home-introduction Introduction
 
-The ABS software suite is a generic library that provides
+The ABS software suite is a generic C++ library that providing
 combinatorial, geometric and topological tools for solving problems in
-structural biology. It is divided on three main categories:
+computational structural biology (CSB). It is divided on three main
+categories:
 
-\li \ref abs-applications groups all the applications.
+\li \ref abs-applications This sections contains end-user
+applications, each solving a well defined problem in CSB.
 
-\li \ref abs-models defines a number of biological concepts to be used
-in the applications. Each concept is instantiated by a number of
-models.
+\li \ref abs-models This section defines a number of biological
+concepts used by the applications. More precisely and in C++ terms,
+each concept is instantiated by a number of models, which are used to
+develop the aforementioned applications.
 
-\li \ref abs-core groups all the generic packages of the library.
+\li \ref abs-core This section groups the generic (low-level) packages
+of the library, used in particular by the applications.
 
-In the following, we first indicates you how to install and use the
-ABS software suite. Then, we introduce the general terminology used in
+In the following, we first provide instructions to install and use the
+ABS software suite, and proceed with the general terminology used in
 the ABS software suite.
 
-You can also visit the \ref abs-design "ABS-design" for a precise
-description of the design of the ABS software suite. 
+The reader is also invited to visit the \ref abs-design "ABS-design"
+for a precise description of the design of the ABS software suite.
 
 All the bibliography reported in the ABS software suite is accessible
 at the \ref citelist "Bibliography" page.
 
-\section home-getting-started Getting started
+\section home-getting-started Getting Started
 
 \subsection home-getting-started-third-party Third Party Libraries
 
-A number of libraries are automatically given with the ABS software suite.
+A number of libraries are shipped with the ABS software suite.
 
 \subsubsection home-getting-started-prerequisites-ESBTL ESBTL
 
- ESBTL for Easy Structural Biology Template Library is used for
- representing molecular complexes in our algorithms. You can visit the
+ ESBTL for Easy Structural Biology Template Library is used to
+ represent molecular complexes. The reader is referred to the
  <a href="http://esbtl.sourceforge.net">ESBTL home page</a> for more
  details. 
 
 \subsubsection home-getting-started-prerequisites-PALSE PALSE
 
-Consider a computing pipeline consisting of raw data generation, raw
-data parsing, and data analysis, i.e graphical and statistical
-analysis. PALSE addresses these last two steps by leveraging the
-hierarchical structure of XML documents.
+Consider a end-user application, typically a command line executable,
+from which one can generate data. Exploiting these results require
+parsing them, so as to proceed with statistical and graphical
+analysis.
+
+PALSE is a python library providing a solution to these last two
+steps, leveraging the hierarchical structure of XML documents.
 
 
 \subsection home-getting-started-prerequisites Prerequisites
 
- A number of generic packages have external dependencies, such that
- you will need to install external libraries for using all the
- packages of our library. For each package, at the end of the
- implementation section of the User Manual, the external dependencies
- of the package are indicated such that you will know if you need a
- library for using a package. All the external dependencies are listed
- in the following.
+A number of generic packages rely on external dependencies, which have
+to be installed to use these packages. For a specific package, the
+dependencies are listed at the end of the implementation section of
+the User Manual. For the sake of a synthetic view, all such
+dependencices are summarized thereafter.
 
 \subsubsection home-getting-started-prerequisites-Boost Boost
 
- Boost provides a lot of utility that are used in almost all the
- packages of our library. You can visit the <a
- href="http://www.boost.org">Boost home page</a> for more details. If
- Boost is installed in a classical path, you have no environment
- variable to set. In the other cases, you have to set the
- BOOST_ROOT environment variable to the root directory of Boost.
+\toref{boost=cpp only? also: BOOST_ROOT or boost_dir???}
+
+The reference C++ Boost provides various tools used throughout the
+library --- see <a href="http://www.boost.org">Boost home page</a> for
+more details.  When BOOST is installed as system library, no
+environment variable need to be set.  In the other cases, typically
+for an installation located in one's home directory, the BOOST_ROOT
+environment variable needs to point to the root directory of Boost.
 
 \todo add some info on how to link in cmake for the libraries
 
 \subsubsection home-getting-started-prerequisites-CGAL CGAL
 
- CGAL for Computational Geometry Algorithms Library. You can visit the
- <a href="http://www.cgal.org">CGAL home page</a> for more details. It
- is used in almost all GT packages, and so in almost all CSB and
- application packages. If CGAL is installed in a classical path, you
- have no environment variable to set. In the other cases, you have to
- set the CGAL_DIR environment variable to the root directory of CGAL.
+The Computational Geometry Algorithms Library (CGAL), see <a
+href="http://www.cgal.org">CGAL home page</a>, provides various
+central geometric constructions used in the library. In particular, it
+is used in almost all GT packages, and so in almost all CSB and
+application packages. If CGAL is installed globally, no environment
+variable needs to be to set. If not, the CGAL_DIR environment variable
+must point to the root directory of CGAL.
+
+\toref{above: GT, CSB used, but not mentioned before}
 
 \subsection home-getting-started-installation Installation
 
-The ABS software suite is designed as a generic library, meaning that
-all the sources files (except the examples, the tests and the
-applications) are headers. First, assume that you have downloaded the
-tarball, the extracted directory from the tarball is called
-\<distribution_dir\>: in this directory, one can find a CMakeLists.txt
-file and four main directories:
+The ABS software suite being a generic library, 
+all its sources files are headers, except the examples, the tests and the
+applications. 
 
-\li include: it contains all the generic header files of the library,
+\tored{mention cmake and doxygen as requirements}
+
+\tored{what about Qt for the GUI?}
+
+\tored{did we define what is a demo, an example?}
+
+
+To describe the installation procedure, based on cmake, we assume in
+the sequel that the tarball has been downloaded, and expanded into the
+directory \<distribution_dir\>. In that directory, one finds
+CMakeLists.txt file, together with four main directories:
+
+\li include: contains all the generic header files of the library,
 each header file containing the source code and the reference manual
 of the generic packages.
 
-\li examples: it contains all the examples of the library, allowing to
-understand the different functionality of the generic packages.
+\li examples: contains all the examples of the library, illustrate various
+functionalities of the  generic packages.
 
-\li tests: it contains all the tests of the library, allowing to check
-that all the generic packages compile and run good on your computer.
+\li tests: contains all the tests of the library, allowing one to check
+that all the generic packages execute satisfactorily on one's computer.
 
-\li applications: it contains all the applications of the library.
+\li applications: contains all the end-user applications of the library.
 
-Assuming that you are located in the \<distribution_dir\> directory, we
-now explain how to install the library on Unix and Windows systems
 
 \subsubsection home-getting-started-installation-unix Unix systems
 
-If you are root on your computer, you can type the following commands
-for installing the generic packages on the /usr/include directory:
+To  install the library on Unix and Windows systems, assume that
+the  working directory is \<distribution_dir\>.
+
+As root, the following commands install the generic packages into
+ /usr/include directory:
 
 \verbatim
 > cmake .
@@ -113,8 +133,8 @@ for installing the generic packages on the /usr/include directory:
 > make install
 \endverbatim
 
-You can change the installation prefix by setting the
-CMAKE_INSTALL_PREFIX variable to your own path:
+The target directory can be changed using the CMAKE_INSTALL_PREFIX
+variable:
 
 \verbatim
 > cmake . -DCMAKE_INSTALL_PREFIX=/your/own/prefix
@@ -122,9 +142,9 @@ CMAKE_INSTALL_PREFIX variable to your own path:
 > make install
 \endverbatim
 
-You can also compile the examples, the tests and the applications by
-setting to True the variables WITH_TESTS, WITH_EXAMPLES and
-WITH_APPLICATIONS:
+To compile the examples, the tests and the applications, one sets to
+True the variables WITH_TESTS, WITH_EXAMPLES and WITH_APPLICATIONS:
+
 
 \verbatim
 > cmake . -DWITH_EXAMPLES=True -DWITH_TESTS=True -DWITH_APPLICATIONS=True
@@ -134,15 +154,22 @@ WITH_APPLICATIONS:
 
 Note that the make install command will install the applications in
 the /usr/bin directory (or /your/own/prefix/bin directory), while the
-examples an tests will not be installed. Then you can run all the
-tests with the command:
+examples and tests remain within the working directory.  To further
+run all the tests, proceed as follows:
 
 \verbatim
 > make test
 \endverbatim
 
-You can select the build type for the examples, the tests and the
-applications by setting the variable CMAKE_BUILD_TYPE:
+
+\tored{build type: Debug or release? mention the coherence with the build type
+of CGAL and others too}
+
+The library can be compiled in different modes called <em>build types</em>:
+while the Debug mode allows inspecting the programs with a debugger,
+the Release mode is optimized for run-time performances. This latter
+mode is the default one. The build type is adjusted thanks to the
+CMAKE_BUILD_TYPE variable:
 
 \verbatim
 > cmake . -DWITH_TESTS=True -CMAKE_BUILD_TYPE=Debug
@@ -151,10 +178,11 @@ applications by setting the variable CMAKE_BUILD_TYPE:
 > make install
 \endverbatim
 
-The default build type is Release, that allows an efficient run time
-of the compiled applications. You can also compile static versions of
-the applications by setting to True the option
-WITH_STATIC_APPLICATIONS (instead of WITH_APPLICATIONS):
+
+Static versions of the applications can also be compiled.  Assuming
+installation of the static versions of the libraries used (in
+particular CGAL and Boost), this is done by setting the option
+WITH_STATIC_APPLICATIONS to True:
 
 \verbatim
 > cmake . -DWITH_STATIC_APPLICATIONS=True -CMAKE_BUILD_TYPE=Release
@@ -162,8 +190,6 @@ WITH_STATIC_APPLICATIONS (instead of WITH_APPLICATIONS):
 > make install
 \endverbatim
 
-Note that you will probably need to install the static libraries used
-by the ABS Software Suite (in particular CGAL and Boost).
 
 \subsubsection home-getting-started-installation-windows Windows systems
 
@@ -177,73 +203,95 @@ An installer is provided for compiling and installing the ABS Software
 Suite on Windows...
 \todo explain how for Windows
 
-\subsection home-getting-started-how-to-use How to use
+\subsection home-getting-started-how-to-use Using the Library
 
-Assuming that the entire ABS software suite was installed, we now
-explain how to exploit the three main categories of the ABS software
-suite.
+Assuming a complete installation as just explained, we now explain how
+to exploit the three software categories provided within the library.
 
 \subsubsection home-getting-started-how-to-use-applications ABS-applications
 
-Each application has its own user manual explaining how it
-works. Furthermore, the command "--help" will list the mandatory or
-optional commands of the application.
+Each application is described in its user manual.  Furthermore, the
+command "--help" will lists the mandatory or optional options of the
+command-line application.
 
 \subsubsection home-getting-started-how-to-use-core ABS-core
 
-Since the ABS-core category is header-only designed, it is sufficient
-to include the headers in your own code for using them. However, some
-packages require the installation of external libraries. In
-particular, if an external library is not header-only designed, you
-will need to link the library during the linking step of the
-compilation. If you are using cmake, a CMakeLists.txt file is provided
-on the example directory of the package, giving the linking commands
-to use (target_link_libraries cmake command).
+The  ABS-core category being  header-only, the classes provided 
+are accessible upon including the corresponding header files.
+
+However, some packages depend upon external libraries. If such a
+library is not header only, its functionalities must be made
+accessible during the link phase.  Users developing with cmake are
+referred to the CMakeLists.txt provided in the example directory of
+the package, as this file illustrates the linking commands used
+(target_link_libraries).
 
 \subsubsection home-getting-started-how-to-use-models ABS-models
 
-The biological models are grouped by biological concepts: the User
-Manual of each biological concept explains their own requirements. A
-number of models are provided, but you can implement your own
-biological model. Then, you can test it with an example that uses a
-model of the same biological concept: you just have to modify the
-example by replacing the previous biological model by your own model.
+As discussed above, ABS-models provides C++ models compliant with C++
+concepts.  These models, which carry some specific biological
+semantic, are grouped by biological concepts, the user manual of each
+biological concept explaining the specific requirements of that
+concept. 
 
+Aside from the models provides, one can naturally implement novel
+models, matching specific needs --- e.g. a new coarse-grain model.  To
+test such a model, it is sufficient to plug it in a class using
+another model of the same concept.  Such examples are typically found
+in the examples directory.
+ 
 \section home-terminology Terminology
 
-We now introduce the general terminology used in the different
-packages of the ABS software suite. For an overview of the definition
-of the biological concepts for which we provide C++ models, we refer
-you to the \ref abs-models "main page of ABS-models".
+We now introduce the general terminology used throughout the library.
+As discussed above, for an overview of the biological concepts for
+which we provide C++ models, the reader is referred to the \ref
+abs-models "main page of ABS-models".
 
 \subsection home-terminology-structure Molecular structure
 
-A <b> molecular structure </b> is a representation of one or more
-molecules consisting of an ensemble of <b> particles </b>. For
-example, an atomic resolution structure represents one or more
-molecules with their atoms, while a coarse grain structure represents
-one or more molecules using pseudo-atoms (e.g. a residue). There are
-two viewpoints on a molecular structure:
+\tored{fc: we need to mention vdW models; indeed, we do not have much
+on internal coordinates. where is the topology of a molecule??? we may
+shift the def of the SAS here}
 
-\li the <b> molecular model </b> is an embedding of the structure in
-the space. For example, the atomic structures solved by NMR have
-several models;
+A <em> molecular structure </em> is a representation of one or more
+molecules consisting of an ensemble of <em> particles </em>. For
+example, an atomic resolution structure represents one (or more)
+molecule(s) with atoms, while a coarse grain structure represents one
+(or more) molecule(s) with pseudo-atoms.  Describing a molecular
+structure has two components:
 
-\li the <b> molecular system </b> is a grouping of the particles of
-the structure. Given a molecular structure, a set of labels and a
-mapping from each particle of the structure to a label, the molecular
+\li The <em> molecular model </em> is an embedding of the structure in
+Cartesian 3D space. For example, the atomic structures solved by NMR
+typically have several models. \tored{Prosaically, the molecular model
+refers to the geometric representation.}
+
+\li The <em> molecular system </em> is a grouping of the particles of
+the structure. Given a molecular structure, a set of labels L, together with  a
+mapping from each particle to the set L, the molecular
 system associated to a label l is the set of all the particles having
 l as label. For example, if the set of labels is composed of the names
-of the chains of an input protein, each chain of this protein is a
-molecular system. If the set of labels is reduced to the name of the
-protein, the whole protein is a molecular system.
+of the chains of an input protein, each polypeptide chain defines a 
+molecular system. 
+
+\tored{fc:link to the corresponding section in Intervor?}
+
+
+\subsection home-terminology-group-radii Atomic Group Radii
+
+In general, a crystal structure does not contain all the hydrogen
+atoms of the macro-molecules it contains. In studying packing
+properties and more generally geometric properties of such
+arrangements, the atoms are not represented with the van der Waals
+radii, but instead with their group radii: the group radius of one
+heavy atom accounts for its own size together with that of the H atoms
+it is covalently bonded to, see \cite cj-pppr-75.
 
 \subsection home-terminology-sas Solvent Accessible Model
 
-The <b> Solvent Accessible Model </b> is a model of an atomic
-molecular structure where the radii of all atoms is increased by the
-mean radius of a water molecule (\f$1.4\AA\f$). This model aims to
-represent the direct interactions between the atoms by filling the
-holes in the structure where no solvent have any access.
+The <em> Solvent Accessible Model </em> is a model of an atomic
+molecular structure where the atomic radii are expanded by the mean
+radius of a water molecule (circa \f$1.4\AA\f$).  Doing so results in
+a <em> space filling diagram</em>, where atoms nearby in 3D space,
+yet, not covalently linked, intersect.
 
 */
