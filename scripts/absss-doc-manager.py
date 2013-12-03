@@ -18,9 +18,9 @@ class ABS_package_doc_manager:
         else:
             self.browser = "NULL"
 
-        self.output_directory = options.directory_output
-                   
         self.internal_docs = options.internal_docs
+
+        self.output_directory = options.directory_output
 
         self.abs_software_suite = options.abs_software_suite
 
@@ -48,12 +48,16 @@ class ABS_package_doc_manager:
             
         os.chdir("%s" % self.output_directory)
 
-        if self.internal_docs:
-            os.system("cmake -DINTERNAL_DOCS=true %s" % self.abs_software_suite)
-        else:
-            os.system("cmake -DINTERNAL_DOCS=false %s" % self.abs_software_suite)
-        os.system("make; make install;")
+        os.system("cmake %s; make; make install;" % self.abs_software_suite)
         os.chdir("doc")
+
+        if self.internal_docs:
+            doxyfile = open("Doxyfile", "a")
+            doxy_internal = open("DoxyfileInternalSwitch", "r")
+            for line in doxy_internal:
+                doxyfile.write(line)
+            doxy_internal.close()
+            doxyfile.close()
 
         os.system("doxygen Doxyfile > doxy.log")
         if not (self.browser in "NULL"):
@@ -73,9 +77,9 @@ class ABS_package_doc_manager:
 parser = OptionParser()
 
 parser.add_option("-w", dest="abs_software_suite", default="NULL", help="Working directory pointing to the root of the project (type andrea for andrea's project)")
-parser.add_option("-d", dest="directory_output", default=".", help="Output directory containing the built documentation")
-parser.add_option("-i", action="store_true", dest="internal_docs", default=False, help="Make the internal version of the documentation")
+parser.add_option("-d", dest="directory_output", default="tmp_doc", help="Output directory containing the built documentation (default is tmp_doc)")
 parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
+parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
 
 
 (options, args) = parser.parse_args()

@@ -18,16 +18,6 @@ if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/doc)
   install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/doc DESTINATION .)
 endif()
 
-if(INTERNAL_DOCS)
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/internal/Doxyfile) 
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/internal/Doxyfile DESTINATION doc)
-  endif()
-else()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/public/Doxyfile) 
-    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/public/Doxyfile DESTINATION doc)
-  endif()
-endif()
-
 #--------------------------------------------------------------------#
 #                            Installing ABS-core                     #
 #--------------------------------------------------------------------#
