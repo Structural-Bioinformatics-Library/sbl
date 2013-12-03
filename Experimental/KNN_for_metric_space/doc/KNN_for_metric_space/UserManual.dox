@@ -1,0 +1,8 @@
+/**
+\newCADSPackage{KNN_for_metric_space, Here you should put an abstract of your package}
+*/
+
+/**
+\userManual{KNN_for_metric_space}
+Here, you should provide the User Manual of your package.
+*/

@@ -28,12 +28,7 @@
 
 -- confusion between model of esbtl, and our model: the next todo should resolve that
 
--- in intervor manager, the line selector should be generic. Example: put all in the model creator...
-
--- problem for dumping PDB files: what happens when input is coarse grain model ?
-
 -- and find a way to switch between ./internal/Doxyfile and ./public/Doxyfile
-
 
 -- tell us how to insert comments!
 
