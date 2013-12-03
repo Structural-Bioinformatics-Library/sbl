@@ -247,7 +247,7 @@ As discussed above, for an overview of the biological concepts for
 which we provide C++ models, the reader is referred to the \ref
 abs-models "main page of ABS-models".
 
-\subsection home-terminology-structure Molecular structure
+\subsection def-molecular-structure Molecular structure
 
 \tored{fc: we need to mention vdW models; indeed, we do not have much
 on internal coordinates. where is the topology of a molecule??? we may
@@ -265,18 +265,43 @@ Cartesian 3D space. For example, the atomic structures solved by NMR
 typically have several models. \tored{Prosaically, the molecular model
 refers to the geometric representation.}
 
-\li The <em> molecular system </em> is a grouping of the particles of
-the structure. Given a molecular structure, a set of labels L, together with  a
-mapping from each particle to the set L, the molecular
+\subsection def-molecular-system Molecular System
+
+A <em> molecular system </em> is a grouping of the particles of a
+molecular structure. Given a molecular structure, a set of labels L,
+together with a mapping from each particle to the set L, the molecular
 system associated to a label l is the set of all the particles having
-l as label. For example, if the set of labels is composed of the names
-of the chains of an input protein, each polypeptide chain defines a 
-molecular system. 
+l as label. 
 
-\tored{fc:link to the corresponding section in Intervor?}
+The labels may have a hierarchical structure, in which case they are
+encoded by a forest of trees. The leaves of these trees are called
+<b>primitive labels</b>, and the internal nodes are called
+<b>hierarchical labels</b>. The set of all primitive labels is denoted
+\f$P\f$, and given a label \f$l\f$, the set of primitive labels in the
+sub-tree rooted at \f$l\f$ is denoted \f$P(l)\f$. Note that if \f$l\f$
+is a primitive label, then \f$P(l)=\{l\}\f$.
+
+Given a list of atoms \f$ \cal A \f$, \f$L\f$ induces a unique
+partition of \f$ \cal A \f$, so that the <b>atom classifier</b>
+associated with \f$L\f$ is the mapping from \f$ \cal{A}\f$ to the list
+of all primitive labels \f$P\f$: \f$f_L: {\cal A} \mapsto P\f$.
+
+In this sense, the molecular system associated with a label\f$l\f$,
+\f$-system for short, is the pre-image of \f$ P(l) \f$ under
+   the atom classifier \f$ f_L \f$, i.e
+\f$ f_L^{(-1)}(P(l)) = \cup_{x\in P(l)} f_L^{(-1)}(x) \f$.
 
 
-\subsection def-atomic--group-radii Atomic Group Radii
+
+For example, if the set of labels is composed of the names
+of the chains of an input protein, each polypeptide chain defines a
+molecular system.
+
+
+
+
+
+\subsection def-atomic-group-radii Atomic Group Radii
 
 In general, a crystal structure does not contain all the hydrogen
 atoms of the macro-molecules it contains. In studying packing
