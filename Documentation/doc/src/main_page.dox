@@ -258,8 +258,8 @@ molecules consisting of an ensemble of <em> particles </em>. For
 example, an atomic resolution structure represents one (or more)
 molecule(s) with atoms, while a coarse grain structure represents one
 (or more) molecule(s) with pseudo-atoms. Describing a molecular
-structure has two components: the \RefDef{molecular-model} and the
-\RefDef{molecular-system, Molecular Systems}, as described below.
+structure has two components: the \refdef{molecular-model} and the
+\refdef{molecular-system, Molecular Systems}, as described below.
 
 \subsection def-molecular-model Molecular Model
 
@@ -280,18 +280,18 @@ The labels may have a hierarchical structure, in which case they are
 encoded by a forest of trees. The leaves of these trees are called
 <em>primitive labels</em>, and the internal nodes are called
 <em>hierarchical labels</em>. The set of all primitive labels is denoted
-\mm{P}, and given a label \mm{l}, the set of primitive labels in the
-sub-tree rooted at \mm{l} is denoted \mm{P(l)}. Note that if \mm{l}
-is a primitive label, then \mm{P(l)=\{l\}}.
+\eql{P}, and given a label \eql{l}, the set of primitive labels in the
+sub-tree rooted at \eql{l} is denoted \eql{P(l)}. Note that if \eql{l}
+is a primitive label, then \eql{P(l)=\{l\}}.
 
-Given a list of atoms \mm{ \cal A }, \mm{L} induces a unique
-partition of \mm{ \cal A }, so that the <em>atom classifier</em>
-associated with \mm{L} is the mapping from \mm{ \cal{A}} to the list
-of all primitive labels \mm{P}: \mm{f_L: {\cal A} \mapsto P}.
+Given a list of atoms \eql{ \cal A }, \eql{L} induces a unique
+partition of \eql{ \cal A }, so that the <em>atom classifier</em>
+associated with \eql{L} is the mapping from \eql{ \cal{A}} to the list
+of all primitive labels \eql{P}: \eql{f_L: {\cal A} \mapsto P}.
 
-In this sense, the molecular system associated with a label \mm{l},
-system(\mm{l}) for short, is the pre-image of \mm{P(l)} under the atom
-classifier \mm{f_L}, i.e \mm{f_L^{(-1)}(P(l)) = \cup_{x\in P(l)}
+In this sense, the molecular system associated with a label \eql{l},
+system(\eql{l}) for short, is the pre-image of \eql{P(l)} under the atom
+classifier \eql{f_L}, i.e \eql{f_L^{(-1)}(P(l)) = \cup_{x\in P(l)}
 f_L^{(-1)}(x)}.
 
 
@@ -318,7 +318,7 @@ it is covalently bonded to, see \cite cj-pppr-75.
 
 The <em> Solvent Accessible Model </em> is a model of an atomic
 molecular structure where the atomic radii are expanded by the mean
-radius of a water molecule (circa \mm{1.4\AA}).  Doing so results in
+radius of a water molecule (circa \eql{1.4\AA}).  Doing so results in
 a <em> space filling diagram</em>, where atoms nearby in 3D space,
 yet, not covalently linked, intersect.
 

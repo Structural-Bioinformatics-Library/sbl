@@ -494,6 +494,10 @@ table.memberdecls {
 	padding: 0px;
 }
 
+table.memberdecls td.mdescRight:before{
+	content: url('intervor_logo.jpg');
+}
+
 .memberdecls td {
 	-webkit-transition-property: background-color, box-shadow;
 	-webkit-transition-duration: 0.5s;
