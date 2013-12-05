@@ -39,6 +39,25 @@ class ABS_package_doc_manager:
         else:
             return os.environ.get(name)
 
+    def add_packages_logo(self):
+
+        output_html = "html"
+        files = os.listdir(output_html)
+        for filename in files:
+            if re.search(r'^group__.+\.html', filename):
+                html_group_file = open("html/" + filename, "r")
+                new_html_group_file = open("html/new_" + filename, "w")
+                for line in html_group_file:
+                    rem_package_name = re.search(r'memdesc:group__(.+)\-package', line)
+                    if rem_package_name:
+                        new_line = re.sub("<td class=\"mdescLeft\">", "<td class=\"mdescLeft\"><img src=\"%s_logo.jpg\" height=150 width=150/>" % rem_package_name.group(1), line)
+                    else:
+                        new_line = line
+                    new_html_group_file.write(new_line)
+                html_group_file.close() 
+                new_html_group_file.close() 
+                os.system("mv html/new_%s html/%s" % (filename, filename))
+
 #i################################################################################
     def overall_doc(self):
 
@@ -60,6 +79,9 @@ class ABS_package_doc_manager:
             doxyfile.close()
 
         os.system("doxygen Doxyfile > doxy.log")
+
+        self.add_packages_logo()
+
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)
 
@@ -68,7 +90,6 @@ class ABS_package_doc_manager:
     def run(self):
 
         self.overall_doc()
-
 
 
 # main
