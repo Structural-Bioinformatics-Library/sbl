@@ -294,8 +294,6 @@ system(\eql{l}) for short, is the pre-image of \eql{P(l)} under the atom
 classifier \eql{f_L}, i.e \eql{f_L^{(-1)}(P(l)) = \cup_{x\in P(l)}
 f_L^{(-1)}(x)}.
 
-
-
 For example, if the set of labels is composed of the names
 of the chains of an input protein, each polypeptide chain defines a
 molecular system.
