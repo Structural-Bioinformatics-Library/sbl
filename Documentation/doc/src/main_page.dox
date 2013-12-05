@@ -301,9 +301,6 @@ of the chains of an input protein, each polypeptide chain defines a
 molecular system.
 
 
-
-
-
 \subsection def-atomic-group-radii Atomic Group Radii
 
 In general, a crystal structure does not contain all the hydrogen
@@ -321,5 +318,31 @@ molecular structure where the atomic radii are expanded by the mean
 radius of a water molecule (circa \eql{1.4\AA}).  Doing so results in
 a <em> space filling diagram</em>, where atoms nearby in 3D space,
 yet, not covalently linked, intersect.
+
+\subsection def-core-rim-models Core-rim Models for Interfaces
+
+Consider two partners \eql{A} and \eql{B} forming a complex. A
+classical interface model based on the solvent accessible models of
+the partners is the following: an interface atom in the complex any
+atom contributing to the solvent accessible surface of its subunit,
+part of this exposed surface being covered in the complex.
+
+Using this model, the \em core and the \em rim of an interface are
+easily defined \cite llc-jj-aspprs-99: the \em rim consists of the
+atoms retaining solvent accessibility in the complex, while the core
+consists of the atoms which are buried in the complex.
+
+This model is related to Voronoi models of interfaces \cite
+cpj-rdppi-06, bgnc-svipp-09, and \cite pp-interf-algos:10, which may
+be seen as improvements in several respects, in particular:
+
+\li selected atoms which are buried in their own sub-unit can be found
+at the interface.
+
+\li the binary partitioning into a core and a rim gets refined by a
+notion of depth (shelling order) which measures the distance to the
+boundary of the interface.
+
+
 
 */
