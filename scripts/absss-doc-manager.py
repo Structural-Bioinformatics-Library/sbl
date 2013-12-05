@@ -50,7 +50,7 @@ class ABS_package_doc_manager:
                 for line in html_group_file:
                     rem_package_name = re.search(r'memdesc:group__(.+)\-package', line)
                     if rem_package_name:
-                        new_line = re.sub("<td class=\"mdescLeft\">", "<td class=\"mdescLeft\"><img src=\"../fig/%s_logo.jpg\" height=150 width=150/>" % rem_package_name.group(1), line)
+                        new_line = re.sub("<td class=\"mdescLeft\">", "<td class=\"mdescLeft\"><img src=\"%s_logo.jpg\" height=150 width=150/>" % rem_package_name.group(1), line)
                     else:
                         new_line = line
                     new_html_group_file.write(new_line)
