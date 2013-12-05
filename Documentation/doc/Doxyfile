@@ -1813,7 +1813,7 @@ ALIASES                +=ABSA="ABS-applications"
 ########################################
 
 ALIASES                += addLogo{1}="<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/>"
-ALIASES                += addLogoLegend{1}="<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/><center><font size=\"4\">\1</H1></center>"
+ALIASES                += addLogoLegend{1}="<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>"
 ALIASES                += refUserManual{1}="\ref \1-user-manual"
 ALIASES                += startPackageUserManual{1}="\page \1-user-manual User Manual"
 ALIASES                += endPackageUserManual{1}=""
