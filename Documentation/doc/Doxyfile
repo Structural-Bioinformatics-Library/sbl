@@ -1849,8 +1849,8 @@ ALIASES                += newApplicationsPackage{2}="\defReferenceManual{\1} \n 
 # ALIASES FOR A DOCUMENTATION PAGE
 ########################################
 
-ALIASES                += DefFig{2}="\anchor fig-\1 \image html \"\1.jpg\" \"\2\""
-ALIASES                += RefFig{2}="Fig \ref fig-\1 \"\2.\""
+ALIASES                += deffig{2}="\anchor fig-\1 \image html \"\1.jpg\" \"\2\""
+ALIASES                += reffig{2}="Fig \ref fig-\1 \"\2.\""
 ALIASES                += refdef{1}="\ref def-\1"
 ALIASES                += refdef{2}="\ref def-\1 \"\2\""
 ALIASES                += Definition{1}="<div class=\"definition\">\1</div>"
