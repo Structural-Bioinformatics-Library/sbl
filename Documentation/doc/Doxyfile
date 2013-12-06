@@ -1812,6 +1812,8 @@ ALIASES                +=ABSA="ABS-applications"
 # ALIASES FOR THE USER MANUAL
 ########################################
 
+ALIASES                += addLogo{1}="<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/>"
+ALIASES                += addLogoLegend{1}="<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>"
 ALIASES                += refUserManual{1}="\ref \1-user-manual"
 ALIASES                += startPackageUserManual{1}="\page \1-user-manual User Manual"
 ALIASES                += endPackageUserManual{1}=""
@@ -1827,13 +1829,12 @@ ALIASES                += defReferenceManual{1}="\addtogroup abs-ref-manuals \n 
 # ALIASES FOR A PACKAGE DEFINITION
 ########################################
 
-
 ALIASES                += refPackage{1}="\ref \1-package"
 ALIASES                += addPackageComponent{2}="\addtogroup \1-ref-manual \n @{ \n \2 \n @} \n \nosubgrouping"
 ALIASES                += addPackageInternalComponent{2}="\addtogroup \1-ref-manual \n @{ \n \2 \n @} \n \nosubgrouping"
 
-ALIASES                += refPackageLogo{1}="<img src=\1 alt=\"TITOU\" width=150 height=150 />"
-ALIASES                += defPackage{2}="\defgroup \1-package \1 \n @{ \brief \2 <br /> \refReferenceManual{\1} -- \refUserManual{\1}  <br /> \refPackageLogo{fig_intervor_bioinfo.jpg} \n @}"
+ 
+ALIASES                += defPackage{2}="\defgroup \1-package \1 \n @{ \brief \2 <br />  \refReferenceManual{\1} -- \refUserManual{\1} <br /> \addLogo{\1} \n  @}"
 
 
 
@@ -1849,8 +1850,8 @@ ALIASES                += newApplicationsPackage{2}="\defReferenceManual{\1} \n 
 # ALIASES FOR A DOCUMENTATION PAGE
 ########################################
 
-ALIASES                += DefFig{2}="\anchor fig-\1 \image html \"\1.jpg\" \"\2\""
-ALIASES                += RefFig{2}="Fig \ref fig-\1 \"\2.\""
+ALIASES                += deffig{2}="\anchor fig-\1 \image html \"\1.jpg\" \"\2\""
+ALIASES                += reffig{2}="Fig \ref fig-\1 \"\2.\""
 ALIASES                += refdef{1}="\ref def-\1"
 ALIASES                += refdef{2}="\ref def-\1 \"\2\""
 ALIASES                += Definition{1}="<div class=\"definition\">\1</div>"

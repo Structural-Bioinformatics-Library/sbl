@@ -75,6 +75,23 @@ struct AB_label_traits
       default     :assert(false);
       }
   }
+
+  //! \brief Functor returning a pair classifying a particle.
+  //! \details The first member is a boolean checking that the input particle is a partner.
+  //! The second member is the corresponding primitive label.
+  struct Primitive_label_classifier
+  {
+    template <class Particle>
+    std::pair<bool, Label> operator()(const Particle& p)const
+    {
+      if(p.residue().chain().model().system().index() == 1)
+	return std::make_pair(true, A_LABEL);
+      else if(p.residue().chain().model().system().index() == 2)
+	return std::make_pair(true, B_LABEL);
+      else
+	return std::make_pair(false, A_LABEL);
+    }
+  };
   
 };
 

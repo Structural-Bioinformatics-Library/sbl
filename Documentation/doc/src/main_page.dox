@@ -294,8 +294,6 @@ system(\eql{l}) for short, is the pre-image of \eql{P(l)} under the atom
 classifier \eql{f_L}, i.e \eql{f_L^{(-1)}(P(l)) = \cup_{x\in P(l)}
 f_L^{(-1)}(x)}.
 
-
-
 For example, if the set of labels is composed of the names
 of the chains of an input protein, each polypeptide chain defines a
 molecular system.
@@ -332,8 +330,8 @@ easily defined \cite llc-jj-aspprs-99: the \em rim consists of the
 atoms retaining solvent accessibility in the complex, while the core
 consists of the atoms which are buried in the complex.
 
-This model is related to Voronoi models of interfaces \cite
-cpj-rdppi-06, bgnc-svipp-09, and \cite pp-interf-algos:10, which may
+This model is related to Voronoi models of interfaces \cite cpj-rdppi-06,
+\cite bgnc-svipp-09, and \cite pp-interf-algos:10, which may
 be seen as improvements in several respects, in particular:
 
 \li selected atoms which are buried in their own sub-unit can be found
