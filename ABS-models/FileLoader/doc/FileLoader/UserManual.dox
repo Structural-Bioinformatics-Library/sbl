@@ -9,6 +9,83 @@
 
 \tableofcontents
 
+\section file-loader-intro Introduction
+
+  This package aims to define a number of file loaders for the
+  applications. In particular, it defines the options the user has to
+  provide for loading a data file, and contains a data structure for
+  storing all the data represented in the file, w.r.t the input
+  options.
+
+  In the following, we describe briefly the different models.
+
+
+\section file-loader-models Models
+
+ A model of FileLoader has to define two methods:
+
+ \li get_options_descriptions(): it returns the description of the
+ option using the boost::program_options::options_description data structure.
+
+ \li is_valid_options(std::string& message): it returns a boolean
+ checking that the value of the options are valid. If it is not the
+ case, an error message is stored in the input string.
+
+ In addition to these two functions, accessors should be provided for
+ accessing the data structures representing the loaded data.
+
+\subsection file-loader-models-pdb PDB
+
+  The class
+  T_PDB_file_loader<\TParam{ESBTLMolecularSystem},\TParam{PDBLineSelector},\TParam{PDBLineFormat}>
+  allows to load a PDB file using the ESBTL machinery.
+  \TParam{ESBTLMolecularSystem} determines the architecture of the
+  containers of the atoms to be loaded. \TParam{PDBLineSelector} is a
+  class providing a classification of the lines of an input PDB file
+  by associating the lines of the PDB file to a ESBTL molecular
+  system. \TParam{PDBLineFormat} is a class representing the format of
+  a line in a PDB file.
+
+  Note that all the template parameters have default values, allowing
+  to use the class T_PDB_file_loader<> for default ESBTL molecular
+  systems, with an input PDB file with a default line format, and
+  using a line selector associating a system to a group of chains in
+  the PDB file. In order to load the PDB file, the method
+  build_systems(begin, end) is provided, where the range [begin, end)
+  describes sets of labels to be used by the line selector (one set of
+  labels per ESBTL molecular system to be constructed). For example,
+  the set of labels corresponding to the default line selector is a
+  string representing the list of chains to be included in a ESBTL
+  molecular system.
+
+  
+
+
+\todo{move this into the corresponding package; will be reused by all applis}
+
+\tored{When running a version of Intervor whose particles are atoms, the
+class \em PDB_line_selector_chain is used to infer the primitive label
+of one atom, from the corresponding line of the PDB file: a partner
+being represented by a list of chains (each of them represented by a
+letter), the \em PDB_line_selector_chain classifies the lines of a PDB
+file, meaning that if a line corresponds to an atom, it will return
+the system containing this atom.}
+
+
+\tored{When running a version of Intervor where particles are pseudo-atoms,
+the same machinery is used, but the system's label of a pseudo-atom is
+inferred from the group of atoms it represents.}
+
+\tored{
+Note that the systems in ESBTL are identified by consecutive integers
+starting at 1: for \eql{p} partners, there are at most \eql{(p+2)}
+systems with the \eql{p} first systems representing the partners, the
+\eql{(p+1)}-th system containing water molecules if any, and the
+\eql{(p+2)}-th system containing the extra atoms if any. When using \em
+PDB_line_selector_chain, this enumeration is used for matching the
+systems' indices in ESBTL and the systems' labels attached to the
+atoms, so that the order of the input partners when running a version
+of Intervor is important.}
 Here, you should provide the User Manual of your package.
 
 \endPackageUserManual{FileLoader}
