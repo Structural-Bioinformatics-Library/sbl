@@ -23,7 +23,7 @@
 
 #ifndef _STL_ASSERT_
 #define _STL_ASSERT_
-#include <assert>
+#include <assert.h>
 #endif
 
 #ifndef _STL_VECTOR_
@@ -94,7 +94,7 @@ private:
 
   boost::program_options::options_description m_description;
 
-  char*                                       m_file_name;
+  std::string                                 m_file_name;
 
   bool                                        m_load_water;
 
@@ -104,7 +104,7 @@ private:
 
   char                                        m_alternate_selected;
 
-  Occ_pol                                     m_occupancy_mode;
+  unsigned                                    m_occupancy_mode;
   
   double                                      m_water_B_factor_limit;
   //output
@@ -162,7 +162,7 @@ T_PDB_file_loader(void)
 {
     this->m_description.add_options()
       ("filename,f",
-       boost::program_options::value<char*>(&this->m_file_name)->default_value(NULL), 
+       boost::program_options::value<std::string>(&this->m_file_name)->default_value(""), 
        "Input PDB format file")
 
       ("water,w", 
@@ -182,7 +182,7 @@ T_PDB_file_loader(void)
        "Alternate coordinates: alternative  to be used.")
 
       ("occupancy_policy,p", 
-       boost::program_options::value<Occ_pol>(&this->m_occupancy_mode)->default_value(OP_ALL), 
+       boost::program_options::value<unsigned>(&this->m_occupancy_mode)->default_value(1), 
        "Selecting policy to select atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all, default) \n -p 2 (forbbiden)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 
       ("B-factor-limit, B",
@@ -228,26 +228,37 @@ bool
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 is_valid_options(std::string& message)const
 {
-  message = "Error: ";
-  if(this->m_file_name == NULL)
+  std::ostringstream oss;
+  oss << "Error: ";
+  if(this->m_file_name.compare("") == 0)
     {
-      message += " You have to provide a input file name.";
+      oss << " You have to provide a input file name.";
+      message = oss.str();
       return false;
     }
   else
     {
-      std::ifstream in(this->m_file_name);
+      std::ifstream in(this->m_file_name.c_str());
       if(!in.is_open())
 	{
-	  message += "Cannot open " + this->m_file_name + " .";
+	  oss << "Cannot open " << this->m_file_name << " .";
+	  message = oss.str();
 	  return false;
 	}
       in.close();
     }
 
+  if(this->m_occupancy_mode > 5)
+    {
+      oss << " You have to specify a valid occupancy mode.";
+      message = oss.str();
+      return false;
+    }
+
   if(this->m_water_B_factor_limit <= 0)
     {
-      message += " You have to specify a positive temperature factor.";
+      oss << " You have to specify a positive temperature factor.";
+      message = oss.str();
       return false;
     }
 
@@ -260,51 +271,38 @@ bool
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 build_systems(InputIterator begin, InputIterator end)
 {
-  std::string message;
-  if(!this->is_valid_options(message))
-    {
-      std::cerr << message << std::endl;
-      return false;
-    }
-
   PDBLineSelector selector(begin, end, 
 			   this->m_load_water, this->m_load_extra, 
 			   this->m_water_B_factor_limit, this->m_load_hydrogens);
   All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
   bool reading_ok;
-  switch(this->m_occupancy_mode)
+  switch((Occ_pol)this->m_occupancy_mode)
     {
     case OP_FORBIDDEN: 
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, this->m_selector, system_builder, 
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
 					   No_occupancy_policy(),
 					   this->m_alternate_selected);
       break;
-    case IntervorTraits::OP_ALL:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, this->m_selector, system_builder, 
+    case OP_ALL:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
 					   Accept_all_occupancy_policy(),
 					   this->m_alternate_selected);
       break;      
-    case IntervorTraits::OP_NONE:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, this->m_selector, system_builder, 
+    case OP_NONE:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
 					   Accept_none_occupancy_policy(),
 					   this->m_alternate_selected);
       break;
-    case IntervorTraits::OP_MAX:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, this->m_selector, system_builder, 
+    case OP_MAX:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
 					   Max_occupancy_policy(),
 					   this->m_alternate_selected);
       break;
-    case IntervorTraits::OP_MIN:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, this->m_selector, system_builder, 
+    case OP_MIN:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
 					   Min_occupancy_policy(),
 					   this->m_alternate_selected);
       break;
-    }
-
-  if(!reading_ok)
-    {
-      std::cerr << "Error: Cannot read the input file " << this->m_file_name << std::endl;
-      return false;
     }
 
   return reading_ok;

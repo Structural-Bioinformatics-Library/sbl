@@ -95,7 +95,7 @@ public:
 
   public:
 
-    typedef Atom    Particle_value_type;
+    typedef Atom    Particle_ESBTL;
 
   private:
 

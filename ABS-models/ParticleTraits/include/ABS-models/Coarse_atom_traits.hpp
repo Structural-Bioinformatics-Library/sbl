@@ -103,7 +103,7 @@ public:
 
   public:
 
-    typedef Coarse_atom    Particle_value_type;
+    typedef Coarse_atom    Particle_ESBTL;
 
   private:
 
