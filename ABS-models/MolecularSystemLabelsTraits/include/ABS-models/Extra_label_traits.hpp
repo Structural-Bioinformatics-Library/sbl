@@ -74,6 +74,17 @@ struct Extra_label_traits
       }
   }
 
+  //! \brief Functor returning a pair classifying a particle.
+  //! \details The first member is always true, since it is not possible to determine independently if p is an extra. The second member is the extra label.
+  struct Primitive_label_classifier
+  {
+    template <class Particle>
+    std::pair<bool, Label> operator()(const Particle& p)const
+    {
+      return std::make_pair(true, X_LABEL);
+    }
+  };
+
 };
 
 #endif

@@ -70,6 +70,17 @@ struct No_label_traits
       }
   }
 
+  //! \brief Functor returning a pair classifying a particle.
+  //! \details The first member is false since there is no label, the second member is a fake value.
+  struct Primitive_label_classifier
+  {
+    template <class Particle>
+    std::pair<bool, Label> operator()(const Particle& p)const
+    {
+      return std::make_pair(false, 0);
+    }
+  };
+
 };
 
 #endif

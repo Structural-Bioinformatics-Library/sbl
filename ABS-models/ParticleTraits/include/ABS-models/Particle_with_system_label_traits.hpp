@@ -33,7 +33,7 @@
 
 //! \cond
 using namespace boost::serialization;
-//! \endcond
+//! \endcond 
     
 /**
    \addPackageInternalComponent{ParticleTraits,
@@ -71,12 +71,24 @@ public:
       
   //! Representation of a partner's label.
   typedef typename PartnerLabelsTraits::Label         Partner_label;
+      
+  //! Classification of the primitive partners.
+  typedef typename PartnerLabelsTraits::
+  Primitive_label_classifier                          Primitive_partner_classifier;
 
   //! Representation of a mediator's label.
   typedef typename MediatorLabelsTraits::Label        Mediator_label;
+      
+  //! Classification of the primitive mediators.
+  typedef typename MediatorLabelsTraits::
+  Primitive_label_classifier                          Primitive_mediator_classifier;
 
   //! Representation of an extra's label.
   typedef typename ExtraLabelsTraits::Label           Extra_label;
+      
+  //! Classification of the primitive extras.
+  typedef typename ExtraLabelsTraits::
+  Primitive_label_classifier                          Primitive_extra_classifier;
 
   //! Representation of a system's label, that can be either a partner, a mediator or an extra label.
   union System_label
@@ -140,30 +152,28 @@ public:
     {
       ParticleTraitsBase::Particle_base::set_particle(pb);
 
-      //gives the system index associated to the particle
-      int label_index = pb.residue().chain().model().system().index();
-      assert(label_index > 0);
-      if(label_index <= PartnerLabelsTraits::get_number_of_primitive_labels())
+      std::pair<bool, Partner_label> p_pair = Primitive_partner_classifier()(pb);
+      if(p_pair.first)
 	{
 	  this->m_is_partner = true;
 	  this->m_is_mediator = false;
-	  this->m_label.partner = (Partner_label)label_index;
+	  this->m_label.partner = p_pair.second;
 	}
       else
 	{
-	  label_index -= PartnerLabelsTraits::get_number_of_primitive_labels();
-	  if(label_index <= MediatorLabelsTraits::get_number_of_primitive_labels())
+	  std::pair<bool, Mediator_label> m_pair = Primitive_mediator_classifier()(pb);
+	  if(m_pair.first)
 	    {
 	      this->m_is_mediator = true;
 	      this->m_is_partner = false;
-	      this->m_label.mediator = (Mediator_label)label_index;
+	      this->m_label.mediator = m_pair.second;
 	    }
 	  else
 	    {
-	      label_index -= MediatorLabelsTraits::get_number_of_primitive_labels();
+	      std::pair<bool, Extra_label> e_pair = Primitive_extra_classifier()(pb);
 	      this->m_is_mediator = false;
 	      this->m_is_partner = false;
-	      this->m_label.extra = (Extra_label)label_index;
+	      this->m_label.extra = e_pair.second;
 	    }
 	}
 
