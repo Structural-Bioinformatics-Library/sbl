@@ -262,6 +262,8 @@ for the users, not for the developers.
 
 \image html "abs-soft-suite-internal-architectures.jpg"
 
+\subsection sec-internal-architecture-dir Directories
+
 In this section, we present the internal architecture used by the 
 developers, which consists of six directories:
 
@@ -304,6 +306,26 @@ directory is the one containing the CMakeLists.txt file):
 > cpack -C CPackConfig.cmake
 
 \endverbatim
+
+\subsection sec-internal-architecture-git Git architecture
+
+\toblue{git is used for managing the repository containing the
+internal architecture of the library (see the <a
+href="http://git-scm.com/doc">git documentation</a> for details about
+git. In order to clearly separate the ready-to-release version and the
+development versions of the library, two branches are created: 
+
+\li the master branch for tagging final versions of the library
+
+\li the develop branch for grouping all the developments of the library
+
+In addition, each feature of the library that is not yet integrated is
+developed on a parallel branch with the name of the feature. When a
+feature is ready, it is first merged onto the develop branch. A pass
+over the code and the documentation is done in order to fully
+integrate the feature onto the library. Finally, the develop branch is
+merged onto the master branch when ready.
+}
 
 \section sec-package Package Design
 
