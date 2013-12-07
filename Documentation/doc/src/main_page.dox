@@ -342,5 +342,34 @@ notion of depth (shelling order) which measures the distance to the
 boundary of the interface.
 
 
+\subsection def-robust-geometric-software Robust Geometric Software, Predicates, Constructions
 
-*/
+Geometric calculations are based on coordinates, so that numerical
+difficulties may arise.  These two difficulties are in fact inherently
+coupled with the way numerical computations are carried out on a
+computer, in particular regarding fixed precision floating point (FP)
+calculations. (FP numbers are types whose mantissa and exponent have
+fixed size; for example \em float or \em double types in C/C++.)  On
+the one hand, FP calculations have been standardized by the IEEE 754
+norm.  On the other hand, this norm involves rounding operations:
+whenever the result of an operation cannot be represented exactly, a
+rounded version of this result is returned. These rounding steps may
+have dramatic consequences:
+
+\li On the logical side, geometric algorithms involving decisions for
+branching need to resort to certified such decisions. A wrong decision
+may indeed end up with a program crashing, looping, or terminating
+with an erroneous answer, a more pernicious situation. 
+
+\li On the numerical side, whenever a geometric quantity is computed, say
+a surface or volume, its  accuracy must be assessed.
+
+
+Examples in the geometric setting, the reader is referred to
+the classroom examples presented in 
+\cite kettner2008classroom.
+
+These difficulties motivated the development of the Computational
+Geometry Algorithms Library, with in particular the distinction
+between \em predicates and \em constructions. The design of our
+library follows this spirit.
