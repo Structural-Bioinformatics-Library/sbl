@@ -1873,7 +1873,7 @@ ALIASES                += eql{1}="\f$ \1 \f$"
 
 # vorlume
 ########################################
-ALIASES                += vorlume = "Vorlume"
-ALIASES                += calF = "\mathcal F"
-ALIASES                += uballs = "\bigcup B_i"
-ALIASES                += buballs = "\partial \bigcup B_i"
+ALIASES                += vorlume="Vorlume"
+ALIASES                += calF="\mathcal F"
+ALIASES                += uballs="\bigcup B_i"
+ALIASES                += buballs="\partial \bigcup B_i"
