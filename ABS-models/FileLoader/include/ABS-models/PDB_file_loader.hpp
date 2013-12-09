@@ -149,6 +149,9 @@ public:
     
 public:
 
+  //! build two ESBTL systems, the first one containing all not water atoms, the second containing all water atoms.
+  inline bool build_systems(void);
+
   //! build the ESBTL systems where each system is specified by labels in the range [begin, end).
   template <class InputIterator>
   inline bool build_systems(InputIterator begin, InputIterator end);
@@ -297,6 +300,49 @@ is_valid_options(std::string& message)const
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+bool
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+build_systems(void)
+{
+  ESBTL::PDB_line_selector_two_systems selector;
+  All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
+  bool reading_ok;
+  switch((Occ_pol)this->m_occupancy_mode)
+    {
+    case OP_FORBIDDEN: 
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
+					   No_occupancy_policy(),
+					   this->m_alternate_selected);
+      break;
+    case OP_ALL:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
+					   Accept_all_occupancy_policy(),
+					   this->m_alternate_selected);
+      break;      
+    case OP_NONE:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
+					   Accept_none_occupancy_policy(),
+					   this->m_alternate_selected);
+      break;
+    case OP_MAX:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
+					   Max_occupancy_policy(),
+					   this->m_alternate_selected);
+      break;
+    case OP_MIN:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
+					   Min_occupancy_policy(),
+					   this->m_alternate_selected);
+      break;
+    }
+
+  if(!this->m_load_water)
+    this->m_systems.pop_back();
+
+  return reading_ok;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 template <class InputIterator>
 bool
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
@@ -338,6 +384,5 @@ build_systems(InputIterator begin, InputIterator end)
 
   return reading_ok;
 }
-
 
 #endif
