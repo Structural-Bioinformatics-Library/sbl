@@ -40,8 +40,13 @@ class ABS_package_doc_manager:
             return os.environ.get(name)
 
     def add_packages_logo(self):
-
         output_html = "html"
+        output_fig = "fig"
+        files = os.listdir(output_fig)
+        for filename in files:
+            if re.search(r'.+_logo\.jpg', filename):
+                os.system("cp fig/%s html" % filename)
+
         files = os.listdir(output_html)
         for filename in files:
             if re.search(r'^group__.+\.html', filename):

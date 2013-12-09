@@ -1858,9 +1858,22 @@ ALIASES                += Definition{1}="<div class=\"definition\">\1</div>"
 ALIASES                += Example{1}="<div class=\"example\">\1</div>"
 ALIASES                += Remark{1}="<div class=\"remark\">\1</div>"
 
+# comments and colors
+########################################
 ALIASES                += tored{1}="<div class=\"redcomment\"> \1 </div>"
 ALIASES                += toblue{1}="<div class=\"bluecomment\"> \1 </div>"
 
+# code
+########################################
+ALIASES                += TParam{1}="<b><em> \1 </em></b>"
+
+# maths
+########################################
 ALIASES                += eql{1}="\f$ \1 \f$"
 
-ALIASES                += TParam{1}="<b><em> \1 </em></b>"
+# vorlume
+########################################
+ALIASES                += vorlume="Vorlume"
+ALIASES                += calF="\mathcal F"
+ALIASES                += uballs="\bigcup B_i"
+ALIASES                += buballs="\partial \bigcup B_i"
