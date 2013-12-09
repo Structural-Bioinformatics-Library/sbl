@@ -133,6 +133,8 @@ public:
 
   inline boost::program_options::options_description& get_options_description(void);
 
+  inline std::string get_output_prefix(void)const;
+
   //! @}
   //! \name Query
   //! @{
@@ -185,7 +187,7 @@ T_PDB_file_loader(void)
        boost::program_options::value<unsigned>(&this->m_occupancy_mode)->default_value(1), 
        "Selecting policy to select atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all, default) \n -p 2 (forbbiden)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 
-      ("B-factor-limit, B",
+      ("B-factor-limit,B",
        boost::program_options::value<double>(&this->m_water_B_factor_limit)->default_value(80),
        "Filtering on temperature factors; default max value is 80.");
   
@@ -221,6 +223,35 @@ T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 get_options_description(void)
 {
   return this->m_description;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+std::string
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_output_prefix(void)const
+{
+  std::ostringstream prefix_oss;
+  int i = this->m_file_name.find_last_of('/');
+  if(i == std::string::npos) i = 0;
+  else i+=1;
+  int j = this->m_file_name.find_last_of('.');
+  if(j == std::string::npos)  j = this->m_file_name.size();
+  std::string sub_file_name = this->m_file_name.substr(i, j - i);
+  prefix_oss << "_f_" << sub_file_name;
+  if(this->m_load_water)
+    prefix_oss << "_w";
+  if(this->m_load_extra)
+    prefix_oss << "_X";
+  if(this->m_load_hydrogens)
+    prefix_oss << "_hydrogens";
+  if(this->m_alternate_selected != ' ')
+    prefix_oss << "_a_" << this->m_alternate_selected;
+  if(this->m_occupancy_mode > 1)
+    prefix_oss << "_p_" << this->m_occupancy_mode;
+  if(this->m_water_B_factor_limit != 80)
+    prefix_oss << "_B_" << this->m_water_B_factor_limit;
+
+  return prefix_oss.str();
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
