@@ -1,5 +1,5 @@
-#ifndef _PDB_FILE_LOADER_HPP_
-#define _PDB_FILE_LOADER_HPP_
+#ifndef _ABS_MODELS_PDB_FILE_LOADER_HPP_
+#define _ABS_MODELS_PDB_FILE_LOADER_HPP_
 
 /** \file PDB_file_loader.hpp
    \brief Application allowing to load a PDB file using ESBTL.
@@ -41,7 +41,7 @@ template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat
 class T_PDB_file_loader;
 
   /**
-     \addPackageComponent{Vorlume,
+     \addPackageComponent{FileLoader,
      
      \class T_PDB_file_loader
      
@@ -125,9 +125,9 @@ public:
     
 public:
 
-  inline const std::vector<ESBTLMolecularSystem>& get_ESBTL_systems(void)const;
+  inline const std::vector<ESBTLMolecularSystem>& get_data(void)const;
 
-  inline std::vector<ESBTLMolecularSystem>& get_ESBTL_systems(void);
+  inline std::vector<ESBTLMolecularSystem>& get_data(void);
 
   inline const boost::program_options::options_description& get_options_description(void)const;
 
@@ -150,11 +150,21 @@ public:
 public:
 
   //! build two ESBTL systems, the first one containing all not water atoms, the second containing all water atoms.
-  inline bool build_systems(void);
+  inline bool build(void);
 
   //! build the ESBTL systems where each system is specified by labels in the range [begin, end).
   template <class InputIterator>
-  inline bool build_systems(InputIterator begin, InputIterator end);
+  inline bool build(InputIterator begin, InputIterator end);
+
+  //! @}
+  //! \name Statistics
+  //! @{
+    
+public:
+
+  inline void statistics(std::ostream& out);
+
+  //! @}
 
 };//end class T_PDB_file_loader
 
@@ -199,7 +209,7 @@ T_PDB_file_loader(void)
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 const std::vector<ESBTLMolecularSystem>&
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-get_ESBTL_systems(void)const
+get_data(void)const
 {
   return this->m_systems;
 }
@@ -207,7 +217,7 @@ get_ESBTL_systems(void)const
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 std::vector<ESBTLMolecularSystem>&
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-get_ESBTL_systems(void)
+get_data(void)
 {
   return this->m_systems;
 }
@@ -302,8 +312,9 @@ is_valid_options(std::string& message)const
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 bool
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-build_systems(void)
+build(void)
 {
+  this->m_systems.clear();
   ESBTL::PDB_line_selector_two_systems selector;
   All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
   bool reading_ok;
@@ -346,8 +357,9 @@ template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat
 template <class InputIterator>
 bool
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-build_systems(InputIterator begin, InputIterator end)
+build(InputIterator begin, InputIterator end)
 {
+  this->m_systems.clear();
   PDBLineSelector selector(begin, end, 
 			   this->m_load_water, this->m_load_extra, 
 			   this->m_water_B_factor_limit, this->m_load_hydrogens);
@@ -383,6 +395,27 @@ build_systems(InputIterator begin, InputIterator end)
     }
 
   return reading_ok;
+}
+
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+void
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+statistics(std::ostream& out)
+{
+  out << "Number of loaded systems: " << this->get_data().size() << std::endl;
+  out << "Number of particles per system:" << std::endl;
+
+  for(unsigned i = 0; i < this->get_data().size(); i++)
+    {
+      out << "-- system " << (i+1) << ":";
+      for(unsigned j = 1; j <= this->get_data()[i].number_of_models(); j++)
+	if(this->get_data()[i].has_model(j))
+	  out << " " << std::distance
+	    (this->get_data()[i].get_or_create_model(j).atoms_begin(),
+	     this->get_data()[i].get_or_create_model(j).atoms_end());
+      out << std::endl;
+    }
 }
 
 #endif
