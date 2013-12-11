@@ -1863,6 +1863,8 @@ ALIASES                += Remark{1}="<div class=\"remark\">\1</div>"
 ALIASES                += tored{1}="<div class=\"redcomment\"> \1 </div>"
 ALIASES                += toblue{1}="<div class=\"bluecomment\"> \1 </div>"
 
+ALIASES                += comment{1}=""
+
 # code
 ########################################
 ALIASES                += TParam{1}="<b><em> \1 </em></b>"
@@ -1870,10 +1872,6 @@ ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 # maths
 ########################################
 ALIASES                += eql{1}="\f$ \1 \f$"
-
-# intervor
-########################################
-ALIASES                += intervor="Intervor"
 
 # vorlume
 ########################################

@@ -65,6 +65,7 @@ dependencices are summarized thereafter.
 
 \subsubsection home-getting-started-prerequisites-Boost Boost
 
+
 \tored{boost=cpp only? also: BOOST_ROOT or boost_dir???}
 
 The reference C++ Boost provides various tools used throughout the
@@ -89,6 +90,7 @@ for an installation located in one's home directory, the BOOST_ROOT
 environment variable needs to point to the root directory of Boost.
 
 \todo add some info on how to link in cmake for the libraries
+
 
 \subsubsection home-getting-started-prerequisites-CGAL CGAL
 
@@ -379,12 +381,53 @@ with an erroneous answer, a more pernicious situation.
 \li On the numerical side, whenever a geometric quantity is computed, say
 a surface or volume, its  accuracy must be assessed.
 
-For examples in the geometric setting, the reader is referred to the
-classroom examples presented in \cite kettner2008classroom.
+
+Examples in the geometric setting, the reader is referred to
+the classroom examples presented in 
+\cite kettner2008classroom.
 
 These difficulties motivated the development of the Computational
 Geometry Algorithms Library, with in particular the distinction
-between \em predicates and \em constructions. The design of our
-library follows this spirit.
+between \em predicates and \em constructions.  In a nutshell:
+
+\toblue{ \li A predicate is a function of a set of input objects,
+whose output belongs to a finite set. A typical example is the
+so-called <em>in_circle</em> predicate, which we illustrate in 2D:
+given three points \eql{p_1,p_2,p_3}, locate a fourth point \eql{p}
+with respect to the circle \eql{C} circumscribing the triangle defined
+by \eql{p_1,p_2,p_3}. Here, the output set is the triple \eql{-1, 0,
++1}, depending on whether point \eql{p} is located inside, outside, or
+on the circle \eql{C}.
+
+\li A \em construction is a function of a set of input objects, such
+that its output is a new geometric object. Reusing the previous
+example, the function returning the center of the circle
+circumscribing the triangle \eql{p_1,p_2,p_3} is a construction.
+
+Our library follows the design rules of CGAL, that is, we use \em
+kernels, namely C++ classes specifying geometric objects together with
+the predicates and constructions which apply to them. For example:
+
+\li A kernel whose name contains EPIC refers to the Exact Predicates Inexact Constructions from CGAL.
+
+\li A kernel whose name contains EPEC refers to the Exact Predicates
+Exact Constructions from CGAL.
+
+The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further details.
+}
+\subsection def-loading-PDB-files Loading PDB Files
+
+\tored{fc: possibly move this into the PDB loader appli??? on the other hand, this is critical
+and also has its place here}
+
+\li The classification of atoms used is such that hydrogen atoms are discarded, see
+\refdef{atomic-group-radii, atomic group radii} above.
+
+\li For PDB models, all occupancy factors to be equal to 1. If not and for
+a more ellaborate processing, the user should retrieve the binary
+executable, learn about the strategies offered in case of factors < 1,
+and proceed accordingly.
+
+\li In case of alternates, the first occurrence is the one selected.
 
 */
