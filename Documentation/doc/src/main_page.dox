@@ -1,6 +1,8 @@
 /**
 \mainpage Home
 
+\todo put a tag for  shelling order
+
 \tableofcontents
 
 \section home-introduction Introduction
@@ -386,5 +388,7 @@ These difficulties motivated the development of the Computational
 Geometry Algorithms Library, with in particular the distinction
 between \em predicates and \em constructions. The design of our
 library follows this spirit.
+
+\todo  proposition for epick and epeck
 
 */
