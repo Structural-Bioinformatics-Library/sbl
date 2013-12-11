@@ -47,7 +47,23 @@ class T_PDB_file_loader;
      
      \brief Generic application allowing to load a PDB file into molecular systems.
 
-     }     
+     \details The different options are:
+
+     \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded, see
+     \refdef{atomic-group-radii, atomic group radii}.
+
+     \li Possibility to select atoms following their occupancy
+         factor. By default, the atoms are loaded regardless their
+         occupancy factor.
+
+     \li In case of alternates, the first occurrence is the one selected. 
+
+     \li if several models of the structure coexist, which one do we consider.
+
+     \li the radii of particles (e.g: the radii of atoms, the radius
+     of the water probe, if any) 
+
+     }
   */
 template <class ESBTLMolecularSystem = ESBTL::Default_system, 
 	  class PDBLineSelector = ESBTL::PDB_line_selector_chain, 
@@ -107,6 +123,11 @@ private:
   unsigned                                    m_occupancy_mode;
   
   double                                      m_water_B_factor_limit;
+
+  double                                      m_radius_water;
+
+  unsigned                                    m_model_number;
+
   //output
 
   std::vector<ESBTLMolecularSystem>           m_systems;
@@ -128,6 +149,10 @@ public:
   inline const std::vector<ESBTLMolecularSystem>& get_data(void)const;
 
   inline std::vector<ESBTLMolecularSystem>& get_data(void);
+
+  inline unsigned get_model_number(void)const;
+
+  inline double get_radius_of_water_probe(void)const;
 
   inline const boost::program_options::options_description& get_options_description(void)const;
 
@@ -202,8 +227,32 @@ T_PDB_file_loader(void)
 
       ("B-factor-limit,B",
        boost::program_options::value<double>(&this->m_water_B_factor_limit)->default_value(80),
-       "Filtering on temperature factors; default max value is 80.");
+       "Filtering on temperature factors; default max value is 80.")
+
+      ("radius-water,r", 
+       boost::program_options::value<double>(&this->m_radius_water)->default_value(1.4), 
+       "Radius of the water probe in SAS model")
+
+      ("model-number,m", 
+       boost::program_options::value<unsigned>(&this->m_model_number)->default_value(1), 
+       "Number of the model to consider in the PDB");
   
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+unsigned
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_model_number(void)const
+{
+  return this->m_model_number;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+double
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_radius_of_water_probe(void)const
+{
+  return this->m_radius_water;
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>

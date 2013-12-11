@@ -1871,6 +1871,10 @@ ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 ########################################
 ALIASES                += eql{1}="\f$ \1 \f$"
 
+# intervor
+########################################
+ALIASES                += intervor="Intervor"
+
 # vorlume
 ########################################
 ALIASES                += vorlume="Vorlume"

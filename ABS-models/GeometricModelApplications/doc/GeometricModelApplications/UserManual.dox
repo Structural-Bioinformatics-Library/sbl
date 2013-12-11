@@ -11,5 +11,15 @@
 
 Here, you should provide the User Manual of your package.
 
+Note that several models may coexist for a molecule for two particular
+reasons: (i) a molecule has not necessarily a unique native state, and
+(ii) the radius of an atom may be set differently depending on the
+context of the model (e.g. considering or not the Solvent Accessible
+Surface model). For example, the light chain of IgA1 immunoglobulin
+(PDB entry: 3CHN) solved by Small Angle X-ray Scattering (SAXS) has
+ten models. For this reason, all the different versions of Intervor
+propose to consider the model of a given input index (by default the
+first model).
+
 \endPackageUserManual{GeometricModelApplications}
 */
