@@ -1855,8 +1855,10 @@ ALIASES                += reffig{2}="Fig \ref fig-\1 \"\2.\""
 ALIASES                += refdef{1}="\ref def-\1"
 ALIASES                += refdef{2}="\ref def-\1 \"\2\""
 ALIASES                += Definition{1}="<div class=\"definition\">\1</div>"
-ALIASES                += Example{1}="<div class=\"example\">\1</div>"
+ALIASES                += Example{1}="<div class=\"example\">\1</div>`"
 ALIASES                += Remark{1}="<div class=\"remark\">\1</div>"
+
+##ALIASES                += Problem{1}="<div class=\"problem\">\1</div>"
 
 # comments and colors
 ########################################
@@ -1869,13 +1871,46 @@ ALIASES                += comment{1}=""
 ########################################
 ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 
-# maths
+# Latex maths
 ########################################
 ALIASES                += eql{1}="\f$ \1 \f$"
+
+ALIASES                += eps="\varepsilon"
+
+ALIASES                += calC="\mathcal C"
+ALIASES                += calF="\mathcal F"
+ALIASES                += calO="\mathcal O"
+ALIASES                += calS="\mathcal S"
+
+# intervor
+########################################
+ALIASES                += intervor="Intervor"
 
 # vorlume
 ########################################
 ALIASES                += vorlume="Vorlume"
-ALIASES                += calF="\mathcal F"
+
 ALIASES                += uballs="\bigcup B_i"
 ALIASES                += buballs="\partial \bigcup B_i"
+
+# ballcovor
+########################################
+ALIASES                += domain{1}="\\calF_{\1}"
+ALIASES                += domainO="\domain{\calO}"
+ALIASES                += domainOB="\partial\domain{\calO}"
+ALIASES                += domainOP="P_{\partial \domain{\calO}}"
+
+ALIASES                += domainC="\domain{\calC}"
+ALIASES                += domainS="\domain{\calS}"
+ALIASES                += domainSB="\partial\domain{\calS}"
+
+ALIASES                += volume{1}="\text{Vol}(\1)"
+ALIASES                += HDist{2}="d_H(\1, \2)"
+
+ALIASES                += vorCellApo{1}="\text{Vor}_{\text{Apo.}}(\1)"
+
+ALIASES                += ballcovor="\b Ballcovor"
+ALIASES                += ballcovorM="\b Ballcovor-M"
+ALIASES                += ballcovorU="\b Ballcovor-U"
+ALIASES                += ballcovorA="\b Ballcovor-A"
+ALIASES                += ballcovorC="\b Ballcovor-C"
