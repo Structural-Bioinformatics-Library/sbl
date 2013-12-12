@@ -1875,6 +1875,8 @@ ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 ########################################
 ALIASES                += eql{1}="\f$ \1 \f$"
 
+ALIASES                += eps="\varepsilon"
+
 ALIASES                += calC="\mathcal C"
 ALIASES                += calF="\mathcal F"
 ALIASES                += calO="\mathcal O"
@@ -1895,9 +1897,17 @@ ALIASES                += buballs="\partial \bigcup B_i"
 ########################################
 ALIASES                += domain{1}="\\calF_{\1}"
 ALIASES                += domainO="\domain{\calO}"
+ALIASES                += domainOB="\partial\domain{\calO}"
+ALIASES                += domainOP="P_{\partial \domain{\calO}}"
+
 ALIASES                += domainC="\domain{\calC}"
 ALIASES                += domainS="\domain{\calS}"
+ALIASES                += domainSB="\partial\domain{\calS}"
 
+ALIASES                += volume{1}="\text{Vol}(\1)"
+ALIASES                += HDist{2}="d_H(\1, \2)"
+
+ALIASES                += vorCellApo{1}="\text{Vor}_{\text{Apo.}}(\1)"
 
 ALIASES                += ballcovor="\b Ballcovor"
 ALIASES                += ballcovorM="\b Ballcovor-M"
