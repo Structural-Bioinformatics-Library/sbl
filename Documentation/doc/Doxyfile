@@ -1858,7 +1858,7 @@ ALIASES                += Definition{1}="<div class=\"definition\">\1</div>"
 ALIASES                += Example{1}="<div class=\"example\">\1</div>`"
 ALIASES                += Remark{1}="<div class=\"remark\">\1</div>"
 
-ALIASES                += Problem{1}="<div class=\"problem\">\1</div>"
+##ALIASES                += Problem{1}="<div class=\"problem\">\1</div>"
 
 # comments and colors
 ########################################
@@ -1871,7 +1871,7 @@ ALIASES                += comment{1}=""
 ########################################
 ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 
-# maths
+# Latex maths
 ########################################
 ALIASES                += eql{1}="\f$ \1 \f$"
 
@@ -1893,7 +1893,7 @@ ALIASES                += buballs="\partial \bigcup B_i"
 
 # ballcovor
 ########################################
-ALIASES                += domain{1}="\f$ \calF_{\1} \f$"
+ALIASES                += domain{1}="\\calF_{\1}"
 ALIASES                += domainO="\domain{\calO}"
 ALIASES                += domainC="\domain{\calC}"
 ALIASES                += domainS="\domain{\calS}"
