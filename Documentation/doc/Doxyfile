@@ -1876,11 +1876,13 @@ ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 ALIASES                += eql{1}="\f$ \1 \f$"
 
 ALIASES                += eps="\varepsilon"
+ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 
 ALIASES                += calC="\mathcal C"
 ALIASES                += calF="\mathcal F"
 ALIASES                += calO="\mathcal O"
 ALIASES                += calS="\mathcal S"
+ALIASES                += calX="\mathcal X"
 
 # intervor
 ########################################
