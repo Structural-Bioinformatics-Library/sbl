@@ -1909,6 +1909,11 @@ ALIASES                += HDist{2}="d_H(\1, \2)"
 
 ALIASES                += vorCellApo{1}="\text{Vor}_{\text{Apo.}}(\1)"
 
+ALIASES                += dtvs="DTV^{*}"
+ALIASES                += dtb="DTB"
+ALIASES                += dtbs="DTB^{*}"
+ALIASES                += dtv="DTV"
+
 ALIASES                += ballcovor="\b Ballcovor"
 ALIASES                += ballcovorM="\b Ballcovor-M"
 ALIASES                += ballcovorU="\b Ballcovor-U"
