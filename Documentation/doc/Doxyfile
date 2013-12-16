@@ -1877,10 +1877,10 @@ ALIASES                += eql{1}="\f$ \1 \f$"
 
 ALIASES                += eps="\varepsilon"
 
-ALIASES                += calC="\mathcal C"
-ALIASES                += calF="\mathcal F"
-ALIASES                += calO="\mathcal O"
-ALIASES                += calS="\mathcal S"
+ALIASES                += calC="\mathcal{C}"
+ALIASES                += calF="\mathcal{F}"
+ALIASES                += calO="\mathcal{O}"
+ALIASES                += calS="\mathcal{S}"
 
 # intervor
 ########################################
@@ -1895,14 +1895,14 @@ ALIASES                += buballs="\partial \bigcup B_i"
 
 # ballcovor
 ########################################
-ALIASES                += domain{1}="\\calF_{\1}"
-ALIASES                += domainO="\domain{\calO}"
-ALIASES                += domainOB="\partial\domain{\calO}"
-ALIASES                += domainOP="P_{\partial \domain{\calO}}"
+ALIASES                += domain{1}="{\mathcal F}_\{\1\}"
+ALIASES                += domainO="{\mathcal F}_{\mathcal O}"
+ALIASES                += domainOB="\partial\mathcal{F}_{\mathcal O}"
+ALIASES                += domainOP="P_{\partial {\mathcal F}{\mathcal O}}"
 
-ALIASES                += domainC="\domain{\calC}"
-ALIASES                += domainS="\domain{\calS}"
-ALIASES                += domainSB="\partial\domain{\calS}"
+ALIASES                += domainC="{\mathcal F}_{\mathcal C}"
+ALIASES                += domainS="{\mathcal F}_{\mathcal S}"
+ALIASES                += domainSB="\partial\mathcal{F}_{\mathcal S}"
 
 ALIASES                += volume{1}="\text{Vol}(\1)"
 ALIASES                += HDist{2}="d_H(\1, \2)"
