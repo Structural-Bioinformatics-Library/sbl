@@ -1,0 +1,371 @@
+
+% the macros should be classified as used in the paper (almost per
+% section of the paper)
+
+% basic geometry
+% balls
+% CW Voronoi
+% dual complex (hasse et al)
+% lambda-complex
+% algorithms
+% etc
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% misc maths
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\lam}[0]{\lambda}
+
+
+%volume
+\newcommand{\gvol}[1]{Vol(#1)} % generic volume
+\newcommand{\voll}{Vol_{\lambda}}
+\newcommand{\volref}{Vol_{ref}}
+\newcommand{\volrefc}[1]{Vol_{ref}(#1)}
+
+\newcommand{\volvdwexp}[1]{V_{r={#1}}} % Vol of the VdW model with expanded radius
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% balls
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%a ball and the whole family
+%\newcommand{\bil}[2]{B_{#1, #2}} %b_i;lambda : enlarged ball
+\newcommand{\ril}[2]{R_{#1, #2}} %b_i;lambda : restriction
+
+\newcommand{\calSe}[1]{\mathcal S[#1]}
+\newcommand{\TBcalS}[0]{\overline{\mathcal S}}
+\newcommand{\TBcalSe}[1]{\overline{\mathcal S}[#1]}
+\newcommand{\Smax}{\calS_{\max}}
+\newcommand{\Smaxe}[1]{\calS_{\max}[#1]}
+\newcommand{\TBSmax}{\overline{\calS}_{\max}}% max balls with dummy ball
+\newcommand{\TBTmax}{\overline{\calT}_{\max}}%max balls in input
+\newcommand{\TBSmaxe}[1]{\overline{\calS}_{\max}[#1]}
+
+\newcommand{\tolb}[1]{\overline{#1}}%toleranced ball
+%%enlarged versions
+\newcommand{\wpe}[2]{{#1}{[#2]}}%expanded/enlarged/grown, wp
+\newcommand{\tolbe}[2]{\overline{#1}[#2]}%expanded/enlarged/grown, tol ball
+
+\newcommand{\tolbmax}{\overline{S}_{\max}}%max toleranced ball
+
+\newcommand{\awdist}[2]{\delta^+(#1,#2)}
+\newcommand{\mdist}[2]{\delta_M(#1,#2)}
+\newcommand{\cwdist}[2]{\lambda(#1,#2)}
+
+
+%% \newcommand{\vor}[1]{Vor(#1)}
+\newcommand{\vorregion}[1]{Vor(#1)}
+
+%\def\prefix{tom}
+%\def\@pnamedef#1{\expandafter\def\tom\prefix #1\endcsname}
+%\@pnamedef{vor}#1{Vor(#1)}
+
+
+% \def\prefix{tom}
+% \expandafter\newcommand\csname\prefix vor\endcsname[1] {Vor(#1)}
+% \expandafter\def\csname\prefix*vor\endcsname#1{Vor(#1)}
+
+
+\newcommand{\Vface}[1]{f_{#1}}
+
+% tuples, possibly with the balls defining it
+\newcommand{\tuplek}[1]{T_{#1}}
+\newcommand{\tauk}[1]{\tau_{#1}}     %with dimension only
+
+%\newcommand{\tauks}[1]{\tau_{#1}(#2)}%dimension and spheres
+%% abstract simplices
+%\newcommand{\asimplexs}[1]{\Delta_{#1}}%with dimension only
+%\newcommand{\asimplexs}[1]{\Delta_{#1}(#2)}%dimension and spheres
+%\newcommand{\asimplexsm}[1]{\Delta_{#1;#3}(#2)}%dimension, spheres, multiplicity
+
+% make on pass on this : check wrt new notations above
+\newcommand{\simplex}[1]{\Delta(#1)}
+\newcommand{\simplexm}[2]{\Delta_{#2}(#1)}
+
+\newcommand{\dual}[1]{{#1}^{*}}
+\newcommand{\kalpha}[1]{K_{#1}}
+\newcommand{\kbeta}[1]{K_{#1}}
+\newcommand{\chull}[1]{CH(#1)}
+\newcommand{\tupleset}[1]{\mathcal{T_{#1}}}
+
+% hasse for simplices / dual of the CW diagram
+\newcommand{\cplexi}[2]{C_{#2}^{(#1)}}
+\newcommand{\hasseS}[0]{D_S}
+\newcommand{\hasseSl}[1]{D_S(#1)} % hasseS level
+\newcommand{\hasseSslice}[2]{D_S^{Sl}(#1,#2)}% hasseS slice
+%\newcommand{\hasseSbip}[2]{D_S^{Bip}(#1,#2)} % hasseS bip
+
+%\newcommand{\hassesimp}[0]{\tilde{H}_{s}}
+%\newcommand{\slicegs}[1]{G_S(#1)} %slice graph
+
+
+% hasse for tuples
+\newcommand{\hasseT}[0]{D_T}
+\newcommand{\slicegt}[1]{G_T(#1)} 
+
+
+
+
+% map from tuples to simplices
+\newcommand{\mapts}{M_{TS}}
+
+%bissector
+\newcommand{\biss}[1]{\zeta(#1)}
+%\newcommand{\biss}[1]{\pi(#1)}
+
+%min/max tol tangent ball and its weight
+\newcommand{\minttball}[1]{\underline{M}_{#1}}%min tol tangent ball
+\newcommand{\maxttball}[1]{\overline{M}_{#1}}%min tol tangent ball
+
+%\newcommand{\minttballw}[1]{\underline{\rho}_{#1}}%its weight
+\newcommand{\minttballw}[1]{\underline{\rho}_{#1}}%its weight
+\newcommand{\maxttballw}[1]{{\overline \rho}_{#1}}%its weight
+
+%\newcommand{\minttballc}[1]{\underline{p}_{#1}}%its center
+%\newcommand{\maxttballc}[1]{\overline{p}_{#1}}%its center
+\newcommand{\minttballc}[1]{\underline{m}_{#1}}%its center
+\newcommand{\maxttballc}[1]{\overline{m}_{#1}}%its center
+
+\newcommand{\domination}[1]{\gamma_{#1}}
+
+%when do simplices show in the l-complex?
+\newcommand{\muinf}[1]{\underline{\mu}_{#1}}
+\newcommand{\musup}[1]{\overline{\mu}_{#1}}
+
+%when intersection of toleranced balls are included in another
+%toleranced ball
+\newcommand{\gammainftau}[1]{\underline{\gamma}_{#1}}
+\newcommand{\gammasuptau}[1]{\overline{\gamma}_{#1}}
+
+\newcommand{\neighbor}[1]{N_{#1}}
+
+
+%%space filling diagram
+\newcommand{\fillingd}[0]{\mathcal F_{\lambda}}
+\newcommand{\intertb}[2]{I_{#1}[#2]}%intersection of expanded tall balls
+
+%radii
+\newcommand{\rim}[0]{r_i^-}
+\newcommand{\rip}[0]{r_i^+}
+\newcommand{\ripp}[1]{r^{+}_{#1}}%with one parameter
+\newcommand{\rimp}[1]{r^{-}_{#1}}%with one parameter
+
+\newcommand{\ripps}[1]{(r^{+}_{#1})^2}%with one parameter, squared radius
+\newcommand{\rimps}[1]{(r^{-}_{#1})^2}%with one parameter, squared radius
+
+\newcommand{\radi}[2]{r_{#1}(#2)}
+
+% persistence
+\newcommand{\bdate}[1]{{\lambda_b(#1)}} % birth date
+\newcommand{\ddate}[1]{{\lambda_d(#1)}} % death date
+
+\newcommand{\nbcc}[0]{\#c.c.}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Propositions
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\TT}[2]{TT(#1,#2)}
+\newcommand{\CF}[2]{CF(#1,#2)}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Hasse diagram / complexes / mixtures
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%% volume ratio for the TOM
+%\newcommand{\volratio}{r_{\lambda}}
+%\newcommand{\volratiop}[1]{r_{\lambda}(#1)}
+\newcommand{\volratio}{\overline{V}_{\lambda}}
+\newcommand{\volratiol}[1]{\overline{V}_{#1}}        % one parm: lambda
+\newcommand{\volratiolc}[2]{\overline{V}_{#1}(#2)} % 2 params: lambda, C
+
+%% volume ratio for the density maps
+\newcommand{\volratiodm}[1]{\overline{V}(#1)}
+
+
+\newcommand{\intervalc}[1]{\tilde{#1}}
+\newcommand{\intervale}[1]{ [ {#1}^{-}, {#1}^{+}  ]}
+
+%\newcommand{\lamp}[0]{\lambda^{+}}
+%\newcommand{\lamm}[0]{\lambda^{-}}
+
+\newcommand{\numl}[1]{n_{#1}}
+\newcommand{\numlp}[0]{n_{\lambda^{+}}}
+\newcommand{\numlm}[0]{n_{\lambda^{-}}}
+
+%\newcommand{\skelgci}[0]{C^{(i)}} %skeleton graph on instances
+\newcommand{\skelC}[0]{G_C} %skeleton graph on instances
+
+
+%\newcommand{\skelgt}[0]{T^{(t)}}  %skeleton graph on types restricted to a template
+\newcommand{\skelT}[0]{G_t}  %skeleton graph on types restricted to a template
+\newcommand{\skelTp}[1]{G_t(#1)}  %skeleton graph on types restricted to a
+                             %template
+\newcommand{\skelTprC}[1]{G_{t\mid C}(#1)}
+\newcommand{\skelTpY}[0]{\skelTp{Y}}
+\newcommand{\skelTpYrC}[0]{\skelTprC{Y}}
+\newcommand{\skelTpYmain}[0]{\skelTp{Y\text{-main, Seh1}}}
+\newcommand{\skelTpT}[0]{\skelTp{T}}
+\newcommand{\skelTpTcomplete}[0]{\skelTp{T\text{-comp}}}
+\newcommand{\skelTpTinduced}[0]{\skelTp{T\text{-new}}}
+
+
+
+%\newcommand{\restrskelgt}[1]{T^{(t)}_{\mid #1}}  %skeleton graph on types restricted to a template
+\newcommand{\skelTrC}{G_{t\mid C}}   %skeleton graph on types restricted to a template
+
+\newcommand{\Vmatch}{V^{\sim}}
+\newcommand{\Vmiss}{V^-}
+\newcommand{\Ematch}{E^{\sim}}
+\newcommand{\Emiss}{E^-}
+\newcommand{\Eextra}{E^+}
+
+\newcommand{\cfij}{f_{ij}} % contact frequency for types i and j
+\newcommand{\cpijk}[1]{p^{(#1)}_{ij}} % contact proba for types i and j
+\newcommand{\cpij}{\cpijk{1}}
+\newcommand{\Pki}[2]{P^{(#1)}_{{#2}}}
+
+\newcommand{\Skb}[2]{S_{#2}^{(#1)}}
+
+\newcommand{\kmin}{k_{low}}
+\newcommand{\kmax}{k_{high}}
+\newcommand{\kdrop}{k_{drop}}
+\newcommand{\kdelta}{k_{\Delta}}
+%%\newcommand{\deltamax}{\Delta_{max}}
+%\newcommand{\dpkdelta}{\Delta \cpijk{\kdelta}}
+\newcommand{\deltapk}[1]{\delta p^{(#1)}_{ij}}
+\newcommand{\deltapkmax}{\deltapk{\kmax}}
+\newcommand{\sratio}{s(\kdrop)}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% algorithms
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\iflongTalk
+
+\newcommand{\ctag}[1]{\noindent $\triangleright$ {\bf #1}}
+\newcommand{\ctagnotriangle}[1]{{\bf #1}}
+
+\newcommand{\cgclass}[1]{{\tt #1}}
+\newcommand{\unionfindcplex}[0]{{\tt UnionFindComplex}}
+\newcommand{\hasseconstruction}[0]{{\tt HasseConstruction}}
+\newcommand{\bins}[0]{{\tt IsolateCriticalValues}}
+\newcommand{\unionfind}[0]{{\tt StabilityAssessment}}
+\newcommand{\approxcl}[0]{{\tt ApproxCriticalValues}}
+
+\newcommand{\neighb}[1]{\overline{N}_{#1}}
+
+% complexity analysis of the whole algorithm
+\newcommand{\costsort}[1]{\text{\tt Sorting}(#1)}
+\newcommand{\costuf}[2]{\text{\tt Union-find}(#1,#2)}
+
+
+
+\else
+
+\newcommand{\ctag}[1]{\noindent $\triangleright$ {\em #1}}
+\newcommand{\ctagnotriangle}[1]{{\em #1}}
+
+\newcommand{\cgclass}[1]{{\em #1}}
+\newcommand{\unionfindcplex}[0]{{\em UnionFindComplex}}
+\newcommand{\hasseconstruction}[0]{{\em HasseConstruction}}
+\newcommand{\bins}[0]{{\em IsolateCriticalValues}}
+\newcommand{\unionfind}[0]{{\em StabilityAssessment}}
+\newcommand{\approxcl}[0]{{\em ApproxCriticalValues}}
+
+\fi
+
+
+% intervals of the classif table
+\newcommand{\lmins}[1]{\lambda_{\min}(#1)}
+\newcommand{\lmids}[1]{\lambda_{\text{mid}}(#1)}
+\newcommand{\lmaxs}[1]{\lambda_{\max}(#1)}
+
+\newcommand{\lmin}{\lambda_{\min}}
+\newcommand{\lmax}{\lambda_{\max}}
+
+% capital letters: absolute bounds for lambda-complex
+\newcommand{\Lmin}{\Lambda_{\min}}
+\newcommand{\Lmax}{\Lambda_{\max}}
+
+
+\newcommand{\dlambda}[1]{D_{#1}}
+\newcommand{\homg}[2]{H^{(#2)}(#1)}
+
+\newcommand {\brep}[2] {B_{#2}^{#1}}
+\newcommand {\inNE} {\in \mbox{NE}}
+
+% matching graphs
+\newcommand{\hasseR}{H_R}    % red cc in the bicolor setting
+\newcommand{\hasseRB}{H_{RB}} % cc as in the monocolor setting
+\newcommand{\mces}[2]{MCES(#1,#2)} % max common edge subgraph
+\newcommand{\mcesfam}[0]{{\cal A}} % max common edge subgraph family
+\newcommand{\mcis}[2]{MCIS(#1,#2)} % max common induced subgraph
+\newcommand{\mcisfam}[0]{{\cal B}} % max common edge subgraph family
+\newcommand{\rgraph}[2]{G_{{#1}\mid{#2}}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% soft
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\cwas}[0]{{\tt CWAS}}
+\newcommand{\costar}[0]{{\tt COSTAR}}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% manipulation of density maps
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\ip}[1]{i[#1]}%intensity of max
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% conditional statements / defs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\newif\ifRAPPORT
+%\RAPPORTtrue
+
+%\newcommand{\calC}[0]{\mathcal C}
+%\newcommand{\calP}[0]{\mathcal P}
+
+\newcommand{\col}[1]{\text{col}({#1})}
+\newcommand{\Vcolor}[1]{V[#1]}
+\newcommand{\indg}[1]{I_{G}(#1)}
+\newcommand{\wmst}[1]{W_{\text{MST}}(#1)}
+\newcommand{\wmstt}[1]{\tilde{W}_{\text{MST}}(#1)}
+\newcommand{\nepowerset}[1]{\text{Pow}({#1})}
+
+
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% sizes for figs
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\simpledmapheight}[0]{7cm}
+\newcommand{\doubledmapheight}[0]{18cm}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Eigen vectors of
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\eigen}[2]{e_{#1}(#2)}
+\newcommand{\eigenv}[2]{v_{#1}(#2)}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% names for the soft
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+% \newcommand{\voratom}{{\sc VORATOM}\ }
+% \newcommand{\dmapsegmenter}{{\sc dmap\_segmenter}\  }
+% \newcommand{\tomdesigner}{{\sc TOM\_designer}\ }
+% \newcommand{\hdengine}{{\sc HD\_engine}\ }
+% \newcommand{\graphmatcher}{{\sc Graph\_matcher}}
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%% Perfect / Alternate Matching
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\dmatch}[1]{M_D(#1)} % depleted
+\newcommand{\cmatch}[1]{M_C(#1)} % complete
+\newcommand{\ematch}[1]{M_E(#1)} % exact
+\newcommand{\pmatch}[1]{M_P(#1)} % perfect
+
