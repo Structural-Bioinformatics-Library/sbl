@@ -1,29 +1,5 @@
 % Nouveau environnements flottants pour les figures allant dans les Supplementary Information
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\ifSLIDES
-\else
-%% préfix dans les captions
-\newcommand*{\sifloat}{Supporting Information}
-
-
-%% figure
-%\newfloat{sifigure}{htbp}{loi}[section]
-\newfloat{sifigure}{htbp}{loi}
-%\floatname{sifigure}{\sifloat~Figure}
-\floatname{sifigure}{Figure}
-
-%% table
-\newfloat{sitable}{htbp}{loi}
-%\floatname{sitable}{\sifloat~Table}
-\floatname{sitable}{Table}
-
-%% longtable
-\newfloat{silongtable}{htbp}{loi}
-\floatname{silongtable}{\sifloat~Table}
-%% commande pour citer ces figures/table (avec préfix SI)
-\newcommand*{\siref}[1]{SI-\ref{#1}}
-\fi
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
 
 
@@ -38,7 +14,8 @@
 % node of the shelling graph associated with a shell
 \newcommand{\sgnode}[1]{N_{SG}(#1)}
 
-\newcommand{\lrmsd}[2]{{\text{l-rmsd}}(#1,#2)}
+% fc: used to be \lrmsd: conflict with the one from sty-abs
+\newcommand{\lrmsdBP}[2]{{\text{l-rmsd}}(#1,#2)}
 \newcommand{\rmsdd}{RMSD_d}
 
 
