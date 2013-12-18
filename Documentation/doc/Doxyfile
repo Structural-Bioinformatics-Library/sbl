@@ -1167,7 +1167,7 @@ PAPER_TYPE             = a4
 # packages that should be included in the LaTeX output.
 
 #"../src/formulas" 
-EXTRA_PACKAGES         = comment amssymb amsmath "../src/macros-code" "../src/macros-symbols"  "../src/volume-macros" "../src/ballcovor-macros" "../src/binding-patches-macros" "../src/npc-macros"
+EXTRA_PACKAGES         = comment amssymb amsmath xspace "../src/macros-code" "../src/macros-symbols"  "../src/volume-macros" "../src/ballcovor-macros" "../src/binding-patches-macros" "../src/npc-macros"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until
@@ -1898,13 +1898,13 @@ ALIASES                += vorlume="Vorlume"
 # ballcovor
 ########################################
 
-ALIASES                += dtvs="DTV^{*}"
-ALIASES                += dtb="DTB"
-ALIASES                += dtbs="DTB^{*}"
-ALIASES                += dtv="DTV"
+# ALIASES                += dtvs="DTV^{*}"
+# ALIASES                += dtb="DTB"
+# ALIASES                += dtbs="DTB^{*}"
+# ALIASES                += dtv="DTV"
 
-ALIASES                += ballcovor="\b Ballcovor"
-ALIASES                += ballcovorM="\b Ballcovor-M"
-ALIASES                += ballcovorU="\b Ballcovor-U"
-ALIASES                += ballcovorA="\b Ballcovor-A"
-ALIASES                += ballcovorC="\b Ballcovor-C"
+# ALIASES                += ballcovor="\b Ballcovor"
+# ALIASES                += ballcovorM="\b Ballcovor-M"
+# ALIASES                += ballcovorU="\b Ballcovor-U"
+# ALIASES                += ballcovorA="\b Ballcovor-A"
+# ALIASES                += ballcovorC="\b Ballcovor-C"
