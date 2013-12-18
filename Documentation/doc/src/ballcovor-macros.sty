@@ -1,0 +1,93 @@
+%%this paper
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\arr}[0]{\calA_{\mid \calS}}
+\newcommand{\hats}[0]{\hat{\calS}}
+
+%% \newcommand{\Ca}[0]{de}
+
+\newcommand{\indicator}[2]{\indicfuncTwo{#1}{#2}}
+
+
+
+%% macros from the ACM TCBB paper
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\random}[0]{{\tt Random}}
+\newcommand{\hclust}[0]{{\tt HClust}}
+\newcommand{\greedy}[0]{{\tt Greedy}}
+\newcommand{\loopy}[0]{{\tt Loopy}}
+\newcommand{\direx}[0]{{\tt Direx}}
+
+\newcommand{\nestedsel}[1]{\calN_{#1}}
+
+\newcommand{\Gi}[1]{I_{#1}}
+
+% selection of size k
+\newcommand{\selk}[1]{\calS_{#1}}
+
+%% new macros for the collballs paper
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\domain}[1]{\calF_{#1}}        % space filling diagram
+\newcommand{\domainE}[2]{\calF_{#1}^{#2}}  % enlarged space filling diagram
+
+\newcommand{\domainc}{\domain{\calC}} % of all conformers: input domain
+
+% domains and their boundaries
+\newcommand{\domainO}{\domain{\calO}} % object ie input domain
+\newcommand{\domainC}{\domain{\calC}} % covering: pool of balls
+\newcommand{\domainS}{\domain{\calS}} % selection
+
+\newcommand{\domainOB}{\partial \domain{\calO}} % of all conformers: input domain
+\newcommand{\domainSB}{\partial \domain{\calS}} % of the selection
+
+% enlarged domains and their boundaries
+\newcommand{\domainOE}[1]{\domainE{\calO}{#1}}  % object ie input domain
+\newcommand{\domainSE}[1]{\domainE{\calS}{#1}}  % selection
+
+\newcommand{\domainOEB}[1]{\partial \domainE{\calO}{#1}}  % object ie input domain
+\newcommand{\domainSEB}[1]{\partial \domainE{\calS}{#1}}  % selection
+
+
+% the corresponding samples
+\newcommand{\domainOP}{P_{\partial \domain{\calO}}} % of all conformers: input domain
+\newcommand{\domainSP}{P_{\partial \domain{\calS}}} % of the selection
+
+% Hausdorff distance, and the signed version of it
+\newcommand{\HDsig}[2]{S_{H}(#1, #2)} % the signature: 4 tupes
+\newcommand{\HDist}[2]{d_H(#1, #2)}
+\newcommand{\HDistS}[2]{H(#1, #2)}
+
+\newcommand{\sHDist}[2]{s_H(#1, #2)}
+\newcommand{\sHDistS}[2]{S(#1, #2)}
+
+
+
+
+%\newcommand{\volm}[1]{\nu(#1)}
+\newcommand{\volm}[1]{\text{Vol}(#1)}
+
+\newcommand{\dtvs}{DTV^{*}}
+\newcommand{\dtb}{DTB}
+\newcommand{\dtbs}{DTB^{*}}
+\newcommand{\dtv}{DTV}
+
+% Medial Axis Transform Ball: centered on a vertex of the MA
+\newcommand{\matball}[1]{B_{#1}^{*}}
+
+%% Hausdorff distance
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\newcommand{\Hone}[2]{H(#1, #2)}
+
+%% Apollonius diagram
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\vorCellApo}[1]{\text{Vor}_{\text{Apo.}}(#1)} % Voro region in Apollonius diagram
+
+%% Timings
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newcommand{\timePProc}{t_P}
+\newcommand{\timeInner}{t_{In}}
+\newcommand{\timeConnect}{t_{C}}
+\newcommand{\timeMeshing}{t_M}
+\newcommand{\timeOuter}{t_{Out}}
+\newcommand{\timeInterp}{t_{Int}}
