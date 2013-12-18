@@ -101,6 +101,8 @@ public:
 
     Atom             m_particle;
 
+    bool             m_is_fake;
+
   public:
 
     const Atom& get_particle(void)const
@@ -118,6 +120,12 @@ public:
     void set_particle(const Atom& particle)
     {
       this->m_particle = particle;
+      this->m_is_fake = false;
+    }
+
+    inline void set_particle(void)
+    {
+      this->m_is_fake = true;
     }
 
   public:
