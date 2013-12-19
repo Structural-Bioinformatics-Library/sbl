@@ -1889,11 +1889,11 @@ ALIASES                += calX="\mathcal X"
 >>>>>>> 7c4273f6f80c02506181fbf9c505019ee465e423
 # intervor
 ########################################
-#ALIASES                += intervor="Intervor"
-
-# vorlume
-########################################
-#ALIASES                += vorlume="Vorlume"
+ALIASES                += intervor="\b Intervor"
+ALIASES                += vorpatch="\b Vorpatch"
+ALIASES                += compatch="\b Compatch"
+ALIASES                += vorlume="\b Vorlume"
+ALIASES                += ballcovor="\b Ballcovor"
 
 # ballcovor
 ########################################
