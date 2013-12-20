@@ -21,10 +21,15 @@
 -- Look at Union_of_balls_3_volume User Manual
 
 
--- Vorlume user manual: picture volume as partition into tiny pyramids
-
 \section Todo Tom
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- do the user and programmaticaly workflows for vorlume, ballcovor (and intervor)
+
+-- sketch user manuals of ABS-core packages: medial axis and boundary
+
+-- fast: rename union_of_balls_3 to union_of_balls_..._3 and separate package for Betti numbers
+
 
 -- confusion between model of esbtl, and our model: the next todo should resolve that
 
