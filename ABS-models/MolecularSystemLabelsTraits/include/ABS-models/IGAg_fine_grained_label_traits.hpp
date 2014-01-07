@@ -173,40 +173,16 @@ struct IGAg_fine_grained_label_traits
     std::pair<bool, Label> operator()(const Particle& p) const
     {
       std::pair <bool, Label> type_and_label;
-      // will probably be modified because of the way IMGT annotates the PDB files
-      // maybe not actually, cast to int seems to ignore letter at the end of the numbers
-      // it is dirty and probably not standard behaviour though
+      // Will probably be modified because of the way IMGT annotates the PDB files.
+      // Maybe not actually, the cast to int seems to ignore letters at the end of 
+      // the numbers. It is dirtynot so nice and probably not standard behaviour though
       int residue_number = p.residue_sequence_number();
    
       //std::cerr << residue_number << std::endl;
-	
-      // is in the heavy chain, assumes H is the first system to be built
-      if (p.residue().chain().model().system().index() == 1) 
-	{
-	  // is a partner
-	  type_and_label.first = true;
 
-	  // tests for CDR and FR according to IMGT numbering
-	  if (residue_number >=1 && residue_number <= 26)
-	    type_and_label.second = H_FR1_LABEL;
-	  else if (residue_number >26 && residue_number <= 38)
-	    type_and_label.second = H_CDR1_LABEL;
-	  else if (residue_number >38 && residue_number <= 55)
-	    type_and_label.second = H_FR2_LABEL;
-	  else if (residue_number >55 && residue_number <= 65)
-	    type_and_label.second = H_CDR2_LABEL;
-	  else if (residue_number >65 && residue_number <= 104)
-	    type_and_label.second = H_FR3_LABEL;
-	  else if (residue_number >104 && residue_number <= 117)
-	    type_and_label.second = H_CDR3_LABEL;
-	  else if (residue_number >117 && residue_number <= 129)
-	    type_and_label.second = H_FR4_LABEL;
-	  else 
-	    type_and_label.second = H_OTHER_LABEL;
-	}
 
-      // is in the light chain ,assumes L is the second system to be built
-      else if (p.residue().chain().model().system().index() == 2)
+      // is in the light chain ,assumes L is the first system to be built
+      if (p.residue().chain().model().system().index() == 1)
 	{
 	  // is a partner
 	  type_and_label.first = true;
@@ -228,6 +204,31 @@ struct IGAg_fine_grained_label_traits
 	    type_and_label.second = L_FR4_LABEL;
 	  else 
 	    type_and_label.second = L_OTHER_LABEL;
+	}
+	
+      // is in the heavy chain, assumes H is the second system to be built
+      else if (p.residue().chain().model().system().index() == 2) 
+	{
+	  // is a partner
+	  type_and_label.first = true;
+
+	  // tests for CDR and FR according to IMGT numbering
+	  if (residue_number >=1 && residue_number <= 26)
+	    type_and_label.second = H_FR1_LABEL;
+	  else if (residue_number >26 && residue_number <= 38)
+	    type_and_label.second = H_CDR1_LABEL;
+	  else if (residue_number >38 && residue_number <= 55)
+	    type_and_label.second = H_FR2_LABEL;
+	  else if (residue_number >55 && residue_number <= 65)
+	    type_and_label.second = H_CDR2_LABEL;
+	  else if (residue_number >65 && residue_number <= 104)
+	    type_and_label.second = H_FR3_LABEL;
+	  else if (residue_number >104 && residue_number <= 117)
+	    type_and_label.second = H_CDR3_LABEL;
+	  else if (residue_number >117 && residue_number <= 129)
+	    type_and_label.second = H_FR4_LABEL;
+	  else 
+	    type_and_label.second = H_OTHER_LABEL;
 	}
 
       // is in the Ag, assumes Ag is the third system to be built
