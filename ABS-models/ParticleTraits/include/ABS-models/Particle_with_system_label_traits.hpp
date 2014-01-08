@@ -186,8 +186,7 @@ public:
     template<class Archive>
     void save(Archive& ar, const unsigned version)const
     {
-      ar & boost::serialization::make_nvp("particle_representation", 
-					  (typename ParticleTraitsBase::Particle_base&)(*this));
+      ParticleTraitsBase::Particle_base::save(ar, version);
       bool is_partner;
       bool is_mediator;
       std::string label;
