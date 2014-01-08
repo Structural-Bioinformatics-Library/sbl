@@ -30,6 +30,11 @@
 #include <ESBTL/coarse_classifier.h>
 #endif
 
+#ifndef _ESBTL_COARSE_CREATORS_H_
+#define _ESBTL_COARSE_CREATORS_H_
+#include <ESBTL/coarse_creators.h>
+#endif
+
 #ifndef _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
 #define _CGAL_EXACT_PREDICATES_INEXACT_CONSTRUCTIONS_KERNEL_H_
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
@@ -225,6 +230,45 @@ public:
 
   };//end struct Get_weighted_point_from_particle
 
+  struct Coarse_atoms_one_barycenter_builder
+  {
+    
+    template <class OutputIterator>
+    inline OutputIterator operator()(typename Molecular_system::Model& model,
+				     OutputIterator out)const
+    {
+      ESBTL::Coarse_creator_closest_to_barycenter<typename Molecular_system::Residue, 
+						  typename Geometric_kernel::FT> creator;
+  
+      for(typename Molecular_system::Model::Residues_iterator 
+	    it = model.residues_begin();
+	  it != model.residues_end(); it++)
+	it->create_coarse_atoms(creator);
+      out = std::copy(ESBTL::coarse_atoms_begin(model), ESBTL::coarse_atoms_end(model), out);
+      return out;
+    }
+    
+  };//end struct Coarse_atoms_one_barycenter_builder
+
+  struct Coarse_atoms_two_barycenters_builder
+  {
+    
+    template <class OutputIterator>
+    inline OutputIterator operator()(typename Molecular_system::Model& model,
+				     OutputIterator out)const
+    {
+      ESBTL::Coarse_creator_two_barycenters<typename Molecular_system::Residue> creator;
+  
+      for(typename Molecular_system::Model::Residues_iterator 
+	    it = model.residues_begin();
+	  it != model.residues_end(); it++)
+	it->create_coarse_atoms(creator);
+      out = std::copy(ESBTL::coarse_atoms_begin(model), ESBTL::coarse_atoms_end(model), out);
+      return out;
+    }
+    
+  };//end struct Coarse_atoms_two_barycenters_builder
+  
 };//end struct T_Coarse_atom_traits
 
 template <class GeometricKernel, class SystemItems>

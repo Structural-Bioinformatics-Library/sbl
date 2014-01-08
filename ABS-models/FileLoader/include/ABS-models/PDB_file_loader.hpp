@@ -1,5 +1,5 @@
-#ifndef _PDB_FILE_LOADER_HPP_
-#define _PDB_FILE_LOADER_HPP_
+#ifndef _ABS_MODELS_PDB_FILE_LOADER_HPP_
+#define _ABS_MODELS_PDB_FILE_LOADER_HPP_
 
 /** \file PDB_file_loader.hpp
    \brief Application allowing to load a PDB file using ESBTL.
@@ -41,13 +41,29 @@ template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat
 class T_PDB_file_loader;
 
   /**
-     \addPackageComponent{Vorlume,
+     \addPackageComponent{FileLoader,
      
      \class T_PDB_file_loader
      
      \brief Generic application allowing to load a PDB file into molecular systems.
 
-     }     
+     \details The different options are:
+
+     \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded, see
+     \refdef{atomic-group-radii, atomic group radii}.
+
+     \li Possibility to select atoms following their occupancy
+         factor. By default, the atoms are loaded regardless their
+         occupancy factor.
+
+     \li In case of alternates, the first occurrence is the one selected. 
+
+     \li if several models of the structure coexist, which one do we consider.
+
+     \li the radii of particles (e.g: the radii of atoms, the radius
+     of the water probe, if any) 
+
+     }
   */
 template <class ESBTLMolecularSystem = ESBTL::Default_system, 
 	  class PDBLineSelector = ESBTL::PDB_line_selector_chain, 
@@ -107,6 +123,11 @@ private:
   unsigned                                    m_occupancy_mode;
   
   double                                      m_water_B_factor_limit;
+
+  double                                      m_radius_water;
+
+  unsigned                                    m_model_number;
+
   //output
 
   std::vector<ESBTLMolecularSystem>           m_systems;
@@ -125,13 +146,19 @@ public:
     
 public:
 
-  inline const std::vector<ESBTLMolecularSystem>& get_ESBTL_systems(void)const;
+  inline const std::vector<ESBTLMolecularSystem>& get_data(void)const;
 
-  inline std::vector<ESBTLMolecularSystem>& get_ESBTL_systems(void);
+  inline std::vector<ESBTLMolecularSystem>& get_data(void);
+
+  inline unsigned get_model_number(void)const;
+
+  inline double get_radius_of_water_probe(void)const;
 
   inline const boost::program_options::options_description& get_options_description(void)const;
 
   inline boost::program_options::options_description& get_options_description(void);
+
+  inline std::string get_output_prefix(void)const;
 
   //! @}
   //! \name Query
@@ -147,9 +174,22 @@ public:
     
 public:
 
+  //! build two ESBTL systems, the first one containing all not water atoms, the second containing all water atoms.
+  inline bool build(void);
+
   //! build the ESBTL systems where each system is specified by labels in the range [begin, end).
   template <class InputIterator>
-  inline bool build_systems(InputIterator begin, InputIterator end);
+  inline bool build(InputIterator begin, InputIterator end);
+
+  //! @}
+  //! \name Statistics
+  //! @{
+    
+public:
+
+  inline void statistics(std::ostream& out);
+
+  //! @}
 
 };//end class T_PDB_file_loader
 
@@ -185,16 +225,40 @@ T_PDB_file_loader(void)
        boost::program_options::value<unsigned>(&this->m_occupancy_mode)->default_value(1), 
        "Selecting policy to select atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all, default) \n -p 2 (forbbiden)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 
-      ("B-factor-limit, B",
+      ("B-factor-limit,B",
        boost::program_options::value<double>(&this->m_water_B_factor_limit)->default_value(80),
-       "Filtering on temperature factors; default max value is 80.");
+       "Filtering on temperature factors; default max value is 80.")
+
+      ("radius-water,r", 
+       boost::program_options::value<double>(&this->m_radius_water)->default_value(1.4), 
+       "Radius of the water probe in SAS model")
+
+      ("model-number,m", 
+       boost::program_options::value<unsigned>(&this->m_model_number)->default_value(1), 
+       "Number of the model to consider in the PDB");
   
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+unsigned
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_model_number(void)const
+{
+  return this->m_model_number;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+double
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_radius_of_water_probe(void)const
+{
+  return this->m_radius_water;
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 const std::vector<ESBTLMolecularSystem>&
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-get_ESBTL_systems(void)const
+get_data(void)const
 {
   return this->m_systems;
 }
@@ -202,7 +266,7 @@ get_ESBTL_systems(void)const
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 std::vector<ESBTLMolecularSystem>&
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-get_ESBTL_systems(void)
+get_data(void)
 {
   return this->m_systems;
 }
@@ -221,6 +285,35 @@ T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 get_options_description(void)
 {
   return this->m_description;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+std::string
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_output_prefix(void)const
+{
+  std::ostringstream prefix_oss;
+  int i = this->m_file_name.find_last_of('/');
+  if(i == std::string::npos) i = 0;
+  else i+=1;
+  int j = this->m_file_name.find_last_of('.');
+  if(j == std::string::npos)  j = this->m_file_name.size();
+  std::string sub_file_name = this->m_file_name.substr(i, j - i);
+  prefix_oss << "_f_" << sub_file_name;
+  if(this->m_load_water)
+    prefix_oss << "_w";
+  if(this->m_load_extra)
+    prefix_oss << "_X";
+  if(this->m_load_hydrogens)
+    prefix_oss << "_hydrogens";
+  if(this->m_alternate_selected != ' ')
+    prefix_oss << "_a_" << this->m_alternate_selected;
+  if(this->m_occupancy_mode > 1)
+    prefix_oss << "_p_" << this->m_occupancy_mode;
+  if(this->m_water_B_factor_limit != 80)
+    prefix_oss << "_B_" << this->m_water_B_factor_limit;
+
+  return prefix_oss.str();
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -266,11 +359,56 @@ is_valid_options(std::string& message)const
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+bool
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+build(void)
+{
+  this->m_systems.clear();
+  ESBTL::PDB_line_selector_two_systems selector;
+  All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
+  bool reading_ok;
+  switch((Occ_pol)this->m_occupancy_mode)
+    {
+    case OP_FORBIDDEN: 
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
+					   No_occupancy_policy(),
+					   this->m_alternate_selected);
+      break;
+    case OP_ALL:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
+					   Accept_all_occupancy_policy(),
+					   this->m_alternate_selected);
+      break;      
+    case OP_NONE:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
+					   Accept_none_occupancy_policy(),
+					   this->m_alternate_selected);
+      break;
+    case OP_MAX:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
+					   Max_occupancy_policy(),
+					   this->m_alternate_selected);
+      break;
+    case OP_MIN:
+      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
+					   Min_occupancy_policy(),
+					   this->m_alternate_selected);
+      break;
+    }
+
+  if(!this->m_load_water)
+    this->m_systems.pop_back();
+
+  return reading_ok;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 template <class InputIterator>
 bool
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-build_systems(InputIterator begin, InputIterator end)
+build(InputIterator begin, InputIterator end)
 {
+  this->m_systems.clear();
   PDBLineSelector selector(begin, end, 
 			   this->m_load_water, this->m_load_extra, 
 			   this->m_water_B_factor_limit, this->m_load_hydrogens);
@@ -308,5 +446,25 @@ build_systems(InputIterator begin, InputIterator end)
   return reading_ok;
 }
 
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+void
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+statistics(std::ostream& out)
+{
+  out << "Number of loaded systems: " << this->get_data().size() << std::endl;
+  out << "Number of particles per system:" << std::endl;
+
+  for(unsigned i = 0; i < this->get_data().size(); i++)
+    {
+      out << "-- system " << (i+1) << ":";
+      for(unsigned j = 1; j <= this->get_data()[i].number_of_models(); j++)
+	if(this->get_data()[i].has_model(j))
+	  out << " " << std::distance
+	    (this->get_data()[i].get_or_create_model(j).atoms_begin(),
+	     this->get_data()[i].get_or_create_model(j).atoms_end());
+      out << std::endl;
+    }
+}
 
 #endif

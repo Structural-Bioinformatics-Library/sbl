@@ -287,6 +287,19 @@ public:
 
   };//end struct Get_weighted_point_from_particle
 
+  struct Default_atoms_builder
+  {
+    
+    template <class OutputIterator>
+    inline OutputIterator operator()(typename Molecular_system::Model& model,
+				     OutputIterator out)const
+    {
+      out = std::copy(model.atoms_begin(), model.atoms_end(), out);
+      return out;      
+    }
+
+  };//end struct Default_atoms_builder
+
 };//end struct T_Default_atom_traits
 
 /**
