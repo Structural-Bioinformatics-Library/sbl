@@ -118,16 +118,20 @@ public:
 
     unsigned        m_index;
 
+    bool            m_is_fake;
+
   public:
 
     Particle_base(void)
-      : m_index(Particle_base::s_count++)
+      : m_index(Particle_base::s_count++),
+	m_is_fake(true)
     {
     }
 
     Particle_base(const Particle_base& other)
       : m_particle(other.m_particle),
-	m_index(other.m_index)
+	m_index(other.m_index),
+	m_is_fake(other.m_is_fake)
     {
     }
 
@@ -148,6 +152,12 @@ public:
     inline void set_particle(const Coarse_atom& particle)
     {
       this->m_particle = particle;
+      this->m_is_fake = false;
+    }
+
+    inline void set_particle(void)
+    {
+      this->m_is_fake = true;
     }
 
   public:

@@ -147,6 +147,11 @@ public:
 
   public:
 
+    void set_particle(void)
+    {
+      ParticleTraitsBase::Particle_base::set_particle();
+    }
+
     template<class ParticleDataStructure>
     void set_particle(const ParticleDataStructure& pb)
     {
