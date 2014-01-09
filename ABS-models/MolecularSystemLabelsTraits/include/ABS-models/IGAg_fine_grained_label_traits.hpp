@@ -232,7 +232,8 @@ struct IGAg_fine_grained_label_traits
 	}
 
       // is in the Ag, assumes Ag is the third system to be built
-      else if (p.residue().chain().model().system().index() == 3)
+      // "==" might be enough, but if the AG has different chains, I want to be safe
+      else if (p.residue().chain().model().system().index() >= 3)
 	{
 	  // is a partner
 	  type_and_label.first = true;
