@@ -26,6 +26,8 @@
 \section Todo Tom
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+-- do this convention: put the "_3" at the end of the packages name (and classes)
+
 -- confusion between model of esbtl, and our model: the next todo should resolve that
 
 -- and find a way to switch between ./internal/Doxyfile and ./public/Doxyfile
