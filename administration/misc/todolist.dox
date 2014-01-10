@@ -86,7 +86,11 @@ COMPILER AND TOOLS
 -- sanitizer of google -> detects memory leaks at run time. Integrated
    in gcc4.8, available in fedora 18.
 
+
+
 REMARKS ON THE CODE AND ON THE PACKAGES
+
+-- Intervor: parameter M + interface area from the spherical caps
 
 -- Meshing the boundary of a union of balls. should be possible with
    Mesh_3, as follows:
@@ -95,6 +99,13 @@ REMARKS ON THE CODE AND ON THE PACKAGES
 * sample the circle arcs
 * protect the corners and the points on the circle arcs (??? for the latter)
 * relaunch the mesher
+
+
+As an alternative; mesh a template sphere; then extract the region of
+the mesh bounded by the circle arcs of a spherical polygon; then use
+this little mesh on the boundary of the union. intuition: the only
+work left would be to glue these little meshes together.
+
 
 -- predicate to orient a circle arc: 
 * only if tets not present
