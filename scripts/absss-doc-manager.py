@@ -74,7 +74,8 @@ class ABS_package_doc_manager:
             if not os.path.isdir(package_dir):
                 package_dir = "ABS-applications/%s/doc" % self.package_doc
                 if not os.path.isdir(package_dir):
-                    sys.exit("%s is not a valid package name !" % self.package_doc)
+                    str  = "%s is not a valid package name! Lauch the command from the root" % self.package_doc
+                    sys.exit(str)
 
         if not os.path.isdir(self.output_directory):
             print "Creating directory %s ..." % self.output_directory
