@@ -1881,7 +1881,6 @@ ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 ########################################
 ALIASES                += eql{1}="\f$ \1 \f$"
 
-<<<<<<< HEAD
 ALIASES                += eps="\varepsilon"
 ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 
@@ -1891,8 +1890,6 @@ ALIASES                += calO="\mathcal O"
 ALIASES                += calS="\mathcal S"
 ALIASES                += calX="\mathcal X"
 
-=======
->>>>>>> 7c4273f6f80c02506181fbf9c505019ee465e423
 # intervor
 ########################################
 ALIASES                += intervor="\b Intervor"
