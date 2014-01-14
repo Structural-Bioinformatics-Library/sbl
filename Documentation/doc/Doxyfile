@@ -1832,7 +1832,7 @@ ALIASES                += defReferenceManual{1}="\addtogroup abs-ref-manuals \n 
 ALIASES                += refPackage{1}="\ref \1-package"
 ALIASES                += addPackageComponent{2}="\addtogroup \1-ref-manual \n @{ \n \li \2 \n @} \n \nosubgrouping"
 ALIASES                += addMainClass{3}="\addtogroup \1-package \n @{ \n \li \2 : \3 \n  @}"
-ALIASES                += addPackageComponent{3}="\addMainClass{\1,\2,\3} \n \addtogroup \1-ref-manual \n @{ \n \class \2 <br /> \brief \3 <br /> \n @} \n \nosubgrouping"
+ALIASES                += addPackageComponent{3}="\addMainClass{\1,\2,\3} \n \addtogroup \1-ref-manual \n @{ \n \class \2 \1.hpp \1.hpp <br />  \brief \3 <br /> \n @} \n \nosubgrouping"
 ALIASES                += addPackageComponent{4}="\addMainClass{\1,\2,\3} \n \addtogroup \1-ref-manual \n @{ \n \class \2 <br /> \brief \3 <br /> \4 \n @} \n \nosubgrouping"
 ALIASES                += addPackageInternalComponent{2}="\addtogroup \1-ref-manual \n @{ \n \2 \n @} \n \nosubgrouping"
 
