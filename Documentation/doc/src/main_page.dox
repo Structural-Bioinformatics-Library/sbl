@@ -70,7 +70,10 @@ dependencices are summarized thereafter.
 
 The reference C++ Boost provides various tools used throughout the
 library --- see <a href="http://www.boost.org">Boost home page</a> for
-more details. \toblue{While the generic components of Boost are
+more details. 
+
+\toblue{
+While the generic components of Boost are
 directly integrated in ABS-core, two not generic packages of Boost are
 used in the applications:
 
@@ -82,7 +85,8 @@ application.
 
 \li Boost Program Options: it provides tools for generating the
 command line options of an application, and for parsing
-them.}
+them.
+}
 
 When BOOST is installed as system library, no
 environment variable need to be set.  In the other cases, typically
@@ -274,8 +278,8 @@ molecules consisting of an ensemble of <em> particles </em>. For
 example, an atomic resolution structure represents one (or more)
 molecule(s) with atoms, while a coarse grain structure represents one
 (or more) molecule(s) with pseudo-atoms. Describing a molecular
-structure has two components: the \refdef{molecular-model} and the
-\refdef{molecular-system, Molecular Systems}, as described below.
+structure has two components: the \refdef{def-molecular-model} and the
+\refdef{def-molecular-system, Molecular Systems}, as described below.
 
 \subsection def-molecular-model Molecular Model
 
@@ -421,7 +425,7 @@ The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further d
 and also has its place here}
 
 \li The classification of atoms used is such that hydrogen atoms are discarded, see
-\refdef{atomic-group-radii, atomic group radii} above.
+\refdef{def-atomic-group-radii, atomic group radii} above.
 
 \li For PDB models, all occupancy factors to be equal to 1. If not and for
 a more ellaborate processing, the user should retrieve the binary
