@@ -87,6 +87,9 @@ foreach(dir ${ABS_APPLICATIONS_CONFIGURED_PACKAGES})
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/${dir}/plugins) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/${dir}/plugins DESTINATION applications/${dir})
   endif()
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/${dir}/python) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/ABS-applications/${dir}/python DESTINATION applications/${dir})
+  endif()
 endforeach()
 
 #--------------------------------------------------------------------#
@@ -97,12 +100,6 @@ endforeach()
 file(GLOB ESBTL_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/ESBTL/*")
 
 install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
-
-#get last version of PALSE
-file(GLOB PALSE_VERSIONS_DIRECTORIES "${CMAKE_CURRENT_SOURCE_DIR}/Third_party_libraries/PALSE/*")
-
-install(DIRECTORY ${PALSE_VERSIONS_DIRECTORIES}/src DESTINATION scripts/python)
-
 
 
 #--------------------------------------------------------------------#

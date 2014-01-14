@@ -60,4 +60,7 @@ foreach(dir ${APPLICATIONS_DIR})
     endif()
 endforeach()
 
+# list applications in ABS-applications
+file(GLOB APPLICATIONS_DIR RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/applications" "${CMAKE_CURRENT_SOURCE_DIR}/applications/*")
+
 endif()
