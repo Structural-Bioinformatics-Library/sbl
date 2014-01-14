@@ -1746,7 +1746,7 @@ EXTRACT_PRIVATE        = NO
 # If the EXTRACT_STATIC tag is set to YES all static members of a file
 # will be included in the documentation.
 
-EXTRACT_STATIC         = NO
+EXTRACT_STATIC         = YES
 
 # If the VERBATIM_HEADERS tag is set to YES (the default) then Doxygen
 # will generate a verbatim copy of the header file for each class for
@@ -1832,8 +1832,8 @@ ALIASES                += defReferenceManual{1}="\addtogroup abs-ref-manuals \n 
 ALIASES                += refPackage{1}="\ref \1-package"
 ALIASES                += addPackageComponent{2}="\addtogroup \1-ref-manual \n @{ \n \li \2 \n @} \n \nosubgrouping"
 ALIASES                += addMainClass{3}="\addtogroup \1-package \n @{ \n \li \2 : \3 \n  @}"
-ALIASES                += addPackageComponent{3}="\addMainClass{\1,\2,\3} \n \addtogroup \1-ref-manual \n @{ \n \class \2 \1.hpp \1.hpp <br />  \brief \3 <br /> \n @} \n \nosubgrouping"
-ALIASES                += addPackageComponent{4}="\addMainClass{\1,\2,\3} \n \addtogroup \1-ref-manual \n @{ \n \class \2 <br /> \brief \3 <br /> \4 \n @} \n \nosubgrouping"
+ALIASES                += addPackageComponent{4}="\addMainClass{\1,\2,\4} \n \addtogroup \1-ref-manual \n @{ \n \class \2 \3 \3 <br />  \brief \4 <br /> \n @} \n \nosubgrouping"
+ALIASES                += addPackageComponent{5}="\addMainClass{\1,\2,\4} \n \addtogroup \1-ref-manual \n @{ \n \class \2 \3 \3 <br />  \brief \4 <br /> \5 \n @} \n \nosubgrouping"
 ALIASES                += addPackageInternalComponent{2}="\addtogroup \1-ref-manual \n @{ \n \2 \n @} \n \nosubgrouping"
 
  
@@ -1848,6 +1848,7 @@ ALIASES                += newSTATSPackage{2}="\defReferenceManual{\1} \n \addtog
 
 ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-models\n @{ \n \defPackage{\1, \2} \n @}"
 ALIASES                += newApplicationsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \2} \n @}"
+ALIASES                += newApplicationsPackage{3}="\defReferenceManual{\1} \n \addtogroup abs-applications-\2 \n @{ \n \defPackage{\1, \3} \n @}"
 
 ########################################
 # ALIASES FOR A DOCUMENTATION PAGE
