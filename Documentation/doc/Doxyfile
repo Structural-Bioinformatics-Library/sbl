@@ -1869,7 +1869,7 @@ ALIASES                += reffig{2}="Fig \ref \1 \"\2.\""
 ALIASES                += refdef{1}="\ref \1"
 ALIASES                += refdef{2}="\ref \1 \"\2\""
 ALIASES                += Definition{1}="<div class=\"definition\">\1</div>"
-ALIASES                += Example{1}="<div class=\"example\">\1</div>`"
+ALIASES                += Example{1}="<div class=\"example\">\1</div>"
 ALIASES                += Remark{1}="<div class=\"remark\">\1</div>"
 
 ##ALIASES                += Problem{1}="<div class=\"problem\">\1</div>"
