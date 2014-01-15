@@ -1885,6 +1885,7 @@ ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 # Latex maths
 ########################################
 ALIASES                += eql{1}="\f$ \1 \f$"
+ALIASES                += eqlc{1}="<center> \f$ \1 \f$ </center>"
 
 ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 

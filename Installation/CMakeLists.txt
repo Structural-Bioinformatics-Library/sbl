@@ -48,10 +48,18 @@ include (CTest)
 
 endif()
 
-if ( WITH_APPLICATIONS OR WITH_STATIC_APPLICATIONS )
 
 # list applications in ABS-applications
 file(GLOB APPLICATIONS_DIR RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/applications" "${CMAKE_CURRENT_SOURCE_DIR}/applications/*")
+
+#install application scripts from python
+foreach(dir ${APPLICATIONS_DIR})
+    if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/applications/${dir}/python) 
+      install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/applications/${dir}/python DESTINATION ${CMAKE_INSTALL_PREFIX}/bin)
+    endif()
+endforeach()
+
+if ( WITH_APPLICATIONS OR WITH_STATIC_APPLICATIONS )
 
 #include CMakeLists.txt
 foreach(dir ${APPLICATIONS_DIR})
