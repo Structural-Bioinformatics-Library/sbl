@@ -1811,7 +1811,7 @@ ALIASES                +=ABSA="ABS-applications"
 ########################################
 # ALIASES FOR THE USER MANUAL
 ########################################
-
+ALIASES                += addAuthors{1}="<b>Authors:</b> <em>\1</em>"
 ALIASES                += addLogo{1}="<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/>"
 ALIASES                += addLogoLegend{1}="<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>"
 ALIASES                += refUserManual{1}="\ref \1-user-manual"
@@ -1839,7 +1839,7 @@ ALIASES                += addPackageInternalComponent{2}="\addtogroup \1-ref-man
  
 ALIASES                += defPackage{2}="\defgroup \1-package \1 \n @{ \brief \2 <br />  \refReferenceManual{\1} -- \refUserManual{\1} <br /> \addLogo{\1} \n  Main classes:  \n  @}"
 
-ALIASES                += defPackage{3}="\defgroup \1-package \1 \n @{ \brief \2 [\3] <br />  \refReferenceManual{\1} -- \refUserManual{\1} <br /> \addLogo{\1} \n  Main classes:  \n  @}"
+ALIASES                += defPackage{4}="\defgroup \1-package \1 \n @{ \brief \2 [\3]  <br /> \refReferenceManual{\1} -- \refUserManual{\1}. \addAuthors{\4} <br /> \addLogo{\1} \n  Main classes:  \n  @}"
 
 
 
@@ -1850,7 +1850,8 @@ ALIASES                += newSTATSPackage{2}="\defReferenceManual{\1} \n \addtog
 
 ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-models\n @{ \n \defPackage{\1, \2} \n @}"
 ALIASES                += newApplicationsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \2} \n @}"
-ALIASES                += newApplicationsPackage{3}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \3, \2} \n @}"
+ALIASES                += newApplicationsPackage{3}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \3, \2, } \n @}"
+ALIASES                += newApplicationsPackage{4}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \4, \2, \3} \n @}"
 
 ########################################
 # ALIASES FOR A DOCUMENTATION PAGE
