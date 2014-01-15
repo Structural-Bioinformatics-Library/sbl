@@ -1899,6 +1899,7 @@ ALIASES                += vorlume="\b Vorlume"
 ALIASES                += vorpatch="\b Vorpatch"
 ALIASES                += compatch="\b Compatch"
 ALIASES                += ballcovor="\b Ballcovor"
+ALIASES                += palse="\b PALSE"
 
 # ballcovor
 ########################################
