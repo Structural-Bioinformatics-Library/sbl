@@ -1839,6 +1839,8 @@ ALIASES                += addPackageInternalComponent{2}="\addtogroup \1-ref-man
  
 ALIASES                += defPackage{2}="\defgroup \1-package \1 \n @{ \brief \2 <br />  \refReferenceManual{\1} -- \refUserManual{\1} <br /> \addLogo{\1} \n  Main classes:  \n  @}"
 
+ALIASES                += defPackage{3}="\defgroup \1-package \1 \n @{ \brief \2 [\3] <br />  \refReferenceManual{\1} -- \refUserManual{\1} <br /> \addLogo{\1} \n  Main classes:  \n  @}"
+
 
 
 ALIASES                += newCADSPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-core-cads\n @{\n \defPackage{\1, \2} \n @}"
@@ -1848,7 +1850,7 @@ ALIASES                += newSTATSPackage{2}="\defReferenceManual{\1} \n \addtog
 
 ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-models\n @{ \n \defPackage{\1, \2} \n @}"
 ALIASES                += newApplicationsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \2} \n @}"
-ALIASES                += newApplicationsPackage{3}="\defReferenceManual{\1} \n \addtogroup abs-applications-\2 \n @{ \n \defPackage{\1, \3} \n @}"
+ALIASES                += newApplicationsPackage{3}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \3, \2} \n @}"
 
 ########################################
 # ALIASES FOR A DOCUMENTATION PAGE

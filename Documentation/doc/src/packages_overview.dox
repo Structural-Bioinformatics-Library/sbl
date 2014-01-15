@@ -23,17 +23,3 @@
 @}
 
 */
-
-/**
-\addtogroup abs-applications
-@{
-
-\defgroup abs-applications-atomic Atomic Level Applications
-
-\defgroup abs-applications-analysis Data Analysis
-
-\defgroup abs-applications-matching Matching
-
-@}
-
-*/
