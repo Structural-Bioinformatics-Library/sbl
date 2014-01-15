@@ -1,0 +1,13 @@
+/**
+\newModelsPackage{Sample_representation, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Sample_representation}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Sample_representation}
+*/
