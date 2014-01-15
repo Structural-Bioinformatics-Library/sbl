@@ -360,7 +360,7 @@ at the interface.
 notion of depth (shelling order) which measures the distance to the
 boundary of the interface.
 
-\subsection def-rmsd-lrmsd Least Root Mean Square Deviation
+\subsection def-rmsd Least Root Mean Square Deviation
 
 \todo{fill this paragraph}
 
