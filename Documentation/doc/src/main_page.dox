@@ -362,6 +362,12 @@ boundary of the interface.
 
 \subsection def-rmsd Least Root Mean Square Deviation
 
+\eql{RMSD_d(V_1, V_2) = \sqrt{\sum_{i<j} (|d_{i.j} -
+d_{k.l}|^2)/\binom{n}{2}}}, where \eql{n = |V_1| = |V_2|}, and where \eql{k\in
+V_2} and \eql{l\in V_2} are the counterparts of \eql{i\in V_1} and \eql{j\in
+V_1}.
+
+
 \todo{fill this paragraph}
 
 \subsection def-robust-geometric-software Robust Geometric Software, Predicates, Constructions
