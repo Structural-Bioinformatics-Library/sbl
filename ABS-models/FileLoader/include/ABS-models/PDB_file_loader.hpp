@@ -49,19 +49,19 @@ class T_PDB_file_loader;
 
      \details The different options are:
 
-     \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded, see
-     \refdef{atomic-group-radii, atomic group radii}.
+     \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded\, see
+     \refdef{def-atomic-group-radii\, atomic group radii}.
 
      \li Possibility to select atoms following their occupancy
-         factor. By default, the atoms are loaded regardless their
+         factor. By default\, the atoms are loaded regardless their
          occupancy factor.
 
-     \li In case of alternates, the first occurrence is the one selected. 
+     \li In case of alternates\, the first occurrence is the one selected. 
 
-     \li if several models of the structure coexist, which one do we consider.
+     \li if several models of the structure coexist\, which one do we consider.
 
-     \li the radii of particles (e.g: the radii of atoms, the radius
-     of the water probe, if any) 
+     \li the radii of particles (e.g: the radii of atoms\, the radius
+     of the water probe\, if any) 
 
      }
   */

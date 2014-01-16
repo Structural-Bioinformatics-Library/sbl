@@ -1,0 +1,90 @@
+% Nouveau environnements flottants pour les figures allant dans les Supplementary Information
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+
+
+% binding patch graph dual
+\newcommand{\dgraph}[0]{G^{*}_{BP}}
+
+% shelling graph
+\newcommand{\sgraph}{G_{SG}}
+% shelling order
+\newcommand{\socap}[1]{SO(#1)}
+% node of the shelling graph associated with a shell
+\newcommand{\sgnode}[1]{N_{SG}(#1)}
+
+% fc: used to be \lrmsd: conflict with the one from sty-abs
+\newcommand{\lrmsdBP}[2]{{\text{l-rmsd}}(#1,#2)}
+\newcommand{\rmsdd}{RMSD_d}
+
+
+\newcommand{\score}[1]{s(#1)} % s : generic score
+\newcommand{\scorem}[1]{s_m(#1)} % m : morphology of the trees
+\newcommand{\scoreg}[1]{s_g(#1)} % g : geometry ie quasi-isometric sets
+
+% the top five of p
+\newcommand{\topf}[1]{L_{\leq 5}(#1)}
+
+\newcommand{\Po}{\overline{P}}
+\newcommand{\Pc}{P^c}
+\newcommand{\Pp}{P_{\backslash p}}
+
+%\newcommand{\hitP}{H_P}
+\newcommand{\hitPp}{H_{P\backslash p}}
+\newcommand{\hitPo}{H_{\overline{P}}}
+\newcommand{\hitPc}{H_c}
+
+
+\newcommand{\hitPf}{H_{P \leq 5}}
+
+\newcommand{\rel}[1]{\mbox{#1}}
+\newcommand{\notrel}[1]{\not{\mbox{#1}}}
+
+\newcommand{\simta}{\text{SIM}_t}% algorithm: no arg
+\newcommand{\simga}{\text{SIM}_g}% algorithm: no arg
+\newcommand{\simt}[2]{\text{SIM}_t(#1,#2)}
+\newcommand{\simg}[2]{\text{SIM}_g(#1,#2)}
+\newcommand{\simc}[2]{\text{SIM}_c(#1,#2)}
+
+\newcommand{\disimt}[2]{\text{DIS}_t(#1,#2)}
+\newcommand{\disimg}[2]{\text{DIS}_g(#1,#2)}
+\newcommand{\disimta}{\text{DIS}_t}% algorithm: no arg
+\newcommand{\disimga}{\text{DIS}_g}% algorithm: no arg
+
+\newcommand{\tedt}[2]{\text{TED}_t(#1,#2)}
+\newcommand{\tedg}[2]{\text{TED}_g(#1,#2)}
+\newcommand{\tedta}{\text{TED}_t}% algorithm: no arg
+\newcommand{\tedga}{\text{TED}_g}% algorithm: no arg
+
+\newcommand{\gdelta}{G_{\delta}}
+
+\newcommand{\ipl}{\text{IPL}}
+
+%% stats
+\begin{comment}
+\newcommand{\pear}{\text{P}_\text{ea}}
+\newcommand{\pearf}[1]{\text{P}_\text{ea}(#1)}
+
+\newcommand{\spear}{\text{S}_\text{pe}}
+\newcommand{\spearf}[1]{\text{S}_\text{pe}(#1)}
+
+\newcommand{\mic}{\text{MIC}}
+\newcommand{\micf}[1]{\text{MIC}(#1)}
+\end{comment}
+
+
+
+\newcommand{\pear}{\text{C}_\text{Pea}}
+\newcommand{\pearf}[1]{\text{C}_\text{Pea}(#1)}
+
+\newcommand{\spear}{\text{C}_\text{Spe}}
+\newcommand{\spearf}[1]{\text{C}_\text{Spe}(#1)}
+
+\newcommand{\mic}{\text{C}_\text{MIC}}
+\newcommand{\micf}[1]{\text{C}_\text{MIC}(#1)}
+
+%% affinity
+\newcommand{\Kd}{K_d}
+\newcommand{\Dasa}{\Delta ASA}     % delta ASA
+

@@ -1,5 +1,16 @@
 /**
 
+
+\section Rques vacances de Noel
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- refdef does not work across packages?
+
+-- pb with newlines in Definition
+-- pb with line break in refdef with 2 args
+
+
+
 \section Todo Frederic
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -21,10 +32,16 @@
 -- Look at Union_of_balls_3_volume User Manual
 
 
--- Vorlume user manual: picture volume as partition into tiny pyramids
-
 \section Todo Tom
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- do the user and programmaticaly workflows for vorlume, ballcovor (and intervor)
+
+-- sketch user manuals of ABS-core packages: medial axis and boundary
+
+-- fast: rename union_of_balls_3 to union_of_balls_..._3 and separate package for Betti numbers
+
+-- do this convention: put the "_3" at the end of the packages name (and classes)
 
 -- confusion between model of esbtl, and our model: the next todo should resolve that
 
@@ -57,7 +74,11 @@ COMPILER AND TOOLS
 -- sanitizer of google -> detects memory leaks at run time. Integrated
    in gcc4.8, available in fedora 18.
 
+
+
 REMARKS ON THE CODE AND ON THE PACKAGES
+
+-- Intervor: parameter M + interface area from the spherical caps
 
 -- Meshing the boundary of a union of balls. should be possible with
    Mesh_3, as follows:
@@ -66,6 +87,13 @@ REMARKS ON THE CODE AND ON THE PACKAGES
 * sample the circle arcs
 * protect the corners and the points on the circle arcs (??? for the latter)
 * relaunch the mesher
+
+
+As an alternative; mesh a template sphere; then extract the region of
+the mesh bounded by the circle arcs of a spherical polygon; then use
+this little mesh on the boundary of the union. intuition: the only
+work left would be to glue these little meshes together.
+
 
 -- predicate to orient a circle arc: 
 * only if tets not present
@@ -278,3 +306,7 @@ object to an iterator, exactly like boost::transform_iterator
 -- serialization: change names, since serial. refers to output
    only. also indicate what is being serialized (eg triangles, or
    tets). change the classes to methods???
+
+LATER
+
+-- find a way for the user to specify the atomic radii (group radii imposed for now)

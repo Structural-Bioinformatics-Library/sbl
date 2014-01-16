@@ -1166,15 +1166,15 @@ PAPER_TYPE             = a4
 # The EXTRA_PACKAGES tag can be to specify one or more names of LaTeX
 # packages that should be included in the LaTeX output.
 
-EXTRA_PACKAGES         = amssymb \
-                         amsmath
+#"../src/formulas" 
+EXTRA_PACKAGES         = comment amssymb amsmath xspace "../src/macros-code" "../src/macros-symbols"  "../src/volume-macros" "../src/ballcovor-macros" "../src/binding-patches-macros" "../src/npc-macros"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until
 # the first chapter. If it is left blank doxygen will generate a
 # standard header. Notice: only use this tag if you know what you are doing!
 
-LATEX_HEADER           =
+LATEX_HEADER           = 
 
 # The LATEX_FOOTER tag can be used to specify a personal LaTeX footer for
 # the generated latex document. The footer should contain everything after
@@ -1746,7 +1746,7 @@ EXTRACT_PRIVATE        = NO
 # If the EXTRACT_STATIC tag is set to YES all static members of a file
 # will be included in the documentation.
 
-EXTRACT_STATIC         = NO
+EXTRACT_STATIC         = YES
 
 # If the VERBATIM_HEADERS tag is set to YES (the default) then Doxygen
 # will generate a verbatim copy of the header file for each class for
@@ -1811,7 +1811,7 @@ ALIASES                +=ABSA="ABS-applications"
 ########################################
 # ALIASES FOR THE USER MANUAL
 ########################################
-
+ALIASES                += addAuthors{1}="<b>Authors:</b> <em>\1</em>"
 ALIASES                += addLogo{1}="<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/>"
 ALIASES                += addLogoLegend{1}="<img src=\"\1_logo.jpg\" title=\"\1\" height=300 weight=300/><center><H1>\1</H1></center>"
 ALIASES                += refUserManual{1}="\ref \1-user-manual"
@@ -1830,11 +1830,16 @@ ALIASES                += defReferenceManual{1}="\addtogroup abs-ref-manuals \n 
 ########################################
 
 ALIASES                += refPackage{1}="\ref \1-package"
-ALIASES                += addPackageComponent{2}="\addtogroup \1-ref-manual \n @{ \n \2 \n @} \n \nosubgrouping"
+ALIASES                += addPackageComponent{2}="\addtogroup \1-ref-manual \n @{ \n \li \2 \n @} \n \nosubgrouping"
+ALIASES                += addMainClass{3}="\addtogroup \1-package \n @{ \n \li \2 : \3 \n  @}"
+ALIASES                += addPackageComponent{4}="\addMainClass{\1,\2,\4} \n \addtogroup \1-ref-manual \n @{ \n \class \2 \3 \3 <br />  \brief \4 <br /> \n @} \n \nosubgrouping"
+ALIASES                += addPackageComponent{5}="\addMainClass{\1,\2,\4} \n \addtogroup \1-ref-manual \n @{ \n \class \2 \3 \3 <br />  \brief \4 <br /> \5 \n @} \n \nosubgrouping"
 ALIASES                += addPackageInternalComponent{2}="\addtogroup \1-ref-manual \n @{ \n \2 \n @} \n \nosubgrouping"
 
  
-ALIASES                += defPackage{2}="\defgroup \1-package \1 \n @{ \brief \2 <br />  \refReferenceManual{\1} -- \refUserManual{\1} <br /> \addLogo{\1} \n  @}"
+ALIASES                += defPackage{2}="\defgroup \1-package \1 \n @{ \brief \2 <br />  \refReferenceManual{\1} -- \refUserManual{\1} <br /> \addLogo{\1} \n  Main classes:  \n  @}"
+
+ALIASES                += defPackage{4}="\defgroup \1-package \1 \n @{ \brief \2 [\3]  <br /> \refReferenceManual{\1} -- \refUserManual{\1}. \addAuthors{\4} <br /> \addLogo{\1} \n  Main classes:  \n  @}"
 
 
 
@@ -1845,17 +1850,26 @@ ALIASES                += newSTATSPackage{2}="\defReferenceManual{\1} \n \addtog
 
 ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-models\n @{ \n \defPackage{\1, \2} \n @}"
 ALIASES                += newApplicationsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \2} \n @}"
+ALIASES                += newApplicationsPackage{3}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \3, \2, } \n @}"
+ALIASES                += newApplicationsPackage{4}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \4, \2, \3} \n @}"
 
 ########################################
 # ALIASES FOR A DOCUMENTATION PAGE
 ########################################
 
-ALIASES                += deffig{2}="\anchor fig-\1 \image html \"\1.jpg\" \"\2\""
-ALIASES                += reffig{2}="Fig \ref fig-\1 \"\2.\""
-ALIASES                += refdef{1}="\ref def-\1"
-ALIASES                += refdef{2}="\ref def-\1 \"\2\""
+#fc2tom: I removed the .jpg since we also have .png etc
+ALIASES                += deffig{2}="\anchor \1 \image html \"\1\" \"\2\""
+
+# image, width, caption, tag-anchor
+# ATT: size only in latex http://www.stack.nl/~dimitri/doxygen/manual/commands.html
+ALIASES                += defFigWithSize{4}="\anchor \4 \image html \"\1\" \"\3\" width=6cm"
+
+ALIASES                += reffig{1}="Fig \ref \1"
+ALIASES                += reffig{2}="Fig \ref \1 \"\2.\""
+ALIASES                += refdef{1}="\ref \1"
+ALIASES                += refdef{2}="\ref \1 \"\2\""
 ALIASES                += Definition{1}="<div class=\"definition\">\1</div>"
-ALIASES                += Example{1}="<div class=\"example\">\1</div>`"
+ALIASES                += Example{1}="<div class=\"example\">\1</div>"
 ALIASES                += Remark{1}="<div class=\"remark\">\1</div>"
 
 ##ALIASES                += Problem{1}="<div class=\"problem\">\1</div>"
@@ -1874,40 +1888,26 @@ ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 # Latex maths
 ########################################
 ALIASES                += eql{1}="\f$ \1 \f$"
+ALIASES                += eqlc{1}="<center> \f$ \1 \f$ </center>"
 
-ALIASES                += eps="\varepsilon"
-
-ALIASES                += calC="\mathcal C"
-ALIASES                += calF="\mathcal F"
-ALIASES                += calO="\mathcal O"
-ALIASES                += calS="\mathcal S"
+ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 
 # intervor
 ########################################
-ALIASES                += intervor="Intervor"
-
-# vorlume
-########################################
-ALIASES                += vorlume="Vorlume"
-
-ALIASES                += uballs="\bigcup B_i"
-ALIASES                += buballs="\partial \bigcup B_i"
+ALIASES                += intervor="\b Intervor"
+ALIASES                += vorlume="\b Vorlume"
+ALIASES                += vorpatch="\b Vorpatch"
+ALIASES                += compatch="\b Compatch"
+ALIASES                += ballcovor="\b Ballcovor"
+ALIASES                += palse="\b PALSE"
 
 # ballcovor
 ########################################
-ALIASES                += domain{1}="\\calF_{\1}"
-ALIASES                += domainO="\domain{\calO}"
-ALIASES                += domainOB="\partial\domain{\calO}"
-ALIASES                += domainOP="P_{\partial \domain{\calO}}"
 
-ALIASES                += domainC="\domain{\calC}"
-ALIASES                += domainS="\domain{\calS}"
-ALIASES                += domainSB="\partial\domain{\calS}"
-
-ALIASES                += volume{1}="\text{Vol}(\1)"
-ALIASES                += HDist{2}="d_H(\1, \2)"
-
-ALIASES                += vorCellApo{1}="\text{Vor}_{\text{Apo.}}(\1)"
+# ALIASES                += dtvs="DTV^{*}"
+# ALIASES                += dtb="DTB"
+# ALIASES                += dtbs="DTB^{*}"
+# ALIASES                += dtv="DTV"
 
 ALIASES                += ballcovor="\b Ballcovor"
 ALIASES                += ballcovorM="\b Ballcovor-M"
