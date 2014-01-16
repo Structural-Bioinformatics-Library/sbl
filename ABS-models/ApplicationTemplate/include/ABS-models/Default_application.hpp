@@ -44,6 +44,11 @@
 #include <iostream>
 #endif
 
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
 #ifndef _STL_SSTREAM_
 #define _STL_SSTREAM_
 #include <sstream>

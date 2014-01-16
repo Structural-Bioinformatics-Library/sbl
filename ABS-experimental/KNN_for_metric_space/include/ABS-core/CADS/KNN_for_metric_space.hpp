@@ -209,6 +209,8 @@ public:
 
   inline void set_looseness(const NT& looseness);
 
+  void reset(void);
+
   //Traversals
 
 public:
@@ -616,6 +618,16 @@ void T_KNN_for_metric_space<Point, Distance>::clear(void)
   this->m_pivot_distances.clear();
   this->m_union_find.clear();
 }
+
+template<class Point, class Distance>
+void T_KNN_for_metric_space<Point, Distance>::reset(void)
+{
+  this->m_points.clear();
+  this->m_pivots.clear();
+  this->m_pivot_distances.clear();
+  this->m_union_find.clear();
+
+}
   
 template<class Point, class Distance>
 void
@@ -873,7 +885,7 @@ const Point& T_KNN_for_metric_space<Point, Distance>::
 nearest_neighbor_of_point(const Point& query)
 {  
   unsigned query_index = this->add_new_point(query);
-  const Point& nn = this->nearest_neighbor_of_index(query_index);
+  const Point& nn = this->get_point_of_index(this->nearest_neighbor_of_index(query_index));
   this->remove_last_point();
   return nn;
 }
