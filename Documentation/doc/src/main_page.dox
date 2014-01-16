@@ -228,6 +228,34 @@ to exploit the three software categories provided within the library.
 
 \subsubsection home-documentation Documentation
 
+\todo{tom: cosmetics}
+
+The description of each application package contains the following sections:
+
+\li <b>Goals</b>: a light and user friendly presentation of the functionalities provided
+by the application
+
+\li <b>Using the Application<b>
+
+(nested) Pre-requisites: a formal presentation of the objects manipulated, either as input
+or output
+
+(nested) <em>Input: Specifications and File Types</em> description of the mandatory input objects,
+together with the file types involved, if any.
+
+(nested) <em> Output: Specifications and File Types</em>: description of the mandatory output objects,
+together with the file types involved, if any.
+
+\li <b>Algorithms and Methods</b>: A concise description of the algorithms underlying the application, 
+and bibliographical pointers if appropriate.
+
+\li <b>Programmers's Workflow</b>: A concise description of the C++ classes
+(and their template parameters) used in the implementation of the
+application. This is meant to ease the development of twin
+applications, using different types (in C++ terminology: different
+models matching a given C++ concept),  or undertaking similar tasks.
+
+
 \li User manual: workflows are presented with UML-like diagrams.
 
 \todo{add a link to the spec of such diagrams}
