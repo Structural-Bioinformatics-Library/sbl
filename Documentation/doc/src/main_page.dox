@@ -226,6 +226,15 @@ Suite on Windows...
 Assuming a complete installation as just explained, we now explain how
 to exploit the three software categories provided within the library.
 
+\subsubsection home-documentation Documentation
+
+\li User manual: workflows are presented with UML-like diagrams.
+
+\todo{add a link to the spec of such diagrams}
+
+
+\li Reference manual: 
+
 \subsubsection home-getting-started-how-to-use-applications ABS-applications
 
 Each application is described in its user manual.  Furthermore, the
