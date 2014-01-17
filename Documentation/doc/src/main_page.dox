@@ -235,7 +235,7 @@ The description of each application package contains the following sections:
 \li <b>Goals</b>: a light and user friendly presentation of the functionalities provided
 by the application
 
-\li <b>Using the Application<b>
+\li <b>Using the Application</b>
 
 (nested) Pre-requisites: a formal presentation of the objects manipulated, either as input
 or output
