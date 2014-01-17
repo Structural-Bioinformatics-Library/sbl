@@ -805,7 +805,6 @@ template<class Point, class Distance>
 unsigned T_KNN_for_metric_space<Point, Distance>::
 nearest_neighbor(unsigned query_index, unsigned pivot_index, Lower_bound_container& lower_bounds)
 {  
-
   unsigned min_index = this->m_pivots[pivot_index];
   NT min_distance = this->get_distance(min_index, query_index);
   while(!lower_bounds.empty())
@@ -814,7 +813,7 @@ nearest_neighbor(unsigned query_index, unsigned pivot_index, Lower_bound_contain
       const NT& lower_bound = lower_bounds.top().first;
       lower_bounds.pop();
      if(lower_bound > min_distance - this->get_looseness())
-	break;
+       break;
       else
 	{
 	  NT distance = this->get_distance(query_index, point_index);
