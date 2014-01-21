@@ -75,7 +75,9 @@ public:
     assert(this->m_point.dimension() > i);
     return (this->m_point)[i];
   }
-    
+  Point_d& get_point(){return m_point;}  
+  const Point_d& get_point()const{return m_point;}  
+
   FT cartesian(unsigned i)const
   {
     return (*this)[i];
