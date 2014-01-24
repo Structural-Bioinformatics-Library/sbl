@@ -76,8 +76,8 @@ class T_PDB_file_loader
 public:
   
   typedef T_PDB_file_loader<ESBTLMolecularSystem, 
-				   PDBLineSelector,
-				   PDBLineFormat>                    Self;
+			    PDBLineSelector,
+			    PDBLineFormat>                           Self;
   
   typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;
   
@@ -128,6 +128,8 @@ private:
 
   unsigned                                    m_model_number;
 
+  std::string                                 m_atomic_group_radii_filename;
+
   //output
 
   std::vector<ESBTLMolecularSystem>           m_systems;
@@ -153,6 +155,8 @@ public:
   inline unsigned get_model_number(void)const;
 
   inline double get_radius_of_water_probe(void)const;
+
+  inline const std::string& get_atomic_group_radii_filename(void)const;
 
   inline const boost::program_options::options_description& get_options_description(void)const;
 
@@ -236,6 +240,10 @@ T_PDB_file_loader(void)
       ("model-number,m", 
        boost::program_options::value<unsigned>(&this->m_model_number)->default_value(1), 
        "Number of the model to consider in the PDB");
+
+      ("atomic-group-radii", 
+       boost::program_options::value<std::string>(&this->m_atomic_group_radii_filename)->default_value(""), 
+       "Filename defining the atomic group radii to use");
   
 }
 
@@ -253,6 +261,14 @@ T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 get_radius_of_water_probe(void)const
 {
   return this->m_radius_water;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+const std::string&
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_atomic_group_radii_filename(void)const
+{
+  return this->m_atomic_group_radii_filename;
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -313,6 +329,17 @@ get_output_prefix(void)const
   if(this->m_water_B_factor_limit != 80)
     prefix_oss << "_B_" << this->m_water_B_factor_limit;
 
+  if(this->m_atomic_group_radii_filename.compare("") != 0)
+    {
+      int i = this->m_atomic_group_radii_filename.find_last_of('/');
+      if(i == std::string::npos) i = 0;
+      else i+=1;
+      int j = this->m_atomic_group_radii_filename.find_last_of('.');
+      if(j == std::string::npos)  j = this->m_atomic_group_radii_filename.size();
+      std::string sub_file_name = this->m_atomic_group_radii_filename.substr(i, j - i);
+      prefix_oss << "_atomic_group_radii_" << sub_file_name;
+    }
+
   return prefix_oss.str();
 }
 
@@ -355,6 +382,18 @@ is_valid_options(std::string& message)const
       return false;
     }
 
+  if(this->m_atomic_group_radii_filename.compare("") != 0)
+    {
+      std::ifstream in(this->m_atomic_group_radii_filename.c_str());
+      if(!in.is_open())
+	{
+	  oss << "Cannot open " << this->m_atomic_group_radii_filename << " .";
+	  message = oss.str();
+	  return false;
+	}
+      in.close();
+    }
+  
   return true;
 }
 

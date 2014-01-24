@@ -226,6 +226,10 @@ public:
 
   Name_and_radius_of_atom(const std::string& name_,const NT& radius_,const unsigned& index_):name(name_),index(index_),radius(radius_)
   {}
+
+  Name_and_radius_of_atom(std::stringstream& ss,unsigned index_):index(index_){
+    ss >> name >> radius; 
+  }
   
   std::string name;
   unsigned index;
@@ -253,6 +257,31 @@ public:
   int& index_of_default(){
     static int index_of_default=-1;
     return index_of_default;
+  }
+
+  /** 
+   * Unused function in that class (but definition needed by the classifier).
+   * @param ss a string stream.
+   */
+  static void handle_extra(std::stringstream& ss){}
+
+ /**
+   * Function adding the classification of an atom type.
+   * @tparam Dictionary an associative container, mapping a Query_type to the index of a property.
+   * @param ss is a string stream containing the classification of an atom type.
+   * ss must contains in this order the residue name, the atom name and the index of the property (ex: ALA N 5)
+   * @param dict is the container mapping atoms to the index of a property.
+   */      
+  template <class Dictionary>
+  static 
+  unsigned add_classification(std::stringstream& ss,Dictionary& dict){
+    std::string resname,atmname;
+    ss >> resname;
+    ss >> atmname;
+    unsigned prop;
+    ss >> prop;
+    dict[resname+atmname]=prop;
+    return prop;
   }
   
 };
