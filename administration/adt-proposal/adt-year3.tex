@@ -219,12 +219,13 @@ applications, together with the low level C++ classes (under GPL licence):
 \palse (python scripts to carry out analysis  of large scale experiments).
 %%
 The second release (end of 2014) will feature the applications from
-the \voratom suite, dedicated to the modeling or large protein
-assemblies.
+the \voratom suite (\dmapsegmenter, \tomdes, \hdengine,
+\graphmatcher), dedicated to the modeling or large protein assemblies.
 
 
-An assessment has been provided by the panel who evaluated the ABS EPI
-in October 2013 -- we ran a demo during the evaluation:
+An assessment of \absssuite has been provided by the panel who
+evaluated the ABS EPI in October 2013 -- we ran a demo during the
+evaluation:
 
 \quotetext{The ABS software suite with its focus on various
   computational geometry problems in structural biology is currently
@@ -280,9 +281,9 @@ technological transfer.}
 %********************
 
 \noindent{\bf Status.} After 15 months and as detailed in the report
-after year one, the ADT in line with the initial proposal: as
-recalled in the summary, five applications will be released in March,
-and the rest at the end of 2014.
+after year one, the ADT in line with the initial proposal: five
+applications will be released in March, and the rest at the end of
+2014.
 
 To fully grasp the extension request, it is important to notice that the code
 of \absssuite is organized into three main sections, namely:
@@ -295,7 +296,7 @@ each templated by a traits class specifying a C++ concept;
 %%
 {\bf \absmodels}, the C++ {\em models} matching the C++ concepts
 required by the classes from \abscore. These models are used to
-develop the applications.
+instantiate the classes from the core, and develop the applications.
 \medskip
 
 \begin{comment}
@@ -320,8 +321,8 @@ October 2013:
 
 \noindent{\bf Side-effect of \absssuite on the software development process within
   \abs.}  To understand the future of \absssuite, it is
-also critical to notice that while preparing the first release, the
-whole \abs EPI moved to a homogeneous software development system:
+also critical to notice that while designing the library, 
+the whole \abs EPI moved to a homogeneous software development system:
 previously, each project was managed with a svn repository under the
 Inria gforge; currently the whole software development process is under git,
 with the following branches:
@@ -363,19 +364,20 @@ We have experience in distributing binaries from the EPI website --
 \url{http://team.inria.fr/abs}, and the applications mentioned in the
 summary encompass those which we already distribute. We hope to get
 feedback on all the applications, and use this feedback to further
-improve the future versions of applications.  This should represent a
+improve the future versions.  This should represent a
 moderate endeavor.
 
 On the other hand, we shall also distribute the low level C++ classes
 from \abscore and \absmodels. The goal being to aggregate a community
 of developers, helping users to get used with the advanced C++
 standards used will be more challenging. Indeed, with one exception,
-namely that of the {\em Integrative Modeling Platform} initiated by
-Andrej Sali at UCSF, and handled on the software side by Daniel Russel
-(a computational geometry who did his thesis with L. Guibas in
-Stanford), bio-informaticians are not, in general, fully trained in
-advanced C++.  We plan to animate discussion lists and maintain a FAQ
-for developers.
+namely that of the {\em Integrative Modeling Platform
+\footnote{\url{http://salilab.org/imp/}}} initiated by Andrej Sali at
+UCSF, and handled on the software side by Daniel Russel (a
+computational geometry who did his thesis with L. Guibas in Stanford),
+bio-informaticians are not, in general, fully trained in advanced C++.
+We plan to animate a discussion list and maintain a FAQ for
+developers.
 %%
 We expect this animation task to be demanding.
 
@@ -395,7 +397,7 @@ These applications are:
 
 \noindent
 -- \intervorig (PhD thesis of S. Marillet) An extension of \intervor
-to specifically model antibody (a.k.a. immunoglobulins or IG) -
+to specifically model antibody (i.e. immunoglobulins or IG) -
 antigen complexes, which are involved in the immune response.\\
 %%
 -- \msaddict (PhD thesis of D. Agarwal) An application to identify the
@@ -411,7 +413,7 @@ plausible contacts between the protein copies identified by
   states of a molecule, and the routes connecting them.)\\
 %%
 -- \flexit (PhD thesis of A. Roth) An application to analyze the
-deformation of a molecule, based on transitions computed on by
+deformation of a molecule, based on transitions computed  by
 \landsketch.\\
 %%
 -- \classific (PhD thesis of A. Lheritier) Together with A. Lheritier,
@@ -419,15 +421,15 @@ we developed a novel supervised classification algorithm, based on
 geometric constructions in high-dimensional spaces. \classific
 (classification based on Information Content) is the application
 assessing  the biological relevance of protein complexes predicted by
-docking algorithm, based on pieces of information returned by our
-tools \intervor, \vorlume, \vorpatch and \compatch.
+docking algorithms, based on pieces of information returned by our
+tools (\intervor, \vorlume, \vorpatch and \compatch).
 
 \subsection{Optimizing the technological transfer}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-This third goal is  directly related to the life after the ADT, as
+This third goal is  directly related to the life after the ADT and is
 detailed in the third section.
-
+%%
 Meeting this goal will require investing time to contact partners, run
 demos and tests on their datasets.
 
@@ -437,11 +439,13 @@ demos and tests on their datasets.
 
 
 \paragraph{Executive summary.}
-We currently foresee three options: in the low profile one, basic
-maintenance will be carried out within the \abs EPI, since \absssuite is our
-development platform; for the other two options, the idea is to get
-money in so as to (partially) fund the engineer who will perform the
-maintenance and possibly extend the library.
+We currently foresee four options: in the low profile one, basic
+maintenance will be carried out within the \abs EPI, since \absssuite
+is our development platform; for the second one, extensions will be
+self-funded; for the other two options, the idea is to get money in so
+as to (partially) fund the engineer who will perform the maintenance
+and possibly extend the library. Note that these two options are
+compatible with the second one.
 
 \paragraph{Maintenance {\em \`a minima.}} 
 As explained above, \abssuite is the development platform for the
@@ -450,7 +454,6 @@ research conducted within \abs, and as such, it will be maintained.
 The only thing which we may not be able to do in this configuration is
 the animation of the community of developers working with \abscore, 
 as explained in section \ref{sec:feedback-comunity}.
-
 
 \begin{comment}
 A very significant effort has been invested in terms of design, and we
@@ -461,6 +464,12 @@ from our web site \url{http://team.inria.fr/abs/software}, requires a
 moderate effort.
 \end{comment}
 
+\paragraph{Self-funded extensions.} F. Cazals will apply for an ERC
+grant in the fall of 2014, and one of the four objectives will be to 
+maintain and extend \absssuite. This ideal situation would provide
+funding for an extra five years.
+
+
 \paragraph{Transfer of selected applications to startups and/or
   industry.} Selected applications target fundamental questions, while
 others address more applied problems. The latter could be transferred
@@ -469,12 +478,12 @@ to industry:
 \begin{itemize}
 \item {\bf Immunology} \intervorig provides unique feedback on
   antibody - antigen complexes, which is of interest in medicine. As
-  for one's perusal, Marie-Paule Lefranc, who creates and manages the
+  for one's perusal, Marie-Paule Lefranc, who created and manages the
   {\em immunogenetics information
     system} \footnote{\url{http://www.imgt.org}}, a system of
-  databases and annotations related to the genes and the molecules
+  databases and annotations of the genes and the molecules
   involved in the immune system, has been employing over the past
-  decade more than 10 full time engineers from her contacts with the
+  decade more than 10 full time persons from her contacts with the
   pharmaceutical industry. Selected users purchasing this knowledge
   should also be interested in novel structural insights provided by
   \intervorig. {\bf NB:} our structural annotations will be integrated
@@ -505,15 +514,20 @@ to industry:
 \paragraph{Transferring / selling the library as a whole.} The modular
 design of \absssuite and the low-level C++ classes of \abscore could
 raise interest from major software editors targeting scientists in
-structural biology, such as:
+structural biology and drug design, such as:
 
 \begin{itemize}
-\item Dassault Systemes / SOBIOS. (one sentence to come)
+\item Sobios and Dassault Syst\`emes, in the scope of the {\em
+  BioIntelligence} project, which aims at dramatically changing the
+  process of drug design \footnote{
+\url{http://www.sobios.com/biointelligence/biointelligence-soutenu-par-oseo/}}.
 
+\item Certara, the company developing and  selling SYBYL, one of the
+  standard software packages used in the pharmaceutical industry
+\footnote{\url{http://www.certara.com/products/molmod/sybyl-x}}.
 
-\item Tripos (one sentence to come)
-
-\item Schrodinger (one sentence to come)
+\item Schrodinger, a company competing with Certara, see
+\footnote{\url{http://www.schrodinger.com/}}.
 \end{itemize}
 %%
 We plan to contact them as soon the first release will be available,
