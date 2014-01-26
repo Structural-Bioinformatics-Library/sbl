@@ -203,30 +203,20 @@ Monod, both in Paris).
 \item
 {\bf R\'esum\'e\,:}
 
-
 The {\em ABS Software Suite} (\abssuite), developed by the \abs
 project-team, is a library dedicated to the modeling of
 macro-molecular structures. 
 
-The first release (March 2013) will consist of the following
-applications, together with the low level C++ classes (under GPL licence):
+The first release (March 2013) will consist of five applications
+targeting end-users, together with the underlying low level C++
+classes targeting developers. The source code, which is compatible
+with the main OS (Linux, MacOS, Windows), will be distributed under
+the GPL licence.
+
+A laudaroty assessment of \absssuite has been provided by the panel who
+evaluated the ABS EPI in October 2013
 %%
-\vorlume (computing molecular surfaces and volumes),
-\intervor (modeling protein - protein interfaces),
-\ballcovor (designing coarse-grain approximation of molecules),
-\vorpatch (modeling protein binding patches),
-\compatch (comparing protein binding patches),
-\palse (python scripts to carry out analysis  of large scale experiments).
-%%
-The second release (end of 2014) will feature the applications from
-the \voratom suite (\dmapsegmenter, \tomdes, \hdengine,
-\graphmatcher), dedicated to the modeling or large protein assemblies.
-
-
-An assessment of \absssuite has been provided by the panel who
-evaluated the ABS EPI in October 2013 -- we ran a demo during the
-evaluation:
-
+\footnote{
 \quotetext{The ABS software suite with its focus on various
   computational geometry problems in structural biology is currently
   unique of its kind, and should fill an important gap in the field of
@@ -234,9 +224,15 @@ evaluation:
 %%
 Software of the ABS group is developed to high professional
   standards and offers a higher degree of accuracy in the calculation
-  of geometric properties \dots than software available elsewhere}
+  of geometric properties \dots than software available elsewhere}},
+%%
+since we ran a demo during the evaluation.
 
-{\bf As detailed below, we request a one year extension to 
+With this library, \abs ambitions to take a firm lead on the broad
+topic of geometric and topological modeling in bio-physics and
+structural biology.
+
+{\bf For this reason and as  detailed below, we request a one year extension to 
 (i) Exploit the feedback provided by users (ii) Integrate applications
 currently being finalized within ABS, and (iii) optimize the
 technological transfer.}
@@ -272,6 +268,55 @@ technological transfer.}
 % \label{sec:intro}
 % %********************
 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+The {\em ABS Software Suite} (\abssuite), developed by the \abs
+project-team, is a library dedicated to the modeling of
+macro-molecular structures. 
+
+The first release (March 2013) will consist of the following
+applications, together with the underlying low level C++ classes
+(under GPL licence):
+%%
+\vorlume (computing molecular surfaces and volumes),
+\intervor (modeling protein - protein interfaces),
+\ballcovor (designing coarse-grain approximation of molecules),
+\vorpatch (modeling protein binding patches),
+\compatch (comparing protein binding patches),
+\palse (python scripts to carry out analysis  of large scale experiments).
+%%
+The second release (end of 2014) will feature the applications from
+the \voratom suite (\dmapsegmenter, \tomdes, \hdengine,
+\graphmatcher), dedicated to the modeling of large protein assemblies.
+\medskip
+
+An assessment of \absssuite has been provided by the panel who
+evaluated the ABS EPI in October 2013 -- we ran a demo during the
+evaluation:
+
+\quotetext{The ABS software suite with its focus on various
+  computational geometry problems in structural biology is currently
+  unique of its kind, and should fill an important gap in the field of
+  analysis and modeling of biological molecules and their interactions \dots
+%%
+Software of the ABS group is developed to high professional
+  standards and offers a higher degree of accuracy in the calculation
+  of geometric properties \dots than software available elsewhere}
+\medskip
+
+With this library, \abs ambitions to take a firm lead on the broad
+topic of geometric and topological modeling in bio-physics and
+structural biology.
+
+
+{\bf For this reasons and detailed below, we request a one year extension to 
+(i) Exploit the feedback provided by users (ii) Integrate applications
+currently being finalized within ABS, and (iii) optimize the
+technological transfer.}
+
 
 
 
@@ -296,7 +341,7 @@ each templated by a traits class specifying a C++ concept;
 %%
 {\bf \absmodels}, the C++ {\em models} matching the C++ concepts
 required by the classes from \abscore. These models are used to
-instantiate the classes from the core, and develop the applications.
+instantiate the classes from the core to develop the applications.
 \medskip
 
 \begin{comment}
@@ -360,12 +405,12 @@ Naturally, every single branch holds sections for
 \label{sec:feedback-comunity}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-We have experience in distributing binaries from the EPI website --
-\url{http://team.inria.fr/abs}, and the applications mentioned in the
-summary encompass those which we already distribute. We hope to get
-feedback on all the applications, and use this feedback to further
-improve the future versions.  This should represent a
-moderate endeavor.
+We have experience in distributing binaries from the EPI website
+\footnote{\url{http://team.inria.fr/abs/software}}, and the
+applications mentioned in the summary encompass those which we already
+distribute. We hope to get feedback on all the applications, and to
+use this feedback to further improve the future versions.  This should
+represent a moderate endeavor.
 
 On the other hand, we shall also distribute the low level C++ classes
 from \abscore and \absmodels. The goal being to aggregate a community
@@ -374,7 +419,7 @@ standards used will be more challenging. Indeed, with one exception,
 namely that of the {\em Integrative Modeling Platform
 \footnote{\url{http://salilab.org/imp/}}} initiated by Andrej Sali at
 UCSF, and handled on the software side by Daniel Russel (a
-computational geometry who did his thesis with L. Guibas in Stanford),
+computational geometer who did his thesis with L. Guibas in Stanford),
 bio-informaticians are not, in general, fully trained in advanced C++.
 We plan to animate a discussion list and maintain a FAQ for
 developers.
@@ -427,7 +472,7 @@ tools (\intervor, \vorlume, \vorpatch and \compatch).
 \subsection{Optimizing the technological transfer}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-This third goal is  directly related to the life after the ADT and is
+This third goal is  related to the life after the ADT and is
 detailed in the third section.
 %%
 Meeting this goal will require investing time to contact partners, run
@@ -468,7 +513,7 @@ moderate effort.
 
 \paragraph{Self-funded extensions.} F. Cazals will apply for an ERC
 grant in the fall of 2014, and one of the four objectives will be to 
-maintain and extend \absssuite. This ideal situation would provide
+maintain and extend \absssuite. Such a grant would provide
 funding for an extra five years.
 
 
@@ -503,11 +548,11 @@ to industry, including the start-up mentioned in section
   services, and our software are candidates for such tasks.
 
 \item {\bf Docking} Docking, i.e. the prediction of a molecular
-  complex from the unbound partners is one of the central problems in
+  complex from the unbound partners, is one of the central problems in
   structural biology and drug design. As stressed by the \abs
   evaluation panel, our tools provide information of unprecedented
   accuracy on protein complexes. Their exploitation by \classific may
-  lead to a significant advanced in scoring complexes for docking ---
+  lead to a significant advances in scoring complexes for docking ---
   we shall have reached a conclusion within a year. Should this be the
   case, all the tools involved (\intervor, \vorlume, \vorpatch,
   \compatch, \classific) will be of {\em major interest} for all
@@ -523,7 +568,8 @@ structural biology and drug design, such as:
 \item Sobios and Dassault Syst\`emes, in the scope of the {\em
   BioIntelligence} project, which aims at dramatically changing the
   process of drug design \footnote{
-\url{http://www.sobios.com/biointelligence/biointelligence-soutenu-par-oseo/}}.
+\url{http://www.sobios.com/biointelligence/biointelligence-soutenu-par-oseo/}}
+(NB: Sobios is located in Sophia Antipolis).
 
 \item Certara, the company developing and  selling SYBYL, one of the
   standard software packages used in the pharmaceutical industry
