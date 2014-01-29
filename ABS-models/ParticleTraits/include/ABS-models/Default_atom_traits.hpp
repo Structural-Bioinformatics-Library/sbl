@@ -78,6 +78,8 @@ struct T_Default_atom_traits
 
 public:
 
+  typedef T_Default_atom_traits<GeometricKernel, SystemItems>  Self;
+
   //! \brief Geometric primitives for representing atoms with exact coordinates, from the CGAL library.
   typedef GeometricKernel                                      Geometric_kernel;
 
@@ -249,7 +251,9 @@ public:
       ar & boost::serialization::make_nvp("residue_name", residue_name);
       int residue_sequence_number = this->m_particle.residue_sequence_number();
       ar & boost::serialization::make_nvp("residue_sequence_number", residue_sequence_number);
-      char chain_identifier = this->m_particle.chain_identifier();
+      std::ostringstream chain_identifier_oss;
+      chain_identifier_oss << this->m_particle.chain_identifier();
+      std::string chain_identifier = chain_identifier_oss.str();
       ar & boost::serialization::make_nvp("chain_identifier", chain_identifier);
       int system_index = this->m_particle.system_index();
       ar & boost::serialization::make_nvp("system_index", system_index);
@@ -264,6 +268,17 @@ public:
     BOOST_SERIALIZATION_SPLIT_MEMBER();
 
   };//end struct Particle_base
+
+private:
+
+  static std::string s_atomic_group_radii_filename;
+
+public:
+
+  static inline void set_atomic_group_radii_filename(const std::string& filename)
+  {
+    Self::s_atomic_group_radii_filename = filename;
+  }
 
   //! \brief Functor returning a weighted point representing the atom.
   struct Get_weighted_point_from_particle
@@ -282,13 +297,27 @@ public:
     typedef ESBTL::Generic_classifier
     <ESBTL::Name_and_radius_of_atom<FT, Atom> >          Atom_classifier;
 
-    Atom_classifier m_atom_classifier;
+    Atom_classifier*   m_atom_classifier;
 
   public:
 
-    Weighted_point operator()(const Atom& A, const FT& added_weight)const
-    {
-      FT w = this->m_atom_classifier.get_properties(A).radius + added_weight;
+    inline Get_weighted_point_from_particle(void)
+      : m_atom_classifier(Self::s_atomic_group_radii_filename.compare("") == 0 ? 
+			  new Atom_classifier() :
+			  new Atom_classifier(Self::s_atomic_group_radii_filename))
+    {	
+    }
+
+    inline ~Get_weighted_point_from_particle(void)
+    {	
+      delete this->m_atom_classifier;
+    }
+
+  public:
+
+    inline Weighted_point operator()(const Atom& A, const FT& added_weight)const
+    {	
+      FT w = this->m_atom_classifier->get_properties(A).radius + added_weight;
       w *= w;
       return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
     }
@@ -309,6 +338,10 @@ public:
   };//end struct Default_atoms_builder
 
 };//end struct T_Default_atom_traits
+
+template <class GeometricKernel, class SystemItems> 
+std::string
+T_Default_atom_traits<GeometricKernel, SystemItems>::s_atomic_group_radii_filename = "";
 
 /**
    \addPackageComponent{ParticleTraits,

@@ -1,0 +1,715 @@
+\documentclass[11pt]{article}
+
+
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{nicefrac}
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{xspace}
+%\usepackage{underscore}
+
+\usepackage{hyperref}
+\usepackage{url}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+
+%% writing in French!
+%\usepackage[latin1]{inputenc}
+%warning:  Missing \endcsname inserted + \unhbox
+\usepackage[utf8]{inputenc}
+%\usepackage[french]{babel}
+
+% beamer
+\usepackage[usenames,dvipsnames]{color} % beamer: no
+%\usepackage{multimedia} % beamer: yes
+
+
+\usepackage{eurosym}
+
+% \usepackage{lineno}
+ \usepackage{bibtopic}
+
+
+
+%-----------------------------------------------------------------------
+% 1in = 2.54cm, 1pc = 0.421751cm, 1cm = 2.37106pc, 1pt = 0.0351459cm
+\textwidth=15.0cm
+\textheight=21.0cm      %19.8cm
+\oddsidemargin=0.80cm   %0.97cm
+\topmargin=0.0cm        %0.8cm
+
+\numberwithin{equation}{section}
+\numberwithin{figure}{section}
+%\renewcommand{\theequation}{\thesection.\arabic{equation}}
+%\renewcommand{\thetable}{\thesection.\arabic{table}}
+
+%-----------------------------------------------------------------------
+% The following macros determine the part of the text that will actually
+% be compiled. When the paper is completed, set all the macros to 0.
+
+\def\withtoc{0}
+   % "with table of contents (TOC)"
+   % 0: without TOC
+   % 1: with TOC
+
+%-----------------------------------------------------------------------
+\newcommand{\CAD}{c.-\`a-d.}
+\newcommand{\PEX}{p.\,ex.}
+\newcommand{\tocvspace}{-2.0ex}
+%-----------------------------------------------------------------------
+\newcommand{\tcb}{\textcolor{blue}}
+
+\newcommand{\tcg}{\textcolor{OliveGreen}}
+%\newcommand{\tcg}{\textcolor{green}}
+\newcommand{\tcr}{\textcolor{red}}
+%-----------------------------------------------------------------------
+
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+%\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-proposals.sty}
+\input{sty-abs/macros-comments.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-symbols.sty}
+
+
+
+
+
+
+\begin{document}
+
+\thispagestyle{empty}
+\pagestyle{myheadings}
+
+%\markboth{\tcg{Titre ou acronyme de l'ADT}}{\tcg{Titre ou acronyme de l'ADT}}
+\markboth{\abssuite}{\absssuite}
+
+%\renewcommand{\thefootnote}{\fnsymbol{footnote}}
+%\setcounter{footnote}{1}
+%\renewcommand{\thefootnote}{\arabic{footnote}}
+%\setcounter{footnote}{0}
+
+\begin{center}
+%{\LARGE\bf
+
+% \tcg{Titre de l'ADT\footnote{
+% Tout ce qui est en \tcg{vert} explique ce qui est attendu et est \`a remplacer
+% par le texte appropri\'e \`a votre ADT. \tcr{{\bf Merci d'enlever tout le \tcg{vert} au
+% moment de la soumission.}}
+% }
+% }
+
+%}
+
+
+\Large\bf
+Campagne ADT 2014\\
+\end{center}
+
+\renewcommand{\thefootnote}{\arabic{footnote}}
+%\setcounter{footnote}{0}
+
+\begin{comment}
+\small{Pour toute question, n'h\'esitez pas à contacter votre responsable SED
+ou la D2T\footnote{
+Il existe aussi une FAQ pour les questions les plus fr\'equentes sous la
+rubrique ADT sur le site \href{http://devexp.inria.fr}{http://devexp.inria.fr}.
+}. La
+soumission se fait via le site de d\'ep\^ot\,:
+\href{https://review-adt2014.inrialpes.fr}{https://review-adt2014.inrialpes.fr}.
+%
+\\[1ex]
+%
+Attention\,: cette premi\`ere page
+constitue la fiche signal\'etique de l'ADT dont certaines informations
+seront accessibles sur l'intranet et pourront servir \`a la communication
+nationale\,; le reste du document est uniquement destin\'e aux membres des
+commissions de l'Inria charg\'es d'\'evaluer les demandes.}
+%
+\end{comment}
+
+
+%********************
+\addcontentsline{toc}{section}{R\'ecapitulatif}
+\section*{R\'ecapitulatif \hspace{30ex} 
+% \tcb{\small
+% (1 page max en tout)\footnote{Tout qui est en \tcb{bleu} explique
+%     \tcr{les bornes à respecter} sans tricher sur les marges, les
+%     tailles de fonts... svp ! }}
+}
+
+%********************
+
+\begin{list}{{\small$\bullet$}}{\topsep=1.0ex\parsep=1.0ex\itemsep=0.0ex
+ \settowidth{\labelwidth}{{\small$\bullet$}}
+ \setlength{\labelsep}{0.5em}%
+ \setlength{\leftmargin}{\labelwidth}%
+ \addtolength{\leftmargin}{\labelsep}%
+%\addtolength{\leftmargin}{1em}%
+}
+\item
+{\bf Titre \& Acronyme\,:} 
+\underline{A}lgorithms-\underline{B}iology-\underline{S}tructure: 
+\underline{S}oftware-\underline{SUITE}
+
+\item
+{\bf Porteur de l'ADT\,:} Fr\'ed\'eric CAZALS
+\hspace{10ex}
+%
+{\bf Courriel\,:} frederic.cazals@inria.fr
+
+{\bf CRI\,:}  Sophia Antipolis Méditerran\'ee
+\hspace{30ex}
+{\bf EPI\,:} ABS
+
+\item
+{\bf Il s'agit d'une extension ou d'une prolongation d'une ADT accept\'ee en}
+\tcg{%
+%
+2013
+%
+}
+
+\item
+{\bf Les partenaires internes (EPI/CRI) et externes (autres labos, industriels) qui contribuent au travail décrit dans cette demande d'ADT\,:}
+
+This ADT is proposed by the \abs EPI, from Sophia-Antipolis -
+Méditerranée. Key collaborators using the software developed are from
+Orsay and CNRS (Institut de Biologie Physico-Chimique, Institut Jacques
+Monod, both in Paris).
+
+\item
+%
+{\bf Budget\,:}
+
+{\bf Total des ressources demand\'ees pour l'ADT\,:} 1 ETP
+(l'ing\'enieur confirm\'e d\/ej\`a en poste)
+
+
+
+
+\item
+{\bf R\'esum\'e\,:}
+
+The {\em ABS Software Suite} (\abssuite), developed by the \abs
+project-team, is a library dedicated to the modeling of
+macro-molecular structures. 
+
+The first release (March 2013) will consist of five applications
+targeting end-users, together with the underlying low level C++
+classes targeting developers. The source code, which compiles
+under the main OS (Linux, MacOS, Windows), will be distributed under
+the GPL licence.
+
+A laudatory assessment of \absssuite has been provided by the panel who
+evaluated the ABS EPI in October 2013
+%%
+\footnote{
+\quotetext{The ABS software suite with its focus on various
+  computational geometry problems in structural biology is currently
+  unique of its kind, and should fill an important gap in the field of
+  analysis and modeling of biological molecules and their interactions \dots
+%%
+Software of the ABS group is developed to high professional
+  standards and offers a higher degree of accuracy in the calculation
+  of geometric properties \dots than software available elsewhere}},
+%%
+since we ran a demo during the evaluation.
+
+With this library, \abs ambitions to take a firm lead on the broad
+topic of geometric and topological modeling in bio-physics and
+structural biology.
+
+{\bf To leverage the work completed during the first two years, we
+  request a one year extension to (i) Exploit the feedback provided by
+  users (ii) Integrate applications currently being finalized within
+  ABS, and (iii) optimize the technological transfer.}
+
+
+
+\end{list}
+
+%-----------------------------------------------------------------------
+
+\ifnum\withtoc=1
+\newpage
+\vspace{0ex}
+{\small
+\def\contentsname{}
+\setcounter{tocdepth}{2}
+\begin{quote}
+%\centerline{\bf Table des mati\`eres}
+\vspace{-10ex}
+\tableofcontents
+\end{quote}
+}
+\fi
+
+%-----------------------------------------------------------------------
+
+
+\newpage
+
+
+% %********************
+% \section{Introduction \hspace{10ex} \tcb{\small(10 lignes max en tout)} }
+% \label{sec:intro}
+% %********************
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Introduction}
+\label{sec:intro}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+The {\em ABS Software Suite} (\abssuite), developed by the \abs
+project-team, is a library dedicated to the modeling of
+macro-molecular structures. 
+
+The first release (March 2013) will consist of the following
+applications, together with the underlying low level C++ classes
+(under GPL licence):
+%%
+\vorlume (computing molecular surfaces and volumes),
+\intervor (modeling protein - protein interfaces),
+\ballcovor (designing coarse-grain approximations of molecules),
+\vorpatch (modeling protein binding patches),
+\compatch (comparing protein binding patches),
+\palse (python scripts to carry out analysis  of large scale experiments).
+%%
+The second release (end of 2014) will feature the applications from
+the \voratom suite (\dmapsegmenter, \tomdes, \hdengine,
+\graphmatcher), dedicated to the modeling of large protein assemblies.
+\medskip
+
+A laudatory assessment of \absssuite has been provided by the panel who
+evaluated the ABS EPI in October 2013 -- we ran a demo during the
+evaluation:
+
+\quotetext{The ABS software suite with its focus on various
+  computational geometry problems in structural biology is currently
+  unique of its kind, and should fill an important gap in the field of
+  analysis and modeling of biological molecules and their interactions \dots
+%%
+Software of the ABS group is developed to high professional
+  standards and offers a higher degree of accuracy in the calculation
+  of geometric properties \dots than software available elsewhere}
+\medskip
+
+With this library, \abs ambitions to take a firm lead on the broad
+topic of geometric and topological modeling in bio-physics and
+structural biology.
+
+{\bf To leverage the work completed during the first two years, we
+  request a one year extension to (i) Exploit the feedback provided by
+  users (ii) Integrate applications currently being finalized within
+  ABS, and (iii) optimize the technological transfer.}
+
+
+
+%********************
+\section{Context after 2 years}
+\label{sec:context}
+%********************
+
+\subsection{Status}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+After 15 months and as detailed in the report
+after year one, the ADT in line with the initial proposal: five
+applications will be released in March, and the rest at the end of
+2014.
+
+To fully grasp the extension request, it is important to notice that the code
+of \absssuite is organized into three main sections, namely:
+%%
+{\bf \absapplications},  the end-user applications solving 
+specific applied problems;
+%%
+{\bf \abscore}, the low-level generic C++ classes, {\em \`a-la-CGAL}
+\footnote{\url{http://www.cgal.org}},
+each templated by a traits class specifying a C++ concept;
+%%
+{\bf \absmodels}, the C++ {\em models} matching the C++ concepts
+required by the classes from \abscore. These models are used to
+instantiate the classes from the core to develop the applications.
+\medskip
+
+\begin{comment}
+\noindent{\bf Assessment provided by the evaluators of the project
+  team.} To stress the importance of our developments, we wish to
+report two comments raised by the panel who evaluated the ABS EPI in
+October 2013:
+%%
+\begin{itemize}
+\item 
+\quotetext{The ABS software suite with its focus on various
+  computational geometry problems in structural biology is currently
+  unique of its kind, and should fill an important gap in the field of
+  analysis and modeling of biological molecules and their interactions.}
+
+\item
+\quotetext{software of the ABS group is developed to high professional
+  standards and offers a higher degree of accuracy in the calculation
+  of geometric properties \dots than software available elsewhere}
+\end{itemize}
+\end{comment}
+
+\subsection{Side-effect of \absssuite on the software development process within
+  \abs}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+To understand the future of \absssuite, it is
+also critical to notice that while designing the library, 
+the whole \abs EPI moved to a homogeneous software development system:
+previously, each project was managed with a svn repository under the
+Inria gforge; currently the whole software development process is under git,
+with the following branches:
+%%
+{\em master}: software released within \abssuite or about to be
+released (user and reference manuals completed, atomic tests
+performed, cross-platform compilation checked);
+%%
+{\em develop}: generic software used by more than two \abs members or
+collaborators, but not released yet;
+%%
+{\em  immuno}: applications in immunology (collaboration with INRA and
+IMGT / Univ. of Montpellier);
+%%
+{\em landscapes}: applications to model the flexibility of proteins
+(collaborations with IBPC / CNRS);
+%%
+{\em massspec}: applications in mass spectrometry.
+%%
+Naturally, every single branch contains directories for 
+\abscore, \absmodels, and \absapplications.
+
+
+
+%********************
+\section{Goals for the 3rd year}
+%********************
+
+
+%NB: the web site through which we shall disseminate the software, 
+%track the bugs, and animate the community is currently under design.
+
+\subsection{Exploiting the feedback from users and animating
+  the community}
+\label{sec:feedback-comunity}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+We have experience in distributing binaries from the EPI website
+\footnote{\url{http://team.inria.fr/abs/software}}, and the
+applications mentioned in section \ref{sec:intro} encompass those which we already
+distribute. We hope to get feedback on all the applications, and to
+use this feedback to further improve the future versions.  This should
+represent a moderate endeavor.
+
+On the other hand, we shall also distribute the low level C++ classes
+from \abscore and \absmodels. The goal being to aggregate a community
+of developers, helping users to get used with the advanced C++
+standards used will be more challenging. Indeed, with one exception,
+namely that of the {\em Integrative Modeling Platform
+\footnote{\url{http://salilab.org/imp/}}} initiated by Andrej Sali at
+UCSF, and handled on the software side by Daniel Russel (a
+computational geometer who did his thesis with L. Guibas in Stanford,
+and who spent a two year long postdoc in the Geometrica project team
+in Sophia Antipolis, during which hear learned CGAL),
+bio-informaticians are not, in general, fully trained in advanced C++.
+We plan to animate a discussion list and maintain a FAQ for
+developers.
+%%
+We expect this animation task to be demanding.
+
+
+\subsection{Including new applications}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+The low level C++ classes present in \abscore are being used to
+finalize new applications with potentially high added value for
+practitioners in bio-physics and structural biology.  The integration
+of these applications will be relatively easy (at most one month per
+application), since, as discussed in section \ref{sec:context}, all
+\abs members now develop on branches of the git hosting \abssuite.
+%%
+These applications are:
+\smallskip
+
+\noindent
+-- \intervorig (PhD thesis of S. Marillet) An extension of \intervor
+to specifically model antibody (i.e. immunoglobulins or IG) -
+antigen complexes, which are involved in the immune response.\\
+%%
+-- \msaddict (PhD thesis of D. Agarwal) An application to identify the
+number of copies of individual proteins present in a large protein
+complex, from mass spectrometry data.\\
+%%
+-- \msconnect (PhD thesis of D. Agarwal) An application computing
+plausible contacts between the protein copies identified by
+\msaddict.\\
+%%
+-- \landsketch (PhD thesis of A. Roth) An application to sketch
+  multi-dimensional energy landscapes (prosaically, to find the stable
+  states of a molecule, and the routes connecting them.)\\
+%%
+-- \flexit (PhD thesis of A. Roth) An application to analyze the
+deformation of a molecule, based on transitions computed  by
+\landsketch.\\
+%%
+-- \classific (PhD thesis of A. Lheritier) Together with A. Lheritier,
+we developed a novel supervised classification algorithm, based on
+geometric constructions in high-dimensional spaces. \classific
+(classification based on Information Content) is the application
+assessing  the biological relevance of protein complexes predicted by
+docking algorithms, based on pieces of information returned by our
+tools (\intervor, \vorlume, \vorpatch and \compatch).
+
+\subsection{Optimizing the technological transfer}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+This third goal is  related to the life after the ADT and is
+detailed in  section \ref{sec:after-ADT}
+%%
+Meeting this goal will require investing time to contact partners, run
+demos and tests on their datasets.
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Life after the ADT}
+\label{sec:after-ADT}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\subsection{The \abssuite}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+\paragraph{Executive summary.}
+We currently foresee four options: (i) in the low profile one i.e. if
+the three other options fail, basic maintenance will be carried out
+within the \abs EPI, since the \absssuite is our development platform;
+(ii) for the second one, extensions will be self-funded; (iii, iv) for
+the other two options, which are compatible with the second one, the idea
+is to get money in, so as to (partially) fund the engineer who will
+perform the maintenance and possibly extend the library. 
+
+\paragraph{(i) Maintenance {\em \`a minima.}} 
+As explained above, \abssuite is the development platform for the
+research conducted within \abs, and as such, it will be maintained.
+%%
+The only thing which we may not be able to do in this configuration is
+the animation of the community of developers working with \abscore, 
+as explained in section \ref{sec:feedback-comunity}.
+
+\begin{comment}
+A very significant effort has been invested in terms of design, and we
+know that maintaining such code a minima (to ensure it still compiles
+with updated versions of the compilers) is possible. We also know by
+experience that maintaining binary applications, which we currently do
+from our web site \url{http://team.inria.fr/abs/software}, requires a
+moderate effort.
+\end{comment}
+
+\paragraph{(ii) Self-funded extensions.} F. Cazals will apply for an ERC
+grant in the fall of 2014, and one of the four objectives will be to 
+maintain and extend \absssuite. Such a grant would provide
+funding for an extra five years.
+
+
+\paragraph{(iii) Transferring selected applications to startups and/or
+  industry.} Selected applications target fundamental questions, while
+others address more applied problems. The latter could be transferred
+to industry, including the start-up mentioned in section 
+\ref{sec:expert-eng}:
+
+\begin{itemize}
+\item {\bf Immunology} \intervorig provides unique feedback on
+  antibody - antigen complexes, which is of interest in medicine. As
+  for one's perusal, Marie-Paule Lefranc, who created and manages the
+  {\em immunogenetics information
+    system} \footnote{\url{http://www.imgt.org}}, a system of
+  databases and annotations of the genes and the molecules
+  involved in the immune system, has been employing over the past
+  decade more than 10 full time persons from her contacts with the
+  pharmaceutical industry. Selected users purchasing this knowledge
+  should also be interested in novel structural insights provided by
+  \intervorig. {\bf NB:} our structural annotations will be integrated
+  to the IMGT structure database, in the scope of the PhD thesis of
+  S. Marillet.
+
+\item {\bf Mass spectrometry} \msaddict and \msconnect are
+  applications dealing with mass spectrometry data. Instruments
+  performing these experiments are less than 5 years old,  and a German
+  - Dutch startup recently emerged, to install and maintain mass spec
+  machines in academic and industrial labs, see
+  \url{http://www.msvision.de}. We have contacts with the CEO and CTO
+  of these companies: MS Vision is starting to provide data processing
+  services, and our software are candidates for such tasks.
+
+\item {\bf Docking} Docking, i.e. the prediction of a molecular
+  complex from the unbound partners, is one of the central problems in
+structural biology and drug design. As stressed by the \abs
+  evaluation panel, our tools provide information of unprecedented
+  accuracy on protein complexes. Their exploitation by \classific may
+  lead to a significant advances in scoring complexes for docking ---
+  we shall have reached a conclusion by the end of 2014. Should this
+  be the case, all the tools involved (\intervor, \vorlume, \vorpatch,
+  \compatch, \classific) will be of {\em major interest} for all
+  pharmaceutical companies.
+\end{itemize}
+
+\paragraph{(iv) Transferring / selling the library as a whole.} The modular
+design of \absssuite and the low-level C++ classes of \abscore could
+raise interest from major software editors targeting scientists in
+biophysics, structural biology, drug design or material sciences, such
+as:
+
+\begin{itemize}
+\item \codec{Sobios} and \codec{Dassault Syst\`emes}, in the scope of the {\em
+  BioIntelligence} project, which aims at dramatically changing the
+  process of drug design \footnote{
+\url{http://www.sobios.com/biointelligence/biointelligence-soutenu-par-oseo/}}
+(NB: \codec{Sobios} is located in Sophia Antipolis).
+
+\item \codec{Certara}, the company developing and  selling SYBYL, one of the
+  standard software packages used in the pharmaceutical industry
+\footnote{\url{http://www.certara.com/products/molmod/sybyl-x}}.
+
+\item \codec{Schrodinger}, a company competing with Certara
+\footnote{\url{http://www.schrodinger.com/}}.
+\end{itemize}
+%%
+We plan to contact them as soon the first release will be available,
+so as to establish contact, and possibly transfer (parts of)
+\absssuite.
+
+\subsection{The Expert Engineer}
+\label{sec:expert-eng}
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+{\em The following text has been written by Tom Dreyfus, the expert
+  engineer hired by the ADT.}
+\bigskip
+
+
+The third year of the ADT will complete my knowledge on the final
+steps of the deployment of a library, namely  the maintenance of the
+library, the management of bug tracking, and the animation of a
+community of developers coming the from bio-informatics community at
+large.
+\medskip
+
+After the ADT, together with a colleague (currently finishing her PhD
+thesis), we wish to launch a startup-company, focusing on the analysis
+of high dimensional data coming from bio-informatics and bio-medicine.
+To be more precise, we have two problems in mind. 
+%%
+The first one is the development of machine learning based methods
+(two sample tests, classification algorithms) to
+improve the diagnosis in bio-medicine. (NB: this goal is related to the
+application \classific, which will be integrated to the library during
+the third year.)
+%%
+The second one is the analysis of various data (structural data,
+structure - activity data, etc) used in the drug design process. (NB:
+this goal is related to the exploitation of data produced by
+\intervor, \vorlume, \vorpatch, \compatch, \landsketch, \flexit).
+\medskip
+
+I believe that the highly original tools developed in the ABS Software
+Suite, as well as the high standards used for  software development 
+provide a strong basis to address this challenge.
+
+
+
+
+%********************
+\section{Workplan}
+%********************
+
+
+\paragraph{Including new applications: 6 months.}
+We plan one month per new application, that is 6 months in total.  As
+already explained, each application is already following the design
+principle within \abssuite (C++ classes organized dispatched into
+\abscore, \absmodels, \absapplications).
+
+\paragraph{Bug tracking and community animation: 3 months} We plan to invest
+three months in total for the tasks described in section
+\ref{sec:feedback-comunity}.
+
+\paragraph{Optimizing the technological transfer: 3 months.} We also
+plan to invest 3 months to contact (and convince!) potential partners.
+
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Final Remark}
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+In introduction, we mentioned the assessment of \absssuite provided by
+the evaluators of \abs. These evaluators also raised the following
+concern:
+
+\quotetext{Evaluate the need of extending the contract of the
+  temporary engineer, to ensure that the ABS software suite can be
+  released in time, maintained, and evolved beyond November 2014.}
+
+We could not have stressed the importance of the contract extension
+better: this is mandatory for \abs to take a firm lead on the broad topic
+of geometric and topological modeling in bio-physics and structural
+biology.
+
+
+\end{document}
+
+todo: add links for partners imgt and ibpc
+
+
+
+
+
+
+\newpage
+
+
+\begin{itemize}
+\item
+l'impact scientifique vis\'e \`a la fin de l'ADT (\PEX\ les activit\'es
+scientifiques possibles gr\^ace \`a l'objet de l'ADT, nouveaux th\`emes
+de recherche ouverts, etc.)\,; fournir aussi \'eventuellement le nouveau
+positionnement scientifique gr\^ace \`a l'objet de l'ADT (originalit\'e
+scientifique et position face \`a la concurrence)\,;
+\item
+le d\'ebouch\'e technologique vis\'es \`a la fin de l'ADT, tels que\,:
+les activit\'es technologiques possibles gr\^ace \`a l'objet de l'ADT,
+quels nouvelles possibilit\'es technologiques sont ouvertes (verrous
+technologiques d\'ebloqu\'es)\,; fournir aussi \'eventuellement le
+nouveau positionnement technologique gr\^ace \`a l'objet de l'ADT
+(originalit\'e technique et position face \`a la concurrence)\,;
+\item
+si cela fait partie des objectifs, le d\'ebouch\'e en termes de
+diffusion, d'impact sociétal, de transfert et d'innovation \`a la fin de l'ADT\,; ceci
+inclut des \'el\'ements sur le public vis\'e, les droits d'auteur et de
+propri\'et\'e intellectuelle, des \'el\'ements sur le mode de diffusion
+et la licence, des attentes en termes de nouveaux partenariats, de
+contrats et de brevets\,; pr\'eciser les \'eventuelles op\'erations de
+transfert (cr\'eation de startup, consortium, etc.) et le nouveau
+positionnement face \`a la concurrence\,;
+\item
+le mode de gestion envisag\'e pour l'apr\`es ADT\,: qui sera en charge
+et de quelle fa\c{c}on en ce qui concerne: le support mat\'eriel et
+logiciel de l'objet de l'ADT, la maintenance mat\'erielle et logicielle
+et l'\'evolution des fonctionnalit\'es de l'objet de l'ADT (via une
+communaut\'e open source, un consortium, une personne dans la ou les
+EPI(s) impliqu\'ee(s), etc.).
+\end{itemize}
+

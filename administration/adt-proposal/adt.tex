@@ -95,7 +95,7 @@
 \input{sty-abs/macros-code.sty}
 \input{sty-abs/macros-comments.sty}
 
-\input{sty-abs/macros-applications.sty}
+\input{sty-abs/macros-proposals.sty}
 
 
 
@@ -226,7 +226,6 @@ commissions de l'Inria charg\'es d'\'evaluer les demandes.
 {\bf CRI\,:}  Sophia Antipolis Méditerran\'ee
 \hspace{30ex}
 {\bf EPI\,:} ABS
-
 
 \item
 {\bf Il s'agit d'une nouvelle ADT pour deux ans : } Oui
@@ -932,8 +931,6 @@ The same holds for Noel Malod-Dognin, who has been a key developer for
 
 
 
-%%\newcommand{\task}[1]{{\bf Task {#1}.}}
-
 %====================
 \subsection{Planification pr\'evisionnelle}
 \label{sec:planning}
@@ -962,7 +959,7 @@ In the following, we briefly overview the main classes to be
 abstracted into \abscore{} and instantiated within \abslib{}:
 %%
 \begin{enumerate}
-\item \task{1, 1MM} \intervor{}, \url{http://cgal.inria.fr/abs/Intervor/}.
+\item \stask{1, 1MM} \intervor{}, \url{http://cgal.inria.fr/abs/Intervor/}.
 Intervor is a software implementing our Voronoi based model of protein
 interfaces \cite{fc:mmmii-10}. 
 %%
@@ -970,7 +967,7 @@ The refactoring will consist of extracting two template classes
 (i) identifying the atoms defining a Voronoi interface, and (ii)
 representing a Voronoi interface.
 
-\item \task{2, 1MM} \vorlume{}, \url{http://cgal.inria.fr/abs/Intervor/}. \vorlume{}
+\item \stask{2, 1MM} \vorlume{}, \url{http://cgal.inria.fr/abs/Intervor/}. \vorlume{}
   is our software computing a certified estimate of the surface area
   and volume of a union of balls \cite{fc:ckl-cvub-11}.
 %%
@@ -979,7 +976,7 @@ representing the boundary of a union of balls (coded as a half-edge
 data structure with holes), and (ii) performing a certified surface area and
 volume calculations.
 
-\item \task{3, 1MM} and \task{4, 1MM} \vorpatch{} and \compatch{}
+\item \stask{3, 1MM} and \stask{4, 1MM} \vorpatch{} and \compatch{}
   \url{http://cgal.inria.fr/abs/vorpatch-compatch/} \vorpatch{} is a
   software providing a topological encoding of a protein binding
   patch---the collection of atoms interacting with a partner molecule,
@@ -1007,14 +1004,14 @@ traits class.
   consists of:
 
 \begin{enumerate}
-\item \task{5, 2MM} \dmapseg{} A program to perform the segmentation of the
+\item \stask{5, 2MM} \dmapseg{} A program to perform the segmentation of the
   molecular density map of a complex into regions---one per molecule
   of the complex. The program \dmapseg{} needs to be redesigned to
   accommodate any algorithm performing a segmentation of the map
   compliant with specific constraints (stoichiometry and volume of the
   proteins).
 
-\item \task{6, 2MM} \tomdes{} A TOleranced Model (TOM) is a molecular representation
+\item \stask{6, 2MM} \tomdes{} A TOleranced Model (TOM) is a molecular representation
   inherently representing uncertainties of a molecular complex. \\ The
   program \tomdes{} computes such a model from a density map, but only
   accommodates weighted points associated with a compoundly weighted
@@ -1022,7 +1019,7 @@ traits class.
   to be able to accommodate more diverse weighted points (e.g. those
   associated with a Moebius diagram).
 
-\item \task{7, 2MM} \hdengine{} A TOM is inherently coupled to a growth process
+\item \stask{7, 2MM} \hdengine{} A TOM is inherently coupled to a growth process
   tantamount to a Voronoi diagram: one grows the molecules of the
   complex, and in doing so, records collisions between growing
   proteins, yielding a so-called {\em protein contact history}. We
@@ -1030,7 +1027,7 @@ traits class.
   and another one encoding the protein contact history as a directed
   acyclic graph (Hasse diagram).
 
-\item \task{8, 1MM} \graphmat{} This application compares molecular graphs in terms 
+\item \stask{8, 1MM} \graphmat{} This application compares molecular graphs in terms 
 of Maximum Common Induced/Edge Sub-graphs. We shall abstract the graph
 algorithms, and write the traits classes providing the graph
 representations required by these algorithms 
@@ -1047,11 +1044,11 @@ from TOleranced Models.
 The second year will be articulated in two periods.
 
 
-\paragraph{\task{10, 3MM} Development of plugins and web frontends.} 
+\paragraph{\stask{10, 3MM} Development of plugins and web frontends.} 
 As mentioned in section \ref{sec:goals}, the plugins for VMD and pymol
 only requires easy developments in Tcl/Tk and python.
 
-\paragraph{\task{10, 3MM} Sequential releases.} The applications and
+\paragraph{\stask{10, 3MM} Sequential releases.} The applications and
 the frontends will be released sequentially, as binaries as well as
 packages for package managers (rpm for RedHat/Fedora, dmg for MacOs,
 deb for Debian/Ubuntu).
@@ -1079,7 +1076,7 @@ consist of:
 \item Example C++ programs using   the classes of the library.
 \end{itemize}
 
-\paragraph{\task{11, 4MM} Monitoring and improvements.} 
+\paragraph{\stask{11, 4MM} Monitoring and improvements.} 
 After the release, \abssuite{} will be monitored, and feedback from
 users will be sought.
 
@@ -1093,7 +1090,7 @@ maps, which is a naive greedy algorithm, will be replaced by a more
 advanced strategy based on geometric versions of max-k-cover
 \cite{fc:csdce-10}.
 
-\paragraph{\task{12, 2MM} Slack.} This period is incorporated into the
+\paragraph{\stask{12, 2MM} Slack.} This period is incorporated into the
 planning in case some tasks would be delayed.
 
 In case the ADT would be ahead of schedule, one more application will

@@ -66,7 +66,8 @@ class ABS_package_doc_manager:
         tags = []
         for app in package_desc:
             rem_tag = re.search('\[(.*)\]', app[1])
-            tags.append(rem_tag.group(1))
+            if rem_tag:
+                tags.append(rem_tag.group(1))
         tags.sort()
         ordered_tags = []
         for tag in tags:
