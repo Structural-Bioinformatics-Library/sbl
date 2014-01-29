@@ -251,7 +251,9 @@ public:
       ar & boost::serialization::make_nvp("residue_name", residue_name);
       int residue_sequence_number = this->m_particle.residue_sequence_number();
       ar & boost::serialization::make_nvp("residue_sequence_number", residue_sequence_number);
-      char chain_identifier = this->m_particle.chain_identifier();
+      std::ostringstream chain_identifier_oss;
+      chain_identifier_oss << this->m_particle.chain_identifier();
+      std::string chain_identifier = chain_identifier_oss.str();
       ar & boost::serialization::make_nvp("chain_identifier", chain_identifier);
       int system_index = this->m_particle.system_index();
       ar & boost::serialization::make_nvp("system_index", system_index);
