@@ -161,8 +161,15 @@ public:
 
       pdb_line << this->m_particle.alternate_location();
 
-      assert(3 == this->m_particle.residue_name().size());
-      pdb_line << this->m_particle.residue_name();
+      assert(4 > this->m_particle.residue_name().size());
+      if(this->m_particle.residue_name().size() == 0)
+	pdb_line << "   ";
+      else if(this->m_particle.residue_name().size() == 1)
+	pdb_line << "  " << this->m_particle.residue_name();
+      else if(this->m_particle.residue_name().size() == 2)
+	pdb_line << " " << this->m_particle.residue_name();
+      else if(this->m_particle.residue_name().size() == 3)
+	pdb_line << this->m_particle.residue_name();
 
       pdb_line << " " << this->m_particle.chain_identifier();
 
