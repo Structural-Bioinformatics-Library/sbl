@@ -36,6 +36,11 @@
 #include <ESBTL/default.h>
 #endif
 
+#ifndef _ESBTL_LINE_READER_WITH_INFO_H_
+#define _ESBTL_LINE_READER_WITH_INFO_H_
+#include <ESBTL/line_reader_with_info.h>
+#endif
+
 //List of classes
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 class T_PDB_file_loader;
@@ -413,7 +418,7 @@ build(void)
   this->m_systems.clear();
   ESBTL::PDB_line_selector_two_systems selector;
   All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
-  ESBTL::Line_reader<ESBTL::PDB::Line_format<>, ESBTL::PDB_line_selector_two_systems,All_atom_system_builder> reader(selector,system_builder);
+  ESBTL::Line_reader_with_info<ESBTL::PDB::Line_format<>, ESBTL::PDB_line_selector_two_systems,All_atom_system_builder> reader(selector,system_builder);
   bool reading_ok;
   switch((Occ_pol)this->m_occupancy_mode)
     {
@@ -472,7 +477,7 @@ build(InputIterator begin, InputIterator end)
 			   this->m_load_water, this->m_load_extra, 
 			   this->m_water_B_factor_limit, this->m_load_hydrogens);
   All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
-  ESBTL::Line_reader<ESBTL::PDB::Line_format<>,PDBLineSelector,All_atom_system_builder> reader(selector,system_builder);
+  ESBTL::Line_reader_with_info<ESBTL::PDB::Line_format<>,PDBLineSelector,All_atom_system_builder> reader(selector,system_builder);
   bool reading_ok;
   switch((Occ_pol)this->m_occupancy_mode)
     {
