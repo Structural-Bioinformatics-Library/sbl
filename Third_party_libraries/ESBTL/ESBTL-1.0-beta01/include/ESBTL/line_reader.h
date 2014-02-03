@@ -74,7 +74,6 @@ class Line_reader{
           else
             if (altloc!=default_altloc) 
 	      {
-		std::cout << "altloc != default_altloc" << std::endl;
 		continue;
 	      }
         }
@@ -82,6 +81,7 @@ class Line_reader{
         builder.interpret_line(line_format,line,system_index);
         ++nblines;        
       }
+	
     }
     
     nblines+=occupancy.finalize(builder);

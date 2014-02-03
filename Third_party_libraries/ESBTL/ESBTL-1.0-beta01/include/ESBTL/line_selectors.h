@@ -101,7 +101,7 @@ class PDB_line_selector_two_systems{
   int keep(const Line_format& line_format,const std::string& line,Occupancy_handler& occupancy){
     
     if (line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM){
-      if (is_hydrogen(std::make_pair(line_format,line)) )  return DISCARD;
+      if (is_hydrogen(std::make_pair(line_format,line)) )  return DISCARD; 
       if ( is_water(std::make_pair(line_format,line)) ) return occupancy.add_or_postpone(line_format,line,2);
       return occupancy.add_or_postpone(line_format,line,1);
     }
