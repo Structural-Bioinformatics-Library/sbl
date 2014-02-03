@@ -32,8 +32,8 @@
 
 
 
-#ifndef ESBTL_LINE_READER_H
-#define ESBTL_LINE_READER_H
+#ifndef ESBTL_LINE_READER_WITH_INFO_H
+#define ESBTL_LINE_READER_WITH_INFO_H
 
 #include <ESBTL/internal/compressed_ifstream.h>
 
