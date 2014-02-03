@@ -147,6 +147,27 @@ public:
 
   public:
 
+    void set_system_label(Partner_label label)
+    {
+      this->m_is_partner = true;
+      this->m_is_mediator = false;
+      this->m_label.partner = label;
+    }
+
+    void set_system_label(Mediator_label label)
+    {
+      this->m_is_partner = false;
+      this->m_is_mediator = true;
+      this->m_label.mediator = label;
+    }
+
+    void set_system_label(Extra_label label)
+    {
+      this->m_is_partner = false;
+      this->m_is_mediator = false;
+      this->m_label.extra = label;
+    }
+
     void set_particle(void)
     {
       ParticleTraitsBase::Particle_base::set_particle();
@@ -159,29 +180,20 @@ public:
 
       std::pair<bool, Partner_label> p_pair = Primitive_partner_classifier()(pb);
       if(p_pair.first)
-	{
-	  this->m_is_partner = true;
-	  this->m_is_mediator = false;
-	  this->m_label.partner = p_pair.second;
-	}
+	this->set_system_label(p_pair.second);
       else
 	{
 	  std::pair<bool, Mediator_label> m_pair = Primitive_mediator_classifier()(pb);
 	  if(m_pair.first)
-	    {
-	      this->m_is_mediator = true;
-	      this->m_is_partner = false;
-	      this->m_label.mediator = m_pair.second;
-	    }
+	    this->set_system_label(m_pair.second);
 	  else
 	    {
 	      std::pair<bool, Extra_label> e_pair = Primitive_extra_classifier()(pb);
-	      this->m_is_mediator = false;
-	      this->m_is_partner = false;
-	      this->m_label.extra = e_pair.second;
+	      assert(e_pair.first);
+	      this->set_system_label(e_pair.second);
 	    }
 	}
-
+      
     }
 
   public:
