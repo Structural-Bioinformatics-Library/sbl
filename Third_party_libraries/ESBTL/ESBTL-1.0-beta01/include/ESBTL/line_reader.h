@@ -51,6 +51,13 @@ class Line_reader{
   Line_selector& line_selector;
   Builder& builder;
 
+public:
+  int atm_discarded;
+  int htm_discarded;
+  int hoh_discarded;
+  int h_discarded;
+private:
+
   template <class Occupancy_handler,class Ifstream>
   bool read_stream(Ifstream& input,Occupancy_handler occupancy,char default_altloc=char(' ')){
     int nblines=0;
@@ -64,7 +71,7 @@ class Line_reader{
       Line_format line_format(line);
       
       int system_index=line_selector.keep(line_format,line,occupancy);
-      
+
       if (system_index!=DISCARD){
         //TODO warning Put inside selector: we could think of a different policy
         char altloc=line_format.get_alternate_location(line);
@@ -81,7 +88,15 @@ class Line_reader{
         builder.interpret_line(line_format,line,system_index);
         ++nblines;        
       }
-	
+      //if discarded, what is discarded ?
+      else if(line_format.record_type()==PDB::ATOM)
+	atm_discarded++;
+      else if(line_format.record_type()==PDB::HETATM && is_hydrogen(std::make_pair(line_format,line)))
+      h_discarded++;
+      else if(line_format.record_type()==PDB::HETATM && is_water(std::make_pair(line_format,line)))
+	hoh_discarded++;
+      else if(line_format.record_type()==PDB::HETATM)
+	htm_discarded++;
     }
     
     nblines+=occupancy.finalize(builder);
@@ -95,7 +110,7 @@ class Line_reader{
   
 public:
   /** Constructor.*/
-  Line_reader(Line_selector& line_selector, Builder& builder):line_selector(line_selector),builder(builder){}
+  Line_reader(Line_selector& line_selector, Builder& builder):line_selector(line_selector),builder(builder),atm_discarded(0),htm_discarded(0),hoh_discarded(0),h_discarded(0){}
   
   
   //template parameter Occupancy_handler tells what to do with atoms with occupancy !=1 (when no altloc present)

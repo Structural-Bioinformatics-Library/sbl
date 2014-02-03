@@ -134,6 +134,14 @@ private:
 
   std::vector<ESBTLMolecularSystem>           m_systems;
 
+  int                                         m_atm_discarded;
+
+  int                                         m_htm_discarded;
+
+  int                                         m_hoh_discarded;
+
+  int                                         m_h_discarded;
+
   //! @}
   //! \name Constructors
   //! @{
@@ -405,38 +413,50 @@ build(void)
   this->m_systems.clear();
   ESBTL::PDB_line_selector_two_systems selector;
   All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
+  ESBTL::Line_reader<ESBTL::PDB::Line_format<>, ESBTL::PDB_line_selector_two_systems,All_atom_system_builder> reader(selector,system_builder);
   bool reading_ok;
   switch((Occ_pol)this->m_occupancy_mode)
     {
     case OP_FORBIDDEN: 
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   No_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      No_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_ALL:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Accept_all_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Accept_all_occupancy_policy(),
+						      this->m_alternate_selected);
       break;      
     case OP_NONE:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Accept_none_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Accept_none_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_MAX:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Max_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Max_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_MIN:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Min_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Min_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     }
 
+  this->m_atm_discarded = reader.atm_discarded;
+  this->m_htm_discarded = reader.htm_discarded;
+  this->m_h_discarded = reader.h_discarded;
+  this->m_hoh_discarded = reader.hoh_discarded;
+
   if(!this->m_load_water)
-    this->m_systems.pop_back();
+    {
+      this->m_hoh_discarded = 0;
+      for(typename ESBTLMolecularSystem::Models_iterator 
+	    it = this->m_systems.back().models_begin(); it != this->m_systems.back().models_end(); it++)
+	this->m_hoh_discarded += it->number_of_atoms();
+      this->m_systems.pop_back();
+    }
 
   return reading_ok;
 }
@@ -452,35 +472,42 @@ build(InputIterator begin, InputIterator end)
 			   this->m_load_water, this->m_load_extra, 
 			   this->m_water_B_factor_limit, this->m_load_hydrogens);
   All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
+  ESBTL::Line_reader<ESBTL::PDB::Line_format<>,PDBLineSelector,All_atom_system_builder> reader(selector,system_builder);
   bool reading_ok;
   switch((Occ_pol)this->m_occupancy_mode)
     {
     case OP_FORBIDDEN: 
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   No_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      No_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_ALL:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Accept_all_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Accept_all_occupancy_policy(),
+						      this->m_alternate_selected);
       break;      
     case OP_NONE:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Accept_none_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Accept_none_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_MAX:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Max_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Max_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_MIN:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Min_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Min_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     }
+
+
+  this->m_atm_discarded = reader.atm_discarded;
+  this->m_htm_discarded = reader.htm_discarded;
+  this->m_h_discarded = reader.h_discarded;
+  this->m_hoh_discarded = reader.hoh_discarded;
 
   return reading_ok;
 }
@@ -504,6 +531,12 @@ statistics(std::ostream& out)
 	     this->get_data()[i].get_or_create_model(j).atoms_end());
       out << std::endl;
     }
+
+  //stats on discarded atoms / hetatoms / hydrogens
+  std::cout << "Number of discarded atoms: " << this->m_atm_discarded << std::endl;
+  std::cout << "Number of discarded water: " << this->m_hoh_discarded << std::endl;
+  std::cout << "Number of discarded hydrogens: " << this->m_h_discarded << std::endl;
+  std::cout << "Number of other discarded hetatoms: " << this->m_htm_discarded << std::endl;
 }
 
 #endif

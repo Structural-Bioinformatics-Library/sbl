@@ -95,13 +95,12 @@ class PDB_line_selector{
   */
 class PDB_line_selector_two_systems{
   public:
-  
   //return the system pattern that matches the line: 0 remark, 1...n coordinates, -1 to discard
   template <class Line_format,class Occupancy_handler>
   int keep(const Line_format& line_format,const std::string& line,Occupancy_handler& occupancy){
     
     if (line_format.record_type()==PDB::ATOM || line_format.record_type()==PDB::HETATM){
-      if (is_hydrogen(std::make_pair(line_format,line)) )  return DISCARD; 
+      if (is_hydrogen(std::make_pair(line_format,line)) ) return DISCARD;
       if ( is_water(std::make_pair(line_format,line)) ) return occupancy.add_or_postpone(line_format,line,2);
       return occupancy.add_or_postpone(line_format,line,1);
     }
@@ -177,14 +176,14 @@ class PDB_line_selector_chain{
       
       //Filter hydrogen
       if (!keep_hydrogen_ && is_hydrogen(std::make_pair(line_format,line)) )
-        return DISCARD;
+	return DISCARD; 
       
 
       //Filter water
       if ( is_water(std::make_pair(line_format,line)) ){
         //Filter Temperature factor too high
         if ( !keep_water_ || line_format.get_temperature_factor(line) > Water_Bfactorlim_)
-          return DISCARD;
+	  return DISCARD;
         else
           return occupancy.add_or_postpone(line_format,line,max_chain_index+1);
       }
@@ -192,7 +191,7 @@ class PDB_line_selector_chain{
       if ( it==system_index_map_.end() ){
         if (keep_remaining_chains_)
           return occupancy.add_or_postpone(line_format,line,max_chain_index+(keep_water_?2:1));
-        return DISCARD;
+	return DISCARD;
       }
       return occupancy.add_or_postpone(line_format,line,it->second);
     }
