@@ -155,6 +155,8 @@ public:
   //container if it is not inside.
   inline const Point& get_point_of_index(unsigned i);
   
+  inline const Point& operator[](unsigned i);
+
   inline const NT& get_looseness(void)const;
 
 private:
@@ -165,12 +167,12 @@ private:
 
   //distance between a pivot and a point of the metric space, given by
   //their indices in the current vectors.
-  inline NT get_pivot_distance(unsigned pivot_index, 
-			       unsigned point_index)const;
+  inline const NT& get_pivot_distance(unsigned pivot_index, 
+				      unsigned point_index)const;
 
   //lower bound of the distance between a query and a point w.r.t the
   //given pivot, given by their indices in the current vectors.
-  inline NT get_lower_bound(unsigned query_index, unsigned point_index);
+  inline NT get_lower_bound(unsigned query_index, unsigned point_index, unsigned pivot_index);
 
   //return the cumulative distance from the point to the pivots in the
   //range [begin, end). Note: return 0 iff the point is a pivot.
@@ -249,8 +251,7 @@ private:
 
   //Step 2 of preprocess, compute n pivots
   template <class InputIterator>
-  inline void construct_pivots(InputIterator begin, InputIterator end, 
-			unsigned n);
+  inline void construct_pivots(InputIterator begin, InputIterator end, unsigned n);
 
   inline void construct_pivots(unsigned n);
 
@@ -273,7 +274,7 @@ public:
 
 private:
 
-  inline void collect_lower_bounds(unsigned query_index, Lower_bound_container& lower_bounds);
+  inline void collect_lower_bounds(unsigned query_index, unsigned pivot_index, Lower_bound_container& lower_bounds);
 
   inline unsigned nearest_neighbor(unsigned query_index, unsigned pivot_index,
 				   Lower_bound_container& lower_bounds);
@@ -287,22 +288,22 @@ public:
   //The tag allows to skip the search of a similar point if you know
   //that the point was not already inserted.
 
-  inline unsigned nearest_neighbor_of_index(unsigned query_index);
+  inline unsigned nearest_neighbor_of_index(unsigned query_index, unsigned recompute_pivots = 0);
 
-  inline const Point& nearest_neighbor_of_point(const Point& query);
+  inline const Point& nearest_neighbor_of_point(const Point& query, unsigned recompute_pivots = 0);
 
   //compute the k neighbors tha might not be the kNN. The tag allows
   //to skip the search of a similar point if you know that the point
   //was not already inserted.
   template <class OutputIterator>
-  inline OutputIterator k_nearest_neighbors_of_index(unsigned query_index, unsigned k, OutputIterator out);
+  inline OutputIterator k_nearest_neighbors_of_index(unsigned query_index, unsigned k, OutputIterator out, unsigned recompute_pivots = 0);
   template <class OutputIterator>
-  inline OutputIterator k_nearest_neighbors_of_point(const Point& query, unsigned k, OutputIterator out);
+  inline OutputIterator k_nearest_neighbors_of_point(const Point& query, unsigned k, OutputIterator out, unsigned recompute_pivots = 0);
 
   template <class OutputIterator>
-  inline OutputIterator nearest_neighbors_by_range_of_index(unsigned query_index, const NT& range, OutputIterator out);
+  inline OutputIterator nearest_neighbors_by_range_of_index(unsigned query_index, const NT& range, OutputIterator out, unsigned recompute_pivots = 0);
   template <class OutputIterator>
-  inline OutputIterator nearest_neighbors_by_range_of_point(const Point& query, const NT& range, OutputIterator out);
+  inline OutputIterator nearest_neighbors_by_range_of_point(const Point& query, const NT& range, OutputIterator out, unsigned recompute_pivots = 0);
 
 };
 
@@ -434,6 +435,13 @@ get_point_of_index(unsigned i)
   assert(i < this->m_points.size());
   return this->m_points[i];
 }
+
+template<class Point, class Distance>
+const Point& T_KNN_for_metric_space<Point, Distance>::
+operator[](unsigned i)
+{
+  return this->get_point_of_index(i);
+}
   
 template<class Point, class Distance>
 const typename T_KNN_for_metric_space<Point, Distance>::NT& 
@@ -459,19 +467,17 @@ bool
 T_KNN_for_metric_space<Point, Distance>::
 is_infinite_distance(unsigned p_index, unsigned q_index)
 {
-  if(this->m_union_find_mode == INFINITE_IN_SAME_CC_MODE &&
-     this->are_in_same_connected_component(p_index, q_index))
-    return true;
-
-  if(this->m_union_find_mode == INFINITE_IN_DIFF_CC_MODE &&
-     !this->are_in_same_connected_component(p_index, q_index))
-    return true;
-
-  return false;
+  switch(this->m_union_find_mode)
+    {
+    case NO_MODE                 : return false;
+    case INFINITE_IN_SAME_CC_MODE: return this->are_in_same_connected_component(p_index, q_index);
+    case INFINITE_IN_DIFF_CC_MODE: return !this->are_in_same_connected_component(p_index, q_index);
+    default                      : assert(false);
+    }
 }
 
 template<class Point, class Distance>
-typename T_KNN_for_metric_space<Point, Distance>::NT
+const typename T_KNN_for_metric_space<Point, Distance>::NT&
 T_KNN_for_metric_space<Point, Distance>::
 get_pivot_distance(unsigned pivot_index, unsigned point_index)const
 {
@@ -484,25 +490,18 @@ get_pivot_distance(unsigned pivot_index, unsigned point_index)const
 template<class Point, class Distance>
 typename T_KNN_for_metric_space<Point, Distance>::NT
 T_KNN_for_metric_space<Point, Distance>::
-get_lower_bound(unsigned query_index, unsigned point_index)
+get_lower_bound(unsigned query_index, unsigned point_index, unsigned pivot_index)
 {
   if(this->is_infinite_distance(query_index, point_index))
       return this->get_infinity();
     
-  NT max = 0;
-  for(unsigned pivot_index = 0; pivot_index < this->m_pivots.size(); pivot_index++)
-    {
-      NT pq = this->get_pivot_distance(pivot_index, query_index);
-      NT pp = this->get_pivot_distance(pivot_index, point_index);
+  const NT& pq = this->get_pivot_distance(pivot_index, query_index);
+  const NT& pp = this->get_pivot_distance(pivot_index, point_index);
 
-      if(pq > pp && max < pq - pp)
-	max = pq - pp;
-      else
-	if(pq < pp && max < pp - pq)
-	  max = pp - pq;
-    }
-
-  return max;
+  if(pq > pp)
+    return pq - pp;
+  else
+    return pp - pq;
 }
 
 template<class Point, class Distance>
@@ -794,11 +793,11 @@ build(InputIterator begin, InputIterator end, unsigned n)
 template<class Point, class Distance>
 void
 T_KNN_for_metric_space<Point, Distance>::
-collect_lower_bounds(unsigned query_index, Lower_bound_container& lower_bounds)
+collect_lower_bounds(unsigned query_index, unsigned pivot_index, Lower_bound_container& lower_bounds)
 {
   for(unsigned i = 0; i < this->get_number_of_points(); i++)
     if(query_index != i)
-      lower_bounds.push(std::make_pair(this->get_lower_bound(query_index, i), i));
+      lower_bounds.push(std::make_pair(this->get_lower_bound(query_index, i, pivot_index), i));
 }
 
 template<class Point, class Distance>
@@ -809,22 +808,21 @@ nearest_neighbor(unsigned query_index, unsigned pivot_index, Lower_bound_contain
   NT min_distance = this->get_distance(min_index, query_index);
   while(!lower_bounds.empty())
     {
-      unsigned point_index = lower_bounds.top().second;
-      const NT& lower_bound = lower_bounds.top().first;
+      const std::pair<NT, unsigned>& pair = lower_bounds.top();
       lower_bounds.pop();
-     if(lower_bound > min_distance - this->get_looseness())
-       break;
+      if(pair.first > min_distance - this->get_looseness())
+	break;
       else
 	{
-	  NT distance = this->get_distance(query_index, point_index);
+	  NT distance = this->get_distance(query_index, pair.second);
 	  if(distance < min_distance)
 	    {
-	      min_index = point_index;
+	      min_index = pair.second;
 	      min_distance = distance;
 	    }
 	}
     }
-
+  
   return min_index;  
 }
 
@@ -865,15 +863,23 @@ nearest_neighbors(unsigned query_index, unsigned pivot_index,
 
 template<class Point, class Distance>
 unsigned T_KNN_for_metric_space<Point, Distance>::
-nearest_neighbor_of_index(unsigned query_index)
+nearest_neighbor_of_index(unsigned query_index, unsigned recompute_pivots)
 {  
+  if(recompute_pivots > 0)
+    {
+      std::list<Point> points(this->m_points.begin(), this->m_points.end());
+      this->clear();
+      this->build(points.begin(), points.end(), recompute_pivots);
+    }
+
+    
   //Step 1
   unsigned pivot_index = this->get_nearest_pivot(query_index);
 
   //Step 2
   //Using a heap is a lot faster than using a multimap
   Lower_bound_container lower_bounds;
-  this->collect_lower_bounds(query_index, lower_bounds);
+  this->collect_lower_bounds(query_index, pivot_index, lower_bounds);
 
   //Step 3
   return this->nearest_neighbor(query_index, pivot_index, lower_bounds);
@@ -881,10 +887,10 @@ nearest_neighbor_of_index(unsigned query_index)
 
 template<class Point, class Distance>
 const Point& T_KNN_for_metric_space<Point, Distance>::
-nearest_neighbor_of_point(const Point& query)
+nearest_neighbor_of_point(const Point& query, unsigned recompute_pivots)
 {  
   unsigned query_index = this->add_new_point(query);
-  const Point& nn = this->get_point_of_index(this->nearest_neighbor_of_index(query_index));
+  const Point& nn = this->get_point_of_index(this->nearest_neighbor_of_index(query_index, recompute_pivots));
   this->remove_last_point();
   return nn;
 }
@@ -892,15 +898,22 @@ nearest_neighbor_of_point(const Point& query)
 template<class Point, class Distance>
 template <class OutputIterator>
 OutputIterator T_KNN_for_metric_space<Point, Distance>::
-k_nearest_neighbors_of_index(unsigned query_index, unsigned k, OutputIterator out)
+k_nearest_neighbors_of_index(unsigned query_index, unsigned k, OutputIterator out, unsigned recompute_pivots)
 {
+  if(recompute_pivots > 0)
+    {
+      std::list<Point> points(this->m_points.begin(), this->m_points.end());
+      this->clear();
+      this->build(points.begin(), points.end(), recompute_pivots);
+    }
+
   //Step 1
   unsigned pivot_index = this->get_nearest_pivot(query_index);
 
   //Step 2
   //Using a heap is a lot faster than using a multimap
   Lower_bound_container lower_bounds;
-  this->collect_lower_bounds(query_index, lower_bounds);
+  this->collect_lower_bounds(query_index, pivot_index, lower_bounds);
 
   //Step 3
   Sorted_neighbors_container sorted_knn;
@@ -921,10 +934,10 @@ k_nearest_neighbors_of_index(unsigned query_index, unsigned k, OutputIterator ou
 template<class Point, class Distance>
 template <class OutputIterator>
 OutputIterator T_KNN_for_metric_space<Point, Distance>::
-k_nearest_neighbors_of_point(const Point& query, unsigned k, OutputIterator out)
+k_nearest_neighbors_of_point(const Point& query, unsigned k, OutputIterator out, unsigned recompute_pivots)
 {  
   unsigned query_index = this->add_new_point(query);
-  out = this->k_nearest_neighbors_of_index(query_index, k, out);
+  out = this->k_nearest_neighbors_of_index(query_index, k, out, recompute_pivots);
   this->remove_last_point();
   return out;
 }
@@ -933,15 +946,22 @@ k_nearest_neighbors_of_point(const Point& query, unsigned k, OutputIterator out)
 template<class Point, class Distance>
 template <class OutputIterator>
 OutputIterator T_KNN_for_metric_space<Point, Distance>::
-nearest_neighbors_by_range_of_index(unsigned query_index, const NT& range, OutputIterator out)
+nearest_neighbors_by_range_of_index(unsigned query_index, const NT& range, OutputIterator out, unsigned recompute_pivots)
 {
+  if(recompute_pivots > 0)
+    {
+      std::list<Point> points(this->m_points.begin(), this->m_points.end());
+      this->clear();
+      this->build(points.begin(), points.end(), recompute_pivots);
+    }
+
   //Step 1
   unsigned pivot_index = this->get_nearest_pivot(query_index);
 
   //Step 2
   //Using a heap is a lot faster than using a multimap
   Lower_bound_container lower_bounds;
-  this->collect_lower_bounds(query_index, lower_bounds);
+  this->collect_lower_bounds(query_index, pivot_index, lower_bounds);
 
   //Step 3
   Sorted_neighbors_container sorted_knn;
@@ -961,10 +981,10 @@ nearest_neighbors_by_range_of_index(unsigned query_index, const NT& range, Outpu
 template<class Point, class Distance>
 template <class OutputIterator>
 OutputIterator T_KNN_for_metric_space<Point, Distance>::
-nearest_neighbors_by_range_of_point(const Point& query, const NT& range, OutputIterator out)
+nearest_neighbors_by_range_of_point(const Point& query, const NT& range, OutputIterator out, unsigned recompute_pivots)
 {  
   unsigned query_index = this->add_new_point(query);
-  out = this->nearest_neighbors_by_range_of_index(query_index, range, out);
+  out = this->nearest_neighbors_by_range_of_index(query_index, range, out, recompute_pivots);
   this->remove_last_point();
   return out;
 }
