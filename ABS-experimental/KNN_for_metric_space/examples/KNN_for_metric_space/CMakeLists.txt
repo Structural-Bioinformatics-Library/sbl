@@ -7,12 +7,13 @@ if ( COMMAND cmake_policy )
 endif()
 
 find_package(ABSSS)
-
+set(CMAKE_EXE_LINKER_FLAGS "-pg -g")
 if ( ABSSS_FOUND)
 
   include(${ABSSS_USE_FILE})  
 
   add_executable(example_knn_for_metric_space.exe example_knn_for_metric_space.cpp)
+  add_executable(test.exe test.cpp)
 
 else()
 

@@ -483,7 +483,7 @@ get_pivot_distance(unsigned pivot_index, unsigned point_index)const
 {
   assert(pivot_index < this->get_number_of_pivots());
   assert(point_index < this->get_number_of_points());
-
+  assert(point_index*this->get_number_of_pivots() + pivot_index < this->m_pivot_distances.size());
   return this->m_pivot_distances[point_index*this->get_number_of_pivots() + pivot_index];
 }
 
@@ -562,11 +562,10 @@ get_nearest_pivot(unsigned query_index)
     return 0;
 
   for(unsigned i = pivot_index+1; i < this->get_number_of_pivots(); i++)
-    if(!this->is_infinite_distance(query_index, this->m_pivots[i]))      
-      if(this->get_pivot_distance(pivot_index, query_index) > 
-	 this->get_pivot_distance(i, query_index))
+    if(!this->is_infinite_distance(query_index, this->m_pivots[i]))  
+      if(this->get_pivot_distance(pivot_index, query_index) > this->get_pivot_distance(i, query_index))
 	pivot_index = i;
-
+      
   return pivot_index;
 }
 
@@ -728,11 +727,11 @@ void T_KNN_for_metric_space<Point, Distance>::
 construct_pivots(InputIterator begin, InputIterator end,
 		 unsigned n)
 {
+  assert(this->get_number_of_pivots() == 0);
   assert(n > 0);
   assert(std::distance(begin, end) >= n);
 
   this->add_pivot(0);
-
   while(this->get_number_of_pivots() < n)
     this->add_pivot(this->get_farest_point(begin, end));
 }
