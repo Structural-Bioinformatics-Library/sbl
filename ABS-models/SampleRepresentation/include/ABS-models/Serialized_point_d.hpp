@@ -83,6 +83,6 @@ public:
             
   BOOST_SERIALIZATION_SPLIT_MEMBER();
 };
-template <class KernelD> int T_Serialized_point_d::s_counter = 0;
+template <class KernelD> int T_Serialized_point_d<KernelD>::s_counter = 0;
 
 #endif
