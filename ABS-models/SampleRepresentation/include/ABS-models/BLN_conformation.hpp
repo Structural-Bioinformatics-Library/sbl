@@ -211,7 +211,7 @@ public:
       this->m_ii_wales_of_minima.first= n;
       ar >> boost::serialization::make_nvp("wales_minima_second", n);
       this->m_ii_wales_of_minima.second = n;
-      ar >> boost::serialization::make_nvp("cpt_tag", n)
+      ar >> boost::serialization::make_nvp("cpt_tag", n);
       ar >> boost::serialization::make_nvp("index", m_index);
       if(s_counter < m_index)
 	s_counter = m_index+1;
