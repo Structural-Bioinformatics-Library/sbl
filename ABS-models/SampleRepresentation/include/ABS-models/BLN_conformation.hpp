@@ -48,6 +48,8 @@ public:
   enum CPT_tag{MIN, SADDLE, REGULAR, NOT_DEF};
 
 protected:
+  static int s_counter;
+  int m_index;
   // the instance index
   int m_ii_wales;
   std::pair<int, int> m_ii_wales_of_minima;
@@ -57,18 +59,18 @@ protected:
 
   static unsigned bln_mins, bln_saddles;
 public:
-  T_BLN_conformation() : m_point(), m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF){}
+  T_BLN_conformation() : m_point(), m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_index(s_counter++){}
   template<class InputIterator>
   T_BLN_conformation(unsigned size, InputIterator begin, InputIterator end)
-    : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_point(size, begin, end){}                  
-  T_BLN_conformation(const BLN_conformation& p) : m_ii_wales(p.m_ii_wales), m_ii_wales_of_minima(p.m_ii_wales_of_minima),m_cpt_tag(p.m_cpt_tag), m_point(p.m_point){}
-  T_BLN_conformation(const Point_d& p) : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p){}
-  T_BLN_conformation(const Point_d& p, int ii_wales) : m_ii_wales(ii_wales), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p){}
-  T_BLN_conformation(const Point_d& p, int ii_wales, CPT_tag cpt_tag) : m_ii_wales(ii_wales),  m_cpt_tag(cpt_tag), m_ii_wales_of_minima(std::make_pair(0,0)), m_point(p){}
-  T_BLN_conformation(const Point_d& p, int ii_wales, const std::pair<int, int>& ii_wales_of_minima) : m_ii_wales(ii_wales), m_ii_wales_of_minima(ii_wales_of_minima), m_point(p){}
+    : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_point(size, begin, end), m_index(s_counter++){}                  
+  T_BLN_conformation(const BLN_conformation& p) : m_ii_wales(p.m_ii_wales), m_ii_wales_of_minima(p.m_ii_wales_of_minima),m_cpt_tag(p.m_cpt_tag), m_point(p.m_point), m_index(p.m_index){}
+  T_BLN_conformation(const Point_d& p) : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p), m_index(s_counter++){}
+  T_BLN_conformation(const Point_d& p, int ii_wales) : m_ii_wales(ii_wales), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p), m_index(s_counter++){}
+  T_BLN_conformation(const Point_d& p, int ii_wales, CPT_tag cpt_tag) : m_ii_wales(ii_wales),  m_cpt_tag(cpt_tag), m_ii_wales_of_minima(std::make_pair(0,0)), m_point(p), m_index(s_counter++){}
+  T_BLN_conformation(const Point_d& p, int ii_wales, const std::pair<int, int>& ii_wales_of_minima) : m_ii_wales(ii_wales), m_ii_wales_of_minima(ii_wales_of_minima), m_point(p), m_index(s_counter++){}
   T_BLN_conformation(const Point_d& p, int ii_wales, const std::pair<int, int>& ii_wales_of_minima, CPT_tag cpt_tag) : m_ii_wales(ii_wales), 
 														     m_ii_wales_of_minima(ii_wales_of_minima),
-														     m_cpt_tag(cpt_tag), m_point(p){}
+														     m_cpt_tag(cpt_tag), m_point(p), m_index(s_counter++){}
     
   FT operator[](unsigned i)const
   {
@@ -145,13 +147,14 @@ public:
 
   friend bool operator<(const BLN_conformation& p, const BLN_conformation& q)
   {
-    for(unsigned i = 0; i < p.dimension(); i++)
-      if(p[i] < q[i])
-	return true;
-      else
-	if(q[i] < p[i])
-	  return false;
-    return false;
+    return p.m_index < q.m_index;
+    // for(unsigned i = 0; i < p.dimension(); i++)
+    //   if(p[i] < q[i])
+    // 	return true;
+    //   else
+    // 	if(q[i] < p[i])
+    // 	  return false;
+    // return false;
   }
 
     //Serialization
@@ -216,6 +219,7 @@ public:
 
 };
 
+template <class LinearKerneldD> int T_BLN_conformation<LinearKerneldD>::s_counter=0;
 template <class LinearKerneldD> unsigned T_BLN_conformation<LinearKerneldD>::bln_mins=0;
 template <class LinearKerneldD> unsigned T_BLN_conformation<LinearKerneldD>::bln_saddles=0;
 
