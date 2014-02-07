@@ -143,6 +143,17 @@ public:
     return bln_saddles;
   }
 
+  friend bool operator<(const BLN_conformation& p, const BLN_conformation& q)
+  {
+    for(unsigned i = 0; i < p.dimension(); i++)
+      if(p[i] < q[i])
+	return true;
+      else
+	if(q[i] < p[i])
+	  return false;
+    return false;
+  }
+
     //Serialization
       
   public:
