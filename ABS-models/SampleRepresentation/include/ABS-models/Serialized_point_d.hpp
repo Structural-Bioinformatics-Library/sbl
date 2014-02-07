@@ -18,12 +18,14 @@ class T_Serialized_point_d
 
   typedef typename KernelD::Point_d   Point_d_base;
   Point_d_base m_point;
+  static int s_counter;
+  int        m_index;
 
 public:
-  T_Serialized_point_d(void):m_point(){}
+  T_Serialized_point_d(void):m_point(), m_index(s_counter++){}
   template <class InputIterator>
-  T_Serialized_point_d(unsigned d, InputIterator begin, InputIterator end):m_point(d, begin, end){}
-  T_Serialized_point_d(const T_Serialized_point_d& p):m_point(p.m_point){}
+  T_Serialized_point_d(unsigned d, InputIterator begin, InputIterator end):m_point(d, begin, end), m_index(s_counter++){}
+  T_Serialized_point_d(const T_Serialized_point_d& p):m_point(p.m_point), m_index(p.m_index){}
   ~T_Serialized_point_d(void){}
 
   typename KernelD::FT cartesian(unsigned i)const
@@ -32,6 +34,7 @@ public:
   typename KernelD::FT operator[](unsigned i)const
   {return cartesian(i);}
   const Point_d_base& get_point()const{return m_point;}
+  int get_index()const{return m_index;}
   unsigned dimension(void)const
   {return m_point.dimension() ;}
 
@@ -40,13 +43,14 @@ public:
   
   friend bool operator<(const T_Serialized_point_d& p, const T_Serialized_point_d& q)
   {
-    for(unsigned i = 0; i < p.dimension(); i++)
-      if(p[i] < q[i])
-	return true;
-      else
-	if(q[i] < p[i])
-	  return false;
-    return false;
+    return p.m_index < q.m_index;
+    // for(unsigned i = 0; i < p.dimension(); i++)
+    //   if(p[i] < q[i])
+    // 	return true;
+    //   else
+    // 	if(q[i] < p[i])
+    // 	  return false;
+    // return false;
   }
   
   friend class access;
@@ -60,6 +64,8 @@ public:
     for(unsigned i = 0; i < dimension(); i++)
       coords.push_back(cartesian(i));
     ar << boost::serialization::make_nvp("coordinates", coords);
+    int n = m_index;
+    ar << boost::serialization::make_nvp("index", n);
   }
       
   template<class Archive> 
@@ -70,9 +76,13 @@ public:
     ar >> boost::serialization::make_nvp("dimension", d);
     ar >> boost::serialization::make_nvp("coordinates", coords);
     m_point = Point_d_base(d, coords.begin(), coords.end());
+    ar >> boost::serialization::make_nvp("index", m_index);
+    if(s_counter < m_index)
+      s_counter = m_index+1;
   }
             
   BOOST_SERIALIZATION_SPLIT_MEMBER();
 };
+template <class KernelD> int T_Serialized_point_d::s_counter = 0;
 
 #endif

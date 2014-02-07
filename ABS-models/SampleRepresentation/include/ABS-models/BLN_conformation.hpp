@@ -77,6 +77,7 @@ public:
     assert(this->m_point.dimension() > i);
     return (this->m_point)[i];
   }
+  int get_index(){return m_index;}  
   Point_d& get_point(){return m_point;}  
   const Point_d& get_point()const{return m_point;}  
 
@@ -183,6 +184,8 @@ public:
       ar << boost::serialization::make_nvp("wales_minima_second", n);
       n = (int) this->m_cpt_tag;
       ar << boost::serialization::make_nvp("cpt_tag", n);
+      n = m_index;
+      ar << boost::serialization::make_nvp("index", n);
     }
       
     template<class Archive> 
@@ -208,7 +211,10 @@ public:
       this->m_ii_wales_of_minima.first= n;
       ar >> boost::serialization::make_nvp("wales_minima_second", n);
       this->m_ii_wales_of_minima.second = n;
-      ar >> boost::serialization::make_nvp("cpt_tag", n);
+      ar >> boost::serialization::make_nvp("cpt_tag", n)
+      ar >> boost::serialization::make_nvp("index", m_index);
+      if(s_counter < m_index)
+	s_counter = m_index+1;
       this->m_cpt_tag = (CPT_tag)n;
       if (this->m_cpt_tag == MIN) bln_mins++;
       if (this->m_cpt_tag == SADDLE) bln_saddles++;
