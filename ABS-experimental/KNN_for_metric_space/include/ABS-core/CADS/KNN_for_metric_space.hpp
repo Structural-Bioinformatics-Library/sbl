@@ -100,6 +100,8 @@ private:
 
   Index_vector    m_pivots;
 
+  unsigned        m_number_of_pivots;
+
   NT_vector       m_pivot_distances;
 
   Union_find      m_union_find;
@@ -174,16 +176,13 @@ private:
   //given pivot, given by their indices in the current vectors.
   inline NT get_lower_bound(unsigned query_index, unsigned point_index, unsigned pivot_index);
 
-  //return the cumulative distance from the point to the pivots in the
-  //range [begin, end). Note: return 0 iff the point is a pivot.
-  template <class InputIterator>
-  inline NT get_cumulative_distance(const Point& point, 
-				    InputIterator begin, InputIterator end)const;
+  //return the cumulative distance from the point of idnex point_index
+  //to all the pivots. Note: return 0 iff the point is a pivot.
+  inline NT get_cumulative_distance(unsigned point_index)const;
 
-  //return the point in the range [begin, end) having the largest
+  //return the point among all points having the largest
   //cumulative distance to the set of pivots.
-  template <class InputIterator>
-  inline unsigned get_farest_point(InputIterator begin, InputIterator end)const;
+  inline unsigned get_farest_point(void)const;
 
   //return the nearest pivot index to the query given by its index in
   //the curernt vector.
@@ -250,21 +249,13 @@ private:
   inline void construct_points(InputIterator begin, InputIterator end);
 
   //Step 2 of preprocess, compute n pivots
-  template <class InputIterator>
-  inline void construct_pivots(InputIterator begin, InputIterator end, unsigned n);
-
   inline void construct_pivots(unsigned n);
-
-  //Step 3 of preprocess, compute all the distances and store them
-  inline void construct_distances(void);
 
 public:
 
   template <class InputIterator>
   inline void build_pivots(InputIterator begin, InputIterator end, 
 			   unsigned n);
-
-  inline void build_distances(void);
 
   //Build the database with n pivots
   template <class InputIterator>
@@ -285,8 +276,6 @@ private:
 
   
 public:
-  //The tag allows to skip the search of a similar point if you know
-  //that the point was not already inserted.
 
   inline unsigned nearest_neighbor_of_index(unsigned query_index, unsigned recompute_pivots = 0);
 
@@ -315,7 +304,8 @@ T_KNN_for_metric_space(Union_find_mode union_find_mode)
   : m_distance(new Distance()),
     m_is_internal_distance(true),
     m_union_find_mode(union_find_mode),
-    m_looseness(0)
+    m_looseness(0),
+    m_number_of_pivots(0)
 {
 }
 
@@ -325,7 +315,8 @@ T_KNN_for_metric_space(Distance& distance, Union_find_mode union_find_mode)
   : m_distance(&distance),
     m_is_internal_distance(false),
     m_union_find_mode(union_find_mode),
-    m_looseness(0)
+    m_looseness(0),
+    m_number_of_pivots(0)
 {
 }
 
@@ -337,7 +328,8 @@ T_KNN_for_metric_space(InputIterator begin, InputIterator end, unsigned n,
   : m_distance(new Distance()),
     m_is_internal_distance(true),
     m_union_find_mode(union_find_mode),
-    m_looseness(0)
+    m_looseness(0),
+    m_number_of_pivots(n)
 {
   this->build(begin, end, n);
 }
@@ -350,7 +342,8 @@ T_KNN_for_metric_space(InputIterator begin, InputIterator end, unsigned n,
   : m_distance(&distance),
     m_is_internal_distance(false),
     m_union_find_mode(union_find_mode),
-    m_looseness(0)
+    m_looseness(0),
+    m_number_of_pivots(n)
 {
   this->build(begin, end, n);
 }
@@ -367,7 +360,7 @@ template<class Point, class Distance>
 unsigned T_KNN_for_metric_space<Point, Distance>::
 get_number_of_pivots(void)const
 {
-  return this->m_pivots.size();
+  return this->m_number_of_pivots;
 }
 
 template<class Point, class Distance>
@@ -484,6 +477,7 @@ get_pivot_distance(unsigned pivot_index, unsigned point_index)const
   assert(pivot_index < this->get_number_of_pivots());
   assert(point_index < this->get_number_of_points());
   assert(point_index*this->get_number_of_pivots() + pivot_index < this->m_pivot_distances.size());
+  assert(this->m_pivot_distances[point_index*this->get_number_of_pivots() + pivot_index] >= 0);
   return this->m_pivot_distances[point_index*this->get_number_of_pivots() + pivot_index];
 }
 
@@ -505,16 +499,14 @@ get_lower_bound(unsigned query_index, unsigned point_index, unsigned pivot_index
 }
 
 template<class Point, class Distance>
-template <class InputIterator>
 typename T_KNN_for_metric_space<Point, Distance>::NT
 T_KNN_for_metric_space<Point, Distance>::
-get_cumulative_distance(const Point& point, InputIterator begin, InputIterator end)const
+get_cumulative_distance(unsigned point_index)const
 {
   NT cumulative_distance = 0;
-  for(InputIterator it = begin; it != end; it++)
+  for(unsigned i = 0; i < this->m_pivots.size(); i++)
     {
-      const Point& pivot = this->m_points[*it];
-      NT distance = this->get_distance(pivot, point);
+      const NT& distance = this->get_pivot_distance(i, point_index);
       if(distance == 0)
 	return 0;
       cumulative_distance += distance;
@@ -524,26 +516,21 @@ get_cumulative_distance(const Point& point, InputIterator begin, InputIterator e
 }
 
 template<class Point, class Distance>
-template <class InputIterator>
 unsigned T_KNN_for_metric_space<Point, Distance>::
-get_farest_point(InputIterator begin, InputIterator end)const
+get_farest_point(void)const
 {
   NT max_cumulative_distance = 0;
-  InputIterator point_it = begin;
-  unsigned i = 0;
+  unsigned point_index = 0;
   unsigned i_max = 0;
 
-  for(InputIterator it = begin; it != end; it++)
+  for(unsigned i = 0; i < this->m_points.size(); i++)
     {
-      NT cumulative_distance = this->get_cumulative_distance(*it, this->pivots_begin(), 
-							     this->pivots_end());
+      NT cumulative_distance = this->get_cumulative_distance(i);
       if(max_cumulative_distance < cumulative_distance)
 	{
 	  i_max = i;
 	  max_cumulative_distance = cumulative_distance;
 	}
-
-      i++;
     }
 
   return i_max;
@@ -582,6 +569,10 @@ void T_KNN_for_metric_space<Point, Distance>::
 add_pivot(unsigned index)
 {
   this->m_pivots.push_back(index);
+  if(this->m_pivot_distances.size() < this->m_points.size()*this->get_number_of_pivots())
+    this->m_pivot_distances.resize(this->m_points.size()*this->get_number_of_pivots(), -1);
+  for(unsigned i = 0; i < this->m_points.size(); i++)
+    this->m_pivot_distances[this->get_number_of_pivots()*i + (this->m_pivots.size() - 1)] = this->get_distance(i, index);
 }
 
 template<class Point, class Distance>
@@ -615,6 +606,7 @@ void T_KNN_for_metric_space<Point, Distance>::clear(void)
   this->m_pivots.clear();
   this->m_pivot_distances.clear();
   this->m_union_find.clear();
+  this->m_number_of_pivots = 0;
 }
 
 template<class Point, class Distance>
@@ -624,6 +616,7 @@ void T_KNN_for_metric_space<Point, Distance>::reset(void)
   this->m_pivots.clear();
   this->m_pivot_distances.clear();
   this->m_union_find.clear();
+  this->m_number_of_pivots = 0;
 
 }
   
@@ -722,43 +715,17 @@ construct_points(InputIterator begin, InputIterator end)
 }
 
 template<class Point, class Distance>
-template <class InputIterator>
-void T_KNN_for_metric_space<Point, Distance>::
-construct_pivots(InputIterator begin, InputIterator end,
-		 unsigned n)
-{
-  assert(this->get_number_of_pivots() == 0);
-  assert(n > 0);
-  assert(std::distance(begin, end) >= n);
-
-  this->add_pivot(0);
-  while(this->get_number_of_pivots() < n)
-    this->add_pivot(this->get_farest_point(begin, end));
-}
-
-template<class Point, class Distance>
 void T_KNN_for_metric_space<Point, Distance>::
 construct_pivots(unsigned n)
 {
-  this->construct_pivots(this->m_points.begin(), 
-			 this->m_points.end(), n);
+  assert(this->m_pivots.size() == 0);
+  assert(n > 0);
+  assert(this->m_points.size() >= n);
+
+  this->add_pivot(0);
+  while(this->m_pivots.size() < this->get_number_of_pivots())
+    this->add_pivot(this->get_farest_point());
 }
-
-
-template<class Point, class Distance>
-void T_KNN_for_metric_space<Point, Distance>::
-construct_distances(void)
-{
-  //Note: the order of iteration is important since we want the
-  //possibility to add dynamically the queries, meaning that for each
-  //query added, we have to add the corresponding distances to the
-  //pivots at the end of the vector m_pivot_distances
-  for(Point_iterator it = this->points_begin(); it != this->points_end(); it++)
-    for(Index_iterator jt = this->pivots_begin(); jt != this->pivots_end(); jt++)
-      this->m_pivot_distances.push_back
-	(this->get_distance(this->m_points[*jt], *it));
-}
-
 
 template<class Point, class Distance>
 template <class InputIterator>
@@ -770,15 +737,6 @@ build_pivots(InputIterator begin, InputIterator end, unsigned n)
   this->construct_points(begin, end);
   this->construct_pivots(n);
 }
-template<class Point, class Distance>
-void T_KNN_for_metric_space<Point, Distance>::
-build_distances(void)
-{
-  assert(!this->is_empty());
-  assert(this->m_pivot_distances.empty());
-
-  this->construct_distances();
-}
 
 template<class Point, class Distance>
 template <class InputIterator>
@@ -786,7 +744,6 @@ void T_KNN_for_metric_space<Point, Distance>::
 build(InputIterator begin, InputIterator end, unsigned n)
 {
   this->build_pivots(begin, end, n);
-  this->build_distances();
 }
 
 template<class Point, class Distance>
@@ -868,6 +825,7 @@ nearest_neighbor_of_index(unsigned query_index, unsigned recompute_pivots)
     {
       std::list<Point> points(this->m_points.begin(), this->m_points.end());
       this->clear();
+      this->m_number_of_pivots = recompute_pivots;
       this->build(points.begin(), points.end(), recompute_pivots);
     }
 
@@ -903,6 +861,7 @@ k_nearest_neighbors_of_index(unsigned query_index, unsigned k, OutputIterator ou
     {
       std::list<Point> points(this->m_points.begin(), this->m_points.end());
       this->clear();
+      this->m_number_of_pivots = recompute_pivots;
       this->build(points.begin(), points.end(), recompute_pivots);
     }
 
@@ -951,6 +910,7 @@ nearest_neighbors_by_range_of_index(unsigned query_index, const NT& range, Outpu
     {
       std::list<Point> points(this->m_points.begin(), this->m_points.end());
       this->clear();
+      this->m_number_of_pivots = recompute_pivots;
       this->build(points.begin(), points.end(), recompute_pivots);
     }
 
