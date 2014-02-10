@@ -7,13 +7,15 @@ if ( COMMAND cmake_policy )
 endif()
 
 find_package(ABSSS)
+find_package(CGAL COMPONENTS Core)
 set(CMAKE_EXE_LINKER_FLAGS "-pg -g")
-if ( ABSSS_FOUND)
+if (CGAL_FOUND AND ABSSS_FOUND)
 
   include(${ABSSS_USE_FILE})  
+  include(${CGAL_USE_FILE})  
 
   add_executable(example_knn_for_metric_space.exe example_knn_for_metric_space.cpp)
-  add_executable(test.exe test.cpp)
+  add_executable(compare_nn_methods.exe compare_nn_methods.cpp)
 
 else()
 
