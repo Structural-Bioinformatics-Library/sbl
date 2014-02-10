@@ -569,8 +569,7 @@ void T_KNN_for_metric_space<Point, Distance>::
 add_pivot(unsigned index)
 {
   this->m_pivots.push_back(index);
-  if(this->m_pivot_distances.size() < this->m_points.size()*this->get_number_of_pivots())
-    this->m_pivot_distances.resize(this->m_points.size()*this->get_number_of_pivots(), -1);
+  std::cout <<  this->m_pivot_distances.size() << " " <<  this->m_pivots.size() << " " << this->get_number_of_pivots() << " " << this->m_points.size()  << " " << index << std::endl;
   for(unsigned i = 0; i < this->m_points.size(); i++)
     this->m_pivot_distances[this->get_number_of_pivots()*i + (this->m_pivots.size() - 1)] = this->get_distance(i, index);
 }
@@ -721,7 +720,8 @@ construct_pivots(unsigned n)
   assert(this->m_pivots.size() == 0);
   assert(n > 0);
   assert(this->m_points.size() >= n);
-
+  
+  this->m_pivot_distances.resize(this->m_points.size()*this->get_number_of_pivots(), -1);
   this->add_pivot(0);
   while(this->m_pivots.size() < this->get_number_of_pivots())
     this->add_pivot(this->get_farest_point());
