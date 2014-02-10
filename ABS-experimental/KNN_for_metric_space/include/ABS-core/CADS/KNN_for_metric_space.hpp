@@ -569,7 +569,6 @@ void T_KNN_for_metric_space<Point, Distance>::
 add_pivot(unsigned index)
 {
   this->m_pivots.push_back(index);
-  std::cout <<  this->m_pivot_distances.size() << " " <<  this->m_pivots.size() << " " << this->get_number_of_pivots() << " " << this->m_points.size()  << " " << index << std::endl;
   for(unsigned i = 0; i < this->m_points.size(); i++)
     this->m_pivot_distances[this->get_number_of_pivots()*i + (this->m_pivots.size() - 1)] = this->get_distance(i, index);
 }
@@ -721,7 +720,8 @@ construct_pivots(unsigned n)
   assert(n > 0);
   assert(this->m_points.size() >= n);
   
-  this->m_pivot_distances.resize(this->m_points.size()*this->get_number_of_pivots(), -1);
+  this->m_pivot_distances.resize(this->m_points.size()*this->get_number_of_pivots(), -1);  
+
   this->add_pivot(0);
   while(this->m_pivots.size() < this->get_number_of_pivots())
     this->add_pivot(this->get_farest_point());
@@ -743,6 +743,8 @@ template <class InputIterator>
 void T_KNN_for_metric_space<Point, Distance>::
 build(InputIterator begin, InputIterator end, unsigned n)
 {
+  this->clear();
+  this->m_number_of_pivots = n;
   this->build_pivots(begin, end, n);
 }
 
@@ -824,8 +826,6 @@ nearest_neighbor_of_index(unsigned query_index, unsigned recompute_pivots)
   if(recompute_pivots > 0)
     {
       std::list<Point> points(this->m_points.begin(), this->m_points.end());
-      this->clear();
-      this->m_number_of_pivots = recompute_pivots;
       this->build(points.begin(), points.end(), recompute_pivots);
     }
 
@@ -860,8 +860,6 @@ k_nearest_neighbors_of_index(unsigned query_index, unsigned k, OutputIterator ou
   if(recompute_pivots > 0)
     {
       std::list<Point> points(this->m_points.begin(), this->m_points.end());
-      this->clear();
-      this->m_number_of_pivots = recompute_pivots;
       this->build(points.begin(), points.end(), recompute_pivots);
     }
 
@@ -909,8 +907,6 @@ nearest_neighbors_by_range_of_index(unsigned query_index, const NT& range, Outpu
   if(recompute_pivots > 0)
     {
       std::list<Point> points(this->m_points.begin(), this->m_points.end());
-      this->clear();
-      this->m_number_of_pivots = recompute_pivots;
       this->build(points.begin(), points.end(), recompute_pivots);
     }
 
