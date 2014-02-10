@@ -20,28 +20,31 @@ class T_Serialized_point_d
   Point_d_base m_point;
   static int s_counter;
   int        m_index;
+  int        m_secondary_index;
 
 public:
-  T_Serialized_point_d(void):m_point(), m_index(s_counter++){}
+  inline T_Serialized_point_d(void):m_point(), m_index(s_counter++),m_secondary_index(0){}
   template <class InputIterator>
-  T_Serialized_point_d(unsigned d, InputIterator begin, InputIterator end):m_point(d, begin, end), m_index(s_counter++){}
-  T_Serialized_point_d(const T_Serialized_point_d& p):m_point(p.m_point), m_index(p.m_index){}
-  ~T_Serialized_point_d(void){}
+  inline T_Serialized_point_d(unsigned d, InputIterator begin, InputIterator end):m_point(d, begin, end), m_index(s_counter++),m_secondary_index(0){}
+  inline T_Serialized_point_d(const T_Serialized_point_d& p):m_point(p.m_point), m_index(p.m_index),m_secondary_index(p.m_secondary_index){}
+  inline ~T_Serialized_point_d(void){}
 
-  typename KernelD::FT cartesian(unsigned i)const
+  inline typename KernelD::FT cartesian(unsigned i)const
   {return (m_point)[i];}
 
-  typename KernelD::FT operator[](unsigned i)const
+  inline typename KernelD::FT operator[](unsigned i)const
   {return cartesian(i);}
-  const Point_d_base& get_point()const{return m_point;}
-  int get_index()const{return m_index;}
-  unsigned dimension(void)const
+  inline const Point_d_base& get_point()const{return m_point;}
+  inline int get_index()const{return m_index;}
+  inline void set_secondary_index(int i){m_secondary_index = i;}
+  inline int get_secondary_index(void)const{return m_secondary_index;}
+  inline unsigned dimension(void)const
   {return m_point.dimension() ;}
 
-  friend std::ostream& operator<<(std::ostream& out, const T_Serialized_point_d& p)
+  friend inline std::ostream& operator<<(std::ostream& out, const T_Serialized_point_d& p)
   {out << p.m_point; return out;}
   
-  friend bool operator<(const T_Serialized_point_d& p, const T_Serialized_point_d& q)
+  friend inline bool operator<(const T_Serialized_point_d& p, const T_Serialized_point_d& q)
   {
     return p.m_index < q.m_index;
     // for(unsigned i = 0; i < p.dimension(); i++)

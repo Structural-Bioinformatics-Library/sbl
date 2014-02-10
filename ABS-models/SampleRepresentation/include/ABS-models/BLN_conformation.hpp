@@ -50,6 +50,7 @@ public:
 protected:
   static int s_counter;
   int m_index;
+  int m_secondary_index;
   // the instance index
   int m_ii_wales;
   std::pair<int, int> m_ii_wales_of_minima;
@@ -59,73 +60,75 @@ protected:
 
   static unsigned bln_mins, bln_saddles;
 public:
-  T_BLN_conformation() : m_point(), m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_index(s_counter++){}
+  inline T_BLN_conformation() : m_point(), m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_index(s_counter++),m_secondary_index(0){}
   template<class InputIterator>
-  T_BLN_conformation(unsigned size, InputIterator begin, InputIterator end)
-    : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_point(size, begin, end), m_index(s_counter++){}                  
-  T_BLN_conformation(const BLN_conformation& p) : m_ii_wales(p.m_ii_wales), m_ii_wales_of_minima(p.m_ii_wales_of_minima),m_cpt_tag(p.m_cpt_tag), m_point(p.m_point), m_index(p.m_index){}
-  T_BLN_conformation(const Point_d& p) : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p), m_index(s_counter++){}
-  T_BLN_conformation(const Point_d& p, int ii_wales) : m_ii_wales(ii_wales), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p), m_index(s_counter++){}
-  T_BLN_conformation(const Point_d& p, int ii_wales, CPT_tag cpt_tag) : m_ii_wales(ii_wales),  m_cpt_tag(cpt_tag), m_ii_wales_of_minima(std::make_pair(0,0)), m_point(p), m_index(s_counter++){}
-  T_BLN_conformation(const Point_d& p, int ii_wales, const std::pair<int, int>& ii_wales_of_minima) : m_ii_wales(ii_wales), m_ii_wales_of_minima(ii_wales_of_minima), m_point(p), m_index(s_counter++){}
-  T_BLN_conformation(const Point_d& p, int ii_wales, const std::pair<int, int>& ii_wales_of_minima, CPT_tag cpt_tag) : m_ii_wales(ii_wales), 
+  inline T_BLN_conformation(unsigned size, InputIterator begin, InputIterator end)
+    : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_point(size, begin, end), m_index(s_counter++),m_secondary_index(0){}                  
+  inline T_BLN_conformation(const BLN_conformation& p) : m_ii_wales(p.m_ii_wales), m_ii_wales_of_minima(p.m_ii_wales_of_minima),m_cpt_tag(p.m_cpt_tag), m_point(p.m_point), m_index(p.m_index),m_secondary_index(p.m_secondary_index){}
+  inline T_BLN_conformation(const Point_d& p) : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p), m_index(s_counter++),m_secondary_index(0){}
+  inline T_BLN_conformation(const Point_d& p, int ii_wales) : m_ii_wales(ii_wales), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p), m_index(s_counter++),m_secondary_index(0){}
+  inline T_BLN_conformation(const Point_d& p, int ii_wales, CPT_tag cpt_tag) : m_ii_wales(ii_wales),  m_cpt_tag(cpt_tag), m_ii_wales_of_minima(std::make_pair(0,0)), m_point(p), m_index(s_counter++),m_secondary_index(0){}
+  inline T_BLN_conformation(const Point_d& p, int ii_wales, const std::pair<int, int>& ii_wales_of_minima) : m_ii_wales(ii_wales), m_ii_wales_of_minima(ii_wales_of_minima), m_point(p), m_index(s_counter++),m_secondary_index(0){}
+  inline T_BLN_conformation(const Point_d& p, int ii_wales, const std::pair<int, int>& ii_wales_of_minima, CPT_tag cpt_tag) : m_ii_wales(ii_wales), 
 														     m_ii_wales_of_minima(ii_wales_of_minima),
-														     m_cpt_tag(cpt_tag), m_point(p), m_index(s_counter++){}
+															      m_cpt_tag(cpt_tag), m_point(p), m_index(s_counter++),m_secondary_index(0){}
     
-  FT operator[](unsigned i)const
+  inline FT operator[](unsigned i)const
   {
     assert(this->m_point.dimension() > i);
     return (this->m_point)[i];
   }
-  int get_index(){return m_index;}  
-  Point_d& get_point(){return m_point;}  
-  const Point_d& get_point()const{return m_point;}  
+  inline int get_index(){return m_index;}
+  inline void set_secondary_index(int i){m_secondary_index = i;}
+  inline int get_secondary_index(void)const{return m_secondary_index;}
+  inline Point_d& get_point(){return m_point;}  
+  inline const Point_d& get_point()const{return m_point;}  
 
-  FT cartesian(unsigned i)const
+  inline FT cartesian(unsigned i)const
   {
     return (*this)[i];
   }
   
-  unsigned dimension(void)const
+  inline unsigned dimension(void)const
   {
     return (this->m_point).dimension();
   }
   
-  int get_ii_wales(){
+  inline int get_ii_wales(){
     return m_ii_wales;
   }
-  const int& get_ii_wales()const{
+  inline const int& get_ii_wales()const{
     return m_ii_wales;
   }
-  void set_ii_wales(int ii_wales){
+  inline void set_ii_wales(int ii_wales){
     m_ii_wales = ii_wales;
   }
-  std::pair<int, int> get_ii_wales_of_minima(){
+  inline std::pair<int, int> get_ii_wales_of_minima(){
     return m_ii_wales_of_minima;
   }
-  const std::pair<int, int> get_ii_wales_of_minima()const{
+  inline const std::pair<int, int> get_ii_wales_of_minima()const{
     return m_ii_wales_of_minima;
   }
 
-  void set_ii_wales_of_minima(std::pair<int, int> ii_wales_of_minima){
+  inline void set_ii_wales_of_minima(std::pair<int, int> ii_wales_of_minima){
     m_ii_wales_of_minima = ii_wales_of_minima;
   }
   
-  void set_cpt_tag_wales(CPT_tag cpt_tag){
+  inline void set_cpt_tag_wales(CPT_tag cpt_tag){
     m_cpt_tag = cpt_tag;
 
    if (cpt_tag == MIN) bln_mins++;
    
    if (cpt_tag == SADDLE) bln_saddles++;
   }
-  const CPT_tag get_cpt_tag_wales()const{
+  inline const CPT_tag get_cpt_tag_wales()const{
     return m_cpt_tag;
   }
-  bool is_min_wales()const{
+  inline bool is_min_wales()const{
     return m_cpt_tag == MIN;
   }
   
-  bool is_regular_wales()const{
+  inline bool is_regular_wales()const{
     return m_cpt_tag == REGULAR;
   }
 
@@ -139,14 +142,14 @@ public:
     return out;
   }
 
-  static unsigned get_nb_bln_mins(){
+  static inline unsigned get_nb_bln_mins(){
     return bln_mins;
   }
-  static unsigned get_nb_bln_saddles(){
+  static inline unsigned get_nb_bln_saddles(){
     return bln_saddles;
   }
 
-  friend bool operator<(const BLN_conformation& p, const BLN_conformation& q)
+  friend inline bool operator<(const BLN_conformation& p, const BLN_conformation& q)
   {
     return p.m_index < q.m_index;
     // for(unsigned i = 0; i < p.dimension(); i++)
