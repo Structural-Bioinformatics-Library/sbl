@@ -1895,6 +1895,7 @@ ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 # intervor
 ########################################
 ALIASES                += intervor="\b Intervor"
+ALIASES                += intervorbif="\b Intervor-BIF"
 ALIASES                += vorlume="\b Vorlume"
 ALIASES                += vorpatch="\b Vorpatch"
 ALIASES                += compatch="\b Compatch"

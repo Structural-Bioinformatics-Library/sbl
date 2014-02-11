@@ -72,11 +72,7 @@ class Line_reader{
           if (default_altloc==' ')
             default_altloc=altloc;
           else
-            if (altloc!=default_altloc) 
-	      {
-		std::cout << "altloc != default_altloc" << std::endl;
-		continue;
-	      }
+            if (altloc!=default_altloc) continue;
         }
         
         builder.interpret_line(line_format,line,system_index);
