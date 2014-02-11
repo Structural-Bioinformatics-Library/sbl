@@ -181,12 +181,17 @@ public:
 
     friend inline bool operator<(const Particle_base& a, const Particle_base& b)
     {
-      return a.get_index() < b.get_index();
+      if(a.get_particle().residue().residue_sequence_number() < b.get_particle().residue().residue_sequence_number())
+	return true;
+      else if(a.get_particle().residue().residue_sequence_number() > b.get_particle().residue().residue_sequence_number())
+	return false;
+      else
+	return a.get_particle().index() < b.get_particle().index();
     }
 
     friend inline bool operator==(const Particle_base& a, const Particle_base& b)
     {
-      return a.get_index() == b.get_index();
+      return !(a < b) && !(b < a);
     }
 
   public:
