@@ -3,16 +3,17 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/point_generators_d.h>
 
-const unsigned DIMENSION = 10000;
+const unsigned DIMENSION = 207;
 typedef CGAL::Cartesian_d<double> K;
 typedef K::Point_d Point;
 
 //CGAL Definitions
-#include <CGAL/Orthogonal_k_neighbor_search.h>
+#include <CGAL/Orthogonal_incremental_neighbor_search.h>
 #include <CGAL/Search_traits_d.h>
 
 typedef CGAL::Search_traits_d<K> TreeTraits;
-typedef CGAL::Orthogonal_k_neighbor_search<TreeTraits> Neighbor_search;
+typedef CGAL::Orthogonal_incremental_neighbor_search<TreeTraits> Neighbor_search;
+typedef Neighbor_search::iterator NN_iterator;
 typedef Neighbor_search::Tree Tree;
 
 //Boost R-tree Definitions
@@ -65,16 +66,33 @@ int main( int argc, char **argv )
 
   std::cout << N << " " << DIMENSION << "-points generated in a box of size " << box_size << std::endl;
 
+  CGAL::Timer timer_cgal_dynam;
   CGAL::Timer timer_cgal;
   CGAL::Timer timer_rtree;
   CGAL::Timer timer_laesa;
 
-  // //First method, using R-tree
-  // timer_rtree.start();
-  // R_tree r_tree(points.begin(), points.end());
-  // timer_rtree.stop();
-  // std::cout << timer_rtree.time() << " seconds for constructing database with R-tree."<< std::endl;
-  // timer_rtree.reset();
+  //Testing method, using CGAL dynamically
+  ;
+  for(unsigned i = 0; i < N; i++)
+    {
+      Point p = *generator++;
+      timer_cgal_dynam.start();
+      Tree tree_dynam(points.begin(), points.begin() + (i+1));
+      Neighbor_search search(tree_dynam, p, 1);
+      NN_iterator it = search.begin();
+      double d = CGAL::to_double(it->second);
+      timer_cgal_dynam.stop();
+    }
+  std::cout << timer_cgal_dynam.time() << " seconds for constructing database and querying with CGAL."<< std::endl;
+
+
+
+  //First method, using R-tree
+  timer_rtree.start();
+  R_tree r_tree(points.begin(), points.end());
+  timer_rtree.stop();
+  std::cout << timer_rtree.time() << " seconds for constructing database with R-tree."<< std::endl;
+  timer_rtree.reset();
 
   //Second method, using CGAL  
   timer_cgal.start();
@@ -97,10 +115,10 @@ int main( int argc, char **argv )
     {
       Point p = *generator++;
 
-      // std::vector<Point> results;
-      // timer_rtree.start();
-      // r_tree.query(boost::geometry::index::nearest(p, 1), std::back_inserter(results));
-      // timer_rtree.stop();
+      std::vector<Point> results;
+      timer_rtree.start();
+      r_tree.query(boost::geometry::index::nearest(p, 1), std::back_inserter(results));
+      timer_rtree.stop();
 
       timer_cgal.start();
       Neighbor_search search(tree, p, 1);
@@ -109,10 +127,9 @@ int main( int argc, char **argv )
       timer_laesa.start();
       const Point& q = laesa.nearest_neighbor_of_point(p);
       timer_laesa.stop();
-      if(search.begin()->first != q)
-      // if(results.back() != search.begin()->first or
-      // 	 results.back() != q or
-      // 	 search.begin()->first != q)
+      if(results.back() != search.begin()->first or
+       	 results.back() != q or
+      	 search.begin()->first != q)
 	not_exact++;
     }
 
