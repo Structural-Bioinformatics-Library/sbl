@@ -367,19 +367,36 @@ it is covalently bonded to, see \cite cj-pppr-75 .
 
 \subsection def-SAS-model Solvent Accessible Model
 
-The <em> Solvent Accessible Model </em> is a model of an atomic
+The <em> Solvent Accessible Model (SAM) </em> is a model of an atomic
 molecular structure where the atomic radii are expanded by the mean
 radius of a water molecule (circa \eql{1.4\AA}).  Doing so results in
 a <em> space filling diagram</em>, where atoms nearby in 3D space,
 yet, not covalently linked, intersect.
 
-\subsection def-core-rim-models Core-rim Models for Interfaces
+\fc{below: ref the package on the boundary of the union?}
 
-Consider two partners \eql{A} and \eql{B} forming a complex. A
-classical interface model based on the solvent accessible models of
-the partners is the following: an interface atom in the complex any
-atom contributing to the solvent accessible surface of its subunit,
-part of this exposed surface being covered in the complex.
+The <em> Solvent Accessible Surface (SAS) </em> of a SAM is the
+boundary of the balls defining the SAM. The SAS consists of spherical
+polygons, circle arcs (found at the intersection of two spheres), and
+vertices (found at the intersection of three spheres). The area of the
+SAS is called the <em> Solvent Accessible Surface Area (SASA) </em>.
+
+\subsection def-bsa-core-rim-models Interfaces, Buried Surface Area,  and Core-rim Models
+  
+Consider two partners \eql{A} and \eql{B} forming a complex
+\eql{C=A\cup B}. One classical way to identify the interface atoms of
+this complex, using the SAM of \eql{C}, is the following:
+
+
+an interface atom in the complex any atom contributing to the solvent
+accessible surface of its subunit, part of this exposed surface being
+covered in the complex. Phrased differently, the atom contributes to
+the SAS of its subunit, but part (possibly all) of this surface is
+covered by the partner. The <em> buried surface area (BSA)</em> of the
+complex is defined by:
+
+\eql{BAS(A \cup B) =  SASA(A)+SASA(B) - SASA(A\cup B) }
+
 
 Using this model, the \em core and the \em rim of an interface are
 easily defined \cite llc-jj-aspprs-99 : the \em rim consists of the
