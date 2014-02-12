@@ -35,6 +35,8 @@
 \section Todo Tom
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+-- integrate internal coordinates: http://wordom.sourceforge.net/features.htm
+
 -- do the user and programmaticaly workflows for vorlume, ballcovor (and intervor)
 
 -- sketch user manuals of ABS-core packages: medial axis and boundary
