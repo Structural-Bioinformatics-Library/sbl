@@ -111,7 +111,6 @@ public:
 
   static inline void set_atomic_group_radii(const std::string& filename)
   {
-    Self::s_atom_classifier = Atom_classifier(filename);
   }
 
   //! \brief Wrapper representing the coarse atom.
