@@ -413,6 +413,9 @@ public:
 	  double z = CGAL::to_double(this->m_z);
 	  ar & boost::serialization::make_nvp("z", z);
 	  if(this->m_z == 0) this->m_z = z;
+	  double radius = CGAL::to_double(this->m_radius);
+	  ar & boost::serialization::make_nvp("radius", radius);
+	  if(this->m_radius == 0) this->m_radius = radius;
 	  ar & boost::serialization::make_nvp("system_index", this->m_system_index);
 	  ar & boost::serialization::make_nvp("index", this->m_index);
 	}

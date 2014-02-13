@@ -496,11 +496,14 @@ public:
 	  double z = CGAL::to_double(this->m_z);
 	  ar & boost::serialization::make_nvp("z", z);
 	  if(this->m_z == 0) this->m_z = z;
+	  double radius = CGAL::to_double(this->m_radius);
+	  ar & boost::serialization::make_nvp("radius", radius);
+	  if(this->m_radius == 0) this->m_radius = radius;
 	  double occupancy = CGAL::to_double(this->m_occupancy);
 	  ar & boost::serialization::make_nvp("occupancy", occupancy);
 	  if(this->m_occupancy == 0) this->m_occupancy = occupancy;
 	  double temperature_factor = CGAL::to_double(this->m_temperature_factor);
-	  ar & boost::serialization::make_nvp("temperature_factor", this->m_temperature_factor);
+	  ar & boost::serialization::make_nvp("temperature_factor", temperature_factor);
 	  if(this->m_temperature_factor == 0) this->m_temperature_factor = temperature_factor;
 	  ar & boost::serialization::make_nvp("element", this->m_element);
 	  ar & boost::serialization::make_nvp("charge", this->m_charge);
