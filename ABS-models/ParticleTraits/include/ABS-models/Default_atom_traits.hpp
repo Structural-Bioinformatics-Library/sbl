@@ -50,11 +50,6 @@
 #include <boost/serialization/nvp.hpp>
 #endif
 
-#ifndef _BOOST_SERIALIZATION_NVP_HPP_
-#define _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
-#include <boost/serialization/split_member.hpp>
-#endif
-
 //! \cond
 using namespace boost::serialization;
 //! \endcond
@@ -83,6 +78,8 @@ public:
   //! \brief Geometric primitives for representing atoms with exact coordinates, from the CGAL library.
   typedef GeometricKernel                                      Geometric_kernel;
 
+  typedef typename GeometricKernel::FT                         FT;
+
   //! \brief Representation of a molecular system using the ESBTL library.
   typedef ESBTL::Molecular_system<SystemItems, 
 				  typename Geometric_kernel::Point_3> Molecular_system;
@@ -90,139 +87,361 @@ public:
   //! \brief Representation of an atom of a molecular system.
   typedef typename Molecular_system::Atom                      Atom;
 
+private:
+
+  typedef ESBTL::Generic_classifier
+  <ESBTL::Name_and_radius_of_atom<FT, Atom> >                  Atom_classifier;
+
+
+  static Atom_classifier                                       s_atom_classifier;
+
+public:
+
+  static inline void set_atomic_group_radii(const std::string& filename)
+  {
+    Self::s_atom_classifier = Atom_classifier(filename);
+  }
+
+public:
+
   //! \brief Wrapper representing the atom.
   //! \details In particular, the data structure is serializible.
   struct Particle_base
   {
 
-  public:
-
-    typedef Atom    Particle_ESBTL;
-
   private:
-
-    Atom             m_particle;
 
     bool             m_is_fake;
 
+    bool             m_is_built;
+
+    bool             m_is_atom;
+
+    unsigned         m_atom_serial_number;
+
+    std::string      m_atom_name;
+
+    char             m_alternate_location;
+
+    std::string      m_residue_name;
+
+    char             m_chain_identifier;
+
+    unsigned         m_residue_sequence_number;
+
+    char             m_insertion_code;
+
+    FT               m_x;
+
+    FT               m_y;
+
+    FT               m_z;
+
+    FT               m_occupancy;
+
+    FT               m_temperature_factor;
+
+    std::string      m_element;
+
+    int              m_charge;
+
+    int              m_system_index;
+
+    FT               m_radius;
+
+    static int       s_count;
+
+    unsigned         m_index;
+
   public:
 
-    const Atom& get_particle(void)const
+    inline Particle_base(void) : 
+      m_is_fake(false),
+      m_is_built(false),
+      m_x(0),
+      m_y(0),
+      m_z(0),
+      m_occupancy(0),
+      m_temperature_factor(0),
+      m_index(s_count++)
     {
-      return this->m_particle;
+    }
+
+  public:
+
+    bool is_fake(void)const
+    {
+      assert(this->m_is_built);
+      return this->m_is_fake;
     }
 
     unsigned get_index(void)const
     {
-      return this->m_particle.atom_serial_number();
+      assert(this->m_is_built && this->m_is_fake);
+      return this->m_index;
+    }
+
+    bool is_atom(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_is_atom;
+    }
+
+    bool is_hetatm(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return !this->is_atom();
+    }
+
+    unsigned atom_serial_number(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_atom_serial_number;
+    }
+
+    const std::string& atom_name(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_atom_name;
+    }
+
+    char alternate_location(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_alternate_location;
+    }
+
+    const std::string& residue_name(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_residue_name;
+    }
+
+    char chain_identifier(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_chain_identifier;
+    }
+
+    unsigned residue_sequence_number(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_residue_sequence_number;
+    }
+
+    char insertion_code(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_insertion_code;
+    }
+
+    const FT& x(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_x;
+    }
+
+    const FT& y(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_y;
+    }
+
+    const FT& z(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_z;
+    }
+
+    const FT& occupancy(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_occupancy;
+    }
+
+    const FT& temperature_factor(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_temperature_factor;
+    }
+
+    const std::string& element(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_element;
+    }
+
+    int charge(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_charge;
+    }
+
+    int system_index(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_system_index;
+    }
+
+    const FT&  radius(void)const
+    {
+      assert(this->m_is_built && !this->m_is_fake);
+      return this->m_radius;
     }
 
   public:
 
-    void set_particle(const Atom& particle)
+    void build(const Atom& particle)
     {
-      this->m_particle = particle;
+      assert(!this->m_is_built);
       this->m_is_fake = false;
+      this->m_is_atom = !particle.is_hetatm();
+      this->m_atom_serial_number = particle.atom_serial_number();
+      this->m_atom_name = particle.atom_name();
+      this->m_alternate_location = particle.alternate_location();
+      this->m_residue_name = particle.residue_name();
+      this->m_chain_identifier = particle.chain_identifier();
+      this->m_residue_sequence_number = particle.residue_sequence_number();
+      this->m_insertion_code = particle.insertion_code();
+      this->m_x = particle.x();
+      this->m_y = particle.y();
+      this->m_z = particle.z();
+      this->m_occupancy = particle.occupancy();
+      this->m_temperature_factor = particle.temperature_factor();
+      this->m_element = particle.element();
+      this->m_charge = particle.charge();
+      this->m_system_index = particle.system_index();
+      this->m_radius = Self::s_atom_classifier.get_properties(particle).radius;
+      this->m_is_built = true;
     }
 
-    inline void set_particle(void)
+    template <class ParticleBase>
+    void build(const ParticleBase& particle)
     {
+      assert(!this->m_is_built);
+      this->m_is_fake = false;
+      this->m_is_atom = !particle.is_hetatm();
+      this->m_atom_serial_number = particle.atom_serial_number();
+      this->m_atom_name = particle.atom_name();
+      this->m_alternate_location = particle.alternate_location();
+      this->m_residue_name = particle.residue_name();
+      this->m_chain_identifier = particle.chain_identifier();
+      this->m_residue_sequence_number = particle.residue_sequence_number();
+      this->m_insertion_code = particle.insertion_code();
+      this->m_x = particle.x();
+      this->m_y = particle.y();
+      this->m_z = particle.z();
+      this->m_occupancy = particle.occupancy();
+      this->m_temperature_factor = particle.temperature_factor();
+      this->m_element = particle.element();
+      this->m_charge = particle.charge();
+      this->m_system_index = particle.system_index();
+      this->m_radius = particle.radius();
+      this->m_is_built = true;
+    }
+
+    inline void build(void)
+    {
+      assert(!this->m_is_built);
       this->m_is_fake = true;
+      this->m_is_built = true;
     }
 
   public:
 
     inline std::string to_pdb(void)const
     {
+      assert(this->m_is_built && !this->m_is_fake);
+
       std::ostringstream pdb_line;
-      if(this->m_particle.is_hetatm())
+      if(!this->m_is_atom)
 	pdb_line << "HETATM";
       else
 	pdb_line << "ATOM  ";
-      if(this->m_particle.atom_serial_number() < 10)
-	pdb_line << "    " << this->m_particle.atom_serial_number();
-      else if(this->m_particle.atom_serial_number() < 100)
-	pdb_line << "   " << this->m_particle.atom_serial_number();
-      else if(this->m_particle.atom_serial_number() < 1000)
-	pdb_line << "  " << this->m_particle.atom_serial_number();
-      else if(this->m_particle.atom_serial_number() < 10000)
-	pdb_line << " " << this->m_particle.atom_serial_number();
-      else if(this->m_particle.atom_serial_number() < 100000)
-	pdb_line << this->m_particle.atom_serial_number();
+      if(this->m_atom_serial_number < 10)
+	pdb_line << "    " << this->m_atom_serial_number;
+      else if(this->m_atom_serial_number < 100)
+	pdb_line << "   " << this->m_atom_serial_number;
+      else if(this->m_atom_serial_number < 1000)
+	pdb_line << "  " << this->m_atom_serial_number;
+      else if(this->m_atom_serial_number < 10000)
+	pdb_line << " " << this->m_atom_serial_number;
+      else if(this->m_atom_serial_number < 100000)
+	pdb_line << this->m_atom_serial_number;
       else
 	assert(false);
 
       pdb_line << " ";
 
-      assert(5 > this->m_particle.atom_name().size());
-      for(unsigned i = 0; i < 4 - this->m_particle.atom_name().size(); i++)
+      assert(5 > this->m_atom_name.size());
+      for(unsigned i = 0; i < 4 - this->m_atom_name.size(); i++)
 	pdb_line << " ";
-      pdb_line << this->m_particle.atom_name();
+      pdb_line << this->m_atom_name;
 
-      pdb_line << this->m_particle.alternate_location();
+      pdb_line << this->m_alternate_location;
 
-      assert(4 > this->m_particle.residue_name().size());
-      if(this->m_particle.residue_name().size() == 0)
+      assert(4 > this->m_residue_name.size());
+      if(this->m_residue_name.size() == 0)
 	pdb_line << "   ";
-      else if(this->m_particle.residue_name().size() == 1)
-	pdb_line << "  " << this->m_particle.residue_name();
-      else if(this->m_particle.residue_name().size() == 2)
-	pdb_line << " " << this->m_particle.residue_name();
-      else if(this->m_particle.residue_name().size() == 3)
-	pdb_line << this->m_particle.residue_name();
+      else if(this->m_residue_name.size() == 1)
+	pdb_line << "  " << this->m_residue_name;
+      else if(this->m_residue_name.size() == 2)
+	pdb_line << " " << this->m_residue_name;
+      else if(this->m_residue_name.size() == 3)
+	pdb_line << this->m_residue_name;
 
-      pdb_line << " " << this->m_particle.chain_identifier();
+      pdb_line << " " << this->m_chain_identifier;
 
-      if(this->m_particle.residue_sequence_number() < 10)
-	pdb_line << "   " << this->m_particle.residue_sequence_number();
-      else if(this->m_particle.residue_sequence_number() < 100)
-	pdb_line << "  " << this->m_particle.residue_sequence_number();
-      else if(this->m_particle.residue_sequence_number() < 1000)
-	pdb_line << " " << this->m_particle.residue_sequence_number();
-      else if(this->m_particle.residue_sequence_number() < 10000)
-	pdb_line << this->m_particle.residue_sequence_number();
+      if(this->m_residue_sequence_number < 10)
+	pdb_line << "   " << this->m_residue_sequence_number;
+      else if(this->m_residue_sequence_number < 100)
+	pdb_line << "  " << this->m_residue_sequence_number;
+      else if(this->m_residue_sequence_number < 1000)
+	pdb_line << " " << this->m_residue_sequence_number;
+      else if(this->m_residue_sequence_number < 10000)
+	pdb_line << this->m_residue_sequence_number;
       else
 	assert(false);
 
-      pdb_line << this->m_particle.insertion_code();
+      pdb_line << this->m_insertion_code;
 
       pdb_line << "   ";
 
-      std::ostringstream x; x << std::setprecision(5) << this->m_particle.x();
+      std::ostringstream x; x << std::setprecision(5) << this->m_x;
       for(unsigned i = 0; i < 8 - x.str().size(); i++)
 	pdb_line << " ";
       pdb_line << x.str();
 
-      std::ostringstream y; y << std::setprecision(5) << this->m_particle.y();
+      std::ostringstream y; y << std::setprecision(5) << this->m_y;
       for(unsigned i = 0; i < 8 - y.str().size(); i++)
 	pdb_line << " ";
       pdb_line << y.str();
 
-      std::ostringstream z; z << std::setprecision(5) << this->m_particle.z();
+      std::ostringstream z; z << std::setprecision(5) << this->m_z;
       for(unsigned i = 0; i < 8 - z.str().size(); i++)
 	pdb_line << " ";
       pdb_line << z.str();
 
-      std::ostringstream occ; occ << std::setprecision(3) << this->m_particle.occupancy();
+      std::ostringstream occ; occ << std::setprecision(3) << this->m_occupancy;
       for(unsigned i = 0; i < 6 - occ.str().size(); i++)
 	pdb_line << " ";
       pdb_line << occ.str();
 
-      std::ostringstream temp; temp << std::setprecision(4) << this->m_particle.temperature_factor();
+      std::ostringstream temp; temp << std::setprecision(4) << this->m_temperature_factor;
       for(unsigned i = 0; i < 6 - temp.str().size(); i++)
 	pdb_line << " ";
       pdb_line << temp.str();
 
       pdb_line << "          ";
 
-      if(this->m_particle.element().size() == 1)
-	pdb_line << " " << this->m_particle.element();
-      else if(this->m_particle.element().size() == 2)
-	pdb_line << this->m_particle.element();
+      if(this->m_element.size() == 1)
+	pdb_line << " " << this->m_element;
+      else if(this->m_element.size() == 2)
+	pdb_line << this->m_element;
       else
 	assert(false);
 
-      //pdb_line << this->m_particle.charge();
+      // pdb_line << this->m_charge;
       pdb_line << "  ";
 
       assert(pdb_line.str().size() == 80);
@@ -233,12 +452,22 @@ public:
 
     friend inline bool operator<(const Particle_base& a, const Particle_base& b)
     {
-      return a.get_index() < b.get_index();
+      if(a.m_is_fake == b.m_is_fake && a.m_is_fake)
+	return a.m_index < b.m_index;
+      else if(a.m_is_fake == b.m_is_fake && !a.m_is_fake)
+	return a.m_atom_serial_number < b.m_atom_serial_number;
+      else
+	return b.m_is_fake;
     }
 
     friend inline bool operator==(const Particle_base& a, const Particle_base& b)
     {
-      return a.get_index() == b.get_index();
+      if(a.m_is_fake == b.m_is_fake && a.m_is_fake)
+	return a.m_index == b.m_index;
+      else if(a.m_is_fake == b.m_is_fake && !a.m_is_fake)
+	return a.m_atom_serial_number == b.m_atom_serial_number;
+      else
+	return false;
     }
 
   public:
@@ -246,46 +475,45 @@ public:
     friend class access;
       
     template<class Archive>
-    void save(Archive& ar, const unsigned version)const
+    void serialize(Archive& ar, const unsigned version)
     {
-      std::string atom_name = this->m_particle.atom_name();
-      ar & boost::serialization::make_nvp("atom_name", atom_name);
-      std::string element = this->m_particle.element();
-      ar & boost::serialization::make_nvp("element", element);
-      int atom_serial_number = this->m_particle.atom_serial_number();
-      ar & boost::serialization::make_nvp("atom_serial_number", atom_serial_number);
-      std::string residue_name = this->m_particle.residue_name();
-      ar & boost::serialization::make_nvp("residue_name", residue_name);
-      int residue_sequence_number = this->m_particle.residue_sequence_number();
-      ar & boost::serialization::make_nvp("residue_sequence_number", residue_sequence_number);
-      std::ostringstream chain_identifier_oss;
-      chain_identifier_oss << this->m_particle.chain_identifier();
-      std::string chain_identifier = chain_identifier_oss.str();
-      ar & boost::serialization::make_nvp("chain_identifier", chain_identifier);
-      int system_index = this->m_particle.system_index();
-      ar & boost::serialization::make_nvp("system_index", system_index);
+      if(!this->m_is_fake)
+	{
+	  ar & boost::serialization::make_nvp("is_atom", this->m_is_atom);
+	  ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
+	  ar & boost::serialization::make_nvp("alternate_location", this->m_alternate_location);
+	  ar & boost::serialization::make_nvp("atom_name", this->m_atom_name);
+	  ar & boost::serialization::make_nvp("residue_name", this->m_residue_name);
+	  ar & boost::serialization::make_nvp("chain_identifier", this->m_chain_identifier);
+	  ar & boost::serialization::make_nvp("residue_sequence_number", m_residue_sequence_number);
+	  ar & boost::serialization::make_nvp("insertion_code", this->m_insertion_code);
+	  double x = CGAL::to_double(this->m_x); 
+	  ar & boost::serialization::make_nvp("x", x);
+	  if(this->m_x == 0) this->m_x = x;
+	  double y = CGAL::to_double(this->m_y);
+	  ar & boost::serialization::make_nvp("y", y);
+	  if(this->m_y == 0) this->m_y = y;
+	  double z = CGAL::to_double(this->m_z);
+	  ar & boost::serialization::make_nvp("z", z);
+	  if(this->m_z == 0) this->m_z = z;
+	  double occupancy = CGAL::to_double(this->m_occupancy);
+	  ar & boost::serialization::make_nvp("occupancy", occupancy);
+	  if(this->m_occupancy == 0) this->m_occupancy = occupancy;
+	  double temperature_factor = CGAL::to_double(this->m_temperature_factor);
+	  ar & boost::serialization::make_nvp("temperature_factor", this->m_temperature_factor);
+	  if(this->m_temperature_factor == 0) this->m_temperature_factor = temperature_factor;
+	  ar & boost::serialization::make_nvp("element", this->m_element);
+	  ar & boost::serialization::make_nvp("charge", this->m_charge);
+	  ar & boost::serialization::make_nvp("system_index", this->m_system_index);
+	}
+      ar & boost::serialization::make_nvp("index", this->m_index);
+      if(this->m_index > Particle_base::s_count)
+	Particle_base::s_count = this->m_index;
+      if(!this->m_is_built)
+	this->m_is_built = true;
     }
-      
-    template<class Archive> 
-    void load(Archive& ar, const unsigned version)
-    {
-      assert(false);
-    }
-            
-    BOOST_SERIALIZATION_SPLIT_MEMBER();
 
   };//end struct Particle_base
-
-private:
-
-  static std::string s_atomic_group_radii_filename;
-
-public:
-
-  static inline void set_atomic_group_radii_filename(const std::string& filename)
-  {
-    Self::s_atomic_group_radii_filename = filename;
-  }
 
   //! \brief Functor returning a weighted point representing the atom.
   struct Get_weighted_point_from_particle
@@ -299,32 +527,19 @@ public:
 
     typedef CGAL::Weighted_point<Point_3, FT>  Weighted_point;
 
-  private:
-
-    typedef ESBTL::Generic_classifier
-    <ESBTL::Name_and_radius_of_atom<FT, Atom> >          Atom_classifier;
-
-    Atom_classifier*   m_atom_classifier;
-
   public:
 
-    inline Get_weighted_point_from_particle(void)
-      : m_atom_classifier(Self::s_atomic_group_radii_filename.compare("") == 0 ? 
-			  new Atom_classifier() :
-			  new Atom_classifier(Self::s_atomic_group_radii_filename))
+    template <class ParticleBase>
+    inline Weighted_point operator()(const ParticleBase& A, const FT& added_weight)const
     {	
+      FT w = A.radius() + added_weight;
+      w *= w;
+      return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
     }
-
-    inline ~Get_weighted_point_from_particle(void)
-    {	
-      delete this->m_atom_classifier;
-    }
-
-  public:
 
     inline Weighted_point operator()(const Atom& A, const FT& added_weight)const
     {	
-      FT w = this->m_atom_classifier->get_properties(A).radius + added_weight;
+      FT w = Self::s_atom_classifier.get_properties(A).radius + added_weight;
       w *= w;
       return Weighted_point(Point_3(A.x(), A.y(), A.z()), w);
     }
@@ -347,8 +562,12 @@ public:
 };//end struct T_Default_atom_traits
 
 template <class GeometricKernel, class SystemItems> 
-std::string
-T_Default_atom_traits<GeometricKernel, SystemItems>::s_atomic_group_radii_filename = "";
+int
+T_Default_atom_traits<GeometricKernel, SystemItems>::Particle_base::s_count = 0;
+
+template <class GeometricKernel, class SystemItems> 
+typename T_Default_atom_traits<GeometricKernel, SystemItems>::Atom_classifier
+T_Default_atom_traits<GeometricKernel, SystemItems>::s_atom_classifier;
 
 /**
    \addPackageComponent{ParticleTraits,
