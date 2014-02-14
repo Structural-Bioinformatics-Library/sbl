@@ -90,11 +90,11 @@ struct IGAg_label_traits
     template <class Particle>
     std::pair<bool, Label> operator()(const Particle& p)const
     {
-      if(p.residue().chain().model().system().index() == 1)
+      if(p.system_index() == 1)
 	return std::make_pair(true, L_LABEL);
-      else if(p.residue().chain().model().system().index() == 2)
+      else if(p.system_index() == 2)
 	return std::make_pair(true, H_LABEL);
-      else if(p.residue().chain().model().system().index() == 3)
+      else if(p.system_index() == 3)
 	return std::make_pair(true, AG_LABEL);
       else
 	return std::make_pair(false, IG_LABEL);

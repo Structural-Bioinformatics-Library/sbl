@@ -82,7 +82,7 @@ struct Water_label_traits
     template <class Particle>
     std::pair<bool, Label> operator()(const Particle& p)const
     {
-      if(p.residue().residue_name().compare("HOH") == 0 && p.residue().atoms_begin()->is_hetatm())
+      if(p.residue_name().compare("HOH") == 0 && p.is_hetatm())
 	return std::make_pair(true, W_LABEL);
       else
 	return std::make_pair(false, W_LABEL);
