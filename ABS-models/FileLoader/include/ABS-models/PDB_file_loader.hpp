@@ -538,10 +538,10 @@ statistics(std::ostream& out)
     }
 
   //stats on discarded atoms / hetatoms / hydrogens
-  std::cout << "Number of discarded atoms: " << this->m_atm_discarded << std::endl;
-  std::cout << "Number of discarded water: " << this->m_hoh_discarded << std::endl;
-  std::cout << "Number of discarded hydrogens: " << this->m_h_discarded << std::endl;
-  std::cout << "Number of other discarded hetatoms: " << this->m_htm_discarded << std::endl;
+  out << "Number of discarded atoms: " << this->m_atm_discarded << std::endl;
+  out << "Number of discarded water: " << this->m_hoh_discarded << std::endl;
+  out << "Number of discarded hydrogens: " << this->m_h_discarded << std::endl;
+  out << "Number of other discarded hetatoms: " << this->m_htm_discarded << std::endl;
 }
 
 #endif
