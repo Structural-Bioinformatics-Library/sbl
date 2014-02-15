@@ -173,9 +173,12 @@ in this part.
 
 This folder contains one directory per package in \ABSA, this directory consisting of 
 two sub-directories:
-
+\toblue{
 \li src: contains the C++ source files of the application with a
-CMakeLists.txt to compile them.
+CMakeLists.txt to compile them. By convention, the cpp files
+corresponding to the end-user appliactions start with lower case
+letter (as opposed to the package names). By default, the Intervor
+package contains intervor-ABW-atomic.cpp application.}
 
 \li plugins: contains one directory per target software (in particular
 VMD and PyMol).
