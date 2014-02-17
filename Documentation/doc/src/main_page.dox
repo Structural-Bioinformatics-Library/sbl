@@ -33,18 +33,18 @@ at the \ref citelist "Bibliography" page.
 
 \section home-getting-started Getting Started
 
-\subsection home-getting-started-third-party Third Party Libraries
+\subsection sec-third-party-libraries Third Party Libraries
 
 A number of libraries are shipped with the ABS software suite.
 
-\subsubsection home-getting-started-prerequisites-ESBTL ESBTL
+\subsubsection sec-prerequisites-ESBTL ESBTL
 
  ESBTL for Easy Structural Biology Template Library is used to
  represent molecular complexes. The reader is referred to the
  <a href="http://esbtl.sourceforge.net">ESBTL home page</a> for more
  details. 
 
-\subsubsection home-getting-started-prerequisites-PALSE PALSE
+\subsubsection sec-prerequisites-PALSE PALSE
 
 Consider a end-user application, typically a command line executable,
 from which one can generate data. Exploiting these results require
@@ -55,7 +55,7 @@ PALSE is a python library providing a solution to these last two
 steps, leveraging the hierarchical structure of XML documents.
 
 
-\subsection home-getting-started-prerequisites Prerequisites
+\subsection sec-general-prerequisites General Prerequisites
 
 A number of generic packages rely on external dependencies, which have
 to be installed to use these packages. For a specific package, the
@@ -63,7 +63,7 @@ dependencies are listed at the end of the implementation section of
 the User Manual. For the sake of a synthetic view, all such
 dependencices are summarized thereafter.
 
-\subsubsection home-getting-started-prerequisites-Boost Boost
+\subsubsection sec-prerequisites-Boost Boost
 
 
 \tored{boost=cpp only? also: BOOST_ROOT or boost_dir???}
@@ -94,7 +94,7 @@ environment variable needs to point to the root directory of Boost.
 \todo add some info on how to link in cmake for the libraries
 
 
-\subsubsection home-getting-started-prerequisites-CGAL CGAL
+\subsubsection sec-prerequisites-CGAL CGAL
 
 The Computational Geometry Algorithms Library (CGAL), see <a
 href="http://www.cgal.org">CGAL home page</a>, provides various
@@ -106,7 +106,7 @@ must point to the root directory of CGAL.
 
 \tored{above: GT, CSB used, but not mentioned before}
 
-\subsection home-getting-started-installation Installation
+\subsection sec-installation Installation
 
 The ABS software suite being a generic library, 
 all its sources files are headers, except the examples, the tests and the
@@ -137,7 +137,7 @@ that all the generic packages execute satisfactorily on one's computer.
 \li applications: contains all the end-user applications of the library.
 
 
-\subsubsection home-getting-started-installation-unix Unix systems
+\subsubsection sec-installation-unix Unix systems
 
 To  install the library on Unix and Windows systems, assume that
 the  working directory is \<distribution_dir\>.
@@ -209,7 +209,7 @@ WITH_STATIC_APPLICATIONS to True:
 \endverbatim
 
 
-\subsubsection home-getting-started-installation-windows Windows systems
+\subsubsection sec-installation-windows Windows systems
 
 For the external dependencies, we refer to their own documentation:
 
@@ -221,7 +221,7 @@ An installer is provided for compiling and installing the ABS Software
 Suite on Windows...
 \todo explain how for Windows
 
-\subsection home-getting-started-how-to-use Using the Library
+\subsection sec-using-the-lib Using the Library
 
 Assuming a complete installation as just explained, we now explain how
 to exploit the three software categories provided within the library.
@@ -263,13 +263,13 @@ models matching a given C++ concept),  or undertaking similar tasks.
 
 \li Reference manual: 
 
-\subsubsection home-getting-started-how-to-use-applications ABS-applications
+\subsubsection sec-using-the-applications ABS-applications
 
 Each application is described in its user manual.  Furthermore, the
 command "--help" will lists the mandatory or optional options of the
 command-line application.
 
-\subsubsection home-getting-started-how-to-use-core ABS-core
+\subsubsection sec-using-the-core ABS-core
 
 The  ABS-core category being  header-only, the classes provided 
 are accessible upon including the corresponding header files.
@@ -281,7 +281,7 @@ referred to the CMakeLists.txt provided in the example directory of
 the package, as this file illustrates the linking commands used
 (target_link_libraries).
 
-\subsubsection home-getting-started-how-to-use-models ABS-models
+\subsubsection sec-using-the-models ABS-models
 
 As discussed above, ABS-models provides C++ models compliant with C++
 concepts.  These models, which carry some specific biological
@@ -294,7 +294,9 @@ models, matching specific needs --- e.g. a new coarse-grain model.  To
 test such a model, it is sufficient to plug it in a class using
 another model of the same concept.  Such examples are typically found
 in the examples directory.
- 
+
+
+
 \section home-terminology Terminology
 
 We now introduce the general terminology used throughout the library.
@@ -373,7 +375,7 @@ radius of a water molecule (circa \eql{1.4\AA}).  Doing so results in
 a <em> space filling diagram</em>, where atoms nearby in 3D space,
 yet, not covalently linked, intersect.
 
-\fc{below: ref the package on the boundary of the union?}
+\tored{fc; below: ref the package on the boundary of the union?}
 
 The <em> Solvent Accessible Surface (SAS) </em> of a SAM is the
 boundary of the balls defining the SAM. The SAS consists of spherical
@@ -483,18 +485,45 @@ The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further d
 \subsection def-loading-PDB-files Loading PDB Files
 
 \tored{fc: possibly move this into the PDB loader appli??? on the other hand, this is critical
-and also has its place here}
+and also has its place here. also mention loading/no loading for H and W atoms/ molecules}
 
 \li The classification of atoms used is such that hydrogen atoms are discarded, see
 \refdef{def-atomic-group-radii, atomic group radii} above.
 
 \li For PDB models, all occupancy factors to be equal to 1. If not and for
-a more ellaborate processing, the user should retrieve the binary
+a more elaborate processing, the user should retrieve the binary
 executable, learn about the strategies offered in case of factors < 1,
 and proceed accordingly.
 
 \li In case of alternates, the first occurrence is the one selected.
 
 \todo  proposition for epick and epeck
+
+
+
+\section sec-third-party-applications Third Party Applications
+
+\subsection sec-VMD Visual Molecular Dynamics (VMD)
+
+<b> Visual Molecular Dynamics (VMD)</b> The program <a
+HREF="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
+visualize various output results, be they collections of atoms
+extracted from PDB files, or geometric constructions related to the
+particular problem being solved (molecular interfaces, binding
+patches, coarse-grain approximations, etc). Note that the latter
+objects are represented by simple primitives (balls, line segments,
+polygons, etc) provided by VMD.
+
+\tored{fastload: comment}
+
+\subsection sec-graphviz Graphviz
+
+\toref{fc: is dot the file format?}
+
+<a HREF="http://www.graphviz.org/"> Graphviz</a> is a graph
+visualization software especially useful to plot <a
+HREF="http://www.graphviz.org/Gallery.php">various types of diagrams
+</a>. Input files follow the <em>dot</em> file format.
+
 
 */
