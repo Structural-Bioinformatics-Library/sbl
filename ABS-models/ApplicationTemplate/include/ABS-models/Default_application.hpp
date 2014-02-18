@@ -332,11 +332,12 @@ void Default_application::add_default_output_prefix(void)
 {
   std::time_t timer;
   time(&timer);
-  std::tm* date = localtime(&timer);
-  std::ostringstream date_oss;
-  date_oss << "_date_" << date->tm_mday << "_" << date->tm_mon << "_" << (date->tm_year-100);
+  //remove the date from the output prefix
+  // std::tm* date = localtime(&timer);
+  // std::ostringstream date_oss;
+  // date_oss << "_date_" << date->tm_mday << "_" << date->tm_mon << "_" << (date->tm_year-100);
     
-  this->m_output_prefix += date_oss.str();
+  // this->m_output_prefix += date_oss.str();
   if(this->is_log())
     this->m_output_prefix += "_l";
   if(this->verbose() > 0)
