@@ -338,19 +338,19 @@ get_output_prefix(void)const
   int j = this->m_file_name.find_last_of('.');
   if(j == std::string::npos)  j = this->m_file_name.size();
   std::string sub_file_name = this->m_file_name.substr(i, j - i);
-  prefix_oss << "_f_" << sub_file_name;
+  prefix_oss << "_f_" << sub_file_name << "_";
   if(this->m_load_water)
-    prefix_oss << "_w";
+    prefix_oss << "_w_";
   if(this->m_load_extra)
-    prefix_oss << "_X";
+    prefix_oss << "_X_";
   if(this->m_load_hydrogens)
-    prefix_oss << "_hydrogens";
+    prefix_oss << "_hydrogens_";
   if(this->m_alternate_selected != ' ')
-    prefix_oss << "_a_" << this->m_alternate_selected;
+    prefix_oss << "_a_" << this->m_alternate_selected << "_";
   if(this->m_occupancy_mode > 1)
-    prefix_oss << "_p_" << this->m_occupancy_mode;
+    prefix_oss << "_p_" << this->m_occupancy_mode << "_";
   if(this->m_water_B_factor_limit != 80)
-    prefix_oss << "_B_" << this->m_water_B_factor_limit;
+    prefix_oss << "_B_" << this->m_water_B_factor_limit << "_";
 
   if(this->m_atomic_group_radii_filename.compare("") != 0)
     {
@@ -360,7 +360,7 @@ get_output_prefix(void)const
       int j = this->m_atomic_group_radii_filename.find_last_of('.');
       if(j == std::string::npos)  j = this->m_atomic_group_radii_filename.size();
       std::string sub_file_name = this->m_atomic_group_radii_filename.substr(i, j - i);
-      prefix_oss << "_atomic_group_radii_" << sub_file_name;
+      prefix_oss << "_atomic_group_radii_" << sub_file_name << "_";
     }
 
   return prefix_oss.str();
