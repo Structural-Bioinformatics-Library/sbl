@@ -161,6 +161,8 @@ public:
     
 public:
 
+  inline const std::string& get_input_file_name(void)const;
+
   inline const std::vector<ESBTLMolecularSystem>& get_data(void)const;
 
   inline std::vector<ESBTLMolecularSystem>& get_data(void);
@@ -282,6 +284,14 @@ T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 get_atomic_group_radii_filename(void)const
 {
   return this->m_atomic_group_radii_filename;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+const std::string&
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_input_file_name(void)const
+{
+  return this->m_file_name;
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
