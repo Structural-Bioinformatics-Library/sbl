@@ -1894,14 +1894,16 @@ ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 
 # intervor
 ########################################
-ALIASES                += intervor="\b Intervor"
-ALIASES                += intervorabwatomic="intervor-ABW-atomic.exe"
-ALIASES                += intervorigagatomic="intervor-IGAgW-atomic.exe"
-ALIASES                += intervorbif="intervor-BIF.exe"
+ALIASES                += intervorA="\b Intervor"
+ALIASES                += intervorEabwatomic="intervor-ABW-atomic.exe"
+ALIASES                += intervorEigawgatomic="intervor-IGAgW-atomic.exe"
+ALIASES                += intervorEbif="intervor-BIF.exe"
 
-ALIASES                += vorlume="\b Vorlume"
+ALIASES                += vorlumeA="\b Vorlume"
+ALIASES                += vorlumeE="vorlume.exe"
 
-ALIASES                += vorpatch="\b Vorpatch"
+ALIASES                += vorpatchA="\b Vorpatch"
+ALIASES                += vorpatchE="vorpatch.exe"
 
 ALIASES                += compatch="\b Compatch"
 

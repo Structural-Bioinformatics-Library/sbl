@@ -63,8 +63,15 @@ dependencies are listed at the end of the implementation section of
 the User Manual. For the sake of a synthetic view, all such
 dependencices are summarized thereafter.
 
-\subsubsection sec-prerequisites-Boost Boost
+\subsubsection sec-prerequisites-MPFI MPFI
 
+The library
+HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html"> MPFI
+library</a> is a multiple precision interval arithmetic library, used
+in particular to compute certified approximation of cosine functions,
+while computing molecular surface and volumes.
+
+\subsubsection sec-prerequisites-Boost Boost
 
 \tored{boost=cpp only? also: BOOST_ROOT or boost_dir???}
 
@@ -535,8 +542,8 @@ This multiplicity of choices imposes a specific processing to
 visualize an atom in its expanded solvent accessible
 representation. Consider for example \eql{C_{\alpha}} carbons to be
 visualized, upon being viewed identified by an application such as
-\intervor or \vorpatch. The visualization instructions dumped by the
-application (\intervor or \vorpatch) into the VMD file to be loaded by
+\intervorA or \vorpatchA. The visualization instructions dumped by the
+application (\intervorA or \vorpatchA) into the VMD file to be loaded by
 <em> Load state</em>, are as follows:
 
 \verbatim
