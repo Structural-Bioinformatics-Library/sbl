@@ -514,14 +514,46 @@ patches, coarse-grain approximations, etc). The vizualisation state
 format of VMD is used for storing the output. Note that two categories
 of objects are printed in a VMD output file:
 
-\li objects containing atoms directly loaded from a PDB file, 
+\li objects containing atoms directly loaded from a PDB file. These objects are amenable
+to the usual coloring and selection mechanisms provided by VMD.
 
 \li objects containing simple primitives (balls, line segments,
 polygons, etc) provided by VMD.
 
-While the first category of objects may be manipulated as any molecule
-downloaded from a PDB file, the objects of the second category can
-only be visualized in their state.
+Note that in representing atoms with balls, several sets of radii may
+be used:
+
+\li van der Waals radii provided by VMD (based on the element type);
+
+\li group radii,   as defined in section  \ref def-atomic-group-radii;
+
+\li expanded group radii used to represent solvent accessible models, 
+as defined in section \ref def-SAS-model.
+
+
+This multiplicity of choices imposes a specific processing to
+visualize an atom in its expanded solvent accessible
+representation. Consider for example \eql{C_{\alpha}} carbons to be
+visualized, upon being viewed identified by an application such as
+\intervor or \vorpatch. The visualization instructions dumped by the
+application (\intervor or \vorpatch) into the VMD file to be loaded by
+<em> Load state</em>, are as follows:
+
+\verbatim
+set sel [atomselect top "name CA"]
+$sel set radius 3.1
+\endverbatim
+
+The first line creates a selection with the proper atoms. The second
+one sets the proper radius, by adding the radius of a water probe to
+the group radius of a \eql{C_{\alpha}} atom. Note that this latter
+radius comes from the application itself (to be precise, from the PDB
+loader via the ESBTL library), rather than from VMD.
+
+
+\tored{fast load: status?}
+
+
 
 \subsection sec-graphviz Graphviz
 
