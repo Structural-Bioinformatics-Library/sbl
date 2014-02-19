@@ -1895,11 +1895,18 @@ ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 # intervor
 ########################################
 ALIASES                += intervor="\b Intervor"
-ALIASES                += intervorbif="\b Intervor-BIF"
+ALIASES                += intervorabwatomic="intervor-ABW-atomic.exe"
+ALIASES                += intervorigagatomic="intervor-IGAgW-atomic.exe"
+ALIASES                += intervorbif="intervor-BIF.exe"
+
 ALIASES                += vorlume="\b Vorlume"
+
 ALIASES                += vorpatch="\b Vorpatch"
+
 ALIASES                += compatch="\b Compatch"
+
 ALIASES                += ballcovor="\b Ballcovor"
+
 ALIASES                += palse="\b PALSE"
 
 # ballcovor
