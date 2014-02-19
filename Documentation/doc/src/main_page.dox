@@ -510,11 +510,18 @@ HREF="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
 visualize various output results, be they collections of atoms
 extracted from PDB files, or geometric constructions related to the
 particular problem being solved (molecular interfaces, binding
-patches, coarse-grain approximations, etc). Note that the latter
-objects are represented by simple primitives (balls, line segments,
+patches, coarse-grain approximations, etc). The vizualisation state
+format of VMD is used for storing the output. Note that two categories
+of objects are printed in a VMD output file:
+
+\li objects containing atoms directly loaded from a PDB file, 
+
+\li objects containing simple primitives (balls, line segments,
 polygons, etc) provided by VMD.
 
-\tored{fastload: comment}
+While the first category of objects may be manipulated as any molecule
+downloaded from a PDB file, the objects of the second category can
+only be visualized in their state.
 
 \subsection sec-graphviz Graphviz
 
