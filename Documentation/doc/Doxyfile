@@ -1896,7 +1896,7 @@ ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 ########################################
 ALIASES                += intervorA="\b Intervor"
 ALIASES                += intervorEabwatomic="intervor-ABW-atomic.exe"
-ALIASES                += intervorEigawgatomic="intervor-IGAgW-atomic.exe"
+ALIASES                += intervorEigagwatomic="intervor-IGAgW-atomic.exe"
 ALIASES                += intervorEbif="intervor-BIF.exe"
 
 ALIASES                += vorlumeA="\b Vorlume"
@@ -1907,7 +1907,7 @@ ALIASES                += vorpatchE="vorpatch.exe"
 
 ALIASES                += compatch="\b Compatch"
 
-ALIASES                += ballcovor="\b Ballcovor"
+
 
 ALIASES                += palse="\b PALSE"
 
@@ -1919,8 +1919,9 @@ ALIASES                += palse="\b PALSE"
 # ALIASES                += dtbs="DTB^{*}"
 # ALIASES                += dtv="DTV"
 
-ALIASES                += ballcovor="\b Ballcovor"
-ALIASES                += ballcovorM="\b Ballcovor-M"
-ALIASES                += ballcovorU="\b Ballcovor-U"
-ALIASES                += ballcovorA="\b Ballcovor-A"
-ALIASES                += ballcovorC="\b Ballcovor-C"
+ALIASES                += ballcovorA="\b Ballcovor"
+ALIASES                += ballcovorE="ballcovor.exe"
+ALIASES                += ballcovorEM="ballcovor-M.exe"
+ALIASES                += ballcovorEU="ballcovor-U.exe"
+ALIASES                += ballcovorEA="ballcovor-A.exe"
+ALIASES                += ballcovorEC="ballcovor-C.exe"
