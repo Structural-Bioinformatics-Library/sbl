@@ -169,6 +169,10 @@ public:
 
   inline unsigned get_model_number(void)const;
 
+  inline bool is_loaded_water(void)const;
+
+  inline bool is_loaded_hydrogen(void)const;
+
   inline double get_radius_of_water_probe(void)const;
 
   inline const std::string& get_atomic_group_radii_filename(void)const;
@@ -268,6 +272,22 @@ T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 get_model_number(void)const
 {
   return this->m_model_number;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+bool
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+is_loaded_water(void)const
+{
+  return this->m_load_water;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+bool
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+is_loaded_hydrogen(void)const
+{
+  return this->m_load_hydrogens;
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
