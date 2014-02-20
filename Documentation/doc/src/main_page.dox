@@ -542,8 +542,8 @@ This multiplicity of choices imposes a specific processing to
 visualize an atom in its expanded solvent accessible
 representation. Consider for example \eql{C_{\alpha}} carbons to be
 visualized, upon being viewed identified by an application such as
-\intervorA or \vorpatchA. The visualization instructions dumped by the
-application (\intervorA or \vorpatchA) into the VMD file to be loaded by
+\intervorP or \vorpatchP. The visualization instructions dumped by the
+application (\intervorP or \vorpatchP) into the VMD file to be loaded by
 <em> Load state</em>, are as follows:
 
 \verbatim
