@@ -1900,7 +1900,8 @@ ALIASES                += intervorEigagwatomic="intervor-IGAgW-atomic.exe"
 ALIASES                += intervorEbif="intervor-BIF.exe"
 
 ALIASES                += vorlumeP="\refPackage{Vorlume}"
-ALIASES                += vorlumeE="vorlume.exe"
+ALIASES                += vorlumeEP="vorlume-txt-fastest.exe"
+ALIASES                += vorlumeET="vorlume-pdb-fastest.exe"
 
 ALIASES                += vorpatchP="\refPackage{Vorpatch}"
 ALIASES                += vorpatchE="vorpatch.exe"
