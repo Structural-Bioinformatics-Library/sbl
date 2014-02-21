@@ -289,7 +289,8 @@ class ABS_package_creator:
 
         f.write("/**\n")
         f.write("\\startPackageUserManual{%s}\n\n" % self.package_name)
-        f.write("\\addAuthors{%s}\n\n" % self.authors)
+        if typeP in "Applications":
+            f.write("\\addAuthors{%s}\n\n" % self.authors)
         f.write("\\addLogoLegend{%s}\n\n" % self.package_name)
         f.write("\\tableofcontents\n\n")
         f.write("Here, you should provide the User Manual of your package.\n\n")
