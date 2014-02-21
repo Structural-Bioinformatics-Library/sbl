@@ -45,6 +45,14 @@ another package, it is <em> self-contained </em>, i.e there is no need
 to include supplemental header files of another package to use this
 package.
 
+The following comments are in order about the packages found in the various sections of the libraries:
+
+\li Packages from Applications (Intervor, Vorlume, etc): such packages
+are generic C++ classes. That is, they provide algorithms and methods
+which can be used in a number of settings, by providing the
+appropriate template parameters. 
+
+
 \subsection subsec-definitions-component Components
 
 A \em component is a minimal self-contained definition of a part of
@@ -387,6 +395,24 @@ abstract.
 Note that the Reference Manual is generated from the source code (one
 should use the macro \\addPackageComponent{NameOfPackage} before each
 documented item). 
+
+
+For application packages, the documentation contains the following
+(mandatory) sections:
+
+\li Goals: specification of the goals, in simple terms.
+
+\li Using the Package: presentation of the mandatory 
+pre-requisites, from which the inputs and outputs are specified.
+
+\li Algorithms and Methods: presentation of the algorithms used to
+implement the application.
+
+\li Programmer's Workflow: presentation of the C++ classes of the
+library used to implement the algorithms described in the previous
+section.
+
+\li External dependencies: list of dependencies, if any.
 
 \subsection subsec-package-include Folder include
 
