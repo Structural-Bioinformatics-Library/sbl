@@ -86,7 +86,6 @@ h2 {
 }
 
 h3 {
-        counter-increment: sub-sub-section;
 	font-size: 100%;
 }
 
@@ -99,6 +98,7 @@ h2 a.anchor:before  {
 }
 
 h3 a.anchor:before  { 
+        counter-increment: sub-sub-section;
         content: counter(section) "." counter(sub-section) "." counter(sub-sub-section) "."; 
 }
 
@@ -1121,7 +1121,6 @@ dl.section dd {
 
 .caption
 {
-	font-weight: bold;
 }
 
 div.zoom

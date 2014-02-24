@@ -189,7 +189,7 @@ get_output_prefix(void)const
   int j = this->m_file_name.find_last_of('.');
   if(j == std::string::npos)  j = this->m_file_name.size();
   std::string sub_file_name = this->m_file_name.substr(i, j - i);
-  prefix_oss << "_f_" << sub_file_name;
+  prefix_oss << "_f_" << sub_file_name << "_";
 
   return prefix_oss.str();
 }

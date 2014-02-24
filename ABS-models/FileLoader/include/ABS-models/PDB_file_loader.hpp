@@ -36,6 +36,11 @@
 #include <ESBTL/default.h>
 #endif
 
+#ifndef _ESBTL_LINE_READER_WITH_INFO_H_
+#define _ESBTL_LINE_READER_WITH_INFO_H_
+#include <ESBTL/line_reader_with_info.h>
+#endif
+
 //List of classes
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 class T_PDB_file_loader;
@@ -49,19 +54,19 @@ class T_PDB_file_loader;
 
      \details The different options are:
 
-     \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded, see
-     \refdef{atomic-group-radii, atomic group radii}.
+     \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded\, see
+     \refdef{def-atomic-group-radii\, atomic group radii}.
 
      \li Possibility to select atoms following their occupancy
-         factor. By default, the atoms are loaded regardless their
+         factor. By default\, the atoms are loaded regardless their
          occupancy factor.
 
-     \li In case of alternates, the first occurrence is the one selected. 
+     \li In case of alternates\, the first occurrence is the one selected. 
 
-     \li if several models of the structure coexist, which one do we consider.
+     \li if several models of the structure coexist\, which one do we consider.
 
-     \li the radii of particles (e.g: the radii of atoms, the radius
-     of the water probe, if any) 
+     \li the radii of particles (e.g: the radii of atoms\, the radius
+     of the water probe\, if any) 
 
      }
   */
@@ -76,8 +81,8 @@ class T_PDB_file_loader
 public:
   
   typedef T_PDB_file_loader<ESBTLMolecularSystem, 
-				   PDBLineSelector,
-				   PDBLineFormat>                    Self;
+			    PDBLineSelector,
+			    PDBLineFormat>                           Self;
   
   typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;
   
@@ -128,9 +133,19 @@ private:
 
   unsigned                                    m_model_number;
 
+  std::string                                 m_atomic_group_radii_filename;
+
   //output
 
   std::vector<ESBTLMolecularSystem>           m_systems;
+
+  int                                         m_atm_discarded;
+
+  int                                         m_htm_discarded;
+
+  int                                         m_hoh_discarded;
+
+  int                                         m_h_discarded;
 
   //! @}
   //! \name Constructors
@@ -146,13 +161,21 @@ public:
     
 public:
 
+  inline const std::string& get_input_file_name(void)const;
+
   inline const std::vector<ESBTLMolecularSystem>& get_data(void)const;
 
   inline std::vector<ESBTLMolecularSystem>& get_data(void);
 
   inline unsigned get_model_number(void)const;
 
+  inline bool is_loaded_water(void)const;
+
+  inline bool is_loaded_hydrogen(void)const;
+
   inline double get_radius_of_water_probe(void)const;
+
+  inline const std::string& get_atomic_group_radii_filename(void)const;
 
   inline const boost::program_options::options_description& get_options_description(void)const;
 
@@ -236,6 +259,10 @@ T_PDB_file_loader(void)
       ("model-number,m", 
        boost::program_options::value<unsigned>(&this->m_model_number)->default_value(1), 
        "Number of the model to consider in the PDB");
+
+      ("atomic-group-radii", 
+       boost::program_options::value<std::string>(&this->m_atomic_group_radii_filename)->default_value(""), 
+       "Filename defining the atomic group radii to use");
   
 }
 
@@ -248,11 +275,43 @@ get_model_number(void)const
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+bool
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+is_loaded_water(void)const
+{
+  return this->m_load_water;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+bool
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+is_loaded_hydrogen(void)const
+{
+  return this->m_load_hydrogens;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 double
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 get_radius_of_water_probe(void)const
 {
   return this->m_radius_water;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+const std::string&
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_atomic_group_radii_filename(void)const
+{
+  return this->m_atomic_group_radii_filename;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+const std::string&
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_input_file_name(void)const
+{
+  return this->m_file_name;
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -299,19 +358,30 @@ get_output_prefix(void)const
   int j = this->m_file_name.find_last_of('.');
   if(j == std::string::npos)  j = this->m_file_name.size();
   std::string sub_file_name = this->m_file_name.substr(i, j - i);
-  prefix_oss << "_f_" << sub_file_name;
+  prefix_oss << "_f_" << sub_file_name << "_";
   if(this->m_load_water)
-    prefix_oss << "_w";
+    prefix_oss << "_w_";
   if(this->m_load_extra)
-    prefix_oss << "_X";
+    prefix_oss << "_X_";
   if(this->m_load_hydrogens)
-    prefix_oss << "_hydrogens";
+    prefix_oss << "_hydrogens_";
   if(this->m_alternate_selected != ' ')
-    prefix_oss << "_a_" << this->m_alternate_selected;
+    prefix_oss << "_a_" << this->m_alternate_selected << "_";
   if(this->m_occupancy_mode > 1)
-    prefix_oss << "_p_" << this->m_occupancy_mode;
+    prefix_oss << "_p_" << this->m_occupancy_mode << "_";
   if(this->m_water_B_factor_limit != 80)
-    prefix_oss << "_B_" << this->m_water_B_factor_limit;
+    prefix_oss << "_B_" << this->m_water_B_factor_limit << "_";
+
+  if(this->m_atomic_group_radii_filename.compare("") != 0)
+    {
+      int i = this->m_atomic_group_radii_filename.find_last_of('/');
+      if(i == std::string::npos) i = 0;
+      else i+=1;
+      int j = this->m_atomic_group_radii_filename.find_last_of('.');
+      if(j == std::string::npos)  j = this->m_atomic_group_radii_filename.size();
+      std::string sub_file_name = this->m_atomic_group_radii_filename.substr(i, j - i);
+      prefix_oss << "_atomic_group_radii_" << sub_file_name << "_";
+    }
 
   return prefix_oss.str();
 }
@@ -355,6 +425,18 @@ is_valid_options(std::string& message)const
       return false;
     }
 
+  if(this->m_atomic_group_radii_filename.compare("") != 0)
+    {
+      std::ifstream in(this->m_atomic_group_radii_filename.c_str());
+      if(!in.is_open())
+	{
+	  oss << "Cannot open " << this->m_atomic_group_radii_filename << " .";
+	  message = oss.str();
+	  return false;
+	}
+      in.close();
+    }
+  
   return true;
 }
 
@@ -366,38 +448,50 @@ build(void)
   this->m_systems.clear();
   ESBTL::PDB_line_selector_two_systems selector;
   All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
+  ESBTL::Line_reader_with_info<ESBTL::PDB::Line_format<>, ESBTL::PDB_line_selector_two_systems,All_atom_system_builder> reader(selector,system_builder);
   bool reading_ok;
   switch((Occ_pol)this->m_occupancy_mode)
     {
     case OP_FORBIDDEN: 
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   No_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      No_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_ALL:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Accept_all_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Accept_all_occupancy_policy(),
+						      this->m_alternate_selected);
       break;      
     case OP_NONE:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Accept_none_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Accept_none_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_MAX:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Max_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Max_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_MIN:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Min_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Min_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     }
 
+  this->m_atm_discarded = reader.atm_discarded;
+  this->m_htm_discarded = reader.htm_discarded;
+  this->m_h_discarded = reader.h_discarded;
+  this->m_hoh_discarded = reader.hoh_discarded;
+
   if(!this->m_load_water)
-    this->m_systems.pop_back();
+    {
+      this->m_hoh_discarded = 0;
+      for(typename ESBTLMolecularSystem::Models_iterator 
+	    it = this->m_systems.back().models_begin(); it != this->m_systems.back().models_end(); it++)
+	this->m_hoh_discarded += it->number_of_atoms();
+      this->m_systems.pop_back();
+    }
 
   return reading_ok;
 }
@@ -413,35 +507,42 @@ build(InputIterator begin, InputIterator end)
 			   this->m_load_water, this->m_load_extra, 
 			   this->m_water_B_factor_limit, this->m_load_hydrogens);
   All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
+  ESBTL::Line_reader_with_info<ESBTL::PDB::Line_format<>,PDBLineSelector,All_atom_system_builder> reader(selector,system_builder);
   bool reading_ok;
   switch((Occ_pol)this->m_occupancy_mode)
     {
     case OP_FORBIDDEN: 
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   No_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      No_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_ALL:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Accept_all_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Accept_all_occupancy_policy(),
+						      this->m_alternate_selected);
       break;      
     case OP_NONE:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Accept_none_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Accept_none_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_MAX:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Max_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Max_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     case OP_MIN:
-      reading_ok =  ESBTL::read_a_pdb_file(this->m_file_name, selector, system_builder, 
-					   Min_occupancy_policy(),
-					   this->m_alternate_selected);
+      reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+						      Min_occupancy_policy(),
+						      this->m_alternate_selected);
       break;
     }
+
+
+  this->m_atm_discarded = reader.atm_discarded;
+  this->m_htm_discarded = reader.htm_discarded;
+  this->m_h_discarded = reader.h_discarded;
+  this->m_hoh_discarded = reader.hoh_discarded;
 
   return reading_ok;
 }
@@ -465,6 +566,12 @@ statistics(std::ostream& out)
 	     this->get_data()[i].get_or_create_model(j).atoms_end());
       out << std::endl;
     }
+
+  //stats on discarded atoms / hetatoms / hydrogens
+  out << "Number of discarded atoms: " << this->m_atm_discarded << std::endl;
+  out << "Number of discarded water: " << this->m_hoh_discarded << std::endl;
+  out << "Number of discarded hydrogens: " << this->m_h_discarded << std::endl;
+  out << "Number of other discarded hetatoms: " << this->m_htm_discarded << std::endl;
 }
 
 #endif

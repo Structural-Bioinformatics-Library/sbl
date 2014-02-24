@@ -77,7 +77,7 @@ struct No_label_traits
     template <class Particle>
     std::pair<bool, Label> operator()(const Particle& p)const
     {
-      return std::make_pair(false, 0);
+      return std::make_pair(false, Label());
     }
   };
 

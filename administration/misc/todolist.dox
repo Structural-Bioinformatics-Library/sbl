@@ -1,27 +1,22 @@
 /**
 
-\section Rques Noel
+\section Tools for: distribution and bug tracking
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- I tried to adjust the  size of figs with  the macros  defFigWithSize, but it fact,
-this is not possible: http://www.stack.nl/~dimitri/doxygen/manual/commands.html
+https://www.phpbb.com/
 
-since we have a macro html-fig under emacs, I propose to plug directly html and latex code
-into the manuals: equally easier, and more flexible
+http://www.bugzilla.org/
 
-\htmlonly
-<p><a class="anchor" id="1fin-montage-v2"></a></p>
-<center>
-<table border>
-<th Align=center>
-<IMG ALIGN="MIDDLE" src="1fin-montage-v2.jpg"  WIDTH="500"/>
-<caption>
-Illustration of the inner / outer / interpolated geometric approximations on a protein complex consisting of 9060 atoms (PDB id: 1fin)
-</caption>
-</th>
-</table>
-</center>
-\endhtmlonly
+
+\section Rques vacances de Noel
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- refdef does not work across packages?
+
+-- pb with newlines in Definition
+-- pb with line break in refdef with 2 args
+
+
 
 \section Todo Frederic
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -46,6 +41,8 @@ Illustration of the inner / outer / interpolated geometric approximations on a p
 
 \section Todo Tom
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- integrate internal coordinates: http://wordom.sourceforge.net/features.htm
 
 -- do the user and programmaticaly workflows for vorlume, ballcovor (and intervor)
 
@@ -318,3 +315,7 @@ object to an iterator, exactly like boost::transform_iterator
 -- serialization: change names, since serial. refers to output
    only. also indicate what is being serialized (eg triangles, or
    tets). change the classes to methods???
+
+LATER
+
+-- find a way for the user to specify the atomic radii (group radii imposed for now)
