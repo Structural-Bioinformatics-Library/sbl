@@ -26,11 +26,6 @@
 #include <boost/serialization/nvp.hpp>
 #endif
 
-#ifndef _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
-#define _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
-#include <boost/serialization/split_member.hpp>
-#endif
-
 //! \cond
 using namespace boost::serialization;
 //! \endcond 
@@ -147,41 +142,53 @@ public:
 
   public:
 
-    void set_particle(void)
+    void set_system_label(Partner_label label)
     {
-      ParticleTraitsBase::Particle_base::set_particle();
+      this->m_is_partner = true;
+      this->m_is_mediator = false;
+      this->m_label.partner = label;
+    }
+
+    void set_system_label(Mediator_label label)
+    {
+      this->m_is_partner = false;
+      this->m_is_mediator = true;
+      this->m_label.mediator = label;
+    }
+
+    void set_system_label(Extra_label label)
+    {
+      this->m_is_partner = false;
+      this->m_is_mediator = false;
+      this->m_label.extra = label;
+    }
+
+    void build(void)
+    {
+      ParticleTraitsBase::Particle_base::build();
     }
 
     template<class ParticleDataStructure>
-    void set_particle(const ParticleDataStructure& pb)
+    void build(const ParticleDataStructure& pb)
     {
-      ParticleTraitsBase::Particle_base::set_particle(pb);
+      ParticleTraitsBase::Particle_base::build(pb);
 
-      std::pair<bool, Partner_label> p_pair = Primitive_partner_classifier()(pb);
+      std::pair<bool, Partner_label> p_pair = Primitive_partner_classifier()(*this);
       if(p_pair.first)
-	{
-	  this->m_is_partner = true;
-	  this->m_is_mediator = false;
-	  this->m_label.partner = p_pair.second;
-	}
+	this->set_system_label(p_pair.second);
       else
 	{
-	  std::pair<bool, Mediator_label> m_pair = Primitive_mediator_classifier()(pb);
+	  std::pair<bool, Mediator_label> m_pair = Primitive_mediator_classifier()(*this);
 	  if(m_pair.first)
-	    {
-	      this->m_is_mediator = true;
-	      this->m_is_partner = false;
-	      this->m_label.mediator = m_pair.second;
-	    }
+	    this->set_system_label(m_pair.second);
 	  else
 	    {
-	      std::pair<bool, Extra_label> e_pair = Primitive_extra_classifier()(pb);
-	      this->m_is_mediator = false;
-	      this->m_is_partner = false;
-	      this->m_label.extra = e_pair.second;
+	      std::pair<bool, Extra_label> e_pair = Primitive_extra_classifier()(*this);
+	      assert(e_pair.first);
+	      this->set_system_label(e_pair.second);
 	    }
 	}
-
+      
     }
 
   public:
@@ -189,45 +196,50 @@ public:
     friend class access;
 
     template<class Archive>
-    void save(Archive& ar, const unsigned version)const
+    void serialize(Archive& ar, const unsigned version)
     {
-      ParticleTraitsBase::Particle_base::save(ar, version);
+      ParticleTraitsBase::Particle_base::serialize(ar, version);
       bool is_partner;
       bool is_mediator;
-      std::string label;
+      int label_num;
+      std::string label_str;
       if(this->is_partner())
 	{
 	  is_partner = true;
 	  is_mediator = false;
-	  label =
+	  label_num = (int)this->get_partner_label();
+	  label_str =
 	    PartnerLabelsTraits::to_string(this->get_partner_label());
 	}
       else if(this->is_mediator())
 	{
 	  is_partner = false;
 	  is_mediator = true;
-	  label = 
+	  label_num = (int)this->get_mediator_label();
+	  label_str = 
 	    MediatorLabelsTraits::to_string(this->get_mediator_label());
 	}
       else
 	{
 	  is_partner = false;
 	  is_mediator = false;
-	  label = 
+	  label_num = (int)this->get_extra_label();
+	  label_str = 
 	    ExtraLabelsTraits::to_string(this->get_extra_label());
 	}
       ar & boost::serialization::make_nvp("is_partner", is_partner);
+      this->m_is_partner = is_partner;
       ar & boost::serialization::make_nvp("is_mediator", is_mediator);
-      ar & boost::serialization::make_nvp("label", label);
+      this->m_is_mediator = is_mediator;
+      ar & boost::serialization::make_nvp("label_str", label_str);
+      ar & boost::serialization::make_nvp("label_num", label_num);
+      if(this->m_is_partner)
+	this->set_system_label((Partner_label)label_num);
+      else if(this->m_is_mediator)
+	this->set_system_label((Mediator_label)label_num);
+      else
+	this->set_system_label((Extra_label)label_num);
     }
-      
-    template<class Archive> 
-    void load(Archive& ar, const unsigned version)
-    {
-      assert(false);
-    }
-            
-    BOOST_SERIALIZATION_SPLIT_MEMBER();
 
   };//end struct Particle_base
 

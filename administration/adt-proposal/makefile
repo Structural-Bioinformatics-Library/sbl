@@ -1,5 +1,8 @@
 
 one:
+	pdflatex adt-year3.tex; bibtex adt-year31; bibtex adt-year32; pdflatex adt-year3
+
+prev:
 	pdflatex adt
 
 all:

@@ -58,7 +58,6 @@
   string representing the list of chains to be included in a ESBTL
   molecular system.
 
-  
 
 
 \todo{move this into the corresponding package; will be reused by all applis}
@@ -86,6 +85,14 @@ PDB_line_selector_chain, this enumeration is used for matching the
 systems' indices in ESBTL and the systems' labels attached to the
 atoms, so that the order of the input partners when running a version
 of Intervor is important.}
+
+\tored{fc:this is common to pdb loading: should be put in the main}
+
+Note that water molecules and hydrogen atoms are not loaded by
+default: to allow their load, one can use the respective options <em>
+-w </em> and <em> --hydrogens </em>. Thus, the calculation is launched
+as follows:
+
 Here, you should provide the User Manual of your package.
 
 \endPackageUserManual{FileLoader}

@@ -39,6 +39,11 @@
 #include <string>
 #endif
 
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
 #ifndef _STL_IOSTREAM_
 #define _STL_IOSTREAM_
 #include <iostream>
@@ -166,8 +171,6 @@ public:
     
 public:
 
-  inline void add_default_output_prefix(void);
-
   inline void add_output_prefix(const std::string& prefix);
   
 };//end class Default_application
@@ -233,7 +236,7 @@ void Default_application::open_log(void)
       if(this->m_log_file != NULL)
 	delete this->m_log_file;
       this->m_log_file = NULL;
-      this->m_log_file = new std::ofstream((this->get_output_prefix() + ".log").c_str());
+      this->m_log_file = new std::ofstream((this->get_output_prefix() + "_log.txt").c_str());
     }
   
 }
@@ -258,12 +261,12 @@ std::string Default_application::get_output_prefix(void)const
   if(!this->is_implicit_output_prefix())
     {
       if(this->m_default_output_prefix.compare("") == 0)
-	return this->get_output_directory() + "/" + this->m_application_name;
+	return this->get_output_directory() + "/" + this->m_application_name + "_";
       else
 	return this->get_output_directory() + "/" + this->m_default_output_prefix;
     }
   else  
-    return this->get_output_directory() + "/" + this->m_application_name + this->m_output_prefix;
+    return this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
 }
 
 const std::string& Default_application::get_output_directory(void)const
@@ -326,25 +329,6 @@ Default_application::get_options_description(void)
 bool Default_application::is_valid_options(std::string& message)const
 {
   return true;
-}
-
-void Default_application::add_default_output_prefix(void)
-{
-  std::time_t timer;
-  time(&timer);
-  std::tm* date = localtime(&timer);
-  std::ostringstream date_oss;
-  date_oss << "_date_" << date->tm_mday << "_" << date->tm_mon << "_" << (date->tm_year-100);
-    
-  this->m_output_prefix += date_oss.str();
-  if(this->is_log())
-    this->m_output_prefix += "_l";
-  if(this->verbose() > 0)
-    {
-      std::ostringstream verbose_oss;
-      verbose_oss << "_v_" << this->verbose();
-      this->m_output_prefix += verbose_oss.str();
-    }
 }
 
 void Default_application::add_output_prefix(const std::string& prefix)

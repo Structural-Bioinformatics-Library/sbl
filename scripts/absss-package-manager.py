@@ -33,6 +33,10 @@ class ABS_package_creator:
         else:
             self.list_packages = False
 
+        if options.package_type in "ABS-applications":
+            self.application_group = options.application_group
+            self.authors = options.authors
+
         self.abs_software_suite = self.getenv("ABSSS_DIR")
         if self.abs_software_suite in "NULL":
             sys.exit("ABSSS_DIR environment variable is not defined !")
@@ -276,11 +280,16 @@ class ABS_package_creator:
         f = open("%s/UserManual.dox" % doc_dir , "w")
 
         f.write("/**\n")
-        f.write("\\new%sPackage{%s, Here you should put an abstract of your package}\n" % (typeP, self.package_name))
+        if typeP in "Applications":
+            f.write("\\new%sPackage{%s, %s, %s, Here you should put an abstract of your package}\n" % (typeP, self.package_name, self.application_group, self.authors))
+        else:
+            f.write("\\new%sPackage{%s, Here you should put an abstract of your package}\n" % (typeP, self.package_name))
+            
         f.write("*/\n\n")
 
         f.write("/**\n")
         f.write("\\startPackageUserManual{%s}\n\n" % self.package_name)
+        f.write("\\addAuthors{%s}\n\n" % self.authors)
         f.write("\\addLogoLegend{%s}\n\n" % self.package_name)
         f.write("\\tableofcontents\n\n")
         f.write("Here, you should provide the User Manual of your package.\n\n")
@@ -325,12 +334,17 @@ class ABS_package_creator:
 parser = OptionParser()
 parser.add_option("-p", dest="package_name", type="string", help="Name of the new package")
 parser.add_option("-t", dest="package_type", type="string",  help="Type of the new package (ABS-core::CADS, ABS-core::GT, ABS-core::CSB, ABS-models, ABS-applications)")
+parser.add_option("-g", dest="application_group", type="string",  help="For applications only: group containing the application")
+parser.add_option("-a", dest="authors", type="string",  help="For applications only: authors of the application")
 
 parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages")
 
 parser.add_option("-r", dest="package_rename", type="string", help="Rename an existing package")
 
 (options, args) = parser.parse_args()
+
+if options.package_type in "ABS-applications" and (not options.application_group or not options.authors):
+    sys.exit("For applications, you have to provide a group of applications (-g) and the authors (-a) !")
 
 if (options.package_type and options.package_name) or options.list_packages:
     manager = ABS_package_creator(options)
