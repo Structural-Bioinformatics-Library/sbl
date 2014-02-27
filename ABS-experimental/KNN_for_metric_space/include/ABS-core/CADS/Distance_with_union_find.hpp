@@ -1,5 +1,5 @@
-#ifndef _DISTANCE_WITH_UNION_FIND_HPP_
-#define _DISTANCE_WITH_UNION_FIND_HPP_
+#ifndef _CADS_DISTANCE_WITH_UNION_FIND_HPP_
+#define _CADS_DISTANCE_WITH_UNION_FIND_HPP_
 
 #ifndef _STL_LIMITS_
 #define _STL_LIMITS_
@@ -7,7 +7,7 @@
 #endif
 
 #ifndef _CADS_UNION_FIND_HPP_
-#include "abs-core/CADS/Union_find.hpp"
+#include "ABS-core/CADS/Union_find.hpp"
 #endif
 
 namespace CADS
@@ -30,7 +30,7 @@ public:
 
   typedef Union_find_default                        Union_find;
 
-  typedef typename Distance::NT                     NT;
+  typedef typename Distance::FT                     FT;
 
   enum Union_find_mode
   {
@@ -66,7 +66,7 @@ public:
 
 public:
 
-  NT operator()(unsigned p, unsigned q);
+  FT operator()(unsigned p, unsigned q);
 
   //Accessors
   
@@ -82,11 +82,11 @@ public:
 
  private:
   
-  NT get_distance(unsigned p, unsigned q);
+  FT get_distance(unsigned p, unsigned q);
 
-  NT get_distance_in_same_connected_component(unsigned p, unsigned q);
+  FT get_distance_in_same_connected_component(unsigned p, unsigned q);
 
-  NT get_distance_in_different_connected_components(unsigned p, unsigned q);
+  FT get_distance_in_different_connected_components(unsigned p, unsigned q);
 
   bool are_in_same_connected_component(unsigned p, unsigned q);
 
@@ -136,7 +136,7 @@ T_Distance_with_union_find<Distance>::
 }
 
 template<class Distance>
-typename T_Distance_with_union_find<Distance>::NT 
+typename T_Distance_with_union_find<Distance>::FT 
 T_Distance_with_union_find<Distance>::
 operator()(unsigned p, unsigned q)
 {
@@ -175,11 +175,11 @@ unsigned
 T_Distance_with_union_find<Distance>::
 get_number_of_point_sets(void)const
 {
-  return this->m_union_find.number_of_connected_components();
+  return this->m_union_find.get_number_of_independent_sets();
 } 
 
 template<class Distance>
-typename T_Distance_with_union_find<Distance>::NT 
+typename T_Distance_with_union_find<Distance>::FT 
 T_Distance_with_union_find<Distance>::
 get_distance(unsigned p, unsigned q)
 {
@@ -187,24 +187,24 @@ get_distance(unsigned p, unsigned q)
 }
 
 template<class Distance>
-typename T_Distance_with_union_find<Distance>::NT 
+typename T_Distance_with_union_find<Distance>::FT 
 T_Distance_with_union_find<Distance>::
 get_distance_in_same_connected_component(unsigned p, unsigned q)
 {
   if(this->is_infinite_in_same_cc())
-    return std::numeric_limits<NT>::infinity();
+    return std::numeric_limits<FT>::infinity();
   else
     return this->get_distance(p, q);
 }
 
 template<class Distance>
-typename T_Distance_with_union_find<Distance>::NT 
+typename T_Distance_with_union_find<Distance>::FT 
 T_Distance_with_union_find<Distance>::
 get_distance_in_different_connected_components(unsigned p,
 					       unsigned q)
 {
   if(this->is_infinite_in_diff_cc())
-    return std::numeric_limits<NT>::infinity();
+    return std::numeric_limits<FT>::infinity();
   else
     return this->get_distance(p, q);
 }
@@ -249,7 +249,7 @@ T_Distance_with_union_find<Distance>::
 add_points(unsigned k)
 {
   for(unsigned i = 0; i < k; i++)
-    this->m_union_find.push_back();
+    this->m_union_find.make_set();
 }
 
 template<class Distance>

@@ -19,9 +19,9 @@ struct Point
 
 struct Distance
 {
-  typedef double NT;
+  typedef double FT;
 
-  NT operator()(const Point& p, const Point& q)const
+  FT operator()(const Point& p, const Point& q)const
   {
     return sqrt((p.x - q.x)*(p.x - q.x) + (p.y - q.y)*(p.y - q.y));
   }
@@ -33,25 +33,31 @@ typedef CADS::T_KNN_for_metric_space<Point, Distance> KNN_for_metric_space;
 
 int main( int argc, char **argv ){
 
-  std::vector<Point> points;
-  for(double i = 0; i < 100; i++)
-    for(double j = 0; j < 100; j++)
-      points.push_back(Point(i, j));
-
+  
   Distance dist;
   KNN_for_metric_space knn(dist);
-  knn.build_pivots(points.begin(), points.end(), 4);
-  knn.build_distances();
-  //aka knn.build(points.begin(), points.end(), 4) the decomposed
-  //syntax allows to use the distance with union find and to modify
-  //the properties of the distance in between the different steps
+
+  unsigned n = 0;
+  unsigned recompute = 1;
+  for(double i = 0; i < 1000; i++)
+    for(double j = 0; j < 1000; j++)
+      {
+	unsigned index = knn.add_new_point(Point(i, j));
+	n++;
+	if(n == recompute)
+	  {
+	    std::cout << n << std::endl;
+	    recompute *= 2;
+	    unsigned recompute_pivots = n < 4 ? 1 : 4;
+	    Point p = knn[knn.nearest_neighbor_of_index(index, recompute_pivots)];
+	  }
+      }
 
   std::cout << "Pivots: " << std::endl;
   for(KNN_for_metric_space::Index_iterator 
 	it = knn.pivots_begin(); it != knn.pivots_end(); it++)
     std::cout << knn.get_point_of_index(*it) << std::endl;
 
-  knn.set_looseness(-0.6);
 
   std::cout << "Nearest Neighbor of [50, 50]: " <<  knn.get_point_of_index(knn.nearest_neighbor_of_index(knn.get_point_index(Point(50, 50)))) << std::endl;
 

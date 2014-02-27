@@ -21,11 +21,11 @@ typedef Graph_traits::edge_descriptor Edge;
 
 struct Distance_base
 {
-  typedef double NT;
+  typedef double FT;
 
   Graph* graph;
 
-  NT operator()(const Point& p, const Point& q)const
+  FT operator()(const Point& p, const Point& q)const
   {
     double xp = (*graph)[p].x;
     double yp = (*graph)[p].y;
@@ -86,14 +86,16 @@ int main(int argv, char* argc[])
   for(Graph_traits::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
         distance.union_point_sets(boost::source(*it, G), boost::target(*it, G));
 
-  //Constructing the knn engine. Note that we usethe union find information just after the construction of the pivots. After, we want an infinite distance for points in the same c.c.
+  //Constructing the knn engine. Note that we use the union find
+  //information just after the construction of the pivots. After, we
+  //want an infinite distance for points in the same c.c.
   KNN_for_metric_space knn(distance);
   distance.set_infinite_in_diff_cc_mode();
-  knn.build_pivots(boost::vertices(G).first, boost::vertices(G).second, distance.get_number_of_point_sets());
-  distance.set_infinite_in_same_cc_mode();
-  knn.build_distances();
+  knn.build(boost::vertices(G).first, boost::vertices(G).second, distance.get_number_of_point_sets());
 
-  std::cout << "Nearest neighbor of v0: " << knn.nearest_neighbor(Point(0)) << std::endl; 
+  std::cout << "Nearest neighbor of v0: " << knn.nearest_neighbor_of_point(p) << std::endl; 
+  distance.set_infinite_in_same_cc_mode();
+  std::cout << "Nearest neighbor of v0: " << knn.nearest_neighbor_of_point(p) << std::endl; 
 
 
 
