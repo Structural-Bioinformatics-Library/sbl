@@ -14,6 +14,7 @@ if (CGAL_FOUND AND ABSSS_FOUND)
   include(${CGAL_USE_FILE})  
 
   add_executable(compare_nn_methods.exe compare_nn_methods.cpp)
+  add_executable(compare_naive_to_LAESA.exe compare_naive_to_LAESA.cpp)
 
 else()
 
