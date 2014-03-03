@@ -5,7 +5,7 @@
 
 const unsigned DIMENSION = 207;
 typedef CGAL::Cartesian_d<double> K;
-typedef K::Point_d Point;
+typedef K::Point_d Point_type;
 
 //CGAL Definitions
 #include <CGAL/Orthogonal_incremental_neighbor_search.h>
@@ -21,28 +21,29 @@ typedef Neighbor_search::Tree Tree;
 #include <boost/geometry/index/rtree.hpp>
 namespace boost { namespace geometry { namespace traits {
       template <>
-      struct coordinate_type<Point> {typedef double type;};
+      struct coordinate_type<Point_type> {typedef double type;};
       template <>
-      struct coordinate_system<Point> {typedef boost::geometry::cs::cartesian type;};
+      struct coordinate_system<Point_type> {typedef boost::geometry::cs::cartesian type;};
       template <>
-      struct tag<Point> {typedef boost::geometry::point_tag type;};
+      struct tag<Point_type> {typedef boost::geometry::point_tag type;};
       template <std::size_t D>
-      struct access<Point, D> {inline static double get(const Point& p){return p[D];}};
+      struct access<Point_type, D> {inline static double get(const Point_type& p){return p[D];}};
       template <>
-      struct dimension<Point>: boost::mpl::int_<DIMENSION> {};
+      struct dimension<Point_type>: boost::mpl::int_<DIMENSION> {};
     }}}
-typedef boost::geometry::index::rtree<Point, boost::geometry::index::rstar<16> >  R_tree;
+typedef boost::geometry::index::rtree<Point_type, boost::geometry::index::rstar<16> >  R_tree;
 
 //LAESA Definitions
 #include "ABS-core/CADS/ANN_in_metric_space_LAESA.hpp"
 struct Distance
 {
   typedef double FT;
+  typedef Point_type Point;
   static K::Squared_distance_d s_dist;
-  inline FT operator()(const Point& p, const Point& q)const{return CGAL::sqrt(s_dist(p, q));}
+  inline FT operator()(const Point_type& p, const Point_type& q)const{return CGAL::sqrt(s_dist(p, q));}
 };
 K::Squared_distance_d  Distance::s_dist;
-typedef CADS::T_ANN_in_metric_space_LAESA<Point, Distance> KNN_for_metric_space;
+typedef CADS::T_ANN_in_metric_space_LAESA<Distance> KNN_for_metric_space;
 
 
 int main( int argc, char **argv )
@@ -58,9 +59,9 @@ int main( int argc, char **argv )
   if(argc > 3)
     looseness = atof(argv[3]);
 
-  CGAL::Random_points_in_cube_d<Point> generator(DIMENSION, box_size);
+  CGAL::Random_points_in_cube_d<Point_type> generator(DIMENSION, box_size);
 
-  std::vector<Point> points;
+  std::vector<Point_type> points;
   for(unsigned i = 0; i < N; i++)
       points.push_back(*generator++);
 
@@ -80,7 +81,7 @@ int main( int argc, char **argv )
   laesa.set_looseness(looseness);
   for(unsigned i = 0; i < N; i++)
     {
-      Point p = *generator++;
+      Point_type p = *generator++;
       timer_cgal_dynam.start();
       Tree tree_dynam(points.begin(), points.begin() + (i+1));
       Neighbor_search search(tree_dynam, p, 1);
@@ -99,7 +100,7 @@ int main( int argc, char **argv )
 	}
       if(laesa_ok)
 	{
-	  const Point& q = laesa(p);
+	  const Point_type& q = laesa(p);
 	  std::cout << "Distance between found nearest neighbors: " << Distance()(it->first, q) << std::endl;
 	  if(Distance()(it->first, q) > 0)
 	    diff++;
@@ -136,9 +137,9 @@ int main( int argc, char **argv )
   // unsigned not_exact = 0;
   // for(unsigned i = 0; i < N; i++)
   //   {
-  //     Point p = *generator++;
+  //     Point_type p = *generator++;
 
-  //     std::vector<Point> results;
+  //     std::vector<Point_type> results;
   //     timer_rtree.start();
   //     r_tree.query(boost::geometry::index::nearest(p, 1), std::back_inserter(results));
   //     timer_rtree.stop();
@@ -148,7 +149,7 @@ int main( int argc, char **argv )
   //     timer_cgal.stop();
 
   //     timer_laesa.start();
-  //     const Point& q = laesa(p);
+  //     const Point_type& q = laesa(p);
   //     timer_laesa.stop();
   //     if(results.back() != search.begin()->first or
   //      	 results.back() != q or

@@ -12,9 +12,13 @@ if (CGAL_FOUND AND ABSSS_FOUND)
 
   include(${ABSSS_USE_FILE})  
   include(${CGAL_USE_FILE})  
+  include_directories($ENV{FLANN_ROOT}/include)
+  link_directories($ENV{FLANN_ROOT}/lib)
 
-  add_executable(compare_nn_methods.exe compare_nn_methods.cpp)
   add_executable(compare_naive_to_LAESA.exe compare_naive_to_LAESA.cpp)
+  add_executable(compare_naive_to_FLANN.exe compare_naive_to_FLANN.cpp)
+  add_executable(compare_FLANN_to_FLANN.exe compare_FLANN_to_FLANN.cpp)
+  target_link_libraries(compare_FLANN_to_FLANN.exe libflann_cpp.so)
 
 else()
 

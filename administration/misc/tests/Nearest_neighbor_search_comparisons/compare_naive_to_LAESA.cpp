@@ -4,24 +4,24 @@
 #include <ABS-core/CADS/ANN_in_metric_space_LAESA.hpp>
 
 typedef CGAL::Cartesian_d<double> K;
-typedef K::Point_d Point;
 
 //Comparison
 typedef T_Compare_nearest_neighbors_algorithms<K> Compare;
 
-//Naive Definitions
-typedef T_Nearest_neighbor_naive<K> Nearest_neighbor_naive;
-
-
-//LAESA Definitions
 struct Distance
 {
-  typedef double FT;
+public:
+  typedef double     FT;
+  typedef K::Point_d Point;
+private:
   static K::Squared_distance_d s_dist;
+public:
   inline FT operator()(const Point& p, const Point& q)const{return CGAL::sqrt(s_dist(p, q));}
 };
 K::Squared_distance_d  Distance::s_dist;
-typedef CADS::T_ANN_in_metric_space_LAESA<Point, Distance> ANN;
+
+typedef T_Nearest_neighbor_naive<Distance>          Nearest_neighbor_naive;
+typedef CADS::T_ANN_in_metric_space_LAESA<Distance> ANN;
 
 int main( int argc, char **argv )
 {

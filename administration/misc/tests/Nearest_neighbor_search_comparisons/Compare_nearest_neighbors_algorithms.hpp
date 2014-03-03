@@ -125,6 +125,7 @@ compare_nearest_query(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out)
   CGAL::Timer timer_1;
   CGAL::Timer timer_2;
   unsigned count = 0;
+  FT d_tot = 0;
   unsigned number_of_queries = this->m_points.size();
   for(unsigned i = 0; i < number_of_queries; i++)
     {
@@ -135,13 +136,17 @@ compare_nearest_query(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out)
       timer_2.start();
       const Point& q2 = algo_2(p);
       timer_2.stop();
-      if(Distance()(q1, q2) > 0)
-	count++;
+      FT d = Distance()(q1, q2);
+      if(d > 0)
+	{
+	  count++;
+	  d_tot += d;
+	}
     }
 
   out << "First algorithm took " << timer_1.time() << " seconds for " << number_of_queries << " queries." << std::endl;
   out << "Second algorithm took " << timer_2.time() << " seconds for " << number_of_queries << " queries." << std::endl;
-  out << count << " different nearest neighbors were found." << std::endl;
+  out << count << " different nearest neighbors were found, with mean distance of: " << (d_tot / (double)count) << std::endl;
 }
 
 template <class GeometricKernelD>
@@ -156,6 +161,7 @@ compare_dynamical(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out)
   CGAL::Timer timer_1;
   CGAL::Timer timer_2;
   unsigned count = 0;
+  FT d_tot = 0;
   unsigned number_of_queries = this->m_points.size();
   for(unsigned i = 0; i < number_of_queries; i++)
     {
@@ -172,13 +178,17 @@ compare_dynamical(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out)
       algo_2.insert(this->m_points[i]);
       const Point& q2 = algo_2(p);
       timer_2.stop();
-      if(Distance()(q1, q2) > 0)
-	count++;
+      FT d = Distance()(q1, q2);
+      if(d > 0)
+	{
+	  count++;
+	  d_tot += d;
+	}
     }
 
   out << "First algorithm took " << timer_1.time() << " seconds for " << number_of_queries << " insertions and queries." << std::endl;
   out << "Second algorithm took " << timer_2.time() << " seconds for " << number_of_queries << " insertions and queries." << std::endl;
-  out << count << " different nearest neighbors were found." << std::endl;
+  out << count << " different nearest neighbors were found, with mean distance of: " << (d_tot / (double)count) << std::endl;
 }
 
 
