@@ -198,6 +198,7 @@ operator()(const Point& p)const
   this->get_matrix_from_point(p, query);
   std::vector<std::vector<int> > results;
   std::vector<std::vector<FT> > distances;
+  // this->m_flann_index->buildIndex();
   this->m_flann_index->knnSearch(query, results, distances, 1, this->m_search_params);
   delete query_tab;
   return this->m_database[results[0][0]];
