@@ -87,10 +87,10 @@ public:
   //! \brief Representation of an atom of a molecular system.
   typedef typename Molecular_system::Atom                      Atom;
 
-private:
-
   typedef ESBTL::Generic_classifier
   <ESBTL::Name_and_radius_of_atom<FT, Atom> >                  Atom_classifier;
+
+private:
 
 
   static Atom_classifier                                       s_atom_classifier;
@@ -311,7 +311,7 @@ public:
       this->m_element = particle.element();
       this->m_charge = particle.charge();
       this->m_system_index = particle.system_index();
-      this->m_radius = Self::s_atom_classifier.get_properties(particle).radius;
+      this->m_radius = Self::s_atom_classifier.get_properties(particle).radius;;
       this->m_is_built = true;
     }
 

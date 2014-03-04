@@ -161,11 +161,17 @@ public:
     
 public:
 
+  inline const std::string& get_input_file_name(void)const;
+
   inline const std::vector<ESBTLMolecularSystem>& get_data(void)const;
 
   inline std::vector<ESBTLMolecularSystem>& get_data(void);
 
   inline unsigned get_model_number(void)const;
+
+  inline bool is_loaded_water(void)const;
+
+  inline bool is_loaded_hydrogen(void)const;
 
   inline double get_radius_of_water_probe(void)const;
 
@@ -269,6 +275,22 @@ get_model_number(void)const
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+bool
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+is_loaded_water(void)const
+{
+  return this->m_load_water;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+bool
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+is_loaded_hydrogen(void)const
+{
+  return this->m_load_hydrogens;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
 double
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 get_radius_of_water_probe(void)const
@@ -282,6 +304,14 @@ T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 get_atomic_group_radii_filename(void)const
 {
   return this->m_atomic_group_radii_filename;
+}
+
+template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+const std::string&
+T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+get_input_file_name(void)const
+{
+  return this->m_file_name;
 }
 
 template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -328,19 +358,19 @@ get_output_prefix(void)const
   int j = this->m_file_name.find_last_of('.');
   if(j == std::string::npos)  j = this->m_file_name.size();
   std::string sub_file_name = this->m_file_name.substr(i, j - i);
-  prefix_oss << "_f_" << sub_file_name;
+  prefix_oss << "_f_" << sub_file_name << "_";
   if(this->m_load_water)
-    prefix_oss << "_w";
+    prefix_oss << "_w_";
   if(this->m_load_extra)
-    prefix_oss << "_X";
+    prefix_oss << "_X_";
   if(this->m_load_hydrogens)
-    prefix_oss << "_hydrogens";
+    prefix_oss << "_hydrogens_";
   if(this->m_alternate_selected != ' ')
-    prefix_oss << "_a_" << this->m_alternate_selected;
+    prefix_oss << "_a_" << this->m_alternate_selected << "_";
   if(this->m_occupancy_mode > 1)
-    prefix_oss << "_p_" << this->m_occupancy_mode;
+    prefix_oss << "_p_" << this->m_occupancy_mode << "_";
   if(this->m_water_B_factor_limit != 80)
-    prefix_oss << "_B_" << this->m_water_B_factor_limit;
+    prefix_oss << "_B_" << this->m_water_B_factor_limit << "_";
 
   if(this->m_atomic_group_radii_filename.compare("") != 0)
     {
@@ -350,7 +380,7 @@ get_output_prefix(void)const
       int j = this->m_atomic_group_radii_filename.find_last_of('.');
       if(j == std::string::npos)  j = this->m_atomic_group_radii_filename.size();
       std::string sub_file_name = this->m_atomic_group_radii_filename.substr(i, j - i);
-      prefix_oss << "_atomic_group_radii_" << sub_file_name;
+      prefix_oss << "_atomic_group_radii_" << sub_file_name << "_";
     }
 
   return prefix_oss.str();
@@ -538,10 +568,10 @@ statistics(std::ostream& out)
     }
 
   //stats on discarded atoms / hetatoms / hydrogens
-  std::cout << "Number of discarded atoms: " << this->m_atm_discarded << std::endl;
-  std::cout << "Number of discarded water: " << this->m_hoh_discarded << std::endl;
-  std::cout << "Number of discarded hydrogens: " << this->m_h_discarded << std::endl;
-  std::cout << "Number of other discarded hetatoms: " << this->m_htm_discarded << std::endl;
+  out << "Number of discarded atoms: " << this->m_atm_discarded << std::endl;
+  out << "Number of discarded water: " << this->m_hoh_discarded << std::endl;
+  out << "Number of discarded hydrogens: " << this->m_h_discarded << std::endl;
+  out << "Number of other discarded hetatoms: " << this->m_htm_discarded << std::endl;
 }
 
 #endif
