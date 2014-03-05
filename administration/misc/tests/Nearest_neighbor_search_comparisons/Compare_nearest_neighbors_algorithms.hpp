@@ -146,7 +146,7 @@ compare_nearest_query(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out)
 
   out << "First algorithm took " << timer_1.time() << " seconds for " << number_of_queries << " queries." << std::endl;
   out << "Second algorithm took " << timer_2.time() << " seconds for " << number_of_queries << " queries." << std::endl;
-  out << count << " different nearest neighbors were found, with mean distance of: " << (d_tot / (double)count) << std::endl;
+  out << count << " different nearest neighbors were found, with mean distance of: " << (d_tot / (count == 0 ? 1 : (double)count)) << std::endl;
 }
 
 template <class GeometricKernelD>
@@ -188,7 +188,7 @@ compare_dynamical(Algorithm1& algo_1, Algorithm2& algo_2, std::ostream& out)
 
   out << "First algorithm took " << timer_1.time() << " seconds for " << number_of_queries << " insertions and queries." << std::endl;
   out << "Second algorithm took " << timer_2.time() << " seconds for " << number_of_queries << " insertions and queries." << std::endl;
-  out << count << " different nearest neighbors were found, with mean distance of: " << (d_tot / (double)count) << std::endl;
+  out << count << " different nearest neighbors were found, with mean distance of: " << (d_tot / (count == 0 ? 1 : (double)count)) << std::endl;
 }
 
 

@@ -35,25 +35,26 @@ public:
 };
 K::Squared_distance_d  Distance::s_dist;
 
-typedef T_ANN_FLANN<Distance, flann::LinearIndexParams>      ANN1;
-typedef T_ANN_FLANN<Distance, flann::KDTreeIndexParams>   ANN2;
+typedef T_ANN_FLANN<Distance, flann::LinearIndexParams>   ANN1;
+typedef T_ANN_FLANN<Distance, flann::KDTreeSingleIndexParams>   ANN2;
+//typedef T_ANN_FLANN<Distance, flann::AutotunedIndexParams>   ANN2;
 
 int main( int argc, char **argv )
 {
   const unsigned DIMENSION = 207;
-  unsigned N = 10000;
+  unsigned N = 100000;
   double box_size = 100.;
   if(argc > 1)
     N = atoi(argv[1]);
 
   Compare compare(DIMENSION, box_size, N);
-  ANN2 ann1;
-  //ANN2 ann2(1, flann::AutotunedIndexParams(), flann::SearchParams(flann::FLANN_CHECKS_AUTOTUNED));
-  ANN2 ann2; 
+  ANN1 ann2; 
+  ANN2 ann1(1, flann::KDTreeSingleIndexParams(), flann::SearchParams(flann::FLANN_CHECKS_UNLIMITED, 10));
+  //ANN2 ann2(1, flann::AutotunedIndexParams(1, 0.5, -1, 1));
   //ANN2 ann1(1, flann::AutotunedIndexParams(1), flann::SearchParams(flann::FLANN_CHECKS_AUTOTUNED));
-  compare(ann2, ann1, Compare::CONSTRUCTION);
-  compare(ann2, ann1, Compare::NEAREST_QUERY);
-  compare(ann2, ann1, Compare::DYNAMICAL);
+  compare(ann1, ann2, Compare::CONSTRUCTION);
+  compare(ann1, ann2, Compare::NEAREST_QUERY);
+  compare(ann1, ann2, Compare::DYNAMICAL);
 
   return 0;
 };
