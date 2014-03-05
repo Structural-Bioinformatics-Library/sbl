@@ -332,6 +332,12 @@ Cartesian 3D space. For example, the atomic structures solved by NMR
 typically have several models. \tored{Prosaically, the molecular model
 refers to the geometric representation.}
 
+\tored{mention vdW/SAS and models in internal coordinates}
+
+For the input / output operations on these models, see section 
+\ref sec-loading-conformations.
+
+
 \subsection def-molecular-system Molecular System
 
 A <em> molecular system </em> is a grouping of the particles of a
@@ -491,6 +497,8 @@ The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further d
 }
 \subsection def-loading-PDB-files Loading PDB Files
 
+
+
 \tored{fc: possibly move this into the PDB loader appli??? on the other hand, this is critical
 and also has its place here. also mention loading/no loading for H and W atoms/ molecules}
 
@@ -505,6 +513,14 @@ and proceed accordingly.
 \li In case of alternates, the first occurrence is the one selected.
 
 \todo  proposition for epick and epeck
+
+
+\subsection def-loading-conformations Loading Conformations
+
+For the IO of large number of molecular conformations
+
+-- 
+
 
 
 
