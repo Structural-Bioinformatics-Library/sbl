@@ -24,8 +24,6 @@
 #include <assert.h>
 #endif
 
-// #include <iostream>
-
 /**
    \addPackageComponent{MolecularSystemLabelsTraits,
    
@@ -182,7 +180,8 @@ struct IGAg_fine_grained_label_traits
 
 
       // is in the light chain ,assumes L is the first system to be built
-      if (p.residue().chain().model().system().index() == 1)
+      //if (p.residue().chain().model().system().index() == 1)
+      if (p.system_index() == 1)
 	{
 	  // is a partner
 	  type_and_label.first = true;
@@ -207,7 +206,8 @@ struct IGAg_fine_grained_label_traits
 	}
 	
       // is in the heavy chain, assumes H is the second system to be built
-      else if (p.residue().chain().model().system().index() == 2) 
+      //else if (p.residue().chain().model().system().index() == 2) 
+      else if (p.system_index() == 2) 
 	{
 	  // is a partner
 	  type_and_label.first = true;
@@ -232,7 +232,8 @@ struct IGAg_fine_grained_label_traits
 	}
 
       // is in the Ag, assumes Ag is the third system to be built
-      else if (p.residue().chain().model().system().index() == 3)
+      //else if (p.residue().chain().model().system().index() == 3)
+      else if (p.system_index() == 3)
 	{
 	  // is a partner
 	  type_and_label.first = true;
