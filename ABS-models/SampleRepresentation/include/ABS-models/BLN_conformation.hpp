@@ -10,6 +10,8 @@
 
 #include <boost/archive/xml_iarchive.hpp>
 #include <boost/archive/xml_oarchive.hpp>
+#include <boost/archive/binary_iarchive.hpp>
+#include <boost/archive/binary_oarchive.hpp>
 #include <fstream>
 #include <iostream>
 #include <map>
@@ -172,31 +174,48 @@ public:
       
   // public:
 
-  //   friend class access;
+  friend class access;
       
-  //   template<class Archive>
-  //   void save(Archive& ar, const unsigned version)const
-  //   {
-  //     int n = this->dimension();
-  //     ar << boost::serialization::make_nvp("dimension", n);
-  //     for(unsigned i = 0; i < this->dimension(); i++)
-  // 	{
-  // 	  double x = CGAL::to_double((*this)[i]);
-  // 	  std::ostringstream oss;
-  // 	  oss <<"coordinate_"  << i;
-  // 	  ar << boost::serialization::make_nvp(oss.str().c_str(), x);
-  // 	}
-  //     n = this->m_ii_wales;
-  //     ar << boost::serialization::make_nvp("wales_index", n);
-  //     n = this->m_ii_wales_of_minima.first;
-  //     ar << boost::serialization::make_nvp("wales_minima_first", n);
-  //     n = this->m_ii_wales_of_minima.second;
-  //     ar << boost::serialization::make_nvp("wales_minima_second", n);
-  //     n = (int) this->m_cpt_tag;
-  //     ar << boost::serialization::make_nvp("cpt_tag", n);
-  //     n = m_index;
-  //     ar << boost::serialization::make_nvp("index", n);
-  //   }
+  // template<class Archive>
+  void serialize(boost::archive::binary_iarchive& ar, const unsigned version)
+  {
+    int dim = get_point().dimension();
+    ar & boost::serialization::make_nvp("dimension", dim);
+    std::list<FT> coordinates;
+    for(unsigned i = 0; i < get_point().dimension(); i++)
+      coordinates.push_back(get_point()[i]);
+    ar & boost::serialization::make_nvp("coordinates", coordinates);
+    get_point() = Point_d(dim, coordinates.begin(), coordinates.end());
+    ar & boost::serialization::make_nvp("wales_index", get_ii_wales());
+    ar & boost::serialization::make_nvp("wales_minima_first", get_ii_wales_of_minima().first);
+    ar & boost::serialization::make_nvp("wales_minima_second", get_ii_wales_of_minima().second);
+    ar & boost::serialization::make_nvp("cpt_tag", get_cpt_tag_wales());
+    ar & boost::serialization::make_nvp("instance_index", get_index());
+    if(BLN_conformation::get_conformations().find(get_index()) == BLN_conformation::get_conformations().end())
+      BLN_conformation::get_conformations().insert(std::make_pair(get_index(), this));
+  }
+      
+  void serialize(boost::archive::binary_oarchive& ar, const unsigned version)
+  {
+    int dim = get_point().dimension();
+    ar & boost::serialization::make_nvp("dimension", dim);
+    std::list<FT> coordinates;
+    for(unsigned i = 0; i < get_point().dimension(); i++)
+      coordinates.push_back(get_point()[i]);
+    ar & boost::serialization::make_nvp("coordinates", coordinates);
+    get_point() = Point_d(dim, coordinates.begin(), coordinates.end());
+    ar & boost::serialization::make_nvp("wales_index", get_ii_wales());
+    ar & boost::serialization::make_nvp("wales_minima_first", get_ii_wales_of_minima().first);
+    ar & boost::serialization::make_nvp("wales_minima_second", get_ii_wales_of_minima().second);
+    ar & boost::serialization::make_nvp("cpt_tag", get_cpt_tag_wales());
+    ar & boost::serialization::make_nvp("instance_index", get_index());
+    if(BLN_conformation::get_conformations().find(get_index()) == BLN_conformation::get_conformations().end())
+      BLN_conformation::get_conformations().insert(std::make_pair(get_index(), this));
+  }
+  void serialize(boost::archive::xml_oarchive& ar, const long unsigned int version)
+  {
+    ar & boost::serialization::make_nvp("instance_index", get_index());
+  }
       
   //   template<class Archive> 
   //   void load(Archive& ar, const unsigned version)
@@ -242,6 +261,16 @@ template <class LinearKerneldD> int T_BLN_conformation<LinearKerneldD>::s_counte
 template <class LinearKerneldD> unsigned T_BLN_conformation<LinearKerneldD>::bln_mins=0;
 template <class LinearKerneldD> unsigned T_BLN_conformation<LinearKerneldD>::bln_saddles=0;
 
+template <class LinearKernelD>
+void boost::serialization::serialize(boost::archive::xml_iarchive& ar, T_BLN_conformation<LinearKernelD>& conf, unsigned version)
+{
+  unsigned i;
+  ar & boost::serialization::make_nvp("instance_index", i);
+  assert(BLN_conformation::get_conformations().find(i) != BLN_conformation::get_conformations().end());
+  T_BLN_conformation<LinearKernelD>* conformation = &conf;
+  conf = *T_BLN_conformation<LinearKernelD>::get_conformations()[i];
+  delete conformation;
+}
 
 struct Stats_for_BLN_with_Tomato{
   template <class DAG>
