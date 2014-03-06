@@ -12,6 +12,7 @@
 #include <boost/archive/xml_oarchive.hpp>
 #include <fstream>
 #include <iostream>
+#include <map>
 
 
 /*****************************************************************************//**
@@ -48,6 +49,7 @@ public:
   enum CPT_tag{MIN, SADDLE, REGULAR, NOT_DEF};
 
 protected:
+  static std::map<int, BLN_conformation*> s_conformations;
   static int s_counter;
   int m_index;
   int m_secondary_index;
@@ -78,7 +80,9 @@ public:
     assert(this->m_point.dimension() > i);
     return (this->m_point)[i];
   }
-  inline int get_index(){return m_index;}
+  static inline std::map<int, BLN_conformation*>& get_conformations(){return s_conformations;}
+  inline int& get_index(){return m_index;}
+  inline int get_index()const{return m_index;}
   inline void set_secondary_index(int i){m_secondary_index = i;}
   inline int get_secondary_index(void)const{return m_secondary_index;}
   inline Point_d& get_point(){return m_point;}  
@@ -94,7 +98,7 @@ public:
     return (this->m_point).dimension();
   }
   
-  inline int get_ii_wales(){
+  inline int& get_ii_wales(){
     return m_ii_wales;
   }
   inline const int& get_ii_wales()const{
@@ -103,7 +107,7 @@ public:
   inline void set_ii_wales(int ii_wales){
     m_ii_wales = ii_wales;
   }
-  inline std::pair<int, int> get_ii_wales_of_minima(){
+  inline std::pair<int, int>& get_ii_wales_of_minima(){
     return m_ii_wales_of_minima;
   }
   inline const std::pair<int, int> get_ii_wales_of_minima()const{
@@ -120,6 +124,9 @@ public:
    if (cpt_tag == MIN) bln_mins++;
    
    if (cpt_tag == SADDLE) bln_saddles++;
+  }
+  inline CPT_tag& get_cpt_tag_wales(){
+    return m_cpt_tag;
   }
   inline const CPT_tag get_cpt_tag_wales()const{
     return m_cpt_tag;
@@ -161,73 +168,76 @@ public:
     // return false;
   }
 
-    //Serialization
+  //   //Serialization
       
-  public:
+  // public:
 
-    friend class access;
+  //   friend class access;
       
-    template<class Archive>
-    void save(Archive& ar, const unsigned version)const
-    {
-      int n = this->dimension();
-      ar << boost::serialization::make_nvp("dimension", n);
-      for(unsigned i = 0; i < this->dimension(); i++)
-	{
-	  double x = CGAL::to_double((*this)[i]);
-	  std::ostringstream oss;
-	  oss <<"coordinate_"  << i;
-	  ar << boost::serialization::make_nvp(oss.str().c_str(), x);
-	}
-      n = this->m_ii_wales;
-      ar << boost::serialization::make_nvp("wales_index", n);
-      n = this->m_ii_wales_of_minima.first;
-      ar << boost::serialization::make_nvp("wales_minima_first", n);
-      n = this->m_ii_wales_of_minima.second;
-      ar << boost::serialization::make_nvp("wales_minima_second", n);
-      n = (int) this->m_cpt_tag;
-      ar << boost::serialization::make_nvp("cpt_tag", n);
-      n = m_index;
-      ar << boost::serialization::make_nvp("index", n);
-    }
+  //   template<class Archive>
+  //   void save(Archive& ar, const unsigned version)const
+  //   {
+  //     int n = this->dimension();
+  //     ar << boost::serialization::make_nvp("dimension", n);
+  //     for(unsigned i = 0; i < this->dimension(); i++)
+  // 	{
+  // 	  double x = CGAL::to_double((*this)[i]);
+  // 	  std::ostringstream oss;
+  // 	  oss <<"coordinate_"  << i;
+  // 	  ar << boost::serialization::make_nvp(oss.str().c_str(), x);
+  // 	}
+  //     n = this->m_ii_wales;
+  //     ar << boost::serialization::make_nvp("wales_index", n);
+  //     n = this->m_ii_wales_of_minima.first;
+  //     ar << boost::serialization::make_nvp("wales_minima_first", n);
+  //     n = this->m_ii_wales_of_minima.second;
+  //     ar << boost::serialization::make_nvp("wales_minima_second", n);
+  //     n = (int) this->m_cpt_tag;
+  //     ar << boost::serialization::make_nvp("cpt_tag", n);
+  //     n = m_index;
+  //     ar << boost::serialization::make_nvp("index", n);
+  //   }
       
-    template<class Archive> 
-    void load(Archive& ar, const unsigned version)
-    {
-      int dim;
-      ar >> boost::serialization::make_nvp("dimension", dim);
-      std::vector<FT> coords;
-      for(unsigned i = 0; i < dim; i++)
-	{
-	  double x;
-	  std::ostringstream oss;
-	  oss <<"coordinate_"  << i;
-	  ar >> boost::serialization::make_nvp(oss.str().c_str(), x);
-	  coords.push_back(x);
-	}
+  //   template<class Archive> 
+  //   void load(Archive& ar, const unsigned version)
+  //   {
+  //     int dim;
+  //     ar >> boost::serialization::make_nvp("dimension", dim);
+  //     std::vector<FT> coords;
+  //     for(unsigned i = 0; i < dim; i++)
+  // 	{
+  // 	  double x;
+  // 	  std::ostringstream oss;
+  // 	  oss <<"coordinate_"  << i;
+  // 	  ar >> boost::serialization::make_nvp(oss.str().c_str(), x);
+  // 	  coords.push_back(x);
+  // 	}
 
-      this->m_point = Point_d(coords.size(), coords.begin(), coords.end());
-      int n;
-      ar >> boost::serialization::make_nvp("wales_index", n);
-      this->m_ii_wales = n;
-      ar >> boost::serialization::make_nvp("wales_minima_first", n);
-      this->m_ii_wales_of_minima.first= n;
-      ar >> boost::serialization::make_nvp("wales_minima_second", n);
-      this->m_ii_wales_of_minima.second = n;
-      ar >> boost::serialization::make_nvp("cpt_tag", n);
-      ar >> boost::serialization::make_nvp("index", m_index);
-      if(s_counter < m_index)
-	s_counter = m_index+1;
-      this->m_cpt_tag = (CPT_tag)n;
-      if (this->m_cpt_tag == MIN) bln_mins++;
-      if (this->m_cpt_tag == SADDLE) bln_saddles++;
-    }
+  //     this->m_point = Point_d(coords.size(), coords.begin(), coords.end());
+  //     int n;
+  //     ar >> boost::serialization::make_nvp("wales_index", n);
+  //     this->m_ii_wales = n;
+  //     ar >> boost::serialization::make_nvp("wales_minima_first", n);
+  //     this->m_ii_wales_of_minima.first= n;
+  //     ar >> boost::serialization::make_nvp("wales_minima_second", n);
+  //     this->m_ii_wales_of_minima.second = n;
+  //     ar >> boost::serialization::make_nvp("cpt_tag", n);
+  //     ar >> boost::serialization::make_nvp("index", m_index);
+  //     if(s_counter < m_index)
+  // 	s_counter = m_index+1;
+  //     this->m_cpt_tag = (CPT_tag)n;
+  //     if (this->m_cpt_tag == MIN) bln_mins++;
+  //     if (this->m_cpt_tag == SADDLE) bln_saddles++;
+  //   }
             
-    BOOST_SERIALIZATION_SPLIT_MEMBER();
+  //   BOOST_SERIALIZATION_SPLIT_MEMBER();
   
 
 };
 
+template <class LinearKerneldD> 
+std::map<int, T_BLN_conformation<LinearKerneldD>*> 
+T_BLN_conformation<LinearKerneldD>::s_conformations;
 template <class LinearKerneldD> int T_BLN_conformation<LinearKerneldD>::s_counter=0;
 template <class LinearKerneldD> unsigned T_BLN_conformation<LinearKerneldD>::bln_mins=0;
 template <class LinearKerneldD> unsigned T_BLN_conformation<LinearKerneldD>::bln_saddles=0;
