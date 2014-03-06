@@ -332,6 +332,12 @@ Cartesian 3D space. For example, the atomic structures solved by NMR
 typically have several models. \tored{Prosaically, the molecular model
 refers to the geometric representation.}
 
+\tored{mention vdW/SAS and models in internal coordinates}
+
+For the input / output operations on these models, see section 
+\ref sec-loading-conformations.
+
+
 \subsection def-molecular-system Molecular System
 
 A <em> molecular system </em> is a grouping of the particles of a
@@ -491,6 +497,8 @@ The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further d
 }
 \subsection def-loading-PDB-files Loading PDB Files
 
+
+
 \tored{fc: possibly move this into the PDB loader appli??? on the other hand, this is critical
 and also has its place here. also mention loading/no loading for H and W atoms/ molecules}
 
@@ -506,6 +514,47 @@ and proceed accordingly.
 
 \todo  proposition for epick and epeck
 
+
+\subsection def-loading-conformations Loading Conformations
+
+To handle the IO operations of a large number of molecular
+conformations, say \eql{n} conformations over \eql{d=3N} Cartesian
+coordinates, we resort to binary files.  In doing so, we decouple two
+types of information:
+
+\li The coordinates.  These are typically stored as a matrix.
+
+\li The indices of the conformations. An index,
+in the range \eql{0..N-1}, uniquely identifies a conformation.
+
+
+This design has several advantages:
+
+\li It allows separating the geometry from the indices, which can be
+used in data structures performing operations on the
+conformations.
+
+For example, consider a tree connecting the \eql{n} conformations.
+Each node of the tree contains an index referencing a conformation.
+The coordinates of that conformation are recorded separately in some
+container (list, vector, matrix), and are accessed from that
+container.
+
+\li It is useful for IO operations,  in particular in the context of 
+<a
+HREF="http://www.boost.org/doc/libs/1_55_0/libs/serialization/doc/index.html">
+serialization.</a>
+
+In particular, this allows a two level serialization of data structures:
+
+\li Complete serialization: the DS is serialized, and so are the
+conformations (i.e. the coordinates are dumped into the archive). Cf
+the tree example above.
+
+\li Partial serialization: the DS is serialized, but an index is dumped
+for each conformation -- instead of its full coordinates. 
+
+See the package Hierarchical_serialization for more details.
 
 
 \section sec-third-party-applications Third Party Applications
