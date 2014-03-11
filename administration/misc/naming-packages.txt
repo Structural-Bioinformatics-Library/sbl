@@ -38,11 +38,11 @@ Compatch -> Space_filling_model_shelling_diagram_comparison (done)
 
 Conformational Analysis
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
-Tomato_app   -> Conformational_clustering
+Tomato_app   -> Conformational_clustering (done)
 
-Tomato_app   -> Energy_landscape_topography
+Tomato_app   -> Energy_landscape_topography (to be done)
 
-TRRT_sampler -> Energy_landscape_exploration
+TRRT_sampler -> Energy_landscape_exploration (to be done)
 
 
 Data Analysis and Statistics
