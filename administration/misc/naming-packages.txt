@@ -98,7 +98,7 @@ ABS-core/
 |-- Specialized_iterators
 |-- Spherical_kernel_3_extension     -> Spherical_kernel_extension_3 (done)
 |-- Tomato                           -> Morse_theory_based_watershed_transform (done)
-|-- Triangulations_extensions        -> Triangulations_extensions_3
+|-- Triangulations_extensions        -> Triangulations_extensions_3 (done)
 |-- Union_find
 |-- Union_of_balls_3_boundary        -> Union_of_balls_boundary_3
 |-- Union_of_balls_3_medial_axis     -> Union_of_balls_medial_axis_3
