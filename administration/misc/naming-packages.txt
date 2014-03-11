@@ -13,6 +13,8 @@ Guidelines:
 Shelling_diagram_encoding rather than Shelling_diagram_encoder
 Cost_space_exploration  rather than Cost_space_explorer
 
+-- an application package is a group of executables having similar
+   input and output specs (and possibly some additional little executables)
 
 in ABS-core: nouns form mathematics - algorithms; 
 in ABS-applications: use nouns from applications
@@ -20,23 +22,55 @@ in ABS-applications: use nouns from applications
 ABS-applications
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+Space Filling Model
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
 Intervor -> Space_filling_model_interface
 
 Vorlume -> Space_filling_model_surface_volume
 
 Ballcovor -> Space_filling_model_coarse_graining
 
-Vorpatch -> Mosaic_shelling_diagram_encoding
+Vorpatch -> Space_filling_model_shelling_diagram_encoding
 
-Compatch -> Mosaic_shelling_diagram_comparison
+Compatch -> Space_filling_model_shelling_diagram_comparison
 
+
+Conformational Analysis
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+Tomato_app   -> Conformational_clustering
+
+Tomato_app   -> Energy_landscape_topography
+
+TRRT_sampler -> Energy_landscape_exploration
+
+
+Data Analysis and Statistics
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+PALSE        ->  PALSE
+
+Mass Spectrometry
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+Mass_decomp -> Mass_decomposition
+(todo: Connectivity_inference)
+
+Structural Immunology
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 STRIM -> Structural_immunology
 
-Tomato_app ->  Flooding_watershed_transform
+(Reconstruction by Data Integration)
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-TRRT_sampler    -> Landscape_exploration
+Density_map_segmenter
 
-PALSE        -> PALSE
+Toleranced_model_design (Toleranced_model_designer)
+
+Toleranced_model_continuum_exploration (protein_contact_history)
+
+Toleranced_model_skeleton_comparison (Graph_matcher)
+
+Toleranced_model_suite (Voratom)
+
 
 
 ABS-core/
