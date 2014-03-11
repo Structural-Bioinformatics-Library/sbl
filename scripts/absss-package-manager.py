@@ -186,6 +186,8 @@ class ABS_package_creator:
             os.system("mkdir %s/include/ABS-core/CSB" % package_dir) 
         elif "STATS" in self.package_type:
             os.system("mkdir %s/include/ABS-core/STATS" % package_dir) 
+        elif "IO" in self.package_type:
+            os.system("mkdir %s/include/ABS-core/IO" % package_dir) 
 
 #i################################################################################
             
@@ -269,6 +271,8 @@ class ABS_package_creator:
             typeP = "CSB"
         elif "STATS" in self.package_type:
             typeP = "STATS"
+        elif "IO" in self.package_type:
+            typeP = "IO"
         elif "models" in self.package_type:
             typeP = "Models"
         elif "applications" in self.package_type:
@@ -334,7 +338,7 @@ class ABS_package_creator:
 
 parser = OptionParser()
 parser.add_option("-p", dest="package_name", type="string", help="Name of the new package")
-parser.add_option("-t", dest="package_type", type="string",  help="Type of the new package (ABS-core::CADS, ABS-core::GT, ABS-core::CSB, ABS-models, ABS-applications)")
+parser.add_option("-t", dest="package_type", type="string",  help="Type of the new package (ABS-core::CADS, ABS-core::GT, ABS-core::CSB, ABS-core::STATS, ABS-core::IO, ABS-models, ABS-applications)")
 parser.add_option("-g", dest="application_group", type="string",  help="For applications only: group containing the application")
 parser.add_option("-a", dest="authors", type="string",  help="For applications only: authors of the application")
 
