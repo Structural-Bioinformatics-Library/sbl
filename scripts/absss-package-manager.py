@@ -33,7 +33,7 @@ class ABS_package_creator:
         else:
             self.list_packages = False
 
-        if options.package_type in "ABS-applications":
+        if not options.list_packages and options.package_type in "ABS-applications":
             self.application_group = options.application_group
             self.authors = options.authors
 
@@ -344,8 +344,9 @@ parser.add_option("-r", dest="package_rename", type="string", help="Rename an ex
 
 (options, args) = parser.parse_args()
 
-if options.package_type in "ABS-applications" and (not options.application_group or not options.authors):
-    sys.exit("For applications, you have to provide a group of applications (-g) and the authors (-a) !")
+if not options.list_packages and not options.package_rename:
+    if options.package_type in "ABS-applications" and (not options.application_group or not options.authors):
+        sys.exit("For applications, you have to provide a group of applications (-g) and the authors (-a) !")
 
 if (options.package_type and options.package_name) or options.list_packages:
     manager = ABS_package_creator(options)

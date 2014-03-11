@@ -272,9 +272,27 @@ models matching a given C++ concept),  or undertaking similar tasks.
 
 \subsubsection sec-using-the-applications ABS-applications
 
-Each application is described in its user manual.  Furthermore, the
-command "--help" will lists the mandatory or optional options of the
-command-line application.
+
+\toblue{Each package of ABS-applications groups a number of
+applications solving the same problem, but with slightly different
+inputs and outputs, or different methods. To illustrate that, two examples: 
+
+\li if one wants to compute the volume of a molecule in the SAS model,
+the package \sfmvolume provides the application \vorlumeEP that
+computes the volume of a molecule from a PDB file. However, \vorlumeEP
+computes exactly the volume of the union of balls defined by the input
+PDB file: if one wants to compute directly the volume of a union of
+balls defined in a plain text file, the application \vorlumeET is
+provided.
+
+\li the package \sfmcoarsegrain computes a coarse grain model from a
+molecule defined in a PDB file. However, there are several ways to
+compute this coarse grain model, and there is one application for each
+provided method.}
+
+Each package of applications is described in its user
+manual. Furthermore, the command "--help" will lists the mandatory or
+optional options of the command-line application.
 
 \subsubsection sec-using-the-core ABS-core
 

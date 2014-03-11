@@ -1894,19 +1894,21 @@ ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 
 # intervor
 ########################################
-ALIASES                += intervorP="\refPackage{Intervor}"
+ALIASES                += sfminterface="\refPackage{Space_filling_model_interface}"
 ALIASES                += intervorEabwatomic="intervor-ABW-atomic.exe"
 ALIASES                += intervorEigagwatomic="intervor-IGAgW-atomic.exe"
 ALIASES                += intervorEbif="intervor-BIF.exe"
 
-ALIASES                += vorlumeP="\refPackage{Vorlume}"
+ALIASES                += sfmvolume="\refPackage{Space_filling_model_surface_volume}"
 ALIASES                += vorlumeEP="vorlume-txt-fastest.exe"
 ALIASES                += vorlumeET="vorlume-pdb-fastest.exe"
 
-ALIASES                += vorpatchP="\refPackage{Vorpatch}"
+ALIASES                += sfmsdencoding="\refPackage{Space_filling_model_shelling_diagram_encoding}"
 ALIASES                += vorpatchE="vorpatch.exe"
 
-ALIASES                += compatchP="\refPackage{Compatch}"
+ALIASES                += sfmsdcomparison="\refPackage{Space_filling_model_shelling_diagram_comparison}"
+
+ALIASES                += confclust="\refPackage{Conformational_clustering}"
 
 
 
@@ -1920,7 +1922,7 @@ ALIASES                += palseP="\refPackage{PALSE}"
 # ALIASES                += dtbs="DTB^{*}"
 # ALIASES                += dtv="DTV"
 
-ALIASES                += ballcovorP="\refPackage{Ballcovor}"
+ALIASES                += sfmcoarsegrain="\refPackage{Space_filling_model_coarse_graining}"
 ALIASES                += ballcovorET="ballcovor-txt.exe"
 ALIASES                += ballcovorEM="ballcovor-pdb-M.exe"
 ALIASES                += ballcovorEU="ballcovor-pdb-U.exe"
