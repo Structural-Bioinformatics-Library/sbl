@@ -25,15 +25,15 @@ ABS-applications
 Space Filling Model
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
-Intervor -> Space_filling_model_interface
+Intervor -> Space_filling_model_interface (done)
 
-Vorlume -> Space_filling_model_surface_volume
+Vorlume -> Space_filling_model_surface_volume (done)
 
-Ballcovor -> Space_filling_model_coarse_graining
+Ballcovor -> Space_filling_model_coarse_graining (done)
 
-Vorpatch -> Space_filling_model_shelling_diagram_encoding
+Vorpatch -> Space_filling_model_shelling_diagram_encoding (done)
 
-Compatch -> Space_filling_model_shelling_diagram_comparison
+Compatch -> Space_filling_model_shelling_diagram_comparison (done)
 
 
 Conformational Analysis
