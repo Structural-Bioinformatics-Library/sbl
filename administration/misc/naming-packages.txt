@@ -1,0 +1,71 @@
+alle-fcazals> tree ABS-applications -L 1
+ABS-applications
+
+Todo: 
+
+-- in main.dox, comment on space filling models
+
+Guidelines:
+
+-- use singular rather than plural
+-- when possible, use common prefix (like in CGAL)
+
+-- if possible, use nouns as names, rather than actions, e.g.: 
+Shelling_diagram_encoding rather than Shelling_diagram_encoder
+Cost_space_exploration  rather than Cost_space_explorer
+
+
+in ABS-core: nouns form mathematics - algorithms; 
+in ABS-applications: use nouns from applications
+
+
+|-- Intervor        -> Interface_space_filling_model
+|-- Vorlume         -> Surface_volume_space_filling_model  in core: Union_of_balls_surfaces_volumes
+|-- Ballcovor       -> Coarse_grain_space_filling_model    in core: Geometric_covering_approximation
+                    ==>> Space_filling_model x {interface / surface_volume / coarse_graining}
+
+|-- Vorpatch        -> Shelling_diagram_encoding           in core: Cell_complex_shelling_diagram
+|-- Compatch        -> Shelling_diagram_comparison         in core: Tree_edit_distance
+
+|-- STRIM           -> Structural_immunology
+|-- Immuno          ????
+
+|-- Tomato_app      -> Flooding_watershed_transform_apps   in core:  Morse_flooding_watershed_transform
+|-- TRRT_sampler    -> Cost_space_exploration              in core:  Transition_rapidly_growing_random_tree
+
+|-- Mass_decomp     -> Mass_decomposition                  in core: Linear_diophantine_solver
+
+|-- PALSE
+
+
+
+dalle-fcazals> tree ABS-core/ -L 1
+ABS-core/
+|-- Alpha_complexes_extensions                -> singular
+|-- Alpha_complex_of_molecular_model 
+
+|-- ANN_in_metric_space
+
+|-- Delaunay_triangulation_spherical_traits_3
+|-- Directed_acyclic_graph
+|-- Elevated_graph_traits
+|-- Greedy_selection
+|-- Hierarchical_serialization
+|-- Kernel_for_boundary_points_3
+|-- Linear_diophantine_solver
+|-- Molecular_interface_builder
+|-- Molecular_interface_data_structures
+|-- Molecular_model_classifier
+|-- Molecular_structure_classifier
+|-- Molecular_structure_traits
+|-- Nearest_neighbors_graph_builder
+|-- Shelling_order_diagram           -> Cell_complex_shelling_diagram
+|-- Specialized_iterators
+|-- Spherical_kernel_3_extension
+|-- Tomato                           -> Morse_flooding_watershed_transform
+|-- Triangulations_extensions        ??? no _3 ???
+|-- Union_find
+|-- Union_of_balls_3_boundary
+|-- Union_of_balls_3_medial_axis
+|-- Union_of_balls_3_mesh
+`-- Union_of_balls_3_volume
