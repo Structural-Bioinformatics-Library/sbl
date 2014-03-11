@@ -20,53 +20,74 @@ in ABS-applications: use nouns from applications
 ABS-applications
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-|-- Intervor        -> Interface_space_filling_model
-|-- Vorlume         -> Surface_volume_space_filling_model  in core: Union_of_balls_surfaces_volumes
-|-- Ballcovor       -> Coarse_grain_space_filling_model    in core: Geometric_covering_approximation
-                    ==>> Space_filling_model x {interface / surface_volume / coarse_graining}
+Intervor -> Space_filling_model_interface
 
-|-- Vorpatch        -> Shelling_diagram_encoding           in core: Cell_complex_shelling_diagram
-|-- Compatch        -> Shelling_diagram_comparison         in core: Tree_edit_distance
+Vorlume -> Space_filling_model_surface_volume
 
-|-- STRIM           -> Structural_immunology
-|-- Immuno          ????
+Ballcovor -> Space_filling_model_coarse_graining
 
-|-- Tomato_app      -> Flooding_watershed_transform        in core:  Morse_theory_based_watershed_transform
-|-- TRRT_sampler    -> Cost_space_exploration              in core:  Transition_rapidly_growing_random_tree
+Vorpatch -> Mosaic_shelling_diagram_encoding
 
-|-- Mass_decomp     -> Mass_decomposition                  in core: Linear_diophantine_solver
+Compatch -> Mosaic_shelling_diagram_comparison
 
-|-- PALSE
+STRIM -> Structural_immunology
+
+Tomato_app ->  Flooding_watershed_transform
+
+TRRT_sampler    -> Landscape_exploration
+
+PALSE        -> PALSE
 
 
 ABS-core/
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
-|-- Alpha_complexes_extensions                -> singular
+|-- Alpha_complexes_extensions               
 |-- Alpha_complex_of_molecular_model 
 
-|-- ANN_in_metric_space
+|-- ANN_in_metric_space                       -> Spatial_search
 
 |-- Delaunay_triangulation_spherical_traits_3
 |-- Directed_acyclic_graph
 |-- Elevated_graph_traits
 |-- Greedy_selection
-|-- Hierarchical_serialization
+|-- Hierarchical_serialization ????
 |-- Kernel_for_boundary_points_3
 |-- Linear_diophantine_solver
 |-- Molecular_interface_builder
-|-- Molecular_interface_data_structures
+|-- Molecular_interface_data_structures 
 |-- Molecular_model_classifier
 |-- Molecular_structure_classifier
 |-- Molecular_structure_traits
-|-- Nearest_neighbors_graph_builder
+|-- Nearest_neighbors_graph_builder   
 |-- Shelling_order_diagram           -> Cell_complex_shelling_diagram
 |-- Specialized_iterators
-|-- Spherical_kernel_3_extension
+|-- Spherical_kernel_3_extension     -> Spherical_kernel_extension_3
 |-- Tomato                           -> Morse_theory_based_watershed_transform
-|-- Triangulations_extensions        ??? no _3 ???
+|-- Triangulations_extensions        -> Triangulations_extensions_3
 |-- Union_find
-|-- Union_of_balls_3_boundary
-|-- Union_of_balls_3_medial_axis
-|-- Union_of_balls_3_mesh
-`-- Union_of_balls_3_volume
+|-- Union_of_balls_3_boundary        -> Union_of_balls_boundary_3
+|-- Union_of_balls_3_medial_axis     -> Union_of_balls_medial_axis_3
+|-- Union_of_balls_3_mesh             -> Union_of_balls_mesh_3
+`-- Union_of_balls_3_volume           -> Union_of_balls_volume_surface_3
+
+|-- TRRT_sampler                      ->  Transition_rapidly_growing_random_tree
+
+|-- Tree_edit_distance
+
+ABS-applications
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Density_map_segmenter
+
+Toleranced_model_design (Toleranced_model_designer)
+
+Toleranced_model_continuum_exploration (protein_contact_history)
+
+Toleranced_model_skeleton_comparison (Graph_matcher)
+
+Toleranced_model_suite (Voratom)
+
+ABS-core
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
