@@ -96,7 +96,7 @@ ABS-core/
 |-- Nearest_neighbors_graph_builder   
 |-- Shelling_order_diagram           -> Cell_complex_shelling_diagram (done)
 |-- Specialized_iterators
-|-- Spherical_kernel_3_extension     -> Spherical_kernel_extension_3
+|-- Spherical_kernel_3_extension     -> Spherical_kernel_extension_3 (done)
 |-- Tomato                           -> Morse_theory_based_watershed_transform (done)
 |-- Triangulations_extensions        -> Triangulations_extensions_3
 |-- Union_find
