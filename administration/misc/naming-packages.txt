@@ -100,7 +100,7 @@ ABS-core/
 |-- Tomato                           -> Morse_theory_based_watershed_transform (done)
 |-- Triangulations_extensions        -> Triangulations_extensions_3 (done)
 |-- Union_find
-|-- Union_of_balls_3_boundary        -> Union_of_balls_boundary_3
+|-- Union_of_balls_3_boundary        -> Union_of_balls_boundary_3 (done)
 |-- Union_of_balls_3_medial_axis     -> Union_of_balls_medial_axis_3 (done)
 |-- Union_of_balls_3_mesh             -> Union_of_balls_mesh_3 (done)
 `-- Union_of_balls_3_volume           -> Union_of_balls_volume_surface_3 (done)
