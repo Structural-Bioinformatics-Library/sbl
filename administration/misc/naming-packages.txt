@@ -79,7 +79,7 @@ ABS-core/
 |-- Alpha_complexes_extensions               
 |-- Alpha_complex_of_molecular_model 
 
-|-- ANN_in_metric_space                       -> Spatial_search
+|-- ANN_in_metric_space                       -> Spatial_search (done)
 
 |-- Delaunay_triangulation_spherical_traits_3
 |-- Directed_acyclic_graph
@@ -94,7 +94,7 @@ ABS-core/
 |-- Molecular_structure_classifier
 |-- Molecular_structure_traits
 |-- Nearest_neighbors_graph_builder   
-|-- Shelling_order_diagram           -> Cell_complex_shelling_diagram
+|-- Shelling_order_diagram           -> Cell_complex_shelling_diagram (done)
 |-- Specialized_iterators
 |-- Spherical_kernel_3_extension     -> Spherical_kernel_extension_3
 |-- Tomato                           -> Morse_theory_based_watershed_transform
