@@ -51,7 +51,10 @@ For an easier architecture that make this separation:
 -- -- the .cpp file will define the command line parsing, and the data loading
 
 
--- integrate internal coordinates: http://wordom.sourceforge.net/features.htm
+-- integrate internal coordinates: 
+
+* http://wordom.sourceforge.net/features.htm
+* https://projects.laas.fr/Psf-Amc/node/1    (Juan cortes, laas)
 
 -- do the user and programmaticaly workflows for vorlume, ballcovor (and intervor)
 
