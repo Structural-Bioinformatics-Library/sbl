@@ -138,7 +138,7 @@ public:
 template <class PointD>
 T_Points_d_file_loader<PointD>::
 T_Points_d_file_loader(void)
-  : m_description("CGAL objects loader")
+  : m_description("D-points loader")
 {
     this->m_description.add_options()
       ("filename,f",

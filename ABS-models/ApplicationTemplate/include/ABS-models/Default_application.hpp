@@ -166,6 +166,8 @@ public:
     
 public:
 
+  inline void set_output_prefix(const std::string& prefix);
+
   inline void add_output_prefix(const std::string& prefix);
   
 };//end class Default_application
@@ -324,6 +326,18 @@ Default_application::get_options_description(void)
 bool Default_application::is_valid_options(std::string& message)const
 {
   return true;
+}
+
+void Default_application::set_output_prefix(const std::string& prefix)
+{
+  std::string p = prefix;
+  int i = p.find_first_of('.');
+  while(i != std::string::npos)
+    {
+      p.replace(i, 1, "_dot_");
+      i = p.find_first_of('.');
+    }
+  this->m_output_prefix = p;
 }
 
 void Default_application::add_output_prefix(const std::string& prefix)
