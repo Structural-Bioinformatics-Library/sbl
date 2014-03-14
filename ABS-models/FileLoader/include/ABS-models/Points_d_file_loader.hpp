@@ -138,7 +138,7 @@ public:
 template <class PointD>
 T_Points_d_file_loader<PointD>::
 T_Points_d_file_loader(void)
-  : m_description("D-points loader")
+  : m_description("Points loader")
 {
     this->m_description.add_options()
       ("filename,f",
