@@ -25,7 +25,8 @@ one C++ namespace):
   <li> \ref abs-core-stats : Statistical tools
 </ul>
    
-<li> \ref abs-models : contains C++ classes defining structural biology models.
+<li> \ref abs-models : contains C++ classes defining structural
+biology models and utility classes used in the applications.
 
 <li> \ref abs-applications : contains the applications of \ABSS,
 namely the source files and plugins (VMD, Pymol).
@@ -37,48 +38,35 @@ namely the source files and plugins (VMD, Pymol).
 We now define all the terms used in the documentation for describing
 the library.
 
-\subsection subsec-definitions-package Packages
-
-A \em package is an ensemble of headers and source files aiming to
-solve a well-defined problem. Even if a package has dependencies from
-another package, it is <em> self-contained </em>, i.e there is no need
-to include supplemental header files of another package to use this
-package.
-
-The following comments are in order about the packages found in the various sections of the libraries:
-
-\li Packages from Applications (Intervor, Vorlume, etc): such packages
-are generic C++ classes. That is, they provide algorithms and methods
-which can be used in a number of settings, by providing the
-appropriate template parameters. 
-
-
 \subsection subsec-definitions-component Components
 
-A \em component is a minimal self-contained definition of a part of
-the package. It is represented by a <em> physical interface </em>
-(ideally one file .hpp) and a <em> physical definition </em> (ideally
-one file .cpp). Note that generic components have no physical
-interface (as we shall see, it is the case for all components of all
-packages of the \ABSC and \ABSM libraries).
+In C++, a \em component is a set of C++ classes. It is represented by
+a <em> physical interface </em> (ideally one file .hpp) and possibly a
+<em> physical definition </em> (ideally one file .cpp). A component is
+said \em generic when it has no physical definition (as we shall see,
+it is the case for all components that can be found in \ABSC and \ABSM
+libraries).
 
 \subsection subsec-definitions-dependency Dependencies
 
-A \em dependency of a component C is a component D that should be
-included in the component C in order for C to be self-contained. We
-distinguish two kind of dependencies: the \em internal dependencies
-refer to components defined in the same package than C, and the \em
-external dependencies refer to components defined in other packages
-than C. Assuming that dependencies are a-cyclic, a component C has a
-<em> dependency level </em> representing the depth of internal
-dependence of C. It is computed as follows: if there is no internal
-dependency, it is 0; otherwise, it is one plus the highest dependency
-level of its internal dependencies.
+A \em dependency of a component C is a component D that has to be
+defined before any definition of the component C. We distinguish two
+kind of dependencies: the \em internal dependencies refer to
+components defined in \ABSS, and the \em external dependencies refer
+to components defined outside of \ABSS . Assuming that dependencies
+are a-cyclic, a component C has a <em> dependency level </em>
+representing the depth of internal dependence of C. It is computed as
+follows: if there is no internal dependency, it is 0; otherwise, it is
+one plus the highest dependency level of its internal dependencies.
+
+When a component C includes all its dependencies, C is said <em>
+self-contained </em>. All components defined in \ABSS are
+self-contained.
 
 \subsection subsec-definitions-concepts Concepts and models
 
 In the ideal setting, each class implemented in the physical interface
-is a model i.e. an implementation of an abstract specification called
+is a model, i.e. an implementation of an abstract specification called
 a concept.  The compliance of a model with respect to a concept can be
 checked by the mechanisms implemented in the Boost Concept Check
 Library (BCCL), see <a
@@ -95,28 +83,71 @@ first word, and all words are separated by an underscore.
 
 \subsection subsec-definitions-template Templates
 
-Packages of our \ABSC library are designed so as to be generic: we use
-the template paradigm for coding the components of such packages. Each
-template class has <em> template parameters </em>, that are concepts
-used in the template class. We distinguish two types of template
-parameters:
+Components of the \ABSC library are designed so as to be generic: we
+use the template paradigm. Each template class has <em> template
+parameters </em>, that are C++ concepts used in the template class. We
+distinguish two types of template parameters:
 
-\li the \em internal type. For such a type, at least one model is
+\li the \em internal type. For such a type, at least one C++ model is
  defined in the component itself or in a dependency of this component,
  and a default model is always provided. For example \b
  SequenceContainer is a concept for a container that will be used for
  storing the data in a template class, and the model \b std::vector
  from the STL may be used as the default model.
 
-\li the \em external type.  For such a type, no model is provided ---
+\li the \em external type. For such a type, no model is provided ---
 neither in the component nor in a dependency of this component.  As
 opposed to the internal type, no default model is provided since these
 types are application dependent. For example, the external types of
 classes in the \ABSC library are classes with a biological semantic,
 which are defined within the \ABSM library.
 
+Note that a component containing a template class with an external
+template parameter remains self-contained since the models of an
+external template parameter are not dependencies of that component
+(including such a model before or after the component does not matter).
+
 By convention, the name of a template class is set as that of a model,
-but with a supplemental T_ at the beginning of the name.
+but with a supplemental T_ at the beginning of the name; the name of a
+template parameter is set as that of a concept.
+
+\subsection subsec-definitions-applications Applications
+
+We define an application as a group of C++ main source files (i.e a
+C++ file containing a main method) and / or plugins solving the same
+problem, but for which the input, output and methods slightly
+change. For example, the application \refApplication{Ballcovor}
+constructs a coarse grain model from a molecular structure defined
+from a PDB file. Several ways to construct the coarse-grain model are
+provided, each of them resulting on a main source file, all of them
+being grouped in \refApplication{Ballcovor}.
+
+\subsection subsec-definitions-package Packages
+
+A \em package is an ensemble of components, C++ main source files and
+plugins aiming to solve a well-defined problem. Contrarily to the
+applications, there is no restriction on the input and output format,
+nor on the methods used. As for components, a package has <em>
+dependencies </em> (i.e packages containing dependencies of components
+of this package) and is <em> self-contained </em>.
+
+The following comments are in order about the packages found in the various sections of the libraries:
+
+\li Packages from \ref abs-core (e.g \refPackage{Union_find}): such
+packages are generic C++ classes. That is, they provide algorithms and
+methods which can be used in a number of settings, by providing the
+appropriate template parameters.
+
+\li Packages from \ref abs-models (e.g \refPackage{ParticleTraits}):
+such packages group C++ models following the same C++ concept (see
+section \ref subsec-definitions-concepts). These classes are either
+used for instantiating the algorithms defined in \ref abs-core, or as
+utility for the applications defined in \ref abs-applications.
+
+\li Packages from \ref abs-applications (e.g
+\refPackage{Space_filling_model_interface}): such packages group
+applications solving the same kind of problem in structural
+biological.
 
 
 \section sec-architecture Library Architecture
@@ -139,88 +170,118 @@ In the following, we describe the structure of each architecture.
 The released library ABSSoftSuite is composed of the following
 directories:
 
-\li \ref subsubsec-library-include : contains two directories (\ABSC and
-\ABSM), each of them following the same previous architecture.
+\li \ref subsubsec-library-include : it contains the header files of
+\ABSC, and \ABSM (remind that in this context, a header file is a
+self-contained component), and the header files of ESBTL, a third
+party generic library delivered with \ABSS. The header files are
+partitioned onto three sub-directories, namely \ABSC, \ABSM and ESBTL.
 
-\li \ref subsubsec-library-applications : contains one directory per
-package in \ABSA, each of them containing a src and a plugins
-directory.
+\li \ref subsubsec-library-applications : it contains one directory
+per package in \ABSA.
 
-\li \ref subsubsec-library-examples : contains one directory per package
-in \ABSC, that is the original directory of this package, plus a
-CMakeLists.txt file to compile the examples in the package.
+\li \ref subsubsec-library-examples : it contains one directory per
+package in \ABSC grouping all the examples (C++ source files) related
+to the components defined in the corresponding package.
 
-\li \ref subsubsec-library-tests : contains one directory per package in
-\ABSC, that is the original directory of this package, plus a
-CMakeLists.txt file to compile the tests of the package.
+\li \ref subsubsec-library-tests : it contains one directory per
+package in \ABSC grouping all the tests (C++ source files) related
+to the components defined in the corresponding package.
 
-\li \ref subsubsec-library-doc : contains all the files and directories
-of the original Documentation directory, plus one directory per
-package in the library that are the original doc directories of this
-package.
+\li \ref subsubsec-library-doc : it contains all the doxygen source
+files and all the User Manuals of all packages in \ABSS.
+
+\li \ref subsubsec-library-cmake : it contains all the cmake related
+files for compiling any program that uses \ABSS using cmake.
 
 In addition, there is a CMakeLists.txt file in the main directory
 allowing to compile the examples, tests and applications of the
 library.
 
-We now detail the composition of the folders:
+We now detail the composition of the directories:
 
 
+\subsubsection subsubsec-library-include Directory include
 
-\subsubsection subsubsec-library-include Folder include
+This directory consists of three directories:
 
-This folder consists of two directories:
-
-\li \ABSC: contains one directory per section, containing the C++
+\li \ABSC: it contains one directory per section, containing the C++
 headers of all packages defined in that section.
 
-\li \ABSM: contains the C++ headers of all the concepts defined
+\li \ABSM: it contains the C++ headers of all the concepts defined
 in this part.
 
-\subsubsection subsubsec-library-applications Folder applications
+\li ESBTL: it contains the C++ headers of all the components of the ESBTL
+library.
 
-This folder contains one directory per package in \ABSA, this directory consisting of 
-two sub-directories:
-\toblue{
-\li src: contains the C++ source files of the application with a
-CMakeLists.txt to compile them. By convention, the cpp files
-corresponding to the end-user appliactions start with lower case
-letter (as opposed to the package names). By default, the Intervor
-package contains intervor-ABW-atomic.cpp application.}
+\subsubsection subsubsec-library-applications Directory applications
 
-\li plugins: contains one directory per target software (in particular
+This directory contains one directory per package in \ABSA, this directory consisting of 
+two three-directories:
+
+\li src: it contains the C++ source files of the applications with a
+CMakeLists.txt to compile them. By convention, the C++ main source
+files corresponding to the end-user applications start with lower case
+letter (as opposed to the package names), with the words separated by
+a dash instead of an underscore. By default, the package
+\refPackage{Space_filling_model_interface} contains the
+intervor-ABW-atomic.cpp source file of the application
+\refApplication{Intervor}.
+
+\li demos: it contains the base information for running the executable
+files of the applications of the package. In particular, there is a
+data sub-directory containing example input files, a results
+sub-directory containing the results of the applications using the
+input files in the data directory, and a run.txt file containing the
+command-lines used for generating those results.
+
+\li plugins: it contains one directory per target software (in particular
 VMD and PyMol).
 
-\subsubsection subsubsec-library-examples Folder examples
+\subsubsection subsubsec-library-examples Directory examples
 
-This folder contains one directory per package in \ABSC, consisting of
-source files using simple functionalities of the package, together
+This directory contains one directory per package in \ABSC, consisting
+of source files using simple functionalities of the package, together
 with a CMakeLists.txt.  Note that the name of all the source files
-starts with "example_".
+starts with "example_" followed by the name of a component defined in
+the package. When a component is too complex for having only one
+example, a suffix is added for determining the functionality shown in
+the example.
 
-\subsubsection subsubsec-library-tests Folder tests
+\subsubsection subsubsec-library-tests Directory tests
 
-This folder contains one directory per package in \ABSC, consisting of
-source files of unit tests, together with a CMakeLists.txt. A source
-file testing the package is a black box test focusing on a unique
-functionality of the package. Note that the name of all the source
-files starts with "test_".
+This directory contains one directory per package in \ABSC, consisting
+of source files of unit tests, together with a CMakeLists.txt. A
+source file testing the package is a black box test focusing on a
+unique functionality of the package. Note that the name of all the
+source files starts with "test_" and follow the same semantic as the
+examples.
 
-\subsubsection subsubsec-library-doc Folder doc
+\subsubsection subsubsec-library-doc Directory doc
 
-This folder contains one directory called html, containing general
+This directory contains one directory with the name of the library
+that contains itself a sub-directory html, containing general
 information on the library (description of the design, bibliography,
 configuration files for the documentation), together with the user
 manuals of all packages and links to all reference manuals (since
 these are defined with the source code in the include directory).
 These pieces of information are accessible from the main page
-index.html.
+index.html in the html directory.
+
+\subsubsection subsubsec-library-cmake Directory cmake
+
+This directory contains one directory called Modules, containing CMake
+configuration files. These files allow CMake to resolve the external
+dependencies \ABSS and to find the headers of \ABSS. Note that these
+configuration files are designed such that CMake works with all the
+architectures of \ABSS on Windows and Unix systems.
 
 \subsection subsec-architecture-installed Installed Architecture
 
-Since \ABSC and \ABSM are header-only, it is possible to use these
-parts by copying the include folder in the desired location, which
-is done by the following commands:
+We assume that the current directory is the root of the \ABSS
+directory with the released architecture. Since \ABSC and \ABSM are
+header-only, it is possible to use these parts by copying the include
+directory in the desired location, which is done by the following
+commands:
 
 \verbatim
 
@@ -231,8 +292,9 @@ is done by the following commands:
 \endverbatim
 
 These commands will just put on the /usr/include directory the include
-folder of the library. To change the destination, just use the
-variable CMAKE_INSTALL_PREFIX like that:
+directory of the library. Note also that the cmake and doc directories
+of the library will be moved on the /usr/share directory. To change
+the destination, just use the CMake variable CMAKE_INSTALL_PREFIX like that:
 
 \verbatim
 
@@ -244,7 +306,7 @@ variable CMAKE_INSTALL_PREFIX like that:
 
 There are also cpp files corresponding to the tests, the examples and
 the applications. It is possible to compile them by setting the
-variables WITH_TESTS, WITH_EXAMPLES and WITH_APPLICATIONS to True:
+CMake variables ABSSS_TESTS, ABSSS_EXAMPLES and ABSSS_APPLICATIONS to ON:
 
 \li Once the tests have been compiled, run <em> make test</em> 
 to execute them.
@@ -254,17 +316,20 @@ the bin directory prefixed by CMAKE_INSTALL_PREFIX:
 
 \verbatim
 
-> cmake . -DWITH_TESTS=True -DWITH_APPLICATIONS=True -DCMAKE_INSTALL_PREFIX=/your/own/prefix
+> cmake . -DABSSS_EXAMPLES=ON -DABSSS_TESTS=ON -DABSSS_APPLICATIONS=ON -DCMAKE_INSTALL_PREFIX=/your/own/prefix
 > make
 > make test
 > make install
 
 \endverbatim
 
-
+Note that neither the examples nor the tests are installed. Finally,
+it is possible to change the compile mode by setting the CMake
+variable CMAKE_BUILD_TYPE to the desired mode (e.g, Debug or Release),
+and to compile the static version of the applications by setting the
+CMake variable ABSSS_STATIC_APPLICATIONS to ON.
 
 \section sec-internal-architecture Internal Library Architecture
-
 
 The released architecture just discussed in the \ref sec-architecture
 section is an intermediate architecture of the \ABSS library provided
@@ -276,7 +341,7 @@ for the users, not for the developers.
 \subsection sec-internal-architecture-dir Directories
 
 In this section, we present the internal architecture used by the 
-developers, which consists of six directories:
+developers, which consists of seven directories:
 
 \li \ABSC: contains the generic packages. Note that classes of
   packages in \ABSC are all embedded in a namespace corresponding to
@@ -288,22 +353,24 @@ developers, which consists of six directories:
 
 \li \ABSA: contains the end-user applications, each of
 them targetting a specific problem in structural biology. For each
-applications, are provided the C++ files and the plugins for reference
+application, are provided the C++ files and the plugins for reference
 modeling systems (in particular: VMD, pymol).
 
 \li Documentation: contains the configuration files and sources used
     for the doxygen documentation of the whole library.
 
-\li scripts: contains various scripts easing the managment of the library.
-
 \li Installation: contains a CMakeLists.txt used to compile and
 install all the sources in the entire library.
+
+\li scripts: contains various scripts easing the managment of the library.
+
+\li Third_party_library: contains all external libraries that are delivered \ABSS.
 
 The generation of the bundle containing the released architecture from
 the internal architecture is specified in the file CMakeLists.txt.
 More precisely, CMakeLists.txt specifies how the different elements
 (parts, sections, packages...) are bundled, and also manages the
-version number.
+version number. 
 
 The bundle containing the released architecture is generated using
 cpack. An example of run of cpack is the following (the current
@@ -318,13 +385,20 @@ directory is the one containing the CMakeLists.txt file):
 
 \endverbatim
 
+Note that the CMakeLists.txt file in the root directory of the
+released architecture of \ABSS is the file contained in the
+Installation directory, but not the one on the root directory of the
+internal architecture of \ABSS. Running the cmake and cpack commands
+directly at the root directory of the internal architecture of \ABSS
+may break the installation of the library.
+
 \subsection sec-internal-architecture-git Git architecture
 
-\toblue{git is used for managing the repository containing the
-internal architecture of the library (see the <a
+git is used for managing the repository containing the internal
+architecture of the library (see the <a
 href="http://git-scm.com/doc">git documentation</a> for details about
-git. In order to clearly separate the ready-to-release version and the
-development versions of the library, two branches are created: 
+git). In order to clearly separate the ready-to-release version and
+the development versions of the library, two branches are created:
 
 \li the master branch for tagging final versions of the library
 
@@ -336,59 +410,69 @@ feature is ready, it is first merged onto the develop branch. A pass
 over the code and the documentation is done in order to fully
 integrate the feature onto the library. Finally, the develop branch is
 merged onto the master branch when ready.
-}
 
 \section sec-package Package Design
 
 We now describe the design of each pacakge from \ABSS, depending on
 which part it belong to, namely \ABSC (generic C++ headers), \ABSM
-(biophysical concepts), \ABSA (applications).
+(biophysical concepts and application utilities), \ABSA
+(applications).
 
 All packages in the same part have exactly the same structure of
-folders, but the structure in terms of folders, but this structure
-slightly across parts. In the following, we list all folders, and for
-each of them, the relevant parts:
+directories, but this structure changes slightly across parts. In the
+following, we list all directories, and for each of them, the relevant
+parts:
 
-\li \ref subsec-package-doc (parts: all): contains the user manual
+\li \ref subsec-package-doc (parts: all): it contains the user manual
 documentation of the package.
 
-\li \ref subsec-package-include (parts: \ABSC, \ABSM): contains the
+\li \ref subsec-package-include (parts: \ABSC, \ABSM, \ABSA): it contains the
 header files with the source code and the reference manual. It also
 may contain a IO directory defining particular Input / Output related
 to the data structures of the package (e.g, output for VMD).
 
-\li \ref subsec-package-tests (part: \ABSC): contains the black-box
+\li \ref subsec-package-tests (part: \ABSC): it contains the black-box
 unit tests of the package. By unit test, we refer to a test for a
 section of functionalities.  Note that the associated CMakeLists.txt
 has to specify that the executables in this directory are tests.
 
-\li\ref subsec-package-examples (part: \ABSC): contains the examples of the package.
+\li\ref subsec-package-examples (part: \ABSC): it contains the examples of the package.
 
-\li \ref subsec-package-src (part: \ABSA): contains the .cpp files for blind application
+\li \ref subsec-package-src (part: \ABSA): it contains the .cpp files for blind application
 (i.e. the command line application), and the visual application
 (i.e. the application providing 2D and/or 3D viewing facilities). Note
 that the associated CMakeLists.txt has to specify that the executables
 in this directory have to be installed in a bin directory, if anyone
 was declared.
 
-\li \ref subsec-package-plugins (part: \ABSA): contains the plugins for VMD and pymol.
+\li \ref subsec-package-demos (part: \ABSA): it contains the necessary
+files for running the executable files of the applications of the
+corresponding package.
+
+\li \ref subsec-package-plugins (part: \ABSA): it contains the plugins for VMD and pymol.
  
-\li \ref subsec-package-web (part: \ABSA): contains the .html files for the web
+\li \ref subsec-package-web (part: \ABSA): it contains the .html files for the web
 page presenting the application.
 
 \image html "abs-suite-software-overview-v2.jpg" 
 
-We now detail the structure of the  aforementioned folders.
+We now detail the structure of the  aforementioned directories.
 
-\subsection subsec-package-doc Folder doc
 
-Contains the documentation of the user manual of the pacakge. By
+
+
+
+
+\subsection subsec-package-doc Directory doc
+
+It contains the documentation of the user manual of the package. By
 default, it contains one directory with the name of the package,
 containing itself a UserManual.dox file and a fig
 directory. The UserManual.dox is composed as follows:
 
-\li the first macro describes the name of the package and a package
-abstract.
+\li the first macro describes the name of the package , the authors,
+and a package abstract. In the case of \ABSA, a fourth parameter
+allows to determine a group this package belongs.
 
 \li the second macro is a shell for the User Manual.
 
@@ -397,7 +481,13 @@ should use the macro \\addPackageComponent{NameOfPackage} before each
 documented item). 
 
 
-For application packages, the documentation contains the following
+For \ABSA, each application of a package has its own documentation: in
+the doc directory, one can find one directory with the name of the
+package, and one directory per application, each of them having the
+same structure as the first directory. 
+
+
+ is split onto  the documentation contains the following
 (mandatory) sections:
 
 \li Goals: specification of the goals, in simple terms.
@@ -414,9 +504,9 @@ section.
 
 \li External dependencies: list of dependencies, if any.
 
-\subsection subsec-package-include Folder include
+\subsection subsec-package-include Directory include
 
-The architecture of the include folder depends on the part the  package
+The architecture of the include directory depends on the part the  package
 belong to:
 
 \li \ABSC: the name of the part is followed by the name of the
@@ -450,7 +540,7 @@ ABS-models/Molecular_system_labels_traits/include
 
 \endverbatim
 
-\subsection subsec-package-tests Folder tests
+\subsection subsec-package-tests Directory tests
 
 Contains one directory with the name of the package, containing
 itself the source files of unit tests, and a CMakeLists.txt file for
@@ -458,24 +548,24 @@ compiling them. A source file testing the package is a black box test
 that should test only one functionality of the package. Note that the
 name of all the source files starts with "test_".
 
-\subsection subsec-package-examples Folder examples
+\subsection subsec-package-examples Directory examples
 
 Contains one directory with the name of the package, containing
 itself the source files of simple uses of functionalities from the
 pacakge, and a CMakeLists.txt file for compiling them. Note that the
 name of all the source files starts with "example_".
 
-\subsection subsec-package-src Folder src
+\subsection subsec-package-src Directory src
 
 Contains all the sources files of a package, and a CMakeLists.txt file
 for compiling them.
 
-\subsection subsec-package-plugins Folder plugins
+\subsection subsec-package-plugins Directory plugins
 
 Contains all the plugins of the package. By default, there are two
 directories, one for VMD plugins, and one for PyMol plugins.
 
-\subsection subsec-package-web Folder web
+\subsection subsec-package-web Directory web
 
 Contains the html files used for the web site presenting 
 the  corresponding package.
@@ -562,13 +652,13 @@ the package is defined with its C++, which means that its inclusion
 in the documentation is achieved thanks to a reference.
 
 At the library level, the script creates a new html directory in
-the doc folder of the Documentation directory. In this case, only the
+the doc directory of the Documentation directory. In this case, only the
 overall (i.e. package excluded) documentation of the library is
 compiled
 
 <p> Additional remarks:
 
-\li The directory of \ABSS containing the Documentation folder can be
+\li The directory of \ABSS containing the Documentation directory can be
 specified with the option -d. As an alternative, one can specify the
 "$ABS_SOFT_SUITE" environment variable.
 
