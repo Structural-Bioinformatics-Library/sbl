@@ -1,5 +1,12 @@
 /**
 
+\section Tools for: distribution and bug tracking
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+https://www.phpbb.com/
+
+http://www.bugzilla.org/
+
 
 \section Rques vacances de Noel
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -35,7 +42,19 @@
 \section Todo Tom
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
--- integrate internal coordinates: http://wordom.sourceforge.net/features.htm
+-- ABS-applications: there are two stuffs to separate clearly:
+-- -- the calculations them-selves, that look likes the same for any
+      input data,
+-- -- the load of the data, that may differ following the specialization of an application
+For an easier architecture that make this separation:
+-- -- the traits and manager class should contain only stuff about the calculation
+-- -- the .cpp file will define the command line parsing, and the data loading
+
+
+-- integrate internal coordinates: 
+
+* http://wordom.sourceforge.net/features.htm
+* https://projects.laas.fr/Psf-Amc/node/1    (Juan cortes, laas)
 
 -- do the user and programmaticaly workflows for vorlume, ballcovor (and intervor)
 

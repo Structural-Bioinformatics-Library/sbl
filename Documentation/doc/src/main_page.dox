@@ -33,18 +33,18 @@ at the \ref citelist "Bibliography" page.
 
 \section home-getting-started Getting Started
 
-\subsection home-getting-started-third-party Third Party Libraries
+\subsection sec-third-party-libraries Third Party Libraries
 
 A number of libraries are shipped with the ABS software suite.
 
-\subsubsection home-getting-started-prerequisites-ESBTL ESBTL
+\subsubsection sec-prerequisites-ESBTL ESBTL
 
  ESBTL for Easy Structural Biology Template Library is used to
  represent molecular complexes. The reader is referred to the
  <a href="http://esbtl.sourceforge.net">ESBTL home page</a> for more
  details. 
 
-\subsubsection home-getting-started-prerequisites-PALSE PALSE
+\subsubsection sec-prerequisites-PALSE PALSE
 
 Consider a end-user application, typically a command line executable,
 from which one can generate data. Exploiting these results require
@@ -55,7 +55,7 @@ PALSE is a python library providing a solution to these last two
 steps, leveraging the hierarchical structure of XML documents.
 
 
-\subsection home-getting-started-prerequisites Prerequisites
+\subsection sec-general-prerequisites General Prerequisites
 
 A number of generic packages rely on external dependencies, which have
 to be installed to use these packages. For a specific package, the
@@ -63,8 +63,15 @@ dependencies are listed at the end of the implementation section of
 the User Manual. For the sake of a synthetic view, all such
 dependencices are summarized thereafter.
 
-\subsubsection home-getting-started-prerequisites-Boost Boost
+\subsubsection sec-prerequisites-MPFI MPFI
 
+The library
+HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html"> MPFI
+library</a> is a multiple precision interval arithmetic library, used
+in particular to compute certified approximation of cosine functions,
+while computing molecular surface and volumes.
+
+\subsubsection sec-prerequisites-Boost Boost
 
 \tored{boost=cpp only? also: BOOST_ROOT or boost_dir???}
 
@@ -94,7 +101,7 @@ environment variable needs to point to the root directory of Boost.
 \todo add some info on how to link in cmake for the libraries
 
 
-\subsubsection home-getting-started-prerequisites-CGAL CGAL
+\subsubsection sec-prerequisites-CGAL CGAL
 
 The Computational Geometry Algorithms Library (CGAL), see <a
 href="http://www.cgal.org">CGAL home page</a>, provides various
@@ -106,7 +113,7 @@ must point to the root directory of CGAL.
 
 \tored{above: GT, CSB used, but not mentioned before}
 
-\subsection home-getting-started-installation Installation
+\subsection sec-installation Installation
 
 The ABS software suite being a generic library, 
 all its sources files are headers, except the examples, the tests and the
@@ -137,7 +144,7 @@ that all the generic packages execute satisfactorily on one's computer.
 \li applications: contains all the end-user applications of the library.
 
 
-\subsubsection home-getting-started-installation-unix Unix systems
+\subsubsection sec-installation-unix Unix systems
 
 To  install the library on Unix and Windows systems, assume that
 the  working directory is \<distribution_dir\>.
@@ -209,7 +216,7 @@ WITH_STATIC_APPLICATIONS to True:
 \endverbatim
 
 
-\subsubsection home-getting-started-installation-windows Windows systems
+\subsubsection sec-installation-windows Windows systems
 
 For the external dependencies, we refer to their own documentation:
 
@@ -221,7 +228,7 @@ An installer is provided for compiling and installing the ABS Software
 Suite on Windows...
 \todo explain how for Windows
 
-\subsection home-getting-started-how-to-use Using the Library
+\subsection sec-using-the-lib Using the Library
 
 Assuming a complete installation as just explained, we now explain how
 to exploit the three software categories provided within the library.
@@ -263,13 +270,31 @@ models matching a given C++ concept),  or undertaking similar tasks.
 
 \li Reference manual: 
 
-\subsubsection home-getting-started-how-to-use-applications ABS-applications
+\subsubsection sec-using-the-applications ABS-applications
 
-Each application is described in its user manual.  Furthermore, the
-command "--help" will lists the mandatory or optional options of the
-command-line application.
 
-\subsubsection home-getting-started-how-to-use-core ABS-core
+\toblue{Each package of ABS-applications groups a number of
+applications solving the same problem, but with slightly different
+inputs and outputs, or different methods. To illustrate that, two examples: 
+
+\li if one wants to compute the volume of a molecule in the SAS model,
+the package \sfmvolume provides the application \vorlumeEP that
+computes the volume of a molecule from a PDB file. However, \vorlumeEP
+computes exactly the volume of the union of balls defined by the input
+PDB file: if one wants to compute directly the volume of a union of
+balls defined in a plain text file, the application \vorlumeET is
+provided.
+
+\li the package \sfmcoarsegrain computes a coarse grain model from a
+molecule defined in a PDB file. However, there are several ways to
+compute this coarse grain model, and there is one application for each
+provided method.}
+
+Each package of applications is described in its user
+manual. Furthermore, the command "--help" will lists the mandatory or
+optional options of the command-line application.
+
+\subsubsection sec-using-the-core ABS-core
 
 The  ABS-core category being  header-only, the classes provided 
 are accessible upon including the corresponding header files.
@@ -281,7 +306,7 @@ referred to the CMakeLists.txt provided in the example directory of
 the package, as this file illustrates the linking commands used
 (target_link_libraries).
 
-\subsubsection home-getting-started-how-to-use-models ABS-models
+\subsubsection sec-using-the-models ABS-models
 
 As discussed above, ABS-models provides C++ models compliant with C++
 concepts.  These models, which carry some specific biological
@@ -294,7 +319,9 @@ models, matching specific needs --- e.g. a new coarse-grain model.  To
 test such a model, it is sufficient to plug it in a class using
 another model of the same concept.  Such examples are typically found
 in the examples directory.
- 
+
+
+
 \section home-terminology Terminology
 
 We now introduce the general terminology used throughout the library.
@@ -322,6 +349,12 @@ The <em> molecular model </em> is an embedding of the structure in
 Cartesian 3D space. For example, the atomic structures solved by NMR
 typically have several models. \tored{Prosaically, the molecular model
 refers to the geometric representation.}
+
+\tored{mention vdW/SAS and models in internal coordinates}
+
+For the input / output operations on these models, see section 
+\ref sec-loading-conformations.
+
 
 \subsection def-molecular-system Molecular System
 
@@ -373,7 +406,7 @@ radius of a water molecule (circa \eql{1.4\AA}).  Doing so results in
 a <em> space filling diagram</em>, where atoms nearby in 3D space,
 yet, not covalently linked, intersect.
 
-\fc{below: ref the package on the boundary of the union?}
+\tored{fc; below: ref the package on the boundary of the union?}
 
 The <em> Solvent Accessible Surface (SAS) </em> of a SAM is the
 boundary of the balls defining the SAM. The SAS consists of spherical
@@ -482,19 +515,128 @@ The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further d
 }
 \subsection def-loading-PDB-files Loading PDB Files
 
+
+
 \tored{fc: possibly move this into the PDB loader appli??? on the other hand, this is critical
-and also has its place here}
+and also has its place here. also mention loading/no loading for H and W atoms/ molecules}
 
 \li The classification of atoms used is such that hydrogen atoms are discarded, see
 \refdef{def-atomic-group-radii, atomic group radii} above.
 
 \li For PDB models, all occupancy factors to be equal to 1. If not and for
-a more ellaborate processing, the user should retrieve the binary
+a more elaborate processing, the user should retrieve the binary
 executable, learn about the strategies offered in case of factors < 1,
 and proceed accordingly.
 
 \li In case of alternates, the first occurrence is the one selected.
 
 \todo  proposition for epick and epeck
+
+
+\subsection def-loading-conformations Loading Conformations
+
+To handle the IO operations of a large number of molecular
+conformations, say \eql{n} conformations over \eql{d=3N} Cartesian
+coordinates, we resort to binary files.  In doing so, we decouple two
+types of information:
+
+\li The coordinates.  These are typically stored as a matrix.
+
+\li The indices of the conformations. An index,
+in the range \eql{0..N-1}, uniquely identifies a conformation.
+
+
+This design has several advantages:
+
+\li It allows separating the geometry from the indices, which can be
+used in data structures performing operations on the
+conformations.
+
+For example, consider a tree connecting the \eql{n} conformations.
+Each node of the tree contains an index referencing a conformation.
+The coordinates of that conformation are recorded separately in some
+container (list, vector, matrix), and are accessed from that
+container.
+
+\li It is useful for IO operations,  in particular in the context of 
+<a
+HREF="http://www.boost.org/doc/libs/1_55_0/libs/serialization/doc/index.html">
+serialization.</a>
+
+In particular, this allows a two level serialization of data structures:
+
+\li Complete serialization: the DS is serialized, and so are the
+conformations (i.e. the coordinates are dumped into the archive). Cf
+the tree example above.
+
+\li Partial serialization: the DS is serialized, but an index is dumped
+for each conformation -- instead of its full coordinates. 
+
+See the package Hierarchical_serialization for more details.
+
+
+\section sec-third-party-applications Third Party Applications
+
+\subsection sec-VMD Visual Molecular Dynamics (VMD)
+
+<b> Visual Molecular Dynamics (VMD)</b> The program <a
+HREF="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
+visualize various output results, be they collections of atoms
+extracted from PDB files, or geometric constructions related to the
+particular problem being solved (molecular interfaces, binding
+patches, coarse-grain approximations, etc). The vizualisation state
+format of VMD is used for storing the output. Note that two categories
+of objects are printed in a VMD output file:
+
+\li objects containing atoms directly loaded from a PDB file. These objects are amenable
+to the usual coloring and selection mechanisms provided by VMD.
+
+\li objects containing simple primitives (balls, line segments,
+polygons, etc) provided by VMD.
+
+Note that in representing atoms with balls, several sets of radii may
+be used:
+
+\li van der Waals radii provided by VMD (based on the element type);
+
+\li group radii,   as defined in section  \ref def-atomic-group-radii;
+
+\li expanded group radii used to represent solvent accessible models, 
+as defined in section \ref def-SAS-model.
+
+
+This multiplicity of choices imposes a specific processing to
+visualize an atom in its expanded solvent accessible
+representation. Consider for example \eql{C_{\alpha}} carbons to be
+visualized, upon being viewed identified by an application such as
+\intervorP or \vorpatchP. The visualization instructions dumped by the
+application (\intervorP or \vorpatchP) into the VMD file to be loaded by
+<em> Load state</em>, are as follows:
+
+\verbatim
+set sel [atomselect top "name CA"]
+$sel set radius 3.1
+\endverbatim
+
+The first line creates a selection with the proper atoms. The second
+one sets the proper radius, by adding the radius of a water probe to
+the group radius of a \eql{C_{\alpha}} atom. Note that this latter
+radius comes from the application itself (to be precise, from the PDB
+loader via the ESBTL library), rather than from VMD.
+
+
+\tored{fast load: status?}
+
+
+
+\subsection sec-graphviz Graphviz
+
+\tored{fc: is dot the file format?}
+
+<a HREF="http://www.graphviz.org/"> Graphviz</a> is a graph
+visualization software especially useful to plot <a
+HREF="http://www.graphviz.org/Gallery.php">various types of diagrams
+</a>. Input files follow the <em>dot</em> file format.
+
 
 */
