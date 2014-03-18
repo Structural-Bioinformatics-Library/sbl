@@ -111,25 +111,13 @@ By convention, the name of a template class is set as that of a model,
 but with a supplemental T_ at the beginning of the name; the name of a
 template parameter is set as that of a concept.
 
-\subsection subsec-definitions-applications Applications
-
-We define an application as a group of C++ main source files (i.e a
-C++ file containing a main method) and / or plugins solving the same
-problem, but for which the input, output and methods slightly
-change. For example, the application \refApplication{Ballcovor}
-constructs a coarse grain model from a molecular structure defined
-from a PDB file. Several ways to construct the coarse-grain model are
-provided, each of them resulting on a main source file, all of them
-being grouped in \refApplication{Ballcovor}.
-
 \subsection subsec-definitions-package Packages
 
 A \em package is an ensemble of components, C++ main source files and
-plugins aiming to solve a well-defined problem. Contrarily to the
-applications, there is no restriction on the input and output format,
-nor on the methods used. As for components, a package has <em>
-dependencies </em> (i.e packages containing dependencies of components
-of this package) and is <em> self-contained </em>.
+plugins aiming to solve a well-defined problem. As for components, a
+package has <em> dependencies </em> (i.e packages containing
+dependencies of components of this package) and is <em> self-contained
+</em>.
 
 The following comments are in order about the packages found in the various sections of the libraries:
 
@@ -145,9 +133,8 @@ used for instantiating the algorithms defined in \ref abs-core, or as
 utility for the applications defined in \ref abs-applications.
 
 \li Packages from \ref abs-applications (e.g
-\refPackage{Space_filling_model_interface}): such packages group
-applications solving the same kind of problem in structural
-biological.
+\refPackage{Space_filling_model_interface}): such packages are
+applications solving a given problem in structural biological.
 
 
 \section sec-architecture Library Architecture
@@ -218,21 +205,20 @@ library.
 This directory contains one directory per package in \ABSA, this directory consisting of 
 two three-directories:
 
-\li src: it contains the C++ source files of the applications with a
+\li src: it contains the C++ source files of the package with a
 CMakeLists.txt to compile them. By convention, the C++ main source
 files corresponding to the end-user applications start with lower case
 letter (as opposed to the package names), with the words separated by
 a dash instead of an underscore. By default, the package
 \refPackage{Space_filling_model_interface} contains the
-intervor-ABW-atomic.cpp source file of the application
-\refApplication{Intervor}.
+intervor-ABW-atomic.cpp source file.
 
 \li demos: it contains the base information for running the executable
-files of the applications of the package. In particular, there is a
-data sub-directory containing example input files, a results
-sub-directory containing the results of the applications using the
-input files in the data directory, and a run.txt file containing the
-command-lines used for generating those results.
+files of the package. In particular, there is a data sub-directory
+containing example input files, a results sub-directory containing the
+results of the applications using the input files in the data
+directory, and a run.txt file containing the command-lines used for
+generating those results.
 
 \li plugins: it contains one directory per target software (in particular
 VMD and PyMol).
@@ -472,7 +458,7 @@ directory. The UserManual.dox is composed as follows:
 
 \li the first macro describes the name of the package , the authors,
 and a package abstract. In the case of \ABSA, a fourth parameter
-allows to determine a group this package belongs.
+allows to determine a group this package belongs. 
 
 \li the second macro is a shell for the User Manual.
 
@@ -480,15 +466,18 @@ Note that the Reference Manual is generated from the source code (one
 should use the macro \\addPackageComponent{NameOfPackage} before each
 documented item). 
 
+For \ABSC, there is no template for the user manual of a package due to
+the variety of algorithms and data structures provided \ABSC.
 
-For \ABSA, each application of a package has its own documentation: in
-the doc directory, one can find one directory with the name of the
-package, and one directory per application, each of them having the
-same structure as the first directory. 
+For \ABSM, the user manual of a package should contain three sections:
 
+\li Concept: specification of the concept of the package.
 
- is split onto  the documentation contains the following
-(mandatory) sections:
+\li Requirements: specification of the attributes and methods a C++ model of this concept requires.
+
+\li External Dependencies: list of all external packages needed by this package.
+
+For \ABSA, the user manual of a package should contain five sections:
 
 \li Goals: specification of the goals, in simple terms.
 
@@ -520,22 +509,24 @@ command:
 
 \verbatim
 
-ABS-core/Molecular_system_labels_forest/include
+ABS-core/Union_find/include
 └── ABS-core
-    └── CSB
-        └── System_label_forest.hpp
+    └── CADS
+        └── Union_find.hpp
 
 \endverbatim
 
 
 \verbatim
 
-ABS-models/Molecular_system_labels_traits/include
+ABS-models/MolecularSystemLabelsTraits/include
 └── ABS-models
     ├── AB_label_traits.hpp
+    ├── Extra_label_traits.hpp
     ├── IGAg_label_traits.hpp
     ├── IG_label_traits.hpp
     ├── No_label_traits.hpp
+    ├── One_label_traits.hpp
     └── Water_label_traits.hpp
 
 \endverbatim
@@ -575,7 +566,23 @@ the  corresponding package.
 
 \subsection subsec-developing-conventions Internal Conventions
 
+\subsection subsec-developing-conventions-general Components
+
 In developing components, the following principles have been used:
+
+\li <em> component macro </em>: the physical interface of each
+  component starts with a macro identifying the component, ensuring to
+  include each component once. The macro is the name of the file
+  containing the component with capitals, and all characters that are
+  not alpha-numerical are replace by an underscore. It is also
+  suffixed by the name of the section (and of the part if the section
+  is \ABSC)
+
+\li <em> file header </em>: after the definition of the component
+  macro, the physical interface of each component starts with a header
+  with the license followed by a doxygen comment describing the file
+  (file name, authors, brief description of the component, dependency
+  levels, internal and external dependencies)
 
 \li <em> include guards </em>: each file included in a component are
   surrounded by a \b ifndef, \b endif directive, where the name of the
@@ -609,11 +616,24 @@ quick overview of the features provided by the class.
 \li <em> doxygen documentation </em>: we use doxygen for documenting
   the code. See section \ref subsec-package-doc for more details.
 
-\li <em> functionality documentation </em>: when using inheritance for
-  modifying an existing functionality of a class, all public and
-  protected methods in the re-implemented functionality has to be
-  re-implemented. In this way, we ensure the coherency of the
-  functionality and of its documentation. 
+
+\subsection subsec-developing-conventions-applis ABS-applications
+
+In developing the applications of packages in \ABSA, the following principles have been used:
+
+\li <em> traits and manager classes </em>: each application has a
+  traits class defining the types used in the application, and a
+  manager providing the methods for reading command-line input and
+  running the application following the input. The classes should be
+  named with the application name suffixed by "_traits" for the traits
+  class and "_manager" for the manager class.
+
+\li <em> minimal cpp files </em>: each application has a number of
+  .cpp files corresponding to different versions of the
+  application. These .cpp files should only instantiate the traits and
+  manager classes of the application, and run the manager in its main
+  method.
+
 
 \subsection sec-developing-package Creating a New Package
 
@@ -623,8 +643,19 @@ package Test_package of \ABSC, in namespace GT, one should run the
 following command line:
 
 \verbatim
-> ./absss-package-manager.py -t ABS-core::GT -p Test_package [-d /path/to/abs-soft-suite/directory]
+> absss-package-manager.py -t ABS-core::GT -p Test_package [-d /path/to/abs-soft-suite/directory]
 \endverbatim
+
+It is also possible to rename an existing package using -r <new_package_name> option:
+
+\verbatim
+> absss-package-manager.py -t ABS-core::GT -p Test_package -r Renamed_package [-d /path/to/abs-soft-suite/directory]
+\endverbatim
+
+Note that renaming a packaging consists on renaming the directories of
+the package, but not renaming the package in the content of the files
+
+Finally, the command -l will list all available packages.
 
 \subsection sec-developing-doc Managing the Documentation
 
@@ -634,39 +665,45 @@ allows generating the documentation at the package or global levels.
 
 For a package documentation:
 \verbatim
-> ./abss-doc-manager.py -p Intervor [-d /path/to/abs-soft-suite/directory][-f] [-b]
+> abss-doc-manager.py -p Intervor [-w /path/to/abs-soft-suite/directory] [-b]
 \endverbatim
 
 For the overall documentation:
 \verbatim
-> ./abss-doc-manager.py -o [-d /path/to/abs-soft-suite/directory] [-f] [-b]
+> abss-doc-manager.py [-w /path/to/abs-soft-suite/directory] [-b]
 \endverbatim
 
-<p> At the package level, the script (i) creates a new directory
-containing the configuration files for compiling the package
-documentation, and the user manual (UserManual.dox file), and (ii)
-launches doxygen to compile the documentation, resulting in the html
-directory which contains the index.html file representing the home
-page of the package documentation. Recall  that the reference manual of
-the package is defined with its C++, which means that its inclusion
-in the documentation is achieved thanks to a reference.
+<p> At the package level, the script:
 
-At the library level, the script creates a new html directory in
-the doc directory of the Documentation directory. In this case, only the
-overall (i.e. package excluded) documentation of the library is
-compiled
+\li creates a new directory where the package and the Doxygen
+configuration files are copied.
+
+\li runs doxygen on the doc sub-directory for creating the html
+documentation.
+
+Note that at the package level, the cross-references with the other packages are broken.
+
+<p> At the library level, the script:
+
+\li creates a new directory where a released version of the library is
+constructed using cmake. After this step, the new directory contains a
+sub-directory called doc that groups all the user manuals and doxygen
+configuration files.
+
+\li runs doxygen on the doc sub-directory for creating the html
+documentation.
+
+\li modifies the output html so as to add logos to the packages.
 
 <p> Additional remarks:
 
 \li The directory of \ABSS containing the Documentation directory can be
-specified with the option -d. As an alternative, one can specify the
-"$ABS_SOFT_SUITE" environment variable.
+specified with the option -w. As an alternative, one can specify the
+"$ABSSS_DIR" environment variable.
 
-\li Since html does not support the inclusion of images in pdf format, the
--f option allows to convert all pdf figures in the fig directory of
-the target documentation into jpg images.
+\li  The -d /path/to/doc option specifies where to build the documentation (by default, on the /tmp/abs_doc directory).
 
 \li  The -b pops up a  browser with the main page opened.
 
-
+todo: internal doc ????
 */
