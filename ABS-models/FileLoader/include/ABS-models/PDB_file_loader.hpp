@@ -526,6 +526,8 @@ bool
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 build(InputIterator begin, InputIterator end)
 {
+  if(std::distance(begin, end) == 0)
+    return this->build();
   this->m_systems.clear();
   PDBLineSelector selector(begin, end, 
 			   this->m_load_water, this->m_load_extra, 

@@ -177,7 +177,7 @@ public:
 
     unsigned get_index(void)const
     {
-      assert(this->m_is_built && this->m_is_fake);
+      assert(this->m_is_built || this->m_is_fake);
       return this->m_index;
     }
 
