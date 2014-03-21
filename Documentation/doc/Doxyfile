@@ -1847,6 +1847,7 @@ ALIASES                += newCADSPackage{2}="\defReferenceManual{\1} \n \addtogr
 ALIASES                += newGTPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-core-gt\n @{\n \defPackage{\1, \2} \n @}"
 ALIASES                += newCSBPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-core-csb\n @{\n \defPackage{\1, \2} \n @}"
 ALIASES                += newSTATSPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-core-stats\n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += newIOPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-core-io\n @{\n \defPackage{\1, \2} \n @}"
 
 ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-models\n @{ \n \defPackage{\1, \2} \n @}"
 ALIASES                += newApplicationsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-applications\n @{ \n \defPackage{\1, \2} \n @}"
@@ -1903,8 +1904,8 @@ ALIASES                += sfmvolume="\refPackage{Space_filling_model_surface_vol
 ALIASES                += vorlumeEP="vorlume-txt-fastest.exe"
 ALIASES                += vorlumeET="vorlume-pdb-fastest.exe"
 
-ALIASES                += sfmsdencoding="\refPackage{Space_filling_model_shelling_diagram_encoding}"
-ALIASES                += vorpatchE="vorpatch.exe"
+ALIASES                += sfmsdencoding="\refPackage{Space_filling_model_shelling_diagram_surface_encoding}"
+ALIASES                += vorshellE="vorshell.exe"
 
 ALIASES                += sfmsdcomparison="\refPackage{Space_filling_model_shelling_diagram_comparison}"
 
@@ -1913,6 +1914,7 @@ ALIASES                += confclust="\refPackage{Conformational_clustering}"
 
 
 ALIASES                += palseP="\refPackage{PALSE}"
+ALIASES                += palse="\refPackage{PALSE}"
 
 # ballcovor
 ########################################
