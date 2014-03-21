@@ -17,13 +17,13 @@ applications, each solving a well defined problem in CSB.
 </li>
 
 <ul>
-<li> Space filling model for applications dealing with molecular models
+<li> \ref abs-applications-sfm for applications dealing with molecular models
 defined by union of balls. </li>
 
-<li> Conformational analysis for applications dealing with molecular
+<li> \ref abs-applications-conf for applications dealing with molecular
 flexibility.</li>
 
-<li> Data management for applications used to handle input data and
+<li> \ref abs-applications-data for applications used to handle input data and
 results.</li>
 </ul>
 
@@ -73,7 +73,7 @@ A number of libraries are shipped with the ABS software suite.
 
 \subsubsection sec-prerequisites-ESBTL ESBTL
 
-The <a HREF=""http://esbtl.sourceforge.net"> Easy Structural Biology
+The <a HREF="http://esbtl.sourceforge.net"> Easy Structural Biology
 Template Library</a> is used to parse PDB files and represent
 molecular complexes. See also \cite lcb-estbl-10.
 

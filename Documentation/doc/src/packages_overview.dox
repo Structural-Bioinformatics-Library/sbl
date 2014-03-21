@@ -14,13 +14,43 @@
 
 \defgroup abs-core-cads CADS
 
+\brief Combinatorial Algorithms and Data Structures.
+
 \defgroup abs-core-gt GT
+
+\brief Geometry and Topology.
 
 \defgroup abs-core-csb CSB
 
+\brief Computational Structural Biology.
+
 \defgroup abs-core-stats STATS
 
+\brief Statistics.
+
 \defgroup abs-core-io IO
+
+\brief Input / Output.
+
+@}
+
+*/
+
+/**
+\addtogroup abs-applications
+@{
+
+\defgroup abs-applications-sfm Space Filling Model
+
+\brief Applications dealing with molecular models defined by union of balls.
+
+\defgroup abs-applications-conf Conformational Analysis
+
+\brief Applications dealing with molecular flexibility.
+
+\defgroup abs-applications-data Data Analysis
+
+\brief Applications used to handle input data and results.
 
 @}
 
