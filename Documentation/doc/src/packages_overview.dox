@@ -20,6 +20,8 @@
 
 \defgroup abs-core-stats STATS
 
+\defgroup abs-core-io IO
+
 @}
 
 */
