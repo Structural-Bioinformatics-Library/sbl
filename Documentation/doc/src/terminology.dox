@@ -36,7 +36,7 @@ refers to the geometric representation.}
 \tored{mention vdW/SAS and models in internal coordinates}
 
 For the input / output operations on these models, see section 
-\ref sec-loading-conformations.
+\ref def-loading-conformations .
 
 
 \section def-molecular-system Molecular System

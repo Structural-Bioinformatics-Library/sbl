@@ -38,13 +38,13 @@ template arguments to develop the aforementioned applications.</li>
 of the library, organized into four sub-sections:
 
 <ul>
-<li> \ref abs-core-cads Combinatorial Algorithms and Data Structures\refPackage{CADS}</li>
+<li> \ref abs-core-cads : Combinatorial Algorithms and Data Structures </li>
 
-<li> \ref abs-core-gt Geometry and Topology</li>
+<li> \ref abs-core-gt : Geometry and Topology</li>
 
-<li> \ref abs-core-csb Computational Structural Biology</li>
+<li> \ref abs-core-csb : Computational Structural Biology</li>
 
-<li> \ref abs-core-stats Statistics</li>
+<li> \ref abs-core-stats : Statistics</li>
 </ul>
 
 </li>
@@ -341,21 +341,20 @@ We illustrate this on two examples:
 
 \tored{fc: the refPacakge does not work}
 
-\li package \refPackage{Space_filling_model_surface_volume}: Computing
-molecular surfaces and volumes for space filling models.  van der
-Waals or Solvent Accessible Models are space filling models defined by
-union of balls, and so are coarse-grain models whose balls represent
-pseudo-atoms. The programs computing the surface areas or the volume
-of such unions of balls rely on the same algorithms, and are grouped
-in the same package.
+\li package \sfmvolume: Computing molecular surfaces and volumes for
+space filling models.  van der Waals or Solvent Accessible Models are
+space filling models defined by union of balls, and so are
+coarse-grain models whose balls represent pseudo-atoms. The programs
+computing the surface areas or the volume of such unions of balls rely
+on the same algorithms, and are grouped in the same package.
 
-\li Package \refPackage{Space_filling_model_coarse_graining}:
-Coarse graining molecular models. The specification of a
-coarse-graining task may vary: one may want to coarse-grain a protein
-as a whole, or may want to coarse grain the lysines independently from
-the other amino-acids (e.g. to model mass-spec cross link
-experiments), etc. Since all such tasks rely on the same algorithms,
-the corresponding programs are grouped in the same package.
+\li Package \sfmcoarsegrain: Coarse graining molecular models. The
+specification of a coarse-graining task may vary: one may want to
+coarse-grain a protein as a whole, or may want to coarse grain the
+lysines independently from the other amino-acids (e.g. to model
+mass-spec cross link experiments), etc. Since all such tasks rely on
+the same algorithms, the corresponding programs are grouped in the
+same package.
 
 The following comments are also in order:
 
@@ -439,8 +438,8 @@ This multiplicity of choices imposes a specific processing to
 visualize an atom in its expanded solvent accessible
 representation. Consider for example \eql{C_{\alpha}} carbons to be
 visualized, upon being viewed identified by an application such as
-\intervorP or \vorpatchP. The visualization instructions dumped by the
-application (\intervorP or \vorpatchP) into the VMD file to be loaded by
+\sfminterface or \sfmsdencoding. The visualization instructions dumped by the
+application (\sfminterface or \sfmsdencoding) into the VMD file to be loaded by
 <em> Load state</em>, are as follows:
 
 \verbatim

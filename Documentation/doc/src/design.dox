@@ -546,6 +546,12 @@ itself the source files of simple uses of functionalities from the
 pacakge, and a CMakeLists.txt file for compiling them. Note that the
 name of all the source files starts with "example_".
 
+\subsection subsec-package-demos Directory demos
+
+Contains a file run.txt showing at least one example of run of the
+applications of the package, and two directories data and results,
+containing the input data and the results of the run in run.txt.
+
 \subsection subsec-package-src Directory src
 
 Contains all the sources files of a package, and a CMakeLists.txt file
@@ -646,7 +652,7 @@ following command line:
 > absss-package-manager.py -t ABS-core::GT -p Test_package [-d /path/to/abs-soft-suite/directory]
 \endverbatim
 
-It is also possible to rename an existing package using -r <new_package_name> option:
+It is also possible to rename an existing package using -r \<new_package_name\> option:
 
 \verbatim
 > absss-package-manager.py -t ABS-core::GT -p Test_package -r Renamed_package [-d /path/to/abs-soft-suite/directory]
