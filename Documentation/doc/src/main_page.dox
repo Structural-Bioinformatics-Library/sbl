@@ -4,61 +4,88 @@
 \tableofcontents
 
 \section home-introduction Introduction
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The ABS software suite is a generic C++ library that providing
 combinatorial, geometric and topological tools for solving problems in
 computational structural biology (CSB). It is divided on three main
 categories:
 
-\li \ref abs-applications This sections contains end-user
+<ul>
+<li> \ref abs-applications This sections contains end-user
 applications, each solving a well defined problem in CSB.
+</li>
 
-\li \ref abs-models This section defines a number of biological
+<ul>
+<li> Space filling model for applications dealing with molecular models
+defined by union of balls. </li>
+
+<li> Conformational analysis for applications dealing with molecular
+flexibility.</li>
+
+<li> Data management for applications used to handle input data and
+results.</li>
+</ul>
+
+<li> \ref abs-models This section defines a number of biological
 concepts used by the applications. More precisely and in C++ terms,
-each concept is instantiated by a number of models, which are used to
-develop the aforementioned applications.
+each concept is instantiated by a number of models, which are used as
+template arguments to develop the aforementioned applications.</li>
 
-\li \ref abs-core This section groups the generic (low-level) packages
-of the library, used in particular by the applications.
 
-In the following, we provide instructions to install and use the ABS
-software suite.
 
-\toblue{To be familiar with the concepts and the terminology used in
-\ABSS, one can see the \ref abs-terminology "Terminology and Concepts
-page".}
+<li> \ref abs-core This section groups the generic (low-level) packages
+of the library, organized into four sub-sections:
 
-The reader is also invited to visit the \ref abs-design "ABS-design"
-for a precise description of the design of the ABS software suite.
+<ul>
+<li> \ref abs-core-cads Combinatorial Algorithms and Data Structures\refPackage{CADS}</li>
 
-All the bibliography reported in the ABS software suite is accessible
-at the \ref citelist "Bibliography" page.
+<li> \ref abs-core-gt Geometry and Topology</li>
 
-\section home-getting-started Getting Started
+<li> \ref abs-core-csb Computational Structural Biology</li>
+
+<li> \ref abs-core-stats Statistics</li>
+</ul>
+
+</li>
+</ul>
+
+
+
+Three important resources are the following ones:
+
+\li The \ref abs-terminology "Terminology and Concepts page" presents basic concepts and terms used throughout the library;
+
+\li The
+ \ref abs-design "ABS-design" page discusses the design policy underlying the library;
+
+\li The \ref citelist "Bibliography" page gathers the references mentioned in all packages.
+
+
+
+\section home-install Installing the Library
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-third-party-libraries Third Party Libraries
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A number of libraries are shipped with the ABS software suite.
 
 \subsubsection sec-prerequisites-ESBTL ESBTL
 
- ESBTL for Easy Structural Biology Template Library is used to
- represent molecular complexes. The reader is referred to the
- <a href="http://esbtl.sourceforge.net">ESBTL home page</a> for more
- details. 
+The <a HREF=""http://esbtl.sourceforge.net"> Easy Structural Biology
+Template Library</a> is used to parse PDB files and represent
+molecular complexes. See also \cite lcb-estbl-10.
 
 \subsubsection sec-prerequisites-PALSE PALSE
 
-Consider a end-user application, typically a command line executable,
-from which one can generate data. Exploiting these results require
-parsing them, so as to proceed with statistical and graphical
-analysis.
-
-PALSE is a python library providing a solution to these last two
-steps, leveraging the hierarchical structure of XML documents.
-
+\refPackage{PALSE} python library is used to parse the data produced
+by command line executables, and to perform statistical as well as
+graphical analysis. PALSE is based on XML documents and avoids using
+dedicated parsers to collect the statistics of interest.
 
 \subsection sec-general-prerequisites General Prerequisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A number of generic packages rely on external dependencies, which have
 to be installed to use these packages. For a specific package, the
@@ -68,11 +95,11 @@ dependencices are summarized thereafter.
 
 \subsubsection sec-prerequisites-MPFI MPFI
 
-The library
-HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html"> MPFI
-library</a> is a multiple precision interval arithmetic library, used
-in particular to compute certified approximation of cosine functions,
-while computing molecular surface and volumes.
+The <a HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html">
+MPFI library </a> is used for multi-precision interval arithmetic
+functionalities. It is used in particular to compute certified
+approximation of cosine functions, while computing molecular surface
+and volumes.
 
 \subsubsection sec-prerequisites-Boost Boost
 
@@ -106,9 +133,10 @@ environment variable needs to point to the root directory of Boost.
 
 \subsubsection sec-prerequisites-CGAL CGAL
 
-The Computational Geometry Algorithms Library (CGAL), see <a
-href="http://www.cgal.org">CGAL home page</a>, provides various
-central geometric constructions used in the library. In particular, it
+
+<a href="http://www.cgal.org"> Computational Geometry Algorithms Library (CGAL) </a>
+provides various
+central geometric constructions.  In particular, it
 is used in almost all GT packages, and so in almost all CSB and
 application packages. If CGAL is installed globally, no environment
 variable needs to be to set. If not, the CGAL_DIR environment variable
@@ -116,7 +144,8 @@ must point to the root directory of CGAL.
 
 \tored{above: GT, CSB used, but not mentioned before}
 
-\subsection sec-installation Installation
+\subsection sec-installation Installation on Linux, MacOS and Windows platforms
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The ABS software suite being a generic library, 
 all its sources files are headers, except the examples, the tests and the
@@ -231,73 +260,113 @@ An installer is provided for compiling and installing the ABS Software
 Suite on Windows...
 \todo explain how for Windows
 
-\subsection sec-using-the-lib Using the Library
+
+
+\section sec-using-the-lib Using the Library
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 Assuming a complete installation as just explained, we now explain how
 to exploit the three software categories provided within the library.
 
-\subsubsection home-documentation Documentation
+\subsection home-documentation Documentation
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\todo{tom: cosmetics}
+The documentation of each package contains a user and a reference
+manual. Their structure depends on the package type.
 
-The description of each application package contains the following sections:
+\subsubsection sec-doc-structure-applis Application packages
+\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
-\li <b>Goals</b>: a light and user friendly presentation of the functionalities provided
-by the application
 
-\li <b>Using the Application</b>
+The user manual is articulated around the following sections:
 
-(nested) Pre-requisites: a formal presentation of the objects manipulated, either as input
+<ul>
+<li> <b>Goals</b>: a light and user friendly presentation of the functionalities provided
+by the application.</li>
+
+<li> <b>Using the Application</b></li>
+
+
+\li Pre-requisites: a formal presentation of the objects manipulated, either as input
 or output
 
-(nested) <em>Input: Specifications and File Types</em> description of the mandatory input objects,
+\li <em>Input: Specifications and File Types</em> description of the mandatory input objects,
 together with the file types involved, if any.
 
-(nested) <em> Output: Specifications and File Types</em>: description of the mandatory output objects,
+\li <em> Output: Specifications and File Types</em>: description of the mandatory output objects,
 together with the file types involved, if any.
 
-\li <b>Algorithms and Methods</b>: A concise description of the algorithms underlying the application, 
-and bibliographical pointers if appropriate.
+<li> <b>Algorithms and Methods</b>: A concise description of the algorithms underlying the application, 
+and bibliographical pointers if appropriate.</li>
 
-\li <b>Programmers's Workflow</b>: A concise description of the C++ classes
+<li> <b>Programmers's Workflow</b>: A concise description of the C++ classes
 (and their template parameters) used in the implementation of the
 application. This is meant to ease the development of twin
 applications, using different types (in C++ terminology: different
 models matching a given C++ concept),  or undertaking similar tasks.
 
+Programmer's workflows are represented using 
+UML-like diagrams.  add a link to the spec of such diagrams
 
-\li User manual: workflows are presented with UML-like diagrams.
-
-\todo{add a link to the spec of such diagrams}
-
-
-\li Reference manual: 
-
-\subsubsection sec-using-the-applications ABS-applications
+</li>
+</ul>
 
 
-\toblue{Each package of ABS-applications groups a number of
-applications solving the same problem, but with slightly different
-inputs and outputs, or different methods. To illustrate that, two examples: 
+\tored{ref for UML diagrams?}
 
-\li if one wants to compute the volume of a molecule in the SAS model,
-the package \sfmvolume provides the application \vorlumeEP that
-computes the volume of a molecule from a PDB file. However, \vorlumeEP
-computes exactly the volume of the union of balls defined by the input
-PDB file: if one wants to compute directly the volume of a union of
-balls defined in a plain text file, the application \vorlumeET is
-provided.
+The <b> reference manual</b> is structured as follows:
 
-\li the package \sfmcoarsegrain computes a coarse grain model from a
-molecule defined in a PDB file. However, there are several ways to
-compute this coarse grain model, and there is one application for each
-provided method.}
 
-Each package of applications is described in its user
-manual. Furthermore, the command "--help" will lists the mandatory or
-optional options of the command-line application.
 
-\subsubsection sec-using-the-core ABS-core
+
+\subsubsection sec-doc-structure-core Core packages
+\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+\tored{todo}
+
+\subsubsection sec-doc-structure-models Model packages
+\comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
+
+toto
+
+\tored{todo}
+
+\subsection sec-using-the-applications Application packages i.e. packages from ABS-applications
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+An application package defines a set of utilities i.e. computer programs
+solving related problems, or solving the same problems with different algorithms.
+We illustrate this on two examples:
+
+\tored{fc: the refPacakge does not work}
+
+\li package \refPackage{Space_filling_model_surface_volume}: Computing
+molecular surfaces and volumes for space filling models.  van der
+Waals or Solvent Accessible Models are space filling models defined by
+union of balls, and so are coarse-grain models whose balls represent
+pseudo-atoms. The programs computing the surface areas or the volume
+of such unions of balls rely on the same algorithms, and are grouped
+in the same package.
+
+\li Package \refPackage{Space_filling_model_coarse_graining}:
+Coarse graining molecular models. The specification of a
+coarse-graining task may vary: one may want to coarse-grain a protein
+as a whole, or may want to coarse grain the lysines independently from
+the other amino-acids (e.g. to model mass-spec cross link
+experiments), etc. Since all such tasks rely on the same algorithms,
+the corresponding programs are grouped in the same package.
+
+The following comments are also in order:
+
+\li Each application package is described in its user
+manual. 
+
+\li Furthermore, the command "--help" lists the mandatory optional
+options of the command-line application.
+
+\subsection sec-using-the-core ABS-core
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The  ABS-core category being  header-only, the classes provided 
 are accessible upon including the corresponding header files.
@@ -309,7 +378,17 @@ referred to the CMakeLists.txt provided in the example directory of
 the package, as this file illustrates the linking commands used
 (target_link_libraries).
 
-\subsubsection sec-using-the-models ABS-models
+\subsection sec-using-the-models ABS-models
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+\comment{
+Practically, users willing to develop a novel application based on a
+low levels C++ class say C from  the core library need to provide a model 
+--- for a specific biological object need to write a model complying with
+the concept -- models needed to develop one's applications, without entering core
+pacakges: only used to instantiate C++ classes.}
+
 
 As discussed above, ABS-models provides C++ models compliant with C++
 concepts.  These models, which carry some specific biological
@@ -324,8 +403,11 @@ another model of the same concept.  Such examples are typically found
 in the examples directory.
 
 \section sec-third-party-applications Third Party Applications
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-VMD Visual Molecular Dynamics (VMD)
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
 
 <b> Visual Molecular Dynamics (VMD)</b> The program <a
 HREF="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
@@ -378,6 +460,7 @@ loader via the ESBTL library), rather than from VMD.
 
 
 \subsection sec-graphviz Graphviz
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \tored{fc: is dot the file format?}
 
