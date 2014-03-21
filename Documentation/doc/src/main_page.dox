@@ -339,16 +339,14 @@ An application package defines a set of utilities i.e. computer programs
 solving related problems, or solving the same problems with different algorithms.
 We illustrate this on two examples:
 
-\tored{fc: the refPacakge does not work}
-
-\li package \sfmvolume: Computing molecular surfaces and volumes for
+\li Package  \sfmvolume : Computing molecular surfaces and volumes for
 space filling models.  van der Waals or Solvent Accessible Models are
 space filling models defined by union of balls, and so are
 coarse-grain models whose balls represent pseudo-atoms. The programs
 computing the surface areas or the volume of such unions of balls rely
 on the same algorithms, and are grouped in the same package.
 
-\li Package \sfmcoarsegrain: Coarse graining molecular models. The
+\li Package \sfmcoarsegrain : Coarse graining molecular models. The
 specification of a coarse-graining task may vary: one may want to
 coarse-grain a protein as a whole, or may want to coarse grain the
 lysines independently from the other amino-acids (e.g. to model

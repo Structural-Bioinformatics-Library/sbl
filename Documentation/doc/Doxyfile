@@ -1875,6 +1875,11 @@ ALIASES                += Remark{1}="<div class=\"remark\">\1</div>"
 
 ##ALIASES                += Problem{1}="<div class=\"problem\">\1</div>"
 
+# citation
+########################################
+
+ALIASES                += citeL{1}="\cite \1"
+
 # comments and colors
 ########################################
 ALIASES                += tored{1}="<div class=\"redcomment\"> \1 </div>"
