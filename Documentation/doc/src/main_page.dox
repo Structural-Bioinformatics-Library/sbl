@@ -101,6 +101,14 @@ functionalities. It is used in particular to compute certified
 approximation of cosine functions, while computing molecular surface
 and volumes.
 
+\subsubsection sec-prerequisites-EIGEN EIGEN
+
+The <a HREF="http://eigen.tuxfamily.org/index.php?title=Main_Page">
+EIGEN library </a> is used for matrices' eigen values computation. It
+is used in particular to compute the rigid registration of two sets of
+3D points, as for example in the calculation ofthe least-RMSD betwwen
+two molecular conformations.
+
 \subsubsection sec-prerequisites-Boost Boost
 
 \tored{boost=cpp only? also: BOOST_ROOT or boost_dir???}
