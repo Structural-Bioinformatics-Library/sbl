@@ -235,7 +235,13 @@ build(void)
       Point p;
       try
 	{
-	  in >> p;
+	  //waiting that a better solution is implemented for checking a line format
+	  std::string line;
+	  std::getline(in, line);
+	  if(line.size() < 2)
+	    continue;
+	  std::istringstream iss(line);
+	  iss >> p;
 	  this->m_points.push_back(p);
 	}
       catch(std::exception e)
@@ -253,6 +259,6 @@ void
 T_Points_d_file_loader<PointD>::
 statistics(std::ostream& out)const
 {
-  out << "Number of loaded objects: " << this->m_points.size() << std::endl;
+  out << "Number of loaded points: " << this->m_points.size() << std::endl;
 }
 #endif
