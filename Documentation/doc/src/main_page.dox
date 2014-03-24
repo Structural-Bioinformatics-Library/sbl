@@ -406,7 +406,7 @@ in the examples directory.
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-<b> Visual Molecular Dynamics (VMD)</b> The program <a
+<b> Visual Molecular Dynamics (VMD) </b> The program <a
 HREF="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
 visualize various output results, be they collections of atoms
 extracted from PDB files, or geometric constructions related to the
@@ -454,6 +454,31 @@ loader via the ESBTL library), rather than from VMD.
 
 \tored{fast load: status?}
 
+
+\subsection sec-pymol PyMOL
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+<b> PyMOL </b> The program <a HREF="http://www.pymol.org/"> PyMOL</a>
+is a molecular visualization system on an open-source foundation.  See
+<a HREF="http://pymol.sourceforge.net/newman/user/toc.html/">
+PyMOL User manuals </a> for more details.
+
+set radii of all atoms CA:
+
+\verbatim
+selection atomsCA, name CA
+alter atomsCA, vwd=3.1
+delete atomsCA
+rebuild
+\endverbatim
+
+The first line creates a selection with the proper atoms. The second
+one sets the proper radius, by adding the radius of a water probe to
+the group radius of a \eql{C_{\alpha}} atom. Note that this latter
+radius comes from the application itself (to be precise, from the PDB
+loader via the ESBTL library), rather than from PyMOL. The third
+operation remove the selection, and the last operation rebuild the
+visual objects so as to see the spheres with the new radii.
 
 
 \subsection sec-graphviz Graphviz

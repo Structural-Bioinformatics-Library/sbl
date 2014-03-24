@@ -1,11 +1,19 @@
 /**
 \defgroup abs-core ABS-core
 
+\brief Generic C++ template library.
+
 \defgroup abs-models ABS-models
+
+\brief Biophysical models sorted by concepts.
 
 \defgroup abs-applications ABS-applications
 
+\brief Applications of algorithms in ABS-core to Biophysical problems.
+
 \defgroup abs-ref-manuals Reference Manuals
+
+\brief Reference manuals of all the packages of the library.
 */
 
 /**
