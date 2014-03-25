@@ -203,7 +203,7 @@ library.
 \subsubsection subsubsec-library-applications Directory applications
 
 This directory contains one directory per package in \ABSA, this directory consisting of 
-two three-directories:
+at most three directories:
 
 \li src: it contains the C++ source files of the package with a
 CMakeLists.txt to compile them. By convention, the C++ main source
@@ -424,9 +424,9 @@ has to specify that the executables in this directory are tests.
 
 \li\ref subsec-package-examples (part: \ABSC): it contains the examples of the package.
 
-\li \ref subsec-package-src (part: \ABSA): it contains the .cpp files for blind application
-(i.e. the command line application), and the visual application
-(i.e. the application providing 2D and/or 3D viewing facilities). Note
+\li \ref subsec-package-src (part: \ABSA \ABSC): it contains the .cpp files for blind application
+(i.e. the command line application), and utilities 
+(i.e. short command line programs available from packagesin ABS-core). Note
 that the associated CMakeLists.txt has to specify that the executables
 in this directory have to be installed in a bin directory, if anyone
 was declared.
@@ -554,7 +554,7 @@ containing the input data and the results of the run in run.txt.
 
 \subsection subsec-package-src Directory src
 
-Contains all the sources files of a package, and a CMakeLists.txt file
+Contains all the source files of a package, and a CMakeLists.txt file
 for compiling them.
 
 \subsection subsec-package-plugins Directory plugins
