@@ -459,7 +459,7 @@ build(const std::string& pdb_filename, std::vector<ESBTLMolecularSystem>& system
 {
   PDB_line_selector_one_system selector(Is_loaded_atom(this->m_load_water, this->m_load_hydrogens, this->m_load_extra));
   All_atom_system_builder system_builder(systems, selector.max_nb_systems());
-  ESBTL::Line_reader_with_info<ESBTL::PDB::Line_format<>, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
+  ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
   bool reading_ok;
   switch((Occ_pol)this->m_occupancy_mode)
     {
@@ -509,7 +509,7 @@ build(void)
   while(!in.eof() && reading_ok)
     {
       std::string pdb_filename;
-      std::getline(in, pdb_filename);
+      in >> pdb_filename;
       if(in.eof())
 	continue;
       this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
