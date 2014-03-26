@@ -106,6 +106,39 @@ public:
       OP_LIST
     }; //enum to select the occupancy policy
 
+private:
+
+  struct Is_loaded_atom
+  {
+    bool m_load_water;
+
+    bool m_load_hydrogen;
+
+    bool m_load_heteroatom;
+
+    inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom)
+      : m_load_water(load_water),
+	m_load_hydrogen(load_hydrogen),
+	m_load_heteroatom(load_heteroatom)
+    {
+    }
+
+    template <class Atom>
+    inline  bool operator()(const Atom& atom)const
+    {
+      if(ESBTL::is_hydrogen(atom))
+	return this->m_load_hydrogen;
+      else if(ESBTL::is_water(atom))
+	return this->m_load_water;
+      else if(atom.first.is_hetatm())
+	return this->m_load_heteroatom;
+
+      return true;
+    }
+  };//end struct Is_loaded_atom
+
+  typedef ESBTL::Generic_line_selector<Is_loaded_atom>            PDB_line_selector_one_system;
+
   //! \name Attributes
   //! @{
 
@@ -446,9 +479,9 @@ T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 build(void)
 {
   this->m_systems.clear();
-  ESBTL::PDB_line_selector_two_systems selector;
+  PDB_line_selector_one_system selector(Is_loaded_atom(this->m_load_water, this->m_load_hydrogens, this->m_load_extra));
   All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
-  ESBTL::Line_reader_with_info<ESBTL::PDB::Line_format<>, ESBTL::PDB_line_selector_two_systems,All_atom_system_builder> reader(selector,system_builder);
+  ESBTL::Line_reader_with_info<ESBTL::PDB::Line_format<>, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
   bool reading_ok;
   switch((Occ_pol)this->m_occupancy_mode)
     {
@@ -484,15 +517,6 @@ build(void)
   this->m_h_discarded = reader.h_discarded;
   this->m_hoh_discarded = reader.hoh_discarded;
 
-  if(!this->m_load_water)
-    {
-      this->m_hoh_discarded = 0;
-      for(typename ESBTLMolecularSystem::Models_iterator 
-	    it = this->m_systems.back().models_begin(); it != this->m_systems.back().models_end(); it++)
-	this->m_hoh_discarded += it->number_of_atoms();
-      this->m_systems.pop_back();
-    }
-
   return reading_ok;
 }
 
@@ -502,6 +526,8 @@ bool
 T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
 build(InputIterator begin, InputIterator end)
 {
+  if(std::distance(begin, end) == 0)
+    return this->build();
   this->m_systems.clear();
   PDBLineSelector selector(begin, end, 
 			   this->m_load_water, this->m_load_extra, 
