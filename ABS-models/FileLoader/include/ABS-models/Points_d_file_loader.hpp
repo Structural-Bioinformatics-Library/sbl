@@ -75,11 +75,11 @@ private:
 
   boost::program_options::options_description m_description;
 
-  std::string                                 m_file_name;
+  std::vector<std::string>                    m_file_names;
 
   //output
 
-  Point_d_vector                         m_points;
+  std::vector<Point_d_vector>                 m_points;
 
   //! @}
   //! \name Constructors
@@ -94,6 +94,16 @@ public:
   //! @{
     
 public:
+
+  inline const std::vector<Point_d_vector>& get_all_data(void)const;
+
+  inline std::vector<Point_d_vector>& get_all_data(void);
+
+  inline unsigned get_number_of_data(void)const;
+
+  inline const Point_d_vector& get_data(unsigned i)const;
+
+  inline Point_d_vector& get_data(unsigned i);
 
   inline const Point_d_vector& get_data(void)const;
 
@@ -142,8 +152,50 @@ T_Points_d_file_loader(void)
 {
     this->m_description.add_options()
       ("filename,f",
-       boost::program_options::value<std::string>(&this->m_file_name)->default_value(""), 
+       boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
        "Input text file of d-dimensional points ");
+}
+
+template <class PointD>
+const std::vector<typename T_Points_d_file_loader<PointD>::Point_d_vector>&
+T_Points_d_file_loader<PointD>::
+get_all_data(void)const
+{
+  return this->m_points;
+}
+
+template <class PointD>
+std::vector<typename T_Points_d_file_loader<PointD>::Point_d_vector>&
+T_Points_d_file_loader<PointD>::
+get_all_data(void)
+{
+  return this->m_points;
+}
+
+template <class PointD>
+unsigned
+T_Points_d_file_loader<PointD>::
+get_number_of_data(void)const
+{
+  return this->m_points.size();
+}
+
+template <class PointD>
+const typename T_Points_d_file_loader<PointD>::Point_d_vector&
+T_Points_d_file_loader<PointD>::
+get_data(unsigned i)const
+{
+  assert(i < this->get_number_of_data());
+  return this->m_points[i];
+}
+
+template <class PointD>
+typename T_Points_d_file_loader<PointD>::Point_d_vector&
+T_Points_d_file_loader<PointD>::
+get_data(unsigned i)
+{
+  assert(i < this->get_number_of_data());
+  return this->m_points[i];
 }
 
 template <class PointD>
@@ -151,7 +203,8 @@ const typename T_Points_d_file_loader<PointD>::Point_d_vector&
 T_Points_d_file_loader<PointD>::
 get_data(void)const
 {
-  return this->m_points;
+  assert(this->get_number_of_data() == 1);
+  return this->m_points[0];
 }
 
 template <class PointD>
@@ -159,7 +212,8 @@ typename T_Points_d_file_loader<PointD>::Point_d_vector&
 T_Points_d_file_loader<PointD>::
 get_data(void)
 {
-  return this->m_points;
+  assert(this->get_number_of_data() == 1);
+  return this->m_points[0];
 }
     
 template <class PointD>
@@ -184,13 +238,17 @@ T_Points_d_file_loader<PointD>::
 get_output_prefix(void)const
 {
   std::ostringstream prefix_oss;
-  int i = this->m_file_name.find_last_of('/');
-  if(i == std::string::npos) i = 0;
-  else i+=1;
-  int j = this->m_file_name.find_last_of('.');
-  if(j == std::string::npos)  j = this->m_file_name.size();
-  std::string sub_file_name = this->m_file_name.substr(i, j - i);
-  prefix_oss << "_f_" << sub_file_name << "_";
+  for(unsigned index = 0; index < this->m_file_names.size(); index++)
+    {
+      int i = this->m_file_names[index].find_last_of('/');
+      if(i == std::string::npos) i = 0;
+      else i+=1;
+      int j = this->m_file_names[index].find_last_of('.');
+      if(j == std::string::npos)  j = this->m_file_names[index].size();
+      std::string sub_file_name = this->m_file_names[index].substr(i, j - i);
+      prefix_oss << "_f_" << sub_file_name << "_";
+    }
+  
 
   return prefix_oss.str();
 }
@@ -202,18 +260,12 @@ is_valid_options(std::string& message)const
 {
   std::ostringstream oss;
   oss << "Error: ";
-  if(this->m_file_name.compare("") == 0)
+  for(unsigned i = 0; i < this->m_file_names.size(); i++)
     {
-      oss << " You have to provide a input file name.";
-      message = oss.str();
-      return false;
-    }
-  else
-    {
-      std::ifstream in(this->m_file_name.c_str());
+      std::ifstream in(this->m_file_names[i].c_str());
       if(!in.is_open())
 	{
-	  oss << "Cannot open " << this->m_file_name << " .";
+	  oss << "Cannot open " << this->m_file_names[i] << " .";
 	  message = oss.str();
 	  return false;
 	}
@@ -229,28 +281,33 @@ T_Points_d_file_loader<PointD>::
 build(void)
 {
   this->m_points.clear();
-  std::ifstream in(this->m_file_name.c_str());
-  while(!in.eof())
+  for(unsigned i = 0; i < this->m_file_names.size(); i++)
     {
-      Point p;
-      try
+      std::ifstream in(this->m_file_names[i].c_str());
+      this->m_points.push_back(Point_d_vector());
+      while(!in.eof())
 	{
-	  //waiting that a better solution is implemented for checking a line format
-	  std::string line;
-	  std::getline(in, line);
-	  if(line.size() < 2)
-	    continue;
-	  std::istringstream iss(line);
-	  iss >> p;
-	  this->m_points.push_back(p);
+	  Point p;
+	  try
+	    {
+	      //waiting that a better solution is implemented for checking a line format
+	      std::string line;
+	      std::getline(in, line);
+	      if(line.size() < 2)
+		continue;
+	      std::istringstream iss(line);
+	      iss >> p;
+	      this->m_points.back().push_back(p);
+	    }
+	  catch(std::exception e)
+	    {
+	      std::cerr << "Error while parsing the file " << this->m_file_names[i] << std::endl;
+	      return false;
+	    }
 	}
-      catch(std::exception e)
-	{
-	  return false;
-	}
-    }
   
-  in.close();
+      in.close();
+    }
   return true;
 }
 
@@ -259,6 +316,8 @@ void
 T_Points_d_file_loader<PointD>::
 statistics(std::ostream& out)const
 {
-  out << "Number of loaded points: " << this->m_points.size() << std::endl;
+  out << "Number of loaded data: " << this->m_points.size() << std::endl;
+  for(unsigned i = 0; i < this->m_points.size(); i++)
+    out << "-- Number of loaded points: " << this->m_points[i].size() << std::endl;
 }
 #endif
