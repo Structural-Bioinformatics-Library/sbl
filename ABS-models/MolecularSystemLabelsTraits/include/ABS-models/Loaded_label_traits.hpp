@@ -199,17 +199,23 @@ private:
 	  continue;
 
 	std::istringstream iss_line(line);
-	std::string partner;
-	iss_line >> partner;
 	std::string chains;
 	iss_line >> chains;
-	std::string like_word;
-	iss_line >> like_word;
 	std::string domain_group;
-	iss_line >> domain_group;
+	if(!iss_line)
+	  domain_group = "*";
+	else
+	  {
+	    std::string like_word;
+	    iss_line >> like_word;
+	    if(!iss_line)
+	      domain_group = "*";
+	    else
+	      iss_line >> domain_group;
+	  }
 	for(unsigned i = 0; i < chains.size(); i++)
 	  {	  
-	    partner_to_chain.insert(std::make_pair(partner, chains.substr(i,1)));
+	    partner_to_chain.insert(std::make_pair("ALL", chains.substr(i,1)));
 	    chain_to_domain_group.insert(std::make_pair(chains.substr(i,1), domain_group));
 	  }
       }
@@ -280,7 +286,7 @@ public:
 	      //if domain_group is *, the chain is a primitive label
 	      if(chain_to_domain_group.lower_bound(it->second)->second.compare("*") == 0)
 		{
-		  Self::s_strings.push_back(it->first + "_CHAIN_" + it->second);
+		  Self::s_strings.push_back(it->second);
 		  Self::s_parents.push_back(Self::s_number_of_primitive_labels + 1);
 		  id_to_label.push_back(Self::s_number_of_primitive_labels + 1);
 		  Self::s_chain_id_to_label.insert(std::make_pair(it->second, Self::s_number_of_primitive_labels + 1));
@@ -299,7 +305,7 @@ public:
 			    kt = domain_group_to_domain.lower_bound(jt->second); kt != domain_group_to_domain.upper_bound(jt->second); kt++)
 			//a domain is always a primitive label
 			{
-			  Self::s_strings.push_back(it->first + "_CHAIN_" + jt->first + "_DOMAIN_" + jt->second + "_" + kt->second);
+			  Self::s_strings.push_back(jt->first + "_" + kt->second);
 			  Self::s_parents.push_back(Self::s_number_of_primitive_labels + 1);
 			  id_to_label.push_back(Self::s_number_of_primitive_labels + 1);
 			  Self::s_number_of_primitive_labels++;
@@ -338,7 +344,7 @@ public:
 	    else
 	      {
 		unsigned chain_label = Self::s_strings.size() + 1;
-		Self::s_strings.push_back(it->first + "_CHAIN_" + it->second);
+		Self::s_strings.push_back(it->second);
 		Self::s_parents.push_back(partner_label);
 		Self::s_chain_id_to_label.insert(std::make_pair(it->second, chain_label));
 		id_to_label[id] = chain_label;
@@ -354,7 +360,7 @@ public:
 		  else
 		    {
 		      unsigned domain_group_label = Self::s_strings.size() + 1;
-		      Self::s_strings.push_back(it->first + "_CHAIN_" + jt->first + "_DOMAIN_" + jt->second);
+		      Self::s_strings.push_back(jt->first + "_" + jt->second);
 		      Self::s_parents.push_back(chain_label);
 		      id_to_label[id] = domain_group_label;
 		      id++;
@@ -421,10 +427,17 @@ public:
 		it = Self::s_residue_id_to_label.lower_bound(res_id);
 	      it != Self::s_residue_id_to_label.upper_bound(res_id); it++)
 	    if(it->second.first.compare(chain_id) == 0)
-	      return std::make_pair(true, it->second.second);
+	      return std::make_pair(true, it->second.second);  
 	}
 
-      //if residue id not found, look for the chain
+      //if residue id not found, look for complementary of domains
+      for(typename std::multimap<int, std::pair<std::string, Label> >::const_iterator
+	    it = Self::s_residue_id_to_label.lower_bound(-1);
+	  it != Self::s_residue_id_to_label.upper_bound(-1); it++)
+	if(it->second.first.compare(chain_id) == 0)
+	  return std::make_pair(true, it->second.second);
+      
+      //if residue id not found at all, look for the chain
       if(Self::s_chain_id_to_label.find(chain_id) != Self::s_chain_id_to_label.end())
 	return std::make_pair(true, Self::s_chain_id_to_label.find(chain_id)->second);
 
