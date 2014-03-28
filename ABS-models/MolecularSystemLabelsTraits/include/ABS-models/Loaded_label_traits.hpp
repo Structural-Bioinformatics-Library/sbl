@@ -204,7 +204,7 @@ private:
 	std::string chains;
 	iss_line >> chains;
 	std::string like_word;
-	iss_line >> like;
+	iss_line >> like_word;
 	std::string domain_group;
 	iss_line >> domain_group;
 	for(unsigned i = 0; i < chains.size(); i++)
