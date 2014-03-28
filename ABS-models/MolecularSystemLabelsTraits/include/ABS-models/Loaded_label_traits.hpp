@@ -69,90 +69,307 @@ public:
 
 private:
 
+  enum Load_type
+    {
+      NULL_LOAD_TYPE,
+      TEMPLATE_LOAD_TYPE,
+      PARTNERS_LOAD_TYPE
+    };
+
+private:
+
   static unsigned                         s_number_of_primitive_labels;
 
   static std::vector<Label>               s_parents;
 
   static std::vector<std::string>         s_strings;
 
-  static std::map<unsigned, Label>        s_atom_serial_number_to_label;
+  static std::multimap<int,  std::pair<std::string, Label> > s_residue_id_to_label;
+
+  static std::map<std::string, Label>                        s_chain_id_to_label;
+
+  static int                                                 s_primitive_partner_complementary;
+
+private:
+
+  //get the next line that is not a comment
+  inline static bool get_line(std::ifstream& in, std::string& line)
+  {
+    while(!in.eof())
+      {
+	std::getline(in, line);
+	unsigned i = 0;
+	while(i < line.size() && line.at(i) == ' ')
+	  i++;
+	if(i < line.size() && line.at(i) != '#')
+	  return true;
+	else
+	  line = "";
+      }
+    return false;
+  }
+
+  inline static std::pair<Load_type, std::string> get_load_type(std::string& line)
+  {
+    std::istringstream iss_line(line);
+    std::string load_type, name;
+    iss_line >> load_type >> name;
+    if(load_type.compare("residues-template-begin") == 0)
+      return std::make_pair(TEMPLATE_LOAD_TYPE, name);
+    else if(load_type.compare("chains-begin") == 0)
+      return std::make_pair(PARTNERS_LOAD_TYPE, name);
+    else
+      return std::make_pair(NULL_LOAD_TYPE, "");
+  }
+
+  inline static void load_domain_labels(std::istringstream& iss_line, const std::string& domain, 
+					std::multimap<std::string, int>& domain_to_residue_id)
+  {
+    unsigned i = 0;
+    while(iss_line)
+      {
+	std::string range;
+	iss_line >> range;
+
+	//range is complementary
+	if(range.compare("*") == 0)
+	  {
+	    assert(i == 0);
+	    domain_to_residue_id.insert(std::make_pair(domain, -1));
+	    return;
+	  }
+
+	int pos = range.find_first_of("-");
+
+	//range is a unique residue
+	if(pos == std::string::npos)
+	  {
+	    std::istringstream iss(range);
+	    unsigned id;
+	    iss >> id;
+	    domain_to_residue_id.insert(std::make_pair(domain, id));
+	  }
+	else
+	  {
+	    std::istringstream iss_1(range.substr(0, pos));
+	    std::istringstream iss_2(range.substr(pos+1));
+	    unsigned begin;
+	    unsigned end;
+	    iss_1 >> begin;
+	    iss_2 >> end;
+	    for(unsigned id = begin; id <= end; id++)
+	      domain_to_residue_id.insert(std::make_pair(domain, id));
+	  }
+	i++;
+      }		  
+  }
+
+  inline static void load_template_labels(std::ifstream& in, const std::string& domain_group, 
+					  std::multimap<std::string, std::string>& domain_group_to_domain,
+					  std::multimap<std::string, int>& domain_to_residue_id)
+  {
+    std::string line;
+    do
+      {
+	if(!Self::get_line(in, line))
+	  continue;
+	if(line.compare("end") == 0)
+	  continue;
+
+	std::istringstream iss_line(line);
+	std::string domain_name;
+	iss_line >> domain_name;
+	domain_group_to_domain.insert(std::make_pair(domain_group, domain_name));
+	Self::load_domain_labels(iss_line, domain_name, domain_to_residue_id);
+      }
+    while(!in.eof() && line.compare("end") != 0);
+
+  }
+
+  inline static void load_partners_labels(std::ifstream& in,  
+					  std::multimap<std::string, std::string>& partner_to_chain,
+					  std::multimap<std::string, std::string>& chain_to_domain_group)
+  {
+    std::string line;
+    do
+      {
+	if(!Self::get_line(in, line))
+	  continue;
+	if(line.compare("end") == 0)
+	  continue;
+
+	std::istringstream iss_line(line);
+	std::string partner;
+	iss_line >> partner;
+	std::string chains;
+	iss_line >> chains;
+	std::string like_word;
+	iss_line >> like_word;
+	std::string domain_group;
+	iss_line >> domain_group;
+	for(unsigned i = 0; i < chains.size(); i++)
+	  {	  
+	    partner_to_chain.insert(std::make_pair(partner, chains.substr(i,1)));
+	    chain_to_domain_group.insert(std::make_pair(chains.substr(i,1), domain_group));
+	  }
+      }
+    while(!in.eof() && line.compare("end") != 0);
+    
+  }
+
 
 public:
 
   inline static void load_labels_from_file(const std::string& file_name)
   {
-    std::map<std::string, Label> string_to_label;
+    Self::s_number_of_primitive_labels = 0;
+    Self::s_parents.clear();
+    Self::s_strings.clear();
+    Self::s_residue_id_to_label.clear();
+    Self::s_chain_id_to_label.clear();
+    Self::s_primitive_partner_complementary = -1;
 
+    std::multimap<std::string, std::string> partner_to_chain;
+    std::multimap<std::string, std::string> chain_to_domain_group;
+    std::multimap<std::string, std::string> domain_group_to_domain;
+    std::multimap<std::string, int>         domain_to_residue_id;
+
+    //load labels from a file and make sure that there is no overlap
+    //between the primitive labels
     std::ifstream in(file_name.c_str());
     assert(in.is_open());
-    in >> Self::s_number_of_primitive_labels;
-    std::string line;
-    std::getline(in, line);
-    Label label = 1;
-    for(; label <= Self::s_number_of_primitive_labels; label++)
-      {
-	std::string line;
-	std::getline(in, line);
-	std::istringstream iss_line(line);
-	std::string label_name;
-	iss_line >> label_name;
-	
-	Self::s_strings.push_back(label_name);
-	Self::s_parents.push_back(label);
-	string_to_label.insert(std::make_pair(label_name, label));
-
-	while(iss_line)
-	  {
-	    std::string range;
-	    iss_line >> range;
-	    int pos = range.find_first_of("-");
-	    if(pos == std::string::npos)
-	      {
-		std::istringstream iss(range);
-		unsigned serial;
-		iss >> serial;
-		Self::s_atom_serial_number_to_label.insert(std::make_pair(serial, label));
-	      }
-	    else
-	      {
-		std::istringstream iss_1(range.substr(0, pos));
-		std::istringstream iss_2(range.substr(pos+1));
-		unsigned begin;
-		unsigned end;
-		iss_1 >> begin;
-		iss_2 >> end;
-		for(unsigned serial = begin; serial <= end; serial++)
-		  Self::s_atom_serial_number_to_label.insert(std::make_pair(serial, label));
-	      }
-	  }//end line process
-      }//end primitive labels
 
     while(!in.eof())
       {
-	std::string label_name;
-	std::string son_name;
-	in >> label_name;
-	if(in.eof())
+	std::string line;
+	if(!Self::get_line(in, line))
 	  continue;
-	in  >> son_name;
-	typename std::map<std::string, Label>::const_iterator find_label = string_to_label.find(label_name);
-	typename std::map<std::string, Label>::const_iterator find_son = string_to_label.find(son_name);
 
-	assert(find_son != string_to_label.end());
-	assert(Self::s_parents[find_son->second - 1] == find_son->second);
-
-	if(find_label == string_to_label.end())
+	std::pair<Load_type, std::string> pair = Self::get_load_type(line);
+	switch(pair.first)
 	  {
-	    Self::s_strings.push_back(label_name);
-	    Self::s_parents.push_back(label);
-	    string_to_label.insert(std::make_pair(label_name, label));
-	    Self::s_parents[find_son->second - 1] = label;
-	    label++;
+	  case TEMPLATE_LOAD_TYPE  : Self::load_template_labels(in, pair.second, domain_group_to_domain, domain_to_residue_id); break;
+	  case PARTNERS_LOAD_TYPE  : Self::load_partners_labels(in, partner_to_chain, chain_to_domain_group);break;
+	  default                : assert(false);
 	  }
-	else
-	  Self::s_parents[find_son->second - 1] = find_label->second;
       }
     in.close();
+
+    std::vector<int> id_to_label;
+    //now, we have to record the different labels, starting with the primitive ones (we also record the residues of the label):
+    std::string last_partner = partner_to_chain.begin()->first;
+    for(typename std::multimap<std::string, std::string>::const_iterator 
+	  partner_it = partner_to_chain.lower_bound(last_partner);
+	partner_it != partner_to_chain.end(); partner_it = partner_to_chain.upper_bound( partner_it->first))
+      {
+	//if chain is *, the partner is a primitive label
+	if(partner_it->second.compare("*") == 0)
+	  {
+	    Self::s_strings.push_back(partner_it->first);
+	    Self::s_parents.push_back(Self::s_number_of_primitive_labels + 1);
+	    id_to_label.push_back(Self::s_number_of_primitive_labels + 1);
+	    Self::s_primitive_partner_complementary = Self::s_number_of_primitive_labels + 1;
+	    Self::s_number_of_primitive_labels++;
+	  }
+	else
+	  {
+	    //otherwise, visit the chains
+	    id_to_label.push_back(-1);
+	    for(typename std::multimap<std::string, std::string>::const_iterator 
+		  it = partner_it; it != partner_to_chain.upper_bound(partner_it->first); it++)
+	      //if domain_group is *, the chain is a primitive label
+	      if(chain_to_domain_group.lower_bound(it->second)->second.compare("*") == 0)
+		{
+		  Self::s_strings.push_back(it->first + "_CHAIN_" + it->second);
+		  Self::s_parents.push_back(Self::s_number_of_primitive_labels + 1);
+		  id_to_label.push_back(Self::s_number_of_primitive_labels + 1);
+		  Self::s_chain_id_to_label.insert(std::make_pair(it->second, Self::s_number_of_primitive_labels + 1));
+		  Self::s_number_of_primitive_labels++;
+		}
+	      else
+		{
+		  //otherwise, visit the group domains
+		  id_to_label.push_back(-1);
+		  for(typename std::multimap<std::string, std::string>::const_iterator 
+			jt = chain_to_domain_group.lower_bound(it->second); jt != chain_to_domain_group.upper_bound(it->second); jt++)
+		    //a group domain cannot be a primitive label (it always groups at least one domain)
+		    {
+		      id_to_label.push_back(-1);
+		      for(typename std::multimap<std::string, std::string>::const_iterator 
+			    kt = domain_group_to_domain.lower_bound(jt->second); kt != domain_group_to_domain.upper_bound(jt->second); kt++)
+			//a domain is always a primitive label
+			{
+			  Self::s_strings.push_back(it->first + "_CHAIN_" + jt->first + "_DOMAIN_" + jt->second + "_" + kt->second);
+			  Self::s_parents.push_back(Self::s_number_of_primitive_labels + 1);
+			  id_to_label.push_back(Self::s_number_of_primitive_labels + 1);
+			  Self::s_number_of_primitive_labels++;
+			  for(typename std::multimap<std::string, int>::const_iterator
+				res_id = domain_to_residue_id.lower_bound(kt->second); res_id != domain_to_residue_id.upper_bound(kt->second); res_id++)
+			    Self::s_residue_id_to_label.insert(std::make_pair(res_id->second, std::make_pair(jt->first, id_to_label.back())));
+			}
+		    }
+		}
+	  }
+      }
+
+    //now, we record the hierarchical labels and the parent-child relationship
+    unsigned id = 0;
+    last_partner = partner_to_chain.begin()->first;
+    for(typename std::multimap<std::string, std::string>::const_iterator 
+	  partner_it = partner_to_chain.lower_bound(last_partner);
+	partner_it != partner_to_chain.end(); partner_it = partner_to_chain.upper_bound( partner_it->first))
+      if(id_to_label[id] >= 0)
+	id++;
+      else
+	{
+	  unsigned partner_label = Self::s_strings.size() + 1;
+	  Self::s_strings.push_back(partner_it->first);
+	  Self::s_parents.push_back(partner_label);
+	  id_to_label[id] = partner_label;
+	  id++;
+	
+	  for(typename std::multimap<std::string, std::string>::const_iterator 
+		it = partner_it; it != partner_to_chain.upper_bound(partner_it->first); it++)
+	    if(id_to_label[id] >= 0)
+	      {
+		Self::s_parents[id_to_label[id]-1] = partner_label;
+		id++;
+	      }
+	    else
+	      {
+		unsigned chain_label = Self::s_strings.size() + 1;
+		Self::s_strings.push_back(it->first + "_CHAIN_" + it->second);
+		Self::s_parents.push_back(partner_label);
+		Self::s_chain_id_to_label.insert(std::make_pair(it->second, chain_label));
+		id_to_label[id] = chain_label;
+		id++;
+
+		for(typename std::multimap<std::string, std::string>::const_iterator 
+		      jt = chain_to_domain_group.lower_bound(it->second); jt != chain_to_domain_group.upper_bound(it->second); jt++)
+		  if(id_to_label[id] >= 0)
+		    {
+		      Self::s_parents[id_to_label[id]-1] = chain_label;
+		      id++;
+		    }
+		  else
+		    {
+		      unsigned domain_group_label = Self::s_strings.size() + 1;
+		      Self::s_strings.push_back(it->first + "_CHAIN_" + jt->first + "_DOMAIN_" + jt->second);
+		      Self::s_parents.push_back(chain_label);
+		      id_to_label[id] = domain_group_label;
+		      id++;
+
+		      for(typename std::multimap<std::string, std::string>::const_iterator 
+			    kt = domain_group_to_domain.lower_bound(jt->second); kt != domain_group_to_domain.upper_bound(jt->second); kt++)
+			  {
+			    assert(id_to_label[id] >= 0);
+			    Self::s_parents[id_to_label[id]-1] = domain_group_label;
+			    id++;
+			  }
+		    }
+	      }
+	}
+
   }
   
 public:
@@ -167,7 +384,6 @@ public:
     return Self::s_number_of_primitive_labels;
   }
   
-  //! \brief All labels being primitives, return the input label itself.
   inline static Label get_parent_of(Label label)
   {
     assert(0 < label && label <=  Self::get_number_of_labels());
@@ -192,13 +408,34 @@ public:
     template <class Particle>
     inline std::pair<bool, Label> operator()(const Particle& p)const
     {
-      typename std::map<unsigned, Label>::const_iterator 
-	find = Self::s_atom_serial_number_to_label.find(p.atom_serial_number());
-      if(find == Self::s_atom_serial_number_to_label.end())
+      if(p.is_fake() || !p.is_atom())
 	return std::make_pair(false, 0);
-      else
-	return std::make_pair(true, find->second);
+	
+      int res_id = p.residue_sequence_number();
+      std::ostringstream oss; 
+      oss << p.chain_identifier();
+      std::string chain_id = oss.str();
+      if(Self::s_residue_id_to_label.find(res_id) != Self::s_residue_id_to_label.end())
+	{
+	  for(typename std::multimap<int, std::pair<std::string, Label> >::const_iterator
+		it = Self::s_residue_id_to_label.lower_bound(res_id);
+	      it != Self::s_residue_id_to_label.upper_bound(res_id); it++)
+	    if(it->second.first.compare(chain_id) == 0)
+	      return std::make_pair(true, it->second.second);
+	}
+
+      //if residue id not found, look for the chain
+      if(Self::s_chain_id_to_label.find(chain_id) != Self::s_chain_id_to_label.end())
+	return std::make_pair(true, Self::s_chain_id_to_label.find(chain_id)->second);
+
+      //if chain not found, look for the primitive top partner
+      if(Self::s_primitive_partner_complementary > 0)
+	return std::make_pair(true, Self::s_primitive_partner_complementary);
+
+      //if not found at all, return false
+      return std::make_pair(false, 0);
     }
+
   };
   
 };
@@ -215,8 +452,17 @@ std::vector<std::string>
 T_Loaded_label_traits<Dummy>::s_strings;
 
 template <class Dummy>
-std::map<unsigned, typename T_Loaded_label_traits<Dummy>::Label>
-T_Loaded_label_traits<Dummy>::s_atom_serial_number_to_label;
+std::multimap<int, std::pair<std::string, typename T_Loaded_label_traits<Dummy>::Label> > 
+T_Loaded_label_traits<Dummy>::s_residue_id_to_label;
+
+template <class Dummy>
+std::map<std::string, typename T_Loaded_label_traits<Dummy>::Label> 
+T_Loaded_label_traits<Dummy>::s_chain_id_to_label;
+
+template <class Dummy>
+int
+T_Loaded_label_traits<Dummy>::s_primitive_partner_complementary = -1;
+
 
 typedef T_Loaded_label_traits<> Loaded_label_traits;
 
