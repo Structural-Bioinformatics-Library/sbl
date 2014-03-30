@@ -199,7 +199,16 @@ The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further d
 \section def-loading-PDB-files Loading PDB Files
 
 
-Information on the PDB file format can be found in a number of sources, such as:
+General information on the protein data bank (PDB) can be found at:
+
+
+<a HREF="http://www.rcsb.org/pdb/101/static101.do?p=education_discussion/Looking-at-Structures/bioassembly_tutorial.html">  Structural View of Biology</a>
+
+\li 
+<a HREF="http://www.rcsb.org/pdb/101/static101.do?p=education_discussion/Looking-at-Structures/bioassembly_tutorial.html"> Introduction to Biological Assemblies and the PDB Archive</a>
+
+
+For information on the PDB file format, one may consult:
 
 \li <a HREF="http://www.wwpdb.org/procedure.html"> Section A: wwPDB processing procedures</a>
 
