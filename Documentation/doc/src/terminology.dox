@@ -111,7 +111,10 @@ the SAS of its subunit, but part (possibly all) of this surface is
 covered by the partner. The <em> buried surface area (BSA)</em> of the
 complex is defined by:
 
-\eql{BAS(A \cup B) =  SASA(A)+SASA(B) - SASA(A\cup B) }
+\eql{BSA(A \cup B) =  
+\marea{SAS(A)}+\marea{SAS(B)} - \marea{SAS(A\cup B)} }
+
+See also the  \refPackage{Buried_surface_area} package for more details.
 
 
 Using this model, the \em core and the \em rim of an interface are
