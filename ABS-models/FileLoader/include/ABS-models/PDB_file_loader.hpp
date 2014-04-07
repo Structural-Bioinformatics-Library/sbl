@@ -592,7 +592,7 @@ statistics(std::ostream& out)
 	     this->get_data()[i].get_or_create_model(j).atoms_end());
       out << std::endl;
     }
-
+  
   //stats on discarded atoms / hetatoms / hydrogens
   out << "Number of discarded atoms: " << this->m_atm_discarded << std::endl;
   out << "Number of discarded water: " << this->m_hoh_discarded << std::endl;
