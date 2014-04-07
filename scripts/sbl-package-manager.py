@@ -7,7 +7,7 @@ from optparse import OptionParser
 import pdb
 
 
-class ABS_package_creator:
+class SBL_package_creator:
 
     def __init__(self, options):
 
@@ -33,13 +33,13 @@ class ABS_package_creator:
         else:
             self.list_packages = False
 
-        if not options.list_packages and options.package_type in "ABS-applications":
+        if not options.list_packages and options.package_type in "Applications":
             self.application_group = options.application_group
             self.authors = options.authors
 
-        self.abs_software_suite = self.getenv("ABSSS_DIR")
-        if self.abs_software_suite in "NULL":
-            sys.exit("ABSSS_DIR environment variable is not defined !")
+        self.sbl = self.getenv("SBL_DIR")
+        if self.sbl in "NULL":
+            sys.exit("SBL_DIR environment variable is not defined !")
 
 #i################################################################################
 
@@ -52,7 +52,7 @@ class ABS_package_creator:
 #i################################################################################
     def list_part_packages(self, part_name):
 
-        find_cmd = "find %s/%s -mindepth 1 -maxdepth 1" % (self.abs_software_suite, part_name)
+        find_cmd = "find %s/%s -mindepth 1 -maxdepth 1" % (self.sbl, part_name)
         for path in os.popen(find_cmd).readlines():
             rem_package_name = re.search(r'ABS-.+/(.+)', path)
             print rem_package_name.group(1)
@@ -106,7 +106,7 @@ class ABS_package_creator:
         else:
             sys.exit("Error: %s is not a package type !" % package_type)
 
-        return "%s/%s/%s" % (self.abs_software_suite, type_dir, package_name)
+        return "%s/%s/%s" % (self.sbl, type_dir, package_name)
 
 
 #i################################################################################

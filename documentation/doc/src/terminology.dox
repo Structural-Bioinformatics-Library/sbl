@@ -1,7 +1,7 @@
 /**
-\page abs-terminology Terminology and Concepts
+\page sbl-terminology Terminology and Concepts
 
-\brief In the following, we provide the main concepts and the terminology used in \ABSS
+\brief In the following, we provide the main concepts and the terminology used in \SBL
 
 \details
 
@@ -10,7 +10,7 @@
 We now introduce the general terminology used throughout the library.
 As discussed above, for an overview of the biological concepts for
 which we provide C++ models, the reader is referred to the \ref
-abs-models "main page of ABS-models".
+sbl-models "main page of Models".
 
 \section def-molecular-structure Molecular structure
 

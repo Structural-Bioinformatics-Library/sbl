@@ -15,12 +15,12 @@ install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/include DESTINATION ${CMAKE_INSTAL
 #install the cmake modules
 file(GLOB CONFIG_FILES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules" "${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/*")
 foreach(config_file ${CONFIG_FILES})
-  install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/${config_file} DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/ABSSS)
+  install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/${config_file} DESTINATION ${CMAKE_INSTALL_PREFIX}/lib/SBL)
 endforeach()
 
-if ( WITH_EXAMPLES ) 
+if ( SBL_EXAMPLES ) 
 
-# list examples in ABS-core
+# list examples in Core
 file(GLOB EXAMPLES_DIR RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/examples" "${CMAKE_CURRENT_SOURCE_DIR}/examples/*")
 
 #include CMakeLists.txt
@@ -32,9 +32,9 @@ endforeach()
 
 endif()
 
-if ( WITH_TESTS ) 
+if ( SBL_TESTS ) 
 
-# list tests in ABS-core
+# list tests in Core
 file(GLOB TESTS_DIR RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/tests" "${CMAKE_CURRENT_SOURCE_DIR}/tests/*")
 
 #include CMakeLists.txt
@@ -49,7 +49,7 @@ include (CTest)
 endif()
 
 
-# list applications in ABS-applications
+# list applications in Applications
 file(GLOB APPLICATIONS_DIR RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/applications" "${CMAKE_CURRENT_SOURCE_DIR}/applications/*")
 
 #install application scripts from python
@@ -59,7 +59,7 @@ foreach(dir ${APPLICATIONS_DIR})
     endif()
 endforeach()
 
-if ( WITH_APPLICATIONS OR WITH_STATIC_APPLICATIONS )
+if ( SBL_APPLICATIONS )
 
 #include CMakeLists.txt
 foreach(dir ${APPLICATIONS_DIR})
@@ -68,7 +68,7 @@ foreach(dir ${APPLICATIONS_DIR})
     endif()
 endforeach()
 
-# list applications in ABS-applications
+# list applications in Applications
 file(GLOB APPLICATIONS_DIR RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/applications" "${CMAKE_CURRENT_SOURCE_DIR}/applications/*")
 
 endif()

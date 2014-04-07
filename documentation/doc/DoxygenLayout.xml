@@ -4,7 +4,7 @@
     <tab type="mainpage" visible="yes" title="Home"/>
     <tab type="pages" visible="no" title="Getting Started" intro="Getting Started"/>
     <tab type="modules" visible="yes" title="Packages" intro="List of all packages provided by the library"/>
-    <tab type="namespaces" anchor="namespace" visible="no" title="ABS-core" intro="ABS Core">
+    <tab type="namespaces" anchor="namespace" visible="no" title="Core" intro="Core">
       <tab type="namespacelist" visible="yes" title="Namespaces" intro="Packages per namespace."/>
       <tab type="namespacemembers" visible="yes" title="" intro=""/>
     </tab>

@@ -6,45 +6,45 @@
 \section home-introduction Introduction
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The ABS software suite is a generic C++ library that providing
+The Structural Bioinformatics Library (SBL) is a generic C++ library that providing
 combinatorial, geometric and topological tools for solving problems in
 computational structural biology (CSB). It is divided on three main
 categories:
 
 <ul>
-<li> \ref abs-applications This sections contains end-user
+<li> \SBLA This sections contains end-user
 applications, each solving a well defined problem in CSB.
 </li>
 
 <ul>
-<li> \ref abs-applications-sfm for applications dealing with molecular models
+<li> \ref sbl-applications-sfm for applications dealing with molecular models
 defined by union of balls. </li>
 
-<li> \ref abs-applications-conf for applications dealing with molecular
+<li> \ref sbl-applications-conf for applications dealing with molecular
 flexibility.</li>
 
-<li> \ref abs-applications-data for applications used to handle input data and
+<li> \ref sbl-applications-data for applications used to handle input data and
 results.</li>
 </ul>
 
-<li> \ref abs-models This section defines a number of biological
+<li> \SBLM This section defines a number of biological
 concepts used by the applications. More precisely and in C++ terms,
 each concept is instantiated by a number of models, which are used as
 template arguments to develop the aforementioned applications.</li>
 
 
 
-<li> \ref abs-core This section groups the generic (low-level) packages
+<li> \SBLC This section groups the generic (low-level) packages
 of the library, organized into four sub-sections:
 
 <ul>
-<li> \ref abs-core-cads : Combinatorial Algorithms and Data Structures </li>
+<li> \ref sbl-core-cads : Combinatorial Algorithms and Data Structures </li>
 
-<li> \ref abs-core-gt : Geometry and Topology</li>
+<li> \ref sbl-core-gt : Geometry and Topology</li>
 
-<li> \ref abs-core-csb : Computational Structural Biology</li>
+<li> \ref sbl-core-csb : Computational Structural Biology</li>
 
-<li> \ref abs-core-stats : Statistics</li>
+<li> \ref sbl-core-stats : Statistics</li>
 </ul>
 
 </li>
@@ -54,10 +54,10 @@ of the library, organized into four sub-sections:
 
 Three important resources are the following ones:
 
-\li The \ref abs-terminology "Terminology and Concepts page" presents basic concepts and terms used throughout the library;
+\li The \ref sbl-terminology "Terminology and Concepts page" presents basic concepts and terms used throughout the library;
 
 \li The
- \ref abs-design "ABS-design" page discusses the design policy underlying the library;
+ \ref sbl-design "SBL-design" page discusses the design policy underlying the library;
 
 \li The \ref citelist "Bibliography" page gathers the references mentioned in all packages.
 
@@ -69,7 +69,7 @@ Three important resources are the following ones:
 \subsection sec-third-party-libraries Third Party Libraries
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A number of libraries are shipped with the ABS software suite.
+A number of libraries are shipped with the SBL.
 
 \subsubsection sec-prerequisites-ESBTL ESBTL
 
@@ -118,12 +118,12 @@ library --- see <a href="http://www.boost.org">Boost home page</a> for
 more details. 
 
 While the generic components of Boost are
-directly integrated in ABS-core, two not generic packages of Boost are
+directly integrated in \SBLC, two not generic packages of Boost are
 used in the applications:
 
 \li Boost Serialization: it provides tools for serializing the data
 structures, i.e to store them in an archive such that it is possible
-to reconstruct them from this archive. In \ABSA, an archive is a XML
+to reconstruct them from this archive. In \SBLA, an archive is a XML
 file, allowing to use PALSE for analyzing the output data of an
 application.
 
@@ -155,9 +155,8 @@ must point to the root directory of CGAL.
 \subsection sec-installation Installation on Linux, MacOS and Windows platforms
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The ABS software suite being a generic library, 
-all its sources files are headers, except the examples, the tests and the
-applications. 
+The \SBL being a generic library, all its sources files are headers,
+except the examples, the tests and the applications.
 
 \tored{mention cmake and doxygen as requirements}
 
@@ -208,11 +207,11 @@ variable:
 \endverbatim
 
 To compile the examples, the tests and the applications, one sets to
-True the variables WITH_TESTS, WITH_EXAMPLES and WITH_APPLICATIONS:
+True the variables SBL_TESTS, SBL_EXAMPLES and SBL_APPLICATIONS:
 
 
 \verbatim
-> cmake . -DWITH_EXAMPLES=True -DWITH_TESTS=True -DWITH_APPLICATIONS=True
+> cmake . -DSBL_EXAMPLES=True -DSBL_TESTS=True -DSBL_APPLICATIONS=True
 > make
 > make install
 \endverbatim
@@ -237,7 +236,7 @@ mode is the default one. The build type is adjusted thanks to the
 CMAKE_BUILD_TYPE variable:
 
 \verbatim
-> cmake . -DWITH_TESTS=True -CMAKE_BUILD_TYPE=Debug
+> cmake . -DSBL_TESTS=True -CMAKE_BUILD_TYPE=Debug
 > make
 > make test
 > make install
@@ -247,10 +246,10 @@ CMAKE_BUILD_TYPE variable:
 Static versions of the applications can also be compiled.  Assuming
 installation of the static versions of the libraries used (in
 particular CGAL and Boost), this is done by setting the option
-WITH_STATIC_APPLICATIONS to True:
+BUILD_STATIC_SBL to True:
 
 \verbatim
-> cmake . -DWITH_STATIC_APPLICATIONS=True -CMAKE_BUILD_TYPE=Release
+> cmake . -DBUILD_STATIC_SBL=True -CMAKE_BUILD_TYPE=Release
 > make
 > make install
 \endverbatim
@@ -264,9 +263,8 @@ For the external dependencies, we refer to their own documentation:
 
 \li <a href="http://www.cgal.org/windows_installation.html"> CGAL installation</a>
 
-An installer is provided for compiling and installing the ABS Software
-Suite on Windows...
-\todo explain how for Windows
+An installer is provided for compiling and installing the \SBL on
+Windows...  \todo explain how for Windows
 
 
 
@@ -340,7 +338,7 @@ toto
 
 \tored{todo}
 
-\subsection sec-using-the-applications Application packages i.e. packages from ABS-applications
+\subsection sec-using-the-applications Application packages i.e. packages from Applications
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 An application package defines a set of utilities i.e. computer programs
@@ -370,10 +368,10 @@ manual.
 \li Furthermore, the command "--help" lists the mandatory optional
 options of the command-line application.
 
-\subsection sec-using-the-core ABS-core
+\subsection sec-using-the-core Core
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The  ABS-core category being  header-only, the classes provided 
+The  \SBLC category being  header-only, the classes provided 
 are accessible upon including the corresponding header files.
 
 However, some packages depend upon external libraries. If such a
@@ -383,7 +381,7 @@ referred to the CMakeLists.txt provided in the example directory of
 the package, as this file illustrates the linking commands used
 (target_link_libraries).
 
-\subsection sec-using-the-models ABS-models
+\subsection sec-using-the-models Models
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -395,7 +393,7 @@ the concept -- models needed to develop one's applications, without entering cor
 pacakges: only used to instantiate C++ classes.}
 
 
-As discussed above, ABS-models provides C++ models compliant with C++
+As discussed above, \SBLM provides C++ models compliant with C++
 concepts.  These models, which carry some specific biological
 semantic, are grouped by biological concepts, the user manual of each
 biological concept explaining the specific requirements of that

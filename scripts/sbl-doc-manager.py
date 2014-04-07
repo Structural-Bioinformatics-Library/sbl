@@ -6,7 +6,7 @@ import os
 from optparse import OptionParser
 import pdb
 
-class ABS_package_doc_manager:
+class SBL_package_doc_manager:
 
     def __init__(self, options):
         self.options = options
@@ -24,15 +24,13 @@ class ABS_package_doc_manager:
 
         self.output_directory = options.directory_output
 
-        self.abs_software_suite = options.abs_software_suite
+        self.sbl = options.sbl
 
-        if self.abs_software_suite in "NULL":
-            self.abs_software_suite = self.getenv("ABSSS_DIR")
-        elif self.abs_software_suite in "andrea":
-            self.abs_software_suite = "%s/projects/proj-research/andrea-thesis/trunk/abs-soft-suite" % self.getenv("HOME")
+        if self.sbl in "NULL":
+            self.sbl = self.getenv("SBL_DIR")
 
-        if self.abs_software_suite in "NULL":
-            sys.exit("environment variable ABSSS_DIR is not defined !")
+        if self.sbl in "NULL":
+            sys.exit("environment variable SBL_DIR is not defined !")
 
 #i################################################################################
     def getenv(self, name):
@@ -71,11 +69,11 @@ class ABS_package_doc_manager:
 #i################################################################################
     def one_package_doc(self):
 
-        package_dir = "ABS-core/%s/doc" % self.package_doc
+        package_dir = "Core/%s/doc" % self.package_doc
         if not os.path.isdir(package_dir):
-            package_dir = "ABS-models/%s/doc" % self.package_doc
+            package_dir = "Models/%s/doc" % self.package_doc
             if not os.path.isdir(package_dir):
-                package_dir = "ABS-applications/%s/doc" % self.package_doc
+                package_dir = "Applications/%s/doc" % self.package_doc
                 if not os.path.isdir(package_dir):
                     str  = "%s is not a valid package name! Lauch the command from the root" % self.package_doc
                     sys.exit(str)
@@ -85,8 +83,8 @@ class ABS_package_doc_manager:
             os.system("mkdir %s" % self.output_directory)
             
         os.chdir("%s" % self.output_directory)                
-        os.system("cp -r %s/%s ." % (self.abs_software_suite,package_dir))
-        os.system("cp -r %s/Documentation/doc ." % self.abs_software_suite)
+        os.system("cp -r %s/%s ." % (self.sbl,package_dir))
+        os.system("cp -r %s/Documentation/doc ." % self.sbl)
         os.chdir("doc")
 
         if self.internal_docs:
@@ -113,7 +111,7 @@ class ABS_package_doc_manager:
             
         os.chdir("%s" % self.output_directory)
 
-        os.system("cmake %s; make; make install;" % self.abs_software_suite)
+        os.system("cmake %s; make; make install;" % self.sbl)
         os.chdir("doc")
 
         if self.internal_docs:
@@ -148,8 +146,8 @@ class ABS_package_doc_manager:
 
 parser = OptionParser()
 
-parser.add_option("-w", dest="abs_software_suite", default="NULL", help="Working directory pointing to the root of the project (type andrea for andrea's project)")
-parser.add_option("-d", dest="directory_output", default="/tmp/abs_doc", help="Output directory containing the built documentation (default is abs_doc)")
+parser.add_option("-w", dest="sbl", default="NULL", help="Working directory pointing to the root of the project")
+parser.add_option("-d", dest="directory_output", default="/tmp/sbl_doc", help="Output directory containing the built documentation (default is sbl_doc)")
 parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
 parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
 parser.add_option("-p", dest="package_doc", help="make the documentation of one package.")
@@ -157,5 +155,5 @@ parser.add_option("-p", dest="package_doc", help="make the documentation of one 
 
 (options, args) = parser.parse_args()
 
-manager = ABS_package_doc_manager(options)
+manager = SBL_package_doc_manager(options)
 manager.run()

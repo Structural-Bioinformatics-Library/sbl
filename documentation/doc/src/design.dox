@@ -1,5 +1,5 @@
 /**
-\page abs-design ABS-design
+\page sbl-design SBL-design
 
 \brief In the following, we describe the design of the software suite.
 
@@ -9,26 +9,26 @@
 
 \section sec-overview Overview
 
-The \ABSS consists of three main \b parts:
+The \SBL consists of three main \b parts:
 
-<ul> <li> \ref abs-core : contains C++ generic classes, organized into
+<ul> <li> \ref sbl-core : contains C++ generic classes, organized into
 four \b sections (as we shall see later each section corresponds to
 one C++ namespace):
 
 <ul>
-  <li> \ref abs-core-cads : Combinatorial Algorithms and Data Structures
+  <li> \ref sbl-core-cads : Combinatorial Algorithms and Data Structures
 
-  <li> \ref abs-core-csb : Computational Structural Biology
+  <li> \ref sbl-core-csb : Computational Structural Biology
 
-  <li> \ref abs-core-gt : Geometry and Topology
+  <li> \ref sbl-core-gt : Geometry and Topology
 
-  <li> \ref abs-core-stats : Statistical tools
+  <li> \ref sbl-core-stats : Statistical tools
 </ul>
    
-<li> \ref abs-models : contains C++ classes defining structural
+<li> \ref sbl-models : contains C++ classes defining structural
 biology models and utility classes used in the applications.
 
-<li> \ref abs-applications : contains the applications of \ABSS,
+<li> \ref sbl-applications : contains the applications of \SBL,
 namely the source files and plugins (VMD, Pymol).
 
 </ul>
@@ -44,7 +44,7 @@ In C++, a \em component is a set of C++ classes. It is represented by
 a <em> physical interface </em> (ideally one file .hpp) and possibly a
 <em> physical definition </em> (ideally one file .cpp). A component is
 said \em generic when it has no physical definition (as we shall see,
-it is the case for all components that can be found in \ABSC and \ABSM
+it is the case for all components that can be found in \SBLC and \SBLM
 libraries).
 
 \subsection subsec-definitions-dependency Dependencies
@@ -52,15 +52,15 @@ libraries).
 A \em dependency of a component C is a component D that has to be
 defined before any definition of the component C. We distinguish two
 kind of dependencies: the \em internal dependencies refer to
-components defined in \ABSS, and the \em external dependencies refer
-to components defined outside of \ABSS . Assuming that dependencies
+components defined in \SBL, and the \em external dependencies refer
+to components defined outside of \SBL . Assuming that dependencies
 are a-cyclic, a component C has a <em> dependency level </em>
 representing the depth of internal dependence of C. It is computed as
 follows: if there is no internal dependency, it is 0; otherwise, it is
 one plus the highest dependency level of its internal dependencies.
 
 When a component C includes all its dependencies, C is said <em>
-self-contained </em>. All components defined in \ABSS are
+self-contained </em>. All components defined in \SBL are
 self-contained.
 
 \subsection subsec-definitions-concepts Concepts and models
@@ -83,7 +83,7 @@ first word, and all words are separated by an underscore.
 
 \subsection subsec-definitions-template Templates
 
-Components of the \ABSC library are designed so as to be generic: we
+Components of the \SBLC library are designed so as to be generic: we
 use the template paradigm. Each template class has <em> template
 parameters </em>, that are C++ concepts used in the template class. We
 distinguish two types of template parameters:
@@ -99,8 +99,8 @@ distinguish two types of template parameters:
 neither in the component nor in a dependency of this component.  As
 opposed to the internal type, no default model is provided since these
 types are application dependent. For example, the external types of
-classes in the \ABSC library are classes with a biological semantic,
-which are defined within the \ABSM library.
+classes in the \SBLC library are classes with a biological semantic,
+which are defined within the \SBLM library.
 
 Note that a component containing a template class with an external
 template parameter remains self-contained since the models of an
@@ -121,18 +121,18 @@ dependencies of components of this package) and is <em> self-contained
 
 The following comments are in order about the packages found in the various sections of the libraries:
 
-\li Packages from \ref abs-core (e.g \refPackage{Union_find}): such
+\li Packages from \ref sbl-core (e.g \refPackage{Union_find}): such
 packages are generic C++ classes. That is, they provide algorithms and
 methods which can be used in a number of settings, by providing the
 appropriate template parameters.
 
-\li Packages from \ref abs-models (e.g \refPackage{ParticleTraits}):
+\li Packages from \ref sbl-models (e.g \refPackage{ParticleTraits}):
 such packages group C++ models following the same C++ concept (see
 section \ref subsec-definitions-concepts). These classes are either
-used for instantiating the algorithms defined in \ref abs-core, or as
-utility for the applications defined in \ref abs-applications.
+used for instantiating the algorithms defined in \ref sbl-core, or as
+utility for the applications defined in \ref sbl-applications.
 
-\li Packages from \ref abs-applications (e.g
+\li Packages from \ref sbl-applications (e.g
 \refPackage{Space_filling_model_interface}): such packages are
 applications solving a given problem in structural biological.
 
@@ -140,7 +140,7 @@ applications solving a given problem in structural biological.
 \section sec-architecture Library Architecture
 
 Two architectures i.e. hierarchies of directories are actually used
-for \ABSS:
+for \SBL:
 
 \li The <b>released architecture</b> refers to the delivered library,
 on which one runs cmake and make.
@@ -148,37 +148,37 @@ on which one runs cmake and make.
 \li The <b>installed architecture</b> refers to the structure obtained
 upon running make install on the released architecture.
 
-\image html "abs-soft-suite-architectures.jpg"
+\image html "sbl-soft-suite-architectures.jpg"
 
 In the following, we describe the structure of each architecture.
 
 \subsection subsec-architecture-released Released Architecture
 
-The released library ABSSoftSuite is composed of the following
+The released library SBL is composed of the following
 directories:
 
 \li \ref subsubsec-library-include : it contains the header files of
-\ABSC, and \ABSM (remind that in this context, a header file is a
+\SBLC, and \SBLM (remind that in this context, a header file is a
 self-contained component), and the header files of ESBTL, a third
-party generic library delivered with \ABSS. The header files are
-partitioned onto three sub-directories, namely \ABSC, \ABSM and ESBTL.
+party generic library delivered with \SBL. The header files are
+partitioned onto three sub-directories, namely \SBLC, \SBLM and ESBTL.
 
 \li \ref subsubsec-library-applications : it contains one directory
-per package in \ABSA.
+per package in \SBLA.
 
 \li \ref subsubsec-library-examples : it contains one directory per
-package in \ABSC grouping all the examples (C++ source files) related
+package in \SBLC grouping all the examples (C++ source files) related
 to the components defined in the corresponding package.
 
 \li \ref subsubsec-library-tests : it contains one directory per
-package in \ABSC grouping all the tests (C++ source files) related
+package in \SBLC grouping all the tests (C++ source files) related
 to the components defined in the corresponding package.
 
 \li \ref subsubsec-library-doc : it contains all the doxygen source
-files and all the User Manuals of all packages in \ABSS.
+files and all the User Manuals of all packages in \SBL.
 
 \li \ref subsubsec-library-cmake : it contains all the cmake related
-files for compiling any program that uses \ABSS using cmake.
+files for compiling any program that uses \SBL using cmake.
 
 In addition, there is a CMakeLists.txt file in the main directory
 allowing to compile the examples, tests and applications of the
@@ -191,10 +191,10 @@ We now detail the composition of the directories:
 
 This directory consists of three directories:
 
-\li \ABSC: it contains one directory per section, containing the C++
+\li \SBLC: it contains one directory per section, containing the C++
 headers of all packages defined in that section.
 
-\li \ABSM: it contains the C++ headers of all the concepts defined
+\li \SBLM: it contains the C++ headers of all the concepts defined
 in this part.
 
 \li ESBTL: it contains the C++ headers of all the components of the ESBTL
@@ -202,7 +202,7 @@ library.
 
 \subsubsection subsubsec-library-applications Directory applications
 
-This directory contains one directory per package in \ABSA, this directory consisting of 
+This directory contains one directory per package in \SBLA, this directory consisting of 
 at most three directories:
 
 \li src: it contains the C++ source files of the package with a
@@ -225,7 +225,7 @@ VMD and PyMol).
 
 \subsubsection subsubsec-library-examples Directory examples
 
-This directory contains one directory per package in \ABSC, consisting
+This directory contains one directory per package in \SBLC, consisting
 of source files using simple functionalities of the package, together
 with a CMakeLists.txt.  Note that the name of all the source files
 starts with "example_" followed by the name of a component defined in
@@ -235,7 +235,7 @@ the example.
 
 \subsubsection subsubsec-library-tests Directory tests
 
-This directory contains one directory per package in \ABSC, consisting
+This directory contains one directory per package in \SBLC, consisting
 of source files of unit tests, together with a CMakeLists.txt. A
 source file testing the package is a black box test focusing on a
 unique functionality of the package. Note that the name of all the
@@ -257,14 +257,14 @@ index.html in the html directory.
 
 This directory contains one directory called Modules, containing CMake
 configuration files. These files allow CMake to resolve the external
-dependencies \ABSS and to find the headers of \ABSS. Note that these
+dependencies \SBL and to find the headers of \SBL. Note that these
 configuration files are designed such that CMake works with all the
-architectures of \ABSS on Windows and Unix systems.
+architectures of \SBL on Windows and Unix systems.
 
 \subsection subsec-architecture-installed Installed Architecture
 
-We assume that the current directory is the root of the \ABSS
-directory with the released architecture. Since \ABSC and \ABSM are
+We assume that the current directory is the root of the \SBL
+directory with the released architecture. Since \SBLC and \SBLM are
 header-only, it is possible to use these parts by copying the include
 directory in the desired location, which is done by the following
 commands:
@@ -292,7 +292,7 @@ the destination, just use the CMake variable CMAKE_INSTALL_PREFIX like that:
 
 There are also cpp files corresponding to the tests, the examples and
 the applications. It is possible to compile them by setting the
-CMake variables ABSSS_TESTS, ABSSS_EXAMPLES and ABSSS_APPLICATIONS to ON:
+CMake variables SBL_TESTS, SBL_EXAMPLES and SBL_APPLICATIONS to ON:
 
 \li Once the tests have been compiled, run <em> make test</em> 
 to execute them.
@@ -302,7 +302,7 @@ the bin directory prefixed by CMAKE_INSTALL_PREFIX:
 
 \verbatim
 
-> cmake . -DABSSS_EXAMPLES=ON -DABSSS_TESTS=ON -DABSSS_APPLICATIONS=ON -DCMAKE_INSTALL_PREFIX=/your/own/prefix
+> cmake . -DSBL_EXAMPLES=ON -DSBL_TESTS=ON -DSBL_APPLICATIONS=ON -DCMAKE_INSTALL_PREFIX=/your/own/prefix
 > make
 > make test
 > make install
@@ -313,31 +313,31 @@ Note that neither the examples nor the tests are installed. Finally,
 it is possible to change the compile mode by setting the CMake
 variable CMAKE_BUILD_TYPE to the desired mode (e.g, Debug or Release),
 and to compile the static version of the applications by setting the
-CMake variable ABSSS_STATIC_APPLICATIONS to ON.
+CMake variable BUILD_STATIC_SBL to ON.
 
 \section sec-internal-architecture Internal Library Architecture
 
 The released architecture just discussed in the \ref sec-architecture
-section is an intermediate architecture of the \ABSS library provided
+section is an intermediate architecture of the \SBL library provided
 for the users, not for the developers.
 
 
-\image html "abs-soft-suite-internal-architectures.jpg"
+\image html "sbl-soft-suite-internal-architectures.jpg"
 
 \subsection sec-internal-architecture-dir Directories
 
 In this section, we present the internal architecture used by the 
 developers, which consists of seven directories:
 
-\li \ABSC: contains the generic packages. Note that classes of
-  packages in \ABSC are all embedded in a namespace corresponding to
+\li \SBLC: contains the generic packages. Note that classes of
+  packages in \SBLC are all embedded in a namespace corresponding to
   CADS, CSB, GT or STATS
 
-\li \ABSM: contains the data structures and traits classes
+\li \SBLM: contains the data structures and traits classes
   defining biological models. These models are grouped by packages,
   each such package corresponding to a concept in the C++ sense.
 
-\li \ABSA: contains the end-user applications, each of
+\li \SBLA: contains the end-user applications, each of
 them targetting a specific problem in structural biology. For each
 application, are provided the C++ files and the plugins for reference
 modeling systems (in particular: VMD, pymol).
@@ -350,7 +350,7 @@ install all the sources in the entire library.
 
 \li scripts: contains various scripts easing the managment of the library.
 
-\li Third_party_library: contains all external libraries that are delivered \ABSS.
+\li Third_party_library: contains all external libraries that are delivered \SBL.
 
 The generation of the bundle containing the released architecture from
 the internal architecture is specified in the file CMakeLists.txt.
@@ -372,10 +372,10 @@ directory is the one containing the CMakeLists.txt file):
 \endverbatim
 
 Note that the CMakeLists.txt file in the root directory of the
-released architecture of \ABSS is the file contained in the
+released architecture of \SBL is the file contained in the
 Installation directory, but not the one on the root directory of the
-internal architecture of \ABSS. Running the cmake and cpack commands
-directly at the root directory of the internal architecture of \ABSS
+internal architecture of \SBL. Running the cmake and cpack commands
+directly at the root directory of the internal architecture of \SBL
 may break the installation of the library.
 
 \subsection sec-internal-architecture-git Git architecture
@@ -399,9 +399,9 @@ merged onto the master branch when ready.
 
 \section sec-package Package Design
 
-We now describe the design of each pacakge from \ABSS, depending on
-which part it belong to, namely \ABSC (generic C++ headers), \ABSM
-(biophysical concepts and application utilities), \ABSA
+We now describe the design of each pacakge from \SBL, depending on
+which part it belong to, namely \SBLC (generic C++ headers), \SBLM
+(biophysical concepts and application utilities), \SBLA
 (applications).
 
 All packages in the same part have exactly the same structure of
@@ -412,35 +412,35 @@ parts:
 \li \ref subsec-package-doc (parts: all): it contains the user manual
 documentation of the package.
 
-\li \ref subsec-package-include (parts: \ABSC, \ABSM, \ABSA): it contains the
+\li \ref subsec-package-include (parts: \SBLC, \SBLM, \SBLA): it contains the
 header files with the source code and the reference manual. It also
 may contain a IO directory defining particular Input / Output related
 to the data structures of the package (e.g, output for VMD).
 
-\li \ref subsec-package-tests (part: \ABSC): it contains the black-box
+\li \ref subsec-package-tests (part: \SBLC): it contains the black-box
 unit tests of the package. By unit test, we refer to a test for a
 section of functionalities.  Note that the associated CMakeLists.txt
 has to specify that the executables in this directory are tests.
 
-\li\ref subsec-package-examples (part: \ABSC): it contains the examples of the package.
+\li\ref subsec-package-examples (part: \SBLC): it contains the examples of the package.
 
-\li \ref subsec-package-src (part: \ABSA \ABSC): it contains the .cpp files for blind application
+\li \ref subsec-package-src (part: \SBLA \SBLC): it contains the .cpp files for blind application
 (i.e. the command line application), and utilities 
-(i.e. short command line programs available from packagesin ABS-core). Note
+(i.e. short command line programs available from packages in \SBLC). Note
 that the associated CMakeLists.txt has to specify that the executables
 in this directory have to be installed in a bin directory, if anyone
 was declared.
 
-\li \ref subsec-package-demos (part: \ABSA): it contains the necessary
+\li \ref subsec-package-demos (part: \SBLA): it contains the necessary
 files for running the executable files of the applications of the
 corresponding package.
 
-\li \ref subsec-package-plugins (part: \ABSA): it contains the plugins for VMD and pymol.
+\li \ref subsec-package-plugins (part: \SBLA): it contains the plugins for VMD and pymol.
  
-\li \ref subsec-package-web (part: \ABSA): it contains the .html files for the web
+\li \ref subsec-package-web (part: \SBLA): it contains the .html files for the web
 page presenting the application.
 
-\image html "abs-suite-software-overview-v2.jpg" 
+\image html "sbl-suite-software-overview-v2.jpg" 
 
 We now detail the structure of the  aforementioned directories.
 
@@ -457,7 +457,7 @@ containing itself a UserManual.dox file and a fig
 directory. The UserManual.dox is composed as follows:
 
 \li the first macro describes the name of the package , the authors,
-and a package abstract. In the case of \ABSA, a fourth parameter
+and a package abstract. In the case of \SBLA, a fourth parameter
 allows to determine a group this package belongs. 
 
 \li the second macro is a shell for the User Manual.
@@ -466,10 +466,10 @@ Note that the Reference Manual is generated from the source code (one
 should use the macro \\addPackageComponent{NameOfPackage} before each
 documented item). 
 
-For \ABSC, there is no template for the user manual of a package due to
-the variety of algorithms and data structures provided \ABSC.
+For \SBLC, there is no template for the user manual of a package due to
+the variety of algorithms and data structures provided \SBLC.
 
-For \ABSM, the user manual of a package should contain three sections:
+For \SBLM, the user manual of a package should contain three sections:
 
 \li Concept: specification of the concept of the package.
 
@@ -477,7 +477,7 @@ For \ABSM, the user manual of a package should contain three sections:
 
 \li External Dependencies: list of all external packages needed by this package.
 
-For \ABSA, the user manual of a package should contain five sections:
+For \SBLA, the user manual of a package should contain five sections:
 
 \li Goals: specification of the goals, in simple terms.
 
@@ -498,10 +498,10 @@ section.
 The architecture of the include directory depends on the part the  package
 belong to:
 
-\li \ABSC: the name of the part is followed by the name of the
+\li \SBLC: the name of the part is followed by the name of the
 corresponding namespace.
 
-\li \ABSM: the name of the part is not followed by the name of the
+\li \SBLM: the name of the part is not followed by the name of the
 corresponding namespace.
 
 As an illustration, the following has been generated by the tree
@@ -509,8 +509,8 @@ command:
 
 \verbatim
 
-ABS-core/Union_find/include
-└── ABS-core
+Core/Union_find/include
+└── SBL
     └── CADS
         └── Union_find.hpp
 
@@ -519,15 +519,17 @@ ABS-core/Union_find/include
 
 \verbatim
 
-ABS-models/MolecularSystemLabelsTraits/include
-└── ABS-models
-    ├── AB_label_traits.hpp
-    ├── Extra_label_traits.hpp
-    ├── IGAg_label_traits.hpp
-    ├── IG_label_traits.hpp
-    ├── No_label_traits.hpp
-    ├── One_label_traits.hpp
-    └── Water_label_traits.hpp
+Models/MolecularSystemLabelsTraits/include
+└── SBL
+    └── Models
+        ├── AB_label_traits.hpp
+        ├── Extra_label_traits.hpp
+        ├── IGAg_label_traits.hpp
+        ├── IG_label_traits.hpp
+        ├── Loaded_label_traits.hpp
+        ├── No_label_traits.hpp
+        ├── One_label_traits.hpp
+        └── Water_label_traits.hpp
 
 \endverbatim
 
@@ -568,7 +570,7 @@ Contains the html files used for the web site presenting
 the  corresponding package.
 
 
-\section sec-developing Developing a Package within \ABSS
+\section sec-developing Developing a Package within \SBL
 
 \subsection subsec-developing-conventions Internal Conventions
 
@@ -582,7 +584,7 @@ In developing components, the following principles have been used:
   containing the component with capitals, and all characters that are
   not alpha-numerical are replace by an underscore. It is also
   suffixed by the name of the section (and of the part if the section
-  is \ABSC)
+  is \SBLC)
 
 \li <em> file header </em>: after the definition of the component
   macro, the physical interface of each component starts with a header
@@ -623,9 +625,9 @@ quick overview of the features provided by the class.
   the code. See section \ref subsec-package-doc for more details.
 
 
-\subsection subsec-developing-conventions-applis ABS-applications
+\subsection subsec-developing-conventions-applis Applications
 
-In developing the applications of packages in \ABSA, the following principles have been used:
+In developing the applications of packages in \SBLA, the following principles have been used:
 
 \li <em> traits and manager classes </em>: each application has a
   traits class defining the types used in the application, and a
@@ -643,19 +645,19 @@ In developing the applications of packages in \ABSA, the following principles ha
 
 \subsection sec-developing-package Creating a New Package
 
-The python script <em> absss-package-manager.py </em> generates the
+The python script <em> sbl-package-manager.py </em> generates the
 hierarchy of directories for a package. For example, for creating the
-package Test_package of \ABSC, in namespace GT, one should run the
+package Test_package of \SBLC, in namespace GT, one should run the
 following command line:
 
 \verbatim
-> absss-package-manager.py -t ABS-core::GT -p Test_package [-d /path/to/abs-soft-suite/directory]
+> sbl-package-manager.py -t Core::GT -p Test_package [-d /path/to/sbl/directory]
 \endverbatim
 
 It is also possible to rename an existing package using -r \<new_package_name\> option:
 
 \verbatim
-> absss-package-manager.py -t ABS-core::GT -p Test_package -r Renamed_package [-d /path/to/abs-soft-suite/directory]
+> sbl-package-manager.py -t Core::GT -p Test_package -r Renamed_package [-d /path/to/sbl/directory]
 \endverbatim
 
 Note that renaming a packaging consists on renaming the directories of
@@ -666,17 +668,17 @@ Finally, the command -l will list all available packages.
 \subsection sec-developing-doc Managing the Documentation
 
 There are two levels of documentation described in section \ref
-subsubsec-library-doc. The script <em> absss-doc-manager.py </em>
+subsubsec-library-doc. The script <em> sbl-doc-manager.py </em>
 allows generating the documentation at the package or global levels.
 
 For a package documentation:
 \verbatim
-> abss-doc-manager.py -p Intervor [-w /path/to/abs-soft-suite/directory] [-b]
+> sbl-doc-manager.py -p Intervor [-w /path/to/sbl/directory] [-b]
 \endverbatim
 
 For the overall documentation:
 \verbatim
-> abss-doc-manager.py [-w /path/to/abs-soft-suite/directory] [-b]
+> sbl-doc-manager.py [-w /path/to/sbl/directory] [-b]
 \endverbatim
 
 <p> At the package level, the script:
@@ -703,11 +705,11 @@ documentation.
 
 <p> Additional remarks:
 
-\li The directory of \ABSS containing the Documentation directory can be
+\li The directory of \SBL containing the Documentation directory can be
 specified with the option -w. As an alternative, one can specify the
-"$ABSSS_DIR" environment variable.
+"SBL_DIR" environment variable.
 
-\li  The -d /path/to/doc option specifies where to build the documentation (by default, on the /tmp/abs_doc directory).
+\li  The -d /path/to/doc option specifies where to build the documentation (by default, on the /tmp/sbl_doc directory).
 
 \li  The -b pops up a  browser with the main page opened.
 

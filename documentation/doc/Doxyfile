@@ -26,7 +26,7 @@ DOXYFILE_ENCODING      = UTF-8
 # identify the project. Note that if you do not use Doxywizard you need
 # to put quotes around the project name if it contains spaces.
 
-PROJECT_NAME           = "ABS Software Suite"
+PROJECT_NAME           = "Structural Bioinformatics Library"
 
 # The PROJECT_NUMBER tag can be used to enter a project or revision number.
 # This could be handy for archiving the generated documentation or
@@ -1800,13 +1800,13 @@ TEMPLATE_RELATIONS     = NO
 # You can put \n's in the value part of an alias to insert newlines.
 
 ########################################
-# ALIASES FOR NAMING THE PART OF ABSSS
+# ALIASES FOR NAMING THE PART OF SBL
 ########################################
 
-ALIASES                 =ABSS="ABS-Software-Suite"
-ALIASES                +=ABSC="ABS-core"
-ALIASES                +=ABSM="ABS-models"
-ALIASES                +=ABSA="ABS-applications"
+ALIASES                 =SBL="SBL"
+ALIASES                +=SBLC="\ref sbl-core"
+ALIASES                +=SBLM="\ref sbl-models"
+ALIASES                +=SBLA="\ref sbl-applications"
 
 ########################################
 # ALIASES FOR THE USER MANUAL
