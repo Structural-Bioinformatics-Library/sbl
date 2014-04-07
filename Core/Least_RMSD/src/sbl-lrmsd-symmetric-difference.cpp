@@ -1,0 +1,37 @@
+#include "sbl_lrmsd.hpp"
+#include <ABS-models/Points_d_file_loader.hpp>
+
+typedef T_Points_d_file_loader<Conformation>  File_loader;
+
+int main(int argc, char *argv[])
+{
+
+  File_loader loader;
+  FT threshold;
+  parse_command_line(argc, argv, loader, threshold);
+  loader.build();
+  loader.statistics(std::cout);
+  assert(loader.get_number_of_data() == 2);
+
+  std::set<std::pair<unsigned, unsigned> >  matches;
+  collect_common_conformations(loader.get_data(0).begin(), loader.get_data(0).end(),
+			       loader.get_data(1).begin(), loader.get_data(1).end(), 
+			       threshold, std::inserter(matches, matches.begin()));
+
+  std::set<unsigned> first_indices;
+  for(std::set<std::pair<unsigned, unsigned> >::const_iterator it = matches.begin(); it != matches.end(); it++)
+    first_indices.insert(it->first);
+  std::set<unsigned> second_indices;
+  for(std::set<std::pair<unsigned, unsigned> >::const_iterator it = matches.begin(); it != matches.end(); it++)
+    second_indices.insert(it->second);
+
+  std::cout << matches.size() << " common conformations."<< std::endl;
+  std::cout << (loader.get_data(0).size() - first_indices.size()) << " conformations in first set not in second set."<< std::endl;
+  std::cout << (loader.get_data(1).size() - second_indices.size()) << " conformations in second set not in first set."<< std::endl;
+
+  std::ofstream out("conformation_matches.txt");
+  for(std::set<std::pair<unsigned, unsigned> >::const_iterator it = matches.begin(); it != matches.end(); it++)
+    out << it->first << " " << it->second << std::endl;
+  out.close();
+  return 0;
+}

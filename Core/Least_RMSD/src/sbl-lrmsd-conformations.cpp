@@ -1,0 +1,16 @@
+#include "sbl_lrmsd.hpp"
+#include <ABS-models/Points_d_file_loader.hpp>
+
+typedef T_Points_d_file_loader<Conformation>  File_loader;
+
+int main(int argc, char *argv[])
+{
+
+  File_loader loader;
+  parse_command_line(argc, argv, loader);
+  loader.build();
+  loader.statistics(std::cout);
+  run_first_against_others(loader.get_data().begin(), loader.get_data().end());
+
+  return 0;
+}

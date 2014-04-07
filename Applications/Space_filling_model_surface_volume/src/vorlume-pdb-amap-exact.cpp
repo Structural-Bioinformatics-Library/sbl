@@ -1,0 +1,21 @@
+#include "ABS-models/Default_atom_traits.hpp"
+
+#include "Vorlume_traits_for_PDB.hpp"
+#include "Vorlume_manager.hpp"
+
+typedef Default_atom_with_epeck_traits::Default_atoms_builder ESBTL_particles_builder;
+
+typedef CGAL::Exact_spherical_kernel_3                     SK;
+
+typedef T_Vorlume_traits_for_PDB<Default_atom_with_epeck_traits, 
+				 ESBTL_particles_builder, SK>      Vorlume_traits;
+typedef T_Vorlume_manager<Vorlume_traits>                  Vorlume_manager;
+
+int main(int argc, char *argv[])
+{
+  Vorlume_manager app("vorlume-amap-exact");
+  app.parse_command_line(argc, argv);
+  app.run_application();
+
+  return 0;
+}

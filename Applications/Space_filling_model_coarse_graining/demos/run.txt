@@ -1,0 +1,2 @@
+ballcovor-txt.exe -f data/spheres.txt -S 0.02 -O 0.5 -d results -o -l
+ballcovor-pdb-U.exe -f data/1vfb.pdb -S 0.02 -O 0.5 -c -d results -o -l

@@ -1,0 +1,13 @@
+/**
+\newCADSPackage{Morse_theory_based_watershed_transform, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Morse_theory_based_watershed_transform}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Morse_theory_based_watershed_transform}
+*/

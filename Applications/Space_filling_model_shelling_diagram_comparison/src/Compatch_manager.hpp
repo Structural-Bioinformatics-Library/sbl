@@ -1,0 +1,479 @@
+#ifndef _COMPATCH_MANAGER_HPP_
+#define _COMPATCH_MANAGER_HPP_
+
+#define VERSION "0.1047-3.6-Ic-107"
+
+#include "ABS-models/Default_application.hpp"
+
+namespace boost_po = boost::program_options;
+// 1.default params: we expand the atoms by a water probe and compute the
+// alpha complex for alpha=0.
+
+// call:  ./compatch.exe -f data/1vfb.pdb -r 1.4 -P AB -P C
+
+// 2.notice that this is different from
+//  ./compatch.exe -f data/1vfb.pdb -r 0. -a 3 -P AB -P C
+// wehere we do not expand the spheres, but seek ortho spheres of radius 3
+
+//List of classes
+template <class CompatchTraits> class T_Compatch_manager;
+
+  /**
+     \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Compatch_manager, Compatch_manager.hpp, Generic manager for Compatch.} 
+     \todo smart serialization of particles
+  */
+template <class CompatchTraits>
+class T_Compatch_manager
+{
+
+public:
+
+  typedef T_Compatch_manager<CompatchTraits> Self;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! \brief
+
+  std::string             m_source_file_name;
+
+  std::string             m_target_file_name;
+
+  char                    m_mode;
+
+  //default options
+
+  Default_application     m_dapp;
+
+  //Geometric Model
+  
+  typename CompatchTraits::Atom_shelling_forest          m_atom_shelling_A;
+
+  typename CompatchTraits::Atom_shelling_forest          m_atom_shelling_B;
+
+  typename CompatchTraits::Ordered_forest_edit_distance  m_comparator;
+
+  //! @}
+  //! \name Constructors
+  //! @{
+    
+public:
+  
+  inline T_Compatch_manager(const std::string& application_name)
+    :m_dapp(application_name),
+     m_source_file_name(""),
+     m_target_file_name("")
+  { 
+  }
+
+public:
+
+  inline ~T_Compatch_manager(void)
+  {
+  }
+
+  //! @}
+  //! \name Input
+  //! @{
+    
+public:
+
+  inline void parse_command_line(int argc, char *argv[]);
+
+  //! @}
+  //! \name Processes
+  //! @{
+    
+public:
+
+  inline void loading_atom_shelling_forests(void);
+
+  inline void compare_atom_shelling_forests(void);
+
+  inline void run_application(void); 
+
+  //! @}
+  //! \name Statistics
+  //! @{
+    
+public:
+
+  inline void print_shelling_diagrams_statistics(void);
+
+  template <class InputIterator>
+  inline void print_forest_edit_script(InputIterator begin, InputIterator end);
+
+  template <class InputIterator>
+  inline void print_forest_edit_matching(InputIterator begin, InputIterator end);
+
+  //! @}
+  
+};
+  
+//Implementation
+
+template <class CompatchTraits>
+void T_Compatch_manager<CompatchTraits>::parse_command_line(int argc, char *argv[])
+{
+  try{
+    boost_po::options_description& description = this->m_dapp.get_options_description();
+
+    boost_po::options_description comparison_desc("Shell Comparison");
+    comparison_desc.add_options()
+      ("s,source",boost_po::value<std::string>(&this->m_source_file_name),"Source file name of Atom Shelling Tree")
+      ("t,target",boost_po::value<std::string>(&this->m_target_file_name),"Target file name of Atom Shelling Tree")
+      ("m,mode",boost_po::value<char>(&this->m_mode)->default_value('t'),"Mode for the cost calculation: t for topological (default) and g for geometric")
+      ("e,epsilon",boost_po::value<double>(&CompatchTraits::Is_product_edge::epsilon)->default_value(0),"For geometric comparisons, error on the distance comparison");
+    
+    description.add(comparison_desc);
+
+      
+    //xfc-september09: disabled for now
+    //================================================================================
+
+
+    //bands and slabs
+    //      ("kshells,k",boost_po::value<unsigned int>(&Distance_list::k)->default_value(2),"kshells; default is -1 ie none")
+    
+    //("expr,E"  ,boost_po::value<std::vector<std::string> >(),"Ask Frederic Cazals")      
+    //("resnum,R",boost_po::value<int>(),"residue number")
+    
+    //xfc-october09: redundant with previous option: disable
+    //("no_water,W","do not load water")
+    //================================================================================
+
+    boost_po::variables_map vm;        
+    
+    
+    boost_po::command_line_parser parser(argc,argv);
+    parser.allow_unregistered().options(description);
+    boost_po::parsed_options parsed=parser.run();
+    boost_po::store(parsed, vm);
+    boost_po::notify(vm); // recognized options
+    std::vector<std::string> unknown_options=boost_po::collect_unrecognized(parsed.options, boost_po::include_positional);
+    if (! unknown_options.empty() ){
+      std::cerr << "Fatal error: unrecognized option(s): ";
+      std::copy(unknown_options.begin(),unknown_options.end(),std::ostream_iterator<std::string>(std::cerr," "));
+      std::cerr << "\n";
+      exit(EXIT_FAILURE);
+    }
+    
+    //~ std::vector<std::string> unrecognizedOptions =
+    //~ po::collect_unrecognized(parsed.options, po::include_positional); 
+    
+    
+    if (this->m_dapp.is_help())
+      {
+	std::cout << "Consider a binding patch i.e. the atoms of a complex directly in contact with a partner." << std::endl
+		  << "Compatch is an application providing several encoding of a binding patch," << std::endl
+		  << "and notably the atom shelling tree, which generalized core-rim models." << std::endl
+		  << "Binding patches can be compared using the Compatch application." << std::endl << std::endl;
+	std::cout << "Copyright INRIA / Algorithms - Biology - Structure, 2009." << std::endl;
+	// std::cout << "Version "<< VERSION << std::endl << std::endl;
+	std::cout << description << std::endl;
+	exit(EXIT_SUCCESS);
+      }
+    std::string message;
+    if(!this->m_dapp.is_valid_options(message)) 
+      {
+	std::cerr << message << std::endl;
+	exit(EXIT_FAILURE);
+      }
+    
+    if(this->m_source_file_name.compare("") == 0)
+      {
+	std::cerr << "You should provide a source file name." <<std::endl;
+	exit(EXIT_FAILURE);
+      }
+    
+    if(this->m_target_file_name.compare("") == 0)
+      {
+	std::cerr << "You should provide a target file name." <<std::endl;
+	exit(EXIT_FAILURE);
+      }
+    
+    if(this->m_mode != 't' && this->m_mode != 'g')
+      {
+	std::cerr << "Unauthorized mode: should be t or g." <<std::endl;
+	exit(EXIT_FAILURE);
+      }
+    CompatchTraits::Get_cost::mode = this->m_mode;
+    
+    if(CompatchTraits::Is_product_edge::epsilon < 0)
+      {
+	std::cerr << "Epsilon should be non negative !" <<std::endl;
+	exit(EXIT_FAILURE);
+      }
+    
+    
+    //Construct output prefix for described options
+    std::string prefix = "";
+    if(this->m_source_file_name.compare("") != 0)
+      {
+	int i = this->m_source_file_name.find_last_of('/');
+	if(i == std::string::npos) i = 0;
+	else i+=1;
+	int j = this->m_source_file_name.find_last_of('.');
+	if(j == std::string::npos)  j = this->m_source_file_name.size();
+	prefix += "_s_" + this->m_source_file_name.substr(i, j - i) + "_";
+      }
+    if(this->m_target_file_name.compare("") != 0)
+      {
+	int i = this->m_target_file_name.find_last_of('/');
+	if(i == std::string::npos) i = 0;
+	else i+=1;
+	int j = this->m_target_file_name.find_last_of('.');
+	if(j == std::string::npos)  j = this->m_target_file_name.size();
+	prefix += "_t_" + this->m_target_file_name.substr(i, j - i) + "_";
+      }
+    if(this->m_mode != 't')
+      {
+	std::ostringstream prefix_oss;
+	prefix_oss  << "_" << this->m_mode << "_";
+	prefix += prefix_oss.str();
+      }
+    if(CompatchTraits::Is_product_edge::epsilon > 0)
+      {
+	std::ostringstream prefix_oss;
+	prefix_oss  << "_e_" << CompatchTraits::Is_product_edge::epsilon << "_";
+	prefix += prefix_oss.str();
+      }
+
+    this->m_dapp.add_output_prefix(prefix);
+    //Open log files here!
+    this->m_dapp.open_log();
+
+
+    // this->m_dapp.log() << "Version "<< VERSION << std::endl;
+    
+    this->m_dapp.log() << "Running: ";
+    for(unsigned i = 0; i < argc; i++)
+      this->m_dapp.log() << " " << argv[i];
+    this->m_dapp.log() << std::endl << std::endl;    
+
+  }
+  catch(std::exception& e) 
+    {
+      std::cerr << "Program options error: " << e.what() << std::endl;
+      std::exit(1);
+    }
+}
+
+
+
+//-------------------------------------------------------------------
+//-- Functions of general interest
+//-------------------------------------------------------------------
+
+template <class CompatchTraits>
+void T_Compatch_manager<CompatchTraits>::loading_atom_shelling_forests(void)
+{
+  this->m_dapp.log() << std::endl << "Step 1: Loading the atom shelling forests..."<< std::endl;
+  this->m_dapp.start_timer();
+
+  std::ifstream source_xml_in(this->m_source_file_name.c_str());
+  boost::archive::xml_iarchive* xml = new boost::archive::xml_iarchive(source_xml_in);
+  *xml >> boost::serialization::make_nvp("atom_shelling_forest", this->m_atom_shelling_A);
+  delete xml;
+  source_xml_in.close();
+
+  std::ifstream target_xml_in(this->m_target_file_name.c_str());
+  xml = new boost::archive::xml_iarchive(target_xml_in);
+  *xml >> boost::serialization::make_nvp("atom_shelling_forest", this->m_atom_shelling_B);
+  delete xml;
+  target_xml_in.close();
+
+  this->print_shelling_diagrams_statistics();
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+}
+
+template <class CompatchTraits>
+void T_Compatch_manager<CompatchTraits>::compare_atom_shelling_forests(void)
+{
+  this->m_dapp.log() << std::endl << "Step 2: Comparing the atom shelling forests..."<< std::endl;
+  this->m_dapp.start_timer();
+  
+  typename CompatchTraits::Ordered_forest_edit_distance ofed;
+  std::vector<typename CompatchTraits::Edit_unit_path> path;
+  ofed(this->m_atom_shelling_A.get_graph(), this->m_atom_shelling_B.get_graph(), 
+       std::back_inserter(path), 
+       typename CompatchTraits::Get_cost(), 
+       typename CompatchTraits::Is_lower_shell(&this->m_atom_shelling_A), 
+       typename CompatchTraits::Is_lower_shell(&this->m_atom_shelling_B));
+
+  this->print_forest_edit_script(path.begin(), path.end());
+  this->print_forest_edit_matching(path.begin(), path.end());
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+}
+
+template <class CompatchTraits>
+void T_Compatch_manager<CompatchTraits>::print_shelling_diagrams_statistics(void)
+{
+  this->m_dapp.log() << "Loaded shelling diagrams statistics... " << std::endl;
+  this->m_dapp.log() << "-- Source: " << this->m_atom_shelling_A.get_number_of_cells()
+		     << " cells in " << this->m_atom_shelling_A.get_number_of_shells() 
+		     << " shells of maximal order " << this->m_atom_shelling_A.get_maximal_shelling_order() << std::endl;
+  this->m_dapp.log() << "-- Target: " << this->m_atom_shelling_B.get_number_of_cells()
+		     << " cells in " << this->m_atom_shelling_B.get_number_of_shells() 
+		     << " shells of maximal order " << this->m_atom_shelling_B.get_maximal_shelling_order() << std::endl;
+
+  this->m_dapp.log() << std::endl;  
+}
+
+
+template <class CompatchTraits>
+template <class InputIterator>
+void T_Compatch_manager<CompatchTraits>::print_forest_edit_script(InputIterator begin, InputIterator end)
+{
+  this->m_dapp.log() << "Forest Edit Distance Statistics... " << std::endl;
+
+  std::string xml_file_name = this->m_dapp.get_output_prefix() + "_forest_edit_script.xml";
+  std::ofstream xml_out(xml_file_name.c_str());
+  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(xml_out);
+  CompatchTraits::Serialized_edit_unit_path::m_forest_A = &this->m_atom_shelling_A;
+  CompatchTraits::Serialized_edit_unit_path::m_forest_B = &this->m_atom_shelling_B;
+  std::list<typename CompatchTraits::Serialized_edit_unit_path> path;
+  typename CompatchTraits::FT cost = 0;
+  unsigned nb_morph = 0;
+  unsigned nb_ins = 0;
+  unsigned nb_del = 0;
+  for(InputIterator it = begin; it != end; it++)
+    {
+      path.push_back(*it);
+      cost += it->get<3>();
+      switch(it->get<0>())
+	{
+	case CompatchTraits::Ordered_forest_edit_distance::MORPHING  : nb_morph++; break;
+	case CompatchTraits::Ordered_forest_edit_distance::INSERTION : nb_ins++; break;
+	case CompatchTraits::Ordered_forest_edit_distance::DELETION : nb_del++; break;
+	}
+    }
+  *xml << boost::serialization::make_nvp("forest_edit_script", path);
+  delete xml;
+  xml_out.close();
+
+  typename CompatchTraits::Ordered_forest_edit_distance ofed;
+  typename CompatchTraits::Atom_shelling_forest empty_forest;
+  typename CompatchTraits::FT cost_A = ofed(this->m_atom_shelling_A.get_graph(), empty_forest.get_graph(), 
+					    typename CompatchTraits::Get_cost(), 
+					    typename CompatchTraits::Is_lower_shell(&this->m_atom_shelling_A), 
+					    typename CompatchTraits::Is_lower_shell(&empty_forest));
+  typename CompatchTraits::FT cost_B = ofed(this->m_atom_shelling_B.get_graph(), empty_forest.get_graph(), 
+					    typename CompatchTraits::Get_cost(), 
+					    typename CompatchTraits::Is_lower_shell(&this->m_atom_shelling_B), 
+					    typename CompatchTraits::Is_lower_shell(&empty_forest));
+
+  this->m_dapp.log() << "-- Dissimilarity Score: " << CGAL::to_double(cost) / CGAL::to_double(cost_A + cost_B) << std::endl;
+  this->m_dapp.log() << "-- Forest Edit Script: " << std::endl;
+  this->m_dapp.log() << "-- -- " << nb_morph << " matching" << std::endl;
+  this->m_dapp.log() << "-- -- " << nb_ins << " insertions" << std::endl;
+  this->m_dapp.log() << "-- -- " << nb_del << " deletions" << std::endl;
+
+}
+
+template <class CompatchTraits>
+template <class InputIterator>
+void T_Compatch_manager<CompatchTraits>::print_forest_edit_matching(InputIterator begin, InputIterator end)
+{
+  //construct maps from vertices to their names in the dot graph
+  std::map<typename CompatchTraits::Shell, unsigned> to_indices_A;
+  std::map<typename CompatchTraits::Shell, unsigned> to_indices_B;
+  unsigned i = 0;
+  for(typename CompatchTraits::Shells_iterator
+	it = this->m_atom_shelling_A.shells_begin();
+      it != this->m_atom_shelling_A.shells_end(); i++, it++)
+    to_indices_A.insert(std::make_pair(*it, i));
+  i = 0;
+  for(typename CompatchTraits::Shells_iterator
+	it = this->m_atom_shelling_B.shells_begin();
+      it != this->m_atom_shelling_B.shells_end(); i++, it++)
+    to_indices_B.insert(std::make_pair(*it, i));
+
+  std::string dot_file_name = this->m_dapp.get_output_prefix() + "_forest_edit_matching.dot";
+  std::ofstream out(dot_file_name.c_str());
+
+  out << "digraph Matching {" << std::endl;
+  out << "rankdir=TB" << std::endl;
+
+  std::ostringstream oss_A;
+  this->m_atom_shelling_A.print(oss_A);
+  std::istringstream iss_A(oss_A.str());
+  std::string line;
+
+  std::ostringstream oss_B;
+  this->m_atom_shelling_B.print(oss_B);
+  std::istringstream iss_B(oss_B.str());
+  out << "subgraph cluster_B {" << std::endl;
+  out << "label=\"target\"" << std::endl;
+  do
+    {
+      std::getline(iss_B, line);
+      if(line.find("}") != std::string::npos)
+	continue;
+      if(line.find("V") != std::string::npos)
+	out << line << std::endl;
+    }
+  while(line.find("}") == std::string::npos);
+  out << "}" << std::endl;
+
+  out << "subgraph cluster_A {" << std::endl;
+  out << "label=\"source\"" << std::endl;
+  do
+    {
+      std::getline(iss_A, line);
+      if(line.find("}") != std::string::npos)
+	continue;
+      if(line.find("V") != std::string::npos)
+	{
+	  while(line.find_first_of("V") != std::string::npos)
+	    line = line.replace(line.find_first_of("V"), 1, "U");
+	  out << line << std::endl;
+	}
+    }
+  while(line.find("}") == std::string::npos);
+  out << "}" << std::endl;
+
+  for(InputIterator it = begin; it != end; it++)
+    if(it->get<0>() == CompatchTraits::Ordered_forest_edit_distance::MORPHING)
+    {
+      out << "U" << to_indices_A[it->get<1>()] << " -> "
+	  << "V" << to_indices_B[it->get<2>()] 
+	  << "[constraint=false, style=dashed, label=\""
+	  << it->get<3>() << "\"]" << std::endl;
+    }
+
+  out << "}" << std::endl;
+
+  out.close();
+
+
+}
+
+//-------------------------------------------------------------------
+//-- Main switch
+//-------------------------------------------------------------------
+template <class CompatchTraits>
+void T_Compatch_manager<CompatchTraits>::run_application(void)
+{
+  this->loading_atom_shelling_forests();
+
+  this->compare_atom_shelling_forests();
+
+  this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
+  this->m_dapp.log() << "-- loading the atom shelling forests: " <<  this->m_dapp.get_time(0) << std::endl;
+  this->m_dapp.log() << "-- comparing the atom shelling forests: " <<  this->m_dapp.get_time(1) << std::endl;
+  this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
+ 
+  this->m_dapp.log() << "Application terminated."<< std::endl;
+
+  //it is closed during the destruction of the application in any case
+  this->m_dapp.close_log();
+}
+
+#endif

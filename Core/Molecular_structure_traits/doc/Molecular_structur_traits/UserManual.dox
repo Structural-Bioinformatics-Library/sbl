@@ -1,0 +1,54 @@
+/**
+\newCSBPackage{Molecular_structure_traits, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Molecular_structure_traits}
+
+\tableofcontents
+
+\section label-forest-intro Introduction
+
+   Let \f$L\f$ be a list of labels. We assume that the labels
+   correspond to the vertices of rooted trees in a forest. The leaves
+   of these trees are called <b>primitive labels</b>, and the internal
+   vertices are called <b>hierarchical labels</b>. The set of all
+   primitive labels is denoted \f$P\f$, and given a label \f$l\f$, the
+   set of primitive labels in the sub-tree rooted at \f$l\f$ is
+   denoted \f$P(l)\f$. Note that if \f$l\f$ is a primitive label, then
+   \f$P(l)=\{l\}\f$.
+
+   This package provides a data structure representing this hierarchy
+   of labels. Used in the context of structural biology, a label
+   allows to group the particles of a molecular structure (e.g., atoms
+   of a chain of a protein), providing a data structure for
+   representing hierarchically the molecular structure.
+
+
+\section label-forest-impl Implementation
+
+  The hierarchy is represented with the
+  CSB::T_Hierarchical_labels_forest <\TParam{HierarchicalLabelTraits}>
+  class, that implements a CADS::T_Directed_acyclic_graph. The
+  template parameter is a traits class defining the labels. The
+  \refPackage{MolecularSystemLabelsTraits} concept defines the
+  requirements for \TParam{HierarchicalLabelTraits}.
+
+  For visualizing the forest, the
+  CSB::T_Hierarchical_labels_forest_dot_output allows to dump in a stream
+  the forest in the DOT file format.
+
+\section label-forest-examples Examples
+
+\subsection label-forest-examples-forest Hierarchical_labels_forest
+
+ This examples shows how to use the
+ CSB::T_Hierarchical_labels_forest. For a given hierarchy of labels,
+ it prints the corresponding forest with the DOT file format.
+
+ \include "Molecular_structure_traits/example_molecular_structure_traits.cpp"
+
+
+
+\endPackageUserManual{Molecular_structure_traits}
+*/

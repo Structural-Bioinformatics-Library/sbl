@@ -1,0 +1,49 @@
+#This modules tries to find SBL
+# Once done this will define
+#
+#  SBL_FOUND - Set to true when SBL is found.
+#  SBL_USE_FILE - CMake file to use SBL.
+#
+
+#if it is the internal architecture, we add all includes
+if(SBL_INTERNAL_ARCHITECTURE)
+  #add includes of all packages in Core
+
+  # list packages in Core
+  file(GLOB SBL_CORE_CONFIGURED_PACKAGES RELATIVE "${SBL_DIR}/Core" "${SBL_DIR}/Core/*")
+	       
+  # include Core
+  foreach(dir ${SBL_CORE_CONFIGURED_PACKAGES})
+  if (EXISTS ${SBL_DIR}/Core/${dir}/include) 
+    include_directories(${SBL_DIR}/Core/${dir}/include)
+  endif()
+  endforeach()
+	       
+  # list packages in Models
+  file(GLOB SBL_MODELS_CONFIGURED_PACKAGES RELATIVE "${SBL_DIR}/Models" "${SBL_DIR}/Models/*")
+	       
+  # include Models
+  foreach(dir ${SBL_MODELS_CONFIGURED_PACKAGES})
+  if (EXISTS ${SBL_DIR}/Models/${dir}/include) 
+    include_directories(${SBL_DIR}/Models/${dir}/include)
+  endif()
+  endforeach()
+
+  # Third party libraries to be used
+  file(GLOB ESBTL_PACKAGE RELATIVE "${SBL_DIR}/Third_party_libraries/ESBTL" "${SBL_DIR}/Third_party_libraries/ESBTL/*")
+  foreach(dir ${ESBTL_PACKAGE})
+  if (EXISTS ${SBL_DIR}/Third_party_libraries/ESBTL/${dir}/include) 
+    include_directories(${SBL_DIR}/Third_party_libraries/ESBTL/${dir}/include)
+  endif()
+  endforeach()
+
+#if not, two cases: SBL is installed or not
+else()
+  if(EXISTS ${SBL_DIR}/cmake/modules/UseSBL.cmake)
+    include_directories(${SBL_DIR}/include)
+  else()
+   if(EXISTS $ENV{SBL_DIR})
+    include_directories($ENV{SBL_DIR}/include)
+   endif()
+  endif()
+endif()

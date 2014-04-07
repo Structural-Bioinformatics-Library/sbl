@@ -1,0 +1,15 @@
+/**
+\newCADSPackage{Product_graph, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Product_graph}
+
+\addLogoLegend{Product_graph}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Product_graph}
+*/

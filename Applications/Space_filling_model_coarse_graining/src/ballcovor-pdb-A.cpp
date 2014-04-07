@@ -1,0 +1,94 @@
+#include "ABS-models/Default_atom_traits.hpp"
+#include "ABS-models/PDB_file_loader.hpp"
+
+#include "Ballcovor_traits.hpp"
+#include "Ballcovor_manager.hpp"
+
+#include "ABS-core/CADS/Greedy_selection.hpp"
+#include "ABS-core/CADS/Greedy_selection_incremental.hpp"
+
+typedef Default_atom_with_epick_traits                 Particle_traits;
+typedef Particle_traits::Molecular_system              Molecular_system;
+typedef Particle_traits::Atom                          Particle_ESBTL;
+
+typedef T_PDB_file_loader<Molecular_system>            File_loader_base;
+
+struct File_loader : public File_loader_base
+{
+
+  //Attributes
+
+private:
+
+  std::vector<std::pair<std::string, std::vector<Particle_ESBTL> > > m_divided_systems;
+
+  //Accessors
+
+public:
+
+  inline unsigned get_number_of_systems(void)const
+  {
+    return this->m_divided_systems.size();
+  }
+
+  inline const std::string& get_ith_name(unsigned i)const
+  {
+    return this->m_divided_systems[i].first;
+  }
+
+  inline const std::vector<Particle_ESBTL>& get_ith_data(unsigned i)const
+  {
+    return this->m_divided_systems[i].second;
+  }
+
+  inline std::vector<Particle_ESBTL>& get_ith_data(unsigned i)
+  {
+    return this->m_divided_systems[i].second;
+  }
+
+  inline bool build(void)
+  {
+    bool b = File_loader_base::build();
+
+    for(unsigned i = 0; i < File_loader_base::get_data().size(); i++)
+      for(Molecular_system::Model::Residues_iterator 
+	    it = File_loader_base::get_data()[i].get_or_create_model
+	    (File_loader_base::get_model_number()).residues_begin();
+	  it != File_loader_base::get_data()[i].get_or_create_model
+	    (File_loader_base::get_model_number()).residues_end(); it++)
+	{
+	  std::ostringstream oss;
+	  oss << it->residue_name() << it->residue_sequence_number();
+	  this->m_divided_systems.push_back(std::make_pair(oss.str(), std::vector<Particle_ESBTL>()));
+	  for(Molecular_system::Residue::Atoms_iterator
+		jt = it->atoms_begin(); jt != it->atoms_end(); jt++)
+	    this->m_divided_systems.back().second.push_back(*jt);
+	}
+      
+    return b;
+  }
+
+  inline void statistics(std::ostream& out)
+  {
+    File_loader_base::statistics(out);
+    out << "Number of models to be approximated: " << this->get_number_of_systems() << std::endl;
+    for(unsigned i = 0; i < this->get_number_of_systems(); i++)
+      out << this->get_ith_name(i)
+	  << ": " << this->get_ith_data(i).size() << " particles." << std::endl;
+  }
+
+};
+
+typedef T_Ballcovor_traits<Particle_traits, File_loader, 
+			   CADS::T_Greedy_selection>      Ballcovor_traits;
+
+typedef T_Ballcovor_manager<Ballcovor_traits>                 Ballcovor_manager;
+
+int main(int argc, char *argv[])
+{
+  Ballcovor_manager app("ballcovor-pdb-A");
+  app.parse_command_line(argc, argv);
+  app.run_application();
+
+  return 0;
+}

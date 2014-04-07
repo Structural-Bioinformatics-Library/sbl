@@ -1,0 +1,312 @@
+#!/usr/local/bin/vmd
+mol new /run/netsop/u/sop-nas2a/vol/home_abs/tdreyfus/projects/abs-soft-suite/ABS-applications/Space_filling_model_shelling_diagram_surface_encoding/feedback/open/paul-bates/1A4YrepSHELL.pdb type pdb first 0 last -1 step 1 filebonds 1 autobonds 1
+mol delrep 0 top
+mol rename top {1A4YrepSHELL: Complex + Interfacial water}
+mol representation NewCartoon
+mol color ColorID "0"
+mol selection  { chain A and not water and not hydrogen }
+mol addrep top
+mol representation NewCartoon
+mol color ColorID "1"
+mol selection  { chain B and not water and not hydrogen }
+mol addrep top
+set sel [atomselect top "name C and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CA and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CB and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CD and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CD1 and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CD2 and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CE and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CE1 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CE2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CE3 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CG and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CG1 and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CG2 and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CH2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CZ and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CZ2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CZ3 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name N and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name ND1 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name ND2 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name NE and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name NE1 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name NE2 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name NH1 and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name NH2 and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name NZ and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name O and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OD1 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OD2 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OE1 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OE2 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OG and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OG1 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OH and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name SD and element S"]
+$sel set radius 3.25
+set sel [atomselect top "name SG and element S"]
+$sel set radius 3.25
+mol new /run/netsop/u/sop-nas2a/vol/home_abs/tdreyfus/projects/abs-soft-suite/ABS-applications/Space_filling_model_shelling_diagram_surface_encoding/feedback/open/paul-bates/results/1A4Y/vorshell-bp__f_1A4YrepSHELL__w__P_A__P_B__B__F__atom_shelling_forest_A.pdb type pdb first 0 last -1 step 1 filebonds 1 autobonds 1
+mol delrep 0 top
+mol rename top {1A4YrepSHELL: Binding Patches A}
+mol representation VDW 1.000000 12.000000
+mol color ColorID "10"
+mol selection  { (chain A and resid 438 and name CG) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain A and resid 320 and name CD) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain A and resid 150 and name OH) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "10"
+mol selection  { (chain A and resid 375 and name CZ2) or (chain A and resid 375 and name CH2) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "10"
+mol selection  { (chain A and resid 375 and name NE1) or (chain A and resid 346 and name CB) or (chain A and resid 318 and name CE3) or (chain A and resid 318 and name CG) or (chain A and resid 318 and name CD2) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain A and resid 64 and name CB) or (chain A and resid 64 and name CA) or (chain A and resid 63 and name NE) or (chain A and resid 36 and name OD2) or (chain A and resid 36 and name OD1) or (chain A and resid 36 and name CG) or (chain A and resid 36 and name C) or (chain A and resid 11 and name CA) or (chain A and resid 35 and name OD1) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "11"
+mol selection  { (chain A and resid 121 and name OD2) or (chain A and resid 121 and name OD1) or (chain A and resid 121 and name CG) or (chain A and resid 93 and name ND2) or (chain A and resid 93 and name OD1) or (chain A and resid 93 and name CG) or (chain A and resid 93 and name O) or (chain A and resid 64 and name OG) or (chain A and resid 64 and name O) or (chain A and resid 64 and name C) or (chain A and resid 63 and name CZ) or (chain A and resid 63 and name CD) or (chain A and resid 63 and name CG) or (chain A and resid 38 and name N) or (chain A and resid 36 and name CB) or (chain A and resid 36 and name O) or (chain A and resid 35 and name OD2) or (chain A and resid 35 and name CG) or (chain A and resid 11 and name SG) or (chain A and resid 11 and name CB) or (chain A and resid 11 and name C) or (chain A and resid 11 and name O) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain A and resid 432 and name CG2) or (chain A and resid 430 and name NE2) or (chain A and resid 401 and name OE1) or (chain A and resid 375 and name CZ3) or (chain A and resid 375 and name CE2) or (chain A and resid 375 and name CD2) or (chain A and resid 373 and name CG1) or (chain A and resid 346 and name OE1) or (chain A and resid 346 and name CD) or (chain A and resid 346 and name CG) or (chain A and resid 344 and name OE1) or (chain A and resid 318 and name CZ3) or (chain A and resid 318 and name CE2) or (chain A and resid 318 and name NE1) or (chain A and resid 318 and name CD1) or (chain A and resid 318 and name CB) or (chain A and resid 289 and name OG) or (chain A and resid 289 and name CB) or (chain A and resid 263 and name CZ3) or (chain A and resid 263 and name CE3) or (chain A and resid 263 and name CE2) or (chain A and resid 263 and name NE1) or (chain A and resid 263 and name CD2) or (chain A and resid 263 and name CD1) or (chain A and resid 261 and name CH2) or (chain A and resid 263 and name CG) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain A and resid 460 and name OG) or (chain A and resid 443 and name CB) or (chain A and resid 440 and name OE1) or (chain A and resid 440 and name CG) or (chain A and resid 440 and name CA) or (chain A and resid 439 and name C) or (chain A and resid 438 and name NE1) or (chain A and resid 438 and name CD2) or (chain A and resid 438 and name CD1) or (chain A and resid 438 and name O) or (chain A and resid 438 and name N) or (chain A and resid 437 and name OH) or (chain A and resid 437 and name CZ) or (chain A and resid 437 and name CE1) or (chain A and resid 437 and name CD1) or (chain A and resid 437 and name CG) or (chain A and resid 437 and name CA) or (chain A and resid 436 and name C) or (chain A and resid 435 and name OD2) or (chain A and resid 435 and name OD1) or (chain A and resid 435 and name CG) or (chain A and resid 435 and name CB) or (chain A and resid 435 and name C) or (chain A and resid 435 and name CA) or (chain A and resid 434 and name OH) or (chain A and resid 434 and name CZ) or (chain A and resid 434 and name CE2) or (chain A and resid 434 and name CE1) or (chain A and resid 434 and name CG) or (chain A and resid 434 and name CD1) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "11"
+mol selection  { (chain A and resid 460 and name CB) or (chain A and resid 460 and name O) or (chain A and resid 460 and name C) or (chain A and resid 460 and name CA) or (chain A and resid 459 and name CD1) or (chain A and resid 459 and name CG2) or (chain A and resid 459 and name CG1) or (chain A and resid 457 and name NH2) or (chain A and resid 443 and name OE2) or (chain A and resid 443 and name OE1) or (chain A and resid 443 and name CD) or (chain A and resid 443 and name CG) or (chain A and resid 440 and name OE2) or (chain A and resid 440 and name CD) or (chain A and resid 440 and name CB) or (chain A and resid 440 and name N) or (chain A and resid 439 and name CB) or (chain A and resid 439 and name CA) or (chain A and resid 438 and name CE2) or (chain A and resid 437 and name CE2) or (chain A and resid 437 and name CD2) or (chain A and resid 437 and name CB) or (chain A and resid 437 and name N) or (chain A and resid 436 and name O) or (chain A and resid 436 and name CA) or (chain A and resid 436 and name N) or (chain A and resid 435 and name O) or (chain A and resid 435 and name N) or (chain A and resid 434 and name CD2) or (chain A and resid 434 and name CB) or (chain A and resid 432 and name CG1) or (chain A and resid 430 and name OE1) or (chain A and resid 430 and name CD) or (chain A and resid 406 and name ND2) or (chain A and resid 406 and name OD1) or (chain A and resid 406 and name CG) or (chain A and resid 403 and name OD2) or (chain A and resid 403 and name CG) or (chain A and resid 401 and name OE2) or (chain A and resid 401 and name CD) or (chain A and resid 377 and name CB) or (chain A and resid 375 and name CE3) or (chain A and resid 373 and name CG2) or (chain A and resid 372 and name NH2) or (chain A and resid 348 and name CB) or (chain A and resid 346 and name NE2) or (chain A and resid 344 and name OE2) or (chain A and resid 344 and name CD) or (chain A and resid 320 and name NZ) or (chain A and resid 320 and name CE) or (chain A and resid 318 and name CH2) or (chain A and resid 318 and name CZ2) or (chain A and resid 291 and name CB) or (chain A and resid 287 and name OE2) or (chain A and resid 264 and name OE2) or (chain A and resid 264 and name CD) or (chain A and resid 264 and name CG) or (chain A and resid 264 and name CB) or (chain A and resid 263 and name CH2) or (chain A and resid 263 and name CZ2) or (chain A and resid 263 and name CB) or (chain A and resid 261 and name CZ3) or (chain A and resid 261 and name CZ2) or (chain A and resid 261 and name CE3) or (chain A and resid 261 and name CE2) or (chain A and resid 261 and name CD2) or (chain A and resid 235 and name OG) or (chain A and resid 235 and name CB) or (chain A and resid 207 and name OG) or (chain A and resid 207 and name CB) or (chain A and resid 178 and name ND2) or (chain A and resid 178 and name OD1) or (chain A and resid 178 and name CG) or (chain A and resid 150 and name CZ) or (chain A and resid 150 and name CE1) or (chain A and resid 150 and name CE2) }
+mol addrep top
+set sel [atomselect top "name C and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CA and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CB and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CD and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CD1 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CD2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CE and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CE1 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CE2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CE3 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CG and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CG1 and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CG2 and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CH2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CZ and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CZ2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CZ3 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name N and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name ND2 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name NE and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name NE1 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name NE2 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name NH2 and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name NZ and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name O and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OD1 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OD2 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OE1 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OE2 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OG and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OH and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name SG and element S"]
+$sel set radius 3.25
+mol new /run/netsop/u/sop-nas2a/vol/home_abs/tdreyfus/projects/abs-soft-suite/ABS-applications/Space_filling_model_shelling_diagram_surface_encoding/feedback/open/paul-bates/results/1A4Y/vorshell-bp__f_1A4YrepSHELL__w__P_A__P_B__B__F__atom_shelling_forest_B.pdb type pdb first 0 last -1 step 1 filebonds 1 autobonds 1
+mol delrep 0 top
+mol rename top {1A4YrepSHELL: Binding Patches B}
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain B and resid 84 and name CD2) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "10"
+mol selection  { (chain B and resid 40 and name CG) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "10"
+mol selection  { (chain B and resid 35 and name C) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "10"
+mol selection  { (chain B and resid 24 and name NH2) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain B and resid 8 and name NE2) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain B and resid 114 and name CG) or (chain B and resid 114 and name CE1) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain B and resid 95 and name NH1) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain B and resid 41 and name CG) or (chain B and resid 41 and name OD2) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "10"
+mol selection  { (chain B and resid 89 and name CH2) or (chain B and resid 88 and name CG) or (chain B and resid 89 and name CZ2) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain B and resid 24 and name NH1) or (chain B and resid 24 and name NE) or (chain B and resid 24 and name CZ) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain B and resid 32 and name NE) or (chain B and resid 32 and name CG) or (chain B and resid 32 and name N) or (chain B and resid 31 and name NH1) or (chain B and resid 28 and name O) or (chain B and resid 31 and name C) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain B and resid 108 and name OE2) or (chain B and resid 108 and name CD) or (chain B and resid 107 and name O) or (chain B and resid 106 and name CB) or (chain B and resid 5 and name NH1) or (chain B and resid 5 and name NH2) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "0"
+mol selection  { (chain B and resid 117 and name CG) or (chain B and resid 89 and name CZ3) or (chain B and resid 89 and name CE2) or (chain B and resid 89 and name NE1) or (chain B and resid 88 and name CD) or (chain B and resid 88 and name CB) or (chain B and resid 88 and name O) or (chain B and resid 88 and name N) or (chain B and resid 87 and name CB) or (chain B and resid 87 and name CA) or (chain B and resid 86 and name O) or (chain B and resid 86 and name CA) or (chain B and resid 86 and name N) or (chain B and resid 42 and name O) or (chain B and resid 42 and name N) or (chain B and resid 41 and name N) or (chain B and resid 40 and name NZ) or (chain B and resid 40 and name CE) or (chain B and resid 40 and name CD) or (chain B and resid 40 and name CB) or (chain B and resid 40 and name CA) or (chain B and resid 39 and name C) or (chain B and resid 38 and name CD) or (chain B and resid 38 and name CG) or (chain B and resid 38 and name O) or (chain B and resid 37 and name O) or (chain B and resid 13 and name CE1) or (chain B and resid 35 and name CA) }
+mol addrep top
+mol representation VDW 1.000000 12.000000
+mol color ColorID "11"
+mol selection  { (chain B and resid 118 and name N) or (chain B and resid 117 and name CB) or (chain B and resid 117 and name N) or (chain B and resid 115 and name O) or (chain B and resid 114 and name NE2) or (chain B and resid 114 and name CD2) or (chain B and resid 114 and name ND1) or (chain B and resid 114 and name CB) or (chain B and resid 113 and name CG2) or (chain B and resid 109 and name ND2) or (chain B and resid 108 and name OE1) or (chain B and resid 108 and name CG) or (chain B and resid 108 and name CB) or (chain B and resid 107 and name C) or (chain B and resid 95 and name NH2) or (chain B and resid 95 and name CZ) or (chain B and resid 93 and name NE2) or (chain B and resid 93 and name OE1) or (chain B and resid 93 and name CD) or (chain B and resid 93 and name CG) or (chain B and resid 89 and name CE3) or (chain B and resid 89 and name CD2) or (chain B and resid 89 and name CD1) or (chain B and resid 88 and name CA) or (chain B and resid 87 and name OG) or (chain B and resid 87 and name C) or (chain B and resid 87 and name N) or (chain B and resid 86 and name C) or (chain B and resid 85 and name O) or (chain B and resid 85 and name C) or (chain B and resid 85 and name CA) or (chain B and resid 85 and name N) or (chain B and resid 84 and name NE2) or (chain B and resid 84 and name CE1) or (chain B and resid 84 and name ND1) or (chain B and resid 83 and name CD1) or (chain B and resid 83 and name CB) or (chain B and resid 83 and name O) or (chain B and resid 69 and name CD1) or (chain B and resid 68 and name ND2) or (chain B and resid 68 and name CG) or (chain B and resid 68 and name CB) or (chain B and resid 67 and name OE2) or (chain B and resid 67 and name CG) or (chain B and resid 67 and name CB) or (chain B and resid 67 and name O) or (chain B and resid 42 and name CG2) or (chain B and resid 41 and name OD1) or (chain B and resid 41 and name CB) or (chain B and resid 39 and name O) or (chain B and resid 38 and name CB) or (chain B and resid 38 and name N) or (chain B and resid 37 and name CB) or (chain B and resid 37 and name C) or (chain B and resid 37 and name N) or (chain B and resid 35 and name CD2) or (chain B and resid 34 and name O) or (chain B and resid 32 and name NH2) or (chain B and resid 32 and name CZ) or (chain B and resid 32 and name CD) or (chain B and resid 32 and name CB) or (chain B and resid 32 and name O) or (chain B and resid 32 and name CA) or (chain B and resid 31 and name NH2) or (chain B and resid 31 and name CZ) or (chain B and resid 31 and name CD) or (chain B and resid 31 and name CB) or (chain B and resid 31 and name O) or (chain B and resid 28 and name CB) or (chain B and resid 28 and name CA) or (chain B and resid 27 and name OE2) or (chain B and resid 27 and name CG) or (chain B and resid 24 and name CD) or (chain B and resid 24 and name CG) or (chain B and resid 23 and name OD2) or (chain B and resid 23 and name CB) or (chain B and resid 13 and name NE2) or (chain B and resid 12 and name NE2) or (chain B and resid 12 and name OE1) or (chain B and resid 8 and name CE1) or (chain B and resid 8 and name CD2) or (chain B and resid 5 and name CZ) or (chain B and resid 5 and name NE) or (chain B and resid 5 and name CD) or (chain B and resid 4 and name OG) or (chain B and resid 5 and name CG) }
+mol addrep top
+set sel [atomselect top "name C and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CA and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CB and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CD and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CD1 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CD2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CE and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CE1 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CE2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CE3 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CG and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CG2 and element C"]
+$sel set radius 3.27
+set sel [atomselect top "name CH2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CZ and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CZ2 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name CZ3 and element C"]
+$sel set radius 3.16
+set sel [atomselect top "name N and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name ND1 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name ND2 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name NE and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name NE1 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name NE2 and element N"]
+$sel set radius 3.05
+set sel [atomselect top "name NH1 and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name NH2 and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name NZ and element N"]
+$sel set radius 2.9
+set sel [atomselect top "name O and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OD1 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OD2 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OE1 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OE2 and element O"]
+$sel set radius 2.8
+set sel [atomselect top "name OG and element O"]
+$sel set radius 2.8

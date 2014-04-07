@@ -1,0 +1,468 @@
+#ifndef _GT_TRIANGULATION_EXTENSION_3_HPP_
+#define _GT_TRIANGULATION_EXTENSION_3_HPP_
+
+/** \file Triangulation_extension_3.hpp
+   \brief Simple predicates and constructions for the CGAL 3D Triangulation.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: GT\n
+
+   <b>Dependency level</b>: 0\n
+ 
+   <b>Dependency list</b> : None\n
+ 
+   <b>External Dependency list</b> : None
+*/
+
+#ifndef _STL_ASSERT_H_
+#define _STL_ASSERT_H_
+#include <assert.h>
+#endif
+
+#ifndef _STL_UTILITY_
+#define _STL_UTILITY_
+#include <utility>
+#endif
+
+namespace GT{
+
+  //List of classes
+  template <class Triangulation3>  class T_Triangulation_extension_3;
+    
+  /**
+     \addPackageComponent{Triangulations_extensions_3,
+     
+     \class T_Triangulation_extension_3
+     
+     \brief Defines simple predicates and constructions structure over a triangulation.
+
+     \tparam Triangulation3 A Model of the 3D Triangulation from the CGAL Library.
+     }
+     
+  */
+  template<class Triangulation3>
+  class T_Triangulation_extension_3
+  {
+      
+  public:
+
+    typedef T_Triangulation_extension_3
+    <Triangulation3>                             Self;
+      
+  public:
+
+    //! \brief Representation of a vertex in the 3D Triangulation.
+    //! \details More precisely, it is a pointer over a geometric and
+    //! combinatorial data structure representing a point of the
+    //! triangulation. The vertex is always associated to an incident
+    //! tetrahedron of the triangulation.
+    typedef typename Triangulation3::
+    Vertex_handle                                Vertex_handle;
+
+    //! \brief Representation of a cell in the 3D Triangulation.
+    //! \details More precisely, it is a pointer over a geometric and
+    //! combinatorial data structure representing a tetrahedron of the
+    //! triangulation. The cell is always associated to thhe four
+    //! vertices bounding the tetrahedron.
+    typedef typename Triangulation3::
+    Cell_handle                                  Cell_handle;
+
+    //! \brief Representation of an edge in the 3D Triangulation.
+    //! \details It is a triple (Cell_handle, int, int), where the two
+    //! integers are the indices of its source and target vertices
+    //! in the associated cell.
+    typedef typename Triangulation3::
+    Edge                                         Edge;
+
+    //! \brief Representation of a facet in the 3D Triangulation.
+    //! \details It is a pair (Cell_handle, int), where the cell is a
+    //! coface of the facet and the integer is the index of the
+    //! vertex of the associated cell not in the facet.
+    typedef typename Triangulation3::
+    Facet                                        Facet;
+
+    struct Canonical_edge;
+
+    struct Canonical_facet;
+
+    struct Get_other_two_edges;
+
+    struct Get_common_facet;
+
+    struct Is_coface;
+
+    //! @}
+
+  };//end class T_Triangulation_extension_3
+
+    //Implementation
+
+
+  //! \brief Canonical representation of an edge in the 3D Triangulation.
+  //! \details It is a pair of vertices such that the first vertex
+  //! compare less than the second one.
+  template<class Triangulation3>
+  struct 
+  T_Triangulation_extension_3<Triangulation3>::
+  Canonical_edge
+  {
+
+    //! \name Attributes
+    //! @{
+
+  private:
+
+    //! Source vertex, comparing less than the target vertex.
+    Vertex_handle m_u;
+
+    //! Target vertex, comparing more than the source vertex.
+    Vertex_handle m_v;
+
+    //! A cell bounding both vertices, for accessing CGAL representation of an edge.
+    Cell_handle   m_c;
+
+    //! \name Constructors
+    //! @{
+
+  public:
+
+    //! Default constructor.
+    inline Canonical_edge(void)
+    {
+    }
+
+    //! Copy constructor.
+    inline Canonical_edge(const Canonical_edge& other)
+      : m_u(other.m_u),
+	m_v(other.m_v),
+	m_c(other.m_c)
+    {
+    }
+
+    //! Constructor initializing with a CGAL edge.
+    inline Canonical_edge(const Edge& e)
+      : m_u(e.first->vertex(e.second)),
+	m_v(e.first->vertex(e.third)),
+	m_c(e.first)
+    {
+      if(this->m_u > this->m_v) 
+	std::swap(this->m_u, this->m_v);
+    }
+
+    //! @}
+    //! \name Accessors
+    //! @{
+
+  public:
+
+    //! Access to the smallest vertex.
+    inline Vertex_handle get_first_vertex(void)const
+    {
+      return this->m_u;
+    }
+
+    //! Access to the largest vertex.
+    inline Vertex_handle get_second_vertex(void)const
+    {
+      return this->m_v;
+    }
+
+    //! Access to a CGAL edge representation of this canonical edge.
+    inline Edge get_edge(void)const
+    {
+      return Edge(this->m_c, this->m_c->index(this->m_u), this->m_c->index(this->m_v));
+    }
+
+    //! @}
+    //! \name Comparators
+    //! @{
+
+  public:
+
+    //! Less comparator between canonical edges (lexicographical order).
+    inline friend bool operator<(const Canonical_edge& e_1, 
+				 const Canonical_edge& e_2)
+    {
+      if(e_1.get_first_vertex() != e_2.get_first_vertex()) 
+	return e_1.get_first_vertex() < e_2.get_first_vertex();
+      else
+	return e_1.get_second_vertex() < e_2.get_second_vertex();
+    }
+
+    //! Inequality comparator between canonical edges (at least one vertex is not in common).
+    inline friend bool operator!=(const Canonical_edge& e_1, 
+				  const Canonical_edge& e_2)
+    {
+      return (e_1.get_first_vertex() != e_2.get_first_vertex()) ||
+	(e_1.get_second_vertex() != e_2.get_second_vertex());
+    }
+
+    //! Equality comparator between canonical edges.
+    inline friend bool operator==(const Canonical_edge& e_1, 
+				  const Canonical_edge& e_2)
+    {
+      return !(e_1 != e_2);
+    }
+
+    //! @}
+
+  };// struct Canonical_edge
+
+  //! \brief Canonical representation of a facet in the 3D Triangulation.
+  //! \details It is the same as Facet, but if the facet has two
+  //! cofaces, its associated coface is the one that compares the
+  //! lesser.
+  template<class Triangulation3>
+  struct 
+  T_Triangulation_extension_3<Triangulation3>::
+  Canonical_facet
+  {
+
+    //! \name Attributes
+    //! @{
+
+  private:
+
+    //! The cell bounding the facet comparing lesser than the other one, if any.
+    Cell_handle   m_c;
+
+    //! Vertex of the bounding cell opposed to this facet.
+    Vertex_handle m_u;
+
+    //! \name Constructors
+    //! @{
+
+  public:
+
+    //! Default constructor.
+    inline Canonical_facet(void)
+    {
+    }
+
+    //! Copy constructor.
+    inline Canonical_facet(const Canonical_facet& other)
+      : m_c(other.m_c),
+	m_u(other.m_u)
+    {
+    }
+
+    //! \brief Constructor initializing with a CGAL facet.
+    //! \details Note that we need the triangulation in order to know
+    //! if there is an infinite bounding cell.
+    inline Canonical_facet(const Facet& f, const Triangulation3& t)
+      : m_c(f.first),
+	m_u(f.first->vertex(f.second))
+	  
+    {
+      assert(!t.is_infinite(this->m_c) || !t.is_infinite(this->m_c->neighbor(f.second)));
+      Cell_handle mirror = this->m_c->neighbor(f.second);
+      if(t.is_infinite(this->m_c) || mirror < this->m_c) 
+	{
+	  unsigned i = 0;
+	  while(this->m_c->has_vertex(mirror->vertex(i)))
+	    i++;
+
+	  this->m_c = mirror;
+	  this->m_u = mirror->vertex(i);
+	}
+    }
+
+    //! @}
+    //! \name Accessors
+    //! @{
+
+  public:
+
+    //! Access to the finite incident cell of this facet comparing the lowest.
+    inline Cell_handle get_incident_cell(void)const
+    {
+      return this->m_c;
+    }
+
+    //! Access to the opposite vertex of the associated incident cell.
+    inline Vertex_handle get_opposite_vertex(void)const
+    {
+      return this->m_u;
+    }
+
+    //! Access to a CGAL representation of the facet.
+    inline Facet get_facet(void)const
+    {
+      return Facet(this->m_c, this->m_c->index(this->m_u));
+    }
+
+    //! @}
+    //! \name Comparators
+    //! @{
+
+  public:
+
+    //! Less comparator between canonical facets (cell comparison first, vertex second).
+    inline friend bool operator<(const Canonical_facet& f_1, 
+				 const Canonical_facet& f_2)
+    {
+      if(f_1.get_incident_cell() != f_2.get_incident_cell()) 
+	return f_1.get_incident_cell() < f_2.get_incident_cell();
+      else
+	return f_1.get_opposite_vertex() < f_2.get_opposite_vertex();
+    }
+
+    //! Inequality comparator between canonical facets (different incident cells or opposite vertices).
+    inline friend bool operator!=(const Canonical_facet& f_1, 
+				  const Canonical_facet& f_2)
+    {
+      return (f_1.get_incident_cell() != f_2.get_incident_cell()) || 
+	(f_1.get_opposite_vertex() != f_2.get_opposite_vertex());
+    }
+
+    //! Equality comparator between canonical facets.
+    inline friend bool operator==(const Canonical_facet& f_1, 
+				  const Canonical_facet& f_2)
+    {
+      return !(f_1 != f_2);
+    }
+
+    //! @}
+
+  };//end struct Canonical_facet
+
+  //! \brief Given an edge and a facet bounding it, return the two other edges of the facet.
+  template<class Triangulation3>
+  struct 
+  T_Triangulation_extension_3<Triangulation3>::
+  Get_other_two_edges
+  {
+
+    //! \name Functors
+    //! @{
+
+    //! \brief Given a facet and one of its edge in a triangulation, return the two other edges of the facet.
+    //! \param facet Input facet.
+    //! \param edge_ref Input edge bounding facet.
+    //! \param edge_1 First output edge.
+    //! \param edge_2 Second output edge.
+    //! \pre edge_ref bounds facet.
+    inline void operator()(const Facet& facet, const Edge& edge_ref, 
+			   Edge& edge_1, Edge& edge_2)const
+    {
+      assert(Is_coface()(facet, edge_ref));
+
+      Cell_handle    cell = facet.first;
+      Vertex_handle v_1 = edge_ref.first->vertex(edge_ref.second);
+      Vertex_handle v_2 = edge_ref.first->vertex(edge_ref.third);
+
+      //! \internal i_1 and i_2 are the indices of edge_ref in the
+      //! cell, i_3 is the index of the third vertex of the facet,
+      //! and i_4 is the index of the fourth vertex of the cell. i_3
+      //! is computed with the following relationship: i_1 + i_2 +
+      //! i_3 + i_4 = 6.
+      unsigned i_1 = cell->index(v_1);
+      unsigned i_2 = cell->index(v_2);
+      unsigned i_4 = facet.second;
+      unsigned i_3 = 6 - (i_1 + i_2 + i_4);
+	  
+      edge_1 = Edge(cell, i_1, i_3);
+      edge_2 = Edge(cell, i_2, i_3);
+    }
+
+    //! @}
+
+  };//end struct Get_other_two_edges
+
+
+  //! \brief Given two cells, return the common facet of the two cells.
+  template<class Triangulation3>
+  struct 
+  T_Triangulation_extension_3<Triangulation3>::
+  Get_common_facet
+  {
+
+    //! \name Functors
+    //! @{
+
+    //! \brief Given two cells, return the common facet of the cells.
+    //! \pre cell_1 and cell_2 are adjacents.
+    inline Facet operator()(Cell_handle cell_1, Cell_handle cell_2)const
+    {
+      assert(cell_1->has_neighbor(cell_2));
+      return Facet(cell_1, cell_1->index(cell_2));
+    }
+
+    //! @}
+
+  };//end struct Get_common_facet
+
+  //! \brief Check that a simplex is the coface of a second simplex.
+  template<class Triangulation3>
+  struct 
+  T_Triangulation_extension_3<Triangulation3>::
+  Is_coface
+  {
+    //! \name Functors
+    //! @{
+
+    //! \brief Checks that edge is a coface of vertex
+    inline bool operator()(const Edge& edge, Vertex_handle vertex)const
+    {
+      Vertex_handle v_1 = edge.first->vertex(edge.second);
+      Vertex_handle v_2 = edge.first->vertex(edge.third);
+	
+      return vertex == v_1 || vertex == v_2;
+    }
+
+    //! \brief Checks that facet is a coface of vertex.
+    inline bool operator()(const Facet& facet, Vertex_handle vertex)const
+    {
+      Vertex_handle v_1 = facet.first->vertex((facet.second + 1) % 4);
+      Vertex_handle v_2 = facet.first->vertex((facet.second + 2) % 4);
+      Vertex_handle v_3 = facet.first->vertex((facet.second + 3) % 4);
+	
+      return vertex == v_1 || vertex == v_2 || vertex == v_3;
+    }
+
+    //! \brief Checks that facet is a coface of edge.
+    inline bool operator()(const Facet& facet, const Edge& edge)const
+    {
+      Vertex_handle v_1 = edge.first->vertex(edge.second);
+      Vertex_handle v_2 = edge.first->vertex(edge.third);
+
+      Cell_handle cell = facet.first;
+
+      int i_1, i_2;
+	
+      if(!cell->has_vertex(v_1, i_1)) return false;
+      if(!cell->has_vertex(v_2, i_2)) return false;
+	
+      return i_1 != facet.second && i_2 != facet.second;
+    }
+
+    //! \brief Checks that cell is a coface of vertex.
+    inline bool operator()(Cell_handle cell, Vertex_handle vertex)const
+    {
+      return cell->has_vertex(vertex);
+    }
+
+    //! \brief Checks that cell is a coface of edge.
+    inline bool operator()(Cell_handle cell, const Edge& edge)const
+    {
+      Vertex_handle v_1 = edge.first->vertex(edge.second);
+      Vertex_handle v_2 = edge.first->vertex(edge.third);
+	
+      return cell->has_vertex(v_1) &&  cell->has_vertex(v_2);
+    }
+
+    //! \brief Checks that cell is a coface of facet.
+    inline bool operator()(Cell_handle cell, const Facet& facet)const
+    {
+      Cell_handle cell_f = facet.first;
+	
+      return cell == cell_f || cell == cell_f->neighbor(facet.second);
+    }
+
+    //! @}
+
+  };//end struct Is_coface
+
+};//end namespace GT
+
+#endif
