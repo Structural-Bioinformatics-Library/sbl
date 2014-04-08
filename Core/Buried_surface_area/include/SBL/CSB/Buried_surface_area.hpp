@@ -329,7 +329,8 @@ namespace SBL
 	    Particle_handle v = T_partner.insert(*it, this->m_added_weight);
 	    particles_map_partner.insert(std::make_pair(v, it));
 	  }
-      //case of a mediator that is not interfacial: we add these mediators to the 
+      //case of a mediator that is not interfacial: we add these
+      //mediators to the partner since it does not count for the bsa
 	else if((*it).is_mediator())
 	  {
 	    Particle_handle u = it;
@@ -354,6 +355,10 @@ namespace SBL
 	    if(is_adjacent_partner && !is_adjacent_other_partner)
 	      T_partner.insert(*it, this->m_added_weight);
 	  }
+      //case of extra particle: we add these particles to the partner
+      //since it does not count for the bsa
+	else if((*it).is_extra())
+	  T_partner.insert(*it, this->m_added_weight);
 
       Alpha_complex alpha_complex_partner(T_partner, this->m_alpha_complex->get_alpha());
       Union_of_balls_volume_3 volume_partner(alpha_complex_partner);
