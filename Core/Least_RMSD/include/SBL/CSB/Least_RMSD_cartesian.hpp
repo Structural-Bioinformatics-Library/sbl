@@ -1,5 +1,5 @@
-#ifndef _CSB_LEAST_RMSD_CARTESIAN_HPP_
-#define _CSB_LEAST_RMSD_CARTESIAN_HPP_
+#ifndef _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
+#define _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
 
 /** \file Least_RMSD_cartesian.hpp
    \brief Model of Distances for defining a distance between conformations.
@@ -14,67 +14,72 @@
    <b>External Dependency list</b> :  
 */
 
-#ifndef _GT_POINT_CLOUD_RIGID_REGISTRATION_3_HPP_
-#include <ABS-core/GT/Point_cloud_rigid_registration_3.hpp>
+#ifndef _SBL_GT_POINT_CLOUD_RIGID_REGISTRATION_3_HPP_
+#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 #endif
 
-namespace CSB
+namespace SBL
 {
 
-  //List of classes 
-  template <class Conformation, class NT>
-  struct T_Least_RMSD_cartesian;
-
-  /**
-     \addPackageComponent{Least_RMSD,
-
-     \struct T_Least_RMSD_cartesian
-
-     \brief  Model of Distances for defining distance between two conformations
-
-     NT: should be (double\, float\, or even complex)
-
-
-     }
-  */
-  template <class Conformation, class NT = double>
-  struct T_Least_RMSD_cartesian
+  namespace CSB
   {
 
-  public:
+    //List of classes 
+    template <class Conformation, class NT>
+    struct T_Least_RMSD_cartesian;
+
+    /**
+       \addPackageComponent{Least_RMSD,
+
+       \struct T_Least_RMSD_cartesian
+
+       \brief  Model of Distances for defining distance between two conformations
+
+       NT: should be (double\, float\, or even complex)
+
+
+       }
+    */
+    template <class Conformation, class NT = double>
+    struct T_Least_RMSD_cartesian
+    {
+
+    public:
     
-    typedef T_Least_RMSD_cartesian<Conformation, NT> Self;
+      typedef T_Least_RMSD_cartesian<Conformation, NT> Self;
 
-    typedef Conformation                             Point;
+      typedef Conformation                             Point;
 
-    typedef NT                                       FT;
+      typedef NT                                       FT;
 
-  private:
+    private:
 
-    typedef GT::T_Point_cloud_rigid_registration_3<FT> Point_cloud_rigid_registration_3;
+      typedef GT::T_Point_cloud_rigid_registration_3<FT> Point_cloud_rigid_registration_3;
 
-  private:
+    private:
 
-    Point_cloud_rigid_registration_3 m_registration;
+      Point_cloud_rigid_registration_3 m_registration;
 
-  public: 
+    public: 
 
-    inline FT operator()(const Conformation& p, const Conformation& q)const;
+      inline FT operator()(const Conformation& p, const Conformation& q)const;
   
-  };//end struct T_Least_RMSD_cartesian
+    };//end struct T_Least_RMSD_cartesian
 
-  //Implementation
+    //Implementation
   
-  template <class Conformation, class NT>
-  typename T_Least_RMSD_cartesian<Conformation, NT>::FT
-  T_Least_RMSD_cartesian<Conformation, NT>::
-  operator()(const Conformation& p, const Conformation& q)const
-  {
-    return this->m_registration(p.cartesian_begin(), p.cartesian_end(), 
-				q.cartesian_begin(), q.cartesian_end());
-  }
+    template <class Conformation, class NT>
+    typename T_Least_RMSD_cartesian<Conformation, NT>::FT
+    T_Least_RMSD_cartesian<Conformation, NT>::
+    operator()(const Conformation& p, const Conformation& q)const
+    {
+      return this->m_registration(p.cartesian_begin(), p.cartesian_end(), 
+				  q.cartesian_begin(), q.cartesian_end());
+    }
   
-};//end namespace CSB
+  }//end namespace CSB
+  
+}//end namespace SBL
 
 
 

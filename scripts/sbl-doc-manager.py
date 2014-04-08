@@ -84,7 +84,7 @@ class SBL_package_doc_manager:
             
         os.chdir("%s" % self.output_directory)                
         os.system("cp -r %s/%s ." % (self.sbl,package_dir))
-        os.system("cp -r %s/Documentation/doc ." % self.sbl)
+        os.system("cp -r %s/documentation/doc ." % self.sbl)
         os.chdir("doc")
 
         if self.internal_docs:

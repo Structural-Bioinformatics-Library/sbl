@@ -54,36 +54,36 @@ class SBL_package_creator:
 
         find_cmd = "find %s/%s -mindepth 1 -maxdepth 1" % (self.sbl, part_name)
         for path in os.popen(find_cmd).readlines():
-            rem_package_name = re.search(r'ABS-.+/(.+)', path)
-            print rem_package_name.group(1)
-
+            rem_package_name = re.search(r'%s/(.+)' % part_name, path)
+            if rem_package_name:
+                print rem_package_name.group(1)
 
 
 #i################################################################################
     def list_core_packages(self):
 
         print "\n###################"
-        print "#ABS-core packages#"
+        print "#Core packages#"
         print "###################\n"
-        self.list_part_packages("ABS-core")
+        self.list_part_packages("Core")
 
 
 #i################################################################################
     def list_models_packages(self):
 
         print "\n#####################"
-        print "#ABS-models packages#"
+        print "#Models packages#"
         print "#####################\n"
-        self.list_part_packages("ABS-models")
+        self.list_part_packages("Models")
 
 
 #i################################################################################
     def list_applications_packages(self):
 
         print "\n###########################"
-        print "#ABS-applications packages#"
+        print "#Applications packages#"
         print "###########################\n"
-        self.list_part_packages("ABS-applications")
+        self.list_part_packages("Applications")
 
 
 #i################################################################################
@@ -98,11 +98,11 @@ class SBL_package_creator:
     def get_package_directory(self, package_name, package_type):
 
         if "core" in package_type:
-            type_dir = "ABS-core"
+            type_dir = "Core"
         elif "models" in package_type:
-            type_dir = "ABS-models"
+            type_dir = "Models"
         elif "applications" in package_type:
-            type_dir = "ABS-applications"
+            type_dir = "Applications"
         else:
             sys.exit("Error: %s is not a package type !" % package_type)
 
@@ -159,33 +159,31 @@ class SBL_package_creator:
 #i################################################################################
     def rename_package(self):
 
-        if "core" in self.package_type:
+        if "Core" in self.package_type:
             self.rename_core_package()
-        elif "models" in self.package_type:
+        elif "Models" in self.package_type:
             self.rename_models_package()
-        elif "applications" in self.package_type:
+        elif "Applications" in self.package_type:
             self.rename_applications_package()
 
 #i################################################################################
 
     def make_include(self, package_dir):
 
-        if self.package_type not in "applications":
+        if self.package_type not in "Applications":
             os.system("mkdir %s/include" % package_dir) 
 
-        if "core" in self.package_type:
-            os.system("mkdir %s/include/ABS-core" % package_dir) 
-        if "models" in self.package_type:
-            os.system("mkdir %s/include/ABS-models" % package_dir) 
+        if "Models" in self.package_type:
+            os.system("mkdir -p %s/include/SBL/Models" % package_dir) 
 
         if "CADS" in self.package_type:
-            os.system("mkdir %s/include/ABS-core/CADS" % package_dir) 
+            os.system("mkdir-p  %s/include/SBL/CADS" % package_dir) 
         elif "GT" in self.package_type:
-            os.system("mkdir %s/include/ABS-core/GT" % package_dir) 
+            os.system("mkdir-p  %s/include/SBL/GT" % package_dir) 
         elif "CSB" in self.package_type:
-            os.system("mkdir %s/include/ABS-core/CSB" % package_dir) 
+            os.system("mkdir-p  %s/include/SBL/CSB" % package_dir) 
         elif "STATS" in self.package_type:
-            os.system("mkdir %s/include/ABS-core/STATS" % package_dir) 
+            os.system("mkdir-p  %s/include/SBL/STATS" % package_dir) 
 
 #i################################################################################
             
@@ -222,6 +220,14 @@ class SBL_package_creator:
 
 #i################################################################################
 
+    def make_demos(self, package_dir):
+
+        os.system("mkdir -p %s/demos/data" % package_dir) 
+        os.system("mkdir -p %s/demos/results" % package_dir) 
+        os.system("touch %s/demos/run.txt" % package_dir) 
+
+#i################################################################################
+
     def make_web(self, package_dir):
 
         os.system("mkdir %s/web" % package_dir) 
@@ -237,20 +243,19 @@ class SBL_package_creator:
 
         os.system("mkdir %s" % package_dir) 
 
-        if self.package_type not in "ABS-applications":
+        if self.package_type not in "Applications":
             self.make_include(package_dir)
 
         self.make_doc(package_dir)
 
-        if self.package_type not in "ABS-models" and self.package_type not in "ABS-applications":
+        if self.package_type not in "Models" and self.package_type not in "Applications":
             self.make_tests(package_dir)
-        if self.package_type not in "ABS-models" and self.package_type not in "ABS-applications":
+        if self.package_type not in "Models" and self.package_type not in "Applications":
             self.make_examples(package_dir)
-        if self.package_type in "ABS-applications":
+        if self.package_type in "Applications":
             self.make_sources(package_dir)
-        if self.package_type in "ABS-applications":
             self.make_plugins(package_dir)
-        if self.package_type in "ABS-applications":
+            self.make_demos(package_dir)
             self.make_web(package_dir)
 
 #i################################################################################
@@ -269,9 +274,9 @@ class SBL_package_creator:
             typeP = "CSB"
         elif "STATS" in self.package_type:
             typeP = "STATS"
-        elif "models" in self.package_type:
+        elif "Models" in self.package_type:
             typeP = "Models"
-        elif "applications" in self.package_type:
+        elif "Applications" in self.package_type:
             typeP = "Applications"
         else:
             sys.exit("Error: %s is not a package type !" % self.package_type)
@@ -334,7 +339,7 @@ class SBL_package_creator:
 
 parser = OptionParser()
 parser.add_option("-p", dest="package_name", type="string", help="Name of the new package")
-parser.add_option("-t", dest="package_type", type="string",  help="Type of the new package (ABS-core::CADS, ABS-core::GT, ABS-core::CSB, ABS-models, ABS-applications)")
+parser.add_option("-t", dest="package_type", type="string",  help="Type of the new package (Core::CADS, Core::GT, Core::CSB, Models, Applications)")
 parser.add_option("-g", dest="application_group", type="string",  help="For applications only: group containing the application")
 parser.add_option("-a", dest="authors", type="string",  help="For applications only: authors of the application")
 
@@ -345,11 +350,11 @@ parser.add_option("-r", dest="package_rename", type="string", help="Rename an ex
 (options, args) = parser.parse_args()
 
 if not options.list_packages and not options.package_rename:
-    if options.package_type in "ABS-applications" and (not options.application_group or not options.authors):
+    if options.package_type in "Applications" and (not options.application_group or not options.authors):
         sys.exit("For applications, you have to provide a group of applications (-g) and the authors (-a) !")
 
 if (options.package_type and options.package_name) or options.list_packages:
-    manager = ABS_package_creator(options)
+    manager = SBL_package_creator(options)
     manager.run()
 else:
     sys.exit("You should provide one of the options (package creation, renaming or listing) !")

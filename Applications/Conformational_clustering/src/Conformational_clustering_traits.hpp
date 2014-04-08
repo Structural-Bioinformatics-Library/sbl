@@ -4,28 +4,28 @@
 /**
 \file Conformational_clustering_traits.hpp
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Conformational_clustering.
+\brief Instantiations of the types in Core with types in Models for Conformational_clustering.
 
  */
 
-#ifndef _CADS_ELEVATED_GRAPH_TRAITS_HPP_
-#include "ABS-core/CADS/Elevated_graph_traits.hpp"
+#ifndef _SBL_CADS_ELEVATED_GRAPH_TRAITS_HPP_
+#include "SBL/CADS/Elevated_graph_traits.hpp"
 #endif
 
-#ifndef _CADS_MORSE_THEORY_BASED_WATERSHED_TRANSFORM_HPP_
-#include <ABS-core/CADS/Morse_theory_based_watershed_transform.hpp>
+#ifndef _SBL_CADS_MORSE_THEORY_BASED_WATERSHED_TRANSFORM_HPP_
+#include <SBL/CADS/Morse_theory_based_watershed_transform.hpp>
 #endif
 
-#ifndef _CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
-#include "ABS-core/CADS/ANN_metric_space_proximity_tree.hpp"
+#ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
+#include "SBL/CADS/ANN_metric_space_proximity_tree.hpp"
 #endif
 
-#ifndef _CADS_ANN_META_HPP_
-#include "ABS-core/CADS/ANN_meta.hpp"
+#ifndef _SBL_CADS_ANN_META_HPP_
+#include "SBL/CADS/ANN_meta.hpp"
 #endif
 
-#ifndef _CADS_NEAREST_NEIGHBORS_GRAPH_BUILDER_HPP_
-#include "ABS-core/CADS/Nearest_neighbors_graph_builder.hpp"
+#ifndef _SBL_CADS_NEAREST_NEIGHBORS_GRAPH_BUILDER_HPP_
+#include "SBL/CADS/Nearest_neighbors_graph_builder.hpp"
 #endif
 
 //List of classes
@@ -98,20 +98,20 @@ public:
     }
   };
 
-  typedef CADS::T_ANN_metric_space_proximity_tree<Distance_function_vertices>    ANN_proximity_tree;
+  typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance_function_vertices>    ANN_proximity_tree;
 
 
-  typedef CADS::T_ANN_meta<ANN_proximity_tree>          Nearest_neighbors_query;
+  typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>          Nearest_neighbors_query;
 
-  typedef CADS::Nearest_neighbors_graph_builder_with_edge_weight                       NNG_builder;
+  typedef SBL::CADS::Nearest_neighbors_graph_builder_with_edge_weight                       NNG_builder;
 
   //Morse_theory_based_watershed_transform engine
 
 public:
 
-  typedef CADS::T_Morse_theory_based_watershed_transform_for_minima<Elevated_graph_traits>                            Watershed_transform_for_minima;
+  typedef SBL::CADS::T_Morse_theory_based_watershed_transform_for_minima<Elevated_graph_traits>                            Watershed_transform_for_minima;
 
-  typedef CADS::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits>                            Watershed_transform_for_maxima;
+  typedef SBL::CADS::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits>                            Watershed_transform_for_maxima;
 
 };
 

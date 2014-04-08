@@ -1,5 +1,5 @@
-#ifndef _CADS_ANN_META_HPP_
-#define _CADS_ANN_META_HPP_
+#ifndef _SBL_CADS_ANN_META_HPP_
+#define _SBL_CADS_ANN_META_HPP_
 
 /**
    \file ANN_meta.hpp
@@ -40,281 +40,286 @@
 #include <algorithm>
 #endif
 
-namespace CADS
+namespace SBL
 {
 
-  //List of classes
-  template<class RandomizedANN, class IsLowerPoint> class T_ANN_meta;
-
-  /**
-     \addPackageComponent{Spatial_search,
-     \class T_ANN_meta
-     
-     \brief Nearest neighbor engine designed for metric spaces.
-     }
-  */
-  template<class RandomizedANN, class IsLowerPoint = std::less<typename RandomizedANN::Point> >
-  class T_ANN_meta
+  namespace CADS
   {
 
-  public:
+    //List of classes
+    template<class RandomizedANN, class IsLowerPoint> class T_ANN_meta;
+
+    /**
+       \addPackageComponent{Spatial_search,
+       \class T_ANN_meta
+     
+       \brief Nearest neighbor engine designed for metric spaces.
+       }
+    */
+    template<class RandomizedANN, class IsLowerPoint = std::less<typename RandomizedANN::Point> >
+    class T_ANN_meta
+    {
+
+    public:
     
-    typedef T_ANN_meta<RandomizedANN, IsLowerPoint> Self;
+      typedef T_ANN_meta<RandomizedANN, IsLowerPoint> Self;
 
-    typedef typename RandomizedANN::FT             FT;
+      typedef typename RandomizedANN::FT             FT;
 
-    typedef typename RandomizedANN::Point          Point;
+      typedef typename RandomizedANN::Point          Point;
 
-    typedef typename RandomizedANN::Distance       Distance;
+      typedef typename RandomizedANN::Distance       Distance;
 
-    typedef typename RandomizedANN::ANN_query_type Randomized_ANN_query_type;
+      typedef typename RandomizedANN::ANN_query_type Randomized_ANN_query_type;
 
-    enum ANN_query_type
+      enum ANN_query_type
+	{
+	  ANN_BY_K,
+	  ANN_BY_RANGE
+	};
+
+    private:
+
+      typedef std::pair<Point, FT> Priority_queue_element;
+
+      struct Is_larger_distance
       {
-	ANN_BY_K,
-	ANN_BY_RANGE
+	inline bool operator()(const Priority_queue_element& x, const Priority_queue_element& y)const
+	{
+	  return y.second < x.second;
+	}
       };
 
-  private:
+      typedef std::priority_queue
+      <Priority_queue_element,
+       std::vector<Priority_queue_element>,
+       Is_larger_distance>                                   Priority_queue;
 
-    typedef std::pair<Point, FT> Priority_queue_element;
+      //Attributes
 
-    struct Is_larger_distance
+    private:
+
+      ANN_query_type             m_query_type;
+
+      std::vector<RandomizedANN> m_anns;
+
+      //Constructors
+
+    public:
+
+      inline T_ANN_meta(unsigned n = 15, const RandomizedANN& ann = RandomizedANN());
+
+      inline T_ANN_meta(Distance& distance, unsigned n = 15);
+
+    public:
+
+      //insert a point in the tree (bucket or sons) and split the bucket if necessary.
+      inline void insert(const Point& p);
+
+      //insert a range of points in the tree (bucket or sons) and split the bucket if necessary.
+      template <class InputIterator>
+      inline void insert(InputIterator begin, InputIterator end);
+
+      //totally clear the data structure
+      inline void clear(void);
+
+      //reset the data structure by collecting all the points and recreating the tree
+      inline void reset(void);
+
+      inline void set_query_type(ANN_query_type query_type);
+
+      inline void set_number_of_neighbors(unsigned k);
+
+      inline void set_range(const FT& range);
+
+      inline unsigned get_number_of_neighbors(void)const;
+    
+      inline const FT& get_range(void)const;
+
+      inline FT get_distance(const Point& p, const Point& q)const;
+
+      inline const Point& operator()(const Point& p)const;
+
+      template <class OutputIterator>
+      inline OutputIterator operator()(const Point& p, OutputIterator out)const;
+
+    };//end class T_ANN_meta
+
+    //Implementation
+
+    template<class RandomizedANN, class IsLowerPoint>
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    T_ANN_meta(unsigned n, const RandomizedANN& ann)
+      : m_anns(n, ann)
     {
-      inline bool operator()(const Priority_queue_element& x, const Priority_queue_element& y)const
-      {
-	return y.second < x.second;
-      }
-    };
+    }
 
-    typedef std::priority_queue
-    <Priority_queue_element,
-     std::vector<Priority_queue_element>,
-     Is_larger_distance>                                   Priority_queue;
+    template<class RandomizedANN, class IsLowerPoint>
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    T_ANN_meta(Distance& distance, unsigned n)
+      : m_anns(n, RandomizedANN(distance))
+    {
+    }
 
-    //Attributes
+    template<class RandomizedANN, class IsLowerPoint>
+    void
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    insert(const Point& p)
+    {
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	this->m_anns[i].insert(p);
+    }
 
-  private:
-
-    ANN_query_type             m_query_type;
-
-    std::vector<RandomizedANN> m_anns;
-
-    //Constructors
-
-  public:
-
-    inline T_ANN_meta(unsigned n = 15, const RandomizedANN& ann = RandomizedANN());
-
-    inline T_ANN_meta(Distance& distance, unsigned n = 15);
-
-  public:
-
-    //insert a point in the tree (bucket or sons) and split the bucket if necessary.
-    inline void insert(const Point& p);
-
-    //insert a range of points in the tree (bucket or sons) and split the bucket if necessary.
+    template<class RandomizedANN, class IsLowerPoint>
     template <class InputIterator>
-    inline void insert(InputIterator begin, InputIterator end);
+    void 
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    insert(InputIterator begin, InputIterator end)
+    {
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	this->m_anns[i].insert(begin, end);
+    }
 
-    //totally clear the data structure
-    inline void clear(void);
+    template<class RandomizedANN, class IsLowerPoint>
+    void
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    clear(void)
+    {
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	this->m_anns[i].clear();
+    }
 
-    //reset the data structure by collecting all the points and recreating the tree
-    inline void reset(void);
+    template<class RandomizedANN, class IsLowerPoint>
+    void
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    reset(void)
+    {
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	this->m_anns[i].reset();
+    }
 
-    inline void set_query_type(ANN_query_type query_type);
+    template<class RandomizedANN, class IsLowerPoint>
+    void
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    set_query_type(ANN_query_type query_type)
+    {
+      this->m_query_type = query_type;
+      Randomized_ANN_query_type rquery_type;
+      switch(this->m_query_type)
+	{
+	case ANN_BY_K    : rquery_type = RandomizedANN::ANN_BY_K; break;
+	case ANN_BY_RANGE: rquery_type = RandomizedANN::ANN_BY_RANGE; break;
+	default          : assert(false);
+	}
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	this->m_anns[i].set_query_type(rquery_type);
+    }
 
-    inline void set_number_of_neighbors(unsigned k);
+    template<class RandomizedANN, class IsLowerPoint>
+    void
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    set_number_of_neighbors(unsigned k)
+    {
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	this->m_anns[i].set_number_of_neighbors(k);
+    }
 
-    inline void set_range(const FT& range);
+    template<class RandomizedANN, class IsLowerPoint>
+    void
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    set_range(const FT& range)
+    {
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	this->m_anns[i].set_range(range);
+    }
 
-    inline unsigned get_number_of_neighbors(void)const;
+    template<class RandomizedANN, class IsLowerPoint>
+    unsigned
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    get_number_of_neighbors(void)const
+    {
+      return this->m_anns[0].get_number_of_neighbors();
+    }
     
-    inline const FT& get_range(void)const;
+    template<class RandomizedANN, class IsLowerPoint>
+    const typename T_ANN_meta<RandomizedANN, IsLowerPoint>::FT& 
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    get_range(void)const
+    {
+      return this->m_anns[0].get_range();
+    }
 
-    inline FT get_distance(const Point& p, const Point& q)const;
+    template<class RandomizedANN, class IsLowerPoint>
+    typename T_ANN_meta<RandomizedANN, IsLowerPoint>::FT 
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    get_distance(const Point& p, const Point& q)const
+    {
+      return this->m_anns[0].get_distance(p, q);
+    }
 
-    inline const Point& operator()(const Point& p)const;
+    template<class RandomizedANN, class IsLowerPoint>
+    const typename T_ANN_meta<RandomizedANN, IsLowerPoint>::Point& 
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    operator()(const Point& p)const
+    {
+      const Point* min = &this->m_anns[0](p);
+      FT min_d = this->get_distance(p, *min);
+      for(unsigned i = 1; i < this->m_anns.size(); i++)
+	{
+	  const Point& q = this->m_anns[i](p);
+	  FT d = this->get_distance(p, q);
+	  //do not take the point itself
+	  if(d == 0)
+	    continue;
+	  if(d < min_d)
+	    {
+	      min_d = d;
+	      min = &q;
+	    }
+	}
+    
+      return *min;
+    }
 
+    template<class RandomizedANN, class IsLowerPoint>
     template <class OutputIterator>
-    inline OutputIterator operator()(const Point& p, OutputIterator out)const;
+    OutputIterator
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    operator()(const Point& p, OutputIterator out)const
+    {
+      //a set for eliminating redudancy. Note that the Point type needs a less comparator
+      std::set<Point, IsLowerPoint> results;
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	this->m_anns[i](p, std::inserter(results, results.begin()));
 
-  };//end class T_ANN_meta
+      Priority_queue sorted_results; 
+      for(typename std::set<Point, IsLowerPoint>::const_iterator it = results.begin(); it != results.end(); it++)
+	sorted_results.push(std::make_pair(*it, this->get_distance(p, *it)));
 
-  //Implementation
+      unsigned k = 0;
+      unsigned n = this->get_number_of_neighbors();
+      if(this->m_query_type == ANN_BY_RANGE)
+	n = sorted_results.size();
 
-  template<class RandomizedANN, class IsLowerPoint>
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  T_ANN_meta(unsigned n, const RandomizedANN& ann)
-    : m_anns(n, ann)
-  {
-  }
+      while(!sorted_results.empty() && k < n)
+	{
+	  Priority_queue_element pair = sorted_results.top();
+	  sorted_results.pop();
 
-  template<class RandomizedANN, class IsLowerPoint>
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  T_ANN_meta(Distance& distance, unsigned n)
-    : m_anns(n, RandomizedANN(distance))
-  {
-  }
+	  //do not take the point itself
+	  if(pair.second == 0)
+	    continue;
 
-  template<class RandomizedANN, class IsLowerPoint>
-  void
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  insert(const Point& p)
-  {
-    for(unsigned i = 0; i < this->m_anns.size(); i++)
-      this->m_anns[i].insert(p);
-  }
+	  *out = pair.first;
+	  out++;
+	  k++;
+	}
 
-  template<class RandomizedANN, class IsLowerPoint>
-  template <class InputIterator>
-  void 
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  insert(InputIterator begin, InputIterator end)
-  {
-    for(unsigned i = 0; i < this->m_anns.size(); i++)
-      this->m_anns[i].insert(begin, end);
-  }
+      return out;
+    }
 
-  template<class RandomizedANN, class IsLowerPoint>
-  void
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  clear(void)
-  {
-    for(unsigned i = 0; i < this->m_anns.size(); i++)
-      this->m_anns[i].clear();
-  }
+  }//end namespace CADS
 
-  template<class RandomizedANN, class IsLowerPoint>
-  void
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  reset(void)
-  {
-    for(unsigned i = 0; i < this->m_anns.size(); i++)
-      this->m_anns[i].reset();
-  }
-
-  template<class RandomizedANN, class IsLowerPoint>
-  void
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  set_query_type(ANN_query_type query_type)
-  {
-    this->m_query_type = query_type;
-    Randomized_ANN_query_type rquery_type;
-    switch(this->m_query_type)
-      {
-      case ANN_BY_K    : rquery_type = RandomizedANN::ANN_BY_K; break;
-      case ANN_BY_RANGE: rquery_type = RandomizedANN::ANN_BY_RANGE; break;
-      default          : assert(false);
-      }
-    for(unsigned i = 0; i < this->m_anns.size(); i++)
-      this->m_anns[i].set_query_type(rquery_type);
-  }
-
-  template<class RandomizedANN, class IsLowerPoint>
-  void
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  set_number_of_neighbors(unsigned k)
-  {
-    for(unsigned i = 0; i < this->m_anns.size(); i++)
-      this->m_anns[i].set_number_of_neighbors(k);
-  }
-
-  template<class RandomizedANN, class IsLowerPoint>
-  void
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  set_range(const FT& range)
-  {
-    for(unsigned i = 0; i < this->m_anns.size(); i++)
-      this->m_anns[i].set_range(range);
-  }
-
-  template<class RandomizedANN, class IsLowerPoint>
-  unsigned
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  get_number_of_neighbors(void)const
-  {
-    return this->m_anns[0].get_number_of_neighbors();
-  }
-    
-  template<class RandomizedANN, class IsLowerPoint>
-  const typename T_ANN_meta<RandomizedANN, IsLowerPoint>::FT& 
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  get_range(void)const
-  {
-    return this->m_anns[0].get_range();
-  }
-
-  template<class RandomizedANN, class IsLowerPoint>
-  typename T_ANN_meta<RandomizedANN, IsLowerPoint>::FT 
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  get_distance(const Point& p, const Point& q)const
-  {
-    return this->m_anns[0].get_distance(p, q);
-  }
-
-  template<class RandomizedANN, class IsLowerPoint>
-  const typename T_ANN_meta<RandomizedANN, IsLowerPoint>::Point& 
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  operator()(const Point& p)const
-  {
-    const Point* min = &this->m_anns[0](p);
-    FT min_d = this->get_distance(p, *min);
-    for(unsigned i = 1; i < this->m_anns.size(); i++)
-      {
-	const Point& q = this->m_anns[i](p);
-	FT d = this->get_distance(p, q);
-	//do not take the point itself
-	if(d == 0)
-	  continue;
-	if(d < min_d)
-	  {
-	    min_d = d;
-	    min = &q;
-	  }
-      }
-    
-    return *min;
-  }
-
-  template<class RandomizedANN, class IsLowerPoint>
-  template <class OutputIterator>
-  OutputIterator
-  T_ANN_meta<RandomizedANN, IsLowerPoint>::
-  operator()(const Point& p, OutputIterator out)const
-  {
-    //a set for eliminating redudancy. Note that the Point type needs a less comparator
-    std::set<Point, IsLowerPoint> results;
-    for(unsigned i = 0; i < this->m_anns.size(); i++)
-      this->m_anns[i](p, std::inserter(results, results.begin()));
-
-    Priority_queue sorted_results; 
-    for(typename std::set<Point, IsLowerPoint>::const_iterator it = results.begin(); it != results.end(); it++)
-      sorted_results.push(std::make_pair(*it, this->get_distance(p, *it)));
-
-    unsigned k = 0;
-    unsigned n = this->get_number_of_neighbors();
-    if(this->m_query_type == ANN_BY_RANGE)
-      n = sorted_results.size();
-
-    while(!sorted_results.empty() && k < n)
-      {
-	Priority_queue_element pair = sorted_results.top();
-	sorted_results.pop();
-
-	//do not take the point itself
-	if(pair.second == 0)
-	  continue;
-
-	*out = pair.first;
-	out++;
-	k++;
-      }
-
-    return out;
-  }
-
-};//end namespace CADS
+}//end namespace SBL
 
 #endif

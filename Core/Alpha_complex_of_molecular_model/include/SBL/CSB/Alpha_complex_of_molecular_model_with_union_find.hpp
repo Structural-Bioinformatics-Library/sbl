@@ -1,5 +1,5 @@
-#ifndef _CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_WITH_UNION_FIND_HPP_
-#define _CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_WITH_UNION_FIND_HPP_
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_WITH_UNION_FIND_HPP_
+#define __SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_WITH_UNION_FIND_HPP_
 
 /**
    \file Alpha_complex_of_molecular_model_with_union_find.hpp
@@ -27,62 +27,203 @@
    \li boost/serialization
 */
 
-#ifndef _CADS_UNION_FIND_HPP_
-#include "ABS-core/CADS/Union_find.hpp"
+#ifndef _SBL_CADS_UNION_FIND_HPP_
+#include <SBL/CADS/Union_find.hpp>
 #endif
 
-#ifndef _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
-#define _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#include "SBL/CSB/Alpha_complex_of_molecular_model.hpp"
 #endif
 
-#ifndef _CGAL_TRIANGULATION_VERTEX_BASE_WITH_INFO_3_H_
-#define _CGAL_TRIANGULATION_VERTEX_BASE_WITH_INFO_3_H_
-#include <CGAL/Triangulation_vertex_base_with_info_3.h>
-#endif
+namespace SBL{
 
-#ifndef _CGAL_REGULAR_TRIANGULATION_3_H_
-#define _CGAL_REGULAR_TRIANGULATION_3_H_
-#include <CGAL/Regular_triangulation_3.h>
-#endif
+  namespace CSB{
 
-#ifndef _CGAL_FIXED_ALPHA_SHAPE_VERTEX_BASE_3_H_
-#define _CGAL_FIXED_ALPHA_SHAPE_VERTEX_BASE_3_H_
-#include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
-#endif
+    //List of classes
+    template <class ParticleTraitsBase>
+    struct T_Particle_traits_with_union_find;
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
+    struct T_Alpha_complex_of_molecular_model_traits_with_union_find;
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
+    class T_Triangulation_of_molecular_model_with_union_find;
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
+	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
+    class T_Alpha_complex_of_molecular_model_with_union_find;
 
-#ifndef _CGAL_FIXED_ALPHA_SHAPE_CELL_BASE_3_H_
-#define _CGAL_FIXED_ALPHA_SHAPE_CELL_BASE_3_H_
-#include <CGAL/Fixed_alpha_shape_cell_base_3.h>
-#endif
-
-#ifndef _CGAL_FIXED_ALPHA_SHAPE_3_H_
-#define _CGAL_FIXED_ALPHA_SHAPE_3_H_
-#include <CGAL/Fixed_alpha_shape_3.h>
-#endif
-
-#ifndef _GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
-#include "ABS-core/GT/IO/Weighted_alpha_complex_3_serialized.hpp"
-#endif
-
-#ifndef _GT_IO_WEIGHTED_ALPHA_COMPLEX_3_WITH_VMD_OUTPUT_HPP_
-#include "ABS-core/GT/IO/Weighted_alpha_complex_3_with_VMD_output.hpp"
-#endif
-
-#ifndef _GT_IO_REGULAR_TRIANGULATION_3_WITH_VMD_OUTPUT_HPP_
-#include "ABS-core/GT/IO/Regular_triangulation_3_with_VMD_output.hpp"
-#endif
-
-namespace CSB{
-
-  //List of classes
-  template <class ParticleTraits>
-  struct T_Alpha_complex_of_molecular_model_with_union_find_traits;
-  template <class ParticleTraits>
-  class T_Triangulation_of_molecular_model_with_union_find;
-  template <class ParticleTraits>
-  class T_Alpha_complex_of_molecular_model_with_union_find;
     
+    /**
+       \addPackageInternalComponent{Alpha_complex_of_molecular_model,
+     
+       \struct T_Particle_traits_with_union_find
+
+       \brief Class defining all the types related to the \f$\alpha\f$-complex of a molecular model.
+
+       }
+    */
+    template <class ParticleTraits,
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base>
+    struct T_Alpha_complex_of_molecular_model_traits_with_union_find
+    {
+
+    
+    };//end struct T_Particle_traits_with_union_find
+        
+    
+    /**
+       \addPackageInternalComponent{Alpha_complex_of_molecular_model,
+     
+       \struct T_Alpha_complex_of_molecular_model_traits_with_union_find
+
+       \brief Class defining all the types related to the \f$\alpha\f$-complex of a molecular model.
+
+       \details It uses ParticleTraits for determining the geometrical
+       kernel used for the representation and computation of the
+       \f$\alpha\f$-complex\, and for attaching atom data to their
+       corresponding vertex.
+
+       \tparam ParticleTraits Traits classes defining biophysical and geometric properties of a particle.
+       }
+    */
+    template <class ParticleTraits,
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base>
+    struct T_Alpha_complex_of_molecular_model_traits_with_union_find
+    {
+
+      // Public Types
+
+    public:
+
+      typedef T_Alpha_complex_of_molecular_model_traits_with_unon_find<ParticleTraits,
+								       TAlphaComplexVertexBase,
+								       TAlphaComplexCellBase>  Self;
+
+    public:
+
+      //! Alias for the template parameter.
+      typedef ParticleTraits                                  Particle_traits;
+
+      typedef typename SBL::CADS::T_Union_find_specializes
+      <typename ParticleTraits::Particle_base>                Union_find_for_particles;
+
+      //! Representation of a particle of a molecular model with a union find structure.
+      typedef typename Union_find_for_particles::Vertex        Particle_base;
+
+      //! Geometric kernel used for representing coordinates of the particle.
+      typedef typename ParticleTraits::Geometric_kernel       Geometric_kernel;
+
+      //! Number type used for representing the coordinates of the particle.
+      typedef typename Geometric_kernel::FT                   FT;
+
+      //! Functor constructing the 3D weighted point representing a particle.
+      typedef typename ParticleTraits::
+      Get_weighted_point_from_particle                        Get_weighted_point_from_particle;
+
+    public:
+
+      //! @}
+      //! \internal
+      //! \name Public Types
+      //! @{
+
+      //! \internal
+      //! \brief Traits class for predicates and constructions of a 3D Regular triangulation.
+      typedef CGAL::Regular_triangulation_euclidean_traits_3
+      <Geometric_kernel>                                      Triangulation_traits;
+
+      //! \internal
+      //! \brief Base class for the representation of a vertex in the \f$\alpha\f$-complex
+      typedef TAlphaComplexVertexBase
+      <Triangulation_traits,
+       CGAL::Triangulation_vertex_base_3<Triangulation_traits>,
+       CGAL::Tag_false, CGAL::Tag_true>                       Vertex_base;
+
+
+      //! \internal
+      //! \brief Base vertex specialized into a particle.
+      //! \details It requires a rebind structure as mentionned in the CGAL library.
+      template < class GT, class Vb = CGAL::Triangulation_ds_vertex_base_3<> >
+      class T_Particle_vertex_base : public Vb, public Particle_base
+      {
+      public:
+	template < class TDS2 >
+	struct Rebind_TDS {
+	  typedef typename Vb::template Rebind_TDS<TDS2>::Other  Vb2;
+	  typedef T_Particle_vertex_base<GT, Vb2>                Other;
+	};
+      };
+
+      //! \internal
+      //! \brief Instantiation of the base vertex specialized into a particle.
+      typedef T_Particle_vertex_base
+      <Triangulation_traits, Vertex_base>                       Particle_vertex_base;
+
+      //! \internal
+      //! \brief Base class for the representation of a cell in the \f$\alpha\f$-complex.
+      typedef TAlphaComplexCellBase
+      <Triangulation_traits,
+       CGAL::Triangulation_cell_base_3<Triangulation_traits>,
+       CGAL::Tag_false, CGAL::Tag_true>                         Cell_base;
+
+      //! \internal
+      //! \brief Data Structure for the triangulation of the \f$\alpha\f$-complex.
+      typedef CGAL::Triangulation_data_structure_3
+      <Particle_vertex_base, Cell_base>                         Triangulation_DS;
+
+      //! \internal
+      //! \brief Base regular triangulation of the \f$\alpha\f$-complex.
+      typedef CGAL::Regular_triangulation_3
+      <Triangulation_traits, Triangulation_DS>                  Regular_triangulation_3_base_base;
+
+      //! \internal
+      //! \brief Base serialized vertex of regular triangulation.
+      typedef GT::T_Regular_triangulation_3_serialized_vertex
+      <Regular_triangulation_3_base_base>                        Regular_triangulation_3_serialized_vertex_base;   
+
+      //! \internal
+      //! \brief Serialized vertex of regular triangulation.
+      typedef GT::T_Triangulation_3_serialized_vertex_with_base
+      <Regular_triangulation_3_base_base,
+       Particle_base, 
+       Regular_triangulation_3_serialized_vertex_base>         Regular_triangulation_3_serialized_vertex;
+
+      //! \internal
+      //! \brief Serialized regular triangulation.
+      typedef GT::T_Regular_triangulation_3_serialized
+      <Regular_triangulation_3_base_base, 
+       Regular_triangulation_3_serialized_vertex>              Regular_triangulation_3_serialized;
+
+      //! \internal
+      //! \brief Serialized regular triangulation with VMD output.
+      typedef GT::T_Regular_triangulation_3_with_VMD_output
+      <Regular_triangulation_3_serialized>                     Regular_triangulation_3_base;
+    
+    };//end struct T_Alpha_complex_of_molecular_model_traits
+        
+ 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
   /**
      \addPackageInternalComponent{Alpha_complex_of_molecular_model,
      

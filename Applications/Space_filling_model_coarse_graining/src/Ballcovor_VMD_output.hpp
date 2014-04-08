@@ -1,10 +1,5 @@
 #ifndef _BALLCOVOR_VMD_OUTPUT_HPP_
 #define _BALLCOVOR_VMD_OUTPUT_HPP_
-
-#include <boost/format.hpp>
-#include <boost/lexical_cast.hpp>
-#include <CGAL/utility.h>
-
 ///////////////////////////////////////////////////////////////////////
 //! \file Ballcovor_VMD_output.hpp
 //! 
@@ -14,6 +9,13 @@
 ///////////////////////////////////////////////////////////////////////
 
 #include <string>
+
+#include <boost/format.hpp>
+
+#include <boost/lexical_cast.hpp>
+
+#include <CGAL/utility.h>
+
 
 ///////////////////////////////////////////////////////////////////////
 //! \class Ballcovor_VMD_output

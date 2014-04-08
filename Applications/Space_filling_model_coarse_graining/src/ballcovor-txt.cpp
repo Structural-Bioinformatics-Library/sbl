@@ -1,14 +1,14 @@
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include "ABS-models/Spheres_3_file_loader.hpp"
+#include <SBL/Models/Spheres_3_file_loader.hpp>
 
 #include "Ballcovor_for_spheres_traits.hpp"
 #include "Ballcovor_manager.hpp"
 
-#include "ABS-core/CADS/Greedy_selection.hpp"
-#include "ABS-core/CADS/Greedy_selection_incremental.hpp"
+#include <SBL/CADS/Greedy_selection.hpp>
+#include <SBL/CADS/Greedy_selection_incremental.hpp>
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
-typedef T_Spheres_3_file_loader<K::Sphere_3, K::Point_3>    File_loader_base;
+typedef SBL::Models::T_Spheres_3_file_loader<K::Sphere_3, K::Point_3>    File_loader_base;
 
 struct File_loader : public File_loader_base
 {
@@ -45,7 +45,7 @@ public:
 };
 
 typedef T_Ballcovor_for_spheres_traits<K, File_loader, 
-				       CADS::T_Greedy_selection>      Ballcovor_traits;
+				       SBL::CADS::T_Greedy_selection>      Ballcovor_traits;
 
 typedef T_Ballcovor_manager<Ballcovor_traits>                 Ballcovor_manager;
 

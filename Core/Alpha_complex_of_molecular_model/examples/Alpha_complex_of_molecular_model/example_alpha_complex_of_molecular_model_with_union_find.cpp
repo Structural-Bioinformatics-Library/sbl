@@ -3,19 +3,25 @@
 //The particle is the default atom of ESBTL. The coordinates of the
 //atom are represented using double, as defined in the EPICK kernel of
 //CGAL.
-#include "ABS-models/Default_atom_traits.hpp"
+#include <SBL/Models/Default_atom_traits.hpp>
 
 //Instantiation of the alpha-complex for that type of particle. Note
 //that we need to instantiate the functor for constructing the
 //alpha-complex.
-#include "ABS-core/CSB/Alpha_complex_of_molecular_model_with_union_find.hpp"
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+
+#include <SBL/CADS/Union_find.hpp>
+
+struct Particle_traits_with_union_find : public Default_atom_with_epick_traits
+{
+  typedef SBL::CADS::T_Union_find_specializes<Default_atom_with_epick_traits::Particle_base> Union_find_for_particles;
+  typedef Union_find::Vertex                                                                 Particle_base;
+};
 
 typedef CSB::T_Alpha_complex_of_molecular_model_with_union_find
-<Default_atom_with_epick_traits>                                    Alpha_complex;
+<Particle_traits_with_union_find>                                    Alpha_complex;
 typedef Alpha_complex::
 Triangulation_of_molecular_model                                    Triangulation;
-typedef Alpha_complex::Union_find_for_particles                     Union_find_for_particles;
-typedef Alpha_complex::Union_find_for_contacts_order_4              Union_find_for_contacts_order_4;
 
 //Representation of a molecular system in ESBTL
 typedef Default_atom_with_epick_traits::Molecular_system            Molecular_system;
@@ -63,19 +69,6 @@ int main(int argc, char *argv[]){
 		    &*(*it).first->vertex((*it).third));
 
   std::cout << "number of connected components: " << uf.get_number_of_independent_sets() << std::endl;
-
-  Union_find_for_contacts_order_4 uf4;
-  for(Alpha_complex::All_cells_iterator it = A.cells_begin(); it != A.cells_end(); it++)
-    if(A.classify(it) == Alpha_complex::EXTERIOR)
-      uf4.make_set(&*it);
-
-  for(Alpha_complex::All_facets_iterator it = A.facets_begin(); it != A.facets_end(); it++)
-    if(A.classify(*it) == Alpha_complex::EXTERIOR)
-      uf4.union_sets(&*(*it).first, &*(*it).first->neighbor((*it).second));
-
-  std::cout << "number of cavities: " 
-	    << uf4.get_number_of_independent_sets() - 1 << std::endl;
-
 
   return 0;
 }

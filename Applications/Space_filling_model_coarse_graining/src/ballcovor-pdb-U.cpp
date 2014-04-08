@@ -1,17 +1,17 @@
-#include "ABS-models/Default_atom_traits.hpp"
-#include "ABS-models/PDB_file_loader.hpp"
+#include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/Models/PDB_file_loader.hpp>
 
 #include "Ballcovor_traits.hpp"
 #include "Ballcovor_manager.hpp"
 
-#include "ABS-core/CADS/Greedy_selection.hpp"
-#include "ABS-core/CADS/Greedy_selection_incremental.hpp"
+#include <SBL/CADS/Greedy_selection.hpp>
+#include <SBL/CADS/Greedy_selection_incremental.hpp>
 
 typedef Default_atom_with_epick_traits                 Particle_traits;
 typedef Particle_traits::Molecular_system              Molecular_system;
 typedef Particle_traits::Atom                          Particle_ESBTL;
 
-typedef T_PDB_file_loader<Molecular_system>            File_loader_base;
+typedef SBL::Models::T_PDB_file_loader<Molecular_system>            File_loader_base;
 
 struct File_loader : public File_loader_base
 {
@@ -69,7 +69,7 @@ public:
 };
 
 typedef T_Ballcovor_traits<Particle_traits, File_loader, 
-			   CADS::T_Greedy_selection>      Ballcovor_traits;
+			   SBL::CADS::T_Greedy_selection>      Ballcovor_traits;
 
 typedef T_Ballcovor_manager<Ballcovor_traits>                 Ballcovor_manager;
 

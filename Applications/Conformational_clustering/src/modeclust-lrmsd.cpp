@@ -3,21 +3,21 @@
 #include "Conformational_clustering_density_functions.hpp"
 
 #include<CGAL/Cartesian_d.h>
-#include<ABS-models/Points_d_file_loader.hpp>
-#include<ABS-core/CSB/Least_RMSD_cartesian.hpp>
+#include<SBL/Models/Points_d_file_loader.hpp>
+#include<SBL/CSB/Least_RMSD_cartesian.hpp>
 
 typedef CGAL::Cartesian_d<double>                            K;
 typedef K::FT                                                FT;
 typedef K::Point_d                                           Point_d;
 typedef Point_d                                              Sample;
 
-typedef T_Points_d_file_loader<Sample>                       File_loader;
+typedef SBL::Models::T_Points_d_file_loader<Sample>                       File_loader;
 
 struct Distance_function
 {
   typedef K::FT                                 FT;
   typedef Sample*                               Point;
-  typedef CSB::T_Least_RMSD_cartesian<Sample>   LRMSD;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<Sample>   LRMSD;
   FT operator()(Sample* p, Sample* q)const
   {
     return LRMSD()(*p, *q);

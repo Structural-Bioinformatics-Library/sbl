@@ -1,5 +1,5 @@
-#ifndef _ABS_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
-#define _ABS_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
+#ifndef _SBL_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
+#define _SBL_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
 
 /** \file Particle_with_system_label_traits.hpp
    \brief Model of ParticleTraits for defining particles with a system's label.
@@ -29,220 +29,230 @@
 //! \cond
 using namespace boost::serialization;
 //! \endcond 
-    
-/**
-   \addPackageInternalComponent{ParticleTraits,
 
-   \struct T_Particle_with_system_label_traits
-
-   \brief  Model of ParticleTraits for defining particles with a system\'s label.
-
-   \tparam ParticleTraitsBase Base model of \refPackage{ParticleTraits}.
-
-   \tparam PartnerLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for partners\' labels.
-
-   \tparam MediatorLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for mediators\' labels.
-
-   \tparam ExtraLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for extra labels.
-   }
-*/
-template <class ParticleTraitsBase,
-	  class PartnerLabelsTraits,
-	  class MediatorLabelsTraits, 
-	  class ExtraLabelsTraits>
-struct T_Particle_with_system_label_traits : public ParticleTraitsBase
+namespace SBL
 {
 
-public:
-
-  //! Alias for the template parameter.
-  typedef  PartnerLabelsTraits                        Partner_labels_traits;
-
-  //! Alias for the template parameter.
-  typedef  MediatorLabelsTraits                       Mediator_labels_traits;
-
-  //! Alias for the template parameter.
-  typedef  ExtraLabelsTraits                          Extra_labels_traits;
-      
-  //! Representation of a partner's label.
-  typedef typename PartnerLabelsTraits::Label         Partner_label;
-      
-  //! Classification of the primitive partners.
-  typedef typename PartnerLabelsTraits::
-  Primitive_label_classifier                          Primitive_partner_classifier;
-
-  //! Representation of a mediator's label.
-  typedef typename MediatorLabelsTraits::Label        Mediator_label;
-      
-  //! Classification of the primitive mediators.
-  typedef typename MediatorLabelsTraits::
-  Primitive_label_classifier                          Primitive_mediator_classifier;
-
-  //! Representation of an extra's label.
-  typedef typename ExtraLabelsTraits::Label           Extra_label;
-      
-  //! Classification of the primitive extras.
-  typedef typename ExtraLabelsTraits::
-  Primitive_label_classifier                          Primitive_extra_classifier;
-
-  //! Representation of a system's label, that can be either a partner, a mediator or an extra label.
-  union System_label
+  namespace Models
   {
-    Partner_label  partner;
-    Mediator_label mediator;
-    Extra_label    extra;
-  };
+    
+    /**
+       \addPackageInternalComponent{ParticleTraits,
 
-  //! Representation of a particle with attached Molecular system information.
-  struct Particle_base : public ParticleTraitsBase::Particle_base
-  {
+       \struct T_Particle_with_system_label_traits
 
-  private:
+       \brief  Model of ParticleTraits for defining particles with a system\'s label.
+
+       \tparam ParticleTraitsBase Base model of \refPackage{ParticleTraits}.
+
+       \tparam PartnerLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for partners\' labels.
+
+       \tparam MediatorLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for mediators\' labels.
+
+       \tparam ExtraLabelsTraits Model of \refPackage{MolecularSystemLabelsTraits} for extra labels.
+       }
+    */
+    template <class ParticleTraitsBase,
+	      class PartnerLabelsTraits,
+	      class MediatorLabelsTraits, 
+	      class ExtraLabelsTraits>
+    struct T_Particle_with_system_label_traits : public ParticleTraitsBase
+    {
+
+    public:
+
+      //! Alias for the template parameter.
+      typedef  PartnerLabelsTraits                        Partner_labels_traits;
+
+      //! Alias for the template parameter.
+      typedef  MediatorLabelsTraits                       Mediator_labels_traits;
+
+      //! Alias for the template parameter.
+      typedef  ExtraLabelsTraits                          Extra_labels_traits;
       
-    System_label    m_label;
+      //! Representation of a partner's label.
+      typedef typename PartnerLabelsTraits::Label         Partner_label;
       
-    bool            m_is_partner;
+      //! Classification of the primitive partners.
+      typedef typename PartnerLabelsTraits::
+      Primitive_label_classifier                          Primitive_partner_classifier;
+
+      //! Representation of a mediator's label.
+      typedef typename MediatorLabelsTraits::Label        Mediator_label;
+      
+      //! Classification of the primitive mediators.
+      typedef typename MediatorLabelsTraits::
+      Primitive_label_classifier                          Primitive_mediator_classifier;
+
+      //! Representation of an extra's label.
+      typedef typename ExtraLabelsTraits::Label           Extra_label;
+      
+      //! Classification of the primitive extras.
+      typedef typename ExtraLabelsTraits::
+      Primitive_label_classifier                          Primitive_extra_classifier;
+
+      //! Representation of a system's label, that can be either a partner, a mediator or an extra label.
+      union System_label
+      {
+	Partner_label  partner;
+	Mediator_label mediator;
+	Extra_label    extra;
+      };
+
+      //! Representation of a particle with attached Molecular system information.
+      struct Particle_base : public ParticleTraitsBase::Particle_base
+      {
+
+      private:
+      
+	System_label    m_label;
+      
+	bool            m_is_partner;
             
-    bool            m_is_mediator;
+	bool            m_is_mediator;
 
-  public:
+      public:
 
-    inline bool is_partner(void)const
-    {
-      return this->m_is_partner;
-    }
-
-    inline bool is_mediator(void)const
-    {
-      return this->m_is_mediator;
-    }
-
-    inline bool is_extra(void)const 
-    {
-      return !this->is_partner() && !this->is_mediator();
-    }
-
-    inline Partner_label get_partner_label(void)const
-    {
-      assert(this->is_partner());
-      return this->m_label.partner;
-    }
-
-    inline Mediator_label get_mediator_label(void)const
-    {
-      assert(this->is_mediator());
-      return this->m_label.mediator;
-    }
-
-    inline Extra_label get_extra_label(void)const
-    {
-      assert(this->is_extra());
-      return this->m_label.extra;
-    }
-
-  public:
-
-    void set_system_label(Partner_label label)
-    {
-      this->m_is_partner = true;
-      this->m_is_mediator = false;
-      this->m_label.partner = label;
-    }
-
-    void set_system_label(Mediator_label label)
-    {
-      this->m_is_partner = false;
-      this->m_is_mediator = true;
-      this->m_label.mediator = label;
-    }
-
-    void set_system_label(Extra_label label)
-    {
-      this->m_is_partner = false;
-      this->m_is_mediator = false;
-      this->m_label.extra = label;
-    }
-
-    void build(void)
-    {
-      ParticleTraitsBase::Particle_base::build();
-    }
-
-    template<class ParticleDataStructure>
-    void build(const ParticleDataStructure& pb)
-    {
-      ParticleTraitsBase::Particle_base::build(pb);
-
-      std::pair<bool, Partner_label> p_pair = Primitive_partner_classifier()(*this);
-      if(p_pair.first)
-	this->set_system_label(p_pair.second);
-      else
+	inline bool is_partner(void)const
 	{
-	  std::pair<bool, Mediator_label> m_pair = Primitive_mediator_classifier()(*this);
-	  if(m_pair.first)
-	    this->set_system_label(m_pair.second);
+	  return this->m_is_partner;
+	}
+
+	inline bool is_mediator(void)const
+	{
+	  return this->m_is_mediator;
+	}
+
+	inline bool is_extra(void)const 
+	{
+	  return !this->is_partner() && !this->is_mediator();
+	}
+
+	inline Partner_label get_partner_label(void)const
+	{
+	  assert(this->is_partner());
+	  return this->m_label.partner;
+	}
+
+	inline Mediator_label get_mediator_label(void)const
+	{
+	  assert(this->is_mediator());
+	  return this->m_label.mediator;
+	}
+
+	inline Extra_label get_extra_label(void)const
+	{
+	  assert(this->is_extra());
+	  return this->m_label.extra;
+	}
+
+      public:
+
+	void set_system_label(Partner_label label)
+	{
+	  this->m_is_partner = true;
+	  this->m_is_mediator = false;
+	  this->m_label.partner = label;
+	}
+
+	void set_system_label(Mediator_label label)
+	{
+	  this->m_is_partner = false;
+	  this->m_is_mediator = true;
+	  this->m_label.mediator = label;
+	}
+
+	void set_system_label(Extra_label label)
+	{
+	  this->m_is_partner = false;
+	  this->m_is_mediator = false;
+	  this->m_label.extra = label;
+	}
+
+	void build(void)
+	{
+	  ParticleTraitsBase::Particle_base::build();
+	}
+
+	template<class ParticleDataStructure>
+	void build(const ParticleDataStructure& pb)
+	{
+	  ParticleTraitsBase::Particle_base::build(pb);
+
+	  std::pair<bool, Partner_label> p_pair = Primitive_partner_classifier()(*this);
+	  if(p_pair.first)
+	    this->set_system_label(p_pair.second);
 	  else
 	    {
-	      std::pair<bool, Extra_label> e_pair = Primitive_extra_classifier()(*this);
-	      assert(e_pair.first);
-	      this->set_system_label(e_pair.second);
+	      std::pair<bool, Mediator_label> m_pair = Primitive_mediator_classifier()(*this);
+	      if(m_pair.first)
+		this->set_system_label(m_pair.second);
+	      else
+		{
+		  std::pair<bool, Extra_label> e_pair = Primitive_extra_classifier()(*this);
+		  assert(e_pair.first);
+		  this->set_system_label(e_pair.second);
+		}
 	    }
-	}
       
-    }
+	}
 
-  public:
+      public:
       
-    friend class access;
+	friend class access;
 
-    template<class Archive>
-    void serialize(Archive& ar, const unsigned version)
-    {
-      ParticleTraitsBase::Particle_base::serialize(ar, version);
-      bool is_partner;
-      bool is_mediator;
-      int label_num;
-      std::string label_str;
-      if(this->is_partner())
+	template<class Archive>
+	void serialize(Archive& ar, const unsigned version)
 	{
-	  is_partner = true;
-	  is_mediator = false;
-	  label_num = (int)this->get_partner_label();
-	  label_str =
-	    PartnerLabelsTraits::to_string(this->get_partner_label());
+	  ParticleTraitsBase::Particle_base::serialize(ar, version);
+	  bool is_partner;
+	  bool is_mediator;
+	  int label_num;
+	  std::string label_str;
+	  if(this->is_partner())
+	    {
+	      is_partner = true;
+	      is_mediator = false;
+	      label_num = (int)this->get_partner_label();
+	      label_str =
+		PartnerLabelsTraits::to_string(this->get_partner_label());
+	    }
+	  else if(this->is_mediator())
+	    {
+	      is_partner = false;
+	      is_mediator = true;
+	      label_num = (int)this->get_mediator_label();
+	      label_str = 
+		MediatorLabelsTraits::to_string(this->get_mediator_label());
+	    }
+	  else
+	    {
+	      is_partner = false;
+	      is_mediator = false;
+	      label_num = (int)this->get_extra_label();
+	      label_str = 
+		ExtraLabelsTraits::to_string(this->get_extra_label());
+	    }
+	  ar & boost::serialization::make_nvp("is_partner", is_partner);
+	  this->m_is_partner = is_partner;
+	  ar & boost::serialization::make_nvp("is_mediator", is_mediator);
+	  this->m_is_mediator = is_mediator;
+	  ar & boost::serialization::make_nvp("label_str", label_str);
+	  ar & boost::serialization::make_nvp("label_num", label_num);
+	  if(this->m_is_partner)
+	    this->set_system_label((Partner_label)label_num);
+	  else if(this->m_is_mediator)
+	    this->set_system_label((Mediator_label)label_num);
+	  else
+	    this->set_system_label((Extra_label)label_num);
 	}
-      else if(this->is_mediator())
-	{
-	  is_partner = false;
-	  is_mediator = true;
-	  label_num = (int)this->get_mediator_label();
-	  label_str = 
-	    MediatorLabelsTraits::to_string(this->get_mediator_label());
-	}
-      else
-	{
-	  is_partner = false;
-	  is_mediator = false;
-	  label_num = (int)this->get_extra_label();
-	  label_str = 
-	    ExtraLabelsTraits::to_string(this->get_extra_label());
-	}
-      ar & boost::serialization::make_nvp("is_partner", is_partner);
-      this->m_is_partner = is_partner;
-      ar & boost::serialization::make_nvp("is_mediator", is_mediator);
-      this->m_is_mediator = is_mediator;
-      ar & boost::serialization::make_nvp("label_str", label_str);
-      ar & boost::serialization::make_nvp("label_num", label_num);
-      if(this->m_is_partner)
-	this->set_system_label((Partner_label)label_num);
-      else if(this->m_is_mediator)
-	this->set_system_label((Mediator_label)label_num);
-      else
-	this->set_system_label((Extra_label)label_num);
-    }
 
-  };//end struct Particle_base
+      };//end struct Particle_base
 
-};//end struct T_Particle_with_system_label_traits
+    };//end struct T_Particle_with_system_label_traits
+
+  }//end namespace Models
+
+}//end namespace SBL
 
 #endif

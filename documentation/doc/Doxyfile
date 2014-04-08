@@ -1823,7 +1823,7 @@ ALIASES                += endPackageUserManual{1}=""
 ########################################
 
 ALIASES                += refReferenceManual{1}="\ref \1-ref-manual-anchor \"Reference Manual\" "
-ALIASES                += defReferenceManual{1}="\addtogroup abs-ref-manuals \n @{ \n \defgroup \1-ref-manual \1 \n @{ \n \anchor \1-ref-manual-anchor \n @} \n @}"
+ALIASES                += defReferenceManual{1}="\addtogroup sbl-ref-manuals \n @{ \n \defgroup \1-ref-manual \1 \n @{ \n \anchor \1-ref-manual-anchor \n @} \n @}"
 
 ########################################
 # ALIASES FOR A PACKAGE DEFINITION
@@ -1843,17 +1843,17 @@ ALIASES                += defPackage{3}="\defgroup \1-package \1 \n @{ \brief \2
 
 
 
-ALIASES                += newCADSPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-core-cads\n @{\n \defPackage{\1, \2} \n @}"
-ALIASES                += newGTPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-core-gt\n @{\n \defPackage{\1, \2} \n @}"
-ALIASES                += newCSBPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-core-csb\n @{\n \defPackage{\1, \2} \n @}"
-ALIASES                += newSTATSPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-core-stats\n @{\n \defPackage{\1, \2} \n @}"
-ALIASES                += newIOPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-core-io\n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += newCADSPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-cads\n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += newGTPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-gt\n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += newCSBPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-csb\n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += newSTATSPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-stats\n @{\n \defPackage{\1, \2} \n @}"
+ALIASES                += newIOPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-core-io\n @{\n \defPackage{\1, \2} \n @}"
 
-ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup abs-models\n @{ \n \defPackage{\1, \2} \n @}"
+ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-models\n @{ \n \defPackage{\1, \2} \n @}"
 
-ALIASES                += newSFMPackage{3}="\defReferenceManual{\1} \n \addtogroup abs-applications-sfm \n @{ \n \defPackage{\1, \3, \2} \n @}"
-ALIASES                += newConformationalPackage{3}="\defReferenceManual{\1} \n \addtogroup abs-applications-conf \n @{ \n \defPackage{\1, \3, \2} \n @}"
-ALIASES                += newDataPackage{3}="\defReferenceManual{\1} \n \addtogroup abs-applications-data \n @{ \n \defPackage{\1, \3, \2} \n @}"
+ALIASES                += newSFMPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-sfm \n @{ \n \defPackage{\1, \3, \2} \n @}"
+ALIASES                += newConformationalPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \defPackage{\1, \3, \2} \n @}"
+ALIASES                += newDataPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-data \n @{ \n \defPackage{\1, \3, \2} \n @}"
 
 ########################################
 # ALIASES FOR A DOCUMENTATION PAGE

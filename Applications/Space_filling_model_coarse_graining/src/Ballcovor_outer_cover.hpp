@@ -41,8 +41,8 @@
 #include <CGAL/Delaunay_triangulation_3.h>
 #endif   
 
-#ifndef _GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include "ABS-core/GT/Union_of_balls_volume_3.hpp"
+#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
+#include <SBL/GT/Union_of_balls_volume_3.hpp>
 #endif   
 
 //List of classes
@@ -171,7 +171,7 @@ template <class AlphaComplex3>    class T_Ballcovor_outer_cover;
 
     typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<CGAL::Interval_nt<false> > , AK> SK;
 
-    typedef GT::T_Union_of_balls_volume_3<AlphaComplex3, SK>     Volume_of_restricted_balls;
+    typedef SBL::GT::T_Union_of_balls_volume_3<AlphaComplex3, SK>     Volume_of_restricted_balls;
 
     //! @}
     //! \name Constructors

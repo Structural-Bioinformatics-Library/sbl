@@ -1,8 +1,8 @@
 #ifndef _CONFORMATIONAL_CLUSTERING_MANAGER_HPP_
 #define _CONFORMATIONAL_CLUSTERING_MANAGER_HPP_
 
-#ifndef _ABS_MODELS_DEFAULT_APPLICATION_HPP_
-#include "ABS-models/Default_application.hpp"
+#ifndef _SBL_MODELS_DEFAULT_APPLICATION_HPP_
+#include <SBL/Models/Default_application.hpp>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
@@ -56,7 +56,7 @@ public:
 
   //Objects
 
-  Default_application                                  m_dapp;
+  SBL::Models::Default_application                     m_dapp;
 
   std::string                                          m_specific_help;
 

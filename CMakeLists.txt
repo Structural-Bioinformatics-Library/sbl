@@ -14,8 +14,8 @@ endif()
 #                            Installing Documentation                #
 #--------------------------------------------------------------------#
 
-if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/doc) 
-  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Documentation/doc DESTINATION .)
+if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/documentation/doc) 
+  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/documentation/doc DESTINATION .)
 endif()
 
 #--------------------------------------------------------------------#
@@ -51,10 +51,10 @@ endforeach()
 #--------------------------------------------------------------------#
 
 # list packages in Models
-file(GLOB ABS_MODELS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Models" "${CMAKE_CURRENT_SOURCE_DIR}/Models/*")
+file(GLOB SBL_MODELS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Models" "${CMAKE_CURRENT_SOURCE_DIR}/Models/*")
 
 # install Models
-foreach(dir ${ABS_MODELS_CONFIGURED_PACKAGES})
+foreach(dir ${SBL_MODELS_CONFIGURED_PACKAGES})
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION .)
   endif()
@@ -71,10 +71,10 @@ endforeach()
 #--------------------------------------------------------------------#
 
 # list packages in Applications
-file(GLOB ABS_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
+file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/Applications" "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
 
 # install Applications
-foreach(dir ${ABS_APPLICATIONS_CONFIGURED_PACKAGES})
+foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src) 
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src DESTINATION applications/${dir})
   endif()
@@ -115,7 +115,7 @@ install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
 #                            Installing CMakeLists                   #
 #--------------------------------------------------------------------#
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/ABSSSConfig.cmake DESTINATION .)
+install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/SBLConfig.cmake DESTINATION .)
 
 install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION .)
 

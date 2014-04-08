@@ -8,26 +8,26 @@
 
  */
 
-#ifndef _CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
-#include "ABS-core/CSB/Alpha_complex_of_molecular_model.hpp"
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
 //Medial Axis
 
-#ifndef _GT_UNION_OF_BALLS_MEDIAL_AXIS_3_DATA_STRUCTURE_HPP_
-#include "ABS-core/GT/Union_of_balls_medial_axis_3_data_structure.hpp"
+#ifndef _SBL_GT_UNION_OF_BALLS_MEDIAL_AXIS_3_DATA_STRUCTURE_HPP_
+#include <SBL/GT/Union_of_balls_medial_axis_3_data_structure.hpp>
 #endif
 
-#ifndef _GT_UNION_OF_BALLS_MEDIAL_AXIS_3_BUILDER_HPP_
-#include "ABS-core/GT/Union_of_balls_medial_axis_3_builder.hpp"
+#ifndef _SBL_GT_UNION_OF_BALLS_MEDIAL_AXIS_3_BUILDER_HPP_
+#include <SBL/GT/Union_of_balls_medial_axis_3_builder.hpp>
 #endif
 
 //Outer cover
 
 //Mandatory to put this header here for compiling using both CGAL
 //mesher and boost dijkstra shortest path
-#ifndef _GT_UNION_OF_BALLS_EPSILON_SAMPLER_3_HPP_
-#include "ABS-core/GT/Union_of_balls_epsilon_sampler_3.hpp"
+#ifndef _SBL_GT_UNION_OF_BALLS_EPSILON_SAMPLER_3_HPP_
+#include <SBL/GT/Union_of_balls_epsilon_sampler_3.hpp>
 #endif
 
 #ifndef _BALLCOVOR_OUTER_COVER_HPP_
@@ -46,8 +46,8 @@
 #include <CGAL/Spherical_kernel_3.h>
 #endif
 
-#ifndef _GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include "ABS-core/GT/Union_of_balls_volume_3.hpp"
+#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
+#include <SBL/GT/Union_of_balls_volume_3.hpp>
 #endif
 
 //Interpolated cover
@@ -58,8 +58,8 @@
 
 //Statistics
 
-#ifndef _GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include "ABS-core/GT/Weighted_alpha_complex_extension_3.hpp"
+#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
+#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
@@ -89,8 +89,8 @@
 #include <fstream>
 #endif
 
-#ifndef _GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
-#include "ABS-core/GT/IO/Weighted_alpha_complex_3_serialized.hpp"
+#ifndef _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
+#include <SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp>
 #endif
 
 //List of classes
@@ -133,7 +133,7 @@ public:
 
 public:
 
-  typedef CSB::T_Alpha_complex_of_molecular_model
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model
   <Particle_traits>                                                 Alpha_complex;
 
   typedef typename Alpha_complex::Triangulation_of_molecular_model  Triangulation;
@@ -151,10 +151,10 @@ public:
 
 public:
 
-  typedef GT::T_Union_of_balls_boundary_3_data_structure
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
   <Alpha_complex>                                                   Boundary;
 
-  typedef GT::T_Union_of_balls_boundary_3_builder<Boundary>         Boundary_builder;
+  typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>         Boundary_builder;
 
   //Medial axis definitions
 
@@ -163,10 +163,10 @@ public:
   //The second parameter refers to the base number type for the
   //Delaunay Triangulation: here, we take the same as for the
   //alpha-complex
-  typedef GT::T_Union_of_balls_medial_axis_3_data_structure
+  typedef SBL::GT::T_Union_of_balls_medial_axis_3_data_structure
   <Alpha_complex, typename Input_kernel::FT>                          Medial_axis;
 
-  typedef GT::T_Union_of_balls_medial_axis_3_builder<Medial_axis>     Medial_axis_builder;
+  typedef SBL::GT::T_Union_of_balls_medial_axis_3_builder<Medial_axis>     Medial_axis_builder;
 
   typedef typename Medial_axis::
   Delaunay_triangulation_3::Geom_traits::Kernel                       Medial_axis_kernel;
@@ -182,7 +182,7 @@ public:
   <CGAL::Simple_cartesian<CGAL::Interval_nt<false> >, 
    Algebraic_kernel_for_volume>                                 Spherical_kernel_for_volume;
 
-  typedef GT::T_Union_of_balls_volume_3
+  typedef SBL::GT::T_Union_of_balls_volume_3
   <Alpha_complex, Spherical_kernel_for_volume>                  Union_of_balls_volume_3;
 
   //Inner cover
@@ -422,7 +422,7 @@ public:
 
 public:
 
-  typedef GT::T_Union_of_balls_epsilon_mesh_3<Boundary>              Sampler;
+  typedef SBL::GT::T_Union_of_balls_epsilon_mesh_3<Boundary>         Sampler;
 
   typedef T_Ballcovor_outer_cover<Alpha_complex>                     Outer_cover;
 
@@ -436,7 +436,7 @@ public:
 
 public:
 
-  typedef GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>   Alpha_complex_extension;
+  typedef SBL::GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>   Alpha_complex_extension;
 
   typedef typename Alpha_complex_extension::
   template T_Get_Betti_numbers<>                                    Get_Betti_numbers;
@@ -445,9 +445,9 @@ public:
 
 public:
 
-  typedef GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex_base;
+  typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex_base;
 
-  typedef GT::T_Triangulation_3_serialized_vertex_with_base
+  typedef SBL::GT::T_Triangulation_3_serialized_vertex_with_base
   <Alpha_complex,
    typename ParticleTraits::Particle_base,
    Serialized_vertex_base>                                                Serialized_vertex;

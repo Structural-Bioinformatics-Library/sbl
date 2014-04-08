@@ -11,7 +11,7 @@
 
 The \SBL consists of three main \b parts:
 
-<ul> <li> \ref sbl-core : contains C++ generic classes, organized into
+<ul> <li> \SBLC : contains C++ generic classes, organized into
 four \b sections (as we shall see later each section corresponds to
 one C++ namespace):
 
@@ -25,10 +25,10 @@ one C++ namespace):
   <li> \ref sbl-core-stats : Statistical tools
 </ul>
    
-<li> \ref sbl-models : contains C++ classes defining structural
+<li> \SBLM : contains C++ classes defining structural
 biology models and utility classes used in the applications.
 
-<li> \ref sbl-applications : contains the applications of \SBL,
+<li> \SBLA : contains the applications of \SBL,
 namely the source files and plugins (VMD, Pymol).
 
 </ul>
@@ -121,18 +121,18 @@ dependencies of components of this package) and is <em> self-contained
 
 The following comments are in order about the packages found in the various sections of the libraries:
 
-\li Packages from \ref sbl-core (e.g \refPackage{Union_find}): such
+\li Packages from \SBLC (e.g \refPackage{Union_find}): such
 packages are generic C++ classes. That is, they provide algorithms and
 methods which can be used in a number of settings, by providing the
 appropriate template parameters.
 
-\li Packages from \ref sbl-models (e.g \refPackage{ParticleTraits}):
+\li Packages from \SBLM (e.g \refPackage{ParticleTraits}):
 such packages group C++ models following the same C++ concept (see
 section \ref subsec-definitions-concepts). These classes are either
-used for instantiating the algorithms defined in \ref sbl-core, or as
-utility for the applications defined in \ref sbl-applications.
+used for instantiating the algorithms defined in \SBLC, or as
+utility for the applications defined in \SBLA.
 
-\li Packages from \ref sbl-applications (e.g
+\li Packages from \SBLA (e.g
 \refPackage{Space_filling_model_interface}): such packages are
 applications solving a given problem in structural biological.
 
@@ -148,7 +148,7 @@ on which one runs cmake and make.
 \li The <b>installed architecture</b> refers to the structure obtained
 upon running make install on the released architecture.
 
-\image html "sbl-soft-suite-architectures.jpg"
+\image html "sbl-architectures.jpg"
 
 In the following, we describe the structure of each architecture.
 
@@ -191,13 +191,13 @@ We now detail the composition of the directories:
 
 This directory consists of three directories:
 
-\li \SBLC: it contains one directory per section, containing the C++
+\li \SBLC : it contains one directory per section, containing the C++
 headers of all packages defined in that section.
 
-\li \SBLM: it contains the C++ headers of all the concepts defined
+\li \SBLM : it contains the C++ headers of all the concepts defined
 in this part.
 
-\li ESBTL: it contains the C++ headers of all the components of the ESBTL
+\li ESBTL : it contains the C++ headers of all the components of the ESBTL
 library.
 
 \subsubsection subsubsec-library-applications Directory applications
@@ -322,22 +322,22 @@ section is an intermediate architecture of the \SBL library provided
 for the users, not for the developers.
 
 
-\image html "sbl-soft-suite-internal-architectures.jpg"
+\image html "sbl-internal-architectures.jpg"
 
 \subsection sec-internal-architecture-dir Directories
 
 In this section, we present the internal architecture used by the 
 developers, which consists of seven directories:
 
-\li \SBLC: contains the generic packages. Note that classes of
+\li \SBLC : contains the generic packages. Note that classes of
   packages in \SBLC are all embedded in a namespace corresponding to
   CADS, CSB, GT or STATS
 
-\li \SBLM: contains the data structures and traits classes
+\li \SBLM : contains the data structures and traits classes
   defining biological models. These models are grouped by packages,
   each such package corresponding to a concept in the C++ sense.
 
-\li \SBLA: contains the end-user applications, each of
+\li \SBLA : contains the end-user applications, each of
 them targetting a specific problem in structural biology. For each
 application, are provided the C++ files and the plugins for reference
 modeling systems (in particular: VMD, pymol).
@@ -440,7 +440,7 @@ corresponding package.
 \li \ref subsec-package-web (part: \SBLA): it contains the .html files for the web
 page presenting the application.
 
-\image html "sbl-suite-software-overview-v2.jpg" 
+\image html "sbl-overview-v2.jpg" 
 
 We now detail the structure of the  aforementioned directories.
 
@@ -498,10 +498,10 @@ section.
 The architecture of the include directory depends on the part the  package
 belong to:
 
-\li \SBLC: the name of the part is followed by the name of the
+\li \SBLC : the name of the part is followed by the name of the
 corresponding namespace.
 
-\li \SBLM: the name of the part is not followed by the name of the
+\li \SBLM : the name of the part is not followed by the name of the
 corresponding namespace.
 
 As an illustration, the following has been generated by the tree
