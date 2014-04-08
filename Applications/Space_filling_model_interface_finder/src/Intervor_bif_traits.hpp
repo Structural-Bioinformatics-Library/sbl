@@ -1,33 +1,33 @@
-#ifndef _INTERVOR_TRAITS_HPP_
-#define _INTERVOR_TRAITS_HPP_
+#ifndef _INTERVOR_BIF_TRAITS_HPP_
+#define _INTERVOR_BIF_TRAITS_HPP_
 
 /**
-\file Intervor_traits.hpp
+\file Intervor_bif_traits.hpp
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Intervor.
+\brief Instantiations of the types in Core with types in Models for Intervor.
 
  */
 
 //Biological models
 
-#ifndef _ABS_MODELS_EXTRA_LABEL_TRAITS_HPP_
-#include "ABS-models/Extra_label_traits.hpp"
+#ifndef _SBL_MODELS_EXTRA_LABEL_TRAITS_HPP_
+#include <SBL/Models/Extra_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_AB_LABEL_TRAITS_HPP_
-#include "ABS-models/AB_label_traits.hpp"
+#ifndef _SBL_MODELS_AB_LABEL_TRAITS_HPP_
+#include <SBL/Models/AB_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_WATER_LABEL_TRAITS_HPP_
-#include "ABS-models/Water_label_traits.hpp"
+#ifndef _SBL_MODELS_WATER_LABEL_TRAITS_HPP_
+#include <SBL/Models/Water_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
-#include "ABS-models/Particle_with_system_label_traits.hpp"
+#ifndef _SBL_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
+#include <SBL/Models/Particle_with_system_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_PDB_FILE_LOADER_HPP_
-#include "ABS-models/PDB_file_loader.hpp"
+#ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
+#include <SBL/Models/PDB_file_loader.hpp>
 #endif
 
 //Finder
@@ -38,8 +38,8 @@
 
 //Statistics
 
-#ifndef _CSB_BURIED_SURFACE_AREA_HPP_
-#include "ABS-core/CSB/Buried_surface_area.hpp"
+#ifndef _SBL_CSB_BURIED_SURFACE_AREA_HPP_
+#include <SBL/CSB/Buried_surface_area.hpp>
 #endif
 
 //Output
@@ -74,9 +74,9 @@
 template <class ParticleTraitsBase, class ESBTLParticlesBuilder, class GetIdentifier>      struct T_Intervor_bif_traits;
 
 /**
-\struct T_Intervor_traits
+\struct T_Intervor_bif_traits
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Intervor.
+\brief Instantiations of the types in Core with types in Models for Intervor-bif.
 
 */
 template <class ParticleTraitsBase, class ESBTLParticlesBuilder, class GetIdentifier>
@@ -99,7 +99,7 @@ public:
 
   typedef typename ParticleTraitsBase::Molecular_system              Molecular_system;
 
-  typedef T_PDB_file_loader
+  typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                    PDB_file_loader;
 
   //Finder
@@ -109,7 +109,7 @@ public:
   typedef GetIdentifier                                              Get_identifier;
 
   typedef T_Binary_interfaces_finder
-  <ParticleTraitsBase, Water_label_traits, GetIdentifier>            Binary_interfaces_finder; 
+  <ParticleTraitsBase, SBL::Models::Water_label_traits, GetIdentifier>            Binary_interfaces_finder; 
 
   typedef typename Binary_interfaces_finder::Interfaces_graph        Interfaces_graph;
 
@@ -137,7 +137,7 @@ public:
 
 public:
 
-  typedef CSB::T_Buried_surface_area_without_label<ParticleTraitsBase> Buried_surface_area;
+  typedef SBL::CSB::T_Buried_surface_area_without_label<ParticleTraitsBase> Buried_surface_area;
 
   struct Is_in_partner
   {

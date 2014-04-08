@@ -4,61 +4,61 @@
 /**
 \file Vorpatch_traits.hpp
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Vorpatch.
+\brief Instantiations of the types in Core with types in Models for Vorpatch.
 
  */
 
 //Systems' Labels
 
-#ifndef _ABS_MODELS_AB_LABEL_TRAITS_HPP_
-#include "ABS-models/AB_label_traits.hpp"
+#ifndef _SBL_MODELS_AB_LABEL_TRAITS_HPP_
+#include <SBL/Models/AB_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_WATER_LABEL_TRAITS_HPP_
-#include "ABS-models/Water_label_traits.hpp"
+#ifndef _SBL_MODELS_WATER_LABEL_TRAITS_HPP_
+#include <SBL/Models/Water_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_EXTRA_LABEL_TRAITS_HPP_
-#include "ABS-models/Extra_label_traits.hpp"
+#ifndef _SBL_MODELS_EXTRA_LABEL_TRAITS_HPP_
+#include <SBL/Models/Extra_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
-#include "ABS-models/Particle_with_system_label_traits.hpp"
+#ifndef _SBL_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
+#include <SBL/Models/Particle_with_system_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_PDB_FILE_LOADER_HPP_
-#include "ABS-models/PDB_file_loader.hpp"
+#ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
+#include <SBL/Models/PDB_file_loader.hpp>
 #endif
 
 //Geometric model
 #define USE_FIXED_ALPHA
 
-#ifndef _CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
-#include "ABS-core/CSB/Alpha_complex_of_molecular_model.hpp"
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
 //Classifier
  
-#ifndef _CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#include "ABS-core/CSB/Molecular_model_classifier_for_alpha_complex.hpp"
+#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
 #endif
 
-#ifndef _CSB_MOLECULAR_STRUCTURE_CLASSIFIER_HPP_
-#include "ABS-core/CSB/Molecular_structure_classifier.hpp"
+#ifndef _SBL_CSB_MOLECULAR_STRUCTURE_CLASSIFIER_HPP_
+#include <SBL/CSB/Molecular_structure_classifier.hpp>
 #endif
  
-#ifndef _CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
-#include "ABS-core/CSB/Molecular_interface_builder.hpp"
+#ifndef _SBL_CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
+#include <SBL/CSB/Molecular_interface_builder.hpp>
 #endif
 
 //Boundary of Union Of Balls
 
-#ifndef _GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
-#include "ABS-core/GT/Union_of_balls_boundary_3_data_structure.hpp"
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
+#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #endif
 
-#ifndef _GT_UNION_OF_BALLS_BOUNDARY_3_BUILDER_HPP_
-#include "ABS-core/GT/Union_of_balls_boundary_3_builder.hpp"
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_BUILDER_HPP_
+#include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 #endif
 
 #ifndef _CGAL_ALGEBRAIC_KERNEL_FOR_SPHERES_2_3_H_
@@ -73,15 +73,15 @@
 
 //Shelling Diagram
 
-#ifndef _CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
-#include "ABS-core/CADS/Cell_complex_shelling_diagram.hpp"
+#ifndef _SBL_CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
+#include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
 #endif
 
 
 //Statistics
 
-#ifndef _GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include "ABS-core/GT/Weighted_alpha_complex_extension_3.hpp"
+#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
+#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
@@ -126,7 +126,7 @@ template <class ParticleTraitsBase,
 /**
 \struct T_Vorpatch_traits
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Vorpatch.
+\brief Instantiations of the types in Core with types in Models for Vorpatch.
 
 */
 template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
@@ -145,16 +145,16 @@ public:
 
   typedef ParticleTraitsBase                                         Particle_traits_base;
 
-  typedef T_Particle_with_system_label_traits
+  typedef SBL::Models::T_Particle_with_system_label_traits
   <Particle_traits_base, 
-   AB_label_traits, Water_label_traits, Extra_label_traits>          Particle_traits;
+   SBL::Models::AB_label_traits, SBL::Models::Water_label_traits, SBL::Models::Extra_label_traits>          Particle_traits;
 
   //ESBTL Definitions
 
 public:
   typedef typename Particle_traits_base::Molecular_system            Molecular_system;
 
-  typedef T_PDB_file_loader<Molecular_system>                        PDB_file_loader;
+  typedef SBL::Models::T_PDB_file_loader<Molecular_system>                        PDB_file_loader;
 
   typedef typename Particle_traits_base::Geometric_kernel            Input_kernel;
 
@@ -162,7 +162,7 @@ public:
 
 public:
 
-  typedef CSB::T_Alpha_complex_of_molecular_model
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model
   <Particle_traits>                                                 Alpha_complex;
 
   typedef typename Alpha_complex::Triangulation_of_molecular_model  Triangulation;
@@ -171,10 +171,10 @@ public:
 
 public:
 
-  typedef CSB::T_Molecular_model_classifier_for_alpha_complex
+  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
   <Alpha_complex>                                                   Model_classifier;
 
-  typedef CSB::T_Molecular_structure_classifier
+  typedef SBL::CSB::T_Molecular_structure_classifier
   <Particle_traits, Model_classifier>                               Structure_classifier;
 
   struct Is_lower_particle 
@@ -190,11 +190,11 @@ public:
 public:
 
   template <class Refs>
-  struct T_My_boundary_face : public GT::T_Union_of_balls_boundary_3_face<Refs, Alpha_complex>
+  struct T_My_boundary_face : public SBL::GT::T_Union_of_balls_boundary_3_face<Refs, Alpha_complex>
   {
   public:
     typedef T_My_boundary_face<Refs>                                  Self;
-    typedef GT::T_Union_of_balls_boundary_3_face<Refs, Alpha_complex> Base;
+    typedef SBL::GT::T_Union_of_balls_boundary_3_face<Refs, Alpha_complex> Base;
   private:
     bool m_is_at_interface;
     bool m_is_at_patch_boundary;
@@ -211,34 +211,34 @@ public:
   {
 
     template <class Refs, class Traits>
-    struct Vertex_wrapper {typedef GT::T_Union_of_balls_boundary_3_vertex<Refs, Alpha_complex>       Vertex;};
+    struct Vertex_wrapper {typedef SBL::GT::T_Union_of_balls_boundary_3_vertex<Refs, Alpha_complex>       Vertex;};
 
     template <class Refs, class Traits>
     struct Halfedge_wrapper 
-    {typedef typename CADS::T_Union_find_specializes
-    <GT::T_Union_of_balls_boundary_3_half_edge<Refs, Alpha_complex> >::Vertex                        Halfedge;};
+    {typedef typename SBL::CADS::T_Union_find_specializes
+    <SBL::GT::T_Union_of_balls_boundary_3_half_edge<Refs, Alpha_complex> >::Vertex                        Halfedge;};
 
     template <class Refs, class Traits>
     struct Face_wrapper 
-    {typedef typename CADS::T_Union_find_specializes<T_My_boundary_face<Refs> >::Vertex              Face;};
+    {typedef typename SBL::CADS::T_Union_find_specializes<T_My_boundary_face<Refs> >::Vertex              Face;};
   };//end class My_boundary_items
 
-  typedef GT::T_Union_of_balls_boundary_3_data_structure
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
   <Alpha_complex, true, 
    CGAL::HalfedgeDS_vector<Input_kernel, My_boundary_items> >           Boundary;
 
-  typedef GT::T_Union_of_balls_boundary_3_builder<Boundary>             Boundary_builder;
+  typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>             Boundary_builder;
 
-  typedef CADS::T_Union_find_specializes<typename Boundary::Halfedge::Base_1>   Union_find_boundary_halfedges;
+  typedef SBL::CADS::T_Union_find_specializes<typename Boundary::Halfedge::Base_1>   Union_find_boundary_halfedges;
 
-  typedef CADS::T_Union_find_specializes<typename Boundary::Face::Base_1>       Union_find_boundary_faces;
+  typedef SBL::CADS::T_Union_find_specializes<typename Boundary::Face::Base_1>       Union_find_boundary_faces;
 
 
   //Shelling Forests definitions
 
 public:
 
-  typedef CADS::T_Cell_complex_shelling_diagram<typename Boundary::Face_handle>                 Face_shelling_forest;
+  typedef SBL::CADS::T_Cell_complex_shelling_diagram<typename Boundary::Face_handle>                 Face_shelling_forest;
 
   //In order to be serializable, we make a wrapper for the
   //particle. Note that we serialize with the base class since the
@@ -260,7 +260,7 @@ public:
     }
   };
 
-  typedef CADS::T_Cell_complex_shelling_diagram<Particle_for_shelling> Atom_shelling_forest;
+  typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle_for_shelling> Atom_shelling_forest;
 
   struct Face_complex_traits
   {

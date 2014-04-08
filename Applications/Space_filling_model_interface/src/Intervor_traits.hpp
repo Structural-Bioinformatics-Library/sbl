@@ -4,52 +4,52 @@
 /**
 \file Intervor_traits.hpp
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Intervor.
+\brief Instantiations of the types in Core with types in Models for Intervor.
 
  */
 
 //Biological models
 
-#ifndef _ABS_MODELS_EXTRA_LABEL_TRAITS_HPP_
-#include "ABS-models/Extra_label_traits.hpp"
+#ifndef _SBL_MODELS_EXTRA_LABEL_TRAITS_HPP_
+#include <SBL/Models/Extra_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
-#include "ABS-models/Particle_with_system_label_traits.hpp"
+#ifndef _SBL_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
+#include <SBL/Models/Particle_with_system_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_PDB_FILE_LOADER_HPP_
-#include "ABS-models/PDB_file_loader.hpp"
+#ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
+#include <SBL/Models/PDB_file_loader.hpp>
 #endif
 
 //Classifier
  
-#ifndef _CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#include "ABS-core/CSB/Molecular_model_classifier_for_alpha_complex.hpp"
+#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
 #endif
 
-#ifndef _CSB_MOLECULAR_STRUCTURE_CLASSIFIER_HPP_
-#include "ABS-core/CSB/Molecular_structure_classifier.hpp"
+#ifndef _SBL_CSB_MOLECULAR_STRUCTURE_CLASSIFIER_HPP_
+#include <SBL/CSB/Molecular_structure_classifier.hpp>
 #endif
  
-#ifndef _CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
-#include "ABS-core/CSB/Molecular_interface_builder.hpp"
+#ifndef _SBL_CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
+#include <SBL/CSB/Molecular_interface_builder.hpp>
 #endif
 
 //Shelling order
 
-#ifndef _CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
-#include "ABS-core/CADS/Cell_complex_shelling_diagram.hpp"
+#ifndef _SBL_CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
+#include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
 #endif
 
 //Statistics
 
-#ifndef _GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include "ABS-core/GT/Weighted_alpha_complex_extension_3.hpp"
+#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
+#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
 #endif
 
-#ifndef _CSB_BURIED_SURFACE_AREA_HPP_
-#include "ABS-core/CSB/Buried_surface_area.hpp"
+#ifndef _SBL_CSB_BURIED_SURFACE_AREA_HPP_
+#include <SBL/CSB/Buried_surface_area.hpp>
 #endif
 
 //Output
@@ -69,8 +69,8 @@
 #include <fstream>
 #endif
 
-#ifndef _CSB_IO_MOLECULAR_INTERFACE_DATA_STRUCTURES_SERIALIZATION_OUTPUT_HPP_
-#include "ABS-core/CSB/IO/Molecular_interface_data_structures_serialization_output.hpp"
+#ifndef _SBL_CSB_IO_MOLECULAR_INTERFACE_DATA_STRUCTURES_SERIALIZATION_OUTPUT_HPP_
+#include <SBL/CSB/IO/Molecular_interface_data_structures_serialization_output.hpp>
 #endif
 
 //List of classes
@@ -83,7 +83,7 @@ template <class PartnerLabelTraits,
 /**
 \struct T_Intervor_traits
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Intervor.
+\brief Instantiations of the types in Core with types in Models for Intervor.
 
 */
 template <class PartnerLabelTraits, class MediatorLabelTraits, 
@@ -112,9 +112,9 @@ public:
 
   typedef ParticleTraitsBase                                         Particle_traits_base;
 
-  typedef T_Particle_with_system_label_traits
+  typedef SBL::Models::T_Particle_with_system_label_traits
   <Particle_traits_base, 
-   Partner_label_traits, Mediator_label_traits, Extra_label_traits>  Particle_traits;
+   Partner_label_traits, Mediator_label_traits, SBL::Models::Extra_label_traits>  Particle_traits;
 
   //ESBTL Definitions
 
@@ -125,13 +125,13 @@ public:
 
   typedef typename Particle_traits::Molecular_system                 Molecular_system;
 
-  typedef T_PDB_file_loader<Molecular_system>                        PDB_file_loader;
+  typedef SBL::Models::T_PDB_file_loader<Molecular_system>                        PDB_file_loader;
 
   //Molecular Model definition
 
 public:
 
-  typedef CSB::T_Alpha_complex_of_molecular_model
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model
   <Particle_traits,
    CGAL::Alpha_shape_vertex_base_3,
    CGAL::Alpha_shape_cell_base_3,
@@ -143,17 +143,17 @@ public:
 
 public:
 
-  typedef CSB::T_Molecular_model_classifier_for_alpha_complex
+  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
   <Alpha_complex>                                                   Model_classifier;
 
-  typedef CSB::T_Molecular_structure_classifier
+  typedef SBL::CSB::T_Molecular_structure_classifier
   <Particle_traits, Model_classifier>                               Structure_classifier;
 
   //Interfaces definitions
 
 public:
 
-  typedef CSB::T_Molecular_interface_builder
+  typedef SBL::CSB::T_Molecular_interface_builder
   <Particle_traits, Model_classifier>                            Interface_builder;
 
   typedef typename Interface_builder::Bicolor_interface          Bicolor_interface;
@@ -309,13 +309,13 @@ public:
     {return Cell_boundaries_iterator(complex.not_frontier_end(), complex.not_frontier_end());}
   };
 
-  typedef CADS::T_Cell_complex_shelling_diagram<typename Cell_complex_2_traits::Cell> Shelling_forest;
+  typedef SBL::CADS::T_Cell_complex_shelling_diagram<typename Cell_complex_2_traits::Cell> Shelling_forest;
 
   //Statistics definitions
 
 public:
 
-  typedef GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>Alpha_complex_extension;
+  typedef SBL::GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>Alpha_complex_extension;
 
   typedef typename Alpha_complex_extension::
   Get_area_of_dual_of_edge                                       Get_area;
@@ -326,28 +326,28 @@ public:
   typedef typename Alpha_complex_extension::
   template T_Get_Betti_numbers<>                                 Get_Betti_numbers;
 
-  typedef typename CSB::T_Buried_surface_area_with_labels<Particle_traits>   Buried_surface_area;
+  typedef typename SBL::CSB::T_Buried_surface_area_with_labels<Particle_traits>   Buried_surface_area;
 
   //Output definitions
 
 public:
 
-  typedef CSB::T_Bicolor_interface_serialization_output
+  typedef SBL::CSB::T_Bicolor_interface_serialization_output
   <Bicolor_interface>                                            Bicolor_interface_statistics_serialization;
 
-  typedef CSB::T_Molecular_interface_serialization_output
+  typedef SBL::CSB::T_Molecular_interface_serialization_output
   <Bicolor_interface>                                            Bicolor_interface_details_serialization;
 
-  typedef CSB::T_Mediated_interface_serialization_output
+  typedef SBL::CSB::T_Mediated_interface_serialization_output
   <Mediated_interface>                                           Mediated_interface_statistics_serialization;
 
-  typedef CSB::T_Molecular_interface_serialization_output
+  typedef SBL::CSB::T_Molecular_interface_serialization_output
   <Mediated_interface>                                           Mediated_interface_details_serialization;
 
-  typedef CSB::T_Tricolor_interface_serialization_output
+  typedef SBL::CSB::T_Tricolor_interface_serialization_output
   <Tricolor_interface>                                           Tricolor_interface_statistics_serialization;
 
-  typedef CSB::T_Molecular_interface_serialization_output
+  typedef SBL::CSB::T_Molecular_interface_serialization_output
   <Tricolor_interface>                                           Tricolor_interface_details_serialization;
   
 };//end struct T_Intervor_traits

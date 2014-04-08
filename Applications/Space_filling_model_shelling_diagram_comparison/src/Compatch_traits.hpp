@@ -10,29 +10,29 @@
 
 //Shelling Diagram
 
-#ifndef _CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
-#include "ABS-core/CADS/Cell_complex_shelling_diagram.hpp"
+#ifndef _SBL_CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
+#include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
 #endif
 
 //Forest Edit Distance
 
-#ifndef _CADS_ORDERED_FOREST_EDIT_DISTANCE_HPP_
-#include "ABS-core/CADS/Ordered_forest_edit_distance.hpp"
+#ifndef _SBL_CADS_ORDERED_FOREST_EDIT_DISTANCE_HPP_
+#include <SBL/CADS/Ordered_forest_edit_distance.hpp>
 #endif
 
 
 //Geometric Cost
 
-#ifndef _CADS_PRODUCT_GRAPH_TRAITS_HPP_
-#include "ABS-core/CADS/Product_graph_traits.hpp"
+#ifndef _SBL_CADS_PRODUCT_GRAPH_TRAITS_HPP_
+#include <SBL/CADS/Product_graph_traits.hpp>
 #endif
 
-#ifndef _CADS_PRODUCT_GRAPH_BUILDER_HPP_
-#include "ABS-core/CADS/Product_graph_builder.hpp"
+#ifndef _SBL_CADS_PRODUCT_GRAPH_BUILDER_HPP_
+#include <SBL/CADS/Product_graph_builder.hpp>
 #endif
 
-#ifndef _CADS_MAXIMAL_CLIQUE_FINDER_HPP_
-#include "ABS-core/CADS/Maximal_clique_finder.hpp"
+#ifndef _SBL_CADS_MAXIMAL_CLIQUE_FINDER_HPP_
+#include <SBL/CADS/Maximal_clique_finder.hpp>
 #endif
 
 
@@ -101,7 +101,7 @@ public:
 
 public:
 
-  typedef CADS::T_Cell_complex_shelling_diagram<Particle>            Atom_shelling_forest;
+  typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle>            Atom_shelling_forest;
 
   //Comparison tools
 
@@ -157,11 +157,11 @@ public:
 
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
 				Particle, boost::property<boost::edge_weight_t, 
-							   typename Input_kernel::FT> > Distance_graph;
+							  typename Input_kernel::FT> > Distance_graph;
 
-  typedef CADS::T_Vertex_product_graph_traits<Distance_graph>                           Product_graph_traits;
+  typedef SBL::CADS::T_Vertex_product_graph_traits<Distance_graph>                     Product_graph_traits;
 
-  typedef typename Product_graph_traits::Product_graph                                  Product_graph;
+  typedef typename Product_graph_traits::Product_graph                                 Product_graph;
 
   struct Is_product_edge
   {
@@ -183,11 +183,11 @@ public:
     }    
   };
 
-  typedef CADS::T_Vertex_product_graph_builder<Product_graph_traits,
-					       CADS::Is_product_vertex_default,
-					       Is_product_edge>                          Product_graph_builder;
+  typedef SBL::CADS::T_Vertex_product_graph_builder<Product_graph_traits,
+						    SBL::CADS::Is_product_vertex_default,
+						    Is_product_edge>                          Product_graph_builder;
 
-  typedef CADS::T_Maximal_clique_finder<Product_graph>                                   Maximal_clique_finder;
+  typedef SBL::CADS::T_Maximal_clique_finder<Product_graph>                                   Maximal_clique_finder;
 
   struct Get_geometric_cost
   {
@@ -277,7 +277,7 @@ public:
   };
 
 
-  typedef CADS::T_Ordered_forest_edit_distance<Graph, Get_cost, Is_lower_shell> Ordered_forest_edit_distance;
+  typedef SBL::CADS::T_Ordered_forest_edit_distance<Graph, Get_cost, Is_lower_shell> Ordered_forest_edit_distance;
 
   typedef typename Ordered_forest_edit_distance::FT                             FT;
 

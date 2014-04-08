@@ -1,11 +1,11 @@
-#include "ABS-models/Default_atom_traits.hpp"
+#include <SBL/Models/Default_atom_traits.hpp>
 
 #include "Vorpatch_traits.hpp"
 #include "Vorpatch_manager.hpp"
 
-typedef Default_atom_with_epick_traits::
+typedef SBL::Models::Default_atom_with_epick_traits::
 Default_atoms_builder                                  ESBTL_particles_builder;
-typedef Default_atom_with_epick_traits                 Particle_traits;
+typedef SBL::Models::Default_atom_with_epick_traits                 Particle_traits;
 
 
 typedef T_Vorpatch_traits<Particle_traits, 

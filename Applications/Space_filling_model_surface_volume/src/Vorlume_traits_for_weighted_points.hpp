@@ -10,8 +10,8 @@
 
 //Biological models
 
-#ifndef _ABS_MODELS_SPHERES_3_FILE_LOADER_HPP_
-#include "ABS-models/Spheres_3_file_loader.hpp"
+#ifndef _SBL_MODELS_SPHERES_3_FILE_LOADER_HPP_
+#include <SBL/Models/Spheres_3_file_loader.hpp>
 #endif
 
 //Alpha Complex
@@ -43,14 +43,14 @@
 
 //Volume computation
 
-#ifndef _GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include "ABS-core/GT/Union_of_balls_volume_3.hpp"
+#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
+#include <SBL/GT/Union_of_balls_volume_3.hpp>
 #endif
 
 //Statistics
 
-#ifndef _GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include "ABS-core/GT/Weighted_alpha_complex_extension_3.hpp"
+#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
+#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
@@ -80,8 +80,8 @@
 #include <fstream>
 #endif
 
-#ifndef _GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
-#include "ABS-core/GT/IO/Weighted_alpha_complex_3_serialized.hpp"
+#ifndef _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
+#include <SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp>
 #endif
 
 //List of classes
@@ -116,8 +116,8 @@ public:
 			       typename Input_kernel::FT>            Weighted_point;
 
 
-  typedef T_Spheres_3_file_loader<Weighted_point, 
-				  typename Input_kernel::Point_3>    File_loader;
+  typedef SBL::Models::T_Spheres_3_file_loader<Weighted_point, 
+					       typename Input_kernel::Point_3>    File_loader;
 
   //Alpha complex definition
 
@@ -151,14 +151,14 @@ public:
 public:
 
 
-  typedef GT::T_Union_of_balls_volume_3<Alpha_complex, 
-					Spherical_kernel>           Union_of_balls_volume_3;
+  typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, 
+					     Spherical_kernel>           Union_of_balls_volume_3;
 
   //Statistics definitions
 
 public:
 
-  typedef GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>   Alpha_complex_extension;
+  typedef SBL::GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>   Alpha_complex_extension;
 
   typedef typename Alpha_complex_extension::
   template T_Get_Betti_numbers<>                                    Get_Betti_numbers;
@@ -167,7 +167,7 @@ public:
 
 public:
 
-  typedef GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex;
+  typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex;
 
 };//end struct T_Vorlume_traits_for_weighted_points
 

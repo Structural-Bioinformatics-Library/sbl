@@ -1,6 +1,6 @@
-#include "ABS-models/AB_label_traits.hpp"
-#include "ABS-models/Water_label_traits.hpp"
-#include "ABS-models/Default_atom_traits.hpp"
+#include <SBL/Models/AB_label_traits.hpp>
+#include <SBL/Models/Water_label_traits.hpp>
+#include <SBL/Models/Default_atom_traits.hpp>
 
 #include "Intervor_traits.hpp"
 #include "Intervor_manager.hpp"
@@ -54,11 +54,11 @@ struct Partners_options_description
 
 };
 
-typedef Default_atom_with_epick_traits::
+typedef SBL::Models::Default_atom_with_epick_traits::
 Default_atoms_builder                     ESBTL_particles_builder;
 
-typedef T_Intervor_traits<AB_label_traits, Water_label_traits, 
-			  Default_atom_with_epick_traits, 
+typedef T_Intervor_traits<SBL::Models::AB_label_traits, SBL::Models::Water_label_traits, 
+			  SBL::Models::Default_atom_with_epick_traits, 
 			  ESBTL_particles_builder,
 			  Partners_options_description>         Intervor_traits;
 typedef T_Intervor_manager<Intervor_traits>                    Intervor_manager;

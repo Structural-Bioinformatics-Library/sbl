@@ -10,27 +10,27 @@
 
 //Biological models
 
-#ifndef _ABS_MODELS_PDB_FILE_LOADER_HPP_
-#include "ABS-models/PDB_file_loader.hpp"
+#ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
+#include <SBL/Models/PDB_file_loader.hpp>
 #endif
 
 //Geometric model
 #define USE_FIXED_ALPHA
 
-#ifndef _CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
-#include "ABS-core/CSB/Alpha_complex_of_molecular_model.hpp"
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
 //Volume computation
 
-#ifndef _GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include "ABS-core/GT/Union_of_balls_volume_3.hpp"
+#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
+#include <SBL/GT/Union_of_balls_volume_3.hpp>
 #endif
 
 //Statistics
 
-#ifndef _GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include "ABS-core/GT/Weighted_alpha_complex_extension_3.hpp"
+#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
+#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
@@ -60,8 +60,8 @@
 #include <fstream>
 #endif
 
-#ifndef _GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
-#include "ABS-core/GT/IO/Weighted_alpha_complex_3_serialized.hpp"
+#ifndef _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
+#include <SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp>
 #endif
 
 //List of classes
@@ -103,13 +103,13 @@ public:
 
   typedef typename Particle_traits::Geometric_kernel                 Input_kernel;
 
-  typedef T_PDB_file_loader<Molecular_system>                        File_loader;
+  typedef SBL::Models::T_PDB_file_loader<Molecular_system>           File_loader;
 
   //Molecular Model definition
 
 public:
 
-  typedef CSB::T_Alpha_complex_of_molecular_model
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model
   <Particle_traits>                                                 Alpha_complex;
 
   typedef typename Alpha_complex::Triangulation_of_molecular_model  Triangulation;
@@ -134,14 +134,14 @@ public:
 public:
 
 
-  typedef GT::T_Union_of_balls_volume_3<Alpha_complex, 
+  typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, 
 					Spherical_kernel>           Union_of_balls_volume_3;
 
   //Statistics definitions
 
 public:
 
-  typedef GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>   Alpha_complex_extension;
+  typedef SBL::GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>   Alpha_complex_extension;
 
   typedef typename Alpha_complex_extension::
   template T_Get_Betti_numbers<>                                    Get_Betti_numbers;
@@ -150,9 +150,9 @@ public:
 
 public:
 
-  typedef GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex_base;
+  typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex_base;
 
-  typedef GT::T_Triangulation_3_serialized_vertex_with_base
+  typedef SBL::GT::T_Triangulation_3_serialized_vertex_with_base
   <Alpha_complex,
    typename ParticleTraits::Particle_base,
    Serialized_vertex_base>                                                Serialized_vertex;

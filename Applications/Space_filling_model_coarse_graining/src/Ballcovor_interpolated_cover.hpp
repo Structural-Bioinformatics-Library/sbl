@@ -46,7 +46,7 @@ template <class AlphaComplex3>  class T_Ballcovor_interpolated_cover;
 
     typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<CGAL::Interval_nt<false> > , AK> SK;
 
-    typedef GT::T_Union_of_balls_volume_3<AlphaComplex3, SK>     Volume_of_restricted_balls;
+    typedef SBL::GT::T_Union_of_balls_volume_3<AlphaComplex3, SK>     Volume_of_restricted_balls;
 
     //! @}
     //! \name Constructors

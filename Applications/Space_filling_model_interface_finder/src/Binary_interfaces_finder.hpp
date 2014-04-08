@@ -1,24 +1,24 @@
 #ifndef _BINARY_INTERFACES_FINDER_HPP_
 #define _BINARY_INTERFACES_FINDER_HPP_
 
-#ifndef _ABS_MODELS_ONE_LABEL_TRAITS_HPP_
-#include "ABS-models/One_label_traits.hpp"
+#ifndef _SBL_MODELS_ONE_LABEL_TRAITS_HPP_
+#include <SBL/Models/One_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_NO_LABEL_TRAITS_HPP_
-#include "ABS-models/No_label_traits.hpp"
+#ifndef _SBL_MODELS_NO_LABEL_TRAITS_HPP_
+#include <SBL/Models/No_label_traits.hpp>
 #endif
 
-#ifndef _ABS_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
-#include "ABS-models/Particle_with_system_label_traits.hpp"
+#ifndef _SBL_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
+#include <SBL/Models/Particle_with_system_label_traits.hpp>
 #endif
  
-#ifndef _CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
-#include "ABS-core/CSB/Alpha_complex_of_molecular_model.hpp"
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
  
-#ifndef _CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#include "ABS-core/CSB/Molecular_model_classifier_for_alpha_complex.hpp"
+#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
 #endif
 
 #ifndef BOOST_NO_HASH
@@ -55,16 +55,16 @@ public:
 
 private:
 
-  typedef T_Particle_with_system_label_traits<ParticleTraitsBase,
-					      One_label_traits,
-					      MediatorLabelTraits,
-					      No_label_traits>      Particle_traits;
+  typedef SBL::Models::T_Particle_with_system_label_traits<ParticleTraitsBase,
+							   SBL::Models::One_label_traits,
+							   MediatorLabelTraits,
+							   SBL::Models::No_label_traits>      Particle_traits;
 
   typedef typename GetIdentifier::result_type                       Identifier_type;
 
   typedef typename Particle_traits::Primitive_mediator_classifier   Mediator_classifier;
 
-  typedef CSB::T_Alpha_complex_of_molecular_model<Particle_traits>  Alpha_complex;
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>  Alpha_complex;
 
   typedef typename Alpha_complex::Triangulation_of_molecular_model  Triangulation;
 
@@ -72,7 +72,7 @@ private:
 
   typedef typename Alpha_complex::Particle_handle                   Particle_handle;
 
-  typedef CSB::T_Molecular_model_classifier_for_alpha_complex
+  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
   <Alpha_complex>                                                   Model_classifier;
 
   typedef boost::tuple<Particle_handle, Particle_handle>            Contact;
@@ -138,7 +138,7 @@ private:
     }
   };//end Particle_for_union_find
 
-  typedef CADS::T_Union_find_contains_with_map<Particle_for_union_find>     Union_find_interface;
+  typedef SBL::CADS::T_Union_find_contains_with_map<Particle_for_union_find>     Union_find_interface;
 
   template <class Name1, class Name2>
   class T_Double_label_writer
@@ -246,7 +246,7 @@ operator()(InputIterator begin, InputIterator end, const FT& added_radius, Inter
       }
     else if(!this->m_identifier.is_null_identifier(particles[i]))
       {
-	particles[i]->set_system_label(One_label_traits::A_LABEL);
+	particles[i]->set_system_label(SBL::Models::One_label_traits::A_LABEL);
 	identifiers.insert(std::make_pair(this->m_identifier(particles[i]), particles[i]));
       }
   

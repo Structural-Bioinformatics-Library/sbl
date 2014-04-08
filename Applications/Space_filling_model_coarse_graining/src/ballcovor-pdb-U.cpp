@@ -7,7 +7,7 @@
 #include <SBL/CADS/Greedy_selection.hpp>
 #include <SBL/CADS/Greedy_selection_incremental.hpp>
 
-typedef Default_atom_with_epick_traits                 Particle_traits;
+typedef SBL::Models::Default_atom_with_epick_traits    Particle_traits;
 typedef Particle_traits::Molecular_system              Molecular_system;
 typedef Particle_traits::Atom                          Particle_ESBTL;
 

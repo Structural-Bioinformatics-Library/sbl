@@ -1,6 +1,6 @@
 #include "Intervor_bif_traits.hpp"
 #include "Intervor_bif_manager.hpp"
-#include "ABS-models/Default_atom_traits.hpp"
+#include <SBL/Models/Default_atom_traits.hpp>
 
 struct Get_chain_identifier
 {
@@ -30,8 +30,8 @@ public:
 
 };//end struct Get_chain_identifier
 
-typedef Default_atom_with_epick_traits::Default_atoms_builder  ESBTL_particles_builder;
-typedef T_Intervor_bif_traits<Default_atom_with_epick_traits, 
+typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder  ESBTL_particles_builder;
+typedef T_Intervor_bif_traits<SBL::Models::Default_atom_with_epick_traits, 
 			      ESBTL_particles_builder,
 			      Get_chain_identifier>            Intervor_bif_traits;
 typedef T_Intervor_bif_manager<Intervor_bif_traits>            Intervor_bif_manager;

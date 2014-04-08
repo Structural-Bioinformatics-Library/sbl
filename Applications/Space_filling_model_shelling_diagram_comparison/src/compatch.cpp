@@ -1,9 +1,9 @@
-#include "ABS-models/Default_atom_traits.hpp"
+#include <SBL/Models/Default_atom_traits.hpp>
 
 #include "Compatch_traits.hpp"
 #include "Compatch_manager.hpp"
 
-typedef Default_atom_with_epick_traits                 Particle_traits;
+typedef SBL::Models::Default_atom_with_epick_traits                 Particle_traits;
 
 
 typedef T_Compatch_traits<Particle_traits>     Compatch_traits;

@@ -3,7 +3,7 @@
 
 #define VERSION "0.1047-3.6-Ic-107"
 
-#include "ABS-models/Default_application.hpp"
+#include <SBL/Models/Default_application.hpp>
 
 #include "Vorlume_statistics.hpp"
 
@@ -46,7 +46,7 @@ private:
 
   //default options
 
-  Default_application                                 m_dapp;
+  SBL::Models::Default_application                    m_dapp;
 
   //Particles  
 

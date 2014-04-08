@@ -1,5 +1,5 @@
-#ifndef _CSB_TRICOLOR_INTERFACE_DATA_STRUCTURE_HPP_
-#define _CSB_TRICOLOR_INTERFACE_DATA_STRUCTURE_HPP_
+#ifndef _SBL_CSB_TRICOLOR_INTERFACE_DATA_STRUCTURE_HPP_
+#define _SBL_CSB_TRICOLOR_INTERFACE_DATA_STRUCTURE_HPP_
 
 /**
    \file Tricolor_interface_data_structure.hpp
@@ -15,153 +15,159 @@
    <b>External Dependency list</b> : None\n
 */
 
-namespace CSB{
+namespace SBL
+{
 
-
-  //List of classes
-  template <class MolecularInterfaceDataStructure>
-  class T_Tricolor_interface_data_structure_base;
-
-  /**
-     \addPackageInternalComponent{Molecular_interface_data_structures,
-     
-     \class T_Tricolor_interface_data_structure_base
-
-     \brief Container defining what is a tricolor interface between two partners.
-
-     \tparam MolecularInterfaceDataStructure It can be either a model of CSB::T_Molecular_interface_connected_component or CSB::T_Molecular_interface.
-
-     }
-  */
-  template<class MolecularInterfaceDataStructure>
-  class T_Tricolor_interface_data_structure_base
-    : public MolecularInterfaceDataStructure
+  namespace CSB
   {
-      
-  public:
 
-    typedef T_Tricolor_interface_data_structure_base
-    <MolecularInterfaceDataStructure>                         Self;
 
-    typedef MolecularInterfaceDataStructure                   Base;
+    //List of classes
+    template <class MolecularInterfaceDataStructure>
+    class T_Tricolor_interface_data_structure_base;
 
-    //! \name Public Types
-    //! @{
-
-  public:
-
-    //! Traits class defining types related to labels of partners.
-    typedef typename Base::Partner_labels_traits              Partner_labels_traits;
-
-    //! System's label associated to a partner.
-    typedef typename Base::Partner_label                      Partner_label;
-
-    //! Traits class defining types related to labels of partners.
-    typedef typename Base::Mediator_labels_traits             Mediator_labels_traits;
-
-    //! System's label associated to a partner.
-    typedef typename Base::Mediator_label                     Mediator_label;
+    /**
+       \addPackageInternalComponent{Molecular_interface_data_structures,
      
-    //! @}
-    //! \name Attributes
-    //! @{
+       \class T_Tricolor_interface_data_structure_base
 
-  private:
-      
-    //! First partner of the tricolor interface
-    Partner_label  m_partner_1;
-      
-    //! Second partner of the tricolor interface.
-    Partner_label  m_partner_2;
-      
-    Mediator_label m_mediator;
+       \brief Container defining what is a tricolor interface between two partners.
 
-    //! @}
-    //! \name Constructors
-    //! @{
+       \tparam MolecularInterfaceDataStructure It can be either a model of CSB::T_Molecular_interface_connected_component or CSB::T_Molecular_interface.
 
-  public:
+       }
+    */
+    template<class MolecularInterfaceDataStructure>
+    class T_Tricolor_interface_data_structure_base
+      : public MolecularInterfaceDataStructure
+    {
       
-    //! Constructor for empty tricolor interface.
-    inline T_Tricolor_interface_data_structure_base(Partner_label partner_1, Partner_label partner_2,
-						    Mediator_label mediator);
+    public:
+
+      typedef T_Tricolor_interface_data_structure_base
+      <MolecularInterfaceDataStructure>                         Self;
+
+      typedef MolecularInterfaceDataStructure                   Base;
+
+      //! \name Public Types
+      //! @{
+
+    public:
+
+      //! Traits class defining types related to labels of partners.
+      typedef typename Base::Partner_labels_traits              Partner_labels_traits;
+
+      //! System's label associated to a partner.
+      typedef typename Base::Partner_label                      Partner_label;
+
+      //! Traits class defining types related to labels of partners.
+      typedef typename Base::Mediator_labels_traits             Mediator_labels_traits;
+
+      //! System's label associated to a partner.
+      typedef typename Base::Mediator_label                     Mediator_label;
+     
+      //! @}
+      //! \name Attributes
+      //! @{
+
+    private:
       
-    //! Constructor initialized with all tricolor edges in between [begin, end).
-    template <class InputIterator, class MolecularStructureClassifier>
-    inline T_Tricolor_interface_data_structure_base(Partner_label partner_1, Partner_label partner_2,
-						    Mediator_label mediator, 
-						    InputIterator begin, InputIterator end,
-						    MolecularStructureClassifier& classifier);
+      //! First partner of the tricolor interface
+      Partner_label  m_partner_1;
       
-    //! @}
-    //! \name Accessors
-    //! @{
-
-  public:
-
-    //! Accessing the first partner's label (order is arbitrary set).
-    inline Partner_label get_first_partner(void)const;
-
-    //! Accessing the second partner's label (order is arbitrary set).
-    inline Partner_label get_second_partner(void)const;
-
-    //! Accessing the mediator's label (order is arbitrary set).
-    inline Mediator_label get_mediator(void)const;
+      //! Second partner of the tricolor interface.
+      Partner_label  m_partner_2;
       
-    //! @}      
+      Mediator_label m_mediator;
+
+      //! @}
+      //! \name Constructors
+      //! @{
+
+    public:
+      
+      //! Constructor for empty tricolor interface.
+      inline T_Tricolor_interface_data_structure_base(Partner_label partner_1, Partner_label partner_2,
+						      Mediator_label mediator);
+      
+      //! Constructor initialized with all tricolor edges in between [begin, end).
+      template <class InputIterator, class MolecularStructureClassifier>
+      inline T_Tricolor_interface_data_structure_base(Partner_label partner_1, Partner_label partner_2,
+						      Mediator_label mediator, 
+						      InputIterator begin, InputIterator end,
+						      MolecularStructureClassifier& classifier);
+      
+      //! @}
+      //! \name Accessors
+      //! @{
+
+    public:
+
+      //! Accessing the first partner's label (order is arbitrary set).
+      inline Partner_label get_first_partner(void)const;
+
+      //! Accessing the second partner's label (order is arbitrary set).
+      inline Partner_label get_second_partner(void)const;
+
+      //! Accessing the mediator's label (order is arbitrary set).
+      inline Mediator_label get_mediator(void)const;
+      
+      //! @}      
             
-  };// end class T_Tricolor_interface_data_structure_base
+    };// end class T_Tricolor_interface_data_structure_base
 
-  //Implementation
+    //Implementation
 
-  template <class MolecularInterfaceDataStructure>
-  T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::
-  T_Tricolor_interface_data_structure_base(Partner_label partner_1, Partner_label partner_2,
-					   Mediator_label mediator)
-    : m_partner_1(partner_1),
-      m_partner_2(partner_2),
-      m_mediator(mediator)
-  {      
-  }
+    template <class MolecularInterfaceDataStructure>
+    T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::
+    T_Tricolor_interface_data_structure_base(Partner_label partner_1, Partner_label partner_2,
+					     Mediator_label mediator)
+      : m_partner_1(partner_1),
+	m_partner_2(partner_2),
+	m_mediator(mediator)
+    {      
+    }
     
-  template <class MolecularInterfaceDataStructure>     
-  template <class InputIterator, class MolecularStructureClassifier>
-  T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>:: 
-  T_Tricolor_interface_data_structure_base(Partner_label partner_1, Partner_label partner_2,
-					   Mediator_label mediator,
-					   InputIterator begin, InputIterator end,
-					   MolecularStructureClassifier& classifier)
-    : m_partner_1(partner_1), 
-      m_partner_2(partner_2),
+    template <class MolecularInterfaceDataStructure>     
+    template <class InputIterator, class MolecularStructureClassifier>
+    T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>:: 
+    T_Tricolor_interface_data_structure_base(Partner_label partner_1, Partner_label partner_2,
+					     Mediator_label mediator,
+					     InputIterator begin, InputIterator end,
+					     MolecularStructureClassifier& classifier)
+      : m_partner_1(partner_1), 
+	m_partner_2(partner_2),
       m_mediator(mediator), 
-      Base(partner_1, partner_2, mediator, begin, end, classifier)
-  {
-  }
+	Base(partner_1, partner_2, mediator, begin, end, classifier)
+    {
+    }
 
-  template <class MolecularInterfaceDataStructure>    
-  typename T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::Partner_label
-  T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::
-  get_first_partner(void)const
-  {
-    return this->m_partner_1;
-  }
+    template <class MolecularInterfaceDataStructure>    
+    typename T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::Partner_label
+    T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::
+    get_first_partner(void)const
+    {
+      return this->m_partner_1;
+    }
 
-  template <class MolecularInterfaceDataStructure>    
-  typename T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::Partner_label
-  T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::
-  get_second_partner(void)const
-  {
-    return this->m_partner_2;
-  }
+    template <class MolecularInterfaceDataStructure>    
+    typename T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::Partner_label
+    T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::
+    get_second_partner(void)const
+    {
+      return this->m_partner_2;
+    }
 
-  template <class MolecularInterfaceDataStructure>    
-  typename T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::Mediator_label
-  T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::
-  get_mediator(void)const
-  {
-    return this->m_mediator;
-  }
+    template <class MolecularInterfaceDataStructure>    
+    typename T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::Mediator_label
+    T_Tricolor_interface_data_structure_base<MolecularInterfaceDataStructure>::
+    get_mediator(void)const
+    {
+      return this->m_mediator;
+    }
 
-};//end namespace CSB
+  }//end namespace CSB
+
+}//end namespace SBL
 
 #endif

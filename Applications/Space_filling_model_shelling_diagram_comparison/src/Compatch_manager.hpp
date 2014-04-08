@@ -3,7 +3,7 @@
 
 #define VERSION "0.1047-3.6-Ic-107"
 
-#include "ABS-models/Default_application.hpp"
+#include <SBL/Models/Default_application.hpp>
 
 namespace boost_po = boost::program_options;
 // 1.default params: we expand the atoms by a water probe and compute the
@@ -45,7 +45,7 @@ private:
 
   //default options
 
-  Default_application     m_dapp;
+  SBL::Models::Default_application     m_dapp;
 
   //Geometric Model
   

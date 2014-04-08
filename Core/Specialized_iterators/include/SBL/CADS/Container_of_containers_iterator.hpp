@@ -1,5 +1,5 @@
-#ifndef _CADS_CONTAINER_OF_CONTAINERS_ITERATOR_HPP_
-#define _CADS_CONTAINER_OF_CONTAINERS_ITERATOR_HPP_
+#ifndef _SBL_CADS_CONTAINER_OF_CONTAINERS_ITERATOR_HPP_
+#define _SBL_CADS_CONTAINER_OF_CONTAINERS_ITERATOR_HPP_
 
 /**
    \file Container_of_containers_iterator.hpp
@@ -20,296 +20,302 @@
 #include <iterator>
 #endif
 
-namespace CADS{
+namespace SBL
+{
 
-  //List of classes
-  template <class OuterContainerIterator, class InnerContainerIterator> 
-  class T_Container_of_containers_iterator_base;
-  template <class OuterContainerIterator> 
-  class T_Container_of_containers_iterator;
-  template <class OuterContainerConstIterator> 
-  class T_Container_of_containers_const_iterator;
-
-  /**
-     \addPackageInternalComponent{Specialized_iterators,
-     
-     \class T_Container_of_containers_iterator_base
-     
-     \brief Base representation of an iterator over nested containers.
-
-     \details @{ It inherits from the std::iterator base class that
-     defines all the types required for defining an iterator. @}
-
-     \tparam OuterContainerIterator Iterator type over the outer container.
-
-     \tparam InnerContainerIterator Iterator type over the inner container.
-     }
-  */
-  template <class OuterContainerIterator, class InnerContainerIterator>
-  class T_Container_of_containers_iterator_base : 
-    public std::iterator<std::input_iterator_tag,
-			 typename InnerContainerIterator::value_type,
-			 typename InnerContainerIterator::difference_type,
-			 typename InnerContainerIterator::pointer,
-			 typename InnerContainerIterator::reference>
+  namespace CADS
   {
+
+    //List of classes
+    template <class OuterContainerIterator, class InnerContainerIterator> 
+    class T_Container_of_containers_iterator_base;
+    template <class OuterContainerIterator> 
+    class T_Container_of_containers_iterator;
+    template <class OuterContainerConstIterator> 
+    class T_Container_of_containers_const_iterator;
+
+    /**
+       \addPackageInternalComponent{Specialized_iterators,
+     
+       \class T_Container_of_containers_iterator_base
+     
+       \brief Base representation of an iterator over nested containers.
+
+       \details @{ It inherits from the std::iterator base class that
+       defines all the types required for defining an iterator. @}
+
+       \tparam OuterContainerIterator Iterator type over the outer container.
+
+       \tparam InnerContainerIterator Iterator type over the inner container.
+       }
+    */
+    template <class OuterContainerIterator, class InnerContainerIterator>
+    class T_Container_of_containers_iterator_base : 
+      public std::iterator<std::input_iterator_tag,
+			   typename InnerContainerIterator::value_type,
+			   typename InnerContainerIterator::difference_type,
+			   typename InnerContainerIterator::pointer,
+			   typename InnerContainerIterator::reference>
+    {
       
-    // Public Types
+      // Public Types
 	
-  public:
+    public:
 	
-    //! The class itself.
-    typedef T_Container_of_containers_iterator_base
-    <OuterContainerIterator, InnerContainerIterator>               Self;
+      //! The class itself.
+      typedef T_Container_of_containers_iterator_base
+      <OuterContainerIterator, InnerContainerIterator>               Self;
 	
-    //! Base iterator declaring only the types.
-    typedef std::iterator
-    <std::input_iterator_tag,
-     typename InnerContainerIterator::value_type,
-     typename InnerContainerIterator::difference_type,
-     typename InnerContainerIterator::pointer,
-     typename InnerContainerIterator::reference>             Base;
+      //! Base iterator declaring only the types.
+      typedef std::iterator
+      <std::input_iterator_tag,
+       typename InnerContainerIterator::value_type,
+       typename InnerContainerIterator::difference_type,
+       typename InnerContainerIterator::pointer,
+       typename InnerContainerIterator::reference>             Base;
 	
-    //! \name Attributes
-    //! @{
+      //! \name Attributes
+      //! @{
 	
-  private:
+    private:
 	
-    //! Iterator over the outer container.
-    OuterContainerIterator     m_it;
+      //! Iterator over the outer container.
+      OuterContainerIterator     m_it;
 	
-    //! End iterator of the outer container.
-    OuterContainerIterator     m_it_end;
+      //! End iterator of the outer container.
+      OuterContainerIterator     m_it_end;
       
-    //! Iterator over an inner container.
-    InnerContainerIterator     m_c_it;
+      //! Iterator over an inner container.
+      InnerContainerIterator     m_c_it;
 	
-    //! @}
-    //! \name Constructors
-    //! @{
+      //! @}
+      //! \name Constructors
+      //! @{
 	
-  public:
+    public:
 	
-    //! Constructs by copy.
-    inline T_Container_of_containers_iterator_base(const Self& It);
+      //! Constructs by copy.
+      inline T_Container_of_containers_iterator_base(const Self& It);
 	
-    //! \brief Constructs by initializing the start and the end of the outer container.
-    //! \details The iterator over the inner containers is
-    //! automatically set to the beginning of the inner container
-    //! pointed by it. If it points to the end of the outer container,
-    //! a default iterator is created instead.
-    inline T_Container_of_containers_iterator_base(const OuterContainerIterator& it, 
-						   const OuterContainerIterator& it_end);
+      //! \brief Constructs by initializing the start and the end of the outer container.
+      //! \details The iterator over the inner containers is
+      //! automatically set to the beginning of the inner container
+      //! pointed by it. If it points to the end of the outer container,
+      //! a default iterator is created instead.
+      inline T_Container_of_containers_iterator_base(const OuterContainerIterator& it, 
+						     const OuterContainerIterator& it_end);
 	
-    //! @}
-    //! \name Operators
-    //! @{
+      //! @}
+      //! \name Operators
+      //! @{
 	
-  public:
+    public:
 	
-    //! Access to the data pointed by the iterator over the inner container.
-    inline typename InnerContainerIterator::reference operator*(void);
+      //! Access to the data pointed by the iterator over the inner container.
+      inline typename InnerContainerIterator::reference operator*(void);
 
-    //! Const access to the data pointed by the iterator over the inner container.
-    inline const typename InnerContainerIterator::reference operator*(void)const;
+      //! Const access to the data pointed by the iterator over the inner container.
+      inline const typename InnerContainerIterator::reference operator*(void)const;
 	
-    //! \brief Increment the iterator over the inner container. 
-    //! \details If the end of the inner container is reached, the
-    //! iterator over the outer container is incremented, and the
-    //! iterator over the inner container is updated.
-    inline Self& operator++(void);
+      //! \brief Increment the iterator over the inner container. 
+      //! \details If the end of the inner container is reached, the
+      //! iterator over the outer container is incremented, and the
+      //! iterator over the inner container is updated.
+      inline Self& operator++(void);
 	
-    //! Post increment the iterator.
-    inline Self operator++(int);
+      //! Post increment the iterator.
+      inline Self operator++(int);
 	
-    //! Check that two iterators are equal by comparing the outer and inner iterators.
-    inline bool operator==(const Self& it)const;
+      //! Check that two iterators are equal by comparing the outer and inner iterators.
+      inline bool operator==(const Self& it)const;
 	
-    //! Check that two iterators are different by comparing the outer and inner iterators.
-    inline bool operator!=(const Self& it)const;
+      //! Check that two iterators are different by comparing the outer and inner iterators.
+      inline bool operator!=(const Self& it)const;
 	
-    //! }@
+      //! }@
 
-  };//end class T_Container_of_containers_iterator_base
+    };//end class T_Container_of_containers_iterator_base
 
-  /**
-     \addPackageComponent{Specialized_iterators,
+    /**
+       \addPackageComponent{Specialized_iterators,
      
-     \class T_Container_of_containers_iterator
+       \class T_Container_of_containers_iterator
      
-     \brief Iterator iterator over nested mutable containers.
+       \brief Iterator iterator over nested mutable containers.
 
-     \tparam OuterContainerIterator Iterator type over the outer container.
-     }
-  */
-  template <class OuterContainerIterator> 
-  class T_Container_of_containers_iterator : 
-    public T_Container_of_containers_iterator_base<OuterContainerIterator,
-						   typename OuterContainerIterator::value_type::iterator>
-  {
-
-    // Public Types
-	
-  public:
-
-    typedef T_Container_of_containers_iterator
-    <OuterContainerIterator>               Self;
-	
-    typedef T_Container_of_containers_iterator_base
-    <OuterContainerIterator, 
-     typename OuterContainerIterator::value_type::iterator>               Base;
-	
-    //! \name Constructors
-    //! @{
-	
-  public:
-	
-    //! Constructs by copy.
-    inline T_Container_of_containers_iterator(const Self& It)
-      : Base(It)
+       \tparam OuterContainerIterator Iterator type over the outer container.
+       }
+    */
+    template <class OuterContainerIterator> 
+    class T_Container_of_containers_iterator : 
+      public T_Container_of_containers_iterator_base<OuterContainerIterator,
+						     typename OuterContainerIterator::value_type::iterator>
     {
-    }
-	
-    //! Constructs by initializing the start and the end of the outer container.
-    inline T_Container_of_containers_iterator(const OuterContainerIterator& it,
-					      const OuterContainerIterator& it_end)
-      : Base(it, it_end)
-    {
-    }
-	
-    //! @}
-	
-  };//end class T_Container_of_containers_iterator
-    
-  /**
-     \addPackageComponent{Specialized_iterators,
-     
-     \class T_Container_of_containers_const_iterator
-     
-     \brief Iterator iterator over nested non-mutable containers.
 
-     \tparam OuterContainerIterator Iterator type over the outer container.
-     }
-  */
-  template <class OuterContainerConstIterator> 
-  class T_Container_of_containers_const_iterator : 
-    public T_Container_of_containers_iterator_base<OuterContainerConstIterator,
-						   typename OuterContainerConstIterator::value_type::const_iterator>
-  {
+      // Public Types
+	
+    public:
 
-    // Public Types
+      typedef T_Container_of_containers_iterator
+      <OuterContainerIterator>               Self;
 	
-  public:
+      typedef T_Container_of_containers_iterator_base
+      <OuterContainerIterator, 
+       typename OuterContainerIterator::value_type::iterator>               Base;
 	
-    typedef T_Container_of_containers_const_iterator
-    <OuterContainerConstIterator>                Self;
+      //! \name Constructors
+      //! @{
 	
-    typedef T_Container_of_containers_iterator_base
-    <OuterContainerConstIterator,
-     typename OuterContainerConstIterator::value_type::const_iterator>               Base;
+    public:
 	
-    //! \name Constructors
-    //! @{
-	
-  public:
-	
-    //! Constructs by copy.
-    inline T_Container_of_containers_const_iterator(const Self& It) 
-      : Base(It)
-    {
-    }
-	
-    //! Constructs by initializing the start and the end of the outer container.
-    inline T_Container_of_containers_const_iterator(const OuterContainerConstIterator& it, 
-						    const OuterContainerConstIterator& it_end) 
-      : Base(it, it_end)
-    {
-    }
-	
-    //! @}
-	
-  };//end class T_Container_of_containers_const_iterator
-
-  //Implementation
-
-  template <class OuterContainerIterator, class InnerContainerIterator>
-  T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::
-  T_Container_of_containers_iterator_base(const Self& It)
-    : m_it(It.m_it), m_it_end(It.m_it_end), m_c_it(It.m_c_it)
-  {
-    while(this->m_it->begin() == this->m_it->end() && this->m_it != this->m_it_end)
-      this->m_it++;
-  }
-  
-  template <class OuterContainerIterator, class InnerContainerIterator>
-  T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::
-  T_Container_of_containers_iterator_base(const OuterContainerIterator& it, 
-					  const OuterContainerIterator& it_end)
-    : m_it(it),
-      m_it_end(it_end),
-      m_c_it((it != it_end) ? (*it).begin() : InnerContainerIterator())
-  {
-    while(this->m_it->begin() == this->m_it->end() && this->m_it != this->m_it_end)
-      this->m_it++;
-  }
-  
-  template <class OuterContainerIterator, class InnerContainerIterator>
-  typename InnerContainerIterator::reference
-  T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::operator*(void)
-  {
-    return *this->m_c_it;
-  }
-
-  template <class OuterContainerIterator, class InnerContainerIterator>
-  const typename InnerContainerIterator::reference
-  T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::operator*(void)const
-  {
-    return *this->m_c_it;
-  }
-
-  template <class OuterContainerIterator, class InnerContainerIterator>
-  typename T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::Self&
-  T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::operator++(void)
-  {
-    this->m_c_it++;
-    if(this->m_c_it == (*this->m_it).end())
+      //! Constructs by copy.
+      inline T_Container_of_containers_iterator(const Self& It)
+	: Base(It)
       {
-	this->m_it++;
-	while(this->m_it->begin() == this->m_it->end() && this->m_it != this->m_it_end)
-	  this->m_it++;
-
-	if(this->m_it != this->m_it_end)
-	  this->m_c_it = (*this->m_it).begin();
       }
-    return *this;
-  }
+	
+      //! Constructs by initializing the start and the end of the outer container.
+      inline T_Container_of_containers_iterator(const OuterContainerIterator& it,
+						const OuterContainerIterator& it_end)
+	: Base(it, it_end)
+      {
+      }
+	
+      //! @}
+	
+    };//end class T_Container_of_containers_iterator
+    
+    /**
+       \addPackageComponent{Specialized_iterators,
+     
+       \class T_Container_of_containers_const_iterator
+     
+       \brief Iterator iterator over nested non-mutable containers.
 
-  template <class OuterContainerIterator, class InnerContainerIterator>
-  typename T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::Self
-  T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::operator++(int)
-  {
-    Self tmp(*this);
-    Self::operator++(); 
-    return tmp;
-  }
+       \tparam OuterContainerIterator Iterator type over the outer container.
+       }
+    */
+    template <class OuterContainerConstIterator> 
+    class T_Container_of_containers_const_iterator : 
+      public T_Container_of_containers_iterator_base<OuterContainerConstIterator,
+						     typename OuterContainerConstIterator::value_type::const_iterator>
+    {
 
-  template <class OuterContainerIterator, class InnerContainerIterator>
-  bool
-  T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::
-  operator!=(const Self& it)const
-  {
-    return !(*this == it);
-  }
+      // Public Types
+	
+    public:
+	
+      typedef T_Container_of_containers_const_iterator
+      <OuterContainerConstIterator>                Self;
+	
+      typedef T_Container_of_containers_iterator_base
+      <OuterContainerConstIterator,
+       typename OuterContainerConstIterator::value_type::const_iterator>               Base;
+	
+      //! \name Constructors
+      //! @{
+	
+    public:
+	
+      //! Constructs by copy.
+      inline T_Container_of_containers_const_iterator(const Self& It) 
+	: Base(It)
+      {
+      }
+	
+      //! Constructs by initializing the start and the end of the outer container.
+      inline T_Container_of_containers_const_iterator(const OuterContainerConstIterator& it, 
+						      const OuterContainerConstIterator& it_end) 
+	: Base(it, it_end)
+      {
+      }
+	
+      //! @}
+	
+    };//end class T_Container_of_containers_const_iterator
 
-  template <class OuterContainerIterator, class InnerContainerIterator>
-  bool
-  T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::
-  operator==(const Self& it)const
-  {
-    return (this->m_it == it.m_it && this->m_c_it == it.m_c_it) ||
-      (this->m_it == this->m_it_end && it.m_it == it.m_it_end);
-  }
+    //Implementation
 
-};//end namespace CADS
+    template <class OuterContainerIterator, class InnerContainerIterator>
+    T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::
+    T_Container_of_containers_iterator_base(const Self& It)
+      : m_it(It.m_it), m_it_end(It.m_it_end), m_c_it(It.m_c_it)
+    {
+      while(this->m_it->begin() == this->m_it->end() && this->m_it != this->m_it_end)
+	this->m_it++;
+    }
+  
+    template <class OuterContainerIterator, class InnerContainerIterator>
+    T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::
+    T_Container_of_containers_iterator_base(const OuterContainerIterator& it, 
+					    const OuterContainerIterator& it_end)
+      : m_it(it),
+	m_it_end(it_end),
+	m_c_it((it != it_end) ? (*it).begin() : InnerContainerIterator())
+    {
+      while(this->m_it->begin() == this->m_it->end() && this->m_it != this->m_it_end)
+	this->m_it++;
+    }
+  
+    template <class OuterContainerIterator, class InnerContainerIterator>
+    typename InnerContainerIterator::reference
+    T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::operator*(void)
+    {
+      return *this->m_c_it;
+    }
+
+    template <class OuterContainerIterator, class InnerContainerIterator>
+    const typename InnerContainerIterator::reference
+    T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::operator*(void)const
+    {
+      return *this->m_c_it;
+    }
+
+    template <class OuterContainerIterator, class InnerContainerIterator>
+    typename T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::Self&
+    T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::operator++(void)
+    {
+      this->m_c_it++;
+      if(this->m_c_it == (*this->m_it).end())
+	{
+	  this->m_it++;
+	  while(this->m_it->begin() == this->m_it->end() && this->m_it != this->m_it_end)
+	    this->m_it++;
+
+	  if(this->m_it != this->m_it_end)
+	    this->m_c_it = (*this->m_it).begin();
+	}
+      return *this;
+    }
+
+    template <class OuterContainerIterator, class InnerContainerIterator>
+    typename T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::Self
+    T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::operator++(int)
+    {
+      Self tmp(*this);
+      Self::operator++(); 
+      return tmp;
+    }
+
+    template <class OuterContainerIterator, class InnerContainerIterator>
+    bool
+    T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::
+    operator!=(const Self& it)const
+    {
+      return !(*this == it);
+    }
+
+    template <class OuterContainerIterator, class InnerContainerIterator>
+    bool
+    T_Container_of_containers_iterator_base<OuterContainerIterator, InnerContainerIterator>::
+    operator==(const Self& it)const
+    {
+      return (this->m_it == it.m_it && this->m_c_it == it.m_c_it) ||
+	(this->m_it == this->m_it_end && it.m_it == it.m_it_end);
+    }
+
+  }//end namespace CADS
+
+}//end namespace SBL
 
 #endif
