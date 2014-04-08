@@ -1,5 +1,5 @@
-#ifndef _GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
-#define _GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
+#ifndef _SBL_GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
+#define _SBL_GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
 
 /** \file Trigonometric_interval_kernel.hpp
     \brief Kernel defining trigonometric operations over number types.
@@ -26,159 +26,165 @@
 #include <mpfi.h>
 #endif
 
-namespace GT{
+namespace SBL
+{
 
-  //List of classes
-  class Trigonometric_interval_kernel;
-
-  /**
-   */
-  class Trigonometric_interval_kernel
+  namespace GT
   {
 
-    //Public Types
+    //List of classes
+    class Trigonometric_interval_kernel;
 
-  public:
-
-    typedef Trigonometric_interval_kernel  Self;
-
-    typedef CGAL::Interval_nt<false>       Interval;
-
-    //Constructions
-
-  public:
-
-    struct Get_intersection_with_R_plus;
-
-    struct Multiply_by_pi;
-
-    struct Get_arc_cosinus;
-
-  };//end class Trigonometric_interval_kernel;
-
-  struct Trigonometric_interval_kernel::Get_intersection_with_R_plus
-  {
-
-    //Functors
-    
-  public:
-
-    inline Interval operator()(const Interval& value)const
+    /**
+     */
+    class Trigonometric_interval_kernel
     {
-      
-      assert(value.sup() >= 0);
-      if(value.inf() > 0)
-      	return value;
-      else
-      	return Interval(0, value.sup());
-    }
 
-    template <class NT>
-    inline const NT& operator()(const NT& value)const
+      //Public Types
+
+    public:
+
+      typedef Trigonometric_interval_kernel  Self;
+
+      typedef CGAL::Interval_nt<false>       Interval;
+
+      //Constructions
+
+    public:
+
+      struct Get_intersection_with_R_plus;
+
+      struct Multiply_by_pi;
+
+      struct Get_arc_cosinus;
+
+    };//end class Trigonometric_interval_kernel;
+
+    struct Trigonometric_interval_kernel::Get_intersection_with_R_plus
     {
-      return value;
-    }
 
-  };//end struct Multiply_by_pi
-
-  struct Trigonometric_interval_kernel::Multiply_by_pi
-  {
-
-    //Functors
+      //Functors
     
-  public:
+    public:
 
-    template <class NT>
-    inline double operator()(const NT& value)const
+      inline Interval operator()(const Interval& value)const
+      {
+      
+	assert(value.sup() >= 0);
+	if(value.inf() > 0)
+	  return value;
+	else
+	  return Interval(0, value.sup());
+      }
+
+      template <class NT>
+      inline const NT& operator()(const NT& value)const
+      {
+	return value;
+      }
+
+    };//end struct Multiply_by_pi
+
+    struct Trigonometric_interval_kernel::Multiply_by_pi
     {
-      
-      CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
 
-      mpfi_t v, pi;
-      mpfi_init2(v, 200);
-      mpfi_init2(pi, 200);
-      mpfi_set_d(v, CGAL::to_double(value));
-      mpfi_const_pi(pi);
-      mpfi_mul(v, pi, v);
-
-      double output = mpfi_get_d(v);
-
-      mpfi_clear(v);
-      mpfi_clear(pi);
-
-      return output;
-    }
-
-    template <bool PROTECTED>
-    inline CGAL::Interval_nt<PROTECTED> operator()(const CGAL::Interval_nt<PROTECTED>& value)const
-    {      
-      CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
-
-      mpfi_t l, u, pi;
-      mpfi_init2(l, 200);
-      mpfi_init2(u, 200);
-      mpfi_init2(pi, 200);
-      mpfi_set_d(l, value.inf());
-      mpfi_set_d(u, value.sup());
-      mpfi_const_pi(pi);
-      mpfi_mul(l, pi, l);
-      mpfi_mul(u, pi, u);
-
-      int cmp = mpfi_cmp(l, u);
-      CGAL::Interval_nt<PROTECTED> output
-      	(cmp <= 0 ? mpfi_get_d(l) : mpfi_get_d(u),
-      	 cmp <= 0 ? mpfi_get_d(u) : mpfi_get_d(l));
-
-      mpfi_clear(l);
-      mpfi_clear(u);
-      mpfi_clear(pi);
-
-      return output;
-    }
-
-  };//end struct Multiply_by_pi
-
-  struct Trigonometric_interval_kernel::Get_arc_cosinus
-  {
-
-    //Functors
+      //Functors
     
-  public:
+    public:
 
-    template <bool PROTECTED>
-    inline CGAL::Interval_nt<PROTECTED> operator()(const CGAL::Interval_nt<PROTECTED>& value)const
-    {     
-      assert(value.sup() >= -1 && value.inf() <= 1);
+      template <class NT>
+      inline double operator()(const NT& value)const
+      {
       
-      CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
+	CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
 
-      mpfi_t l, u;
-      mpfi_init_set_d(l, value.inf());
-      mpfi_init_set_d(u, value.sup());
+	mpfi_t v, pi;
+	mpfi_init2(v, 200);
+	mpfi_init2(pi, 200);
+	mpfi_set_d(v, CGAL::to_double(value));
+	mpfi_const_pi(pi);
+	mpfi_mul(v, pi, v);
 
-      if(value.inf() <= -1)
-	mpfi_const_pi(l);
-      else
-	mpfi_acos(l, l);
+	double output = mpfi_get_d(v);
+
+	mpfi_clear(v);
+	mpfi_clear(pi);
+
+	return output;
+      }
+
+      template <bool PROTECTED>
+      inline CGAL::Interval_nt<PROTECTED> operator()(const CGAL::Interval_nt<PROTECTED>& value)const
+      {      
+	CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
+
+	mpfi_t l, u, pi;
+	mpfi_init2(l, 200);
+	mpfi_init2(u, 200);
+	mpfi_init2(pi, 200);
+	mpfi_set_d(l, value.inf());
+	mpfi_set_d(u, value.sup());
+	mpfi_const_pi(pi);
+	mpfi_mul(l, pi, l);
+	mpfi_mul(u, pi, u);
+
+	int cmp = mpfi_cmp(l, u);
+	CGAL::Interval_nt<PROTECTED> output
+	  (cmp <= 0 ? mpfi_get_d(l) : mpfi_get_d(u),
+	   cmp <= 0 ? mpfi_get_d(u) : mpfi_get_d(l));
+
+	mpfi_clear(l);
+	mpfi_clear(u);
+	mpfi_clear(pi);
+
+	return output;
+      }
+
+    };//end struct Multiply_by_pi
+
+    struct Trigonometric_interval_kernel::Get_arc_cosinus
+    {
+
+      //Functors
+    
+    public:
+
+      template <bool PROTECTED>
+      inline CGAL::Interval_nt<PROTECTED> operator()(const CGAL::Interval_nt<PROTECTED>& value)const
+      {     
+	assert(value.sup() >= -1 && value.inf() <= 1);
+      
+	CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
+
+	mpfi_t l, u;
+	mpfi_init_set_d(l, value.inf());
+	mpfi_init_set_d(u, value.sup());
+
+	if(value.inf() <= -1)
+	  mpfi_const_pi(l);
+	else
+	  mpfi_acos(l, l);
 	
-      if(value.sup() >= 1)
-	mpfi_set_d(u, 0);
-      else
-	mpfi_acos(u, u);
+	if(value.sup() >= 1)
+	  mpfi_set_d(u, 0);
+	else
+	  mpfi_acos(u, u);
 
-      int cmp = mpfi_cmp(l, u);
-      CGAL::Interval_nt<PROTECTED> output
-      	(cmp <= 0 ? mpfi_get_d(l) : mpfi_get_d(u),
-      	 cmp <= 0 ? mpfi_get_d(u) : mpfi_get_d(l));
-      mpfi_clear(l);
-      mpfi_clear(u);
+	int cmp = mpfi_cmp(l, u);
+	CGAL::Interval_nt<PROTECTED> output
+	  (cmp <= 0 ? mpfi_get_d(l) : mpfi_get_d(u),
+	   cmp <= 0 ? mpfi_get_d(u) : mpfi_get_d(l));
+	mpfi_clear(l);
+	mpfi_clear(u);
 
-      return output;
-    }
+	return output;
+      }
 
-  };//end struct Get_arc_cosinus
+    };//end struct Get_arc_cosinus
 
-}//end namespace GT
+  }//end namespace GT
+
+}//end namespace SBL
 
 
 #endif 

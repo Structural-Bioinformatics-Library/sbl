@@ -109,6 +109,8 @@ namespace SBL
 
     public:
 
+      inline bool is_valid_union_find_index(void)const;
+
       //! \brief Access to the Union-Find index.
       //! \pre The index is non-negative.
       inline Index_type get_union_find_index(void)const;
@@ -1043,10 +1045,17 @@ namespace SBL
     {
     }
 
+    bool
+    Union_find_vertex_data_structure_base::is_valid_union_find_index(void)const
+    {
+      return this->m_uf_index >= 0;
+    }
+
+
     Union_find_vertex_data_structure_base::Index_type
     Union_find_vertex_data_structure_base::get_union_find_index(void)const
     {
-      assert(this->m_uf_index >= 0);
+      assert(this->is_valid_union_find_index());
       return this->m_uf_index;
     }
 
@@ -1601,6 +1610,9 @@ namespace SBL
     typename T_Union_find_base<T, VertexDS, InternalVertexTag>::Vertex*
     T_Union_find_base<T, VertexDS, InternalVertexTag>::make_set(Vertex* v)
     {
+      if(v->is_valid_union_find_index())
+	return v;
+
       v->set_union_find_index(this->m_vertices.size());
       this->m_vertices.push_back(v);
 
