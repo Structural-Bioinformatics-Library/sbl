@@ -1,4 +1,4 @@
-#include "ABS-core/CADS/Cell_complex_shelling_diagram.hpp"
+#include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
 
 struct Cell_complex_2_traits
 {

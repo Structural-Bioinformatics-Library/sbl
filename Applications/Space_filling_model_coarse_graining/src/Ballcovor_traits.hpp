@@ -4,7 +4,7 @@
 /**
 \file Ballcovor_traits.hpp
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Ballcovor.
+\brief Instantiations of the types in Core with types in Models for Ballcovor.
 
  */
 
@@ -100,7 +100,7 @@ template <class ParticleTraitsBase, class FileLoader,
 /**
 \struct T_Ballcovor_traits
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Ballcovor.
+\brief Instantiations of the types in Core with types in Models for Ballcovor.
 
 */
 template <class ParticleTraits, class FileLoader,

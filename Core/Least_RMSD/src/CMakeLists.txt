@@ -9,12 +9,12 @@ endif()
 include(${CMAKE_ROOT}/Modules/FindPkgConfig.cmake)
 pkg_search_module(EIGEN eigen2 eigen3)
 
-find_package(ABSSS)
+find_package(SBL)
 find_package(CGAL)
 
-if(CGAL_FOUND AND ABSSS_FOUND AND EIGEN_FOUND)
+if(CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
 
-  include(${ABSSS_USE_FILE})  
+  include(${SBL_USE_FILE})  
   include( ${CGAL_USE_FILE} )
 
   include_directories(${EIGEN_INCLUDE_DIRS})

@@ -63,7 +63,7 @@ circular arc.
 
 \section sec-spherical-kernel-3-extension-implementation Implementation
 
-  The GT::T_Spherical_kernel_extension_3 <\TParam{SphericalKernel3}> is designed
+  The SBL::GT::T_Spherical_kernel_extension_3 <\TParam{SphericalKernel3}> is designed
   as a traits class defining the functors corresponding to the
   different constructions and predicates. The template parameter is
   one of the CGAL three dimensional spherical kernel, that could be
@@ -81,7 +81,7 @@ CGAL library is generic and consists only of C++ header files.
 \section sec-spherical-kernel-3-extension-example Example
 
 The following example shows how to use the
-GT::T_Spherical_kernel_extension_3::Is_counter_clockwise_oriented
+SBL::GT::T_Spherical_kernel_extension_3::Is_counter_clockwise_oriented
 predicate, with exact or inexact computations.
 
 \include "Spherical_kernel_extension_3/example_spherical_kernel_extension_3.cpp"

@@ -1,7 +1,7 @@
 #include<iostream>
 #include<math.h>
-#include "ABS-core/CADS/ANN_metric_space_proximity_tree.hpp"
-#include "ABS-core/CADS/ANN_meta.hpp"
+#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/CADS/ANN_meta.hpp>
 
 struct Point_type
 {

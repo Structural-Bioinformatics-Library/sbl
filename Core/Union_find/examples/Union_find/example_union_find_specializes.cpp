@@ -4,7 +4,7 @@
 #include <stdlib.h> 
 #include <algorithm> 
 
-#include "ABS-core/CADS/Union_find.hpp"
+#include <SBL/CADS/Union_find.hpp>
 
 //Base data structure representing a protein
 class Protein_base

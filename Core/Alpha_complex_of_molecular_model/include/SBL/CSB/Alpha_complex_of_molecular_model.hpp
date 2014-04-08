@@ -12,11 +12,11 @@
  
    <b>Dependency list</b> : 
 
-   \li ABS-core/GT/IO/Weighted_alpha_complex_3_serialized.hpp
+   \li SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp
 
-   \li ABS-core/GT/IO/Weighted_alpha_complex_3_with_VMD_output.hpp
+   \li SBL/GT/IO/Weighted_alpha_complex_3_with_VMD_output.hpp
 
-   \li ABS-core/GT/IO/Regular_triangulation_3_with_VMD_output.hpp
+   \li SBL/GT/IO/Regular_triangulation_3_with_VMD_output.hpp
  
    <b>External Dependency list</b> : 
 

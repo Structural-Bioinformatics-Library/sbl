@@ -6,11 +6,11 @@ if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )  
 endif()
 
-find_package(ABSSS)
+find_package(SBL)
 
-if (ABSSS_FOUND)
+if (SBL_FOUND)
 
-  include(${ABSSS_USE_FILE}) 
+  include(${SBL_USE_FILE}) 
 
   add_executable(test_in.exe test_in.cpp)
   add_executable(test_out.exe test_out.cpp)

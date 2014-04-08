@@ -122,16 +122,16 @@ attribute type, without sacrificing the efficiency. There are three
 ways to represent an attribute in the Union-Find data structure:
 
 \li The vertex is not associated to any attribute: one can use
-  CADS::Union_find_default, the default version of the Union-Find data
+  SBL::CADS::Union_find_default, the default version of the Union-Find data
   structure implementing a default vertex data structure. See the \ref
   subsec-union-find-example-default section for an example.
 
 \li The vertex contains an attribute of type \TParam{T}: one can use
-  CADS::T_Union_find_contains <\TParam{T}> implementing a vertex data
+  SBL::CADS::T_Union_find_contains <\TParam{T}> implementing a vertex data
   structure containing the data (accessible with the method
   data()). Note that if one wishes to issue union_set calls, a
   mechanism (e.g. a map) mapping an attribute to its vertex is
-  required. The class CADS::T_Union_find_contains_with_map
+  required. The class SBL::CADS::T_Union_find_contains_with_map
   <\TParam{T}, \TParam{LessT}> has a built-in map allowing to use the
   Union-Find algorithms as if the data were the vertices. The
   \TParam{LessT} parameter is a less comparator between objects of
@@ -140,7 +140,7 @@ ways to represent an attribute in the Union-Find data structure:
   subsec-union-find-example-contains-with-map sections for an example.
 
 \li The vertex inherits from an attribute of type \TParam{T}: one can
-  use CADS::T_Union_find_specializes <\TParam{T}> implementing a
+  use SBL::CADS::T_Union_find_specializes <\TParam{T}> implementing a
   vertex data structure derived from the data type. Note that the
   previous limitation does not apply. However, inheritance cannot be
   used for pointer or primitive types (int, float, etc). See the \ref
@@ -152,7 +152,7 @@ ways to represent an attribute in the Union-Find data structure:
 
 The three mentioned Union-Find vertex data structures are used for
   defining the three different Union-Find data structures. All of them
-  inherit from a base class CADS::T_Union_find_base <\TParam{T},
+  inherit from a base class SBL::CADS::T_Union_find_base <\TParam{T},
   \TParam{Vertex}, \TParam{InternalVertexTag}>, implementing the basic
   Union-Find data structure. Its three template parameters are:
 
@@ -167,19 +167,19 @@ The three mentioned Union-Find vertex data structures are used for
   it.
 
 Then, the three Union-Find data structures specialize the template
-parameters of CADS::T_Union_find_base:
+parameters of SBL::CADS::T_Union_find_base:
 
-\li CADS::Union_find_default : \TParam{T} is arbitrary set to a
+\li SBL::CADS::Union_find_default : \TParam{T} is arbitrary set to a
   boolean type, \TParam{Vertex} is set to
-  CADS::Union_find_vertex_data_structure_base and
+  SBL::CADS::Union_find_vertex_data_structure_base and
   \TParam{InternalVertexTag} is set to true.
 
-\li CADS::T_Union_find_contains <\TParam{T}>: \TParam{Vertex} is set
-  to CADS::T_Union_find_vertex_data_structure_contains <\TParam{T}>
+\li SBL::CADS::T_Union_find_contains <\TParam{T}>: \TParam{Vertex} is set
+  to SBL::CADS::T_Union_find_vertex_data_structure_contains <\TParam{T}>
   and \TParam{InternalVertexTag} is set to true.
 
-\li CADS::T_Union_find_specializes <\TParam{T}>: \TParam{Vertex} is
-  set to CADS::T_Union_find_vertex_data_structure_specializes
+\li SBL::CADS::T_Union_find_specializes <\TParam{T}>: \TParam{Vertex} is
+  set to SBL::CADS::T_Union_find_vertex_data_structure_specializes
   <\TParam{T}> and \TParam{InternalVertexTag} is set to false.
 
 \image html "union-find-implementation-flow.jpg"
@@ -190,9 +190,9 @@ This package has no internal nor external dependency.
 
 \section sec-union-find-examples Examples
 
-\subsection subsec-union-find-example-default CADS::Union_find_default
+\subsection subsec-union-find-example-default SBL::CADS::Union_find_default
 
-This example shows how to use the CADS::Union_find_default class, with
+This example shows how to use the SBL::CADS::Union_find_default class, with
 a graph encoded in a file. In particular, when the n vertices of the
 graph are represented by the n first not negative integers , the
 vertices of the graph can be used as the vertices of the UF DS.
@@ -202,9 +202,9 @@ with the size of their independent set.
 
 \include "Union_find/example_union_find_default.cpp"
 
-\subsection subsec-union-find-example-contains CADS::T_Union_find_contains
+\subsection subsec-union-find-example-contains SBL::CADS::T_Union_find_contains
 
-This example shows how to use the CADS::T_Union_find_contains class,
+This example shows how to use the SBL::CADS::T_Union_find_contains class,
 using the Rewind functionality. It fills the Union-Find data structure
 with n vertices representing proteins, makes an arbitrary union of
 them, rewinds the Union-Find data structure to the last insertion, and
@@ -212,24 +212,24 @@ re-makes a new arbitrary union of the vertices.
 
 Since we need to attach an attribute to the Union-Find vertices, but
 we do not need to access a vertex from its associated data, we use the
-CADS::T_Union_find_contains class instantiated with the Protein const
+SBL::CADS::T_Union_find_contains class instantiated with the Protein const
 reference data type. (Note that instantiating directly with the data
 type will copy the data instead of copying the const reference to the
 data).
 
 \include "Union_find/example_union_find_contains.cpp"
 
-\subsection subsec-union-find-example-contains-with-map CADS::T_Union_find_contains_with_map
+\subsection subsec-union-find-example-contains-with-map SBL::CADS::T_Union_find_contains_with_map
 
-This example shows how to use the CADS::T_Union_find_contains_with_map
+This example shows how to use the SBL::CADS::T_Union_find_contains_with_map
 class. It uses the last example, but uses directly the data as input
 of Union-Find methods.
 
 \include "Union_find/example_union_find_contains_with_map.cpp"
 
-\subsection subsec-union-find-example-specializes CADS::T_Union_find_specializes
+\subsection subsec-union-find-example-specializes SBL::CADS::T_Union_find_specializes
 
-This example shows how to use the the CADS::T_Union_find_specializes class.
+This example shows how to use the the SBL::CADS::T_Union_find_specializes class.
 
 Consider a set of proteins with a set of known contacts between
 them. First, we use the Union-Find data structure for maintaining the
@@ -237,9 +237,9 @@ independent sets of proteins upon processing the contacts. We then
 check whether two specific proteins belong to the same independent
 set.
 
-We use the CADS::T_Union_find_specializes class instantiated with the
+We use the SBL::CADS::T_Union_find_specializes class instantiated with the
 Protein_base data type. In doing so, the
-CADS::T_Union_find_vertex_data_structure_specializes type directly
+SBL::CADS::T_Union_find_vertex_data_structure_specializes type directly
 represents the data.
 
 Note that we need to create new instances of the base data types, but

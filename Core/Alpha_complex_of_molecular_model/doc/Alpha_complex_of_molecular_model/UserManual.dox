@@ -24,13 +24,13 @@ of a molecular model with a weighted \f$\alpha\f$-complex} */
 
 \section sec-alpha-complex-molecular-model-implementation Implementation
 
-  The main class is CSB::T_Alpha_complex_of_molecular_model <
+  The main class is SBL::CSB::T_Alpha_complex_of_molecular_model <
   \refPackage{ParticleTraits} > that defines the
-  CSB::T_Alpha_complex_of_molecular_model::Particle class representing
+  SBL::CSB::T_Alpha_complex_of_molecular_model::Particle class representing
   a particle in the \f$\alpha\f$-complex, the
-  CSB::T_Alpha_complex_of_molecular_model::Alpha_complex class
+  SBL::CSB::T_Alpha_complex_of_molecular_model::Alpha_complex class
   associated to a molecular model, and the
-  CSB::T_Alpha_complex_of_molecular_model::Construct_alpha_complex
+  SBL::CSB::T_Alpha_complex_of_molecular_model::Construct_alpha_complex
   allowing to construct the \f$\alpha\f$-complex associated to a
   molecular model.. The template parameter corresponds to the
   \refPackage{ParticleTraits} concept. An example is provided in the
@@ -43,7 +43,7 @@ of a molecular model with a weighted \f$\alpha\f$-complex} */
 \subsection sec-alpha-complex-molecular-model-examples-system Alpha_complex_of_molecular_model Example
 
  This example show how to use the
- CSB::T_Alpha_complex_of_molecular_model class. Given a
+ SBL::CSB::T_Alpha_complex_of_molecular_model class. Given a
  molecular structure, the example computes the \f$\alpha\f$-complex of
  the corresponding molecular model and shows its number of vertices.
 

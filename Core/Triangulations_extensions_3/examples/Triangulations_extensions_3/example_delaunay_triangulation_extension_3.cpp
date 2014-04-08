@@ -1,7 +1,7 @@
 #include <iostream>
 #include <fstream>
 
-#include "ABS-core/GT/Delaunay_triangulation_extension_3.hpp"
+#include <SBL/GT/Delaunay_triangulation_extension_3.hpp>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Delaunay_triangulation_3.h>
 

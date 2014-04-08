@@ -12,9 +12,9 @@
  
    <b>Dependency list</b> :
 
-   \li ABS-core/CSB/Alpha_complex_of_molecular_model_traits.hpp
+   \li SBL/CSB/Alpha_complex_of_molecular_model_traits.hpp
 
-   \li ABS-core/CSB/Hierarchical_labels_forest.hpp
+   \li SBL/CSB/Hierarchical_labels_forest.hpp
 
    <b>External Dependency list</b> :
 

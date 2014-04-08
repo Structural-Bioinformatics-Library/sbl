@@ -1,5 +1,5 @@
-#include "sbl_lrmsd.hpp"
-#include <ABS-models/PDB_files_loader.hpp>
+#include "sbl_lrmsd.hpp>
+#include <SBL/Models/PDB_files_loader.hpp>
 
 typedef T_PDB_files_loader<>                   File_loader;
 

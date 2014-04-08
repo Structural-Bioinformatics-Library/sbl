@@ -6,11 +6,11 @@ if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )  
 endif()
 
-find_package(ABSSS)
+find_package(SBL)
 find_package(CGAL)
-if (ABSSS_FOUND AND CGAL_FOUND)
+if (SBL_FOUND AND CGAL_FOUND)
 
-  include(${ABSSS_USE_FILE}) 
+  include(${SBL_USE_FILE}) 
   include(${CGAL_USE_FILE})   
   include_directories($ENV{FLANN_ROOT}/include)
 

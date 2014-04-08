@@ -1,10 +1,10 @@
 #include <CGAL/Cartesian_d.h>
 #include <iostream>
 #include <fstream>
-#include "ABS-core/CADS/ANN_compare_algorithms.hpp"
-#include "ABS-core/CADS/ANN_metric_space_proximity_tree.hpp"
-#include "ABS-core/CADS/ANN_meta.hpp"
-#include "ABS-core/CADS/ANN_FLANN_wrapper.hpp"
+#include <SBL/CADS/ANN_compare_algorithms.hpp>
+#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/CADS/ANN_FLANN_wrapper.hpp>
 
 typedef CGAL::Cartesian_d<double> K;
 

@@ -284,7 +284,7 @@ all high level interface statistics. As an illustration, the log file
 of the previous execution is available <a href="../Space_filling_model_interface/intervor.log">here</a>.
 }
 
-\subsection intervor-abs-stats Analysis: Interface Statistics with \palseP
+\subsection intervor-sbl-stats Analysis: Interface Statistics with \palseP
 
 Bicolor and mediated interfaces come with a number of built-in
    geometric and topological statistics, <i> which are provided per

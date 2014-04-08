@@ -11,7 +11,7 @@
 
    <b>Dependency list</b>:
 
-   \li ABS-core/GT/IO/Triangulation_3_serialized.hpp
+   \li SBL/GT/IO/Triangulation_3_serialized.hpp
  
    <b>External Dependency list</b> : 
 

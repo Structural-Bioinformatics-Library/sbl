@@ -12,13 +12,13 @@
  
    <b>Dependency list</b> :
 
-   \li ABS-core/CSB/Molecular_interface_data_structure_base.hpp
+   \li SBL/CSB/Molecular_interface_data_structure_base.hpp
 
-   \li ABS-core/CSB/Bicolor_interface_data_structure.hpp
+   \li SBL/CSB/Bicolor_interface_data_structure.hpp
 
-   \li ABS-core/CSB/Mediated_interface_data_structure.hpp
+   \li SBL/CSB/Mediated_interface_data_structure.hpp
 
-   \li ABS-core/CSB/Tricolor_interface_data_structure.hpp
+   \li SBL/CSB/Tricolor_interface_data_structure.hpp
  
    <b>External Dependency list</b> : 
 

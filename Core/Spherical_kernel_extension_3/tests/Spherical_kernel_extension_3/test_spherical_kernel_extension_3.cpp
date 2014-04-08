@@ -1,7 +1,7 @@
 #include <iostream>
 #include <fstream>
 
-#include "ABS-core/GT/Spherical_kernel_extension_3.hpp"
+#include <SBL/GT/Spherical_kernel_extension_3.hpp>
 
 #include <CGAL/Cartesian.h>
 #include <CGAL/Algebraic_kernel_for_spheres_2_3.h>

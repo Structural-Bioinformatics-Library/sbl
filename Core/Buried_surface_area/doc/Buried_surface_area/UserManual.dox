@@ -56,7 +56,7 @@ as part of the BSA.
 
 The package \refPackage{Buried_surface_area} provides two classes:
 
-\li CSB::T_Buried_surface_area_with_labels<\TParam{ParticleWithSystemLabelTraits},
+\li SBL::CSB::T_Buried_surface_area_with_labels<\TParam{ParticleWithSystemLabelTraits},
 \TParam{FT}> that is a functor for computing the BSA associated to a
 partner's label. The first template parameter is a traits class
 defining a particle with an attached system's label, as defined in the
@@ -64,7 +64,7 @@ package \refPackage{ParticleTraits}. The second template parameter is
 the type of the returned BSA (it is set by default to an interval
 certified to contain the true surface area).
 
-\li CSB::T_Buried_surface_area_without_label<\TParam{ParticleTraits},
+\li SBL::CSB::T_Buried_surface_area_without_label<\TParam{ParticleTraits},
 \TParam{FT}> that is a functor for computing the BSA associated to a
 given partner. In this version, no partner label is attached to the
 particles, but the functor takes as argument a predicate checking that
@@ -77,8 +77,8 @@ recompute the volume of the input partner each time the functor is
 called. Furthermore, there is no notion of hierarchy in the second
 version.
 
-An object of the class CSB::T_Buried_surface_area_with_labels or
-CSB::T_Buried_surface_area_without_label may be constructed on two
+An object of the class SBL::CSB::T_Buried_surface_area_with_labels or
+SBL::CSB::T_Buried_surface_area_without_label may be constructed on two
 ways:
 
 \li by providing the alpha-complex of the molecular structure.
@@ -92,10 +92,10 @@ Once the object is constructed, it can be used as a function taking as
 argument:
 
 \li a partner's label (hierarchical or primitive) for
-CSB::T_Buried_surface_area_with_labels ,
+SBL::CSB::T_Buried_surface_area_with_labels ,
 
 \li a predicate checking that a particle is in a partner for
-CSB::T_Buried_surface_area_without_label
+SBL::CSB::T_Buried_surface_area_without_label
 
 In both cases, the functor returns the BSA of the particles in the
 input partner.

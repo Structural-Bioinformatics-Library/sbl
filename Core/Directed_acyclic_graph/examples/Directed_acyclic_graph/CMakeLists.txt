@@ -6,11 +6,11 @@ if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )  
 endif()
 
-find_package(ABSSS)
+find_package(SBL)
 
-if ( ABSSS_FOUND )
+if ( SBL_FOUND )
 
-  include(${ABSSS_USE_FILE}) 
+  include(${SBL_USE_FILE}) 
 
 add_executable(example_directed_acyclic_graph.exe  example_directed_acyclic_graph.cpp)
 add_executable(example_directed_acyclic_graph_with_layers.exe  example_directed_acyclic_graph_with_layers.cpp)

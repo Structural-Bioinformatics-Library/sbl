@@ -1,5 +1,5 @@
-#include "ABS-core/CADS/Morse_theory_based_watershed_transform.hpp"
-#include <ABS-core/CADS/Elevated_graph_traits.hpp>
+#include <SBL/CADS/Morse_theory_based_watershed_transform.hpp>
+#include <SBL/CADS/Elevated_graph_traits.hpp>
 #include <boost/graph/adjacency_list.hpp>
 
 struct Sample

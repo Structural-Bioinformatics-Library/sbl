@@ -12,7 +12,7 @@
     
    <b>Dependency list</b> : None
 
-   \li ABS-core/CSB/Alpha_complex_of_molecular_model_classifier.hpp
+   \li SBL/CSB/Alpha_complex_of_molecular_model_classifier.hpp
  
    <b>External Dependency list</b> : 
 

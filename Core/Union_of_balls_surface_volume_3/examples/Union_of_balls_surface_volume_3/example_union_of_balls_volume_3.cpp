@@ -14,7 +14,7 @@
 #include <CGAL/Simple_cartesian.h>
 #include <CGAL/Interval_nt.h>
 
-#include "ABS-core/GT/Union_of_balls_volume_3.hpp"
+#include <SBL/GT/Union_of_balls_volume_3.hpp>
 
 #define NO_VORLUME_DEBUG
 #include <CGVOL/Volume_in_power.h>

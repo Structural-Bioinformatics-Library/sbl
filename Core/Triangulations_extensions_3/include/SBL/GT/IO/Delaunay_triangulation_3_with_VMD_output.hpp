@@ -11,7 +11,7 @@
 
    <b>Dependency list</b>:
 
-   \li ABS-core/GT/Delaunay_triangulation_extension_3.hpp
+   \li SBL/GT/Delaunay_triangulation_extension_3.hpp
  
    <b>External Dependency list</b> : 
 

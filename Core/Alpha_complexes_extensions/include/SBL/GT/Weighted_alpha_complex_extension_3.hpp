@@ -11,11 +11,11 @@
  
    <b>Dependency list</b> :
 
-   \li ABS-core/GT/Delaunay_triangulation_extension_3.hpp
+   \li SBL/GT/Delaunay_triangulation_extension_3.hpp
 
-   \li ABS-core/GT/Spherical_kernel_extension_3.hpp
+   \li SBL/GT/Spherical_kernel_extension_3.hpp
 
-   \li ABS-core/CADS/Union_find.hpp
+   \li SBL/CADS/Union_find.hpp
  
    <b>External Dependency list</b> :
 

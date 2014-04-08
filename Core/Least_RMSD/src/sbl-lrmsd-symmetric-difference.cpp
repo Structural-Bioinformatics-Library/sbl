@@ -1,5 +1,5 @@
-#include "sbl_lrmsd.hpp"
-#include <ABS-models/Points_d_file_loader.hpp>
+#include "sbl_lrmsd.hpp>
+#include <SBL/Models/Points_d_file_loader.hpp>
 
 typedef T_Points_d_file_loader<Conformation>  File_loader;
 

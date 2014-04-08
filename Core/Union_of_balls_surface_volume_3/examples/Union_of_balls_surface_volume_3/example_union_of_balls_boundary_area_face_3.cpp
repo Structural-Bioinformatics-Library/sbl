@@ -11,8 +11,8 @@
  #include <CGAL/Fixed_alpha_shape_cell_base_3.h>
  #include <CGAL/Fixed_alpha_shape_3.h>
 
-#include "ABS-core/GT/Union_of_balls_boundary_3_data_structure.hpp"
-#include "ABS-core/GT/Union_of_balls_boundary_3_builder.hpp"
+#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
+#include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 
 #include <CGAL/Spherical_kernel_3.h>
 #include <CGAL/Algebraic_kernel_for_spheres_2_3.h>
@@ -20,7 +20,7 @@
 #include <CGAL/Simple_cartesian.h>
 #include <CGAL/Interval_nt.h>
 
-#include "ABS-core/GT/Union_of_balls_boundary_area_face_3.hpp"
+#include <SBL/GT/Union_of_balls_boundary_area_face_3.hpp>
 
 #include "CGVOL/Volume_in_power.h"
 

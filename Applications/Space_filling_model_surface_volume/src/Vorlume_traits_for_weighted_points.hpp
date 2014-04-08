@@ -4,7 +4,7 @@
 /**
 \file Vorlume_traits_for_weighted_points.hpp
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Vorlume.
+\brief Instantiations of the types in Core with types in Models for Vorlume.
 
  */
 
@@ -91,7 +91,7 @@ template <class InputKernel,
 /**
 \struct T_Vorlume_traits
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Vorlume.
+\brief Instantiations of the types in Core with types in Models for Vorlume.
 
 */
 template <class InputKernel, class SphericalKernel>

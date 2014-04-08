@@ -1,7 +1,7 @@
 #include <iostream>
 #include <fstream>
 
-#include "ABS-core/CADS/Union_find.hpp"
+#include <SBL/CADS/Union_find.hpp>
 
 //No data attached to a UF vertex
 typedef CADS::Union_find_default                                            Union_find;

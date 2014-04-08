@@ -1,17 +1,17 @@
 #include <iostream>
-#include "ABS-core/CSB/Molecular_structure_classifier.hpp"
+#include <SBL/CSB/Molecular_structure_classifier.hpp>
 
 //The particle is the default atom of ESBTL. The coordinates of the
 //atom are represented using double, as defined in the EPICK kernel of
 //CGAL.
-#include "ABS-models/Default_atom_traits.hpp"
-#include "ABS-models/Particle_with_system_label_traits.hpp"
+#include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/Models/Particle_with_system_label_traits.hpp>
 
 //There are two partners (A and B), one mediator (water) and no extra
 //label.
-#include "ABS-models/AB_label_traits.hpp"
-#include "ABS-models/Water_label_traits.hpp"
-#include "ABS-models/No_label_traits.hpp"
+#include <SBL/Models/AB_label_traits.hpp>
+#include <SBL/Models/Water_label_traits.hpp>
+#include <SBL/Models/No_label_traits.hpp>
 
 //Instantiation of an atom with attached system's label information.
 typedef T_Particle_with_system_label_traits

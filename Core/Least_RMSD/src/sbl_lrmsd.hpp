@@ -17,7 +17,7 @@
 #endif
 
 #ifndef _CSB_LEAST_RMSD_CARTESIAN_HPP_
-#include <ABS-core/CSB/Least_RMSD_cartesian.hpp>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
 
 typedef CGAL::Cartesian_d<double>                            K;

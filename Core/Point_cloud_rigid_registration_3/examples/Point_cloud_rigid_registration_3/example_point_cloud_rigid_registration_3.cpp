@@ -1,7 +1,7 @@
 #include <iostream>
 #include <fstream>
 
-#include "ABS-core/GT/Point_cloud_rigid_registration_3.hpp"
+#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 #include <CGAL/Cartesian.h>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>

@@ -11,7 +11,7 @@
  
    <b>Dependency list</b> :
    
-   \li ABS-core/GT/Triangulation_extension_3.hpp
+   \li SBL/GT/Triangulation_extension_3.hpp
  
    <b>External Dependency list</b> : 
 

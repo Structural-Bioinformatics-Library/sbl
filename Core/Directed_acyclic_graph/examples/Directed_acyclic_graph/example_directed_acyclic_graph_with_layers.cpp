@@ -1,6 +1,6 @@
-#include "ABS-core/CADS/Directed_acyclic_graph_with_layers.hpp"
-#include "Forest_with_roots_embedder.hpp"
-#include "Eps_graph_displayer.hpp"
+#include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
+#include "Forest_with_roots_embedder.hpp>
+#include "Eps_graph_displayer.hpp>
 #include <set>
 #include <string>
 #include <iostream>

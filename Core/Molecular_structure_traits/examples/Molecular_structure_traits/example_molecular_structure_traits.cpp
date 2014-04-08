@@ -1,11 +1,11 @@
-#include "ABS-core/CSB/Molecular_structure_traits.hpp"
+#include <SBL/CSB/Molecular_structure_traits.hpp>
 
 //Decomposition of a IG / Ag complex onto hierarchical system's labels.
-#include "ABS-models/Default_epeck_traits.hpp"
-#include "ABS-models/Particle_with_system_label_traits.hpp"
-#include "ABS-models/IGAg_label_traits.hpp"
-#include "ABS-models/Water_label_traits.hpp"
-#include "ABS-models/No_label_traits.hpp"
+#include <SBL/Models/Default_epeck_traits.hpp>
+#include <SBL/Models/Particle_with_system_label_traits.hpp>
+#include <SBL/Models/IGAg_label_traits.hpp>
+#include <SBL/Models/Water_label_traits.hpp>
+#include <SBL/Models/No_label_traits.hpp>
 
 //Instantiation of the forest, and of its outptu in Dot file format.
 typedef T_Particle_with_system_label_traits

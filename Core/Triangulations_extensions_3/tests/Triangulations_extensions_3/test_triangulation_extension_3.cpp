@@ -2,11 +2,11 @@
 #include <fstream>
 #include <set>
 
-#include "ABS-core/GT/Triangulation_extension_3.hpp"
+#include <SBL/GT/Triangulation_extension_3.hpp>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Triangulation_3.h>
 //serialization and archiving
-#include "ABS-core/GT/IO/Triangulation_3_serialized.hpp"
+#include <SBL/GT/IO/Triangulation_3_serialized.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>
 

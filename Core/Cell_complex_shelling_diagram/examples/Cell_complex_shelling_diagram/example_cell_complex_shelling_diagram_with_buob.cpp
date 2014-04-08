@@ -1,8 +1,8 @@
-#include "ABS-core/CADS/Cell_complex_shelling_diagram.hpp"
-#include "ABS-core/GT/Union_of_balls_boundary_3_data_structure.hpp"
-#include "ABS-core/GT/Union_of_balls_boundary_3_builder.hpp"
-#include "ABS-models/Default_atom_traits.hpp"
-#include "ABS-core/CSB/Alpha_complex_of_molecular_model.hpp"
+#include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
+#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
+#include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
+#include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #include <boost/iterator/transform_iterator.hpp>
 
 

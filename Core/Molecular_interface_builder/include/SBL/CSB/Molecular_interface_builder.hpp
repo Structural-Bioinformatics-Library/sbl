@@ -12,9 +12,9 @@
  
    <b>Dependency list</b> : 
 
-   \li ABS-core/CADS/Union_find.hpp
+   \li SBL/CADS/Union_find.hpp
 
-   \li ABS-core/CSB/Molecular_interface_traits.hpp
+   \li SBL/CSB/Molecular_interface_traits.hpp
  
    <b>External Dependency list</b> : 
 

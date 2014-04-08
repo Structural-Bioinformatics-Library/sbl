@@ -12,7 +12,7 @@
  
    <b>Dependency list</b> :
 
-   \li ABS-core/CADS/Directed_acyclic_graph_with_layers.hpp
+   \li SBL/CADS/Directed_acyclic_graph_with_layers.hpp
  
    <b>External Dependency list</b> : None
 */

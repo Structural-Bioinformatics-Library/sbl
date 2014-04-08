@@ -69,12 +69,12 @@ software (see <a href="http://www.graphviz.org"> Graphviz homepage </a>).
 
 \section dag-implementation Implementation
 
-The main class is CADS::T_Directed_acyclic_graph
+The main class is SBL::CADS::T_Directed_acyclic_graph
 < \TParam{VertexProperty}, \TParam{EdgeProperty} >, and relies upon an
 adjacency graph from the Boost Graph Library (BGL) (see the <a
 href=http://www.boost.org/doc/libs/1_37_0/libs/graph/doc/adjacency_list.html>
 BGL adjacency_list user manual </a>). The two template parameters of
-the CADS::T_Directed_acyclic_graph class are two template parameters
+the SBL::CADS::T_Directed_acyclic_graph class are two template parameters
 of the BGL adjacency_list, the other ones being fixed :
 
  \li \TParam{VertexProperty}: the property attached to the vertices.
@@ -107,17 +107,17 @@ BGL adjacency_list user manual </a>).
 
 An example is provided in the \ref dag-example section.
 
-The class CADS::T_Directed_acyclic_graph_with_layers
+The class SBL::CADS::T_Directed_acyclic_graph_with_layers
  <\TParam{VertexProperty}, \TParam{EdgeProperty}>, inherits from
- CADS::T_Directed_acyclic_graph, and implements the layered DAG data
+ SBL::CADS::T_Directed_acyclic_graph, and implements the layered DAG data
  structure.
 
 Note that the layer based structure modifies the behavior of several
 overloaded methods, ad mentioned in the reference manual of
-CADS::T_Directed_acyclic_graph_with_layers. An example is provided in
+SBL::CADS::T_Directed_acyclic_graph_with_layers. An example is provided in
 the \ref layer-dag-example section.
 
-Finally, the class CADS::T_Directed_acyclic_graph_dot_output
+Finally, the class SBL::CADS::T_Directed_acyclic_graph_dot_output
  <\TParam{VertexProperty}, \TParam{EdgeProperty}> allows to print into
  an output stream both data structures in the Dot format.
 
@@ -139,7 +139,7 @@ Graphviz (see <a href="http://www.graphviz.org"> Graphviz homepage
 
 \subsection dag-example Directed_acyclic_graph example
 
- This example shows how to use the CADS::T_Directed_acyclic_graph
+ This example shows how to use the SBL::CADS::T_Directed_acyclic_graph
  <\TParam{VertexProperty}, \TParam{EdgeProperty}> class. A DAG is
  built from the partially ordered set of the example 1, and then
  printed in Dot format. Note that the DAG is maximal-root oriented,
@@ -150,7 +150,7 @@ Graphviz (see <a href="http://www.graphviz.org"> Graphviz homepage
 \subsection layer-dag-example Directed_acyclic_graph_with_layers example
 
 This example shows how to use the
- CADS::T_Directed_acyclic_graph_with_layers <\TParam{VertexProperty},
+ SBL::CADS::T_Directed_acyclic_graph_with_layers <\TParam{VertexProperty},
  \TParam{EdgeProperty}>. Let a protein complex consists of a set of
  protein types, a type being represented by a string. In a protein
  complex, the protein types are sorted by the lexicographic order.  We

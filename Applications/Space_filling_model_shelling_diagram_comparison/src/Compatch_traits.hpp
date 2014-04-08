@@ -4,7 +4,7 @@
 /**
 \file Compatch_traits.hpp
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Compatch.
+\brief Instantiations of the types in Core with types in Models for Compatch.
 
  */
 
@@ -74,7 +74,7 @@ template <class ParticleTraits> struct T_Compatch_traits;
 /**
 \struct T_Compatch_traits
 
-\brief Instantiations of the types in ABS-core with types in ABS-models for Compatch.
+\brief Instantiations of the types in Core with types in Models for Compatch.
 
 */
 template <class ParticleTraits>

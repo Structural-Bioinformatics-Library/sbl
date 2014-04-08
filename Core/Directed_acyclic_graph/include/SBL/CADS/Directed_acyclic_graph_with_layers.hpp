@@ -79,25 +79,25 @@ namespace SBL
 
     public:
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::Orientation_type
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::Orientation_type
       typedef typename Base::Orientation_type                        Orientation_type;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::Vertex
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::Vertex
       typedef typename Base::Vertex                                  Vertex;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::Edge
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::Edge
       typedef typename Base::Edge                                    Edge;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::Vertices_iterator
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::Vertices_iterator
       typedef typename Base::Vertices_iterator                       Vertices_iterator;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::Edges_iterator
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::Edges_iterator
       typedef typename Base::Edges_iterator                          Edges_iterator;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::Children_iterator
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::Children_iterator
       typedef typename Base::Children_iterator                       Children_iterator;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::Parents_iterator
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::Parents_iterator
       typedef typename Base::Parents_iterator                        Parents_iterator;
 
       //! Representation of a layer of the graph.
@@ -198,32 +198,32 @@ namespace SBL
 
     public:
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_number_of_vertices
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_number_of_vertices
       inline unsigned get_number_of_vertices(void)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::operator[](Vertex v)
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::operator[](Vertex v)
       inline VertexProperty& operator[](Vertex v);
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::operator[](Vertex v)const
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::operator[](Vertex v)const
       inline const VertexProperty& operator[](Vertex v)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::is_empty
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::is_empty
       inline bool is_empty(void)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::find_vertices_compared_to_data
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::find_vertices_compared_to_data
       template<class Comparator, class DataType, class OutputIterator>
       inline OutputIterator find_vertices_compared_to_data(const DataType& data, OutputIterator out,
 							   const Comparator& compare = Comparator())const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::find_first_vertex_compared_to_data
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::find_first_vertex_compared_to_data
       template<class Comparator, class DataType>
       inline bool find_first_vertex_compared_to_data(const DataType& data, Vertex& v,
 						     const Comparator& compare = Comparator())const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::vertices_begin
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::vertices_begin
       inline Vertices_iterator vertices_begin(void)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::vertices_end
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::vertices_end
       inline Vertices_iterator vertices_end(void)const;
 
       //! \brief Add a vertex with no property in the graph, at a height h.
@@ -236,7 +236,7 @@ namespace SBL
       //! \pre height < get_number_of_layers().
       inline Vertex add_vertex(const VertexProperty& p, unsigned height);
 
-      //! \copybrief CADS::T_Directed_acyclic_graph::remove_vertex
+      //! \copybrief SBL::CADS::T_Directed_acyclic_graph::remove_vertex
       //! \details It also removes v from its layer.
       inline void remove_vertex(Vertex v);
 
@@ -246,41 +246,41 @@ namespace SBL
 
     public:
 
-      //! \copybrief CADS::T_Directed_acyclic_graph::add_edge(Vertex u, Vertex v)
+      //! \copybrief SBL::CADS::T_Directed_acyclic_graph::add_edge(Vertex u, Vertex v)
       //! \pre get_height(u) != get_height(v).
       //! \pre get_height(u) > get_height(v) iff the graph is maximal root oriented.
       inline Edge add_edge(Vertex u, Vertex v);
 
-      //! \copybrief CADS::T_Directed_acyclic_graph::add_edge(Vertex u, Vertex v, const EdgeProperty& p)
+      //! \copybrief SBL::CADS::T_Directed_acyclic_graph::add_edge(Vertex u, Vertex v, const EdgeProperty& p)
       //! \pre get_height(u) != get_height(v).
       //! \pre get_height(u) > get_height(v) iff the graph is maximal root oriented.
       inline Edge add_edge(Vertex u, Vertex v, const EdgeProperty& p);
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_number_of_edges
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_number_of_edges
       inline unsigned get_number_of_edges(void)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_edge
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_edge
       inline Edge get_edge(Vertex u, Vertex v)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::operator[](Edge e)
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::operator[](Edge e)
       inline EdgeProperty& operator[](Edge e);
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::operator[](Edge e)const
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::operator[](Edge e)const
       inline const EdgeProperty& operator[](Edge e)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::clear_vertex(Vertex v)
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::clear_vertex(Vertex v)
       inline void clear_vertex(Vertex v);
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::remove_edge(Vertex u, Vertex v)
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::remove_edge(Vertex u, Vertex v)
       inline void remove_edge(Vertex u, Vertex v);
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::remove_edge(Edge e)
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::remove_edge(Edge e)
       inline void remove_edge(Edge e);
   
-      //! \copydoc CADS::T_Directed_acyclic_graph::edges_begin
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::edges_begin
       inline Edges_iterator edges_begin()const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::edges_end
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::edges_end
       inline Edges_iterator edges_end()const;
 
       //! @}
@@ -289,42 +289,42 @@ namespace SBL
 
     public:
 
-      //! \copybrief CADS::T_Directed_acyclic_graph::is_ancestor.
+      //! \copybrief SBL::CADS::T_Directed_acyclic_graph::is_ancestor.
       //! \details In particular, if the height of u is lower or equal
       //! to the height of v, it returns false.
       inline bool is_ancestor(Vertex u, Vertex v)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_number_of_parents
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_number_of_parents
       inline unsigned get_number_of_parents(Vertex v)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_number_of_children
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_number_of_children
       inline unsigned get_number_of_children(Vertex v)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_parent
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_parent
       inline Vertex get_parent(Edge e)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_child
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_child
       inline Vertex get_child(Edge e)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::is_parent
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::is_parent
       inline bool is_parent(Vertex u, Vertex v)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::clear_children
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::clear_children
       inline void clear_children(Vertex v);
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::clear_parents
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::clear_parents
       inline void clear_parents(Vertex v);
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::children_begin
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::children_begin
       inline Children_iterator children_begin(Vertex v)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::children_end
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::children_end
       inline Children_iterator children_end(Vertex v)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::parents_begin
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::parents_begin
       inline Parents_iterator parents_begin(Vertex v)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::parents_end
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::parents_end
       inline Parents_iterator parents_end(Vertex v)const;
 
 
@@ -335,7 +335,7 @@ namespace SBL
     public:
 
 
-      //! \copybrief CADS::T_Directed_acyclic_graph::build_from_partially_ordered_set
+      //! \copybrief SBL::CADS::T_Directed_acyclic_graph::build_from_partially_ordered_set
       //! \details The range [begin, end) defines a set of pairs
       //! (element, height) allowing to associate an height to each
       //! element of the partially ordered set.
@@ -351,23 +351,23 @@ namespace SBL
 
     public:
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_induced_subgraph
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_induced_subgraph
       template <class InputIterator, class OutputIterator>
       inline OutputIterator get_induced_subgraph(InputIterator begin, InputIterator end,
 						 OutputIterator out)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_descendant_ancestor_subgraph
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_descendant_ancestor_subgraph
       template <class OutputIterator>
       inline OutputIterator get_descendant_ancestor_subgraph(Vertex u, Vertex v,
 							     OutputIterator out)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_subgraph
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_subgraph
       template <class VertexIterator, class EdgeIterator>
       inline void get_subgraph(VertexIterator v_begin, VertexIterator v_end,
 			       EdgeIterator e_begin, EdgeIterator e_end,
 			       Self& subgraph)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::get_edge_subgraph
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::get_edge_subgraph
       template <class InputIterator>
       inline void get_edge_subgraph(InputIterator begin, InputIterator end, Self& subgraph)const;
 
@@ -377,11 +377,11 @@ namespace SBL
 
     public:
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::print_in_dot_format(OutputStream& out)const
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::print_in_dot_format(OutputStream& out)const
       template <class OutputStream>
       inline void print_in_dot_format(OutputStream& out, bool enforced_rank)const;
 
-      //! \copydoc CADS::T_Directed_acyclic_graph::print_in_dot_format(void)const
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::print_in_dot_format(void)const
       inline void print_in_dot_format(bool enforced_rank)const;
 
       //! @}

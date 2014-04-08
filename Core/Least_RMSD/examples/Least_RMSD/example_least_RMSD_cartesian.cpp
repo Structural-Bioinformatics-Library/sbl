@@ -1,7 +1,7 @@
 #include <iostream>
 #include <fstream>
 
-#include "ABS-core/CSB/Least_RMSD_cartesian.hpp"
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>

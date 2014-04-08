@@ -17,7 +17,7 @@
 #include <CGAL/Simple_cartesian.h>
 #include <CGAL/Interval_nt.h>
 
-#include "ABS-core/GT/Alpha_complex_3_edge_dual_restriction.hpp"
+#include <SBL/GT/Alpha_complex_3_edge_dual_restriction.hpp>
 #define NO_VORLUME_DEBUG
 #include <CGVOL/Volume_in_power.h>
 

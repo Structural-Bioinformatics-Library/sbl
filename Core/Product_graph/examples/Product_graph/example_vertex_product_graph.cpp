@@ -1,6 +1,6 @@
 
-#include <ABS-core/CADS/Product_graph_traits.hpp>
-#include <ABS-core/CADS/Product_graph_builder.hpp>
+#include <SBL/CADS/Product_graph_traits.hpp>
+#include <SBL/CADS/Product_graph_builder.hpp>
 
 typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS> Graph;
 

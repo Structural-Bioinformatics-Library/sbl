@@ -3,12 +3,12 @@
 //The particle is the default atom of ESBTL. The coordinates of the
 //atom are represented using double, as defined in the EPICK kernel of
 //CGAL.
-#include "ABS-models/Default_atom_traits.hpp"
+#include <SBL/Models/Default_atom_traits.hpp>
 
 //Instantiation of the alpha-complex for that type of particle. Note
 //that we need to instantiate the functor for constructing the
 //alpha-complex.
-#include "ABS-core/CSB/Alpha_complex_of_molecular_model.hpp"
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 
 typedef CSB::T_Alpha_complex_of_molecular_model
 <Default_atom_with_epick_traits>                                    Alpha_complex;
@@ -19,7 +19,7 @@ typedef Default_atom_with_epick_traits::Molecular_system            Molecular_sy
 
 //Serialization of vertices of the alpha-complex
 #include <boost/archive/xml_oarchive.hpp>
-#include "ABS-core/GT/IO/Regular_triangulation_3_serialization_output_traits.hpp"
+#include <SBL/GT/IO/Regular_triangulation_3_serialization_output_traits.hpp>
 typedef GT::T_Regular_triangulation_3_serialization_output_traits<Alpha_complex> Serialization_traits;
 typedef Serialization_traits::Vertex_with_base_serialization_output Particle_serializer;
 

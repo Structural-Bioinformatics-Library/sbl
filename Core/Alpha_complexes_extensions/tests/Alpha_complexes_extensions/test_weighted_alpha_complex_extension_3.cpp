@@ -1,8 +1,8 @@
 #include <iostream>
 #include <fstream>
 
-#include "ABS-core/GT/Weighted_alpha_complex_extension_3.hpp"
-#include "ABS-core/GT/Spherical_kernel_extension_3.hpp"
+#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
+#include <SBL/GT/Spherical_kernel_extension_3.hpp>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
@@ -10,7 +10,7 @@
 #include <CGAL/Spherical_kernel_3.h>
 #include <CGAL/Algebraic_kernel_for_spheres_2_3.h>
 //serialization and archiving
-#include "ABS-core/GT/IO/Regular_triangulation_3_serialization_output_traits.hpp"
+#include <SBL/GT/IO/Regular_triangulation_3_serialization_output_traits.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 
 typedef CGAL::Exact_predicates_exact_constructions_kernel                  K;

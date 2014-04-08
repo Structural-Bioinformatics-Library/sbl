@@ -34,7 +34,7 @@
 
  \section sec-mol-model-classifier-impl Implementation
 
-   The class CSB::T_Molecular_structure_classifier
+   The class SBL::CSB::T_Molecular_structure_classifier
    <\TParam{MolecularSystemTraits}, \TParam{MolecularModelClassifier}
    > allows to classify the particles, pairwise and triple contacts of
    a molecular structure. The first template parameter
@@ -42,9 +42,9 @@
    with a system's label (this is an intrinsic system classifier). The
    second template parameter \TParam{MolecularModelClassifier} should
    be a model of a geometric model classifier. A default one is
-   provided as CSB::T_Molecular_model_classifier_for_alpha_complex
+   provided as SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
    (see \refPackage{Molecular_model_classifier}). The functionality of
-   CSB::T_Molecular_structure_classifier is divided on three categories:
+   SBL::CSB::T_Molecular_structure_classifier is divided on three categories:
 
    \li classifying the particles,
 
@@ -69,7 +69,7 @@
 
 \subsection sec-mol-model-classifier-example-classifier Molecular_structure_classifier
 
- This example shows how to use the CSB::T_Molecular_structure_classifier
+ This example shows how to use the SBL::CSB::T_Molecular_structure_classifier
  class. Given a molecular complex and two partners, the example
  computes the number of vertices and edges at the interface involving
  the two partners.

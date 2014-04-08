@@ -1,6 +1,6 @@
 #include <iostream>
 #include <cstdlib>
-#include "ABS-core/CADS/Union_find.hpp"
+#include <SBL/CADS/Union_find.hpp>
 
 typedef CADS::Union_find_default Union_find;
 

@@ -1,6 +1,6 @@
 #include <iostream>
 #include <boost/graph/adjacency_list.hpp>
-#include <ABS-core/CADS/Maximal_clique_finder.hpp>
+#include <SBL/CADS/Maximal_clique_finder.hpp>
 
 typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS> Graph;
 typedef boost::graph_traits<Graph>::vertex_descriptor Vertex;

@@ -137,51 +137,51 @@ Primitive tricolor interface, Fig-intervor "1(a,d)":  \f$ABW\f$.}
    for representing them. Second the interfaces may have several
    connected components: each connected component is represented by
    the class
-   CSB::T_Molecular_interface_connected_component_data_structure<
+   SBL::CSB::T_Molecular_interface_connected_component_data_structure<
    \TParam{AlphaComplexOfMolecularInterfaceTraits} >. The
    \TParam{AlphaComplexOfMolecularInterfaceTraits} template parameter
    is a traits class defining the particle traits and the geometric
    traits for the \f$\alpha\f$-complex. Then, interfaces with several
    connected components are represented using the class
-   CSB::T_Molecular_interface_data_structure_base<
+   SBL::CSB::T_Molecular_interface_data_structure_base<
    \TParam{MolecularInterfaceConnectedComponent} >, where the template
    parameter represents a connected component of the interface.
 
    Note that these data structures does not allow to encode the
    different features of the bicolor, mediated and tricolor
    interfaces: to do so, we provide the classes
-   CSB::T_Bicolor_interface<
+   SBL::CSB::T_Bicolor_interface<
    \TParam{MolecularInterfaceDataStructure}>,
-   CSB::T_Mediated_interface<
+   SBL::CSB::T_Mediated_interface<
    \TParam{MolecularInterfaceDataStructure}> and
-   CSB::T_Tricolor_interface<
+   SBL::CSB::T_Tricolor_interface<
    \TParam{MolecularInterfaceDataStructure}>, where the template
    parameter may be either a simple connected component of an
    interface or an entire interface. For a default use of the
    different classes, the
-   CSB::T_Molecular_interface_traits<AlphaComplexOfMolecularInterfaceTraits>
+   SBL::CSB::T_Molecular_interface_traits<AlphaComplexOfMolecularInterfaceTraits>
    class defines default types for the interfaces.
 
    It is possible to serialize the different interfaces using the following classes:
 
    \li
-   CSB::T_Molecular_interface_connected_component_serialization_output<
+   SBL::CSB::T_Molecular_interface_connected_component_serialization_output<
    \TParam{MolecularInterface} >
 
    \li
-   CSB::T_Molecular_interface_serialization_output<
+   SBL::CSB::T_Molecular_interface_serialization_output<
    \TParam{MolecularInterface} >
 
    \li
-   CSB::T_Bicolor_interface_serialization_output<
+   SBL::CSB::T_Bicolor_interface_serialization_output<
    \TParam{BicolorInterface} >
 
    \li
-   CSB::T_Mediated_interface_serialization_output<
+   SBL::CSB::T_Mediated_interface_serialization_output<
    \TParam{MediatedInterface} >
 
    \li
-   CSB::T_Tricolor_interface_serialization_output<
+   SBL::CSB::T_Tricolor_interface_serialization_output<
    \TParam{TricolorInterface} >
 
    An example of use of the different interfaces is provided in the

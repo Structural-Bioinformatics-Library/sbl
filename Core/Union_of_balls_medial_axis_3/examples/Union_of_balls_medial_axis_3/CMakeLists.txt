@@ -6,12 +6,12 @@ if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )  
 endif()
 
-find_package(ABSSS)
+find_package(SBL)
 find_package(CGAL QUIET COMPONENTS Core)
 
-if ( CGAL_FOUND AND ABSSS_FOUND)
+if ( CGAL_FOUND AND SBL_FOUND)
 
-  include(${ABSSS_USE_FILE})  
+  include(${SBL_USE_FILE})  
   include( ${CGAL_USE_FILE} )
 
   add_executable(example_union_of_balls_medial_axis_3.exe

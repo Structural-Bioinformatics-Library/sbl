@@ -28,7 +28,7 @@ typedef Default_atom_with_epick_traits::Molecular_system            Molecular_sy
 
 //Serialization of vertices of the alpha-complex
 #include <boost/archive/xml_oarchive.hpp>
-#include "ABS-core/GT/IO/Regular_triangulation_3_serialization_output_traits.hpp"
+#include <SBL/GT/IO/Regular_triangulation_3_serialization_output_traits.hpp>
 typedef GT::T_Regular_triangulation_3_serialization_output_traits<Alpha_complex> Serialization_traits;
 typedef Serialization_traits::Vertex_with_base_serialization_output Particle_serializer;
 

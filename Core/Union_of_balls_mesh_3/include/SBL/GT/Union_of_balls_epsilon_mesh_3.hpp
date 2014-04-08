@@ -11,11 +11,11 @@
  
    <b>Dependency list</b> :
 
-   \li ABS-core/GT/Union_of_balls_boundary_3_side.hpp
+   \li SBL/GT/Union_of_balls_boundary_3_side.hpp
 
-   \li ABS-core/GT/Union_of_balls_boundary_3_data_structures.hpp
+   \li SBL/GT/Union_of_balls_boundary_3_data_structures.hpp
 
-   \li ABS-core/CADS/Union_find.hpp
+   \li SBL/CADS/Union_find.hpp
  
    <b>External Dependency list</b> : None\n
 */

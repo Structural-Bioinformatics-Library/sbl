@@ -12,7 +12,7 @@ This package is dedicated to iterators over containers with particular
   specifications. 
 
 \li Container of Containers Iterator.  The class
-CADS::T_Container_of_containers_iterator allows iterating over all the
+SBL::CADS::T_Container_of_containers_iterator allows iterating over all the
 elements of all the containers in a container.
 
 \section specialized-iterators-implementation Implementation
@@ -21,12 +21,12 @@ elements of all the containers in a container.
 
 Two iterators are defined:
 
-  \li CADS::T_Container_of_containers_iterator<
+  \li SBL::CADS::T_Container_of_containers_iterator<
   \TParam{OuterContainerIterator}> for iterating over a mutable
   container of mutable containers,
 
   \li
-  CADS::T_Container_of_containers_const_iterator<\TParam{OuterContainerConstIterator}>
+  SBL::CADS::T_Container_of_containers_const_iterator<\TParam{OuterContainerConstIterator}>
   for iterating over a non mutable container of non mutable
   containers.
 
@@ -39,10 +39,10 @@ non-mutable outer container.
 \subsubsection specialized-iterators-intro-coci-details Details
 
 The base functionality of both classes
-CADS::T_Container_of_containers_iterator and
-CADS::T_Container_of_containers_const_iterator are implemented in the
+SBL::CADS::T_Container_of_containers_iterator and
+SBL::CADS::T_Container_of_containers_const_iterator are implemented in the
 base class
-CADS::T_Container_of_containers_iterator_base<\TParam{OuterContainerIterator},
+SBL::CADS::T_Container_of_containers_iterator_base<\TParam{OuterContainerIterator},
 \TParam{InnerContainedIterator}>. While \TParam{OuterContainerIterator} matches
 the first template parameter of the two derived classes,
 \TParam{InnerContainedIterator} is required for directly accessing to the
@@ -56,7 +56,7 @@ This package has no internal nor external dependency.
 
 \subsection specialized-iterators-example-coci Container of Containers Iterator Example
 
-This example shows how to use CADS::T_Container_of_containers_const_iterator :
+This example shows how to use SBL::CADS::T_Container_of_containers_const_iterator :
 
 \include "Specialized_iterators/example_container_of_containers_iterator.cpp"
 

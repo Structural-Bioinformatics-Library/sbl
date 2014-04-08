@@ -11,7 +11,7 @@
  
    <b>Dependency list</b> :
 
-   \li ABS-core/CADS/Union_find.hpp
+   \li SBL/CADS/Union_find.hpp
  
    <b>External Dependency list</b> : None\n
 */

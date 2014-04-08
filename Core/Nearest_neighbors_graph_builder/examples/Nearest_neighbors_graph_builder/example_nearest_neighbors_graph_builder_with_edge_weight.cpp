@@ -1,6 +1,6 @@
-#include "ABS-core/CADS/Nearest_neighbors_graph_builder.hpp"
-#include "ABS-core/CADS/ANN_metric_space_proximity_tree.hpp"
-#include "ABS-core/CADS/ANN_meta.hpp"
+#include <SBL/CADS/Nearest_neighbors_graph_builder.hpp>
+#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/CADS/ANN_meta.hpp>
 #include <iostream>
  
 

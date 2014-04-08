@@ -28,14 +28,14 @@
 \section label-forest-impl Implementation
 
   The hierarchy is represented with the
-  CSB::T_Hierarchical_labels_forest <\TParam{HierarchicalLabelTraits}>
-  class, that implements a CADS::T_Directed_acyclic_graph. The
+  SBL::CSB::T_Hierarchical_labels_forest <\TParam{HierarchicalLabelTraits}>
+  class, that implements a SBL::CADS::T_Directed_acyclic_graph. The
   template parameter is a traits class defining the labels. The
   \refPackage{MolecularSystemLabelsTraits} concept defines the
   requirements for \TParam{HierarchicalLabelTraits}.
 
   For visualizing the forest, the
-  CSB::T_Hierarchical_labels_forest_dot_output allows to dump in a stream
+  SBL::CSB::T_Hierarchical_labels_forest_dot_output allows to dump in a stream
   the forest in the DOT file format.
 
 \section label-forest-examples Examples
@@ -43,7 +43,7 @@
 \subsection label-forest-examples-forest Hierarchical_labels_forest
 
  This examples shows how to use the
- CSB::T_Hierarchical_labels_forest. For a given hierarchy of labels,
+ SBL::CSB::T_Hierarchical_labels_forest. For a given hierarchy of labels,
  it prints the corresponding forest with the DOT file format.
 
  \include "Molecular_structure_traits/example_molecular_structure_traits.cpp"

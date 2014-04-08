@@ -1,17 +1,17 @@
 #include <iostream>
-#include "ABS-core/CSB/Molecular_structure_classifier.hpp"
+#include <SBL/CSB/Molecular_structure_classifier.hpp>
 
 //The particle is the default atom of ESBTL. The coordinates of the
 //atom are represented using double, as defined in the EPICK kernel of
 //CGAL.
-#include "ABS-models/Default_atom_with_epick_traits.hpp"
-#include "ABS-models/Particle_with_system_label_traits.hpp"
+#include <SBL/Models/Default_atom_with_epick_traits.hpp>
+#include <SBL/Models/Particle_with_system_label_traits.hpp>
 
 //There are two partners (A and B), one mediator (water) and no extra
 //label.
-#include "ABS-models/AB_label_traits.hpp"
-#include "ABS-models/Water_label_traits.hpp"
-#include "ABS-models/No_label_traits.hpp"
+#include <SBL/Models/AB_label_traits.hpp>
+#include <SBL/Models/Water_label_traits.hpp>
+#include <SBL/Models/No_label_traits.hpp>
 
 //Instantiation of an atom with attached system's label information.
 typedef T_Particle_with_system_label_traits
@@ -22,7 +22,7 @@ typedef AB_structure_classifier::Molecular_model_classifier         AB_model_cla
 typedef AB_model_classifier::Molecular_model                        Alpha_complex;
 typedef Alpha_complex::Triangulation_of_molecular_model             Triangulation;
 
-#include "ABS-core/CSB/Molecular_interface_traits.hpp"
+#include <SBL/CSB/Molecular_interface_traits.hpp>
 
 typedef CSB::T_Molecular_interface_traits<Particle_traits>          AB_interface_traits;
 
@@ -33,7 +33,7 @@ typedef Default_atom_with_epick_traits::Molecular_system Molecular_system;
 typedef Default_atom_with_epick_traits::Atom             Atom;
 
 //serialization and archiving
-#include "ABS-core/CSB/IO/Molecular_interface_data_structures_serialization_output.hpp"
+#include <SBL/CSB/IO/Molecular_interface_data_structures_serialization_output.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 
 int main(int argc, char *argv[]){

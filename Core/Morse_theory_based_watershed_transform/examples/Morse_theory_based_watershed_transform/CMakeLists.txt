@@ -6,10 +6,10 @@ if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )  
 endif()
 
-find_package(ABSSS)
-if (ABSSS_FOUND)
+find_package(SBL)
+if (SBL_FOUND)
 
-  include( ${ABSSS_USE_FILE} )
+  include( ${SBL_USE_FILE} )
 
    add_executable(example_Morse_theory_based_watershed_transform.exe example_Morse_theory_based_watershed_transform.cpp)
 

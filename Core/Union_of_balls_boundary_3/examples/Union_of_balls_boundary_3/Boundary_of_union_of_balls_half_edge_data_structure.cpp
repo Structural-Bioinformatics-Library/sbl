@@ -10,7 +10,7 @@
 #include <CGAL/Fixed_alpha_shape_cell_base_3.h>
 #include <CGAL/Fixed_alpha_shape_3.h>
 
-#include "GT/Union_of_balls_boundary_data_structure.hpp"
+#include "GT/Union_of_balls_boundary_data_structure.hpp>
 
 using namespace GT;
 
