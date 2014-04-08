@@ -11,23 +11,46 @@
 
 \section sec-bsa-intro Introduction
 
-Given two partners A and B, the Buried Surface Area (BSA for short) of
-the molecular structure AB is the surface of A and B that is buried in
-AB. Usually, it is computed as: BS(AB) = S(A) + S(B) - S(AB). Another
-way to compute it is to calculate separately the buried surfaces of A
-and B in AB:
+Given two partners \eql{A} and \eql{B} forming a complex \eql{AB = A\cup
+B}.  Note that in general, the partners are represented with their
+solvent accessible models.  The Buried Surface Area (BSA for short) of
+the molecular structure \eql{AB} is the surface of \eql{A} and \eql{B}
+which gets buried within the complex.
 
-BS(A) = S(A) - S_A(AB)
+More formally, let \eql{S(A)} be the boundary of the union of balls in
+\eql{A}, and likewise for \eql{B}. The BSA is defined by:
 
-where S_A(AB) is the surface of AB restricted to the exposed surface of A in AB.
+\eql{BSA(AB) = \marea{S(A)} + \marea{S(B)} - \marea{S(AB)}}.
 
-Then, BS(A) + BS(B) = S(A) + S(B) - (S_A(AB) + S_B(AB)) = S(A) + S(B) - S(AB) = BS(AB)
+
+
+For a different way to compute it, let \eql{S_{\mid A}(AB)} be the
+surface of \eql{AB} restricted to the exposed surface of \eql{A} in
+\eql{AB}, ie., prosaically, the contribution of \eql{A} in the
+complex. 
+
+Define 
+
+\eql{BS(A) = \marea{S(A)} - \marea{S_{\mid A}(AB)}}.
+
+Thne, one has:
+
+\eql{
+BS(A) + BS(B) = 
+\marea{A} + \marea{B} - (\marea{S_{\mid A}(AB)} + \marea{S_{\mid B}(AB)}) =
+ S(A) + S(B) - S(AB) = BS(AB)}
+
 
 This package provides tools for computing the BSA of one partner in a
 molecular structure, possibly at different scales (the label of the
 partner may be primitive or hierarchical)
 
+\tored{fc: add a fig + make a ref to the labels package}
+
 \section sec-bsa-algo Algorithms
+
+\tored{fc: moi pas bien pige. notations unclear: L non used,
+dependence of M to the labels not specified; example not given}
 
 In order to compute the BSA for any sub-system of a molecular
 structure (primitive or hierarchical labels), one needs to generalize
