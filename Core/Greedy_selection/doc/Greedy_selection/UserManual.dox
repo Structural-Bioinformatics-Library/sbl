@@ -1,0 +1,15 @@
+/**
+\newCADSPackage{Greedy_selection, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Greedy_selection}
+
+\addLogoLegend{Greedy_selection}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Greedy_selection}
+*/

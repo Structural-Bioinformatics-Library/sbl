@@ -1,0 +1,1 @@
+intervor-bif-atomic.exe -f data/1vfb.pdb -v -o -l -d results

@@ -1,0 +1,1070 @@
+mol new /user/smarille/home/mols_archives/IMGT3D/data/february10_2014_pre_release/IMGT3DFlatFiles/IMGT-1GGI.pdb type pdb first 0 last -1 step 1 filebonds 1 autobonds 1 waitfor all
+mol delrep 0 top
+
+#Firs selection: whole PDB file
+mol representation NewCartoon
+mol color Name
+mol selection {all}
+mol addrep top
+
+#Second selection: the ligand
+mol representation CPK
+mol color Name
+mol selection { chain Q } 
+mol addrep top
+
+
+
+# chain J, selection for cdr 1
+mol representation Licorice 0.2
+mol color ColorID 1
+mol selection { chain J and (resid >=27 and resid<=38) }
+mol addrep top
+
+# chain J, selection for cdr 2
+mol representation Licorice 0.2
+mol color ColorID 3
+mol selection { chain J and (resid >=56 and resid<=65) }
+mol addrep top
+
+# chain J, selection for cdr 3
+mol representation Licorice 0.2
+mol color ColorID 11
+mol selection { chain J and (resid >=105 and resid<=117) }
+mol addrep top
+
+# chain M, selection for cdr 1
+mol representation Licorice 0.2
+mol color ColorID 23
+mol selection { chain M and (resid >=27 and resid<=38) }
+mol addrep top
+
+# chain M, selection for cdr 2
+mol representation Licorice 0.2
+mol color ColorID 7
+mol selection { chain M and (resid >=56 and resid<=65) }
+mol addrep top
+
+# chain M, selection for cdr 3
+mol representation Licorice 0.2
+mol color ColorID 20
+mol selection { chain M and (resid >=105 and resid<=117) }
+mol addrep top
+
+# rename the main molecule
+mol rename top IgAb-complex
+mol new
+mol delrep 0 top
+mol rename top {AgIGW: particles Ag}
+set tripAg [molinfo top]
+set molid(70) $tripAg
+graphics $tripAg color 0
+
+graphics top sphere {2.403 26.226 -44.577} radius 3.27 resolution 20
+graphics top sphere {4.718 26.409 -42.864} radius 3.25 resolution 20
+graphics top sphere {1.692 25.629 -42.298} radius 3.05 resolution 20
+graphics top sphere {0.643 25.401 -41.327} radius 3.27 resolution 20
+graphics top sphere {1.041 25.193 -39.906} radius 3.16 resolution 20
+graphics top sphere {1.858 24.407 -39.495} radius 2.8 resolution 20
+graphics top sphere {-0.18 24.197 -41.856} radius 3.27 resolution 20
+graphics top sphere {-0.94 23.25 -40.947} radius 3.27 resolution 20
+graphics top sphere {-0.463 21.833 -41.241} radius 3.27 resolution 20
+graphics top sphere {-0.7 21.367 -42.658} radius 3.27 resolution 20
+graphics top sphere {-0.29 19.998 -42.805} radius 2.9 resolution 20
+graphics top sphere {0.309 26.06 -37.749} radius 3.27 resolution 20
+graphics top sphere {0.432 24.79 -36.873} radius 3.16 resolution 20
+graphics top sphere {-0.395 23.882 -37.038} radius 2.8 resolution 20
+graphics top sphere {-1.038 26.767 -37.517} radius 3.27 resolution 20
+graphics top sphere {1.359 24.624 -35.929} radius 3.05 resolution 20
+graphics top sphere {1.244 23.464 -35.028} radius 3.27 resolution 20
+graphics top sphere {0.574 25.008 -33.367} radius 2.8 resolution 20
+graphics top sphere {2.578 23.07 -34.346} radius 3.27 resolution 20
+graphics top sphere {3.448 22.433 -35.394} radius 3.27 resolution 20
+graphics top sphere {2.355 22.159 -33.139} radius 3.27 resolution 20
+graphics top sphere {4.753 21.889 -34.83} radius 3.27 resolution 20
+graphics top sphere {-0.88 23.462 -33.753} radius 3.05 resolution 20
+graphics top sphere {-1.806 24.103 -32.838} radius 3.27 resolution 20
+graphics top sphere {-1.543 23.848 -31.369} radius 3.16 resolution 20
+graphics top sphere {-1.203 22.743 -30.945} radius 2.8 resolution 20
+graphics top sphere {-3.174 23.653 -33.209} radius 3.27 resolution 20
+graphics top sphere {-5.287 23.641 -31.807} radius 3.16 resolution 20
+graphics top sphere {-5.636 25.761 -31.629} radius 3.16 resolution 20
+graphics top sphere {-1.625 24.957 -30.624} radius 3.05 resolution 20
+graphics top sphere {-1.59 24.939 -29.162} radius 3.27 resolution 20
+graphics top sphere {-2.79 25.656 -28.515} radius 3.16 resolution 20
+graphics top sphere {-3.157 26.749 -28.939} radius 2.8 resolution 20
+graphics top sphere {-0.257 25.531 -28.808} radius 3.27 resolution 20
+graphics top sphere {0.816 24.537 -29.186} radius 3.27 resolution 20
+graphics top sphere {-0.134 25.727 -27.317} radius 3.27 resolution 20
+graphics top sphere {2.166 25.09 -29.671} radius 3.27 resolution 20
+graphics top sphere {-3.49 25.096 -27.547} radius 3.05 resolution 20
+graphics top sphere {-4.7 25.691 -26.967} radius 3.27 resolution 20
+graphics top sphere {-5.899 24.732 -26.988} radius 3.16 resolution 20
+graphics top sphere {-5.676 23.54 -27.117} radius 2.8 resolution 20
+graphics top sphere {-7.165 25.081 -26.87} radius 3.05 resolution 20
+graphics top sphere {-8.321 24.276 -27.288} radius 3.27 resolution 20
+graphics top sphere {-8.607 25.502 -29.303} radius 2.8 resolution 20
+graphics top sphere {-9.367 24.594 -26.282} radius 3.27 resolution 20
+graphics top sphere {-9.095 26.071 -26.068} radius 3.27 resolution 20
+graphics top sphere {-7.582 26.086 -25.927} radius 3.27 resolution 20
+graphics top sphere {-8.432 22.383 -31.457} radius 2.8 resolution 20
+mol new
+mol delrep 0 top
+mol rename top {AgIGW: particles IG}
+set tripIG [molinfo top]
+set molid(71) $tripIG
+graphics $tripIG color 1
+
+graphics top sphere {1.24 29.416 -25.008} radius 3.27 resolution 20
+graphics top sphere {0.838 29.417 -26.482} radius 3.16 resolution 20
+graphics top sphere {-0.309 29.763 -27.06} radius 3.05 resolution 20
+graphics top sphere {1.726 29.048 -27.461} radius 3.16 resolution 20
+graphics top sphere {-0.135 29.642 -28.336} radius 3.16 resolution 20
+graphics top sphere {1.089 29.219 -28.554} radius 3.05 resolution 20
+graphics top sphere {3.134 25.585 -23.269} radius 3.16 resolution 20
+graphics top sphere {2.002 24.099 -24.678} radius 2.8 resolution 20
+graphics top sphere {-0.581 26.575 -22.943} radius 3.27 resolution 20
+graphics top sphere {-2.016 25.064 -24.002} radius 3.27 resolution 20
+graphics top sphere {-3.485 29.146 -25.344} radius 3.27 resolution 20
+graphics top sphere {-4.997 29.182 -25.186} radius 3.16 resolution 20
+graphics top sphere {-5.57 28.945 -23.961} radius 3.16 resolution 20
+graphics top sphere {-5.826 29.518 -26.233} radius 3.16 resolution 20
+graphics top sphere {-6.93 29.052 -23.76} radius 3.16 resolution 20
+graphics top sphere {-7.199 29.624 -26.047} radius 3.16 resolution 20
+graphics top sphere {-7.731 29.398 -24.799} radius 3.16 resolution 20
+graphics top sphere {-9.073 29.571 -24.556} radius 2.8 resolution 20
+graphics top sphere {-3.083 31.868 -29.154} radius 3.27 resolution 20
+graphics top sphere {-5.911 30.484 -30.147} radius 2.9 resolution 20
+graphics top sphere {-7.535 27.367 -20.225} radius 3.27 resolution 20
+graphics top sphere {-5.897 26.278 -21.634} radius 3.27 resolution 20
+graphics top sphere {-7.058 24.828 -20.151} radius 3.27 resolution 20
+graphics top sphere {-4.495 26.709 -21.394} radius 3.27 resolution 20
+graphics top sphere {4.729 25.787 -26.654} radius 3.16 resolution 20
+graphics top sphere {3.602 25.969 -26.266} radius 2.8 resolution 20
+graphics top sphere {4.979 24.633 -27.209} radius 3.05 resolution 20
+graphics top sphere {3.047 29.161 -33.784} radius 2.8 resolution 20
+graphics top sphere {3.07 27.745 -31.508} radius 3.27 resolution 20
+graphics top sphere {1.877 28.385 -31.092} radius 2.8 resolution 20
+graphics top sphere {8.573 24.914 -36.419} radius 3.27 resolution 20
+graphics top sphere {7.636 24.718 -37.617} radius 3.16 resolution 20
+graphics top sphere {8.185 24.545 -38.721} radius 2.8 resolution 20
+graphics top sphere {6.393 24.72 -37.45} radius 2.8 resolution 20
+graphics top sphere {6.588 24.406 -32.007} radius 3.27 resolution 20
+graphics top sphere {5.527 23.977 -31.032} radius 3.27 resolution 20
+graphics top sphere {6.017 25.335 -33.056} radius 3.27 resolution 20
+graphics top sphere {4.728 18.158 -31.49} radius 2.8 resolution 20
+graphics top sphere {7.661 19.977 -32.043} radius 3.05 resolution 20
+graphics top sphere {8.454 20.494 -32.998} radius 3.16 resolution 20
+graphics top sphere {8.318 20.419 -34.365} radius 3.16 resolution 20
+graphics top sphere {9.251 21.054 -35.15} radius 3.16 resolution 20
+graphics top sphere {5.281 18.101 -34.842} radius 3.27 resolution 20
+graphics top sphere {3.779 18.299 -34.662} radius 3.16 resolution 20
+graphics top sphere {3.012 18.331 -33.563} radius 3.05 resolution 20
+graphics top sphere {2.938 18.465 -35.728} radius 3.16 resolution 20
+graphics top sphere {1.774 18.491 -33.912} radius 3.16 resolution 20
+graphics top sphere {1.744 18.564 -35.219} radius 3.05 resolution 20
+graphics top sphere {-0.154 17.039 -39.475} radius 3.27 resolution 20
+graphics top sphere {0.599 18.283 -39.061} radius 3.16 resolution 20
+graphics top sphere {1.902 18.434 -39.398} radius 3.16 resolution 20
+graphics top sphere {-0.038 19.265 -38.381} radius 3.16 resolution 20
+graphics top sphere {2.588 19.562 -39.059} radius 3.16 resolution 20
+graphics top sphere {0.648 20.387 -38.03} radius 3.16 resolution 20
+graphics top sphere {1.963 20.546 -38.361} radius 3.16 resolution 20
+graphics top sphere {-4.769 18.63 -41.875} radius 3.16 resolution 20
+graphics top sphere {-3.495 18.801 -39.854} radius 3.16 resolution 20
+graphics top sphere {-4.08 19.388 -40.963} radius 3.16 resolution 20
+graphics top sphere {-1.329 16.846 -43.974} radius 3.16 resolution 20
+graphics top sphere {-0.577 16.717 -43.001} radius 2.8 resolution 20
+graphics top sphere {-1.463 17.923 -44.572} radius 2.8 resolution 20
+graphics top sphere {3.11 18.04 -42.306} radius 3.27 resolution 20
+graphics top sphere {2.976 19.049 -43.423} radius 3.16 resolution 20
+graphics top sphere {2.995 18.684 -44.593} radius 2.8 resolution 20
+graphics top sphere {2.805 20.221 -43.129} radius 2.8 resolution 20
+graphics top sphere {7.554 19.974 -38.331} radius 3.27 resolution 20
+graphics top sphere {6.228 20.129 -39.014} radius 3.27 resolution 20
+graphics top sphere {5.754 22.122 -39.941} radius 2.9 resolution 20
+graphics top sphere {4.67 22.431 -40.649} radius 3.16 resolution 20
+graphics top sphere {4.245 21.666 -41.624} radius 2.9 resolution 20
+graphics top sphere {4.068 23.587 -40.457} radius 2.9 resolution 20
+graphics top sphere {-1.755 18.778 -31.151} radius 3.27 resolution 20
+graphics top sphere {-2.817 19.485 -30.258} radius 3.16 resolution 20
+graphics top sphere {-3.875 18.914 -29.951} radius 2.8 resolution 20
+graphics top sphere {-1.986 20.168 -33.319} radius 3.27 resolution 20
+graphics top sphere {-1.557 20.164 -34.808} radius 3.16 resolution 20
+graphics top sphere {-1.844 21.093 -35.578} radius 2.8 resolution 20
+graphics top sphere {-2.55 20.708 -29.771} radius 3.05 resolution 20
+graphics top sphere {-3.391 21.383 -28.79} radius 3.27 resolution 20
+graphics top sphere {-2.567 21.512 -27.498} radius 3.16 resolution 20
+graphics top sphere {-2.703 22.457 -26.717} radius 2.8 resolution 20
+graphics top sphere {0.287 21.715 -26.25} radius 3.27 resolution 20
+graphics top sphere {1.546 21.368 -27.048} radius 3.16 resolution 20
+graphics top sphere {1.438 20.716 -28.267} radius 3.16 resolution 20
+graphics top sphere {2.801 21.67 -26.539} radius 3.16 resolution 20
+graphics top sphere {2.555 20.36 -28.974} radius 3.16 resolution 20
+graphics top sphere {3.925 21.307 -27.247} radius 3.16 resolution 20
+graphics top sphere {3.773 20.656 -28.448} radius 3.16 resolution 20
+graphics top sphere {4.865 20.22 -29.14} radius 2.8 resolution 20
+graphics top sphere {-4.852 21.79 -24.109} radius 3.27 resolution 20
+graphics top sphere {-6.31 22.225 -24.338} radius 3.27 resolution 20
+mol new
+mol delrep 0 top
+mol rename top {AgIGW: particles W}
+set tripW [molinfo top]
+set molid(72) $tripW
+graphics $tripW color 2
+
+mol new
+mol delrep 0 top
+mol rename top {AgIGW: Voronoi surface}
+set tricAgIGW [molinfo top]
+set molid(73) $tricAgIGW
+graphics $tricAgIGW color 3
+
+graphics top triangle {-1.11805 19.209 -40.8326} {-1.11049 19.2428 -40.7422} {-1.01839 19.2163 -40.8302}
+graphics top triangle {-1.51225 18.2892 -41.6339} {-1.11805 19.209 -40.8326} {-1.01839 19.2163 -40.8302}
+graphics top triangle {-1.51225 18.2892 -41.6339} {-1.01839 19.2163 -40.8302} {0.612657 18.4715 -41.5587}
+graphics top triangle {-1.51225 18.2892 -41.6339} {0.612657 18.4715 -41.5587} {0.459615 18.13 -41.8559}
+graphics top triangle {0.694705 18.1908 -43.2189} {0.657539 18.2073 -43.4406} {-1.57767 18.2989 -41.701}
+graphics top triangle {0.694705 18.1908 -43.2189} {-1.57767 18.2989 -41.701} {-1.51225 18.2892 -41.6339}
+graphics top triangle {0.694705 18.1908 -43.2189} {-1.51225 18.2892 -41.6339} {0.459615 18.13 -41.8559}
+graphics top triangle {-1.7516 18.4096 -41.8449} {-1.57767 18.2989 -41.701} {0.657539 18.2073 -43.4406}
+graphics top triangle {-1.7516 18.4096 -41.8449} {0.657539 18.2073 -43.4406} {0.588539 18.5743 -44.3688}
+graphics top triangle {-1.7516 18.4096 -41.8449} {0.588539 18.5743 -44.3688} {-2.37014 19.0116 -42.9183}
+graphics top triangle {-1.67956 19.3494 -41.3855} {-1.7516 18.4096 -41.8449} {-2.37014 19.0116 -42.9183}
+graphics top triangle {-1.67956 19.3494 -41.3855} {-2.37014 19.0116 -42.9183} {-2.44729 19.1511 -43.0308}
+graphics top triangle {-1.67956 19.3494 -41.3855} {-2.44729 19.1511 -43.0308} {-2.50342 19.2869 -43.1013}
+graphics top triangle {-3.20806 21.7976 -41.5752} {-1.77549 19.7284 -41.1343} {-1.67956 19.3494 -41.3855}
+graphics top triangle {-3.20806 21.7976 -41.5752} {-1.67956 19.3494 -41.3855} {-2.50342 19.2869 -43.1013}
+graphics top triangle {-3.20806 21.7976 -41.5752} {-2.50342 19.2869 -43.1013} {-4.13288 21.5286 -43.7334}
+graphics top triangle {-3.20806 21.7976 -41.5752} {-4.13288 21.5286 -43.7334} {-4.33896 22.7219 -42.7511}
+graphics top triangle {-4.30406 22.6762 -38.5569} {-4.17453 22.57 -38.3647} {-2.8621 21.5082 -39.6191}
+graphics top triangle {-4.30406 22.6762 -38.5569} {-2.8621 21.5082 -39.6191} {-3.20806 21.7976 -41.5752}
+graphics top triangle {-4.30406 22.6762 -38.5569} {-3.20806 21.7976 -41.5752} {-4.33896 22.7219 -42.7511}
+graphics top triangle {-4.30406 22.6762 -38.5569} {-4.33896 22.7219 -42.7511} {-4.89867 23.1733 -41.869}
+graphics top triangle {-4.30406 22.6762 -38.5569} {-4.89867 23.1733 -41.869} {-5.03825 23.2834 -41.0536}
+graphics top triangle {-4.30406 22.6762 -38.5569} {-5.03825 23.2834 -41.0536} {-4.78566 23.0729 -39.8087}
+graphics top triangle {-4.10808 22.547 -38.3033} {-2.39907 21.5365 -38.4215} {-2.33271 21.4656 -38.5549}
+graphics top triangle {-4.10808 22.547 -38.3033} {-2.33271 21.4656 -38.5549} {-2.8621 21.5082 -39.6191}
+graphics top triangle {-4.10808 22.547 -38.3033} {-2.8621 21.5082 -39.6191} {-4.17453 22.57 -38.3647}
+graphics top triangle {-2.33271 21.4656 -38.5549} {-2.39907 21.5365 -38.4215} {-2.39021 21.5405 -38.4184}
+graphics top triangle {-2.33271 21.4656 -38.5549} {-2.39021 21.5405 -38.4184} {-2.24698 21.4921 -38.5438}
+graphics top triangle {-1.11304 19.255 -40.721} {-2.33271 21.4656 -38.5549} {-2.24698 21.4921 -38.5438}
+graphics top triangle {-1.11304 19.255 -40.721} {-2.24698 21.4921 -38.5438} {0.799765 20.1484 -40.2031}
+graphics top triangle {-1.11304 19.255 -40.721} {0.799765 20.1484 -40.2031} {0.790311 20.1371 -40.2119}
+graphics top triangle {0.636388 19.5694 -41.0614} {0.790311 20.1371 -40.2119} {0.799765 20.1484 -40.2031}
+graphics top triangle {0.636388 19.5694 -41.0614} {0.799765 20.1484 -40.2031} {0.816658 20.1598 -40.2038}
+graphics top triangle {0.636388 19.5694 -41.0614} {0.816658 20.1598 -40.2038} {1.56781 20.0522 -41.3661}
+graphics top triangle {0.636388 19.5694 -41.0614} {1.56781 20.0522 -41.3661} {1.4349 19.9382 -41.4058}
+graphics top triangle {0.633812 18.5116 -41.5453} {0.636388 19.5694 -41.0614} {1.4349 19.9382 -41.4058}
+graphics top triangle {1.4349 19.9382 -41.4058} {1.56781 20.0522 -41.3661} {1.61503 20.101 -41.3813}
+graphics top triangle {1.4349 19.9382 -41.4058} {1.61503 20.101 -41.3813} {1.50708 20.0363 -41.5129}
+graphics top triangle {1.50708 20.0363 -41.5129} {1.61503 20.101 -41.3813} {2.12207 20.9385 -41.2187}
+graphics top triangle {1.50708 20.0363 -41.5129} {2.12207 20.9385 -41.2187} {2.06219 22.4522 -42.6148}
+graphics top triangle {1.50708 20.0363 -41.5129} {2.06219 22.4522 -42.6148} {2.02967 22.4434 -42.6636}
+graphics top triangle {1.50708 20.0363 -41.5129} {2.02967 22.4434 -42.6636} {1.44752 20.3384 -41.874}
+graphics top triangle {1.50708 20.0363 -41.5129} {1.44752 20.3384 -41.874} {1.20716 20.5009 -44.0581}
+graphics top triangle {1.50708 20.0363 -41.5129} {1.20716 20.5009 -44.0581} {1.49119 19.9559 -41.72}
+graphics top triangle {1.44752 20.3384 -41.874} {2.02967 22.4434 -42.6636} {1.97143 22.8735 -44.1436}
+graphics top triangle {1.44752 20.3384 -41.874} {1.97143 22.8735 -44.1436} {1.40223 22.2058 -46.7546}
+graphics top triangle {1.44752 20.3384 -41.874} {1.40223 22.2058 -46.7546} {1.36435 22.1439 -46.8859}
+graphics top triangle {1.44752 20.3384 -41.874} {1.36435 22.1439 -46.8859} {1.12346 20.8706 -45.5804}
+graphics top triangle {1.44752 20.3384 -41.874} {1.12346 20.8706 -45.5804} {1.20716 20.5009 -44.0581}
+graphics top triangle {1.20716 20.5009 -44.0581} {1.12346 20.8706 -45.5804} {0.958872 20.5806 -45.4926}
+graphics top triangle {2.06219 22.4522 -42.6148} {2.36173 22.9094 -43.3404} {2.20223 22.9568 -43.8624}
+graphics top triangle {2.06219 22.4522 -42.6148} {2.20223 22.9568 -43.8624} {1.97143 22.8735 -44.1436}
+graphics top triangle {2.06219 22.4522 -42.6148} {1.97143 22.8735 -44.1436} {2.02967 22.4434 -42.6636}
+graphics top triangle {2.36173 22.9094 -43.3404} {2.63483 23.0225 -43.7102} {2.20223 22.9568 -43.8624}
+graphics top triangle {1.56781 20.0522 -41.3661} {0.816658 20.1598 -40.2038} {0.835203 20.1928 -40.1954}
+graphics top triangle {1.56781 20.0522 -41.3661} {0.835203 20.1928 -40.1954} {2.17713 21.4489 -40.7645}
+graphics top triangle {1.56781 20.0522 -41.3661} {2.17713 21.4489 -40.7645} {2.12207 20.9385 -41.2187}
+graphics top triangle {1.56781 20.0522 -41.3661} {2.12207 20.9385 -41.2187} {1.61503 20.101 -41.3813}
+graphics top triangle {2.19301 21.6851 -40.6723} {2.17713 21.4489 -40.7645} {0.835203 20.1928 -40.1954}
+graphics top triangle {2.19301 21.6851 -40.6723} {0.835203 20.1928 -40.1954} {0.818204 22.637 -39.0888}
+graphics top triangle {2.19301 21.6851 -40.6723} {0.818204 22.637 -39.0888} {0.882649 22.6672 -39.1296}
+graphics top triangle {2.19301 21.6851 -40.6723} {0.882649 22.6672 -39.1296} {2.06605 22.3672 -40.2605}
+graphics top triangle {0.882649 22.6672 -39.1296} {0.824373 22.6926 -39.0376} {0.951923 22.87 -38.4457}
+graphics top triangle {0.882649 22.6672 -39.1296} {0.951923 22.87 -38.4457} {2.23148 23.0993 -37.7833}
+graphics top triangle {0.882649 22.6672 -39.1296} {2.23148 23.0993 -37.7833} {3.2287 22.9986 -38.2184}
+graphics top triangle {0.882649 22.6672 -39.1296} {3.2287 22.9986 -38.2184} {2.38327 22.524 -39.756}
+graphics top triangle {0.882649 22.6672 -39.1296} {2.38327 22.524 -39.756} {2.06605 22.3672 -40.2605}
+graphics top triangle {4.16758 20.3564 -37.0078} {4.26423 20.4659 -37.1258} {4.26477 21.904 -38.0407}
+graphics top triangle {4.16758 20.3564 -37.0078} {4.26477 21.904 -38.0407} {3.4607 22.8313 -38.2281}
+graphics top triangle {4.16758 20.3564 -37.0078} {3.4607 22.8313 -38.2281} {3.2287 22.9986 -38.2184}
+graphics top triangle {4.16758 20.3564 -37.0078} {3.2287 22.9986 -38.2184} {2.23148 23.0993 -37.7833}
+graphics top triangle {4.16758 20.3564 -37.0078} {2.23148 23.0993 -37.7833} {1.94091 22.8988 -37.5103}
+graphics top triangle {4.16758 20.3564 -37.0078} {1.94091 22.8988 -37.5103} {1.55592 21.7474 -36.5853}
+graphics top triangle {4.16758 20.3564 -37.0078} {1.55592 21.7474 -36.5853} {1.83694 20.6213 -36.0098}
+graphics top triangle {4.16758 20.3564 -37.0078} {1.83694 20.6213 -36.0098} {1.9823 20.5559 -36.041}
+graphics top triangle {1.83694 20.6213 -36.0098} {1.55592 21.7474 -36.5853} {1.30397 20.8728 -35.6389}
+graphics top triangle {1.55592 21.7474 -36.5853} {1.24389 22.612 -37.4096} {0.746571 22.5431 -37.2403}
+graphics top triangle {1.55592 21.7474 -36.5853} {0.746571 22.5431 -37.2403} {-0.340255 21.9993 -36.4671}
+graphics top triangle {1.55592 21.7474 -36.5853} {-0.340255 21.9993 -36.4671} {-0.0734465 21.5596 -36.0693}
+graphics top triangle {1.55592 21.7474 -36.5853} {-0.0734465 21.5596 -36.0693} {0.843003 20.8201 -35.4934}
+graphics top triangle {1.55592 21.7474 -36.5853} {0.843003 20.8201 -35.4934} {1.30397 20.8728 -35.6389}
+graphics top triangle {-2.03191 21.981 -38.1811} {-0.340255 21.9993 -36.4671} {0.746571 22.5431 -37.2403}
+graphics top triangle {-2.03191 21.981 -38.1811} {0.746571 22.5431 -37.2403} {0.629586 22.9014 -38.6256}
+graphics top triangle {-2.03191 21.981 -38.1811} {0.629586 22.9014 -38.6256} {0.559104 22.8989 -38.6907}
+graphics top triangle {0.746571 22.5431 -37.2403} {1.24389 22.612 -37.4096} {0.951923 22.87 -38.4457}
+graphics top triangle {0.746571 22.5431 -37.2403} {0.951923 22.87 -38.4457} {0.629586 22.9014 -38.6256}
+graphics top triangle {1.24389 22.612 -37.4096} {1.55592 21.7474 -36.5853} {1.94091 22.8988 -37.5103}
+graphics top triangle {4.16758 20.3564 -37.0078} {4.25921 20.3235 -37.0677} {4.26423 20.4659 -37.1258}
+graphics top triangle {0.951923 22.87 -38.4457} {1.24389 22.612 -37.4096} {1.94091 22.8988 -37.5103}
+graphics top triangle {0.951923 22.87 -38.4457} {1.94091 22.8988 -37.5103} {2.23148 23.0993 -37.7833}
+graphics top triangle {0.824373 22.6926 -39.0376} {0.559104 22.8989 -38.6907} {0.629586 22.9014 -38.6256}
+graphics top triangle {0.824373 22.6926 -39.0376} {0.629586 22.9014 -38.6256} {0.951923 22.87 -38.4457}
+graphics top triangle {0.818204 22.637 -39.0888} {0.824373 22.6926 -39.0376} {0.882649 22.6672 -39.1296}
+graphics top triangle {0.816658 20.1598 -40.2038} {0.799765 20.1484 -40.2031} {-2.24698 21.4921 -38.5438}
+graphics top triangle {0.816658 20.1598 -40.2038} {-2.24698 21.4921 -38.5438} {0.818204 22.637 -39.0888}
+graphics top triangle {0.816658 20.1598 -40.2038} {0.818204 22.637 -39.0888} {0.835203 20.1928 -40.1954}
+graphics top triangle {0.818204 22.637 -39.0888} {-2.24698 21.4921 -38.5438} {-2.39021 21.5405 -38.4184}
+graphics top triangle {0.818204 22.637 -39.0888} {-2.39021 21.5405 -38.4184} {-2.03191 21.981 -38.1811}
+graphics top triangle {0.818204 22.637 -39.0888} {-2.03191 21.981 -38.1811} {0.559104 22.8989 -38.6907}
+graphics top triangle {0.818204 22.637 -39.0888} {0.559104 22.8989 -38.6907} {0.824373 22.6926 -39.0376}
+graphics top triangle {-2.51381 19.2889 -43.1485} {-3.84172 20.6921 -45.1441} {-4.13288 21.5286 -43.7334}
+graphics top triangle {-2.51381 19.2889 -43.1485} {-4.13288 21.5286 -43.7334} {-2.50342 19.2869 -43.1013}
+graphics top triangle {-1.77549 19.7284 -41.1343} {-1.41922 19.395 -41.0843} {-1.67956 19.3494 -41.3855}
+graphics top triangle {-2.8621 21.5082 -39.6191} {-1.77549 19.7284 -41.1343} {-3.20806 21.7976 -41.5752}
+graphics top triangle {-2.51381 19.2889 -43.1485} {-2.50342 19.2869 -43.1013} {-2.44729 19.1511 -43.0308}
+graphics top triangle {-2.51381 19.2889 -43.1485} {-2.44729 19.1511 -43.0308} {-2.37014 19.0116 -42.9183}
+graphics top triangle {-2.51381 19.2889 -43.1485} {-2.37014 19.0116 -42.9183} {0.588539 18.5743 -44.3688}
+graphics top triangle {-2.51381 19.2889 -43.1485} {0.588539 18.5743 -44.3688} {0.622405 19.1319 -45.0461}
+graphics top triangle {-2.51381 19.2889 -43.1485} {0.622405 19.1319 -45.0461} {0.379186 20.5163 -46.5103}
+graphics top triangle {0.622405 19.1319 -45.0461} {0.958872 20.5806 -45.4926} {0.379186 20.5163 -46.5103}
+graphics top triangle {0.588539 18.5743 -44.3688} {0.657539 18.2073 -43.4406} {0.694705 18.1908 -43.2189}
+graphics top triangle {0.588539 18.5743 -44.3688} {0.694705 18.1908 -43.2189} {1.49119 19.9559 -41.72}
+graphics top triangle {0.588539 18.5743 -44.3688} {1.49119 19.9559 -41.72} {1.20716 20.5009 -44.0581}
+graphics top triangle {0.588539 18.5743 -44.3688} {1.20716 20.5009 -44.0581} {0.958872 20.5806 -45.4926}
+graphics top triangle {0.588539 18.5743 -44.3688} {0.958872 20.5806 -45.4926} {0.622405 19.1319 -45.0461}
+graphics top triangle {1.4349 19.9382 -41.4058} {1.50708 20.0363 -41.5129} {1.49119 19.9559 -41.72}
+graphics top triangle {1.4349 19.9382 -41.4058} {1.49119 19.9559 -41.72} {0.694705 18.1908 -43.2189}
+graphics top triangle {1.4349 19.9382 -41.4058} {0.694705 18.1908 -43.2189} {0.459615 18.13 -41.8559}
+graphics top triangle {1.4349 19.9382 -41.4058} {0.459615 18.13 -41.8559} {0.612657 18.4715 -41.5587}
+graphics top triangle {1.4349 19.9382 -41.4058} {0.612657 18.4715 -41.5587} {0.633812 18.5116 -41.5453}
+graphics top triangle {0.633812 18.5116 -41.5453} {0.612657 18.4715 -41.5587} {-1.01839 19.2163 -40.8302}
+graphics top triangle {0.633812 18.5116 -41.5453} {-1.01839 19.2163 -40.8302} {0.636388 19.5694 -41.0614}
+graphics top triangle {-1.57767 18.2989 -41.701} {-1.7516 18.4096 -41.8449} {-1.67956 19.3494 -41.3855}
+graphics top triangle {-1.57767 18.2989 -41.701} {-1.67956 19.3494 -41.3855} {-1.41922 19.395 -41.0843}
+graphics top triangle {-1.57767 18.2989 -41.701} {-1.41922 19.395 -41.0843} {-1.11805 19.209 -40.8326}
+graphics top triangle {-1.57767 18.2989 -41.701} {-1.11805 19.209 -40.8326} {-1.51225 18.2892 -41.6339}
+graphics top triangle {0.636388 19.5694 -41.0614} {-1.01839 19.2163 -40.8302} {-1.11049 19.2428 -40.7422}
+graphics top triangle {0.636388 19.5694 -41.0614} {-1.11049 19.2428 -40.7422} {-1.11304 19.255 -40.721}
+graphics top triangle {0.636388 19.5694 -41.0614} {-1.11304 19.255 -40.721} {0.790311 20.1371 -40.2119}
+graphics top triangle {-1.11049 19.2428 -40.7422} {-1.11805 19.209 -40.8326} {-1.41922 19.395 -41.0843}
+graphics top triangle {-1.11049 19.2428 -40.7422} {-1.41922 19.395 -41.0843} {-1.77549 19.7284 -41.1343}
+graphics top triangle {-1.11049 19.2428 -40.7422} {-1.77549 19.7284 -41.1343} {-2.8621 21.5082 -39.6191}
+graphics top triangle {-1.11049 19.2428 -40.7422} {-2.8621 21.5082 -39.6191} {-2.33271 21.4656 -38.5549}
+graphics top triangle {-1.11049 19.2428 -40.7422} {-2.33271 21.4656 -38.5549} {-1.11304 19.255 -40.721}
+graphics top triangle {6.10947 25.4916 -40.1711} {5.83123 25.762 -39.9293} {5.90195 27.4545 -39.4231}
+graphics top triangle {6.10947 25.4916 -40.1711} {5.90195 27.4545 -39.4231} {5.95892 27.4706 -39.4496}
+graphics top triangle {6.10947 25.4916 -40.1711} {5.95892 27.4706 -39.4496} {6.9997 27.4495 -40.0352}
+graphics top triangle {5.83123 25.762 -39.9293} {4.28654 26.8022 -39.1269} {4.24173 27.5041 -38.894}
+graphics top triangle {5.83123 25.762 -39.9293} {4.24173 27.5041 -38.894} {5.90195 27.4545 -39.4231}
+graphics top triangle {7.10911 22.2093 -36.5149} {6.37727 22.3192 -37.1605} {5.7515 20.1025 -36.4487}
+graphics top triangle {7.10911 22.2093 -36.5149} {5.7515 20.1025 -36.4487} {6.41725 20.1938 -35.966}
+graphics top triangle {7.10911 22.2093 -36.5149} {6.41725 20.1938 -35.966} {7.00392 21.5333 -36.2293}
+graphics top triangle {5.27252 22.4068 -37.5868} {4.26423 20.4659 -37.1258} {4.25921 20.3235 -37.0677}
+graphics top triangle {5.27252 22.4068 -37.5868} {4.25921 20.3235 -37.0677} {4.76943 19.9665 -36.7377}
+graphics top triangle {5.27252 22.4068 -37.5868} {4.76943 19.9665 -36.7377} {5.7515 20.1025 -36.4487}
+graphics top triangle {5.27252 22.4068 -37.5868} {5.7515 20.1025 -36.4487} {6.37727 22.3192 -37.1605}
+graphics top triangle {5.27252 22.4068 -37.5868} {6.37727 22.3192 -37.1605} {6.18344 22.4112 -37.2676}
+graphics top triangle {5.27252 22.4068 -37.5868} {6.18344 22.4112 -37.2676} {5.6013 22.5172 -37.5174}
+graphics top triangle {5.27252 22.4068 -37.5868} {5.6013 22.5172 -37.5174} {5.35106 22.6212 -37.5617}
+graphics top triangle {5.27252 22.4068 -37.5868} {5.35106 22.6212 -37.5617} {4.65952 23.1631 -37.9494}
+graphics top triangle {5.27252 22.4068 -37.5868} {4.65952 23.1631 -37.9494} {4.36948 21.9922 -38.0164}
+graphics top triangle {4.65952 23.1631 -37.9494} {4.50173 23.3333 -37.9862} {3.4607 22.8313 -38.2281}
+graphics top triangle {4.65952 23.1631 -37.9494} {3.4607 22.8313 -38.2281} {4.26477 21.904 -38.0407}
+graphics top triangle {4.65952 23.1631 -37.9494} {4.26477 21.904 -38.0407} {4.36948 21.9922 -38.0164}
+graphics top triangle {3.4607 22.8313 -38.2281} {4.50173 23.3333 -37.9862} {3.86407 24.2777 -37.849}
+graphics top triangle {3.4607 22.8313 -38.2281} {3.86407 24.2777 -37.849} {3.2287 22.9986 -38.2184}
+graphics top triangle {3.2287 22.9986 -38.2184} {3.86407 24.2777 -37.849} {4.23562 26.6764 -39.0401}
+graphics top triangle {3.2287 22.9986 -38.2184} {4.23562 26.6764 -39.0401} {2.21881 23.5506 -41.0089}
+graphics top triangle {3.2287 22.9986 -38.2184} {2.21881 23.5506 -41.0089} {2.09762 23.2934 -41.0681}
+graphics top triangle {3.2287 22.9986 -38.2184} {2.09762 23.2934 -41.0681} {2.00089 22.893 -40.9489}
+graphics top triangle {3.2287 22.9986 -38.2184} {2.00089 22.893 -40.9489} {2.07278 22.4737 -40.4264}
+graphics top triangle {3.2287 22.9986 -38.2184} {2.07278 22.4737 -40.4264} {2.38327 22.524 -39.756}
+graphics top triangle {2.07278 22.4737 -40.4264} {2.06605 22.3672 -40.2605} {2.38327 22.524 -39.756}
+graphics top triangle {2.16543 22.692 -41.4503} {2.19301 21.6851 -40.6723} {2.06605 22.3672 -40.2605}
+graphics top triangle {2.16543 22.692 -41.4503} {2.06605 22.3672 -40.2605} {2.07278 22.4737 -40.4264}
+graphics top triangle {2.16543 22.692 -41.4503} {2.16187 22.7278 -41.5098} {2.06219 22.4522 -42.6148}
+graphics top triangle {2.16543 22.692 -41.4503} {2.06219 22.4522 -42.6148} {2.12207 20.9385 -41.2187}
+graphics top triangle {2.16543 22.692 -41.4503} {2.12207 20.9385 -41.2187} {2.17713 21.4489 -40.7645}
+graphics top triangle {2.16543 22.692 -41.4503} {2.17713 21.4489 -40.7645} {2.19301 21.6851 -40.6723}
+graphics top triangle {2.16187 22.7278 -41.5098} {2.44423 23.1601 -42.1786} {2.36173 22.9094 -43.3404}
+graphics top triangle {2.16187 22.7278 -41.5098} {2.36173 22.9094 -43.3404} {2.06219 22.4522 -42.6148}
+graphics top triangle {3.52076 23.7237 -42.943} {3.47868 23.6383 -43.2856} {2.63483 23.0225 -43.7102}
+graphics top triangle {3.52076 23.7237 -42.943} {2.63483 23.0225 -43.7102} {2.36173 22.9094 -43.3404}
+graphics top triangle {3.52076 23.7237 -42.943} {2.36173 22.9094 -43.3404} {2.44423 23.1601 -42.1786}
+graphics top triangle {3.52076 23.7237 -42.943} {2.44423 23.1601 -42.1786} {2.3415 23.4266 -41.7505}
+graphics top triangle {3.52076 23.7237 -42.943} {2.3415 23.4266 -41.7505} {2.77216 24.5943 -41.0111}
+graphics top triangle {3.52076 23.7237 -42.943} {2.77216 24.5943 -41.0111} {3.43987 25.7201 -40.6242}
+graphics top triangle {3.66894 23.7174 -42.9102} {3.52076 23.7237 -42.943} {3.43987 25.7201 -40.6242}
+graphics top triangle {3.66894 23.7174 -42.9102} {3.43987 25.7201 -40.6242} {4.28654 26.8022 -39.1269}
+graphics top triangle {3.66894 23.7174 -42.9102} {4.28654 26.8022 -39.1269} {5.83123 25.762 -39.9293}
+graphics top triangle {3.66894 23.7174 -42.9102} {5.83123 25.762 -39.9293} {6.10947 25.4916 -40.1711}
+graphics top triangle {3.66894 23.7174 -42.9102} {6.10947 25.4916 -40.1711} {6.52493 24.8551 -40.8052}
+graphics top triangle {7.74052 24.0096 -42.2972} {7.37329 23.0606 -44.0096} {3.66894 23.7174 -42.9102}
+graphics top triangle {7.74052 24.0096 -42.2972} {3.66894 23.7174 -42.9102} {6.52493 24.8551 -40.8052}
+graphics top triangle {7.74052 24.0096 -42.2972} {6.52493 24.8551 -40.8052} {7.60145 24.1685 -42.015}
+graphics top triangle {3.47868 23.6383 -43.2856} {5.84439 22.5956 -46.3713} {2.63483 23.0225 -43.7102}
+graphics top triangle {2.07278 22.4737 -40.4264} {2.00089 22.893 -40.9489} {2.16187 22.7278 -41.5098}
+graphics top triangle {2.07278 22.4737 -40.4264} {2.16187 22.7278 -41.5098} {2.16543 22.692 -41.4503}
+graphics top triangle {2.00089 22.893 -40.9489} {2.09762 23.2934 -41.0681} {2.3415 23.4266 -41.7505}
+graphics top triangle {2.00089 22.893 -40.9489} {2.3415 23.4266 -41.7505} {2.44423 23.1601 -42.1786}
+graphics top triangle {2.00089 22.893 -40.9489} {2.44423 23.1601 -42.1786} {2.16187 22.7278 -41.5098}
+graphics top triangle {2.21881 23.5506 -41.0089} {2.77216 24.5943 -41.0111} {2.3415 23.4266 -41.7505}
+graphics top triangle {2.21881 23.5506 -41.0089} {2.3415 23.4266 -41.7505} {2.09762 23.2934 -41.0681}
+graphics top triangle {4.28654 26.8022 -39.1269} {3.43987 25.7201 -40.6242} {2.77216 24.5943 -41.0111}
+graphics top triangle {4.28654 26.8022 -39.1269} {2.77216 24.5943 -41.0111} {2.21881 23.5506 -41.0089}
+graphics top triangle {4.28654 26.8022 -39.1269} {2.21881 23.5506 -41.0089} {4.23562 26.6764 -39.0401}
+graphics top triangle {5.27252 22.4068 -37.5868} {4.36948 21.9922 -38.0164} {4.26477 21.904 -38.0407}
+graphics top triangle {5.27252 22.4068 -37.5868} {4.26477 21.904 -38.0407} {4.26423 20.4659 -37.1258}
+graphics top triangle {4.87064 20.755 -31.9148} {4.4267 20.2646 -32.466} {3.31266 19.9739 -31.5681}
+graphics top triangle {4.87064 20.755 -31.9148} {3.31266 19.9739 -31.5681} {4.01742 20.4654 -31.3896}
+graphics top triangle {4.87064 20.755 -31.9148} {4.01742 20.4654 -31.3896} {4.8625 20.8186 -31.7488}
+graphics top triangle {4.90915 20.9491 -31.7148} {4.95624 21.0042 -31.8332} {4.87064 20.755 -31.9148}
+graphics top triangle {4.90915 20.9491 -31.7148} {4.87064 20.755 -31.9148} {4.8625 20.8186 -31.7488}
+graphics top triangle {6.34993 21.8524 -32.7054} {6.25167 20.5799 -33.4759} {6.0874 20.1403 -33.6061}
+graphics top triangle {6.34993 21.8524 -32.7054} {6.0874 20.1403 -33.6061} {5.176 20.0105 -32.7441}
+graphics top triangle {6.34993 21.8524 -32.7054} {5.176 20.0105 -32.7441} {4.87064 20.755 -31.9148}
+graphics top triangle {6.34993 21.8524 -32.7054} {4.87064 20.755 -31.9148} {4.95624 21.0042 -31.8332}
+graphics top triangle {6.34993 21.8524 -32.7054} {4.95624 21.0042 -31.8332} {6.12051 21.7952 -32.5053}
+graphics top triangle {4.80482 19.959 -32.8045} {5.176 20.0105 -32.7441} {6.0874 20.1403 -33.6061}
+graphics top triangle {4.80482 19.959 -32.8045} {6.0874 20.1403 -33.6061} {6.41725 20.1938 -35.966}
+graphics top triangle {4.80482 19.959 -32.8045} {6.41725 20.1938 -35.966} {5.7515 20.1025 -36.4487}
+graphics top triangle {4.80482 19.959 -32.8045} {5.7515 20.1025 -36.4487} {4.76943 19.9665 -36.7377}
+graphics top triangle {4.80482 19.959 -32.8045} {4.76943 19.9665 -36.7377} {4.39741 19.9116 -35.7764}
+graphics top triangle {4.80482 19.959 -32.8045} {4.39741 19.9116 -35.7764} {4.74657 19.9512 -32.9064}
+graphics top triangle {4.74657 19.9512 -32.9064} {3.48998 20.2507 -33.7921} {4.4267 20.2646 -32.466}
+graphics top triangle {4.74657 19.9512 -32.9064} {4.4267 20.2646 -32.466} {4.80482 19.959 -32.8045}
+graphics top triangle {4.39741 19.9116 -35.7764} {3.16309 20.2949 -34.743} {3.04818 20.3405 -34.433}
+graphics top triangle {4.39741 19.9116 -35.7764} {3.04818 20.3405 -34.433} {3.48998 20.2507 -33.7921}
+graphics top triangle {4.39741 19.9116 -35.7764} {3.48998 20.2507 -33.7921} {4.74657 19.9512 -32.9064}
+graphics top triangle {2.87499 20.3084 -34.5136} {3.0102 20.2053 -34.1257} {3.48998 20.2507 -33.7921}
+graphics top triangle {2.87499 20.3084 -34.5136} {3.48998 20.2507 -33.7921} {3.04818 20.3405 -34.433}
+graphics top triangle {2.87499 20.3084 -34.5136} {3.04818 20.3405 -34.433} {2.88082 20.3122 -34.5176}
+graphics top triangle {2.88082 20.3122 -34.5176} {2.83777 20.3194 -34.5376} {2.87499 20.3084 -34.5136}
+graphics top triangle {3.16309 20.2949 -34.743} {4.16758 20.3564 -37.0078} {1.9823 20.5559 -36.041}
+graphics top triangle {3.16309 20.2949 -34.743} {1.9823 20.5559 -36.041} {2.52164 20.3771 -34.741}
+graphics top triangle {3.16309 20.2949 -34.743} {2.52164 20.3771 -34.741} {2.83777 20.3194 -34.5376}
+graphics top triangle {3.16309 20.2949 -34.743} {2.83777 20.3194 -34.5376} {2.88082 20.3122 -34.5176}
+graphics top triangle {2.83777 20.3194 -34.5376} {2.52164 20.3771 -34.741} {2.40203 20.4301 -34.7353}
+graphics top triangle {1.37512 20.8622 -35.1806} {2.40203 20.4301 -34.7353} {2.52164 20.3771 -34.741}
+graphics top triangle {1.37512 20.8622 -35.1806} {2.52164 20.3771 -34.741} {1.9823 20.5559 -36.041}
+graphics top triangle {1.37512 20.8622 -35.1806} {1.9823 20.5559 -36.041} {1.83694 20.6213 -36.0098}
+graphics top triangle {1.37512 20.8622 -35.1806} {1.83694 20.6213 -36.0098} {1.30397 20.8728 -35.6389}
+graphics top triangle {1.37512 20.8622 -35.1806} {1.30397 20.8728 -35.6389} {0.843003 20.8201 -35.4934}
+graphics top triangle {1.37512 20.8622 -35.1806} {0.843003 20.8201 -35.4934} {0.904136 20.8049 -34.9431}
+graphics top triangle {1.37512 20.8622 -35.1806} {0.904136 20.8049 -34.9431} {0.867247 20.663 -34.6871}
+graphics top triangle {1.37512 20.8622 -35.1806} {0.867247 20.663 -34.6871} {2.40203 20.4301 -34.7353}
+graphics top triangle {2.87499 20.3084 -34.5136} {2.83777 20.3194 -34.5376} {2.40203 20.4301 -34.7353}
+graphics top triangle {2.87499 20.3084 -34.5136} {2.40203 20.4301 -34.7353} {0.867247 20.663 -34.6871}
+graphics top triangle {2.87499 20.3084 -34.5136} {0.867247 20.663 -34.6871} {0.505709 20.5008 -33.6458}
+graphics top triangle {2.87499 20.3084 -34.5136} {0.505709 20.5008 -33.6458} {0.599928 20.1523 -32.0627}
+graphics top triangle {2.87499 20.3084 -34.5136} {0.599928 20.1523 -32.0627} {1.04974 19.9556 -31.4673}
+graphics top triangle {2.87499 20.3084 -34.5136} {1.04974 19.9556 -31.4673} {2.24348 19.7933 -31.5947}
+graphics top triangle {2.87499 20.3084 -34.5136} {2.24348 19.7933 -31.5947} {3.0102 20.2053 -34.1257}
+graphics top triangle {3.16309 20.2949 -34.743} {2.88082 20.3122 -34.5176} {3.04818 20.3405 -34.433}
+graphics top triangle {3.16309 20.2949 -34.743} {4.39741 19.9116 -35.7764} {4.76943 19.9665 -36.7377}
+graphics top triangle {3.16309 20.2949 -34.743} {4.76943 19.9665 -36.7377} {4.25921 20.3235 -37.0677}
+graphics top triangle {3.16309 20.2949 -34.743} {4.25921 20.3235 -37.0677} {4.16758 20.3564 -37.0078}
+graphics top triangle {7.40705 23.066 -34.4746} {7.40347 23.0373 -34.5378} {7.00392 21.5333 -36.2293}
+graphics top triangle {7.40705 23.066 -34.4746} {7.00392 21.5333 -36.2293} {6.41725 20.1938 -35.966}
+graphics top triangle {7.40705 23.066 -34.4746} {6.41725 20.1938 -35.966} {6.0874 20.1403 -33.6061}
+graphics top triangle {7.40705 23.066 -34.4746} {6.0874 20.1403 -33.6061} {6.25167 20.5799 -33.4759}
+graphics top triangle {7.40705 23.066 -34.4746} {6.25167 20.5799 -33.4759} {7.03323 22.4188 -33.6546}
+graphics top triangle {7.40347 23.0373 -34.5378} {7.17632 22.4508 -36.2003} {7.10911 22.2093 -36.5149}
+graphics top triangle {7.40347 23.0373 -34.5378} {7.10911 22.2093 -36.5149} {7.00392 21.5333 -36.2293}
+graphics top triangle {6.25167 20.5799 -33.4759} {6.34993 21.8524 -32.7054} {7.03323 22.4188 -33.6546}
+graphics top triangle {3.48998 20.2507 -33.7921} {3.0102 20.2053 -34.1257} {2.24348 19.7933 -31.5947}
+graphics top triangle {3.48998 20.2507 -33.7921} {2.24348 19.7933 -31.5947} {3.31266 19.9739 -31.5681}
+graphics top triangle {3.48998 20.2507 -33.7921} {3.31266 19.9739 -31.5681} {4.4267 20.2646 -32.466}
+graphics top triangle {4.87064 20.755 -31.9148} {5.176 20.0105 -32.7441} {4.80482 19.959 -32.8045}
+graphics top triangle {4.87064 20.755 -31.9148} {4.80482 19.959 -32.8045} {4.4267 20.2646 -32.466}
+graphics top triangle {-9.01407 25.7006 -22.734} {-9.78876 25.562 -22.4964} {-10.223 27.1184 -22.7257}
+graphics top triangle {-9.01407 25.7006 -22.734} {-10.223 27.1184 -22.7257} {-9.45967 27.2105 -22.9499}
+graphics top triangle {-9.01407 25.7006 -22.734} {-9.45967 27.2105 -22.9499} {-8.63212 26.6914 -23.0557}
+graphics top triangle {-8.61775 26.6889 -23.066} {-8.6083 25.1049 -22.9988} {-9.01407 25.7006 -22.734}
+graphics top triangle {-8.61775 26.6889 -23.066} {-9.01407 25.7006 -22.734} {-8.63212 26.6914 -23.0557}
+graphics top triangle {-5.32007 26.3433 -24.3448} {-5.46065 25.0161 -24.2303} {-8.14598 24.5734 -23.1565}
+graphics top triangle {-5.32007 26.3433 -24.3448} {-8.14598 24.5734 -23.1565} {-8.6083 25.1049 -22.9988}
+graphics top triangle {-5.32007 26.3433 -24.3448} {-8.6083 25.1049 -22.9988} {-8.61775 26.6889 -23.066}
+graphics top triangle {-5.32007 26.3433 -24.3448} {-8.61775 26.6889 -23.066} {-6.43027 26.8403 -23.9313}
+graphics top triangle {-8.59799 24.7665 -23.0734} {-8.6083 25.1049 -22.9988} {-8.14598 24.5734 -23.1565}
+graphics top triangle {-8.59799 24.7665 -23.0734} {-8.14598 24.5734 -23.1565} {-8.36277 24.5038 -23.152}
+graphics top triangle {-5.32007 26.3433 -24.3448} {-4.70097 26.3847 -24.2104} {-4.63335 26.1414 -24.1685}
+graphics top triangle {-5.32007 26.3433 -24.3448} {-4.63335 26.1414 -24.1685} {-4.99001 24.8883 -24.1106}
+graphics top triangle {-5.32007 26.3433 -24.3448} {-4.99001 24.8883 -24.1106} {-5.46065 25.0161 -24.2303}
+graphics top triangle {-4.70097 26.3847 -24.2104} {-4.48787 26.4619 -24.2324} {-4.63335 26.1414 -24.1685}
+graphics top triangle {-8.59799 24.7665 -23.0734} {-10.2232 24.9783 -22.4694} {-9.78876 25.562 -22.4964}
+graphics top triangle {-8.59799 24.7665 -23.0734} {-9.78876 25.562 -22.4964} {-9.01407 25.7006 -22.734}
+graphics top triangle {-8.59799 24.7665 -23.0734} {-9.01407 25.7006 -22.734} {-8.6083 25.1049 -22.9988}
+graphics top triangle {0.231798 20.9076 -31.5392} {0.51274 20.8439 -31.0667} {0.533907 20.8156 -31.0711}
+graphics top triangle {0.231798 20.9076 -31.5392} {0.533907 20.8156 -31.0711} {1.04974 19.9556 -31.4673}
+graphics top triangle {0.231798 20.9076 -31.5392} {1.04974 19.9556 -31.4673} {0.599928 20.1523 -32.0627}
+graphics top triangle {0.0555276 21.4944 -33.7782} {-0.118848 21.7437 -32.3304} {0.231798 20.9076 -31.5392}
+graphics top triangle {0.0555276 21.4944 -33.7782} {0.231798 20.9076 -31.5392} {0.599928 20.1523 -32.0627}
+graphics top triangle {0.0555276 21.4944 -33.7782} {0.599928 20.1523 -32.0627} {0.505709 20.5008 -33.6458}
+graphics top triangle {0.867247 20.663 -34.6871} {0.904136 20.8049 -34.9431} {0.110973 21.5432 -33.9666}
+graphics top triangle {0.867247 20.663 -34.6871} {0.110973 21.5432 -33.9666} {0.0555276 21.4944 -33.7782}
+graphics top triangle {0.867247 20.663 -34.6871} {0.0555276 21.4944 -33.7782} {0.505709 20.5008 -33.6458}
+graphics top triangle {-2.09415 22.1859 -34.5605} {-2.05865 22.1237 -34.389} {0.0555276 21.4944 -33.7782}
+graphics top triangle {-2.09415 22.1859 -34.5605} {0.0555276 21.4944 -33.7782} {0.110973 21.5432 -33.9666}
+graphics top triangle {-2.09415 22.1859 -34.5605} {0.110973 21.5432 -33.9666} {-0.637498 22.0955 -35.2126}
+graphics top triangle {-2.32024 23.3188 -35.9117} {-2.09415 22.1859 -34.5605} {-0.637498 22.0955 -35.2126}
+graphics top triangle {-2.32024 23.3188 -35.9117} {-0.637498 22.0955 -35.2126} {-0.988126 22.6874 -35.7958}
+graphics top triangle {-3.39349 23.4735 -36.6814} {-2.32024 23.3188 -35.9117} {-0.988126 22.6874 -35.7958}
+graphics top triangle {-3.39349 23.4735 -36.6814} {-0.988126 22.6874 -35.7958} {-0.340255 21.9993 -36.4671}
+graphics top triangle {-3.39349 23.4735 -36.6814} {-0.340255 21.9993 -36.4671} {-2.03191 21.981 -38.1811}
+graphics top triangle {-3.39349 23.4735 -36.6814} {-2.03191 21.981 -38.1811} {-3.36388 22.7086 -38.113}
+graphics top triangle {-3.36388 22.7086 -38.113} {-2.03191 21.981 -38.1811} {-2.39021 21.5405 -38.4184}
+graphics top triangle {-3.36388 22.7086 -38.113} {-2.39021 21.5405 -38.4184} {-2.39907 21.5365 -38.4215}
+graphics top triangle {-3.36388 22.7086 -38.113} {-2.39907 21.5365 -38.4215} {-4.10808 22.547 -38.3033}
+graphics top triangle {-0.637498 22.0955 -35.2126} {-0.0734465 21.5596 -36.0693} {-0.340255 21.9993 -36.4671}
+graphics top triangle {-0.637498 22.0955 -35.2126} {-0.340255 21.9993 -36.4671} {-0.988126 22.6874 -35.7958}
+graphics top triangle {-3.39349 23.4735 -36.6814} {-4.22007 23.274 -36.9299} {-5.22111 22.6579 -36.8261}
+graphics top triangle {-3.39349 23.4735 -36.6814} {-5.22111 22.6579 -36.8261} {-5.13915 21.6509 -35.692}
+graphics top triangle {-3.39349 23.4735 -36.6814} {-5.13915 21.6509 -35.692} {-4.76566 21.2208 -35.0174}
+graphics top triangle {-3.39349 23.4735 -36.6814} {-4.76566 21.2208 -35.0174} {-3.05927 21.7917 -34.6764}
+graphics top triangle {-3.39349 23.4735 -36.6814} {-3.05927 21.7917 -34.6764} {-2.09415 22.1859 -34.5605}
+graphics top triangle {-3.39349 23.4735 -36.6814} {-2.09415 22.1859 -34.5605} {-2.32024 23.3188 -35.9117}
+graphics top triangle {-3.88581 21.4177 -31.7553} {-2.66264 21.8306 -31.6237} {-2.12684 22.0289 -32.1197}
+graphics top triangle {-3.88581 21.4177 -31.7553} {-2.12684 22.0289 -32.1197} {-1.82331 22.1732 -33.414}
+graphics top triangle {-3.88581 21.4177 -31.7553} {-1.82331 22.1732 -33.414} {-2.05865 22.1237 -34.389}
+graphics top triangle {-3.88581 21.4177 -31.7553} {-2.05865 22.1237 -34.389} {-3.05927 21.7917 -34.6764}
+graphics top triangle {-3.88581 21.4177 -31.7553} {-3.05927 21.7917 -34.6764} {-4.76566 21.2208 -35.0174}
+graphics top triangle {-3.88581 21.4177 -31.7553} {-4.76566 21.2208 -35.0174} {-5.30852 21.0005 -33.9031}
+graphics top triangle {-3.95967 21.348 -31.7565} {-3.88581 21.4177 -31.7553} {-5.30852 21.0005 -33.9031}
+graphics top triangle {-3.95967 21.348 -31.7565} {-5.30852 21.0005 -33.9031} {-5.63459 20.0972 -32.54}
+graphics top triangle {-3.95967 21.348 -31.7565} {-5.63459 20.0972 -32.54} {-5.58507 20.1202 -32.4847}
+graphics top triangle {-3.95967 21.348 -31.7565} {-5.58507 20.1202 -32.4847} {-5.55093 20.1409 -32.4578}
+graphics top triangle {-4.36081 21.2672 -31.3336} {-3.95967 21.348 -31.7565} {-5.55093 20.1409 -32.4578}
+graphics top triangle {-4.36081 21.2672 -31.3336} {-5.55093 20.1409 -32.4578} {-5.45636 20.7201 -31.0546}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-4.96917 23.6204 -29.1901} {-4.82225 23.7343 -29.1972}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-4.82225 23.7343 -29.1972} {-4.33173 23.8273 -29.4359}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-4.33173 23.8273 -29.4359} {-3.8811 23.7842 -29.7514}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-3.8811 23.7842 -29.7514} {-3.58384 23.5996 -30.0763}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-3.58384 23.5996 -30.0763} {-3.41003 22.4723 -31.0292}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-3.41003 22.4723 -31.0292} {-3.52972 22.1268 -31.2126}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-3.52972 22.1268 -31.2126} {-4.36081 21.2672 -31.3336}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-4.36081 21.2672 -31.3336} {-5.45636 20.7201 -31.0546}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-5.45636 20.7201 -31.0546} {-6.15451 20.6687 -30.6543}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-6.15451 20.6687 -30.6543} {-7.60842 19.8125 -28.2273}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-7.60842 19.8125 -28.2273} {-7.4187 20.3465 -28.3857}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-7.4187 20.3465 -28.3857} {-7.27217 20.6758 -28.5391}
+graphics top triangle {-3.52972 22.1268 -31.2126} {-3.41003 22.4723 -31.0292} {-3.2886 22.289 -31.1175}
+graphics top triangle {-3.41003 22.4723 -31.0292} {-3.58384 23.5996 -30.0763} {-1.84554 22.7662 -29.6273}
+graphics top triangle {-3.41003 22.4723 -31.0292} {-1.84554 22.7662 -29.6273} {-2.26943 22.3762 -30.3038}
+graphics top triangle {-3.41003 22.4723 -31.0292} {-2.26943 22.3762 -30.3038} {-3.2886 22.289 -31.1175}
+graphics top triangle {-3.2886 22.289 -31.1175} {-2.26943 22.3762 -30.3038} {-2.52723 21.8004 -31.5976}
+graphics top triangle {-3.2886 22.289 -31.1175} {-2.52723 21.8004 -31.5976} {-2.66264 21.8306 -31.6237}
+graphics top triangle {-0.120659 20.8976 -30.4014} {-1.16995 21.089 -31.2736} {-2.52723 21.8004 -31.5976}
+graphics top triangle {-0.120659 20.8976 -30.4014} {-2.52723 21.8004 -31.5976} {-2.26943 22.3762 -30.3038}
+graphics top triangle {-0.120659 20.8976 -30.4014} {-2.26943 22.3762 -30.3038} {-1.0633 22.2317 -29.1704}
+graphics top triangle {-0.120659 20.8976 -30.4014} {-1.0633 22.2317 -29.1704} {-0.620627 21.99 -29.0815}
+graphics top triangle {0.988416 22.0565 -30.618} {0.51274 20.8439 -31.0667} {-0.120659 20.8976 -30.4014}
+graphics top triangle {0.988416 22.0565 -30.618} {-0.120659 20.8976 -30.4014} {-0.620627 21.99 -29.0815}
+graphics top triangle {0.988416 22.0565 -30.618} {-0.620627 21.99 -29.0815} {-0.560624 22.1974 -28.9837}
+graphics top triangle {2.54895 22.7348 -28.8538} {1.28513 22.1229 -30.5425} {0.988416 22.0565 -30.618}
+graphics top triangle {2.54895 22.7348 -28.8538} {0.988416 22.0565 -30.618} {-0.560624 22.1974 -28.9837}
+graphics top triangle {2.54895 22.7348 -28.8538} {-0.560624 22.1974 -28.9837} {-0.498158 22.2682 -28.7317}
+graphics top triangle {2.54895 22.7348 -28.8538} {-0.498158 22.2682 -28.7317} {0.389582 22.5062 -28.343}
+graphics top triangle {2.54895 22.7348 -28.8538} {0.389582 22.5062 -28.343} {2.59011 22.782 -28.6854}
+graphics top triangle {2.54895 22.7348 -28.8538} {2.59011 22.782 -28.6854} {2.63375 22.7747 -28.6854}
+graphics top triangle {2.54895 22.7348 -28.8538} {2.63375 22.7747 -28.6854} {2.62918 22.7583 -28.7389}
+graphics top triangle {2.62918 22.7583 -28.7389} {3.28271 22.602 -30.1643} {3.15044 22.5494 -30.4478}
+graphics top triangle {2.62918 22.7583 -28.7389} {3.15044 22.5494 -30.4478} {2.09212 22.4644 -30.4337}
+graphics top triangle {2.62918 22.7583 -28.7389} {2.09212 22.4644 -30.4337} {2.54895 22.7348 -28.8538}
+graphics top triangle {2.63669 22.7768 -28.6818} {2.6595 22.7868 -28.6755} {3.92221 23.1466 -29.0303}
+graphics top triangle {2.63669 22.7768 -28.6818} {3.92221 23.1466 -29.0303} {3.28271 22.602 -30.1643}
+graphics top triangle {2.63669 22.7768 -28.6818} {3.28271 22.602 -30.1643} {2.62918 22.7583 -28.7389}
+graphics top triangle {2.63669 22.7768 -28.6818} {2.62918 22.7583 -28.7389} {2.63375 22.7747 -28.6854}
+graphics top triangle {3.92221 23.1466 -29.0303} {2.6595 22.7868 -28.6755} {3.26223 23.4593 -28.0634}
+graphics top triangle {3.92221 23.1466 -29.0303} {3.26223 23.4593 -28.0634} {3.99059 23.2384 -28.9366}
+graphics top triangle {2.59559 22.832 -28.6132} {2.57392 24.173 -27.1445} {3.26223 23.4593 -28.0634}
+graphics top triangle {2.59559 22.832 -28.6132} {3.26223 23.4593 -28.0634} {2.6595 22.7868 -28.6755}
+graphics top triangle {2.59559 22.832 -28.6132} {2.6595 22.7868 -28.6755} {2.63669 22.7768 -28.6818}
+graphics top triangle {2.59559 22.832 -28.6132} {1.6657 23.7837 -26.8851} {1.67965 23.8901 -26.7803}
+graphics top triangle {2.59559 22.832 -28.6132} {1.67965 23.8901 -26.7803} {1.90129 24.0522 -26.7709}
+graphics top triangle {2.59559 22.832 -28.6132} {1.90129 24.0522 -26.7709} {2.32518 24.2615 -26.8621}
+graphics top triangle {2.59559 22.832 -28.6132} {2.32518 24.2615 -26.8621} {2.5213 24.2361 -27.0367}
+graphics top triangle {2.59559 22.832 -28.6132} {2.5213 24.2361 -27.0367} {2.57392 24.173 -27.1445}
+graphics top triangle {1.67965 23.8901 -26.7803} {1.69116 23.9168 -26.6844} {1.90129 24.0522 -26.7709}
+graphics top triangle {-1.32773 23.7467 -26.1327} {0.0854917 24.1287 -25.254} {1.69116 23.9168 -26.6844}
+graphics top triangle {-1.32773 23.7467 -26.1327} {1.69116 23.9168 -26.6844} {1.67965 23.8901 -26.7803}
+graphics top triangle {-1.32773 23.7467 -26.1327} {1.67965 23.8901 -26.7803} {-0.591264 23.4237 -27.6377}
+graphics top triangle {-1.32773 23.7467 -26.1327} {-0.591264 23.4237 -27.6377} {-1.23287 23.4842 -27.1572}
+graphics top triangle {-1.78018 23.9564 -26.927} {-1.84932 24.1157 -26.3551} {-1.32773 23.7467 -26.1327}
+graphics top triangle {-1.78018 23.9564 -26.927} {-1.32773 23.7467 -26.1327} {-1.23287 23.4842 -27.1572}
+graphics top triangle {-2.38583 23.5637 -27.6013} {-1.78018 23.9564 -26.927} {-1.23287 23.4842 -27.1572}
+graphics top triangle {-2.38583 23.5637 -27.6013} {-1.23287 23.4842 -27.1572} {-1.23834 23.4188 -27.2261}
+graphics top triangle {-2.38583 23.5637 -27.6013} {-1.23834 23.4188 -27.2261} {-0.712509 22.7387 -28.318}
+graphics top triangle {-2.38583 23.5637 -27.6013} {-0.712509 22.7387 -28.318} {-0.770316 22.4324 -28.9827}
+graphics top triangle {-2.38583 23.5637 -27.6013} {-0.770316 22.4324 -28.9827} {-1.17201 22.4776 -29.1256}
+graphics top triangle {-2.38583 23.5637 -27.6013} {-1.17201 22.4776 -29.1256} {-2.85887 23.4345 -28.1453}
+graphics top triangle {-4.01167 23.148 -27.3815} {-2.38583 23.5637 -27.6013} {-2.85887 23.4345 -28.1453}
+graphics top triangle {-4.0806 23.1365 -27.3526} {-4.10104 23.4172 -26.4408} {-3.52237 23.8348 -25.6619}
+graphics top triangle {-4.0806 23.1365 -27.3526} {-3.52237 23.8348 -25.6619} {-1.84932 24.1157 -26.3551}
+graphics top triangle {-4.0806 23.1365 -27.3526} {-1.84932 24.1157 -26.3551} {-1.78018 23.9564 -26.927}
+graphics top triangle {-4.0806 23.1365 -27.3526} {-1.78018 23.9564 -26.927} {-2.38583 23.5637 -27.6013}
+graphics top triangle {-4.0806 23.1365 -27.3526} {-2.38583 23.5637 -27.6013} {-4.01167 23.148 -27.3815}
+graphics top triangle {-3.72186 23.7237 -25.5048} {-3.52237 23.8348 -25.6619} {-4.10104 23.4172 -26.4408}
+graphics top triangle {-3.72186 23.7237 -25.5048} {-4.10104 23.4172 -26.4408} {-4.16815 23.4136 -25.9519}
+graphics top triangle {-4.17763 23.4175 -25.947} {-4.81883 24.1967 -24.9176} {-4.78468 24.6068 -24.356}
+graphics top triangle {-4.17763 23.4175 -25.947} {-4.78468 24.6068 -24.356} {-3.72186 23.7237 -25.5048}
+graphics top triangle {-4.17763 23.4175 -25.947} {-3.72186 23.7237 -25.5048} {-4.16815 23.4136 -25.9519}
+graphics top triangle {-4.17763 23.4175 -25.947} {-4.16815 23.4136 -25.9519} {-4.48647 22.3416 -26.4884}
+graphics top triangle {-4.17763 23.4175 -25.947} {-4.48647 22.3416 -26.4884} {-4.86761 21.7972 -26.7007}
+graphics top triangle {-4.17763 23.4175 -25.947} {-4.86761 21.7972 -26.7007} {-5.36667 21.3598 -26.8184}
+graphics top triangle {-4.17763 23.4175 -25.947} {-5.36667 21.3598 -26.8184} {-4.95594 23.2588 -25.8261}
+graphics top triangle {-7.50313 19.9808 -27.9584} {-6.7715 22.9784 -26.373} {-4.95594 23.2588 -25.8261}
+graphics top triangle {-7.50313 19.9808 -27.9584} {-4.95594 23.2588 -25.8261} {-5.36667 21.3598 -26.8184}
+graphics top triangle {-6.7715 22.9784 -26.373} {-7.00336 23.752 -25.6771} {-6.87609 24.0967 -25.3312}
+graphics top triangle {-6.7715 22.9784 -26.373} {-6.87609 24.0967 -25.3312} {-5.47313 25.0003 -24.2589}
+graphics top triangle {-6.7715 22.9784 -26.373} {-5.47313 25.0003 -24.2589} {-4.81883 24.1967 -24.9176}
+graphics top triangle {-6.7715 22.9784 -26.373} {-4.81883 24.1967 -24.9176} {-4.95594 23.2588 -25.8261}
+graphics top triangle {-5.47313 25.0003 -24.2589} {-6.87609 24.0967 -25.3312} {-7.26365 23.959 -25.3558}
+graphics top triangle {-5.47313 25.0003 -24.2589} {-7.26365 23.959 -25.3558} {-7.48424 23.9438 -25.2159}
+graphics top triangle {-5.47313 25.0003 -24.2589} {-7.48424 23.9438 -25.2159} {-8.36277 24.5038 -23.152}
+graphics top triangle {-5.47313 25.0003 -24.2589} {-8.36277 24.5038 -23.152} {-8.14598 24.5734 -23.1565}
+graphics top triangle {-5.47313 25.0003 -24.2589} {-8.14598 24.5734 -23.1565} {-5.46065 25.0161 -24.2303}
+graphics top triangle {-11.0869 21.5526 -22.4646} {-10.5366 22.4353 -22.2544} {-8.36277 24.5038 -23.152}
+graphics top triangle {-11.0869 21.5526 -22.4646} {-8.36277 24.5038 -23.152} {-7.48424 23.9438 -25.2159}
+graphics top triangle {-11.0869 21.5526 -22.4646} {-7.48424 23.9438 -25.2159} {-9.46995 20.5639 -26.2122}
+graphics top triangle {-11.0869 21.5526 -22.4646} {-9.46995 20.5639 -26.2122} {-9.70764 20.5575 -25.8462}
+graphics top triangle {-11.0869 21.5526 -22.4646} {-9.70764 20.5575 -25.8462} {-9.75874 20.5738 -25.746}
+graphics top triangle {-7.00336 23.752 -25.6771} {-7.26365 23.959 -25.3558} {-6.87609 24.0967 -25.3312}
+graphics top triangle {-8.28751 19.8422 -27.52} {-9.46995 20.5639 -26.2122} {-7.48424 23.9438 -25.2159}
+graphics top triangle {-8.28751 19.8422 -27.52} {-7.48424 23.9438 -25.2159} {-7.26365 23.959 -25.3558}
+graphics top triangle {-8.28751 19.8422 -27.52} {-7.26365 23.959 -25.3558} {-7.00336 23.752 -25.6771}
+graphics top triangle {-8.28751 19.8422 -27.52} {-7.00336 23.752 -25.6771} {-6.7715 22.9784 -26.373}
+graphics top triangle {-8.28751 19.8422 -27.52} {-6.7715 22.9784 -26.373} {-7.50313 19.9808 -27.9584}
+graphics top triangle {-8.28751 19.8422 -27.52} {-7.50313 19.9808 -27.9584} {-7.62717 19.7932 -28.0043}
+graphics top triangle {-4.48647 22.3416 -26.4884} {-4.10708 23.0782 -27.3136} {-4.86761 21.7972 -26.7007}
+graphics top triangle {-4.81883 24.1967 -24.9176} {-5.47313 25.0003 -24.2589} {-5.46065 25.0161 -24.2303}
+graphics top triangle {-4.81883 24.1967 -24.9176} {-5.46065 25.0161 -24.2303} {-4.99001 24.8883 -24.1106}
+graphics top triangle {-4.81883 24.1967 -24.9176} {-4.99001 24.8883 -24.1106} {-4.78468 24.6068 -24.356}
+graphics top triangle {-4.17763 23.4175 -25.947} {-4.95594 23.2588 -25.8261} {-4.81883 24.1967 -24.9176}
+graphics top triangle {-4.10708 23.0782 -27.3136} {-4.48647 22.3416 -26.4884} {-4.16815 23.4136 -25.9519}
+graphics top triangle {-4.10708 23.0782 -27.3136} {-4.16815 23.4136 -25.9519} {-4.10104 23.4172 -26.4408}
+graphics top triangle {-4.10708 23.0782 -27.3136} {-4.10104 23.4172 -26.4408} {-4.0806 23.1365 -27.3526}
+graphics top triangle {-1.23287 23.4842 -27.1572} {-0.591264 23.4237 -27.6377} {-0.712509 22.7387 -28.318}
+graphics top triangle {-1.23287 23.4842 -27.1572} {-0.712509 22.7387 -28.318} {-1.23834 23.4188 -27.2261}
+graphics top triangle {2.59011 22.782 -28.6854} {2.59559 22.832 -28.6132} {2.63669 22.7768 -28.6818}
+graphics top triangle {2.59011 22.782 -28.6854} {2.63669 22.7768 -28.6818} {2.63375 22.7747 -28.6854}
+graphics top triangle {2.59011 22.782 -28.6854} {0.389582 22.5062 -28.343} {1.6657 23.7837 -26.8851}
+graphics top triangle {2.59011 22.782 -28.6854} {1.6657 23.7837 -26.8851} {2.59559 22.832 -28.6132}
+graphics top triangle {1.67965 23.8901 -26.7803} {1.6657 23.7837 -26.8851} {0.389582 22.5062 -28.343}
+graphics top triangle {1.67965 23.8901 -26.7803} {0.389582 22.5062 -28.343} {-0.498158 22.2682 -28.7317}
+graphics top triangle {1.67965 23.8901 -26.7803} {-0.498158 22.2682 -28.7317} {-0.712509 22.7387 -28.318}
+graphics top triangle {1.67965 23.8901 -26.7803} {-0.712509 22.7387 -28.318} {-0.591264 23.4237 -27.6377}
+graphics top triangle {-0.770316 22.4324 -28.9827} {-0.712509 22.7387 -28.318} {-0.498158 22.2682 -28.7317}
+graphics top triangle {-0.770316 22.4324 -28.9827} {-0.498158 22.2682 -28.7317} {-0.560624 22.1974 -28.9837}
+graphics top triangle {2.54895 22.7348 -28.8538} {2.09212 22.4644 -30.4337} {1.28513 22.1229 -30.5425}
+graphics top triangle {-1.17201 22.4776 -29.1256} {-0.770316 22.4324 -28.9827} {-0.560624 22.1974 -28.9837}
+graphics top triangle {-1.17201 22.4776 -29.1256} {-0.560624 22.1974 -28.9837} {-0.620627 21.99 -29.0815}
+graphics top triangle {-1.17201 22.4776 -29.1256} {-0.620627 21.99 -29.0815} {-1.0633 22.2317 -29.1704}
+graphics top triangle {-1.0633 22.2317 -29.1704} {-2.26943 22.3762 -30.3038} {-1.84554 22.7662 -29.6273}
+graphics top triangle {-1.0633 22.2317 -29.1704} {-1.84554 22.7662 -29.6273} {-1.17201 22.4776 -29.1256}
+graphics top triangle {-1.84554 22.7662 -29.6273} {-3.58384 23.5996 -30.0763} {-3.8811 23.7842 -29.7514}
+graphics top triangle {-1.84554 22.7662 -29.6273} {-3.8811 23.7842 -29.7514} {-3.49677 23.6766 -28.9193}
+graphics top triangle {-1.84554 22.7662 -29.6273} {-3.49677 23.6766 -28.9193} {-2.85887 23.4345 -28.1453}
+graphics top triangle {-1.84554 22.7662 -29.6273} {-2.85887 23.4345 -28.1453} {-1.17201 22.4776 -29.1256}
+graphics top triangle {-3.49677 23.6766 -28.9193} {-3.8811 23.7842 -29.7514} {-4.33173 23.8273 -29.4359}
+graphics top triangle {-4.82225 23.7343 -29.1972} {-4.73357 23.6312 -28.8822} {-4.0806 23.1365 -27.3526}
+graphics top triangle {-4.82225 23.7343 -29.1972} {-4.0806 23.1365 -27.3526} {-4.01167 23.148 -27.3815}
+graphics top triangle {-4.82225 23.7343 -29.1972} {-4.01167 23.148 -27.3815} {-2.85887 23.4345 -28.1453}
+graphics top triangle {-4.82225 23.7343 -29.1972} {-2.85887 23.4345 -28.1453} {-3.49677 23.6766 -28.9193}
+graphics top triangle {-4.82225 23.7343 -29.1972} {-3.49677 23.6766 -28.9193} {-4.33173 23.8273 -29.4359}
+graphics top triangle {-4.96917 23.6204 -29.1901} {-4.73357 23.6312 -28.8822} {-4.82225 23.7343 -29.1972}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-7.27217 20.6758 -28.5391} {-7.50313 19.9808 -27.9584}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-7.50313 19.9808 -27.9584} {-5.36667 21.3598 -26.8184}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-5.36667 21.3598 -26.8184} {-4.86761 21.7972 -26.7007}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-4.86761 21.7972 -26.7007} {-4.10708 23.0782 -27.3136}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-4.10708 23.0782 -27.3136} {-4.0806 23.1365 -27.3526}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-4.0806 23.1365 -27.3526} {-4.73357 23.6312 -28.8822}
+graphics top triangle {-6.56572 22.0579 -29.3562} {-4.73357 23.6312 -28.8822} {-4.96917 23.6204 -29.1901}
+graphics top triangle {-5.64662 20.0865 -32.5236} {-6.08354 20.0084 -32.3902} {-6.15451 20.6687 -30.6543}
+graphics top triangle {-5.64662 20.0865 -32.5236} {-6.15451 20.6687 -30.6543} {-5.45636 20.7201 -31.0546}
+graphics top triangle {-5.64662 20.0865 -32.5236} {-5.45636 20.7201 -31.0546} {-5.55093 20.1409 -32.4578}
+graphics top triangle {-5.64662 20.0865 -32.5236} {-5.55093 20.1409 -32.4578} {-5.58507 20.1202 -32.4847}
+graphics top triangle {-3.52972 22.1268 -31.2126} {-3.88581 21.4177 -31.7553} {-3.95967 21.348 -31.7565}
+graphics top triangle {-3.52972 22.1268 -31.2126} {-3.95967 21.348 -31.7565} {-4.36081 21.2672 -31.3336}
+graphics top triangle {-1.82331 22.1732 -33.414} {-2.12684 22.0289 -32.1197} {-0.955221 22.0015 -32.3342}
+graphics top triangle {-1.82331 22.1732 -33.414} {-0.955221 22.0015 -32.3342} {-0.894778 22.0011 -32.3537}
+graphics top triangle {-0.955221 22.0015 -32.3342} {-2.12684 22.0289 -32.1197} {-2.66264 21.8306 -31.6237}
+graphics top triangle {-0.955221 22.0015 -32.3342} {-2.66264 21.8306 -31.6237} {-2.52723 21.8004 -31.5976}
+graphics top triangle {-3.52972 22.1268 -31.2126} {-3.2886 22.289 -31.1175} {-2.66264 21.8306 -31.6237}
+graphics top triangle {-3.52972 22.1268 -31.2126} {-2.66264 21.8306 -31.6237} {-3.88581 21.4177 -31.7553}
+graphics top triangle {-2.09415 22.1859 -34.5605} {-3.05927 21.7917 -34.6764} {-2.05865 22.1237 -34.389}
+graphics top triangle {-0.637498 22.0955 -35.2126} {0.110973 21.5432 -33.9666} {0.904136 20.8049 -34.9431}
+graphics top triangle {-0.637498 22.0955 -35.2126} {0.904136 20.8049 -34.9431} {0.843003 20.8201 -35.4934}
+graphics top triangle {-0.637498 22.0955 -35.2126} {0.843003 20.8201 -35.4934} {-0.0734465 21.5596 -36.0693}
+graphics top triangle {-1.16995 21.089 -31.2736} {0.231798 20.9076 -31.5392} {-0.118848 21.7437 -32.3304}
+graphics top triangle {-1.16995 21.089 -31.2736} {-0.118848 21.7437 -32.3304} {-0.894778 22.0011 -32.3537}
+graphics top triangle {-1.16995 21.089 -31.2736} {-0.894778 22.0011 -32.3537} {-0.955221 22.0015 -32.3342}
+graphics top triangle {-1.16995 21.089 -31.2736} {-0.955221 22.0015 -32.3342} {-2.52723 21.8004 -31.5976}
+graphics top triangle {-2.05865 22.1237 -34.389} {-1.82331 22.1732 -33.414} {-0.894778 22.0011 -32.3537}
+graphics top triangle {-2.05865 22.1237 -34.389} {-0.894778 22.0011 -32.3537} {-0.118848 21.7437 -32.3304}
+graphics top triangle {-2.05865 22.1237 -34.389} {-0.118848 21.7437 -32.3304} {0.0555276 21.4944 -33.7782}
+graphics top triangle {2.09212 22.4644 -30.4337} {3.15044 22.5494 -30.4478} {3.6901 21.9419 -30.7361}
+graphics top triangle {2.09212 22.4644 -30.4337} {3.6901 21.9419 -30.7361} {4.07263 21.0699 -31.1312}
+graphics top triangle {2.09212 22.4644 -30.4337} {4.07263 21.0699 -31.1312} {4.01742 20.4654 -31.3896}
+graphics top triangle {2.09212 22.4644 -30.4337} {4.01742 20.4654 -31.3896} {3.31266 19.9739 -31.5681}
+graphics top triangle {2.09212 22.4644 -30.4337} {3.31266 19.9739 -31.5681} {2.24348 19.7933 -31.5947}
+graphics top triangle {2.09212 22.4644 -30.4337} {2.24348 19.7933 -31.5947} {1.04974 19.9556 -31.4673}
+graphics top triangle {2.09212 22.4644 -30.4337} {1.04974 19.9556 -31.4673} {0.533907 20.8156 -31.0711}
+graphics top triangle {2.09212 22.4644 -30.4337} {0.533907 20.8156 -31.0711} {1.28513 22.1229 -30.5425}
+graphics top triangle {4.07263 21.0699 -31.1312} {4.23391 21.3889 -31.0777} {4.90915 20.9491 -31.7148}
+graphics top triangle {4.07263 21.0699 -31.1312} {4.90915 20.9491 -31.7148} {4.8625 20.8186 -31.7488}
+graphics top triangle {4.07263 21.0699 -31.1312} {4.8625 20.8186 -31.7488} {4.01742 20.4654 -31.3896}
+graphics top triangle {4.23391 21.3889 -31.0777} {4.07263 21.0699 -31.1312} {3.6901 21.9419 -30.7361}
+graphics top triangle {1.28513 22.1229 -30.5425} {0.533907 20.8156 -31.0711} {0.51274 20.8439 -31.0667}
+graphics top triangle {1.28513 22.1229 -30.5425} {0.51274 20.8439 -31.0667} {0.988416 22.0565 -30.618}
+graphics top triangle {0.231798 20.9076 -31.5392} {-1.16995 21.089 -31.2736} {-0.120659 20.8976 -30.4014}
+graphics top triangle {0.231798 20.9076 -31.5392} {-0.120659 20.8976 -30.4014} {0.51274 20.8439 -31.0667}
+graphics top triangle {-2.30436 28.9475 -30.7252} {-2.90788 29.0605 -28.2427} {-3.87989 29.0706 -28.3381}
+graphics top triangle {-2.30436 28.9475 -30.7252} {-3.87989 29.0706 -28.3381} {-4.21418 29.0619 -28.659}
+graphics top triangle {-2.30436 28.9475 -30.7252} {-4.21418 29.0619 -28.659} {-3.30414 28.9467 -31.09}
+graphics top triangle {-4.21418 29.0619 -28.659} {-5.45566 28.0766 -28.8752} {-5.70788 27.7743 -29.2347}
+graphics top triangle {-4.21418 29.0619 -28.659} {-5.70788 27.7743 -29.2347} {-3.94481 28.4666 -31.1137}
+graphics top triangle {-4.21418 29.0619 -28.659} {-3.94481 28.4666 -31.1137} {-3.46283 28.731 -31.3951}
+graphics top triangle {-4.21418 29.0619 -28.659} {-3.46283 28.731 -31.3951} {-3.30414 28.9467 -31.09}
+graphics top triangle {-5.70788 27.7743 -29.2347} {-5.45566 28.0766 -28.8752} {-6.64506 27.7377 -28.933}
+graphics top triangle {-5.70788 27.7743 -29.2347} {-6.64506 27.7377 -28.933} {-6.56319 27.6711 -29.0645}
+graphics top triangle {1.41299 27.2048 -26.0884} {1.8128 26.9858 -25.9763} {1.64275 26.6177 -25.2871}
+graphics top triangle {1.41299 27.2048 -26.0884} {1.64275 26.6177 -25.2871} {1.33462 26.5777 -25.0398}
+graphics top triangle {1.41299 27.2048 -26.0884} {1.33462 26.5777 -25.0398} {-0.844729 27.6601 -25.4724}
+graphics top triangle {-1.03571 27.7174 -25.503} {-1.10052 27.7864 -25.7328} {-0.285714 27.9197 -27.27}
+graphics top triangle {-1.03571 27.7174 -25.503} {-0.285714 27.9197 -27.27} {0.132862 27.8607 -27.4968}
+graphics top triangle {-1.03571 27.7174 -25.503} {0.132862 27.8607 -27.4968} {1.41299 27.2048 -26.0884}
+graphics top triangle {-1.03571 27.7174 -25.503} {1.41299 27.2048 -26.0884} {-0.844729 27.6601 -25.4724}
+graphics top triangle {0.152328 27.6373 -28.3552} {0.280332 27.7616 -27.8777} {0.132862 27.8607 -27.4968}
+graphics top triangle {0.152328 27.6373 -28.3552} {0.132862 27.8607 -27.4968} {-0.285714 27.9197 -27.27}
+graphics top triangle {0.152328 27.6373 -28.3552} {-0.285714 27.9197 -27.27} {-1.85073 27.8651 -27.4782}
+graphics top triangle {0.152328 27.6373 -28.3552} {-1.85073 27.8651 -27.4782} {-1.5098 27.6714 -28.2226}
+graphics top triangle {0.152328 27.6373 -28.3552} {-1.5098 27.6714 -28.2226} {-1.55023 27.7148 -28.5906}
+graphics top triangle {0.152328 27.6373 -28.3552} {-1.55023 27.7148 -28.5906} {-1.3616 27.944 -30.6354}
+graphics top triangle {0.152328 27.6373 -28.3552} {-1.3616 27.944 -30.6354} {-0.948087 27.9684 -30.9546}
+graphics top triangle {0.152328 27.6373 -28.3552} {-0.948087 27.9684 -30.9546} {-0.114188 27.8685 -30.3003}
+graphics top triangle {1.49325 27.1701 -28.6771} {1.03317 27.3179 -28.3859} {0.152328 27.6373 -28.3552}
+graphics top triangle {1.49325 27.1701 -28.6771} {0.152328 27.6373 -28.3552} {-0.114188 27.8685 -30.3003}
+graphics top triangle {1.49325 27.1701 -28.6771} {-0.114188 27.8685 -30.3003} {1.14956 27.369 -29.7437}
+graphics top triangle {1.49325 27.1701 -28.6771} {1.14956 27.369 -29.7437} {1.51695 27.4403 -29.6531}
+graphics top triangle {1.49325 27.1701 -28.6771} {1.51695 27.4403 -29.6531} {2.35872 27.5176 -29.1272}
+graphics top triangle {3.64167 27.4014 -28.6637} {2.88139 26.8903 -27.8998} {2.28775 26.6499 -27.5873}
+graphics top triangle {3.64167 27.4014 -28.6637} {2.28775 26.6499 -27.5873} {1.56769 27.0184 -28.3906}
+graphics top triangle {3.64167 27.4014 -28.6637} {1.56769 27.0184 -28.3906} {1.49325 27.1701 -28.6771}
+graphics top triangle {3.64167 27.4014 -28.6637} {1.49325 27.1701 -28.6771} {2.35872 27.5176 -29.1272}
+graphics top triangle {1.49325 27.1701 -28.6771} {1.56769 27.0184 -28.3906} {1.03317 27.3179 -28.3859}
+graphics top triangle {-0.948087 27.9684 -30.9546} {-1.3616 27.944 -30.6354} {-1.56441 28.2656 -31.1618}
+graphics top triangle {-0.948087 27.9684 -30.9546} {-1.56441 28.2656 -31.1618} {-1.19608 28.1836 -31.2338}
+graphics top triangle {-1.56441 28.2656 -31.1618} {-1.3616 27.944 -30.6354} {-1.55023 27.7148 -28.5906}
+graphics top triangle {-1.56441 28.2656 -31.1618} {-1.55023 27.7148 -28.5906} {-2.01646 27.9769 -27.5114}
+graphics top triangle {-1.56441 28.2656 -31.1618} {-2.01646 27.9769 -27.5114} {-2.14127 28.1136 -27.5414}
+graphics top triangle {-1.56441 28.2656 -31.1618} {-2.14127 28.1136 -27.5414} {-2.90788 29.0605 -28.2427}
+graphics top triangle {-1.56441 28.2656 -31.1618} {-2.90788 29.0605 -28.2427} {-2.30436 28.9475 -30.7252}
+graphics top triangle {-1.56441 28.2656 -31.1618} {-2.30436 28.9475 -30.7252} {-1.94458 28.6222 -30.9674}
+graphics top triangle {-4.21101 28.2393 -27.814} {-3.87989 29.0706 -28.3381} {-2.90788 29.0605 -28.2427}
+graphics top triangle {-4.21101 28.2393 -27.814} {-2.90788 29.0605 -28.2427} {-2.14127 28.1136 -27.5414}
+graphics top triangle {-4.21101 28.2393 -27.814} {-2.14127 28.1136 -27.5414} {-2.06608 27.9846 -27.4486}
+graphics top triangle {-4.21101 28.2393 -27.814} {-2.06608 27.9846 -27.4486} {-3.19051 27.6531 -27.3301}
+graphics top triangle {-4.66177 27.9058 -26.7666} {-4.21101 28.2393 -27.814} {-3.19051 27.6531 -27.3301}
+graphics top triangle {-4.66177 27.9058 -26.7666} {-3.19051 27.6531 -27.3301} {-2.36075 26.872 -26.2886}
+graphics top triangle {-4.66177 27.9058 -26.7666} {-2.36075 26.872 -26.2886} {-2.34589 26.7801 -26.1041}
+graphics top triangle {-4.66177 27.9058 -26.7666} {-2.34589 26.7801 -26.1041} {-4.28371 26.6504 -24.3773}
+graphics top triangle {-4.66177 27.9058 -26.7666} {-4.28371 26.6504 -24.3773} {-4.46333 26.8287 -24.6222}
+graphics top triangle {-5.7793 27.4362 -26.0325} {-4.66177 27.9058 -26.7666} {-4.46333 26.8287 -24.6222}
+graphics top triangle {-5.7793 27.4362 -26.0325} {-4.46333 26.8287 -24.6222} {-5.49845 26.9733 -25.0784}
+graphics top triangle {-5.7793 27.4362 -26.0325} {-5.49845 26.9733 -25.0784} {-6.46213 27.8454 -25.3605}
+graphics top triangle {-6.99736 27.8197 -28.721} {-6.73593 27.681 -28.7764} {-5.7793 27.4362 -26.0325}
+graphics top triangle {-6.99736 27.8197 -28.721} {-5.7793 27.4362 -26.0325} {-6.46213 27.8454 -25.3605}
+graphics top triangle {-6.99736 27.8197 -28.721} {-6.46213 27.8454 -25.3605} {-6.53469 27.8842 -25.3425}
+graphics top triangle {-8.13326 27.9535 -28.3993} {-6.99736 27.8197 -28.721} {-6.53469 27.8842 -25.3425}
+graphics top triangle {-8.13326 27.9535 -28.3993} {-6.53469 27.8842 -25.3425} {-6.55221 27.8866 -25.3281}
+graphics top triangle {-8.13326 27.9535 -28.3993} {-6.55221 27.8866 -25.3281} {-8.35187 28.0564 -26.0645}
+graphics top triangle {-8.13326 27.9535 -28.3993} {-8.35187 28.0564 -26.0645} {-9.62466 28.7381 -26.4836}
+graphics top triangle {-8.13326 27.9535 -28.3993} {-9.62466 28.7381 -26.4836} {-11.3673 29.6808 -28.6404}
+graphics top triangle {-8.13326 27.9535 -28.3993} {-11.3673 29.6808 -28.6404} {-10.5391 29.2409 -28.9887}
+graphics top triangle {-8.53933 27.3368 -23.9764} {-8.61775 26.6889 -23.066} {-8.63212 26.6914 -23.0557}
+graphics top triangle {-8.53933 27.3368 -23.9764} {-8.63212 26.6914 -23.0557} {-9.45967 27.2105 -22.9499}
+graphics top triangle {-8.53933 27.3368 -23.9764} {-9.45967 27.2105 -22.9499} {-9.23988 27.4089 -23.4123}
+graphics top triangle {-8.53933 27.3368 -23.9764} {-6.55394 27.8852 -25.3243} {-6.43027 26.8403 -23.9313}
+graphics top triangle {-8.53933 27.3368 -23.9764} {-6.43027 26.8403 -23.9313} {-8.61775 26.6889 -23.066}
+graphics top triangle {-8.35187 28.0564 -26.0645} {-8.53933 27.3368 -23.9764} {-9.23988 27.4089 -23.4123}
+graphics top triangle {-8.35187 28.0564 -26.0645} {-9.23988 27.4089 -23.4123} {-9.62466 28.7381 -26.4836}
+graphics top triangle {-8.35187 28.0564 -26.0645} {-6.55221 27.8866 -25.3281} {-6.55394 27.8852 -25.3243}
+graphics top triangle {-8.35187 28.0564 -26.0645} {-6.55394 27.8852 -25.3243} {-8.53933 27.3368 -23.9764}
+graphics top triangle {-8.13326 27.9535 -28.3993} {-10.5391 29.2409 -28.9887} {-9.00111 28.9525 -29.2886}
+graphics top triangle {-8.13326 27.9535 -28.3993} {-9.00111 28.9525 -29.2886} {-7.00847 27.9444 -28.8741}
+graphics top triangle {-8.13326 27.9535 -28.3993} {-7.00847 27.9444 -28.8741} {-6.99736 27.8197 -28.721}
+graphics top triangle {-5.49845 26.9733 -25.0784} {-5.32007 26.3433 -24.3448} {-6.43027 26.8403 -23.9313}
+graphics top triangle {-5.49845 26.9733 -25.0784} {-6.43027 26.8403 -23.9313} {-6.55394 27.8852 -25.3243}
+graphics top triangle {-5.49845 26.9733 -25.0784} {-6.55394 27.8852 -25.3243} {-6.55221 27.8866 -25.3281}
+graphics top triangle {-5.49845 26.9733 -25.0784} {-6.55221 27.8866 -25.3281} {-6.53469 27.8842 -25.3425}
+graphics top triangle {-5.49845 26.9733 -25.0784} {-6.53469 27.8842 -25.3425} {-6.46213 27.8454 -25.3605}
+graphics top triangle {-5.49845 26.9733 -25.0784} {-4.46333 26.8287 -24.6222} {-4.28371 26.6504 -24.3773}
+graphics top triangle {-5.49845 26.9733 -25.0784} {-4.28371 26.6504 -24.3773} {-4.48787 26.4619 -24.2324}
+graphics top triangle {-5.49845 26.9733 -25.0784} {-4.48787 26.4619 -24.2324} {-4.70097 26.3847 -24.2104}
+graphics top triangle {-5.49845 26.9733 -25.0784} {-4.70097 26.3847 -24.2104} {-5.32007 26.3433 -24.3448}
+graphics top triangle {-3.72186 23.7237 -25.5048} {-4.78468 24.6068 -24.356} {-4.99001 24.8883 -24.1106}
+graphics top triangle {-3.72186 23.7237 -25.5048} {-4.99001 24.8883 -24.1106} {-4.63335 26.1414 -24.1685}
+graphics top triangle {-3.72186 23.7237 -25.5048} {-4.63335 26.1414 -24.1685} {-4.48787 26.4619 -24.2324}
+graphics top triangle {-3.72186 23.7237 -25.5048} {-4.48787 26.4619 -24.2324} {-4.28371 26.6504 -24.3773}
+graphics top triangle {-3.72186 23.7237 -25.5048} {-4.28371 26.6504 -24.3773} {-2.34589 26.7801 -26.1041}
+graphics top triangle {-3.72186 23.7237 -25.5048} {-2.34589 26.7801 -26.1041} {-2.34669 26.6772 -26.1251}
+graphics top triangle {-3.72186 23.7237 -25.5048} {-2.34669 26.6772 -26.1251} {-3.52237 23.8348 -25.6619}
+graphics top triangle {-3.52237 23.8348 -25.6619} {-2.34669 26.6772 -26.1251} {-1.84932 24.1157 -26.3551}
+graphics top triangle {-2.34589 26.7801 -26.1041} {-1.41345 27.3256 -25.4656} {0.403257 25.1784 -24.8637}
+graphics top triangle {-2.34589 26.7801 -26.1041} {0.403257 25.1784 -24.8637} {0.0854917 24.1287 -25.254}
+graphics top triangle {-2.34589 26.7801 -26.1041} {0.0854917 24.1287 -25.254} {-1.32773 23.7467 -26.1327}
+graphics top triangle {-2.34589 26.7801 -26.1041} {-1.32773 23.7467 -26.1327} {-1.84932 24.1157 -26.3551}
+graphics top triangle {-2.34589 26.7801 -26.1041} {-1.84932 24.1157 -26.3551} {-2.34669 26.6772 -26.1251}
+graphics top triangle {1.21099 26.0865 -24.9572} {1.69389 26.0883 -25.347} {2.21909 24.3863 -26.8221}
+graphics top triangle {1.21099 26.0865 -24.9572} {2.21909 24.3863 -26.8221} {1.90129 24.0522 -26.7709}
+graphics top triangle {1.21099 26.0865 -24.9572} {1.90129 24.0522 -26.7709} {1.69116 23.9168 -26.6844}
+graphics top triangle {1.21099 26.0865 -24.9572} {1.69116 23.9168 -26.6844} {0.0854917 24.1287 -25.254}
+graphics top triangle {1.21099 26.0865 -24.9572} {0.0854917 24.1287 -25.254} {0.403257 25.1784 -24.8637}
+graphics top triangle {1.90129 24.0522 -26.7709} {2.21909 24.3863 -26.8221} {2.32518 24.2615 -26.8621}
+graphics top triangle {-6.73593 27.681 -28.7764} {-6.64506 27.7377 -28.933} {-5.45566 28.0766 -28.8752}
+graphics top triangle {-6.73593 27.681 -28.7764} {-5.45566 28.0766 -28.8752} {-4.21101 28.2393 -27.814}
+graphics top triangle {-6.73593 27.681 -28.7764} {-4.21101 28.2393 -27.814} {-4.66177 27.9058 -26.7666}
+graphics top triangle {-6.73593 27.681 -28.7764} {-4.66177 27.9058 -26.7666} {-5.7793 27.4362 -26.0325}
+graphics top triangle {-3.19051 27.6531 -27.3301} {-2.06608 27.9846 -27.4486} {-1.94365 27.8478 -27.2712}
+graphics top triangle {-3.19051 27.6531 -27.3301} {-1.94365 27.8478 -27.2712} {-2.36075 26.872 -26.2886}
+graphics top triangle {-1.94365 27.8478 -27.2712} {-2.06608 27.9846 -27.4486} {-2.01646 27.9769 -27.5114}
+graphics top triangle {-1.94365 27.8478 -27.2712} {-2.01646 27.9769 -27.5114} {-1.85073 27.8651 -27.4782}
+graphics top triangle {-3.87989 29.0706 -28.3381} {-4.21101 28.2393 -27.814} {-5.45566 28.0766 -28.8752}
+graphics top triangle {-3.87989 29.0706 -28.3381} {-5.45566 28.0766 -28.8752} {-4.21418 29.0619 -28.659}
+graphics top triangle {-2.14127 28.1136 -27.5414} {-2.01646 27.9769 -27.5114} {-2.06608 27.9846 -27.4486}
+graphics top triangle {-1.5098 27.6714 -28.2226} {-1.85073 27.8651 -27.4782} {-2.01646 27.9769 -27.5114}
+graphics top triangle {-1.5098 27.6714 -28.2226} {-2.01646 27.9769 -27.5114} {-1.55023 27.7148 -28.5906}
+graphics top triangle {1.03317 27.3179 -28.3859} {0.280332 27.7616 -27.8777} {0.152328 27.6373 -28.3552}
+graphics top triangle {-1.10052 27.7864 -25.7328} {-1.94365 27.8478 -27.2712} {-1.85073 27.8651 -27.4782}
+graphics top triangle {-1.10052 27.7864 -25.7328} {-1.85073 27.8651 -27.4782} {-0.285714 27.9197 -27.27}
+graphics top triangle {-2.36075 26.872 -26.2886} {-1.94365 27.8478 -27.2712} {-1.10052 27.7864 -25.7328}
+graphics top triangle {-2.36075 26.872 -26.2886} {-1.10052 27.7864 -25.7328} {-1.03571 27.7174 -25.503}
+graphics top triangle {-2.36075 26.872 -26.2886} {-1.03571 27.7174 -25.503} {-1.41345 27.3256 -25.4656}
+graphics top triangle {-2.36075 26.872 -26.2886} {-1.41345 27.3256 -25.4656} {-2.34589 26.7801 -26.1041}
+graphics top triangle {1.21099 26.0865 -24.9572} {0.403257 25.1784 -24.8637} {-1.41345 27.3256 -25.4656}
+graphics top triangle {1.21099 26.0865 -24.9572} {-1.41345 27.3256 -25.4656} {-1.03571 27.7174 -25.503}
+graphics top triangle {1.21099 26.0865 -24.9572} {-1.03571 27.7174 -25.503} {-0.844729 27.6601 -25.4724}
+graphics top triangle {1.21099 26.0865 -24.9572} {-0.844729 27.6601 -25.4724} {1.33462 26.5777 -25.0398}
+graphics top triangle {1.69389 26.0883 -25.347} {1.21099 26.0865 -24.9572} {1.33462 26.5777 -25.0398}
+graphics top triangle {1.69389 26.0883 -25.347} {1.33462 26.5777 -25.0398} {1.64275 26.6177 -25.2871}
+graphics top triangle {1.56769 27.0184 -28.3906} {2.28775 26.6499 -27.5873} {1.8128 26.9858 -25.9763}
+graphics top triangle {1.56769 27.0184 -28.3906} {1.8128 26.9858 -25.9763} {1.41299 27.2048 -26.0884}
+graphics top triangle {1.56769 27.0184 -28.3906} {1.41299 27.2048 -26.0884} {0.132862 27.8607 -27.4968}
+graphics top triangle {1.56769 27.0184 -28.3906} {0.132862 27.8607 -27.4968} {0.280332 27.7616 -27.8777}
+graphics top triangle {1.56769 27.0184 -28.3906} {0.280332 27.7616 -27.8777} {1.03317 27.3179 -28.3859}
+graphics top triangle {4.76803 26.0371 -29.3054} {2.7367 24.6084 -27.2497} {2.88139 26.8903 -27.8998}
+graphics top triangle {4.76803 26.0371 -29.3054} {2.88139 26.8903 -27.8998} {3.64167 27.4014 -28.6637}
+graphics top triangle {4.76803 26.0371 -29.3054} {3.64167 27.4014 -28.6637} {4.83971 26.4426 -29.46}
+graphics top triangle {3.28271 22.602 -30.1643} {3.92221 23.1466 -29.0303} {3.99059 23.2384 -28.9366}
+graphics top triangle {3.28271 22.602 -30.1643} {3.99059 23.2384 -28.9366} {4.76803 26.0371 -29.3054}
+graphics top triangle {3.28271 22.602 -30.1643} {4.76803 26.0371 -29.3054} {4.83971 26.4426 -29.46}
+graphics top triangle {3.28271 22.602 -30.1643} {4.83971 26.4426 -29.46} {3.20014 25.01 -32.3373}
+graphics top triangle {3.28271 22.602 -30.1643} {3.20014 25.01 -32.3373} {3.12762 24.5622 -32.1503}
+graphics top triangle {3.28271 22.602 -30.1643} {3.12762 24.5622 -32.1503} {3.15044 22.5494 -30.4478}
+graphics top triangle {3.6901 21.9419 -30.7361} {3.15044 22.5494 -30.4478} {3.12762 24.5622 -32.1503}
+graphics top triangle {3.6901 21.9419 -30.7361} {3.12762 24.5622 -32.1503} {4.42702 23.2045 -32.935}
+graphics top triangle {3.6901 21.9419 -30.7361} {4.42702 23.2045 -32.935} {4.95624 21.0042 -31.8332}
+graphics top triangle {3.6901 21.9419 -30.7361} {4.95624 21.0042 -31.8332} {4.90915 20.9491 -31.7148}
+graphics top triangle {3.6901 21.9419 -30.7361} {4.90915 20.9491 -31.7148} {4.23391 21.3889 -31.0777}
+graphics top triangle {4.42702 23.2045 -32.935} {4.54443 23.4963 -33.1193} {4.92341 23.3579 -33.1204}
+graphics top triangle {4.42702 23.2045 -32.935} {4.92341 23.3579 -33.1204} {6.12051 21.7952 -32.5053}
+graphics top triangle {4.42702 23.2045 -32.935} {6.12051 21.7952 -32.5053} {4.95624 21.0042 -31.8332}
+graphics top triangle {6.12051 21.7952 -32.5053} {4.92341 23.3579 -33.1204} {7.26746 23.2185 -34.5198}
+graphics top triangle {6.12051 21.7952 -32.5053} {7.26746 23.2185 -34.5198} {7.40705 23.066 -34.4746}
+graphics top triangle {6.12051 21.7952 -32.5053} {7.40705 23.066 -34.4746} {7.03323 22.4188 -33.6546}
+graphics top triangle {6.12051 21.7952 -32.5053} {7.03323 22.4188 -33.6546} {6.34993 21.8524 -32.7054}
+graphics top triangle {7.40705 23.066 -34.4746} {7.26746 23.2185 -34.5198} {6.19016 24.0914 -35.4479}
+graphics top triangle {7.40705 23.066 -34.4746} {6.19016 24.0914 -35.4479} {6.38519 23.6701 -35.781}
+graphics top triangle {7.40705 23.066 -34.4746} {6.38519 23.6701 -35.781} {7.17632 22.4508 -36.2003}
+graphics top triangle {7.40705 23.066 -34.4746} {7.17632 22.4508 -36.2003} {7.40347 23.0373 -34.5378}
+graphics top triangle {7.17632 22.4508 -36.2003} {6.38519 23.6701 -35.781} {6.18344 22.4112 -37.2676}
+graphics top triangle {7.17632 22.4508 -36.2003} {6.18344 22.4112 -37.2676} {6.37727 22.3192 -37.1605}
+graphics top triangle {7.17632 22.4508 -36.2003} {6.37727 22.3192 -37.1605} {7.10911 22.2093 -36.5149}
+graphics top triangle {5.6013 22.5172 -37.5174} {6.18344 22.4112 -37.2676} {6.38519 23.6701 -35.781}
+graphics top triangle {5.6013 22.5172 -37.5174} {6.38519 23.6701 -35.781} {6.19016 24.0914 -35.4479}
+graphics top triangle {5.6013 22.5172 -37.5174} {6.19016 24.0914 -35.4479} {5.2771 24.4956 -35.5826}
+graphics top triangle {5.6013 22.5172 -37.5174} {5.2771 24.4956 -35.5826} {5.35106 22.6212 -37.5617}
+graphics top triangle {5.35106 22.6212 -37.5617} {5.2771 24.4956 -35.5826} {4.26623 25.5828 -35.8213}
+graphics top triangle {5.35106 22.6212 -37.5617} {4.26623 25.5828 -35.8213} {3.73878 24.6391 -37.6265}
+graphics top triangle {5.35106 22.6212 -37.5617} {3.73878 24.6391 -37.6265} {3.86407 24.2777 -37.849}
+graphics top triangle {5.35106 22.6212 -37.5617} {3.86407 24.2777 -37.849} {4.50173 23.3333 -37.9862}
+graphics top triangle {5.35106 22.6212 -37.5617} {4.50173 23.3333 -37.9862} {4.65952 23.1631 -37.9494}
+graphics top triangle {4.23562 26.6764 -39.0401} {3.86407 24.2777 -37.849} {3.73878 24.6391 -37.6265}
+graphics top triangle {4.23562 26.6764 -39.0401} {3.73878 24.6391 -37.6265} {3.69152 25.8476 -37.7066}
+graphics top triangle {4.23562 26.6764 -39.0401} {3.69152 25.8476 -37.7066} {3.91258 26.7124 -38.3292}
+graphics top triangle {3.73878 24.6391 -37.6265} {4.26623 25.5828 -35.8213} {4.18775 26.8288 -36.0024}
+graphics top triangle {3.73878 24.6391 -37.6265} {4.18775 26.8288 -36.0024} {3.91858 27.0633 -36.8784}
+graphics top triangle {3.73878 24.6391 -37.6265} {3.91858 27.0633 -36.8784} {3.69152 25.8476 -37.7066}
+graphics top triangle {4.26623 25.5828 -35.8213} {4.14655 25.5199 -35.6117} {3.20741 26.1703 -34.25}
+graphics top triangle {4.26623 25.5828 -35.8213} {3.20741 26.1703 -34.25} {3.31986 26.473 -34.5072}
+graphics top triangle {4.26623 25.5828 -35.8213} {3.31986 26.473 -34.5072} {4.169 26.8524 -35.9778}
+graphics top triangle {4.26623 25.5828 -35.8213} {4.169 26.8524 -35.9778} {4.18775 26.8288 -36.0024}
+graphics top triangle {4.169 26.8524 -35.9778} {3.31986 26.473 -34.5072} {2.16724 26.8001 -34.2921}
+graphics top triangle {4.169 26.8524 -35.9778} {2.16724 26.8001 -34.2921} {0.898325 27.5061 -34.7867}
+graphics top triangle {4.169 26.8524 -35.9778} {0.898325 27.5061 -34.7867} {3.73302 27.3011 -36.5838}
+graphics top triangle {1.40689 29.4749 -36.6777} {3.70622 27.3669 -36.6168} {3.73302 27.3011 -36.5838}
+graphics top triangle {1.40689 29.4749 -36.6777} {3.73302 27.3011 -36.5838} {0.898325 27.5061 -34.7867}
+graphics top triangle {1.40689 29.4749 -36.6777} {0.898325 27.5061 -34.7867} {0.751843 27.5964 -34.7561}
+graphics top triangle {-0.171405 28.2082 -34.1382} {0.221737 29.5869 -35.4526} {0.352966 29.7859 -35.7238}
+graphics top triangle {-0.171405 28.2082 -34.1382} {0.352966 29.7859 -35.7238} {0.879641 30.1991 -36.5651}
+graphics top triangle {-0.171405 28.2082 -34.1382} {0.879641 30.1991 -36.5651} {1.40689 29.4749 -36.6777}
+graphics top triangle {-0.171405 28.2082 -34.1382} {1.40689 29.4749 -36.6777} {0.751843 27.5964 -34.7561}
+graphics top triangle {-0.157466 28.2078 -34.0595} {-0.171405 28.2082 -34.1382} {0.751843 27.5964 -34.7561}
+graphics top triangle {-0.157466 28.2078 -34.0595} {0.751843 27.5964 -34.7561} {0.898325 27.5061 -34.7867}
+graphics top triangle {-0.157466 28.2078 -34.0595} {0.898325 27.5061 -34.7867} {2.16724 26.8001 -34.2921}
+graphics top triangle {-0.157466 28.2078 -34.0595} {2.16724 26.8001 -34.2921} {0.406246 27.9205 -33.5772}
+graphics top triangle {-0.157466 28.2078 -34.0595} {0.406246 27.9205 -33.5772} {-0.026115 28.1662 -33.6943}
+graphics top triangle {0.376461 26.5394 -31.5101} {-1.00394 27.8018 -32.5932} {-0.938009 27.8311 -32.6746}
+graphics top triangle {0.376461 26.5394 -31.5101} {-0.938009 27.8311 -32.6746} {-0.026115 28.1662 -33.6943}
+graphics top triangle {0.376461 26.5394 -31.5101} {-0.026115 28.1662 -33.6943} {0.406246 27.9205 -33.5772}
+graphics top triangle {0.376461 26.5394 -31.5101} {0.406246 27.9205 -33.5772} {0.384531 26.5386 -31.5135}
+graphics top triangle {0.376461 26.5394 -31.5101} {0.384531 26.5386 -31.5135} {1.51695 27.4403 -29.6531}
+graphics top triangle {0.376461 26.5394 -31.5101} {1.51695 27.4403 -29.6531} {1.14956 27.369 -29.7437}
+graphics top triangle {0.376461 26.5394 -31.5101} {1.14956 27.369 -29.7437} {0.373792 26.5435 -31.5}
+graphics top triangle {0.373792 26.5435 -31.5} {1.14956 27.369 -29.7437} {-0.114188 27.8685 -30.3003}
+graphics top triangle {0.373792 26.5435 -31.5} {-0.114188 27.8685 -30.3003} {-0.948087 27.9684 -30.9546}
+graphics top triangle {0.376461 26.5394 -31.5101} {0.373792 26.5435 -31.5} {-0.948087 27.9684 -30.9546}
+graphics top triangle {0.376461 26.5394 -31.5101} {-0.948087 27.9684 -30.9546} {-1.19608 28.1836 -31.2338}
+graphics top triangle {0.376461 26.5394 -31.5101} {-1.19608 28.1836 -31.2338} {-1.01602 27.8216 -32.5379}
+graphics top triangle {0.376461 26.5394 -31.5101} {-1.01602 27.8216 -32.5379} {-1.00394 27.8018 -32.5932}
+graphics top triangle {2.61528 25.1358 -32.4433} {0.384531 26.5386 -31.5135} {0.406246 27.9205 -33.5772}
+graphics top triangle {2.61528 25.1358 -32.4433} {0.406246 27.9205 -33.5772} {2.16724 26.8001 -34.2921}
+graphics top triangle {2.61528 25.1358 -32.4433} {2.16724 26.8001 -34.2921} {2.75472 26.0675 -34.0022}
+graphics top triangle {3.25664 25.0394 -32.3957} {3.20014 25.01 -32.3373} {2.61528 25.1358 -32.4433}
+graphics top triangle {3.25664 25.0394 -32.3957} {2.61528 25.1358 -32.4433} {2.75472 26.0675 -34.0022}
+graphics top triangle {3.25664 25.0394 -32.3957} {2.75472 26.0675 -34.0022} {3.20741 26.1703 -34.25}
+graphics top triangle {3.20741 26.1703 -34.25} {2.75472 26.0675 -34.0022} {2.16724 26.8001 -34.2921}
+graphics top triangle {3.20741 26.1703 -34.25} {2.16724 26.8001 -34.2921} {3.31986 26.473 -34.5072}
+graphics top triangle {4.54443 23.4963 -33.1193} {3.25664 25.0394 -32.3957} {3.20741 26.1703 -34.25}
+graphics top triangle {4.54443 23.4963 -33.1193} {3.20741 26.1703 -34.25} {4.14655 25.5199 -35.6117}
+graphics top triangle {4.54443 23.4963 -33.1193} {4.14655 25.5199 -35.6117} {4.60453 24.1252 -34.3837}
+graphics top triangle {5.2771 24.4956 -35.5826} {4.60453 24.1252 -34.3837} {4.14655 25.5199 -35.6117}
+graphics top triangle {5.2771 24.4956 -35.5826} {4.14655 25.5199 -35.6117} {4.26623 25.5828 -35.8213}
+graphics top triangle {4.92341 23.3579 -33.1204} {4.54443 23.4963 -33.1193} {4.60453 24.1252 -34.3837}
+graphics top triangle {4.92341 23.3579 -33.1204} {4.60453 24.1252 -34.3837} {5.2771 24.4956 -35.5826}
+graphics top triangle {4.92341 23.3579 -33.1204} {5.2771 24.4956 -35.5826} {6.19016 24.0914 -35.4479}
+graphics top triangle {4.92341 23.3579 -33.1204} {6.19016 24.0914 -35.4479} {7.26746 23.2185 -34.5198}
+graphics top triangle {3.12762 24.5622 -32.1503} {3.20014 25.01 -32.3373} {3.25664 25.0394 -32.3957}
+graphics top triangle {3.12762 24.5622 -32.1503} {3.25664 25.0394 -32.3957} {4.54443 23.4963 -33.1193}
+graphics top triangle {3.12762 24.5622 -32.1503} {4.54443 23.4963 -33.1193} {4.42702 23.2045 -32.935}
+graphics top triangle {3.64167 27.4014 -28.6637} {2.35872 27.5176 -29.1272} {1.51695 27.4403 -29.6531}
+graphics top triangle {3.64167 27.4014 -28.6637} {1.51695 27.4403 -29.6531} {0.384531 26.5386 -31.5135}
+graphics top triangle {3.64167 27.4014 -28.6637} {0.384531 26.5386 -31.5135} {2.61528 25.1358 -32.4433}
+graphics top triangle {3.64167 27.4014 -28.6637} {2.61528 25.1358 -32.4433} {3.20014 25.01 -32.3373}
+graphics top triangle {3.64167 27.4014 -28.6637} {3.20014 25.01 -32.3373} {4.83971 26.4426 -29.46}
+graphics top triangle {2.27234 24.9185 -27.1339} {2.28775 26.6499 -27.5873} {2.88139 26.8903 -27.8998}
+graphics top triangle {2.27234 24.9185 -27.1339} {2.88139 26.8903 -27.8998} {2.7367 24.6084 -27.2497}
+graphics top triangle {2.27234 24.9185 -27.1339} {2.7367 24.6084 -27.2497} {2.54412 24.2956 -27.0877}
+graphics top triangle {2.27234 24.9185 -27.1339} {2.54412 24.2956 -27.0877} {2.5213 24.2361 -27.0367}
+graphics top triangle {2.27234 24.9185 -27.1339} {2.5213 24.2361 -27.0367} {2.32518 24.2615 -26.8621}
+graphics top triangle {2.27234 24.9185 -27.1339} {2.32518 24.2615 -26.8621} {2.21909 24.3863 -26.8221}
+graphics top triangle {2.57392 24.173 -27.1445} {2.5213 24.2361 -27.0367} {2.54412 24.2956 -27.0877}
+graphics top triangle {2.27234 24.9185 -27.1339} {2.21909 24.3863 -26.8221} {1.69389 26.0883 -25.347}
+graphics top triangle {2.27234 24.9185 -27.1339} {1.69389 26.0883 -25.347} {1.64275 26.6177 -25.2871}
+graphics top triangle {2.27234 24.9185 -27.1339} {1.64275 26.6177 -25.2871} {1.8128 26.9858 -25.9763}
+graphics top triangle {2.27234 24.9185 -27.1339} {1.8128 26.9858 -25.9763} {2.28775 26.6499 -27.5873}
+graphics top triangle {4.76803 26.0371 -29.3054} {3.99059 23.2384 -28.9366} {3.26223 23.4593 -28.0634}
+graphics top triangle {4.76803 26.0371 -29.3054} {3.26223 23.4593 -28.0634} {2.57392 24.173 -27.1445}
+graphics top triangle {4.76803 26.0371 -29.3054} {2.57392 24.173 -27.1445} {2.54412 24.2956 -27.0877}
+graphics top triangle {4.76803 26.0371 -29.3054} {2.54412 24.2956 -27.0877} {2.7367 24.6084 -27.2497}
+mol new
+mol delrep 0 top
+mol rename top {AgIGW: Voronoi frontiers}
+set trifAgIGW [molinfo top]
+set molid(74) $trifAgIGW
+graphics $trifAgIGW color 8
+
+graphics top cylinder {-1.56441 28.2656 -31.1618} {-1.19608 28.1836 -31.2338} radius 0.05
+graphics top cylinder {-1.56441 28.2656 -31.1618} {-1.94458 28.6222 -30.9674} radius 0.05
+graphics top cylinder {-0.026115 28.1662 -33.6943} {-0.157466 28.2078 -34.0595} radius 0.05
+graphics top cylinder {-0.026115 28.1662 -33.6943} {-0.938009 27.8311 -32.6746} radius 0.05
+graphics top cylinder {-1.19608 28.1836 -31.2338} {-1.01602 27.8216 -32.5379} radius 0.05
+graphics top cylinder {-1.94458 28.6222 -30.9674} {-2.30436 28.9475 -30.7252} radius 0.05
+graphics top cylinder {-2.30436 28.9475 -30.7252} {-3.30414 28.9467 -31.09} radius 0.05
+graphics top cylinder {-3.30414 28.9467 -31.09} {-3.46283 28.731 -31.3951} radius 0.05
+graphics top cylinder {0.221737 29.5869 -35.4526} {-0.171405 28.2082 -34.1382} radius 0.05
+graphics top cylinder {-0.171405 28.2082 -34.1382} {-0.157466 28.2078 -34.0595} radius 0.05
+graphics top cylinder {-0.938009 27.8311 -32.6746} {-1.00394 27.8018 -32.5932} radius 0.05
+graphics top cylinder {-1.01602 27.8216 -32.5379} {-1.00394 27.8018 -32.5932} radius 0.05
+graphics top cylinder {0.352966 29.7859 -35.7238} {0.879641 30.1991 -36.5651} radius 0.05
+graphics top cylinder {0.221737 29.5869 -35.4526} {0.352966 29.7859 -35.7238} radius 0.05
+graphics top cylinder {-6.99736 27.8197 -28.721} {-7.00847 27.9444 -28.8741} radius 0.05
+graphics top cylinder {-6.73593 27.681 -28.7764} {-6.64506 27.7377 -28.933} radius 0.05
+graphics top cylinder {-6.99736 27.8197 -28.721} {-6.73593 27.681 -28.7764} radius 0.05
+graphics top cylinder {-9.00111 28.9525 -29.2886} {-7.00847 27.9444 -28.8741} radius 0.05
+graphics top cylinder {-10.5391 29.2409 -28.9887} {-9.00111 28.9525 -29.2886} radius 0.05
+graphics top cylinder {-10.5391 29.2409 -28.9887} {-11.3673 29.6808 -28.6404} radius 0.05
+graphics top cylinder {-10.223 27.1184 -22.7257} {-11.8004 27.1999 -22.8913} radius 0.05
+graphics top cylinder {-6.04071 29.4854 -34.7493} {-3.94481 28.4666 -31.1137} radius 0.05
+graphics top cylinder {-3.46283 28.731 -31.3951} {-3.94481 28.4666 -31.1137} radius 0.05
+graphics top cylinder {-9.95047 28.7924 -33.2663} {-6.56319 27.6711 -29.0645} radius 0.05
+graphics top cylinder {-6.56319 27.6711 -29.0645} {-6.64506 27.7377 -28.933} radius 0.05
+graphics top cylinder {-9.78876 25.562 -22.4964} {-10.223 27.1184 -22.7257} radius 0.05
+graphics top cylinder {-10.2232 24.9783 -22.4694} {-9.78876 25.562 -22.4964} radius 0.05
+graphics top cylinder {-8.36277 24.5038 -23.152} {-10.5366 22.4353 -22.2544} radius 0.05
+graphics top cylinder {-8.59799 24.7665 -23.0734} {-10.2232 24.9783 -22.4694} radius 0.05
+graphics top cylinder {-8.59799 24.7665 -23.0734} {-8.36277 24.5038 -23.152} radius 0.05
+graphics top cylinder {-11.0869 21.5526 -22.4646} {-10.5366 22.4353 -22.2544} radius 0.05
+graphics top cylinder {1.40689 29.4749 -36.6777} {3.70622 27.3669 -36.6168} radius 0.05
+graphics top cylinder {0.879641 30.1991 -36.5651} {1.40689 29.4749 -36.6777} radius 0.05
+graphics top cylinder {3.70622 27.3669 -36.6168} {3.73302 27.3011 -36.5838} radius 0.05
+graphics top cylinder {4.169 26.8524 -35.9778} {3.73302 27.3011 -36.5838} radius 0.05
+graphics top cylinder {5.95892 27.4706 -39.4496} {5.90195 27.4545 -39.4231} radius 0.05
+graphics top cylinder {5.90195 27.4545 -39.4231} {4.24173 27.5041 -38.894} radius 0.05
+graphics top cylinder {3.91858 27.0633 -36.8784} {4.18775 26.8288 -36.0024} radius 0.05
+graphics top cylinder {4.18775 26.8288 -36.0024} {4.169 26.8524 -35.9778} radius 0.05
+graphics top cylinder {8.90581 28.1656 -41.3081} {8.11845 27.9506 -40.746} radius 0.05
+graphics top cylinder {6.9997 27.4495 -40.0352} {5.95892 27.4706 -39.4496} radius 0.05
+graphics top cylinder {8.11845 27.9506 -40.746} {6.9997 27.4495 -40.0352} radius 0.05
+graphics top cylinder {7.60145 24.1685 -42.015} {7.83281 24.0587 -42.258} radius 0.05
+graphics top cylinder {4.28654 26.8022 -39.1269} {4.23562 26.6764 -39.0401} radius 0.05
+graphics top cylinder {4.28654 26.8022 -39.1269} {4.24173 27.5041 -38.894} radius 0.05
+graphics top cylinder {4.23562 26.6764 -39.0401} {3.91258 26.7124 -38.3292} radius 0.05
+graphics top cylinder {3.91258 26.7124 -38.3292} {3.69152 25.8476 -37.7066} radius 0.05
+graphics top cylinder {3.69152 25.8476 -37.7066} {3.91858 27.0633 -36.8784} radius 0.05
+graphics top cylinder {-4.89867 23.1733 -41.869} {-5.03825 23.2834 -41.0536} radius 0.05
+graphics top cylinder {-3.84172 20.6921 -45.1441} {-4.13288 21.5286 -43.7334} radius 0.05
+graphics top cylinder {-4.33896 22.7219 -42.7511} {-4.89867 23.1733 -41.869} radius 0.05
+graphics top cylinder {-4.13288 21.5286 -43.7334} {-4.33896 22.7219 -42.7511} radius 0.05
+graphics top cylinder {-5.13915 21.6509 -35.692} {-5.22111 22.6579 -36.8261} radius 0.05
+graphics top cylinder {-6.08354 20.0084 -32.3902} {-5.64662 20.0865 -32.5236} radius 0.05
+graphics top cylinder {-4.76566 21.2208 -35.0174} {-5.30852 21.0005 -33.9031} radius 0.05
+graphics top cylinder {-5.63459 20.0972 -32.54} {-5.30852 21.0005 -33.9031} radius 0.05
+graphics top cylinder {-5.13915 21.6509 -35.692} {-4.76566 21.2208 -35.0174} radius 0.05
+graphics top cylinder {-4.10808 22.547 -38.3033} {-4.17453 22.57 -38.3647} radius 0.05
+graphics top cylinder {-4.30406 22.6762 -38.5569} {-4.17453 22.57 -38.3647} radius 0.05
+graphics top cylinder {-4.78566 23.0729 -39.8087} {-5.03825 23.2834 -41.0536} radius 0.05
+graphics top cylinder {-4.30406 22.6762 -38.5569} {-4.78566 23.0729 -39.8087} radius 0.05
+graphics top cylinder {0.168976 21.6917 -48.5415} {0.379186 20.5163 -46.5103} radius 0.05
+graphics top cylinder {0.958872 20.5806 -45.4926} {1.12346 20.8706 -45.5804} radius 0.05
+graphics top cylinder {1.36435 22.1439 -46.8859} {1.12346 20.8706 -45.5804} radius 0.05
+graphics top cylinder {0.958872 20.5806 -45.4926} {0.379186 20.5163 -46.5103} radius 0.05
+graphics top cylinder {2.63483 23.0225 -43.7102} {5.84439 22.5956 -46.3713} radius 0.05
+graphics top cylinder {5.84439 22.5956 -46.3713} {6.21084 22.4931 -46.6236} radius 0.05
+graphics top cylinder {1.36435 22.1439 -46.8859} {1.40223 22.2058 -46.7546} radius 0.05
+graphics top cylinder {2.20223 22.9568 -43.8624} {2.63483 23.0225 -43.7102} radius 0.05
+graphics top cylinder {2.20223 22.9568 -43.8624} {1.97143 22.8735 -44.1436} radius 0.05
+graphics top cylinder {1.40223 22.2058 -46.7546} {1.97143 22.8735 -44.1436} radius 0.05
+graphics top cylinder {7.37329 23.0606 -44.0096} {7.74052 24.0096 -42.2972} radius 0.05
+graphics top cylinder {7.74052 24.0096 -42.2972} {7.60145 24.1685 -42.015} radius 0.05
+graphics top cylinder {-5.64662 20.0865 -32.5236} {-5.58507 20.1202 -32.4847} radius 0.05
+graphics top cylinder {-7.60842 19.8125 -28.2273} {-6.15451 20.6687 -30.6543} radius 0.05
+graphics top cylinder {-6.15451 20.6687 -30.6543} {-6.08354 20.0084 -32.3902} radius 0.05
+graphics top cylinder {-5.63459 20.0972 -32.54} {-5.58507 20.1202 -32.4847} radius 0.05
+graphics top cylinder {-3.36388 22.7086 -38.113} {-4.10808 22.547 -38.3033} radius 0.05
+graphics top cylinder {-3.39349 23.4735 -36.6814} {-3.36388 22.7086 -38.113} radius 0.05
+graphics top cylinder {-3.39349 23.4735 -36.6814} {-4.22007 23.274 -36.9299} radius 0.05
+graphics top cylinder {-4.22007 23.274 -36.9299} {-5.22111 22.6579 -36.8261} radius 0.05
+graphics top cylinder {-7.62717 19.7932 -28.0043} {-7.50313 19.9808 -27.9584} radius 0.05
+graphics top cylinder {-7.27217 20.6758 -28.5391} {-7.50313 19.9808 -27.9584} radius 0.05
+graphics top cylinder {-7.27217 20.6758 -28.5391} {-7.4187 20.3465 -28.3857} radius 0.05
+graphics top cylinder {-7.60842 19.8125 -28.2273} {-7.4187 20.3465 -28.3857} radius 0.05
+graphics top cylinder {-8.28751 19.8422 -27.52} {-9.46995 20.5639 -26.2122} radius 0.05
+graphics top cylinder {-8.28751 19.8422 -27.52} {-7.62717 19.7932 -28.0043} radius 0.05
+graphics top cylinder {-9.75874 20.5738 -25.746} {-9.70764 20.5575 -25.8462} radius 0.05
+graphics top cylinder {-9.70764 20.5575 -25.8462} {-9.46995 20.5639 -26.2122} radius 0.05
+graphics top cylinder {-11.0869 21.5526 -22.4646} {-9.75874 20.5738 -25.746} radius 0.05

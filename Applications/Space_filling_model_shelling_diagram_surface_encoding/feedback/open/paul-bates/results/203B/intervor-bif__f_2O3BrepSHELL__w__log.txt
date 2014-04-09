@@ -1,0 +1,23 @@
+Version 0.1047-3.6-Ic-107
+Running:  ../../../../Space_filling_model_interface_finder/src/build/intervor-bif-atomic.exe -f 2O3BrepSHELL.pdb -w -v -o -d results/203B -l
+
+
+Step 1: Loading and parsing the PDB file...
+Number of loaded systems: 1
+Number of particles per system:
+-- system 1: 2919
+Number of discarded atoms: 0
+Number of discarded water: 0
+Number of discarded hydrogens: 0
+Number of other discarded hetatoms: 0
+
+Step 2: Find the binary interfaces...
+Found 1 non empty bicolor interfaces over 1 pairs of chains.
+-- AB: 177 atoms found in : 1 connected components.
+See the graph with:  dot -Tpdf results/203B/intervor-bif__f_2O3BrepSHELL__w__graph.dot -o results/203B/intervor-bif__f_2O3BrepSHELL__w__graph.pdf
+
+Times elapsed for computations (in seconds):
+-- loading the PDB file: 0.019
+-- finding the interfaces: 0.111
+Total: 0.13
+Application terminated.

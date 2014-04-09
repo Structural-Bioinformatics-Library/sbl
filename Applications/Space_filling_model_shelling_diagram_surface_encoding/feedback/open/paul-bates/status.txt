@@ -1,0 +1,30 @@
+answer:
+
+The old version of vorpatch is not robust and will probably fail in
+some cases (see the documentation for more details)
+
+By running with the new version, there is no more error. All the
+results are stored in the results directory, the graphs (from
+intervor-bif-atomic.exe and vorshell-bp.exe) are stored in graphs.tgz
+
+
+
+
+Paul, 20/03
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+For some of the proteins we are investigating Vorpatch gets an error and
+the respective .ast files (some of the output files your program
+generates) have no data in them as a result.
+I have attached 5 of these that gives us an error.
+1A4Y : chains A B results generated
+1BRS : chains A D results generated
+1DAN : chains H L U T How to group the chains ???
+1GCQ : chains A B C How to group the chains ???
+1Z7X : chains W X results generated
+2O3B : chains A B results generated
+
+
+Is there something specific to these pdb files that makes Vorpatch
+generate an error? Are we doing something very silly here?
+

@@ -1,0 +1,7 @@
+graph G {
+0[label=A];
+1[label=B];
+2[label=C];
+0--2 [label="(104, 1)"];
+1--2 [label="(157, 1)"];
+}

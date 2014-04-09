@@ -8,6 +8,9 @@ https://www.phpbb.com/
 http://www.bugzilla.org/
 
 
+
+
+
 \section Rques vacances de Noel
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -15,6 +18,19 @@ http://www.bugzilla.org/
 
 -- pb with newlines in Definition
 -- pb with line break in refdef with 2 args
+
+
+\section Rmks from Noel about PALSE
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+- The functions for converting dictionaries to XML etrees and vice-versa are in a separated class (Python_dico_vs_XML_etree), while it should be in PALSE_DS_manipulator, where the function for converting CVS files to XML files is.
+
+- Function for filtering elements are present in PALSE_xml_DB while filtering is suppose to be done in PALSE_DS_manipulator, where the functions for filtering lists and dictionaries are.
+
+-Function for converting types are both in PALSE_xml_DB and in PALSE_DS_manipulator.
+
+- We have duplicated functions for computing the same statistics with either R or Scipy.
 
 
 

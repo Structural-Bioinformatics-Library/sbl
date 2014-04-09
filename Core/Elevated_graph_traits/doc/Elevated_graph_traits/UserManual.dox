@@ -1,0 +1,15 @@
+/**
+\newCADSPackage{Elevated_graph_traits, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Elevated_graph_traits}
+
+\addLogoLegend{Elevated_graph_traits}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Elevated_graph_traits}
+*/
