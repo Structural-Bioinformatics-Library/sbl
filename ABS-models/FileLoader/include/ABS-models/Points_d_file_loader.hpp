@@ -69,7 +69,7 @@ public:
   //! \name Attributes
   //! @{
 
-private:
+public:
 
   //input
 
