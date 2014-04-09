@@ -1,0 +1,242 @@
+Version 0.1047-3.6-Ic-107
+Running:  ../src/build/intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -w -d results -o -l
+
+Step 1: Constructing the hierarchy of system's labels...
+List of primitive partners: L H Ag 
+List of primitive mediators: W 
+
+Step 2: Loading and parsing the PDB file...
+Number of loaded systems: 4
+Number of particles per system:
+-- system 1: 826
+-- system 2: 904
+-- system 3: 1001
+-- system 4: 48
+Number of discarded atoms: 0
+Number of discarded water: 0
+Number of discarded hydrogens: 677
+Number of other discarded hetatoms: 0
+
+
+Step 3: Constructing the geometric model of molecular structures...
+Computing statistics on the alpha-complex...
+-- number of finite simplices in the triangulation (from vertices to tetrahedra): 2779 21162 36685 18301
+-- number of finite simplices in the alpha-complex (from vertices to tetrahedra): 2779 18725 30359 14405
+-- Betti numbers (0, 1, 2): 1 7 14
+-- Euler characteristic: 8
+
+Step 4: Classifying the molecular structures...
+-- number of particles for partners: -- -- (L, 826) (H, 904) (Ag, 1001) (IG, 1730)
+-- -- Total: 2731
+-- number of particles for mediators: -- -- (W, 48)
+-- -- Total: 48
+
+Step 5: Building the primitives interfaces...
+
+Step 6: Accessing interfaces and statistics
+Accessing non empty interface LH
+
+Bicolor interface LH statistics:
+-- number of connected components: 2
+-- number of particles per connected component
+-- -- 205 4
+-- -- Total: 209
+-- number of contacts per connected component with area (in squared Angstrom): 
+-- -- (378, 486.343) (3, 25.2631)
+-- -- Total: (381, 511.606)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (164, 202.073) (12, 29.2969)
+-- -- Total: (176, 231.37)
+
+Write partner particles in PDB file...
+
+Mediated interface LW-HW statistics:
+-- number of connected components: 4
+-- number of particles per connected component
+-- -- 31 6 22 5
+-- -- Total: 61
+-- number of contacts (L side) per connected component with area (in squared Angstrom): 
+-- -- (29, 27.4936) (3, 1.23231) (18, 23.8468) (1, 6.24045)
+-- -- Total: (51, 58.8131)
+-- number of contacts (H side) per connected component with area (in squared Angstrom): 
+-- -- (15, 20.0519) (2, 2.60861) (7, 7.81283) (3, 2.51358)
+-- -- Total: (27, 32.9869)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (19, 17.7016) (15, 15.3828) (22, 20.7643) (17, 26.556)
+-- -- Total: (73, 80.4047)
+
+Tricolor interface LHW statistics:
+-- number of connected components: 3
+-- number of particles per connected component
+-- -- 5 4 236
+-- -- Total: 245
+-- number of contacts (L side) per connected component with area (in squared Angstrom): 
+-- -- (1, 6.24045) (3, 25.2631) (428, 538.915)
+-- -- Total: (432, 570.419)
+-- number of contacts (H side) per connected component with area (in squared Angstrom): 
+-- -- (3, 2.51358) (3, 25.2631) (402, 516.816)
+-- -- Total: (408, 544.592)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- --  (17, 26.556) (12, 29.2969) (194, 225.203)
+-- -- Total: (223, 281.056)
+Write mediator particles in PDB file...
+
+Write XML file...
+Write VMD file...
+Accessing non empty interface LAg
+
+Bicolor interface LAg statistics:
+-- number of connected components: 3
+-- number of particles per connected component
+-- -- 6 40 24
+-- -- Total: 70
+-- number of contacts per connected component with area (in squared Angstrom): 
+-- -- (6, 11.2645) (65, 52.1151) (31, 37.9676)
+-- -- Total: (102, 101.347)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (15, 18.1046) (57, 67.6847) (44, 48.2695)
+-- -- Total: (116, 134.059)
+
+Write partner particles in PDB file...
+
+Mediated interface LW-AgW statistics:
+-- number of connected components: 5
+-- number of particles per connected component
+-- -- 78 18 47 26 8
+-- -- Total: 156
+-- number of contacts (L side) per connected component with area (in squared Angstrom): 
+-- -- (59, 74.4868) (3, 1.23231) (22, 93.1685) (18, 23.8468) (2, 29.3757)
+-- -- Total: (104, 222.11)
+-- number of contacts (Ag side) per connected component with area (in squared Angstrom): 
+-- -- (63, 105.472) (14, 15.4504) (37, 78.8751) (12, 14.3318) (5, 30.4069)
+-- -- Total: (131, 244.536)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (56, 68.5629) (8, 6.58532) (83, 167.029) (20, 24.161) (19, 40.6808)
+-- -- Total: (186, 307.019)
+
+Tricolor interface LAgW statistics:
+-- number of connected components: 1
+-- number of particles per connected component
+-- -- 167
+-- -- Total: 167
+-- number of contacts (L side) per connected component with area (in squared Angstrom): 
+-- -- (206, 323.457)
+-- -- Total: (206, 323.457)
+-- number of contacts (Ag side) per connected component with area (in squared Angstrom): 
+-- -- (233, 345.884)
+-- -- Total: (233, 345.884)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- --  (210, 334.528)
+-- -- Total: (210, 334.528)
+Write mediator particles in PDB file...
+
+Write XML file...
+Write VMD file...
+Accessing non empty interface HAg
+
+Bicolor interface HAg statistics:
+-- number of connected components: 2
+-- number of particles per connected component
+-- -- 82 9
+-- -- Total: 90
+-- number of contacts per connected component with area (in squared Angstrom): 
+-- -- (130, 155.097) (8, 4.77627)
+-- -- Total: (138, 159.873)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (125, 126.646) (19, 15.6212)
+-- -- Total: (144, 142.267)
+
+Write partner particles in PDB file...
+
+Mediated interface HW-AgW statistics:
+-- number of connected components: 6
+-- number of particles per connected component
+-- -- 50 96 18 16 21 17
+-- -- Total: 195
+-- number of contacts (H side) per connected component with area (in squared Angstrom): 
+-- -- (34, 84.4753) (91, 105.543) (13, 25.9584) (7, 7.81283) (12, 14.277) (2, 2.60861)
+-- -- Total: (159, 240.675)
+-- number of contacts (Ag side) per connected component with area (in squared Angstrom): 
+-- -- (34, 99.1923) (85, 101.71) (4, 11.6161) (12, 14.3318) (11, 10.1246) (14, 15.4504)
+-- -- Total: (160, 252.425)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (59, 121.237) (28, 48.9848) (16, 22.3128) (22, 23.0914) (22, 23.4208) (11, 10.8741)
+-- -- Total: (158, 249.921)
+
+Tricolor interface HAgW statistics:
+-- number of connected components: 1
+-- number of particles per connected component
+-- -- 208
+-- -- Total: 208
+-- number of contacts (H side) per connected component with area (in squared Angstrom): 
+-- -- (297, 400.548)
+-- -- Total: (297, 400.548)
+-- number of contacts (Ag side) per connected component with area (in squared Angstrom): 
+-- -- (298, 412.298)
+-- -- Total: (298, 412.298)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- --  (186, 272.065)
+-- -- Total: (186, 272.065)
+Write mediator particles in PDB file...
+
+Write XML file...
+Write VMD file...
+Accessing non empty interface AgIG
+
+Bicolor interface AgIG statistics:
+-- number of connected components: 3
+-- number of particles per connected component
+-- -- 9 6 140
+-- -- Total: 154
+-- number of contacts per connected component with area (in squared Angstrom): 
+-- -- (8, 4.77627) (6, 11.2645) (226, 245.179)
+-- -- Total: (240, 261.22)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (19, 15.6212) (15, 18.1046) (196, 214.49)
+-- -- Total: (230, 248.216)
+
+Write partner particles in PDB file...
+
+Mediated interface AgW-IGW statistics:
+-- number of connected components: 7
+-- number of particles per connected component
+-- -- 50 18 87 20 134 31 8
+-- -- Total: 305
+-- number of contacts (Ag side) per connected component with area (in squared Angstrom): 
+-- -- (34, 99.1923) (4, 11.6161) (74, 115.597) (28, 30.9008) (122, 180.585) (24, 28.6635) (5, 30.4069)
+-- -- Total: (291, 496.961)
+-- number of contacts (IG side) per connected component with area (in squared Angstrom): 
+-- -- (34, 0) (13, 0) (71, 0) (5, 0) (113, 0) (25, 0) (2, 0)
+-- -- Total: (263, 0)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (59, 121.237) (16, 22.3128) (43, 56.7982) (0, 0) (84, 162.882) (0, 0) (19, 40.6808)
+-- -- Total: (221, 403.911)
+
+Tricolor interface AgIGW statistics:
+-- number of connected components: 1
+-- number of particles per connected component
+-- -- 329
+-- -- Total: 329
+-- number of contacts (Ag side) per connected component with area (in squared Angstrom): 
+-- -- (291, 758.181)
+-- -- Total: (291, 758.181)
+-- number of contacts (IG side) per connected component with area (in squared Angstrom): 
+-- -- (263, 0)
+-- -- Total: (263, 0)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- --  (241, 425.418)
+-- -- Total: (241, 425.418)
+Write mediator particles in PDB file...
+
+Write XML file...
+Write VMD file...
+
+Times elapsed for computations (in seconds):
+-- constructing the hierarchy of labels: 0
+-- loading the PDB file: 0.037
+-- constructing the alpha-complex: 0.354
+-- classifying the molecular structures: 0.047
+-- building the primitive interfaces: 0.01
+-- accessing interfaces and statistics: 0.706
+Total: 1.154
+Application terminated.

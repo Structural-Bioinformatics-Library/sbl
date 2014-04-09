@@ -1,0 +1,8 @@
+BATCHBEGIN bln-10-1000-mst
+tomato-BLN-k.exe
+-d results
+-s "landscapes/bln/version2/data" "bln_10_1000_s1.dat" 
+-m "landscapes/bln/version2/data" "bln_10_1000_m2.dat" 
+-t "landscapes/bln/version2/data" "bln_10_1000_t.dat" 
+-k {8, 9, 10, 15, 20, 25}
+BATCHEND

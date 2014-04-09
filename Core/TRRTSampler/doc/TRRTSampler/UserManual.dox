@@ -1,0 +1,13 @@
+/**
+\newCSBPackage{TRRTSampler, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{TRRTSampler}
+
+\tableofcontents.
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{TRRTSampler}
+*/

@@ -1,0 +1,15 @@
+/**
+\newApplicationsPackage{TRRT_sampler, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{TRRT_sampler}
+
+\addLogoLegend{TRRT_sampler}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{TRRT_sampler}
+*/

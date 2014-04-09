@@ -1,0 +1,13 @@
+/**
+\newCADSPackage{Transition_paths_analyzer, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Transition_paths_analyzer}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Transition_paths_analyzer}
+*/

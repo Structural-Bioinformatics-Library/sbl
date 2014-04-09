@@ -1,0 +1,120 @@
+Running:  ../src/build/ballcovor-pdb-U.exe -f data/1vfb.pdb -S 0.02 -O 0.5 -c -d results -o -l
+
+
+Step 1: Loading and parsing the input file...
+Number of loaded systems: 1
+Number of particles per system:
+-- system 1: 2731
+Number of discarded atoms: 0
+Number of discarded water: 48
+Number of discarded hydrogens: 677
+Number of other discarded hetatoms: 0
+
+
+Step 2: Constructing the geometric models...
+Computing statistics on the alpha-complex...
+Model 0
+-- number of finite simplices in the triangulation (from vertices to tetrahedra): 2731 20802 36061 17989
+-- number of finite simplices in the alpha-complex (from vertices to tetrahedra): 2731 18227 29340 13837
+-- Betti numbers (0, 1, 2): 1 8 14
+-- Euler characteristic: 7
+
+Step 3: Constructing the boundary of the union of balls and the Delaunay triangulation...
+Computing statistics on the boundary...
+Model 0
+-- number of vertices / edges / faces on boundary: 3332 5003 1691
+-- number of finite simplices in the Delaunay triangulation (from vertices to tetrahedra): 3332 30322 53856 26865
+
+Step 4: Constructing the medial axis...
+Computing statistics on the medial-axis...
+-- Model 0
+-- number of vertices on medial axis: 
+-- -- Voronoi vertices: 8833
+-- -- singular alpha-complex vertices: 0
+-- -- regular alpha-complex vertices: 1547
+-- -- Total: 10380
+-- number of edges on medial axis: 
+-- -- singular edges: 5
+-- -- alpha-complex edges: 4778
+-- -- crossing edges: 6308
+-- -- Voronoi edges: 14512
+-- -- Total: 25603
+-- number of faces on medial axis: 
+-- -- singular faces: 92
+-- -- full Voronoi facets: 5677
+-- -- clipped Voronoi facets: 10213
+-- -- Total: 15982
+
+Step 5: Constructing the inner selection...
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 1/10380, 0.000366166, 0.0497112, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 2/10380, 0.000732332, 0.0836602, 2
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 3/10380, 0.0010985, 0.116797, 3
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 4/10380, 0.00146466, 0.144923, 3
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 5/10380, 0.00183083, 0.171311, 3
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 6/10380, 0.002197, 0.197666, 4
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 7/10380, 0.00256316, 0.222621, 5
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 8/10380, 0.00292933, 0.243027, 4
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 9/10380, 0.0032955, 0.263095, 4
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 10/10380, 0.00366166, 0.280929, 4
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 11/10380, 0.00402783, 0.296893, 4
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 12/10380, 0.00439399, 0.31028, 4
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 13/10380, 0.00476016, 0.323185, 3
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 14/10380, 0.00512633, 0.335392, 3
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 15/10380, 0.00549249, 0.346805, 2
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 16/10380, 0.00585866, 0.357712, 2
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 17/10380, 0.00622483, 0.368485, 2
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 18/10380, 0.00659099, 0.379078, 2
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 19/10380, 0.00695716, 0.388977, 2
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 20/10380, 0.00732332, 0.398682, 2
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 21/10380, 0.00768949, 0.406953, 2
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 22/10380, 0.00805566, 0.41515, 2
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 23/10380, 0.00842182, 0.422588, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 24/10380, 0.00878799, 0.429783, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 25/10380, 0.00915416, 0.436852, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 26/10380, 0.00952032, 0.443778, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 27/10380, 0.00988649, 0.450645, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 28/10380, 0.0102527, 0.457279, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 29/10380, 0.0106188, 0.463674, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 30/10380, 0.010985, 0.469835, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 31/10380, 0.0113512, 0.475921, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 32/10380, 0.0117173, 0.481724, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 33/10380, 0.0120835, 0.487388, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 34/10380, 0.0124497, 0.493021, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 35/10380, 0.0128158, 0.498349, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 36/10380, 0.013182, 0.503665, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 37/10380, 0.0135482, 0.508894, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 38/10380, 0.0139143, 0.513975, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 39/10380, 0.0142805, 0.518863, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 40/10380, 0.0146466, 0.523737, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 41/10380, 0.0150128, 0.528447, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 42/10380, 0.015379, 0.533128, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 43/10380, 0.0157451, 0.537801, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 44/10380, 0.0161113, 0.542344, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 45/10380, 0.0164775, 0.54685, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 46/10380, 0.0168436, 0.551314, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 47/10380, 0.0172098, 0.555732, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 48/10380, 0.017576, 0.560124, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 49/10380, 0.0179421, 0.564464, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 50/10380, 0.0183083, 0.568754, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 51/10380, 0.0186745, 0.57294, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 52/10380, 0.0190406, 0.577006, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 53/10380, 0.0194068, 0.580999, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 54/10380, 0.019773, 0.584966, 1
+-- Model 0 particles, arrangements, selection ratio, volume ratio, ccs: 2731, 55/10380, 0.0201391, 0.588836, 1
+Computing statistics on the inner selection...
+-- Total size of selection: 55
+
+Step 6: Constructing the outer cover...
+
+Step 7: Constructing the interpolated cover...
+
+Times elapsed for computations (in seconds):
+-- loading the input file: 0.036
+-- constructing the alpha-complexes: 0.162
+-- constructing boundaries: 2.032
+-- constructing medial-axisis: 0.933
+-- constructing inner selections: 97.027
+-- constructing outer covers: 10.75
+-- constructing interpolated covers: 5.432
+Total: 116.372
+Application terminated.

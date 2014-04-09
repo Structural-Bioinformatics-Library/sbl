@@ -1,0 +1,70 @@
+#include <iostream>
+#include <fstream>
+
+#include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
+#include <CGAL/Cartesian.h>
+#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+#include <CGAL/Interval_nt.h>
+//Works with primitive types
+
+//typedef CGAL::Cartesian<double> K;
+//typedef CGAL::Cartesian<CGAL::Interval_nt<false> > K;
+//typedef CGAL::Cartesian<CGAL::Gmpq> K;
+//typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
+typedef CGAL::Exact_predicates_exact_constructions_kernel K;
+typedef K::Point_3              Point_3;
+typedef GT::T_Point_cloud_rigid_registration_3<> Point_cloud_rigid_registration_3;
+
+int main(int argc, char *argv[])
+{
+
+  //Read 3D points from an input file
+  if(argc < 2) return -1;
+
+  std::vector<Point_3> points;
+  std::ifstream in(argv[1]);
+  while(!in.eof())
+    {
+      Point_3 p; in >> p;
+      points.push_back(p);
+    }
+  in.close();
+
+  Point_cloud_rigid_registration_3 distance;
+
+  std::cout << "Self Distance: "
+	    << distance(points, points) << std::endl;
+
+  std::vector<Point_3> points_translated;
+  for(unsigned i = 0; i < points.size(); i++)
+    points_translated.push_back(Point_3(points[i].x() + 1, points[i].y(), points[i].z()));
+
+  std::cout << "Translated Distance: "
+	    << distance(points, points_translated) << std::endl;
+
+  std::vector<Point_3> points_rotated;
+  for(unsigned i = 0; i < points.size(); i++)
+    {
+      K::FT x = std::cos(CGAL_PI/4)*points[i].x() - std::sin(CGAL_PI/4)*points[i].y();
+      K::FT y = std::sin(CGAL_PI/4)*points[i].x() + std::cos(CGAL_PI/4)*points[i].y();
+      points_rotated.push_back(Point_3(x, y, points[i].z()));
+    }
+  std::cout << "Rotated Distance: "
+	    << distance(points, points_rotated) << std::endl;
+
+  std::vector<Point_3> points_transformed;
+  for(unsigned i = 0; i < points_rotated.size(); i++)
+    points_transformed.push_back(Point_3(points_rotated[i].x() + 1, points_rotated[i].y(), points_rotated[i].z()));
+
+  std::cout << "Rotated and Translated Distance: "
+	    << distance(points,	points_transformed) << std::endl;
+
+  std::vector<Point_3> points_unordered(points.begin(), points.end());
+  std::random_shuffle(points_unordered.begin(), points_unordered.end());
+
+  std::cout << "Unordered Distance: "
+	    << distance(points, points_unordered) << std::endl;
+
+  return 0;
+}

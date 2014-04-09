@@ -1,0 +1,9 @@
+nb_samples 50
+prefix bln10_50
+R_gas 3.297e-27 
+#kb 3.297e-27 8.31
+FailsMin 10
+FailsTrans 100
+LambdaTmf 1.1
+Delta 5
+TempInit 100

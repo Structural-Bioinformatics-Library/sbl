@@ -1,0 +1,13 @@
+digraph H{
+splines=false
+rankdir=TB
+V0[rank=2,label="1",shape=box,style=filled,fillcolor="cyan"];
+V1[rank=2,label="1",shape=box,style=filled,fillcolor="cyan"];
+V2[rank=2,label="4",shape=box,style=filled,fillcolor="cyan"];
+V3[rank=1,label="37",shape=box,style=filled,fillcolor="blue"];
+V4[rank=0,label="49",shape=box,style=filled,fillcolor="purple"];
+V3 -> V1[label=""];
+V3 -> V0[label=""];
+V3 -> V2[label=""];
+V4 -> V3[label=""];
+}

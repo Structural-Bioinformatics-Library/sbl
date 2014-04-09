@@ -22,6 +22,7 @@ K::Squared_distance_d  Distance::s_dist;
 
 typedef T_Nearest_neighbor_naive<Distance>          Nearest_neighbor_naive;
 typedef CADS::T_ANN_in_metric_space_LAESA<Distance> ANN;
+typedef CADS::T_ANN_in_metric_space_LAESA<Distance, true> ANN_with_prebuild_pivots;
 
 int main( int argc, char **argv )
 {
@@ -41,9 +42,10 @@ int main( int argc, char **argv )
   Nearest_neighbor_naive naive;
   ANN ann(nb_pivots);
   ann.set_looseness(looseness);
-  compare(naive, ann, Compare::CONSTRUCTION);
-  compare(naive, ann, Compare::NEAREST_QUERY);
-  compare(naive, ann, Compare::DYNAMICAL);
+
+  compare(ann, naive, Compare::CONSTRUCTION);
+  compare(ann, naive, Compare::NEAREST_QUERY);
+  compare(ann, naive, Compare::DYNAMICAL);
 
   return 0;
 };

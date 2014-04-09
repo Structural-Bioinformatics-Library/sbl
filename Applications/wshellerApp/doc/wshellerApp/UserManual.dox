@@ -1,0 +1,13 @@
+/**
+\newApplicationsPackage{wshellerApp, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{wshellerApp}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{wshellerApp}
+*/

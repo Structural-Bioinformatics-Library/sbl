@@ -1,0 +1,8 @@
+./tomato-BLN-k.exe -s bln2__data/bln_10_1000_s1.dat -m bln2__data/bln_10_1000_m2.dat -t bln2__data/bln_10_1000_t.dat -k 10 -o -d new_results
+./tomato-BLN-k.exe -s bln2__data/bln_10_1000_s1.dat -m bln2__data/bln_10_1000_m2.dat -t bln2__data/bln_10_1000_t.dat -k 15 -o -d new_results
+./tomato-BLN-k.exe -s bln2__data/bln_10_1000_s1.dat -m bln2__data/bln_10_1000_m2.dat -t bln2__data/bln_10_1000_t.dat -k 20 -o -d new_results
+./tomato-BLN-k.exe -s bln2__data/bln_10_1000_s1.dat -m bln2__data/bln_10_1000_m2.dat -t bln2__data/bln_10_1000_t.dat -k 25 -o -d new_results
+./tomato-BLN-k.exe -s bln2__data/bln_10_100_s1.dat -m bln2__data/bln_10_100_m2.dat -t bln2__data/bln_10_100_t.dat -k 10 -o -d new_results
+./tomato-BLN-k.exe -s bln2__data/bln_10_100_s1.dat -m bln2__data/bln_10_100_m2.dat -t bln2__data/bln_10_100_t.dat -k 15 -o -d new_results
+./tomato-BLN-k.exe -s bln2__data/bln_10_100_s1.dat -m bln2__data/bln_10_100_m2.dat -t bln2__data/bln_10_100_t.dat -k 20 -o -d new_results
+./tomato-BLN-k.exe -s bln2__data/bln_10_100_s1.dat -m bln2__data/bln_10_100_m2.dat -t bln2__data/bln_10_100_t.dat -k 25 -o -d new_results

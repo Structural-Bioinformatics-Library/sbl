@@ -1,0 +1,2517 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ui version="4.0">
+ <class>MainWindow</class>
+ <widget class="QMainWindow" name="MainWindow">
+  <property name="geometry">
+   <rect>
+    <x>0</x>
+    <y>0</y>
+    <width>956</width>
+    <height>778</height>
+   </rect>
+  </property>
+  <property name="sizePolicy">
+   <sizepolicy hsizetype="Maximum" vsizetype="Maximum">
+    <horstretch>0</horstretch>
+    <verstretch>0</verstretch>
+   </sizepolicy>
+  </property>
+  <property name="windowTitle">
+   <string>Energy Landscape Analyzer</string>
+  </property>
+  <widget class="Application_manager_visu" name="centralwidget"/>
+  <widget class="QMenuBar" name="menubar">
+   <property name="geometry">
+    <rect>
+     <x>0</x>
+     <y>0</y>
+     <width>956</width>
+     <height>27</height>
+    </rect>
+   </property>
+  </widget>
+  <widget class="QDockWidget" name="dockWidgetEnergyLandspaceViewer">
+   <property name="sizePolicy">
+    <sizepolicy hsizetype="Maximum" vsizetype="Maximum">
+     <horstretch>0</horstretch>
+     <verstretch>0</verstretch>
+    </sizepolicy>
+   </property>
+   <property name="allowedAreas">
+    <set>Qt::AllDockWidgetAreas</set>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>1</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContentsEnergyLandscapeVIewer">
+    <property name="sizePolicy">
+     <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+      <horstretch>0</horstretch>
+      <verstretch>0</verstretch>
+     </sizepolicy>
+    </property>
+    <layout class="QHBoxLayout" name="horizontalLayout_6">
+     <item>
+      <widget class="QGroupBox" name="groupBoxEnergyLandscapeViewer">
+       <property name="sizePolicy">
+        <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+         <horstretch>0</horstretch>
+         <verstretch>0</verstretch>
+        </sizepolicy>
+       </property>
+       <property name="title">
+        <string>Landscape and critical points</string>
+       </property>
+       <layout class="QHBoxLayout" name="horizontalLayout_3">
+        <item>
+         <widget class="Energy_landscape_viewer" name="energyLandscapeViewer" native="true">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="minimumSize">
+           <size>
+            <width>0</width>
+            <height>0</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="MyVerticalScrollBar" name="verticalScrollBarEnergyLandscapeViewer">
+          <property name="maximum">
+           <number>0</number>
+          </property>
+          <property name="orientation">
+           <enum>Qt::Vertical</enum>
+          </property>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QToolBar" name="toolBar">
+   <property name="windowTitle">
+    <string>toolBar</string>
+   </property>
+   <attribute name="toolBarArea">
+    <enum>TopToolBarArea</enum>
+   </attribute>
+   <attribute name="toolBarBreak">
+    <bool>false</bool>
+   </attribute>
+  </widget>
+  <widget class="QDockWidget" name="dockWidgetVisualizationOptions">
+   <property name="sizePolicy">
+    <sizepolicy hsizetype="Minimum" vsizetype="Minimum">
+     <horstretch>0</horstretch>
+     <verstretch>0</verstretch>
+    </sizepolicy>
+   </property>
+   <attribute name="dockWidgetArea">
+    <number>2</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContentsVisualizationOptions">
+    <property name="sizePolicy">
+     <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+      <horstretch>0</horstretch>
+      <verstretch>0</verstretch>
+     </sizepolicy>
+    </property>
+    <layout class="QHBoxLayout" name="horizontalLayout_14">
+     <item>
+      <widget class="QGroupBox" name="groupBoxVisualizationOptions">
+       <property name="title">
+        <string>Visualization Options</string>
+       </property>
+       <layout class="QVBoxLayout" name="verticalLayout_4">
+        <item>
+         <widget class="QScrollArea" name="scrollAreaVisualizationOptions">
+          <property name="sizePolicy">
+           <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
+            <horstretch>0</horstretch>
+            <verstretch>0</verstretch>
+           </sizepolicy>
+          </property>
+          <property name="widgetResizable">
+           <bool>true</bool>
+          </property>
+          <widget class="QWidget" name="scrollAreaWidgetContents">
+           <property name="geometry">
+            <rect>
+             <x>0</x>
+             <y>0</y>
+             <width>364</width>
+             <height>1020</height>
+            </rect>
+           </property>
+           <layout class="QVBoxLayout" name="verticalLayout">
+            <item>
+             <widget class="QGroupBox" name="groupBoxInitialization">
+              <property name="title">
+               <string>Initialization</string>
+              </property>
+              <layout class="QHBoxLayout" name="horizontalLayout_12">
+               <item>
+                <widget class="QCheckBox" name="checkBoxInitializationSample">
+                 <property name="text">
+                  <string>samples</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBoxInitializationNNGraph">
+                 <property name="text">
+                  <string>NN graph</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBoxInitializationPSGraph">
+                 <property name="text">
+                  <string>PS graph</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="groupBoxCriticalPoints">
+              <property name="title">
+               <string>Critical Points</string>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_3">
+               <item>
+                <widget class="QGroupBox" name="groupBoxCriticalPointsReal">
+                 <property name="title">
+                  <string>Real</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_10">
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxCriticalPointsRealMin">
+                    <property name="text">
+                     <string>min</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxCriticalPointsRealSaddle1">
+                    <property name="text">
+                     <string>saddle 1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxCriticalPointsRealSaddle2">
+                    <property name="text">
+                     <string>saddle 2</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxCriticalPointsRealMax">
+                    <property name="text">
+                     <string>max</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBoxCriticalPointsComputed">
+                 <property name="title">
+                  <string>Computed</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_11">
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxCriticalPointsComputedMin">
+                    <property name="text">
+                     <string>min</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxCriticalPointsComputedSaddle1">
+                    <property name="text">
+                     <string>saddle 1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxCriticalPointsComputedSaddle2">
+                    <property name="text">
+                     <string>saddle 2</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxCriticalPointsComputedMax">
+                    <property name="text">
+                     <string>max</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="groupBoxAnchors">
+              <property name="title">
+               <string>Anchors</string>
+              </property>
+              <layout class="QHBoxLayout" name="horizontalLayout_4">
+               <item>
+                <widget class="QCheckBox" name="checkBoxAnchors1">
+                 <property name="text">
+                  <string>k=1</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBoxAnchors2">
+                 <property name="text">
+                  <string>k=2</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBoxAnchors3">
+                 <property name="text">
+                  <string>k=3</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="groupBoxMonotonicsections">
+              <property name="title">
+               <string>Monotonic Sections</string>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_2">
+               <item>
+                <widget class="QGroupBox" name="groupBoxMonotonicSectionsVertices">
+                 <property name="title">
+                  <string>Vertices</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_7">
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxMonotonicSectionsVertices1">
+                    <property name="text">
+                     <string>k=1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxMonotonicSectionsVertices2">
+                    <property name="text">
+                     <string>k=2</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxMonotonicSectionsVertices3">
+                    <property name="text">
+                     <string>k=3</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBoxMonotonicSectionsEdges">
+                 <property name="title">
+                  <string>Edges</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_8">
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxMonotonicSectionsEdges1">
+                    <property name="text">
+                     <string>k=1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxMonotonicSectionsEdges2">
+                    <property name="text">
+                     <string>k=2</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxMonotonicSectionsEdges3">
+                    <property name="text">
+                     <string>k=3</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBoxMonotonicSectionsIterators">
+                 <property name="title">
+                  <string>Iterators</string>
+                 </property>
+                 <layout class="QGridLayout" name="gridLayout">
+                  <item row="0" column="2">
+                   <widget class="QPushButton" name="pushButtonNextMonotonicSection3">
+                    <property name="text">
+                     <string>Next k=3</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="0" column="0">
+                   <widget class="QPushButton" name="pushButtonNextMonotonicSection1">
+                    <property name="text">
+                     <string>Next k=1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="0" column="1">
+                   <widget class="QPushButton" name="pushButtonNextMonotonicSection2">
+                    <property name="text">
+                     <string>Next k=2</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="0">
+                   <widget class="QPushButton" name="pushButtonPrevMonotonicSection1">
+                    <property name="text">
+                     <string>Prev k =1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="1">
+                   <widget class="QPushButton" name="pushButtonPrevMonotonicSection2">
+                    <property name="text">
+                     <string>Prev k=2</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="2">
+                   <widget class="QPushButton" name="pushButtonPrevMonotonicSection3">
+                    <property name="text">
+                     <string>Prev k=3</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="groupBoxGlobalThickenings">
+              <property name="title">
+               <string>Global Thickenings</string>
+              </property>
+              <layout class="QHBoxLayout" name="horizontalLayout_9">
+               <item>
+                <widget class="QCheckBox" name="checkBoxGlobalThickening1">
+                 <property name="text">
+                  <string>k=1</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBoxGlobalThickening2">
+                 <property name="text">
+                  <string>k=2</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBoxGlobalThickening3">
+                 <property name="text">
+                  <string>k=3</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="groupBoxStableManifolds">
+              <property name="title">
+               <string>Stable Manifolds</string>
+              </property>
+              <layout class="QVBoxLayout" name="verticalLayout_5">
+               <item>
+                <widget class="QGroupBox" name="groupBoxStableManifoldsVertices">
+                 <property name="title">
+                  <string>Vertices</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout">
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxStableManifoldsVertices1">
+                    <property name="text">
+                     <string>k=1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxStableManifoldsVertices2">
+                    <property name="text">
+                     <string>k=2</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxStableManifoldsVertices3">
+                    <property name="text">
+                     <string>k=3</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBoxStableManifoldsEdges">
+                 <property name="title">
+                  <string>Edges</string>
+                 </property>
+                 <layout class="QHBoxLayout" name="horizontalLayout_2">
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxStableManifoldsEdges1">
+                    <property name="text">
+                     <string>k=1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxStableManifoldsEdges2">
+                    <property name="text">
+                     <string>k=2</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item>
+                   <widget class="QCheckBox" name="checkBoxStableManifoldsEdges3">
+                    <property name="text">
+                     <string>k=3</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+               <item>
+                <widget class="QGroupBox" name="groupBoxStableManifoldsIterators">
+                 <property name="title">
+                  <string>Iterators</string>
+                 </property>
+                 <layout class="QGridLayout" name="gridLayout_2">
+                  <item row="0" column="0">
+                   <widget class="QPushButton" name="pushButtonNextStableManifolds1">
+                    <property name="text">
+                     <string>Next k=1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="0" column="1">
+                   <widget class="QPushButton" name="pushButtonNextStableManifolds2">
+                    <property name="text">
+                     <string>Next k=2</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="0" column="2">
+                   <widget class="QPushButton" name="pushButtonNextStableManifolds3">
+                    <property name="text">
+                     <string>Next k=3</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="0">
+                   <widget class="QPushButton" name="pushButtonPrevStableManifolds1">
+                    <property name="text">
+                     <string>Prev k=1</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="1">
+                   <widget class="QPushButton" name="pushButtonPrevStableManifolds2">
+                    <property name="text">
+                     <string>Prev k=2</string>
+                    </property>
+                   </widget>
+                  </item>
+                  <item row="1" column="2">
+                   <widget class="QPushButton" name="pushButtonPrevStableManifolds3">
+                    <property name="text">
+                     <string>Prev k=3</string>
+                    </property>
+                   </widget>
+                  </item>
+                 </layout>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+            <item>
+             <widget class="QGroupBox" name="groupBoxOperations">
+              <property name="title">
+               <string>Operations</string>
+              </property>
+              <layout class="QHBoxLayout" name="horizontalLayout_13">
+               <item>
+                <widget class="QCheckBox" name="checkBoxOmegaMinus">
+                 <property name="text">
+                  <string>Omega -</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBoxClickMode">
+                 <property name="text">
+                  <string>Click mode</string>
+                 </property>
+                </widget>
+               </item>
+               <item>
+                <widget class="QCheckBox" name="checkBoxNeighborhood">
+                 <property name="text">
+                  <string>Neighborhood</string>
+                 </property>
+                </widget>
+               </item>
+              </layout>
+             </widget>
+            </item>
+           </layout>
+          </widget>
+         </widget>
+        </item>
+       </layout>
+      </widget>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <widget class="QDockWidget" name="dockWidgetHasseDiagram">
+   <attribute name="dockWidgetArea">
+    <number>4</number>
+   </attribute>
+   <widget class="QWidget" name="dockWidgetContents">
+    <layout class="QHBoxLayout" name="horizontalLayout_5">
+     <item>
+      <widget class="Hasse_diagram_viewer" name="hasse_diagram_viewer"/>
+     </item>
+    </layout>
+   </widget>
+  </widget>
+  <action name="actionShowMonotonicSectionsVertices1">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowMonotonicSectionsVertices1</string>
+   </property>
+  </action>
+  <action name="actionShowMonotonicSectionsVertices2">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowMonotonicSectionsVertices2</string>
+   </property>
+  </action>
+  <action name="actionShowMonotonicSectionsVertices3">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowMonotonicSectionsVertices3</string>
+   </property>
+  </action>
+  <action name="actionShowMonotonicSectionsEdges1">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowMonotonicSectionsEdges1</string>
+   </property>
+  </action>
+  <action name="actionShowMonotonicSectionsEdges2">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowMonotonicSectionsEdges2</string>
+   </property>
+  </action>
+  <action name="actionShowMonotonicSectionsEdges3">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowMonotonicSectionsEdges3</string>
+   </property>
+  </action>
+  <action name="actionShowSamples">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowSamples</string>
+   </property>
+  </action>
+  <action name="actionShowNNGraphEdges">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowNNGraphEdges</string>
+   </property>
+  </action>
+  <action name="actionShowPSGraphEdges">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowPSGraphEdges</string>
+   </property>
+  </action>
+  <action name="actionShowRealMins">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowRealMins</string>
+   </property>
+  </action>
+  <action name="actionShowRealSaddles1">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowRealSaddles1</string>
+   </property>
+  </action>
+  <action name="actionShowRealSaddles2">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowRealSaddles2</string>
+   </property>
+  </action>
+  <action name="actionShowRealMaxs">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowRealMaxs</string>
+   </property>
+  </action>
+  <action name="actionShowComputedMins">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowComputedMins</string>
+   </property>
+  </action>
+  <action name="actionShowComputedSaddles1">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowComputedSaddles1</string>
+   </property>
+  </action>
+  <action name="actionShowComputedSaddles2">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowComputedSaddles2</string>
+   </property>
+  </action>
+  <action name="actionShowComputedMaxs">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowComputedMaxs</string>
+   </property>
+  </action>
+  <action name="actionShowAnchors1">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowAnchors1</string>
+   </property>
+  </action>
+  <action name="actionShowAnchors2">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowAnchors2</string>
+   </property>
+  </action>
+  <action name="actionShowAnchors3">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowAnchors3</string>
+   </property>
+  </action>
+  <action name="actionShowNextMonotonicSection1">
+   <property name="text">
+    <string>ShowNextMonotonicSection1</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowNextMonotonicSection1</string>
+   </property>
+  </action>
+  <action name="actionShowGlobalThickening1">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowGlobalThickening1</string>
+   </property>
+  </action>
+  <action name="actionShowGlobalThickening2">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowGlobalThickening2</string>
+   </property>
+  </action>
+  <action name="actionShowGlobalThickening3">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowGlobalThickening3</string>
+   </property>
+  </action>
+  <action name="actionModeOmegaMinus">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ModeOmegaMinus</string>
+   </property>
+  </action>
+  <action name="actionModeClick">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ModeClick</string>
+   </property>
+  </action>
+  <action name="actionModeNeighborhood">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ModeNeighborhood</string>
+   </property>
+  </action>
+  <action name="actionShowNextMonotonicSection2">
+   <property name="text">
+    <string>ShowNextMonotonicSection2</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowNextMonotonicSection2</string>
+   </property>
+  </action>
+  <action name="actionShowNextMonotonicSection3">
+   <property name="text">
+    <string>ShowNextMonotonicSection3</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowNextMonotonicSection3</string>
+   </property>
+  </action>
+  <action name="actionShowPrevMonotonicSection3">
+   <property name="text">
+    <string>ShowPrevMonotonicSection3</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowPrevMonotonicSection3</string>
+   </property>
+  </action>
+  <action name="actionShowPrevMonotonicSection2">
+   <property name="text">
+    <string>ShowPrevMonotonicSection2</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowPrevMonotonicSection2</string>
+   </property>
+  </action>
+  <action name="actionShowPrevMonotonicSection1">
+   <property name="text">
+    <string>ShowPrevMonotonicSection1</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowPrevMonotonicSection1</string>
+   </property>
+  </action>
+  <action name="actionShowNextStableManifold2">
+   <property name="text">
+    <string>ShowNextStableManifold2</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowNextStableManifold2</string>
+   </property>
+  </action>
+  <action name="actionShowNextStableManifold1">
+   <property name="text">
+    <string>ShowNextStableManifold1</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowNextStableManifold1</string>
+   </property>
+  </action>
+  <action name="actionShowNextStableManifold3">
+   <property name="text">
+    <string>ShowNextStableManifold3</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowNextStableManifold3</string>
+   </property>
+  </action>
+  <action name="actionShowPrevStableManifold1">
+   <property name="text">
+    <string>ShowPrevStableManifold1</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowPrevStableManifold1</string>
+   </property>
+  </action>
+  <action name="actionShowPrevStableManifold2">
+   <property name="text">
+    <string>ShowPrevStableManifold2</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowPrevStableManifold2</string>
+   </property>
+  </action>
+  <action name="actionShowPrevStableManifold3">
+   <property name="text">
+    <string>ShowPrevStableManifold3</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowPrevStableManifold3</string>
+   </property>
+  </action>
+  <action name="actionShowStableManifoldsVertices1">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowStableManifoldsVertices1</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowStableManifoldsVertices1</string>
+   </property>
+  </action>
+  <action name="actionShowStableManifoldsVertices2">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowStableManifoldsVertices2</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowStableManifoldsVertices2</string>
+   </property>
+  </action>
+  <action name="actionShowStableManifoldsVertices3">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowStableManifoldsVertices3</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowStableManifoldsVertices3</string>
+   </property>
+  </action>
+  <action name="actionShowStableManifoldsEdges1">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowStableManifoldsEdges1</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowStableManifoldsEdges1</string>
+   </property>
+  </action>
+  <action name="actionShowStableManifoldsEdges2">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowStableManifoldsEdges2</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowStableManifoldsEdges2</string>
+   </property>
+  </action>
+  <action name="actionShowStableManifoldsEdges3">
+   <property name="checkable">
+    <bool>true</bool>
+   </property>
+   <property name="text">
+    <string>ShowStableManifoldsEdges3</string>
+   </property>
+   <property name="toolTip">
+    <string>ShowStableManifoldsEdges3</string>
+   </property>
+  </action>
+ </widget>
+ <customwidgets>
+  <customwidget>
+   <class>Application_manager_visu</class>
+   <extends>QWidget</extends>
+   <header>Application_manager_visu.hpp</header>
+   <container>1</container>
+   <slots>
+    <signal>sendEnergyLandscapeGraph(Energy_landscape_graph)</signal>
+    <signal>sendIBCDS(IBC_DS)</signal>
+    <signal>sendMDDS(Morse_decomposition_data_structure*)</signal>
+    <signal>sendNumberOfSamples(int)</signal>
+    <signal>sendRealCP(Morse_sample_ptr_vector)</signal>
+    <signal>sendComputedCP(Morse_complex)</signal>
+   </slots>
+  </customwidget>
+  <customwidget>
+   <class>Energy_landscape_viewer</class>
+   <extends>QWidget</extends>
+   <header>Energy_landscape_viewer.hpp</header>
+   <container>1</container>
+   <slots>
+    <slot>receiveEnergyLandscapeGraph(Energy_landscape_graph)</slot>
+    <slot>receiveIBCDS(IBC_DS)</slot>
+    <slot>setVisibleSamples(bool)</slot>
+    <slot>setVisibleNNGEdges(bool)</slot>
+    <slot>setVisibleGlobalThickening1(bool)</slot>
+    <slot>setVisibleGlobalThickening2(bool)</slot>
+    <slot>setVisibleGlobalThickening3(bool)</slot>
+    <slot>setVisibleMonotonicSectionsEdges1(bool)</slot>
+    <slot>setVisibleMonotonicSectionsEdges2(bool)</slot>
+    <slot>setVisibleMonotonicSectionsEdges3(bool)</slot>
+    <slot>setVisibleMonotonicSectionsVertices1(bool)</slot>
+    <slot>setVisibleMonotonicSectionsVertices2(bool)</slot>
+    <slot>setVisibleMonotonicSectionsVertices3(bool)</slot>
+    <slot>setNextMonotonicSection1()</slot>
+    <slot>setNextMonotonicSection2()</slot>
+    <slot>setNextMonotonicSection3()</slot>
+    <slot>setPrevMonotonicSection1()</slot>
+    <slot>setPrevMonotonicSection2()</slot>
+    <slot>setPrevMonotonicSection3()</slot>
+    <slot>receiveMDDS(Morse_decomposition_data_structure*)</slot>
+    <slot>setNextStableManifold1()</slot>
+    <slot>setNextStableManifold2()</slot>
+    <slot>setNextStableManifold3()</slot>
+    <slot>setPrevStableManifold1()</slot>
+    <slot>setPrevStableManifold2()</slot>
+    <slot>setPrevStableManifold3()</slot>
+    <slot>setVisibleStableManifoldsEdges1(bool)</slot>
+    <slot>setVisibleStableManifoldsEdges2(bool)</slot>
+    <slot>setVisibleStableManifoldsEdges3(bool)</slot>
+    <slot>setVisibleStableManifoldsVertices1(bool)</slot>
+    <slot>setVisibleStableManifoldsVertices2(bool)</slot>
+    <slot>setVisibleStableManifoldsVertices3(bool)</slot>
+    <slot>setLevelSet(int)</slot>
+    <slot>receiveRealCP(Morse_sample_ptr_vector)</slot>
+    <slot>receiveComputedCP(Morse_complex)</slot>
+    <slot>setVisibleComputedCriticalPoints0(bool)</slot>
+    <slot>setVisibleComputedCriticalPoints1(bool)</slot>
+    <slot>setVisibleComputedCriticalPoints2(bool)</slot>
+    <slot>setVisibleComputedCriticalPoints3(bool)</slot>
+    <slot>setVisibleRealCriticalPoints0(bool)</slot>
+    <slot>setVisibleRealCriticalPoints1(bool)</slot>
+    <slot>setVisibleRealCriticalPoints2(bool)</slot>
+    <slot>setVisibleRealCriticalPoints3(bool)</slot>
+    <slot>setVisiblePSGEdges(bool)</slot>
+   </slots>
+  </customwidget>
+  <customwidget>
+   <class>MyVerticalScrollBar</class>
+   <extends>QScrollBar</extends>
+   <header>MyVerticalScrollBar.hpp</header>
+   <slots>
+    <slot>setMaximumValue(int)</slot>
+   </slots>
+  </customwidget>
+  <customwidget>
+   <class>Hasse_diagram_viewer</class>
+   <extends>QGraphicsView</extends>
+   <header>Hasse_diagram_viewer.hpp</header>
+   <slots>
+    <slot>receiveHasseDiagram(Morse_complex)</slot>
+   </slots>
+  </customwidget>
+ </customwidgets>
+ <resources/>
+ <connections>
+  <connection>
+   <sender>centralwidget</sender>
+   <signal>sendEnergyLandscapeGraph(Energy_landscape_graph)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>receiveEnergyLandscapeGraph(Energy_landscape_graph)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>940</x>
+     <y>409</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>centralwidget</sender>
+   <signal>sendIBCDS(IBC_DS)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>receiveIBCDS(IBC_DS)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>940</x>
+     <y>409</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxAnchors1</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowAnchors1</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>170</x>
+     <y>378</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxAnchors2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowAnchors2</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>411</x>
+     <y>378</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxAnchors3</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowAnchors3</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>652</x>
+     <y>378</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxClickMode</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionModeClick</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>411</x>
+     <y>723</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxCriticalPointsComputedMax</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowComputedMaxs</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>676</x>
+     <y>299</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxCriticalPointsComputedMin</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowComputedMins</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>153</x>
+     <y>299</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxCriticalPointsComputedSaddle1</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowComputedSaddles1</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>328</x>
+     <y>299</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxCriticalPointsComputedSaddle2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowComputedSaddles2</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>502</x>
+     <y>299</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxCriticalPointsRealMax</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowRealMaxs</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>676</x>
+     <y>231</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxCriticalPointsRealMin</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowRealMins</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>153</x>
+     <y>231</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxCriticalPointsRealSaddle1</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowRealSaddles1</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>328</x>
+     <y>231</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxCriticalPointsRealSaddle2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowRealSaddles2</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>502</x>
+     <y>231</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxGlobalThickening1</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowGlobalThickening1</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>170</x>
+     <y>655</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxGlobalThickening2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowGlobalThickening2</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>411</x>
+     <y>655</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxGlobalThickening3</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowGlobalThickening3</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>652</x>
+     <y>655</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxInitializationNNGraph</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowNNGraphEdges</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>411</x>
+     <y>138</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxInitializationSample</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowSamples</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>170</x>
+     <y>138</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxInitializationPSGraph</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowPSGraphEdges</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>652</x>
+     <y>138</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxMonotonicSectionsEdges1</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowMonotonicSectionsEdges1</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>182</x>
+     <y>539</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxMonotonicSectionsEdges2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowMonotonicSectionsEdges2</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>415</x>
+     <y>539</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxMonotonicSectionsEdges3</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowMonotonicSectionsEdges3</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>647</x>
+     <y>539</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxMonotonicSectionsVertices1</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowMonotonicSectionsVertices1</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>182</x>
+     <y>471</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxMonotonicSectionsVertices2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowMonotonicSectionsVertices2</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>415</x>
+     <y>471</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxMonotonicSectionsVertices3</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowMonotonicSectionsVertices3</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>647</x>
+     <y>471</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxNeighborhood</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionModeNeighborhood</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>652</x>
+     <y>723</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxOmegaMinus</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionModeOmegaMinus</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>170</x>
+     <y>723</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonNextMonotonicSection1</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowNextMonotonicSection1</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>411</x>
+     <y>585</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowNNGraphEdges</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleNNGEdges(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowSamples</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleSamples(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowGlobalThickening1</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleGlobalThickening1(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowGlobalThickening2</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleGlobalThickening2(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowGlobalThickening3</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleGlobalThickening3(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowMonotonicSectionsEdges1</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleMonotonicSectionsEdges1(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowMonotonicSectionsEdges2</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleMonotonicSectionsEdges2(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowMonotonicSectionsEdges3</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleMonotonicSectionsEdges3(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowMonotonicSectionsVertices1</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleMonotonicSectionsVertices1(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowMonotonicSectionsVertices2</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleMonotonicSectionsVertices2(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowMonotonicSectionsVertices3</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleMonotonicSectionsVertices3(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>405</x>
+     <y>278</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowNextMonotonicSection1</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setNextMonotonicSection1()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>195</x>
+     <y>127</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowNextMonotonicSection2</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setNextMonotonicSection2()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>195</x>
+     <y>127</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowNextMonotonicSection3</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setNextMonotonicSection3()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>195</x>
+     <y>127</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonNextMonotonicSection2</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowNextMonotonicSection2</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>213</x>
+     <y>600</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonNextMonotonicSection3</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowNextMonotonicSection3</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>310</x>
+     <y>600</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonPrevMonotonicSection1</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowPrevMonotonicSection1</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>760</x>
+     <y>593</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonPrevMonotonicSection2</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowPrevMonotonicSection2</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>858</x>
+     <y>593</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonPrevMonotonicSection3</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowPrevMonotonicSection3</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>957</x>
+     <y>593</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowPrevMonotonicSection1</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setPrevMonotonicSection1()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>196</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowPrevMonotonicSection2</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setPrevMonotonicSection2()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>196</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowPrevMonotonicSection3</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setPrevMonotonicSection3()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>196</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>centralwidget</sender>
+   <signal>sendMDDS(Morse_decomposition_data_structure*)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>receiveMDDS(Morse_decomposition_data_structure*)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>438</x>
+     <y>409</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxStableManifoldsEdges1</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowStableManifoldsEdges1</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>760</x>
+     <y>553</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxStableManifoldsEdges2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowStableManifoldsEdges2</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>858</x>
+     <y>553</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxStableManifoldsEdges3</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowStableManifoldsEdges3</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>957</x>
+     <y>553</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxStableManifoldsVertices1</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowStableManifoldsVertices1</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>760</x>
+     <y>485</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxStableManifoldsVertices2</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowStableManifoldsVertices2</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>858</x>
+     <y>485</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>checkBoxStableManifoldsVertices3</sender>
+   <signal>clicked(bool)</signal>
+   <receiver>actionShowStableManifoldsVertices3</receiver>
+   <slot>setChecked(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>957</x>
+     <y>485</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonNextStableManifolds1</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowNextStableManifold1</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>760</x>
+     <y>624</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonNextStableManifolds2</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowNextStableManifold2</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>858</x>
+     <y>624</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonNextStableManifolds3</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowNextStableManifold3</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>957</x>
+     <y>624</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonPrevStableManifolds1</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowPrevStableManifold1</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>760</x>
+     <y>661</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonPrevStableManifolds2</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowPrevStableManifold2</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>858</x>
+     <y>661</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>pushButtonPrevStableManifolds3</sender>
+   <signal>clicked()</signal>
+   <receiver>actionShowPrevStableManifold3</receiver>
+   <slot>trigger()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>957</x>
+     <y>661</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowNextStableManifold1</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setNextStableManifold1()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowNextStableManifold2</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setNextStableManifold2()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowNextStableManifold3</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setNextStableManifold3()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowPrevStableManifold1</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setPrevStableManifold1()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowPrevStableManifold2</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setPrevStableManifold2()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowPrevStableManifold3</sender>
+   <signal>triggered()</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setPrevStableManifold3()</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowStableManifoldsEdges1</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleStableManifoldsEdges1(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowStableManifoldsEdges2</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleStableManifoldsEdges2(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowStableManifoldsEdges3</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleStableManifoldsEdges3(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowStableManifoldsVertices1</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleStableManifoldsVertices1(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowStableManifoldsVertices2</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleStableManifoldsVertices2(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowStableManifoldsVertices3</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleStableManifoldsVertices3(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>verticalScrollBarEnergyLandscapeViewer</sender>
+   <signal>valueChanged(int)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setLevelSet(int)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>207</x>
+     <y>429</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>centralwidget</sender>
+   <signal>sendNumberOfSamples(int)</signal>
+   <receiver>verticalScrollBarEnergyLandscapeViewer</receiver>
+   <slot>setMaximumValue(int)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>438</x>
+     <y>409</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>207</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>centralwidget</sender>
+   <signal>sendRealCP(Morse_sample_ptr_vector)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>receiveRealCP(Morse_sample_ptr_vector)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>438</x>
+     <y>409</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>centralwidget</sender>
+   <signal>sendComputedCP(Morse_complex)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>receiveComputedCP(Morse_complex)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>438</x>
+     <y>409</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowComputedMins</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleComputedCriticalPoints0(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowComputedSaddles1</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleComputedCriticalPoints1(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowComputedSaddles2</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleComputedCriticalPoints2(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowComputedMaxs</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleComputedCriticalPoints3(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowRealMins</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleRealCriticalPoints0(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowRealSaddles1</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleRealCriticalPoints1(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowRealSaddles2</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleRealCriticalPoints2(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowRealMaxs</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisibleRealCriticalPoints3(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>109</x>
+     <y>429</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>actionShowPSGraphEdges</sender>
+   <signal>toggled(bool)</signal>
+   <receiver>energyLandscapeViewer</receiver>
+   <slot>setVisiblePSGEdges(bool)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>-1</x>
+     <y>-1</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>107</x>
+     <y>427</y>
+    </hint>
+   </hints>
+  </connection>
+  <connection>
+   <sender>centralwidget</sender>
+   <signal>sendComputedCP(Morse_complex)</signal>
+   <receiver>hasse_diagram_viewer</receiver>
+   <slot>receiveHasseDiagram(Morse_complex)</slot>
+   <hints>
+    <hint type="sourcelabel">
+     <x>389</x>
+     <y>470</y>
+    </hint>
+    <hint type="destinationlabel">
+     <x>477</x>
+     <y>111</y>
+    </hint>
+   </hints>
+  </connection>
+ </connections>
+</ui>

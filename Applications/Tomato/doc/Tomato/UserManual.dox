@@ -1,0 +1,93 @@
+/**
+\newApplicationsPackage{Tomato, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Tomato}
+
+\tableofcontents.
+
+
+NB : goes into Data analysis with Palse
+
+\section sec-goals  Goals: bla
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Analyzing mountains:
+
+-- for any 2 basisn connected, report the TP (tau = infinity)
+
+-- plot the associated pers diagram
+
+
+
+-- redo for a given pers value
+
+-- in any case: DG with the associated iterators
+
+
+tomato-hclust
+
+tomato-el
+
+
+
+
+\section sec-using Using XXX
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-using-prereqs Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-using-input Input: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-using-output Output: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\section sec-algos Algorithms and Methods
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+1.
+the first pass uses tau = inifnity, for  2 reasons:
+
+if merge not done, 2 difficulties: (i) a sample does not flow to the
+correct min -- pb to set the edge in the DB (ii) all samples in the
+stable manifold of the saddle are also transitions
+
+2.
+the second pass edits the tree, so as to keep whatever persists
+
+
+the output : iterator on the 
+
+* leaves of the tree :  correspond to the cc of the UF DS
+
+* internal nodes: passes connecting the meta-basins
+
+
+\section sec-code Programmer's Workflow
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+-- INPUT Morse_function_graph (prev: EL_graph)
+
+* contains a graph on the conformations
+* gives access to the function value
+
+* retrieves information about the gradient
+* provides operations on local induced graphs 
+
+
+-- OUTPUT
+
+* Morse_coalescence_tree  : a tree, whose leaf are the remaining basins
+
+
+
+\section sec-depend  External dependencies
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+\endPackageUserManual{Tomato}
+*/
