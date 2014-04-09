@@ -113,6 +113,14 @@ namespace SBL
 
     public:
 
+      inline unsigned get_number_of_databases(void)const;
+
+      inline const RandomizedANN& get_ith_database(unsigned i)const;
+
+      inline RandomizedANN& get_ith_database(unsigned i);
+
+    public:
+
       //insert a point in the tree (bucket or sons) and split the bucket if necessary.
       inline void insert(const Point& p);
 
@@ -159,6 +167,30 @@ namespace SBL
     T_ANN_meta(Distance& distance, unsigned n)
       : m_anns(n, RandomizedANN(distance))
     {
+    }
+
+    template<class RandomizedANN, class IsLowerPoint>
+    unsigned
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    get_number_of_databases(void)const
+    {
+      return this->m_anns.size();
+    }
+
+    template<class RandomizedANN, class IsLowerPoint>
+    const RandomizedANN& 
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    get_ith_database(unsigned i)const
+    {
+      return this->m_anns[i];
+    }
+
+    template<class RandomizedANN, class IsLowerPoint>
+     RandomizedANN&
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    get_ith_database(unsigned i)
+    {
+      return this->m_anns[i];
     }
 
     template<class RandomizedANN, class IsLowerPoint>

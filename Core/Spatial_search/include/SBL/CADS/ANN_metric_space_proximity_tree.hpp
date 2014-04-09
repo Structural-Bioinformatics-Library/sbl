@@ -263,6 +263,9 @@ namespace SBL
       template <class InputIterator>
       inline void insert(InputIterator begin, InputIterator end);
 
+      //clear only the buckets: usefull when one wants to initialize the tree with a known distribution
+      inline void clear_all_buckets(void);
+
       //totally clear the data structure
       inline void clear(void);
 
@@ -685,6 +688,22 @@ namespace SBL
     //     else if(!this->m_right_son->is_balanced())
     // 	this->m_right_son->reset();      
     // }
+
+    template<class DistanceFunction, class SplitterFunction>
+    void
+    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
+    clear_all_buckets(void)
+    {
+      if(this->m_left_son != NULL)
+	this->m_left_son->clear_all_buckets();
+      if(this->m_right_son != NULL)
+	this->m_right_son->clear_all_buckets();
+
+      if(this->m_left_son == NULL && this->m_right_son == NULL)
+	this->m_bucket.clear();
+
+      assert(this->get_bucket_size() == 0);
+    }
   
     template<class DistanceFunction, class SplitterFunction>
     void
