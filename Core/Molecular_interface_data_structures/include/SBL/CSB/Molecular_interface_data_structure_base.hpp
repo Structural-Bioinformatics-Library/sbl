@@ -314,6 +314,15 @@ namespace SBL
       
     private:
 
+      inline Contact_order_3
+      make_ordered_contact_order_3(Particle_handle p, Particle_handle q, Particle_handle r)const;
+
+      inline Contact_order_3
+      make_contact_order_3_from_contact(const Contact_order_3& contact_order_3, const Contact& contact)const;
+
+      inline Contact_order_3
+      make_contact_order_3_from_contacts(const Contact& contact_1, const Contact& contact_2)const;
+
       template <class InputIterator>
       inline void initialize_particles(InputIterator begin,  InputIterator end);
 
@@ -1069,6 +1078,53 @@ namespace SBL
     // }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
+    typename T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::Contact_order_3
+    T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
+    make_ordered_contact_order_3(Particle_handle p, Particle_handle q, Particle_handle r)const
+    {
+      Contact_order_3 contact_order_3(p, q, r);
+      if(contact_order_3.get<1>() > contact_order_3.get<2>())
+	std::swap(contact_order_3.get<1>(), contact_order_3.get<2>());
+      if(contact_order_3.get<0>() > contact_order_3.get<1>())
+	std::swap(contact_order_3.get<0>(), contact_order_3.get<1>());
+      if(contact_order_3.get<1>() > contact_order_3.get<2>())
+	std::swap(contact_order_3.get<1>(), contact_order_3.get<2>());
+      return contact_order_3;
+    }
+
+    template <class ParticleWithSystemLabelTraits, class MolecularModel>
+    typename T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::Contact_order_3
+    T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
+    make_contact_order_3_from_contact(const Contact_order_3& contact_order_3, const Contact& contact)const
+    {
+      if(!(*contact.get<0>() == *contact_order_3.get<0>() || *contact.get<1>() == *contact_order_3.get<0>()))
+	return Contact_order_3(contact.get<0>(), contact.get<1>(), contact_order_3.get<0>());
+      else if(!(*contact.get<0>() == *contact_order_3.get<1>() || *contact.get<1>() == *contact_order_3.get<1>()))
+	return Contact_order_3(contact.get<0>(), contact.get<1>(), contact_order_3.get<1>());
+      else if(!(*contact.get<0>() == *contact_order_3.get<2>() || *contact.get<1>() == *contact_order_3.get<2>()))
+	return Contact_order_3(contact.get<0>(), contact.get<1>(), contact_order_3.get<2>());
+      else
+	assert(false);
+    }
+
+    template <class ParticleWithSystemLabelTraits, class MolecularModel>
+    typename T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::Contact_order_3
+    T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
+    make_contact_order_3_from_contacts(const Contact& contact_1, const Contact& contact_2)const
+    {
+      if(*contact_1.get<0>() == *contact_2.get<0>())
+	return Contact_order_3(contact_1.get<1>(), contact_1.get<0>(), contact_2.get<1>());
+      else if(*contact_1.get<1>() == *contact_2.get<0>())
+	return Contact_order_3(contact_1.get<0>(), contact_1.get<1>(), contact_2.get<1>());
+      else if(*contact_1.get<0>() == *contact_2.get<1>())
+	return Contact_order_3(contact_1.get<1>(), contact_1.get<0>(), contact_2.get<0>());
+      else if(*contact_1.get<1>() == *contact_2.get<1>())
+	return Contact_order_3(contact_1.get<0>(), contact_1.get<1>(), contact_2.get<0>());
+      else
+	assert(false);
+    }
+
+    template <class ParticleWithSystemLabelTraits, class MolecularModel>
     template <class InputIterator, class MolecularStructureClassifier>
     void
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
@@ -1076,57 +1132,59 @@ namespace SBL
     {
 
       this->initialize_particles(begin, end);
+
       Contact_order_3_map contacts_order_3;
+      //1) We work with the dual for easy explanation (contact=Voronoi
+      //face, contact_order_3=Voronoi edge). For each Voronoi face, take
+      //all the edges bounding the Voronoi face and count them
       for(InputIterator it = begin; it != end; it++)
 	{
 	  Particle_vector particles;
 	  classifier.get_neighborhood(*it, std::back_inserter(particles));
 	  for(unsigned i = 0; i < particles.size(); i++)
-	    {
-	      Contact_order_3 contact_order_3((*it).get<0>(), (*it).get<1>(), particles[i]);
-	      if(contact_order_3.get<1>() > contact_order_3.get<2>())
-		std::swap(contact_order_3.get<1>(), contact_order_3.get<2>());
-	      if(contact_order_3.get<0>() > contact_order_3.get<1>())
-		std::swap(contact_order_3.get<0>(), contact_order_3.get<1>());
-	      if(contact_order_3.get<1>() > contact_order_3.get<2>())
-		std::swap(contact_order_3.get<1>(), contact_order_3.get<2>());
-	      contacts_order_3.insert(std::make_pair(contact_order_3, *it));
-	    }
+	    contacts_order_3.insert(std::make_pair(this->make_ordered_contact_order_3((*it).get<0>(), (*it).get<1>(), particles[i]),
+						   *it));
 	}
+
+      //2) If a Voronoi edge appears only once, the corresponding
+      //Voronoi face is bounding the frontier of the cc..  3) If it
+      //appears twice, the Voronoi edge bounds two Voronoi faces that
+      //we want to link. 4) If it appears more than twice, the Voronoi
+      //edge bounds three Voronoi faces that we want to link
       for(typename Contact_order_3_map::const_iterator it = contacts_order_3.begin(); 
 	  it != contacts_order_3.end(); it = contacts_order_3.upper_bound((*it).first))
-	if(contacts_order_3.count((*it).first) == 1)
-	  {
-	    this->m_frontier.push_back(std::make_pair((*it).first, 1));
-	    this->m_contacts_on_frontier.insert((*it).second);
-	  }
-	else
-	  {
-	    unsigned n = contacts_order_3.count((*it).first);
-	    typename Contact_order_3_map::const_iterator jt = it;
-	    jt++;
-	    if((*it).second.get<0>() == (*jt).second.get<0>())
-	      this->m_frontier.push_back(std::make_pair(boost::make_tuple((*it).second.get<1>(),
-									  (*it).second.get<0>(),
-									  (*jt).second.get<1>()),
-							n));
-	    else if((*it).second.get<0>() == (*jt).second.get<1>())
-	      this->m_frontier.push_back(std::make_pair(boost::make_tuple((*it).second.get<1>(),
-									  (*it).second.get<0>(),
-									  (*jt).second.get<0>()),
-							n));
-	    else if((*it).second.get<1>() == (*jt).second.get<0>())
-	      this->m_frontier.push_back(std::make_pair(boost::make_tuple((*it).second.get<0>(),
-									  (*it).second.get<1>(),
-									  (*jt).second.get<1>()),
-							n));
-	    else if((*it).second.get<1>() == (*jt).second.get<1>())
-	      this->m_frontier.push_back(std::make_pair(boost::make_tuple((*it).second.get<0>(),
-									  (*it).second.get<1>(),
-									  (*jt).second.get<0>()),
-							n));
-	    else
-	      assert(false);
+	{
+	  unsigned n = contacts_order_3.count((*it).first);
+	  if(n == 1)
+	    {
+	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contact((*it).first, (*it).second),
+							1));
+	      this->m_contacts_on_frontier.insert((*it).second);
+	    }
+	  else if(n == 2)
+	    {
+	      typename Contact_order_3_map::const_iterator jt = it;
+	      jt++;
+	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*it).second, (*jt).second),
+							2));
+	    }
+	  else
+	    {
+	      typename Contact_order_3_map::const_iterator jt = it;
+	      while(*(*it).second.get<0>() == *(*jt).second.get<0>() && *(*it).second.get<1>() == *(*jt).second.get<1>())
+		jt++;
+	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*it).second, (*jt).second),
+							3));
+	      typename Contact_order_3_map::const_iterator kt = jt;
+	      while((*(*it).second.get<0>() == *(*kt).second.get<0>() && *(*it).second.get<1>() == *(*kt).second.get<1>()) ||
+		    (*(*jt).second.get<0>() == *(*kt).second.get<0>() && *(*jt).second.get<1>() == *(*kt).second.get<1>()))
+		kt++;
+	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*it).second, (*kt).second),
+							3));
+	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*jt).second, (*kt).second),
+							3));
+	      
+	    }
 	  }
     }
     

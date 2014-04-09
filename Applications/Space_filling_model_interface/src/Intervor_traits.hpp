@@ -216,66 +216,34 @@ public:
     private:
       typename Cell_complex::Not_frontier_iterator m_it;
       typename Cell_complex::Not_frontier_iterator m_end;
-      unsigned                                       m_k;
     public:
       inline Cell_boundaries_iterator(typename Cell_complex::Not_frontier_iterator it,
 				      typename Cell_complex::Not_frontier_iterator end)
 	: m_it(it),
-	  m_end(end),
-	  m_k(1)
+	  m_end(end)
       {
-	if(it != end)
-	  this->m_k = it->second;
-	if(this->m_k == 3)
-	  this->m_k = 1;
       }
       inline Cell_boundaries_iterator(const Cell_boundaries_iterator& other)
 	: m_it(other.m_it),
-	  m_end(other.m_end),
-	  m_k(other.m_k)
+	  m_end(other.m_end)
       {
       }
       
       inline std::pair<Cell, Cell> operator*(void)const
       {
-	//THIS ITERATOR IS NOT VALID
-	//we have to redo it
-	assert(false);
 	assert(this->m_it != this->m_end);
+	assert(this->m_it->second > 1);
 	std::pair<Cell, Cell> p(Cell(boost::make_tuple(this->m_it->first.get<0>(),
 						       this->m_it->first.get<1>())),
 				Cell(boost::make_tuple(this->m_it->first.get<1>(), 
 						       this->m_it->first.get<2>())));
-	if(this->m_it->second == 3 && this->m_k == 2)
-	  p = std::make_pair(Cell(boost::make_tuple(this->m_it->first.get<0>(),
-						    this->m_it->first.get<2>())),
-			     Cell(boost::make_tuple(this->m_it->first.get<2>(),
-						    this->m_it->first.get<1>())));
-	else if(this->m_it->second == 3 && this->m_k == 3)
-	  p = std::make_pair(Cell(boost::make_tuple(this->m_it->first.get<1>(),
-						    this->m_it->first.get<0>())),
-			     Cell(boost::make_tuple(this->m_it->first.get<0>(),
-						    this->m_it->first.get<2>())));
-	
-	if(p.first.contact.get<1>() < p.first.contact.get<0>())
-	  std::swap(p.first.contact.get<0>(), p.first.contact.get<1>());
-	if(p.second.contact.get<1>() < p.second.contact.get<0>())
-	  std::swap(p.second.contact.get<0>(), p.second.contact.get<1>());
 	return p;
       }
 
       inline Cell_boundaries_iterator& operator++(void)
       {
 	assert(this->m_it != this->m_end);
-	if(this->m_k < this->m_it->second)
-	  this->m_k++;
-	else
-	  {
-	    this->m_it++;
-	    this->m_k = 1;
-	    if(this->m_it != this->m_end && this->m_it->second == 2)
-	      this->m_k = 2;	      
-	  }
+	this->m_it++;
 	return *this;
       }
 
@@ -288,12 +256,12 @@ public:
 
       inline bool operator==(const Cell_boundaries_iterator& other)
       {
-	return this->m_it == other.m_it && this->m_end == other.m_end && this->m_k == other.m_k;
+	return this->m_it == other.m_it && this->m_end == other.m_end;
       }
 
       inline bool operator!=(const Cell_boundaries_iterator& other)
       {
-	return this->m_it != other.m_it || this->m_end != other.m_end || this->m_k != other.m_k;
+	return this->m_it != other.m_it || this->m_end != other.m_end;
       }
     };
 

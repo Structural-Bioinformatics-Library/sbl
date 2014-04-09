@@ -23,21 +23,21 @@
    sub-tree rooted at \f$l\f$ is denoted \f$P(l)\f$. Note that if \f$l\f$
    is a primitive label, then \f$P(l)=\{l\}\f$.
 
-   Given the list of molecular primitives of a molecular system \f$ \cal
+   Given the list of particles of a molecular system \f$ \cal
    A \f$, \f$P\f$ induces a unique partition of \f$ \cal A \f$.
 
    The semantics associated with the three aforementioned lists of
    labels is the following:
 
    \li the <b>partners' labels</b>: these labels identify all the
-   molecular primitives involved in molecular interfaces of interest.
+   particles involved in molecular interfaces of interest.
 
    \li the <b>mediators' labels</b>: these labels identify all the
-   molecular primitives sandwiched in-between two molecular primitives
+   particles sandwiched in-between two particles
    whose labels are partners' labels.
 
    \li the <b>extra labels</b>: these labels identify all the
-   remaining molecular primitives (ions, metabolites, etc).
+   remaining particles (ions, metabolites, etc).
 
    Note that abusing terminology, we may use partner and mediator to
    refer either to the labels or the systems associated to these labels.
