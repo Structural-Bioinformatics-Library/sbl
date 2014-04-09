@@ -517,7 +517,7 @@ LAYOUT_FILE            =
 # of the bibliography can be controlled using LATEX_BIB_STYLE. To use this
 # feature you need bibtex and perl available in the search path.
 
-CITE_BIB_FILES         = "src/abs.bib" "src/biogeom.bib" "src/mcs.bib"
+CITE_BIB_FILES         = "src/abs.bib" "src/biogeom.bib" "src/mcs.bib" "src/geom.bib"
 
 #---------------------------------------------------------------------------
 # configuration options related to warning and progress messages
@@ -1864,8 +1864,8 @@ ALIASES                += deffig{2}="\anchor \1 \image html \"\1\" \"\2\""
 # ATT: size only in latex http://www.stack.nl/~dimitri/doxygen/manual/commands.html
 ALIASES                += defFigWithSize{4}="\anchor \4 \image html \"\1\" \"\3\" width=6cm"
 
-ALIASES                += reffig{1}="Fig \ref \1"
-ALIASES                += reffig{2}="Fig \ref \1 \"\2.\""
+ALIASES                += reffig{1}="\ref \1"
+ALIASES                += reffig{2}="\ref \1 \"\2\""
 ALIASES                += refdef{1}="\ref \1"
 ALIASES                += refdef{2}="\ref \1 \"\2\""
 ALIASES                += Definition{1}="<div class=\"definition\">\1</div>"
@@ -1894,13 +1894,25 @@ ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 
 # intervor
 ########################################
-ALIASES                += intervor="\b Intervor"
-ALIASES                += intervorbif="\b Intervor-BIF"
-ALIASES                += vorlume="\b Vorlume"
-ALIASES                += vorpatch="\b Vorpatch"
-ALIASES                += compatch="\b Compatch"
-ALIASES                += ballcovor="\b Ballcovor"
-ALIASES                += palse="\b PALSE"
+ALIASES                += sfminterface="\refPackage{Space_filling_model_interface}"
+ALIASES                += intervorEabwatomic="intervor-ABW-atomic.exe"
+ALIASES                += intervorEigagwatomic="intervor-IGAgW-atomic.exe"
+ALIASES                += intervorEbif="intervor-BIF.exe"
+
+ALIASES                += sfmvolume="\refPackage{Space_filling_model_surface_volume}"
+ALIASES                += vorlumeEP="vorlume-txt-fastest.exe"
+ALIASES                += vorlumeET="vorlume-pdb-fastest.exe"
+
+ALIASES                += sfmsdencoding="\refPackage{Space_filling_model_shelling_diagram_encoding}"
+ALIASES                += vorpatchE="vorpatch.exe"
+
+ALIASES                += sfmsdcomparison="\refPackage{Space_filling_model_shelling_diagram_comparison}"
+
+ALIASES                += confclust="\refPackage{Conformational_clustering}"
+
+
+
+ALIASES                += palseP="\refPackage{PALSE}"
 
 # ballcovor
 ########################################
@@ -1910,8 +1922,9 @@ ALIASES                += palse="\b PALSE"
 # ALIASES                += dtbs="DTB^{*}"
 # ALIASES                += dtv="DTV"
 
-ALIASES                += ballcovor="\b Ballcovor"
-ALIASES                += ballcovorM="\b Ballcovor-M"
-ALIASES                += ballcovorU="\b Ballcovor-U"
-ALIASES                += ballcovorA="\b Ballcovor-A"
-ALIASES                += ballcovorC="\b Ballcovor-C"
+ALIASES                += sfmcoarsegrain="\refPackage{Space_filling_model_coarse_graining}"
+ALIASES                += ballcovorET="ballcovor-txt.exe"
+ALIASES                += ballcovorEM="ballcovor-pdb-M.exe"
+ALIASES                += ballcovorEU="ballcovor-pdb-U.exe"
+ALIASES                += ballcovorEA="ballcovor-pdb-A.exe"
+ALIASES                += ballcovorEC="ballcovor-pdb-C.exe"

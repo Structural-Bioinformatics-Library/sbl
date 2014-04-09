@@ -21,9 +21,12 @@ develop the aforementioned applications.
 \li \ref abs-core This section groups the generic (low-level) packages
 of the library, used in particular by the applications.
 
-In the following, we first provide instructions to install and use the
-ABS software suite, and proceed with the general terminology used in
-the ABS software suite.
+In the following, we provide instructions to install and use the ABS
+software suite.
+
+\toblue{To be familiar with the concepts and the terminology used in
+\ABSS, one can see the \ref abs-terminology "Terminology and Concepts
+page".}
 
 The reader is also invited to visit the \ref abs-design "ABS-design"
 for a precise description of the design of the ABS software suite.
@@ -33,18 +36,18 @@ at the \ref citelist "Bibliography" page.
 
 \section home-getting-started Getting Started
 
-\subsection home-getting-started-third-party Third Party Libraries
+\subsection sec-third-party-libraries Third Party Libraries
 
 A number of libraries are shipped with the ABS software suite.
 
-\subsubsection home-getting-started-prerequisites-ESBTL ESBTL
+\subsubsection sec-prerequisites-ESBTL ESBTL
 
  ESBTL for Easy Structural Biology Template Library is used to
  represent molecular complexes. The reader is referred to the
  <a href="http://esbtl.sourceforge.net">ESBTL home page</a> for more
  details. 
 
-\subsubsection home-getting-started-prerequisites-PALSE PALSE
+\subsubsection sec-prerequisites-PALSE PALSE
 
 Consider a end-user application, typically a command line executable,
 from which one can generate data. Exploiting these results require
@@ -55,7 +58,7 @@ PALSE is a python library providing a solution to these last two
 steps, leveraging the hierarchical structure of XML documents.
 
 
-\subsection home-getting-started-prerequisites Prerequisites
+\subsection sec-general-prerequisites General Prerequisites
 
 A number of generic packages rely on external dependencies, which have
 to be installed to use these packages. For a specific package, the
@@ -63,8 +66,15 @@ dependencies are listed at the end of the implementation section of
 the User Manual. For the sake of a synthetic view, all such
 dependencices are summarized thereafter.
 
-\subsubsection home-getting-started-prerequisites-Boost Boost
+\subsubsection sec-prerequisites-MPFI MPFI
 
+The library
+HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html"> MPFI
+library</a> is a multiple precision interval arithmetic library, used
+in particular to compute certified approximation of cosine functions,
+while computing molecular surface and volumes.
+
+\subsubsection sec-prerequisites-Boost Boost
 
 \tored{boost=cpp only? also: BOOST_ROOT or boost_dir???}
 
@@ -94,7 +104,7 @@ environment variable needs to point to the root directory of Boost.
 \todo add some info on how to link in cmake for the libraries
 
 
-\subsubsection home-getting-started-prerequisites-CGAL CGAL
+\subsubsection sec-prerequisites-CGAL CGAL
 
 The Computational Geometry Algorithms Library (CGAL), see <a
 href="http://www.cgal.org">CGAL home page</a>, provides various
@@ -106,7 +116,7 @@ must point to the root directory of CGAL.
 
 \tored{above: GT, CSB used, but not mentioned before}
 
-\subsection home-getting-started-installation Installation
+\subsection sec-installation Installation
 
 The ABS software suite being a generic library, 
 all its sources files are headers, except the examples, the tests and the
@@ -137,7 +147,7 @@ that all the generic packages execute satisfactorily on one's computer.
 \li applications: contains all the end-user applications of the library.
 
 
-\subsubsection home-getting-started-installation-unix Unix systems
+\subsubsection sec-installation-unix Unix systems
 
 To  install the library on Unix and Windows systems, assume that
 the  working directory is \<distribution_dir\>.
@@ -209,7 +219,7 @@ WITH_STATIC_APPLICATIONS to True:
 \endverbatim
 
 
-\subsubsection home-getting-started-installation-windows Windows systems
+\subsubsection sec-installation-windows Windows systems
 
 For the external dependencies, we refer to their own documentation:
 
@@ -221,7 +231,7 @@ An installer is provided for compiling and installing the ABS Software
 Suite on Windows...
 \todo explain how for Windows
 
-\subsection home-getting-started-how-to-use Using the Library
+\subsection sec-using-the-lib Using the Library
 
 Assuming a complete installation as just explained, we now explain how
 to exploit the three software categories provided within the library.
@@ -263,13 +273,31 @@ models matching a given C++ concept),  or undertaking similar tasks.
 
 \li Reference manual: 
 
-\subsubsection home-getting-started-how-to-use-applications ABS-applications
+\subsubsection sec-using-the-applications ABS-applications
 
-Each application is described in its user manual.  Furthermore, the
-command "--help" will lists the mandatory or optional options of the
-command-line application.
 
-\subsubsection home-getting-started-how-to-use-core ABS-core
+\toblue{Each package of ABS-applications groups a number of
+applications solving the same problem, but with slightly different
+inputs and outputs, or different methods. To illustrate that, two examples: 
+
+\li if one wants to compute the volume of a molecule in the SAS model,
+the package \sfmvolume provides the application \vorlumeEP that
+computes the volume of a molecule from a PDB file. However, \vorlumeEP
+computes exactly the volume of the union of balls defined by the input
+PDB file: if one wants to compute directly the volume of a union of
+balls defined in a plain text file, the application \vorlumeET is
+provided.
+
+\li the package \sfmcoarsegrain computes a coarse grain model from a
+molecule defined in a PDB file. However, there are several ways to
+compute this coarse grain model, and there is one application for each
+provided method.}
+
+Each package of applications is described in its user
+manual. Furthermore, the command "--help" will lists the mandatory or
+optional options of the command-line application.
+
+\subsubsection sec-using-the-core ABS-core
 
 The  ABS-core category being  header-only, the classes provided 
 are accessible upon including the corresponding header files.
@@ -281,7 +309,7 @@ referred to the CMakeLists.txt provided in the example directory of
 the package, as this file illustrates the linking commands used
 (target_link_libraries).
 
-\subsubsection home-getting-started-how-to-use-models ABS-models
+\subsubsection sec-using-the-models ABS-models
 
 As discussed above, ABS-models provides C++ models compliant with C++
 concepts.  These models, which carry some specific biological
@@ -294,207 +322,69 @@ models, matching specific needs --- e.g. a new coarse-grain model.  To
 test such a model, it is sufficient to plug it in a class using
 another model of the same concept.  Such examples are typically found
 in the examples directory.
- 
-\section home-terminology Terminology
 
-We now introduce the general terminology used throughout the library.
-As discussed above, for an overview of the biological concepts for
-which we provide C++ models, the reader is referred to the \ref
-abs-models "main page of ABS-models".
+\section sec-third-party-applications Third Party Applications
 
-\subsection def-molecular-structure Molecular structure
+\subsection sec-VMD Visual Molecular Dynamics (VMD)
 
-\tored{fc: we need to mention vdW models; indeed, we do not have much
-on internal coordinates. where is the topology of a molecule??? we may
-shift the def of the SAS here}
+<b> Visual Molecular Dynamics (VMD)</b> The program <a
+HREF="http://www.ks.uiuc.edu/Research/vmd/"> VMD</a> is used to
+visualize various output results, be they collections of atoms
+extracted from PDB files, or geometric constructions related to the
+particular problem being solved (molecular interfaces, binding
+patches, coarse-grain approximations, etc). The vizualisation state
+format of VMD is used for storing the output. Note that two categories
+of objects are printed in a VMD output file:
 
-A <em> molecular structure </em> is a representation of one or more
-molecules consisting of an ensemble of <em> particles </em>. For
-example, an atomic resolution structure represents one (or more)
-molecule(s) with atoms, while a coarse grain structure represents one
-(or more) molecule(s) with pseudo-atoms. Describing a molecular
-structure has two components: the \refdef{def-molecular-model} and the
-\refdef{def-molecular-system, Molecular Systems}, as described below.
+\li objects containing atoms directly loaded from a PDB file. These objects are amenable
+to the usual coloring and selection mechanisms provided by VMD.
 
-\subsection def-molecular-model Molecular Model
+\li objects containing simple primitives (balls, line segments,
+polygons, etc) provided by VMD.
 
-The <em> molecular model </em> is an embedding of the structure in
-Cartesian 3D space. For example, the atomic structures solved by NMR
-typically have several models. \tored{Prosaically, the molecular model
-refers to the geometric representation.}
+Note that in representing atoms with balls, several sets of radii may
+be used:
 
-\subsection def-molecular-system Molecular System
+\li van der Waals radii provided by VMD (based on the element type);
 
-A <em> molecular system </em> is a grouping of the particles of a
-molecular structure. Given a molecular structure, a set of labels L,
-together with a mapping from each particle to the set L, the molecular
-system associated to a label l is the set of all the particles having
-l as label. 
+\li group radii,   as defined in section  \ref def-atomic-group-radii;
 
-The labels may have a hierarchical structure, in which case they are
-encoded by a forest of trees. The leaves of these trees are called
-<em>primitive labels</em>, and the internal nodes are called
-<em>hierarchical labels</em>. The set of all primitive labels is denoted
-\eql{P}, and given a label \eql{l}, the set of primitive labels in the
-sub-tree rooted at \eql{l} is denoted \eql{P(l)}. Note that if \eql{l}
-is a primitive label, then \eql{P(l)=\{l\}}.
-
-Given a list of atoms \eql{ \cal A }, \eql{L} induces a unique
-partition of \eql{ \cal A }, so that the <em>atom classifier</em>
-associated with \eql{L} is the mapping from \eql{ \cal{A}} to the list
-of all primitive labels \eql{P}: \eql{f_L: {\cal A} \mapsto P}.
-
-In this sense, the molecular system associated with a label \eql{l},
-system(\eql{l}) for short, is the pre-image of \eql{P(l)} under the atom
-classifier \eql{f_L}, i.e \eql{f_L^{(-1)}(P(l)) = \cup_{x\in P(l)}
-f_L^{(-1)}(x)}.
-
-For example, if the set of labels is composed of the names
-of the chains of an input protein, each polypeptide chain defines a
-molecular system.
+\li expanded group radii used to represent solvent accessible models, 
+as defined in section \ref def-SAS-model.
 
 
-\subsection def-atomic-group-radii Atomic Group Radii
+This multiplicity of choices imposes a specific processing to
+visualize an atom in its expanded solvent accessible
+representation. Consider for example \eql{C_{\alpha}} carbons to be
+visualized, upon being viewed identified by an application such as
+\intervorP or \vorpatchP. The visualization instructions dumped by the
+application (\intervorP or \vorpatchP) into the VMD file to be loaded by
+<em> Load state</em>, are as follows:
 
-In general, a crystal structure does not contain all the hydrogen
-atoms of the macro-molecules it contains. In studying packing
-properties and more generally geometric properties of such
-arrangements, the atoms are not represented with the van der Waals
-radii, but instead with their group radii: the group radius of one
-heavy atom accounts for its own size together with that of the H atoms
-it is covalently bonded to, see \cite cj-pppr-75 .
+\verbatim
+set sel [atomselect top "name CA"]
+$sel set radius 3.1
+\endverbatim
 
-
-\subsection def-SAS-model Solvent Accessible Model
-
-The <em> Solvent Accessible Model (SAM) </em> is a model of an atomic
-molecular structure where the atomic radii are expanded by the mean
-radius of a water molecule (circa \eql{1.4\AA}).  Doing so results in
-a <em> space filling diagram</em>, where atoms nearby in 3D space,
-yet, not covalently linked, intersect.
-
-\fc{below: ref the package on the boundary of the union?}
-
-The <em> Solvent Accessible Surface (SAS) </em> of a SAM is the
-boundary of the balls defining the SAM. The SAS consists of spherical
-polygons, circle arcs (found at the intersection of two spheres), and
-vertices (found at the intersection of three spheres). The area of the
-SAS is called the <em> Solvent Accessible Surface Area (SASA) </em>.
-
-\subsection def-bsa-core-rim-models Interfaces, Buried Surface Area,  and Core-rim Models
-  
-Consider two partners \eql{A} and \eql{B} forming a complex
-\eql{C=A\cup B}. One classical way to identify the interface atoms of
-this complex, using the SAM of \eql{C}, is the following:
+The first line creates a selection with the proper atoms. The second
+one sets the proper radius, by adding the radius of a water probe to
+the group radius of a \eql{C_{\alpha}} atom. Note that this latter
+radius comes from the application itself (to be precise, from the PDB
+loader via the ESBTL library), rather than from VMD.
 
 
-an interface atom in the complex any atom contributing to the solvent
-accessible surface of its subunit, part of this exposed surface being
-covered in the complex. Phrased differently, the atom contributes to
-the SAS of its subunit, but part (possibly all) of this surface is
-covered by the partner. The <em> buried surface area (BSA)</em> of the
-complex is defined by:
-
-\eql{BAS(A \cup B) =  SASA(A)+SASA(B) - SASA(A\cup B) }
+\tored{fast load: status?}
 
 
-Using this model, the \em core and the \em rim of an interface are
-easily defined \cite llc-jj-aspprs-99 : the \em rim consists of the
-atoms retaining solvent accessibility in the complex, while the core
-consists of the atoms which are buried in the complex.
 
-This model is related to Voronoi models of interfaces \cite cpj-rdppi-06 ,
-\cite bgnc-svipp-09 , and \cite pp-interf-algos:10 , which may
-be seen as improvements in several respects, in particular:
+\subsection sec-graphviz Graphviz
 
-\li selected atoms which are buried in their own sub-unit can be found
-at the interface.
+\tored{fc: is dot the file format?}
 
-\li the binary partitioning into a core and a rim gets refined by a
-notion of depth (shelling order) which measures the distance to the
-boundary of the interface.
+<a HREF="http://www.graphviz.org/"> Graphviz</a> is a graph
+visualization software especially useful to plot <a
+HREF="http://www.graphviz.org/Gallery.php">various types of diagrams
+</a>. Input files follow the <em>dot</em> file format.
 
-\subsection def-rmsd Least Root Mean Square Deviation
-
-\eql{RMSD_d(V_1, V_2) = \sqrt{\sum_{i<j} (|d_{i.j} -
-d_{k.l}|^2)/\binom{n}{2}}}, where \eql{n = |V_1| = |V_2|}, and where \eql{k\in
-V_2} and \eql{l\in V_2} are the counterparts of \eql{i\in V_1} and \eql{j\in
-V_1}.
-
-
-\todo{fill this paragraph}
-
-\subsection def-robust-geometric-software Robust Geometric Software, Predicates, Constructions
-
-Geometric calculations are based on coordinates, so that numerical
-difficulties may arise.  These two difficulties are in fact inherently
-coupled with the way numerical computations are carried out on a
-computer, in particular regarding fixed precision floating point (FP)
-calculations. (FP numbers are types whose mantissa and exponent have
-fixed size; for example \em float or \em double types in C/C++.)  On
-the one hand, FP calculations have been standardized by the IEEE 754
-norm.  On the other hand, this norm involves rounding operations:
-whenever the result of an operation cannot be represented exactly, a
-rounded version of this result is returned. These rounding steps may
-have dramatic consequences:
-
-\li On the logical side, geometric algorithms involving decisions for
-branching need to resort to certified such decisions. A wrong decision
-may indeed end up with a program crashing, looping, or terminating
-with an erroneous answer, a more pernicious situation. 
-
-\li On the numerical side, whenever a geometric quantity is computed, say
-a surface or volume, its  accuracy must be assessed.
-
-
-Examples in the geometric setting, the reader is referred to
-the classroom examples presented in 
-\cite kettner2008classroom .
-
-These difficulties motivated the development of the Computational
-Geometry Algorithms Library, with in particular the distinction
-between \em predicates and \em constructions.  In a nutshell:
-
-\toblue{ \li A predicate is a function of a set of input objects,
-whose output belongs to a finite set. A typical example is the
-so-called <em>in_circle</em> predicate, which we illustrate in 2D:
-given three points \eql{p_1,p_2,p_3}, locate a fourth point \eql{p}
-with respect to the circle \eql{C} circumscribing the triangle defined
-by \eql{p_1,p_2,p_3}. Here, the output set is the triple \eql{-1, 0,
-+1}, depending on whether point \eql{p} is located inside, outside, or
-on the circle \eql{C}.
-
-\li A \em construction is a function of a set of input objects, such
-that its output is a new geometric object. Reusing the previous
-example, the function returning the center of the circle
-circumscribing the triangle \eql{p_1,p_2,p_3} is a construction.
-
-Our library follows the design rules of CGAL, that is, we use \em
-kernels, namely C++ classes specifying geometric objects together with
-the predicates and constructions which apply to them. For example:
-
-\li A kernel whose name contains EPIC refers to the Exact Predicates Inexact Constructions from CGAL.
-
-\li A kernel whose name contains EPEC refers to the Exact Predicates
-Exact Constructions from CGAL.
-
-The reader is referred to <a HREF="http://www.cgal.org"> CGAL </a> for further details.
-}
-\subsection def-loading-PDB-files Loading PDB Files
-
-\tored{fc: possibly move this into the PDB loader appli??? on the other hand, this is critical
-and also has its place here}
-
-\li The classification of atoms used is such that hydrogen atoms are discarded, see
-\refdef{def-atomic-group-radii, atomic group radii} above.
-
-\li For PDB models, all occupancy factors to be equal to 1. If not and for
-a more ellaborate processing, the user should retrieve the binary
-executable, learn about the strategies offered in case of factors < 1,
-and proceed accordingly.
-
-\li In case of alternates, the first occurrence is the one selected.
-
-\todo  proposition for epick and epeck
 
 */
