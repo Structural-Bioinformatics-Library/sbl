@@ -1,0 +1,197 @@
+/**
+\newSFMPackage{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Space_filling_model_interface_finder}
+
+\addAuthors{F. Cazals and T. Dreyfus}
+
+\addLogoLegend{Space_filling_model_interface_finder}
+
+\tableofcontents
+
+
+
+\section sec-bif-goals  Goals: Finding Interfaces in Macro-Molecular complexes
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Given a structure consisting of several molecules (polypeptide chains,
+nucleic acids, metabolites, etc), an important task consists of
+identifying the contacts between pairs of molecules, or between
+domains of these molecules. Typical examples are:
+
+\li Given the asymmetric unit of a crystal structure, report the
+pairwise interfaces observed.
+
+\li Given a protein complex, be it a homomer or a multimer, report the
+contact between the domains of the proteins involved. 
+
+The application \intervorEbif, for Binary Interfaces Finder, automates
+this task. The information returned is twofold, namely: 
+
+\li The number of atoms involved  at each interface.
+
+\li The number of connected components of each interface.
+
+These pieces of information provide a first indication on the various
+contacts between the molecules in presence, e.g. to selected
+interfaces to further investigate using the applications of
+\sfminterface.
+
+\comment{
+Recall in particular
+that for protein - protein interfaces, the number of interface atoms
+contributed by a sub-unit strongly correlates with the interface area
+(measured by the buried surface area), each atom contributing on
+average 10 squared Angstroms \cite jbc-ppiqs-08.}
+
+
+\section sec-bif-using Using \intervorEbif
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-bif-using-prereqs Pre-requisites
+
+\tored{link with primitive labels? loaded-labels???}
+
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+Consider a model in a PDB file. This model consists of chains, and the
+resids within a chain are unique. We assume (details below), that each
+particle has been assigned a primitive label. 
+
+Consider the \eql{\alpha}-complex of the solvent accessible
+representation of the atoms of the model, and term an edge <em>
+bicolor</em> provided that its endpoints carry two different labels.
+
+\intervorEbif collects all bicolor edges, groups them by pair of
+labels. Such a group defines an interface, for which two parameters
+are reported: first, the number of atoms involved, and second, the
+number of connected components.
+
+Primitive labels can be specified in three ways.
+
+
+<b>Specification by chain</b>. This is the default mode. One label is
+created for each chain, so that \intervorEbif reports all contacts
+observed between any two chains.
+
+<b>Specification by domain</b>. Let a <em>split template</em> of a chain be
+ specification of a partitioning of this chain  into domains. This template
+can be used to split several chains using the same pattern. 
+
+
+
+
+\tored{Example 1: contacts within chains.}
+
+The example 1 GGI used in immuno with Simon.
+
+
+\tored{Example 2: contacts within domains within a homo-trimer.}
+
+The example EFF-1 from Felix Rey
+ 
+We define a template splitting a chain into 5 domains, and apply it to a list of chains:
+
+\verbatim
+# split template specification
+resid-template-begin template-one
+domain1 10-50 70-100
+etc
+end
+
+# splitting a list of chains: yields 10 labels here
+template-one A,C,E
+label-by-chain D,E
+\endverbatim
+
+
+
+The following comments are in order:
+
+\li There are 3 ways to instantiate a split pattern:
+\verbatim
+# splitting every chain in a list possibly reduced to a singleton
+split-template A, D, E
+
+# splitting all chains: yields 5n labels if n chains
+split-template *
+\endverbatim
+
+
+\li  For a chain instantiated using a split template: 
+
+-- a label is created for each domain of that chain.
+
+-- a default label for  residues not covered by the specification (typically: coil loops).
+
+-- NB: if a specified domain is absent from a chain (this happens if
+the crystallographer could not reconstruct that region), the label is
+created. But the absence of particle means that no interface using
+this label will be found.
+
+\li If a model contains a chain for which no split template is provided, 
+a label is created for the whole chain.
+
+
+
+
+<b> Specification by atom serial number</b>. The serial numbers are
+unique within a model.  Thus, one label is created for each list of
+ranges of atoms -- no need to specify the chains.
+
+
+
+\subsection sec-bif-using-input Input: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsection sec-bif-using-output Output: Specifications and File Types
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+
+
+\section sec-bif-algos Algorithms and Methods
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\tored{fc: to make this self-contained, I will explain briefly what a mediated interface is}
+
+To see how \intervorEbif proceeds,  assume that:
+
+\li one molecular system has been created for each label,
+
+\li and that the water molecules sandwiched between any pair of these
+chains have been identified.
+
+The  application \intervorEbif performs two tasks:
+
+\li First, for each primitive and mediated interface (by the water
+molecules), the following pieces of information are reported: the
+number of atoms contributed by each partner, the number of water
+molecules sandwiched, and the number of contacts of the three types.
+
+\li Second, a Union-Find algorithm is run on the mediated interfaces,
+so as to identify the connected components between the previous
+interfaces.
+
+
+
+\section sec-bif-code Programmer's Workflow
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\section sec-bif-depend  External dependencies
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+\section sec-intervor-bif Using intervor-bif.exe to Indentify Binary Interfaces
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+
+
+\endPackageUserManual{Space_filling_model_interface_finder}
+*/

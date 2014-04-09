@@ -1,0 +1,86 @@
+#include "saMSDiag_traits.hpp"
+#include "saMSDiag_manager.hpp"
+#include "ABS-core/CADS/Nearest_neighbour_query_with_LAESA.hpp"
+#include "ABS-models/File_loader_for_points_d_with_energy.hpp"
+#include "lrmsd.h"
+#include "ABS-models/BLN_conformation.hpp"
+#include "Application_options_manager_default.hpp"
+#include "saMSDiag_options_manager_for_files_wales_format.hpp"
+#include "saMSDiag_options_manager_for_nng_query_with_LAESA_by_range.hpp"
+
+#include<CGAL/Cartesian_d.h>
+
+typedef CGAL::Cartesian_d<double>                                             Kernel_d;
+typedef T_BLN_conformation<Kernel_d>                                         BLN_conformation;
+
+
+
+struct Lrmsd_distance{
+public:
+
+  typedef Kernel_d::FT                                             FT;
+  typedef typename CGAL::Cartesian<FT>                             Kernel_3;
+  typedef typename Kernel_3::Point_3                               Point_3;
+  typedef std::list<Point_3>                                       Point_3_list;
+  typedef T_lRMSD<Kernel_d,Point_3_list,Kernel_3>                  L_rmsd;
+  
+  L_rmsd lrmsd;
+
+  FT operator()(const BLN_conformation& p1, const BLN_conformation& p2)const{
+
+    Point_3_list struct_3n1, struct_3n2;
+    
+    for( unsigned int i=0; i < p1.dimension(); i+=3)
+      struct_3n1.push_back(Point_3(p1.cartesian(i),p1.cartesian(i+1),p2.cartesian(i+2)));
+
+    for( unsigned int i=0; i < p2.dimension(); i+=3)
+      struct_3n2.push_back(Point_3(p2.cartesian(i),p2.cartesian(i+1),p2.cartesian(i+2))); 
+
+    return lrmsd(struct_3n1,struct_3n2);
+  }
+};
+
+
+
+
+typedef CADS::T_R_nearest_neighbour_query_with_LAESA
+<BLN_conformation, Lrmsd_distance>                                                     NNG_query;
+typedef T_File_loader_for_points_d_with_energy        
+<BLN_conformation>                                                            File_loader;
+typedef T_saMSDiag_options_manager_for_files_wales_format
+<Application_options_manager_default, File_loader, BLN_conformation>          Options_manager_grid;
+
+typedef T_saMSDiag_options_manager_for_nng_query_with_LAESA_by_range
+<NNG_query, Options_manager_grid>                                             Options_manager;
+typedef T_saMSDiag_traits<BLN_conformation, Lrmsd_distance,
+			  Options_manager>                                    saMSDiag_traits;
+
+typedef T_saMSDiag_manager<saMSDiag_traits>                                   saMSDiag_manager;
+
+int main(int argc, char *argv[])
+{
+
+  saMSDiag_manager app;
+ 
+  app.parse_command_line(argc, argv);
+  app.run_application();
+
+
+  Stats_for_BLN_with_saMSDiag stats;
+
+  stats.compare_bln_with_samsdiag_cpts(app.get_output_dag());
+
+  std::string wales_fn = app.m_options_manager.get_output_prefix()+"_wales.cpts";
+  std::ofstream out_wales(wales_fn.c_str());
+
+  stats.write_to_xml_file_wales_cpts< std::list<saMSDiag_traits::EL_sample> >(app.m_el_graph.get_samples().begin(),
+									      app.m_el_graph.get_samples().end(), out_wales);
+
+  std::string samsdiag_fn = app.m_options_manager.get_output_prefix()+".cpts";
+  std::ofstream out_samsdiag(samsdiag_fn.c_str());
+
+  stats.write_to_xml_file_samsdiag_cpts<std::list<saMSDiag_traits::EL_sample> >(app.get_output_dag(), out_samsdiag);
+
+  
+  return EXIT_SUCCESS;
+}

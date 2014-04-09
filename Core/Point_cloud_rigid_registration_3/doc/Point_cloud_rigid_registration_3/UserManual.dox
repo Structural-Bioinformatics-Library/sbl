@@ -1,0 +1,15 @@
+/**
+\newGTPackage{Point_cloud_rigid_registration_3, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Point_cloud_rigid_registration_3}
+
+\addLogoLegend{Point_cloud_rigid_registration_3}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Point_cloud_rigid_registration_3}
+*/

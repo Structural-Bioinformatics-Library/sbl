@@ -1,0 +1,13 @@
+/**
+\newApplicationsPackage{Landscape_matcher, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Landscape_matcher}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Landscape_matcher}
+*/

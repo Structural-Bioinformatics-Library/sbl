@@ -1,0 +1,54 @@
+/** \newCSBPackage{Alpha_complex_of_molecular_model, Representation
+of a molecular model with a weighted \f$\alpha\f$-complex} */
+
+/**
+\startPackageUserManual{Alpha_complex_of_molecular_model}
+
+\tableofcontents
+
+\section sec-alpha-complex-molecular-model-intro Introduction
+
+  A <b> molecular structure </b> may be seen with two viewpoints:
+
+  \li the <b> molecular systems </b> provide a hierarchy of groups of
+  the particles of the molecular structure, the particles being atoms
+  or pseudo-atoms in coarse-grain models.
+
+  \li the <b> molecular model </b> provides geometric features for
+  each particle of the molecular structure, such as a shape and
+  coordinates.
+
+  This package provides a geometric representation of the model of a
+  molecular structure using the so called weighted
+  \f$\alpha\f$-complex.
+
+\section sec-alpha-complex-molecular-model-implementation Implementation
+
+  The main class is SBL::CSB::T_Alpha_complex_of_molecular_model <
+  \refPackage{ParticleTraits} > that defines the
+  SBL::CSB::T_Alpha_complex_of_molecular_model::Particle class representing
+  a particle in the \f$\alpha\f$-complex, the
+  SBL::CSB::T_Alpha_complex_of_molecular_model::Alpha_complex class
+  associated to a molecular model, and the
+  SBL::CSB::T_Alpha_complex_of_molecular_model::Construct_alpha_complex
+  allowing to construct the \f$\alpha\f$-complex associated to a
+  molecular model.. The template parameter corresponds to the
+  \refPackage{ParticleTraits} concept. An example is provided in the
+  \ref sec-alpha-complex-molecular-model-examples-system section.
+
+  Note that this package requires the CGAL library to be installed.
+
+\section sec-alpha-complex-molecular-model-examples Examples
+
+\subsection sec-alpha-complex-molecular-model-examples-system Alpha_complex_of_molecular_model Example
+
+ This example show how to use the
+ SBL::CSB::T_Alpha_complex_of_molecular_model class. Given a
+ molecular structure, the example computes the \f$\alpha\f$-complex of
+ the corresponding molecular model and shows its number of vertices.
+
+\include "Alpha_complex_of_molecular_model/example_alpha_complex_of_molecular_model.cpp"
+
+
+\endPackageUserManual{Alpha_complex_of_molecular_model}
+*/

@@ -1,0 +1,127 @@
+Todo: 
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- in main.dox, comment on space filling models
+
+Guidelines:
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+-- use singular rather than plural
+-- when possible, use common prefix (like in CGAL)
+
+-- if possible, use nouns as names, rather than actions, e.g.: 
+Shelling_diagram_encoding rather than Shelling_diagram_encoder
+Cost_space_exploration  rather than Cost_space_explorer
+
+-- an application package is a group of executables having similar
+   input and output specs (and possibly some additional little executables)
+
+in ABS-core: nouns form mathematics - algorithms; 
+in ABS-applications: use nouns from applications
+
+ABS-applications
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Space Filling Model
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Intervor -> Space_filling_model_interface (done)
+
+Vorlume -> Space_filling_model_surface_volume (done)
+
+Ballcovor -> Space_filling_model_coarse_graining (done)
+
+Vorpatch -> Space_filling_model_shelling_diagram_encoding (done)
+
+Compatch -> Space_filling_model_shelling_diagram_comparison (done)
+
+
+Conformational Analysis
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+Tomato_app   -> Conformational_clustering (done)
+
+Tomato_app   -> Energy_landscape_topography (to be done)
+
+TRRT_sampler -> Energy_landscape_exploration (to be done)
+
+
+Data Analysis and Statistics
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+PALSE        ->  PALSE
+
+Mass Spectrometry
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+Mass_decomp -> Mass_decomposition
+(todo: Connectivity_inference)
+
+Structural Immunology
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+STRIM -> Structural_immunology
+
+(Reconstruction by Data Integration)
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+Density_map_segmenter
+
+Toleranced_model_design (Toleranced_model_designer)
+
+Toleranced_model_continuum_exploration (protein_contact_history)
+
+Toleranced_model_skeleton_comparison (Graph_matcher)
+
+Toleranced_model_suite (Voratom)
+
+
+
+ABS-core/
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+|-- Alpha_complexes_extensions               
+|-- Alpha_complex_of_molecular_model 
+
+|-- ANN_in_metric_space                       -> Spatial_search (done)
+
+|-- Delaunay_triangulation_spherical_traits_3
+|-- Directed_acyclic_graph
+|-- Elevated_graph_traits
+|-- Greedy_selection
+|-- Hierarchical_serialization ????
+|-- Kernel_for_boundary_points_3
+|-- Linear_diophantine_solver
+|-- Molecular_interface_builder
+|-- Molecular_interface_data_structures 
+|-- Molecular_model_classifier
+|-- Molecular_structure_classifier
+|-- Molecular_structure_traits
+|-- Nearest_neighbors_graph_builder   
+|-- Shelling_order_diagram           -> Cell_complex_shelling_diagram (done)
+|-- Specialized_iterators
+|-- Spherical_kernel_3_extension     -> Spherical_kernel_extension_3 (done)
+|-- Tomato                           -> Morse_theory_based_watershed_transform (done)
+|-- Triangulations_extensions        -> Triangulations_extensions_3 (done)
+|-- Union_find
+|-- Union_of_balls_3_boundary        -> Union_of_balls_boundary_3 (done)
+|-- Union_of_balls_3_medial_axis     -> Union_of_balls_medial_axis_3 (done)
+|-- Union_of_balls_3_mesh             -> Union_of_balls_mesh_3 (done)
+`-- Union_of_balls_3_volume           -> Union_of_balls_volume_surface_3 (done)
+
+|-- TRRT_sampler                      ->  Transition_rapidly_growing_random_tree
+
+|-- Tree_edit_distance
+
+ABS-applications
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+Density_map_segmenter
+
+Toleranced_model_design (Toleranced_model_designer)
+
+Toleranced_model_continuum_exploration (protein_contact_history)
+
+Toleranced_model_skeleton_comparison (Graph_matcher)
+
+Toleranced_model_suite (Voratom)
+
+ABS-core
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+

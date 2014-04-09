@@ -1,0 +1,74 @@
+Running:  ../src/build/ballcovor-txt.exe -f data/spheres.txt -S 0.02 -O 0.5 -d results -o -l
+
+
+Step 1: Loading and parsing the input file...
+Number of loaded objects: 718
+
+
+Step 2: Constructing the geometric models...
+Computing statistics on the alpha-complex...
+Model Spheres
+-- number of finite simplices in the triangulation (from vertices to tetrahedra): 718 5238 8994 4473
+-- number of finite simplices in the alpha-complex (from vertices to tetrahedra): 718 1928 1471 311
+-- Betti numbers (0, 1, 2): 8 58 0
+-- Euler characteristic: -50
+
+Step 3: Constructing the boundary of the union of balls and the Delaunay triangulation...
+Computing statistics on the boundary...
+Model Spheres
+-- number of vertices / edges / faces on boundary: 1698 2639 912
+-- number of finite simplices in the Delaunay triangulation (from vertices to tetrahedra): 1698 14524 25581 12754
+
+Step 4: Constructing the medial axis...
+Computing statistics on the medial-axis...
+-- Model Spheres
+-- number of vertices on medial axis: 
+-- -- Voronoi vertices: 469
+-- -- singular alpha-complex vertices: 2
+-- -- regular alpha-complex vertices: 716
+-- -- Total: 1187
+-- number of edges on medial axis: 
+-- -- singular edges: 92
+-- -- alpha-complex edges: 1817
+-- -- crossing edges: 1168
+-- -- Voronoi edges: 354
+-- -- Total: 3431
+-- number of faces on medial axis: 
+-- -- singular faces: 411
+-- -- full Voronoi facets: 59
+-- -- clipped Voronoi facets: 4313
+-- -- Total: 4783
+
+Step 5: Constructing the inner selection...
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 1/1187, 0.00139276, 0.00319041, 1
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 2/1187, 0.00278552, 0.00638081, 2
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 3/1187, 0.00417827, 0.00957122, 3
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 4/1187, 0.00557103, 0.0127616, 4
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 5/1187, 0.00696379, 0.015952, 5
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 6/1187, 0.00835655, 0.0191424, 6
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 7/1187, 0.0097493, 0.0223328, 7
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 8/1187, 0.0111421, 0.0255233, 8
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 9/1187, 0.0125348, 0.0287137, 9
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 10/1187, 0.0139276, 0.0319041, 10
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 11/1187, 0.0153203, 0.0350945, 11
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 12/1187, 0.0167131, 0.0382849, 12
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 13/1187, 0.0181058, 0.0414753, 13
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 14/1187, 0.0194986, 0.0446657, 14
+-- Model Spheres particles, arrangements, selection ratio, volume ratio, ccs: 718, 15/1187, 0.0208914, 0.0478561, 15
+Computing statistics on the inner selection...
+-- Total size of selection: 15
+
+Step 6: Constructing the outer cover...
+
+Step 7: Constructing the interpolated cover...
+
+Times elapsed for computations (in seconds):
+-- loading the input file: 0.002
+-- constructing the alpha-complexes: 0.046
+-- constructing boundaries: 1.067
+-- constructing medial-axisis: 0.367
+-- constructing inner selections: 1.469
+-- constructing outer covers: 1.192
+-- constructing interpolated covers: 1.237
+Total: 5.38
+Application terminated.

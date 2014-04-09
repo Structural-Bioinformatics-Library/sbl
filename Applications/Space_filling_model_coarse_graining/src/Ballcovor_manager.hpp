@@ -1,0 +1,1124 @@
+#ifndef _BALLCOVOR_MANAGER_HPP_
+#define _BALLCOVOR_MANAGER_HPP_
+
+#define VERSION "0.1047-3.6-Ic-107"
+
+#include <SBL/Models/Default_application.hpp>
+
+#include "Ballcovor_VMD_output.hpp"
+
+//List of classes
+template <class BallcovorTraits> class T_Ballcovor_manager;
+
+  /**
+     \addPackageComponent{Space_filling_model_coarse_graining,
+     
+     \class T_Ballcovor_manager
+     
+     \brief Generic manager for Ballcovor.
+
+     \tparam BallcovorTraits Traits class defining the types used in Ballcovor.
+     }     
+  */
+template <class BallcovorTraits>
+class T_Ballcovor_manager
+{
+
+public:
+
+  typedef T_Ballcovor_manager<BallcovorTraits> Self;
+
+  struct Cover_ball_serialized;
+
+  struct Cover_serialized;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! \brief
+
+  //default options
+
+  SBL::Models::Default_application                      m_dapp;
+
+  //Particles  
+
+  typename BallcovorTraits::File_loader               m_file_loader;
+
+  //Geometric Model
+  
+  double                                                m_alpha;
+
+  std::vector<typename BallcovorTraits::Alpha_complex*> m_alpha_complex;
+
+  //Boundary
+
+  std::vector<typename BallcovorTraits::Boundary*>      m_boundary;
+
+  //Medial axis
+
+  std::vector<typename BallcovorTraits::Medial_axis*>   m_medial_axis;
+
+  //Greedy Selection
+
+  std::vector<typename BallcovorTraits::Greedy_selection*> m_greedy_selection;
+
+  std::vector<std::vector<typename BallcovorTraits::
+			  Medial_axis::Vertex_handle> >    m_selection;
+
+  bool                                                m_cc_enforced;
+
+  int                                                 m_n_selection;
+
+  int                                                 m_constrained_n_selection;
+
+  double                                              m_s_ratio;
+
+  double                                              m_ratio;
+
+  //Outer cover
+
+  double                                              m_epsilon_sampling;
+
+  std::vector<std::vector<typename BallcovorTraits::
+			  Input_kernel::Sphere_3> >   m_outer_cover;
+
+  //Outer cover
+
+  double                                              m_epsilon_interpolated;
+
+  std::vector<std::vector<typename BallcovorTraits::
+			  Input_kernel::Sphere_3> >   m_interpolated_cover;
+
+  //! @}
+  //! \name Constructors
+  //! @{
+    
+public:
+  
+  inline T_Ballcovor_manager(const std::string& application_name = "ballcovor")
+    :m_dapp(application_name),
+     m_alpha_complex(),
+     m_boundary(),
+     m_medial_axis(),
+     m_greedy_selection(),
+     m_n_selection(-1),
+     m_constrained_n_selection(-1),
+     m_ratio(-1),
+     m_s_ratio(-1),
+     m_epsilon_sampling(-1)
+  {
+  }
+
+public:
+
+  inline ~T_Ballcovor_manager(void)
+  {
+    for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+      {
+	delete this->m_alpha_complex[i];
+	delete this->m_boundary[i];
+	delete this->m_medial_axis[i];
+	delete this->m_greedy_selection[i];
+      }
+  }
+
+  //! @}
+  //! \name Input
+  //! @{
+    
+public:
+
+  inline void parse_command_line(int argc, char *argv[]);
+
+  //! @}
+  //! \name Processes
+  //! @{
+    
+public:
+
+  inline void load_data_from_file(void);
+
+  inline void construct_geometric_model(unsigned i);
+
+  inline void construct_geometric_models(void);
+
+  inline void construct_boundary(unsigned i);
+
+  inline void construct_boundaries(void);
+
+  inline void construct_medial_axis(unsigned i);
+
+  inline void construct_medial_axisis(void);
+
+  inline void construct_inner_selection(unsigned i);
+
+  inline void construct_inner_selections(void);
+
+  inline void construct_outer_cover(unsigned i);
+
+  inline void construct_outer_covers(void);
+
+  inline void construct_interpolated_cover(unsigned i);
+
+  inline void construct_interpolated_covers(void);
+    
+  inline void run_application(void); 
+
+  //! @}
+  //! \name Statistics
+  //! @{
+    
+public:
+
+  inline void print_particles_statistics(void);
+
+  inline void print_geometric_model_statistics(unsigned i);
+
+  inline void print_geometric_model_statistics(void);
+
+  inline void print_boundary_statistics(unsigned i);
+
+  inline void print_boundary_statistics(void);
+
+  inline void print_medial_axis_statistics(unsigned i);
+
+  inline void print_medial_axis_statistics(void);
+
+  inline void print_inner_selection_statistics(void);
+
+  inline void print_inner_selection_statistics
+  (const typename BallcovorTraits::Union_of_balls_volume_3::FT_output& total_volume, unsigned i);
+
+  inline void write_VMD_file(unsigned i, std::ostream& out)const;
+
+  inline void write_VMD_file(void)const;
+
+  inline void write_xml_file(void)const;
+
+  //! @}
+
+};
+  
+//Implementation
+template <class BallcovorTraits>
+struct  T_Ballcovor_manager<BallcovorTraits>::Cover_ball_serialized
+{
+
+private:
+
+  double m_x;
+
+  double m_y;
+
+  double m_z;
+
+  double m_inner;
+
+  double m_outer;
+
+  double m_interpolated;
+
+  bool   m_is_simple_ball;
+
+public:
+  
+  Cover_ball_serialized(double x, double y, double z, 
+			double inner, double outer, double interpolated)
+    : m_x(x), m_y(y), m_z(z),
+      m_inner(inner),
+      m_outer(outer),
+      m_interpolated(interpolated),
+      m_is_simple_ball(false)
+  {
+  }
+  
+  Cover_ball_serialized(double x, double y, double z, double inner)
+    : m_x(x), m_y(y), m_z(z),
+      m_inner(inner),
+      m_is_simple_ball(true)
+  {
+  }
+
+  friend class access;
+      
+  template<class Archive> inline void save(Archive& ar, const unsigned version)const
+  {
+    ar << boost::serialization::make_nvp("simple_ball", this->m_is_simple_ball);
+    ar << boost::serialization::make_nvp("x", this->m_x);
+    ar << boost::serialization::make_nvp("y", this->m_y);
+    ar << boost::serialization::make_nvp("z", this->m_z);
+    ar << boost::serialization::make_nvp("inner_radius", this->m_inner);
+    if(!this->m_is_simple_ball)
+      {
+	ar << boost::serialization::make_nvp("outer_radius", this->m_outer);
+	ar << boost::serialization::make_nvp("interpolated_radius", this->m_interpolated);
+      }
+  }
+
+  template<class Archive> inline void load(Archive& ar, const unsigned version)
+  {
+  }
+            
+  BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+};//end struct Cover_ball_serialized
+
+template <class BallcovorTraits>
+struct  T_Ballcovor_manager<BallcovorTraits>::Cover_serialized
+{
+
+private:
+
+  std::list<Cover_ball_serialized> m_balls;
+
+public:
+  
+  template <class SelectionContainer, class OuterContainer, class InterpolatedContainer>
+  Cover_serialized(const SelectionContainer& selection,
+		   const OuterContainer& outer,
+		   const InterpolatedContainer& interpolated)
+  {
+    for(unsigned i = 0; i < selection.size(); i++)
+      this->m_balls.push_back(Cover_ball_serialized
+			      (CGAL::to_double(outer[i].center().x()),
+			       CGAL::to_double(outer[i].center().y()),
+			       CGAL::to_double(outer[i].center().z()),
+			       CGAL::to_double(selection[i]->get_maximal_sphere().squared_radius()),
+			       CGAL::to_double(outer[i].squared_radius()),
+			       CGAL::to_double(interpolated[i].squared_radius())));
+  }
+  
+  template <class SelectionContainer>
+  Cover_serialized(const SelectionContainer& selection)
+  {
+    for(unsigned i = 0; i < selection.size(); i++)
+      this->m_balls.push_back(Cover_ball_serialized
+			      (CGAL::to_double(selection[i]->get_maximal_sphere().center().x()),
+			       CGAL::to_double(selection[i]->get_maximal_sphere().center().y()),
+			       CGAL::to_double(selection[i]->get_maximal_sphere().center().z()),
+			       CGAL::to_double(selection[i]->get_maximal_sphere().squared_radius())));
+  }
+
+  friend class access;
+      
+  template<class Archive> inline void save(Archive& ar, const unsigned version)const
+  {
+    ar << boost::serialization::make_nvp("balls", this->m_balls);
+  }
+
+  template<class Archive> inline void load(Archive& ar, const unsigned version)
+  {
+  }
+            
+  BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+};//end struct Cover_serialized
+
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::parse_command_line(int argc, char *argv[])
+{
+  try{
+    boost::program_options::options_description& description = this->m_dapp.get_options_description();
+
+    boost::program_options::options_description model_desc("Alpha Complex");
+    model_desc.add_options()
+      ("alpha",boost::program_options::value<double>(&this->m_alpha)->default_value(0),"Value of alpha in the alpha-complex");
+
+    boost::program_options::options_description selection_desc("Inner Selection");
+    selection_desc.add_options()
+      ("n-selection,N",boost::program_options::value<int>(&this->m_n_selection),"Select balls for inner selection until the input number of balls are selected")
+      ("selection-ratio,S",boost::program_options::value<double>(&this->m_s_ratio),"Select balls for inner selection until the input ratio of number of balls is reached")
+      ("volume-ratio,V",boost::program_options::value<double>(&this->m_ratio),"Select balls for inner selection until the input ratio of volumes is reached")
+      ("connected-component,c",boost::program_options::value<bool>(&this->m_cc_enforced)->default_value(false)->implicit_value(true),"Enforce the maximal number of connected components of the inner selection to be identical to the input domain")
+      ("constraint-n-selection",boost::program_options::value<int>(&this->m_constrained_n_selection),"Select balls for inner selection until the input number of balls are selected for the constraints");
+
+    boost::program_options::options_description outer_desc("Outer Cover");
+    outer_desc.add_options()
+      ("Outer-cover,O",boost::program_options::value<double>(&this->m_epsilon_sampling)->implicit_value(0.1),"Do the outer cover (implicitely set epsilon value for the sampling)");
+
+    boost::program_options::options_description interpolated_desc("Interpolated Cover");
+    interpolated_desc.add_options()
+      ("epsilon-interpolated",boost::program_options::value<double>(&this->m_epsilon_interpolated)->default_value(0.00001),"Epsilon value for the dichotomic search of the interpolated cover");
+
+    description.
+      add(this->m_file_loader.get_options_description()).
+      add(model_desc).
+      add(selection_desc).
+      add(outer_desc).
+      add(interpolated_desc);
+
+    boost::program_options::variables_map vm;        
+        
+    boost::program_options::command_line_parser parser(argc,argv);
+    parser.allow_unregistered().options(description);
+    boost::program_options::parsed_options parsed=parser.run();
+    boost::program_options::store(parsed, vm);
+    boost::program_options::notify(vm); // recognized options
+    std::vector<std::string> unknown_options=boost::program_options::collect_unrecognized(parsed.options, boost::program_options::include_positional);
+    if (! unknown_options.empty() ){
+      std::cerr << "Fatal error: unrecognized option(s): ";
+      std::copy(unknown_options.begin(),unknown_options.end(),std::ostream_iterator<std::string>(std::cerr," "));
+      std::cerr << "\n";
+      exit(EXIT_FAILURE);
+    }
+    
+    
+    if (this->m_dapp.is_help())
+      {
+	std::cout << "Ballcovor is an application proposing various volume based geometric approximation" << std::endl
+		  << "schemes to coarse grain molecular models defined by unions of balls." << std::endl << std::endl;
+	std::cout << "Copyright INRIA / Algorithms - Biology - Structure, 2009." << std::endl;
+	// std::cout << "Version "<< VERSION << std::end << std::end <<;
+	std::cout << description << std::endl;
+	exit(EXIT_SUCCESS);
+      }
+    std::string message;
+    if(!this->m_dapp.is_valid_options(message)) 
+      {
+	std::cerr << message << std::endl;
+	exit(EXIT_FAILURE);
+      }
+    if(!this->m_file_loader.is_valid_options(message)) 
+      {
+	std::cerr << message << std::endl;
+	exit(EXIT_FAILURE);
+      }
+
+    if(vm.count("n-selection") && this->m_n_selection == 0)
+      {
+	std::cerr << "You have to provide a strictly positive number of selected balls" << std::endl;
+	exit(EXIT_FAILURE);
+      }
+
+    if(vm.count("constraint-n-selection") && this->m_constrained_n_selection == 0)
+      {
+	std::cerr << "You have to provide a strictly positive number of selected balls" << std::endl;
+	exit(EXIT_FAILURE);
+      }
+
+    if(vm.count("volume-ratio") && (this->m_ratio <= 0 or this->m_ratio >= 1))
+      {
+	std::cerr << "You have to provide a ratio strictly in between 0 and 1" << std::endl;
+	exit(EXIT_FAILURE);
+      }
+
+    if(vm.count("selection-ratio") && (this->m_s_ratio <= 0 or this->m_s_ratio >= 1))
+      {
+	std::cerr << "You have to provide a ratio strictly in between 0 and 1" << std::endl;
+	exit(EXIT_FAILURE);
+      }
+
+    if(vm.count("n-selection") + vm.count("selection-ratio") + vm.count("volume-ratio") > 1)
+      {
+	std::cerr << "You have to choose only one strategy of selection (volume ratio, selection ratio, or number of balls)" << std::endl;
+	exit(EXIT_FAILURE);
+      }
+
+    std::string prefix;
+    if(this->m_alpha != 0)
+      {
+	std::ostringstream alpha_oss;
+	alpha_oss << this->m_alpha;
+	std::string alpha = alpha_oss.str();
+	int i = alpha.find_first_of('.');
+	if(i != std::string::npos)
+	  alpha = alpha.replace(i, 1, "_dot_");
+	prefix += "_alpha_" + alpha + "_";
+      }
+    if(this->m_n_selection > 0)
+      {
+	std::ostringstream n_oss;
+	n_oss << this->m_n_selection;
+	prefix += "_n-selection_" + n_oss.str() + "_";
+      }
+    if(this->m_constrained_n_selection > 0)
+      {
+	std::ostringstream n_oss;
+	n_oss << this->m_constrained_n_selection;
+	prefix += "_constrained-n-selection_" + n_oss.str() + "_";
+      }
+    if(this->m_ratio > 0)
+      {
+	std::ostringstream ratio_oss;
+	ratio_oss << this->m_ratio;
+	std::string ratio = ratio_oss.str();
+	int i = ratio.find_first_of('.');
+	if(i != std::string::npos)
+	  ratio = ratio.replace(i, 1, "_dot_");
+	prefix += "_volume-ratio_" + ratio + "_";
+      }
+    if(this->m_s_ratio > 0)
+      {
+	std::ostringstream ratio_oss;
+	ratio_oss << this->m_s_ratio;
+	std::string ratio = ratio_oss.str();
+	int i = ratio.find_first_of('.');
+	if(i != std::string::npos)
+	  ratio = ratio.replace(i, 1, "_dot_");
+	prefix += "_selection-ratio_" + ratio + "_";
+      }
+    if(this->m_cc_enforced)
+      prefix += "_c_";
+    if(this->m_epsilon_sampling > 0)
+      {
+	std::ostringstream eps_oss;
+	eps_oss << this->m_epsilon_sampling;
+	std::string eps = eps_oss.str();
+	int i = eps.find_first_of('.');
+	if(i != std::string::npos)
+	  eps = eps.replace(i, 1, "_dot_");
+	prefix += "_O_" + eps + "_";
+      }
+    if(this->m_epsilon_interpolated != 0.00001)
+      {
+	std::ostringstream eps_oss;
+	eps_oss << this->m_epsilon_interpolated;
+	std::string eps = eps_oss.str();
+	int i = eps.find_first_of('.');
+	if(i != std::string::npos)
+	  eps = eps.replace(i, 1, "_dot_");
+	prefix += "_epsilon-interpolated_" + eps + "_";
+      }
+      
+    this->m_dapp.add_output_prefix(this->m_file_loader.get_output_prefix());
+    this->m_dapp.add_output_prefix(prefix);
+
+    //Open log files here!
+    this->m_dapp.open_log();
+
+
+    // this->m_dapp.log() << "Version "<< VERSION << std::endl;
+    
+    this->m_dapp.log() << "Running: ";
+    for(unsigned i = 0; i < argc; i++)
+      this->m_dapp.log() << " " << argv[i];
+    this->m_dapp.log() << std::endl << std::endl;    
+
+  }
+  catch(std::exception& e) 
+    {
+      std::cerr << "Program options error: " << e.what() << std::endl;
+      std::exit(1);
+    }
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::load_data_from_file(void)
+{
+  this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the input file..."<< std::endl;
+  this->m_dapp.start_timer();
+
+  bool ok = this->m_file_loader.build();
+  if(!ok)
+    {
+      std::cerr << "Error: Problem while parsing the input file." <<std::endl;
+      exit (EXIT_FAILURE);
+    }
+
+  this->print_particles_statistics();
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_geometric_model(unsigned i)
+{
+  typename BallcovorTraits::Triangulation T;
+  typename BallcovorTraits::Construct_triangulation()(this->m_file_loader, i, T);
+  this->m_alpha_complex.push_back(new typename BallcovorTraits::Alpha_complex(T, this->m_alpha));
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_geometric_models(void)
+{
+  this->m_dapp.log() << std::endl << "Step 2: Constructing the geometric models..."<< std::endl;
+
+  this->m_dapp.start_timer();
+
+  if(this->m_file_loader.get_data().empty())
+    this->load_data_from_file();
+
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    this->construct_geometric_model(i);
+
+  this->print_geometric_model_statistics();
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_boundary(unsigned i)
+{
+  this->m_boundary.push_back(new typename BallcovorTraits::Boundary(*this->m_alpha_complex[i]));
+  typename BallcovorTraits::Boundary_builder builder;
+  builder(*this->m_boundary[i]);
+
+  this->m_medial_axis.push_back(new typename BallcovorTraits::Medial_axis(*this->m_boundary[i]));
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_boundaries(void)
+{
+  this->m_dapp.log() << std::endl << "Step 3: Constructing the boundary of the union of balls and the Delaunay triangulation..."<< std::endl;
+
+  this->m_dapp.start_timer();
+
+  if(this->m_alpha_complex.empty())
+    this->construct_geometric_models();
+
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    this->construct_boundary(i);
+
+  this->print_boundary_statistics();
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_medial_axis(unsigned i)
+{
+  typename BallcovorTraits::Medial_axis_builder builder;
+  builder(*this->m_medial_axis[i]);
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_medial_axisis(void)
+{
+  this->m_dapp.log() << std::endl << "Step 4: Constructing the medial axis..."<< std::endl;
+
+  this->m_dapp.start_timer();
+
+  if(this->m_medial_axis.empty())
+    this->construct_boundaries();
+
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    this->construct_medial_axis(i);
+
+  this->print_medial_axis_statistics();
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_inner_selection(unsigned i)
+{
+  // std::list<typename BallcovorTraits::Medial_axis::Vertex_handle> vertices;
+  // std::list<std::pair<typename BallcovorTraits::Medial_axis::Vertex_handle,
+  // 		      typename BallcovorTraits::Medial_axis::Vertex_handle> > edges;
+  
+  // typename BallcovorTraits::Collect_edges_of_intersection_graph collect;
+  // collect(this->m_medial_axis[i]->vertices_begin(),
+  // 	  this->m_medial_axis[i]->vertices_end(),
+  // 	  std::back_inserter(vertices), std::back_inserter(edges));
+  
+  // this->m_greedy_selection.push_back
+  //   (new typename BallcovorTraits::Greedy_selection(vertices.begin(), vertices.end(),
+  // 						    edges.begin(), edges.end()));
+
+  this->m_greedy_selection.push_back
+    (new typename BallcovorTraits::Greedy_selection(this->m_medial_axis[i]->vertices_begin(),
+    						    this->m_medial_axis[i]->vertices_end()));
+     
+  typename BallcovorTraits::Union_of_balls_volume_3 get_volume(*this->m_boundary[i]);
+
+  this->m_selection.push_back(std::vector<typename BallcovorTraits::Medial_axis::Vertex_handle>());
+
+  if(i > 0 && this->m_constrained_n_selection > 0)
+    for(unsigned j = 0; j < this->m_constrained_n_selection &&
+	  (*this->m_greedy_selection[i]).number_of_remaining_arrangements() > 0; j++)
+      {
+	this->m_selection[i].push_back((*this->m_greedy_selection[i])());
+	this->print_inner_selection_statistics(get_volume.volume(), i);
+      }
+  else if(this->m_n_selection > 0)
+    for(unsigned j = 0; j < this->m_n_selection &&
+	  (*this->m_greedy_selection[i]).number_of_remaining_arrangements() > 0; j++)
+      {
+	this->m_selection[i].push_back((*this->m_greedy_selection[i])());
+	this->print_inner_selection_statistics(get_volume.volume(), i);
+      }
+
+  else if(this->m_ratio > 0)
+    while(this->m_greedy_selection[i]->weight_of_selection() / get_volume.volume() < this->m_ratio)
+	{
+	  this->m_selection[i].push_back((*this->m_greedy_selection[i])());
+	  this->print_inner_selection_statistics(get_volume.volume(), i);
+	}
+
+  else if(this->m_s_ratio > 0)
+    while((double)this->m_greedy_selection[i]->size_of_selection() / 
+	  (double)(this->m_file_loader.get_ith_data(i).size()) < this->m_s_ratio)
+	{
+	  this->m_selection[i].push_back((*this->m_greedy_selection[i])());
+	  this->print_inner_selection_statistics(get_volume.volume(), i);
+	}
+
+  else 
+    while((*this->m_greedy_selection[i]).number_of_remaining_arrangements() > 0)
+      {
+	this->m_selection[i].push_back((*this->m_greedy_selection[i])());
+	this->print_inner_selection_statistics(get_volume.volume(), i);
+      }
+
+  if(this->m_cc_enforced)
+    {
+      boost::tuple<unsigned, unsigned, unsigned> 
+	Betti = typename BallcovorTraits::Get_Betti_numbers()(*this->m_alpha_complex[i]);	
+      while((*this->m_greedy_selection[i]).
+	    number_of_connected_components_in_selection() > Betti.get<0>())
+	{
+	  (*this->m_greedy_selection[i]).decrease_number_of_connected_components
+	    (std::back_inserter(this->m_selection[i]));
+	  this->print_inner_selection_statistics(get_volume.volume(), i);
+	}
+    }
+
+}
+
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_inner_selections(void)
+{
+  this->m_dapp.log() << std::endl << "Step 5: Constructing the inner selection..."<< std::endl;
+
+  this->m_dapp.start_timer();
+
+  if(this->m_medial_axis.empty())
+    this->construct_medial_axisis();
+
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    this->construct_inner_selection(i);
+
+  this->print_inner_selection_statistics();
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_outer_cover(unsigned i)
+{
+
+  this->m_outer_cover.push_back(std::vector<typename BallcovorTraits::
+				Input_kernel::Sphere_3>());
+
+  typename BallcovorTraits::Sampler sampler;
+  std::vector<typename BallcovorTraits::Input_kernel::Sphere_3> input_spheres;
+  for(typename BallcovorTraits::Alpha_complex::Finite_vertices_iterator
+	it = this->m_alpha_complex[i]->finite_vertices_begin();
+      it != this->m_alpha_complex[i]->finite_vertices_end(); it++)
+    input_spheres.push_back(typename BallcovorTraits::Alpha_complex::Geom_traits::Sphere_3
+			    (it->point().point(),
+			     it->point().weight()));
+  std::vector<typename BallcovorTraits::Input_kernel::Point_3> sampling;
+  sampler(*this->m_boundary[i], this->m_epsilon_sampling, std::back_inserter(sampling));
+
+  std::vector<typename BallcovorTraits::Input_kernel::Sphere_3> inner_cover;
+  for(unsigned j = 0; j < this->m_selection[i].size(); j++)
+    inner_cover.push_back
+      (typename BallcovorTraits::Input_kernel::Sphere_3
+       (typename BallcovorTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
+							this->m_selection[i][j]->get_maximal_sphere().center().y(),
+							this->m_selection[i][j]->get_maximal_sphere().center().z()),
+	this->m_selection[i][j]->get_maximal_sphere().squared_radius()));
+  
+  typename BallcovorTraits::Outer_cover builder;
+  builder(inner_cover.begin(), inner_cover.end(), 
+	  sampling.begin(), sampling.end(), 
+	  std::back_inserter(this->m_outer_cover[i]));
+
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_outer_covers(void)
+{
+  this->m_dapp.log() << std::endl << "Step 6: Constructing the outer cover..."<< std::endl;
+
+  this->m_dapp.start_timer();
+
+  if(this->m_selection.empty())
+    this->construct_inner_selections();
+
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    this->construct_outer_cover(i);
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_interpolated_cover(unsigned i)
+{
+  this->m_interpolated_cover.push_back(std::vector<typename BallcovorTraits::
+				       Input_kernel::Sphere_3>());
+
+  std::vector<typename BallcovorTraits::Input_kernel::Sphere_3> inner_cover;
+  for(unsigned j = 0; j < this->m_selection[i].size(); j++)
+    inner_cover.push_back
+      (typename BallcovorTraits::Input_kernel::Sphere_3
+       (typename BallcovorTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
+							this->m_selection[i][j]->get_maximal_sphere().center().y(),
+							this->m_selection[i][j]->get_maximal_sphere().center().z()),
+	this->m_selection[i][j]->get_maximal_sphere().squared_radius()));
+  typename BallcovorTraits::Union_of_balls_volume_3 get_volume(*this->m_boundary[i]);
+  typename BallcovorTraits::Interpolated_cover builder;
+  builder(inner_cover.begin(), inner_cover.end(), 
+	  this->m_outer_cover[i].begin(), this->m_outer_cover[i].end(),
+	  CGAL::to_double(get_volume.volume()),
+	  this->m_epsilon_interpolated,
+	  std::back_inserter(this->m_interpolated_cover[i]));
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::construct_interpolated_covers(void)
+{
+  this->m_dapp.log() << std::endl << "Step 7: Constructing the interpolated cover..."<< std::endl;
+
+  this->m_dapp.start_timer();
+
+  if(this->m_outer_cover.empty())
+    this->construct_outer_covers();
+
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    this->construct_interpolated_cover(i);
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::print_particles_statistics(void)
+{
+  this->m_file_loader.statistics(this->m_dapp.log());
+  this->m_dapp.log() << std::endl;  
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::print_geometric_model_statistics(unsigned i)
+{
+  this->m_dapp.log() << "Model " << this->m_file_loader.get_ith_name(i) << std::endl;
+
+  std::vector<typename BallcovorTraits::Alpha_complex::Vertex_handle> vertices;
+  this->m_alpha_complex[i]->get_alpha_shape_vertices(std::back_inserter(vertices), BallcovorTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_vertices(std::back_inserter(vertices), BallcovorTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_vertices(std::back_inserter(vertices), BallcovorTraits::Alpha_complex::INTERIOR);
+  std::vector<typename BallcovorTraits::Alpha_complex::Edge> edges;
+  this->m_alpha_complex[i]->get_alpha_shape_edges(std::back_inserter(edges), BallcovorTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_edges(std::back_inserter(edges), BallcovorTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_edges(std::back_inserter(edges), BallcovorTraits::Alpha_complex::INTERIOR);
+  std::vector<typename BallcovorTraits::Alpha_complex::Facet> facets;
+  this->m_alpha_complex[i]->get_alpha_shape_facets(std::back_inserter(facets), BallcovorTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_facets(std::back_inserter(facets), BallcovorTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_facets(std::back_inserter(facets), BallcovorTraits::Alpha_complex::INTERIOR);
+  std::vector<typename BallcovorTraits::Alpha_complex::Cell_handle> cells;
+  this->m_alpha_complex[i]->get_alpha_shape_cells(std::back_inserter(cells), BallcovorTraits::Alpha_complex::INTERIOR);
+  boost::tuple<unsigned, unsigned, unsigned> 
+    Betti = typename BallcovorTraits::Get_Betti_numbers()(*this->m_alpha_complex[i]);
+
+  this->m_dapp.log() << "-- number of finite simplices in the triangulation (from vertices to tetrahedra): "
+  		    << this->m_alpha_complex[i]->number_of_vertices() << " "
+  		    << this->m_alpha_complex[i]->number_of_finite_edges() << " "
+  		    << this->m_alpha_complex[i]->number_of_finite_facets() << " "
+  		    << this->m_alpha_complex[i]->number_of_finite_cells() << std::endl;
+  this->m_dapp.log() << "-- number of finite simplices in the alpha-complex (from vertices to tetrahedra): "
+  		    << vertices.size() << " "
+  		    << edges.size() << " "
+  		    << facets.size() << " "
+  		    << cells.size() << std::endl;
+  this->m_dapp.log() << "-- Betti numbers (0, 1, 2): "
+  		    << Betti.get<0>() << " "
+  		    << Betti.get<1>() << " "
+  		    << Betti.get<2>() << std::endl;
+  this->m_dapp.log() << "-- Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
+
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::print_geometric_model_statistics(void)
+{
+  this->m_dapp.log() << "Computing statistics on the alpha-complex..."<< std::endl;
+
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    this->print_geometric_model_statistics(i);
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::
+print_boundary_statistics(unsigned i)
+{
+  this->m_dapp.log() << "Model " << this->m_file_loader.get_ith_name(i) << std::endl;
+
+  this->m_dapp.log() << "-- number of vertices / edges / faces on boundary: "
+  		     << this->m_boundary[i]->size_of_vertices() << " "
+  		     << this->m_boundary[i]->size_of_halfedges()/2 << " "
+  		     << this->m_boundary[i]->size_of_faces() << std::endl;
+  this->m_dapp.log() << "-- number of finite simplices in the Delaunay triangulation (from vertices to tetrahedra): "
+  		     << this->m_medial_axis[i]->get_Delaunay_triangulation().number_of_vertices() << " "
+  		     << this->m_medial_axis[i]->get_Delaunay_triangulation().number_of_finite_edges() << " "
+  		     << this->m_medial_axis[i]->get_Delaunay_triangulation().number_of_finite_facets() << " "
+  		     << this->m_medial_axis[i]->get_Delaunay_triangulation().number_of_finite_cells() << std::endl;
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::
+print_boundary_statistics(void)
+{
+  this->m_dapp.log() << "Computing statistics on the boundary..."<< std::endl;
+
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    this->print_boundary_statistics(i);
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::
+print_medial_axis_statistics(unsigned i)
+{
+  this->m_dapp.log() << "-- Model " << this->m_file_loader.get_ith_name(i) << std::endl;
+  unsigned nb_Voronoi_vertices = 0;
+  unsigned nb_singular_alpha_vertices = 0;
+  unsigned nb_regular_alpha_vertices = 0;
+  for(typename BallcovorTraits::Medial_axis::Vertex_iterator
+  	it = this->m_medial_axis[i]->vertices_begin(); it != this->m_medial_axis[i]->vertices_end(); it++)
+    if(it->is_Voronoi_center())
+      nb_Voronoi_vertices++;
+    else if(it->is_singular())
+      nb_singular_alpha_vertices++;
+    else 
+      nb_regular_alpha_vertices++;
+
+  this->m_dapp.log() << "-- number of vertices on medial axis: " << std::endl;
+  this->m_dapp.log() << "-- -- Voronoi vertices: " << nb_Voronoi_vertices << std::endl;
+  this->m_dapp.log() << "-- -- singular alpha-complex vertices: " << nb_singular_alpha_vertices << std::endl;
+  this->m_dapp.log() << "-- -- regular alpha-complex vertices: " << nb_regular_alpha_vertices << std::endl;
+  this->m_dapp.log() << "-- -- Total: " << this->m_medial_axis[i]->size_of_vertices() << std::endl;
+
+  unsigned nb_singular_edges = 0;
+  unsigned nb_regular_edges = 0;
+  unsigned nb_alpha_complex_edges = 0;
+  unsigned nb_crossing_edges = 0;
+  for(typename BallcovorTraits::Medial_axis::Halfedge_iterator
+  	it = this->m_medial_axis[i]->halfedges_begin(); it != this->m_medial_axis[i]->halfedges_end(); it++)
+    if(it->is_singular())
+      nb_singular_edges++;
+    else if(it->is_crossing_edge())
+      nb_crossing_edges++;
+    else  if(it->is_alpha_complex_edge())
+      nb_alpha_complex_edges++;
+    else
+      nb_regular_edges++;
+
+  this->m_dapp.log() << "-- number of edges on medial axis: " << std::endl;
+  this->m_dapp.log() << "-- -- singular edges: " << nb_singular_edges/2 << std::endl;
+  this->m_dapp.log() << "-- -- alpha-complex edges: " << nb_alpha_complex_edges/2 << std::endl;
+  this->m_dapp.log() << "-- -- crossing edges: " << nb_crossing_edges/2 << std::endl;
+  this->m_dapp.log() << "-- -- Voronoi edges: " << nb_regular_edges/2 << std::endl;
+  this->m_dapp.log() << "-- -- Total: " << this->m_medial_axis[i]->size_of_halfedges()/2 << std::endl;
+
+  unsigned nb_singular_faces = 0;
+  unsigned nb_full_faces = 0;
+  unsigned nb_clipped_faces = 0;
+  unsigned nb_other_faces = 0;
+  for(typename BallcovorTraits::Medial_axis::Face_iterator
+  	it = this->m_medial_axis[i]->faces_begin(); it != this->m_medial_axis[i]->faces_end(); it++)
+    if(it->is_singular())
+      nb_singular_faces++;
+    else if(it->is_full_Voronoi_facet())
+      nb_full_faces++;
+    else  if(it->is_clipped_Voronoi_facet())
+      nb_clipped_faces++;
+    else
+      nb_other_faces++;
+
+  this->m_dapp.log() << "-- number of faces on medial axis: " << std::endl;
+  this->m_dapp.log() << "-- -- singular faces: " << nb_singular_faces << std::endl;
+  this->m_dapp.log() << "-- -- full Voronoi facets: " << nb_full_faces << std::endl;
+  this->m_dapp.log() << "-- -- clipped Voronoi facets: " << nb_clipped_faces << std::endl;
+  this->m_dapp.log() << "-- -- Total: " << this->m_medial_axis[i]->size_of_faces() << std::endl;
+
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::
+print_medial_axis_statistics(void)
+{
+  this->m_dapp.log() << "Computing statistics on the medial-axis..."<< std::endl;
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    this->print_medial_axis_statistics(i);
+
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::
+print_inner_selection_statistics
+(const typename BallcovorTraits::Union_of_balls_volume_3::FT_output& total_volume, unsigned i)
+{
+  this->m_dapp.log() << "-- Model " << this->m_file_loader.get_ith_name(i) 
+		     << " particles, arrangements, selection ratio, volume ratio, ccs: " 
+		     << this->m_file_loader.get_ith_data(i).size()
+		     << ", " << this->m_greedy_selection[i]->size_of_selection()
+		     << "/" << (this->m_greedy_selection[i]->size_of_selection() +
+				  this->m_greedy_selection[i]->number_of_remaining_arrangements())
+		     << ", " << 
+    (double)this->m_greedy_selection[i]->size_of_selection() / 
+    (double)this->m_file_loader.get_ith_data(i).size() 
+		     <<  ", " << (CGAL::to_double(this->m_greedy_selection[i]->weight_of_selection()) /
+				  CGAL::to_double(total_volume))
+		     << ", " << this->m_greedy_selection[i]->number_of_connected_components_in_selection() 
+		     << std::endl;
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::
+print_inner_selection_statistics(void)
+{
+  this->m_dapp.log() << "Computing statistics on the inner selection..."<< std::endl;
+  unsigned n = 0;
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    n += this->m_greedy_selection[i]->size_of_selection();
+  this->m_dapp.log() << "-- Total size of selection: "  << n << std::endl;
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::
+write_VMD_file(unsigned i, std::ostream& out)const
+{
+  std::vector<typename BallcovorTraits::Input_kernel::Sphere_3> input_spheres;
+  for(typename BallcovorTraits::Alpha_complex::Finite_vertices_iterator
+	it = this->m_alpha_complex[i]->finite_vertices_begin();
+      it != this->m_alpha_complex[i]->finite_vertices_end(); it++)
+    input_spheres.push_back(typename BallcovorTraits::Alpha_complex::Geom_traits::Sphere_3
+			    (it->point().point(),
+			     it->point().weight()));
+  Ballcovor_VMD_output::dump_input_balls(input_spheres.begin(),
+					 input_spheres.end(),
+					 out, i);
+
+  std::vector<typename BallcovorTraits::Input_kernel::Sphere_3> inner_cover;
+  for(unsigned j = 0; j < this->m_selection[i].size(); j++)
+    inner_cover.push_back
+      (typename BallcovorTraits::Input_kernel::Sphere_3
+       (typename BallcovorTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
+							this->m_selection[i][j]->get_maximal_sphere().center().y(),
+							this->m_selection[i][j]->get_maximal_sphere().center().z()),
+	this->m_selection[i][j]->get_maximal_sphere().squared_radius()));
+  Ballcovor_VMD_output::dump_simplif_balls(inner_cover.begin(),
+					   inner_cover.end(),
+					   out, i);
+
+  if(this->m_epsilon_sampling > 0)
+    {
+      Ballcovor_VMD_output::dump_outer_cover(this->m_outer_cover[i].begin(),
+					     this->m_outer_cover[i].end(),
+					     out, i);
+      
+      Ballcovor_VMD_output::dump_dichotomic_cover(this->m_interpolated_cover[i].begin(), 
+						  this->m_interpolated_cover[i].end(),
+					      out, i);
+    }
+     
+  Ballcovor_VMD_output::dump_medial_axis(*this->m_medial_axis[i], out, i);
+
+}
+
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::
+write_VMD_file(void)const
+{
+  std::string f_name = this->m_dapp.get_output_prefix() + "_covers.vmd";
+  std::ofstream out(f_name.c_str());
+
+  Ballcovor_VMD_output::prepare_vmd_input_balls(out);
+  Ballcovor_VMD_output::prepare_vmd_simplif_balls(out);
+  Ballcovor_VMD_output::prepare_vmd_outer_cover(out);
+  Ballcovor_VMD_output::prepare_vmd_dichotomic_cover(out);
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    this->write_VMD_file(i, out);
+
+  out.close();
+}
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::
+write_xml_file(void)const
+{
+  std::string f_name = this->m_dapp.get_output_prefix() + "_covers.xml";
+  std::ofstream xml_out(f_name.c_str());
+  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(xml_out);
+
+  if(this->m_epsilon_sampling > 0)
+    {
+      for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+	{
+	  Cover_serialized cs(this->m_selection[i], this->m_outer_cover[i], this->m_interpolated_cover[i]);
+	  *xml <<  boost::serialization::make_nvp(this->m_file_loader.get_ith_name(i).c_str(), cs);
+	}
+    }
+  else
+    {
+      for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+	{
+	  Cover_serialized cs(this->m_selection[i]);
+	  *xml <<  boost::serialization::make_nvp(this->m_file_loader.get_ith_name(i).c_str(), cs);
+	}
+    }
+
+  delete xml;
+  xml_out.close();
+}
+
+//-------------------------------------------------------------------
+//-- Main switch
+//-------------------------------------------------------------------
+template <class BallcovorTraits>
+void T_Ballcovor_manager<BallcovorTraits>::run_application(void)
+{
+  this->load_data_from_file();
+
+  this->construct_geometric_models();
+
+  this->construct_boundaries();
+
+  this->construct_medial_axisis();
+
+  this->construct_inner_selections();
+
+  if(this->m_epsilon_sampling > 0)
+    {
+      this->construct_outer_covers();
+      this->construct_interpolated_covers();
+    }
+
+  this->write_VMD_file();
+
+  this->write_xml_file();
+
+  this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
+  this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;
+  this->m_dapp.log() << "-- constructing the alpha-complexes: " <<  this->m_dapp.get_time(1) << std::endl;
+  this->m_dapp.log() << "-- constructing boundaries: " <<  this->m_dapp.get_time(2) << std::endl;
+  this->m_dapp.log() << "-- constructing medial-axisis: " <<  this->m_dapp.get_time(3) << std::endl;
+  this->m_dapp.log() << "-- constructing inner selections: " <<  this->m_dapp.get_time(4) << std::endl;
+  if(this->m_epsilon_sampling > 0)
+    {
+      this->m_dapp.log() << "-- constructing outer covers: " <<  this->m_dapp.get_time(5) << std::endl;
+      this->m_dapp.log() << "-- constructing interpolated covers: " <<  this->m_dapp.get_time(6) << std::endl;
+    }
+  this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
+ 
+  this->m_dapp.log() << "Application terminated."<< std::endl;
+
+  //it is closed during the destruction of the application in any case
+  this->m_dapp.close_log();
+}
+
+#endif

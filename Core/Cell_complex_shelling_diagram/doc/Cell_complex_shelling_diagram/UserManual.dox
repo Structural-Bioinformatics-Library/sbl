@@ -1,0 +1,15 @@
+/**
+\newCADSPackage{Cell_complex_shelling_diagram, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Cell_complex_shelling_diagram}
+
+\addLogoLegend{Cell_complex_shelling_diagram}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Cell_complex_shelling_diagram}
+*/

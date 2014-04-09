@@ -1,0 +1,15 @@
+/**
+\newCADSPackage{Maximal_clique_finder, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Maximal_clique_finder}
+
+\addLogoLegend{Maximal_clique_finder}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Maximal_clique_finder}
+*/

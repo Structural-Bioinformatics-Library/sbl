@@ -1,0 +1,13 @@
+/**
+\newCADSPackage{Tomato, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Tomato}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Tomato}
+*/
