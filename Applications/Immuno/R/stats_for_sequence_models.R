@@ -22,7 +22,7 @@ cl.all.data <- data.frame()
 
 for (fname in flist){
     cat(fname, sep="\n")
-    d <- read.table(fname, colClasses=c("character", "numeric")); # get data
+    d <- read.table(fname, colClasses=c("character", "numeric", "integer")); # get data
     cl.all.data <- rbind(cl.all.data, d) # append to all data
 
     pdf(paste(fname, "pdf", sep=".")) # new file name
@@ -35,9 +35,8 @@ for (fname in flist){
     n <- length(d$V2)
     if (n < n.best){
        n.best <- n
-    }
-    else{
-        n.best.preferred	
+    } else {
+        n.best <- n.best.preferred	
     }
     cat(paste(n.best, "Lowest code lengths:"), sep="\n")
     print(d[with(d, order(V2))[1:n.best], ]) # <n.best> lowest code lengths
@@ -50,9 +49,8 @@ cat("Code_length_data_all", sep="\n")
 n <- length(cl.all.data$V2)
 if (n < n.best){
    n.best <- n
-}
-else{
-   n.best.preferred	
+} else {
+   n.best <- n.best.preferred	
 }
 cat(paste(n.best, "Lowest code lengths:"), sep="\n")
 print(cl.all.data[with(cl.all.data, order(V2))[1:n.best], ]) # <n.best> lowest code lengths
@@ -65,7 +63,35 @@ lines(density(cl.all.data$V2), col="blue")
 dummy <- dev.off()
 
 
-rm(d, n, cl.all.data, dummy)
+# correlations:
+m <- max(cl.all.data$V3)
+clmin <- numeric(m+1) # min code length for each order
+clavg <- numeric(m+1) # average code length for each order 
+order <- numeric(m+1)
+for (i in 0:m){
+    clmin[i+1] <- min(cl.all.data[cl.all.data$V3 == i, 2])
+    clavg[i+1] <- mean(cl.all.data[cl.all.data$V3 == i, 2])
+    order[i+1] <- i
+}
+pdf("Code_length_data_all_scatter.pdf")
+plot(order, clmin, pch=20, xlab="Order", ylab="Minimum code length")
+plot(order, clavg, pch=20, xlab="Order", ylab="Average code length")
+plot(cl.all.data$V3, cl.all.data$V2, pch='.', xlab="Order", ylab="Code length")
+dummy <- dev.off()
+
+cat("Correlations:", sep="\n")
+cat("order vs maximum code length (spearman + pearson)", sep="\n")
+cat(cor(order, clmin, method="spearman"), sep="\n")
+cat(cor(order, clmin, method="pearson"), sep="\n")
+cat("order vs average code length (spearman + pearson)", sep="\n")
+cat(cor(order, clavg, method="spearman"), sep="\n")
+cat(cor(order, clavg, method="pearson"), sep="\n")
+cat("order vs code length (spearman + pearson)", sep="\n")
+cat(cor(cl.all.data$V3, cl.all.data$V2, method="spearman"), sep="\n")
+cat(cor(cl.all.data$V3, cl.all.data$V2, method="pearson"), sep="\n")
+
+cat("\n")
+rm(d, n, cl.all.data, dummy, m, clmin, clavg, order)
 
 
 # Gain stats
@@ -80,7 +106,7 @@ g.all.data <- data.frame()
 
 for (fname in flist){
     cat(fname, sep="\n")
-    d <- read.table(fname, colClasses=c("character", "numeric", "integer")); # get data
+    d <- read.table(fname, colClasses=c("character", "numeric", "integer", "integer")); # get data
     g.all.data <- rbind(g.all.data, d) # append to all data
 
     pdf(paste(fname, "pdf", sep=".")) # new file name
@@ -97,23 +123,21 @@ for (fname in flist){
     n <- length(d$V2)
     if (n < n.best){
        n.best <- n
+    } else {
+        n.best <- n.best.preferred	
     }
-    else{
-        n.best.preferred	
-    }
-    cat(paste(n.best, "Gighest gains:"), sep="\n")
+    cat(paste(n.best, "Highest gains:"), sep="\n")
     print(d[with(d, order(V2))[n:(n - n.best + 1)], ]) # <n.best> highest gains
     cat("\n")
     n.best <- n.best.preferred
 }
 # Stats for all the data
-cat("Code_length_data_all", sep="\n")
-n <- length(cl.all.data$V2)
+cat("Gain_data_all", sep="\n")
+n <- length(g.all.data$V2)
 if (n < n.best){
    n.best <- n
-}
-else{
-   n.best.preferred	
+} else {
+   n.best <- n.best.preferred	
 }
 cat(paste(n.best, "Highest gains:"), sep="\n")
 print(g.all.data[with(g.all.data, order(V2))[n:(n - n.best + 1)], ]) # <n.best> highest gains
@@ -128,21 +152,37 @@ lines(density(g.all.data[g.all.data$V3 == 1, 2]), col="blue")
 dummy <- dev.off()
 
 
+# correlations:
+m <- max(g.all.data$V4)
+gmax <- numeric(m+1) # max gain for each order
+gavg <- numeric(m+1) # average gain for each order 
+order <- numeric(m+1)
+for (i in 0:m){
+    gmax[i+1] <- max(g.all.data[g.all.data$V4 == i, 2])
+    gavg[i+1] <- mean(g.all.data[g.all.data$V4 == i, 2])
+    order[i+1] <- i
+}
+pdf("Gain_data_all_scatter.pdf")
+plot(order, gmax, pch=20, xlab="Order of starting model", ylab="Maximum gain")
+plot(order, gavg, pch=20, xlab="Order of starting model", ylab="Average gain")
+plot(g.all.data$V4, g.all.data$V2, pch='.', xlab="Order of starting model", ylab="Gain")
+dummy <- dev.off()
+
+cat("Correlations:", sep="\n")
+cat("order vs maximum gain (spearman + pearson)", sep="\n")
+cat(cor(order, gmax, method="spearman"), sep="\n")
+cat(cor(order, gmax, method="pearson"), sep="\n")
+cat("order vs average gain (spearman + pearson)", sep="\n")
+cat(cor(order, gavg, method="spearman"), sep="\n")
+cat(cor(order, gavg, method="pearson"), sep="\n")
+cat("order vs gain (spearman + pearson)", sep="\n")
+cat(cor(g.all.data$V4, g.all.data$V2, method="spearman"), sep="\n")
+cat(cor(g.all.data$V4, g.all.data$V2, method="pearson"), sep="\n")
+
 
 
 if(FALSE){ # commented out
-fname <- "Gain_data_total.txt"
-cat(fname, sep="\n")
-d <- read.table(fname); # get data
-pdf(paste(fname, "pdf", sep=".")) # new file name
-hist(d$V2, main=paste(fname), xlab="Gain"); # plot
-dummy <- dev.off() # end writing to file
-
-n <- length(d$V2)
-cat("Highest gains", sep="\n")
-print(d[with(d, order(V2))[n:(n - n.best + 1)], ]) # <n.best> highest gains
-
-m <- max(d$V3)
+m <- max(g.all.data)
 gmax <- numeric(m+1) # max gain for each order
 gavg <- numeric(m+1) # average gain for each order 
 order <- numeric(m+1)
