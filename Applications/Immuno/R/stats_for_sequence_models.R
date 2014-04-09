@@ -66,15 +66,18 @@ dummy <- dev.off()
 # correlations:
 m <- max(cl.all.data$V3)
 clmin <- numeric(m+1) # min code length for each order
+clnp <- numeric(m+1) # ninth percentile length for each order 
 clavg <- numeric(m+1) # average code length for each order 
 order <- numeric(m+1)
 for (i in 0:m){
     clmin[i+1] <- min(cl.all.data[cl.all.data$V3 == i, 2])
-    clavg[i+1] <- mean(cl.all.data[cl.all.data$V3 == i, 2])
+    clnp[i+1] <- quantile(cl.all.data[cl.all.data$V3 == i, 2], 0.9)
+    clavg[i+1] <- mean(cl.all.data[cl.all.data$V3 == i, 2])	
     order[i+1] <- i
 }
 pdf("Code_length_data_all_scatter.pdf")
 plot(order, clmin, pch=20, xlab="Order", ylab="Minimum code length")
+plot(order, clnp, pch=20, xlab="Order", ylab="9th percentile code length")
 plot(order, clavg, pch=20, xlab="Order", ylab="Average code length")
 plot(cl.all.data$V3, cl.all.data$V2, pch='.', xlab="Order", ylab="Code length")
 dummy <- dev.off()
@@ -83,6 +86,9 @@ cat("Correlations:", sep="\n")
 cat("order vs maximum code length (spearman + pearson)", sep="\n")
 cat(cor(order, clmin, method="spearman"), sep="\n")
 cat(cor(order, clmin, method="pearson"), sep="\n")
+cat("order vs 9th percentile code length (spearman + pearson)", sep="\n")
+cat(cor(order, clnp, method="spearman"), sep="\n")
+cat(cor(order, clnp, method="pearson"), sep="\n")
 cat("order vs average code length (spearman + pearson)", sep="\n")
 cat(cor(order, clavg, method="spearman"), sep="\n")
 cat(cor(order, clavg, method="pearson"), sep="\n")
@@ -92,6 +98,8 @@ cat(cor(cl.all.data$V3, cl.all.data$V2, method="pearson"), sep="\n")
 
 cat("\n")
 rm(d, n, cl.all.data, dummy, m, clmin, clavg, order)
+
+
 
 
 # Gain stats
@@ -155,15 +163,18 @@ dummy <- dev.off()
 # correlations:
 m <- max(g.all.data$V4)
 gmax <- numeric(m+1) # max gain for each order
+gnp <- numeric(m+1) # 9th percentile gain for each order 
 gavg <- numeric(m+1) # average gain for each order 
 order <- numeric(m+1)
 for (i in 0:m){
     gmax[i+1] <- max(g.all.data[g.all.data$V4 == i, 2])
+    gnp[i+1] <- quantile(g.all.data[g.all.data$V4 == i, 2], 0.9)
     gavg[i+1] <- mean(g.all.data[g.all.data$V4 == i, 2])
     order[i+1] <- i
 }
 pdf("Gain_data_all_scatter.pdf")
 plot(order, gmax, pch=20, xlab="Order of starting model", ylab="Maximum gain")
+plot(order, gnp, pch=20, xlab="Order of starting model", ylab="9th percentile gain")
 plot(order, gavg, pch=20, xlab="Order of starting model", ylab="Average gain")
 plot(g.all.data$V4, g.all.data$V2, pch='.', xlab="Order of starting model", ylab="Gain")
 dummy <- dev.off()
@@ -172,12 +183,16 @@ cat("Correlations:", sep="\n")
 cat("order vs maximum gain (spearman + pearson)", sep="\n")
 cat(cor(order, gmax, method="spearman"), sep="\n")
 cat(cor(order, gmax, method="pearson"), sep="\n")
+cat("order vs 9th percentile gain (spearman + pearson)", sep="\n")
+cat(cor(order, gnp, method="spearman"), sep="\n")
+cat(cor(order, gnp, method="pearson"), sep="\n")
 cat("order vs average gain (spearman + pearson)", sep="\n")
 cat(cor(order, gavg, method="spearman"), sep="\n")
 cat(cor(order, gavg, method="pearson"), sep="\n")
 cat("order vs gain (spearman + pearson)", sep="\n")
 cat(cor(g.all.data$V4, g.all.data$V2, method="spearman"), sep="\n")
 cat(cor(g.all.data$V4, g.all.data$V2, method="pearson"), sep="\n")
+
 
 
 

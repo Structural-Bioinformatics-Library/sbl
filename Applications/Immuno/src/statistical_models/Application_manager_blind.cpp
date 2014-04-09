@@ -64,7 +64,7 @@ void Application_manager_blind::run_application(){
   
   stats<statmodel_hashed> sts;
   // unsigned k=23; //context size = L-1
-  discarded_sequences = readAndCollect(filename,sts,k);
+  discarded_sequences = readAndCollect(filename, sts, k);
   std::cout << "Discarded sequences: " <<  discarded_sequences << std::endl;
   //sts.print(STAT_VERBOSE);
   

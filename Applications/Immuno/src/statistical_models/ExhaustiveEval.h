@@ -21,7 +21,10 @@
 
 // Compare two entries (context, code_length) based on their code lengths. Used for sorting
 struct smaller_by_fitness {
-  bool operator()(std::pair<cxtbitstring, FLOAT_TYPE> const &a, std::pair<cxtbitstring, FLOAT_TYPE> const  &b) { 
+  bool operator()(std::pair<cxtbitstring, FLOAT_TYPE> const &a, std::pair<cxtbitstring, FLOAT_TYPE> const  &b) {
+    // two different patterns can have the same fitness
+    if (a.second == b.second)
+      return a.first < b.first;
     return a.second < b.second;
   }
 };
@@ -29,6 +32,9 @@ struct smaller_by_fitness {
 // Compare two entries (context, code_length) based on their code lengths. Used for sorting
 struct bigger_by_fitness {
   bool operator()(std::pair<cxtbitstring, FLOAT_TYPE> const &a, std::pair<cxtbitstring, FLOAT_TYPE> const  &b) { 
+    // two different patterns can have the same fitness
+    if (a.second == b.second)
+      return a.first > b.first;
     return a.second > b.second;
   }
 };
@@ -338,7 +344,7 @@ void get_contexts_of_order_k(unsigned int order, unsigned int max_order,
   
 }
 
-unsigned int get_hamming_distance(cxtbitstring p1, cxtbitstring p2){
+unsigned int get_hamming_distance(cxtbitstring &p1, cxtbitstring &p2){
   //  std::string str1 = p1.to_string(size), str2 = p2.to_string(size);
   // std::string ul1 = p1.to_ulong(), ul2 = p2.to_ulong();
   cxtbitstring res (p1 ^ p2);
@@ -384,7 +390,8 @@ void print_gains_to_higher_order_models(std::map<cxtbitstring, FLOAT_TYPE> &cxt_
 	//	       << " " << gain << " " << order << std::endl;
 	*(data_ofss[order]) << pattern.to_string(max_order)  << "->" 
 			    << (*itt).to_string(max_order) << " " 
-			    << gain << " " << (neigbours ? 1 : 0) << std::endl;
+			    << gain << " " << (neigbours ? 1 : 0) << " "
+			    << pattern.count() << std::endl;
       }
     }
     // no need to recompute the models on the next "floor"
@@ -397,7 +404,7 @@ void print_gains_to_higher_order_models(std::map<cxtbitstring, FLOAT_TYPE> &cxt_
   //total_data_ofs.close();
 }
 
-void print_sorted_pattern_split_by_order(std::set<std::pair<cxtbitstring, FLOAT_TYPE>, bigger_by_fitness> pairs, 
+void print_sorted_pattern_split_by_order(std::set<std::pair<cxtbitstring, FLOAT_TYPE>, bigger_by_fitness> &pairs, 
 					 unsigned int max_order){
   std::string data_prefix = "Code_length_data_"; // file name prefix
   std::vector<boost::shared_ptr<std::ofstream> > data_ofss; // one filestream for each order 
@@ -415,7 +422,7 @@ void print_sorted_pattern_split_by_order(std::set<std::pair<cxtbitstring, FLOAT_
     FLOAT_TYPE fitness = (*it).second;
     cxtbitstring pattern = (*it).first;
     unsigned int order = pattern.count();
-    *(data_ofss[order]) << pattern.to_string(max_order) << " " << fitness << std::endl;
+    *(data_ofss[order]) << pattern.to_string(max_order) << " " << fitness << " " << pattern.count() << std::endl;
   }
   // close all filestreams
   for (unsigned int i = 0; i < max_order; i++)
@@ -423,7 +430,7 @@ void print_sorted_pattern_split_by_order(std::set<std::pair<cxtbitstring, FLOAT_
 }
 
 template <class MODEL>
-void exhaustiveEvaluation(MODEL&  sts, int order, std::ofstream &ofs){
+void exhaustiveEvaluation(MODEL &sts, int order, std::ofstream &ofs){
   int map[MAX_CXT];
   // unsigned int nb_best_of_each = 5;
   unsigned int order_leap = 1;
@@ -431,22 +438,22 @@ void exhaustiveEvaluation(MODEL&  sts, int order, std::ofstream &ofs){
   // Vector of vectors of iterators on a set of pairs for the <nb_best_of_each> best models having {0..order} bits set.
   //std::vector<std::vector<std::set<std::pair<cxtbitstring, FLOAT_TYPE> >::reverse_iterator> > best_of_each(order+1, std::vector<std::set<std::pair<cxtbitstring, FLOAT_TYPE> >::reverse_iterator>());
   std::map<cxtbitstring, FLOAT_TYPE> cxt_map;
-  //WP softPattern[MAX_CXT];//initialized with zero probabilities 
+  //WP softPattern[MAX_CXT];//initialized with zero probabilities
+  int with_trees = 0;
+  int printStatistics = 0;
+  int height;// here it returns the height of the built tree I think
+  char * filenameToSaveTree = NULL;
 
+  assert(order <= 64);
   createDefaultMap(map);
 
   std::cout << "    Generating and evaluating contexts..." << std::endl;
   boost::progress_display first_loop(1 << order);
   // Generate all contexts and compute their fitness
-  for(unsigned long i = 0; i < 1UL << order; i++){
+  for(unsigned long i = 0; i < (1UL << order); i++){
     cxtbitstring pattern(i);
-    int with_trees = 0;
-    int printStatistics = 0;
-    int height;// here it returns the height of the built tree I think
-    char * filenameToSaveTree = NULL;
-
-    FLOAT_TYPE fitness = chromofitness(pattern, sts, with_trees, printStatistics, filenameToSaveTree, height, map);    
-    // store by increasing code length (decreasing probability)
+    FLOAT_TYPE fitness = chromofitness(pattern, sts, with_trees, printStatistics, filenameToSaveTree, height, map);
+    // store by increasing code length (decreasing probability) necessary for soft context only
     result_charts.insert(std::make_pair(pattern, fitness));
     // store in a map for quick parents search
     cxt_map[pattern] = fitness;
@@ -459,8 +466,7 @@ void exhaustiveEvaluation(MODEL&  sts, int order, std::ofstream &ofs){
 
   std::cout << "    Computing and printing gains to higher order models..." << std::endl;
   print_gains_to_higher_order_models(cxt_map, order_leap, order); 
-  
-  
+
 
   /*
     std::cout << "    Extracting the " <<  nb_best_of_each << " best models for each order..." << std::endl;
