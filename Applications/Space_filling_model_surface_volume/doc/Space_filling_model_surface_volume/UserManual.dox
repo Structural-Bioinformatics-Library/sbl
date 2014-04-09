@@ -1,0 +1,465 @@
+/** \newSFMPackage{Space_filling_model_surface_volume, F. Cazals and T. Dreyfus and S. Loriot, Space_filling_model_surface_volume is a package of applications providing
+numerically certified estimates of the surface area and of the volume
+of a model defined by a collection of balls\, e.g. a van der Waals or
+solvent accessible model.} */
+
+/**
+\startPackageUserManual{Space_filling_model_surface_volume}
+
+\addAuthors{F. Cazals and T. Dreyfus and S. Loriot}
+
+\addLogoLegend{Space_filling_model_surface_volume}
+
+\tableofcontents
+
+\section sec-vorlume-goals Goals: Computing Surfaces, Volumes, and Packing Properties
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Surface areas and volumes of molecular models are fundamental
+quantities in structural bioinformatics, two models widely used being
+van der Waals and \refdef{def-SAS-model, solvent accessible models}. These
+two models being defined as a union of balls, the applications of \sfmvolume
+computes the surface area and the volume of a model defined by a union
+of balls. The underlying algorithm partitions the volume into the
+restrictions of the balls to their respective Voronoi cells 
+\cite ckl-cvub-11 , exploiting properties of the \eql{\alpha}-complex of the
+balls. Two points need to be stressed.
+
+The surface area and volume computations are numerically challenging,
+due to the geometric constructions involved (see
+\refdef{def-robust-geometric-software}).  Unlike all previous
+approaches which have systematically used fixed precision floating
+point (FP) calculations, applications of \sfmvolume advanced numerics (interval
+arithmetics and calculations on degree two algebraic numbers) to \em
+certify the surface areas and volumes reported. That is, any results
+is returned in the form of an interval of FP numbers, which is
+certified to contain the true result. This strategy has been used to
+shown that (i) calculations based solely on FP numbers systematically
+incur errors --- of typically 20\%, and (ii) that the running time
+overhead of applications of \sfmvolume is of about two.
+
+The computation of restrictions being based on the
+\eql{\alpha}-complex of the balls processed, it is possible to compute
+along the way information on cavities of the model.
+
+To recap, the main features of \sfmvolume are as follows:
+
+\li calculation of surface areas and volumes for a whole molecular model,
+or on a per ball basis.
+
+\li calculation of the Betti numbers \eql{\beta_0, \beta_1, \beta_2}
+of the union of balls, which respectively characterize the number of
+connected components, the number of tunnels, and the number of
+cavities (i.e. pockets inside the molecule).
+
+\li dissection of the surface area into its connected components. In
+particular, for a connected molecule, the surface areas of the
+cavities are returned.
+
+\li Computation of the volume of the cavities, if any.
+
+
+
+
+
+
+
+
+\anchor fig-vorlume-restrictions
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/vorlume-restrictions.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+
+<b> A union of five balls in 3D.</b>
+This union decomposes into five restrictions, each bounded by
+spherical caps and planar faces. The 1-skeleton of the restrictions
+are represented by green curves.
+
+</td></tr>
+</table>
+</center>
+
+
+
+\section sec-using-vorlume Using vorlume-pdb-fastest.exe and vorlume-txt-fastest.exe
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-vorlume-using-prereq Pre-requisites
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We consider a collection of \eql{n} balls, namely \eql{
+\{B_i\}_{i=1,\dots,n}}. We assume that the coordinates of the center,
+and the radius of each ball are rational numbers. We wish to compute
+the volume of the domain \eql{\calF = \uballs}, as well as the surface
+area of its boundary \eql{\buballs}.
+
+We denote \eql{V_i} the Voronoi region of ball \eql{B_i} in the
+Voronoi (power) diagram of the balls, and we define the \em
+restriction \eql{R_i} of the ball as its intersection with its Voronoi
+region, that is \eql{R_i = V_i \cap B_i}. A restriction is termed \em
+exposed if it contributes to the boundary of the union.
+
+As proved in \cite ckl-cvub-11 and illustrated on Fig.
+\reffig{fig-vorlume-restrictions, Restrictions}, it is sufficient to compute
+restrictions to report surfaces and volumes:
+
+\li The volume of the union of balls is the sum of the volumes of the restrictions.
+
+\li The boundary of the  union is the union of the boundaries contributed by the restrictions.
+
+
+These facts also account for the difficulty of computing surfaces and
+volumes, from a numerical standpoint. To understand why, it should be
+observed that two types of points are found on the boundary of a
+restriction:
+
+\li points found at the intersection of three Voronoi facets. Such points 
+are weighted circumcenters of the Delaunay triangulation of the input balls.
+These points have rational coordinates if one assumes that the input balls
+have a rational specification.
+
+\li points on \eql{\buballs} found at the intersection of three
+spheres. The coordinates of these points are degree two algebraic
+numbers.
+
+The coordinates of these points appear in the formulae for the volume
+and surface area of a restriction, whence the need to compute them
+accurately. In a nutshell, these points can be handled in two ways,
+namely using interval arithmetic or using exact number types (rational
+numbers or algebraic numbers). The former is a fast strategy providing
+coarse approximations of the coordinates, while the latter provides
+more precise approximations, at the cost of more intensive
+calculations.  Combining these strategies, we define the following
+three levels of precision:
+
+\li 1: approximating boundary points and weighted circumcenters using
+interval arithmetic;
+
+\li 2: approximating boundary points from their exact counterparts and
+weighted circumcenters using interval arithmetic;
+
+\li 3: approximating boundary points and weighted circumcenters from
+their exact counterparts.
+
+In any case, a surface area or a volume is returned as an interval certified to 
+contain the exact unknown value. See \cite ckl-cvub-11 for the typical width of these
+intervals.
+
+\subsection sec-vorlume-using-input Input : Collection of Balls
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main input of  \vorlumeET and \vorlumeEP is a collection of balls from which the (power) Voronoi
+diagram will be computed. Two file formats are used, as shown on Fig.
+\reffig{fig-vorlume-user-workflow, User's Workflow}:
+
+\li <em> .txt </em> file listing the balls.
+
+A basic calculation is launched as follows:
+
+\verbatim
+> vorlume-txt-fastest.exe -f data/spheres.txt
+\endverbatim
+
+\li <em> .pdb </em> file encoding a high-resolution molecular
+structure. In such a case, the ESBTL library is used for deducing the
+set of balls corresponding to the molecule. Various options are
+available for tunning the set of balls representing the molecule (see
+the class T_PDB_file_loader). A basic calculation is launched as
+follows:
+
+\verbatim
+> vorlume-pdb-fastest.exe -f data/1vfb.pdb
+\endverbatim
+
+Note that in both cases, the option <em>-r \<value\></em> adds a fixed
+value to all radii, that is of particular interest when processing a
+PDB file when one wants the \refdef{def-SAS-model, solvent accessible model}
+of a molecule. This is radically different from the option
+<em>--alpha \<value\></em> that add a fixed weight to the squared
+radius of all spheres during the computation of the
+\eql{\alpha}-complex.
+
+\anchor table-vorlume-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../Space_filling_model_surface_volume/data/spheres.txt"> spheres.txt </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
+
+<tr><td><a HREF="../Space_filling_model_surface_volume/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-vorlume-using-input .</b>
+</center>
+
+\subsection sec-vorlume-using-output Output : Volume and Surface Areas
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The main output is the list of volumes and surface areas per
+restriction of ball. When a ball is associated to an atom, information
+on the corresponding atom are also attached. The output volumes and
+surface areas are by default represented as floating numbers with ten
+digits, (one can switch to the interval representation with the
+option <em>-I</em>, and change the number of digits using <em>-D
+\<value\> </em>). All these data are stored in a XML file for an easy
+parsing using PALSE.
+
+The sum of all volumes and areas are also dumped on the log, together
+with a number of statistics (the number of simplices in the underlying
+triangulation, the number of faces on the boundary of the union of
+balls, the Betti numbers, etc..).
+
+\anchor table-vorlume-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td></tr>
+
+<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/vorlume-pdb-fastest__f_1vfb__log.txt"> vorlume-pdb-fastest__f_1vfb__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+
+<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/vorlume-pdb-fastest__f_1vfb__volumes.xml"> vorlume-pdb-fastest__f_1vfb__volumes.xml </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
+
+<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/vorlume-txt-fastest__f_spheres__log.txt"> vorlume-txt-fastest__f_spheres__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeET </td></tr>
+
+<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/vorlume-txt-fastest__f_spheres__volumes.xml"> vorlume-txt-fastest__f_spheres__volumes.xml </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref sec-vorlume-using-input .</b>
+</center>
+
+
+
+\anchor fig-vorlume-user-workflow
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/vorlume-user-workflow.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+
+<b>User's workflow: \vorlumeET and \vorlumeEP .</b>
+
+</td></tr>
+</table>
+</center>
+
+
+\toblue{What about the cavities ???}
+
+\toblue{for the caption, I created macros vorlumeET and vorlumeEP, since we have the two executables.}
+
+\section sec-vorlume-algos Algorithms and Methods
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-vorlume-surfaces-volumes Surfaces and Volumes
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+Having commented above on the decomposition of a union of balls into
+restrictions, it is sufficient to comment on the geometry of a
+restriction. As established in \cite ckl-cvub-11 , a partition of a
+restriction can be defined using two types of pyramids, as shown on
+Fig. \reffig{fig-vorlume-pyramides, Pyramides}:
+
+\li Type I: pyramids with flat base: the apex of such a pyramid is the center
+of the ball processed, and its base is (a portion of) the Voronoi
+facet shared with a neighboring ball in the Voronoi diagram.
+
+\li Type II pyramids with curved base: the apex of such a pyramid is the
+center of the ball processed, and its based is a spherical polygon on
+the sphere processed.
+
+
+As established using Gauss' divergence theorem, computing the volume
+of a pyramid is easily done from the surface area of its base \cite ckl-cvub-11 ,
+be it flat or curvy:
+
+\li For a type I pyramid, whose flat base is bounded by Vononoi
+line-segments and possibly circle arcs, the surface area of the base
+is computed using Gauss' divergence theorem.
+
+\li For a type II pyramid, the surface area of the corresponding
+spherical cap is computed using the local version of the Gauss-Bonnet
+theorem \cite mdc-dgcs-76 . This requires computing the geodesic
+curvature of circle arcs, and also angle tilts when two circle arcs
+bounding the spherical cap meet. Note that this latter operation
+involves an arc cosine which is computed using arithmetic interval
+from the <a
+HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html"> MPFI
+library</a>.  (Note that the result is stored as a pair of doubles
+representing an interval containing the true result.)
+
+
+
+
+Thus, the primitive algorithm is the computation of the boundary of
+the union \cite akkiraju1996tsm , which is implemented in the package
+\refPackage{Union_of_balls_boundary_3}.
+
+\anchor fig-vorlume-pyramides
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/vorlume-pyramides.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+
+<b> Partitioning a restriction.</b> 
+The two types of pyramides
+
+</td></tr>
+</table>
+</center>
+
+
+\subsection sec-vorlume-betti-number Betti numbers
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The computation of Betti numbers is performed using the incremental algorithm from
+\cite de-iabns-93 , on the \eql{\alpha}-complex of the union of balls.
+
+\section sec-vorlume-code Programmer's Workflow
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The applications of \sfmvolume described above are based upon generic C++
+classes, so that additional versions can easily be developed for...
+
+In this section, we show how to derive such versions, by sketching the
+five steps which are involved -- see Fig. \reffig{fig-vorlume-workflow, Programmer's workflow}. These steps are:
+
+\li (1) Loading the input data from a PDB file or a text file
+  describing a list of spheres.
+
+\li (2) Building the geometric model (\eql{\alpha}-complex) associated
+   to the list of all particles or all spheres.
+
+\li (3) Building the boundary of the union of balls corresponding to the input data.
+
+\li (4) Building the volumes of the restrictions of the balls in the \eql{\alpha}-complex.
+
+\li (5) Accessing the statistics and dumping them onto a XML file.
+
+\anchor fig-vorlume-workflow
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/vorlume-programmer-workflow.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+
+<b> Programmer's workflow. </b> The blue dashed boxes indicate the
+five main steps of \vorlumeEP and \vorlumeET. The gray-filled boxes
+indicate the Input / Output files, the black boxes indicate the
+processed data structures, and the ellipses indicate the steps of the
+process.
+
+</td></tr>
+</table>
+</center>
+
+
+\subsection sec-vorlume-workflow-loading Loading the input
+
+Loading a text file does not call for any comment. On the other hand,
+loading a PDB file is accomplished by the <a
+HREF="http://esbtl.sourceforge.net/"> ESBTL library</a>, see also
+\cite lcb-estbl-10 . Note that this library allows defining highly
+parameterized PDB parsers, more or less stringent on the PDB format.
+In particular, it is possible to load all the particles sharing a
+label into a C++ container. This step is taken care of by the class
+T_PDB_file_loader.
+
+\subsection sec-vorlume-workflow-alpha-complex Constructing the alpha-complex
+
+When using \vorlumeET, the \eql{\alpha}-complex of these spheres is
+computed, as described in the CGAL documentation. When using
+\vorlumeEP, the class
+CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>
+is used instead, allowing to represent each particle with a vertex of
+the \eql{\alpha}-complex. The \refPackage{ParticleTraits} concept
+defines the base data structure for representing a particle.
+
+\subsection sec-vorlume-workflow-boundary Constructing the boundary of the union of balls
+
+The boundary of the union of balls is represented using the <a
+href="http://doc.cgal.org/latest/HalfedgeDS/index.html">Halfedge Data
+Structure</a> of the CGAL library: each spherical cap is represented
+by a face, each face being possibly bounded by one or more oriented
+edges called the halfedges. When two faces are adjacent, they share a
+common edge represented by two halfedges with opposite orientations.
+
+The package \refPackage{Union_of_balls_boundary_3} provides the class
+GT::T_Union_of_balls_boundary_3_data_structure<\TParam{WeightedAlphaComplex3},
+\TParam{bool IS_CCW}, \TParam{typename HalfedgeDSBase}> for
+representing this halfedge data structure. The first template
+parameter is the representation of the \eql{\alpha}-complex of the
+input data. The second parameter is a tag determining the orientation
+of all the half-edges around a face (it is true by default). Finally,
+the third parameter is the base for the used halfedge data structure
+(a base minimal structure is given by default).
+
+\subsection sec-vorlume-workflow-volumes Computing the volume in two steps
+
+As mentioned in section \ref sec-vorlume-using-output, two computations are
+required for determining the volume of a restriction \eql{R}:
+
+\li computing the volume of a pyramid whose base is a spherical cap, and
+apex is the center of the ball of \eql{R},
+
+\li computing the volume of a pyramid whose base is the restriction of
+a Voronoi face bounding \eql{R}, and apex is the center of the ball of
+\eql{R}.
+
+Summing the volumes of all pyramids partitioning \eql{R} allows to
+determine the volume of \eql{R}. Note that the computation of the
+volume of pyramids whose with a spherical cap base requires the
+computation of the surface area of this pyramid. In particular, the
+sum of all surface areas from a restriction defines the surface area
+of this restriction.
+
+The package \refPackage{Union_of_balls_surface_volume_3} provides the class
+GT::T_Union_of_balls_volume_3<\TParam{AlphaComplex3},
+\TParam{SphericalKernel3}, \TParam{UnionOfBallsBoundary3}> computing
+the volume of all the restrictions of an input set of balls. The first
+parameter is a model of the \eql{\alpha}-complex of the input
+balls. Note that the number type used for representing the input data
+is derived from \TParam{AlphaComplex3}. The second parameter is a
+kernel used to define objects and constructions related the
+computation over a sphere. It defines also the number type used for
+representing the intersection points between the spheres. The last
+template parameter is a representation of the boundary of the union of
+balls, as defined in section \ref sec-vorlume-workflow-boundary .
+
+\subsection sec-vorlume-workflow-statistics Dumping statistics onto a XML file
+
+The restrictions are serialized onto the XML file following rules that
+depend on the input data type:
+
+\li when the input data is a list of spheres from a txt file, the
+serialization of vertices of the \eql{\alpha}-complex is used for
+dumping the restrictions (see class GT::T_Weighted_alpha_complex_3_serialized_vertex).
+
+\li when the input data is a pdb file, the serialization of the input
+particles is used instead (e.g see class
+Default_atom_with_epick_traits), so as to have information on the atom
+represented by a vertex of the \eql{\alpha}-complex rather than the
+vertex itself.
+
+\section sec-depend  External dependencies
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+The applications of \sfmvolume is using interval arithmetic and requires the MPFI library
+(see the <a
+HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI web
+site</a>). Note that interval arithmetic is also used in the CGAL
+library, meaning that CGAL has to be installed with MPFI. This is done
+by turning ON the installation option WITH_MPFI of CGAL, see the <a
+HREF="http://doc.cgal.org/latest/Manual/installation.html">
+installation guide of CGAL </a>.
+
+
+\endPackageUserManual{Space_filling_model_surface_volume}
+*/

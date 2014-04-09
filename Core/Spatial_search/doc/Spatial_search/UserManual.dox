@@ -1,0 +1,9 @@
+/**
+\newCADSPackage{Spatial_search, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Spatial_search}
+Here, you should provide the User Manual of your package.
+\endPackageUserManual{Spatial_search}
+*/

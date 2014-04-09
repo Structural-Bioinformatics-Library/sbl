@@ -1,0 +1,15 @@
+/**
+\newCADSPackage{Ordered_forest_edit_distance, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Ordered_forest_edit_distance}
+
+\addLogoLegend{Ordered_forest_edit_distance}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Ordered_forest_edit_distance}
+*/

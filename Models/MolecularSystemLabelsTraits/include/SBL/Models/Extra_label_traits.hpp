@@ -1,0 +1,100 @@
+#ifndef _SBL_MODELS_EXTRA_LABEL_TRAITS_HPP_
+#define _SBL_MODELS_EXTRA_LABEL_TRAITS_HPP_
+
+/** \file Extra_label_traits.hpp
+   \brief Model of MolecularSystemLabelTraits for the extra mediator's label.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :  None\n
+*/
+
+#ifndef _STL_STRING_
+#define _STL_STRING_
+#include <string>
+#endif
+
+#ifndef _STL_ASSERT_H_
+#define _STL_ASSERT_H_
+#include <assert.h>
+#endif
+
+namespace SBL
+{
+
+  namespace Models
+  {
+
+    /**
+       \addPackageComponent{MolecularSystemLabelsTraits,
+   
+       \struct Extra_label_traits
+
+       \brief Traits class defining one extra's label.
+       }
+    */
+    struct Extra_label_traits
+    {
+
+      //! \brief Enumerate one label for the extra.
+      enum Label
+	{
+	  X_LABEL = 1
+	};
+
+      //! \brief Count the number of labels, that is always 1.
+      inline static unsigned get_number_of_labels(void)
+      {
+	return 1;
+      }
+
+      //! \brief Count the number of primitive labels, that is always 1. 
+      inline static unsigned get_number_of_primitive_labels(void)
+      {
+	return 1;
+      }
+
+
+      //! \brief Since there is only one label, return the label itself.  
+      inline static Label get_parent_of(Label label)
+      {
+	switch(label)
+	  {
+	  case X_LABEL : return X_LABEL;
+	  default     :assert(false);
+	  }
+      }
+
+      //! \brief Return a string representing the label.
+      static std::string to_string(Label label)
+      {
+	switch(label)
+	  {
+	  case X_LABEL : return "X";
+	  default     :assert(false);
+	  }
+      }
+
+      //! \brief Functor returning a pair classifying a particle.
+      //! \details The first member is always true, since it is not possible to determine independently if p is an extra. The second member is the extra label.
+      struct Primitive_label_classifier
+      {
+	template <class Particle>
+	std::pair<bool, Label> operator()(const Particle& p)const
+	{
+	  return std::make_pair(true, X_LABEL);
+	}
+      };
+
+    };
+
+  }//end namespace Models
+
+}//end namespace SBL
+
+#endif

@@ -1,0 +1,55 @@
+Running:  ../src/build/vorpatch.exe -f data/1vfb.pdb -d results -P AB -P C -w -o -l
+
+
+Step 1: Loading and parsing the PDB file...
+Number of loaded systems: 3
+Number of particles per system:
+-- system 1: 1730
+-- system 2: 1001
+-- system 3: 48
+Number of discarded atoms: 0
+Number of discarded water: 0
+Number of discarded hydrogens: 677
+Number of other discarded hetatoms: 0
+
+
+Step 2: Identify binding patch atoms...
+
+Step 3: Computing the CCBS of patches
+
+Step 4 Computing the CCS of patches
+
+Step 5 Marking largest ccbs per connected component
+
+Step 6: Building shelling order forests
+-- maximal shelling order: 5
+-- number of connected components per shelling order: 
+-- -- 4 1 1 2 2
+-- number of cells per shelling order: 
+-- -- 45 56 36 17 2
+-- -- Total: 156
+
+Step 7: Building the atom shelling tree
+-- maximal shelling order: 5
+-- number of connected components per shelling order: 
+-- -- 1 1 1 2 1
+-- number of cells per shelling order: 
+-- -- 36 50 34 14 1
+-- -- Total: 135
+-- maximal shelling order: 5
+-- number of connected components per shelling order: 
+-- -- 1 1 1 2 2
+-- number of cells per shelling order: 
+-- -- 40 36 26 16 2
+-- -- Total: 120
+
+Times elapsed for computations (in seconds):
+-- loading the PDB file: 0.042
+-- identifying interface atoms: 3.764
+-- computing CCBs of patches: 0.002
+-- computing CCs of patches: 0
+-- marking largest ccbs per cc: 0.002
+-- building shelling order forests: 0.01
+-- building atom shelling trees: 0.021
+Total: 3.841
+Application terminated.

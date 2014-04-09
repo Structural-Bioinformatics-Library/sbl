@@ -1,0 +1,65 @@
+#ifndef _KNN_PFS_H_
+#define _KNN_PFS_H_
+
+#include "PFS.h"
+#include "Dim_d_tools.h"
+#include<assert.h>
+
+///Sym_type must be an unsigned type
+///valid symbols: 0..alphaCard-1
+template<class LabeledKNN, class Sym_type, class Point_d, class WP, class Kofn>
+//class KNN_PFS : public PFS<typename LabeledKNN::Sym_type,typename LabeledKNN::Point_d, WP>{
+class KNN_PFS : public PFS<Sym_type,Point_d, WP>{
+public:  
+//  typedef typename LabeledKNN::Point_d Point_d;
+//  typedef typename LabeledKNN::Sym_type Sym_type;
+  typedef typename LabeledKNN::CountVec CountVec; 
+  typedef typename CountVec::value_type size_type;
+  typedef KNN_PFS<LabeledKNN,Sym_type, Point_d, WP, Kofn> Self;
+  typedef PFS<Sym_type,Point_d, WP> Parent;
+  
+protected:
+  LabeledKNN knn;
+  size_type n; //seen samples
+  Kofn k_of_n;//functor object
+  
+public:
+  
+  KNN_PFS(LabeledKNN & _knn,Sym_type _alphaCard):Parent(_alphaCard),knn(_knn),n(0){}
+  
+  bool isValid(const Sym_type & x){
+    return (x<this->alphaCard) && (x>=0);
+  }
+  
+  WP predict (const Sym_type & x, const Point_d & c){
+    assert(isValid(x));
+    
+    CountVec counts(this->alphaCard);
+    
+    size_type k=k_of_n(n);
+    //size_type k=ceil(pow(n,9.0/10.0));
+    //size_type k=ceil(pow(log(n),2));
+    //std::cout<<k<<std::endl;
+    
+    knn.get_knn_counts(counts, &c,k);
+    
+    return seqKTEstimator<WP>( counts , x);
+    
+  }
+
+  void process (const Sym_type & x, const Point_d & c){
+    assert(isValid(x));
+
+    knn.insert(x,&c);
+    n++;
+  }
+
+
+  Self * clone(){
+    return new Self(*this); //this should copy the knn structure
+  }
+
+  
+};
+
+#endif
