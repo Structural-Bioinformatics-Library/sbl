@@ -176,11 +176,13 @@ endif()
 #set(CMAKE_EXE_LINKER_FLAGS ${CMAKE_EXE_LINKER_FLAGS} -static)
  
 include_directories ( "diameter/diameter-0.01" "mpreal")# "RInside/include" "Rcpp/include" "R/include")
-include_directories ( "../../../../ABS-core/Spatial_search/include")
+#include_directories ( "../../../../ABS-core/Spatial_search/include")
+
+find_package(SBL)
 
 find_package(CGAL)
  
-if ( CGAL_FOUND )
+if ( CGAL_FOUND AND SBL_FOUND )
    # Select flags.
    #SET(CMAKE_CXX_FLAGS "-Wall -fno-rtti")
    
@@ -194,6 +196,8 @@ if ( CGAL_FOUND )
   # include_directories( $ENV{ESBTL_INCLUDE} )
 
   include( ${CGAL_USE_FILE} )
+  
+  include( ${SBL_USE_FILE} )
   # uncomment the following line to profile
   # SET(CMAKE_CXX_FLAGS_DEBUG "-pg -g" CACHE STRING "Debug options." FORCE)
     

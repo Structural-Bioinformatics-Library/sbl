@@ -710,7 +710,7 @@ struct Is_lower_point
 };
 
 #if 0
-#include "ABS-core/CADS/ANN_FLANN_wrapper.hpp"
+#include "SBL/CADS/ANN_FLANN_wrapper.hpp"
 
 template <class Pair>
 struct Get_point
@@ -752,8 +752,10 @@ struct T_Pair{
 
 #include "KNN_PFS.h"
 #include "LabeledKNN.h" 
-#include "ABS-core/CADS/ANN_metric_space_proximity_tree.hpp"
-#include "ABS-core/CADS/ANN_meta.hpp"
+#include "SBL/CADS/ANN_metric_space_proximity_tree.hpp"
+#include "SBL/CADS/ANN_meta.hpp"
+
+using namespace SBL;
 
 template <class SizeType>
 class K_power_of_N{
