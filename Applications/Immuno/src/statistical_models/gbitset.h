@@ -10,10 +10,10 @@
 
 namespace gs {
 
-#define _ULBITS (8*sizeof(unsigned long))
+#define _ULBITS (8*sizeof(unsigned long)) // number of bits per block
 #define _ULSIZE _ULBITS
-#define _MSB (1UL<<(_ULBITS-1))
-#define SZW ((SZ+_ULBITS-1)/_ULBITS)
+#define _MSB (1UL<<(_ULBITS-1)) // block with maximum bit set
+#define SZW ((SZ+_ULBITS-1)/_ULBITS) // number of blocks for a given SZ
 
   template <int SZ>
   class mask;
@@ -48,6 +48,7 @@ namespace gs {
     unsigned long *getarray() const { return (unsigned long *)bits; }
     std::string to_string(int len=0) const;
     operator unsigned long() const;
+    // xsm: warning, works only for SZ <= 64
     unsigned long to_ulong() const { return bits[0]; }
 
 
@@ -78,15 +79,48 @@ namespace gs {
 	std::cout<<get(SZ-i-1);
       std::cout<<std::endl;
     }
-
+    /*
     int lastBitSet(){
-      for(int i=SZ-1;i>=0;i--)
+      for(int i = SZ-1; i >= 0; i--)
 	if(get(i))
 	  return i;
       return -1;
     }
+    */
 
+    // Finds the first block which does not evaluate to 0.
+    // then proceeds to find the last set bit inside this block
+    // Worst case nb of iterations: SZW + _ULBITS
+    // against SZ = SZW * _ULBITS for the previous method.
+    // Could be faster with a (large) lookup table
+    int lastBitSet(){
+      for (int i = SZW - 1; i >= 0; i--){
+	if (bits[i] != 0){
+	  for (int j = _ULBITS - 1; j >= 0; j--){
+	    // get() starts from the left end
+	    int pos = (SZW - 1 - i) * _ULBITS  + _ULBITS - 1 -  j ;
+	    if (get(pos))
+	      return SZ - pos;
+	  }
+	}
+      }
+      return -1;
+    }
 
+    // similar
+    int firstBitSet(){
+      for (int i = 0; i < SZW; i++){
+	if (bits[i] != 0){
+	  for (int j = 0; j < _ULBITS; j++){
+	    // get() starts from the left end
+	    int pos = (SZW - 1 - i) * _ULBITS  + _ULBITS - 1 -  j;
+	    if (get(pos))
+	      return SZ - pos;
+	  }
+	}
+      }
+      return -1;
+    }
   };
 
 

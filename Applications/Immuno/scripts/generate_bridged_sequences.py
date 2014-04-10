@@ -5,9 +5,9 @@ values = ('A','C','D','E','F','G','H','I','K','L','M','N','P','Q','R','S','T','V
 mask = (0,0,1,0,0,0,1,0,0,1) # l = len(mask)
 nb_base_seq = 100 #bs: number of starting sequences
 nb_each_seq = 50 #es: number of variations for a starting sequence
-mut_proba_low = 0.2 #pl: probability to mutate a "1" position
-mut_proba_high = 0.8 #ph: probability to mutate a "0" position
-shift_proba =  0.2 #sp: probability to add one random position at the beginning or the end
+mut_proba_low = 1 #pl: probability to mutate a "1" position
+mut_proba_high = 1 #ph: probability to mutate a "0" position
+shift_proba =  0 #sp: probability to add one random position at the beginning or the end
 
 
 for k in range(nb_base_seq):

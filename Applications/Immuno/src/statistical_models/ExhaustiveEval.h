@@ -345,8 +345,6 @@ void get_contexts_of_order_k(unsigned int order, unsigned int max_order,
 }
 
 unsigned int get_hamming_distance(cxtbitstring &p1, cxtbitstring &p2){
-  //  std::string str1 = p1.to_string(size), str2 = p2.to_string(size);
-  // std::string ul1 = p1.to_ulong(), ul2 = p2.to_ulong();
   cxtbitstring res (p1 ^ p2);
   return static_cast<unsigned int>(res.count());
   
@@ -422,7 +420,8 @@ void print_sorted_pattern_split_by_order(std::set<std::pair<cxtbitstring, FLOAT_
     FLOAT_TYPE fitness = (*it).second;
     cxtbitstring pattern = (*it).first;
     unsigned int order = pattern.count();
-    *(data_ofss[order]) << pattern.to_string(max_order) << " " << fitness << " " << pattern.count() << std::endl;
+    *(data_ofss[order]) << pattern.to_string(max_order) << " " << fitness << " " 
+			<< pattern.count() << " " << pattern.get_effective_width() << std::endl;
   }
   // close all filestreams
   for (unsigned int i = 0; i < max_order; i++)
@@ -444,7 +443,6 @@ void exhaustiveEvaluation(MODEL &sts, int order, std::ofstream &ofs){
   int height;// here it returns the height of the built tree I think
   char * filenameToSaveTree = NULL;
 
-  assert(order <= 64);
   createDefaultMap(map);
 
   std::cout << "    Generating and evaluating contexts..." << std::endl;
