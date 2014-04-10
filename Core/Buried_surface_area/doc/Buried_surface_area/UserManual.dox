@@ -13,34 +13,35 @@
 
 Let \eql{a} and \eql{b} be two partner's labels (see the package
 \refPackage{MolecularSystemLabelsTraits} for a description of the
-system's labels) and \eql{\cal A} and \eql{\cal B} be their associated
-molecular models forming a complex \eql{\cal AB = \cal A\cup B}. Note
-that in general, the partners are represented with their solvent
-accessible models. The Buried Surface Area (BSA for short) of the
-molecular model \eql{\cal AB} is the surface of \eql{\cal A} and
-\eql{\cal B} which gets buried within the complex.
+system's labels) and \eql{{\cal B}[a]} and \eql{{\cal B}[b]} be their
+associated molecular models forming the complex \eql{{\cal B} = {\cal
+B}[a]\cup {\cal B}[b]}. Note that in general, the partners are
+represented with their solvent accessible models. The Buried Surface
+Area (BSA for short) of the molecular model \eql{\cal B} is the area
+of the surface of \eql{{\cal B}[a]} and \eql{{\cal B}[b]} which gets
+buried within \eql{\cal B}.
 
-More formally, let \eql{\partial\cal A} be the boundary of the union
-of balls in \eql{\cal A}, and likewise for \eql{\cal B}. The BSA is
+More formally, let \eql{\partial{\cal B}[a]} be the boundary of the union
+of balls in \eql{{\cal B}[a]}, and likewise for \eql{{\cal B}[b]}. The BSA is
 defined by:
 
-\eql{BSA({\cal AB}) = \marea{\partial{\cal A}} + \marea{\partial{\cal B}} - \marea{\partial{\cal AB}}}.
+\eql{BSA({\cal B}) = \marea{\partial{\cal B}[a]} + \marea{\partial{\cal B}[b]} - \marea{\partial{\cal B}}}.
 
-For a different way to compute it, let \eql{\partial{\cal AB} [a]}
-be the surface of \eql{\cal AB} restricted to the exposed surface
-of \eql{\cal A} in \eql{\cal AB}, ie., prosaically, the
-contribution of \eql{\cal A} in the complex.
+For a different way to compute it, consider \eql{\partial{\cal B}[a]\cap\partial{\cal B}}
+, the surface of \eql{\cal B} restricted to the exposed surface of
+\eql{{\cal B}[a]} in \eql{\cal B}, ie., prosaically, the contribution
+of \eql{{\cal B}[a]} in the complex.
 
 Define 
 
-\eql{BSA({\cal A}) = \marea{\partial{\cal A}} - \marea{\partial {\cal AB}[a]}}.
+\eql{BSA({\cal B}[a]) = \marea{\partial{\cal B}[a]} - \marea{\partial{\cal B}[a]\cap\partial{\cal B}}}.
 
-Since \eql{\partial{\cal AB} [a]} and \eql{\partial{\cal AB} [b]} make
-a partition of \eql{\partial{\cal AB}}, one has:
+Since \eql{\partial{\cal B}[a]} and \eql{\partial{\cal B}[b]} make
+a partition of \eql{\partial{\cal B}}, one has:
 
-\eql{BSA({\cal A}) + BSA({\cal B}) = \marea{\partial{\cal A}} + \marea{\partial{\cal B}} - (\marea{\partial{\cal AB}[a]} + \marea{\partial{\cal AB}[b]})}
+\eql{BSA({\cal B}[a]) + BSA({\cal B}[b]) = \marea{\partial{\cal B}[a]} + \marea{\partial{\cal B}[b]}  - (\marea{\partial{\cal B}[a]\cap\partial{\cal B}} + \marea{\partial{\cal B}[a]\cap\partial{\cal B}})}
 
-\eql{BSA({\cal A}) + BSA({\cal B}) = BSA({\cal AB})}
+\eql{BSA({\cal B}[a]) + BSA({\cal B}[b]) = BSA({\cal B})}
 
 
 This package provides tools for computing the BSA of one partner in a
@@ -71,35 +72,27 @@ to H and L is the BSA of the restriction to IG.
 </center>
 bsa-2d-example.jpg
 
-\tored{fc: add a fig + make a ref to the labels package}
-
 \section sec-bsa-algo Algorithms
 
-\tored{fc: moi pas bien pige. notations unclear: L non used,
-dependence of M to the labels not specified; example not given}
+There are three important remarks related to the computation of the
+BSA for any sub-system of a molecular structure (primitive or
+hierarchical labels):
 
-In order to compute the BSA for any sub-system of a molecular
-structure (primitive or hierarchical labels), one needs to generalize
-the formula provided in the section \ref sec-bsa-intro . Let p be a
-primitive partner's label, r the root of the tree containing p, and L
-the list of all primitive labels. We call M the molecular structure
-under scope:
+\li the BSA is additive: for any hierarchical partner's label \eql{l}
+whose set of primitive labels is \eql{P(l)}, we have:
+\eql{BSA({\cal B}[l]) = \Sigma_{p\in P(l)}BSA({\cal B}[p])}.
 
--- We denote M(r) the set of all particles with label r.
+\li the BSA depends on the mediators: if a partner's particle with a
+label \eql{l} is partially buried in an interfacial mediator's
+particle, the buried portion of this partner's particle counts in the
+computation of the BSA. However, non-interfacial mediator's particles
+does not count in the computation. To distinguish these two types of
+mediator's particles, we just consider the non-interfacial mediator's
+particles as part of \eql{{\cal B}[l]}.
 
--- We denote S(M(r)) the surface of M(r), and S_p(M(r)) the restriction
-   of S(M(r)) to all particles whose partner's label is p.
-
--- Then, BSA(p) = area(S_p(M(r))) - area(S_p(M))
-
-Note that the BSA is additive: for any hierarchical partner's label h
-whose set of primitive labels is P(h), we have:
-
-BSA(h) = sum_(p in P(h)) (BSA(p))
-
-Note also that this BSA takes care of the mediators: for example, if a
-portion of a particle is buried in interfacial water, this will count
-as part of the BSA.
+\li the BSA does not depend on the extras: as for the non-interfacial
+mediator's particles, the extra particles does not count in the
+computation of the BSA, and we treat them in the same way.
 
 \section sec-bsa-implementation Implementation
 

@@ -60,7 +60,10 @@ namespace SBL
 
        \struct T_Loaded_label_traits
 
-       \brief Traits class defining partners' labels for binary molecular complexes A and B.
+       \brief Model of MolecularSystemLabelTraits for molecular complexes defined in a file.
+
+       \details The specification follows these rules:
+       
        }
     */
     template <class Dummy = void>
