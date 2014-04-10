@@ -3,13 +3,13 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-#include "ABS-models/BLN_conformation.hpp"
-#include "ABS-models/File_loader_for_points_d_with_energy.hpp"
-#include "ABS-models/Points_d_file_loader.hpp"
+#include <SBL/Models/BLN_conformation.hpp>
+#include <SBL/Models/File_loader_for_points_d_with_energy.hpp>
+#include <SBL/Models/Points_d_file_loader.hpp>
 
 #include "BLN_cfortran/BLN_toolbox.hpp"
-#include "ABS-core/CADS/ANN_metric_space_proximity_tree.hpp"
-#include "ABS-core/CADS/ANN_meta.hpp"
+#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/CADS/ANN_meta.hpp>
 #include "lrmsd.h"
 #include "BLN_cfortran/MC_toolbox.hpp"
 #include <boost/archive/binary_iarchive.hpp>
@@ -19,6 +19,8 @@
 // #include <boost/serialization/list.hpp>
 #include <boost/graph/adjacency_iterator.hpp>
 
+using namespace SBL;
+using namespace Models;
 
 
 typedef CGAL::Cartesian_d<double>          Kernel_d; 

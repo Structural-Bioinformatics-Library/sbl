@@ -1,4 +1,4 @@
-#include "ABS-models/Default_application.hpp"
+#include <SBL/Models/Default_application.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 #include<boost/progress.hpp>
 #include<boost/serialization/utility.hpp>
@@ -10,6 +10,10 @@
 #include <boost/serialization/map.hpp> 
 #include <iostream>
 #include <string>
+
+using namespace SBL;
+using namespace Models;
+
 template <class TRRTSamplerTraits>
 class T_TRRT_sampler_manager : public Default_application
 {

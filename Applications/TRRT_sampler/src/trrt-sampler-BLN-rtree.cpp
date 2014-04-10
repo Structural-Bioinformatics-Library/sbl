@@ -3,9 +3,9 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-#include "ABS-models/BLN_conformation.hpp"
+#include <SBL/Models/BLN_conformation.hpp>
 #include "BLN_cfortran/BLN_toolbox.hpp"
-#include "ABS-core/CADS/Nearest_neighbour_query_with_rtree.hpp"
+#include <SBL/CADS/Nearest_neighbour_query_with_rtree.hpp>
 #include "lrmsd.h"
 #include "BLN_cfortran/MC_toolbox.hpp"
 
@@ -13,7 +13,8 @@
 #error "The macro BLN_DIMENSION is not set to the dimension of a sample !"
 #endif
 
-
+using namespace SBL;
+using namespace Models;
 
 typedef CGAL::Cartesian_d<double>          Kernel_d; 
 

@@ -1,4 +1,4 @@
-#include <ABS-core/CSB/TRRT_sampler.hpp>
+#include <SBL/CSB/TRRT_sampler.hpp>
 // #include <string>
 #include <iostream>
 #include <fstream>
@@ -6,17 +6,18 @@
 #include "Eps_graph_displayer.hpp"
 #include <stdlib.h>     /* srand, rand */
 #include <time.h> 
-#include "ABS-core/CADS/Nearest_neighbours_graph.hpp"
+#include <SBL/CADS/Nearest_neighbours_graph.hpp>
 
-#include "ABS-core/GT/Energy_landscape_graph.hpp"
-#include "ABS-core/CADS/Tomato.hpp"
-#include "ABS-core/CADS/Persistence_toolbox.hpp"
+#include <SBL/GT/Energy_landscape_graph.hpp>
+#include <SBL/CADS/Tomato.hpp>
+#include <SBL/CADS/Persistence_toolbox.hpp>
 
 #include "Forest_with_roots_embedder.hpp"
 #include "Forest_with_roots_embedder_random_leaves.hpp"
 #include "Forest_with_roots_embedder_centered_minimal_y_coordinate.hpp"
 #include "Eps_dendogram_displayer.hpp"
 
+using namespace SBL;
 using namespace CADS;
 
 template <class SampleGenerator, class NNGQuery, class HeightEvaluator>

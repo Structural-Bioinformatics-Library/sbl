@@ -1,14 +1,17 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-#include "ABS-models/BLN_conformation.hpp"
+#include <SBL/Models/BLN_conformation.hpp>
 #include "BLN_cfortran/BLN_toolbox.hpp"
 #include "BLN_cfortran/MC_toolbox.hpp"
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/serialization/list.hpp>
-#include "ABS-core/CADS/ANN_in_metric_space_LAESA.hpp"
+#include <SBL/CADS/ANN_in_metric_space_LAESA.hpp>
 #include <boost/program_options.hpp>
 //#include <boost/program_options/variables_map.hpp>
+
+using namespace SBL;
+using namespace Models;
 
 typedef CGAL::Cartesian_d<double>          Kernel_d; 
 
