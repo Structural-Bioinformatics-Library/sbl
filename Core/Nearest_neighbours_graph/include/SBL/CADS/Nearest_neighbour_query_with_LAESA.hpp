@@ -7,7 +7,7 @@
 
 #include <cstdlib>
 #include <vector>
-#include <ABS-core/CADS/KNN_for_metric_space.hpp>
+#include <SBL/CADS/KNN_for_metric_space.hpp>
 namespace CADS{
 
   template <class SampleRep,class DistanceFunction>class T_Nearest_neighbour_query_with_LAESA_base;

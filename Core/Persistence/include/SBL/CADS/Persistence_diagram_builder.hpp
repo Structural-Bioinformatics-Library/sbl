@@ -5,7 +5,7 @@
 
 #include "boost/tuple/tuple.hpp"
 
-#include <ABS-core/CADS/Union_find.hpp>
+#include <SBL/CADS/Union_find.hpp>
 
 //List of classes
 template <class DataType> class T_Persistance_diagram_builder;
@@ -22,7 +22,7 @@ public:
 
   typedef T_Persistance_diagram_builder<DataType>  Self;
 
-  typedef CADS::T_Union_find_contains<DataType>    Union_find;
+  typedef SBL::CADS::T_Union_find_contains<DataType>    Union_find;
 
   typedef typename Union_find::Vertex              Vertex;
 

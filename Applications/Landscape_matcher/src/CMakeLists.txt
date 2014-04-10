@@ -17,14 +17,12 @@ set (CMAKE_BUILD_TYPE Debug)
 
 find_package(OpenMP)
 find_package(CGAL)
-find_package(ABSSS)
-find_package(ABSSSA)
+find_package(SBL)
 
-if ( CGAL_FOUND AND ABSSS_FOUND AND ABSSSA_FOUND)
+if ( CGAL_FOUND AND SBL_FOUND)
 
   include( ${CGAL_USE_FILE} )
-  include( ${ABSSS_USE_FILE} )
-  include( ${ABSSSA_USE_FILE} )
+  include( ${SBL_USE_FILE} )
 
   if(WITH_STATIC_APPLICATIONS)
     set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")

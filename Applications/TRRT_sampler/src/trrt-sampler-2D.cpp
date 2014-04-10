@@ -2,11 +2,14 @@
 #include "TRRT_sampler_manager.hpp"
 
 #include <CGAL/Cartesian_d.h>
-#include <ABS-models/Serialized_point_d.hpp>
-#include "ABS-core/CADS/Nearest_neighbour_query_with_LAESA.hpp"
+#include <SBL/Models/Serialized_point_d.hpp>
+#include <SBL/CADS/Nearest_neighbour_query_with_LAESA.hpp>
 typedef CGAL::Cartesian_d<double>          Kernel_d; 
 typedef T_Serialized_point_d<Kernel_d>     Sample_rep;
 typedef Kernel_d::Squared_distance_d      Squared_distance;
+
+using namespace SBL;
+using namespace Models;
 
 struct Euclidean_distance
 {

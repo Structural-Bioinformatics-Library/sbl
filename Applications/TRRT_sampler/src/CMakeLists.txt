@@ -7,13 +7,13 @@ if ( COMMAND cmake_policy )
 endif()
 
 find_package(CGAL)
-find_package(ABSSS)
+find_package(SBL)
 ## include dirs for Eigen
 include_directories( $ENV{EIGEN} )
-if ( CGAL_FOUND AND ABSSS_FOUND)
+if ( CGAL_FOUND AND SBL_FOUND)
 
   include( ${CGAL_USE_FILE} )
-  include( ${ABSSS_USE_FILE} )
+  include( ${SBL_USE_FILE} )
 
  if(WITH_PROFILING)
   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pg")  
@@ -31,8 +31,8 @@ endif()
 
  # include_directories($ENV{FLANN_ROOT}/include)
 
-  include_directories(/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/abs-soft-suite/ABS-applications/TRRT_sampler/src/BLN_cfortran)
-#  link_directories(/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/abs-soft-suite/ABS-applications/TRRT_sampler/src/BLN_cfortran)
+  include_directories(/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/sbl/Applications/TRRT_sampler/src/BLN_cfortran)
+#  link_directories(/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/sbl/Applications/TRRT_sampler/src/BLN_cfortran)
 #IPOPT
   include_directories($ENV{IPOPT_ROOT}/include)
   link_directories($ENV{IPOPT_ROOT}/lib)
@@ -66,7 +66,7 @@ endif()
 
 else()
 
-  message(STATUS "This program requires the CGAL, ABSSS libraries, and will not be compiled.")
+  message(STATUS "This program requires the CGAL and SBL libraries, and will not be compiled.")
 
 endif()
 

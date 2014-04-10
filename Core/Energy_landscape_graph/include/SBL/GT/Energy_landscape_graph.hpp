@@ -1,5 +1,5 @@
-#ifndef _ENERGY_LANDSCAPE_GRAPH_HPP
-#define _ENERGY_LANDSCAPE_GRAPH_HPP
+#ifndef _SBL_GT_ENERGY_LANDSCAPE_GRAPH_HPP
+#define _SBL_GT_ENERGY_LANDSCAPE_GRAPH_HPP
 
 /*****************************************************************************//**
 \file Energy_landscape_graph.hpp

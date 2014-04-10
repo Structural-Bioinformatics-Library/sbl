@@ -8,8 +8,8 @@
 #include <limits>
 #include <algorithm>
 
-#include <ABS-core/CADS/Directed_acyclic_graph.hpp>
-#include <ABS-core/CADS/Union_find.hpp>
+#include <SBL/CADS/Directed_acyclic_graph.hpp>
+#include <SBL/CADS/Union_find.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 namespace CADS{
 
@@ -47,7 +47,7 @@ namespace CADS{
 
     typedef typename Energy_landscape_graph::NNG_out_edge_iterator                             NNG_out_edge_iterator;
     //union find engine
-    typedef CADS::T_Union_find_contains<EL_sample_ptr>                                         Union_find_engine; 
+    typedef SBL::CADS::T_Union_find_contains<EL_sample_ptr>                                         Union_find_engine; 
 
     typedef typename Union_find_engine::Vertex*                                                UF_node_handle;
 
@@ -81,7 +81,7 @@ namespace CADS{
 	  ar & boost::serialization::make_nvp("critical_point", cp);
       }
     };
-    typedef CADS::T_Directed_acyclic_graph<Property_cp>                                        DAG; 
+    typedef SBL::CADS::T_Directed_acyclic_graph<Property_cp>                                        DAG; 
   
     typedef typename DAG::Vertex                                                               DAG_vertex;
 
