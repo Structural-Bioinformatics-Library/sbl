@@ -54,9 +54,17 @@ class SBL_package_creator:
 
         find_cmd = "find %s/%s -mindepth 1 -maxdepth 1" % (self.sbl, part_name)
         for path in os.popen(find_cmd).readlines():
+            path = path.replace("\n", "")
             rem_package_name = re.search(r'%s/(.+)' % part_name, path)
             if rem_package_name:
                 print rem_package_name.group(1)
+            find_src_cmd = "find %s -mindepth 1 -maxdepth 2 -name \"*cpp\"" % path
+            for src_path in os.popen(find_src_cmd).readlines():
+                rem_src_name = re.search(r'%s/src/(.+)\.cpp' % path, src_path)
+                if rem_src_name:
+                    print "-- " + rem_src_name.group(1) + ".exe"
+                
+            
 
 
 #i################################################################################
@@ -347,7 +355,7 @@ parser.add_option("-t", dest="package_type", type="string",  help="Type of the n
 parser.add_option("-g", dest="application_group", type="string",  help="For applications only: group containing the application")
 parser.add_option("-a", dest="authors", type="string",  help="For applications only: authors of the application")
 
-parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages")
+parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages with their executables if any (excluding examples and tests)")
 
 parser.add_option("-r", dest="package_rename", type="string", help="Rename an existing package")
 
