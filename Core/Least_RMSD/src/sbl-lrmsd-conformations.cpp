@@ -1,3 +1,5 @@
+//! \addExecutableToCore{sbl-lrmsd-conformations.exe, Compute the l-RMSD distance between the first conformation and all other ones (input is one plain txt file), Least_RMSD}
+
 #include "sbl_lrmsd.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>
 

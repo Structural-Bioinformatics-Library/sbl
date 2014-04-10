@@ -1,3 +1,5 @@
+//! \addExecutableToApplications{vorlume-pdb-sk-exact.exe, Compute the volume of a moleculular complex from a PDB file (exact computation of boundary points version), Space_filling_model_surface_volume}
+
 #include <SBL/Models/Default_atom_traits.hpp>
 
 #include "Vorlume_traits_for_PDB.hpp"

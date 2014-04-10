@@ -1,3 +1,5 @@
+//! \addExecutableToApplications{vorlume-txt-amap-exact.exe, Compute the volume of an union of balls from a plain txt file (as most as posibble exact computation version), Space_filling_model_surface_volume}
+
 #include <CGAL/Simple_cartesian.h>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 

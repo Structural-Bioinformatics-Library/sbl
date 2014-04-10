@@ -1,3 +1,5 @@
+//! \addExecutableToApplications{vorlume-txt-fastest.exe, Compute the volume of an union of balls from a plain txt file (fastest version), Space_filling_model_surface_volume}
+
 #include <CGAL/Simple_cartesian.h>
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 

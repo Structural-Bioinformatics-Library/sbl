@@ -1,3 +1,5 @@
+//! \addExecutableToApplications{vorshell-bp.exe, Compute the Atom Shelling Trees of atoms at a binary molecular interface, Space_filling_model_shelling_diagram_surface_encoding}
+
 #include <SBL/Models/Default_atom_traits.hpp>
 
 #include "Vorpatch_traits.hpp"
