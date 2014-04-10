@@ -1,3 +1,5 @@
+//! \addExecutableToApplications{ballcovor-pdb-C.exe, Coarse grain model of a molecule from an input PDB file (Constrained version), Space_filling_model_coarse_graining}
+
 #include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 

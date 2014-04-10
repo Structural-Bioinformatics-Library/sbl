@@ -1,3 +1,5 @@
+//! \addExecutableToApplications{intervor-ABW-atomic.exe, Provide statistics on a water mediated binary molecular interface, Space_filling_model_interface}
+
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 #include <SBL/Models/Default_atom_traits.hpp>

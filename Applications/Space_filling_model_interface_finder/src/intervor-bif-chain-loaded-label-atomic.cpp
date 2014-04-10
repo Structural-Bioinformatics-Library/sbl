@@ -1,3 +1,5 @@
+//! \addExecutableToApplications{intervor-bif-chain-loaded-label-atomic.exe, List all binary interfaces in an input molecular complex induced by loaded labels from an input file, Space_filling_model_interface_finder}
+
 #include "Intervor_bif_traits.hpp"
 #include "Intervor_bif_manager.hpp"
 #include <SBL/Models/Default_atom_traits.hpp>

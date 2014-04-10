@@ -31,9 +31,15 @@ if ( CGAL_FOUND AND SBL_FOUND)
 
   add_executable(modeclust-lrmsd.exe modeclust-lrmsd.cpp) 
   add_executable(modeclust-euclid.exe modeclust-euclid.cpp) 
+  add_executable(modeclust-internal-coordinates.exe modeclust-internal-coordinates.cpp) 
 
- target_link_libraries(modeclust-lrmsd.exe ${COMMON_LIBS}) 
- target_link_libraries(modeclust-euclid.exe ${COMMON_LIBS}) 
+  target_link_libraries(modeclust-lrmsd.exe ${COMMON_LIBS}) 
+  target_link_libraries(modeclust-euclid.exe ${COMMON_LIBS}) 
+  target_link_libraries(modeclust-internal-coordinates.exe ${COMMON_LIBS}) 
+
+  install(TARGETS modeclust-lrmsd.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS modeclust-euclid.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS modeclust-internal-coordinates.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
   
 else()
   message(STATUS "This program requires the EIGEN, CGAL and SBL libraries, and will not be compiled.")

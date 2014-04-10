@@ -1,3 +1,5 @@
+//! \addExecutableToApplications{ballcovor-txt.exe, Coarse grain model of a list of input spheres in a plain txt file, Space_filling_model_coarse_graining}
+
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 

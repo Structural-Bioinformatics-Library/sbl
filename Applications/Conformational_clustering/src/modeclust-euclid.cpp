@@ -1,3 +1,5 @@
+//! \addExecutableToApplications{modeclust-euclid.exe, Persistence based clustering on a given set of molecular conformations using euclidean distance, Conformational_clustering}
+
 #include "Conformational_clustering_traits.hpp"
 #include "Conformational_clustering_manager.hpp"
 #include "Conformational_clustering_density_functions.hpp"

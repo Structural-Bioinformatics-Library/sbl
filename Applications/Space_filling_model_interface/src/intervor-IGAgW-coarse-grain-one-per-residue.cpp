@@ -1,3 +1,5 @@
+//! \addExecutableToApplications{intervor-IGAgW-coarse-grain-one-per-residue.exe, Provide statistics on a coarse grained water mediated IG-Ag molecular interface (1 particle per residue), Space_filling_model_interface}
+
 #include <SBL/Models/IGAg_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 #include <SBL/Models/Coarse_atom_traits.hpp>

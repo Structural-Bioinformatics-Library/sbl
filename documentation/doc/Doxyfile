@@ -1855,6 +1855,9 @@ ALIASES                += newSFMPackage{3}="\defReferenceManual{\1} \n \addtogro
 ALIASES                += newConformationalPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newDataPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-data \n @{ \n \defPackage{\1, \3, \2} \n @}"
 
+ALIASES                += addExecutableToApplications{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @} \n"
+ALIASES                += addExecutableToCore{3}="\addtogroup sbl-core \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @} \n"
+
 ########################################
 # ALIASES FOR A DOCUMENTATION PAGE
 ########################################
