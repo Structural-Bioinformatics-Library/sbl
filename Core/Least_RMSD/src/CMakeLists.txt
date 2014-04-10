@@ -40,6 +40,6 @@ if(CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
 
 else()
 
-  message(STATUS "This program requires the EIGEN and CGAL libraries, and the ABS Software Suite, and will not be compiled.")
+  message(STATUS "This program requires the EIGEN, CGAL and SBL libraries, and will not be compiled.")
 
 endif()
