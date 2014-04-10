@@ -21,21 +21,13 @@ if ( CGAL_FOUND AND SBL_FOUND)
 
   include_directories(${EIGEN_INCLUDE_DIRS})
 
-  if(BUILD_STATIC_SBL)
-    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
-    set(COMMON_LIBS boost_program_options boost_serialization pthread)
-  else()
-    set(COMMON_LIBS boost_program_options boost_serialization)
-  endif()
-
-
   add_executable(modeclust-lrmsd.exe modeclust-lrmsd.cpp) 
   add_executable(modeclust-euclid.exe modeclust-euclid.cpp) 
   add_executable(modeclust-internal-coordinates.exe modeclust-internal-coordinates.cpp) 
 
-  target_link_libraries(modeclust-lrmsd.exe ${COMMON_LIBS}) 
-  target_link_libraries(modeclust-euclid.exe ${COMMON_LIBS}) 
-  target_link_libraries(modeclust-internal-coordinates.exe ${COMMON_LIBS}) 
+  target_link_libraries(modeclust-lrmsd.exe ${SBL_COMMON_LIBS}) 
+  target_link_libraries(modeclust-euclid.exe ${SBL_COMMON_LIBS}) 
+  target_link_libraries(modeclust-internal-coordinates.exe ${SBL_COMMON_LIBS}) 
 
   install(TARGETS modeclust-lrmsd.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
   install(TARGETS modeclust-euclid.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
