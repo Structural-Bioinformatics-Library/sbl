@@ -204,6 +204,7 @@ if ( CGAL_FOUND AND SBL_FOUND )
   message(${CGAL_USE_FILE} )
 
   ## list of .C or .cpp files, to be passes to add_library  
+#LabeledKNN.cpp
   set(CFILES  Application_manager_blind.cpp RPInterface.cpp diameter/diameter-0.01/exact-diam.c diameter/diameter-0.01/apprx-diam.c diameter/diameter-0.01/peled-like.c diameter/diameter-0.01/alloc.c diameter/diameter-0.01/pick.c diameter/diameter-0.01/rand.c diameter/diameter-0.01/util.c) #Debug.cpp
   ## set(CFILES ${CFILES} more_cfiles)
   #add_library (Base SHARED ${CFILES})

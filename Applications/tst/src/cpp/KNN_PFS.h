@@ -19,11 +19,17 @@ public:
   typedef PFS<Sym_type,Point_d, WP> Parent;
   
 protected:
-  LabeledKNN knn;
+  LabeledKNN knn; // not a reference because cloning would be broken
   size_type n; //seen samples
   Kofn k_of_n;//functor object
   
 public:
+
+  //be careful: knn structure is kept
+  void reset_n(){
+    std::cout<<"reseting n in KNN_PFS"<<std::endl;
+    n=0;
+  }
   
   KNN_PFS(LabeledKNN & _knn,Sym_type _alphaCard):Parent(_alphaCard),knn(_knn),n(0){}
   
@@ -50,7 +56,7 @@ public:
   void process (const Sym_type & x, const Point_d & c){
     assert(isValid(x));
 
-    knn.insert(x,&c);
+    knn.insert(&x,&c);
     n++;
   }
 

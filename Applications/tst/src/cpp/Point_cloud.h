@@ -163,7 +163,7 @@ protected:
   
   vect  points;
 
-  std::vector<int> * saved_state;
+  std::vector<Sym_Type> saved_state;
 
   //contains the specification (or filename) for each population id (if they were loaded separately, otherwise there is just one file)
   std::vector<std::string> spec_vec; 
@@ -179,16 +179,17 @@ protected:
   
 public:
   
- T_point_cloud() : dim(0),saved_state(NULL) {
+ T_point_cloud() : dim(0) {
     gen.seed(std::time(0));
     //boost::random::uniform_int_distribution<> unif();
     //perm_gen.seed(unif(gen));
   }
   
-  ~T_point_cloud(){
-    if(saved_state!=NULL)
-      delete saved_state;
-  }
+//   ~T_point_cloud(){
+//     if(saved_state!=NULL)
+//       delete saved_state;
+//     saved_state=NULL;
+//   }
 
   ///this is used when number of pops are known in advance
   ///you can't call load_point_cloud after this
@@ -813,26 +814,26 @@ void T_point_cloud<Kernel>::shuffle_population_ids(boost::random::mt19937 & gene
 
 template <class Kernel>
 void T_point_cloud<Kernel>::save_ids_state(){
-  if(saved_state!=NULL)
-    saved_state->resize(points.size());
-  else
-    saved_state=new std::vector<int>(points.size());
+  //if(saved_state!=NULL)
+  saved_state.resize(points.size());
+  //else
+  //  saved_state=new std::vector<Sym_Type>(points.size());
 
   for(size_type i=0;i<points.size();i++){
     //if(i<100)
     //  std::cout<<points[i].template get<3>()<<std::endl;
-    (*saved_state)[i]=points[i].template get<3>();
+    saved_state[i]=points[i].template get<3>();
   }
 
 }
 
 template <class Kernel>
 void T_point_cloud<Kernel>::restore_ids_state(){
-  CGAL_precondition(saved_state != NULL);
-  CGAL_precondition(saved_state->size()==points.size());
+  //CGAL_precondition(saved_state != NULL);
+  CGAL_precondition(saved_state.size()==points.size());
 
   for(size_type i=0;i<points.size();i++){
-    points[i].template get<3>()=(*saved_state)[i];
+    points[i].template get<3>()=saved_state[i];
     //if(i<100)
     //  std::cout<<points[i].template get<3>()<<std::endl;
   }

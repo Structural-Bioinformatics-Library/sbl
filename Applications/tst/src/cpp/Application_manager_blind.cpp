@@ -741,12 +741,12 @@ struct Get_point
 template <class Point_d, class Sym_Type>
 struct T_Pair{
   const Point_d* first;
-  Sym_Type second;
+  const Sym_Type* second;
   typedef const Point_d first_type_noptr;
   typedef const Point_d* first_type_ptr;
-  typedef Sym_Type second_type;
-  T_Pair(const Point_d* f,Sym_Type s):first(f),second(s){}
-  T_Pair():first(NULL),second(0){}
+  typedef const Sym_Type second_type_noptr;
+  T_Pair(const Point_d* f,const Sym_Type* s):first(f),second(s){}
+  T_Pair():first(NULL),second(NULL){}
 };
 
 
@@ -778,6 +778,10 @@ public:
 template <class SizeType>
 double K_power_of_N<SizeType>::power;   
 
+double no_hypercompression_pvalue(Point_cloud::WP p0_prob,Point_cloud::WP cond_prob ){
+  return std::min((p0_prob/cond_prob).getWeightProb(),1.0);
+}
+
 void Application_manager_blind::switching_application() {
     typedef Point_cloud::WP WP;
     typedef Point_cloud::Point_d Point_d;
@@ -792,7 +796,9 @@ void Application_manager_blind::switching_application() {
     typedef CADS::T_ANN_metric_space_proximity_tree<Distance<Kernel_d, Pair> >    ANN_proximity_tree;
     //typedef CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
     typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
-    int nTrees=20;
+//    int nTrees=20;
+//    ANN_proximity_tree::set_bucket_maximal_size(20);
+    int nTrees=100;
     ANN_proximity_tree::set_bucket_maximal_size(20);
     stringstream ss2;
     ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
@@ -848,16 +854,49 @@ void Application_manager_blind::switching_application() {
     WP bma_prob = bma_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     WP knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     WP p0_prob = const_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+
+    if(nperm>0){
+      //permutation test
+      //cout<<"SEED: "<<rand_seed2<<endl;
+      boost::random::mt19937 gen(rand_seed2);
+
+      pc.save_ids_state();
+      int extreme_count=0;
+      cout<<"ref : "<<-log2(knn_prob)<<endl;
+      for(int i=0;i<nperm;i++){
+        pc.shuffle_population_ids(gen);
+        
+        //LKNN::use_cache = true;
+        //use knn_pfs_perm, which has the updated chached structure 
+        KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs_perm(lknn,alphaCard);//lknn is an empty structure
+        WP knn_prob_perm = knn_pfs_perm.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+        
+        cout<<"perm: "<<-log2(knn_prob_perm)<<endl;
+        if(knn_prob_perm>=knn_prob)
+          extreme_count++;
+      }
+      //+1 suggested here: http://www.ncbi.nlm.nih.gov/pmc/articles/PMC379178/
+      //www.stat.cmu.edu/~cshalizi/402/lectures/08-bootstrap/lecture-08.pdf
+      //www.ncbi.nlm.nih.gov/pubmed/21044043
+      //The valid but conservative p-value pu has been recommended by a number of authors
+      //including Davison and Hinkley (1997), Manly (1997) and Ernst (2004).
+      double perm_pvalue= ((double)extreme_count+1)/((double)nperm+1);
+      cout//<<"\textreme_count:"<<extreme_count
+        //<<scientific
+        <<"KNN permpval: "<<perm_pvalue<<endl;
+      
+      pc.restore_ids_state();
+    }      
     
     res.knn_switch_conditional_cost = -log2(sws_prob);
-    res.knn_switch_pvalue_bound = std::min((p0_prob/sws_prob).getWeightProb(),1.0);
+    res.knn_switch_pvalue_bound = no_hypercompression_pvalue(p0_prob,sws_prob);
 
     res.knn_bma_conditional_cost = -log2(bma_prob);
-    res.knn_bma_pvalue_bound = std::min((p0_prob/bma_prob).getWeightProb(),1.0);
+    res.knn_bma_pvalue_bound = no_hypercompression_pvalue(p0_prob,bma_prob);
 
 
     res.knn_conditional_cost = -log2(knn_prob);
-    res.knn_pvalue_bound = std::min((p0_prob/knn_prob).getWeightProb(),1.0);
+    res.knn_pvalue_bound = no_hypercompression_pvalue(p0_prob,knn_prob);
 
     
     double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
