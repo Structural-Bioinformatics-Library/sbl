@@ -44,14 +44,14 @@ int main()
   //load from a file
   std::ifstream in("graph.xml");
   boost::archive::xml_iarchive* xml_in = new boost::archive::xml_iarchive(in);
-  *xml_in >> G;
+  *xml_in >> boost::serialization::make_nvp("graph", G);
   delete xml_in;
   in.close();
 
   //save in a file
   std::ofstream out("graph.xml");
   boost::archive::xml_oarchive* xml_out = new boost::archive::xml_oarchive(out);
-  *xml_out << G;
+  *xml_out << boost::serialization::make_nvp("graph", G);
   delete xml_out;
   out.close();
 
