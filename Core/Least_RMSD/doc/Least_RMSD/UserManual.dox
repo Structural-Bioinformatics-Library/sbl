@@ -12,19 +12,17 @@
 \section lrmsd-applications Applications
 
 A program to compare molecular conformations under the lest Root Mean
-Square Deviation (lrmsd). The lrmd can also be compared to a threshold
-passed as argument.
+Square Deviation (lrmsd). The lrmsd can also be compared to a threshold
+passed as argument. Two applications exist:
 
-Setting one: one file containing a list of conformations of the same
-molecule (conf or pdb format) passed as argument.  The program
-computes the lrmsd(C_i,C_0), for i = 1..n-1.
+\li one file containing a list of conformations of the same molecule
+(conf or pdb format) passed as argument.  The program computes the
+lrmsd(C_i,C_0), for i = 1..n-1. If a threshold has been passed, for
+each calculation, the program indicates whether lrmsd(C_i,C_0) < t.
 
-If a threshold has been passed, for each calculation, the program
-indicates whether lrmsd(C_i,C_0) < t.
-
-Setting two: two files passed as argument, containing respectively n
-and m conformations of the same molecule. Call A and B these ensembles
-of conformations.
+\li two files passed as argument, containing respectively n and m
+conformations of the same molecule. Call A and B these ensembles of
+conformations.
 
 Define  nn(C_i) be the conformation from B nearest to C_i, that is
 nn(C_i = arg min lrmsd(C_i, C_j) for C_j in B. A common conformation
