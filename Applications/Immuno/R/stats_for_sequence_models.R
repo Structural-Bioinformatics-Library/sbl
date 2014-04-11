@@ -2,6 +2,7 @@
 # The files contain the gains when switching from a model of order k to a model of order k + l
 # run with: R --vanilla < ${SBL_DIR}/Applications/Immuno/R/stats_for_sequence_models.R > /dev/null
 
+### TODO: partial ordering instead of ordering of the full data.frame.
 
 # get the <n.best> highest gains
 n.best.preferred <- 5
@@ -9,6 +10,28 @@ n.best <- n.best.preferred
 
 sink("Rstats.txt") # all ouptuts go to this file
 
+
+my.hist <- function(data.vec, title, xlabel, ylabel, dens.col="red"){
+    par(mar=c(5.1, 4.1, 4.1, 4.1))
+    h <- hist(data.vec, main=title, xlab=xlabel, ylab = "", yaxt="n");
+    axis(2, ylim=c(0, max(h$counts)))
+    mtext(side = 2, ylabel, line=3)
+    tryCatch({
+	par(new=T)
+	dens <- density(data.vec)
+	plot(dens, col=dens.col, axes=F, ylab="", xlab="", main="")
+	axis(4, ylim=c(0, max(dens$y)))
+	mtext(side = 4, "Estimated density", line=3)
+    }, error=function(e){print(e)})   
+}
+
+get.n.best <- function(n, n.best.pref){
+    if (n < n.best.pref){
+       return(n)
+    } else {
+        return(n.best.pref)
+    }
+}
 
 # Code length stats
 ############################################################################################
@@ -26,22 +49,12 @@ for (fname in flist){
     cl.all.data <- rbind(cl.all.data, d) # append to all data
 
     pdf(paste(fname, "pdf", sep=".")) # new file name
-    h <- hist(d$V2, main=fname, xlab="Code length", yaxt="n");
-    axis(2, ylim=c(0, max(h$counts)))
-    tryCatch({
-	par(new=T)
-	dens <- density(d$V2)
-	plot(dens, col="red", axes=F, ylab="", xlab="", , main="")
-	axis(4, ylim=c(0, max(dens$y)))
-    }, error=function(e){print(e)})    		     
+    my.hist(d$V2, fname, "Model order", "Number of models")    
     dummy <- dev.off() # end writing to file
 
     n <- length(d$V2)
-    if (n < n.best){
-       n.best <- n
-    } else {
-        n.best <- n.best.preferred	
-    }
+    n.best <- get.n.best(n, n.best.preferred)
+
     cat(paste(n.best, "Lowest code lengths:"), sep="\n")
     print(d[with(d, order(V2))[1:n.best], ]) # <n.best> lowest code lengths
     cat("\n")
@@ -50,32 +63,24 @@ for (fname in flist){
 
 #### Stats for all the data
 cat("Code_length_data_all", sep="\n")
-n <- length(cl.all.data$V2)
-if (n < n.best){
-   n.best <- n
-} else {
-   n.best <- n.best.preferred	
-}
+n <- length(cl.all.data$V2) 
+n.best <- get.n.best(n, n.best.preferred)
+
 cat(paste(n.best, "Lowest code lengths:"), sep="\n")
 print(cl.all.data[with(cl.all.data, order(V2))[1:n.best], ]) # <n.best> lowest code lengths
 cat("\n")
 n.best <- n.best.preferred
 
 pdf("Code_length_data_all.pdf") # new file name
-h <- hist(cl.all.data$V2, main="Code_length_data_all", xlab="Code length", yaxt="n");
-axis(2, ylim=c(0, max(h$counts)))
-tryCatch({
-	par(new=T)
-	dens <- density(cl.all.data$V2)
-	plot(dens, col="blue", axes=F, ylab="", xlab="", , main="")
-	axis(4, ylim=c(0, max(dens$y)))
-    }, error=function(e){print(e)})
+my.hist(cl.all.data$V2, "Code_length_data_all", "Model order", "Number of models", "blue")
 dummy <- dev.off()
 
 #### correlations:
-pdf("Code_length_data_all_boxplots.pdf")
-boxplot(V2~V3, data=cl.all.data, xlab="Order", ylab="Code length")
-boxplot(V2~V4, data=cl.all.data, xlab="Effective width", ylab="Code length")
+pdf("Code_length_data_all_order-vs-length_boxplots.pdf")
+boxplot(V2~V3, data=cl.all.data, main="Order vs Code length", xlab="Order", ylab="Code length")
+dev.off()
+pdf("Code_length_data_all_effective-width-vs-length_boxplots.pdf")
+boxplot(V2~V4, data=cl.all.data, main="Effective width vs Code length", xlab="Effective width", ylab="Code length")
 dummy <- dev.off()
 
 m <- max(cl.all.data$V3)
@@ -108,9 +113,9 @@ cat(cor(cl.all.data$V4, cl.all.data$V2, method="spearman"), sep="\n")
 cat(cor(cl.all.data$V4, cl.all.data$V2, method="pearson"), sep="\n")
 
 cat("\n")
-rm(d, n, cl.all.data, dummy, m, clmin, clavg, order)
 
-
+# free some memory
+rm(d, n, cl.all.data, dummy, m, clmin, clnp, clavg, order)
 
 
 # Gain stats
@@ -128,76 +133,47 @@ for (fname in flist){
     d <- read.table(fname, colClasses=c("character", "numeric", "integer", "integer")); # get data
     g.all.data <- rbind(g.all.data, d) # append to all data
 
-    pdf(paste(fname, "pdf", sep=".")) # new file name
-    h <- hist(d$V2, main=fname, xlab="Gain", yaxt="n");
-    axis(2, ylim=c(0, max(h$counts)))
-    tryCatch({
-	par(new=T)
-	dens <- density(d$V2)
-	plot(dens, col="red", axes=F, ylab="", xlab="", , main="")
-	axis(4, ylim=c(0, max(dens$y)))
-    }, error=function(e){print(e)})
+    pdf(paste(fname, ".pdf", sep="")) # new file name
+    my.hist(d$V2, fname, "Gain", "Number of models")
+    dev.off()
 
-    h <- hist(d[d$V3 == 1, 2], main=paste(fname, "(neighbours only)"), xlab="Gain", yaxt="n");
-    axis(2, ylim=c(0, max(h$counts)))
-    tryCatch({
-	par(new=T)
-	dens <- density(d[d$V3 == 1, 2])
-	plot(dens, col="red", axes=F, ylab="", xlab="", , main="")
-	axis(4, ylim=c(0, max(dens$y)))
-    }, error=function(e){print(e)})
+    pdf(paste(fname, "_neighbours_only.pdf", sep="")) # new file name
+    my.hist(d[d$V3 == 1, 2], paste(fname, "(neighbours only)"), "Gain", "Number of models")	
     dummy <- dev.off() # end writing to file
 
     n <- length(d$V2)
-    if (n < n.best){
-       n.best <- n
-    } else {
-        n.best <- n.best.preferred	
-    }
+    n.best <- get.n.best(n, n.best.preferred)
+
     cat(paste(n.best, "Highest gains:"), sep="\n")
     print(d[with(d, order(V2))[n:(n - n.best + 1)], ]) # <n.best> highest gains
     cat("\n")
-    n.best <- n.best.preferred
 }
+
 #### Stats for all the data
 cat("Gain_data_all", sep="\n")
 n <- length(g.all.data$V2)
-if (n < n.best){
-   n.best <- n
-} else {
-   n.best <- n.best.preferred	
-}
+n.best <- get.n.best(n, n.best.preferred)	
+
 cat(paste(n.best, "Highest gains:"), sep="\n")
 print(g.all.data[with(g.all.data, order(V2))[n:(n - n.best + 1)], ]) # <n.best> highest gains
 cat("\n")
 n.best <- n.best.preferred
 
 pdf("Gain_data_all.pdf") # new file name
-h <- hist(g.all.data$V2, main=fname, xlab="Gain", yaxt="n");
-axis(2, ylim=c(0, max(h$counts)))
-tryCatch({
-	par(new=T)
-	dens <- density(g.all.data$V2)
-	plot(dens, col="blue", axes=F, ylab="", xlab="", , main="")
-	axis(4, ylim=c(0, max(dens$y)))
-    }, error=function(e){print(e)})
+my.hist(g.all.data$V2, "Gain_data_all", "Gain", "Number of models", "blue")
+dev.off()
 
-h <- hist(g.all.data[g.all.data$V3 == 1, 2], main=paste(fname, "(neighbours only)"), xlab="Gain", yaxt="n");
-axis(2, ylim=c(0, max(h$counts)))
-tryCatch({
-	par(new=T)
-	dens <- density(g.all.data[g.all.data$V3 == 1, 2])
-	plot(dens, col="blue", axes=F, ylab="", xlab="", , main="")
-	axis(4, ylim=c(0, max(dens$y)))
-    }, error=function(e){print(e)})
-
+pdf("Gain_data_all_neighbours_only.pdf") # new file name
+my.hist(g.all.data$V2, "Gain_data_all (neighbours only)", "Gain", "Number of models", "blue")
 dummy <- dev.off()
 
 
 #### correlations:
-pdf("Gain_data_all_boxplots.pdf")
-boxplot(V2~V4, data=g.all.data, xlab="Starting order", ylab="Gain")
-boxplot(V2~V3, data=g.all.data, xlab="Neighbours (0 = no, 1 = yes)", ylab="Gain")
+pdf("Gain_data_all_start-order-vs-length_boxplots.pdf")
+boxplot(V2~V4, data=g.all.data, main="Starting order vs Code length", xlab="Starting order", ylab="Gain")
+dev.off()
+pdf("Gain_data_alls_is-neighbour-vs-length_boxplot.pdf")
+boxplot(V2~V3, data=g.all.data, main="Neighbour vs Code length", xlab="Neighbours (0 = no, 1 = yes)", ylab="Gain")
 dummy <- dev.off()
 
 m <- max(g.all.data$V4)
@@ -226,9 +202,11 @@ cat("order vs gain (spearman + pearson)", sep="\n")
 cat(cor(g.all.data$V4, g.all.data$V2, method="spearman"), sep="\n")
 cat(cor(g.all.data$V4, g.all.data$V2, method="pearson"), sep="\n")
 
-sink()
+sink() # outputs go to stdout
 
 
+# unused stuff
+#i################################################################################
 
 if(FALSE){ # commented out
 m <- max(g.all.data)
