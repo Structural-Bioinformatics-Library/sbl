@@ -371,17 +371,6 @@ namespace SBL
       inline void get_edge_subgraph(InputIterator begin, InputIterator end, Self& subgraph)const;
 
       //! @}
-      //! \name I/O
-      //! @{
-
-    public:
-
-      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::print_in_dot_format(OutputStream& out)const
-      template <class OutputStream>
-      inline void print_in_dot_format(OutputStream& out, bool enforced_rank)const;
-
-      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::print_in_dot_format(void)const
-      inline void print_in_dot_format(bool enforced_rank)const;
 
     };//end class T_Directed_acyclic_graph_with_layers
 
@@ -908,69 +897,6 @@ namespace SBL
 	    subgraph.add_edge(u, v, (*this)[*it]);
 	}
     
-    }
-  
-    template <class VertexProperty, class EdgeProperty>
-    template <class OutputStream>
-    void
-    T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
-    print_in_dot_format(OutputStream& out, bool enforce_rank = true)const
-    {
-      out << "digraph H{" << std::endl;
-      out << "splines=false" << std::endl;
-
-      out << "rankdir=TB" << std::endl;
-   
-      std::map<Vertex, unsigned> vertex_indices;
-      unsigned i = 0;
-      for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++,i++)
-	{
-	  vertex_indices.insert(std::make_pair(*it, i));
-	  out << "V" << i << "[rank=" << this->get_height(*it) << ",label=\"";
-	  std::ostringstream oss;
-	  oss << (*this)[*it];
-	  out << oss.str() << "\"];" << std::endl;
-	}    
-   
-      for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++)
-	for(Children_iterator jt = this->children_begin(*it); jt != this->children_end(*it); jt++)
-	  {
-	    Vertex v = *it;
-	    Vertex u = *jt;
-	    out << "V" << vertex_indices[v] 
-		<< " -> V" << vertex_indices[u]
-		<< "[label=\"";
-	    std::ostringstream oss;
-	    out << (*this)[this->get_edge(v, u)];
-	    out << oss.str() << "\"];" << std::endl;
-	  }    
-
-      if(enforce_rank)
-	{
-	  for(unsigned i = 0; i < this->get_number_of_layers(); i++)
-	    for(Layer_iterator it = this->layer_begin(i); it != this->layer_end(i); it++)
-	      for(unsigned j = i + 1; j < this->get_number_of_layers(); j++)
-		for(Layer_iterator jt = this->layer_begin(j); jt != this->layer_end(j); jt++)
-		  {
-		    Vertex u = *it;
-		    Vertex v = *jt;
-		    if(!this->is_maximal_root_oriented())
-		      std::swap(u, v);
-		    if(!this->is_parent(v, u))
-		      out << "V" << vertex_indices[v] << " -> V" << vertex_indices[u]
-			  << "[style=invis];" << std::endl;
-		  }
-	}
-		
-      out << "}" << std::endl;
-    }
-
-    template <class VertexProperty, class EdgeProperty>
-    void
-    T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
-    print_in_dot_format(bool enforced_rank = true)const
-    {
-      this->print_in_dot_format<std::ostream>(std::cout, enforced_rank);
     }
 
   }//end namespace CADS
