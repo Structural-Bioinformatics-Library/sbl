@@ -21,8 +21,6 @@
    <b>External Dependency list</b> : 
 
    \li CGAL
-
-   \li boost/serialization
 */
 
 #ifndef _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_

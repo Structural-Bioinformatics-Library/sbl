@@ -1,6 +1,7 @@
 #include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
-#include "Forest_with_roots_embedder.hpp>
-#include "Eps_graph_displayer.hpp>
+#include <SBL/IO/Directed_acyclic_graph_with_layers_serialize.hpp>
+// #include <Forest_with_roots_embedder.hpp>
+// #include <Eps_graph_displayer.hpp>
 #include <set>
 #include <string>
 #include <iostream>
@@ -77,7 +78,7 @@ struct Is_subcomplex
 };
 
 //Representation of the DAG with layers, and data structure for the output in DOT format.
-typedef CADS::T_Directed_acyclic_graph_with_layers<Protein_complex>     DAG;
+typedef SBL::CADS::T_Directed_acyclic_graph_with_layers<Protein_complex>     DAG;
 
 struct Children_range
 {
@@ -98,8 +99,8 @@ struct Get_layer
   }
 };
 
-typedef T_Forest_with_roots_embedder<DAG, DAG::Vertex, Children_range> Forest_embedder;
-typedef T_Eps_graph_displayer<Forest_embedder>                         Eps_displayer;
+// typedef T_Forest_with_roots_embedder<DAG, DAG::Vertex, Children_range> Forest_embedder;
+// typedef T_Eps_graph_displayer<Forest_embedder>                         Eps_displayer;
 
 int main(int argv, char* argc[]){
   //Instantiate a DAG with layers where the maximal elements are the roots of the DAG.
@@ -144,16 +145,16 @@ int main(int argv, char* argc[]){
   subgraph.print_in_dot_format();
 
   Get_layer get_layer(H);
-  Forest_embedder embedder(H, H.maximal_elements_begin(), H.maximal_elements_end(), get_layer);
-  std::ofstream out("test.eps");
-  Eps_displayer displayer(embedder, H.vertices_begin(), H.vertices_end(), out);
-  for(DAG::Vertices_iterator it = H.vertices_begin(); it != H.vertices_end(); it++)
-    {
-      displayer(*it);
-      for(DAG::Children_iterator jt = H.children_begin(*it); jt != H.children_end(*it); jt++)
-	displayer(*it, *jt);
-    }
-  out.close();
+  // Forest_embedder embedder(H, H.maximal_elements_begin(), H.maximal_elements_end(), get_layer);
+  // std::ofstream out("test.eps");
+  // Eps_displayer displayer(embedder, H.vertices_begin(), H.vertices_end(), out);
+  // for(DAG::Vertices_iterator it = H.vertices_begin(); it != H.vertices_end(); it++)
+  //   {
+  //     displayer(*it);
+  //     for(DAG::Children_iterator jt = H.children_begin(*it); jt != H.children_end(*it); jt++)
+  // 	displayer(*it, *jt);
+  //   }
+  // out.close();
 
   std::ofstream out2("dag.xml");
   boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out2);

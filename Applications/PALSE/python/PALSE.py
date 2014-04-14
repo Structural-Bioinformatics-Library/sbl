@@ -336,78 +336,6 @@ class PALSE_xml_DB:
 				exit(1)
 		return(L)
 	
-	
-	def get_leftmost_data_values_from_database_as_integer(self, xpath_query):
-		"""
-		Retrieves list of leftmost integer data_values matching the XPath query over all the ETrees of the database
-		(one leftmost data_value per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_leftmost_data_value_from_tree(new_query, self.database[i])
-				L.append(int(data_value))
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-	
-	
-	def get_rightmost_data_values_from_database_as_integer(self, xpath_query):
-		"""
-		Retrieves list of rightmost integer data_values matching the XPath query over all the ETrees of the database
-		(one rightmost data_value per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_rightmost_data_value_from_tree(new_query, self.database[i])
-				L.append(int(data_value))
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-	
-	def get_leftmost_data_values_from_database_as_float(self, xpath_query):
-		"""
-		Retrieves list of leftmost float data_values matching the XPath query over all the ETrees of the database
-		(one leftmost data_value per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_leftmost_data_value_from_tree(new_query, self.database[i])
-				L.append(float(data_value))
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-	def get_rightmost_data_values_from_database_as_float(self, xpath_query):
-		"""
-		Retrieves list of rightmost float data_values matching the XPath query over all the ETrees of the database
-		(one rightmost data_value per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_rightmost_data_value_from_tree(new_query, self.database[i])
-				L.append(float(data_value))
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
 	def get_all_data_values_from_tree(self, xpath_query, my_tree):
 		"""
 		Retrieves the list of all the data_values matching the XPath query in the given ETree
@@ -423,63 +351,6 @@ class PALSE_xml_DB:
 				data_value_list.append(node.text)
 		return data_value_list
 	
-	def get_all_data_values_from_tree_as_float(self, xpath_query, my_tree):
-		"""
-		Retrieves the list of all the float numbers matching the XPath query in the given ETree
-		"""
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				data_value_list.append(float(node.attrib[p[1]]))
-			else:
-				data_value_list.append(float(node.text))
-		return data_value_list
-	
-	def get_all_data_values_from_tree_as_integer(self, xpath_query, my_tree):
-		"""
-		Retrieves the list of all the float numbers matching the XPath query in the given ETree
-		"""
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				data_value_list.append(int(node.attrib[p[1]]))
-			else:
-				data_value_list.append(int(node.text))
-		return data_value_list
-	
-	def is_data_value_in_tree(self, xpath_query, my_tree, data_value):
-		"""
-		Is the given data_value pointed by the given Xpath query
-		"""
-		root=my_tree.getroot()
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				if node.attrib[p[1]] == str(data_value):
-					return True
-			else:
-				if node.text == str(data_value):
-					return True
-		return False
-	
-	def get_data_source_file(self, xpath_query, data_value):
-		"""
-		Retrieves the filename list of all XML documents having the given data_value pointed by the given XPath query
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			if self.is_data_value_in_tree(new_query, self.database[i], data_value):
-				L.append( self.filenames[i] )
-		return(L)
-	
 	def get_all_data_values_from_database(self, xpath_query):
 		"""
 		Retrieves the list of all the data_values matching the XPath query in each ETree, and
@@ -494,108 +365,7 @@ class PALSE_xml_DB:
 			except:
 				print "Cannot find: "+ xpath_query +" in XML "+str(i)
 				exit(1)
-		return(L)
-
-	def get_all_float_from_database(self, xpath_query):
-		"""
-		Retrieves the list of all the float numbers matching the XPath query in each ETree, and
-		returns them as a list of lists (one list per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				sublist = self.get_all_data_values_from_tree_as_float(new_query, self.database[i])
-				L.append(sublist)
-			except:
-				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-				exit(1)
-		return(L)
-
-	def get_all_float_from_database_as_one_list(self, xpath_query):
-		"""
-		Retrieves the list of all the float numbers matching the XPath query in each ETree, and
-		returns them as one list
-		"""
-		L= self.get_all_float_from_database(xpath_query)
-		l = []
-		for x in L:
-			l += x
-		return l
-
-	def get_all_int_from_database(self, xpath_query):
-		"""
-		Retrieves the list of all the integers matching the XPath query in each ETree, and
-		returns them as a list of lists (one list per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				sublist = self.get_all_int_from_tree(new_query, self.database[i])
-				L.append(sublist)
-			except:
-				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-				exit(1)
-		return(L)
-
-	def get_all_int_from_database_as_one_list(self, xpath_query):
-		"""
-		Retrieves the list of all the float numbers matching the XPath query in each ETree, and
-		returns them as one list
-		"""
-		L= self.get_all_int_from_database(xpath_query)
-		l = []
-		for x in L:
-			l += x
-		return l
-	
-	
-	def get_data_values_from_elements(self, elements, xpath_query):
-		"""
-		Retrieves the list of all the data_values matching the XPath query in the given list of elements
-		"""
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in elements:
-			for x in element.iterfind(new_query):
-				p = self.get_attribute(xpath_query)
-				if p[0]:
-					data_value_list.append(x.attrib[p[1]])
-				else:
-					data_value_list.append(x.text)
-		return data_value_list
-	
-	def get_data_values_from_elements_as_float(self, elements, xpath_query):
-		"""
-		Retrieves the list of all the data_values matching the XPath query in the given list of elements
-		"""
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in elements:
-			for x in element.iterfind(new_query):
-				p = self.get_attribute(xpath_query)
-				if p[0]:
-					data_value_list.append(float(x.attrib[p[1]]))
-				else:
-					data_value_list.append(float(x.text))
-		return data_value_list
-	
-	def get_data_values_from_elements_as_integer(self, elements, xpath_query):
-		"""
-		Retrieves the list of all the data_values matching the XPath query in the given list of elements
-		"""
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in elements:
-			for x in element.iterfind(new_query):
-				p = self.get_attribute(xpath_query)
-				if p[0]:
-					data_value_list.append(int(x.attrib[p[1]]))
-				else:
-					data_value_list.append(int(x.text))
-		return data_value_list
-		
+		return(L)	
 	
 	def get_all_elements_from_tree(self, xpath_query, my_tree):
 		"""
@@ -624,32 +394,48 @@ class PALSE_xml_DB:
 				exit(1)
 		return(L)
 	
-	def get_all_elements_from_database_as_one_list(self, xpath_query):
+	
+	def get_data_values_from_elements(self, elements, xpath_query):
 		"""
-		Retrieves the list of all the elements matching the XPath query in each ETree, and
-		returns them as a list of lists (one list per ETree)
+		Retrieves the list of all the data_values matching the XPath query in the given list of elements
+		"""
+		data_value_list=[]
+		new_query = self.convert_prefix_to_uri(xpath_query)
+		for element in elements:
+			for x in element.iterfind(new_query):
+				p = self.get_attribute(xpath_query)
+				if p[0]:
+					data_value_list.append(x.attrib[p[1]])
+				else:
+					data_value_list.append(x.text)
+		return data_value_list	
+	
+	def is_data_value_in_tree(self, xpath_query, my_tree, data_value):
+		"""
+		Is the given data_value pointed by the given Xpath query
+		"""
+		root=my_tree.getroot()
+		new_query = self.convert_prefix_to_uri(xpath_query)
+		for node in root.iterfind(new_query):
+			p = self.get_attribute(xpath_query)
+			if p[0]:
+				if node.attrib[p[1]] == str(data_value):
+					return True
+			else:
+				if node.text == str(data_value):
+					return True
+		return False
+	
+	def get_data_source_file(self, xpath_query, data_value):
+		"""
+		Retrieves the filename list of all XML documents having the given data_value pointed by the given XPath query
 		"""
 		L=[]
 		new_query = self.convert_prefix_to_uri(xpath_query)
 		for i in range(len(self.database)):
-			try:
-				L += self.get_all_elements_from_tree(new_query, self.database[i])
-			except:
-				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-				exit(1)
+			if self.is_data_value_in_tree(new_query, self.database[i], data_value):
+				L.append( self.filenames[i] )
 		return(L)
-
-	def get_leftmost_serialized_list_from_tree(self, xpath_query, my_tree):
-		"""
-		Retrieves the first (leftmost) boost serialized vector/list matching the XPath query in the given ETree
-		"""
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in root.iterfind(new_query):
-			if element.tag=="item":
-				data_value_list.append(element.text)
-                return data_value_list
 	
 	def filter_elements_by_data_values_compare_to(self, elements, xpath_query, data_value, comp):
 		"""
@@ -686,44 +472,12 @@ class PALSE_xml_DB:
 		def comp(x, y): return x == y
 		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
 	
-	def filter_elements_by_data_values_equal_to_integer(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the equal comparator for integers.
-		"""
-
-		def comp(x, y): return int(x) == int(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_equal_to_float(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the equal comparator for floats.
-		"""
-
-		def comp(x, y): return float(x) == float(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
 	def filter_elements_by_data_values_lower_than(self, elements, xpath_query, data_value):
 		"""
 		Same as previous but with the less comparator.
 		"""
 
 		def comp(x, y): return x < y
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_lower_than_integer(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the less comparator of integers.
-		"""
-
-		def comp(x, y): return int(x) < int(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_lower_than_float(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the less comparator of floats.
-		"""
-
-		def comp(x, y): return float(x) < float(y)
 		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
 	
 	
@@ -735,22 +489,6 @@ class PALSE_xml_DB:
 		def comp(x, y): return x <= y
 		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
 
-	def filter_elements_by_data_values_leq_than_integer(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the less or equal comparator of integers.
-		"""
-
-		def comp(x, y): return int(x) <= int(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_leq_than_float(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the less or equal comparator of floats.
-		"""
-
-		def comp(x, y): return float(x) <= float(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
 	def filter_elements_by_data_values_greater_than(self, elements, xpath_query, data_value):
 		"""
 		Same as previous but with the more comparator.
@@ -758,23 +496,7 @@ class PALSE_xml_DB:
 
 		def comp(x, y): return x > y
 		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_greater_than_integer(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the more comparator of integers.
-		"""
-
-		def comp(x, y): return int(x) > int(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_greater_than_float(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the more comparator of floats.
-		"""
-
-		def comp(x, y): return float(x) > float(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
+		
 
 	def filter_elements_by_data_values_geq_than(self, elements, xpath_query, data_value):
 		"""
@@ -782,22 +504,6 @@ class PALSE_xml_DB:
 		"""
 
 		def comp(x, y): return x >= y
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-
-	def filter_elements_by_data_values_geq_than_integer(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the more or equal comparator of integers.
-		"""
-
-		def comp(x, y): return int(x) >= int(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-
-	def filter_elements_by_data_values_geq_than_float(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the more or equal comparator of integers.
-		"""
-
-		def comp(x, y): return float(x) >= float(y)
 		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
 
 
@@ -811,7 +517,18 @@ class PALSE_DS_manipulator:
 	"""
 	
 	@staticmethod
-	def convert_txtlist_to_floatlist(l):
+	def convert_listoflist_to_list(ll):
+		"""
+		Converts a list of lists to a unique list containing all the elements
+		"""
+		l = []
+		for i in range(len(ll)):
+                        for j in range(len(ll[i])):
+                                l.append( ll[i][j] )
+		return l
+	
+	@staticmethod
+	def convert_strlist_to_floatlist(l):
 		"""
 		Converts a list of strings into a list of float values
 		"""
@@ -821,7 +538,7 @@ class PALSE_DS_manipulator:
 		return float_l
 	
 	@staticmethod
-	def convert_txtlist_to_intlist(l):
+	def convert_strlist_to_intlist(l):
 		"""
 		Converts a list of strings into a list of integer values
 		"""
@@ -831,24 +548,24 @@ class PALSE_DS_manipulator:
 		return int_l
 	
 	@staticmethod
-	def convert_txt_listoflists_to_int_listoflists(ll):
+	def convert_strlistoflists_to_intlistoflists(ll):
 		"""
 		Returns a list of lists of integers
 		"""
 		int_ll = []
 		for l in ll:
-			int_ll.append( PALSE_DS_manipulator.convert_txtlist_to_intlist(l) )
+			int_ll.append( PALSE_DS_manipulator.convert_strlist_to_intlist(l) )
 		return int_ll	
 	
 	
 	@staticmethod
-	def convert_txt_listoflists_to_float_listoflists(ll):
+	def convert_strlistoflists_to_floatlistoflists(ll):
 		"""
 		Returns a list of lists of integers
 		"""
 		float_ll = []
 		for l in ll:
-			float_ll.append( PALSE_DS_manipulator.convert_txtlist_to_floatlist(l) )
+			float_ll.append( PALSE_DS_manipulator.convert_strlist_to_floatlist(l) )
 		return float_ll	
 	
 	@staticmethod

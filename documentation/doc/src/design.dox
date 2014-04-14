@@ -189,9 +189,9 @@ We now detail the composition of the directories:
 
 \subsubsection subsubsec-library-include Directory include
 
-This directory consists of three directories:
+This directory consists of a number of directories equal to the number of sections in \SBLC plus two:
 
-\li \SBLC : it contains one directory per section, containing the C++
+\li parts of \SBLC  : it contains one directory per section, containing the C++
 headers of all packages defined in that section.
 
 \li \SBLM : it contains the C++ headers of all the concepts defined
@@ -533,6 +533,10 @@ Models/MolecularSystemLabelsTraits/include
 
 \endverbatim
 
+Note that the include directory may contain also a IO directory that
+contains headers defining the various Input and Output for the data
+structures defined in the package.
+
 \subsection subsec-package-tests Directory tests
 
 Contains one directory with the name of the package, containing
@@ -623,6 +627,11 @@ quick overview of the features provided by the class.
 
 \li <em> doxygen documentation </em>: we use doxygen for documenting
   the code. See section \ref subsec-package-doc for more details.
+
+\li <em> non-intrusive boost serialization </em>: the serialization of
+the data structures is done using the non-intrusive method from the
+boost library, allowing to serialize one data structure on different
+ways, depending from the context.
 
 
 \subsection subsec-developing-conventions-applis Applications

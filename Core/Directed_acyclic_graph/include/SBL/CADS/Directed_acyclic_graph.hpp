@@ -53,11 +53,6 @@
 #include <boost/iterator/filter_iterator.hpp>
 #endif
 
-#ifndef _BOOST_GRAPH_ADJ_LIST_SERIALIZE_HPP_
-#define _BOOST_GRAPH_ADJ_LIST_SERIALIZE_HPP_
-#include <boost/graph/adj_list_serialize.hpp>
-#endif
-
 namespace SBL
 {
 
@@ -65,59 +60,7 @@ namespace SBL
   {
 
     //List of classes
-    struct Directed_acyclic_graph_default_property;
     template <class VertexProperty, class EdgeProperty> class  T_Directed_acyclic_graph;
-
-    /**
-       \addPackageInternalComponent{Directed_acyclic_graph,
-     
-       \class Directed_acyclic_graph_default_property
-     
-       \brief Default data structure containing information associated to an edge or a vertex of a directed acyclic graph.
-
-       \details It defines a default operator << that does not print anything in the output stream.
-       }
-    */
-    struct Directed_acyclic_graph_default_property : public boost::no_property
-    {
-
-    public:
-
-      typedef Directed_acyclic_graph_default_property Self;
-
-      //! \name Default Output
-      //! @{
-
-    public:
-
-      //! Print nothing into a stream.
-      template <class OutputStream>
-      friend inline OutputStream& operator<<(OutputStream& out, const Self& S)
-      {
-	return out;
-      }
-
-      //! @}
-      //! \name Serialization
-      //! @{
-  
-    public:
-  
-      friend class access;
-  
-      template<class Archive> inline void save(Archive& ar, const unsigned version)const
-      {
-      }
-      
-      template<class Archive> inline void load(Archive& ar, const unsigned version)
-      {
-      }
-  
-      BOOST_SERIALIZATION_SPLIT_MEMBER();
-
-      //! @}
-
-    };//end struct Directed_acyclic_graph_default_property
  
     /**
        \addPackageComponent{Directed_acyclic_graph,
@@ -147,8 +90,7 @@ namespace SBL
        \tparam EdgeProperty Information attached to the edges (default is Directed_acyclic_graph_default_property).
        }
     */
-    template <class VertexProperty = Directed_acyclic_graph_default_property,
-	      class EdgeProperty = Directed_acyclic_graph_default_property>
+    template <class VertexProperty = boost::no_property, class EdgeProperty = boost::no_property>
     class T_Directed_acyclic_graph{
 
       //Types
@@ -280,6 +222,9 @@ namespace SBL
 
       //! Const Access to the BGL graph.
       inline const Graph& get_graph(void)const;
+
+      //! Const Access to the orientation of the graph.
+      inline Orientation_type get_orientation(void)const;
 
       inline void clear(void);
     
@@ -578,41 +523,6 @@ namespace SBL
       inline void get_edge_subgraph(InputIterator begin, InputIterator end, Self& subgraph)const;
 
       //! @}
-      //! \name I/O
-      //! @{
-
-    public:
-
-      //! Print in the output stream the graph in DOT format.
-      template <class OutputStream>
-      void print_in_dot_format(OutputStream& out)const;
-
-      //! Print in the standard output stream the graph in DOT format.
-      void print_in_dot_format(void)const;
-
-      //! @}
-      //! \name Serialization
-      //! @{
-  
-    public:
-  
-      friend class access;
-  
-      template<class Archive> inline void save(Archive& ar, const unsigned version)const
-      {
-	ar << boost::serialization::make_nvp("graph", this->m_graph);
-	ar << boost::serialization::make_nvp("orientation", this->m_orientation);
-      }
-      
-      template<class Archive> inline void load(Archive& ar, const unsigned version)
-      {
-	ar >> boost::serialization::make_nvp("graph", this->m_graph);
-	ar >> boost::serialization::make_nvp("orientation", this->m_orientation);
-      }
-  
-      BOOST_SERIALIZATION_SPLIT_MEMBER();
-
-      //! @}
 
     };//end class T_Directed_acyclic_graph
 
@@ -796,6 +706,14 @@ namespace SBL
     get_graph(void)const
     {
       return this->m_graph;
+    }
+
+    template <class VertexProperty, class EdgeProperty>
+    typename T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Orientation_type
+    T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::
+    get_orientation(void)const
+    {
+      return this->m_orientation;
     }
 
     template <class VertexProperty, class EdgeProperty>
@@ -1410,53 +1328,6 @@ namespace SBL
 	  subgraph.add_edge(u, v, (*this)[*it]);
 	}
     
-    }
-
-    template <class VertexProperty, class EdgeProperty>
-    template <class OutputStream>
-    void 
-    T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::
-    print_in_dot_format(OutputStream& out)const
-    { 
-
-      out << "digraph H{" << std::endl;
-      out << "splines=false" << std::endl;
-
-      if(this->is_maximal_root_oriented())
-	out << "rankdir=TB" << std::endl;
-      else
-	out << "rankdir=BT" << std::endl;
-   
-      std::map<Vertex, unsigned> vertex_indices;
-      unsigned i = 0;
-      for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++,i++)
-	{
-	  vertex_indices.insert(std::make_pair(*it, i));
-	  out << "V" << i << "[label=\"";
-	  std::ostringstream oss;
-	  oss << (*this)[*it];
-	  out << oss.str() << "\"];" << std::endl;
-	}
-   
-      for(Edges_iterator it = this->edges_begin(); it != this->edges_end(); it++)
-	{
-	  out << "V" << vertex_indices[this->get_parent(*it)] 
-	      << " -> V" << vertex_indices[this->get_child(*it)]
-	      << "[label=\"";
-	  std::ostringstream oss;
-	  oss << (*this)[*it];
-	  out << oss.str() << "\"];" << std::endl;
-	}
-    
-      out << "}" << std::endl;
-    }
-
-    template <class VertexProperty, class EdgeProperty>
-    void
-    T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::
-    print_in_dot_format(void)const
-    {
-      this->print_in_dot_format<std::ostream>(std::cout);
     }
 
   }//end namespace CADS
