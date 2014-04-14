@@ -804,6 +804,8 @@ void Application_manager_blind::switching_application() {
     ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
     res.knn_parameters =  ss2.str();
     
+    cout<<"random seed for the knn proximity trees: "<<rand_seed2<<endl;
+    ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
 
     KNN knn(nTrees);
     //KNN knn;
@@ -855,7 +857,7 @@ void Application_manager_blind::switching_application() {
     WP knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     WP p0_prob = const_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
 
-    //USE CACHE 
+    //USE CACHE: knn_pfs trained it 
     LKNN::use_cache = true;
     
     if(nperm>0){
@@ -872,6 +874,7 @@ void Application_manager_blind::switching_application() {
         WP knn_prob_perm; 
         if(LKNN::use_cache){
           //use knn_pfs, which has the updated cached structure
+          knn_pfs.reset_n(); //but n has to be reset, for a proper calculation of k
           knn_prob_perm = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
         }else{//otherwise I need a fresh expert for each permutation
           KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs_perm(lknn,alphaCard);//lknn is an empty structure

@@ -38,17 +38,19 @@ public:
    
   
   LabeledKNN(KNN & _knn):knn(_knn){
-    cachePtr = cache.end();//insert will be equiv to push_back
+    cachePtr = cache.end();//insert will be equiv to push_back. 
+    //Iterator are not invalidated after inserts. http://stackoverflow.com/questions/13080013/does-the-value-of-stdlisttend-change-after-modifying-list
+    //but in fact end() iterator seems to change...
     knn.set_query_type(KNN::ANN_BY_K);
   }
   
   ///be careful: pointers to Point_d are inserted
-  void insert(const Sym_type * x, const Point_d* c){
+  void insert(Sym_type * x, Point_d* c){
     if(!use_cache)//else: already trained, nothing to insert
       knn.insert(Pair(c,x));
   }
   
-  void get_knn_counts(CountVec & counts, const Point_d* c, size_type k){
+  void get_knn_counts(CountVec & counts, Point_d* c, size_type k){
     knn.set_number_of_neighbors(k);
 
     //instead of using a local variable, use the res structure in cache
@@ -63,8 +65,9 @@ public:
       newNode.k = k;
       
       cacheIterator newItem = cache.insert(cachePtr,newNode);//equiv to pushback
+      cachePtr = cache.end();//shouldn't be necessary but in fact it is
       
-      res = &(cachePtr->res);
+      res = &(newItem->res);
       
       knn(Pair(c,dummy), std::back_inserter(*res));
       
@@ -96,6 +99,6 @@ public:
 };
 
 template<class Count_Vec, class KNN> 
-bool LabeledKNN<Count_Vec, KNN>::use_cache = true;
+bool LabeledKNN<Count_Vec, KNN>::use_cache = false;
 
 #endif
