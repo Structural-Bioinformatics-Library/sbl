@@ -855,6 +855,9 @@ void Application_manager_blind::switching_application() {
     WP knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     WP p0_prob = const_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
 
+    //USE CACHE 
+    LKNN::use_cache = true;
+    
     if(nperm>0){
       //permutation test
       //cout<<"SEED: "<<rand_seed2<<endl;
@@ -865,12 +868,15 @@ void Application_manager_blind::switching_application() {
       cout<<"ref : "<<-log2(knn_prob)<<endl;
       for(int i=0;i<nperm;i++){
         pc.shuffle_population_ids(gen);
-        
-        //LKNN::use_cache = true;
-        //use knn_pfs_perm, which has the updated chached structure 
-        KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs_perm(lknn,alphaCard);//lknn is an empty structure
-        WP knn_prob_perm = knn_pfs_perm.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-        
+         
+        WP knn_prob_perm; 
+        if(LKNN::use_cache){
+          //use knn_pfs, which has the updated cached structure
+          knn_prob_perm = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+        }else{//otherwise I need a fresh expert for each permutation
+          KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs_perm(lknn,alphaCard);//lknn is an empty structure
+          WP knn_prob_perm = knn_pfs_perm.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+        }
         cout<<"perm: "<<-log2(knn_prob_perm)<<endl;
         if(knn_prob_perm>=knn_prob)
           extreme_count++;
