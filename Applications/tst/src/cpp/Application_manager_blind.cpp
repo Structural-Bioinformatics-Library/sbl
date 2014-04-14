@@ -804,8 +804,6 @@ void Application_manager_blind::switching_application() {
     ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
     res.knn_parameters =  ss2.str();
     
-    cout<<"random seed for the knn proximity trees: "<<rand_seed2<<endl;
-    ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
 
     KNN knn(nTrees);
     //KNN knn;
@@ -852,9 +850,18 @@ void Application_manager_blind::switching_application() {
 
     
  
+    cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
+    ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
     WP sws_prob = sws_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+    
+    cout<<"random seed for bma_pfs proximity trees: "<<rand_seed2<<endl;
+    ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
     WP bma_prob = bma_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+    
+    cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+    ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
     WP knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+    
     WP p0_prob = const_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
 
     //USE CACHE: knn_pfs trained it 
@@ -876,9 +883,11 @@ void Application_manager_blind::switching_application() {
           //use knn_pfs, which has the updated cached structure
           knn_pfs.reset_n(); //but n has to be reset, for a proper calculation of k
           knn_prob_perm = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-        }else{//otherwise I need a fresh expert for each permutation
+        }else{//otherwise I need a fresh expert for each permutation (with the same seed for knn)
+          cout<<"random seed for knn_pfs_perm proximity trees: "<<rand_seed2<<endl;
+          ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
           KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs_perm(lknn,alphaCard);//lknn is an empty structure
-          WP knn_prob_perm = knn_pfs_perm.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+          knn_prob_perm = knn_pfs_perm.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
         }
         cout<<"perm: "<<-log2(knn_prob_perm)<<endl;
         if(knn_prob_perm>=knn_prob)
