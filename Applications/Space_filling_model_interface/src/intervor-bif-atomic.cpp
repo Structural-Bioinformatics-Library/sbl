@@ -1,18 +1,18 @@
-#include "ABS-models/Default_application.hpp"
+#include <SBL/Models/Default_application.hpp>
 #include "Binary_interfaces_finder.hpp"
-#include "ABS-models/Default_atom_traits.hpp"
-#include "ABS-models/Water_label_traits.hpp"
-#include "ABS-models/PDB_file_loader.hpp"
+#include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/Models/Water_label_traits.hpp>
+#include <SBL/Models/ABS-models/PDB_file_loader.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 
 
 typedef T_Binary_interfaces_finder
-<Default_atom_with_epick_traits, Water_label_traits>   Binary_interfaces_finder; 
+<SBL::Models::Default_atom_with_epick_traits, Water_label_traits>   Binary_interfaces_finder; 
 typedef Binary_interfaces_finder::Interfaces_graph     Interfaces_graph;
 
 typedef T_PDB_file_loader
-<Default_atom_with_epick_traits::Molecular_system>     PDB_file_loader;
+<SBL::Models::Default_atom_with_epick_traits::Molecular_system>     PDB_file_loader;
 
 void check_options(boost::program_options::parsed_options& parsed,
 		   Default_application& app,

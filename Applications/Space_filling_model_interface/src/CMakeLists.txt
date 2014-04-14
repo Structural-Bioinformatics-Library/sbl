@@ -10,11 +10,11 @@ if ( FIXED_ALPHA )
  add_definitions(-DUSE_FIXED_ALPHA)
 endif()
 
-find_package(ABSSS)
+find_package(SBL)
 find_package(CGAL)
-if ( CGAL_FOUND AND ABSSS_FOUND )
+if ( CGAL_FOUND AND SBL_FOUND )
 
-  include(${ABSSS_USE_FILE}) 
+  include(${SBL_USE_FILE}) 
   include(${CGAL_USE_FILE}) 
 
 if(WITH_STATIC_APPLICATIONS)
@@ -61,6 +61,6 @@ install(TARGETS intervor-IGAgW-coarse-grain-two-per-residue.exe DESTINATION "${C
 
 else()
 
-  message(STATUS "This program requires the CGAL and the ESBTL libraries, and the ABS Software Suite, and will not be compiled.")
+  message(STATUS "This program requires the CGAL and the ESBTL libraries, and the Structural Bioinformatics Library, and will not be compiled.")
 
 endif()

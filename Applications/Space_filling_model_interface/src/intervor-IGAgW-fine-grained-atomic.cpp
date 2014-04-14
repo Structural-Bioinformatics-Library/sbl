@@ -1,9 +1,10 @@
-#include "ABS-models/IGAg_fine_grained_label_traits.hpp"
-#include "ABS-models/Water_label_traits.hpp"
-#include "ABS-models/Default_atom_traits.hpp"
+#include <SBL/Models/IGAg_fine_grained_label_traits.hpp>
+#include <SBL/Models/Water_label_traits.hpp>
+#include <SBL/Models/Default_atom_traits.hpp>
 
 #include "Intervor_traits.hpp"
 #include "Intervor_manager.hpp"
+
 
 struct Partners_options_description
 {
@@ -22,11 +23,11 @@ struct Partners_options_description
   bool set_partners(const VariablesMap& vm)
   {
     if(vm.count("igL"))
-      partners.push_back(vm["igL"].template as<std::string>());
+      this->partners.push_back(vm["igL"].template as<std::string>());
     if(vm.count("igH"))
-      partners.push_back(vm["igH"].template as<std::string>());
+      this->partners.push_back(vm["igH"].template as<std::string>());
     if(vm.count("ag"))
-      partners.push_back(vm["ag"].template as<std::string>());
+      this->partners.push_back(vm["ag"].template as<std::string>());
     return (partners.size() == 3);
   }
   
@@ -54,7 +55,7 @@ struct Partners_options_description
   {
     std::string prefix;
     unsigned i = 0;
-    for(std::vector<std::string>::const_iterator it = partners.begin(); it != partners.end(); it++, i++)
+    for(typename std::vector<std::string>::const_iterator it = partners.begin(); it != partners.end(); it++, i++)
       switch(i)
 	{
 	case 0 : prefix += "_igL_" + *it; break;
@@ -67,10 +68,10 @@ struct Partners_options_description
 
 };
  
-typedef Default_atom_with_epick_traits::Default_atoms_builder  ESBTL_particles_builder;
+typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder  ESBTL_particles_builder;
 
-typedef T_Intervor_traits<IGAg_fine_grained_label_traits, Water_label_traits, 
-			  Default_atom_with_epick_traits, 
+typedef T_Intervor_traits<SBL::Models::IGAg_fine_grained_label_traits, SBL::Models::Water_label_traits, 
+			  SBL::Models::Default_atom_with_epick_traits, 
 			  ESBTL_particles_builder,
 			  Partners_options_description>         Intervor_traits;
 

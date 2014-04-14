@@ -163,10 +163,10 @@ def prepare_multiple_barplots(data, sizes, ag_types_set, figure):
 
 ### Main
 
-base_file_name = "intervor__"
+base_file_name = "intervor-IGAgW-fine-grained-atomic__"
 
 name_re = re.compile(base_file_name + "([^-]+)")
-dir_paths = glob.glob("IMGT_results/results_IMGT-1*")
+dir_paths = glob.glob("STRIM_results/results_IMGT-1*")
 #dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 
 # data containers
@@ -185,8 +185,9 @@ atoms = {}
 # Discard files if several IG types
 forbid_multiple_ag_types = True
 
-
 for result_dir in dir_paths:
+    print(result_dir)
+    print "poule"
     filepaths = glob.glob("%s/%sAg*-interfaces.xml" % (result_dir, base_file_name))
     
     print("\n#i################################################################################")
@@ -229,8 +230,10 @@ for result_dir in dir_paths:
     for filepath in filepaths:
         print filepath
         filename = ntpath.basename(filepath) 
-        name = name_re.match(filename).group(1)
+        name = name_re.match(filename).group(1)        
         ig_side_name = name[2:] # remove "Ag"
+        # if we use water
+        name = "AgW-" + ig_side_name
 
         intervor_interf_DB = PALSE_xml_DB()
         intervor_interf_DB.load_from_directory(result_dir,filename)
@@ -239,15 +242,6 @@ for result_dir in dir_paths:
 
 
         ### general statistics:
-
-        # total_area = intervor_interf_DB.get_leftmost_data_values_from_database_as_float("%s_interface_output/total_area_with_Ag" % name)
-        # total_area_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_float("%sW_interface_output/total_area_with_Ag" % name)
-        
-        # number_of_contacts = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer("%s_interface_output/%s_interface_statistics/number_of_contacts" % (name, name))
-        # number_of_contacts_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer("%sW_interface_output/%sW_interface_statistics/number_of_contacts" %(name, name))
-
-        # size_of_frontier = intervor_interf_DB.get_leftmost_data_values_from_database_as_float("%s_interface_output/%s_interface_statistics/size_of_frontier" % (name, name))
-        # size_of_frontier_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_float("%sW_interface_output/%sW_interface_statistics/size_of_frontier" % (name, name))
 
         first_partner = intervor_interf_DB.get_leftmost_data_values_from_database("%sW_interface_output/%sW_interface_statistics/first_partner" % (name, name))[0]
         if first_partner == "Ag":
@@ -262,13 +256,10 @@ for result_dir in dir_paths:
         print total_area_w[0]
 
         fill_with_values(area, total_area_w[0], name, cur_ag_type)
-        # fill_with_values(cont, number_of_contacts_w[0], name, cur_ag_type)
-        # fill_with_values(size, size_of_frontier_w[0], name, cur_ag_type)
         fill_with_values(part_nb, nb_particles_w[0], name, cur_ag_type)
 
         ### backbone vs sidechain statistics:
         if (name == "AgIG"):
-            # particles = intervor_interf_DB.get_all_elements_from_database("%s_interface_output/%s_interface_details/connected_component/particles/particle" % (name, name))
             particles = intervor_interf_DB.get_all_elements_from_database("%sW_interface_output/%sW_interface_details/connected_component/particles/particle" % (name, name))
 
             backbone_atom_count = 0

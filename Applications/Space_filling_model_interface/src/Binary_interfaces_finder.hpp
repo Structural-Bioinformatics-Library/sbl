@@ -2,23 +2,23 @@
 #define _BINARY_INTERFACES_FINDER_HPP_
 
 #ifndef _ABS_MODELS_ONE_LABEL_TRAITS_HPP_
-#include "ABS-models/One_label_traits.hpp"
+#include "SBL/Models//One_label_traits.hpp"
 #endif
 
 #ifndef _ABS_MODELS_NO_LABEL_TRAITS_HPP_
-#include "ABS-models/No_label_traits.hpp"
+#include "SBL/Models//No_label_traits.hpp"
 #endif
 
 #ifndef _ABS_MODELS_PARTICLE_WITH_SYSTEM_LABEL_TRAITS_HPP_
-#include "ABS-models/Particle_with_system_label_traits.hpp"
+#include "SBL/Models//Particle_with_system_label_traits.hpp"
 #endif
  
 #ifndef _CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
-#include "ABS-core/CSB/Alpha_complex_of_molecular_model.hpp"
+#include "Core/CSB/Alpha_complex_of_molecular_model.hpp"
 #endif
  
 #ifndef _CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
-#include "ABS-core/CSB/Molecular_model_classifier_for_alpha_complex.hpp"
+#include "Core/CSB/Molecular_model_classifier_for_alpha_complex.hpp"
 #endif
 
 #ifndef BOOST_NO_HASH

@@ -4,6 +4,14 @@
 
 ### TODO: partial ordering instead of ordering of the full data.frame.
 
+###
+faster import:
+library(sqldf)
+f <- file(fname)
+system.time(d <- sqldf("select * from f", dbname = tempfile(), file.format = list(header = F, row.names = F, sep=" ")))
+
+###
+
 # get the <n.best> highest gains
 n.best.preferred <- 5
 n.best <- n.best.preferred
@@ -170,10 +178,10 @@ dummy <- dev.off()
 
 #### correlations:
 pdf("Gain_data_all_start-order-vs-length_boxplots.pdf")
-boxplot(V2~V4, data=g.all.data, main="Starting order vs Code length", xlab="Starting order", ylab="Gain")
+boxplot(V2~V4, data=g.all.data, main="Starting order vs Gain", xlab="Starting order", ylab="Gain")
 dev.off()
 pdf("Gain_data_alls_is-neighbour-vs-length_boxplot.pdf")
-boxplot(V2~V3, data=g.all.data, main="Neighbour vs Code length", xlab="Neighbours (0 = no, 1 = yes)", ylab="Gain")
+boxplot(V2~V3, data=g.all.data, main="Neighbour vs Gain", xlab="Neighbours (0 = no, 1 = yes)", ylab="Gain")
 dummy <- dev.off()
 
 m <- max(g.all.data$V4)
