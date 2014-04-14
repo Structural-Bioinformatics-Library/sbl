@@ -92,6 +92,8 @@ namespace SBL
 
       FT                        m_median;
 
+      static long int           s_random_seed;
+
       //Constructor
 
     public:
@@ -101,6 +103,8 @@ namespace SBL
       //Methods
 
     public:
+
+      static inline void set_random_seed(unsigned i);
 
       template <class InputIterator>
       inline void build(InputIterator begin, InputIterator end);
@@ -325,6 +329,9 @@ namespace SBL
     };//end class T_ANN_metric_space_proximity_tree
 
     //Implementation
+    template<class DistanceFunction>
+    long int
+    T_ANN_splitter_default<DistanceFunction>::s_random_seed = -1;
 
     template<class DistanceFunction>
     T_ANN_splitter_default<DistanceFunction>::
@@ -332,6 +339,14 @@ namespace SBL
       : m_pt(pt),
 	m_median(0)
     {
+    }
+
+    template<class DistanceFunction>
+    void
+    T_ANN_splitter_default<DistanceFunction>::
+    set_random_seed(unsigned i)
+    {
+      Self::s_random_seed = i;
     }
 
     //For the incremental version, no need to shuffle since only sets of size tau  are provided
@@ -342,7 +357,8 @@ namespace SBL
     build(InputIterator begin, InputIterator end) 
     {
       assert(this->m_pt != NULL);
-      //std::srand(time(NULL));
+      if(Self::s_random_seed >= 0)
+	std::srand(Self::s_random_seed);
       unsigned index = std::rand() % ANN_metric_space_proximity_tree::get_bucket_maximal_size();
       InputIterator it = begin;
       std::advance(it, index);
