@@ -65,7 +65,7 @@ namespace SBL
        }
     */
     template <class Cell, class IsLowerCell>
-    struct T_Shelling_diagram_vertex_property : public Directed_acyclic_graph_default_property
+    struct T_Shelling_diagram_vertex_property : public boost::no_property
     {
 
       //Public Types
@@ -154,21 +154,6 @@ namespace SBL
       inline void set_vertex(void);
 
       inline void set_vertex(Union_find_vertex* vertex);
-
-      //Output
-
-    public:
-
-      template <class OutputStream>
-      friend inline OutputStream& operator<<(OutputStream& out, const Self& other)
-      {
-	if(other.has_vertex())
-	  out << other.get_number_of_cells();
-	else
-	  out << "0";
-	out << "\",shape=box,style=filled,fillcolor=\"" << other.get_color();
-	return out;
-      }
 
     };//end class T_Shelling_diagram_vertex_property
 
@@ -436,23 +421,6 @@ namespace SBL
       inline Cells_of_shell_iterator cells_end(Shell v);
 
       inline std::string get_color_of_shell(Shell s)const;
-
-      template <class OutputStream> inline void print(OutputStream& out)const;
-
-      // Serialization
-
-    public:
-      
-      friend class access;
-      
-      //! \brief Serialize in an archive this data structure.
-      template<class Archive> inline void save(Archive& ar, const unsigned version)const;
-      
-      //! \brief Load an archive in this data structure.
-      template<class Archive> inline void load(Archive& ar, const unsigned version);
-            
-      //! \brief Allow to save a data structure without requirement for loading it.
-      BOOST_SERIALIZATION_SPLIT_MEMBER();
 
     };//end class T_Cell_complex_shelling_diagram
 
@@ -1205,59 +1173,6 @@ namespace SBL
     get_color_of_shell(Shell s)const
     {
       return (*this)[s].get_color();
-    }
-  
-    template <class Cell, class IsLowerCell>
-    template <class OutputStream>
-    void 
-    T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
-    print(OutputStream& out)const
-    {
-      Base::print_in_dot_format(out, false);
-    }
-
-    template <class Cell, class IsLowerCell>
-    template<class Archive>
-    void
-    T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
-    save(Archive& ar, const unsigned version)const
-    {
-      ar << boost::serialization::make_nvp("shelling_diagram", *(const Base*)(this));
-      for(Shells_iterator it = this->shells_begin(); it != this->shells_end(); it++)
-	{
-	  std::list<Cell> cells;
-	  for(Cells_of_shell_iterator 
-		jt = this->cells_begin(*it); jt != this->cells_end(*it); jt++)
-	    cells.push_back(*jt);
-	  ar << boost::serialization::make_nvp("cells_of_shell", cells);
-	}
-    
-    }
-
-    template <class Cell, class IsLowerCell>
-    template<class Archive>
-    void
-    T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
-    load(Archive& ar, const unsigned version)
-    {
-      this->clear();
-      ar >> boost::serialization::make_nvp("shelling_diagram", *(Base*)(this));
-      for(Shells_iterator it = this->shells_begin(); it != this->shells_end(); it++)
-	{
-	  (*this)[*it].set_shelling_order(this->get_shelling_order_of_shell(*it));
-	  (*this)[*it].set_union_find(this->m_union_find);
-	  std::list<Cell> cells;
-	  ar >> boost::serialization::make_nvp("cells_of_shell", cells);
-
-	  Union_find_vertex* u = this->m_union_find.make_set(cells.front());
-	  for(typename std::list<Cell>::const_iterator jt = (cells.begin()++); jt != cells.end(); jt++)
-	    {
-	      Union_find_vertex* v = this->m_union_find.make_set(*jt);
-	      this->m_union_find.union_sets(u, v);
-	    }
-	  (*this)[*it].set_vertex(this->m_union_find.find_set(u));
-	}
-    
     }
 
   }//end namespace CADS

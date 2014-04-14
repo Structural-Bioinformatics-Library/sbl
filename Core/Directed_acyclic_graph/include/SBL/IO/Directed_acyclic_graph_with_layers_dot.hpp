@@ -15,8 +15,6 @@
    \li Directed_acyclic_graph
 
    <b>External Dependency list</b> : 
-
-   \li boost/serialization
    
 
 */
