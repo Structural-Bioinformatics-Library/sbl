@@ -48,6 +48,7 @@ public:
   double knn_switch_pvalue_bound;
   double knn_bma_pvalue_bound;
   double knn_pvalue_bound;
+  double knn_perm_pvalue;
   double cts2_conditional_cost;
   double ctw2_conditional_cost;
   double knn_switch_conditional_cost;
@@ -59,7 +60,7 @@ public:
   std::string cpu_time;
   //std::string rpt_cpu_time;
   int nperm;
-  double perm_pvalue;
+  double ctw2_perm_pvalue;
   double ctw; // true for CTW, false for twopass pruning
   int max_iter;//for CTW
   //int precision;//in bits, for CTW
@@ -141,10 +142,12 @@ void serialize(Archive & ar, RP_MDL_result & r, const unsigned int version)
     ar & boost::serialization::make_nvp("knn_switch_pvalue_bound", r.knn_switch_pvalue_bound);
     ar & boost::serialization::make_nvp("knn_bma_pvalue_bound", r.knn_bma_pvalue_bound);
     ar & boost::serialization::make_nvp("knn_pvalue_bound", r.knn_pvalue_bound);
- 
+    ar & boost::serialization::make_nvp("knn_perm_pvalue", r.knn_perm_pvalue);
+     
     ar & boost::serialization::make_nvp("nperm", r.nperm);
-    ar & boost::serialization::make_nvp("perm_pvalue", r.perm_pvalue);
     ar & boost::serialization::make_nvp("rand_seed2_perm", r.rand_seed2);
+
+    ar & boost::serialization::make_nvp("ctw2_perm_pvalue", r.ctw2_perm_pvalue);
 
     //ar & boost::serialization::make_nvp("weighting", r.ctw);
     ar & boost::serialization::make_nvp("iterations", r.max_iter);

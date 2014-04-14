@@ -630,7 +630,7 @@ public:
         res.unconditional_cost = uncond_cost;
 
 
-        res.perm_pvalue=perm_pvalue;
+        res.ctw2_perm_pvalue=perm_pvalue;
         res.nperm=nperm;
 
         res.knownroot = knownroot;

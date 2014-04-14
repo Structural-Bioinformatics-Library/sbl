@@ -867,6 +867,7 @@ void Application_manager_blind::switching_application() {
     //USE CACHE: knn_pfs trained it 
     LKNN::use_cache = true;
     
+    double knn_perm_pvalue=999;
     if(nperm>0){
       //permutation test
       //cout<<"SEED: "<<rand_seed2<<endl;
@@ -898,10 +899,10 @@ void Application_manager_blind::switching_application() {
       //www.ncbi.nlm.nih.gov/pubmed/21044043
       //The valid but conservative p-value pu has been recommended by a number of authors
       //including Davison and Hinkley (1997), Manly (1997) and Ernst (2004).
-      double perm_pvalue= ((double)extreme_count+1)/((double)nperm+1);
+      knn_perm_pvalue= ((double)extreme_count+1)/((double)nperm+1);
       cout//<<"\textreme_count:"<<extreme_count
         //<<scientific
-        <<"KNN permpval: "<<perm_pvalue<<endl;
+        <<"KNN permpval: "<<knn_perm_pvalue<<endl;
       
       pc.restore_ids_state();
     }      
@@ -915,7 +916,8 @@ void Application_manager_blind::switching_application() {
 
     res.knn_conditional_cost = -log2(knn_prob);
     res.knn_pvalue_bound = no_hypercompression_pvalue(p0_prob,knn_prob);
-
+    
+    res.knn_perm_pvalue = knn_perm_pvalue;
     
     double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
     double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
