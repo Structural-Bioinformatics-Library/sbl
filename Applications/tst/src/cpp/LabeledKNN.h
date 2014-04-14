@@ -29,7 +29,7 @@ typedef std::list<qpoint_k_knn> cacheType;
 typedef typename cacheType::iterator cacheIterator;
 cacheType cache;
 cacheIterator cachePtr;
-
+bool training;
 
 public:
 
@@ -38,9 +38,11 @@ public:
    
   
   LabeledKNN(KNN & _knn):knn(_knn){
-    cachePtr = cache.end();//insert will be equiv to push_back. 
-    //Iterator are not invalidated after inserts. http://stackoverflow.com/questions/13080013/does-the-value-of-stdlisttend-change-after-modifying-list
+    training = true;
+    cachePtr = cache.end();
+    //Iterators are not invalidated after inserts. http://stackoverflow.com/questions/13080013/does-the-value-of-stdlisttend-change-after-modifying-list
     //but in fact end() iterator seems to change...
+    
     knn.set_query_type(KNN::ANN_BY_K);
   }
   
@@ -64,19 +66,20 @@ public:
       newNode.qpoint_ptr = c;
       newNode.k = k;
       
-      cacheIterator newItem = cache.insert(cachePtr,newNode);//equiv to pushback
-      cachePtr = cache.end();//shouldn't be necessary but in fact it is
+      cache.push_back(newNode);
+      cachePtr = cache.end();//shouldn't be necessary to do it each time but in fact it is (iterators shouldn't be affected by inserts but  http://stackoverflow.com/questions/6230350/keeping-stdlist-iterators-valid-through-insertion)
       
-      res = &(newItem->res);
+      res = &(cache.back().res);
       
       knn(Pair(c,dummy), std::back_inserter(*res));
       
       
       
     }else{
-      //if cachePtr is pointing to end: i need to set it to the first element (training has just finished)
-      if(cachePtr==cache.end())
-        cachePtr=cache.begin();
+      // //if cachePtr is pointing to end: i need to set it to the first element (training has just finished or a complete round of cache use was done)
+      if(cachePtr==cache.end() ){ 
+         cachePtr=cache.begin();
+      }
       
       if((*c!=*(cachePtr->qpoint_ptr))|| (k!=cachePtr->k)){
         std::cerr<<"error: bad cache. exit."<<endl;
