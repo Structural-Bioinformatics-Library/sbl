@@ -44,6 +44,10 @@
 
 //Statistics
 
+#ifndef _SBL_GT_BETTI_NUMBERS_3_HPP_
+#include <SBL/GT/Betti_numbers_3.hpp>
+#endif
+
 #ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
 #include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
 #endif
@@ -283,6 +287,8 @@ public:
 
 public:
 
+  typedef SBL::GT::T_Betti_numbers_3<Alpha_complex>              Get_Betti_numbers;
+
   typedef SBL::GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>Alpha_complex_extension;
 
   typedef typename Alpha_complex_extension::
@@ -290,9 +296,6 @@ public:
 
   typedef typename Alpha_complex_extension::
   Get_squared_length_of_dual_of_facet                            Get_squared_length;
-
-  typedef typename Alpha_complex_extension::
-  template T_Get_Betti_numbers<>                                 Get_Betti_numbers;
 
   typedef typename SBL::CSB::T_Buried_surface_area_with_labels<Particle_traits>   Buried_surface_area;
 
