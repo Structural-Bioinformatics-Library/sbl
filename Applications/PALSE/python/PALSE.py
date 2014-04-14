@@ -517,7 +517,7 @@ class PALSE_DS_manipulator:
 	"""
 	
 	@staticmethod
-	def convert_listoflist_to_list(ll):
+	def convert_listoflists_to_list(ll):
 		"""
 		Converts a list of lists to a unique list containing all the elements
 		"""
