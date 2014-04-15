@@ -344,10 +344,10 @@ typedef BLN_sample_generator::Sample_rep       BLN_conformation;
 
 // typedef CADS::T_K_nearest_neighbour_query_with_LAESA<Sample_rep,Lrmsd_distance>   NNG_query;
 // typedef CADS::T_K_nearest_neighbour_query_with_LAESA<Sample_rep,Euclidean_distance>   NNG_query;
-typedef CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>                      ANN;
-typedef CADS::T_ANN_meta<ANN>                                   NNG_query;
-typedef CADS::T_ANN_metric_space_proximity_tree<Lrmsd_distance>                      ANN_lrmsd;
-typedef CADS::T_ANN_meta<ANN_lrmsd>                                   NNG_query_lrmsd;
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>                      ANN;
+typedef SBL::CADS::T_ANN_meta<ANN>                                   NNG_query;
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Lrmsd_distance>                      ANN_lrmsd;
+typedef SBL::CADS::T_ANN_meta<ANN_lrmsd>                                   NNG_query_lrmsd;
 
 struct Sampler_traits
 {
@@ -645,8 +645,11 @@ OutputIterator load_from_bin(const Options& options, OutputIterator out)
   for(typename std::list<Sample_rep*>::const_iterator 
 	it = samples.begin(); it != samples.end(); it++)
     {
-      *out = Sample_rep_with_energy(new BLN_conformation(**it), e_eval(**it));
-      out++;
+      double energy = e_eval(**it);
+
+      if (energy <=  options.emax){
+	*out = Sample_rep_with_energy(new BLN_conformation(**it), energy);
+	out++;}
     }
   return out;
 }
@@ -655,6 +658,11 @@ template<class OutputIterator>
 OutputIterator load_from_samples(const Options& options, OutputIterator out)
 {
   BLN_energy_evaluator e_eval;
+
+
+
+  // std::string wales_100 ="wales_threshold_m100.txt";
+  // std::ofstream out_wales_100(wales_100.c_str());
 
   File_loader file_loader;
   file_loader.m_file_names.push_back(options.wales_filename_sample.c_str());
@@ -673,13 +681,14 @@ OutputIterator load_from_samples(const Options& options, OutputIterator out)
 
       if (energy <=  options.emax)
 	{
-      *out = Sample_rep_with_energy(new BLN_conformation(samples[i]), energy);
-      std::cout<<"Wales energy under 100"<<energy<<std::endl;
-      out++;
+	  // out_wales_100 << samples[i].get_point()<<std::endl;
+	  *out = Sample_rep_with_energy(new BLN_conformation(samples[i]), energy);
+	  //std::cout<<"Wales energy under 100"<<energy<<std::endl;
+	  out++;
 	}
     }
   
-
+  //  out_wales_100.close();
   return out;
 }
 template<class InputIterator, class OutputIterator>
@@ -710,10 +719,19 @@ int main(int argc, char *argv[])
   if(options.wales_filename_sample.compare("") != 0){
 
     Lrmsd_distance dist;
-    std::string comp_fn =  options.filename_sample+"_comp_wales";
+
+    unsigned pos = options.filename_sample.find(".bin"); 
+    unsigned pos2 = options.wales_filename_sample.find("/"); 
+    std::string wales_fn = options.wales_filename_sample;
+    std::cout<<"pos2"<<pos2<<std::endl;
+    wales_fn.replace(wales_fn.begin(),wales_fn.begin()+ pos2+1, "");
+
+    std::string  comp_fn = options.filename_sample ;
+    comp_fn.resize(pos);
+    comp_fn =  comp_fn +"_vs_"+ wales_fn;
     std::ofstream out_comp(comp_fn.c_str());
 
-    std::cout<<"Loading the wales minima"<<comp_fn<<std::endl;
+    std::cout<<"Comparison to wales minima in file: "<<comp_fn<<" "<<options.wales_filename_sample<<std::endl;
 
     load_from_samples(options, std::inserter(sample2energy_map_probes, sample2energy_map_probes.begin()));
     std::cout<<"Loaded the wales minima under threshold: "<<options.emax<<" "<< 
@@ -723,18 +741,30 @@ int main(int argc, char *argv[])
     std::cout<<"Loaded the quenched minima"<<std::endl;
 
     //construct the database
-    NNG_query_lrmsd nng(dist);
-    nng.insert(sample2energy_map_probes.begin(), sample2energy_map_probes.end());
+    //NNG_query_lrmsd nng(dist);
+    NNG_query_lrmsd nng(dist, 5);
+    boost::progress_display show_progress_database(sample2energy_map_probes.size());
+    for(typename std::map<BLN_conformation*, double>::iterator 
+	  it = sample2energy_map_probes.begin(); it != sample2energy_map_probes.end(); it++)
+      {
+	++show_progress_database;
+	nng.insert(*it);
+      }
 
     //queries
+    boost::progress_display show_progress(sample2energy_map_samples.size());
+    unsigned cont_common = 0;
     for(typename std::map<BLN_conformation*, double>::iterator 
 	it = sample2energy_map_samples.begin(); it != sample2energy_map_samples.end(); it++)
       {
+	++show_progress;
 	Sample_rep_with_energy p = nng(*it);
 	// out_comp << dist(*it, p) << " " << it->second << " " << p.second <<std::endl;
 	out_comp << nng.get_distance(*it, p) << " " << it->second << " " << p.second <<std::endl;
+	if (nng.get_distance(*it, p) <= 1e-5) cont_common++;
       }
-    
+    out_comp << cont_common<<" "<<  sample2energy_map_samples.size() - cont_common << " " << sample2energy_map_probes.size() - cont_common ;
+
       return 0; 
   }
 

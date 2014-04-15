@@ -1,7 +1,7 @@
-#include "sbl_lrmsd.hpp>
+#include "sbl_lrmsd.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>
 
-typedef T_Points_d_file_loader<Conformation>  File_loader;
+typedef SBL::Models::T_Points_d_file_loader<Conformation>  File_loader;
 
 int main(int argc, char *argv[])
 {
@@ -10,7 +10,7 @@ int main(int argc, char *argv[])
   parse_command_line(argc, argv, loader);
   loader.build();
   loader.statistics(std::cout);
-  run_first_against_others(loader.get_data().begin(), loader.get_data().end());
-
+  //  run_first_against_others(loader.get_data().begin(), loader.get_data().end());
+  run_all_against_all(loader.get_data().begin(), loader.get_data().end());
   return 0;
 }

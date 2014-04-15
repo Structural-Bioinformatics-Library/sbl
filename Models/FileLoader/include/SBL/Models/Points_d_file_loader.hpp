@@ -75,7 +75,7 @@ namespace SBL
       //! \name Attributes
       //! @{
 
-    private:
+    public:
 
       //input
 

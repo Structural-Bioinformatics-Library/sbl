@@ -18,7 +18,8 @@
 #include "Eps_dendogram_displayer.hpp"
 
 using namespace SBL;
-using namespace CADS;
+using namespace SBL::CADS;
+using namespace ::CADS;
 
 template <class SampleGenerator, class NNGQuery, class HeightEvaluator>
 class T_TRRT_sampler_traits
