@@ -1,7 +1,7 @@
-#include "sbl_lrmsd.hpp>
+#include "sbl_lrmsd.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>
 
-typedef T_Points_d_file_loader<Conformation>  File_loader;
+typedef SBL::Models::T_Points_d_file_loader<Conformation>  File_loader;
 
 int main(int argc, char *argv[])
 {

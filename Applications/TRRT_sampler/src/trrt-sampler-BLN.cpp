@@ -1,9 +1,9 @@
-#include "ABS-models/BLN_conformation.hpp"
+#include <SBL/Models/BLN_conformation.hpp>
 #include "BLN_cfortran/BLN_toolbox.hpp"
 // #include "ABS-core/CADS/ANN_in_metric_space_LAESA.hpp"
-#include "ABS-core/CADS/ANN_metric_space_proximity_tree.hpp"
-#include "ABS-core/CADS/ANN_meta.hpp"
-#include "ABS-core/CADS/ANN_FLANN_wrapper.hpp"
+#include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
+#include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/CADS/ANN_FLANN_wrapper.hpp>
 #include "lrmsd.h"
 #include "BLN_cfortran/MC_toolbox.hpp"
 #include "TRRT_sampler_traits.hpp"
@@ -14,6 +14,9 @@
 #include "optimization/Unconstrained_optimization_algo.hpp"
 
 
+using namespace SBL;
+using namespace SBL::CADS;
+using namespace ::CADS;
 
 
 typedef CGAL::Cartesian_d<double>          Kernel_d; 
@@ -469,8 +472,8 @@ BLN_toolbox BLN_energy_evaluator::bln_toolbox;
 //typedef CADS::T_K_nearest_neighbour_query_with_LAESA<Sample_rep,Lrmsd_distance>   NNG_query;
 //typedef CADS::T_ANN_in_metric_space_LAESA<Euclidean_distance, true>   NNG_query;
 // typedef CADS::T_ANN_FLANN<Euclidean_distance, Get_point_from_sample>  NNG_query;
-typedef CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>  ANN_proximity_tree;
-typedef CADS::T_ANN_meta<ANN_proximity_tree>  NNG_query;
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>  ANN_proximity_tree;
+typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>  NNG_query;
 
 
 typedef T_TRRT_sampler_traits<BLN_sample_generator, NNG_query, BLN_energy_evaluator> TRRT_sampler_traits;
@@ -545,8 +548,8 @@ struct Get_point_from_NNG
 
 //typedef CADS::T_ANN_in_metric_space_LAESA<Distance_for_NNG>      NNG_query_for_tomato;
 //typedef CADS::T_ANN_FLANN<Distance_for_NNG, Get_point_from_NNG>  NNG_query_for_tomato;
-typedef CADS::T_ANN_metric_space_proximity_tree<Distance_for_NNG>  ANN_proximity_tree_for_tomato;
-typedef CADS::T_ANN_meta<ANN_proximity_tree_for_tomato>  NNG_query_for_tomato;
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance_for_NNG>  ANN_proximity_tree_for_tomato;
+typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree_for_tomato>  NNG_query_for_tomato;
 
 int main(int argc, char *argv[])
 {

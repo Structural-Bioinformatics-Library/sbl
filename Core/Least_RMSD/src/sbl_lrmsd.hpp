@@ -28,7 +28,7 @@ typedef K::Point_d                                           Point_d;
 
 typedef Point_d                                              Conformation;
 
-typedef CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
+typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
 
 template <class FileLoader>
 void parse_command_line(int argc, char*argv[], FileLoader& loader)
@@ -124,6 +124,22 @@ void run_first_against_others(InputIterator begin, InputIterator end)
   it++;
   for(unsigned i = 1; it != end; i++, it++)
     std::cout << "LRMSD between first and " << (i+1) << "th conformations: " << lrmsd(*begin, *it) << std::endl;
+}
+
+template <class InputIterator>
+void run_all_against_all(InputIterator begin, InputIterator end)
+{
+  LRMSD lrmsd;
+  if(begin == end)
+    return;
+  InputIterator it = begin;
+  for(; it != end; it++){
+  InputIterator jt = it;
+  jt++;
+    for(; jt != end; jt++)
+      std::cout << lrmsd(*it, *jt) << " ";
+  }
+  std::cout<<std::endl;
 }
 
 template <class InputIterator, class OutputIterator>

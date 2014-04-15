@@ -1,7 +1,7 @@
-#include "sbl_lrmsd.hpp>
+#include "sbl_lrmsd.hpp"
 #include <SBL/Models/PDB_files_loader.hpp>
 
-typedef T_PDB_files_loader<>                   File_loader;
+typedef SBL::Models::T_PDB_files_loader<>                   File_loader;
 
 template <class InputIterator, class OutputIterator>
 OutputIterator copy_coordinates(InputIterator begin, InputIterator end, OutputIterator out)

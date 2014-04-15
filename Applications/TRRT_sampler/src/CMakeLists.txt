@@ -46,17 +46,17 @@ else()
 set(LOCALLIBS boost_serialization boost_program_options BLN ipopt dl coinhsl lapack blas m)
 endif()
 
-  add_executable(test test.cpp)
+#  add_executable(test test.cpp)
  # target_link_libraries(test pthread)
 
   add_executable(trrt-sampler-2D.exe trrt-sampler-2D.cpp)
   add_executable(trrt-sampler-BLN.exe trrt-sampler-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
   add_executable(assesment-trrt-random-BLN.exe assesment-trrt-random-BLN.cpp)
-  add_executable(generate-pivots-for-LAESA-BLN.exe generate-pivots-for-LAESA-BLN.cpp)
+  add_executable(generate-random-quenched-BLN.exe generate-random-quenched-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
   target_link_libraries(trrt-sampler-2D.exe ${LOCALLIBS})
 
   target_link_libraries(trrt-sampler-BLN.exe ${LOCALLIBS})
-  target_link_libraries(generate-pivots-for-LAESA-BLN.exe ${LOCALLIBS})
+  target_link_libraries(generate-random-quenched-BLN.exe ${LOCALLIBS})
   target_link_libraries(assesment-trrt-random-BLN.exe ${LOCALLIBS})
 
   add_executable(trrt-sampler-BLN-rtree.exe trrt-sampler-BLN-rtree.cpp)

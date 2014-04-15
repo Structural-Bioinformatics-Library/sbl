@@ -121,7 +121,7 @@ public:
 };
 
 
-typedef CADS::T_Nearest_neighbour_query_with_rtree<Sample_rep_wrapper, Euclidean_distance>   NNG_query;
+typedef ::CADS::T_Nearest_neighbour_query_with_rtree<Sample_rep_wrapper, Euclidean_distance>   NNG_query;
 
 //height evaluator
 
