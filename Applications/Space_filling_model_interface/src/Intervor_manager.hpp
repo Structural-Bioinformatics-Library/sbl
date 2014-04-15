@@ -1153,7 +1153,6 @@ void T_Intervor_manager<IntervorTraits>::access_interfaces_and_statistics(void)
 		this->write_VMD_file(*this->m_alpha_complex, bi, mediated_interfaces[i], tricolor_interfaces[i], vmd_out);
 	      
 	  vmd_out.close();
-
 	}//end iterate second partner
     }//end iterate first partner
 
