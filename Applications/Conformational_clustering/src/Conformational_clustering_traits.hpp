@@ -104,10 +104,10 @@ public:
 
 public:
 
-  //! The elevating function type.
+  //! The elevating function type (see \refPackage{Elevated_graph_traits}).
   typedef typename Elevated_graph_traits::Elevated_graph_function                       Elevated_graph_function;
 
-  //! The elevated graph, used as a nearest neighbors graph over the samples.
+  //! The elevated graph, used as a nearest neighbors graph over the samples (see \refPackage{Elevated_graph_traits}).
   typedef typename Elevated_graph_traits::Graph                                         Nearest_neighbors_graph;
 
   //! Representation of a vertex in the nearest neighbors graph.
@@ -121,13 +121,13 @@ public:
 
   struct Distance_function_for_NNG_vertices;
 
-  //! Randomized proximity tree algorithm for searching the nearest neighbors of a point.
+  //! Randomized proximity tree algorithm for searching the nearest neighbors of a point (see \refPackage{Spatial_search}).
   typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance_function_for_NNG_vertices>    ANN_proximity_tree;
 
-  //! Nearest Neighbors Query engine (Proximity Forest algorithm).
+  //! Nearest Neighbors Query engine using the proximity forest algorithm (see \refPackage{Spatial_search}).
   typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>          Nearest_neighbors_query;
 
-  //! Builder of a nearest neighbors graph.
+  //! Builder of a nearest neighbors graph (see \refPackage{Nearest_neighbors_graph_builder}).
   typedef SBL::CADS::Nearest_neighbors_graph_builder_with_edge_weight                       NNG_builder;
 
     
@@ -137,7 +137,7 @@ public:
 
 public:
 
-  //! Maxima version of the engine used for building the clusters of samples.
+  //! Maxima version of the engine used for building the clusters of samples (see \refPackage{Morse_theory_based_watershed_transform}).
   typedef SBL::CADS::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits>                            Watershed_transform_for_maxima;
 
   //! @}
