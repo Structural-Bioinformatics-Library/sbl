@@ -29,29 +29,29 @@ namespace SBL
   namespace IO
   {
 
-    void save_in_dot_format(std::ostream& out, const boost::no_property& property)
+    void save_dot(std::ostream& out, const boost::no_property& property)
     {
       out << "label=\"\"";
     }
 
     template <class VertexProperty, class EdgeProperty>
-    void save_in_dot_format(std::ostream& out, const SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>& dag,
-			    typename SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Vertex v)
+    void save_dot(std::ostream& out, const SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>& dag,
+		  typename SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Vertex v)
     {
-      void save_in_dot_format(std::ostream& out, const VertexProperty& property);
-      save_in_dot_format(out, dag[v]);
+      void save_dot(std::ostream& out, const VertexProperty& property);
+      save_dot(out, dag[v]);
     }
 
     template <class VertexProperty, class EdgeProperty>
-    void save_in_dot_format(std::ostream& out, const SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>& dag,
-			    typename SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Edge e)
+    void save_dot(std::ostream& out, const SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>& dag,
+		  typename SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>::Edge e)
     {
-      void save_in_dot_format(std::ostream& out, const EdgeProperty& property);
-      save_in_dot_format(out, dag[e]);
+      void save_dot(std::ostream& out, const EdgeProperty& property);
+      save_dot(out, dag[e]);
     }
 
     template <class VertexProperty, class EdgeProperty>
-    void save_in_dot_format(std::ostream& out, const SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>& dag)
+    void save_dot(std::ostream& out, const SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>& dag)
     {
       out << "digraph H{" << std::endl;
       out << "splines=false" << std::endl;

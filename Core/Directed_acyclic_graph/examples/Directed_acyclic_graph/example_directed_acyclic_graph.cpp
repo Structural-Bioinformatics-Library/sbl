@@ -1,28 +1,31 @@
 #include <SBL/CADS/Directed_acyclic_graph.hpp>
 #include <SBL/IO/Directed_acyclic_graph_serialize.hpp>
-#include <SBL/IO/Directed_acyclic_graph_dot.hpp>
+//#include <SBL/IO/Directed_acyclic_graph_dot.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>
 #include <boost/serialization/set.hpp>
 #include <iostream>
 #include <fstream>
 
-typedef std::set<unsigned> Set;
+//typedef std::set<unsigned> Set;
 
-namespace SBL
+struct Set : public std::set<unsigned>
 {
-
-  namespace IO
+  inline void save_dot(std::ostream& out)const
   {
-    void save_in_dot_format(std::ostream& out, const Set& S)
-    {
-      Set::const_iterator it = S.begin();
-      out << "label=\"{" << *it;
-      it++;
-      for(; it != S.end(); it++) out << ", " << *it;
-      out << "}\"";
-    }
+    Set::const_iterator it = this->begin();
+    out << "label=\"{" << *it;
+    it++;
+    for(; it != this->end(); it++) out << ", " << *it;
+    out << "}\"";
   }
+};
+
+template <class Archive>
+inline void boost::serialization::serialize(Archive& ar, Set& S, const unsigned int version)
+{
+  ar & boost::serialization::make_nvp("base", 
+				      boost::serialization::base_object<std::set<unsigned> >(S));
 }
 
 //Partial order between sets represented by a functor.
@@ -61,7 +64,7 @@ int main(){
   std::cout << "Number of minimal elements of the first inserted vertex: " << mins.size() << std::endl;
 
   //Print the DAG in Dot format
-  SBL::IO::save_in_dot_format(std::cout, H);
+  H.save_dot(std::cout);
 
   std::ofstream out("dag.xml");
   boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
@@ -77,6 +80,6 @@ int main(){
   in.close();
 
   //Print the DAG in Dot format
-  SBL::IO::save_in_dot_format(std::cout, T);
+  T.save_dot(std::cout);
   return 0;
 }

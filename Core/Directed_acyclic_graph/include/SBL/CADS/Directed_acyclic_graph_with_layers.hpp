@@ -62,7 +62,7 @@ namespace SBL
        }
      
     */
-    template <class VertexProperty = boost::no_property, class EdgeProperty = boost::no_property>
+    template <class VertexProperty = Directed_acyclic_graph_default_property, class EdgeProperty = Directed_acyclic_graph_default_property>
     class T_Directed_acyclic_graph_with_layers
       : public T_Directed_acyclic_graph<VertexProperty, EdgeProperty> 
     {
@@ -372,6 +372,59 @@ namespace SBL
 
       //! @}
 
+      inline void save_dot(std::ostream& out, bool enforce_rank = true)const
+      {
+ 	out << "digraph H{" << std::endl;
+	out << "splines=false" << std::endl;
+
+	out << "rankdir=TB" << std::endl;
+   
+	std::map<Vertex, unsigned> vertex_indices;
+	unsigned i = 0;
+	for(Vertices_iterator
+	      it = this->vertices_begin(); it != this->vertices_end(); it++,i++)
+	  {
+	    vertex_indices.insert(std::make_pair(*it, i));
+	    out << "V" << i << "[rank=" << this->get_height(*it) << ", ";
+	    (*this)[*it].save_dot(out);
+	    out << "];" << std::endl;
+	  }    
+   
+	for(Vertices_iterator
+	      it = this->vertices_begin(); it != this->vertices_end(); it++)
+	  for(Children_iterator
+		jt = this->children_begin(*it); jt != this->children_end(*it); jt++)
+	    {
+	      Vertex v = *it;
+	      Vertex u = *jt;
+	      out << "V" << vertex_indices[v] 
+		  << " -> V" << vertex_indices[u] << "[";
+	      (*this)[*it].save_dot(out);
+	      out << "];" << std::endl;
+	    }    
+
+	if(enforce_rank)
+	  {
+	    for(unsigned i = 0; i < this->get_number_of_layers(); i++)
+	      for(Layer_iterator
+		    it = this->layer_begin(i); it != this->layer_end(i); it++)
+		for(unsigned j = i + 1; j < this->get_number_of_layers(); j++)
+		  for(Layer_iterator
+			jt = this->layer_begin(j); jt != this->layer_end(j); jt++)
+		    {
+		      Vertex u = *it;
+		      Vertex v = *jt;
+		      if(!this->is_maximal_root_oriented())
+			std::swap(u, v);
+		      if(!this->is_parent(v, u))
+			out << "V" << vertex_indices[v] << " -> V" << vertex_indices[u]
+			    << "[style=invis];" << std::endl;
+		    }
+	  }
+		
+	out << "}" << std::endl;
+      }
+      
     };//end class T_Directed_acyclic_graph_with_layers
 
     //Implementation

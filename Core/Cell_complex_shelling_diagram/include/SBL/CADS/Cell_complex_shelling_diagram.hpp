@@ -17,6 +17,11 @@
    <b>External Dependency list</b> : None
 */
 
+#ifndef _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
+#define _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
+#include <boost/serialization/split_member.hpp>
+#endif
+
 #ifndef _BOOST_ITERATOR_TRANSFORM_ITERATOR_HPP_
 #define _BOOST_ITERATOR_TRANSFORM_ITERATOR_HPP_
 #include <boost/iterator/transform_iterator.hpp>
@@ -42,6 +47,14 @@
 
 #ifndef _SBL_CADS_UNION_FIND_HPP_
 #include <SBL/CADS/Union_find.hpp>
+#endif
+
+#ifndef _SBL_IO_DIRECTED_ACYCLIC_GRAPH_WITH_LAYERS_DOT_HPP_
+#include <SBL/IO/Directed_acyclic_graph_with_layers_dot.hpp>
+#endif
+
+#ifndef _SBL_IO_OUTPUT_ACCESS_HPP_
+#include <SBL/IO/Output_access.hpp>
 #endif
 
 namespace SBL
@@ -154,6 +167,18 @@ namespace SBL
       inline void set_vertex(void);
 
       inline void set_vertex(Union_find_vertex* vertex);
+
+    public:
+      inline void save_dot(std::ostream& out)const
+      {
+	out << "label=\"";
+	if(this->has_vertex())
+	  out << this->get_number_of_cells();
+	else
+	  out << "0";
+	out << "\",shape=box,style=filled,fillcolor=\"" << this->get_color();
+      }
+
 
     };//end class T_Shelling_diagram_vertex_property
 
@@ -421,6 +446,58 @@ namespace SBL
       inline Cells_of_shell_iterator cells_end(Shell v);
 
       inline std::string get_color_of_shell(Shell s)const;
+
+      //output access
+      inline void save_dot(std::ostream& out)const
+      {
+	((Base*)this)->save_dot(out, false);
+      }
+      
+      friend class boost::serialization::access;
+
+      template <class Archive>
+      inline void save(Archive& ar, const unsigned int version)const
+      {
+	ar << boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
+
+	for(Shells_iterator
+	      it = this->shells_begin(); it != this->shells_end(); it++)
+	  {
+	    std::list<Cell> cells;
+	    for(Cells_of_shell_iterator 
+		  jt = this->cells_begin(*it); jt != this->cells_end(*it); jt++)
+	      cells.push_back(*jt);
+	    ar << boost::serialization::make_nvp("cells_of_shell", cells);
+	  }
+      }
+      
+      template <class Archive>
+      inline void load(Archive& ar, const unsigned int version)
+    {
+      this->clear();
+      ar >> boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
+
+      for(Shells_iterator
+	    it = this->shells_begin(); it != this->shells_end(); it++)
+	{
+	  (*this)[*it].set_shelling_order(this->get_shelling_order_of_shell(*it));
+	  (*this)[*it].set_union_find(this->m_union_find);
+	  std::list<Cell> cells;
+	  ar >> boost::serialization::make_nvp("cells_of_shell", cells);
+
+	  Union_find_vertex* u = this->m_union_find.make_set(cells.front());
+	  for(typename std::list<Cell>::const_iterator
+		jt = (cells.begin()++); jt != cells.end(); jt++)
+	    {
+	      Union_find_vertex* 
+		v = this->m_union_find.make_set(*jt);
+	      this->m_union_find.union_sets(u, v);
+	    }
+	  (*this)[*it].set_vertex(this->m_union_find.find_set(u));
+	}
+    }
+
+      BOOST_SERIALIZATION_SPLIT_MEMBER();
 
     };//end class T_Cell_complex_shelling_diagram
 

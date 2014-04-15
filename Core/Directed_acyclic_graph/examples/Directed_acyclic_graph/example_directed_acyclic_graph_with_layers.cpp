@@ -1,6 +1,6 @@
 #include <SBL/CADS/Directed_acyclic_graph_with_layers.hpp>
 #include <SBL/IO/Directed_acyclic_graph_with_layers_serialize.hpp>
-#include <SBL/IO/Directed_acyclic_graph_with_layers_dot.hpp>
+// #include <SBL/IO/Directed_acyclic_graph_with_layers_dot.hpp>
 // #include <Forest_with_roots_embedder.hpp>
 // #include <Eps_graph_displayer.hpp>
 #include <set>
@@ -21,6 +21,20 @@ struct Protein_complex : public std::set<std::string>
     in >> size;
     for(unsigned i = 0; i < size; i++){in >> p; P.insert(p);}
     return in;
+  }
+
+  inline void save_dot(std::ostream& out)const
+  {
+    std::set<std::string>::const_iterator it = this->begin();
+    out << "label=\"{" << *it;
+    it++;
+    int i = 1;
+    for(; it != this->end(); it++, i++){
+      if(i % 2 == 0) out << "\\n";
+      out << ", " << *it;
+    }
+    out << "}\"";
+      
   }
   
 public:
@@ -53,28 +67,6 @@ public:
   BOOST_SERIALIZATION_SPLIT_MEMBER();
 };
 
-
-namespace SBL
-{
-
-  namespace IO
-  {
-    void save_in_dot_format(std::ostream& out, const Protein_complex& P)
-    {
-      std::set<std::string>::const_iterator it = P.begin();
-      out << "label=\"{" << *it;
-      it++;
-      int i = 1;
-      for(; it != P.end(); it++, i++){
-	if(i % 2 == 0) out << "\\n";
-	out << ", " << *it;
-      }
-      out << "}\"";
-      
-    }
-
-  }
-}
 
 
 //Partial order of a set of protein complexes, that is an inclusion
@@ -152,7 +144,7 @@ int main(int argv, char* argc[]){
   std::cout << "Number of edges in subgraph: " << subgraph.get_number_of_edges() << std::endl;
 
   //Print the subgraph in Dot format.
-  SBL::IO::save_in_dot_format(std::cout, H);
+  H.save_dot(std::cout);
 
   Get_layer get_layer(H);
   // Forest_embedder embedder(H, H.maximal_elements_begin(), H.maximal_elements_end(), get_layer);

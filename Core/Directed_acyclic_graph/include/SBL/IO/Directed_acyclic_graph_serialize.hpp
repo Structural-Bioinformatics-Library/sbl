@@ -36,6 +36,11 @@ namespace boost
   namespace serialization
   {
 
+    template <class Archive>
+    void serialize(Archive& ar, SBL::CADS::Directed_acyclic_graph_default_property& property, const unsigned int version)
+    {
+    }
+
     template <class Archive, class VertexProperty, class EdgeProperty>
     void save(Archive& ar, const SBL::CADS::T_Directed_acyclic_graph<VertexProperty, EdgeProperty>& dag, const unsigned int version)
     {

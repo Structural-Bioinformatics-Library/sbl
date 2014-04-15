@@ -1,4 +1,5 @@
 #include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
+#include <SBL/IO/Cell_complex_shelling_diagram_dot.hpp>
 
 struct Cell_complex_2_traits
 {
@@ -17,7 +18,7 @@ struct Cell_complex_2_traits
   static inline Cell_boundaries_iterator cell_boundaries_end(const Cell_complex& complex){return Cell_boundaries_iterator();}
 };
 
-typedef CADS::T_Cell_complex_shelling_diagram<Cell_complex_2_traits::Cell> Shelling_diagram;
+typedef SBL::CADS::T_Cell_complex_shelling_diagram<Cell_complex_2_traits::Cell> Shelling_diagram;
 
 int main(void)
 {
@@ -29,6 +30,6 @@ int main(void)
     forest.get_number_of_cells_in_shell(*it);
 
   forest.copy(forest_copy);
-
+  forest.save_dot(std::cout);
   return 0;
 }

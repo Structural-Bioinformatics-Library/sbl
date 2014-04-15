@@ -53,6 +53,10 @@
 #include <boost/iterator/filter_iterator.hpp>
 #endif
 
+#ifndef _SBL_IO_OUTPUT_ACCESS_HPP_
+#include <SBL/IO/Output_access.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -62,6 +66,15 @@ namespace SBL
     //List of classes
     template <class VertexProperty, class EdgeProperty> class  T_Directed_acyclic_graph;
  
+    struct Directed_acyclic_graph_default_property :
+      public boost::no_property
+    {
+      inline void save_dot(std::ostream& out)const
+      {
+	out << "label=\"\"";
+      }
+    };
+
     /**
        \addPackageComponent{Directed_acyclic_graph,
      
@@ -90,7 +103,7 @@ namespace SBL
        \tparam EdgeProperty Information attached to the edges (default is Directed_acyclic_graph_default_property).
        }
     */
-    template <class VertexProperty = boost::no_property, class EdgeProperty = boost::no_property>
+    template <class VertexProperty = Directed_acyclic_graph_default_property, class EdgeProperty = Directed_acyclic_graph_default_property>
     class T_Directed_acyclic_graph{
 
       //Types
@@ -524,6 +537,41 @@ namespace SBL
 
       //! @}
 
+      //output accesses
+      inline void save_dot(std::ostream& out)const
+      {
+	out << "digraph H{" << std::endl;
+	out << "splines=false" << std::endl;
+	
+	if(this->is_maximal_root_oriented())
+	  out << "rankdir=TB" << std::endl;
+	else
+	  out << "rankdir=BT" << std::endl;
+	
+	std::map<Vertex, unsigned> vertex_indices;
+	unsigned i = 0;
+	for(Vertices_iterator 
+	      it = this->vertices_begin(); it != this->vertices_end(); it++,i++)
+	  {
+	    vertex_indices.insert(std::make_pair(*it, i));
+	    out << "V" << i << "[";
+	    (*this)[*it].save_dot(out);
+	    out << "];" << std::endl;
+	  }
+	
+	for(Edges_iterator 
+	      it = this->edges_begin(); it != this->edges_end(); it++)
+	  {
+	    out << "V" << vertex_indices[this->get_parent(*it)] 
+		<< " -> V" << vertex_indices[this->get_child(*it)] << "[";
+	    (*this)[*it].save_dot(out);
+	    out << "];" << std::endl;
+	  }
+	
+	out << "}" << std::endl;
+      }
+      
+      
     };//end class T_Directed_acyclic_graph
 
     //Implementation

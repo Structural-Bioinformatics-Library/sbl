@@ -28,9 +28,8 @@ namespace SBL
 
   namespace IO
   {
-
     template <class Cell, class IsLowerCell>
-    void save_in_dot_format(std::ostream& out, const SBL::CADS::T_Shelling_diagram_vertex_property<Cell, IsLowerCell>& property)
+    void save_dot(std::ostream& out, const SBL::CADS::T_Shelling_diagram_vertex_property<Cell, IsLowerCell>& property)
     {
       out << "label=\"";
       if(property.has_vertex())
@@ -40,12 +39,6 @@ namespace SBL
       out << "\",shape=box,style=filled,fillcolor=\"" << property.get_color();
     }
 
-    template <class Cell, class IsLowerCell>
-    void save_in_dot_format(std::ostream& out, const SBL::CADS::T_Cell_complex_shelling_diagram<Cell, IsLowerCell>& shelling)
-    {
-      save_in_dot_format(out, (typename SBL::CADS::T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::Base)shelling, false);
-    }
-    
   }//end namespace IO
 
 }//end namespace SBL

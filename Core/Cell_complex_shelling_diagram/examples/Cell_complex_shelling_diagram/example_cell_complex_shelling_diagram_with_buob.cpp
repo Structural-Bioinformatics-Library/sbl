@@ -1,4 +1,6 @@
 #include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
+//#include <SBL/IO/Cell_complex_shelling_diagram_dot.hpp>
+//#include <SBL/IO/Cell_complex_shelling_diagram_serialize.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 #include <SBL/Models/Default_atom_traits.hpp>
@@ -9,11 +11,11 @@
 struct Cell_complex_2_traits
 {
 
-  typedef CSB::T_Alpha_complex_of_molecular_model<Default_atom_with_epick_traits> Alpha_complex;
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<SBL::Models::Default_atom_with_epick_traits> Alpha_complex;
 
-  typedef GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>           Cell_complex;
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>           Cell_complex;
 
-  typedef GT::T_Union_of_balls_boundary_3_builder<Cell_complex>                   Complex_builder;
+  typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Cell_complex>                   Complex_builder;
 
   typedef Cell_complex::Face_handle                                               Cell;
 
@@ -48,7 +50,7 @@ struct Cell_complex_2_traits
   {return Cell_boundaries_iterator(complex.halfedges_end(), Get_pair_of_cells());}
 };
 
-typedef CADS::T_Cell_complex_shelling_diagram<Cell_complex_2_traits::Cell> Shelling_diagram;
+typedef SBL::CADS::T_Cell_complex_shelling_diagram<Cell_complex_2_traits::Cell> Shelling_diagram;
 
 int main(void)
 {
@@ -57,6 +59,9 @@ int main(void)
   builder(complex);
   Shelling_diagram forest;
   forest.build<Cell_complex_2_traits>(complex);
+
+  forest.save_dot(std::cout);
+  
 
   return 0;
 }
