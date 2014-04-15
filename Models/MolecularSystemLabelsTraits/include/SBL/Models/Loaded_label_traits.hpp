@@ -404,9 +404,13 @@ namespace SBL
 	      it = chain_to_template.begin(); it != chain_to_template.end(); it++)
 	  if(it->second.compare("NONE") != 0)
 	    {
-	      std::pair<std::string, std::vector<int> > p = template_to_domains.find(it->second)->second;
-	      for(unsigned i = 0; i < p.second.size(); i++)
-		Self::s_residue_id_to_label.insert(std::make_pair(p.second[i], std::make_pair(it->first, name_to_label[it->first + p.first])));
+	      for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
+		    jt = template_to_domains.lower_bound(it->second); jt != template_to_domains.upper_bound(it->second); jt++)
+		{
+		  std::pair<std::string, std::vector<int> > p = jt->second;
+		  for(unsigned i = 0; i < p.second.size(); i++)
+		    Self::s_residue_id_to_label.insert(std::make_pair(p.second[i], std::make_pair(it->first, name_to_label[it->first + p.first])));
+		}
 	    }
 	    
       }
@@ -456,7 +460,6 @@ namespace SBL
 
 	//Third, associate the residues ids to the primitive labels
 	Self::register_residue_ids(chain_to_template, template_to_domains, name_to_label);
-
       }
   
     public:
@@ -512,8 +515,10 @@ namespace SBL
 	  for(typename std::multimap<int, std::pair<std::string, Label> >::const_iterator
 		it = Self::s_residue_id_to_label.lower_bound(-1);
 	      it != Self::s_residue_id_to_label.upper_bound(-1); it++)
-	    if(it->second.first.compare(chain_id) == 0)
-	      return std::make_pair(true, it->second.second);
+	    {
+	      if(it->second.first.compare(chain_id) == 0)
+		return std::make_pair(true, it->second.second);
+	    }
       
 	  //if residue id not found at all, look for the chain
 	  if(Self::s_chain_id_to_label.find(chain_id) != Self::s_chain_id_to_label.end())
