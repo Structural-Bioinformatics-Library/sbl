@@ -1175,8 +1175,6 @@ namespace SBL
 		    *(*it).second.get<0>() == *(*jt).second.get<0>() && *(*it).second.get<1>() == *(*jt).second.get<1>())
 		jt++;
 	      assert(jt != contacts_order_3.end());
-	      if(jt == contacts_order_3.end())
-		std::cout << "only one contact involved !!!" << std::endl;
 	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*it).second, (*jt).second),
 							3));
 	      typename Contact_order_3_map::const_iterator kt = jt;
@@ -1185,8 +1183,6 @@ namespace SBL
 		    (*(*jt).second.get<0>() == *(*kt).second.get<0>() && *(*jt).second.get<1>() == *(*kt).second.get<1>()))
 		kt++;
 	      assert(kt != contacts_order_3.end());
-	      if(kt == contacts_order_3.end())
-		std::cout << "only two contacts involved !!!" << std::endl;
 	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*it).second, (*kt).second),
 							3));
 	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*jt).second, (*kt).second),
