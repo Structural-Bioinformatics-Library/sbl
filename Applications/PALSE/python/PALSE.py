@@ -520,6 +520,28 @@ class PALSE_DS_manipulator:
 	"""
 	
 	@staticmethod
+	def transpose_listoflists(ll):
+		"""
+		Return the transpose of a list of lists. The lists have to share the same length.
+		"""
+                if len(ll) == 0:
+                        return ll;
+
+                size = len(ll[0])
+                for i in range(len(ll)):
+                        if size != len(ll[i]):
+				print "List of lists is not a matrix !"
+				exit(1)
+                                
+                ll_t = []
+                for i in range(len(ll[0])):
+                        ll_t.append([])
+                        for j in range(len(ll)):
+                                ll_t[-1].append(ll[j][i])
+		return ll_t
+	
+	
+	@staticmethod
 	def convert_listoflists_to_list(ll):
 		"""
 		Converts a list of lists to a unique list containing all the elements
