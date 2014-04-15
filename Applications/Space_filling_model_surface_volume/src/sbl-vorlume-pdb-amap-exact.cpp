@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{vorlume-pdb-amap-exact.exe, Compute the volume of a moleculular complex from a PDB file (as most as posibble exact computation version), Space_filling_model_surface_volume}
+//! \addExecutableToApplications{sbl-vorlume-pdb-amap-exact.exe, Compute the volume of a moleculular complex from a PDB file (as most as posibble exact computation version), Space_filling_model_surface_volume}
 
 #include <SBL/Models/Default_atom_traits.hpp>
 
@@ -15,7 +15,7 @@ typedef T_Vorlume_manager<Vorlume_traits>                  Vorlume_manager;
 
 int main(int argc, char *argv[])
 {
-  Vorlume_manager app("vorlume-amap-exact");
+  Vorlume_manager app("sbl-vorlume-amap-exact");
   app.parse_command_line(argc, argv);
   app.run_application();
 
