@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{modeclust-euclid.exe, Persistence based clustering on a given set of molecular conformations using euclidean distance, Conformational_clustering}
+//! \addExecutableToApplications{sbl-modeclust-internal-coordinates.exe, Persistence based clustering on a given set of molecular conformations using euclidean distance, Conformational_clustering}
 
 #include "Conformational_clustering_traits.hpp"
 #include "Conformational_clustering_manager.hpp"
@@ -56,7 +56,7 @@ typedef T_Conformational_clustering_manager<Conformational_clustering_traits> Co
 int main(int argc, char *argv[])
 {
   std::string specific_help = "Input data are internal coordinates of a molecule.\nThe modes are those of a density estimate derived from a nearest neighbor graph\ndefined over the conformations.";
-  Conformational_clustering_manager app("modeclust-internal-coordinates", specific_help);
+  Conformational_clustering_manager app("sbl-modeclust-internal-coordinates", specific_help);
  
   app.parse_command_line(argc, argv);
   app.run_application();

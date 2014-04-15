@@ -21,17 +21,17 @@ if ( CGAL_FOUND AND SBL_FOUND)
 
   include_directories(${EIGEN_INCLUDE_DIRS})
 
-  add_executable(modeclust-lrmsd.exe modeclust-lrmsd.cpp) 
-  add_executable(modeclust-euclid.exe modeclust-euclid.cpp) 
-  add_executable(modeclust-internal-coordinates.exe modeclust-internal-coordinates.cpp) 
+  add_executable(sbl-modeclust-lrmsd.exe sbl-modeclust-lrmsd.cpp) 
+  add_executable(sbl-modeclust-euclid.exe sbl-modeclust-euclid.cpp) 
+  add_executable(sbl-modeclust-internal-coordinates.exe sbl-modeclust-internal-coordinates.cpp) 
 
-  target_link_libraries(modeclust-lrmsd.exe ${SBL_COMMON_LIBS}) 
-  target_link_libraries(modeclust-euclid.exe ${SBL_COMMON_LIBS}) 
-  target_link_libraries(modeclust-internal-coordinates.exe ${SBL_COMMON_LIBS}) 
+  target_link_libraries(sbl-modeclust-lrmsd.exe ${SBL_COMMON_LIBS}) 
+  target_link_libraries(sbl-modeclust-euclid.exe ${SBL_COMMON_LIBS}) 
+  target_link_libraries(sbl-modeclust-internal-coordinates.exe ${SBL_COMMON_LIBS}) 
 
-  install(TARGETS modeclust-lrmsd.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
-  install(TARGETS modeclust-euclid.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
-  install(TARGETS modeclust-internal-coordinates.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS sbl-modeclust-lrmsd.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS sbl-modeclust-euclid.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS sbl-modeclust-internal-coordinates.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
   
 else()
   message(STATUS "This program requires the EIGEN, CGAL and SBL libraries, and will not be compiled.")

@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{modeclust-lrmsd.exe, Persistence based clustering on a given set of molecular conformations using the l-RMSD, Conformational_clustering}
+//! \addExecutableToApplications{sbl-modeclust-euclid.exe, Persistence based clustering on a given set of molecular conformations using euclidean distance, Conformational_clustering}
 
 #include "Conformational_clustering_traits.hpp"
 #include "Conformational_clustering_manager.hpp"
@@ -6,26 +6,24 @@
 
 #include<CGAL/Cartesian_d.h>
 #include<SBL/Models/Points_d_file_loader.hpp>
-#include<SBL/CSB/Least_RMSD_cartesian.hpp>
 
 typedef CGAL::Cartesian_d<double>                            K;
 typedef K::FT                                                FT;
 typedef K::Point_d                                           Point_d;
 typedef Point_d                                              Sample;
 
-typedef SBL::Models::T_Points_d_file_loader<Sample>                       File_loader;
+typedef SBL::Models::T_Points_d_file_loader<Sample>          File_loader;
 
 struct Distance_function
 {
-  typedef K::FT                                 FT;
-  typedef Sample*                               Point;
-  typedef SBL::CSB::T_Least_RMSD_cartesian<Sample>   LRMSD;
+  typedef K::FT                 FT;
+  typedef Sample*            Point;
+  typedef K::Squared_distance_d Squared_distance;
   FT operator()(Sample* p, Sample* q)const
   {
-    return LRMSD()(*p, *q);
+    return CGAL::sqrt(Squared_distance()(*p, *q));
   }
 };
-
 
 struct Elevated_graph_traits
 {
@@ -48,8 +46,8 @@ typedef T_Conformational_clustering_manager<Conformational_clustering_traits> Co
 
 int main(int argc, char *argv[])
 {
-  std::string specific_help = "Input data are molecular conformations.\nThe modes are those of a density estimate derived from a nearest neighbor graph\ndefined over the conformations, for the least-rmsd.";
-  Conformational_clustering_manager app("modeclust-lrmsd", specific_help);
+  std::string specific_help = "Input data are points in Euclidean space.\nThe modes are those of a density estimate derived from a nearest neighbor graph\ndefined over the points.";
+  Conformational_clustering_manager app("sbl-modeclust-euclid", specific_help);
  
   app.parse_command_line(argc, argv);
   app.run_application();
