@@ -56,13 +56,14 @@ namespace SBL
        \li overloaded methods from the base class.
        @}
 
-       \tparam VertexProperty Information attached to the vertices (default is boost::no_property).
+       \tparam VertexProperty Information attached to the vertices (default is Directed_acyclic_graph_default_property).
 
-       \tparam EdgeProperty Information attached to the edges (default is boost::no_property).
+       \tparam EdgeProperty Information attached to the edges (default is Directed_acyclic_graph_default_property).
        }
      
     */
-    template <class VertexProperty = Directed_acyclic_graph_default_property, class EdgeProperty = Directed_acyclic_graph_default_property>
+    template <class VertexProperty = Directed_acyclic_graph_default_property,
+	      class EdgeProperty = Directed_acyclic_graph_default_property>
     class T_Directed_acyclic_graph_with_layers
       : public T_Directed_acyclic_graph<VertexProperty, EdgeProperty> 
     {
@@ -371,60 +372,55 @@ namespace SBL
       inline void get_edge_subgraph(InputIterator begin, InputIterator end, Self& subgraph)const;
 
       //! @}
+      //! \name I/O
+      //! @{
 
-      inline void save_dot(std::ostream& out, bool enforce_rank = true)const
+    public:
+
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::print_in_dot_format(OutputStream& out)const
+      template <class OutputStream>
+      inline void print_in_dot_format(OutputStream& out, bool enforced_rank)const;
+
+      //! \copydoc SBL::CADS::T_Directed_acyclic_graph::print_in_dot_format(void)const
+      inline void print_in_dot_format(bool enforced_rank)const;
+
+      //! @}
+      //! \name Serialization
+      //! @{
+  
+    public:
+  
+      friend class access;
+  
+      template<class Archive> inline void save(Archive& ar, const unsigned version)const
       {
- 	out << "digraph H{" << std::endl;
-	out << "splines=false" << std::endl;
-
-	out << "rankdir=TB" << std::endl;
-   
-	std::map<Vertex, unsigned> vertex_indices;
-	unsigned i = 0;
-	for(Vertices_iterator
-	      it = this->vertices_begin(); it != this->vertices_end(); it++,i++)
+	Base::save(ar, version);
+	for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++)
 	  {
-	    vertex_indices.insert(std::make_pair(*it, i));
-	    out << "V" << i << "[rank=" << this->get_height(*it) << ", ";
-	    (*this)[*it].save_dot(out);
-	    out << "];" << std::endl;
-	  }    
-   
-	for(Vertices_iterator
-	      it = this->vertices_begin(); it != this->vertices_end(); it++)
-	  for(Children_iterator
-		jt = this->children_begin(*it); jt != this->children_end(*it); jt++)
-	    {
-	      Vertex v = *it;
-	      Vertex u = *jt;
-	      out << "V" << vertex_indices[v] 
-		  << " -> V" << vertex_indices[u] << "[";
-	      (*this)[*it].save_dot(out);
-	      out << "];" << std::endl;
-	    }    
-
-	if(enforce_rank)
-	  {
-	    for(unsigned i = 0; i < this->get_number_of_layers(); i++)
-	      for(Layer_iterator
-		    it = this->layer_begin(i); it != this->layer_end(i); it++)
-		for(unsigned j = i + 1; j < this->get_number_of_layers(); j++)
-		  for(Layer_iterator
-			jt = this->layer_begin(j); jt != this->layer_end(j); jt++)
-		    {
-		      Vertex u = *it;
-		      Vertex v = *jt;
-		      if(!this->is_maximal_root_oriented())
-			std::swap(u, v);
-		      if(!this->is_parent(v, u))
-			out << "V" << vertex_indices[v] << " -> V" << vertex_indices[u]
-			    << "[style=invis];" << std::endl;
-		    }
+	    unsigned h = this->get_height(*it);
+	    ar << boost::serialization::make_nvp("height", h);
 	  }
-		
-	out << "}" << std::endl;
+	
       }
       
+      template<class Archive> inline void load(Archive& ar, const unsigned version)
+      {
+	Base::load(ar, version);
+	for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++)
+	  {
+	    unsigned h;
+	    ar >> boost::serialization::make_nvp("height", h);
+	    this->m_heights.insert(std::make_pair(*it, h));
+	    if(h >= this->get_number_of_layers())
+	      this->increment_maximal_height(h - this->get_number_of_layers() + 1);
+	    this->m_layers[h].insert(*it);
+	  }
+      }
+  
+      BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+      //@}
+
     };//end class T_Directed_acyclic_graph_with_layers
 
     //Implementation
@@ -950,6 +946,69 @@ namespace SBL
 	    subgraph.add_edge(u, v, (*this)[*it]);
 	}
     
+    }
+  
+    template <class VertexProperty, class EdgeProperty>
+    template <class OutputStream>
+    void
+    T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
+    print_in_dot_format(OutputStream& out, bool enforce_rank = true)const
+    {
+      out << "digraph H{" << std::endl;
+      out << "splines=false" << std::endl;
+
+      out << "rankdir=TB" << std::endl;
+   
+      std::map<Vertex, unsigned> vertex_indices;
+      unsigned i = 0;
+      for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++,i++)
+	{
+	  vertex_indices.insert(std::make_pair(*it, i));
+	  out << "V" << i << "[rank=" << this->get_height(*it) << ",label=\"";
+	  std::ostringstream oss;
+	  oss << (*this)[*it];
+	  out << oss.str() << "\"];" << std::endl;
+	}    
+   
+      for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++)
+	for(Children_iterator jt = this->children_begin(*it); jt != this->children_end(*it); jt++)
+	  {
+	    Vertex v = *it;
+	    Vertex u = *jt;
+	    out << "V" << vertex_indices[v] 
+		<< " -> V" << vertex_indices[u]
+		<< "[label=\"";
+	    std::ostringstream oss;
+	    oss << (*this)[this->get_edge(v, u)];
+	    out << oss.str() << "\"];" << std::endl;
+	  }    
+
+      if(enforce_rank)
+	{
+	  for(unsigned i = 0; i < this->get_number_of_layers(); i++)
+	    for(Layer_iterator it = this->layer_begin(i); it != this->layer_end(i); it++)
+	      for(unsigned j = i + 1; j < this->get_number_of_layers(); j++)
+		for(Layer_iterator jt = this->layer_begin(j); jt != this->layer_end(j); jt++)
+		  {
+		    Vertex u = *it;
+		    Vertex v = *jt;
+		    if(!this->is_maximal_root_oriented())
+		      std::swap(u, v);
+		    if(!this->is_parent(v, u))
+		      out << "V" << vertex_indices[v] << " -> V" << vertex_indices[u]
+			  << "[style=invis];" << std::endl;
+		  }
+	}
+		
+      out << "}" << std::endl;
+    }
+
+    template <class VertexProperty, class EdgeProperty>
+    void
+    T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
+    print_in_dot_format(bool enforced_rank = true)const
+    {
+      this->print_in_dot_format<std::ostream>(std::cout, enforced_rank);
     }
 
   }//end namespace CADS
