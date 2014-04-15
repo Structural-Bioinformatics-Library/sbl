@@ -46,7 +46,7 @@ namespace SBL
        \class Union_of_balls_volume_3_determinant_two_roots
 
        \brief Functor computing the determinant of a 3X3 matrix with two lines of roots.
-
+       }
      */
     struct Union_of_balls_volume_3_determinant_two_roots
     {
