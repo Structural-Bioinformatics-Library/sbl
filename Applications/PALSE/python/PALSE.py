@@ -97,6 +97,9 @@ from scipy import stats
 #Gnuplot
 import Gnuplot
 
+# debug
+import pdb
+
 ##\addPackageComponent{PALSE, Python_dico_vs_XML_Etree, PALSE.py, A class performing manipulations between python dictionaries and XML Etrees.}
 class Python_dico_vs_XML_Etree:
 
