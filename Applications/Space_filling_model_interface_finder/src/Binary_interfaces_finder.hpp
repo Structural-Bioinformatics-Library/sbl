@@ -173,13 +173,15 @@ private:
 
   GetIdentifier m_identifier;
 
+  bool          m_only_interchains_contacts;
+
   //! @}
   //! \name Constructors
   //! @{
     
 public:
 
-  inline T_Binary_interfaces_finder(const GetIdentifier& identifier = GetIdentifier());
+  inline T_Binary_interfaces_finder(const GetIdentifier& identifier = GetIdentifier(), bool only_interchains_contact = false);
 
   //! @}
   //! \name Functor
@@ -194,6 +196,14 @@ public:
   inline void operator()(InputIterator begin, InputIterator end, Interfaces_graph& graph, unsigned threshold = 0)const;
 
   inline void print(const Interfaces_graph& graph, std::ostream& out)const;
+
+  //! @}
+  //! \name Parameters
+  //! @{
+    
+public:
+
+  inline void set_only_interchains_contacts(bool b);
 
 private:
 
@@ -218,8 +228,9 @@ private:
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
-T_Binary_interfaces_finder(const GetIdentifier& identifier)
-  : m_identifier(identifier)
+T_Binary_interfaces_finder(const GetIdentifier& identifier, bool only_interchains_contacts)
+  : m_identifier(identifier),
+    m_only_interchains_contacts(false)
 {
 }
 
@@ -330,6 +341,14 @@ operator()(InputIterator begin, InputIterator end, Interfaces_graph& graph, unsi
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 void
 T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+set_only_interchains_contacts(bool b)
+{
+  this->m_only_interchains_contacts = b;
+}
+
+template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
+void
+T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 print(const Interfaces_graph& graph, std::ostream& out)const
 {
   boost::write_graphviz(out, graph, 
@@ -376,7 +395,10 @@ T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifie
 is_contact(Particle_handle p, Particle_handle q)const
 { 
   if(p->is_partner() && q->is_partner())
-    return this->m_identifier(p) != this->m_identifier(q);
+    if(!this->m_only_interchains_contacts || p->chain_identifier() != q->chain_identifier())
+      return this->m_identifier(p) != this->m_identifier(q);
+    else
+      return false;
   else
     return false;
 }
@@ -392,7 +414,8 @@ record_mediated_contact(Particle_handle p, Particle_handle q, const Model_classi
     if(incident_particles[i]->is_partner() &&
        this->m_identifier(incident_particles[i]) != this->m_identifier(p) &&
        classifier(incident_particles[i], q))
-      this->record_contact(p, incident_particles[i], interfaces);
+      if(!this->m_only_interchains_contacts || p->chain_identifier() != incident_particles[i]->chain_identifier())
+	this->record_contact(p, incident_particles[i], interfaces);
 }
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>

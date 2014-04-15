@@ -46,6 +46,8 @@ private:
 
   std::string             m_partners_filename;
 
+  bool                     m_extra_interface_only;
+
   //Particles  
 
   typename IntervorBifTraits::PDB_file_loader             m_file_loader;
@@ -71,7 +73,8 @@ private:
 public:
   
   inline T_Intervor_bif_manager(const std::string& application_name, const std::string& application_brief)
-    :m_dapp(application_name)
+    :m_dapp(application_name),
+     m_finder()
   {
   }
 
@@ -155,7 +158,8 @@ void T_Intervor_bif_manager<IntervorBifTraits>::parse_command_line(int argc, cha
     options_desc.add_options()
       ("threshold,t",boost_po::value<unsigned>(&this->m_threshold)->default_value(0),"Threshold on the number of atoms at an interface")
       ("buried-surface-area,b",boost_po::value<bool>(&this->m_is_bsa)->default_value(false)->implicit_value(true),"Compute the Buried Surface Areas of the partners")
-      ("partners,P",boost_po::value<std::string>(&this->m_partners_filename),"Partner's Labels Specification File (only for intervor-bif-chain-loaded-label-atomic.exe)");
+      ("partners,P",boost_po::value<std::string>(&this->m_partners_filename),"Partner's Labels Specification File (only for intervor-bif-chain-loaded-label-atomic.exe)")
+      ("extra-interfaces-only,E",boost_po::value<bool>(&this->m_extra_interface_only)->implicit_value(true)->default_value(false),"Compute only interfaces between partners with no common ancestor label");
     description.
       add(this->m_file_loader.get_options_description()).
       add(options_desc);
@@ -240,6 +244,8 @@ void T_Intervor_bif_manager<IntervorBifTraits>::parse_command_line(int argc, cha
 	prefix_oss << "_P_" << sub_file_name << "_";
 	prefix += prefix_oss.str();
       }
+    if(this->m_extra_interface_only)
+      prefix += "_E_";
     this->m_dapp.add_output_prefix(this->m_file_loader.get_output_prefix());
     this->m_dapp.add_output_prefix(prefix);
     //Open log files here!
@@ -331,6 +337,7 @@ void T_Intervor_bif_manager<IntervorBifTraits>::find_interfaces(void)
 			      get_or_create_model(this->m_file_loader.get_model_number()),
 			      std::back_inserter(particles_ESBTL));
 
+  this->m_finder.set_only_interchains_contacts(this->m_extra_interface_only);
   this->m_finder(particles_ESBTL.begin(), particles_ESBTL.end(), 
 		 this->m_file_loader.get_radius_of_water_probe(), 
 		 this->m_graph, 

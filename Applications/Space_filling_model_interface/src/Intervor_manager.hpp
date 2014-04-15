@@ -407,9 +407,9 @@ void T_Intervor_manager<IntervorTraits>::parse_command_line(int argc, char *argv
     std::string prefix = "";
     prefix += this->m_partners_options_description.get_output_prefix();
     if(this->m_extra_interface_only)
-      prefix += "_E";
+      prefix += "_E_";
     if(this->m_shelling_order)
-      prefix += "_S";
+      prefix += "_S_";
     if(this->m_VMD_level > 0)
       {
 	std::ostringstream vmd_oss;
@@ -424,7 +424,7 @@ void T_Intervor_manager<IntervorTraits>::parse_command_line(int argc, char *argv
 	int i = alpha.find_first_of('.');
 	if(i != std::string::npos)
 	  alpha = alpha.replace(i, 1, "_dot_");
-	prefix += "_alpha_" + alpha;
+	prefix += "_alpha_" + alpha + "_";
       }
     if(this->m_is_bsa)
       {

@@ -487,7 +487,7 @@ namespace SBL
       this->m_systems.clear();
       PDB_line_selector_one_system selector(Is_loaded_atom(this->m_load_water, this->m_load_hydrogens, this->m_load_extra));
       All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
-      ESBTL::Line_reader_with_info<ESBTL::PDB::Line_format<>, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
+      ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok;
       switch((Occ_pol)this->m_occupancy_mode)
 	{
@@ -539,7 +539,7 @@ namespace SBL
 			       this->m_load_water, this->m_load_extra, 
 			       this->m_water_B_factor_limit, this->m_load_hydrogens);
       All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
-      ESBTL::Line_reader_with_info<ESBTL::PDB::Line_format<>,PDBLineSelector,All_atom_system_builder> reader(selector,system_builder);
+      ESBTL::Line_reader_with_info<PDBLineFormat,PDBLineSelector,All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok;
       switch((Occ_pol)this->m_occupancy_mode)
 	{

@@ -129,7 +129,7 @@ public:
 
   typedef typename Particle_traits::Molecular_system                 Molecular_system;
 
-  typedef SBL::Models::T_PDB_file_loader<Molecular_system>                        PDB_file_loader;
+  typedef SBL::Models::T_PDB_file_loader<Molecular_system>           PDB_file_loader;
 
   //Molecular Model definition
 
