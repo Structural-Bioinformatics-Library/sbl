@@ -275,7 +275,7 @@ class PALSE_xml_DB:
 		self.database.append(my_tree)
 		self.filenames.append(tree_name)
 
-	def get_leftmost_data_value_from_tree(self, xpath_query, my_tree):
+	def get_leftmost_data_value_from_tree(self, xpath_query, my_tree, type = str):
 		"""
 		Retrieves the first (leftmost) data_value matching the XPath query in the given ETree
 		"""
@@ -285,12 +285,12 @@ class PALSE_xml_DB:
 		for node in root.iterfind(new_query):
 			p = self.get_attribute(xpath_query)
 			if p[0]:
-				data_value_list.append(node.attrib[p[1]])
+				data_value_list.append(type(node.attrib[p[1]]))
 			else:
-				data_value_list.append(node.text)
+				data_value_list.append(type(node.text))
 		return data_value_list[0]
 
-	def get_rightmost_data_value_from_tree(self, xpath_query, my_tree):
+	def get_rightmost_data_value_from_tree(self, xpath_query, my_tree, type = str):
 		"""
 		Retrieves the last (rightmost) data_value matching the XPath query in the given ETree
 		"""
@@ -300,12 +300,12 @@ class PALSE_xml_DB:
 		for node in root.iterfind(new_query):
 			p = self.get_attribute(xpath_query)
 			if p[0]:
-				data_value_list.append(node.attrib[p[1]])
+				data_value_list.append(type(node.attrib[p[1]]))
 			else:
-				data_value_list.append(node.text)
+				data_value_list.append(type(node.text))
 		return data_value_list[-1]
 	
-	def get_leftmost_data_values_from_database(self, xpath_query):
+	def get_leftmost_data_values_from_database(self, xpath_query, type = str):
 		"""
 		Retrieves list of leftmost data_values matching the XPath query over all the ETrees of the database
 		(one leftmost data_value per ETree)
@@ -314,7 +314,7 @@ class PALSE_xml_DB:
 		new_query = self.convert_prefix_to_uri(xpath_query)
 		for i in range(len(self.database)):
 			try:
-				data_value = self.get_leftmost_data_value_from_tree(new_query, self.database[i])
+				data_value = self.get_leftmost_data_value_from_tree(new_query, self.database[i], type)
 				L.append(data_value)
 			
 			except:
@@ -322,7 +322,7 @@ class PALSE_xml_DB:
 				exit(1)
 		return(L)
 	
-	def get_rightmost_data_values_from_database(self, xpath_query):
+	def get_rightmost_data_values_from_database(self, xpath_query, type = str):
 		"""
 		Retrieves list of rightmost data_values matching the XPath query over all the ETrees of the database
 		(one rightmost data_value per ETree)
@@ -331,7 +331,7 @@ class PALSE_xml_DB:
 		new_query = self.convert_prefix_to_uri(xpath_query)
 		for i in range(len(self.database)):
 			try:
-				data_value = self.get_rightmost_data_value_from_tree(new_query, self.database[i])
+				data_value = self.get_rightmost_data_value_from_tree(new_query, self.database[i], type)
 				L.append(data_value)
 			
 			except:
@@ -339,7 +339,7 @@ class PALSE_xml_DB:
 				exit(1)
 		return(L)
 	
-	def get_all_data_values_from_tree(self, xpath_query, my_tree):
+	def get_all_data_values_from_tree(self, xpath_query, my_tree, type = str):
 		"""
 		Retrieves the list of all the data_values matching the XPath query in the given ETree
 		"""
@@ -349,12 +349,12 @@ class PALSE_xml_DB:
 		for node in root.iterfind(new_query):
 			p = self.get_attribute(xpath_query)
 			if p[0]:
-				data_value_list.append(node.attrib[p[1]])
+				data_value_list.append(type(node.attrib[p[1]]))
 			else:
-				data_value_list.append(node.text)
+				data_value_list.append(type(node.text))
 		return data_value_list
 	
-	def get_all_data_values_from_database(self, xpath_query):
+	def get_all_data_values_from_database(self, xpath_query, type = str):
 		"""
 		Retrieves the list of all the data_values matching the XPath query in each ETree, and
 		returns them as a list of lists (one list per ETree)
@@ -363,7 +363,7 @@ class PALSE_xml_DB:
 		new_query = self.convert_prefix_to_uri(xpath_query)
 		for i in range(len(self.database)):
 			try:
-				sublist = self.get_all_data_values_from_tree(new_query, self.database[i])
+				sublist = self.get_all_data_values_from_tree(new_query, self.database[i], type)
 				L.append(sublist)
 			except:
 				print "Cannot find: "+ xpath_query +" in XML "+str(i)
@@ -398,7 +398,7 @@ class PALSE_xml_DB:
 		return(L)
 	
 	
-	def get_data_values_from_elements(self, elements, xpath_query):
+	def get_data_values_from_elements(self, elements, xpath_query, type = str):
 		"""
 		Retrieves the list of all the data_values matching the XPath query in the given list of elements
 		"""
@@ -408,9 +408,9 @@ class PALSE_xml_DB:
 			for x in element.iterfind(new_query):
 				p = self.get_attribute(xpath_query)
 				if p[0]:
-					data_value_list.append(x.attrib[p[1]])
+					data_value_list.append(type(x.attrib[p[1]]))
 				else:
-					data_value_list.append(x.text)
+					data_value_list.append(type(x.text))
 		return data_value_list	
 	
 	def is_data_value_in_tree(self, xpath_query, my_tree, data_value):
@@ -551,48 +551,7 @@ class PALSE_DS_manipulator:
                         for j in range(len(ll[i])):
                                 l.append( ll[i][j] )
 		return l
-	
-	@staticmethod
-	def convert_strlist_to_floatlist(l):
-		"""
-		Converts a list of strings into a list of float values
-		"""
-		float_l = []
-		for i in range(len(l)):
-			float_l.append( float(l[i]) )
-		return float_l
-	
-	@staticmethod
-	def convert_strlist_to_intlist(l):
-		"""
-		Converts a list of strings into a list of integer values
-		"""
-		int_l = []
-		for i in range(len(l)):
-			int_l.append( int(l[i]) )
-		return int_l
-	
-	@staticmethod
-	def convert_strlistoflists_to_intlistoflists(ll):
-		"""
-		Returns a list of lists of integers
-		"""
-		int_ll = []
-		for l in ll:
-			int_ll.append( PALSE_DS_manipulator.convert_strlist_to_intlist(l) )
-		return int_ll	
-	
-	
-	@staticmethod
-	def convert_strlistoflists_to_floatlistoflists(ll):
-		"""
-		Returns a list of lists of integers
-		"""
-		float_ll = []
-		for l in ll:
-			float_ll.append( PALSE_DS_manipulator.convert_strlist_to_floatlist(l) )
-		return float_ll	
-	
+		
 	@staticmethod
 	def print_two_lists(l1, l2, name1, name2, filename):
 		"""
