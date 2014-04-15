@@ -1083,11 +1083,11 @@ namespace SBL
     make_ordered_contact_order_3(Particle_handle p, Particle_handle q, Particle_handle r)const
     {
       Contact_order_3 contact_order_3(p, q, r);
-      if(contact_order_3.get<1>() > contact_order_3.get<2>())
+      if(*contact_order_3.get<1>() < *contact_order_3.get<1>())
 	std::swap(contact_order_3.get<1>(), contact_order_3.get<2>());
-      if(contact_order_3.get<0>() > contact_order_3.get<1>())
+      if(*contact_order_3.get<1>() < *contact_order_3.get<0>())
 	std::swap(contact_order_3.get<0>(), contact_order_3.get<1>());
-      if(contact_order_3.get<1>() > contact_order_3.get<2>())
+      if(*contact_order_3.get<2>() < *contact_order_3.get<1>())
 	std::swap(contact_order_3.get<1>(), contact_order_3.get<2>());
       return contact_order_3;
     }
@@ -1130,7 +1130,6 @@ namespace SBL
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
     initialize(InputIterator begin,  InputIterator end, MolecularStructureClassifier& classifier)
     {
-
       this->initialize_particles(begin, end);
 
       Contact_order_3_map contacts_order_3;
@@ -1155,6 +1154,7 @@ namespace SBL
 	  it != contacts_order_3.end(); it = contacts_order_3.upper_bound((*it).first))
 	{
 	  unsigned n = contacts_order_3.count((*it).first);
+	  assert(n > 0);
 	  if(n == 1)
 	    {
 	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contact((*it).first, (*it).second),
@@ -1168,17 +1168,21 @@ namespace SBL
 	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*it).second, (*jt).second),
 							2));
 	    }
-	  else
+	  else if(n > 2)
 	    {
 	      typename Contact_order_3_map::const_iterator jt = it;
-	      while(*(*it).second.get<0>() == *(*jt).second.get<0>() && *(*it).second.get<1>() == *(*jt).second.get<1>())
+	      while(jt != contacts_order_3.end() && 
+		    *(*it).second.get<0>() == *(*jt).second.get<0>() && *(*it).second.get<1>() == *(*jt).second.get<1>())
 		jt++;
+	      assert(jt != contacts_order_3.end());
 	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*it).second, (*jt).second),
 							3));
 	      typename Contact_order_3_map::const_iterator kt = jt;
-	      while((*(*it).second.get<0>() == *(*kt).second.get<0>() && *(*it).second.get<1>() == *(*kt).second.get<1>()) ||
+	      while(kt != contacts_order_3.end() && 
+		    (*(*it).second.get<0>() == *(*kt).second.get<0>() && *(*it).second.get<1>() == *(*kt).second.get<1>()) ||
 		    (*(*jt).second.get<0>() == *(*kt).second.get<0>() && *(*jt).second.get<1>() == *(*kt).second.get<1>()))
 		kt++;
+	      assert(kt != contacts_order_3.end());
 	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*it).second, (*kt).second),
 							3));
 	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*jt).second, (*kt).second),
@@ -1186,6 +1190,7 @@ namespace SBL
 	      
 	    }
 	  }
+
     }
     
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
