@@ -96,7 +96,7 @@ private:
   //! Tag checking that the output volumes are intervals.
   bool                                                                              m_is_interval;
 
-  //! Load from a file the data to be used as samples.
+  //! Load from a file the atoms of a molecule.
   typename SpaceFillingModelSurfaceVolumeTraits::File_loader                        m_file_loader;
 
   //! Alpha-complex of the input set of spheres/atoms.
@@ -279,10 +279,13 @@ parse_command_line(int argc, char *argv[])
 
     // this->m_dapp.log() << "Version "<< VERSION << std::endl;
     
-    this->m_dapp.log() << "Running: ";
-    for(unsigned i = 0; i < argc; i++)
-      this->m_dapp.log() << " " << argv[i];
-    this->m_dapp.log() << std::endl << std::endl;    
+    if(this->m_dapp.verbose())
+      {
+	this->m_dapp.log() << "Running: ";
+	for(unsigned i = 0; i < argc; i++)
+	  this->m_dapp.log() << " " << argv[i];
+	this->m_dapp.log() << std::endl << std::endl;    
+      }
 
   }
   catch(std::exception& e) 
@@ -305,7 +308,7 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
       exit (EXIT_FAILURE);
     }
 
-  this->m_file_loader.statistics(this->m_dapp.log());
+  this->m_file_loader.statistics(this->m_dapp.log(), this->m_dapp.verbose());
   this->m_dapp.log() << std::endl;  
 
   this->m_dapp.stop_timer();
@@ -378,40 +381,45 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
 template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
 print_geometric_model_statistics(void)
-{
+{ 
   this->m_dapp.log() << "Computing statistics on the alpha-complex..."<< std::endl;
-  std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Vertex_handle> vertices;
-  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
-  std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Edge> edges;
-  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
-  std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Facet> facets;
-  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
-  std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Cell_handle> cells;
-  this->m_alpha_complex->get_alpha_shape_cells(std::back_inserter(cells), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
+  if(this->m_dapp.verbose())
+    {
+      std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Vertex_handle> vertices;
+      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::SINGULAR);
+      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::REGULAR);
+      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
+      std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Edge> edges;
+      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::SINGULAR);
+      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::REGULAR);
+      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
+      std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Facet> facets;
+      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::SINGULAR);
+      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::REGULAR);
+      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
+      std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Cell_handle> cells;
+      this->m_alpha_complex->get_alpha_shape_cells(std::back_inserter(cells), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
+
+      this->m_dapp.log() << "-- number of finite simplices in the triangulation (from vertices to tetrahedra): "
+			 << this->m_alpha_complex->number_of_vertices() << " "
+			 << this->m_alpha_complex->number_of_finite_edges() << " "
+			 << this->m_alpha_complex->number_of_finite_facets() << " "
+			 << this->m_alpha_complex->number_of_finite_cells() << std::endl;
+      this->m_dapp.log() << "-- number of finite simplices in the alpha-complex (from vertices to tetrahedra): "
+			 << vertices.size() << " "
+			 << edges.size() << " "
+			 << facets.size() << " "
+			 << cells.size() << std::endl;
+    }
+
   boost::tuple<unsigned, unsigned, unsigned> 
     Betti = typename SpaceFillingModelSurfaceVolumeTraits::Get_Betti_numbers()(*this->m_alpha_complex);
-
-  this->m_dapp.log() << "-- number of finite simplices in the triangulation (from vertices to tetrahedra): "
-		    << this->m_alpha_complex->number_of_vertices() << " "
-		    << this->m_alpha_complex->number_of_finite_edges() << " "
-		    << this->m_alpha_complex->number_of_finite_facets() << " "
-		    << this->m_alpha_complex->number_of_finite_cells() << std::endl;
-  this->m_dapp.log() << "-- number of finite simplices in the alpha-complex (from vertices to tetrahedra): "
-		    << vertices.size() << " "
-		    << edges.size() << " "
-		    << facets.size() << " "
-		    << cells.size() << std::endl;
   this->m_dapp.log() << "-- Betti numbers (0, 1, 2): "
 		    << Betti.get<0>() << " "
 		    << Betti.get<1>() << " "
 		    << Betti.get<2>() << std::endl;
-  this->m_dapp.log() << "-- Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "-- Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
 
 }
 
@@ -559,13 +567,15 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
     this->template write_xml_file<typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact,
 				  Space_filling_model_surface_volume_restriction_output_serialization_inexact, Space_filling_model_surface_volume_cavity_output_serialization_inexact>(*this->m_volume_inexact);
 
-  this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-  this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;
-  this->m_dapp.log() << "-- constructing the alpha-complex: " <<  this->m_dapp.get_time(1) << std::endl;
-  this->m_dapp.log() << "-- constructing volumes: " <<  this->m_dapp.get_time(2) << std::endl;
-  this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
- 
-  this->m_dapp.log() << "Application terminated."<< std::endl;
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
+      this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;
+      this->m_dapp.log() << "-- constructing the alpha-complex: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- constructing volumes: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
+      this->m_dapp.log() << "Application terminated."<< std::endl;
+    }
 
   //it is closed during the destruction of the application in any case
   this->m_dapp.close_log();

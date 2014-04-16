@@ -33,7 +33,6 @@
 #endif
 
 //Geometric model
-#define USE_FIXED_ALPHA
 
 #ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
@@ -79,12 +78,13 @@
 #include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
 #endif
 
-
 //Statistics
 
 #ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
 #include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
 #endif
+
+//Output
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
@@ -101,14 +101,12 @@
 #include <boost/serialization/list.hpp>
 #endif
 
-//Output
-
-#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_VMD_WRITER_HPP_
-#include "Space_filling_model_shelling_diagram_surface_encoding_vmd_writer.hpp"
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_WRITER_VMD_HPP_
+#include "Space_filling_model_shelling_diagram_surface_encoding_writer_vmd.hpp"
 #endif
 
-#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_PYMOL_WRITER_HPP_
-#include "Space_filling_model_shelling_diagram_surface_encoding_pymol_writer.hpp"
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_WRITER_PYMOL_HPP_
+#include "Space_filling_model_shelling_diagram_surface_encoding_writer_pymol.hpp"
 #endif
 
 #ifndef _STL_IOSTREAM_
@@ -146,217 +144,410 @@ template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 {
 
-public:
-
-  typedef T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>  Self;
-
-  //Particles Definitions
+  //Types
 
 public:
 
-  typedef ESBTLParticlesBuilder                                      ESBTL_particles_builder;
+  typedef T_Space_filling_model_shelling_diagram_surface_encoding_traits
+  <ParticleTraitsBase, ESBTLParticlesBuilder>                            Self;
 
-  typedef ParticleTraitsBase                                         Particle_traits_base;
+  typedef ESBTLParticlesBuilder                                          ESBTL_particles_builder;
 
+  //! \name Loading the PDB File
+  //! @{
+
+public:
+
+  //! Traits class defining particles with an attached system label (see \refPackage{ParticleTraits}).
   typedef SBL::Models::T_Particle_with_system_label_traits
-  <Particle_traits_base, 
-   SBL::Models::AB_label_traits, SBL::Models::Water_label_traits, SBL::Models::Extra_label_traits>          Particle_traits;
+  <ParticleTraitsBase, 
+   SBL::Models::AB_label_traits, 
+   SBL::Models::Water_label_traits, 
+   SBL::Models::Extra_label_traits>                                      Particle_traits;
 
-  //ESBTL Definitions
+  //! Representation of a molecular system (see \refPackage{ParticleTraits}).
+  typedef typename ParticleTraitsBase::Molecular_system                  Molecular_system;
+
+  //! Loader of PDB files (see \refPackage{FileLoader}).
+  typedef SBL::Models::T_PDB_file_loader<Molecular_system>               PDB_file_loader;
+    
+  //! @}
+  //! \name Alpha Complex
+  //! @{
 
 public:
-  typedef typename Particle_traits_base::Molecular_system            Molecular_system;
 
-  typedef SBL::Models::T_PDB_file_loader<Molecular_system>                        PDB_file_loader;
-
-  typedef typename Particle_traits_base::Geometric_kernel            Input_kernel;
-
-  //Molecular Model definition
-
-public:
-
+  //! 3D alpha-complex of the molecular model (see \refPackage{Alpha_complex_of_molecular_model}).
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model
   <Particle_traits>                                                 Alpha_complex;
 
+  //! 3D triangulation underlaying the alpha-complex (see \refPackage{Alpha_complex_of_molecular_model}).
   typedef typename Alpha_complex::Triangulation_of_molecular_model  Triangulation;
 
-  //Classifiers definitions
+  struct Is_less_particle;
+    
+  //! @}
+  //! \name Classifiers
+  //! @{
 
 public:
 
+  //! Structure classifying the particles and contacts when the geometric model is the alpha-complex (see \refPackage{Molecular_model_classifier}).
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
   <Alpha_complex>                                                   Model_classifier;
 
+  //! Structure classifying the particles and contacts following their labels and their geometry (see \refPackage{Molecular_structure_classifier}).
   typedef SBL::CSB::T_Molecular_structure_classifier
   <Particle_traits, Model_classifier>                               Structure_classifier;
-
-  struct Is_lower_particle 
-  {
-    inline bool operator()(typename Structure_classifier::Particle_handle p, typename Structure_classifier::Particle_handle q)const
-    {
-      return *p < *q;
-    }
-  };
-
-  //Boundary definitions
+    
+  //! @}
+  //! \name Boundary Data Structures
+  //! @{
 
 public:
 
   template <class Refs>
-  struct T_My_boundary_face : public SBL::GT::T_Union_of_balls_boundary_3_face<Refs, Alpha_complex>
-  {
-  public:
-    typedef T_My_boundary_face<Refs>                                  Self;
-    typedef SBL::GT::T_Union_of_balls_boundary_3_face<Refs, Alpha_complex> Base;
-  private:
-    bool m_is_at_interface;
-    bool m_is_at_patch_boundary;
-  public:
-    inline T_My_boundary_face(void) : Base(), m_is_at_interface(false), m_is_at_patch_boundary(false) {}
-    inline void set_at_interface(void){this->m_is_at_interface = true;}
-    inline bool is_at_interface(void)const{return this->m_is_at_interface;}
-    inline void set_patch_boundary(void){this->m_is_at_patch_boundary = true;}
-    inline bool is_at_patch_boundary(void)const{return this->m_is_at_patch_boundary;}
+  struct T_My_boundary_face;
 
-  };//end class T_My_boundary_face
+  struct My_boundary_items;
 
-  struct My_boundary_items
-  {
-
-    template <class Refs, class Traits>
-    struct Vertex_wrapper {typedef SBL::GT::T_Union_of_balls_boundary_3_vertex<Refs, Alpha_complex>       Vertex;};
-
-    template <class Refs, class Traits>
-    struct Halfedge_wrapper 
-    {typedef typename SBL::CADS::T_Union_find_specializes
-    <SBL::GT::T_Union_of_balls_boundary_3_half_edge<Refs, Alpha_complex> >::Vertex                        Halfedge;};
-
-    template <class Refs, class Traits>
-    struct Face_wrapper 
-    {typedef typename SBL::CADS::T_Union_find_specializes<T_My_boundary_face<Refs> >::Vertex              Face;};
-  };//end class My_boundary_items
-
+  //! Boundary data structure of a molecule using its alpha-complex (see \refPackage{Union_of_balls_boundary_3}).
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
   <Alpha_complex, true, 
-   CGAL::HalfedgeDS_vector<Input_kernel, My_boundary_items> >           Boundary;
+   CGAL::HalfedgeDS_vector<typename ParticleTraitsBase::Geometric_kernel, My_boundary_items> >           Boundary;
 
-  typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>             Boundary_builder;
+  //! Builder for the boundary of a molecule (see \refPackage{Union_of_balls_boundary_3}).
+  typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>                     Boundary_builder;
 
+  //! Union Find data structure where the vertices specializes the halfedges of the boundary of a molecule (see \refPackage{Union_find}).
   typedef SBL::CADS::T_Union_find_specializes<typename Boundary::Halfedge::Base_1>   Union_find_boundary_halfedges;
 
+  //! Union Find data structure where the vertices specializes the faces of the boundary of a molecule (see \refPackage{Union_find}).
   typedef SBL::CADS::T_Union_find_specializes<typename Boundary::Face::Base_1>       Union_find_boundary_faces;
 
-
-  //Shelling Forests definitions
+  //! @}
+  //! \name Shelling Diagram Data Structures
+  //! @{
 
 public:
 
+  //! Shelling forest of the faces of the boundary of a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
   typedef SBL::CADS::T_Cell_complex_shelling_diagram<typename Boundary::Face_handle>                 Face_shelling_forest;
 
-  //In order to be serializable, we make a wrapper for the
-  //particle. Note that we serialize with the base class since the
-  //label information and the embedding in the alpha-complex does not
-  //matter.
-  struct Particle_for_shelling
-  { 
-    typename Structure_classifier::Particle_handle particle;
-    inline Particle_for_shelling(typename Structure_classifier::Particle_handle p):particle(p){}
-    inline Particle_for_shelling(const Particle_for_shelling& p):particle(p.particle){}
-    inline Particle_for_shelling(void):particle(){}
-    friend inline bool operator<(const Particle_for_shelling& p, const Particle_for_shelling& q)
-    {return *p.particle < *q.particle;}
-    template<class Archive> 
-    inline void serialize(Archive& ar, const unsigned version)
-    {
-      typename Particle_traits_base::Particle_base* p = &*particle; 
-      p->serialize(ar, version);
-    }
-  };
+  struct Particle_for_shelling;
 
+  //! Shelling forest of the atoms of a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
   typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle_for_shelling> Atom_shelling_forest;
 
-  struct Face_complex_traits
-  {
- 
+  struct Face_complex_traits;
     
-  public:
-
-    typedef Boundary                                             Cell_complex;
-
-    typedef typename Boundary::Face                              Cell;
-
-    typedef typename Boundary::Face_handle                       Cell_handle;
-
-    typedef typename std::pair<Cell_handle, Cell_handle>         Cell_boundary;
-
-    struct Is_at_interface
-    {
-      inline bool operator()(const Cell_handle cell)const {return cell->is_at_interface();} 
-      inline bool operator()(const Cell_boundary& cell)const {return cell.first->is_at_interface() && cell.second->is_at_interface();} 
-    };
-
-    struct Get_cell_from_face
-    {
-      typedef Cell_handle result_type;
-      inline result_type operator()(typename Boundary::Face& f)const {return Boundary::face_handle(&f);} 
-    };
-
-    struct Get_cell_boundary_from_halfedge
-    {
-      typedef Cell_boundary result_type;
-      inline result_type operator()(typename Boundary::Halfedge& h)const {return std::make_pair(h.face(), h.opposite()->face());} 
-    };
-
-    typedef boost::transform_iterator<Get_cell_from_face,
-				      typename Boundary::Face_iterator>     Cells_iterator_base;
-
-    typedef boost::filter_iterator<Is_at_interface, 
-				   Cells_iterator_base>                     Cells_iterator;
-
-    typedef boost::transform_iterator<Get_cell_boundary_from_halfedge,
-				      typename Boundary::Halfedge_iterator> Cell_boundaries_iterator_base;
-
-    typedef boost::filter_iterator<Is_at_interface, Cell_boundaries_iterator_base>  Cell_boundaries_iterator;
-
-    static inline bool is_at_boundary(Cell_complex& complex, Cell_handle cell)
-    {
-      return cell->is_at_patch_boundary();
-    }
-
-    static inline Cells_iterator cells_begin(Cell_complex& complex)
-    {
-      return Cells_iterator(Cells_iterator_base(complex.faces_begin(), Get_cell_from_face()),
-			    Cells_iterator_base(complex.faces_end(), Get_cell_from_face()));
-    }
-
-    static inline Cells_iterator cells_end(Cell_complex& complex)
-    {
-      return Cells_iterator(Cells_iterator_base(complex.faces_end(), Get_cell_from_face()),
-			    Cells_iterator_base(complex.faces_end(), Get_cell_from_face()));
-    }
-
-    static inline Cell_boundaries_iterator cell_boundaries_begin(Cell_complex& complex)
-    {
-      return Cell_boundaries_iterator(Cell_boundaries_iterator_base(complex.halfedges_begin(), Get_cell_boundary_from_halfedge()),
-				      Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()));
-    }
-
-    static inline Cell_boundaries_iterator cell_boundaries_end(Cell_complex& complex)
-    {
-      return Cell_boundaries_iterator(Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()),
-				      Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()));
-    }
-
-  };
-
-  //Output
+  //! @}
+  //! \name Output
+  //! @{
 
 public:
 
-  typedef T_Space_filling_model_shelling_diagram_surface_encoding_vmd_writer<Particle_traits>  VMD_writer;
+  //! Writer for VMD visualization states for shelling diagrams.
+  typedef T_Space_filling_model_shelling_diagram_surface_encoding_writer_vmd<Particle_traits>     VMD_writer;
 
-  typedef T_Space_filling_model_shelling_diagram_surface_encoding_pymol_writer<Particle_traits>  Pymol_writer;
+  //! Writer for Pymol scripts for shelling diagrams.
+  typedef T_Space_filling_model_shelling_diagram_surface_encoding_writer_pymol<Particle_traits>  Pymol_writer;
+    
+  //! @}
   
 };//end struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
+
+//Implementation
+
+//! \brief Less comparator for pointers over particles.
+template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>::
+  Is_less_particle 
+{
+  //! Functor checking that a particle p is less than a particle q.
+  inline bool operator()(typename Structure_classifier::Particle_handle p, typename Structure_classifier::Particle_handle q)const
+  {
+    return *p < *q;
+  }
+};//end struct Is_less_particle
+
+//! \brief Representation of a face of the boundary of molecule.
+template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
+template <class Refs>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>::
+  T_My_boundary_face : public SBL::GT::T_Union_of_balls_boundary_3_face<Refs, Alpha_complex>
+{
+
+  //Types
+
+public:
+
+  typedef T_My_boundary_face<Refs>                                       Self;
+
+  typedef SBL::GT::T_Union_of_balls_boundary_3_face<Refs, Alpha_complex> Base;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! Tag checking that the particle associated to this face is at an interface.
+  bool m_is_at_interface;
+
+  //! Tag checking that this face is at the boundary of a binding patch.
+  bool m_is_at_patch_boundary;
+    
+  //! @}
+  //! \name Constructors
+  //! @{
+
+public:
+
+  //! Default constructor initializing to false all the tags.
+  inline T_My_boundary_face(void) 
+    : Base(),
+      m_is_at_interface(false), 
+      m_is_at_patch_boundary(false)
+  {
+  }
+    
+  //! @}
+  //! \name Interface Tags
+  //! @{
+
+public:
+
+  //! Set the interface tag.
+  inline void set_at_interface(void)
+  {
+    this->m_is_at_interface = true;
+  }
+
+  //! Check that the particle associated to this face is at an interface.
+  inline bool is_at_interface(void)const
+  {
+    return this->m_is_at_interface;
+  }
+
+  //! Set the boundary tag.
+  inline void set_patch_boundary(void)
+  {
+    this->m_is_at_patch_boundary = true;
+  }
+
+  //! Check that this face is at the boundary of a binding patch.
+  inline bool is_at_patch_boundary(void)const
+  {
+    return this->m_is_at_patch_boundary;
+  }
+    
+  //! @}
+
+};//end struct T_My_boundary_face
+
+//! \brief Traits class defining all the items required by the boundary data structure.
+template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>:: 
+  My_boundary_items
+{
+
+  //! \brief Wrapper for a vertex of the boundary.
+  template <class Refs, class Traits>
+  struct Vertex_wrapper 
+  {
+    typedef SBL::GT::T_Union_of_balls_boundary_3_vertex<Refs, Alpha_complex>       Vertex;
+  };
+
+  //! \brief Wrapper for a halfedge of the boundary enriched with a Union-Find data structure.
+  template <class Refs, class Traits>
+  struct Halfedge_wrapper 
+  {
+    typedef typename SBL::CADS::T_Union_find_specializes
+    <SBL::GT::T_Union_of_balls_boundary_3_half_edge<Refs, Alpha_complex> >::Vertex                        Halfedge;
+  };
+
+  //! \brief Wrapper for a face of the boundary enriched with a Union-Find data structure.
+  template <class Refs, class Traits>
+  struct Face_wrapper 
+  {
+    typedef typename SBL::CADS::T_Union_find_specializes<T_My_boundary_face<Refs> >::Vertex              Face;
+  };
+
+};//end struct My_boundary_items
+
+//! \brief Wrapper for a pointer over a particle for using directly its serialization and its less comparator.
+template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>:: 
+  Particle_for_shelling
+{ 
+
+  //! \name Attributes
+  //! @{
+
+public:
+
+  //! The wrapped particle's pointer.
+  typename Structure_classifier::Particle_handle particle;
+    
+  //! @}
+  //! \name Constructors
+  //! @{
+
+public:
+
+  //! Default constructor: should not be used !
+  inline Particle_for_shelling(void)
+    : particle()
+  {
+  }
+
+  //! Copy constructor
+  inline Particle_for_shelling(const Particle_for_shelling& p)
+    : particle(p.particle)
+  {
+  }
+
+  //! Constructor for a pointer over a particle.
+  inline Particle_for_shelling(typename Structure_classifier::Particle_handle p)
+    : particle(p)
+  {
+  }
+    
+  //! @}
+  //! \name Ordering
+  //! @{
+
+public:
+
+  //! Less operator wrapper.
+  friend inline bool operator<(const Particle_for_shelling& p, const Particle_for_shelling& q)
+  {
+    return *p.particle < *q.particle;
+  }
+    
+  //! @}
+  //! \name Serialization
+  //! @{
+
+public:
+
+  //! Serialization wrapper.
+  template<class Archive> 
+  inline void serialize(Archive& ar, const unsigned version)
+  {
+    typename ParticleTraitsBase::Particle_base* p = &*particle; 
+    p->serialize(ar, version);
+  }
+    
+  //! @}
+
+};//end struct Particle_for_shelling
+
+//! Traits class for a cell complex made of faces of the boundary of a molecule .
+template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>:: 
+  Face_complex_traits
+{
+ 
+  //Types
+    
+public:
+
+  //! The cell complex as the same structure as the boundary.
+  typedef Boundary                                             Cell_complex;
+
+  //! A cell is a face of the boundary.
+  typedef typename Boundary::Face                              Cell;
+
+  //! Pointer over a cell, i.e a face of the boundary.
+  typedef typename Boundary::Face_handle                       Cell_handle;
+
+  //! Boundary of a cell, that is a pair of adjacent faces.
+  typedef typename std::pair<Cell_handle, Cell_handle>         Cell_boundary;
+
+  //! Predicate checking that a cell or the boundary of a cell is at an interface, i.e in a binding patch.
+  struct Is_at_interface
+  {
+    inline bool operator()(const Cell_handle cell)const 
+    {
+      return cell->is_at_interface();
+    } 
+    inline bool operator()(const Cell_boundary& cell)const 
+    {
+      return cell.first->is_at_interface() && cell.second->is_at_interface();
+    } 
+  };//end struct Is_at_interface
+
+  //! Functor casting a face of the boundary to a cell of the cell complex.
+  struct Get_cell_from_face
+  {
+    typedef Cell_handle result_type;
+    inline result_type operator()(typename Boundary::Face& f)const {return Boundary::face_handle(&f);} 
+  };
+
+  //! Functor casting a halfedge of the boundary to a cell's boundary of the cell complex.
+  struct Get_cell_boundary_from_halfedge
+  {
+    typedef Cell_boundary result_type;
+    inline result_type operator()(typename Boundary::Halfedge& h)const {return std::make_pair(h.face(), h.opposite()->face());} 
+  };
+
+  //! Base iterator over all the faces of the boundary cast into cells of the cell complex.
+  typedef boost::transform_iterator<Get_cell_from_face,
+				    typename Boundary::Face_iterator>     Cells_iterator_base;
+
+  //! Iterator over all the cells of the cell complex.
+  typedef boost::filter_iterator<Is_at_interface, 
+				 Cells_iterator_base>                     Cells_iterator;
+
+  //! Base iterator over all the halfedges of the boundary cast into cells' boundaries of the cell complex.
+  typedef boost::transform_iterator<Get_cell_boundary_from_halfedge,
+				    typename Boundary::Halfedge_iterator> Cell_boundaries_iterator_base;
+
+  //! Iterator over all the cells' boundaries of the cell complex.
+  typedef boost::filter_iterator<Is_at_interface, Cell_boundaries_iterator_base>  Cell_boundaries_iterator;
+    
+  //! \name Requirements
+  //! @{
+    
+public:
+
+  //! Check that a cell is at the boundary of the cell complex, i.e of the binding patch..
+  static inline bool is_at_boundary(Cell_complex& complex, Cell_handle cell)
+  {
+    return cell->is_at_patch_boundary();
+  }
+
+  //! Starts the set of cells of the cell complex.
+  static inline Cells_iterator cells_begin(Cell_complex& complex)
+  {
+    return Cells_iterator(Cells_iterator_base(complex.faces_begin(), Get_cell_from_face()),
+			  Cells_iterator_base(complex.faces_end(), Get_cell_from_face()));
+  }
+
+  //! Ends the set of cells of the cell complex.
+  static inline Cells_iterator cells_end(Cell_complex& complex)
+  {
+    return Cells_iterator(Cells_iterator_base(complex.faces_end(), Get_cell_from_face()),
+			  Cells_iterator_base(complex.faces_end(), Get_cell_from_face()));
+  }
+
+  //! Starts the set of cells' boundaries of the cell complex.
+  static inline Cell_boundaries_iterator cell_boundaries_begin(Cell_complex& complex)
+  {
+    return Cell_boundaries_iterator(Cell_boundaries_iterator_base(complex.halfedges_begin(), Get_cell_boundary_from_halfedge()),
+				    Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()));
+  }
+
+  //! Ends the set of cells' boundaries of the cell complex.
+  static inline Cell_boundaries_iterator cell_boundaries_end(Cell_complex& complex)
+  {
+    return Cell_boundaries_iterator(Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()),
+				    Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()));
+  }
+
+  //! @}
+
+};//end struct Face_complex_traits
 
 #endif

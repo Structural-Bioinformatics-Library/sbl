@@ -249,7 +249,7 @@ namespace SBL
     
     public:
 
-      inline void statistics(std::ostream& out);
+      inline void statistics(std::ostream& out, bool verbose = true);
 
       //! @}
 
@@ -583,7 +583,7 @@ namespace SBL
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     void
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    statistics(std::ostream& out)
+    statistics(std::ostream& out, bool verbose)
     {
       out << "Number of loaded systems: " << this->get_data().size() << std::endl;
       out << "Number of particles per system:" << std::endl;
@@ -599,11 +599,15 @@ namespace SBL
 	  out << std::endl;
 	}
   
-      //stats on discarded atoms / hetatoms / hydrogens
-      out << "Number of discarded atoms: " << this->m_atm_discarded << std::endl;
-      out << "Number of discarded water: " << this->m_hoh_discarded << std::endl;
-      out << "Number of discarded hydrogens: " << this->m_h_discarded << std::endl;
-      out << "Number of other discarded hetatoms: " << this->m_htm_discarded << std::endl;
+      if(verbose)
+	{
+	  //stats on discarded atoms / hetatoms / hydrogens
+	  out << "Number of discarded atoms: " << this->m_atm_discarded << std::endl;
+	  out << "Number of discarded water: " << this->m_hoh_discarded << std::endl;
+	  out << "Number of discarded hydrogens: " << this->m_h_discarded << std::endl;
+	  out << "Number of other discarded hetatoms: " << this->m_htm_discarded << std::endl;
+	}
+
     }
 
   }//end namespace Models
