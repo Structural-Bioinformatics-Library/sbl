@@ -187,7 +187,6 @@ forbid_multiple_ag_types = True
 
 for result_dir in dir_paths:
     print(result_dir)
-    print "poule"
     filepaths = glob.glob("%s/%sAg*-interfaces.xml" % (result_dir, base_file_name))
     
     print("\n#i################################################################################")
@@ -253,7 +252,7 @@ for result_dir in dir_paths:
             
 
         check_values[name] = total_area_w[0]
-        print total_area_w[0]
+        # print total_area_w[0]
 
         fill_with_values(area, total_area_w[0], name, cur_ag_type)
         fill_with_values(part_nb, nb_particles_w[0], name, cur_ag_type)
@@ -281,8 +280,8 @@ for result_dir in dir_paths:
                 atoms[cur_ag_type] = []
                 atoms[cur_ag_type].append([backbone_prop, sidechain_prop])
 
-            if backbone_prop >= 0.3:
-                print "Spec!" + str(backbone_prop) + " " +  str(total_atom_count)
+            #if backbone_prop >= 0.3:
+            #    print "Spec!" + str(backbone_prop) + " " +  str(total_atom_count)
     
     sum_cdrh = 0
     sum_cdrl = 0
