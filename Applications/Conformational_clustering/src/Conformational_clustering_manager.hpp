@@ -4,7 +4,7 @@
 /**
    \file Conformational_clustering_manager.hpp
 
-   \brief Generic manager for reading arguments of the program and run the calculations.
+   \brief Generic manager for reading arguments of the program and running the calculations.
 
    \author Tom Dreyfus
  */

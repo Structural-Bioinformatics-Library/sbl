@@ -1,8 +1,8 @@
-#ifndef _CONFORMATIONAL_CLUSTERING_TRAITS_FOR_WEIGHTED_POINTS_HPP_
-#define _CONFORMATIONAL_CLUSTERING_TRAITS_FOR_WEIGHTED_POINTS_HPP_
+#ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_TRAITS_FOR_SPHERES_HPP_
+#define _SPACE_FILLING_MODEL_SURFACE_VOLUME_TRAITS_FOR_SPHERES_HPP_
 
 /**
-\file Conformational_clustering_traits_for_weighted_points.hpp
+\file Space_filling_model_surface_volume_traits_for_spheres.hpp
 
    \brief Instantiations of the types in Core with types in Models for using Space_filling_model_surface_volume with txt files.
 
@@ -92,12 +92,12 @@
 #endif
 
 //List of classes
-template <class InputKernel> struct T_Conformational_clustering_traits_for_weighted_points;
+template <class InputKernel> struct T_Space_filling_model_surface_volume_traits_for_spheres;
 
 /**
-   \addPackageComponent{Space_filling_model_surface_volume, T_Conformational_clustering_traits_for_weighted_points,
+   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_traits_for_spheres,
 
-   Conformational_clustering_traits_for_weighted_points.hpp,
+   Space_filling_model_surface_volume_traits_for_spheres.hpp,
 
    Traits class defining the types used in the package for txt files containing weighted points,
 
@@ -105,14 +105,14 @@ template <class InputKernel> struct T_Conformational_clustering_traits_for_weigh
  }
 */
 template <class InputKernel>
-struct T_Conformational_clustering_traits_for_weighted_points
+struct T_Space_filling_model_surface_volume_traits_for_spheres
 {
 
   //Types
 
 public:
 
-  typedef T_Conformational_clustering_traits_for_weighted_points<InputKernel>         Self;
+  typedef T_Space_filling_model_surface_volume_traits_for_spheres<InputKernel>         Self;
 
   //! \name Loading the txt File
   //! @{
@@ -202,13 +202,13 @@ public:
   //! Serialization of a vertex.
   typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex;
 
-};//end struct T_Conformational_clustering_traits_for_weighted_points
+};//end struct T_Space_filling_model_surface_volume_traits_for_spheres
 
 //Implementation
 
 //! \brief Construct the triangulation associated to an input molecular model.
 template <class InputKernel>
-struct T_Conformational_clustering_traits_for_weighted_points<InputKernel>::
+struct T_Space_filling_model_surface_volume_traits_for_spheres<InputKernel>::
   Construct_triangulation
 {
 

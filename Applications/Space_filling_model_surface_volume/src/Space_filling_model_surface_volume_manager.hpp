@@ -1,5 +1,13 @@
-#ifndef _CONFORMATIONAL_CLUSTERING_MANAGER_HPP_
-#define _CONFORMATIONAL_CLUSTERING_MANAGER_HPP_
+#ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_MANAGER_HPP_
+#define _SPACE_FILLING_MODEL_SURFACE_VOLUME_MANAGER_HPP_
+
+/**
+   \file Space_filling_model_surface_volume_manager.hpp
+
+   \brief Generic manager for reading arguments of the program and running the calculations.
+   \author Tom Dreyfus
+
+ */
 
 #define VERSION "0.1047-3.6-Ic-107"
 
@@ -7,47 +15,49 @@
 #include <SBL/Models/Default_application.hpp>
 #endif
 
-#ifndef _CONFORMATIONAL_CLUSTERING_OUTPUT_SERIALIZATION_HPP_
-#include "Conformational_clustering_output_serialization.hpp"
+#ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_OUTPUT_SERIALIZATION_HPP_
+#include "Space_filling_model_surface_volume_output_serialization.hpp"
 #endif
 
 
-//todo: cavity volumes and areas
-
-namespace boost_po = boost::program_options;
+//! todo: cavity volumes and areas
 
 //List of classes
-template <class ConformationalClusteringTraits> class T_Conformational_clustering_manager;
+template <class SpaceFillingModelSurfaceVolumeTraits> class T_Space_filling_model_surface_volume_manager;
 
-  /**
-     \addPackageComponent{Space_filling_model_surface_volume,
+/**
+   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_manager
      
-     \class T_Conformational_clustering_manager
-     
-     \brief Generic manager for Conformational_clustering.
+    Generic manager for reading arguments of the program and run the calculations,
 
-     \tparam ConformationalClusteringTraits Traits class defining the types used in Conformational_clustering.
-     }     
-  */
-template <class ConformationalClusteringTraits>
-class T_Conformational_clustering_manager
+   \tparam SpaceFillingModelSurfaceVolumeTraits Traits class defining
+   the types used in Space_filling_model_surface_volume. There are two
+   models: for molecules (see
+   T_Space_filling_model_surface_volume_traits_for_PDB) and for set of
+   spheres (see
+   T_Space_filling_model_surface_volume_traits_for_spheres).
+
+   }
+*/
+template <class SpaceFillingModelSurfaceVolumeTraits>
+class T_Space_filling_model_surface_volume_manager
 {
 
 public:
 
-  typedef T_Conformational_clustering_manager<ConformationalClusteringTraits> Self;
+  typedef T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits> Self;
 
-  typedef T_Conformational_clustering_restriction_output_serialization<ConformationalClusteringTraits,
-			       typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_exact>   Conformational_clustering_restriction_output_serialization_exact;
+  typedef T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits,
+			       typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact>   Space_filling_model_surface_volume_restriction_output_serialization_exact;
 
-  typedef T_Conformational_clustering_restriction_output_serialization<ConformationalClusteringTraits,
-			       typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_inexact> Conformational_clustering_restriction_output_serialization_inexact;
+  typedef T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits,
+			       typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact> Space_filling_model_surface_volume_restriction_output_serialization_inexact;
 
-  typedef T_Conformational_clustering_cavity_output_serialization<ConformationalClusteringTraits,
-			  typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_exact>      Conformational_clustering_cavity_output_serialization_exact;
+  typedef T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits,
+			  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact>      Space_filling_model_surface_volume_cavity_output_serialization_exact;
 
-  typedef T_Conformational_clustering_cavity_output_serialization<ConformationalClusteringTraits,
-			  typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_inexact>    Conformational_clustering_cavity_output_serialization_inexact;
+  typedef T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits,
+			  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact>    Space_filling_model_surface_volume_cavity_output_serialization_inexact;
 
   //! \name Attributes
   //! @{
@@ -62,20 +72,20 @@ private:
 
   //Particles  
 
-  typename ConformationalClusteringTraits::File_loader                 m_file_loader;
+  typename SpaceFillingModelSurfaceVolumeTraits::File_loader                 m_file_loader;
 
   //Geometric Model
   
   double                                              m_alpha;
 
-  typename ConformationalClusteringTraits::Alpha_complex*              m_alpha_complex;
+  typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex*              m_alpha_complex;
 
   //Volume
   bool                                                      m_is_exact_mode;
 
-  typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_exact*  m_volume_exact;
+  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact*  m_volume_exact;
 
-  typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_inexact*m_volume_inexact;
+  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact*m_volume_inexact;
 
   //Output
 
@@ -89,7 +99,7 @@ private:
     
 public:
   
-  inline T_Conformational_clustering_manager(const std::string& application_name)
+  inline T_Space_filling_model_surface_volume_manager(const std::string& application_name)
     :m_dapp(application_name),
      m_alpha_complex(NULL),
      m_volume_exact(NULL),
@@ -99,7 +109,7 @@ public:
 
 public:
 
-  inline ~T_Conformational_clustering_manager(void)
+  inline ~T_Space_filling_model_surface_volume_manager(void)
   {
     if(this->m_volume_exact != NULL) delete this->m_volume_exact;
     if(this->m_volume_inexact != NULL) delete this->m_volume_inexact;
@@ -155,35 +165,35 @@ public:
   
 //Implementation
 
-template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::parse_command_line(int argc, char *argv[])
+template <class SpaceFillingModelSurfaceVolumeTraits>
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::parse_command_line(int argc, char *argv[])
 {
   try{
-    boost_po::options_description& description = this->m_dapp.get_options_description();
+    boost::program_options::options_description& description = this->m_dapp.get_options_description();
 
-    boost_po::options_description model_desc("Alpha Complex");
+    boost::program_options::options_description model_desc("Alpha Complex");
     model_desc.add_options()
-      ("alpha",boost_po::value<double>(&this->m_alpha)->default_value(0),"Value of alpha in the alpha-complex");
+      ("alpha",boost::program_options::value<double>(&this->m_alpha)->default_value(0),"Value of alpha in the alpha-complex");
 
-    boost_po::options_description volume_desc("Volumes");
+    boost::program_options::options_description volume_desc("Volumes");
     volume_desc.add_options()
-      ("Exact,E",boost_po::value<bool>(&this->m_is_exact_mode)->default_value(false)->default_value(true),"Switch to a more exact but slower computation.")
-      ("Digits,D",boost_po::value<unsigned>(&this->m_digits)->default_value(10),"Number of digits used for the output.")
-      ("Intervals,I",boost_po::value<bool>(&this->m_is_interval)->default_value(false)->implicit_value(true),"Results are printed with interval format instead of double.");
+      ("Exact,E",boost::program_options::value<bool>(&this->m_is_exact_mode)->default_value(false)->default_value(true),"Switch to a more exact but slower computation.")
+      ("Digits,D",boost::program_options::value<unsigned>(&this->m_digits)->default_value(10),"Number of digits used for the output.")
+      ("Intervals,I",boost::program_options::value<bool>(&this->m_is_interval)->default_value(false)->implicit_value(true),"Results are printed with interval format instead of double.");
 
     description.
       add(this->m_file_loader.get_options_description()).
       add(model_desc).
       add(volume_desc);
 
-    boost_po::variables_map vm;        
+    boost::program_options::variables_map vm;        
         
-    boost_po::command_line_parser parser(argc,argv);
+    boost::program_options::command_line_parser parser(argc,argv);
     parser.allow_unregistered().options(description);
-    boost_po::parsed_options parsed=parser.run();
-    boost_po::store(parsed, vm);
-    boost_po::notify(vm); // recognized options
-    std::vector<std::string> unknown_options=boost_po::collect_unrecognized(parsed.options, boost_po::include_positional);
+    boost::program_options::parsed_options parsed=parser.run();
+    boost::program_options::store(parsed, vm);
+    boost::program_options::notify(vm); // recognized options
+    std::vector<std::string> unknown_options=boost::program_options::collect_unrecognized(parsed.options, boost::program_options::include_positional);
     if (! unknown_options.empty() ){
       std::cerr << "Fatal error: unrecognized option(s): ";
       std::copy(unknown_options.begin(),unknown_options.end(),std::ostream_iterator<std::string>(std::cerr," "));
@@ -194,7 +204,7 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::parse_
     
     if (this->m_dapp.is_help())
       {
-	std::cout << "Conformational_clustering is an application providing numerically certified estimates" << std::endl
+	std::cout << "Space_filling_model_surface_volume is an application providing numerically certified estimates" << std::endl
 		  << "of the surface area and of the volume of a model defined by" << std::endl
 		  << "a collection of balls, e.g. a van der Waals or solvent accessible model." << std::endl << std::endl;
 	std::cout << "Copyright INRIA / Algorithms - Biology - Structure, 2009." << std::endl;
@@ -247,8 +257,8 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::parse_
     }
 }
 
-template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::load_data_from_file(void)
+template <class SpaceFillingModelSurfaceVolumeTraits>
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::load_data_from_file(void)
 {
   this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the input file..."<< std::endl;
   this->m_dapp.start_timer();
@@ -266,8 +276,8 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::load_d
   this->m_dapp.reset_timer();
 }
 
-template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::construct_geometric_model(void)
+template <class SpaceFillingModelSurfaceVolumeTraits>
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::construct_geometric_model(void)
 {
   this->m_dapp.log() << std::endl << "Step 2: Constructing the geometric model of molecular structures..."<< std::endl;
 
@@ -276,11 +286,11 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::constr
   if(this->m_file_loader.get_data().empty())
     this->load_data_from_file();
 
-  typename ConformationalClusteringTraits::Triangulation T;
-  typename ConformationalClusteringTraits::Construct_triangulation()(this->m_file_loader, T);
+  typename SpaceFillingModelSurfaceVolumeTraits::Triangulation T;
+  typename SpaceFillingModelSurfaceVolumeTraits::Construct_triangulation()(this->m_file_loader, T);
   if(this->m_alpha_complex != NULL)
     delete this->m_alpha_complex;
-  this->m_alpha_complex = new typename ConformationalClusteringTraits::Alpha_complex(T, this->m_alpha);
+  this->m_alpha_complex = new typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex(T, this->m_alpha);
 
   this->print_geometric_model_statistics();
 
@@ -289,8 +299,8 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::constr
 
 }
 
-template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::construct_volumes(void)
+template <class SpaceFillingModelSurfaceVolumeTraits>
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::construct_volumes(void)
 {
   this->m_dapp.log() << std::endl << "Step 3: Construct the volumes of restrictions..."<< std::endl;
 
@@ -304,7 +314,7 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::constr
       if(this->m_volume_exact != NULL)
 	delete this->m_volume_exact;
       this->m_volume_exact = 
-	new typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_exact(*this->m_alpha_complex);
+	new typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact(*this->m_alpha_complex);
 
       if(this->m_is_interval)
 	this->print_volumes_statistics_interval(*this->m_volume_exact);
@@ -316,7 +326,7 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::constr
       if(this->m_volume_inexact != NULL)
 	delete this->m_volume_inexact;
       this->m_volume_inexact = 
-	new typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_inexact(*this->m_alpha_complex);
+	new typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact(*this->m_alpha_complex);
 
       if(this->m_is_interval)
 	this->print_volumes_statistics_interval(*this->m_volume_inexact);
@@ -329,34 +339,34 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::constr
   this->m_dapp.reset_timer();
 }
 
-template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::print_particles_statistics(void)
+template <class SpaceFillingModelSurfaceVolumeTraits>
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::print_particles_statistics(void)
 {
   this->m_file_loader.statistics(this->m_dapp.log());
   this->m_dapp.log() << std::endl;  
 }
 
-template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+template <class SpaceFillingModelSurfaceVolumeTraits>
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
 print_geometric_model_statistics(void)
 {
   this->m_dapp.log() << "Computing statistics on the alpha-complex..."<< std::endl;
-  std::vector<typename ConformationalClusteringTraits::Alpha_complex::Vertex_handle> vertices;
-  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), ConformationalClusteringTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), ConformationalClusteringTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), ConformationalClusteringTraits::Alpha_complex::INTERIOR);
-  std::vector<typename ConformationalClusteringTraits::Alpha_complex::Edge> edges;
-  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), ConformationalClusteringTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), ConformationalClusteringTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), ConformationalClusteringTraits::Alpha_complex::INTERIOR);
-  std::vector<typename ConformationalClusteringTraits::Alpha_complex::Facet> facets;
-  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), ConformationalClusteringTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), ConformationalClusteringTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), ConformationalClusteringTraits::Alpha_complex::INTERIOR);
-  std::vector<typename ConformationalClusteringTraits::Alpha_complex::Cell_handle> cells;
-  this->m_alpha_complex->get_alpha_shape_cells(std::back_inserter(cells), ConformationalClusteringTraits::Alpha_complex::INTERIOR);
+  std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Vertex_handle> vertices;
+  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
+  std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Edge> edges;
+  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
+  std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Facet> facets;
+  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
+  std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Cell_handle> cells;
+  this->m_alpha_complex->get_alpha_shape_cells(std::back_inserter(cells), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::INTERIOR);
   boost::tuple<unsigned, unsigned, unsigned> 
-    Betti = typename ConformationalClusteringTraits::Get_Betti_numbers()(*this->m_alpha_complex);
+    Betti = typename SpaceFillingModelSurfaceVolumeTraits::Get_Betti_numbers()(*this->m_alpha_complex);
 
   this->m_dapp.log() << "-- number of finite simplices in the triangulation (from vertices to tetrahedra): "
 		    << this->m_alpha_complex->number_of_vertices() << " "
@@ -376,9 +386,9 @@ print_geometric_model_statistics(void)
 
 }
 
-template <class ConformationalClusteringTraits>
+template <class SpaceFillingModelSurfaceVolumeTraits>
 template <class GetVolume>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
 print_volumes_statistics_interval(GetVolume& volume)
 {
   this->m_dapp.log() << std::setprecision(this->m_digits) << "Computing statistics on the volumes..." << std::endl;
@@ -401,9 +411,9 @@ print_volumes_statistics_interval(GetVolume& volume)
   this->m_dapp.log() << "Total cavity surface area: " << area << std::endl;
 }
 
-template <class ConformationalClusteringTraits>
+template <class SpaceFillingModelSurfaceVolumeTraits>
 template <class GetVolume>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
 print_volumes_statistics_double(GetVolume& volume)
 {
   this->m_dapp.log() << std::setprecision(this->m_digits) << "Computing statistics on the volumes..."<< std::endl;
@@ -427,9 +437,9 @@ print_volumes_statistics_double(GetVolume& volume)
 
 }
 
-template <class ConformationalClusteringTraits>
+template <class SpaceFillingModelSurfaceVolumeTraits>
 template <class GetVolume, class RestrictionOutput, class CavityOutput>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
 write_xml_file(GetVolume& volume)const
 {
   std::string f_name = this->m_dapp.get_output_prefix() + "_volumes.xml";
@@ -468,7 +478,7 @@ write_xml_file(GetVolume& volume)const
     }
 
   std::list<RestrictionOutput> restrictions;
-  for(typename ConformationalClusteringTraits::Alpha_complex::Finite_vertices_iterator 
+  for(typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Finite_vertices_iterator 
 	it = volume.get_alpha_complex().finite_vertices_begin(); 
       it != volume.get_alpha_complex().finite_vertices_end(); it++)
     restrictions.push_back(RestrictionOutput(&volume, it, this->m_is_interval, this->m_digits));
@@ -504,8 +514,8 @@ write_xml_file(GetVolume& volume)const
 //-------------------------------------------------------------------
 //-- Main switch
 //-------------------------------------------------------------------
-template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::run_application(void)
+template <class SpaceFillingModelSurfaceVolumeTraits>
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::run_application(void)
 {
   this->load_data_from_file();
 
@@ -514,11 +524,11 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::run_ap
   this->construct_volumes();
 
   if(this->m_is_exact_mode)
-    this->template write_xml_file<typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_exact,
-				  Conformational_clustering_restriction_output_serialization_exact, Conformational_clustering_cavity_output_serialization_exact>(*this->m_volume_exact);
+    this->template write_xml_file<typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact,
+				  Space_filling_model_surface_volume_restriction_output_serialization_exact, Space_filling_model_surface_volume_cavity_output_serialization_exact>(*this->m_volume_exact);
   else
-    this->template write_xml_file<typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_inexact,
-				  Conformational_clustering_restriction_output_serialization_inexact, Conformational_clustering_cavity_output_serialization_inexact>(*this->m_volume_inexact);
+    this->template write_xml_file<typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact,
+				  Space_filling_model_surface_volume_restriction_output_serialization_inexact, Space_filling_model_surface_volume_cavity_output_serialization_inexact>(*this->m_volume_inexact);
 
   this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
   this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;

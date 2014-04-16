@@ -1,8 +1,8 @@
-#ifndef _CONFORMATIONAL_CLUSTERING_TRAITS_FOR_PDB_HPP_
-#define _CONFORMATIONAL_CLUSTERING_TRAITS_FOR_PDB_HPP_
+#ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_TRAITS_FOR_PDB_HPP_
+#define _SPACE_FILLING_MODEL_SURFACE_VOLUME_TRAITS_FOR_PDB_HPP_
 
 /**
-   \file Conformational_clustering_traits_for_PDB.hpp
+   \file Space_filling_model_surface_volume_traits_for_PDB.hpp
 
    \brief Instantiations of the types in Core with types in Models for using Space_filling_model_surface_volume with PDB files.
 
@@ -73,12 +73,12 @@
 
 //List of classes
 template <class ParticleTraits, class ESBTLParticlesBuilder>
-struct T_Conformational_clustering_traits_for_PDB;
+struct T_Space_filling_model_surface_volume_traits_for_PDB;
 
 /**
-   \addPackageComponent{Space_filling_model_surface_volume, T_Conformational_clustering_traits_for_PDB,
+   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_traits_for_PDB,
 
-   Conformational_clustering_traits_for_PDB.hpp,
+   Space_filling_model_surface_volume_traits_for_PDB.hpp,
 
    Traits class defining the types used in the package for PDB files,
 
@@ -92,14 +92,14 @@ struct T_Conformational_clustering_traits_for_PDB;
  }
 */
 template <class ParticleTraits, class ESBTLParticlesBuilder>
-struct T_Conformational_clustering_traits_for_PDB
+struct T_Space_filling_model_surface_volume_traits_for_PDB
 {
 
   //Types
 
 public:
 
-  typedef T_Conformational_clustering_traits_for_PDB<ParticleTraits, ESBTLParticlesBuilder>   Self;
+  typedef T_Space_filling_model_surface_volume_traits_for_PDB<ParticleTraits, ESBTLParticlesBuilder>   Self;
 
   //! \name Loading the PDB File
   //! @{
@@ -179,13 +179,13 @@ public:
     
   //! @}
   
-};//end struct T_Conformational_clustering_traits_for_PDB
+};//end struct T_Space_filling_model_surface_volume_traits_for_PDB
 
 //Implementation
 
 //! \brief Construct the triangulation associated to an input molecular model.
 template <class ParticleTraits, class ESBTLParticlesBuilder>
-struct T_Conformational_clustering_traits_for_PDB<ParticleTraits, ESBTLParticlesBuilder>::
+struct T_Space_filling_model_surface_volume_traits_for_PDB<ParticleTraits, ESBTLParticlesBuilder>::
   Construct_triangulation
 {
 

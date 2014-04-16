@@ -2,17 +2,17 @@
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 
-#include "Conformational_clustering_traits_for_weighted_points.hpp"
-#include "Conformational_clustering_manager.hpp"
+#include "Space_filling_model_surface_volume_traits_for_spheres.hpp"
+#include "Space_filling_model_surface_volume_manager.hpp"
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel IK;
 
-typedef T_Conformational_clustering_traits_for_weighted_points<IK>            Conformational_clustering_traits;
-typedef T_Conformational_clustering_manager<Conformational_clustering_traits> Conformational_clustering_manager;
+typedef T_Space_filling_model_surface_volume_traits_for_spheres<IK>                             Space_filling_model_surface_volume_traits;
+typedef T_Space_filling_model_surface_volume_manager<Space_filling_model_surface_volume_traits> Space_filling_model_surface_volume_manager;
 
 int main(int argc, char *argv[])
 {
-  Conformational_clustering_manager app("sbl-vorlume-txt");
+  Space_filling_model_surface_volume_manager app("sbl-vorlume-txt");
   app.parse_command_line(argc, argv);
   app.run_application();
 
