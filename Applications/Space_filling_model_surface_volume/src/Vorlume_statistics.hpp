@@ -1,12 +1,12 @@
-#ifndef _VORLUME_STATISTICS_HPP_
-#define _VORLUME_STATISTICS_HPP_
+#ifndef _CONFORMATIONAL_CLUSTERING_OUTPUT_SERIALIZATION_HPP_
+#define _CONFORMATIONAL_CLUSTERING_OUTPUT_SERIALIZATION_HPP_
 
 //List of classes
-template <class VorlumeTraits, class GetVolume> class T_Restriction_output;
-template <class VorlumeTraits, class GetVolume> class T_Cavity_output;
+template <class ConformationalClusteringTraits, class GetVolume> class T_Conformational_clustering_restriction_output_serialization;
+template <class ConformationalClusteringTraits, class GetVolume> class T_Conformational_clustering_cavity_output_serialization;
 
-template <class VorlumeTraits, class GetVolume>
-class T_Restriction_output
+template <class ConformationalClusteringTraits, class GetVolume>
+class T_Conformational_clustering_restriction_output_serialization
 {
 
 private:
@@ -21,7 +21,7 @@ private:
 
 public:
 
-  T_Restriction_output(const GetVolume* volume,
+  T_Conformational_clustering_restriction_output_serialization(const GetVolume* volume,
 		       typename GetVolume::Vertex_handle v,
 		       bool is_interval,
 		       unsigned digits);
@@ -36,10 +36,10 @@ public:
             
   BOOST_SERIALIZATION_SPLIT_MEMBER();
 
-};//end class T_Restriction_output;
+};//end class T_Conformational_clustering_restriction_output_serialization;
   
-template <class VorlumeTraits, class GetVolume>
-class T_Cavity_output
+template <class ConformationalClusteringTraits, class GetVolume>
+class T_Conformational_clustering_cavity_output_serialization
 {
 
 private:
@@ -54,7 +54,7 @@ private:
 
 public:
 
-  T_Cavity_output(const GetVolume* volume,
+  T_Conformational_clustering_cavity_output_serialization(const GetVolume* volume,
 		  unsigned index, bool is_interval, unsigned digits);
 
 public:
@@ -67,13 +67,13 @@ public:
             
   BOOST_SERIALIZATION_SPLIT_MEMBER();
 
-};//end class T_Cavity_output;
+};//end class T_Conformational_clustering_cavity_output_serialization;
   
 //Implementation
 
-template <class VorlumeTraits, class GetVolume>
-T_Restriction_output<VorlumeTraits, GetVolume>::
-T_Restriction_output(const GetVolume* volume,
+template <class ConformationalClusteringTraits, class GetVolume>
+T_Conformational_clustering_restriction_output_serialization<ConformationalClusteringTraits, GetVolume>::
+T_Conformational_clustering_restriction_output_serialization(const GetVolume* volume,
 		     typename GetVolume::Vertex_handle v,
 		     bool is_interval,
 		     unsigned digits)
@@ -82,20 +82,20 @@ T_Restriction_output(const GetVolume* volume,
     m_is_interval(is_interval),
     m_digits(digits)
 {
-  VorlumeTraits::Serialized_vertex::set_alpha_complex
-    (const_cast<typename VorlumeTraits::Alpha_complex*>(&volume->get_alpha_complex()));
+  ConformationalClusteringTraits::Serialized_vertex::set_alpha_complex
+    (const_cast<typename ConformationalClusteringTraits::Alpha_complex*>(&volume->get_alpha_complex()));
 }
       
-template <class VorlumeTraits, class GetVolume>
+template <class ConformationalClusteringTraits, class GetVolume>
 template<class Archive> 
 void
-T_Restriction_output<VorlumeTraits, GetVolume>::
+T_Conformational_clustering_restriction_output_serialization<ConformationalClusteringTraits, GetVolume>::
 save(Archive& ar, const unsigned version)const
 {
   typename GetVolume::FT_output area = this->m_volume->area(this->m_v);
   typename GetVolume::FT_output volume = this->m_volume->volume(this->m_v);
 
-  typename VorlumeTraits::Serialized_vertex v_ser(this->m_v);
+  typename ConformationalClusteringTraits::Serialized_vertex v_ser(this->m_v);
   ar << boost::serialization::make_nvp("particle", v_ser);
   bool is_buried = this->m_volume->is_buried(this->m_v);
   ar << boost::serialization::make_nvp("is_buried", is_buried);
@@ -137,17 +137,17 @@ save(Archive& ar, const unsigned version)const
     }
 }
 
-template <class VorlumeTraits, class GetVolume>
+template <class ConformationalClusteringTraits, class GetVolume>
 template<class Archive> 
 void
-T_Restriction_output<VorlumeTraits, GetVolume>::
+T_Conformational_clustering_restriction_output_serialization<ConformationalClusteringTraits, GetVolume>::
 load(Archive& ar, const unsigned version)
 {
 }
 
-template <class VorlumeTraits, class GetVolume>
-T_Cavity_output<VorlumeTraits, GetVolume>::
-T_Cavity_output(const GetVolume* volume,
+template <class ConformationalClusteringTraits, class GetVolume>
+T_Conformational_clustering_cavity_output_serialization<ConformationalClusteringTraits, GetVolume>::
+T_Conformational_clustering_cavity_output_serialization(const GetVolume* volume,
 		unsigned index, bool is_interval, unsigned digits)
   : m_volume(volume),
     m_index(index),
@@ -156,10 +156,10 @@ T_Cavity_output(const GetVolume* volume,
 {
 }
       
-template <class VorlumeTraits, class GetVolume>
+template <class ConformationalClusteringTraits, class GetVolume>
 template<class Archive> 
 void
-T_Cavity_output<VorlumeTraits, GetVolume>::
+T_Conformational_clustering_cavity_output_serialization<ConformationalClusteringTraits, GetVolume>::
 save(Archive& ar, const unsigned version)const
 {
   typename GetVolume::FT_output area = this->m_volume->area(this->m_index);
@@ -186,10 +186,10 @@ save(Archive& ar, const unsigned version)const
     }
 }
 
-template <class VorlumeTraits, class GetVolume>
+template <class ConformationalClusteringTraits, class GetVolume>
 template<class Archive> 
 void
-T_Cavity_output<VorlumeTraits, GetVolume>::
+T_Conformational_clustering_cavity_output_serialization<ConformationalClusteringTraits, GetVolume>::
 load(Archive& ar, const unsigned version)
 {
 }

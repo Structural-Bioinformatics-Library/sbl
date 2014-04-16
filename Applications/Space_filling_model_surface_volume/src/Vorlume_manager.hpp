@@ -1,11 +1,15 @@
-#ifndef _VORLUME_MANAGER_HPP_
-#define _VORLUME_MANAGER_HPP_
+#ifndef _CONFORMATIONAL_CLUSTERING_MANAGER_HPP_
+#define _CONFORMATIONAL_CLUSTERING_MANAGER_HPP_
 
 #define VERSION "0.1047-3.6-Ic-107"
 
+#ifndef _SBL_MODELS_DEFAULT_APPLICATION_HPP_
 #include <SBL/Models/Default_application.hpp>
+#endif
 
-#include "Vorlume_statistics.hpp"
+#ifndef _CONFORMATIONAL_CLUSTERING_OUTPUT_SERIALIZATION_HPP_
+#include "Conformational_clustering_output_serialization.hpp"
+#endif
 
 
 //todo: cavity volumes and areas
@@ -13,37 +17,37 @@
 namespace boost_po = boost::program_options;
 
 //List of classes
-template <class VorlumeTraits> class T_Vorlume_manager;
+template <class ConformationalClusteringTraits> class T_Conformational_clustering_manager;
 
   /**
      \addPackageComponent{Space_filling_model_surface_volume,
      
-     \class T_Vorlume_manager
+     \class T_Conformational_clustering_manager
      
-     \brief Generic manager for Vorlume.
+     \brief Generic manager for Conformational_clustering.
 
-     \tparam VorlumeTraits Traits class defining the types used in Vorlume.
+     \tparam ConformationalClusteringTraits Traits class defining the types used in Conformational_clustering.
      }     
   */
-template <class VorlumeTraits>
-class T_Vorlume_manager
+template <class ConformationalClusteringTraits>
+class T_Conformational_clustering_manager
 {
 
 public:
 
-  typedef T_Vorlume_manager<VorlumeTraits> Self;
+  typedef T_Conformational_clustering_manager<ConformationalClusteringTraits> Self;
 
-  typedef T_Restriction_output<VorlumeTraits,
-			       typename VorlumeTraits::Union_of_balls_volume_3_SK_exact>   Restriction_output_exact;
+  typedef T_Conformational_clustering_restriction_output_serialization<ConformationalClusteringTraits,
+			       typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_exact>   Conformational_clustering_restriction_output_serialization_exact;
 
-  typedef T_Restriction_output<VorlumeTraits,
-			       typename VorlumeTraits::Union_of_balls_volume_3_SK_inexact> Restriction_output_inexact;
+  typedef T_Conformational_clustering_restriction_output_serialization<ConformationalClusteringTraits,
+			       typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_inexact> Conformational_clustering_restriction_output_serialization_inexact;
 
-  typedef T_Cavity_output<VorlumeTraits,
-			  typename VorlumeTraits::Union_of_balls_volume_3_SK_exact>      Cavity_output_exact;
+  typedef T_Conformational_clustering_cavity_output_serialization<ConformationalClusteringTraits,
+			  typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_exact>      Conformational_clustering_cavity_output_serialization_exact;
 
-  typedef T_Cavity_output<VorlumeTraits,
-			  typename VorlumeTraits::Union_of_balls_volume_3_SK_inexact>    Cavity_output_inexact;
+  typedef T_Conformational_clustering_cavity_output_serialization<ConformationalClusteringTraits,
+			  typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_inexact>    Conformational_clustering_cavity_output_serialization_inexact;
 
   //! \name Attributes
   //! @{
@@ -58,20 +62,20 @@ private:
 
   //Particles  
 
-  typename VorlumeTraits::File_loader                 m_file_loader;
+  typename ConformationalClusteringTraits::File_loader                 m_file_loader;
 
   //Geometric Model
   
   double                                              m_alpha;
 
-  typename VorlumeTraits::Alpha_complex*              m_alpha_complex;
+  typename ConformationalClusteringTraits::Alpha_complex*              m_alpha_complex;
 
   //Volume
   bool                                                      m_is_exact_mode;
 
-  typename VorlumeTraits::Union_of_balls_volume_3_SK_exact*  m_volume_exact;
+  typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_exact*  m_volume_exact;
 
-  typename VorlumeTraits::Union_of_balls_volume_3_SK_inexact*m_volume_inexact;
+  typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_inexact*m_volume_inexact;
 
   //Output
 
@@ -85,7 +89,7 @@ private:
     
 public:
   
-  inline T_Vorlume_manager(const std::string& application_name = "vorlume")
+  inline T_Conformational_clustering_manager(const std::string& application_name)
     :m_dapp(application_name),
      m_alpha_complex(NULL),
      m_volume_exact(NULL),
@@ -95,7 +99,7 @@ public:
 
 public:
 
-  inline ~T_Vorlume_manager(void)
+  inline ~T_Conformational_clustering_manager(void)
   {
     if(this->m_volume_exact != NULL) delete this->m_volume_exact;
     if(this->m_volume_inexact != NULL) delete this->m_volume_inexact;
@@ -151,8 +155,8 @@ public:
   
 //Implementation
 
-template <class VorlumeTraits>
-void T_Vorlume_manager<VorlumeTraits>::parse_command_line(int argc, char *argv[])
+template <class ConformationalClusteringTraits>
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::parse_command_line(int argc, char *argv[])
 {
   try{
     boost_po::options_description& description = this->m_dapp.get_options_description();
@@ -190,7 +194,7 @@ void T_Vorlume_manager<VorlumeTraits>::parse_command_line(int argc, char *argv[]
     
     if (this->m_dapp.is_help())
       {
-	std::cout << "Vorlume is an application providing numerically certified estimates" << std::endl
+	std::cout << "Conformational_clustering is an application providing numerically certified estimates" << std::endl
 		  << "of the surface area and of the volume of a model defined by" << std::endl
 		  << "a collection of balls, e.g. a van der Waals or solvent accessible model." << std::endl << std::endl;
 	std::cout << "Copyright INRIA / Algorithms - Biology - Structure, 2009." << std::endl;
@@ -243,8 +247,8 @@ void T_Vorlume_manager<VorlumeTraits>::parse_command_line(int argc, char *argv[]
     }
 }
 
-template <class VorlumeTraits>
-void T_Vorlume_manager<VorlumeTraits>::load_data_from_file(void)
+template <class ConformationalClusteringTraits>
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::load_data_from_file(void)
 {
   this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the input file..."<< std::endl;
   this->m_dapp.start_timer();
@@ -262,8 +266,8 @@ void T_Vorlume_manager<VorlumeTraits>::load_data_from_file(void)
   this->m_dapp.reset_timer();
 }
 
-template <class VorlumeTraits>
-void T_Vorlume_manager<VorlumeTraits>::construct_geometric_model(void)
+template <class ConformationalClusteringTraits>
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::construct_geometric_model(void)
 {
   this->m_dapp.log() << std::endl << "Step 2: Constructing the geometric model of molecular structures..."<< std::endl;
 
@@ -272,11 +276,11 @@ void T_Vorlume_manager<VorlumeTraits>::construct_geometric_model(void)
   if(this->m_file_loader.get_data().empty())
     this->load_data_from_file();
 
-  typename VorlumeTraits::Triangulation T;
-  typename VorlumeTraits::Construct_triangulation()(this->m_file_loader, T);
+  typename ConformationalClusteringTraits::Triangulation T;
+  typename ConformationalClusteringTraits::Construct_triangulation()(this->m_file_loader, T);
   if(this->m_alpha_complex != NULL)
     delete this->m_alpha_complex;
-  this->m_alpha_complex = new typename VorlumeTraits::Alpha_complex(T, this->m_alpha);
+  this->m_alpha_complex = new typename ConformationalClusteringTraits::Alpha_complex(T, this->m_alpha);
 
   this->print_geometric_model_statistics();
 
@@ -285,8 +289,8 @@ void T_Vorlume_manager<VorlumeTraits>::construct_geometric_model(void)
 
 }
 
-template <class VorlumeTraits>
-void T_Vorlume_manager<VorlumeTraits>::construct_volumes(void)
+template <class ConformationalClusteringTraits>
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::construct_volumes(void)
 {
   this->m_dapp.log() << std::endl << "Step 3: Construct the volumes of restrictions..."<< std::endl;
 
@@ -300,7 +304,7 @@ void T_Vorlume_manager<VorlumeTraits>::construct_volumes(void)
       if(this->m_volume_exact != NULL)
 	delete this->m_volume_exact;
       this->m_volume_exact = 
-	new typename VorlumeTraits::Union_of_balls_volume_3_SK_exact(*this->m_alpha_complex);
+	new typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_exact(*this->m_alpha_complex);
 
       if(this->m_is_interval)
 	this->print_volumes_statistics_interval(*this->m_volume_exact);
@@ -312,7 +316,7 @@ void T_Vorlume_manager<VorlumeTraits>::construct_volumes(void)
       if(this->m_volume_inexact != NULL)
 	delete this->m_volume_inexact;
       this->m_volume_inexact = 
-	new typename VorlumeTraits::Union_of_balls_volume_3_SK_inexact(*this->m_alpha_complex);
+	new typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_inexact(*this->m_alpha_complex);
 
       if(this->m_is_interval)
 	this->print_volumes_statistics_interval(*this->m_volume_inexact);
@@ -325,34 +329,34 @@ void T_Vorlume_manager<VorlumeTraits>::construct_volumes(void)
   this->m_dapp.reset_timer();
 }
 
-template <class VorlumeTraits>
-void T_Vorlume_manager<VorlumeTraits>::print_particles_statistics(void)
+template <class ConformationalClusteringTraits>
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::print_particles_statistics(void)
 {
   this->m_file_loader.statistics(this->m_dapp.log());
   this->m_dapp.log() << std::endl;  
 }
 
-template <class VorlumeTraits>
-void T_Vorlume_manager<VorlumeTraits>::
+template <class ConformationalClusteringTraits>
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
 print_geometric_model_statistics(void)
 {
   this->m_dapp.log() << "Computing statistics on the alpha-complex..."<< std::endl;
-  std::vector<typename VorlumeTraits::Alpha_complex::Vertex_handle> vertices;
-  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), VorlumeTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), VorlumeTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), VorlumeTraits::Alpha_complex::INTERIOR);
-  std::vector<typename VorlumeTraits::Alpha_complex::Edge> edges;
-  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), VorlumeTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), VorlumeTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), VorlumeTraits::Alpha_complex::INTERIOR);
-  std::vector<typename VorlumeTraits::Alpha_complex::Facet> facets;
-  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), VorlumeTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), VorlumeTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), VorlumeTraits::Alpha_complex::INTERIOR);
-  std::vector<typename VorlumeTraits::Alpha_complex::Cell_handle> cells;
-  this->m_alpha_complex->get_alpha_shape_cells(std::back_inserter(cells), VorlumeTraits::Alpha_complex::INTERIOR);
+  std::vector<typename ConformationalClusteringTraits::Alpha_complex::Vertex_handle> vertices;
+  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), ConformationalClusteringTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), ConformationalClusteringTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), ConformationalClusteringTraits::Alpha_complex::INTERIOR);
+  std::vector<typename ConformationalClusteringTraits::Alpha_complex::Edge> edges;
+  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), ConformationalClusteringTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), ConformationalClusteringTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), ConformationalClusteringTraits::Alpha_complex::INTERIOR);
+  std::vector<typename ConformationalClusteringTraits::Alpha_complex::Facet> facets;
+  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), ConformationalClusteringTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), ConformationalClusteringTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), ConformationalClusteringTraits::Alpha_complex::INTERIOR);
+  std::vector<typename ConformationalClusteringTraits::Alpha_complex::Cell_handle> cells;
+  this->m_alpha_complex->get_alpha_shape_cells(std::back_inserter(cells), ConformationalClusteringTraits::Alpha_complex::INTERIOR);
   boost::tuple<unsigned, unsigned, unsigned> 
-    Betti = typename VorlumeTraits::Get_Betti_numbers()(*this->m_alpha_complex);
+    Betti = typename ConformationalClusteringTraits::Get_Betti_numbers()(*this->m_alpha_complex);
 
   this->m_dapp.log() << "-- number of finite simplices in the triangulation (from vertices to tetrahedra): "
 		    << this->m_alpha_complex->number_of_vertices() << " "
@@ -372,9 +376,9 @@ print_geometric_model_statistics(void)
 
 }
 
-template <class VorlumeTraits>
+template <class ConformationalClusteringTraits>
 template <class GetVolume>
-void T_Vorlume_manager<VorlumeTraits>::
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
 print_volumes_statistics_interval(GetVolume& volume)
 {
   this->m_dapp.log() << std::setprecision(this->m_digits) << "Computing statistics on the volumes..." << std::endl;
@@ -397,9 +401,9 @@ print_volumes_statistics_interval(GetVolume& volume)
   this->m_dapp.log() << "Total cavity surface area: " << area << std::endl;
 }
 
-template <class VorlumeTraits>
+template <class ConformationalClusteringTraits>
 template <class GetVolume>
-void T_Vorlume_manager<VorlumeTraits>::
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
 print_volumes_statistics_double(GetVolume& volume)
 {
   this->m_dapp.log() << std::setprecision(this->m_digits) << "Computing statistics on the volumes..."<< std::endl;
@@ -423,9 +427,9 @@ print_volumes_statistics_double(GetVolume& volume)
 
 }
 
-template <class VorlumeTraits>
+template <class ConformationalClusteringTraits>
 template <class GetVolume, class RestrictionOutput, class CavityOutput>
-void T_Vorlume_manager<VorlumeTraits>::
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
 write_xml_file(GetVolume& volume)const
 {
   std::string f_name = this->m_dapp.get_output_prefix() + "_volumes.xml";
@@ -464,7 +468,7 @@ write_xml_file(GetVolume& volume)const
     }
 
   std::list<RestrictionOutput> restrictions;
-  for(typename VorlumeTraits::Alpha_complex::Finite_vertices_iterator 
+  for(typename ConformationalClusteringTraits::Alpha_complex::Finite_vertices_iterator 
 	it = volume.get_alpha_complex().finite_vertices_begin(); 
       it != volume.get_alpha_complex().finite_vertices_end(); it++)
     restrictions.push_back(RestrictionOutput(&volume, it, this->m_is_interval, this->m_digits));
@@ -500,8 +504,8 @@ write_xml_file(GetVolume& volume)const
 //-------------------------------------------------------------------
 //-- Main switch
 //-------------------------------------------------------------------
-template <class VorlumeTraits>
-void T_Vorlume_manager<VorlumeTraits>::run_application(void)
+template <class ConformationalClusteringTraits>
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::run_application(void)
 {
   this->load_data_from_file();
 
@@ -510,11 +514,11 @@ void T_Vorlume_manager<VorlumeTraits>::run_application(void)
   this->construct_volumes();
 
   if(this->m_is_exact_mode)
-    this->template write_xml_file<typename VorlumeTraits::Union_of_balls_volume_3_SK_exact,
-				  Restriction_output_exact, Cavity_output_exact>(*this->m_volume_exact);
+    this->template write_xml_file<typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_exact,
+				  Conformational_clustering_restriction_output_serialization_exact, Conformational_clustering_cavity_output_serialization_exact>(*this->m_volume_exact);
   else
-    this->template write_xml_file<typename VorlumeTraits::Union_of_balls_volume_3_SK_inexact,
-				  Restriction_output_inexact, Cavity_output_inexact>(*this->m_volume_inexact);
+    this->template write_xml_file<typename ConformationalClusteringTraits::Union_of_balls_volume_3_SK_inexact,
+				  Conformational_clustering_restriction_output_serialization_inexact, Conformational_clustering_cavity_output_serialization_inexact>(*this->m_volume_inexact);
 
   this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
   this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;

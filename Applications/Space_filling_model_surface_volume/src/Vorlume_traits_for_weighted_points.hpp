@@ -1,8 +1,8 @@
-#ifndef _VORLUME_TRAITS_FOR_WEIGHTED_POINTS_HPP_
-#define _VORLUME_TRAITS_FOR_WEIGHTED_POINTS_HPP_
+#ifndef _CONFORMATIONAL_CLUSTERING_TRAITS_FOR_WEIGHTED_POINTS_HPP_
+#define _CONFORMATIONAL_CLUSTERING_TRAITS_FOR_WEIGHTED_POINTS_HPP_
 
 /**
-\file Vorlume_traits_for_weighted_points.hpp
+\file Conformational_clustering_traits_for_weighted_points.hpp
 
    \brief Instantiations of the types in Core with types in Models for using Space_filling_model_surface_volume with txt files.
 
@@ -92,12 +92,12 @@
 #endif
 
 //List of classes
-template <class InputKernel> struct T_Vorlume_traits_for_weighted_points;
+template <class InputKernel> struct T_Conformational_clustering_traits_for_weighted_points;
 
 /**
-   \addPackageComponent{Space_filling_model_surface_volume, T_Vorlume_traits_for_weighted_points,
+   \addPackageComponent{Space_filling_model_surface_volume, T_Conformational_clustering_traits_for_weighted_points,
 
-   Vorlume_traits_for_weighted_points.hpp,
+   Conformational_clustering_traits_for_weighted_points.hpp,
 
    Traits class defining the types used in the package for txt files containing weighted points,
 
@@ -105,14 +105,14 @@ template <class InputKernel> struct T_Vorlume_traits_for_weighted_points;
  }
 */
 template <class InputKernel>
-struct T_Vorlume_traits_for_weighted_points
+struct T_Conformational_clustering_traits_for_weighted_points
 {
 
   //Types
 
 public:
 
-  typedef T_Vorlume_traits_for_weighted_points<InputKernel>         Self;
+  typedef T_Conformational_clustering_traits_for_weighted_points<InputKernel>         Self;
 
   //! \name Loading the txt File
   //! @{
@@ -127,7 +127,7 @@ public:
 
   //! Loader of 3D spheres represented by weighted pointse (see \refPackage{FileLoader}).
   typedef SBL::Models::T_Spheres_3_file_loader<Weighted_point, 
-					       typename Input_kernel::Point_3>    File_loader;
+					       typename InputKernel::Point_3>    File_loader;
     
   //! @}
   //! \name Alpha Complex
@@ -155,7 +155,7 @@ public:
 
   //! 3D alpha-complex with a fixed alpha value.
   typedef CGAL::Fixed_alpha_shape_3<Rt>                              Alpha_complex;
-.
+
   struct Construct_triangulation;
     
   //! @}
@@ -202,13 +202,13 @@ public:
   //! Serialization of a vertex.
   typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex;
 
-};//end struct T_Vorlume_traits_for_weighted_points
+};//end struct T_Conformational_clustering_traits_for_weighted_points
 
 //Implementation
 
 //! \brief Construct the triangulation associated to an input molecular model.
 template <class InputKernel>
-struct T_Vorlume_traits_for_weighted_points<InputKernel>::
+struct T_Conformational_clustering_traits_for_weighted_points<InputKernel>::
   Construct_triangulation
 {
 

@@ -1,19 +1,19 @@
-//! \addExecutableToApplications{sbl-vorlume-pdb-fastest.exe, Compute the volume of a moleculular complex from a PDB file (fastest version), Space_filling_model_surface_volume}
+//! \addExecutableToApplications{sbl-vorlume-pdb-fastest.exe, Compute the volume of a molecular complex from a PDB file, Space_filling_model_surface_volume}
 
 #include <SBL/Models/Default_atom_traits.hpp>
 
-#include "Vorlume_traits_for_PDB.hpp"
-#include "Vorlume_manager.hpp"
+#include "Conformational_clustering_traits_for_PDB.hpp"
+#include "Conformational_clustering_manager.hpp"
 
 typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder ESBTL_particles_builder;
 
-typedef T_Vorlume_traits_for_PDB<SBL::Models::Default_atom_with_epick_traits, 
-				 ESBTL_particles_builder>  Vorlume_traits;
-typedef T_Vorlume_manager<Vorlume_traits>                  Vorlume_manager;
+typedef T_Conformational_clustering_traits_for_PDB<SBL::Models::Default_atom_with_epick_traits, 
+						   ESBTL_particles_builder>   Conformational_clustering_traits;
+typedef T_Conformational_clustering_manager<Conformational_clustering_traits> Conformational_clustering_manager;
 
 int main(int argc, char *argv[])
 {
-  Vorlume_manager app("sbl-vorlume-pdb-fastest");
+  Conformational_clustering_manager app("sbl-vorlume-pdb");
   app.parse_command_line(argc, argv);
   app.run_application();
 
