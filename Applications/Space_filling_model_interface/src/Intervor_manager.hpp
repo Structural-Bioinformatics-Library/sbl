@@ -469,13 +469,6 @@ void T_Intervor_manager<IntervorTraits>::write_xml_file
   std::string output_str = interface_str + "_output";
   T_Bicolor_interface_output<IntervorTraits> bis(bi, A);
   *xml << boost::serialization::make_nvp(output_str.c_str(), bis);
-  if(this->m_is_bsa)
-    {
-      double d = CGAL::to_double((*this->m_bsa)(bi.get_first_partner()));
-      *xml << boost::serialization::make_nvp("buried_surface_area_first_partner", d);
-      d = CGAL::to_double((*this->m_bsa)(bi.get_second_partner()));
-      *xml << boost::serialization::make_nvp("buried_surface_area_second_partner", d);
-    }
 }
 
 template <class IntervorTraits>
@@ -526,13 +519,22 @@ void T_Intervor_manager<IntervorTraits>::write_xml_file
 
   // *xml << boost::serialization::make_nvp("Geometric_model", A);
 
+  if(!bi.is_empty() || !mi.is_empty())
+    if(this->m_is_bsa)
+      {
+	double d = CGAL::to_double((*this->m_bsa)(bi.get_first_partner()));
+	*xml << boost::serialization::make_nvp("buried_surface_area_first_partner", d);
+	d = CGAL::to_double((*this->m_bsa)(bi.get_second_partner()));
+	*xml << boost::serialization::make_nvp("buried_surface_area_second_partner", d);
+      }
+
   if(!bi.is_empty())
     this->write_xml_file(A, bi, xml);
   if(!mi.is_empty())
     this->write_xml_file(A, mi, xml);
   if(!ti.is_empty())
     this->write_xml_file(A, ti, xml);
-
+  
 }
 
 template <class IntervorTraits>

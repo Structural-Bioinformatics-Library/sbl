@@ -89,6 +89,7 @@ def make_and_save_hist(data, title, xlab, ylab, filename, ftype):
         par1.yaxis.get_major_formatter().set_powerlimits((-2, 3))
         par1.set_ylabel(xlab + " (dotplot)")
     fig.savefig(filename, type=ftype)
+    plt.close(fig)
 
 def make_and_save_stacked_hist(data, title, xlab, ylab, filename, ftype):
     nb_pts = sum(len(x) for x in data)
@@ -105,6 +106,7 @@ def make_and_save_stacked_hist(data, title, xlab, ylab, filename, ftype):
     ax.legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0.)
     plt.subplots_adjust(right=0.85)
     fig.savefig(filename, type=ftype)
+    plt.close(fig)
     
 
 def make_and_save_boxplot(data, title, xlab, ylab, filename, ftype):
@@ -118,7 +120,8 @@ def make_and_save_boxplot(data, title, xlab, ylab, filename, ftype):
     ax.set_ylabel(ylab)
     ax.set_xticklabels([str(x) for x in xrange(len(data))])
     fig.savefig(filename, type=type)
-    
+    plt.close(fig)
+
 def get_colors(n):
     res = []
     for i in xrange(n):
@@ -128,6 +131,15 @@ def get_colors(n):
         res.append(colorsys.hsv_to_rgb(h/360, s, v))
     return res
 
+
+def count_lines(filename):
+    f = open(filename, "r")
+    buf = mmap.mmap(f.fileno(), 0)
+    lines = 0
+    readline = buf.readline
+    while readline():
+        lines += 1
+    return lines
 
 
 nb_best_kept = 5
@@ -150,7 +162,7 @@ for fname in flist:
     worst_indx_file = 0
     cl_total.append([])
 
-    fh = open(fname, 'r')    
+    fh = open(fname, 'r')
 
     for line in fh:
         spl_line = line.strip().split(" ")
