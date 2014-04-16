@@ -99,9 +99,9 @@ template <class InputKernel> struct T_Space_filling_model_surface_volume_traits_
 
    Space_filling_model_surface_volume_traits_for_spheres.hpp,
 
-   Traits class defining the types used in the package for txt files containing weighted points,
+   Traits class defining the types used in the package for txt files containing spheres,
 
-   \tparam InputKernel 3D Geometric Kernel used for representing the input weighted points.  
+   \tparam InputKernel 3D Geometric Kernel used for representing the input spheres.  
  }
 */
 template <class InputKernel>
@@ -125,7 +125,7 @@ public:
 			       typename InputKernel::FT>            Weighted_point;
 
 
-  //! Loader of 3D spheres represented by weighted pointse (see \refPackage{FileLoader}).
+  //! Loader of 3D spheres represented by weighted points (see \refPackage{FileLoader}).
   typedef SBL::Models::T_Spheres_3_file_loader<Weighted_point, 
 					       typename InputKernel::Point_3>    File_loader;
     

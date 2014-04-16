@@ -12,7 +12,8 @@ typedef T_Space_filling_model_surface_volume_manager<Space_filling_model_surface
 
 int main(int argc, char *argv[])
 {
-  Space_filling_model_surface_volume_manager app("sbl-vorlume-txt");
+  std::string helper = "This version takes as input a plain txt file listing a list of spheres.";
+  Space_filling_model_surface_volume_manager app("sbl-vorlume-txt", helper);
   app.parse_command_line(argc, argv);
   app.run_application();
 

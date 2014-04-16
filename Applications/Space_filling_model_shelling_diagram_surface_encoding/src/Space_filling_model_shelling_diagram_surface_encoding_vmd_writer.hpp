@@ -1,27 +1,55 @@
-#ifndef _VMD_WRITER_HPP_
-#define _VMD_WRITER_HPP_
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_VMD_WRITER_HPP_
+#define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_VMD_WRITER_HPP_
+
+/**
+   \file Space_filling_model_shelling_diagram_surface_encoding_vmd_writer.hpp
+
+   \brief Writer for VMD visualization states for representing the shellings.
+
+   \author Tom Dreyfus
+
+ */
 
 #ifndef _STL_STDLIB_H_
 #define _STL_STDLIB_H_
 #include <stdlib.h>
 #endif
 
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
 #ifndef PATH_MAX
 #define PATH_MAX 2000
 #endif
 
-
-
-#include <iostream>
-#include <fstream>
-
+//List of classes
 template <class ParticleTraits>
-class T_VMD_writer
+class T_Space_filling_model_shelling_diagram_surface_encoding_vmd_writer;
+
+/**
+   \addPackageInternalComponent{Space_filling_model_shelling_diagram_surface_encoding,
+     
+   \class T_Space_filling_model_shelling_diagram_surface_encoding_vmd_writer
+     
+   \brief Writer for VMD visualization states for representing the shellings.
+
+   \tparam ParticleTraits Traits class defining the base representation of a particle.
+   }     
+*/
+template <class ParticleTraits>
+class T_Space_filling_model_shelling_diagram_surface_encoding_vmd_writer
 {
 
 public:
 
-  typedef T_VMD_writer<ParticleTraits>             Self;
+  typedef T_Space_filling_model_shelling_diagram_surface_encoding_vmd_writer<ParticleTraits>             Self;
 
   typedef typename ParticleTraits::FT              FT;
 
@@ -212,7 +240,7 @@ public:
   }
 
 
-};//end class T_VMD_writer
+};//end class T_Space_filling_model_shelling_diagram_surface_encoding_vmd_writer
 
 #endif
 

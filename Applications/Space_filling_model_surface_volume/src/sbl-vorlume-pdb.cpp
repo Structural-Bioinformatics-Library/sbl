@@ -13,7 +13,8 @@ typedef T_Space_filling_model_surface_volume_manager<Space_filling_model_surface
 
 int main(int argc, char *argv[])
 {
-  Space_filling_model_surface_volume_manager app("sbl-vorlume-pdb");
+  std::string helper = "This version takes as input a PDB file.";
+  Space_filling_model_surface_volume_manager app("sbl-vorlume-pdb", helper);
   app.parse_command_line(argc, argv);
   app.run_application();
 

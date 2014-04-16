@@ -1,10 +1,12 @@
-#ifndef _VORPATCH_TRAITS_HPP_
-#define _VORPATCH_TRAITS_HPP_
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_TRAITS_HPP_
+#define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_TRAITS_HPP_
 
 /**
-\file Vorpatch_traits.hpp
+   \file Space_filling_model_shelling_diagram_surface_encoding_traits.hpp
 
-\brief Instantiations of the types in Core with types in Models for Vorpatch.
+   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_shelling_diagram_surface_encoding.
+
+   \author Tom Dreyfus
 
  */
 
@@ -101,12 +103,12 @@
 
 //Output
 
-#ifndef _VMD_WRITER_HPP_
-#include "VMD_writer.hpp"
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_VMD_WRITER_HPP_
+#include "Space_filling_model_shelling_diagram_surface_encoding_vmd_writer.hpp"
 #endif
 
-#ifndef _PYMOL_WRITER_HPP_
-#include "Pymol_writer.hpp"
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_PYMOL_WRITER_HPP_
+#include "Space_filling_model_shelling_diagram_surface_encoding_pymol_writer.hpp"
 #endif
 
 #ifndef _STL_IOSTREAM_
@@ -121,21 +123,32 @@
 
 //List of classes
 template <class ParticleTraitsBase,
-	  class ESBTLParticlesBuilder> struct T_Vorpatch_traits;
+	  class ESBTLParticlesBuilder> struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
+
 
 /**
-\struct T_Vorpatch_traits
+   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits,
 
-\brief Instantiations of the types in Core with types in Models for Vorpatch.
+   Space_filling_model_shelling_diagram_surface_encoding_traits.hpp,
 
+   Traits class defining the types used in the package,
+
+   \tparam ParticleTraitsBase Traits class defining base
+   representation of a particle (see \refPackage{ParticleTraits}).
+
+   \tparam ESBTLParticlesBuilder Builder of particles. When a PDB file
+   is loaded\, if one wants to use a coarse representation of a
+   molecule\, this builder allows to construct the coarse model of the
+   input molecule (see \refPackage{ParticleTraits}).   
+ }
 */
 template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
-struct T_Vorpatch_traits
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 {
 
 public:
 
-  typedef T_Vorpatch_traits<ParticleTraitsBase, ESBTLParticlesBuilder>  Self;
+  typedef T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>  Self;
 
   //Particles Definitions
 
@@ -340,10 +353,10 @@ public:
 
 public:
 
-  typedef T_VMD_writer<Particle_traits>  VMD_writer;
+  typedef T_Space_filling_model_shelling_diagram_surface_encoding_vmd_writer<Particle_traits>  VMD_writer;
 
-  typedef T_Pymol_writer<Particle_traits>  Pymol_writer;
+  typedef T_Space_filling_model_shelling_diagram_surface_encoding_pymol_writer<Particle_traits>  Pymol_writer;
   
-};//end struct T_Vorpatch_traits
+};//end struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 
 #endif

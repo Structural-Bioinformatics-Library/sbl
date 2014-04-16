@@ -26,7 +26,9 @@
 template <class SpaceFillingModelSurfaceVolumeTraits> class T_Space_filling_model_surface_volume_manager;
 
 /**
-   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_manager
+   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_manager,
+
+   Space_filling_model_surface_volume_manager.hpp,
      
     Generic manager for reading arguments of the program and run the calculations,
 
@@ -43,55 +45,68 @@ template <class SpaceFillingModelSurfaceVolumeTraits>
 class T_Space_filling_model_surface_volume_manager
 {
 
+  //Types
+
 public:
 
   typedef T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits> Self;
 
-  typedef T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits,
-			       typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact>   Space_filling_model_surface_volume_restriction_output_serialization_exact;
+private:
 
-  typedef T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits,
-			       typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact> Space_filling_model_surface_volume_restriction_output_serialization_inexact;
+  //! Output serialization for the restrictions' volume when using the most accurate calculation.
+  typedef T_Space_filling_model_surface_volume_restriction_output_serialization
+  <SpaceFillingModelSurfaceVolumeTraits,
+   typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact>   Space_filling_model_surface_volume_restriction_output_serialization_exact;
 
-  typedef T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits,
-			  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact>      Space_filling_model_surface_volume_cavity_output_serialization_exact;
+  //! Output serialization for the restrictions' volume when using the fastest calculation.
+  typedef T_Space_filling_model_surface_volume_restriction_output_serialization
+  <SpaceFillingModelSurfaceVolumeTraits,
+   typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact> Space_filling_model_surface_volume_restriction_output_serialization_inexact;
 
-  typedef T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits,
-			  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact>    Space_filling_model_surface_volume_cavity_output_serialization_inexact;
+  //! Output serialization for the cavities' volume when using the most accurate calculation.
+  typedef T_Space_filling_model_surface_volume_cavity_output_serialization
+  <SpaceFillingModelSurfaceVolumeTraits,
+   typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact>      Space_filling_model_surface_volume_cavity_output_serialization_exact;
+
+  //! Output serialization for the cavities' volume when using the fastest calculation.
+  typedef T_Space_filling_model_surface_volume_cavity_output_serialization
+  <SpaceFillingModelSurfaceVolumeTraits,
+   typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact>    Space_filling_model_surface_volume_cavity_output_serialization_inexact;
 
   //! \name Attributes
   //! @{
 
 private:
 
-  //! \brief
+  //! Base application providing the base options.
+  SBL::Models::Default_application                                                  m_dapp;
 
-  //default options
-
-  SBL::Models::Default_application                    m_dapp;
-
-  //Particles  
-
-  typename SpaceFillingModelSurfaceVolumeTraits::File_loader                 m_file_loader;
-
-  //Geometric Model
+  //! Helper specific to a specific version of the application.
+  std::string                                                                       m_specific_help;
   
-  double                                              m_alpha;
+  //! Alpha value of the alpha-complex.
+  double                                                                            m_alpha;
 
-  typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex*              m_alpha_complex;
+  //! Tag checking that the mode is set to the most exact calculation.
+  bool                                                                              m_is_exact_mode;
 
-  //Volume
-  bool                                                      m_is_exact_mode;
+  //! Number of digits for the outptu volumes.
+  unsigned                                                                          m_digits;
 
+  //! Tag checking that the output volumes are intervals.
+  bool                                                                              m_is_interval;
+
+  //! Load from a file the data to be used as samples.
+  typename SpaceFillingModelSurfaceVolumeTraits::File_loader                        m_file_loader;
+
+  //! Alpha-complex of the input set of spheres/atoms.
+  typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex*                     m_alpha_complex;
+
+  //! Most exact computation of the volumes and surface areas.
   typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact*  m_volume_exact;
 
+  //! Fastest computation of the volumes and surface areas.
   typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact*m_volume_inexact;
-
-  //Output
-
-  unsigned                                            m_digits;
-
-  bool                                                m_is_interval;
 
   //! @}
   //! \name Constructors
@@ -99,29 +114,22 @@ private:
     
 public:
   
-  inline T_Space_filling_model_surface_volume_manager(const std::string& application_name)
-    :m_dapp(application_name),
-     m_alpha_complex(NULL),
-     m_volume_exact(NULL),
-     m_volume_inexact(NULL)
-  {
-  }
+  //! Construct the manager by initializing the name of the application, and the specific helper to use.
+  inline T_Space_filling_model_surface_volume_manager(const std::string& application_name,
+						      const std::string& specific_help);
 
 public:
 
-  inline ~T_Space_filling_model_surface_volume_manager(void)
-  {
-    if(this->m_volume_exact != NULL) delete this->m_volume_exact;
-    if(this->m_volume_inexact != NULL) delete this->m_volume_inexact;
-    if(this->m_alpha_complex != NULL) delete this->m_alpha_complex;
-  }
+  //! Destruct the alpha-complex and the volume functors.
+  inline ~T_Space_filling_model_surface_volume_manager(void);
 
   //! @}
-  //! \name Input
+  //! \name Parser
   //! @{
     
 public:
 
+  //! Read the command line and store the options
   inline void parse_command_line(int argc, char *argv[]);
 
   //! @}
@@ -130,43 +138,69 @@ public:
     
 public:
 
+  //! Step 1: Load the data from the input file.
   inline void load_data_from_file(void);
 
+  //! Step 2: Build the alpha-complex of the input data.
   inline void construct_geometric_model(void);
 
+  //! Step 3: Build the volumes and surface areas from the alpha-complex.
   inline void construct_volumes(void);
     
+  //! Run all the algorithms from Step 1 to Step 3.
   inline void run_application(void); 
 
   //! @}
-  //! \name Statistics
+  //! \name Output
   //! @{
     
 public:
-    
-  inline void print_systems_labels_hierarchy_statistics(void);
 
-  inline void print_particles_statistics(void);
-
+  //! Print statistics on the alpha-complex
   inline void print_geometric_model_statistics(void);
 
+  //! Print statistics on the volumes when the output are intervals.
   template <class GetVolume>
   inline void print_volumes_statistics_interval(GetVolume& get_volume);
 
+  //! Print statistics on the volumes when the output are doubles.
   template <class GetVolume>
   inline void print_volumes_statistics_double(GetVolume& get_volume);
 
+  //! Write in a xml archive the volumes and surface areas.
   template <class GetVolume, class RestrictionOutput, class CavityOutput>
   inline void write_xml_file(GetVolume& get_volume)const;
 
   //! @}
 
-};
+};//end class T_Space_filling_model_surface_volume_manager
   
 //Implementation
 
 template <class SpaceFillingModelSurfaceVolumeTraits>
-void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::parse_command_line(int argc, char *argv[])
+T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
+T_Space_filling_model_surface_volume_manager(const std::string& application_name,
+					     const std::string& specific_help)
+  :m_dapp(application_name),
+   m_specific_help(specific_help),
+   m_alpha_complex(NULL),
+   m_volume_exact(NULL),
+   m_volume_inexact(NULL)
+{
+}
+  
+template <class SpaceFillingModelSurfaceVolumeTraits>
+T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
+  ~T_Space_filling_model_surface_volume_manager(void)
+{
+  if(this->m_volume_exact != NULL) delete this->m_volume_exact;
+  if(this->m_volume_inexact != NULL) delete this->m_volume_inexact;
+  if(this->m_alpha_complex != NULL) delete this->m_alpha_complex;
+}
+
+template <class SpaceFillingModelSurfaceVolumeTraits>
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
+parse_command_line(int argc, char *argv[])
 {
   try{
     boost::program_options::options_description& description = this->m_dapp.get_options_description();
@@ -206,7 +240,8 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
       {
 	std::cout << "Space_filling_model_surface_volume is an application providing numerically certified estimates" << std::endl
 		  << "of the surface area and of the volume of a model defined by" << std::endl
-		  << "a collection of balls, e.g. a van der Waals or solvent accessible model." << std::endl << std::endl;
+		  << "a collection of balls, e.g. a van der Waals or solvent accessible model." << std::endl 
+		  << this->m_specific_help << std::endl << std::endl;
 	std::cout << "Copyright INRIA / Algorithms - Biology - Structure, 2009." << std::endl;
 	// std::cout << "Version "<< VERSION << std::endl << std::endl;
 	std::cout << description << std::endl;
@@ -270,7 +305,8 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
       exit (EXIT_FAILURE);
     }
 
-  this->print_particles_statistics();
+  this->m_file_loader.statistics(this->m_dapp.log());
+  this->m_dapp.log() << std::endl;  
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -337,13 +373,6 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
-}
-
-template <class SpaceFillingModelSurfaceVolumeTraits>
-void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::print_particles_statistics(void)
-{
-  this->m_file_loader.statistics(this->m_dapp.log());
-  this->m_dapp.log() << std::endl;  
 }
 
 template <class SpaceFillingModelSurfaceVolumeTraits>
