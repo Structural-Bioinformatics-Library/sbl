@@ -1,9 +1,21 @@
 #ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_MANAGER_HPP_
 #define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_MANAGER_HPP_
 
+/**
+   \file Space_filling_model_shelling_diagram_commparison.hpp
+
+   \brief Generic manager for reading arguments of the program and running the calculations.
+
+   \author Tom Dreyfus
+
+ */
+
 #define VERSION "0.1047-3.6-Ic-107"
 
+#ifndef _SBL_MODELS_DEFAULT_APPLICATION_HPP_
+#define _SBL_MODELS_DEFAULT_APPLICATION_HPP_
 #include <SBL/Models/Default_application.hpp>
+#endif
 
 //List of classes
 template <class SpaceFillingModelShellingDiagramComparisonTraits> class T_Space_filling_model_shelling_diagram_comparison_manager;
@@ -69,7 +81,7 @@ public:
   }
 
   //! @}
-  //! \name Input
+  //! \name Parser
   //! @{
     
 public:
@@ -89,7 +101,7 @@ public:
   inline void run_application(void); 
 
   //! @}
-  //! \name Statistics
+  //! \name Output
   //! @{
     
 public:
