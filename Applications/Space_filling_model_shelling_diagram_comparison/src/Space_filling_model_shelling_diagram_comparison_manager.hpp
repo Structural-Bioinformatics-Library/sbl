@@ -1,34 +1,24 @@
-#ifndef _COMPATCH_MANAGER_HPP_
-#define _COMPATCH_MANAGER_HPP_
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_MANAGER_HPP_
+#define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_MANAGER_HPP_
 
 #define VERSION "0.1047-3.6-Ic-107"
 
 #include <SBL/Models/Default_application.hpp>
 
-namespace boost_po = boost::program_options;
-// 1.default params: we expand the atoms by a water probe and compute the
-// alpha complex for alpha=0.
-
-// call:  ./compatch.exe -f data/1vfb.pdb -r 1.4 -P AB -P C
-
-// 2.notice that this is different from
-//  ./compatch.exe -f data/1vfb.pdb -r 0. -a 3 -P AB -P C
-// wehere we do not expand the spheres, but seek ortho spheres of radius 3
-
 //List of classes
-template <class CompatchTraits> class T_Compatch_manager;
+template <class SpaceFillingModelShellingDiagramComparisonTraits> class T_Space_filling_model_shelling_diagram_comparison_manager;
 
   /**
-     \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Compatch_manager, Compatch_manager.hpp, Generic manager for Compatch.} 
+     \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_manager, Space_filling_model_shelling_diagram_comparison_manager.hpp, Generic manager for Space_filling_model_shelling_diagram_comparison.} 
      \todo smart serialization of particles
   */
-template <class CompatchTraits>
-class T_Compatch_manager
+template <class SpaceFillingModelShellingDiagramComparisonTraits>
+class T_Space_filling_model_shelling_diagram_comparison_manager
 {
 
 public:
 
-  typedef T_Compatch_manager<CompatchTraits> Self;
+  typedef T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits> Self;
 
   //! \name Attributes
   //! @{
@@ -47,13 +37,15 @@ private:
 
   SBL::Models::Default_application     m_dapp;
 
+  std::string                          m_specific_helper;
+
   //Geometric Model
   
-  typename CompatchTraits::Atom_shelling_forest          m_atom_shelling_A;
+  typename SpaceFillingModelShellingDiagramComparisonTraits::Atom_shelling_forest          m_atom_shelling_A;
 
-  typename CompatchTraits::Atom_shelling_forest          m_atom_shelling_B;
+  typename SpaceFillingModelShellingDiagramComparisonTraits::Atom_shelling_forest          m_atom_shelling_B;
 
-  typename CompatchTraits::Ordered_forest_edit_distance  m_comparator;
+  typename SpaceFillingModelShellingDiagramComparisonTraits::Ordered_forest_edit_distance  m_comparator;
 
   //! @}
   //! \name Constructors
@@ -61,8 +53,10 @@ private:
     
 public:
   
-  inline T_Compatch_manager(const std::string& application_name)
+  inline T_Space_filling_model_shelling_diagram_comparison_manager(const std::string& application_name,
+								   const std::string& specific_helper)
     :m_dapp(application_name),
+     m_specific_helper(specific_helper),
      m_source_file_name(""),
      m_target_file_name("")
   { 
@@ -70,7 +64,7 @@ public:
 
 public:
 
-  inline ~T_Compatch_manager(void)
+  inline ~T_Space_filling_model_shelling_diagram_comparison_manager(void)
   {
   }
 
@@ -114,18 +108,18 @@ public:
   
 //Implementation
 
-template <class CompatchTraits>
-void T_Compatch_manager<CompatchTraits>::parse_command_line(int argc, char *argv[])
+template <class SpaceFillingModelShellingDiagramComparisonTraits>
+void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::parse_command_line(int argc, char *argv[])
 {
   try{
-    boost_po::options_description& description = this->m_dapp.get_options_description();
+    boost::program_options::options_description& description = this->m_dapp.get_options_description();
 
-    boost_po::options_description comparison_desc("Shell Comparison");
+    boost::program_options::options_description comparison_desc("Shell Comparison");
     comparison_desc.add_options()
-      ("s,source",boost_po::value<std::string>(&this->m_source_file_name),"Source file name of Atom Shelling Tree")
-      ("t,target",boost_po::value<std::string>(&this->m_target_file_name),"Target file name of Atom Shelling Tree")
-      ("m,mode",boost_po::value<char>(&this->m_mode)->default_value('t'),"Mode for the cost calculation: t for topological (default) and g for geometric")
-      ("e,epsilon",boost_po::value<double>(&CompatchTraits::Is_product_edge::epsilon)->default_value(0),"For geometric comparisons, error on the distance comparison");
+      ("s,source",boost::program_options::value<std::string>(&this->m_source_file_name),"Source file name of Atom Shelling Tree")
+      ("t,target",boost::program_options::value<std::string>(&this->m_target_file_name),"Target file name of Atom Shelling Tree")
+      ("m,mode",boost::program_options::value<char>(&this->m_mode)->default_value('t'),"Mode for the cost calculation: t for topological (default) and g for geometric")
+      ("e,epsilon",boost::program_options::value<double>(&SpaceFillingModelShellingDiagramComparisonTraits::Is_product_edge::epsilon)->default_value(0),"For geometric comparisons, error on the distance comparison");
     
     description.add(comparison_desc);
 
@@ -135,24 +129,24 @@ void T_Compatch_manager<CompatchTraits>::parse_command_line(int argc, char *argv
 
 
     //bands and slabs
-    //      ("kshells,k",boost_po::value<unsigned int>(&Distance_list::k)->default_value(2),"kshells; default is -1 ie none")
+    //      ("kshells,k",boost::program_options::value<unsigned int>(&Distance_list::k)->default_value(2),"kshells; default is -1 ie none")
     
-    //("expr,E"  ,boost_po::value<std::vector<std::string> >(),"Ask Frederic Cazals")      
-    //("resnum,R",boost_po::value<int>(),"residue number")
+    //("expr,E"  ,boost::program_options::value<std::vector<std::string> >(),"Ask Frederic Cazals")      
+    //("resnum,R",boost::program_options::value<int>(),"residue number")
     
     //xfc-october09: redundant with previous option: disable
     //("no_water,W","do not load water")
     //================================================================================
 
-    boost_po::variables_map vm;        
+    boost::program_options::variables_map vm;        
     
     
-    boost_po::command_line_parser parser(argc,argv);
+    boost::program_options::command_line_parser parser(argc,argv);
     parser.allow_unregistered().options(description);
-    boost_po::parsed_options parsed=parser.run();
-    boost_po::store(parsed, vm);
-    boost_po::notify(vm); // recognized options
-    std::vector<std::string> unknown_options=boost_po::collect_unrecognized(parsed.options, boost_po::include_positional);
+    boost::program_options::parsed_options parsed=parser.run();
+    boost::program_options::store(parsed, vm);
+    boost::program_options::notify(vm); // recognized options
+    std::vector<std::string> unknown_options=boost::program_options::collect_unrecognized(parsed.options, boost::program_options::include_positional);
     if (! unknown_options.empty() ){
       std::cerr << "Fatal error: unrecognized option(s): ";
       std::copy(unknown_options.begin(),unknown_options.end(),std::ostream_iterator<std::string>(std::cerr," "));
@@ -167,9 +161,10 @@ void T_Compatch_manager<CompatchTraits>::parse_command_line(int argc, char *argv
     if (this->m_dapp.is_help())
       {
 	std::cout << "Consider a binding patch i.e. the atoms of a complex directly in contact with a partner." << std::endl
-		  << "Compatch is an application providing several encoding of a binding patch," << std::endl
+		  << "Space_filling_model_shelling_diagram_comparison is an application providing several encoding of a binding patch," << std::endl
 		  << "and notably the atom shelling tree, which generalized core-rim models." << std::endl
-		  << "Binding patches can be compared using the Compatch application." << std::endl << std::endl;
+		  << "Binding patches can be compared using the Space_filling_model_shelling_diagram_comparison application." << std::endl
+		  << this->m_specific_helper << std::endl << std::endl;
 	std::cout << "Copyright INRIA / Algorithms - Biology - Structure, 2009." << std::endl;
 	// std::cout << "Version "<< VERSION << std::endl << std::endl;
 	std::cout << description << std::endl;
@@ -199,9 +194,9 @@ void T_Compatch_manager<CompatchTraits>::parse_command_line(int argc, char *argv
 	std::cerr << "Unauthorized mode: should be t or g." <<std::endl;
 	exit(EXIT_FAILURE);
       }
-    CompatchTraits::Get_cost::mode = this->m_mode;
+    SpaceFillingModelShellingDiagramComparisonTraits::Get_cost::mode = this->m_mode;
     
-    if(CompatchTraits::Is_product_edge::epsilon < 0)
+    if(SpaceFillingModelShellingDiagramComparisonTraits::Is_product_edge::epsilon < 0)
       {
 	std::cerr << "Epsilon should be non negative !" <<std::endl;
 	exit(EXIT_FAILURE);
@@ -234,10 +229,10 @@ void T_Compatch_manager<CompatchTraits>::parse_command_line(int argc, char *argv
 	prefix_oss  << "_" << this->m_mode << "_";
 	prefix += prefix_oss.str();
       }
-    if(CompatchTraits::Is_product_edge::epsilon > 0)
+    if(SpaceFillingModelShellingDiagramComparisonTraits::Is_product_edge::epsilon > 0)
       {
 	std::ostringstream prefix_oss;
-	prefix_oss  << "_e_" << CompatchTraits::Is_product_edge::epsilon << "_";
+	prefix_oss  << "_e_" << SpaceFillingModelShellingDiagramComparisonTraits::Is_product_edge::epsilon << "_";
 	prefix += prefix_oss.str();
       }
 
@@ -267,8 +262,8 @@ void T_Compatch_manager<CompatchTraits>::parse_command_line(int argc, char *argv
 //-- Functions of general interest
 //-------------------------------------------------------------------
 
-template <class CompatchTraits>
-void T_Compatch_manager<CompatchTraits>::loading_atom_shelling_forests(void)
+template <class SpaceFillingModelShellingDiagramComparisonTraits>
+void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::loading_atom_shelling_forests(void)
 {
   this->m_dapp.log() << std::endl << "Step 1: Loading the atom shelling forests..."<< std::endl;
   this->m_dapp.start_timer();
@@ -291,19 +286,19 @@ void T_Compatch_manager<CompatchTraits>::loading_atom_shelling_forests(void)
   this->m_dapp.reset_timer();
 }
 
-template <class CompatchTraits>
-void T_Compatch_manager<CompatchTraits>::compare_atom_shelling_forests(void)
+template <class SpaceFillingModelShellingDiagramComparisonTraits>
+void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::compare_atom_shelling_forests(void)
 {
   this->m_dapp.log() << std::endl << "Step 2: Comparing the atom shelling forests..."<< std::endl;
   this->m_dapp.start_timer();
   
-  typename CompatchTraits::Ordered_forest_edit_distance ofed;
-  std::vector<typename CompatchTraits::Edit_unit_path> path;
+  typename SpaceFillingModelShellingDiagramComparisonTraits::Ordered_forest_edit_distance ofed;
+  std::vector<typename SpaceFillingModelShellingDiagramComparisonTraits::Edit_unit_path> path;
   ofed(this->m_atom_shelling_A.get_graph(), this->m_atom_shelling_B.get_graph(), 
        std::back_inserter(path), 
-       typename CompatchTraits::Get_cost(), 
-       typename CompatchTraits::Is_lower_shell(&this->m_atom_shelling_A), 
-       typename CompatchTraits::Is_lower_shell(&this->m_atom_shelling_B));
+       typename SpaceFillingModelShellingDiagramComparisonTraits::Get_cost(), 
+       typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&this->m_atom_shelling_A), 
+       typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&this->m_atom_shelling_B));
 
   this->print_forest_edit_script(path.begin(), path.end());
   this->print_forest_edit_matching(path.begin(), path.end());
@@ -312,8 +307,8 @@ void T_Compatch_manager<CompatchTraits>::compare_atom_shelling_forests(void)
   this->m_dapp.reset_timer();
 }
 
-template <class CompatchTraits>
-void T_Compatch_manager<CompatchTraits>::print_shelling_diagrams_statistics(void)
+template <class SpaceFillingModelShellingDiagramComparisonTraits>
+void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::print_shelling_diagrams_statistics(void)
 {
   this->m_dapp.log() << "Loaded shelling diagrams statistics... " << std::endl;
   this->m_dapp.log() << "-- Source: " << this->m_atom_shelling_A.get_number_of_cells()
@@ -327,19 +322,19 @@ void T_Compatch_manager<CompatchTraits>::print_shelling_diagrams_statistics(void
 }
 
 
-template <class CompatchTraits>
+template <class SpaceFillingModelShellingDiagramComparisonTraits>
 template <class InputIterator>
-void T_Compatch_manager<CompatchTraits>::print_forest_edit_script(InputIterator begin, InputIterator end)
+void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::print_forest_edit_script(InputIterator begin, InputIterator end)
 {
   this->m_dapp.log() << "Forest Edit Distance Statistics... " << std::endl;
 
   std::string xml_file_name = this->m_dapp.get_output_prefix() + "_forest_edit_script.xml";
   std::ofstream xml_out(xml_file_name.c_str());
   boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(xml_out);
-  CompatchTraits::Serialized_edit_unit_path::m_forest_A = &this->m_atom_shelling_A;
-  CompatchTraits::Serialized_edit_unit_path::m_forest_B = &this->m_atom_shelling_B;
-  std::list<typename CompatchTraits::Serialized_edit_unit_path> path;
-  typename CompatchTraits::FT cost = 0;
+  SpaceFillingModelShellingDiagramComparisonTraits::Serialized_edit_unit_path::m_forest_A = &this->m_atom_shelling_A;
+  SpaceFillingModelShellingDiagramComparisonTraits::Serialized_edit_unit_path::m_forest_B = &this->m_atom_shelling_B;
+  std::list<typename SpaceFillingModelShellingDiagramComparisonTraits::Serialized_edit_unit_path> path;
+  typename SpaceFillingModelShellingDiagramComparisonTraits::FT cost = 0;
   unsigned nb_morph = 0;
   unsigned nb_ins = 0;
   unsigned nb_del = 0;
@@ -349,25 +344,25 @@ void T_Compatch_manager<CompatchTraits>::print_forest_edit_script(InputIterator 
       cost += it->get<3>();
       switch(it->get<0>())
 	{
-	case CompatchTraits::Ordered_forest_edit_distance::MORPHING  : nb_morph++; break;
-	case CompatchTraits::Ordered_forest_edit_distance::INSERTION : nb_ins++; break;
-	case CompatchTraits::Ordered_forest_edit_distance::DELETION : nb_del++; break;
+	case SpaceFillingModelShellingDiagramComparisonTraits::Ordered_forest_edit_distance::MORPHING  : nb_morph++; break;
+	case SpaceFillingModelShellingDiagramComparisonTraits::Ordered_forest_edit_distance::INSERTION : nb_ins++; break;
+	case SpaceFillingModelShellingDiagramComparisonTraits::Ordered_forest_edit_distance::DELETION : nb_del++; break;
 	}
     }
   *xml << boost::serialization::make_nvp("forest_edit_script", path);
   delete xml;
   xml_out.close();
 
-  typename CompatchTraits::Ordered_forest_edit_distance ofed;
-  typename CompatchTraits::Atom_shelling_forest empty_forest;
-  typename CompatchTraits::FT cost_A = ofed(this->m_atom_shelling_A.get_graph(), empty_forest.get_graph(), 
-					    typename CompatchTraits::Get_cost(), 
-					    typename CompatchTraits::Is_lower_shell(&this->m_atom_shelling_A), 
-					    typename CompatchTraits::Is_lower_shell(&empty_forest));
-  typename CompatchTraits::FT cost_B = ofed(this->m_atom_shelling_B.get_graph(), empty_forest.get_graph(), 
-					    typename CompatchTraits::Get_cost(), 
-					    typename CompatchTraits::Is_lower_shell(&this->m_atom_shelling_B), 
-					    typename CompatchTraits::Is_lower_shell(&empty_forest));
+  typename SpaceFillingModelShellingDiagramComparisonTraits::Ordered_forest_edit_distance ofed;
+  typename SpaceFillingModelShellingDiagramComparisonTraits::Atom_shelling_forest empty_forest;
+  typename SpaceFillingModelShellingDiagramComparisonTraits::FT cost_A = ofed(this->m_atom_shelling_A.get_graph(), empty_forest.get_graph(), 
+					    typename SpaceFillingModelShellingDiagramComparisonTraits::Get_cost(), 
+					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&this->m_atom_shelling_A), 
+					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&empty_forest));
+  typename SpaceFillingModelShellingDiagramComparisonTraits::FT cost_B = ofed(this->m_atom_shelling_B.get_graph(), empty_forest.get_graph(), 
+					    typename SpaceFillingModelShellingDiagramComparisonTraits::Get_cost(), 
+					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&this->m_atom_shelling_B), 
+					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&empty_forest));
 
   this->m_dapp.log() << "-- Dissimilarity Score: " << CGAL::to_double(cost) / CGAL::to_double(cost_A + cost_B) << std::endl;
   this->m_dapp.log() << "-- Forest Edit Script: " << std::endl;
@@ -377,20 +372,20 @@ void T_Compatch_manager<CompatchTraits>::print_forest_edit_script(InputIterator 
 
 }
 
-template <class CompatchTraits>
+template <class SpaceFillingModelShellingDiagramComparisonTraits>
 template <class InputIterator>
-void T_Compatch_manager<CompatchTraits>::print_forest_edit_matching(InputIterator begin, InputIterator end)
+void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::print_forest_edit_matching(InputIterator begin, InputIterator end)
 {
   //construct maps from vertices to their names in the dot graph
-  std::map<typename CompatchTraits::Shell, unsigned> to_indices_A;
-  std::map<typename CompatchTraits::Shell, unsigned> to_indices_B;
+  std::map<typename SpaceFillingModelShellingDiagramComparisonTraits::Shell, unsigned> to_indices_A;
+  std::map<typename SpaceFillingModelShellingDiagramComparisonTraits::Shell, unsigned> to_indices_B;
   unsigned i = 0;
-  for(typename CompatchTraits::Shells_iterator
+  for(typename SpaceFillingModelShellingDiagramComparisonTraits::Shells_iterator
 	it = this->m_atom_shelling_A.shells_begin();
       it != this->m_atom_shelling_A.shells_end(); i++, it++)
     to_indices_A.insert(std::make_pair(*it, i));
   i = 0;
-  for(typename CompatchTraits::Shells_iterator
+  for(typename SpaceFillingModelShellingDiagramComparisonTraits::Shells_iterator
 	it = this->m_atom_shelling_B.shells_begin();
       it != this->m_atom_shelling_B.shells_end(); i++, it++)
     to_indices_B.insert(std::make_pair(*it, i));
@@ -440,7 +435,7 @@ void T_Compatch_manager<CompatchTraits>::print_forest_edit_matching(InputIterato
   out << "}" << std::endl;
 
   for(InputIterator it = begin; it != end; it++)
-    if(it->get<0>() == CompatchTraits::Ordered_forest_edit_distance::MORPHING)
+    if(it->get<0>() == SpaceFillingModelShellingDiagramComparisonTraits::Ordered_forest_edit_distance::MORPHING)
     {
       out << "U" << to_indices_A[it->get<1>()] << " -> "
 	  << "V" << to_indices_B[it->get<2>()] 
@@ -458,8 +453,8 @@ void T_Compatch_manager<CompatchTraits>::print_forest_edit_matching(InputIterato
 //-------------------------------------------------------------------
 //-- Main switch
 //-------------------------------------------------------------------
-template <class CompatchTraits>
-void T_Compatch_manager<CompatchTraits>::run_application(void)
+template <class SpaceFillingModelShellingDiagramComparisonTraits>
+void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::run_application(void)
 {
   this->loading_atom_shelling_forests();
 

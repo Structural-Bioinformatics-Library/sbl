@@ -1,10 +1,10 @@
-#ifndef _COMPATCH_TRAITS_HPP_
-#define _COMPATCH_TRAITS_HPP_
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_TRAITS_HPP_
+#define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_TRAITS_HPP_
 
 /**
-\file Compatch_traits.hpp
+\file Space_filling_model_shelling_diagram_comparison_traits.hpp
 
-\brief Instantiations of the types in Core with types in Models for Compatch.
+\brief Instantiations of the types in Core with types in Models for Space_filling_model_shelling_diagram_comparison.
 
  */
 
@@ -69,21 +69,21 @@
 #endif
 
 //List of classes
-template <class ParticleTraits> struct T_Compatch_traits;
+template <class ParticleTraits> struct T_Space_filling_model_shelling_diagram_comparison_traits;
 
 /**
-\struct T_Compatch_traits
+\struct T_Space_filling_model_shelling_diagram_comparison_traits
 
-\brief Instantiations of the types in Core with types in Models for Compatch.
+\brief Instantiations of the types in Core with types in Models for Space_filling_model_shelling_diagram_comparison.
 
 */
 template <class ParticleTraits>
-struct T_Compatch_traits
+struct T_Space_filling_model_shelling_diagram_comparison_traits
 {
 
 public:
 
-  typedef T_Compatch_traits<ParticleTraits>  Self;
+  typedef T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>  Self;
 
   //Particles Definitions
 
@@ -327,19 +327,19 @@ public:
     }    
   };
   
-};//end struct T_Compatch_traits
+};//end struct T_Space_filling_model_shelling_diagram_comparison_traits
 
 template<class ParticleTraits>
 char
-T_Compatch_traits<ParticleTraits>::Get_cost::mode = 't';
+T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Get_cost::mode = 't';
 template<class ParticleTraits>
-typename T_Compatch_traits<ParticleTraits>::Input_kernel::FT
-T_Compatch_traits<ParticleTraits>::Is_product_edge::epsilon = 0.00001;
+typename T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Input_kernel::FT
+T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Is_product_edge::epsilon = 0.00001;
 template<class ParticleTraits>
-const typename T_Compatch_traits<ParticleTraits>::Atom_shelling_forest*
-T_Compatch_traits<ParticleTraits>::Serialized_edit_unit_path::m_forest_A = NULL;
+const typename T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Atom_shelling_forest*
+T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Serialized_edit_unit_path::m_forest_A = NULL;
 template<class ParticleTraits>
-const typename T_Compatch_traits<ParticleTraits>::Atom_shelling_forest*
-T_Compatch_traits<ParticleTraits>::Serialized_edit_unit_path::m_forest_B = NULL;
+const typename T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Atom_shelling_forest*
+T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Serialized_edit_unit_path::m_forest_B = NULL;
 
 #endif
