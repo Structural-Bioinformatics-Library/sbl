@@ -1101,10 +1101,11 @@ void T_Intervor_manager<IntervorTraits>::access_interfaces_and_statistics(void)
 		pit = bi.particles_begin(*jt); pit != bi.particles_end(*jt); pit++)
 	    pdb_out << (*pit)->to_pdb() << std::endl;
 	  for(unsigned i = 0; i < mediated_interfaces.size(); i++)
-	    for(typename IntervorTraits::Mediated_interface::Particles_of_label_iterator 
-		  pit = mediated_interfaces[i].particles_begin(mediated_interfaces[i].get_mediator()); 
-		pit != mediated_interfaces[i].particles_end(mediated_interfaces[i].get_mediator()); pit++)
-	      pdb_out << (*pit)->to_pdb() << std::endl;
+	    if(!mediated_interfaces[i].is_empty())
+	      for(typename IntervorTraits::Mediated_interface::Particles_of_label_iterator 
+		    pit = mediated_interfaces[i].particles_begin(mediated_interfaces[i].get_mediator()); 
+		  pit != mediated_interfaces[i].particles_end(mediated_interfaces[i].get_mediator()); pit++)
+		pdb_out << (*pit)->to_pdb() << std::endl;
 	  pdb_out.close();
 	    
 
