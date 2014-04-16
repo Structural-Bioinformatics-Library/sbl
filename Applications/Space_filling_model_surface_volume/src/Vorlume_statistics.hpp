@@ -2,18 +2,18 @@
 #define _VORLUME_STATISTICS_HPP_
 
 //List of classes
-template <class VorlumeTraits> class T_Restriction_output;
-template <class VorlumeTraits> class T_Cavity_output;
+template <class VorlumeTraits, class GetVolume> class T_Restriction_output;
+template <class VorlumeTraits, class GetVolume> class T_Cavity_output;
 
-template <class VorlumeTraits>
+template <class VorlumeTraits, class GetVolume>
 class T_Restriction_output
 {
 
 private:
 
-  const typename VorlumeTraits::Union_of_balls_volume_3* m_volume;
+  const GetVolume* m_volume;
 
-  typename VorlumeTraits::Union_of_balls_volume_3::Vertex_handle  m_v;
+  typename GetVolume::Vertex_handle  m_v;
 
   bool                                                   m_is_interval;
 
@@ -21,8 +21,8 @@ private:
 
 public:
 
-  T_Restriction_output(const typename VorlumeTraits::Union_of_balls_volume_3* volume,
-		       typename VorlumeTraits::Union_of_balls_volume_3::Vertex_handle v,
+  T_Restriction_output(const GetVolume* volume,
+		       typename GetVolume::Vertex_handle v,
 		       bool is_interval,
 		       unsigned digits);
 
@@ -38,13 +38,13 @@ public:
 
 };//end class T_Restriction_output;
   
-template <class VorlumeTraits>
+template <class VorlumeTraits, class GetVolume>
 class T_Cavity_output
 {
 
 private:
 
-  const typename VorlumeTraits::Union_of_balls_volume_3* m_volume;
+  const GetVolume* m_volume;
 
   unsigned                                               m_index;
 
@@ -54,7 +54,7 @@ private:
 
 public:
 
-  T_Cavity_output(const typename VorlumeTraits::Union_of_balls_volume_3* volume,
+  T_Cavity_output(const GetVolume* volume,
 		  unsigned index, bool is_interval, unsigned digits);
 
 public:
@@ -71,10 +71,10 @@ public:
   
 //Implementation
 
-template <class VorlumeTraits>
-T_Restriction_output<VorlumeTraits>::
-T_Restriction_output(const typename VorlumeTraits::Union_of_balls_volume_3* volume,
-		     typename VorlumeTraits::Union_of_balls_volume_3::Vertex_handle v,
+template <class VorlumeTraits, class GetVolume>
+T_Restriction_output<VorlumeTraits, GetVolume>::
+T_Restriction_output(const GetVolume* volume,
+		     typename GetVolume::Vertex_handle v,
 		     bool is_interval,
 		     unsigned digits)
   : m_volume(volume),
@@ -86,16 +86,14 @@ T_Restriction_output(const typename VorlumeTraits::Union_of_balls_volume_3* volu
     (const_cast<typename VorlumeTraits::Alpha_complex*>(&volume->get_alpha_complex()));
 }
       
-template <class VorlumeTraits>
+template <class VorlumeTraits, class GetVolume>
 template<class Archive> 
 void
-T_Restriction_output<VorlumeTraits>::
+T_Restriction_output<VorlumeTraits, GetVolume>::
 save(Archive& ar, const unsigned version)const
 {
-  typename VorlumeTraits::Union_of_balls_volume_3::FT_output 
-    area = this->m_volume->area(this->m_v);
-  typename VorlumeTraits::Union_of_balls_volume_3::FT_output 
-    volume = this->m_volume->volume(this->m_v);
+  typename GetVolume::FT_output area = this->m_volume->area(this->m_v);
+  typename GetVolume::FT_output volume = this->m_volume->volume(this->m_v);
 
   typename VorlumeTraits::Serialized_vertex v_ser(this->m_v);
   ar << boost::serialization::make_nvp("particle", v_ser);
@@ -139,17 +137,17 @@ save(Archive& ar, const unsigned version)const
     }
 }
 
-template <class VorlumeTraits>
+template <class VorlumeTraits, class GetVolume>
 template<class Archive> 
 void
-T_Restriction_output<VorlumeTraits>::
+T_Restriction_output<VorlumeTraits, GetVolume>::
 load(Archive& ar, const unsigned version)
 {
 }
 
-template <class VorlumeTraits>
-T_Cavity_output<VorlumeTraits>::
-T_Cavity_output(const typename VorlumeTraits::Union_of_balls_volume_3* volume,
+template <class VorlumeTraits, class GetVolume>
+T_Cavity_output<VorlumeTraits, GetVolume>::
+T_Cavity_output(const GetVolume* volume,
 		unsigned index, bool is_interval, unsigned digits)
   : m_volume(volume),
     m_index(index),
@@ -158,14 +156,13 @@ T_Cavity_output(const typename VorlumeTraits::Union_of_balls_volume_3* volume,
 {
 }
       
-template <class VorlumeTraits>
+template <class VorlumeTraits, class GetVolume>
 template<class Archive> 
 void
-T_Cavity_output<VorlumeTraits>::
+T_Cavity_output<VorlumeTraits, GetVolume>::
 save(Archive& ar, const unsigned version)const
 {
-  typename VorlumeTraits::Union_of_balls_volume_3::FT_output 
-    area = this->m_volume->area(this->m_index);
+  typename GetVolume::FT_output area = this->m_volume->area(this->m_index);
   if(this->m_is_interval)
     {
       double inf = area.inf();
@@ -189,10 +186,10 @@ save(Archive& ar, const unsigned version)const
     }
 }
 
-template <class VorlumeTraits>
+template <class VorlumeTraits, class GetVolume>
 template<class Archive> 
 void
-T_Cavity_output<VorlumeTraits>::
+T_Cavity_output<VorlumeTraits, GetVolume>::
 load(Archive& ar, const unsigned version)
 {
 }

@@ -33,9 +33,17 @@ public:
 
   typedef T_Vorlume_manager<VorlumeTraits> Self;
 
-  typedef T_Restriction_output<VorlumeTraits> Restriction_output;
+  typedef T_Restriction_output<VorlumeTraits,
+			       typename VorlumeTraits::Union_of_balls_volume_3_SK_exact>   Restriction_output_exact;
 
-  typedef T_Cavity_output<VorlumeTraits>      Cavity_output;
+  typedef T_Restriction_output<VorlumeTraits,
+			       typename VorlumeTraits::Union_of_balls_volume_3_SK_inexact> Restriction_output_inexact;
+
+  typedef T_Cavity_output<VorlumeTraits,
+			  typename VorlumeTraits::Union_of_balls_volume_3_SK_exact>      Cavity_output_exact;
+
+  typedef T_Cavity_output<VorlumeTraits,
+			  typename VorlumeTraits::Union_of_balls_volume_3_SK_inexact>    Cavity_output_inexact;
 
   //! \name Attributes
   //! @{
@@ -59,7 +67,11 @@ private:
   typename VorlumeTraits::Alpha_complex*              m_alpha_complex;
 
   //Volume
-  typename VorlumeTraits::Union_of_balls_volume_3*    m_volume;
+  bool                                                      m_is_exact_mode;
+
+  typename VorlumeTraits::Union_of_balls_volume_3_SK_exact*  m_volume_exact;
+
+  typename VorlumeTraits::Union_of_balls_volume_3_SK_inexact*m_volume_inexact;
 
   //Output
 
@@ -76,7 +88,8 @@ public:
   inline T_Vorlume_manager(const std::string& application_name = "vorlume")
     :m_dapp(application_name),
      m_alpha_complex(NULL),
-     m_volume(NULL)
+     m_volume_exact(NULL),
+     m_volume_inexact(NULL)
   {
   }
 
@@ -84,7 +97,8 @@ public:
 
   inline ~T_Vorlume_manager(void)
   {
-    if(this->m_volume != NULL) delete this->m_volume;
+    if(this->m_volume_exact != NULL) delete this->m_volume_exact;
+    if(this->m_volume_inexact != NULL) delete this->m_volume_inexact;
     if(this->m_alpha_complex != NULL) delete this->m_alpha_complex;
   }
 
@@ -122,11 +136,14 @@ public:
 
   inline void print_geometric_model_statistics(void);
 
-  inline void print_volumes_statistics_interval(void);
+  template <class GetVolume>
+  inline void print_volumes_statistics_interval(GetVolume& get_volume);
 
-  inline void print_volumes_statistics_double(void);
+  template <class GetVolume>
+  inline void print_volumes_statistics_double(GetVolume& get_volume);
 
-  inline void write_xml_file(void)const;
+  template <class GetVolume, class RestrictionOutput, class CavityOutput>
+  inline void write_xml_file(GetVolume& get_volume)const;
 
   //! @}
 
@@ -146,6 +163,7 @@ void T_Vorlume_manager<VorlumeTraits>::parse_command_line(int argc, char *argv[]
 
     boost_po::options_description volume_desc("Volumes");
     volume_desc.add_options()
+      ("Exact,E",boost_po::value<bool>(&this->m_is_exact_mode)->default_value(false)->default_value(true),"Switch to a more exact but slower computation.")
       ("Digits,D",boost_po::value<unsigned>(&this->m_digits)->default_value(10),"Number of digits used for the output.")
       ("Intervals,I",boost_po::value<bool>(&this->m_is_interval)->default_value(false)->implicit_value(true),"Results are printed with interval format instead of double.");
 
@@ -277,15 +295,31 @@ void T_Vorlume_manager<VorlumeTraits>::construct_volumes(void)
   if(this->m_alpha_complex == NULL)
     this->construct_geometric_model();
 
-  if(this->m_volume != NULL)
-    delete this->m_volume;
-  this->m_volume = 
-    new typename VorlumeTraits::Union_of_balls_volume_3(*this->m_alpha_complex);
+  if(this->m_is_exact_mode)
+    {
+      if(this->m_volume_exact != NULL)
+	delete this->m_volume_exact;
+      this->m_volume_exact = 
+	new typename VorlumeTraits::Union_of_balls_volume_3_SK_exact(*this->m_alpha_complex);
 
-  if(this->m_is_interval)
-    this->print_volumes_statistics_interval();
+      if(this->m_is_interval)
+	this->print_volumes_statistics_interval(*this->m_volume_exact);
+      else
+	this->print_volumes_statistics_double(*this->m_volume_exact);
+    }
   else
-    this->print_volumes_statistics_double();
+    {
+      if(this->m_volume_inexact != NULL)
+	delete this->m_volume_inexact;
+      this->m_volume_inexact = 
+	new typename VorlumeTraits::Union_of_balls_volume_3_SK_inexact(*this->m_alpha_complex);
+
+      if(this->m_is_interval)
+	this->print_volumes_statistics_interval(*this->m_volume_inexact);
+      else
+	this->print_volumes_statistics_double(*this->m_volume_inexact);
+    }
+
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -299,7 +333,8 @@ void T_Vorlume_manager<VorlumeTraits>::print_particles_statistics(void)
 }
 
 template <class VorlumeTraits>
-void T_Vorlume_manager<VorlumeTraits>::print_geometric_model_statistics(void)
+void T_Vorlume_manager<VorlumeTraits>::
+print_geometric_model_statistics(void)
 {
   this->m_dapp.log() << "Computing statistics on the alpha-complex..."<< std::endl;
   std::vector<typename VorlumeTraits::Alpha_complex::Vertex_handle> vertices;
@@ -338,55 +373,60 @@ void T_Vorlume_manager<VorlumeTraits>::print_geometric_model_statistics(void)
 }
 
 template <class VorlumeTraits>
-void T_Vorlume_manager<VorlumeTraits>::print_volumes_statistics_interval(void)
+template <class GetVolume>
+void T_Vorlume_manager<VorlumeTraits>::
+print_volumes_statistics_interval(GetVolume& volume)
 {
   this->m_dapp.log() << std::setprecision(this->m_digits) << "Computing statistics on the volumes..." << std::endl;
   
   unsigned n = 0;
-  for(unsigned i = 0; i < this->m_volume->get_number_of_finite_vertices(); i++)
-    if(this->m_volume->is_buried(i))
+  for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
+    if(volume.is_buried(i))
       n++;
   this->m_dapp.log() << "Number of represented particles (total / buried / exposed): "
-		     << this->m_volume->get_number_of_finite_vertices() << " " 
+		     << volume.get_number_of_finite_vertices() << " " 
 		     << n << " " 
-		     << (this->m_volume->get_number_of_finite_vertices() - n) << std::endl;
+		     << (volume.get_number_of_finite_vertices() - n) << std::endl;
 
-  this->m_dapp.log() << "Total volume: " << this->m_volume->volume() << std::endl;
-  this->m_dapp.log() << "Total surface area: " << this->m_volume->area() << std::endl;
+  this->m_dapp.log() << "Total volume: " << volume.volume() << std::endl;
+  this->m_dapp.log() << "Total surface area: " << volume.area() << std::endl;
 
-  typename VorlumeTraits::Union_of_balls_volume_3::FT_output area = 0;
-  for(unsigned i = 0; i < this->m_volume->get_number_of_cavities(); i++)
-    area += this->m_volume->get_area_of_cavity(i);
+  typename GetVolume::FT_output area = 0;
+  for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
+    area += volume.get_area_of_cavity(i);
   this->m_dapp.log() << "Total cavity surface area: " << area << std::endl;
 }
 
 template <class VorlumeTraits>
-void T_Vorlume_manager<VorlumeTraits>::print_volumes_statistics_double(void)
+template <class GetVolume>
+void T_Vorlume_manager<VorlumeTraits>::
+print_volumes_statistics_double(GetVolume& volume)
 {
   this->m_dapp.log() << std::setprecision(this->m_digits) << "Computing statistics on the volumes..."<< std::endl;
 
   unsigned n = 0;
-  for(unsigned i = 0; i < this->m_volume->get_number_of_finite_vertices(); i++)
-    if(this->m_volume->is_buried(i))
+  for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
+    if(volume.is_buried(i))
       n++;
   this->m_dapp.log() << "Number of represented particles (total / buried / exposed): "
-		     << this->m_volume->get_number_of_finite_vertices() << " " 
+		     << volume.get_number_of_finite_vertices() << " " 
 		     << n << " " 
-		     << (this->m_volume->get_number_of_finite_vertices() - n) << std::endl;
+		     << (volume.get_number_of_finite_vertices() - n) << std::endl;
   
-  this->m_dapp.log() << "Total volume: " << CGAL::to_double(this->m_volume->volume()) << std::endl;
-  this->m_dapp.log() << "Total surface area: " << CGAL::to_double(this->m_volume->area()) << std::endl;
+  this->m_dapp.log() << "Total volume: " << CGAL::to_double(volume.volume()) << std::endl;
+  this->m_dapp.log() << "Total surface area: " << CGAL::to_double(volume.area()) << std::endl;
 
-  typename VorlumeTraits::Union_of_balls_volume_3::FT_output area = 0;
-  for(unsigned i = 0; i < this->m_volume->get_number_of_cavities(); i++)
-    area += this->m_volume->get_area_of_cavity(i);
+  typename GetVolume::FT_output area = 0;
+  for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
+    area += volume.get_area_of_cavity(i);
   this->m_dapp.log() << "Total cavity surface area: " << CGAL::to_double(area) << std::endl;
 
 }
 
 template <class VorlumeTraits>
+template <class GetVolume, class RestrictionOutput, class CavityOutput>
 void T_Vorlume_manager<VorlumeTraits>::
-write_xml_file(void)const
+write_xml_file(GetVolume& volume)const
 {
   std::string f_name = this->m_dapp.get_output_prefix() + "_volumes.xml";
   std::ofstream xml_out(f_name.c_str());
@@ -394,8 +434,8 @@ write_xml_file(void)const
 
   unsigned nb = 0;
   unsigned ne = 0;
-  for(unsigned i = 0; i < this->m_volume->get_number_of_finite_vertices(); i++)
-    if(this->m_volume->is_buried(i))
+  for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
+    if(volume.is_buried(i))
       nb++;
     else
       ne++;
@@ -406,37 +446,37 @@ write_xml_file(void)const
   
   if(this->m_is_interval)
     {
-      double inf = this->m_volume->volume().inf();
-      double sup = this->m_volume->volume().sup();
+      double inf = volume.volume().inf();
+      double sup = volume.volume().sup();
       *xml <<  boost::serialization::make_nvp("total_volume_inf", inf);
       *xml <<  boost::serialization::make_nvp("total_volume_sup", sup);
-      inf = this->m_volume->area().inf();
-      sup = this->m_volume->area().sup();
+      inf = volume.area().inf();
+      sup = volume.area().sup();
       *xml <<  boost::serialization::make_nvp("total_area_inf", inf);
       *xml <<  boost::serialization::make_nvp("total_area_sup", sup);
     }
   else
     {
-      double d = CGAL::to_double(this->m_volume->volume());
+      double d = CGAL::to_double(volume.volume());
       *xml <<  boost::serialization::make_nvp("total_volume", d);
-      d = CGAL::to_double(this->m_volume->area());
+      d = CGAL::to_double(volume.area());
       *xml <<  boost::serialization::make_nvp("total_area", d);
     }
 
-  std::list<Restriction_output> restrictions;
+  std::list<RestrictionOutput> restrictions;
   for(typename VorlumeTraits::Alpha_complex::Finite_vertices_iterator 
-	it = this->m_volume->get_alpha_complex().finite_vertices_begin(); 
-      it != this->m_volume->get_alpha_complex().finite_vertices_end(); it++)
-    restrictions.push_back(Restriction_output(this->m_volume, it, this->m_is_interval, this->m_digits));
+	it = volume.get_alpha_complex().finite_vertices_begin(); 
+      it != volume.get_alpha_complex().finite_vertices_end(); it++)
+    restrictions.push_back(RestrictionOutput(&volume, it, this->m_is_interval, this->m_digits));
 
   *xml << boost::serialization::make_nvp("restrictions", restrictions);
 
-  std::list<Cavity_output> cavities;
-   typename VorlumeTraits::Union_of_balls_volume_3::FT_output area = 0;
-  for(unsigned i = 0; i < this->m_volume->get_number_of_cavities(); i++)
+  std::list<CavityOutput> cavities;
+   typename GetVolume::FT_output area = 0;
+  for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
     {
-      cavities.push_back(Cavity_output(this->m_volume, i, this->m_is_interval, this->m_digits));
-      area += this->m_volume->get_area_of_cavity(i);
+      cavities.push_back(CavityOutput(&volume, i, this->m_is_interval, this->m_digits));
+      area += volume.get_area_of_cavity(i);
     }
   if(this->m_is_interval)
     {
@@ -469,7 +509,12 @@ void T_Vorlume_manager<VorlumeTraits>::run_application(void)
 
   this->construct_volumes();
 
-  this->write_xml_file();
+  if(this->m_is_exact_mode)
+    this->template write_xml_file<typename VorlumeTraits::Union_of_balls_volume_3_SK_exact,
+				  Restriction_output_exact, Cavity_output_exact>(*this->m_volume_exact);
+  else
+    this->template write_xml_file<typename VorlumeTraits::Union_of_balls_volume_3_SK_inexact,
+				  Restriction_output_inexact, Cavity_output_inexact>(*this->m_volume_inexact);
 
   this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
   this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;

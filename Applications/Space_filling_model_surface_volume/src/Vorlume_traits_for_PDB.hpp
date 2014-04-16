@@ -25,6 +25,11 @@
 
 //Volume computation
 
+#ifndef _CGAL_SIMPLE_CARTESIAN_H_
+#define _CGAL_SIMPLE_CARTESIAN_H_
+#include <CGAL/Simple_cartesian.h>
+#endif
+
 #ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
 #include <SBL/GT/Union_of_balls_volume_3.hpp>
 #endif
@@ -33,6 +38,18 @@
 
 #ifndef _SBL_GT_BETTI_NUMBERS_3_HPP_
 #include <SBL/GT/Betti_numbers_3.hpp>
+#endif
+
+//Output
+
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
@@ -50,24 +67,12 @@
 #include <boost/serialization/list.hpp>
 #endif
 
-//Output
-
-#ifndef _STL_IOSTREAM_
-#define _STL_IOSTREAM_
-#include <iostream>
-#endif
-
-#ifndef _STL_FSTREAM_
-#define _STL_FSTREAM_
-#include <fstream>
-#endif
-
 #ifndef _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
 #include <SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp>
 #endif
 
 //List of classes
-template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
+template <class ParticleTraits, class ESBTLParticlesBuilder>
 struct T_Vorlume_traits_for_PDB;
 
 /**
@@ -77,7 +82,7 @@ struct T_Vorlume_traits_for_PDB;
 
    Traits class defining the types used in the package for PDB files,
 
-   \tparam ParticleTraitsBase Traits class defining base
+   \tparam ParticleTraits Traits class defining base
    representation of a particle (see \refPackage{ParticleTraits}).
 
    \tparam ESBTLParticlesBuilder Builder of particles. When a PDB file
@@ -115,7 +120,7 @@ public:
 
   //! 3D alpha-complex of the molecular model (see \refPackage{Alpha_complex_of_molecular_model}).
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model
-  <Particle_traits>                                                 Alpha_complex;
+  <ParticleTraits>                                                  Alpha_complex;
 
   //! 3D triangulation underlaying the alpha-complex (see \refPackage{Alpha_complex_of_molecular_model}).
   typedef typename Alpha_complex::Triangulation_of_molecular_model  Triangulation;
@@ -133,7 +138,7 @@ public:
 
   //! Precise computation of the surface and volume of a collection of balls.
   typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, 
-					     Exact_spherical_kernel>           Union_of_balls_volume_3_SK_exact;
+					     Exact_spherical_kernel_3>         Union_of_balls_volume_3_SK_exact;
 
   //! 3D geometric kernel dealing with interval arithmetic.
   typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> >                    Interval_kernel;
@@ -146,7 +151,7 @@ public:
 
   //! Approximated computation of the surface and volume of a collection of balls.
   typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, 
-					     Interval_spherical_kernel>        Union_of_balls_volume_3_SK_inexat;
+					     Interval_spherical_kernel>        Union_of_balls_volume_3_SK_inexact;
     
   //! @}
   //! \name Statistics
@@ -179,8 +184,8 @@ public:
 //Implementation
 
 //! \brief Construct the triangulation associated to an input molecular model.
-template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
-struct T_Vorlume_traits_for_PDB<ParticleTraitsBase, ESBTLParticleBuilder>::
+template <class ParticleTraits, class ESBTLParticlesBuilder>
+struct T_Vorlume_traits_for_PDB<ParticleTraits, ESBTLParticlesBuilder>::
   Construct_triangulation
 {
 
@@ -188,7 +193,7 @@ struct T_Vorlume_traits_for_PDB<ParticleTraitsBase, ESBTLParticleBuilder>::
   void operator()(File_loader& file_loader, Triangulation& T)const
   { 
     ESBTLParticlesBuilder particles_builder;
-    std::vector<typename Particle_traits::Atom> particles_ESBTL;
+    std::vector<typename ParticleTraits::Atom> particles_ESBTL;
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       particles_builder(file_loader.get_data()[i].
 			get_or_create_model(file_loader.get_model_number()),
@@ -197,6 +202,7 @@ struct T_Vorlume_traits_for_PDB<ParticleTraitsBase, ESBTLParticleBuilder>::
       T.insert(particles_ESBTL[i], file_loader.get_radius_of_water_probe());
   }
 
-};//end struct COnstruct_triangulation
+};//end struct Construct_triangulation
+
 
 #endif

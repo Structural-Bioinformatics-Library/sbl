@@ -7,12 +7,8 @@
 
 typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder ESBTL_particles_builder;
 
-typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> >  K;
-typedef CGAL::Algebraic_kernel_for_spheres_2_3<K::FT>      AK;
-typedef CGAL::Spherical_kernel_3<K, AK>                    SK;
-
 typedef T_Vorlume_traits_for_PDB<SBL::Models::Default_atom_with_epick_traits, 
-				 ESBTL_particles_builder, SK>      Vorlume_traits;
+				 ESBTL_particles_builder>  Vorlume_traits;
 typedef T_Vorlume_manager<Vorlume_traits>                  Vorlume_manager;
 
 int main(int argc, char *argv[])
