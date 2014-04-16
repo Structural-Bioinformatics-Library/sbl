@@ -4,7 +4,9 @@
 /**
 \file Vorlume_traits_for_weighted_points.hpp
 
-\brief Instantiations of the types in Core with types in Models for Vorlume.
+   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_surface_volume with txt files.
+
+   \author Tom Dreyfus
 
  */
 
@@ -85,54 +87,65 @@
 #endif
 
 //List of classes
-template <class InputKernel,
-	  class SphericalKernel>          struct T_Vorlume_traits_for_weighted_points;
+template <class InputKernel> struct T_Vorlume_traits_for_weighted_points;
 
 /**
-\struct T_Vorlume_traits
+   \addPackageComponent{Space_filling_model_surface_volume, T_Vorlume_traits_for_weighted_points,
 
-\brief Instantiations of the types in Core with types in Models for Vorlume.
+   Vorlume_traits_for_weighted_points.hpp,
 
+   Traits class defining the types used in the package for txt files containing weighted points,
+
+   \tparam InputKernel 3D Geometric Kernel used for representing the input weighted points.  
+ }
 */
-template <class InputKernel, class SphericalKernel>
+template <class InputKernel>
 struct T_Vorlume_traits_for_weighted_points
 {
 
-public:
-
-  typedef T_Vorlume_traits_for_weighted_points<InputKernel, 
-					       SphericalKernel>      Self;
-
+  //Types
 
 public:
 
-  typedef InputKernel                                                Input_kernel;
+  typedef T_Vorlume_traits_for_weighted_points<InputKernel>         Self;
 
-  typedef SphericalKernel                                            Spherical_kernel;
+  //! \name Loading the txt File
+  //! @{
 
 public:
 
-  typedef CGAL::Weighted_point<typename Input_kernel::Point_3,
-			       typename Input_kernel::FT>            Weighted_point;
+
+  //! Representation of a 3D sphere as a 3D weighted point.
+  typedef CGAL::Weighted_point<typename InputKernel::Point_3,
+			       typename InputKernel::FT>            Weighted_point;
 
 
+  //! Loader of 3D spheres represented by weighted pointse (see \refPackage{FileLoader}).
   typedef SBL::Models::T_Spheres_3_file_loader<Weighted_point, 
 					       typename Input_kernel::Point_3>    File_loader;
-
-  //Alpha complex definition
+    
+  //! @}
+  //! \name Alpha Complex
+  //! @{
 
 public:
 
+  //! Traits class defining predicates and construction for the 3D alpha-complex.
   typedef CGAL::Regular_triangulation_euclidean_traits_3<InputKernel>Traits;
 
+  //! Base representation of a vertex in the 3D alpha-complex.
   typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>              Vb;
 
+  //! Base representation of a cell in the 3D alpha-complex.
   typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>                Cb;
 
+  //! Base data structure of the 3D triangulation underlaying the alpha-complex.
   typedef CGAL::Triangulation_data_structure_3<Vb, Cb>               Tds;
 
+  //! Triangulation for the 3D spheres (represented as weighted points).
   typedef CGAL::Regular_triangulation_3<Traits, Tds>                 Rt;
 
+  //! 3D alpha-complex with a fixed alpha value.
   typedef CGAL::Fixed_alpha_shape_3<Rt>                              Alpha_complex;
 
   typedef Rt                                                         Triangulation;
