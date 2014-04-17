@@ -2,7 +2,7 @@
 #define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_COMPARISON_MANAGER_HPP_
 
 /**
-   \file Space_filling_model_shelling_diagram_commparison.hpp
+   \file Space_filling_model_shelling_diagram_comparison_manager.hpp
 
    \brief Generic manager for reading arguments of the program and running the calculations.
 
@@ -332,8 +332,8 @@ void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModel
   ofed(this->m_atom_shelling_A.get_graph(), this->m_atom_shelling_B.get_graph(), 
        std::back_inserter(path), 
        typename SpaceFillingModelShellingDiagramComparisonTraits::Get_cost(), 
-       typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&this->m_atom_shelling_A), 
-       typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&this->m_atom_shelling_B));
+       typename SpaceFillingModelShellingDiagramComparisonTraits::Is_less_shell(&this->m_atom_shelling_A), 
+       typename SpaceFillingModelShellingDiagramComparisonTraits::Is_less_shell(&this->m_atom_shelling_B));
 
   this->print_forest_edit_script(path.begin(), path.end());
   this->print_forest_edit_matching(path.begin(), path.end());
@@ -396,12 +396,12 @@ void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModel
   typename SpaceFillingModelShellingDiagramComparisonTraits::Atom_shelling_forest empty_forest;
   typename SpaceFillingModelShellingDiagramComparisonTraits::FT cost_A = ofed(this->m_atom_shelling_A.get_graph(), empty_forest.get_graph(), 
 					    typename SpaceFillingModelShellingDiagramComparisonTraits::Get_cost(), 
-					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&this->m_atom_shelling_A), 
-					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&empty_forest));
+					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_less_shell(&this->m_atom_shelling_A), 
+					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_less_shell(&empty_forest));
   typename SpaceFillingModelShellingDiagramComparisonTraits::FT cost_B = ofed(this->m_atom_shelling_B.get_graph(), empty_forest.get_graph(), 
 					    typename SpaceFillingModelShellingDiagramComparisonTraits::Get_cost(), 
-					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&this->m_atom_shelling_B), 
-					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_lower_shell(&empty_forest));
+					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_less_shell(&this->m_atom_shelling_B), 
+					    typename SpaceFillingModelShellingDiagramComparisonTraits::Is_less_shell(&empty_forest));
 
   if(this->m_dapp.verbose())
     {
