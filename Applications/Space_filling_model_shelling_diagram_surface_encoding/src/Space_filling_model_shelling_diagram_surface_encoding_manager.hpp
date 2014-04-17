@@ -576,7 +576,8 @@ template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
 loading_particles_from_PDB_file(void)
 {
-  this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the PDB file..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the PDB file..."<< std::endl;
   this->m_dapp.start_timer();
 
   bool ok = this->m_file_loader.build(this->m_partners.begin(), 
@@ -587,8 +588,11 @@ loading_particles_from_PDB_file(void)
       exit (EXIT_FAILURE);
     }
 
-  this->m_file_loader.statistics(this->m_dapp.log(), this->m_dapp.verbose());
-  this->m_dapp.log() << std::endl;  
+  if(this->m_dapp.verbose())
+    {
+      this->m_file_loader.statistics(this->m_dapp.log());
+      this->m_dapp.log() << std::endl;  
+    }
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -636,7 +640,8 @@ identify_interface_atoms(void)
   if(this->m_file_loader.get_data().empty())
     this->loading_particles_from_PDB_file();
 
-  this->m_dapp.log() << std::endl << "Step 2: Identify binding patch atoms..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 2: Identify binding patch atoms..."<< std::endl;
   this->m_dapp.start_timer();
 
   std::vector<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Atom> particles_ESBTL;
@@ -736,7 +741,8 @@ compute_ccbs_of_patches(void)
   if(this->m_boundary_A.size_of_vertices() == 0)
     this->identify_interface_atoms();
 
-  this->m_dapp.log() << std::endl << "Step 3: Computing the CCBS of patches"<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 3: Computing the CCBS of patches"<< std::endl;
   this->m_dapp.start_timer();
 
   this->compute_ccbs_of_patches(this->m_boundary_A, this->m_uf_halfedges_A);
@@ -770,7 +776,8 @@ compute_ccs_of_patches(void)
   if(this->m_uf_halfedges_A.get_number_of_vertices() == 0)
     this->compute_ccbs_of_patches();
 
-  this->m_dapp.log() << std::endl << "Step 4: Computing the CCS of patches"<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 4: Computing the CCS of patches"<< std::endl;
   this->m_dapp.start_timer();
     
   this->compute_ccs_of_patches(this->m_boundary_A, this->m_uf_faces_A);
@@ -836,7 +843,8 @@ mark_largest_ccbs_per_connected_component(void)
   if(this->m_uf_faces_A.get_number_of_vertices() == 0)
     this->compute_ccbs_of_patches();
 
-  this->m_dapp.log() << std::endl << "Step 5: Marking largest ccbs per connected component"<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 5: Marking largest ccbs per connected component"<< std::endl;
   this->m_dapp.start_timer();
   
   this->mark_largest_ccbs_per_connected_component(this->m_uf_halfedges_A, this->m_uf_faces_A);
@@ -857,13 +865,15 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillin
   if(!this->m_uf_halfedges_A[0]->face()->is_at_patch_boundary())
     this->mark_largest_ccbs_per_connected_component();
 
-  this->m_dapp.log() << std::endl << "Step 6: Building shelling order forests"<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 6: Building shelling order forests"<< std::endl;
   this->m_dapp.start_timer();
     
   this->m_face_shelling_A.template build<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Face_complex_traits>(this->m_boundary_A, this->m_no_boundary_shell);
   this->print_shelling_forest_statistics(this->m_face_shelling_A); 
 
   this->m_face_shelling_B.template build<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Face_complex_traits>(this->m_boundary_B, this->m_no_boundary_shell);
+  this->print_shelling_forest_statistics(this->m_face_shelling_B);
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -1051,7 +1061,8 @@ build_atom_shelling_trees(void)
   if(this->m_face_shelling_A.get_maximal_shelling_order() == 0)
     this->build_face_shelling_forests();
 
-  this->m_dapp.log() << std::endl << "Step 7: Building the atom shelling tree"<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 7: Building the atom shelling tree"<< std::endl;
   this->m_dapp.start_timer();
 
   std::string f_name_vmd = this->m_dapp.get_output_prefix() + "_atom_shells.vmd";
@@ -1067,7 +1078,10 @@ build_atom_shelling_trees(void)
   this->build_atom_shelling_tree(this->m_face_shelling_A, this->m_atom_shelling_A); 
   std::string f_name_dot_A = this->m_dapp.get_output_prefix() + "_atom_shelling_forest_A.dot";
   std::ofstream out_dot_A(f_name_dot_A.c_str());
-  this->print_shelling_forest_statistics(this->m_atom_shelling_A); 
+  if(this->m_dapp.verbose())
+    this->print_shelling_forest_statistics(this->m_atom_shelling_A); 
+  else
+    this->m_dapp.log() << "Maximal SO for first partner: " << this->m_atom_shelling_A.get_maximal_shelling_order() << std::endl;
   this->m_atom_shelling_A.print(out_dot_A);
   out_dot_A.close();
     
@@ -1093,7 +1107,10 @@ build_atom_shelling_trees(void)
   this->build_atom_shelling_tree(this->m_face_shelling_B, this->m_atom_shelling_B);
   std::string f_name_dot_B = this->m_dapp.get_output_prefix() + "_atom_shelling_forest_B.dot";
   std::ofstream out_dot_B(f_name_dot_B.c_str());
-  this->print_shelling_forest_statistics(this->m_atom_shelling_B); 
+  if(this->m_dapp.verbose())
+    this->print_shelling_forest_statistics(this->m_atom_shelling_B); 
+  else
+    this->m_dapp.log() << "Maximal SO for second partner: " << this->m_atom_shelling_B.get_maximal_shelling_order() << std::endl;
   this->m_atom_shelling_B.print(out_dot_B);
   out_dot_B.close();
     
@@ -1149,9 +1166,9 @@ template <class ShellingForest>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
 print_shelling_forest_statistics(const ShellingForest& shelling)
 {
-  this->m_dapp.log() << "-- maximal shelling order: " << shelling.get_maximal_shelling_order() << std::endl;
   if(this->m_dapp.verbose())
     {
+      this->m_dapp.log() << "-- maximal shelling order: " << shelling.get_maximal_shelling_order() << std::endl;
       this->m_dapp.log() << "-- number of connected components per shelling order: " << std::endl;
       this->m_dapp.log() << "-- --";
       for(unsigned i = 1; i <= shelling.get_maximal_shelling_order(); i++)

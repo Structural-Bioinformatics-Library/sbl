@@ -298,7 +298,8 @@ parse_command_line(int argc, char *argv[])
 template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::load_data_from_file(void)
 {
-  this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the input file..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the input file..."<< std::endl;
   this->m_dapp.start_timer();
 
   bool ok = this->m_file_loader.build();
@@ -308,8 +309,11 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
       exit (EXIT_FAILURE);
     }
 
-  this->m_file_loader.statistics(this->m_dapp.log(), this->m_dapp.verbose());
-  this->m_dapp.log() << std::endl;  
+  if(this->m_dapp.verbose())
+    {
+      this->m_file_loader.statistics(this->m_dapp.log(), this->m_dapp.verbose());
+      this->m_dapp.log() << std::endl;  
+    }
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -318,7 +322,8 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
 template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::construct_geometric_model(void)
 {
-  this->m_dapp.log() << std::endl << "Step 2: Constructing the geometric model of molecular structures..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 2: Constructing the geometric model of molecular structures..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -341,7 +346,8 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
 template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::construct_volumes(void)
 {
-  this->m_dapp.log() << std::endl << "Step 3: Construct the volumes of restrictions..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 3: Construct the volumes of restrictions..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -382,9 +388,9 @@ template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
 print_geometric_model_statistics(void)
 { 
-  this->m_dapp.log() << "Computing statistics on the alpha-complex..."<< std::endl;
   if(this->m_dapp.verbose())
     {
+      this->m_dapp.log() << "Computing statistics on the alpha-complex..."<< std::endl;
       std::vector<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Vertex_handle> vertices;
       this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::SINGULAR);
       this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::REGULAR);
@@ -410,16 +416,15 @@ print_geometric_model_statistics(void)
 			 << edges.size() << " "
 			 << facets.size() << " "
 			 << cells.size() << std::endl;
-    }
 
-  boost::tuple<unsigned, unsigned, unsigned> 
-    Betti = typename SpaceFillingModelSurfaceVolumeTraits::Get_Betti_numbers()(*this->m_alpha_complex);
-  this->m_dapp.log() << "-- Betti numbers (0, 1, 2): "
-		    << Betti.get<0>() << " "
-		    << Betti.get<1>() << " "
-		    << Betti.get<2>() << std::endl;
-  if(this->m_dapp.verbose())
-    this->m_dapp.log() << "-- Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
+      boost::tuple<unsigned, unsigned, unsigned> 
+	Betti = typename SpaceFillingModelSurfaceVolumeTraits::Get_Betti_numbers()(*this->m_alpha_complex);
+      this->m_dapp.log() << "-- Betti numbers (0, 1, 2): "
+			 << Betti.get<0>() << " "
+			 << Betti.get<1>() << " "
+			 << Betti.get<2>() << std::endl;
+      this->m_dapp.log() << "-- Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
+    }
 
 }
 
@@ -428,24 +433,33 @@ template <class GetVolume>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
 print_volumes_statistics_interval(GetVolume& volume)
 {
-  this->m_dapp.log() << std::setprecision(this->m_digits) << "Computing statistics on the volumes..." << std::endl;
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << std::setprecision(this->m_digits) << "Computing statistics on the volumes..." << std::endl;
   
-  unsigned n = 0;
-  for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
-    if(volume.is_buried(i))
-      n++;
-  this->m_dapp.log() << "Number of represented particles (total / buried / exposed): "
-		     << volume.get_number_of_finite_vertices() << " " 
-		     << n << " " 
-		     << (volume.get_number_of_finite_vertices() - n) << std::endl;
+      unsigned n = 0;
+      for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
+	if(volume.is_buried(i))
+	  n++;
+      this->m_dapp.log() << "Number of represented particles (total / buried / exposed): "
+			 << volume.get_number_of_finite_vertices() << " " 
+			 << n << " " 
+			 << (volume.get_number_of_finite_vertices() - n) << std::endl;
 
-  this->m_dapp.log() << "Total volume: " << volume.volume() << std::endl;
-  this->m_dapp.log() << "Total surface area: " << volume.area() << std::endl;
+      this->m_dapp.log() << "Total volume: " << volume.volume() << std::endl;
+      this->m_dapp.log() << "Total surface area: " << volume.area() << std::endl;
 
-  typename GetVolume::FT_output area = 0;
-  for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
-    area += volume.get_area_of_cavity(i);
-  this->m_dapp.log() << "Total cavity surface area: " << area << std::endl;
+      typename GetVolume::FT_output area = 0;
+      for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
+	area += volume.get_area_of_cavity(i);
+      this->m_dapp.log() << "Total cavity surface area: " << area << std::endl;
+    }
+  else
+    {
+      this->m_dapp.log() << "Volume: " << volume.volume() << std::endl;
+      this->m_dapp.log() << "Surface Area: " << volume.area() << std::endl;
+    }
+    
 }
 
 template <class SpaceFillingModelSurfaceVolumeTraits>
@@ -453,24 +467,32 @@ template <class GetVolume>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
 print_volumes_statistics_double(GetVolume& volume)
 {
-  this->m_dapp.log() << std::setprecision(this->m_digits) << "Computing statistics on the volumes..."<< std::endl;
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << std::setprecision(this->m_digits) << "Computing statistics on the volumes..."<< std::endl;
 
-  unsigned n = 0;
-  for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
-    if(volume.is_buried(i))
-      n++;
-  this->m_dapp.log() << "Number of represented particles (total / buried / exposed): "
-		     << volume.get_number_of_finite_vertices() << " " 
-		     << n << " " 
-		     << (volume.get_number_of_finite_vertices() - n) << std::endl;
+      unsigned n = 0;
+      for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
+	if(volume.is_buried(i))
+	  n++;
+      this->m_dapp.log() << "Number of represented particles (total / buried / exposed): "
+			 << volume.get_number_of_finite_vertices() << " " 
+			 << n << " " 
+			 << (volume.get_number_of_finite_vertices() - n) << std::endl;
   
-  this->m_dapp.log() << "Total volume: " << CGAL::to_double(volume.volume()) << std::endl;
-  this->m_dapp.log() << "Total surface area: " << CGAL::to_double(volume.area()) << std::endl;
+      this->m_dapp.log() << "Total volume: " << CGAL::to_double(volume.volume()) << std::endl;
+      this->m_dapp.log() << "Total surface area: " << CGAL::to_double(volume.area()) << std::endl;
 
-  typename GetVolume::FT_output area = 0;
-  for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
-    area += volume.get_area_of_cavity(i);
-  this->m_dapp.log() << "Total cavity surface area: " << CGAL::to_double(area) << std::endl;
+      typename GetVolume::FT_output area = 0;
+      for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
+	area += volume.get_area_of_cavity(i);
+      this->m_dapp.log() << "Total cavity surface area: " << CGAL::to_double(area) << std::endl;
+    }
+  else
+    {
+      this->m_dapp.log() << "Volume: " << CGAL::to_double(volume.volume()) << std::endl;
+      this->m_dapp.log() << "Surface Area: " << CGAL::to_double(volume.area()) << std::endl;
+    }
 
 }
 
