@@ -519,15 +519,6 @@ void T_Intervor_manager<IntervorTraits>::write_xml_file
 
   // *xml << boost::serialization::make_nvp("Geometric_model", A);
 
-  if(!bi.is_empty() || !mi.is_empty())
-    if(this->m_is_bsa)
-      {
-	double d = CGAL::to_double((*this->m_bsa)(bi.get_first_partner()));
-	*xml << boost::serialization::make_nvp("buried_surface_area_first_partner", d);
-	d = CGAL::to_double((*this->m_bsa)(bi.get_second_partner()));
-	*xml << boost::serialization::make_nvp("buried_surface_area_second_partner", d);
-      }
-
   if(!bi.is_empty())
     this->write_xml_file(A, bi, xml);
   if(!mi.is_empty())
@@ -1116,10 +1107,19 @@ void T_Intervor_manager<IntervorTraits>::access_interfaces_and_statistics(void)
 	  std::ofstream xml_out(f_name_xml.c_str());
 	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(xml_out);
 	  for(unsigned i = 0; i < mediated_interfaces.size(); i++)
-	    if(bi.is_empty())
-	      this->write_xml_file(*this->m_alpha_complex, mediated_interfaces[i], xml);
-	    else
-	      this->write_xml_file(*this->m_alpha_complex, bi, mediated_interfaces[i], tricolor_interfaces[i], xml);
+	    {
+	      if(this->m_is_bsa)
+		{
+		  double d = CGAL::to_double((*this->m_bsa)(bi.get_first_partner()));
+		  *xml << boost::serialization::make_nvp("buried_surface_area_first_partner", d);
+		  d = CGAL::to_double((*this->m_bsa)(bi.get_second_partner()));
+		  *xml << boost::serialization::make_nvp("buried_surface_area_second_partner", d);
+		}
+	      if(bi.is_empty())
+		this->write_xml_file(*this->m_alpha_complex, mediated_interfaces[i], xml);
+	      else
+		this->write_xml_file(*this->m_alpha_complex, bi, mediated_interfaces[i], tricolor_interfaces[i], xml);
+	    }
 	  delete xml;
 	  xml_out.close();
 
