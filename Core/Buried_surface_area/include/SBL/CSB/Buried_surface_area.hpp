@@ -98,7 +98,7 @@ namespace SBL
 
       typedef GT::T_Union_of_balls_volume_3<Alpha_complex, SphericalKernel3>    Union_of_balls_volume_3;
 
-      struct Is_lower_particle
+      struct Is_less_particle
       {
 	inline bool operator()(Particle_handle p, Particle_handle q)const
 	{
@@ -108,7 +108,7 @@ namespace SBL
 
       typedef std::map<Partner_label, FT>                                       Partner_surfaces_map;
 
-      typedef std::map<Particle_handle, Particle_handle, Is_lower_particle>     Particles_map;
+      typedef std::map<Particle_handle, Particle_handle, Is_less_particle>     Particles_map;
 
     private:
 
@@ -182,7 +182,7 @@ namespace SBL
 
       typedef GT::T_Union_of_balls_volume_3<Alpha_complex, SphericalKernel3>    Union_of_balls_volume_3;
 
-      struct Is_lower_particle
+      struct Is_less_particle
       {
 	inline bool operator()(Particle_handle p, Particle_handle q)const
 	{
@@ -190,7 +190,7 @@ namespace SBL
 	}
       };
 
-      typedef std::map<Particle_handle, Particle_handle, Is_lower_particle>     Particles_map;
+      typedef std::map<Particle_handle, Particle_handle, Is_less_particle>     Particles_map;
 
     private:
       
@@ -308,7 +308,9 @@ namespace SBL
 	    area += volume_partner.area(v) - this->m_volume->area(v_all);
 	  }
     
-      assert(area >= 0);
+      CGAL::Uncertain<bool> b(area >= 0);
+      if(!b.is_certain() || !b)
+	area = 0;
       return area;
     }
   
@@ -338,11 +340,11 @@ namespace SBL
 	    this->m_alpha_complex->incident_edges(u, std::back_inserter(edges));
 	    bool is_adjacent_partner = false;
 	    bool is_adjacent_other_partner = false;
-	    for(unsigned i = 0; i < edges.size(); i++)
+	    for(unsigned i = 0; i < edges.size() && (!is_adjacent_partner || !is_adjacent_other_partner); i++)
 	      if(this->m_alpha_complex->classify(edges[i]) != Alpha_complex::EXTERIOR)
 		{
 		  Particle_handle v = edges[i].first->vertex(edges[i].second);
-		  if(v == u)
+		  if(*v == *u)
 		    v = edges[i].first->vertex(edges[i].third);
 		
 		  if(v->is_partner() && (v->get_partner_label() == partner ||
@@ -352,7 +354,7 @@ namespace SBL
 					 !this->m_partner_forest.is_ancestor(partner, v->get_partner_label())))
 		    is_adjacent_other_partner = true;
 		}
-	    if(is_adjacent_partner && !is_adjacent_other_partner)
+	    if(!is_adjacent_partner || !is_adjacent_other_partner)
 	      T_partner.insert(*it, this->m_added_weight);
 	  }
       //case of extra particle: we add these particles to the partner
@@ -467,7 +469,9 @@ namespace SBL
 	  area += volume_partner.area(v) - this->m_volume->area(v_all);
 	}
     
-      assert(area >= 0);
+      CGAL::Uncertain<bool> b(area >= 0);
+      if(!b.is_certain() || !b)
+	area = 0;
       return area;
     }
   
