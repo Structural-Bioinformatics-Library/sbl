@@ -30,21 +30,25 @@ unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k){
       bool sequence_ok = true;
       cxtstring c;
       int current = Aa_to_number(cur_seq[i]);
+      // int current = Aa_to_class(cur_seq[i]);
       for(unsigned int j = 0; j < k; j++){
 	int s;
 	int range = i - j;
 
-	if (range <= 0 || range > k)
+	if (range <= 0 || range > k){
 	  s = 0;
-	else
-	  s = Aa_to_number(cur_seq[j]);
+	}
+	else{
+	  s = Aa_to_number(cur_seq[j]);	  
+	  // s = Aa_to_class(cur_seq[j]);
+	}
 
 	if(s < 0){
 	  sequence_ok = false;
 	  break; // leave current position
 	}
 	else
-	  c.set(j,s);
+	  c.set(j, s);
       }
       if (sequence_ok)
 	sts.incr(c, current);

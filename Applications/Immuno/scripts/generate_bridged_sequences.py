@@ -2,33 +2,35 @@
 
 import random
 values = ('A','C','D','E','F','G','H','I','K','L','M','N','P','Q','R','S','T','V','W','Y')
-mask = (0,0,1,0,0,0,1,0,0,1) # l = len(mask)
+masks = [(0,0,0,1,0,1,1,0,0,0)] # l = len(masks[i]) # ms = len(masks)
+abundances = [1] # ab: abundances
 nb_base_seq = 100 #bs: number of starting sequences
 nb_each_seq = 50 #es: number of variations for a starting sequence
-mut_proba_low = 1 #pl: probability to mutate a "1" position
-mut_proba_high = 1 #ph: probability to mutate a "0" position
+mut_proba_low = 0.1 #pl: probability to mutate a "1" position
+mut_proba_high = 0.7 #ph: probability to mutate a "0" position
 shift_proba =  0 #sp: probability to add one random position at the beginning or the end
 
-
-for k in range(nb_base_seq):
-    base_seq = "".join([random.choice(values) for x in range(len(mask))])
-    for i in range(nb_each_seq):
-        res = []
-        while (random.random() < shift_proba): # random positions before
-            res.append(random.choice(values))
-        for j in range(len(mask)):
-            if mask[j] == 0:
-                if random.random() < mut_proba_high:
-                    res.append(random.choice(values))
+for mask in masks:
+    #for k in range(nb_base_seq):
+    for k in range(int(round(nb_base_seq * len(masks) * abundances[masks.index(mask)]))):
+        base_seq = "".join([random.choice(values) for x in range(len(mask))])
+        for i in range(nb_each_seq):
+            res = []
+            while (random.random() < shift_proba): # random positions before
+                res.append(random.choice(values))
+            for j in range(len(mask)):
+                if mask[j] == 0:
+                    if random.random() < mut_proba_high:
+                        res.append(random.choice(values))
+                    else:
+                        res.append(base_seq[j])
                 else:
-                    res.append(base_seq[j])
-            else:
-                if random.random() < mut_proba_low:
+                    if random.random() < mut_proba_low:
+                        res.append(random.choice(values))
+                    else:
+                        res.append(base_seq[j])
+                while (random.random() < shift_proba): # random positions after
                     res.append(random.choice(values))
-                else:
-                    res.append(base_seq[j])
-        while (random.random() < shift_proba): # random positions after
-            res.append(random.choice(values))
 
-        print "> seq_" + str(i)
-        print "".join(res)
+            print "> seq"
+            print "".join(res)

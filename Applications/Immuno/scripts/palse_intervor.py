@@ -166,7 +166,7 @@ def prepare_multiple_barplots(data, sizes, ag_types_set, figure):
 base_file_name = "intervor-IGAgW-fine-grained-atomic__"
 
 name_re = re.compile(base_file_name + "([^-]+)")
-dir_paths = glob.glob("STRIM_results/results_IMGT-1*")
+dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 #dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 
 # data containers
@@ -229,10 +229,13 @@ for result_dir in dir_paths:
     for filepath in filepaths:
         print filepath
         filename = ntpath.basename(filepath) 
-        name = name_re.match(filename).group(1)        
-        ig_side_name = name[2:] # remove "Ag"
-        # if we use water
-        name = "AgW-" + ig_side_name
+        cplx_name = name_re.match(filename).group(1)        
+        ig_side_name = cplx_name[2:] # remove "Ag"
+        # if there is only a mediated interface
+        name_med = "AgW-" + ig_side_name + "W"
+        # if there is a bicolor or a (bicolor + mediated interface = tricolor) interface
+        name_bi_or_tri = cplx_name + "W"
+        name = name_bi_or_tri
 
         intervor_interf_DB = PALSE_xml_DB()
         intervor_interf_DB.load_from_directory(result_dir,filename)
@@ -241,14 +244,19 @@ for result_dir in dir_paths:
 
 
         ### general statistics:
-
-        first_partner = intervor_interf_DB.get_leftmost_data_values_from_database("%sW_interface_output/%sW_interface_statistics/first_partner" % (name, name))[0]
+        # stupid hack
+        try:
+            first_partner = intervor_interf_DB.get_leftmost_data_values_from_database("%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
+        except SystemExit:
+            name = name_med
+            first_partner = intervor_interf_DB.get_leftmost_data_values_from_database("%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
+            
         if first_partner == "Ag":
             total_area_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_float("buried_surface_area_second_partner")
-            nb_particles_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer("%sW_interface_output/%sW_interface_statistics/number_of_particles_of_second_partner" % (name, name))
+            nb_particles_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer("%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))
         else:
             total_area_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_float("buried_surface_area_first_partner")
-            nb_particles_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer("%sW_interface_output/%sW_interface_statistics/number_of_particles_of_first_partner" % (name, name))
+            nb_particles_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer("%s_interface_output/%s_interface_statistics/number_of_particles_of_first_partner" % (name, name))
             
 
         check_values[name] = total_area_w[0]
@@ -258,8 +266,8 @@ for result_dir in dir_paths:
         fill_with_values(part_nb, nb_particles_w[0], name, cur_ag_type)
 
         ### backbone vs sidechain statistics:
-        if (name == "AgIG"):
-            particles = intervor_interf_DB.get_all_elements_from_database("%sW_interface_output/%sW_interface_details/connected_component/particles/particle" % (name, name))
+        if (cplx_name == "AgIG"):
+            particles = intervor_interf_DB.get_all_elements_from_database("%s_interface_output/%s_interface_details/connected_component/particles/particle" % (name, name))
 
             backbone_atom_count = 0
             sidechain_atom_count = 0

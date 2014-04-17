@@ -97,6 +97,7 @@ from scipy import stats
 #Gnuplot
 import Gnuplot
 
+
 ##\addPackageComponent{PALSE, Python_dico_vs_XML_Etree, PALSE.py, A class performing manipulations between python dictionaries and XML Etrees.}
 class Python_dico_vs_XML_Etree:
 
@@ -621,7 +622,7 @@ class PALSE_xml_DB:
 				L.append(sublist)
 			except:
 				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-				exit(1)
+                                exit(1)
 		return(L)
 	
 	def get_all_elements_from_database_as_one_list(self, xpath_query):

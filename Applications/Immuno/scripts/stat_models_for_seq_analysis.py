@@ -182,8 +182,8 @@ for fname in flist:
 
     fh.close()
 
-    #make_and_save_hist(cl_file, "Histogram of code lengths for file %s" % fname, 
-    #                   "Code length", "Number of masks", fname + ".pdf", "pdf")
+    make_and_save_hist(cl_file, "Histogram of code lengths for file %s" % fname, 
+                       "Code length", "Number of masks", fname + ".pdf", "pdf")
     pp_cl(best_kept_file)
 
 print("all")
@@ -261,14 +261,14 @@ best_kept_total = None
 
     
 make_and_save_hist(nei_total[1], "Histogram of gains for all files (neighbours only)", 
-                   "Gain", "Number of masks", "Gain_all_neihbours_only.pdf", "pdf")
+                   "Gain", "Number of masks", "Gain_all_neighbours_only.pdf", "pdf")
 
 make_and_save_boxplot(nei_total, "Neighbours vs Gain", "0: not neighbours, 1: neighbours",
                       "Gain", "neighbours_vs_gain_boxplot.pdf", "pdf")
 nei_total = None
 
 make_and_save_boxplot(gain_total, "Starting order vs Gain", "Starting order", "Gain",
-                   "order_vs_gain_boxplot.pdf", "pdf")
+                   "starting_order_vs_gain_boxplot.pdf", "pdf")
 
 make_and_save_stacked_hist(gain_total, "Histogram of gains for all files", 
                    "Gain", "Number of masks", "Gain_all.pdf", "pdf")
