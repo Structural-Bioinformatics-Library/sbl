@@ -1,10 +1,10 @@
-#ifndef _BALLCOVOR_TRAITS_HPP_
-#define _BALLCOVOR_TRAITS_HPP_
+#ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_TRAITS_HPP_
+#define _SPACE_FILLING_MODEL_COARSE_GRAINING_TRAITS_HPP_
 
 /**
-\file Ballcovor_traits.hpp
+\file Space_filling_model_coarse_graining_traits.hpp
 
-\brief Instantiations of the types in Core with types in Models for Ballcovor.
+\brief Instantiations of the types in Core with types in Models for Space_filling_model_coarse_graining.
 
  */
 
@@ -30,8 +30,8 @@
 #include <SBL/GT/Union_of_balls_epsilon_sampler_3.hpp>
 #endif
 
-#ifndef _BALLCOVOR_OUTER_COVER_HPP_
-#include "Ballcovor_outer_cover.hpp"
+#ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_OUTER_COVER_HPP_
+#include "Space_filling_model_coarse_graining_outer_cover.hpp"
 #endif
 
 //Inner cover
@@ -52,8 +52,8 @@
 
 //Interpolated cover
 
-#ifndef _BALLCOVOR_INTERPOLATED_COVER_HPP_
-#include "Ballcovor_interpolated_cover.hpp"
+#ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_INTERPOLATED_COVER_HPP_
+#include "Space_filling_model_coarse_graining_interpolated_cover.hpp"
 #endif
 
 //Statistics
@@ -95,22 +95,22 @@
 
 //List of classes
 template <class ParticleTraitsBase, class FileLoader,
-	  template <class A, class B, class C> class TGreedySelection> struct T_Ballcovor_traits;
+	  template <class A, class B, class C> class TGreedySelection> struct T_Space_filling_model_coarse_graining_traits;
 
 /**
-\struct T_Ballcovor_traits
+\struct T_Space_filling_model_coarse_graining_traits
 
-\brief Instantiations of the types in Core with types in Models for Ballcovor.
+\brief Instantiations of the types in Core with types in Models for Space_filling_model_coarse_graining.
 
 */
 template <class ParticleTraits, class FileLoader,
 	  template <class A, class B, class C> class TGreedySelection>
-struct T_Ballcovor_traits
+struct T_Space_filling_model_coarse_graining_traits
 {
 
 public:
 
-  typedef T_Ballcovor_traits<ParticleTraits, FileLoader, 
+  typedef T_Space_filling_model_coarse_graining_traits<ParticleTraits, FileLoader, 
 			     TGreedySelection>           Self;
 
   //Particles Definitions
@@ -424,13 +424,13 @@ public:
 
   typedef SBL::GT::T_Union_of_balls_epsilon_mesh_3<Boundary>         Sampler;
 
-  typedef T_Ballcovor_outer_cover<Alpha_complex>                     Outer_cover;
+  typedef T_Space_filling_model_coarse_graining_outer_cover<Alpha_complex>                     Outer_cover;
 
   //Interpolated cover
 
 public:
 
-  typedef T_Ballcovor_interpolated_cover<Alpha_complex> Interpolated_cover;
+  typedef T_Space_filling_model_coarse_graining_interpolated_cover<Alpha_complex> Interpolated_cover;
 
   //Statistics definitions
 
@@ -449,6 +449,6 @@ public:
    typename ParticleTraits::Particle_base,
    Serialized_vertex_base>                                                Serialized_vertex;
   
-};//end struct T_Ballcovor_traits
+};//end struct T_Space_filling_model_coarse_graining_traits
 
 #endif

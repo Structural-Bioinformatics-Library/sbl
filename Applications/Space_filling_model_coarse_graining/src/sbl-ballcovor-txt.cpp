@@ -1,10 +1,10 @@
-//! \addExecutableToApplications{ballcovor-txt.exe, Coarse grain model of a list of input spheres in a plain txt file, Space_filling_model_coarse_graining}
+//! \addExecutableToApplications{sbl-ballcovor-txt.exe, Coarse grain model of a list of input spheres in a plain txt file, Space_filling_model_coarse_graining}
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 
-#include "Ballcovor_for_spheres_traits.hpp"
-#include "Ballcovor_manager.hpp"
+#include "Space_filling_model_coarse_graining_for_spheres_traits.hpp"
+#include "Space_filling_model_coarse_graining_manager.hpp"
 
 #include <SBL/CADS/Greedy_selection.hpp>
 #include <SBL/CADS/Greedy_selection_incremental.hpp>
@@ -46,14 +46,15 @@ public:
 
 };
 
-typedef T_Ballcovor_for_spheres_traits<K, File_loader, 
-				       SBL::CADS::T_Greedy_selection>      Ballcovor_traits;
+typedef T_Space_filling_model_coarse_graining_for_spheres_traits<K, File_loader, 
+				       SBL::CADS::T_Greedy_selection>      Space_filling_model_coarse_graining_traits;
 
-typedef T_Ballcovor_manager<Ballcovor_traits>                 Ballcovor_manager;
+typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits>                 Space_filling_model_coarse_graining_manager;
 
 int main(int argc, char *argv[])
 {
-  Ballcovor_manager app("ballcovor-txt");
+  std::string specific_help = "";
+  Space_filling_model_coarse_graining_manager app("sbl-ballcovor-txt", specific_help);
   app.parse_command_line(argc, argv);
   app.run_application();
 

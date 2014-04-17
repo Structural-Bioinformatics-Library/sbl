@@ -1,10 +1,10 @@
-//! \addExecutableToApplications{ballcovor-pdb-C.exe, Coarse grain model of a molecule from an input PDB file (Constrained version), Space_filling_model_coarse_graining}
+//! \addExecutableToApplications{sbl-ballcovor-pdb-C.exe, Coarse grain model of a molecule from an input PDB file (Constrained version), Space_filling_model_coarse_graining}
 
 #include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 
-#include "Ballcovor_traits.hpp"
-#include "Ballcovor_manager.hpp"
+#include "Space_filling_model_coarse_graining_traits.hpp"
+#include "Space_filling_model_coarse_graining_manager.hpp"
 
 #include <SBL/CADS/Greedy_selection.hpp>
 #include <SBL/CADS/Greedy_selection_incremental.hpp>
@@ -118,14 +118,15 @@ public:
 
 };
 
-typedef T_Ballcovor_traits<Particle_traits, File_loader, 
-			   SBL::CADS::T_Greedy_selection>      Ballcovor_traits;
+typedef T_Space_filling_model_coarse_graining_traits<Particle_traits, File_loader, 
+			   SBL::CADS::T_Greedy_selection>      Space_filling_model_coarse_graining_traits;
 
-typedef T_Ballcovor_manager<Ballcovor_traits>                 Ballcovor_manager;
+typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits>                 Space_filling_model_coarse_graining_manager;
 
 int main(int argc, char *argv[])
 {
-  Ballcovor_manager app("ballcovor-pdb-C");
+  std::string specific_help = "";
+  Space_filling_model_coarse_graining_manager app("sbl-ballcovor-pdb-C", specific_help);
   app.parse_command_line(argc, argv);
   app.run_application();
 

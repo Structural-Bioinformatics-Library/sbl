@@ -1,32 +1,32 @@
-#ifndef _BALLCOVOR_MANAGER_HPP_
-#define _BALLCOVOR_MANAGER_HPP_
+#ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_MANAGER_HPP_
+#define _SPACE_FILLING_MODEL_COARSE_GRAINING_MANAGER_HPP_
 
 #define VERSION "0.1047-3.6-Ic-107"
 
 #include <SBL/Models/Default_application.hpp>
 
-#include "Ballcovor_VMD_output.hpp"
+#include "Space_filling_model_coarse_graining_writer_vmd.hpp"
 
 //List of classes
-template <class BallcovorTraits> class T_Ballcovor_manager;
+template <class SpaceFillingModelCoarseGrainingTraits> class T_Space_filling_model_coarse_graining_manager;
 
   /**
      \addPackageComponent{Space_filling_model_coarse_graining,
      
-     \class T_Ballcovor_manager
+     \class T_Space_filling_model_coarse_graining_manager
      
-     \brief Generic manager for Ballcovor.
+     \brief Generic manager for Space_filling_model_coarse_graining.
 
-     \tparam BallcovorTraits Traits class defining the types used in Ballcovor.
+     \tparam SpaceFillingModelCoarseGrainingTraits Traits class defining the types used in Space_filling_model_coarse_graining.
      }     
   */
-template <class BallcovorTraits>
-class T_Ballcovor_manager
+template <class SpaceFillingModelCoarseGrainingTraits>
+class T_Space_filling_model_coarse_graining_manager
 {
 
 public:
 
-  typedef T_Ballcovor_manager<BallcovorTraits> Self;
+  typedef T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits> Self;
 
   struct Cover_ball_serialized;
 
@@ -43,29 +43,31 @@ private:
 
   SBL::Models::Default_application                      m_dapp;
 
+  std::string                                           m_specific_help;
+
   //Particles  
 
-  typename BallcovorTraits::File_loader               m_file_loader;
+  typename SpaceFillingModelCoarseGrainingTraits::File_loader               m_file_loader;
 
   //Geometric Model
   
   double                                                m_alpha;
 
-  std::vector<typename BallcovorTraits::Alpha_complex*> m_alpha_complex;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex*> m_alpha_complex;
 
   //Boundary
 
-  std::vector<typename BallcovorTraits::Boundary*>      m_boundary;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Boundary*>      m_boundary;
 
   //Medial axis
 
-  std::vector<typename BallcovorTraits::Medial_axis*>   m_medial_axis;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Medial_axis*>   m_medial_axis;
 
   //Greedy Selection
 
-  std::vector<typename BallcovorTraits::Greedy_selection*> m_greedy_selection;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Greedy_selection*> m_greedy_selection;
 
-  std::vector<std::vector<typename BallcovorTraits::
+  std::vector<std::vector<typename SpaceFillingModelCoarseGrainingTraits::
 			  Medial_axis::Vertex_handle> >    m_selection;
 
   bool                                                m_cc_enforced;
@@ -82,14 +84,14 @@ private:
 
   double                                              m_epsilon_sampling;
 
-  std::vector<std::vector<typename BallcovorTraits::
+  std::vector<std::vector<typename SpaceFillingModelCoarseGrainingTraits::
 			  Input_kernel::Sphere_3> >   m_outer_cover;
 
   //Outer cover
 
   double                                              m_epsilon_interpolated;
 
-  std::vector<std::vector<typename BallcovorTraits::
+  std::vector<std::vector<typename SpaceFillingModelCoarseGrainingTraits::
 			  Input_kernel::Sphere_3> >   m_interpolated_cover;
 
   //! @}
@@ -98,8 +100,9 @@ private:
     
 public:
   
-  inline T_Ballcovor_manager(const std::string& application_name = "ballcovor")
+  inline T_Space_filling_model_coarse_graining_manager(const std::string& application_name, const std::string& specific_help)
     :m_dapp(application_name),
+     m_specific_help(specific_help),
      m_alpha_complex(),
      m_boundary(),
      m_medial_axis(),
@@ -114,7 +117,7 @@ public:
 
 public:
 
-  inline ~T_Ballcovor_manager(void)
+  inline ~T_Space_filling_model_coarse_graining_manager(void)
   {
     for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
       {
@@ -190,7 +193,7 @@ public:
   inline void print_inner_selection_statistics(void);
 
   inline void print_inner_selection_statistics
-  (const typename BallcovorTraits::Union_of_balls_volume_3::FT_output& total_volume, unsigned i);
+  (const typename SpaceFillingModelCoarseGrainingTraits::Union_of_balls_volume_3::FT_output& total_volume, unsigned i);
 
   inline void write_VMD_file(unsigned i, std::ostream& out)const;
 
@@ -203,8 +206,8 @@ public:
 };
   
 //Implementation
-template <class BallcovorTraits>
-struct  T_Ballcovor_manager<BallcovorTraits>::Cover_ball_serialized
+template <class SpaceFillingModelCoarseGrainingTraits>
+struct  T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::Cover_ball_serialized
 {
 
 private:
@@ -266,8 +269,8 @@ public:
 
 };//end struct Cover_ball_serialized
 
-template <class BallcovorTraits>
-struct  T_Ballcovor_manager<BallcovorTraits>::Cover_serialized
+template <class SpaceFillingModelCoarseGrainingTraits>
+struct  T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::Cover_serialized
 {
 
 private:
@@ -318,8 +321,8 @@ public:
 };//end struct Cover_serialized
 
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::parse_command_line(int argc, char *argv[])
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::parse_command_line(int argc, char *argv[])
 {
   try{
     boost::program_options::options_description& description = this->m_dapp.get_options_description();
@@ -369,8 +372,9 @@ void T_Ballcovor_manager<BallcovorTraits>::parse_command_line(int argc, char *ar
     
     if (this->m_dapp.is_help())
       {
-	std::cout << "Ballcovor is an application proposing various volume based geometric approximation" << std::endl
-		  << "schemes to coarse grain molecular models defined by unions of balls." << std::endl << std::endl;
+	std::cout << "Space_filling_model_coarse_graining is an application proposing various volume based geometric approximation" << std::endl
+		  << "schemes to coarse grain molecular models defined by unions of balls." << std::endl
+		  << this->m_specific_help << std::endl << std::endl;
 	std::cout << "Copyright INRIA / Algorithms - Biology - Structure, 2009." << std::endl;
 	// std::cout << "Version "<< VERSION << std::end << std::end <<;
 	std::cout << description << std::endl;
@@ -506,8 +510,8 @@ void T_Ballcovor_manager<BallcovorTraits>::parse_command_line(int argc, char *ar
     }
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::load_data_from_file(void)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::load_data_from_file(void)
 {
   this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the input file..."<< std::endl;
   this->m_dapp.start_timer();
@@ -525,16 +529,16 @@ void T_Ballcovor_manager<BallcovorTraits>::load_data_from_file(void)
   this->m_dapp.reset_timer();
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_geometric_model(unsigned i)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_geometric_model(unsigned i)
 {
-  typename BallcovorTraits::Triangulation T;
-  typename BallcovorTraits::Construct_triangulation()(this->m_file_loader, i, T);
-  this->m_alpha_complex.push_back(new typename BallcovorTraits::Alpha_complex(T, this->m_alpha));
+  typename SpaceFillingModelCoarseGrainingTraits::Triangulation T;
+  typename SpaceFillingModelCoarseGrainingTraits::Construct_triangulation()(this->m_file_loader, i, T);
+  this->m_alpha_complex.push_back(new typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex(T, this->m_alpha));
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_geometric_models(void)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_geometric_models(void)
 {
   this->m_dapp.log() << std::endl << "Step 2: Constructing the geometric models..."<< std::endl;
 
@@ -553,18 +557,18 @@ void T_Ballcovor_manager<BallcovorTraits>::construct_geometric_models(void)
 
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_boundary(unsigned i)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_boundary(unsigned i)
 {
-  this->m_boundary.push_back(new typename BallcovorTraits::Boundary(*this->m_alpha_complex[i]));
-  typename BallcovorTraits::Boundary_builder builder;
+  this->m_boundary.push_back(new typename SpaceFillingModelCoarseGrainingTraits::Boundary(*this->m_alpha_complex[i]));
+  typename SpaceFillingModelCoarseGrainingTraits::Boundary_builder builder;
   builder(*this->m_boundary[i]);
 
-  this->m_medial_axis.push_back(new typename BallcovorTraits::Medial_axis(*this->m_boundary[i]));
+  this->m_medial_axis.push_back(new typename SpaceFillingModelCoarseGrainingTraits::Medial_axis(*this->m_boundary[i]));
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_boundaries(void)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_boundaries(void)
 {
   this->m_dapp.log() << std::endl << "Step 3: Constructing the boundary of the union of balls and the Delaunay triangulation..."<< std::endl;
 
@@ -582,15 +586,15 @@ void T_Ballcovor_manager<BallcovorTraits>::construct_boundaries(void)
   this->m_dapp.reset_timer();
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_medial_axis(unsigned i)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_medial_axis(unsigned i)
 {
-  typename BallcovorTraits::Medial_axis_builder builder;
+  typename SpaceFillingModelCoarseGrainingTraits::Medial_axis_builder builder;
   builder(*this->m_medial_axis[i]);
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_medial_axisis(void)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_medial_axisis(void)
 {
   this->m_dapp.log() << std::endl << "Step 4: Constructing the medial axis..."<< std::endl;
 
@@ -608,29 +612,29 @@ void T_Ballcovor_manager<BallcovorTraits>::construct_medial_axisis(void)
   this->m_dapp.reset_timer();
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_inner_selection(unsigned i)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_inner_selection(unsigned i)
 {
-  // std::list<typename BallcovorTraits::Medial_axis::Vertex_handle> vertices;
-  // std::list<std::pair<typename BallcovorTraits::Medial_axis::Vertex_handle,
-  // 		      typename BallcovorTraits::Medial_axis::Vertex_handle> > edges;
+  // std::list<typename SpaceFillingModelCoarseGrainingTraits::Medial_axis::Vertex_handle> vertices;
+  // std::list<std::pair<typename SpaceFillingModelCoarseGrainingTraits::Medial_axis::Vertex_handle,
+  // 		      typename SpaceFillingModelCoarseGrainingTraits::Medial_axis::Vertex_handle> > edges;
   
-  // typename BallcovorTraits::Collect_edges_of_intersection_graph collect;
+  // typename SpaceFillingModelCoarseGrainingTraits::Collect_edges_of_intersection_graph collect;
   // collect(this->m_medial_axis[i]->vertices_begin(),
   // 	  this->m_medial_axis[i]->vertices_end(),
   // 	  std::back_inserter(vertices), std::back_inserter(edges));
   
   // this->m_greedy_selection.push_back
-  //   (new typename BallcovorTraits::Greedy_selection(vertices.begin(), vertices.end(),
+  //   (new typename SpaceFillingModelCoarseGrainingTraits::Greedy_selection(vertices.begin(), vertices.end(),
   // 						    edges.begin(), edges.end()));
 
   this->m_greedy_selection.push_back
-    (new typename BallcovorTraits::Greedy_selection(this->m_medial_axis[i]->vertices_begin(),
+    (new typename SpaceFillingModelCoarseGrainingTraits::Greedy_selection(this->m_medial_axis[i]->vertices_begin(),
     						    this->m_medial_axis[i]->vertices_end()));
      
-  typename BallcovorTraits::Union_of_balls_volume_3 get_volume(*this->m_boundary[i]);
+  typename SpaceFillingModelCoarseGrainingTraits::Union_of_balls_volume_3 get_volume(*this->m_boundary[i]);
 
-  this->m_selection.push_back(std::vector<typename BallcovorTraits::Medial_axis::Vertex_handle>());
+  this->m_selection.push_back(std::vector<typename SpaceFillingModelCoarseGrainingTraits::Medial_axis::Vertex_handle>());
 
   if(i > 0 && this->m_constrained_n_selection > 0)
     for(unsigned j = 0; j < this->m_constrained_n_selection &&
@@ -672,7 +676,7 @@ void T_Ballcovor_manager<BallcovorTraits>::construct_inner_selection(unsigned i)
   if(this->m_cc_enforced)
     {
       boost::tuple<unsigned, unsigned, unsigned> 
-	Betti = typename BallcovorTraits::Get_Betti_numbers()(*this->m_alpha_complex[i]);	
+	Betti = typename SpaceFillingModelCoarseGrainingTraits::Get_Betti_numbers()(*this->m_alpha_complex[i]);	
       while((*this->m_greedy_selection[i]).
 	    number_of_connected_components_in_selection() > Betti.get<0>())
 	{
@@ -685,8 +689,8 @@ void T_Ballcovor_manager<BallcovorTraits>::construct_inner_selection(unsigned i)
 }
 
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_inner_selections(void)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_inner_selections(void)
 {
   this->m_dapp.log() << std::endl << "Step 5: Constructing the inner selection..."<< std::endl;
 
@@ -705,42 +709,42 @@ void T_Ballcovor_manager<BallcovorTraits>::construct_inner_selections(void)
 
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_outer_cover(unsigned i)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_outer_cover(unsigned i)
 {
 
-  this->m_outer_cover.push_back(std::vector<typename BallcovorTraits::
+  this->m_outer_cover.push_back(std::vector<typename SpaceFillingModelCoarseGrainingTraits::
 				Input_kernel::Sphere_3>());
 
-  typename BallcovorTraits::Sampler sampler;
-  std::vector<typename BallcovorTraits::Input_kernel::Sphere_3> input_spheres;
-  for(typename BallcovorTraits::Alpha_complex::Finite_vertices_iterator
+  typename SpaceFillingModelCoarseGrainingTraits::Sampler sampler;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3> input_spheres;
+  for(typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Finite_vertices_iterator
 	it = this->m_alpha_complex[i]->finite_vertices_begin();
       it != this->m_alpha_complex[i]->finite_vertices_end(); it++)
-    input_spheres.push_back(typename BallcovorTraits::Alpha_complex::Geom_traits::Sphere_3
+    input_spheres.push_back(typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Geom_traits::Sphere_3
 			    (it->point().point(),
 			     it->point().weight()));
-  std::vector<typename BallcovorTraits::Input_kernel::Point_3> sampling;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Point_3> sampling;
   sampler(*this->m_boundary[i], this->m_epsilon_sampling, std::back_inserter(sampling));
 
-  std::vector<typename BallcovorTraits::Input_kernel::Sphere_3> inner_cover;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3> inner_cover;
   for(unsigned j = 0; j < this->m_selection[i].size(); j++)
     inner_cover.push_back
-      (typename BallcovorTraits::Input_kernel::Sphere_3
-       (typename BallcovorTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
+      (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3
+       (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
 							this->m_selection[i][j]->get_maximal_sphere().center().y(),
 							this->m_selection[i][j]->get_maximal_sphere().center().z()),
 	this->m_selection[i][j]->get_maximal_sphere().squared_radius()));
   
-  typename BallcovorTraits::Outer_cover builder;
+  typename SpaceFillingModelCoarseGrainingTraits::Outer_cover builder;
   builder(inner_cover.begin(), inner_cover.end(), 
 	  sampling.begin(), sampling.end(), 
 	  std::back_inserter(this->m_outer_cover[i]));
 
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_outer_covers(void)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_outer_covers(void)
 {
   this->m_dapp.log() << std::endl << "Step 6: Constructing the outer cover..."<< std::endl;
 
@@ -756,22 +760,22 @@ void T_Ballcovor_manager<BallcovorTraits>::construct_outer_covers(void)
   this->m_dapp.reset_timer();
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_interpolated_cover(unsigned i)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_interpolated_cover(unsigned i)
 {
-  this->m_interpolated_cover.push_back(std::vector<typename BallcovorTraits::
+  this->m_interpolated_cover.push_back(std::vector<typename SpaceFillingModelCoarseGrainingTraits::
 				       Input_kernel::Sphere_3>());
 
-  std::vector<typename BallcovorTraits::Input_kernel::Sphere_3> inner_cover;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3> inner_cover;
   for(unsigned j = 0; j < this->m_selection[i].size(); j++)
     inner_cover.push_back
-      (typename BallcovorTraits::Input_kernel::Sphere_3
-       (typename BallcovorTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
+      (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3
+       (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
 							this->m_selection[i][j]->get_maximal_sphere().center().y(),
 							this->m_selection[i][j]->get_maximal_sphere().center().z()),
 	this->m_selection[i][j]->get_maximal_sphere().squared_radius()));
-  typename BallcovorTraits::Union_of_balls_volume_3 get_volume(*this->m_boundary[i]);
-  typename BallcovorTraits::Interpolated_cover builder;
+  typename SpaceFillingModelCoarseGrainingTraits::Union_of_balls_volume_3 get_volume(*this->m_boundary[i]);
+  typename SpaceFillingModelCoarseGrainingTraits::Interpolated_cover builder;
   builder(inner_cover.begin(), inner_cover.end(), 
 	  this->m_outer_cover[i].begin(), this->m_outer_cover[i].end(),
 	  CGAL::to_double(get_volume.volume()),
@@ -779,8 +783,8 @@ void T_Ballcovor_manager<BallcovorTraits>::construct_interpolated_cover(unsigned
 	  std::back_inserter(this->m_interpolated_cover[i]));
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::construct_interpolated_covers(void)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_interpolated_covers(void)
 {
   this->m_dapp.log() << std::endl << "Step 7: Constructing the interpolated cover..."<< std::endl;
 
@@ -797,34 +801,34 @@ void T_Ballcovor_manager<BallcovorTraits>::construct_interpolated_covers(void)
 
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::print_particles_statistics(void)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::print_particles_statistics(void)
 {
   this->m_file_loader.statistics(this->m_dapp.log());
   this->m_dapp.log() << std::endl;  
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::print_geometric_model_statistics(unsigned i)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::print_geometric_model_statistics(unsigned i)
 {
   this->m_dapp.log() << "Model " << this->m_file_loader.get_ith_name(i) << std::endl;
 
-  std::vector<typename BallcovorTraits::Alpha_complex::Vertex_handle> vertices;
-  this->m_alpha_complex[i]->get_alpha_shape_vertices(std::back_inserter(vertices), BallcovorTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex[i]->get_alpha_shape_vertices(std::back_inserter(vertices), BallcovorTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex[i]->get_alpha_shape_vertices(std::back_inserter(vertices), BallcovorTraits::Alpha_complex::INTERIOR);
-  std::vector<typename BallcovorTraits::Alpha_complex::Edge> edges;
-  this->m_alpha_complex[i]->get_alpha_shape_edges(std::back_inserter(edges), BallcovorTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex[i]->get_alpha_shape_edges(std::back_inserter(edges), BallcovorTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex[i]->get_alpha_shape_edges(std::back_inserter(edges), BallcovorTraits::Alpha_complex::INTERIOR);
-  std::vector<typename BallcovorTraits::Alpha_complex::Facet> facets;
-  this->m_alpha_complex[i]->get_alpha_shape_facets(std::back_inserter(facets), BallcovorTraits::Alpha_complex::SINGULAR);
-  this->m_alpha_complex[i]->get_alpha_shape_facets(std::back_inserter(facets), BallcovorTraits::Alpha_complex::REGULAR);
-  this->m_alpha_complex[i]->get_alpha_shape_facets(std::back_inserter(facets), BallcovorTraits::Alpha_complex::INTERIOR);
-  std::vector<typename BallcovorTraits::Alpha_complex::Cell_handle> cells;
-  this->m_alpha_complex[i]->get_alpha_shape_cells(std::back_inserter(cells), BallcovorTraits::Alpha_complex::INTERIOR);
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Vertex_handle> vertices;
+  this->m_alpha_complex[i]->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelCoarseGrainingTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelCoarseGrainingTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_vertices(std::back_inserter(vertices), SpaceFillingModelCoarseGrainingTraits::Alpha_complex::INTERIOR);
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Edge> edges;
+  this->m_alpha_complex[i]->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelCoarseGrainingTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelCoarseGrainingTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_edges(std::back_inserter(edges), SpaceFillingModelCoarseGrainingTraits::Alpha_complex::INTERIOR);
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Facet> facets;
+  this->m_alpha_complex[i]->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelCoarseGrainingTraits::Alpha_complex::SINGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelCoarseGrainingTraits::Alpha_complex::REGULAR);
+  this->m_alpha_complex[i]->get_alpha_shape_facets(std::back_inserter(facets), SpaceFillingModelCoarseGrainingTraits::Alpha_complex::INTERIOR);
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Cell_handle> cells;
+  this->m_alpha_complex[i]->get_alpha_shape_cells(std::back_inserter(cells), SpaceFillingModelCoarseGrainingTraits::Alpha_complex::INTERIOR);
   boost::tuple<unsigned, unsigned, unsigned> 
-    Betti = typename BallcovorTraits::Get_Betti_numbers()(*this->m_alpha_complex[i]);
+    Betti = typename SpaceFillingModelCoarseGrainingTraits::Get_Betti_numbers()(*this->m_alpha_complex[i]);
 
   this->m_dapp.log() << "-- number of finite simplices in the triangulation (from vertices to tetrahedra): "
   		    << this->m_alpha_complex[i]->number_of_vertices() << " "
@@ -844,8 +848,8 @@ void T_Ballcovor_manager<BallcovorTraits>::print_geometric_model_statistics(unsi
 
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::print_geometric_model_statistics(void)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::print_geometric_model_statistics(void)
 {
   this->m_dapp.log() << "Computing statistics on the alpha-complex..."<< std::endl;
 
@@ -853,8 +857,8 @@ void T_Ballcovor_manager<BallcovorTraits>::print_geometric_model_statistics(void
     this->print_geometric_model_statistics(i);
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 print_boundary_statistics(unsigned i)
 {
   this->m_dapp.log() << "Model " << this->m_file_loader.get_ith_name(i) << std::endl;
@@ -870,8 +874,8 @@ print_boundary_statistics(unsigned i)
   		     << this->m_medial_axis[i]->get_Delaunay_triangulation().number_of_finite_cells() << std::endl;
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 print_boundary_statistics(void)
 {
   this->m_dapp.log() << "Computing statistics on the boundary..."<< std::endl;
@@ -880,15 +884,15 @@ print_boundary_statistics(void)
     this->print_boundary_statistics(i);
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 print_medial_axis_statistics(unsigned i)
 {
   this->m_dapp.log() << "-- Model " << this->m_file_loader.get_ith_name(i) << std::endl;
   unsigned nb_Voronoi_vertices = 0;
   unsigned nb_singular_alpha_vertices = 0;
   unsigned nb_regular_alpha_vertices = 0;
-  for(typename BallcovorTraits::Medial_axis::Vertex_iterator
+  for(typename SpaceFillingModelCoarseGrainingTraits::Medial_axis::Vertex_iterator
   	it = this->m_medial_axis[i]->vertices_begin(); it != this->m_medial_axis[i]->vertices_end(); it++)
     if(it->is_Voronoi_center())
       nb_Voronoi_vertices++;
@@ -907,7 +911,7 @@ print_medial_axis_statistics(unsigned i)
   unsigned nb_regular_edges = 0;
   unsigned nb_alpha_complex_edges = 0;
   unsigned nb_crossing_edges = 0;
-  for(typename BallcovorTraits::Medial_axis::Halfedge_iterator
+  for(typename SpaceFillingModelCoarseGrainingTraits::Medial_axis::Halfedge_iterator
   	it = this->m_medial_axis[i]->halfedges_begin(); it != this->m_medial_axis[i]->halfedges_end(); it++)
     if(it->is_singular())
       nb_singular_edges++;
@@ -929,7 +933,7 @@ print_medial_axis_statistics(unsigned i)
   unsigned nb_full_faces = 0;
   unsigned nb_clipped_faces = 0;
   unsigned nb_other_faces = 0;
-  for(typename BallcovorTraits::Medial_axis::Face_iterator
+  for(typename SpaceFillingModelCoarseGrainingTraits::Medial_axis::Face_iterator
   	it = this->m_medial_axis[i]->faces_begin(); it != this->m_medial_axis[i]->faces_end(); it++)
     if(it->is_singular())
       nb_singular_faces++;
@@ -948,8 +952,8 @@ print_medial_axis_statistics(unsigned i)
 
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 print_medial_axis_statistics(void)
 {
   this->m_dapp.log() << "Computing statistics on the medial-axis..."<< std::endl;
@@ -958,10 +962,10 @@ print_medial_axis_statistics(void)
 
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 print_inner_selection_statistics
-(const typename BallcovorTraits::Union_of_balls_volume_3::FT_output& total_volume, unsigned i)
+(const typename SpaceFillingModelCoarseGrainingTraits::Union_of_balls_volume_3::FT_output& total_volume, unsigned i)
 {
   this->m_dapp.log() << "-- Model " << this->m_file_loader.get_ith_name(i) 
 		     << " particles, arrangements, selection ratio, volume ratio, ccs: " 
@@ -978,8 +982,8 @@ print_inner_selection_statistics
 		     << std::endl;
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 print_inner_selection_statistics(void)
 {
   this->m_dapp.log() << "Computing statistics on the inner selection..."<< std::endl;
@@ -989,66 +993,66 @@ print_inner_selection_statistics(void)
   this->m_dapp.log() << "-- Total size of selection: "  << n << std::endl;
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 write_VMD_file(unsigned i, std::ostream& out)const
 {
-  std::vector<typename BallcovorTraits::Input_kernel::Sphere_3> input_spheres;
-  for(typename BallcovorTraits::Alpha_complex::Finite_vertices_iterator
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3> input_spheres;
+  for(typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Finite_vertices_iterator
 	it = this->m_alpha_complex[i]->finite_vertices_begin();
       it != this->m_alpha_complex[i]->finite_vertices_end(); it++)
-    input_spheres.push_back(typename BallcovorTraits::Alpha_complex::Geom_traits::Sphere_3
+    input_spheres.push_back(typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Geom_traits::Sphere_3
 			    (it->point().point(),
 			     it->point().weight()));
-  Ballcovor_VMD_output::dump_input_balls(input_spheres.begin(),
+  Space_filling_model_coarse_graining_writer_vmd::dump_input_balls(input_spheres.begin(),
 					 input_spheres.end(),
 					 out, i);
 
-  std::vector<typename BallcovorTraits::Input_kernel::Sphere_3> inner_cover;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3> inner_cover;
   for(unsigned j = 0; j < this->m_selection[i].size(); j++)
     inner_cover.push_back
-      (typename BallcovorTraits::Input_kernel::Sphere_3
-       (typename BallcovorTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
+      (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3
+       (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
 							this->m_selection[i][j]->get_maximal_sphere().center().y(),
 							this->m_selection[i][j]->get_maximal_sphere().center().z()),
 	this->m_selection[i][j]->get_maximal_sphere().squared_radius()));
-  Ballcovor_VMD_output::dump_simplif_balls(inner_cover.begin(),
+  Space_filling_model_coarse_graining_writer_vmd::dump_simplif_balls(inner_cover.begin(),
 					   inner_cover.end(),
 					   out, i);
 
   if(this->m_epsilon_sampling > 0)
     {
-      Ballcovor_VMD_output::dump_outer_cover(this->m_outer_cover[i].begin(),
+      Space_filling_model_coarse_graining_writer_vmd::dump_outer_cover(this->m_outer_cover[i].begin(),
 					     this->m_outer_cover[i].end(),
 					     out, i);
       
-      Ballcovor_VMD_output::dump_dichotomic_cover(this->m_interpolated_cover[i].begin(), 
+      Space_filling_model_coarse_graining_writer_vmd::dump_dichotomic_cover(this->m_interpolated_cover[i].begin(), 
 						  this->m_interpolated_cover[i].end(),
 					      out, i);
     }
      
-  Ballcovor_VMD_output::dump_medial_axis(*this->m_medial_axis[i], out, i);
+  Space_filling_model_coarse_graining_writer_vmd::dump_medial_axis(*this->m_medial_axis[i], out, i);
 
 }
 
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 write_VMD_file(void)const
 {
   std::string f_name = this->m_dapp.get_output_prefix() + "_covers.vmd";
   std::ofstream out(f_name.c_str());
 
-  Ballcovor_VMD_output::prepare_vmd_input_balls(out);
-  Ballcovor_VMD_output::prepare_vmd_simplif_balls(out);
-  Ballcovor_VMD_output::prepare_vmd_outer_cover(out);
-  Ballcovor_VMD_output::prepare_vmd_dichotomic_cover(out);
+  Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_input_balls(out);
+  Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_simplif_balls(out);
+  Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_outer_cover(out);
+  Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_dichotomic_cover(out);
   for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
     this->write_VMD_file(i, out);
 
   out.close();
 }
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 write_xml_file(void)const
 {
   std::string f_name = this->m_dapp.get_output_prefix() + "_covers.xml";
@@ -1079,8 +1083,8 @@ write_xml_file(void)const
 //-------------------------------------------------------------------
 //-- Main switch
 //-------------------------------------------------------------------
-template <class BallcovorTraits>
-void T_Ballcovor_manager<BallcovorTraits>::run_application(void)
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::run_application(void)
 {
   this->load_data_from_file();
 
