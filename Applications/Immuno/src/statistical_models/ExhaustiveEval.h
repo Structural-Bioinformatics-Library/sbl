@@ -402,7 +402,9 @@ void print_gains_to_higher_order_models(std::map<cxtbitstring, FLOAT_TYPE> &cxt_
   //total_data_ofs.close();
 }
 
-void print_sorted_pattern_split_by_order(std::set<std::pair<cxtbitstring, FLOAT_TYPE>, bigger_by_fitness> &pairs, 
+//void print_sorted_pattern_split_by_order(std::set<std::pair<cxtbitstring, FLOAT_TYPE>, bigger_by_fitness> &pairs, 
+//					 unsigned int max_order){
+void print_sorted_pattern_split_by_order(std::vector<std::pair<cxtbitstring, FLOAT_TYPE> > &pairs, 
 					 unsigned int max_order){
   std::string data_prefix = "Code_length_data_"; // file name prefix
   std::vector<boost::shared_ptr<std::ofstream> > data_ofss; // one filestream for each order 
@@ -415,8 +417,9 @@ void print_sorted_pattern_split_by_order(std::set<std::pair<cxtbitstring, FLOAT_
     data_ofss.push_back(boost::make_shared<std::ofstream>(data_file_name.c_str()));
   }
   
-  for (std::set<std::pair<cxtbitstring, FLOAT_TYPE>, bigger_by_fitness>::reverse_iterator it = pairs.rbegin();
-       it != pairs.rend(); ++it){    
+  //  for (std::set<std::pair<cxtbitstring, FLOAT_TYPE>, bigger_by_fitness>::reverse_iterator it = pairs.rbegin();
+  for (std::vector<std::pair<cxtbitstring, FLOAT_TYPE> >::iterator it = pairs.begin();
+       it != pairs.end(); ++it){    
     FLOAT_TYPE fitness = (*it).second;
     cxtbitstring pattern = (*it).first;
     unsigned int order = pattern.count();
@@ -433,7 +436,8 @@ void exhaustiveEvaluation(MODEL &sts, int order, std::ofstream &ofs){
   int map[MAX_CXT];
   // unsigned int nb_best_of_each = 5;
   unsigned int order_leap = 1;
-  std::set<std::pair<cxtbitstring, FLOAT_TYPE>, bigger_by_fitness> result_charts;
+  //std::set<std::pair<cxtbitstring, FLOAT_TYPE>, bigger_by_fitness> result_charts;
+  std::vector<std::pair<cxtbitstring, FLOAT_TYPE> > result_charts;
   // Vector of vectors of iterators on a set of pairs for the <nb_best_of_each> best models having {0..order} bits set.
   //std::vector<std::vector<std::set<std::pair<cxtbitstring, FLOAT_TYPE> >::reverse_iterator> > best_of_each(order+1, std::vector<std::set<std::pair<cxtbitstring, FLOAT_TYPE> >::reverse_iterator>());
   std::map<cxtbitstring, FLOAT_TYPE> cxt_map;
@@ -446,13 +450,14 @@ void exhaustiveEvaluation(MODEL &sts, int order, std::ofstream &ofs){
   createDefaultMap(map);
 
   std::cout << "    Generating and evaluating contexts..." << std::endl;
-  boost::progress_display first_loop(1 << order);
+  boost::progress_display first_loop(1UL << order);
   // Generate all contexts and compute their fitness
   for(unsigned long i = 0; i < (1UL << order); i++){
     cxtbitstring pattern(i);
     FLOAT_TYPE fitness = chromofitness(pattern, sts, with_trees, printStatistics, filenameToSaveTree, height, map);
     // store by increasing code length (decreasing probability) necessary for soft context only
-    result_charts.insert(std::make_pair(pattern, fitness));
+    //result_charts.insert(std::make_pair(pattern, fitness));
+    result_charts.push_back(std::make_pair(pattern, fitness));
     // store in a map for quick parents search
     cxt_map[pattern] = fitness;
     ++first_loop;
@@ -466,6 +471,7 @@ void exhaustiveEvaluation(MODEL &sts, int order, std::ofstream &ofs){
   print_gains_to_higher_order_models(cxt_map, order_leap, order); 
 
 
+  // NB: result_charts has been changed from set to vector
   /*
     std::cout << "    Extracting the " <<  nb_best_of_each << " best models for each order..." << std::endl;
     get_n_best_contexts_by_weight(result_charts, nb_best_of_each, best_of_each);

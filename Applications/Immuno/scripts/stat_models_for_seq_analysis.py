@@ -142,7 +142,7 @@ def count_lines(filename):
     return lines
 
 
-nb_best_kept = 5
+nb_best_kept = 10
 
 #i################################################################################
 

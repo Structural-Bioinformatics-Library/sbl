@@ -42,10 +42,10 @@ EQUALS = =
 CMAKE_EDIT_COMMAND = /usr/bin/ccmake
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/src/statistical_models
+CMAKE_SOURCE_DIR = /user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/src/statistical_models
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/build
+CMAKE_BINARY_DIR = /user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -72,9 +72,9 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles /user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles/progress.marks
 	$(MAKE) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target

@@ -189,7 +189,7 @@ for result_dir in dir_paths:
     print(result_dir)
     filepaths = glob.glob("%s/%sAg*-interfaces.xml" % (result_dir, base_file_name))
     
-    print("\n#i################################################################################")
+    print("#i################################################################################")
 
     if len(filepaths) == 0:
         print("%s: Empty interface" % result_dir)
@@ -212,8 +212,8 @@ for result_dir in dir_paths:
     if forbid_multiple_ag_types and len(cur_ag_type.split(" ")) > 1:
         continue
 
-    if cur_ag_type != "Protein":
-        continue
+    #if cur_ag_type != "Protein":
+    #    continue
 
     if cur_ag_type in ag_count:
         ag_count[cur_ag_type] += 1
@@ -236,6 +236,7 @@ for result_dir in dir_paths:
         # if there is a bicolor or a (bicolor + mediated interface = tricolor) interface
         name_bi_or_tri = cplx_name + "W"
         name = name_bi_or_tri
+        disp_name = name.replace("W-", "").replace("W", "")
 
         intervor_interf_DB = PALSE_xml_DB()
         intervor_interf_DB.load_from_directory(result_dir,filename)
@@ -249,8 +250,11 @@ for result_dir in dir_paths:
             first_partner = intervor_interf_DB.get_leftmost_data_values_from_database("%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
         except SystemExit:
             name = name_med
+            disp_name = name.replace("W-", "").replace("W", "")
             first_partner = intervor_interf_DB.get_leftmost_data_values_from_database("%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
             
+        #print "DISP_NAME: " + disp_name
+
         if first_partner == "Ag":
             total_area_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_float("buried_surface_area_second_partner")
             nb_particles_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer("%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))
@@ -259,11 +263,11 @@ for result_dir in dir_paths:
             nb_particles_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer("%s_interface_output/%s_interface_statistics/number_of_particles_of_first_partner" % (name, name))
             
 
-        check_values[name] = total_area_w[0]
+        check_values[disp_name] = total_area_w[0]
         # print total_area_w[0]
 
-        fill_with_values(area, total_area_w[0], name, cur_ag_type)
-        fill_with_values(part_nb, nb_particles_w[0], name, cur_ag_type)
+        fill_with_values(area, total_area_w[0], disp_name, cur_ag_type)
+        fill_with_values(part_nb, nb_particles_w[0], disp_name, cur_ag_type)
 
         ### backbone vs sidechain statistics:
         if (cplx_name == "AgIG"):
@@ -303,9 +307,9 @@ for result_dir in dir_paths:
             sum_cdrh += check_values[elt]
         elif elt == "AgL_CDR1" or elt == "AgL_CDR2" or elt == "AgL_CDR3":
             sum_cdrl += check_values[elt]
-        if elt == "AgH_FR1" or elt == "AgH_FR2" or elt == "AgH_FR3":
+        if elt == "AgH_FR1" or elt == "AgH_FR2" or elt == "AgH_FR3" or elt == "AgH_FR4":
             sum_frh += check_values[elt]
-        elif elt == "AgL_FR1" or elt == "AgL_FR2" or elt == "AgL_FR3":
+        elif elt == "AgL_FR1" or elt == "AgL_FR2" or elt == "AgL_FR3" or elt == "AgL_FR4":
             sum_frl += check_values[elt]
 
     if "AgH_OTHER" in check_values:

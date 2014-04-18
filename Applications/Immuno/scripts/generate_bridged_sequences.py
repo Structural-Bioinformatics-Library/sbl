@@ -2,13 +2,13 @@
 
 import random
 values = ('A','C','D','E','F','G','H','I','K','L','M','N','P','Q','R','S','T','V','W','Y')
-masks = [(0,0,0,1,0,1,1,0,0,0)] # l = len(masks[i]) # ms = len(masks)
+masks = [(0,0,1,0,1,1,0,1,0,0)] # l = len(masks[i]) # ms = len(masks)
 abundances = [1] # ab: abundances
-nb_base_seq = 100 #bs: number of starting sequences
-nb_each_seq = 50 #es: number of variations for a starting sequence
-mut_proba_low = 0.1 #pl: probability to mutate a "1" position
-mut_proba_high = 0.7 #ph: probability to mutate a "0" position
-shift_proba =  0 #sp: probability to add one random position at the beginning or the end
+nb_base_seq = 50#bs: number of starting sequences
+nb_each_seq = 500 #es: number of variations for a starting sequence
+mut_proba_low = 0.1#pl: probability to mutate a "1" position
+mut_proba_high = 0.9 #ph: probability to mutate a "0" position
+shift_proba =  0.1 #sp: probability to add one random position at the beginning or the end
 
 for mask in masks:
     #for k in range(nb_base_seq):
