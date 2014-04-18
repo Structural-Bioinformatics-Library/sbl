@@ -16,11 +16,11 @@ if ( CGAL_FOUND AND SBL_FOUND )
   include(${CGAL_USE_FILE}) 
   include(${SBL_USE_FILE}) 
 
-  add_executable(compatch.exe compatch.cpp)
+  add_executable(sbl-compatch.exe sbl-compatch.cpp)
 
-  target_link_libraries(compatch.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(sbl-compatch.exe ${SBL_COMMON_LIBS})
 
-  install(TARGETS compatch.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS sbl-compatch.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
 
 else()
 

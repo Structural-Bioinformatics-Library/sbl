@@ -16,11 +16,11 @@ if ( CGAL_FOUND AND SBL_FOUND )
   include(${CGAL_USE_FILE}) 
   include(${SBL_USE_FILE}) 
 
-  add_executable(vorshell-bp.exe vorshell-bp.cpp)
+  add_executable(sbl-vorshell-bp.exe sbl-vorshell-bp.cpp)
 
-  target_link_libraries(vorshell-bp.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(sbl-vorshell-bp.exe ${SBL_COMMON_LIBS})
 
-  install(TARGETS vorshell-bp.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS sbl-vorshell-bp.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
 
 else()
 

@@ -407,9 +407,9 @@ void T_Intervor_manager<IntervorTraits>::parse_command_line(int argc, char *argv
     std::string prefix = "";
     prefix += this->m_partners_options_description.get_output_prefix();
     if(this->m_extra_interface_only)
-      prefix += "_E_";
+      prefix += "_E";
     if(this->m_shelling_order)
-      prefix += "_S_";
+      prefix += "_S";
     if(this->m_VMD_level > 0)
       {
 	std::ostringstream vmd_oss;
@@ -424,7 +424,7 @@ void T_Intervor_manager<IntervorTraits>::parse_command_line(int argc, char *argv
 	int i = alpha.find_first_of('.');
 	if(i != std::string::npos)
 	  alpha = alpha.replace(i, 1, "_dot_");
-	prefix += "_alpha_" + alpha + "_";
+	prefix += "_alpha_" + alpha;
       }
     if(this->m_is_bsa)
       {
@@ -469,13 +469,6 @@ void T_Intervor_manager<IntervorTraits>::write_xml_file
   std::string output_str = interface_str + "_output";
   T_Bicolor_interface_output<IntervorTraits> bis(bi, A);
   *xml << boost::serialization::make_nvp(output_str.c_str(), bis);
-  if(this->m_is_bsa)
-    {
-      double d = CGAL::to_double((*this->m_bsa)(bi.get_first_partner()));
-      *xml << boost::serialization::make_nvp("buried_surface_area_first_partner", d);
-      d = CGAL::to_double((*this->m_bsa)(bi.get_second_partner()));
-      *xml << boost::serialization::make_nvp("buried_surface_area_second_partner", d);
-    }
 }
 
 template <class IntervorTraits>
@@ -532,7 +525,7 @@ void T_Intervor_manager<IntervorTraits>::write_xml_file
     this->write_xml_file(A, mi, xml);
   if(!ti.is_empty())
     this->write_xml_file(A, ti, xml);
-
+  
 }
 
 template <class IntervorTraits>
@@ -1101,10 +1094,11 @@ void T_Intervor_manager<IntervorTraits>::access_interfaces_and_statistics(void)
 		pit = bi.particles_begin(*jt); pit != bi.particles_end(*jt); pit++)
 	    pdb_out << (*pit)->to_pdb() << std::endl;
 	  for(unsigned i = 0; i < mediated_interfaces.size(); i++)
-	    for(typename IntervorTraits::Mediated_interface::Particles_of_label_iterator 
-		  pit = mediated_interfaces[i].particles_begin(mediated_interfaces[i].get_mediator()); 
-		pit != mediated_interfaces[i].particles_end(mediated_interfaces[i].get_mediator()); pit++)
-	      pdb_out << (*pit)->to_pdb() << std::endl;
+	    if(!mediated_interfaces[i].is_empty())
+	      for(typename IntervorTraits::Mediated_interface::Particles_of_label_iterator 
+		    pit = mediated_interfaces[i].particles_begin(mediated_interfaces[i].get_mediator()); 
+		  pit != mediated_interfaces[i].particles_end(mediated_interfaces[i].get_mediator()); pit++)
+		pdb_out << (*pit)->to_pdb() << std::endl;
 	  pdb_out.close();
 	    
 
@@ -1113,10 +1107,19 @@ void T_Intervor_manager<IntervorTraits>::access_interfaces_and_statistics(void)
 	  std::ofstream xml_out(f_name_xml.c_str());
 	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(xml_out);
 	  for(unsigned i = 0; i < mediated_interfaces.size(); i++)
-	    if(bi.is_empty())
-	      this->write_xml_file(*this->m_alpha_complex, mediated_interfaces[i], xml);
-	    else
-	      this->write_xml_file(*this->m_alpha_complex, bi, mediated_interfaces[i], tricolor_interfaces[i], xml);
+	    {
+	      if(this->m_is_bsa)
+		{
+		  double d = CGAL::to_double((*this->m_bsa)(bi.get_first_partner()));
+		  *xml << boost::serialization::make_nvp("buried_surface_area_first_partner", d);
+		  d = CGAL::to_double((*this->m_bsa)(bi.get_second_partner()));
+		  *xml << boost::serialization::make_nvp("buried_surface_area_second_partner", d);
+		}
+	      if(bi.is_empty())
+		this->write_xml_file(*this->m_alpha_complex, mediated_interfaces[i], xml);
+	      else
+		this->write_xml_file(*this->m_alpha_complex, bi, mediated_interfaces[i], tricolor_interfaces[i], xml);
+	    }
 	  delete xml;
 	  xml_out.close();
 
@@ -1153,7 +1156,6 @@ void T_Intervor_manager<IntervorTraits>::access_interfaces_and_statistics(void)
 		this->write_VMD_file(*this->m_alpha_complex, bi, mediated_interfaces[i], tricolor_interfaces[i], vmd_out);
 	      
 	  vmd_out.close();
-
 	}//end iterate second partner
     }//end iterate first partner
 

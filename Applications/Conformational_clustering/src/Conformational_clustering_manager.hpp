@@ -4,7 +4,7 @@
 /**
    \file Conformational_clustering_manager.hpp
 
-   \brief Generic manager for reading arguments of the program and run the calculations.
+   \brief Generic manager for reading arguments of the program and running the calculations.
 
    \author Tom Dreyfus
  */
@@ -250,10 +250,13 @@ parse_command_line(int argc, char*argv[])
 
     // this->m_dapp.log() << "Version "<< VERSION << std::endl;
     
-    this->m_dapp.log() << "Running: ";
-    for(unsigned i = 0; i < argc; i++)
-      this->m_dapp.log() << " " << argv[i];
-    this->m_dapp.log() << std::endl << std::endl;    
+    if(this->m_dapp.verbose())
+      {
+	this->m_dapp.log() << "Running: ";
+	for(unsigned i = 0; i < argc; i++)
+	  this->m_dapp.log() << " " << argv[i];
+	this->m_dapp.log() << std::endl << std::endl;    
+      }
 
   }
   catch(std::exception& e) 
@@ -268,7 +271,8 @@ template <class ConformationalClusteringTraits>
 void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
 load_samples(void)
 {
-  this->m_dapp.log() << "Step 1: Loading the samples..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Step 1: Loading the samples..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -293,11 +297,13 @@ template <class ConformationalClusteringTraits>
 void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
 build_nn_graph(void)
 {
-  this->m_dapp.log() << "Step 2: Constructing the NN graph..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Step 2: Constructing the NN graph..."<< std::endl;
 
   this->m_dapp.start_timer();
 
-  this->m_dapp.log() << "Constructing the vertices..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Constructing the vertices..."<< std::endl;
   this->m_builder(this->m_samples.begin(), this->m_samples.end(), this->m_graph);
 
   typename ConformationalClusteringTraits::Distance_function_for_NNG_vertices distance(this->m_graph); 
@@ -306,13 +312,22 @@ build_nn_graph(void)
   nn_query.set_number_of_neighbors(this->m_number_of_neighbors);
   nn_query.insert(boost::vertices(this->m_graph).first, boost::vertices(this->m_graph).second);
 
-  this->m_dapp.log() << "Constructing the edges..."<< std::endl; 
-  boost::progress_display show_progress(boost::num_vertices(this->m_graph), this->m_dapp.log());
-  for(typename boost::graph_traits<typename ConformationalClusteringTraits::Nearest_neighbors_graph>::vertex_iterator 
-	it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
+  if(this->m_dapp.verbose())
     {
-      this->m_builder(*it, nn_query, this->m_graph);
-      ++show_progress;
+      this->m_dapp.log() << "Constructing the edges..."<< std::endl; 
+      boost::progress_display show_progress(boost::num_vertices(this->m_graph), this->m_dapp.log());
+      for(typename boost::graph_traits<typename ConformationalClusteringTraits::Nearest_neighbors_graph>::vertex_iterator 
+	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
+	{
+	  this->m_builder(*it, nn_query, this->m_graph);
+	  ++show_progress;
+	}
+    }
+  else
+    {
+      for(typename boost::graph_traits<typename ConformationalClusteringTraits::Nearest_neighbors_graph>::vertex_iterator 
+	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
+	this->m_builder(*it, nn_query, this->m_graph);
     }
     
   this->m_dapp.stop_timer();
@@ -323,7 +338,8 @@ template <class ConformationalClusteringTraits>
 void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
 run_watershed_transform(void)
 {
-  this->m_dapp.log() << "Step 3: Running watershed transform..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Step 3: Running watershed transform..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -374,14 +390,17 @@ run_application(void)
 
   this->run_watershed_transform();
 
-  this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-  this->m_dapp.log() << "-- loading the samples: " <<  this->m_dapp.get_time(0) << std::endl;
-  this->m_dapp.log() << "-- building the NN graph: " <<  this->m_dapp.get_time(1) << std::endl;
-  this->m_dapp.log() << "-- running watershed transform: " <<  this->m_dapp.get_time(2) << std::endl;
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
+      this->m_dapp.log() << "-- loading the samples: " <<  this->m_dapp.get_time(0) << std::endl;
+      this->m_dapp.log() << "-- building the NN graph: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- running watershed transform: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
+      this->m_dapp.log() << "Application terminated."<< std::endl;
+    }
   
-  this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
  
-  this->m_dapp.log() << "Application terminated."<< std::endl;
 
   //it is closed during the destruction of the application in any case
   this->m_dapp.close_log();
@@ -417,7 +436,8 @@ template <class ConformationalClusteringTraits>
 void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
 print_persistence_diagram(void)
 {
-  this->m_dapp.log() << "Print persistence diagram..." << std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Print persistence diagram..." << std::endl;
 
   this->set_prefix(false);
 
@@ -447,13 +467,15 @@ template <class ConformationalClusteringTraits>
 void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
 print_clusters(void)
 {
-  this->m_dapp.log() << "Print clusters..." << std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Print clusters..." << std::endl;
   
   this->set_prefix(true);
 
   this->m_dapp.log() << "Number of clusters: " << this->m_watershed_transform_max.get_number_of_maxima() << std::endl;
 
-  this->m_dapp.log() << "Saving Clusters..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Saving Clusters..."<< std::endl;
   std::vector<typename ConformationalClusteringTraits::NNG_vertex> maxima;
   this->m_watershed_transform_max.get_maxima(std::back_inserter(maxima));
 

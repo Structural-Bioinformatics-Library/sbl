@@ -55,7 +55,7 @@ class T_Conformational_clustering_traits;
    \refPackage{FileLoader}. The \refPackage{FileLoader} has to comply
    with the SampleRep model (if SampleRep is CGAL::Point_d\, then the
    file loader will be a loader of CGAL::Point_d\, e.g
-   SBL::Models::T_Points_d_file_loader)
+   SBL::Models::T_Points_d_file_loader).
 
    \tparam DistanceFunction Distance between two samples (e.g\, the
    euclidean distance in dimension d).  It is a functor taking as
@@ -155,8 +155,6 @@ Distance_function_for_NNG_vertices
   //Types
 
 public:
-
-  typedef Distance_function_for_NNG_vertices  Self;
 
   //! Distance type.
   typedef typename DistanceFunction::FT       FT;
