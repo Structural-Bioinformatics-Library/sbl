@@ -32,7 +32,7 @@ template <class Dummy>  class T_Space_filling_model_coarse_graining_writer_vmd;
 class Space_filling_model_coarse_graining_writer_vmd;
 
 /**
-   \addPackageInternalComponent{Space_filling_model_coarse_graining_writer_vmd, 
+   \addPackageInternalComponent{Space_filling_model_coarse_graining, 
 
    \class T_Space_filling_model_coarse_graining_writer_vmd
 
@@ -745,7 +745,7 @@ int T_Space_filling_model_coarse_graining_writer_vmd<Dummy>::mol_id = 0;
 
 
 /**
-   \addPackageInternalComponent{Space_filling_model_coarse_graining_writer_vmd, 
+   \addPackageInternalComponent{Space_filling_model_coarse_graining, 
 
    \class Space_filling_model_coarse_graining_writer_vmd
 

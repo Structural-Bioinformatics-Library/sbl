@@ -3,7 +3,7 @@
 #include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 
-#include "Space_filling_model_coarse_graining_traits.hpp"
+#include "Space_filling_model_coarse_graining_traits_for_PDB.hpp"
 #include "Space_filling_model_coarse_graining_manager.hpp"
 
 #include <SBL/CADS/Greedy_selection.hpp>
@@ -70,7 +70,7 @@ public:
 
 };
 
-typedef T_Space_filling_model_coarse_graining_traits<Particle_traits, File_loader, 
+typedef T_Space_filling_model_coarse_graining_traits_for_PDB<Particle_traits, File_loader, 
 			   SBL::CADS::T_Greedy_selection>      Space_filling_model_coarse_graining_traits;
 
 typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits>                 Space_filling_model_coarse_graining_manager;

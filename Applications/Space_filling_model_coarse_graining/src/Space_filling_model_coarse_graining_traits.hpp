@@ -4,7 +4,9 @@
 /**
 \file Space_filling_model_coarse_graining_traits.hpp
 
-\brief Instantiations of the types in Core with types in Models for Space_filling_model_coarse_graining.
+   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_coarse_graining.
+
+   \author Tom Dreyfus
 
  */
 
