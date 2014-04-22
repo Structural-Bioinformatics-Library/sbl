@@ -10,6 +10,12 @@
 
  */
 
+//File loader
+
+#ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
+#include <SBL/Models/PDB_file_loader.hpp>
+#endif
+
 #ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
@@ -52,6 +58,16 @@
 #include <SBL/GT/Union_of_balls_volume_3.hpp>
 #endif
 
+#ifdef INCREMENTAL_GREEDY
+#ifndef _SBL_CADS_GREEDY_SELECTION_INCREMENTAL_HPP_
+#include <SBL/CADS/Greedy_selection_incremental.hpp>
+#endif
+#else
+#ifndef _SBL_CADS_GREEDY_SELECTION_HPP_
+#include <SBL/CADS/Greedy_selection.hpp>
+#endif
+#endif
+
 //Interpolated cover
 
 #ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_INTERPOLATED_COVER_HPP_
@@ -63,6 +79,8 @@
 #ifndef _SBL_GT_BETTI_NUMBERS_3_HPP_
 #include <SBL/GT/Betti_numbers_3.hpp>
 #endif
+
+//Output
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
@@ -79,8 +97,6 @@
 #include <boost/serialization/list.hpp>
 #endif
 
-//Output
-
 #ifndef _STL_IOSTREAM_
 #define _STL_IOSTREAM_
 #include <iostream>
@@ -96,24 +112,28 @@
 #endif
 
 //List of classes
-template <class ParticleTraitsBase, class FileLoader,
-	  template <class A, class B, class C> class TGreedySelection> struct T_Space_filling_model_coarse_graining_traits_for_PDB;
+template <class ParticleTraits, template <class FileLoaderBase> class TFileLoader> struct T_Space_filling_model_coarse_graining_traits_for_PDB;
 
 /**
-\struct T_Space_filling_model_coarse_graining_traits
+   \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_traits_for_PDB,
 
-\brief Instantiations of the types in Core with types in Models for Space_filling_model_coarse_graining.
+   Space_filling_model_coarse_graining_traits_for_PDB.hpp,
 
+   Traits class defining the types used in the package for PDB files,
+
+   \tparam ParticleTraits Traits class defining base
+   representation of a particle (see \refPackage{ParticleTraits}).
+
+   \tparam FileLoader Loader for PDB files (see \refPackage{FileLoader}).   
+ }
 */
-template <class ParticleTraits, class FileLoader,
-	  template <class A, class B, class C> class TGreedySelection>
+template <class ParticleTraits, template <class FileLoaderBase> class TFileLoader>
 struct T_Space_filling_model_coarse_graining_traits_for_PDB
 {
 
 public:
 
-  typedef T_Space_filling_model_coarse_graining_traits_for_PDB<ParticleTraits, FileLoader, 
-			     TGreedySelection>           Self;
+  typedef T_Space_filling_model_coarse_graining_traits_for_PDB<ParticleTraits, TFileLoader>           Self;
 
   //Particles Definitions
 
@@ -121,8 +141,10 @@ public:
 
   typedef ParticleTraits                                             Particle_traits;
 
-  typedef FileLoader                                                 File_loader;
+  typedef SBL::Models::T_PDB_file_loader<typename ParticleTraits::Molecular_system>          File_loader_base;
 
+  typedef TFileLoader<File_loader_base> File_loader;
+    
   //ESBTL Definitions
 
 public:
@@ -416,9 +438,15 @@ public:
 
   };// end struct Get_volume
 
-  typedef TGreedySelection
+#ifdef INCREMENTAL_GREEDY
+  typedef SBL::CADS::T_Greedy_selection_incremental
   <typename Medial_axis::Vertex_handle, Get_volume,
    Get_overlapping_spheres>                                         Greedy_selection;
+#else
+  typedef SBL::CADS::T_Greedy_selection
+  <typename Medial_axis::Vertex_handle, Get_volume,
+   Get_overlapping_spheres>                                         Greedy_selection;
+#endif
 
   //Outer cover
 
