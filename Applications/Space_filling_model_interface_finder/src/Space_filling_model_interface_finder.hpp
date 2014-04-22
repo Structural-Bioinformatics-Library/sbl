@@ -1,5 +1,5 @@
-#ifndef _BINARY_INTERFACES_FINDER_HPP_
-#define _BINARY_INTERFACES_FINDER_HPP_
+#ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_HPP_
+#define _SPACE_FILLING_MODEL_INTERFACE_FINDER_HPP_
 
 #ifndef _SBL_MODELS_ONE_LABEL_TRAITS_HPP_
 #include <SBL/Models/One_label_traits.hpp>
@@ -37,19 +37,19 @@
 #endif
  
 //List of classes
-template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier> class T_Binary_interfaces_finder; 
+template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier> class T_Space_filling_model_interface_finder; 
 
 
   /**
-     \addPackageComponent{Space_filling_model_interface_finder, T_Binary_interfaces_finder, Binary_interfaces_finder.hpp, Given a molecular structure, return its corresponding connectivity graph of identifiers.} 
+     \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder, Space_filling_model_interface_finder.hpp, Given a molecular structure, return its corresponding connectivity graph of identifiers.} 
   */
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
-class T_Binary_interfaces_finder
+class T_Space_filling_model_interface_finder
 {
 
 public:
 
-  typedef T_Binary_interfaces_finder<ParticleTraitsBase,
+  typedef T_Space_filling_model_interface_finder<ParticleTraitsBase,
 				     MediatorLabelTraits,
 				     GetIdentifier>                   Self;
 
@@ -181,7 +181,7 @@ private:
     
 public:
 
-  inline T_Binary_interfaces_finder(const GetIdentifier& identifier = GetIdentifier(), bool only_interchains_contact = false);
+  inline T_Space_filling_model_interface_finder(const GetIdentifier& identifier = GetIdentifier(), bool only_interchains_contact = false);
 
   //! @}
   //! \name Functor
@@ -227,8 +227,8 @@ private:
 //Implementation
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
-T_Binary_interfaces_finder(const GetIdentifier& identifier, bool only_interchains_contacts)
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+T_Space_filling_model_interface_finder(const GetIdentifier& identifier, bool only_interchains_contacts)
   : m_identifier(identifier),
     m_only_interchains_contacts(false)
 {
@@ -237,7 +237,7 @@ T_Binary_interfaces_finder(const GetIdentifier& identifier, bool only_interchain
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 template <class InputIterator>
 void
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 operator()(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph , unsigned threshold)const
 {
   graph.clear();
@@ -332,7 +332,7 @@ operator()(InputIterator begin, InputIterator end, const FT& added_radius, Inter
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 template <class InputIterator>
 void
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 operator()(InputIterator begin, InputIterator end, Interfaces_graph& graph, unsigned threshold)const
 {
   (*this)(begin, end, 0, graph, threshold);
@@ -340,7 +340,7 @@ operator()(InputIterator begin, InputIterator end, Interfaces_graph& graph, unsi
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 void
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 set_only_interchains_contacts(bool b)
 {
   this->m_only_interchains_contacts = b;
@@ -348,7 +348,7 @@ set_only_interchains_contacts(bool b)
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 void
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 print(const Interfaces_graph& graph, std::ostream& out)const
 {
   boost::write_graphviz(out, graph, 
@@ -359,8 +359,8 @@ print(const Interfaces_graph& graph, std::ostream& out)const
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 template <class Name1, class Name2>
-typename T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::template T_Double_label_writer<Name1, Name2> 
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+typename T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::template T_Double_label_writer<Name1, Name2> 
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 make_double_label_writer(const Name1& name1, const Name2& name2)const
 {
   return T_Double_label_writer<Name1, Name2>(name1, name2);
@@ -368,7 +368,7 @@ make_double_label_writer(const Name1& name1, const Name2& name2)const
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 unsigned
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 get_number_of_connected_components(Particles_set& particles, Contacts_set& contacts)const
 {
   Union_find_interface uf;
@@ -383,7 +383,7 @@ get_number_of_connected_components(Particles_set& particles, Contacts_set& conta
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 bool
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 is_mediated_contact(Particle_handle p, Particle_handle q)const
 {
   return p->is_partner() && q->is_mediator();
@@ -391,7 +391,7 @@ is_mediated_contact(Particle_handle p, Particle_handle q)const
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 bool
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 is_contact(Particle_handle p, Particle_handle q)const
 { 
   if(p->is_partner() && q->is_partner())
@@ -405,7 +405,7 @@ is_contact(Particle_handle p, Particle_handle q)const
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 void
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 record_mediated_contact(Particle_handle p, Particle_handle q, const Model_classifier& classifier, Interfaces_to_contacts& interfaces)const
 {
   std::vector<Particle_handle> incident_particles;
@@ -420,7 +420,7 @@ record_mediated_contact(Particle_handle p, Particle_handle q, const Model_classi
 
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 void
-T_Binary_interfaces_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
+T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
 record_contact(Particle_handle p, Particle_handle q, Interfaces_to_contacts& interfaces)const
 {
   Identifier_type id;

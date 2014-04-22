@@ -1,5 +1,5 @@
-#ifndef _INTERVOR_BIF_MANAGER_HPP_
-#define _INTERVOR_BIF_MANAGER_HPP_
+#ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_MANAGER_HPP_
+#define _SPACE_FILLING_MODEL_INTERFACE_FINDER_MANAGER_HPP_
 
 #define VERSION "0.1047-3.6-Ic-107"
 
@@ -16,18 +16,18 @@ namespace boost_po = boost::program_options;
 // wehere we do not expand the spheres, but seek ortho spheres of radius 3
 
 //List of classes
-template <class IntervorBifTraits> class T_Intervor_bif_manager;
+template <class SpaceFillingModelInterfaceFinderTraits> class T_Space_filling_model_interface_finder_manager;
 
   /**
-     \addPackageComponent{Space_filling_model_interface_finder, T_Intervor_bif_manager, Intervor_bif_manager.hpp, Generic manager for Intervor_bif.} 
+     \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_manager, Space_filling_model_interface_finder_manager.hpp, Generic manager for Space_filling_model_interface_finder.} 
   */
-template <class IntervorBifTraits>
-class T_Intervor_bif_manager
+template <class SpaceFillingModelInterfaceFinderTraits>
+class T_Space_filling_model_interface_finder_manager
 {
 
 public:
 
-  typedef T_Intervor_bif_manager<IntervorBifTraits> Self;
+  typedef T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits> Self;
 
   //! \name Attributes
   //! @{
@@ -44,27 +44,29 @@ private:
 
   SBL::Models::Default_application     m_dapp;
 
+  std::string                          m_specific_help;
+
   std::string             m_partners_filename;
 
   bool                     m_extra_interface_only;
 
   //Particles  
 
-  typename IntervorBifTraits::PDB_file_loader             m_file_loader;
+  typename SpaceFillingModelInterfaceFinderTraits::PDB_file_loader             m_file_loader;
 
   //Geometric Model
   
-  typename IntervorBifTraits::ESBTL_particles_builder     m_particles_builder;
+  typename SpaceFillingModelInterfaceFinderTraits::ESBTL_particles_builder     m_particles_builder;
 
   //Finder
 
-  typename IntervorBifTraits::Binary_interfaces_finder    m_finder;
+  typename SpaceFillingModelInterfaceFinderTraits::BIF                         m_finder;
 
-  typename IntervorBifTraits::Interfaces_graph            m_graph;
+  typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph            m_graph;
 
-  typename IntervorBifTraits::Interfaces_graph            m_graph_with_threshold;
+  typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph            m_graph_with_threshold;
 
-  std::map<typename IntervorBifTraits::Get_identifier::result_type, double> m_bsas;
+  std::map<typename SpaceFillingModelInterfaceFinderTraits::Get_identifier::result_type, double> m_bsas;
 
   //! @}
   //! \name Constructors
@@ -72,8 +74,9 @@ private:
     
 public:
   
-  inline T_Intervor_bif_manager(const std::string& application_name, const std::string& application_brief)
+  inline T_Space_filling_model_interface_finder_manager(const std::string& application_name, const std::string& specific_help)
     :m_dapp(application_name),
+     m_specific_help(specific_help),
      m_finder()
   {
   }
@@ -84,7 +87,7 @@ public:
     
 public:
 
-  inline const typename IntervorBifTraits::PDB_file_loader& get_file_loader(void)const;
+  inline const typename SpaceFillingModelInterfaceFinderTraits::PDB_file_loader& get_file_loader(void)const;
 
   inline const std::string& get_partners_filename(void)const;
 
@@ -134,22 +137,22 @@ public:
   
 //Implementation
 
-template <class IntervorBifTraits>
-const typename IntervorBifTraits::PDB_file_loader& 
-T_Intervor_bif_manager<IntervorBifTraits>::get_file_loader(void)const
+template <class SpaceFillingModelInterfaceFinderTraits>
+const typename SpaceFillingModelInterfaceFinderTraits::PDB_file_loader& 
+T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::get_file_loader(void)const
 {
   return this->m_file_loader;
 }
 
-template <class IntervorBifTraits>
+template <class SpaceFillingModelInterfaceFinderTraits>
 const std::string& 
-T_Intervor_bif_manager<IntervorBifTraits>::get_partners_filename(void)const
+T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::get_partners_filename(void)const
 {
   return this->m_partners_filename;
 }
 
-template <class IntervorBifTraits>
-void T_Intervor_bif_manager<IntervorBifTraits>::parse_command_line(int argc, char *argv[])
+template <class SpaceFillingModelInterfaceFinderTraits>
+void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::parse_command_line(int argc, char *argv[])
 {
   try{
     boost_po::options_description& description = this->m_dapp.get_options_description();
@@ -158,7 +161,7 @@ void T_Intervor_bif_manager<IntervorBifTraits>::parse_command_line(int argc, cha
     options_desc.add_options()
       ("threshold,t",boost_po::value<unsigned>(&this->m_threshold)->default_value(0),"Threshold on the number of atoms at an interface")
       ("buried-surface-area,b",boost_po::value<bool>(&this->m_is_bsa)->default_value(false)->implicit_value(true),"Compute the Buried Surface Areas of the partners")
-      ("partners,P",boost_po::value<std::string>(&this->m_partners_filename),"Partner's Labels Specification File (only for intervor-bif-chain-loaded-label-atomic.exe)")
+      ("partners,P",boost_po::value<std::string>(&this->m_partners_filename),"Partner's Labels Specification File (only for sbl-bif-loaded-labels-atomic.exe)")
       ("extra-interfaces-only,E",boost_po::value<bool>(&this->m_extra_interface_only)->implicit_value(true)->default_value(false),"Compute only interfaces between partners with no common ancestor label");
     description.
       add(this->m_file_loader.get_options_description()).
@@ -187,9 +190,10 @@ void T_Intervor_bif_manager<IntervorBifTraits>::parse_command_line(int argc, cha
     if (this->m_dapp.is_help())
       {
 
-	std::cout << "Intervor is an application to model interfaces within a macro-molecular assembly," << std::endl
+	std::cout << "sbl-bif is an application to model interfaces within a macro-molecular assembly," << std::endl
 		  << "at atomic or coarse grain resolution. The interface particles are reported," << std::endl
-		  << "together with a number of geometric, topological and bio-physical statistics describing the interfaces." << std::endl << std::endl
+		  << "together with a number of geometric, topological and bio-physical statistics describing the interfaces." << std::endl 
+		  << this->m_specific_help << std::endl << std::endl
 		  << "Copyright INRIA / Algorithms - Biology - Structure, 2009." << std::endl;
 		  // << "Version "<< VERSION << std::endl << std::endl;
 	std::cout << description << std::endl;
@@ -273,8 +277,8 @@ void T_Intervor_bif_manager<IntervorBifTraits>::parse_command_line(int argc, cha
 //-- Functions of general interest
 //-------------------------------------------------------------------
 
-template <class IntervorBifTraits>
-void T_Intervor_bif_manager<IntervorBifTraits>::write_dot_file(void)
+template <class SpaceFillingModelInterfaceFinderTraits>
+void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::write_dot_file(void)
 {
   std::string f_name = this->m_dapp.get_output_prefix() + "_graph.dot";
   std::ofstream out(f_name.c_str());
@@ -286,8 +290,8 @@ void T_Intervor_bif_manager<IntervorBifTraits>::write_dot_file(void)
 }
 
 
-template <class IntervorBifTraits>
-void T_Intervor_bif_manager<IntervorBifTraits>::write_xml_file(void)
+template <class SpaceFillingModelInterfaceFinderTraits>
+void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::write_xml_file(void)
 {
   std::string f_name_xml = this->m_dapp.get_output_prefix() + "_graph.xml";
   std::ofstream out_xml(f_name_xml.c_str());
@@ -300,8 +304,8 @@ void T_Intervor_bif_manager<IntervorBifTraits>::write_xml_file(void)
   out_xml.close();
 }
 
-template <class IntervorBifTraits>
-void T_Intervor_bif_manager<IntervorBifTraits>::load_particles_from_PDB_file(void)
+template <class SpaceFillingModelInterfaceFinderTraits>
+void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::load_particles_from_PDB_file(void)
 {
   this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the PDB file..."<< std::endl;
   this->m_dapp.start_timer();
@@ -321,8 +325,8 @@ void T_Intervor_bif_manager<IntervorBifTraits>::load_particles_from_PDB_file(voi
   this->m_dapp.reset_timer();
 }
 
-template <class IntervorBifTraits>
-void T_Intervor_bif_manager<IntervorBifTraits>::find_interfaces(void)
+template <class SpaceFillingModelInterfaceFinderTraits>
+void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::find_interfaces(void)
 {
   this->m_dapp.log() << std::endl << "Step 2: Find the binary interfaces..."<< std::endl;
 
@@ -331,7 +335,7 @@ void T_Intervor_bif_manager<IntervorBifTraits>::find_interfaces(void)
   if(this->m_file_loader.get_data().empty())
     this->load_particles_from_PDB_file();
 
-  std::vector<typename IntervorBifTraits::Particle_traits::Atom> particles_ESBTL;
+  std::vector<typename SpaceFillingModelInterfaceFinderTraits::Particle_traits::Atom> particles_ESBTL;
   for(unsigned i = 0; i < this->m_file_loader.get_data().size(); i++)
     this->m_particles_builder(this->m_file_loader.get_data()[i].
 			      get_or_create_model(this->m_file_loader.get_model_number()),
@@ -348,12 +352,12 @@ void T_Intervor_bif_manager<IntervorBifTraits>::find_interfaces(void)
 
   if(this->m_dapp.verbose())
     {
-      typename IntervorBifTraits::Interfaces_graph_edge_set edges(&this->m_graph);
-      for(typename boost::graph_traits<typename IntervorBifTraits::Interfaces_graph>::edge_iterator 
+      typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph_edge_set edges(&this->m_graph);
+      for(typename boost::graph_traits<typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph>::edge_iterator 
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
 	edges.insert(*it);
 
-      for(typename IntervorBifTraits::Interfaces_graph_edge_set::const_iterator it = edges.begin(); it != edges.end(); it++)
+      for(typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph_edge_set::const_iterator it = edges.begin(); it != edges.end(); it++)
 	this->m_dapp.log() << "-- " << boost::get(boost::edge_name, this->m_graph, *it)
 			   << ": " << boost::get(boost::edge_weight, this->m_graph, *it) << " atoms defining " 
 			   << boost::get(boost::edge_weight2, this->m_graph, *it) << " connected components." 
@@ -365,8 +369,8 @@ void T_Intervor_bif_manager<IntervorBifTraits>::find_interfaces(void)
 
 }
 
-template <class IntervorBifTraits>
-void T_Intervor_bif_manager<IntervorBifTraits>::compute_buried_surface_areas(void)
+template <class SpaceFillingModelInterfaceFinderTraits>
+void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::compute_buried_surface_areas(void)
 {
   this->m_dapp.log() << std::endl << "Step 3: Compute the buried surface areas..."<< std::endl;
 
@@ -378,25 +382,25 @@ void T_Intervor_bif_manager<IntervorBifTraits>::compute_buried_surface_areas(voi
   this->m_bsas.clear();
 
   //construct the whole volume
-  std::vector<typename IntervorBifTraits::Particle_traits::Atom> particles_ESBTL;
+  std::vector<typename SpaceFillingModelInterfaceFinderTraits::Particle_traits::Atom> particles_ESBTL;
   for(unsigned i = 0; i < this->m_file_loader.get_data().size(); i++)
     this->m_particles_builder(this->m_file_loader.get_data()[i].
 			      get_or_create_model(this->m_file_loader.get_model_number()),
 			      std::back_inserter(particles_ESBTL));
 
-  typename IntervorBifTraits::Buried_surface_area bsa(particles_ESBTL.begin(), particles_ESBTL.end(), 
+  typename SpaceFillingModelInterfaceFinderTraits::Buried_surface_area bsa(particles_ESBTL.begin(), particles_ESBTL.end(), 
 						       this->m_file_loader.get_radius_of_water_probe());
 
-  for(typename boost::graph_traits<typename IntervorBifTraits::Interfaces_graph>::vertex_iterator 
+  for(typename boost::graph_traits<typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph>::vertex_iterator 
 	it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
     {
-      typename IntervorBifTraits::Is_in_partner is_in_partner(boost::get(boost::vertex_name, this->m_graph, *it));
+      typename SpaceFillingModelInterfaceFinderTraits::Is_in_partner is_in_partner(boost::get(boost::vertex_name, this->m_graph, *it));
       double area = CGAL::to_double(bsa(is_in_partner));
       this->m_bsas.insert(std::make_pair(boost::get(boost::vertex_name, this->m_graph, *it), area));
     }
   
   this->m_dapp.log() << "Areas in squared Angstrom: " << std::endl;
-  for(typename std::map<typename IntervorBifTraits::Get_identifier::result_type, double>::const_iterator
+  for(typename std::map<typename SpaceFillingModelInterfaceFinderTraits::Get_identifier::result_type, double>::const_iterator
 	it = this->m_bsas.begin(); it != this->m_bsas.end(); it++)
       this->m_dapp.log() << "-- " << it->first << ": " << it->second << std::endl;
 
@@ -408,8 +412,8 @@ void T_Intervor_bif_manager<IntervorBifTraits>::compute_buried_surface_areas(voi
 //-------------------------------------------------------------------
 //-- Main switch
 //-------------------------------------------------------------------
-template <class IntervorBifTraits>
-void T_Intervor_bif_manager<IntervorBifTraits>::run_application(void)
+template <class SpaceFillingModelInterfaceFinderTraits>
+void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::run_application(void)
 {
   this->load_particles_from_PDB_file();
 

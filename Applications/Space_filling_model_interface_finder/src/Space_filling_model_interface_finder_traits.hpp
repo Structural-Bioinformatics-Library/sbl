@@ -1,8 +1,8 @@
-#ifndef _INTERVOR_BIF_TRAITS_HPP_
-#define _INTERVOR_BIF_TRAITS_HPP_
+#ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_TRAITS_HPP_
+#define _SPACE_FILLING_MODEL_INTERFACE_FINDER_TRAITS_HPP_
 
 /**
-\file Intervor_bif_traits.hpp
+\file Space_filling_model_interface_finder_traits.hpp
 
 \brief Instantiations of the types in Core with types in Models for Intervor.
 
@@ -32,8 +32,8 @@
 
 //Finder
  
-#ifndef _BINARY_INTERFACES_FINDER_HPP_
-#include "Binary_interfaces_finder.hpp"
+#ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_HPP_
+#include "Space_filling_model_interface_finder.hpp"
 #endif
 
 //Statistics
@@ -71,21 +71,21 @@
 
 
 //List of classes
-template <class ParticleTraitsBase, class ESBTLParticlesBuilder, class GetIdentifier>      struct T_Intervor_bif_traits;
+template <class ParticleTraitsBase, class ESBTLParticlesBuilder, class GetIdentifier>      struct T_Space_filling_model_interface_finder_traits;
 
 /**
-\struct T_Intervor_bif_traits
+\struct T_Space_filling_model_interface_finder_traits
 
 \brief Instantiations of the types in Core with types in Models for Intervor-bif.
 
 */
 template <class ParticleTraitsBase, class ESBTLParticlesBuilder, class GetIdentifier>
-struct T_Intervor_bif_traits
+struct T_Space_filling_model_interface_finder_traits
 {
 
 public:
 
-  typedef T_Intervor_bif_traits<ParticleTraitsBase,
+  typedef T_Space_filling_model_interface_finder_traits<ParticleTraitsBase,
 				ESBTLParticlesBuilder,
 				GetIdentifier>                       Self;
 
@@ -108,10 +108,10 @@ public:
 
   typedef GetIdentifier                                              Get_identifier;
 
-  typedef T_Binary_interfaces_finder
-  <ParticleTraitsBase, SBL::Models::Water_label_traits, GetIdentifier>            Binary_interfaces_finder; 
+  typedef T_Space_filling_model_interface_finder
+  <ParticleTraitsBase, SBL::Models::Water_label_traits, GetIdentifier>            BIF; 
 
-  typedef typename Binary_interfaces_finder::Interfaces_graph        Interfaces_graph;
+  typedef typename BIF::Interfaces_graph        Interfaces_graph;
 
   struct Is_lower_edge
   {
@@ -157,6 +157,6 @@ public:
 
   };//end struct Is_in_partner
   
-};//end struct T_Intervor_bif_traits
+};//end struct T_Space_filling_model_interface_finder_traits
 
 #endif

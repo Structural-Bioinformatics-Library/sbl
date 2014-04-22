@@ -1,7 +1,7 @@
 //! \addExecutableToApplications{sbl-bif-atomic.exe, List all water mediated binary interfaces between chains of an input molecular complex, Space_filling_model_interface_finder}
 
-#include "Intervor_bif_traits.hpp"
-#include "Intervor_bif_manager.hpp"
+#include "Space_filling_model_interface_finder_traits.hpp"
+#include "Space_filling_model_interface_finder_manager.hpp"
 #include <SBL/Models/Default_atom_traits.hpp>
 
 struct Get_chain_identifier
@@ -33,16 +33,17 @@ public:
 };//end struct Get_chain_identifier
 
 typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder  ESBTL_particles_builder;
-typedef T_Intervor_bif_traits<SBL::Models::Default_atom_with_epick_traits, 
-			      ESBTL_particles_builder,
-			      Get_chain_identifier>            Intervor_bif_traits;
-typedef T_Intervor_bif_manager<Intervor_bif_traits>            Intervor_bif_manager;
+typedef T_Space_filling_model_interface_finder_traits<SBL::Models::Default_atom_with_epick_traits, 
+						      ESBTL_particles_builder,
+						      Get_chain_identifier>            Space_filling_model_interface_finder_traits;
+typedef T_Space_filling_model_interface_finder_manager
+<Space_filling_model_interface_finder_traits>                                          Space_filling_model_interface_finder_manager;
 
 
 int main(int argc, char *argv[])
 {
-  string specific_help = "This application is designed for the atomic level, and each chain is considerated as a partner.";
-  Intervor_bif_manager app("sbl-bif-atomic", specific_help);
+  std::string specific_help = "This application is designed for the atomic level, and each chain is considerated as a partner.";
+  Space_filling_model_interface_finder_manager app("sbl-bif-atomic", specific_help);
   app.parse_command_line(argc, argv);
   app.run_application();
 

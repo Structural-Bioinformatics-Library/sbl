@@ -1,14 +1,33 @@
 //! \addExecutableToApplications{sbl-ballcovor-txt.exe, Coarse grain model of a list of input spheres in a plain txt file, Space_filling_model_coarse_graining}
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
+#include <CGAL/Regular_triangulation_3.h>
+#include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
+#include <CGAL/Fixed_alpha_shape_cell_base_3.h>
+#include <CGAL/Fixed_alpha_shape_3.h>
 
-#include "Space_filling_model_coarse_graining_traits_for_spheres.hpp"
+#include <SBL/Models/Spheres_3_file_loader.hpp>
+
+#include <SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp>
+
+#include "Space_filling_model_coarse_graining_traits.hpp"
+
 #include "Space_filling_model_coarse_graining_manager.hpp"
 
+//Alpha complex definition
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
+typedef CGAL::Regular_triangulation_euclidean_traits_3<K>   Traits;
+typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>       Vb;
+typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>         Cb;
+typedef CGAL::Triangulation_data_structure_3<Vb, Cb>        Tds;
+typedef CGAL::Regular_triangulation_3<Traits, Tds>          Rt;
+typedef CGAL::Fixed_alpha_shape_3<Rt>                       Alpha_complex;
 
-template <class FileLoaderBase>
-struct T_File_loader : public FileLoaderBase
+//File loader definition
+typedef CGAL::Weighted_point<K::Point_3, K::FT>                          Weighted_point;
+typedef SBL::Models::T_Spheres_3_file_loader<Weighted_point, K::Point_3> File_loader_base;
+struct File_loader : public File_loader_base
 {
 
   //Accessors
@@ -20,12 +39,12 @@ public:
     return 1;
   }
 
-  inline const typename FileLoaderBase::Sphere_3_vector& get_ith_data(unsigned i)const
+  inline const File_loader_base::Sphere_3_vector& get_ith_data(unsigned i)const
   {
     return this->get_data();
   }
 
-  inline typename FileLoaderBase::Sphere_3_vector& get_ith_data(unsigned i)
+  inline File_loader_base::Sphere_3_vector& get_ith_data(unsigned i)
   {
     return this->get_data();
   }
@@ -37,14 +56,19 @@ public:
 
   inline bool build(void)
   {
-    return FileLoaderBase::build();
+    return File_loader_base::build();
   }
 
 };
 
-typedef T_Space_filling_model_coarse_graining_traits_for_spheres<K, T_File_loader>      Space_filling_model_coarse_graining_traits;
+//Vertex serialization definition
+typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex;
 
-typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits>                 Space_filling_model_coarse_graining_manager;
+
+//Instantiation of the application.
+typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader, Serialized_vertex>      Space_filling_model_coarse_graining_traits;
+
+typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits>        Space_filling_model_coarse_graining_manager;
 
 int main(int argc, char *argv[])
 {
