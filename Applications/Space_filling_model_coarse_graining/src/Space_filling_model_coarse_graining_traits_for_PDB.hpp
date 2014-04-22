@@ -148,8 +148,15 @@ public:
   //! Representation of the number type used for represented the particles.
   typedef typename Input_kernel::FT       Input_ft;
 
+  //! Representation of a 3D input point. 
+  typedef typename Input_kernel::Point_3  Input_point_3;
+
   //! Representation of a particle as as 3D sphere.
   typedef typename Input_kernel::Sphere_3 Input_sphere_3;
+
+  //! Representation of a 3D sphere as a weighted point.
+  typedef CGAL::Weighted_point<Input_point_3, Input_ft>                Weighted_point;
+
     
   //! \name Load the PDB File
   //! @{
@@ -329,7 +336,7 @@ public:
 //Implementation
 
 //! Construct the triangulation of the ith list of objects loaded in the input file loader.
-template <ParticleTraits, template <class FileLoaderBase> class TFileLoader>
+template <class ParticleTraits, template <class FileLoaderBase> class TFileLoader>
 struct T_Space_filling_model_coarse_graining_traits_for_PDB<ParticleTraits, TFileLoader>::
   Construct_triangulation
 {
