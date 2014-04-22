@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{intervor-bif-atomic.exe, List all water mediated binary interfaces between chains of an input molecular complex, Space_filling_model_interface_finder}
+//! \addExecutableToApplications{sbl-bif-atomic.exe, List all water mediated binary interfaces between chains of an input molecular complex, Space_filling_model_interface_finder}
 
 #include "Intervor_bif_traits.hpp"
 #include "Intervor_bif_manager.hpp"
@@ -41,8 +41,8 @@ typedef T_Intervor_bif_manager<Intervor_bif_traits>            Intervor_bif_mana
 
 int main(int argc, char *argv[])
 {
-
-  Intervor_bif_manager app("intervor-bif", "This application is designed for the atomic level.");
+  string specific_help = "This application is designed for the atomic level, and each chain is considerated as a partner.";
+  Intervor_bif_manager app("sbl-bif-atomic", specific_help);
   app.parse_command_line(argc, argv);
   app.run_application();
 

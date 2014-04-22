@@ -93,6 +93,7 @@ import rpy2.robjects as robjects
 
 #Stats
 from scipy import stats
+from scipy import numpy
 
 #Gnuplot
 import Gnuplot
@@ -693,6 +694,22 @@ class PALSE_statistic_handle:
 		string_plot = "plot("+name1+","+name2+", pch=4)"
 		robjects.r(string_plot)
 		robjects.r("dev.off()")
+		
+        ## @}
+        ## \name Basic Statistics
+        ## @{
+
+        ##Computes the median using  SciPy. The second argument allows to compute the median of each list instead of the whole.
+	@staticmethod
+	def median(l, is_list_of_list = False):
+                if is_list_of_list:
+                        my_median = numpy.median(l, 1)
+                else:
+                        my_median = numpy.median(l)
+
+		print "Median of input list: " + my_median
+		return(my_median)
+
 		
         ## @}
         ## \name Advanced Statistics

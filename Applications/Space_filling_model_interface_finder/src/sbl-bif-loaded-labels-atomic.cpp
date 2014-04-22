@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{intervor-bif-chain-loaded-label-atomic.exe, List all binary interfaces in an input molecular complex induced by loaded labels from an input file, Space_filling_model_interface_finder}
+//! \addExecutableToApplications{sbl-bif-loaded-labels-atomic.exe, List all binary interfaces in an input molecular complex induced by loaded labels from an input file, Space_filling_model_interface_finder}
 
 #include "Intervor_bif_traits.hpp"
 #include "Intervor_bif_manager.hpp"
@@ -51,7 +51,8 @@ typedef T_Intervor_bif_manager<Intervor_bif_traits>              Intervor_bif_ma
 
 int main(int argc, char *argv[])
 {
-  Intervor_bif_manager app("intervor-bif-chain-loaded-label", "This application is designed for the atomic level and loaded primitive labels.");
+  string specific_help = "This application is designed for the atomic level and loaded primitive labels."
+  Intervor_bif_manager app("sbl-bif-loaded-labels-label", specific_help);
   app.parse_command_line(argc, argv);
   if(app.get_partners_filename().compare("") == 0)
     {
