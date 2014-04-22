@@ -2,7 +2,7 @@
 #define _SPACE_FILLING_MODEL_INTERFACE_FINDER_TRAITS_HPP_
 
 /**
-\file Space_filling_model_surface_volume_traits.hpp
+\file Space_filling_model_interface_finder_traits.hpp
 
    \brief Instantiations of the types in Core with types in Models for using Space_filling_model_interface_finder.
 
@@ -87,7 +87,7 @@ struct T_Space_filling_model_interface_finder_traits;
 
    \tparam ParticleTraits Traits class defining the types related to a particle (see \refPackage{ParticleTraits}).
 
-   \tparam ESBTLParticlesBuilder Build the particles loaded from a file loader (in particular, allows to construct coarse grain models, see \refPackage{ParticleTraits}).
+   \tparam ESBTLParticlesBuilder Build the particles loaded from a file loader (in particular\, allows to construct coarse grain models\, see \refPackage{ParticleTraits}).
 
    \tparam GetIdentifier Get the primitive label identifier associated to a particle.
  }

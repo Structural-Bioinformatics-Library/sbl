@@ -52,7 +52,7 @@ class T_Space_filling_model_interface_finder;
 /**
    \addPackageInternalComponent{Space_filling_model_interface_finder, 
 
-   \class T_Space_filling_model_interface_finder_traits
+   \class T_Space_filling_model_interface_finder
 
    \brief  Compute the interfaces graph of an input molecular complex.
 

@@ -1,10 +1,13 @@
-#ifndef _INTERVOR_TRAITS_HPP_
-#define _INTERVOR_TRAITS_HPP_
+#ifndef _SPACE_FILLING_MODEL_INTERFACE_TRAITS_HPP_
+#define _SPACE_FILLING_MODEL_INTERFACE_TRAITS_HPP_
+
 
 /**
-\file Intervor_traits.hpp
+\file Space_filling_model_interface_traits.hpp
 
-\brief Instantiations of the types in Core with types in Models for Intervor.
+   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_interface.
+
+   \author Tom Dreyfus
 
  */
 
@@ -78,27 +81,38 @@
 #endif
 
 //List of classes
-template <class PartnerLabelTraits, 
-	  class MediatorLabelTraits, 
-	  class ParticleTraitsBase, 
-	  class ESBTLParticlesBuilder,
-	  class PartnersOptionsDescription>      struct T_Intervor_traits;
+template <class PartnerLabelTraits, class MediatorLabelTraits,  class ParticleTraitsBase, 
+	  class ESBTLParticlesBuilder, class PartnersOptionsDescription>
+struct T_Space_filling_model_interface_traits;
+
 
 /**
-\struct T_Intervor_traits
+   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_traits,
 
-\brief Instantiations of the types in Core with types in Models for Intervor.
+   Space_filling_model_interface_traits.hpp,
 
+   Traits class defining the types used in the package,
+
+   \tparam PartnerLabelTraits Traits class defining the partners' labels (see \refPackage{MolecularSystemLabelsTraits}).
+
+   \tparam MediatorLabelTraits Traits class defining the mediators' labels (see \refPackage{MolecularSystemLabelsTraits}).
+
+   \tparam ParticleTraitsBase Base traits class defining the types related to a particle (see \refPackage{ParticleTraits}).
+
+   \tparam ESBTLParticlesBuilder Build the particles loaded from a file loader (in particular\, allows to construct coarse grain models\, see \refPackage{ParticleTraits}).
+
+   \tparam PartnersOptionsDescription Specific options depending on the application\, in particular for specifying the partners' labels.
+ }
 */
 template <class PartnerLabelTraits, class MediatorLabelTraits, 
 	  class ParticleTraitsBase, class ESBTLParticlesBuilder,
 	  class PartnersOptionsDescription>
-struct T_Intervor_traits
+struct T_Space_filling_model_interface_traits
 {
 
 public:
 
-  typedef T_Intervor_traits<PartnerLabelTraits,
+  typedef T_Space_filling_model_interface_traits<PartnerLabelTraits,
 			    MediatorLabelTraits,
 			    ParticleTraitsBase,
 			    ESBTLParticlesBuilder,
@@ -321,6 +335,6 @@ public:
   typedef SBL::CSB::T_Molecular_interface_serialization_output
   <Tricolor_interface>                                           Tricolor_interface_details_serialization;
   
-};//end struct T_Intervor_traits
+};//end struct T_Space_filling_model_interface_traits
 
 #endif

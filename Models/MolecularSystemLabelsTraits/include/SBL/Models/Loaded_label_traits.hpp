@@ -19,6 +19,11 @@
 #include <vector>
 #endif
 
+#ifndef _STL_SET_
+#define _STL_SET_
+#include <set>
+#endif
+
 #ifndef _STL_MAP_
 #define _STL_MAP_
 #include <map>

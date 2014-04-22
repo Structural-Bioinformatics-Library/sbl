@@ -1,21 +1,21 @@
-//! \addExecutableToApplications{intervor-laoded-labels-atomic.exe, Provide statistics on molecular interfaces with loaded labels from a file, Space_filling_model_interface}
+//! \addExecutableToApplications{sbl-intervor-loaded-labels-atomic.exe, Provide statistics on molecular interfaces with loaded labels from a file, Space_filling_model_interface}
 
 #include <SBL/Models/Loaded_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 #include <SBL/Models/Default_atom_traits.hpp>
 
-#include "Intervor_traits.hpp"
-#include "Intervor_manager.hpp"
+#include "Space_filling_model_interface_traits.hpp"
+#include "Space_filling_model_interface_manager.hpp"
 
 struct Partners_options_description
 {
   std::vector<std::string> partners;
   std::string filename;
-  boost_po::options_description get_description(void)const
+  boost::program_options::options_description get_description(void)const
   {
-    boost_po::options_description description("Interfaces");
+    boost::program_options::options_description description("Interfaces");
     description.add_options()
-      ("partner-labels-file,P",boost_po::value<std::string >(),"Partner Labels Specification File");
+      ("partner-labels-file,P",boost::program_options::value<std::string >(),"Partner Labels Specification File");
     return description;
   }
   
@@ -84,19 +84,20 @@ struct Partners_options_description
 typedef SBL::Models::Default_atom_with_epick_traits::
 Default_atoms_builder                     ESBTL_particles_builder;
 
-typedef T_Intervor_traits<SBL::Models::Loaded_label_traits, SBL::Models::Water_label_traits, 
+typedef T_Space_filling_model_interface_traits<SBL::Models::Loaded_label_traits, SBL::Models::Water_label_traits, 
 			  SBL::Models::Default_atom_with_epick_traits, 
 			  ESBTL_particles_builder,
-			  Partners_options_description>         Intervor_traits;
-typedef T_Intervor_manager<Intervor_traits>                    Intervor_manager;
+			  Partners_options_description>         Space_filling_model_interface_traits;
+typedef T_Space_filling_model_interface_manager<Space_filling_model_interface_traits>                    Space_filling_model_interface_manager;
 
 int main(int argc, char *argv[])
 {
-  Intervor_manager app("intervor-loaded-labels-atomic");
+  std::string specific_help;
+  Space_filling_model_interface_manager app("sbl-intervor-loaded-labels-atomic", specific_help);
   app.parse_command_line(argc, argv);
   // //set the group radii if needed
   if(app.get_file_loader().get_atomic_group_radii_filename().compare("") != 0)
-    Intervor_traits::Particle_traits::set_atomic_group_radii(app.get_file_loader().get_atomic_group_radii_filename());
+    Space_filling_model_interface_traits::Particle_traits::set_atomic_group_radii(app.get_file_loader().get_atomic_group_radii_filename());
   app.run_application();
 
   return 0;
