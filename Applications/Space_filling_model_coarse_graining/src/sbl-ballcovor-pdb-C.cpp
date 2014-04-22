@@ -5,8 +5,6 @@
 
 #include <SBL/Models/PDB_file_loader.hpp>
 
-#include <SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp>
-
 #include "Space_filling_model_coarse_graining_traits.hpp"
 #include "Space_filling_model_coarse_graining_manager.hpp"
 
@@ -123,14 +121,9 @@ public:
 
 };
 
-//Vertex serialization definition
-typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex_base;
-typedef SBL::GT::T_Triangulation_3_serialized_vertex_with_base
-<Alpha_complex, Particle_traits::Particle_base, Serialized_vertex_base>      Serialized_vertex;
+typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader>                  Space_filling_model_coarse_graining_traits;
 
-typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader, Serialized_vertex>  Space_filling_model_coarse_graining_traits;
-
-typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits>    Space_filling_model_coarse_graining_manager;
+typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits> Space_filling_model_coarse_graining_manager;
 
 int main(int argc, char *argv[])
 {

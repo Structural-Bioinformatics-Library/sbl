@@ -30,11 +30,8 @@ template <class SpaceFillingModelCoarseGrainingTraits> class T_Space_filling_mod
     Generic manager for reading arguments of the program and run the calculations,
 
    \tparam SpaceFillingModelSurfaceVolumeTraits Traits class defining
-   the types used in Space_filling_model_coarse_graining. There are two
-   models: for molecules (see
-   T_Space_filling_model_coarse_graining_traits_for_PDB) and for set of
-   spheres (see
-   T_Space_filling_model_coarse_graining_traits_for_spheres).
+   the types used in Space_filling_model_coarse_graining (see
+   T_Space_filling_model_coarse_graining_traits).
 
    }
 */

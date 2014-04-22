@@ -132,7 +132,7 @@ namespace SBL
     
     public:
 
-      inline void statistics(std::ostream& out)const;
+      inline void statistics(std::ostream& out, bool verbose = true)const;
 
       //! @}
 
@@ -259,9 +259,9 @@ namespace SBL
     template <class Sphere3, class Point3>
     void
     T_Spheres_3_file_loader<Sphere3, Point3>::
-    statistics(std::ostream& out)const
+    statistics(std::ostream& out, bool verbose)const
     {
-      out << "Number of loaded objects: " << this->m_spheres.size() << std::endl;
+      out << "Number of loaded spheres: " << this->m_spheres.size() << std::endl;
     }
 
   }//end namespace Models

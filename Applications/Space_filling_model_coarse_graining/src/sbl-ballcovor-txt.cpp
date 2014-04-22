@@ -9,8 +9,6 @@
 
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 
-#include <SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp>
-
 #include "Space_filling_model_coarse_graining_traits.hpp"
 
 #include "Space_filling_model_coarse_graining_manager.hpp"
@@ -61,14 +59,10 @@ public:
 
 };
 
-//Vertex serialization definition
-typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex;
 
-
-//Instantiation of the application.
-typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader, Serialized_vertex>      Space_filling_model_coarse_graining_traits;
-
-typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits>        Space_filling_model_coarse_graining_manager;
+//Instantiation of the application
+typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader>                  Space_filling_model_coarse_graining_traits;
+typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits> Space_filling_model_coarse_graining_manager;
 
 int main(int argc, char *argv[])
 {

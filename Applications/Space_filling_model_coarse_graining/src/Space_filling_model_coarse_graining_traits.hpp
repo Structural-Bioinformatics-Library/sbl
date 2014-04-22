@@ -98,25 +98,23 @@
 #endif
 
 //List of classes
-template <class AlphaComplex, class FileLoader, class SerializedVertex> 
+template <class AlphaComplex, class FileLoader> 
 class T_Space_filling_model_coarse_graining_traits;
 
 
 /**
    \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_traits,
 
-   Space_filling_model_coarse_graining_traits_for_spheres.hpp,
+   Space_filling_model_coarse_graining_traits.hpp,
 
    Traits class defining the types used in the package for txt files listing spheres,
 
    \tparam AlphaComplex 3D weighted alpha-complex of the input spheres.
 
-   \tparam FileLoader File loader adapted to Space_filling_model_coarse_graining (see \refPackage{FileLoader}). 
-
-   \tparam SerializedVertex Serialized wrapper for vertices of the alpha-complex (see \refPackage{Alpha_complexes_extensions}). 
+   \tparam FileLoader File loader adapted to Space_filling_model_coarse_graining (see \refPackage{FileLoader}).  
  }
 */
-template <class AlphaComplex, class FileLoader, class SerializedVertex> 
+template <class AlphaComplex, class FileLoader> 
 class T_Space_filling_model_coarse_graining_traits
 {
 
@@ -124,11 +122,11 @@ class T_Space_filling_model_coarse_graining_traits
 
 public:
 
-  typedef T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader, SerializedVertex>  Self;
+  typedef T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader>  Self;
 
-  typedef AlphaComplex                                                                              Alpha_complex;
+  typedef AlphaComplex                                                            Alpha_complex;
 
-  typedef FileLoader                                                                                File_loader;
+  typedef FileLoader                                                              File_loader;
     
   //! \name Base geometric objects
   //! @{
@@ -290,13 +288,15 @@ public:
   //! Computation of the Betti numbers of an union of 3D balls.
   typedef SBL::GT::T_Betti_numbers_3<Alpha_complex>     Get_Betti_numbers;
 
-};//end class T_Space_filling_model_coarse_graining_traits_for_spheres
+  //! @}
+
+};//end class T_Space_filling_model_coarse_graining_traits
 
 //Implementation
 
 //! Construct the triangulation of the ith list of objects loaded in the input file loader.
-template <class AlphaComplex, class FileLoader, class SerializedVertex>
-struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader, SerializedVertex>::
+template <class AlphaComplex, class FileLoader>
+struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader>::
   Construct_triangulation
 {
 
@@ -323,8 +323,8 @@ public:
 };//end struct Construct_triangulation
 
 //! Data attached to a vertex in the triangulation of arrangements (that is a vertex in the medial-axis)
-template <class AlphaComplex, class FileLoader, class SerializedVertex>
-struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader, SerializedVertex>::
+template <class AlphaComplex, class FileLoader>
+struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader>::
   Info_for_triangulation_of_arrangements
 {
 
@@ -353,8 +353,8 @@ public:
 };//end struct Info_for_triangulation_of_arrangements
 
   //! Return the set of 3D spheres intersecting a given 3D sphere.
-template <class AlphaComplex, class FileLoader, class SerializedVertex>
-struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader, SerializedVertex>::
+template <class AlphaComplex, class FileLoader>
+struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader>::
   Get_overlapping_spheres
 {
 
@@ -472,8 +472,8 @@ public:
 };//end Get_overlapping_spheres
 
 //! Return the volume of an arrangement.
-template <class AlphaComplex, class FileLoader, class SerializedVertex>
-struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader, SerializedVertex>::
+template <class AlphaComplex, class FileLoader>
+struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader>::
   Get_volume
 {
 
