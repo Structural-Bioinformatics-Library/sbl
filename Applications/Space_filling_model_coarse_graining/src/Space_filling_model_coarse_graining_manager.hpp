@@ -1,28 +1,48 @@
 #ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_MANAGER_HPP_
 #define _SPACE_FILLING_MODEL_COARSE_GRAINING_MANAGER_HPP_
 
+/**
+   \file Space_filling_model_coarse_graining_manager.hpp
+
+   \brief Generic manager for reading arguments of the program and running the calculations.
+   \author Tom Dreyfus
+
+ */
+
 #define VERSION "0.1047-3.6-Ic-107"
 
+#ifndef _SBL_MODELS_DEFAULT_APPLICATION_HPP_
 #include <SBL/Models/Default_application.hpp>
+#endif
 
+#ifndef  _SPACE_FILLING_MODEL_COARSE_GRAINING_WRITER_VMD_HPP_
 #include "Space_filling_model_coarse_graining_writer_vmd.hpp"
+#endif
 
 //List of classes
 template <class SpaceFillingModelCoarseGrainingTraits> class T_Space_filling_model_coarse_graining_manager;
 
-  /**
-     \addPackageComponent{Space_filling_model_coarse_graining,
-     
-     \class T_Space_filling_model_coarse_graining_manager
-     
-     \brief Generic manager for Space_filling_model_coarse_graining.
+/**
+   \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_manager,
 
-     \tparam SpaceFillingModelCoarseGrainingTraits Traits class defining the types used in Space_filling_model_coarse_graining.
-     }     
-  */
+   Space_filling_model_coarse_graining_manager.hpp,
+     
+    Generic manager for reading arguments of the program and run the calculations,
+
+   \tparam SpaceFillingModelSurfaceVolumeTraits Traits class defining
+   the types used in Space_filling_model_coarse_graining. There are two
+   models: for molecules (see
+   T_Space_filling_model_coarse_graining_traits_for_PDB) and for set of
+   spheres (see
+   T_Space_filling_model_coarse_graining_traits_for_spheres).
+
+   }
+*/
 template <class SpaceFillingModelCoarseGrainingTraits>
 class T_Space_filling_model_coarse_graining_manager
 {
+
+  //Types
 
 public:
 
@@ -37,62 +57,62 @@ public:
 
 private:
 
-  //! \brief
+  //! Base application providing the base options.
+  SBL::Models::Default_application                                                  m_dapp;
 
-  //default options
-
-  SBL::Models::Default_application                      m_dapp;
-
-  std::string                                           m_specific_help;
-
-  //Particles  
-
-  typename SpaceFillingModelCoarseGrainingTraits::File_loader               m_file_loader;
-
-  //Geometric Model
+  //! Helper specific to a specific version of the application.
+  std::string                                                                       m_specific_help;
   
-  double                                                m_alpha;
+  //! Alpha value of the alpha-complex.
+  double                                                                            m_alpha;
 
-  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex*> m_alpha_complex;
+  //! Tag checking that the number of connected components in the inner cover has to be at most the one in the input domain.
+  bool                                                                              m_cc_enforced;
 
-  //Boundary
+  //! When selected, number of balls to be selected in the inner cover.
+  int                                                                               m_n_selection;
 
-  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Boundary*>      m_boundary;
+  //! For the constrained version, set the number of balls to be selected in the inner cover of the constraints.
+  int                                                                               m_constrained_n_selection;
 
-  //Medial axis
+  //! When selected, ratio of the number of balls to be selected in the inner cover, w.r.t the number of input balls.
+  double                                                                            m_s_ratio;
 
-  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Medial_axis*>   m_medial_axis;
+  //! When selected, ratio of the volume of the inner cover to reach until we stop to select the balls, w.r.t the volume of the input domain.
+  double                                                                            m_ratio;
 
-  //Greedy Selection
+  //! Epsilon value used for the epsilon-sampling of the boundary of the union of the input balls, for constructing the outer cover.
+  double                                                                            m_epsilon_sampling;
 
-  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Greedy_selection*> m_greedy_selection;
+  //! Epsilon value used as an error when looking for the interpolated cover that best approximates the volume of the input domain.
+  double                                                                            m_epsilon_interpolated;
 
+  //! Load from a file the atoms of a molecule or the listed spheres.
+  typename SpaceFillingModelCoarseGrainingTraits::File_loader                       m_file_loader;
+
+  //! Alpha-complex of the input set of spheres/atoms.
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex*>       m_alpha_complex;
+
+  //! Boundary of the union of the input 3D balls.
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Boundary*>            m_boundary;
+
+  //! Medial-axis of the union of the input 3D balls.
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Medial_axis*>         m_medial_axis;
+
+  //! Greedy selection algorithm used for cosntructing the inner cover.
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Greedy_selection*>    m_greedy_selection;
+
+  //! Inner cover where the balls are represented by the vertices of the medial-axis.
   std::vector<std::vector<typename SpaceFillingModelCoarseGrainingTraits::
-			  Medial_axis::Vertex_handle> >    m_selection;
+			  Medial_axis::Vertex_handle> >                             m_selection;
 
-  bool                                                m_cc_enforced;
-
-  int                                                 m_n_selection;
-
-  int                                                 m_constrained_n_selection;
-
-  double                                              m_s_ratio;
-
-  double                                              m_ratio;
-
-  //Outer cover
-
-  double                                              m_epsilon_sampling;
-
+  //! Outer cover constructed from the inner cover.
   std::vector<std::vector<typename SpaceFillingModelCoarseGrainingTraits::
-			  Input_sphere_3> >   m_outer_cover;
+			  Input_sphere_3> >                                         m_outer_cover;
 
-  //Outer cover
-
-  double                                              m_epsilon_interpolated;
-
+  //! Interpolated cover constructed from the inner and outer covers.
   std::vector<std::vector<typename SpaceFillingModelCoarseGrainingTraits::
-			  Input_sphere_3> >   m_interpolated_cover;
+			  Input_sphere_3> >                                         m_interpolated_cover;
 
   //! @}
   //! \name Constructors
@@ -100,134 +120,161 @@ private:
     
 public:
   
-  inline T_Space_filling_model_coarse_graining_manager(const std::string& application_name, const std::string& specific_help)
-    :m_dapp(application_name),
-     m_specific_help(specific_help),
-     m_alpha_complex(),
-     m_boundary(),
-     m_medial_axis(),
-     m_greedy_selection(),
-     m_n_selection(-1),
-     m_constrained_n_selection(-1),
-     m_ratio(-1),
-     m_s_ratio(-1),
-     m_epsilon_sampling(-1)
-  {
-  }
+  //! Construct the manager by initializing the name of the application, and the specific helper to use.
+  inline T_Space_filling_model_coarse_graining_manager(const std::string& application_name, const std::string& specific_help);
 
 public:
 
-  inline ~T_Space_filling_model_coarse_graining_manager(void)
-  {
-    for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
-      {
-	delete this->m_alpha_complex[i];
-	delete this->m_boundary[i];
-	delete this->m_medial_axis[i];
-	delete this->m_greedy_selection[i];
-      }
-  }
+  //! Destruct the alpha-complex, the boundary, the medial-axis and the greedy selection engine.
+  inline ~T_Space_filling_model_coarse_graining_manager(void);
 
   //! @}
-  //! \name Input
+  //! \name Parser
   //! @{
     
 public:
 
+  //! Read the command line and store the options
   inline void parse_command_line(int argc, char *argv[]);
 
   //! @}
   //! \name Processes
   //! @{
     
-public:
+private:
 
-  inline void load_data_from_file(void);
-
+  //! When several lists of particles are downloaded, construct the alpha-complex of the ith.
   inline void construct_geometric_model(unsigned i);
 
-  inline void construct_geometric_models(void);
-
+  //! When several lists of particles are downloaded, construct the ith boundary.
   inline void construct_boundary(unsigned i);
 
-  inline void construct_boundaries(void);
-
+  //! When several lists of particles are downloaded, construct the ith medial-axis.
   inline void construct_medial_axis(unsigned i);
 
-  inline void construct_medial_axisis(void);
-
+  //! When several lists of particles are downloaded, construct the ith inner cover.
   inline void construct_inner_selection(unsigned i);
 
-  inline void construct_inner_selections(void);
-
+  //! When several lists of particles are downloaded, construct the ith outer cover.
   inline void construct_outer_cover(unsigned i);
 
+  //! When several lists of particles are downloaded, construct the ith interpolated cover.
+  inline void construct_interpolated_cover(unsigned i);
+    
+public:
+
+  //! Step 1: Load the data from the input file.
+  inline void load_data_from_file(void);
+
+  //! Step 2: Construct the 3D weighted alpha-complex of the input balls.
+  inline void construct_geometric_models(void);
+
+  //! Step 3: Construct the boundary of the union of the 3D input balls from their alpha-complex.
+  inline void construct_boundaries(void);
+
+  //! Step 4: Construct the medial axis of the union of the 3D input balls from their boundary.
+  inline void construct_medial_axisis(void);
+
+  //! Step 5: Use the greedy selection algorithm for constructing the inner cover from the medial axis.
+  inline void construct_inner_selections(void);
+
+  //! Step 6 (optional): Make a sample of the input domain and use the inner cover for constructing an outer cover ofthe input domain.
   inline void construct_outer_covers(void);
 
-  inline void construct_interpolated_cover(unsigned i);
-
+  //! Step 7 (optional): Make a linear interpolation in between the inner and the outer covers such that the volume of the input domain is preserved.
   inline void construct_interpolated_covers(void);
     
+  //1 Run all the algorithms from Step 1 to Step 5, with optionnaly running Steps 6 and 7.
   inline void run_application(void); 
 
   //! @}
-  //! \name Statistics
+  //! \name Output
   //! @{
     
-public:
+private:
 
-  inline void print_particles_statistics(void);
-
+  //! When several lists of particles are downloaded, print statistics on the ith alpha-complex.
   inline void print_geometric_model_statistics(unsigned i);
 
-  inline void print_geometric_model_statistics(void);
-
+  //! When several lists of particles are downloaded, print statistics on the ith boundary.
   inline void print_boundary_statistics(unsigned i);
 
-  inline void print_boundary_statistics(void);
-
+  //! When several lists of particles are downloaded, print statistics on the ith medial-axis.
   inline void print_medial_axis_statistics(unsigned i);
 
-  inline void print_medial_axis_statistics(void);
-
-  inline void print_inner_selection_statistics(void);
-
+  //! When several lists of particles are downloaded, print statistics on the ith inner cover.
   inline void print_inner_selection_statistics
   (const typename SpaceFillingModelCoarseGrainingTraits::Union_of_balls_volume_3::FT_output& total_volume, unsigned i);
 
+  //! When several lists of particles are downloaded, write into a VMD file the ith set of covers.
   inline void write_VMD_file(unsigned i, std::ostream& out)const;
+    
+public:
 
+  //! Print statistics on the alpha-complex of the input 3D balls.
+  inline void print_geometric_model_statistics(void);
+
+  //! Print statistics on the boundary of the union of the input 3D balls.
+  inline void print_boundary_statistics(void);
+
+  //! Print statistics on the medial-axis of the union of the input 3D balls.
+  inline void print_medial_axis_statistics(void);
+
+  //! Print statistics on the inner cover of the input domain.
+  inline void print_inner_selection_statistics(void);
+
+  //! Write in a VMD file the inner (outer and interpolate if any) cover of the input domain.
   inline void write_VMD_file(void)const;
 
+  //! Serialize in a XML file the inner (outer and interpolate if any) cover of the input domain.
   inline void write_xml_file(void)const;
 
   //! @}
 
-};
+};//end class T_Space_filling_model_coarse_graining_manager
   
 //Implementation
+
+//! Serialization of a ball with an inner, outer and interpolated radius.
 template <class SpaceFillingModelCoarseGrainingTraits>
-struct  T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::Cover_ball_serialized
+struct  T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
+Cover_ball_serialized
 {
+
+  //! \name Attributes
+  //! @{
 
 private:
 
+  //! x coordinate of the input 3D ball.
   double m_x;
 
+  //! y coordinate of the input 3D ball.
   double m_y;
 
+  //! z coordinate of the input 3D ball.
   double m_z;
 
+  //! Inner radius of the input 3D ball.
   double m_inner;
 
+  //! Outer radius of the input 3D ball.
   double m_outer;
 
+  //! Interpolated radius of the input 3D ball.
   double m_interpolated;
 
+
+  //! Tag checking that the input 3D ball has only an inner radius.
   bool   m_is_simple_ball;
+
+  //! @}
+  //! \name Constructors
+  //! @{
 
 public:
   
+  //! Constructor initializing the coordinates, the inner, outer and interpolated radii.
   Cover_ball_serialized(double x, double y, double z, 
 			double inner, double outer, double interpolated)
     : m_x(x), m_y(y), m_z(z),
@@ -238,6 +285,7 @@ public:
   {
   }
   
+  //! Constructor initializing the coordinates and the inner radius only.
   Cover_ball_serialized(double x, double y, double z, double inner)
     : m_x(x), m_y(y), m_z(z),
       m_inner(inner),
@@ -245,8 +293,13 @@ public:
   {
   }
 
+  //! @}
+  //! \name Serialization
+  //! @{
+
   friend class access;
       
+  //! Serialize into an archive the ball with its possibly 3 radii.
   template<class Archive> inline void save(Archive& ar, const unsigned version)const
   {
     ar << boost::serialization::make_nvp("simple_ball", this->m_is_simple_ball);
@@ -261,24 +314,39 @@ public:
       }
   }
 
+  //! Load from an archive the ball with its possibly 3 radii. (Not implemented.)
   template<class Archive> inline void load(Archive& ar, const unsigned version)
   {
+    assert(false);
   }
             
   BOOST_SERIALIZATION_SPLIT_MEMBER();
 
+  //! @}
+
 };//end struct Cover_ball_serialized
 
+  //! Serialization of three set of concentric balls representing the inner, outer and interpolated covers.
 template <class SpaceFillingModelCoarseGrainingTraits>
-struct  T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::Cover_serialized
+struct  T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
+Cover_serialized
 {
+
+  //! \name Attributes
+  //! @{
 
 private:
 
+  //! List of serialized balls with their possibly three radii.
   std::list<Cover_ball_serialized> m_balls;
+
+  //! @}
+  //! \name Constructors
+  //! @{
 
 public:
   
+  //! Constructor initializing the serialized balls with the inner, outer and interpolated covers.
   template <class SelectionContainer, class OuterContainer, class InterpolatedContainer>
   Cover_serialized(const SelectionContainer& selection,
 		   const OuterContainer& outer,
@@ -294,6 +362,7 @@ public:
 			       CGAL::to_double(interpolated[i].squared_radius())));
   }
   
+  //! Constructor initializing the serialized balls with onyl the inner cover.
   template <class SelectionContainer>
   Cover_serialized(const SelectionContainer& selection)
   {
@@ -305,24 +374,65 @@ public:
 			       CGAL::to_double(selection[i]->get_maximal_sphere().squared_radius())));
   }
 
+  //! @}
+  //! \name Serialization
+  //! @{
+
+public:
+
   friend class access;
       
+  //! Serialize into an archive the list of serialized balls.
   template<class Archive> inline void save(Archive& ar, const unsigned version)const
   {
     ar << boost::serialization::make_nvp("balls", this->m_balls);
   }
 
+  //! Load from an archive a list of serialized balls. (Not implemented.)
   template<class Archive> inline void load(Archive& ar, const unsigned version)
   {
+    assert(false);
   }
             
   BOOST_SERIALIZATION_SPLIT_MEMBER();
 
+  //! @}
+
 };//end struct Cover_serialized
 
+template <class SpaceFillingModelCoarseGrainingTraits>
+T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
+T_Space_filling_model_coarse_graining_manager(const std::string& application_name, const std::string& specific_help)
+  : m_dapp(application_name),
+    m_specific_help(specific_help),
+    m_alpha_complex(),
+    m_boundary(),
+    m_medial_axis(),
+    m_greedy_selection(),
+    m_n_selection(-1),
+    m_constrained_n_selection(-1),
+    m_ratio(-1),
+    m_s_ratio(-1),
+    m_epsilon_sampling(-1)
+{
+}
 
 template <class SpaceFillingModelCoarseGrainingTraits>
-void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::parse_command_line(int argc, char *argv[])
+T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
+~T_Space_filling_model_coarse_graining_manager(void)
+{
+  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+    {
+      delete this->m_alpha_complex[i];
+      delete this->m_boundary[i];
+      delete this->m_medial_axis[i];
+      delete this->m_greedy_selection[i];
+    }
+}
+
+template <class SpaceFillingModelCoarseGrainingTraits>
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
+parse_command_line(int argc, char *argv[])
 {
   try{
     boost::program_options::options_description& description = this->m_dapp.get_options_description();
@@ -497,10 +607,13 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 
     // this->m_dapp.log() << "Version "<< VERSION << std::endl;
     
-    this->m_dapp.log() << "Running: ";
-    for(unsigned i = 0; i < argc; i++)
-      this->m_dapp.log() << " " << argv[i];
-    this->m_dapp.log() << std::endl << std::endl;    
+    if(this->m_dapp.verbose())
+      {
+	this->m_dapp.log() << "Running: ";
+	for(unsigned i = 0; i < argc; i++)
+	  this->m_dapp.log() << " " << argv[i];
+	this->m_dapp.log() << std::endl << std::endl;    
+      }
 
   }
   catch(std::exception& e) 
@@ -513,7 +626,8 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::load_data_from_file(void)
 {
-  this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the input file..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the input file..."<< std::endl;
   this->m_dapp.start_timer();
 
   bool ok = this->m_file_loader.build();
@@ -523,7 +637,11 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
       exit (EXIT_FAILURE);
     }
 
-  this->print_particles_statistics();
+  if(this->m_dapp.verbose())
+    {
+      this->m_file_loader.statistics(this->m_dapp.log());
+      this->m_dapp.log() << std::endl;  
+    }
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -540,7 +658,8 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_geometric_models(void)
 {
-  this->m_dapp.log() << std::endl << "Step 2: Constructing the geometric models..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 2: Constructing the geometric models..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -550,7 +669,8 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
   for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
     this->construct_geometric_model(i);
 
-  this->print_geometric_model_statistics();
+  if(this->m_dapp.verbose())
+    this->print_geometric_model_statistics();
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -570,7 +690,8 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_boundaries(void)
 {
-  this->m_dapp.log() << std::endl << "Step 3: Constructing the boundary of the union of balls and the Delaunay triangulation..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 3: Constructing the boundary of the union of balls and the Delaunay triangulation..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -580,7 +701,8 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
   for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
     this->construct_boundary(i);
 
-  this->print_boundary_statistics();
+  if(this->m_dapp.verbose())
+    this->print_boundary_statistics();
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -596,7 +718,8 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_medial_axisis(void)
 {
-  this->m_dapp.log() << std::endl << "Step 4: Constructing the medial axis..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 4: Constructing the medial axis..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -606,7 +729,8 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
   for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
     this->construct_medial_axis(i);
 
-  this->print_medial_axis_statistics();
+  if(this->m_dapp.verbose())
+    this->print_medial_axis_statistics();
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -615,19 +739,6 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_inner_selection(unsigned i)
 {
-  // std::list<typename SpaceFillingModelCoarseGrainingTraits::Medial_axis::Vertex_handle> vertices;
-  // std::list<std::pair<typename SpaceFillingModelCoarseGrainingTraits::Medial_axis::Vertex_handle,
-  // 		      typename SpaceFillingModelCoarseGrainingTraits::Medial_axis::Vertex_handle> > edges;
-  
-  // typename SpaceFillingModelCoarseGrainingTraits::Collect_edges_of_intersection_graph collect;
-  // collect(this->m_medial_axis[i]->vertices_begin(),
-  // 	  this->m_medial_axis[i]->vertices_end(),
-  // 	  std::back_inserter(vertices), std::back_inserter(edges));
-  
-  // this->m_greedy_selection.push_back
-  //   (new typename SpaceFillingModelCoarseGrainingTraits::Greedy_selection(vertices.begin(), vertices.end(),
-  // 						    edges.begin(), edges.end()));
-
   this->m_greedy_selection.push_back
     (new typename SpaceFillingModelCoarseGrainingTraits::Greedy_selection(this->m_medial_axis[i]->vertices_begin(),
     						    this->m_medial_axis[i]->vertices_end()));
@@ -692,7 +803,8 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_inner_selections(void)
 {
-  this->m_dapp.log() << std::endl << "Step 5: Constructing the inner selection..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 5: Constructing the inner selection..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -746,7 +858,8 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_outer_covers(void)
 {
-  this->m_dapp.log() << std::endl << "Step 6: Constructing the outer cover..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 6: Constructing the outer cover..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -786,7 +899,8 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_interpolated_covers(void)
 {
-  this->m_dapp.log() << std::endl << "Step 7: Constructing the interpolated cover..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 7: Constructing the interpolated cover..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -799,13 +913,6 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
 
-}
-
-template <class SpaceFillingModelCoarseGrainingTraits>
-void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::print_particles_statistics(void)
-{
-  this->m_file_loader.statistics(this->m_dapp.log());
-  this->m_dapp.log() << std::endl;  
 }
 
 template <class SpaceFillingModelCoarseGrainingTraits>
@@ -967,30 +1074,43 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 print_inner_selection_statistics
 (const typename SpaceFillingModelCoarseGrainingTraits::Union_of_balls_volume_3::FT_output& total_volume, unsigned i)
 {
-  this->m_dapp.log() << "-- Model " << this->m_file_loader.get_ith_name(i) 
-		     << " particles, arrangements, selection ratio, volume ratio, ccs: " 
-		     << this->m_file_loader.get_ith_data(i).size()
-		     << ", " << this->m_greedy_selection[i]->size_of_selection()
-		     << "/" << (this->m_greedy_selection[i]->size_of_selection() +
-				  this->m_greedy_selection[i]->number_of_remaining_arrangements())
-		     << ", " << 
-    (double)this->m_greedy_selection[i]->size_of_selection() / 
-    (double)this->m_file_loader.get_ith_data(i).size() 
-		     <<  ", " << (CGAL::to_double(this->m_greedy_selection[i]->weight_of_selection()) /
-				  CGAL::to_double(total_volume))
-		     << ", " << this->m_greedy_selection[i]->number_of_connected_components_in_selection() 
-		     << std::endl;
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << "-- Model " << this->m_file_loader.get_ith_name(i) 
+			 << " particles, arrangements, selection ratio, volume ratio, ccs: " 
+			 << this->m_file_loader.get_ith_data(i).size()
+			 << ", " << this->m_greedy_selection[i]->size_of_selection()
+			 << "/" << (this->m_greedy_selection[i]->size_of_selection() +
+				    this->m_greedy_selection[i]->number_of_remaining_arrangements())
+			 << ", " << 
+	(double)this->m_greedy_selection[i]->size_of_selection() / 
+	(double)this->m_file_loader.get_ith_data(i).size() 
+			 <<  ", " << (CGAL::to_double(this->m_greedy_selection[i]->weight_of_selection()) /
+				      CGAL::to_double(total_volume))
+			 << ", " << this->m_greedy_selection[i]->number_of_connected_components_in_selection() 
+			 << std::endl;
+    }
 }
 
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 print_inner_selection_statistics(void)
 {
-  this->m_dapp.log() << "Computing statistics on the inner selection..."<< std::endl;
-  unsigned n = 0;
-  for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
-    n += this->m_greedy_selection[i]->size_of_selection();
-  this->m_dapp.log() << "-- Total size of selection: "  << n << std::endl;
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << "Computing statistics on the inner selection..."<< std::endl;
+      unsigned n = 0;
+      for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+	n += this->m_greedy_selection[i]->size_of_selection();
+      this->m_dapp.log() << "-- Total size of selection: "  << n << std::endl;
+    }
+  else
+    {
+      unsigned n = 0;
+      for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
+	n += this->m_greedy_selection[i]->size_of_selection();
+      this->m_dapp.log() << "Size of selection: "  << n << std::endl;
+    }
 }
 
 template <class SpaceFillingModelCoarseGrainingTraits>
@@ -1105,21 +1225,22 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
   this->write_VMD_file();
 
   this->write_xml_file();
-
-  this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-  this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;
-  this->m_dapp.log() << "-- constructing the alpha-complexes: " <<  this->m_dapp.get_time(1) << std::endl;
-  this->m_dapp.log() << "-- constructing boundaries: " <<  this->m_dapp.get_time(2) << std::endl;
-  this->m_dapp.log() << "-- constructing medial-axisis: " <<  this->m_dapp.get_time(3) << std::endl;
-  this->m_dapp.log() << "-- constructing inner selections: " <<  this->m_dapp.get_time(4) << std::endl;
-  if(this->m_epsilon_sampling > 0)
+  if(this->m_dapp.verbose())
     {
-      this->m_dapp.log() << "-- constructing outer covers: " <<  this->m_dapp.get_time(5) << std::endl;
-      this->m_dapp.log() << "-- constructing interpolated covers: " <<  this->m_dapp.get_time(6) << std::endl;
+      this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
+      this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;
+      this->m_dapp.log() << "-- constructing the alpha-complexes: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- constructing boundaries: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- constructing medial-axisis: " <<  this->m_dapp.get_time(3) << std::endl;
+      this->m_dapp.log() << "-- constructing inner selections: " <<  this->m_dapp.get_time(4) << std::endl;
+      if(this->m_epsilon_sampling > 0)
+	{
+	  this->m_dapp.log() << "-- constructing outer covers: " <<  this->m_dapp.get_time(5) << std::endl;
+	  this->m_dapp.log() << "-- constructing interpolated covers: " <<  this->m_dapp.get_time(6) << std::endl;
+	}
+      this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
+       this->m_dapp.log() << "Application terminated."<< std::endl;
     }
-  this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
- 
-  this->m_dapp.log() << "Application terminated."<< std::endl;
 
   //it is closed during the destruction of the application in any case
   this->m_dapp.close_log();

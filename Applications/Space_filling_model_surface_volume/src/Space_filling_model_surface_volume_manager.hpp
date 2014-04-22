@@ -96,7 +96,7 @@ private:
   //! Tag checking that the output volumes are intervals.
   bool                                                                              m_is_interval;
 
-  //! Load from a file the atoms of a molecule.
+  //! Load from a file the atoms of a molecule or the listed spheres.
   typename SpaceFillingModelSurfaceVolumeTraits::File_loader                        m_file_loader;
 
   //! Alpha-complex of the input set of spheres/atoms.
