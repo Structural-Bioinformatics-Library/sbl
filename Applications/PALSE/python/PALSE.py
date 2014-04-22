@@ -93,7 +93,7 @@ import rpy2.robjects as robjects
 
 #Stats
 from scipy import stats
-from scipy import numpy
+import numpy
 
 #Gnuplot
 import Gnuplot
@@ -707,7 +707,7 @@ class PALSE_statistic_handle:
                 else:
                         my_median = numpy.median(l)
 
-		print "Median of input list: " + my_median
+                print "Median of input list: " + str(my_median)
 		return(my_median)
 
 		
