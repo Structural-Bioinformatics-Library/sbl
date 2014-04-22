@@ -217,17 +217,23 @@ public:
 
 private:
 
+  //! Allows to write the vertices' label and the edges' weights in the dot file.
   template <class Name1, class Name2>
   T_Double_label_writer<Name1, Name2> make_double_label_writer(const Name1& name1, const Name2& name2)const;
 
+  //! Compute the number of connected components of the interface defined by the given particles and contacts.
   unsigned get_number_of_connected_components(Particles_set& particles, Contacts_set& contacts)const;
 
+  //! Report the particles making a mediated contact with the same mediator's particle.
   void record_mediated_contact(Particle_handle p, Particle_handle q, const Model_classifier& classifier, Interfaces_to_contacts& interfaces)const;
 
+  //! Report particles making a contact.
   inline void record_contact(Particle_handle p, Particle_handle q, Interfaces_to_contacts& interfaces)const;
 
+  //! Check that p is in a partner, q in a mediator, and that q makes a contact with p and another particles in another partner.
   inline bool is_mediated_contact(Particle_handle p, Particle_handle q)const;
 
+  //! Check that p and q are in different partners and make a contact.
   inline bool is_contact(Particle_handle p, Particle_handle q)const;
 
   //! @}
@@ -236,59 +242,138 @@ private:
   
 //Implementation
 
+//! Predicate checking that a particle compares less than another one.
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 struct T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
   Is_lower_particle
 {
-  inline bool operator()(Particle_handle p, Particle_handle q)const {return p->get_index() < q->get_index();}
+
+  //Type
+
+public:
+
+  typedef Is_lower_particle Self;
+
+  //! \name Functors
+  //! @{
+
+public:
+
+  //! Functor checking that a particle compares less than another one.
+  inline bool operator()(Particle_handle p, Particle_handle q)const 
+  {
+    return p->get_index() < q->get_index();
+  }
+
+  //! Functor checking that a contact compares less than another one, in the lexicographical order.
   inline bool operator()(const Contact& c_1, const Contact& c_2)const 
   {
     return 
       (*this)(c_1.get<0>(), c_2.get<0>()) || 
       (!(*this)(c_2.get<0>(), c_1.get<0>()) && (*this)(c_1.get<1>(), c_2.get<1>()));
   }
+
+  //! @}
+
 };//Is_lower_particle
 
+//! Wrapper for a particle for Union-Find
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 struct T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
   Particle_for_union_find
 {
+  //Type
+
+public:
+
+  typedef Particle_for_union_find Self;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! Particle associated to the Union-Find vertex.
   Particle_handle m_p;
+
+  //! @}
+  //! \name Constructors
+  //! @{
+
+public:
+
+  //! Initialize the wrapper with a particle.
   inline Particle_for_union_find(Particle_handle p)
     : m_p(p)
   {  
   }
+
+  //! @}
+  //! \name Ordering
+  //! @{
+
+public:
+
+  //! Ordering identical to the one for particles.
   friend bool operator<(const Particle_for_union_find& p, const Particle_for_union_find& q)
   {  
     return *p.m_p < *q.m_p;
   }
+
+  //! @}
+
 };//end Particle_for_union_find
 
+//! Functor allowing to write two properties associated to a vertex or an edge into a dot file representing a graph.
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
 template <class Name1, class Name2>
 struct T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
   T_Double_label_writer
 {
-
-private:
-
-  Name1 m_name1;
-
-  Name2 m_name2;
+  //Type
 
 public:
 
+  typedef T_Double_label_writer<Name1, Name2> Self;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! First property of the graph item.
+  Name1 m_name1;
+
+  //! Second property of the graph item.
+  Name2 m_name2;
+
+  //! @}
+  //! \name Constructors
+  //! @{
+
+public:
+
+  //! Initialize the two properties to the graph item.
   inline T_Double_label_writer(const Name1& name1, const Name2& name2)
     : m_name1(name1),
       m_name2(name2)
   {
   }
+
+  //! @}
+  //! \name Functors
+  //! @{
+
+public:
     
+  //! Write in the otuput stream the two properties associated to one graph item.
   template <class VertexOrEdge>
   inline void operator()(std::ostream& out, const VertexOrEdge& v)const 
   {
     out << "[label=\"(" << this->m_name1[v]  << ", " << this->m_name2[v] << ")\"]";
   }
+
+  //! @}
 
 };//end class  T_Double_label_writer
 
