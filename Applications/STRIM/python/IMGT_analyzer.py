@@ -162,7 +162,7 @@ class IMGT_analyzer:
             if key in self.triplets:
                 self.triplets[key] += 1
                 # already found, do not run intervor
-                # continue
+                continue
             else:
                 self.triplets[key] = 1
             
@@ -277,6 +277,7 @@ class IMGT_analyzer:
             nbt = self.triplets[key]
             spc = " "*(6 - len(str(nbt)))
             print ("%d%s| %s" % (nbt, spc, key))
+        
 
         # Report
 
