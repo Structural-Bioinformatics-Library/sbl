@@ -52,7 +52,7 @@ typedef T_Space_filling_model_interface_finder_manager
 
 int main(int argc, char *argv[])
 {
-  std::string specific_help = "This application is designed for the atomic level and loaded primitive labels."
+  std::string specific_help = "This application is designed for the atomic level and loaded primitive labels.";
   Space_filling_model_interface_finder_manager app("sbl-bif-loaded-labels-label", specific_help);
   app.parse_command_line(argc, argv);
   if(app.get_partners_filename().compare("") == 0)

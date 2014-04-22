@@ -1,29 +1,40 @@
 #ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_MANAGER_HPP_
 #define _SPACE_FILLING_MODEL_INTERFACE_FINDER_MANAGER_HPP_
 
+/**
+   \file Space_filling_model_interface_finder_manager.hpp
+
+   \brief Generic manager for reading arguments of the program and running the calculations.
+   \author Tom Dreyfus
+
+ */
+
 #define VERSION "0.1047-3.6-Ic-107"
 
+#ifndef _SBL_MODELS_DEFAULT_APPLICATION_HPP_
 #include <SBL/Models/Default_application.hpp>
+#endif
 
-namespace boost_po = boost::program_options;
-// 1.default params: we expand the atoms by a water probe and compute the
-// alpha complex for alpha=0.
-
-// call:  ./intervor.exe -f data/1vfb.pdb -r 1.4 -P AB -P C
-
-// 2.notice that this is different from
-//  ./intervor.exe -f data/1vfb.pdb -r 0. -a 3 -P AB -P C
-// wehere we do not expand the spheres, but seek ortho spheres of radius 3
 
 //List of classes
-template <class SpaceFillingModelInterfaceFinderTraits> class T_Space_filling_model_interface_finder_manager;
+template <class SpaceFillingModelInterfaceFinderTraits>
+class T_Space_filling_model_interface_finder_manager;
 
   /**
-     \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_manager, Space_filling_model_interface_finder_manager.hpp, Generic manager for Space_filling_model_interface_finder.} 
+     \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_manager, 
+
+     Space_filling_model_interface_finder_manager.hpp, 
+
+     Generic manager for Space_filling_model_interface_finder.,
+
+     Generic manager for Space_filling_model_interface_finder.     
+     } 
   */
 template <class SpaceFillingModelInterfaceFinderTraits>
 class T_Space_filling_model_interface_finder_manager
 {
+
+  //Types
 
 public:
 
@@ -34,38 +45,42 @@ public:
 
 private:
 
+  //! Base application providing the base options.
+  SBL::Models::Default_application             m_dapp;
+
+  //! Helper specific to a specific version of the application.
+  std::string                                  m_specific_help;
+
   //! \brief
 
-  unsigned                 m_threshold;
+  //! Threshold for the minimal number of contacts in an interface for the itnerface to be reported.
+  unsigned                                     m_threshold;
 
-  bool                     m_is_bsa;
+  //! Tag checking that the computation of the Buried Surface Area will be done.
+  bool                                         m_is_bsa;
 
-  //default options
+  //! When using the loaded labels, filename specifying the labels.
+  std::string                                  m_partners_filename;
 
-  SBL::Models::Default_application     m_dapp;
+  //! When using the loaded labels, report only the interfaces between labels having no common ancestor.
+  bool                                         m_extra_interface_only;
 
-  std::string                          m_specific_help;
+  //! Loader for PDB files
+  typename SpaceFillingModelInterfaceFinderTraits::PDB_file_loader m_file_loader;
 
-  std::string             m_partners_filename;
-
-  bool                     m_extra_interface_only;
-
-  //Particles  
-
-  typename SpaceFillingModelInterfaceFinderTraits::PDB_file_loader             m_file_loader;
-
-  //Geometric Model
-  
+  //! Build particles from a PDB file (usefull when one wants to construct a coarse grain model from a PDB file).
   typename SpaceFillingModelInterfaceFinderTraits::ESBTL_particles_builder     m_particles_builder;
 
-  //Finder
-
+  //! The Binary Interface Finder engine.
   typename SpaceFillingModelInterfaceFinderTraits::BIF                         m_finder;
 
+  //! Output graph reporting all the interfaces found with BIF.
   typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph            m_graph;
 
+  //! Output graph reporting the sufficiently big interfaces found with BIF.
   typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph            m_graph_with_threshold;
 
+  //! List of the Buried Surface Areas sorted by partners.
   std::map<typename SpaceFillingModelInterfaceFinderTraits::Get_identifier::result_type, double> m_bsas;
 
   //! @}
@@ -74,12 +89,8 @@ private:
     
 public:
   
-  inline T_Space_filling_model_interface_finder_manager(const std::string& application_name, const std::string& specific_help)
-    :m_dapp(application_name),
-     m_specific_help(specific_help),
-     m_finder()
-  {
-  }
+  //! Construct the manager by initializing the name of the application, and the specific helper to use.
+  inline T_Space_filling_model_interface_finder_manager(const std::string& application_name, const std::string& specific_help);
 
   //! @}
   //! \name Accessors
@@ -87,16 +98,19 @@ public:
     
 public:
 
+  //! Access to the file loader.
   inline const typename SpaceFillingModelInterfaceFinderTraits::PDB_file_loader& get_file_loader(void)const;
 
+  //! Access to the filename for loading the labels.
   inline const std::string& get_partners_filename(void)const;
 
   //! @}
-  //! \name Input
+  //! \name Parser
   //! @{
     
 public:
 
+  //! Read the command line and store the options
   inline void parse_command_line(int argc, char *argv[]);
 
   //! @}
@@ -105,12 +119,13 @@ public:
     
 public:
 
+  //! Step 1: Load the molecular complex from the input PDB file.
   inline void load_particles_from_PDB_file(void);
 
+  //! Step 2: Find all binary interfaces in the molecular complex.
   inline void find_interfaces(void);
-
-  inline void compute_buried_surface_areas(void);
     
+  //! Run all the algorithms from Step 1 to Step 2.
   inline void run_application(void); 
 
   //! @}
@@ -118,17 +133,23 @@ public:
   //! @{
     
 public:
-    
-  inline void print_interface_graph(void);
+
+  //! Compute the Buried Surface Area for each partner.
+  inline void compute_buried_surface_areas(void);
 
   //! @}
   //! \name Output Files
   //! @{
     
 public:
+    
+  //! Print statistics on the interfaces graph.
+  inline void print_interface_graph(void);
   
+  //! Write the interfaces graph in a file with the dot format.
   inline void write_dot_file(void);
   
+  //! Serialize the interfaces graph in a file with the xml format.
   inline void write_xml_file(void);
 
   //! @}
@@ -136,6 +157,15 @@ public:
 };
   
 //Implementation
+  
+template <class SpaceFillingModelInterfaceFinderTraits>
+T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::
+T_Space_filling_model_interface_finder_manager(const std::string& application_name, const std::string& specific_help)
+  :m_dapp(application_name),
+   m_specific_help(specific_help),
+   m_finder()
+{
+}
 
 template <class SpaceFillingModelInterfaceFinderTraits>
 const typename SpaceFillingModelInterfaceFinderTraits::PDB_file_loader& 
@@ -155,27 +185,27 @@ template <class SpaceFillingModelInterfaceFinderTraits>
 void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::parse_command_line(int argc, char *argv[])
 {
   try{
-    boost_po::options_description& description = this->m_dapp.get_options_description();
+    boost::program_options::options_description& description = this->m_dapp.get_options_description();
     
-    boost_po::options_description options_desc("Options");
+    boost::program_options::options_description options_desc("Options");
     options_desc.add_options()
-      ("threshold,t",boost_po::value<unsigned>(&this->m_threshold)->default_value(0),"Threshold on the number of atoms at an interface")
-      ("buried-surface-area,b",boost_po::value<bool>(&this->m_is_bsa)->default_value(false)->implicit_value(true),"Compute the Buried Surface Areas of the partners")
-      ("partners,P",boost_po::value<std::string>(&this->m_partners_filename),"Partner's Labels Specification File (only for sbl-bif-loaded-labels-atomic.exe)")
-      ("extra-interfaces-only,E",boost_po::value<bool>(&this->m_extra_interface_only)->implicit_value(true)->default_value(false),"Compute only interfaces between partners with no common ancestor label");
+      ("threshold,t",boost::program_options::value<unsigned>(&this->m_threshold)->default_value(0),"Threshold on the number of atoms at an interface")
+      ("buried-surface-area,b",boost::program_options::value<bool>(&this->m_is_bsa)->default_value(false)->implicit_value(true),"Compute the Buried Surface Areas of the partners")
+      ("partners,P",boost::program_options::value<std::string>(&this->m_partners_filename),"Partner's Labels Specification File (only for sbl-bif-loaded-labels-atomic.exe)")
+      ("extra-interfaces-only,E",boost::program_options::value<bool>(&this->m_extra_interface_only)->implicit_value(true)->default_value(false),"Compute only interfaces between partners with no common ancestor label");
     description.
       add(this->m_file_loader.get_options_description()).
       add(options_desc);
 
-    boost_po::variables_map vm;        
+    boost::program_options::variables_map vm;        
     
     
-    boost_po::command_line_parser parser(argc,argv);
+    boost::program_options::command_line_parser parser(argc,argv);
     parser.allow_unregistered().options(description);
-    boost_po::parsed_options parsed=parser.run();
-    boost_po::store(parsed, vm);
-    boost_po::notify(vm); // recognized options
-    std::vector<std::string> unknown_options=boost_po::collect_unrecognized(parsed.options, boost_po::include_positional);
+    boost::program_options::parsed_options parsed=parser.run();
+    boost::program_options::store(parsed, vm);
+    boost::program_options::notify(vm); // recognized options
+    std::vector<std::string> unknown_options=boost::program_options::collect_unrecognized(parsed.options, boost::program_options::include_positional);
     if (! unknown_options.empty() ){
       std::cerr << "Fatal error: unrecognized option(s): ";
       std::copy(unknown_options.begin(),unknown_options.end(),std::ostream_iterator<std::string>(std::cerr," "));
@@ -255,13 +285,13 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
     //Open log files here!
     this->m_dapp.open_log();
 
-
-    this->m_dapp.log() << "Version "<< VERSION << std::endl;
-    
-    this->m_dapp.log() << "Running: ";
-    for(unsigned i = 0; i < argc; i++)
-      this->m_dapp.log() << " " << argv[i];
-    this->m_dapp.log() << std::endl << std::endl;    
+    if(this->m_dapp.verbose())
+      {
+	this->m_dapp.log() << "Running: ";
+	for(unsigned i = 0; i < argc; i++)
+	  this->m_dapp.log() << " " << argv[i];
+	this->m_dapp.log() << std::endl << std::endl;    
+      }
 
   }
   catch(std::exception& e) 
@@ -307,7 +337,8 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
 template <class SpaceFillingModelInterfaceFinderTraits>
 void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::load_particles_from_PDB_file(void)
 {
-  this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the PDB file..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the PDB file..."<< std::endl;
   this->m_dapp.start_timer();
 
   bool ok = this->m_file_loader.build();
@@ -328,7 +359,8 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
 template <class SpaceFillingModelInterfaceFinderTraits>
 void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::find_interfaces(void)
 {
-  this->m_dapp.log() << std::endl << "Step 2: Find the binary interfaces..."<< std::endl;
+    if(this->m_dapp.verbose())
+      this->m_dapp.log() << std::endl << "Step 2: Find the binary interfaces..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -372,7 +404,8 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
 template <class SpaceFillingModelInterfaceFinderTraits>
 void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::compute_buried_surface_areas(void)
 {
-  this->m_dapp.log() << std::endl << "Step 3: Compute the buried surface areas..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Compute the buried surface areas..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -399,10 +432,13 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
       this->m_bsas.insert(std::make_pair(boost::get(boost::vertex_name, this->m_graph, *it), area));
     }
   
-  this->m_dapp.log() << "Areas in squared Angstrom: " << std::endl;
-  for(typename std::map<typename SpaceFillingModelInterfaceFinderTraits::Get_identifier::result_type, double>::const_iterator
-	it = this->m_bsas.begin(); it != this->m_bsas.end(); it++)
-      this->m_dapp.log() << "-- " << it->first << ": " << it->second << std::endl;
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << "Areas in squared Angstrom: " << std::endl;
+      for(typename std::map<typename SpaceFillingModelInterfaceFinderTraits::Get_identifier::result_type, double>::const_iterator
+	    it = this->m_bsas.begin(); it != this->m_bsas.end(); it++)
+	this->m_dapp.log() << "-- " << it->first << ": " << it->second << std::endl;
+    }
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();

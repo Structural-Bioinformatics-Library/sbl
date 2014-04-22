@@ -115,8 +115,6 @@ public:
   inline T_Space_filling_model_surface_volume_manager(const std::string& application_name,
 						      const std::string& specific_help);
 
-public:
-
   //! Destruct the alpha-complex and the volume functors.
   inline ~T_Space_filling_model_surface_volume_manager(void);
 
