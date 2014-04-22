@@ -103,6 +103,8 @@
 #include <SBL/GT/Betti_numbers_3.hpp>
 #endif
 
+//Output
+
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #include <boost/archive/xml_oarchive.hpp>
@@ -117,8 +119,6 @@
 #define _BOOST_SERIALIZATION_LIST_HPP_
 #include <boost/serialization/list.hpp>
 #endif
-
-//Output
 
 #ifndef _STL_IOSTREAM_
 #define _STL_IOSTREAM_
@@ -540,8 +540,10 @@ public:
 
 };//end Get_overlapping_spheres
 
-  //! Volume of an arrangement.
-struct Get_volume
+//! Return the volume of an arrangement.
+template <class InputKernel, template <class FileLoaderBase> class TFileLoader>
+struct T_Space_filling_model_coarse_graining_traits_for_spheres<InputKernel, TFileLoader>::
+  Get_volume
 {
 
   //Types
