@@ -2,7 +2,7 @@
 #define _SBL_MODELS_PDB_FILE_LOADER_HPP_
 
 /** \file PDB_file_loader.hpp
-   \brief Application allowing to load a PDB file using ESBTL.
+   \brief Application allowing to load a list of PDB files using ESBTL.
    \author Tom Dreyfus
    \details 
    <b>Namespace</b>: None\n
@@ -87,8 +87,8 @@ namespace SBL
     public:
   
       typedef T_PDB_file_loader<ESBTLMolecularSystem, 
-				PDBLineSelector,
-				PDBLineFormat>                           Self;
+				 PDBLineSelector,
+				 PDBLineFormat>                           Self;
   
       typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;
   
@@ -154,7 +154,9 @@ namespace SBL
 
       boost::program_options::options_description m_description;
 
-      std::string                                 m_file_name;
+      std::vector<std::string>                    m_file_names;
+
+      std::string                                 m_file_name_list;
 
       bool                                        m_load_water;
 
@@ -176,15 +178,15 @@ namespace SBL
 
       //output
 
-      std::vector<ESBTLMolecularSystem>           m_systems;
+      std::vector<std::vector<ESBTLMolecularSystem> > m_systems;
 
-      int                                         m_atm_discarded;
+      std::vector<int>                                m_atm_discarded;
 
-      int                                         m_htm_discarded;
+      std::vector<int>                                m_htm_discarded;
 
-      int                                         m_hoh_discarded;
+      std::vector<int>                                m_hoh_discarded;
 
-      int                                         m_h_discarded;
+      std::vector<int>                                m_h_discarded;
 
       //! @}
       //! \name Constructors
@@ -198,9 +200,23 @@ namespace SBL
       //! \name Accessors
       //! @{
     
+    private:
+
+      inline std::string get_output_prefix(const std::string& file_name)const;
+    
     public:
 
       inline const std::string& get_input_file_name(void)const;
+
+      inline const std::vector<std::vector<ESBTLMolecularSystem> >& get_all_data(void)const;
+
+      inline std::vector<std::vector<ESBTLMolecularSystem> >& get_all_data(void);
+
+      inline unsigned get_number_of_data(void)const;
+
+      inline const std::vector<ESBTLMolecularSystem>& get_data(unsigned i)const;
+
+      inline std::vector<ESBTLMolecularSystem>& get_data(unsigned i);
 
       inline const std::vector<ESBTLMolecularSystem>& get_data(void)const;
 
@@ -226,6 +242,10 @@ namespace SBL
       //! \name Query
       //! @{
     
+    private:
+
+      inline bool is_valid_options(const std::string& file_name, std::string& message)const;
+
     public:
 
       inline bool is_valid_options(std::string& message)const;
@@ -233,6 +253,15 @@ namespace SBL
       //! @}
       //! \name Methods
       //! @{
+    
+    private:
+
+      //! build two ESBTL systems, the first one containing all not water atoms, the second containing all water atoms.
+      inline bool build(const std::string& pdb_filename, std::vector<ESBTLMolecularSystem>& systems);
+
+      //! build the ESBTL systems where each system is specified by labels in the range [begin, end).
+      template <class InputIterator>
+      inline bool build(const std::string& pdb_filename, InputIterator begin, InputIterator end, std::vector<ESBTLMolecularSystem>& systems);
     
     public:
 
@@ -264,8 +293,12 @@ namespace SBL
     {
       this->m_description.add_options()
 	("filename,f",
-	 boost::program_options::value<std::string>(&this->m_file_name)->default_value(""), 
-	 "Input PDB format file")
+	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
+	 "PDB file name")
+
+	("filename-list",
+	 boost::program_options::value<std::string>(&this->m_file_name_list)->default_value(""), 
+	 "File containing a list of PDB files")
 
 	("water,w", 
 	 boost::program_options::value<bool>(&this->m_load_water)->implicit_value(true)->default_value(false), 
@@ -350,7 +383,55 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_input_file_name(void)const
     {
-      return this->m_file_name;
+      if(this->m_file_name_list.compare("") != 0)
+	return this->m_file_name_list;
+      else
+	{
+	  assert(this->m_file_names.size() == 1);
+	  return this->m_file_names.front();
+	}
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    const std::vector<std::vector<ESBTLMolecularSystem> >&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_all_data(void)const
+    {
+      return this->m_systems;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    std::vector<std::vector<ESBTLMolecularSystem> >&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_all_data(void)
+    {
+      return this->m_systems;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    unsigned
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_number_of_data(void)const
+    {
+      return this->m_systems.size();
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    const std::vector<ESBTLMolecularSystem>&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_data(unsigned i)const
+    {
+      assert(i < this->get_number_of_data());
+      return this->m_systems[i];
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    std::vector<ESBTLMolecularSystem>&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_data(unsigned i)
+    {
+      assert(i < this->get_number_of_data());
+      return this->m_systems[i];
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -358,7 +439,8 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_data(void)const
     {
-      return this->m_systems;
+      assert(this->get_number_of_data() == 1);
+      return this->m_systems.front();
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -366,7 +448,8 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_data(void)
     {
-      return this->m_systems;
+      assert(this->get_number_of_data() == 1);
+      return this->m_systems.front();
     }
     
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -388,16 +471,32 @@ namespace SBL
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     std::string
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_output_prefix(const std::string& file_name)const
+    {
+      std::ostringstream prefix_oss;
+      int i = file_name.find_last_of('/');
+      if(i == std::string::npos) i = 0;
+      else i+=1;
+      int j = file_name.find_last_of('.');
+      if(j == std::string::npos)  j = file_name.size();
+      std::string sub_file_name = file_name.substr(i, j - i);
+      prefix_oss << "_f_" << sub_file_name << "_";
+
+      return prefix_oss.str();
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    std::string
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_output_prefix(void)const
     {
       std::ostringstream prefix_oss;
-      int i = this->m_file_name.find_last_of('/');
-      if(i == std::string::npos) i = 0;
-      else i+=1;
-      int j = this->m_file_name.find_last_of('.');
-      if(j == std::string::npos)  j = this->m_file_name.size();
-      std::string sub_file_name = this->m_file_name.substr(i, j - i);
-      prefix_oss << "_f_" << sub_file_name << "_";
+      if(this->m_file_name_list.compare("") != 0)
+	prefix_oss << this->get_output_prefix(this->m_file_name_list);
+      else
+	for(unsigned i = 0; i < this->m_file_names.size(); i++)
+	  prefix_oss << this->get_output_prefix(this->m_file_names[i]);
+	      
       if(this->m_load_water)
 	prefix_oss << "_w_";
       if(this->m_load_extra)
@@ -428,11 +527,11 @@ namespace SBL
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     bool
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    is_valid_options(std::string& message)const
+    is_valid_options(const std::string& file_name, std::string& message)const
     {
       std::ostringstream oss;
       oss << "Error: ";
-      if(this->m_file_name.compare("") == 0)
+      if(file_name.compare("") == 0)
 	{
 	  oss << " You have to provide a input file name.";
 	  message = oss.str();
@@ -440,15 +539,36 @@ namespace SBL
 	}
       else
 	{
-	  std::ifstream in(this->m_file_name.c_str());
+	  std::ifstream in(file_name.c_str());
 	  if(!in.is_open())
 	    {
-	      oss << "Cannot open " << this->m_file_name << " .";
+	      oss << "Cannot open " << file_name << " .";
 	      message = oss.str();
 	      return false;
 	    }
 	  in.close();
 	}
+
+      return true;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    bool
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    is_valid_options(std::string& message)const
+    {
+      if(this->m_file_name_list.compare("") != 0)
+	{
+	  if(!this->is_valid_options(this->m_file_name_list, message))
+	    return false;
+	}
+      else
+	for(unsigned i = 0; i < this->m_file_names.size(); i++)
+	  if(!this->is_valid_options(this->m_file_names[i], message))
+	    return false;
+
+      std::ostringstream oss;
+      oss << "Error: ";
 
       if(this->m_occupancy_mode > 5)
 	{
@@ -482,46 +602,133 @@ namespace SBL
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     bool
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    build(void)
+    build(const std::string& pdb_filename, std::vector<ESBTLMolecularSystem>& systems)
     {
-      this->m_systems.clear();
       PDB_line_selector_one_system selector(Is_loaded_atom(this->m_load_water, this->m_load_hydrogens, this->m_load_extra));
-      All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
+      All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok;
       switch((Occ_pol)this->m_occupancy_mode)
 	{
 	case OP_FORBIDDEN: 
-	  reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
 							  No_occupancy_policy(),
 							  this->m_alternate_selected);
 	  break;
 	case OP_ALL:
-	  reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
 							  Accept_all_occupancy_policy(),
 							  this->m_alternate_selected);
 	  break;      
 	case OP_NONE:
-	  reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
 							  Accept_none_occupancy_policy(),
 							  this->m_alternate_selected);
 	  break;
 	case OP_MAX:
-	  reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
 							  Max_occupancy_policy(),
 							  this->m_alternate_selected);
 	  break;
 	case OP_MIN:
-	  reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
 							  Min_occupancy_policy(),
 							  this->m_alternate_selected);
 	  break;
 	}
 
-      this->m_atm_discarded = reader.atm_discarded;
-      this->m_htm_discarded = reader.htm_discarded;
-      this->m_h_discarded = reader.h_discarded;
-      this->m_hoh_discarded = reader.hoh_discarded;
+      this->m_atm_discarded.push_back(reader.atm_discarded);
+      this->m_htm_discarded.push_back(reader.htm_discarded);
+      this->m_h_discarded.push_back(reader.h_discarded);
+      this->m_hoh_discarded.push_back(reader.hoh_discarded);
+
+      return reading_ok;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    template <class InputIterator>
+    bool
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    build(const std::string& pdb_filename, InputIterator begin, InputIterator end, std::vector<ESBTLMolecularSystem>& systems)
+    {
+      if(std::distance(begin, end) == 0)
+	return this->build(pdb_filename, systems);
+      PDBLineSelector selector(begin, end, 
+			       this->m_load_water, this->m_load_extra, 
+			       this->m_water_B_factor_limit, this->m_load_hydrogens);
+      All_atom_system_builder system_builder(systems, selector.max_nb_systems());
+      ESBTL::Line_reader_with_info<PDBLineFormat,PDBLineSelector,All_atom_system_builder> reader(selector,system_builder);
+      bool reading_ok;
+      switch((Occ_pol)this->m_occupancy_mode)
+	{
+	case OP_FORBIDDEN: 
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
+							  No_occupancy_policy(),
+							  this->m_alternate_selected);
+	  break;
+	case OP_ALL:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
+							  Accept_all_occupancy_policy(),
+							  this->m_alternate_selected);
+	  break;      
+	case OP_NONE:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
+							  Accept_none_occupancy_policy(),
+							  this->m_alternate_selected);
+	  break;
+	case OP_MAX:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
+							  Max_occupancy_policy(),
+							  this->m_alternate_selected);
+	  break;
+	case OP_MIN:
+	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
+							  Min_occupancy_policy(),
+							  this->m_alternate_selected);
+	  break;
+	}
+
+
+      this->m_atm_discarded.push_back(reader.atm_discarded);
+      this->m_htm_discarded.push_back(reader.htm_discarded);
+      this->m_h_discarded.push_back(reader.h_discarded);
+      this->m_hoh_discarded.push_back(reader.hoh_discarded);
+
+      return reading_ok;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    bool
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    build(void)
+    {
+      this->m_systems.clear();
+      bool reading_ok = true;
+
+      if(this->m_file_name_list.compare("") != 0)
+	{
+	  std::ifstream in(this->m_file_name_list.c_str());
+	  while(!in.eof() && reading_ok)
+	    {
+	      std::string pdb_filename;
+	      in >> pdb_filename;
+	      if(in.eof())
+		continue;
+	      this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
+	      if(!this->build(pdb_filename, this->m_systems.back()))
+		reading_ok = false;
+	    }
+	  in.close();
+	}
+      else
+	for(unsigned i = 0; i < this->m_file_names.size(); i++)
+	{
+	  std::ifstream in(this->m_file_names[i].c_str());
+	  this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
+	  if(!this->build(this->m_file_names[i], this->m_systems.back()))
+	    reading_ok = false;
+	  in.close();
+	}
 
       return reading_ok;
     }
@@ -532,80 +739,65 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     build(InputIterator begin, InputIterator end)
     {
-      if(std::distance(begin, end) == 0)
-	return this->build();
       this->m_systems.clear();
-      PDBLineSelector selector(begin, end, 
-			       this->m_load_water, this->m_load_extra, 
-			       this->m_water_B_factor_limit, this->m_load_hydrogens);
-      All_atom_system_builder system_builder(this->m_systems, selector.max_nb_systems());
-      ESBTL::Line_reader_with_info<PDBLineFormat,PDBLineSelector,All_atom_system_builder> reader(selector,system_builder);
-      bool reading_ok;
-      switch((Occ_pol)this->m_occupancy_mode)
+      bool reading_ok = true;
+
+      if(this->m_file_name_list.compare("") != 0)
 	{
-	case OP_FORBIDDEN: 
-	  reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
-							  No_occupancy_policy(),
-							  this->m_alternate_selected);
-	  break;
-	case OP_ALL:
-	  reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
-							  Accept_all_occupancy_policy(),
-							  this->m_alternate_selected);
-	  break;      
-	case OP_NONE:
-	  reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
-							  Accept_none_occupancy_policy(),
-							  this->m_alternate_selected);
-	  break;
-	case OP_MAX:
-	  reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
-							  Max_occupancy_policy(),
-							  this->m_alternate_selected);
-	  break;
-	case OP_MIN:
-	  reading_ok = reader.template read<ESBTL::ASCII>(this->m_file_name,
-							  Min_occupancy_policy(),
-							  this->m_alternate_selected);
-	  break;
+	  std::ifstream in(this->m_file_name_list.c_str());
+	  while(!in.eof() && reading_ok)
+	    {
+	      std::string pdb_filename;
+	      in >> pdb_filename;
+	      if(in.eof())
+		continue;
+	      this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
+	      if(!this->build(pdb_filename, begin, end, this->m_systems.back()))
+		reading_ok = false;
+	    }
+	  in.close();
 	}
-
-
-      this->m_atm_discarded = reader.atm_discarded;
-      this->m_htm_discarded = reader.htm_discarded;
-      this->m_h_discarded = reader.h_discarded;
-      this->m_hoh_discarded = reader.hoh_discarded;
+      else
+	for(unsigned i = 0; i < this->m_file_names.size(); i++)
+	{
+	  std::ifstream in(this->m_file_names[i].c_str());
+	  this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
+	  if(!this->build(this->m_file_names[i], begin, end, this->m_systems.back()))
+	    reading_ok = false;
+	  in.close();
+	}
 
       return reading_ok;
     }
-
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     void
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     statistics(std::ostream& out, bool verbose)
     {
-      out << "Number of loaded systems: " << this->get_data().size() << std::endl;
-      out << "Number of particles per system:" << std::endl;
+      out << "Number of loaded PDB files: " << this->get_all_data().size() << std::endl;
+      out << "Details for each file:" << std::endl;
 
-      for(unsigned i = 0; i < this->get_data().size(); i++)
+      for(unsigned i = 0; i < this->get_all_data().size(); i++)
 	{
-	  out << "-- system " << (i+1) << ":";
-	  for(unsigned j = 1; j <= this->get_data()[i].number_of_models(); j++)
-	    if(this->get_data()[i].has_model(j))
-	      out << " " << std::distance
-		(this->get_data()[i].get_or_create_model(j).atoms_begin(),
-		 this->get_data()[i].get_or_create_model(j).atoms_end());
-	  out << std::endl;
-	}
-  
-      if(verbose)
-	{
+	  out << "-- file " << (i+1) << ":";
+      
+	  for(unsigned j = 0; j < this->get_all_data()[i].size(); j++)
+	    {
+	      out << "-- -- system " << (j+1) << ":";
+	      for(unsigned k = 1; k <= this->get_all_data()[i][j].number_of_models(); k++)
+		if(this->get_all_data()[i][j].has_model(k))
+		  out << " " << std::distance
+		    (this->get_all_data()[i][j].get_or_create_model(k).atoms_begin(),
+		     this->get_all_data()[i][j].get_or_create_model(k).atoms_end());
+	      out << std::endl;
+	    }
+
 	  //stats on discarded atoms / hetatoms / hydrogens
-	  out << "Number of discarded atoms: " << this->m_atm_discarded << std::endl;
-	  out << "Number of discarded water: " << this->m_hoh_discarded << std::endl;
-	  out << "Number of discarded hydrogens: " << this->m_h_discarded << std::endl;
-	  out << "Number of other discarded hetatoms: " << this->m_htm_discarded << std::endl;
+	  out << "-- Number of discarded atoms: " << this->m_atm_discarded[i] << std::endl;
+	  out << "-- Number of discarded water: " << this->m_hoh_discarded[i] << std::endl;
+	  out << "-- Number of discarded hydrogens: " << this->m_h_discarded[i] << std::endl;
+	  out << "-- Number of other discarded hetatoms: " << this->m_htm_discarded[i] << std::endl;
 	}
 
     }

@@ -1,22 +1,23 @@
-//! \addExecutableToApplications{intervor-IGAgW-coarse-grain-one-per-residue.exe, Provide statistics on a coarse grained water mediated IG-Ag molecular interface (1 particle per residue), Space_filling_model_interface}
+//! \addExecutableToApplications{sbl-intervor-IGAgW-atomic.exe, Provide statistics on a water mediated IG-Ag molecular interface, Space_filling_model_interface}
 
 #include <SBL/Models/IGAg_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
-#include <SBL/Models/Coarse_atom_traits.hpp>
+#include <SBL/Models/Default_atom_traits.hpp>
 
-#include "Intervor_traits.hpp"
-#include "Intervor_manager.hpp"
+#include "Space_filling_model_interface_traits.hpp"
+#include "Space_filling_model_interface_manager.hpp"
+
 
 struct Partners_options_description
 {
   std::vector<std::string> partners;
-  boost_po::options_description get_description(void)const
+  boost::program_options::options_description get_description(void)const
   {
-    boost_po::options_description description("Interfaces");
+    boost::program_options::options_description description("Interfaces");
     description.add_options()
-      ("igL",boost_po::value<std::string>(),"Specifying the light chain of IG: regexp  [A-Z]+")
-      ("igH",boost_po::value<std::string>(),"Specifying the heavy chain of IG: regexp  [A-Z]+")
-      ("ag",boost_po::value<std::string>(),"Specifying Ag: regexp  [A-Z]+");
+      ("igL",boost::program_options::value<std::string>(),"Specifying the light chain of IG: regexp  [A-Z]+")
+      ("igH",boost::program_options::value<std::string>(),"Specifying the heavy chain of IG: regexp  [A-Z]+")
+      ("ag",boost::program_options::value<std::string>(),"Specifying Ag: regexp  [A-Z]+");
     return description;
   }
 
@@ -69,21 +70,22 @@ struct Partners_options_description
 
 };
 
-typedef SBL::Models::Coarse_atom_with_epick_traits::
-Coarse_atoms_one_barycenter_builder                            ESBTL_particles_builder;
+typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder  ESBTL_particles_builder;
 
-typedef T_Intervor_traits<SBL::Models::IGAg_label_traits, SBL::Models::Water_label_traits, 
-			  SBL::Models::Coarse_atom_with_epick_traits, 
+typedef T_Space_filling_model_interface_traits<SBL::Models::IGAg_label_traits, SBL::Models::Water_label_traits, 
+			  SBL::Models::Default_atom_with_epick_traits, 
 			  ESBTL_particles_builder,
-			  Partners_options_description>             Intervor_traits;
-typedef T_Intervor_manager<Intervor_traits>                    Intervor_manager;
+			  Partners_options_description>         Space_filling_model_interface_traits;
+typedef T_Space_filling_model_interface_manager<Space_filling_model_interface_traits>                     Space_filling_model_interface_manager;
 
 int main(int argc, char *argv[])
 {
-  Intervor_manager app("intervor-IGAgW-coarse-grain-one-per-residue");
+  std::string specific_help;
+  Space_filling_model_interface_manager app("sbl-intervor-IGAgW-atomic", specific_help);
   app.parse_command_line(argc, argv);
+  //set the group radii if needed
   if(app.get_file_loader().get_atomic_group_radii_filename().compare("") != 0)
-    Intervor_traits::Particle_traits::set_atomic_group_radii(app.get_file_loader().get_atomic_group_radii_filename());
+    Space_filling_model_interface_traits::Particle_traits::set_atomic_group_radii(app.get_file_loader().get_atomic_group_radii_filename());
   app.run_application();
   return 0;
 }

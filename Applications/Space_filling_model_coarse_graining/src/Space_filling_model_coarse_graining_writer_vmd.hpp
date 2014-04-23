@@ -1,31 +1,47 @@
-#ifndef _BALLCOVOR_VMD_OUTPUT_HPP_
-#define _BALLCOVOR_VMD_OUTPUT_HPP_
-///////////////////////////////////////////////////////////////////////
-//! \file Ballcovor_VMD_output.hpp
-//! 
-//! \author Palak Dalal
-//!
-//!
-///////////////////////////////////////////////////////////////////////
+#ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_WRITER_VMD_HPP_
+#define _SPACE_FILLING_MODEL_COARSE_GRAINING_WRITER_VMD_HPP_
 
+/**
+\file Space_filling_model_coarse_graining_writer_vmd.hpp
+
+\brief Writer for visualization state scripts for VMD.
+
+\author Palak Dalal and Tom Dreyfus
+
+ */
+
+#ifndef _STL_STRING_
+#define _STL_STRING_
 #include <string>
+#endif
 
+#ifndef _BOOST_FORMAT_HPP_
+#define _BOOST_FORMAT_HPP_
 #include <boost/format.hpp>
+#endif
 
-#include <boost/lexical_cast.hpp>
-
+#ifndef _CGAL_UTILITY_H_
+#define _CGAL_UTILITY_H_
 #include <CGAL/utility.h>
+#endif
 
 
-///////////////////////////////////////////////////////////////////////
-//! \class Ballcovor_VMD_output
-//! 
-//! \brief A class providing methods for dumping a vmd file on weighted alpha shape, Delaunay triangulation and medial axis.
-//! 
-//!
-///////////////////////////////////////////////////////////////////////
+
+//List of classes
+template <class Dummy>  class T_Space_filling_model_coarse_graining_writer_vmd;
+class Space_filling_model_coarse_graining_writer_vmd;
+
+/**
+   \addPackageInternalComponent{Space_filling_model_coarse_graining, 
+
+   \class T_Space_filling_model_coarse_graining_writer_vmd
+
+   \brief  Writer for visualization state scripts for VMD.
+
+   }
+*/
 template <class Dummy = void>
-class  T_Ballcovor_VMD_output
+class  T_Space_filling_model_coarse_graining_writer_vmd
 {
 
   //////////////
@@ -52,14 +68,14 @@ public:
 					    OutputStream& out){
     out << "mol new\n";
     out << "mol delrep 0 top\n";
-    out << "mol rename top {" + mol_name + "}\n";
-    out << "set " + vmd_name + " [molinfo top]\n";
-    out << "set molid(" + boost::lexical_cast<std::string>(T_Ballcovor_VMD_output<Dummy>::mol_id) + ") $" + vmd_name + "\n";
-    out << "graphics $" + vmd_name + " color " + color + "\n\n";
+    out << "mol rename top {" << mol_name << "}\n";
+    out << "set " << vmd_name << " [molinfo top]\n";
+    out << "set molid(" << mol_id << ") $" << vmd_name << "\n";
+    out << "graphics $" << vmd_name << " color " << color << "\n\n";
     if (mol_off) 
-      out << "mol off $" + vmd_name + "\n\n";
+      out << "mol off $" << vmd_name << "\n\n";
 
-    T_Ballcovor_VMD_output<Dummy>::mol_id++;
+    T_Space_filling_model_coarse_graining_writer_vmd<Dummy>::mol_id++;
 
     return out;
   }
@@ -722,13 +738,23 @@ public:
     return out;
   }
 
-
-
-};
+};//end class Space_filling_model_coarse_graining_writer_vmd
 
 template <class Dummy>
-int T_Ballcovor_VMD_output<Dummy>::mol_id = 0;
+int T_Space_filling_model_coarse_graining_writer_vmd<Dummy>::mol_id = 0;
 
-class Ballcovor_VMD_output : public T_Ballcovor_VMD_output<>{};
+
+/**
+   \addPackageInternalComponent{Space_filling_model_coarse_graining, 
+
+   \class Space_filling_model_coarse_graining_writer_vmd
+
+   \brief  Writer for visualization state scripts for VMD.
+
+   }
+*/
+class Space_filling_model_coarse_graining_writer_vmd : public T_Space_filling_model_coarse_graining_writer_vmd<>
+{
+};//end class Space_filling_model_coarse_graining_writer_vmd
 
 #endif

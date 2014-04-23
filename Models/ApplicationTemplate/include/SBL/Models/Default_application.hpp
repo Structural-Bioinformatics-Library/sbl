@@ -60,43 +60,73 @@ namespace SBL
   namespace Models
   {
 
-
     /**
-       \addPackageComponent{ApplicationTemplate,
-   
-       \struct Default_application
+       \addPackageComponent{ApplicationTemplate, Default_application,
 
-       \brief Application class with basic command line options and variables for a default application.
+       Default_application.hpp,
+       
+       Application class with basic command line options and variables for a default application,
+
+       It provides the follozing functionnality:
+
+       \li a prefix for the output files (that can be imposed or deduced automatically from the options)\,
+
+       \li a directory where to create the output files\,
+       
+       \li a log system allowing to put the log on the standard output or in a log file\,
+       
+       \li a help system allowing to interrupt the application by providing the list of options\,
+       
+       \li a verbose system allowing to switch between two modes of verbosity levels\,
+       
+       \li a timer system allowing to compute the time spent in a routine and to deduce the total spent time.
+
        }
     */
     class Default_application
     {
+      //Types
+
+    public:
+
+      typedef Default_application Self;
 
       //! \name Attributes
       //! @{
 
     private: 
 
+      //! Description of the command line options.
       boost::program_options::options_description m_description;
 
+      //! Name of the application.
       std::string                                 m_application_name;
 
+      //! Tag checking that the current application does not run and shows only the help.
       bool                                        m_is_help;  
 
+      //! Switch between different verbosity levels.
       unsigned                                    m_verbose;
 
+      //! Tag checking that the standard output is print instead in a file.
       bool                                        m_is_log;
 
+      //! If any, pointer to the log file containing the standard output.
       std::ostream*                               m_log_file; 
 
+      //! Default output prefix, that is a base for an output prefix.
       std::string                                 m_default_output_prefix;
 
+      //! Output prefix, that is the output prefix to be added to all the files.
       std::string                                 m_output_prefix;
 
+      //! Directory that will contain all the output files.
       std::string                                 m_output_directory;
 
+      //! Timer computing the time spent by a process.
       CGAL::Timer                                 m_timer;
 
+      //! Each time the timer is started and stopped, the time is added to this list.
       std::vector<double>                         m_times;
 
       //! @}
@@ -105,73 +135,115 @@ namespace SBL
 
     public:
 
+      //! Initialize this application with a name.
       inline Default_application(const std::string& application_name);
 
+      //! Clear this application and close the log.
       inline ~Default_application(void);
 
       //! @}
-      //! \name Accessors
+      //! \name Options Description
       //! @{
 
     public:
 
-      inline bool is_help(void)const;
-
-      inline unsigned verbose(void)const;
-
-      inline bool is_implicit_output_prefix(void)const;
-
-      inline std::string get_output_prefix(void)const;
-
-      inline const std::string& get_output_directory(void)const;
-
-      //timer
-
-      inline double start_timer(void);
-
-      inline double stop_timer(void);
-
-      inline double reset_timer(void);
-
-      inline unsigned get_number_of_time_steps(void)const;
-
-      inline const double& get_time(unsigned i)const;
-
-      inline double get_total_time(void)const;
-
-      //log
-
-      inline bool is_log(void)const;
-
-      inline std::ostream& log(void);
-
-      inline void open_log(void);
-
-      inline void close_log(void);
-
-      //options description
-
+      //! Return the description of the command line options (const).
       inline const boost::program_options::options_description& get_options_description(void)const;
 
+      //! Return the description of the command line options.
       inline boost::program_options::options_description& get_options_description(void);
 
-      //! @}
-      //! \name Query
-      //! @{
-    
-    public:
-
+      //! Check that the parsed options are valid for this application.
       inline bool is_valid_options(std::string& message)const;
 
       //! @}
-      //! \name Build Output Prefix
+      //! \name Output Prefix
       //! @{
-    
+
     public:
 
+      //! Check that the output prefix is implicit and is automatically deduced from the input options.
+      inline bool is_implicit_output_prefix(void)const;
+
+      //! Access to the output prefix of this application.
+      inline std::string get_output_prefix(void)const;
+
+      //! Set this output prefix to the prefix passed as argument.
       inline void set_output_prefix(const std::string& prefix);
 
+      //! Add to the end of this output prefix the prefix passed as argument.
       inline void add_output_prefix(const std::string& prefix);
+
+      //! @}
+      //! \name Output Directory
+      //! @{
+
+    public:
+
+      //! Access to the directory that contains all the output files.
+      inline const std::string& get_output_directory(void)const;
+
+      //! @}
+      //! \name Help
+      //! @{
+
+    public:
+
+      //! Check that the current application does not run and shows only the help.
+      inline bool is_help(void)const;
+
+      //! @}
+      //! \name Verbosity
+      //! @{
+
+    public:
+
+      //! Return the verbosity level.
+      inline unsigned verbose(void)const;
+
+      //! @}
+      //! \name Log
+      //! @{
+
+    public:
+
+      //! Check that the standard output is print in a file.
+      inline bool is_log(void)const;
+
+      //! Stream for the standard output, that can be either the shell or a file.
+      inline std::ostream& log(void);
+
+      //! Open the file that will contain the standard output.
+      inline void open_log(void);
+
+      //! Close the file that will contain the standard output.
+      inline void close_log(void);
+
+      //! @}
+      //! \name Timers
+      //! @{
+
+    public:
+
+      //! Start the timer and return the time from which it was started.
+      inline double start_timer(void);
+
+      //! Stop the timer and return the time from which it was stopped.
+      inline double stop_timer(void);
+
+      //! Reset the timer and store the time passed from the last time it was reset, and return this time.
+      inline double reset_timer(void);
+
+      //! Return the number of times the reset operation was done on the timer.
+      inline unsigned get_number_of_time_steps(void)const;
+
+      //! Access to the time of the ith reset (starting at 0).
+      inline const double& get_time(unsigned i)const;
+
+      //! Return the sum of all times recorded at each reset.
+      inline double get_total_time(void)const;
+
+      //! @}
   
     };//end class Default_application
 

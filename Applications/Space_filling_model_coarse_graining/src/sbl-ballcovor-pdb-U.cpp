@@ -1,19 +1,22 @@
-//! \addExecutableToApplications{ballcovor-pdb-U.exe, Coarse grain model of a molecule from an input PDB file (Uniform version), Space_filling_model_coarse_graining}
+//! \addExecutableToApplications{sbl-ballcovor-pdb-U.exe, Coarse grain model of a molecule from an input PDB file (Uniform version), Space_filling_model_coarse_graining}
 
 #include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+
 #include <SBL/Models/PDB_file_loader.hpp>
 
-#include "Ballcovor_traits.hpp"
-#include "Ballcovor_manager.hpp"
+#include "Space_filling_model_coarse_graining_traits.hpp"
+#include "Space_filling_model_coarse_graining_manager.hpp"
 
-#include <SBL/CADS/Greedy_selection.hpp>
-#include <SBL/CADS/Greedy_selection_incremental.hpp>
+//Alpha complex definition
+typedef SBL::Models::Default_atom_with_epick_traits      Particle_traits;
+typedef SBL::CSB::T_Alpha_complex_of_molecular_model
+<Particle_traits>                                        Alpha_complex;
 
-typedef SBL::Models::Default_atom_with_epick_traits    Particle_traits;
-typedef Particle_traits::Molecular_system              Molecular_system;
-typedef Particle_traits::Atom                          Particle_ESBTL;
-
-typedef SBL::Models::T_PDB_file_loader<Molecular_system>            File_loader_base;
+//File loader definition
+typedef Particle_traits::Atom                            Particle_ESBTL;
+typedef Particle_traits::Molecular_system                Molecular_system;
+typedef SBL::Models::T_PDB_file_loader<Molecular_system> File_loader_base;
 
 struct File_loader : public File_loader_base
 {
@@ -68,16 +71,17 @@ public:
     return b;
   }
 
+
 };
 
-typedef T_Ballcovor_traits<Particle_traits, File_loader, 
-			   SBL::CADS::T_Greedy_selection>      Ballcovor_traits;
+typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader>                  Space_filling_model_coarse_graining_traits;
 
-typedef T_Ballcovor_manager<Ballcovor_traits>                 Ballcovor_manager;
+typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits> Space_filling_model_coarse_graining_manager;
 
 int main(int argc, char *argv[])
 {
-  Ballcovor_manager app("ballcovor-pdb-U");
+  std::string specific_help = "";
+  Space_filling_model_coarse_graining_manager app("sbl-ballcovor-pdb-U", specific_help);
   app.parse_command_line(argc, argv);
   app.run_application();
 

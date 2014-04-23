@@ -1,0 +1,14 @@
+
+USER
+
+-- one example for each group of functionalities
+
+
+REFERENCE
+-- add link to XML etree
+
+-- ckech macro like this: \toto{}{}{}
+
+-- macros: brief, doublons
+
+-- ref manual: brief is gone

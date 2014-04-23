@@ -1,7 +1,7 @@
-//! \addExecutableToApplications{intervor-bif-chain-loaded-label-atomic.exe, List all binary interfaces in an input molecular complex induced by loaded labels from an input file, Space_filling_model_interface_finder}
+//! \addExecutableToApplications{sbl-bif-loaded-labels-atomic.exe, List all binary interfaces in an input molecular complex induced by loaded labels from an input file, Space_filling_model_interface_finder}
 
-#include "Intervor_bif_traits.hpp"
-#include "Intervor_bif_manager.hpp"
+#include "Space_filling_model_interface_finder_traits.hpp"
+#include "Space_filling_model_interface_finder_manager.hpp"
 #include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/Loaded_label_traits.hpp>
 
@@ -43,15 +43,17 @@ public:
 };
 
 typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder  ESBTL_particles_builder;
-typedef T_Intervor_bif_traits<SBL::Models::Default_atom_with_epick_traits, 
-			      ESBTL_particles_builder,
-			      Get_chain_loaded_label_identifier> Intervor_bif_traits;
-typedef T_Intervor_bif_manager<Intervor_bif_traits>              Intervor_bif_manager;
+typedef T_Space_filling_model_interface_finder_traits<SBL::Models::Default_atom_with_epick_traits, 
+						      ESBTL_particles_builder,
+						      Get_chain_loaded_label_identifier> Space_filling_model_interface_finder_traits;
+typedef T_Space_filling_model_interface_finder_manager
+<Space_filling_model_interface_finder_traits>                                            Space_filling_model_interface_finder_manager;
 
 
 int main(int argc, char *argv[])
 {
-  Intervor_bif_manager app("intervor-bif-chain-loaded-label", "This application is designed for the atomic level and loaded primitive labels.");
+  std::string specific_help = "This application is designed for the atomic level and loaded primitive labels.";
+  Space_filling_model_interface_finder_manager app("sbl-bif-loaded-labels-label", specific_help);
   app.parse_command_line(argc, argv);
   if(app.get_partners_filename().compare("") == 0)
     {

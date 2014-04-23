@@ -15,14 +15,14 @@ if ( CGAL_FOUND AND SBL_FOUND )
   include(${CGAL_USE_FILE}) 
   include(${SBL_USE_FILE}) 
 
-  add_executable(intervor-bif-atomic.exe intervor-bif-atomic.cpp)
-  add_executable(intervor-bif-chain-loaded-label-atomic.exe intervor-bif-chain-loaded-label-atomic.cpp)
+  add_executable(sbl-bif-atomic.exe sbl-bif-atomic.cpp)
+  add_executable(sbl-bif-loaded-labels-atomic.exe sbl-bif-loaded-labels-atomic.cpp)
 
-  target_link_libraries(intervor-bif-atomic.exe ${SBL_COMMON_LIBS})
-  target_link_libraries(intervor-bif-chain-loaded-label-atomic.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(sbl-bif-atomic.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(sbl-bif-loaded-labels-atomic.exe ${SBL_COMMON_LIBS})
 
-  install(TARGETS intervor-bif-atomic.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
-  install(TARGETS intervor-bif-chain-loaded-label-atomic.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS sbl-bif-atomic.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS sbl-bif-loaded-labels-atomic.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
 
 else()
 

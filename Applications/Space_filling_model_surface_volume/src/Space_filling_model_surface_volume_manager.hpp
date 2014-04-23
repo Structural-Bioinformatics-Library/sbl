@@ -33,11 +33,8 @@ template <class SpaceFillingModelSurfaceVolumeTraits> class T_Space_filling_mode
     Generic manager for reading arguments of the program and run the calculations,
 
    \tparam SpaceFillingModelSurfaceVolumeTraits Traits class defining
-   the types used in Space_filling_model_surface_volume. There are two
-   models: for molecules (see
-   T_Space_filling_model_surface_volume_traits_for_PDB) and for set of
-   spheres (see
-   T_Space_filling_model_surface_volume_traits_for_spheres).
+   the types used in Space_filling_model_surface_volume (see
+   T_Space_filling_model_surface_volume_traits).
 
    }
 */
@@ -96,7 +93,7 @@ private:
   //! Tag checking that the output volumes are intervals.
   bool                                                                              m_is_interval;
 
-  //! Load from a file the atoms of a molecule.
+  //! Load from a file the atoms of a molecule or the listed spheres.
   typename SpaceFillingModelSurfaceVolumeTraits::File_loader                        m_file_loader;
 
   //! Alpha-complex of the input set of spheres/atoms.
@@ -117,8 +114,6 @@ public:
   //! Construct the manager by initializing the name of the application, and the specific helper to use.
   inline T_Space_filling_model_surface_volume_manager(const std::string& application_name,
 						      const std::string& specific_help);
-
-public:
 
   //! Destruct the alpha-complex and the volume functors.
   inline ~T_Space_filling_model_surface_volume_manager(void);
@@ -211,7 +206,7 @@ parse_command_line(int argc, char *argv[])
 
     boost::program_options::options_description volume_desc("Volumes");
     volume_desc.add_options()
-      ("Exact,E",boost::program_options::value<bool>(&this->m_is_exact_mode)->default_value(false)->default_value(true),"Switch to a more exact but slower computation.")
+      ("Exact,E",boost::program_options::value<bool>(&this->m_is_exact_mode)->default_value(false)->implicit_value(true),"Switch to a more exact but slower computation.")
       ("Digits,D",boost::program_options::value<unsigned>(&this->m_digits)->default_value(10),"Number of digits used for the output.")
       ("Intervals,I",boost::program_options::value<bool>(&this->m_is_interval)->default_value(false)->implicit_value(true),"Results are printed with interval format instead of double.");
 

@@ -5,6 +5,8 @@
 
 \defgroup sbl-applications Applications
 
+\brief Applications of the SBL libary.
+
 \defgroup sbl-ref-manuals Reference Manuals
 */
 
