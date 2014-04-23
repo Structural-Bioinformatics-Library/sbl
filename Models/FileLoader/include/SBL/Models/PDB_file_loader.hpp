@@ -209,8 +209,10 @@ namespace SBL
     
     public:
 
+      //! Return the description of the command line options (const).
       inline const boost::program_options::options_description& get_options_description(void)const;
 
+      //! Return the description of the command line options.
       inline boost::program_options::options_description& get_options_description(void);
 
       //! Check that the parsed options are valid for this loader.
@@ -236,17 +238,22 @@ namespace SBL
     
     public:
 
+      //! Return the name of the input file when only one is given.
       inline const std::string& get_input_file_name(void)const;
 
+      //! Return the number of the model used in the PDB files.
       inline unsigned get_model_number(void)const;
 
+      //! Check that water molecules are loaded.
       inline bool is_loaded_water(void)const;
 
+      //! Check that hydrogen are loaded.
       inline bool is_loaded_hydrogen(void)const;
 
+      //! Return the radius of the water probe in the Solvent Accessible Model.
       inline double get_radius_of_water_probe(void)const;
 
-      //! 
+      //! Return the file name of the new Atomic Group Radii file.
       inline const std::string& get_atomic_group_radii_filename(void)const;
 
       //! @}
