@@ -67,9 +67,9 @@ struct T_Space_filling_model_surface_volume_traits;
 
    \tparam AlphaComplex 3D weighted alpha-complex of the input spheres.
 
-   \tparam FileLoader File loader adapted to Space_filling_model_coarse_graining (see \refPackage{FileLoader}). 
+   \tparam FileLoader File loader adapted to Space_filling_model_surface_volume (see \refPackage{FileLoader}). 
 
-   \tparam ConstructTriangulation Fill a triangulation with the loaded objects of an input file loader.
+   \tparam ConstructTriangulation Functor filling a triangulation with the objects loaded by the input file loader.
 
    \tparam SerializedVertex Serialized wrapper for vertices of the alpha-complex (see \refPackage{Alpha_complexes_extensions}).
  }
@@ -98,7 +98,7 @@ public:
 
 public:
 
-  //! Representation of the number type of input objects.
+  //! Representation of the geometric kernel.
   typedef typename Alpha_complex::Geom_traits::Kernel     Input_kernel;
 
   //! Representation of the number type of input objects.
@@ -116,7 +116,7 @@ public:
 
 public:
 
-  //! Underlaying 3D triangulation of the alpha-complex.
+  //!  3D triangulation underlying  the alpha-complex.
   typedef typename Alpha_complex::Triangulation          Triangulation;
     
   //! @}
@@ -125,12 +125,8 @@ public:
 
 public:
 
-  //! 3D Spherical kernel with exact representation of points at the boundary of a sphere.
+  //! 3D Spherical kernel with exact representation for points on the boundary of the union.
   typedef CGAL::Exact_spherical_kernel_3                                       Exact_spherical_kernel_3;
-
-  //! Precise computation of the surface and volume of a collection of balls.
-  typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, 
-					     Exact_spherical_kernel_3>         Union_of_balls_volume_3_SK_exact;
 
   //! 3D geometric kernel dealing with interval arithmetic.
   typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> >                    Interval_kernel;
@@ -141,7 +137,11 @@ public:
   //! 3D spherical kernelAlgebraic kernel for a 3D spherical kernel dealing with interval arithmetic.
   typedef CGAL::Spherical_kernel_3<Interval_kernel, Interval_algebraic_kernel> Interval_spherical_kernel;
 
-  //! Approximated computation of the surface and volume of a collection of balls.
+  //! Algorithm implementing the computation of the surface and volume of a collection of balls, using the exact spherical kernel
+  typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, 
+					     Exact_spherical_kernel_3>         Union_of_balls_volume_3_SK_exact;
+
+  //! Algorithm implementing the computation of the surface and volume of a collection of balls, using the interval arithmetic kernel
   typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, 
 					     Interval_spherical_kernel>        Union_of_balls_volume_3_SK_inexact;
     
@@ -151,7 +151,7 @@ public:
 
 public:
 
-  //! Computation of Betti numbers from the alpha-complex.
+  //! Algorithm coputing the Betti numbers from the alpha-complex.
   typedef SBL::GT::T_Betti_numbers_3<Alpha_complex>                            Get_Betti_numbers;
     
   //! @}

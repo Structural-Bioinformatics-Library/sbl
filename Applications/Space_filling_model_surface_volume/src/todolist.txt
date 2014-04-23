@@ -1,0 +1,13 @@
+
+-- GetVolume: UoB
+
+-- default applii: 
+
+std::cout << "Copyright Inria / Algorithms -    Biology - Structure, 2014." << std::endl;
+
+-- serialization: link to a section providing a simple example
+
+SBL-design > IO
+
+small example: a class with 2 data members (int + list of doubles)
+constructed and deconstructed
