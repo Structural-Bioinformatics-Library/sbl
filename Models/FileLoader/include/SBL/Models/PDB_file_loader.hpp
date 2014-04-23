@@ -52,13 +52,15 @@ namespace SBL
     class T_PDB_file_loader;
 
     /**
-       \addPackageComponent{FileLoader,
+       \addPackageComponent{FileLoader, T_PDB_file_loader
      
-       \class T_PDB_file_loader
+       PDB_file_loader.hpp,
      
-       \brief Generic application allowing to load a PDB file into molecular systems.
+        Generic application allowing to load one or more PDB files into molecular systems.,
 
-       \details The different options are:
+        The different options are:
+
+       \li Load of one, n or a list of PDB files,
 
        \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded\, see
        \refdef{def-atomic-group-radii\, atomic group radii}.
@@ -74,6 +76,11 @@ namespace SBL
        \li the radii of particles (e.g: the radii of atoms\, the radius
        of the water probe\, if any) 
 
+       \tparam ESBTLMolecularSystem Representation of a molecular system in ESBTL (default is ESBTL::Default_system)
+
+       \tparam PDBLineSelector Predicate for selecting in which system an atom will be included (default is ESBTL::PDB_line_selector_chain)
+
+       \tparam PDBLineFormat Format of a line in a PDB file, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
        }
     */
     template <class ESBTLMolecularSystem = ESBTL::Default_system, 
@@ -89,19 +96,28 @@ namespace SBL
       typedef T_PDB_file_loader<ESBTLMolecularSystem, 
 				 PDBLineSelector,
 				 PDBLineFormat>                           Self;
+
+    private:
   
+      //! Occupancy policy: there is no occupancy.
       typedef ESBTL::No_occupancy_policy<PDBLineFormat>                  No_occupancy_policy;
   
+      //! Occupancy policy: all kind of occupancy is accepted.
       typedef ESBTL::Accept_all_occupancy_policy<PDBLineFormat>          Accept_all_occupancy_policy;
   
+      //! Occupancy policy: accept only if there is no occupancy.
       typedef ESBTL::Accept_none_occupancy_policy<PDBLineFormat>         Accept_none_occupancy_policy;
   
+      //! Occupancy policy: accept only atoms with their maximal occupancy.
       typedef ESBTL::Max_occupancy_policy<PDBLineFormat>                 Max_occupancy_policy;
   
+      //! Occupancy policy: accept only atoms with their minimal occupancy.
       typedef ESBTL::Min_occupancy_policy<PDBLineFormat>                 Min_occupancy_policy;
 
+      //! Builder of ESBTL molecular systems including all atoms that are read.
       typedef ESBTL::All_atom_system_builder<ESBTLMolecularSystem>       All_atom_system_builder;
 
+      //! Enumeration of the different policies for the occupancy of an atom.
       enum Occ_pol 
 	{
 	  OP_FORBIDDEN,
@@ -112,37 +128,9 @@ namespace SBL
 	  OP_LIST
 	}; //enum to select the occupancy policy
 
-    private:
+      struct Is_loaded_atom;
 
-      struct Is_loaded_atom
-      {
-	bool m_load_water;
-
-	bool m_load_hydrogen;
-
-	bool m_load_heteroatom;
-
-	inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom)
-	  : m_load_water(load_water),
-	    m_load_hydrogen(load_hydrogen),
-	    m_load_heteroatom(load_heteroatom)
-	{
-	}
-
-	template <class Atom>
-	inline  bool operator()(const Atom& atom)const
-	{
-	  if(ESBTL::is_hydrogen(atom))
-	    return this->m_load_hydrogen;
-	  else if(ESBTL::is_water(atom))
-	    return this->m_load_water;
-	  else if(atom.first.is_hetatm())
-	    return this->m_load_heteroatom;
-
-	  return true;
-	}
-      };//end struct Is_loaded_atom
-
+      //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
       typedef ESBTL::Generic_line_selector<Is_loaded_atom>            PDB_line_selector_one_system;
 
       //! \name Attributes
@@ -150,42 +138,55 @@ namespace SBL
 
     private:
 
-      //input
-
+      //! Description of the command line options.
       boost::program_options::options_description m_description;
 
+      //! List of PDB file names.
       std::vector<std::string>                    m_file_names;
 
+      //! File listing PDB file names.
       std::string                                 m_file_name_list;
 
+      //! Tag checking that water molecules are loaded.
       bool                                        m_load_water;
 
+      //! Tag checking that atoms not specified for any system are laoded in a supplemental system.
       bool                                        m_load_extra;
 
+      //! Tag checking that hydrogen is loaded.
       bool                                        m_load_hydrogens;
 
+      //! Specification of an alternate selection.
       char                                        m_alternate_selected;
 
+      //! Occupancy policy mode.
       unsigned                                    m_occupancy_mode;
   
+      //! Temperature threshold for loading the atoms.
       double                                      m_water_B_factor_limit;
 
+      //! Radius of the water probe for Solvent Accessible Models.
       double                                      m_radius_water;
 
+      //! When several models are in a PDB file, select one of them.
       unsigned                                    m_model_number;
 
+      //! Atomic Group Radii file defining new radii for the atoms.
       std::string                                 m_atomic_group_radii_filename;
 
-      //output
-
+      //! List of systems for each loaded PDB file.
       std::vector<std::vector<ESBTLMolecularSystem> > m_systems;
 
+      //! List of discarded atoms for each loaded PDB file.
       std::vector<int>                                m_atm_discarded;
 
+      //! List of discarded hetero-atoms for each loaded PDB file.
       std::vector<int>                                m_htm_discarded;
 
+      //! List of discarded water molecules for each loaded PDB file.
       std::vector<int>                                m_hoh_discarded;
 
+      //! List of discarded hydrogens for each loaded PDB file.
       std::vector<int>                                m_h_discarded;
 
       //! @}
@@ -194,33 +195,48 @@ namespace SBL
     
     public:
 
+      //! Default Constructor
       inline T_PDB_file_loader(void);
 
       //! @}
-      //! \name Accessors
+      //! \name Options Descriptions
       //! @{
     
     private:
 
+      //! Check that the input file name is valid for this loader.
+      inline bool is_valid_options(const std::string& file_name, std::string& message)const;
+    
+    public:
+
+      inline const boost::program_options::options_description& get_options_description(void)const;
+
+      inline boost::program_options::options_description& get_options_description(void);
+
+      //! Check that the parsed options are valid for this loader.
+      inline bool is_valid_options(std::string& message)const;
+
+      //! @}
+      //! \name Output Prefix
+      //! @{
+    
+    private:
+
+      //! Construct the output prefix of this loader for one file name.
       inline std::string get_output_prefix(const std::string& file_name)const;
     
     public:
 
+      //! Access to the output prefix of this loader.
+      inline std::string get_output_prefix(void)const;
+
+      //! @}
+      //! \name Parameters
+      //! @{
+    
+    public:
+
       inline const std::string& get_input_file_name(void)const;
-
-      inline const std::vector<std::vector<ESBTLMolecularSystem> >& get_all_data(void)const;
-
-      inline std::vector<std::vector<ESBTLMolecularSystem> >& get_all_data(void);
-
-      inline unsigned get_number_of_data(void)const;
-
-      inline const std::vector<ESBTLMolecularSystem>& get_data(unsigned i)const;
-
-      inline std::vector<ESBTLMolecularSystem>& get_data(unsigned i);
-
-      inline const std::vector<ESBTLMolecularSystem>& get_data(void)const;
-
-      inline std::vector<ESBTLMolecularSystem>& get_data(void);
 
       inline unsigned get_model_number(void)const;
 
@@ -230,54 +246,53 @@ namespace SBL
 
       inline double get_radius_of_water_probe(void)const;
 
+      //! 
       inline const std::string& get_atomic_group_radii_filename(void)const;
 
-      inline const boost::program_options::options_description& get_options_description(void)const;
-
-      inline boost::program_options::options_description& get_options_description(void);
-
-      inline std::string get_output_prefix(void)const;
-
       //! @}
-      //! \name Query
+      //! \name Data Management
       //! @{
     
     private:
 
-      inline bool is_valid_options(const std::string& file_name, std::string& message)const;
-
-    public:
-
-      inline bool is_valid_options(std::string& message)const;
-
-      //! @}
-      //! \name Methods
-      //! @{
-    
-    private:
-
-      //! build two ESBTL systems, the first one containing all not water atoms, the second containing all water atoms.
+      //! Build two ESBTL systems, the first one containing all not water atoms, the second containing all water atoms.
       inline bool build(const std::string& pdb_filename, std::vector<ESBTLMolecularSystem>& systems);
 
-      //! build the ESBTL systems where each system is specified by labels in the range [begin, end).
+      //! Build the ESBTL systems where each system is specified by labels in the range [begin, end).
       template <class InputIterator>
       inline bool build(const std::string& pdb_filename, InputIterator begin, InputIterator end, std::vector<ESBTLMolecularSystem>& systems);
     
     public:
 
-      //! build two ESBTL systems, the first one containing all not water atoms, the second containing all water atoms.
+      //! Access to all the loaded PDB files (const).
+      inline const std::vector<std::vector<ESBTLMolecularSystem> >& get_all_data(void)const;
+
+      //! Access to all the loaded PDB files.
+      inline std::vector<std::vector<ESBTLMolecularSystem> >& get_all_data(void);
+
+      //! Number of loaded PDB files.
+      inline unsigned get_number_of_data(void)const;
+
+      //! ith container of ESBTL molecular systems corresponding to the ith loaded PDB file (const).
+      inline const std::vector<ESBTLMolecularSystem>& get_data(unsigned i)const;
+
+      //! ith container of ESBTL molecular systems corresponding to the ith loaded PDB file.
+      inline std::vector<ESBTLMolecularSystem>& get_data(unsigned i);
+
+      //! Container of ESBTL molecular systems (use only if one input file was provided) (const).
+      inline const std::vector<ESBTLMolecularSystem>& get_data(void)const;
+
+      //! Container of ESBTL molecular systems (use only if one input file was provided).
+      inline std::vector<ESBTLMolecularSystem>& get_data(void);
+
+      //! Build two ESBTL systems per file, the first one containing all not water atoms, the second containing all water atoms.
       inline bool build(void);
 
-      //! build the ESBTL systems where each system is specified by labels in the range [begin, end).
+      //! fore each PDB file, build the ESBTL systems where each system is specified by labels in the range [begin, end).
       template <class InputIterator>
       inline bool build(InputIterator begin, InputIterator end);
 
-      //! @}
-      //! \name Statistics
-      //! @{
-    
-    public:
-
+      //! Print high level statistics on the loaded PDB files.
       inline void statistics(std::ostream& out, bool verbose = true);
 
       //! @}
@@ -285,6 +300,37 @@ namespace SBL
     };//end class T_PDB_file_loader
 
     //Implementation
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    struct T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+      Is_loaded_atom
+    {
+      bool m_load_water;
+
+      bool m_load_hydrogen;
+
+      bool m_load_heteroatom;
+
+      inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom)
+	: m_load_water(load_water),
+	  m_load_hydrogen(load_hydrogen),
+	  m_load_heteroatom(load_heteroatom)
+      {
+      }
+
+      template <class Atom>
+      inline  bool operator()(const Atom& atom)const
+      {
+	if(ESBTL::is_hydrogen(atom))
+	  return this->m_load_hydrogen;
+	else if(ESBTL::is_water(atom))
+	  return this->m_load_water;
+	else if(atom.first.is_hetatm())
+	  return this->m_load_heteroatom;
+
+	return true;
+      }
+    };//end struct Is_loaded_atom
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
@@ -557,6 +603,17 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     is_valid_options(std::string& message)const
     {
+      std::ostringstream oss;
+      oss << "Error: ";
+     
+      if(this->m_file_name_list.compare("") != 0 && this->m_file_names.size() > 0)
+	{
+	  oss << " You cannot specify a file name list, and PDB file names at the same time.";
+	  message = oss.str();
+	  return false;
+	}
+
+
       if(this->m_file_name_list.compare("") != 0)
 	{
 	  if(!this->is_valid_options(this->m_file_name_list, message))
@@ -566,9 +623,6 @@ namespace SBL
 	for(unsigned i = 0; i < this->m_file_names.size(); i++)
 	  if(!this->is_valid_options(this->m_file_names[i], message))
 	    return false;
-
-      std::ostringstream oss;
-      oss << "Error: ";
 
       if(this->m_occupancy_mode > 5)
 	{
