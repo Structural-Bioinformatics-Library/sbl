@@ -111,11 +111,11 @@ private:
     
 public:
   
-  //! Construct the manager by initializing the name of the application, and the specific helper to use.
+  //! Constructs the manager from the application name, and the specific helper to use
   inline T_Space_filling_model_surface_volume_manager(const std::string& application_name,
 						      const std::string& specific_help);
 
-  //! Destruct the alpha-complex and the volume functors.
+  //! Destructs the alpha-complex and the volume functors
   inline ~T_Space_filling_model_surface_volume_manager(void);
 
   //! @}
@@ -124,7 +124,7 @@ public:
     
 public:
 
-  //! Read the command line and store the options
+  //! Reads the command line and store the options
   inline void parse_command_line(int argc, char *argv[]);
 
   //! @}
@@ -133,13 +133,13 @@ public:
     
 public:
 
-  //! Step 1: Load the data from the input file.
+  //! Step 1: Load the data (balls or particles) from the input file.
   inline void load_data_from_file(void);
 
   //! Step 2: Build the alpha-complex of the input data.
   inline void construct_geometric_model(void);
 
-  //! Step 3: Build the volumes and surface areas from the alpha-complex.
+  //! Step 3: Computes the volumes and surface areas from the alpha-complex.
   inline void construct_volumes(void);
     
   //! Run all the algorithms from Step 1 to Step 3.
@@ -154,15 +154,15 @@ public:
   //! Print statistics on the alpha-complex
   inline void print_geometric_model_statistics(void);
 
-  //! Print statistics on the volumes when the output are intervals.
+  //! Print statistics on the volumes when the output type is an interval.
   template <class GetVolume>
   inline void print_volumes_statistics_interval(GetVolume& get_volume);
 
-  //! Print statistics on the volumes when the output are doubles.
+  //! Print statistics on the volumes when the output type is a double.
   template <class GetVolume>
   inline void print_volumes_statistics_double(GetVolume& get_volume);
 
-  //! Write in a xml archive the volumes and surface areas.
+  //! Write into a xml archive the volumes and surface areas.
   template <class GetVolume, class RestrictionOutput, class CavityOutput>
   inline void write_xml_file(GetVolume& get_volume)const;
 
@@ -237,7 +237,7 @@ parse_command_line(int argc, char *argv[])
 		  << "of the surface area and of the volume of a model defined by" << std::endl
 		  << "a collection of balls, e.g. a van der Waals or solvent accessible model." << std::endl 
 		  << this->m_specific_help << std::endl << std::endl;
-	std::cout << "Copyright INRIA / Algorithms - Biology - Structure, 2009." << std::endl;
+	std::cout << "Copyright Inria / Algorithms - Biology - Structure, 2014." << std::endl;
 	// std::cout << "Version "<< VERSION << std::endl << std::endl;
 	std::cout << description << std::endl;
 	exit(EXIT_SUCCESS);

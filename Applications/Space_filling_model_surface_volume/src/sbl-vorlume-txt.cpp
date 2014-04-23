@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-vorlume-txt.exe, Compute the volume of an union of balls from a plain txt file, Space_filling_model_surface_volume}
+//! \addExecutableToApplications{sbl-vorlume-txt.exe, Computes the volume of an union of balls from a plain txt file, Space_filling_model_surface_volume}
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
@@ -48,7 +48,7 @@ typedef T_Space_filling_model_surface_volume_manager<Space_filling_model_surface
 
 int main(int argc, char *argv[])
 {
-  std::string helper = "This version takes as input a plain txt file listing a list of spheres.";
+  std::string helper = "This executable takes as input a plain txt file listing a list of spheres (x_i y_i z_i r_i).";
   Space_filling_model_surface_volume_manager app("sbl-vorlume-txt", helper);
   app.parse_command_line(argc, argv);
   app.run_application();

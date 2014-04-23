@@ -93,8 +93,10 @@ import re
 import os
 
 ##\addPackageComponent{PALSE, BioPDB_vs_XML_Etree, BioPALSE.py, 
-##                    A class performing manipulations between PDB from BioPython and XML Etrees.,
-##                    A class performing manipulations between PDB from BioPython and XML Etrees.
+##                    A class performing manipulations between the PDB format from BioPython and XML Etrees.,
+##
+##                    A class performing manipulations between the PDB format from BioPython and XML Etrees. The class allows loading
+## directly a text PDB file into an ETree, without using the PDBML format.
 ##                       }
 class BioPDB_vs_XML_Etree:
 

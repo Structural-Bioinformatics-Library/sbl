@@ -100,7 +100,7 @@ import Gnuplot
 
 ##\addPackageComponent{PALSE, Python_dico_vs_XML_Etree, PALSE.py,
 ##                     A class performing manipulations between python dictionaries and XML Etrees.,
-##                     A class performing manipulations between python dictionaries and XML Etrees.
+##                     A class performing manipulations (from python dico to ETRee, and vice versa) between python dictionaries and XML Etrees.
 ##                       }
 class Python_dico_vs_XML_Etree:
 
@@ -164,13 +164,15 @@ class Python_dico_vs_XML_Etree:
         ## @}
 
 ##\addPackageComponent{PALSE, PALSE_xml_DB, PALSE.py,
-##                     Representation of XML files having the same structure,
+##                     A class to represent XML files having the same hierarchical structure.,
 ##
 ##             	       This class parses a list of xml files\, returns one Element Tree (ETree)
-## 	       	       for each of them\, and allows selecting specific nodes of
-## 	       	       a given ETree thanks to a so-called XPath query.
+## 	       	       for each of them\, and stores these in a DB consistin of a list.
+Furthermore, the class allows selecting specific nodes common to all trees
+thanks to so-called XPath queries.
 ## 	
 ## 	       	       xfc-comment: possibly pass the filter string to build_Document_Object_Models(self)
+## todo: add comments on filters, and mention examples of filters
 ## }
 class PALSE_xml_DB:
 
@@ -469,7 +471,7 @@ class PALSE_xml_DB:
 
 ##\addPackageComponent{PALSE, PALSE_DS_manipulator, PALSE.py,
 ##                     A class providing functions to manipulate python Data Structures in general\, and lists of strings / native python data types in particular.,
-##                     A class providing functions to manipulate python Data Structures in general\, and lists of strings / native python data types in particular.
+##                     A class providing functions to manipulate (casts and  operations on lists) python Data Structures in general\, and lists of strings / native python data types in particular.
 ##                       }
 class PALSE_DS_manipulator:
 
