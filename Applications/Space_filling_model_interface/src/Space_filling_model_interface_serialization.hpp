@@ -33,28 +33,50 @@ template <class SpaceFillingModelInterfaceTraits>
 class T_Space_filling_model_interface_bicolor_serialization
 {
 
-private:
-
-  const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& m_bi;
-
-  const typename SpaceFillingModelInterfaceTraits::Alpha_complex&     m_A;
-
-  bool                                              m_bsa;
+  //Types
 
 public:
 
-  T_Space_filling_model_interface_bicolor_serialization(const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi,
-			     const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A);
+  typedef T_Space_filling_model_interface_bicolor_serialization<SpaceFillingModelInterfaceTraits> Self;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! Bicolor interface to be serialized.
+  const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& m_bi;
+
+  //! alpha-complex of the molecular structure containing the molecular interface.
+  const typename SpaceFillingModelInterfaceTraits::Alpha_complex&     m_A;
+
+  //! @}
+  //! \name Constructors / Destructors
+  //! @{
+
+public:
+
+  //! Initialize the bicolor interface and the alpha-complex where it is embedded.
+  inline T_Space_filling_model_interface_bicolor_serialization(const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi,
+							       const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A);
+
+  //! @}
+  //! \name Serialization
+  //! @{
 
 public:
 
   friend class access;
       
+  //! Use the base serialization of the bicolor interface in an archive and add some statistics.
   template<class Archive> inline void save(Archive& ar, const unsigned version)const;
 
+  //! Load the interface from an archive (not implemented).
   template<class Archive> inline void load(Archive& ar, const unsigned version);
             
   BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+  //! @}
 
 };//end class T_Space_filling_model_interface_bicolor_serialization;
 
@@ -72,28 +94,50 @@ template <class SpaceFillingModelInterfaceTraits>
 class T_Space_filling_model_interface_mediated_serialization
 {
 
-private:
-
-  const typename SpaceFillingModelInterfaceTraits::Mediated_interface& m_mi;
-
-  const typename SpaceFillingModelInterfaceTraits::Alpha_complex&      m_A;
-
-  bool                                               m_bsa;
+  //Types
 
 public:
 
-  T_Space_filling_model_interface_mediated_serialization(const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi,
-			      const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A);
+  typedef T_Space_filling_model_interface_mediated_serialization<SpaceFillingModelInterfaceTraits> Self;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! Mediated interface to be serialized.
+  const typename SpaceFillingModelInterfaceTraits::Mediated_interface& m_mi;
+
+  //! alpha-complex of the molecular structure containing the molecular interface.
+  const typename SpaceFillingModelInterfaceTraits::Alpha_complex&      m_A;
+
+  //! @}
+  //! \name Constructors / Destructors
+  //! @{
+
+public:
+
+  //! Initialize the mediated interface and the alpha-complex where it is embedded.
+  inline T_Space_filling_model_interface_mediated_serialization(const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi,
+								const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A);
+
+  //! @}
+  //! \name Serialization
+  //! @{
 
 public:
 
   friend class access;
       
+  //! Use the base serialization of the mediated interface in an archive and add some statistics.
   template<class Archive> inline void save(Archive& ar, const unsigned version)const;
 
+  //! Load the interface from an archive (not implemented).
   template<class Archive> inline void load(Archive& ar, const unsigned version);
             
   BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+  //! @}
 
 };//end class T_Space_filling_model_interface_mediated_serialization;
 
@@ -111,28 +155,50 @@ template <class SpaceFillingModelInterfaceTraits>
 class T_Space_filling_model_interface_tricolor_serialization
 {
 
-private:
-
-  const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& m_ti;
-
-  const typename SpaceFillingModelInterfaceTraits::Alpha_complex&      m_A;
-
-  bool                                               m_bsa;
+  //Types
 
 public:
 
-  T_Space_filling_model_interface_tricolor_serialization(const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti,
-			      const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A);
+  typedef T_Space_filling_model_interface_tricolor_serialization<SpaceFillingModelInterfaceTraits> Self;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! Tricolor interface to be serialized.
+  const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& m_ti;
+
+  //! alpha-complex of the molecular structure containing the molecular interface.
+  const typename SpaceFillingModelInterfaceTraits::Alpha_complex&      m_A;
+
+  //! @}
+  //! \name Constructors / Destructors
+  //! @{
+
+public:
+
+  //! Initialize the mediated interface and the alpha-complex where it is embedded.
+  inline T_Space_filling_model_interface_tricolor_serialization(const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti,
+								const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A);
+
+  //! @}
+  //! \name Serialization
+  //! @{
 
 public:
 
   friend class access;
       
+  //! Use the base serialization of the mediated interface in an archive and add some statistics.
   template<class Archive> inline void save(Archive& ar, const unsigned version)const;
 
+  //! Load the interface from an archive (not implemented).
   template<class Archive> inline void load(Archive& ar, const unsigned version);
             
   BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+  //! @}
 
 };//end class T_Space_filling_model_interface_tricolor_serialization;
   
@@ -143,8 +209,7 @@ T_Space_filling_model_interface_bicolor_serialization<SpaceFillingModelInterface
 T_Space_filling_model_interface_bicolor_serialization(const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi,
 			   const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A)
   : m_bi(bi),
-    m_A(A),
-    m_bsa(false)
+    m_A(A)
 {
 }
       
@@ -187,15 +252,6 @@ save(Archive& ar, const unsigned version)const
     (this->m_A, this->m_bi.connected_components_begin(), this->m_bi.connected_components_end(), this->m_bi.get_first_partner(), ar);
   toolbox.dump_areas
     (this->m_A, this->m_bi.connected_components_begin(), this->m_bi.connected_components_end(), this->m_bi.get_second_partner(), ar);
-  if(this->m_bsa)
-    {
-      toolbox.dump_buried_surface_areas
-	(this->m_bi.connected_components_begin(), this->m_bi.connected_components_end(),
-	 this->m_bi.get_first_partner(), ar);
-      toolbox.dump_buried_surface_areas
-	(this->m_bi.connected_components_begin(), this->m_bi.connected_components_end(),
-	 this->m_bi.get_second_partner(), ar);
-    }
   
   typename SpaceFillingModelInterfaceTraits::Bicolor_interface_details_serialization bid(this->m_bi);
   std::string details_str = interface_str + "_details";
@@ -216,8 +272,7 @@ T_Space_filling_model_interface_mediated_serialization<SpaceFillingModelInterfac
 T_Space_filling_model_interface_mediated_serialization(const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi,
 			    const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A)
   : m_mi(mi),
-    m_A(A),
-    m_bsa(false)
+    m_A(A)
 {
 }
 
@@ -272,15 +327,6 @@ save(Archive& ar, const unsigned version)const
     (this->m_A, this->m_mi.connected_components_begin(), this->m_mi.connected_components_end(), this->m_mi.get_first_partner(), ar);
   toolbox.dump_areas
     (this->m_A, this->m_mi.connected_components_begin(), this->m_mi.connected_components_end(), this->m_mi.get_second_partner(), ar);
-  if(this->m_bsa)
-    {
-  toolbox.dump_buried_surface_areas
-    (this->m_mi.connected_components_begin(), this->m_mi.connected_components_end(),
-     this->m_mi.get_first_partner(), ar);
-  toolbox.dump_buried_surface_areas
-    (this->m_mi.connected_components_begin(), this->m_mi.connected_components_end(),
-     this->m_mi.get_second_partner(), ar);
-    }
 
   typename SpaceFillingModelInterfaceTraits::Mediated_interface_details_serialization mid(this->m_mi);
   std::string details_str = interface_str + "_details";
@@ -301,8 +347,7 @@ T_Space_filling_model_interface_tricolor_serialization<SpaceFillingModelInterfac
 T_Space_filling_model_interface_tricolor_serialization(const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti,
 			    const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A)
   : m_ti(ti),
-    m_A(A),
-    m_bsa(false)
+    m_A(A)
 {
 }
       
@@ -356,15 +401,6 @@ save(Archive& ar, const unsigned version)const
     (this->m_A, this->m_ti.connected_components_begin(), this->m_ti.connected_components_end(), this->m_ti.get_first_partner(), ar);
   toolbox.dump_areas
     (this->m_A, this->m_ti.connected_components_begin(), this->m_ti.connected_components_end(), this->m_ti.get_second_partner(), ar);
-  if(this->m_bsa)
-    {
-      toolbox.dump_buried_surface_areas
-	(this->m_ti.connected_components_begin(), this->m_ti.connected_components_end(),
-	 this->m_ti.get_first_partner(), ar);
-      toolbox.dump_buried_surface_areas
-	(this->m_ti.connected_components_begin(), this->m_ti.connected_components_end(),
-	 this->m_ti.get_second_partner(), ar);
-    }
 
   typename SpaceFillingModelInterfaceTraits::Tricolor_interface_details_serialization tid(this->m_ti);
   std::string details_str = interface_str + "_details";

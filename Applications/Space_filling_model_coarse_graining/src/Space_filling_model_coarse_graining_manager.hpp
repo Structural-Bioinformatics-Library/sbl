@@ -112,7 +112,7 @@ private:
 			  Input_sphere_3> >                                         m_interpolated_cover;
 
   //! @}
-  //! \name Constructors
+  //! \name Constructors / Destructors
   //! @{
     
 public:
@@ -181,7 +181,7 @@ public:
   //! Step 7 (optional): Make a linear interpolation in between the inner and the outer covers such that the volume of the input domain is preserved.
   inline void construct_interpolated_covers(void);
     
-  //1 Run all the algorithms from Step 1 to Step 5, with optionnaly running Steps 6 and 7.
+  //! Run all the algorithms from Step 1 to Step 5, with optionnaly running Steps 6 and 7.
   inline void run_application(void); 
 
   //! @}

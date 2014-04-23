@@ -27,51 +27,102 @@ template <class SpaceFillingModelInterfaceTraits> class T_Space_filling_model_in
 template <class SpaceFillingModelInterfaceTraits>
 class T_Space_filling_model_interface_toolbox
 {
-  struct Is_less_particle
-  {
-    inline bool operator()(const typename SpaceFillingModelInterfaceTraits::Particle_traits::Particle_base* p, 
-			   const typename SpaceFillingModelInterfaceTraits::Particle_traits::Particle_base* q)const
-    {return *p < *q;} 
-  };
+
+  //Types
+
+private:
+
+  typedef T_Space_filling_model_interface_toolbox<SpaceFillingModelInterfaceTraits> Self;
+
+  struct Is_less_particle;
+
+  //! \name Computations
+  //! @{
+
+private:
+  
+  //! Compute the area of the surface of exposed atoms of partner label at the interface defined by [begin, end).
+  template <class InputIterator>
+  inline double compute_buried_surface_area(InputIterator begin, InputIterator end)const;
+
 public:
 
+  //! Compute the number of buried particles of thealpha-complex in the range [begin, end).
   template <class InputIterator>
   inline unsigned get_number_of_buried_particles(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 						 InputIterator begin, InputIterator end)const;
   
-  //Compute the area of the surface of exposed atoms of partner label
-  //at the interface defined by [begin, end)
-  template <class InputIterator>
-  inline double compute_buried_surface_area(InputIterator begin, InputIterator end)const;
-  
+  //! Compute the area of the Voronoi interface defined by the range of contacts in [begin, end).
   template <class InputIterator>
   inline double compute_area(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			     InputIterator begin, InputIterator end,
 			     typename SpaceFillingModelInterfaceTraits::Partner_label_traits::Label label)const;
   
+  //! Compute the perimeter of the Voronoi interface defined by the interface boundaries in [begin, end).
   template <class InputIterator>
   inline double compute_perimeter(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 				  InputIterator begin, InputIterator end)const;
+
+  //! @}
+  //! \name Output
+  //! @{
+
+private:
   
+  //! Serialize in an archive the buried surface area of the partner defined by particles in [begin, end).
   template <class InputIterator, class Archive>
   inline void dump_buried_surface_areas(InputIterator begin, InputIterator end,
 					typename SpaceFillingModelInterfaceTraits::Partner_label_traits::Label label,
 					Archive& ar)const;
+
+public:
   
+  //! Serialize in an archive the area of the Voronoi interface defined by contacts in [begin, end).
   template <class InputIterator, class Archive>
   inline void dump_areas(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			 InputIterator begin, InputIterator end,
 			 typename SpaceFillingModelInterfaceTraits::Partner_label_traits::Label label,
 			 Archive& ar)const;
   
+  //! Serialize in an archive the perimeter of the Voronoi interface defined by the interface boundaries in [begin, end).
   template <class InputIterator, class Archive>
   inline void dump_perimeters(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			      InputIterator begin, InputIterator end,
 			      Archive& ar)const;
 
-};
+  //! @}
+
+};//end class T_Space_filling_model_interface_toolbox
 
 //Implementation
+
+//! Predicate comparing two given particles.
+template <class SpaceFillingModelInterfaceTraits>
+struct T_Space_filling_model_interface_toolbox<SpaceFillingModelInterfaceTraits>::
+  Is_less_particle
+{
+
+  //Types
+
+public:
+
+  typedef Is_less_particle Self;
+
+  //! \name Functors
+  //! @{
+
+public:
+
+  //! Compare two particles using their naturel ordering.
+  inline bool operator()(const typename SpaceFillingModelInterfaceTraits::Particle_traits::Particle_base* p, 
+			 const typename SpaceFillingModelInterfaceTraits::Particle_traits::Particle_base* q)const
+  {
+    return *p < *q;
+  } 
+
+  //! @}
+
+};//end struct Is_less_particle
 
 template <class SpaceFillingModelInterfaceTraits>
 template <class InputIterator>

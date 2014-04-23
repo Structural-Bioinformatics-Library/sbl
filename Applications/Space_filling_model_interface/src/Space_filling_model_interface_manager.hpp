@@ -33,14 +33,18 @@ class T_Space_filling_model_interface_manager;
 
    Space_filling_model_interface_manager.hpp, 
 
-   Generic manager for Space_filling_model_interface.,
+   Generic manager for Space_filling_model_interface.,  
 
-   Generic manager for Space_filling_model_interface.     
+   \tparam SpaceFillingModelInterfaceTraits Traits class defining
+   the types used in Space_filling_model_interface (see
+   T_Space_filling_model_interface_traits). 
    } 
 */
 template <class SpaceFillingModelInterfaceTraits>
 class T_Space_filling_model_interface_manager
 {
+
+  //Types
 
 public:
 
@@ -51,103 +55,76 @@ public:
 
 private:
 
-  //! \brief
+  //! Base application providing the base options.
+  SBL::Models::Default_application                                                  m_dapp;
 
-  std::string              m_xtc_filename;
+  //! Helper specific to a specific version of the application.
+  std::string                                                                       m_specific_help;
+  
+  //! Alpha value of the alpha-complex.
+  double                                                                            m_alpha;
 
-  double                   m_dist_threshold_4_Bfactor_filtering;
+  //! Level of information to dump in a VMD file.
+  int                                                                               m_VMD_level;
 
-  unsigned                 m_md_frame_startid;
-    
-  unsigned                 m_md_frame_endid;
+  //! Threshold on the alpha value for dumping Voronoi faces and edges on VMD files.
+  double                                                                            m_VMD_alpha_max;
 
-  unsigned                 m_VMD_mol_id;
+  //! Tag checking that only the interfaces involving two labels with no common ancestor are computed.
+  bool                                                                              m_extra_interface_only;
 
-  int                      m_VMD_level;
+  //! Tag checking that the shelling diagram of the molecular interfaces are computed.
+  bool                                                                              m_shelling_order;
 
-  double                   m_VMD_alpha_max;
+  //! Tag checking that the buried surface areas of the different partners are computed.
+  bool                                                                              m_is_bsa;
 
-  bool                     m_extra_interface_only;
+  //! Loader for PDB files.
+  typename SpaceFillingModelInterfaceTraits::PDB_file_loader                        m_file_loader;
 
-  bool                     m_shelling_order;
+  //! Options specific to an application.
+  typename SpaceFillingModelInterfaceTraits::Partners_options_description           m_partners_options_description;
 
-  bool                     m_is_bsa;
-
-  typename SpaceFillingModelInterfaceTraits::Partners_options_description m_partners_options_description;
-
-  //default options
-
-  SBL::Models::Default_application     m_dapp;
-
-  std::string                          m_specific_help;
-
-  //Systems' hierarchies
+  //! Hierarchical representation of the partners' labels.
   typename SpaceFillingModelInterfaceTraits::Structure_classifier::Partner_labels_forest* m_forest_partners;
 
+  //! Hierarchical representation of the mediators' labels.
   typename SpaceFillingModelInterfaceTraits::Structure_classifier::Mediator_labels_forest* m_forest_mediators;
 
-  //Particles  
+  //! Build the particles (either atoms or pseudo-atoms) from a loaded PDB file.
+  typename SpaceFillingModelInterfaceTraits::ESBTL_particles_builder                m_particles_builder;
 
-  typename SpaceFillingModelInterfaceTraits::PDB_file_loader             m_file_loader;
+  //! alpha-complex where each vertex is a particle of the loaded molecular structure.
+  typename SpaceFillingModelInterfaceTraits::Alpha_complex*                         m_alpha_complex;
 
-  //Geometric Model
-  
-  typename SpaceFillingModelInterfaceTraits::ESBTL_particles_builder     m_particles_builder;
-  
-  double                                               m_alpha;
+  //! Geometric classification of the particles and contacts in the alpha-complex.
+  typename SpaceFillingModelInterfaceTraits::Model_classifier*                      m_model_classifier;
 
-  typename SpaceFillingModelInterfaceTraits::Alpha_complex*              m_alpha_complex;
+  //! Classification of the particles and contacts in the alpha-complex w.r.t their system's label.
+  typename SpaceFillingModelInterfaceTraits::Structure_classifier*                  m_structure_classifier;
 
-  //Classifiers
-  typename SpaceFillingModelInterfaceTraits::Model_classifier*           m_model_classifier;
+  //! Builder for the molecular interfaces involving two partners and possibly a mediator.
+  typename SpaceFillingModelInterfaceTraits::Interface_builder*                     m_interface_builder;
 
-  typename SpaceFillingModelInterfaceTraits::Structure_classifier*       m_structure_classifier;
+  //! Computation of the Buried Surface Area of a partner in the molecular structure.
+  typename SpaceFillingModelInterfaceTraits::Buried_surface_area*                   m_bsa;
 
-  //Interfaces builder
-  typename SpaceFillingModelInterfaceTraits::Interface_builder*          m_interface_builder;
-
-  //Buried surface area
-  typename SpaceFillingModelInterfaceTraits::Buried_surface_area*        m_bsa;
+  //! Index of an object in a VMD file.
+  unsigned                                                                          m_VMD_mol_id;
 
   //! @}
-  //! \name Constructors
+  //! \name Constructors / Destructors
   //! @{
     
 public:
   
-  inline T_Space_filling_model_interface_manager(const std::string& application_name, const std::string& specific_help)
-    : m_dapp(application_name),
-      m_specific_help(specific_help),
-      m_dist_threshold_4_Bfactor_filtering(10),
-      m_md_frame_startid(1), 
-      m_md_frame_endid(std::numeric_limits<unsigned>::max()), 
-      m_VMD_mol_id(0),
-      m_VMD_level(-1),
-      m_forest_partners(NULL),
-      m_forest_mediators(NULL),
-      m_alpha_complex(NULL),
-      m_model_classifier(NULL),
-      m_structure_classifier(NULL),
-      m_interface_builder(NULL),
-      m_extra_interface_only(false),
-      m_shelling_order(false),
-      m_is_bsa(false),
-      m_bsa(NULL)
-  {
-  }
+  //! Construct the manager by initializing the name of the application, and the specific helper to use.
+  inline T_Space_filling_model_interface_manager(const std::string& application_name, const std::string& specific_help);
 
 public:
 
-  inline ~T_Space_filling_model_interface_manager(void)
-  {
-    if(this->m_forest_partners != NULL) delete this->m_forest_partners;
-    if(this->m_forest_mediators != NULL) delete this->m_forest_mediators;
-    if(this->m_alpha_complex != NULL) delete this->m_alpha_complex;
-    if(this->m_model_classifier != NULL) delete this->m_model_classifier;
-    if(this->m_structure_classifier != NULL) delete this->m_structure_classifier;
-    if(this->m_interface_builder != NULL) delete this->m_interface_builder;
-    if(this->m_bsa != NULL) delete this->m_bsa;
-  }
+  //! Destruct the labels' hierarchy, the alpha-complex, the classifiers, the itnerface builder, and the bsa builder..
+  inline ~T_Space_filling_model_interface_manager(void);
 
   //! @}
   //! \name Accessors
@@ -155,14 +132,16 @@ public:
     
 public:
 
+  //! Access to the file loader.
   inline const typename SpaceFillingModelInterfaceTraits::PDB_file_loader& get_file_loader(void)const;
 
   //! @}
-  //! \name Input
+  //! \name Parser
   //! @{
     
 public:
 
+  //! Read the command line and store the options
   inline void parse_command_line(int argc, char *argv[]);
 
   //! @}
@@ -171,140 +150,196 @@ public:
     
 public:
 
+  //! Step 1: Construct the hierarchy of systems' labels from the one defined in the PartnerLabelsTraits and MediatorLabelsTraits classes.
   inline void construct_systems_labels_hierarchy(void);
 
+  //! Step 2: Load the particles from the input PDB file.
   inline void load_particles_from_PDB_file(void);
 
+  //! Step 3: Construct the 3D weighted alpha-complex of the input particles.
   inline void construct_geometric_model(void);
 
+  //! Step 4: Classify the particles at the bicolor and mediated interfaces of the input molecular structure.
   inline void classify_molecular_structures(void);
 
+  //! Step 5: Build all the molecular interfaces involving primitive systems' labels.
   inline void build_primitive_interfaces(void);
 
+  //! Step 6: Construct all non-empty hierarchical interfaces and access to statistics over them.
   inline void access_interfaces_and_statistics(void);
     
+  //! Run all the algorithms from Step 1 to Step 6.
   inline void run_application(void); 
 
   //! @}
-  //! \name Statistics
-  //! @{
-    
-public:
-    
-  inline void print_systems_labels_hierarchy_statistics(void);
-
-  inline void print_particles_statistics(void);
-
-  inline void print_geometric_model_statistics(void);
-
-  inline void print_classifier_statistics(void);
-
-  inline void print_interface_builder_statistics(void);
-    
-  inline void print_bsa_statistics(typename SpaceFillingModelInterfaceTraits::Partner_label_traits::Label label);
-    
-  inline void print_bsa_statistics(void);
-    
-  template <class Interface>
-  inline void print_interface_particles_statistics(const Interface& interface);
-
-  inline void print_bicolor_interface_statistics
-  (const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi);
-    
-  inline void print_mediated_interface_statistics
-  (const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi);
-    
-  inline void print_tricolor_interface_statistics
-  (const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti);
-
-  inline void print_shelling_order_statistics
-  (const typename SpaceFillingModelInterfaceTraits::Shelling_forest& shelling_order);
-
-  //! @}
-  //! \name Output Files
+  //! \name Output
   //! @{
     
 private:
+    
+  //! Print the buried surface area corresponding to the input label.
+  inline void print_bsa_statistics(typename SpaceFillingModelInterfaceTraits::Partner_label_traits::Label label);
+    
+  //! Print high level statistics over the input molecular interface.
+  template <class Interface>
+  inline void print_interface_particles_statistics(const Interface& interface);
   
+  //! Serialize in a xml archive the statistics and the content of the input bicolor interface.
   inline void write_xml_file(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			     const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi, 
 			     boost::archive::xml_oarchive* xml)const;
   
+  //! Serialize in a xml archive the statistics and the content of the input mediated interface.
   inline void write_xml_file(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			     const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi, 
 			     boost::archive::xml_oarchive* xml)const;
   
+  //! Serialize in a xml archive the statistics and the content of the input tricolor interface.
   inline void write_xml_file(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			     const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti,
 			     boost::archive::xml_oarchive* xml)const;
   
+  //! Write in a VMD file the header for a new VMD object.
   inline void prepare_VMD_molecule(const std::string& mol_name, 
 				   const std::string& vmd_name, 
 				   const std::string& color, 
 				   bool mol_off,
 				   std::ostream& out);
   
+  //! Write in a VMD file the contacts and the boundary of a bicolor interface.
   template <class BicolorInterface>
   inline void write_VMD_bicolor(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 				const BicolorInterface& bi,
 				std::ostream& out);
   
+  //! Write in a VMD file the contacts and the boundary of a mediated interface.
   template <class MediatedInterface>
   inline void write_VMD_mediated(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 				 const MediatedInterface& mi,
 				 std::ostream& out);
   
+  //! Write in a VMD file the contacts and the boundary of a tricolor interface.
   template <class TricolorInterface>
   inline void write_VMD_tricolor(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 				 const TricolorInterface& ti,
 				 std::ostream& out);
   
+  //! Write in a VMD file the shelling diagram corresponding to a tricolor interface.
   template <class TricolorInterface, class ShellingOrderForest>
   inline void write_VMD_shelling_order(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 				       const TricolorInterface& ti,
 				       ShellingOrderForest& so,
 				       std::ostream& out);
 
+  //! Write in a VMD file the input tricolor interface with the minimal VMD information level.
   inline void write_VMD_file_0(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A, 
 			       const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti,
 			       std::ostream& out);
 
+  //! Write in a VMD file the three input interfaces with the median VMD information level.
   inline void write_VMD_file_1(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			       const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi, 
 			       const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi, 
 			       const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti,
 			       std::ostream& out);
 
+  //! Write in a VMD file the three input interfaces with the maximal VMD information level.
   inline void write_VMD_file_2(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			       const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi, 
 			       const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi, 
 			       const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti,
 			       std::ostream& out);
-
+    
 public:
+    
+  //! Print high level statistics on the systems' labels.
+  inline void print_systems_labels_hierarchy_statistics(void);
+
+  //! Print high level statistics on the alpha-complex.
+  inline void print_geometric_model_statistics(void);
+
+  //! Print high level statistics on the geometric and structure classifiers.
+  inline void print_classifier_statistics(void);
+    
+  //! Print the buried surface areas of all the partners in the molecular complex.
+  inline void print_bsa_statistics(void);
+
+  //! Print high level statistics on the input bicolor interface.
+  inline void print_bicolor_interface_statistics
+  (const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi);
+    
+  //! Print high level statistics on the input mediated interface.
+  inline void print_mediated_interface_statistics
+  (const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi);
+    
+  //! Print high level statistics on the input tricolor interface.
+  inline void print_tricolor_interface_statistics
+  (const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti);
+
+  //! Print high level statistics on the input shelling diagram of a tricolor interface.
+  inline void print_shelling_order_statistics
+  (const typename SpaceFillingModelInterfaceTraits::Shelling_forest& shelling_order);
   
+  //! Write in a xml archive the statistics and contacts of the three input interfaces.
   inline void write_xml_file(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			     const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi, 
 			     const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi, 
 			     const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti,
 			     boost::archive::xml_oarchive* xml);
   
+  //! Write in a VMD file the three input interfaces.
   inline void write_VMD_file(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			     const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi,
 			     const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi, 
 			     const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti,
 			     std::ostream& out); 
   
+  //! Write in a VMD file the three input interfaces and the input shelling diagram.
   inline void write_VMD_file(const typename SpaceFillingModelInterfaceTraits::Alpha_complex& A,
 			     const typename SpaceFillingModelInterfaceTraits::Bicolor_interface& bi,
 			     const typename SpaceFillingModelInterfaceTraits::Mediated_interface& mi, 
 			     const typename SpaceFillingModelInterfaceTraits::Tricolor_interface& ti,
 			     typename SpaceFillingModelInterfaceTraits::Shelling_forest& so,
 			     std::ostream& out); 
+
+  //! @}
   
-};
+};//end class T_Space_filling_model_interface_manager
   
 //Implementation
+  
+template <class SpaceFillingModelInterfaceTraits>
+T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
+T_Space_filling_model_interface_manager(const std::string& application_name, const std::string& specific_help)
+  : m_dapp(application_name),
+    m_specific_help(specific_help),
+    m_VMD_mol_id(0),
+    m_VMD_level(-1),
+    m_forest_partners(NULL),
+    m_forest_mediators(NULL),
+    m_alpha_complex(NULL),
+    m_model_classifier(NULL),
+    m_structure_classifier(NULL),
+    m_interface_builder(NULL),
+    m_extra_interface_only(false),
+    m_shelling_order(false),
+    m_is_bsa(false),
+    m_bsa(NULL)
+{
+}
+  
+template <class SpaceFillingModelInterfaceTraits>
+T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
+~T_Space_filling_model_interface_manager(void)
+{
+  if(this->m_forest_partners != NULL) delete this->m_forest_partners;
+  if(this->m_forest_mediators != NULL) delete this->m_forest_mediators;
+  if(this->m_alpha_complex != NULL) delete this->m_alpha_complex;
+  if(this->m_model_classifier != NULL) delete this->m_model_classifier;
+  if(this->m_structure_classifier != NULL) delete this->m_structure_classifier;
+  if(this->m_interface_builder != NULL) delete this->m_interface_builder;
+  if(this->m_bsa != NULL) delete this->m_bsa;
+}
 
 template <class SpaceFillingModelInterfaceTraits>
 const typename SpaceFillingModelInterfaceTraits::PDB_file_loader& 
@@ -334,12 +369,6 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
     visual_desc.add_options()
       ("VMD-level,V",boost::program_options::value<int>( &this->m_VMD_level)->default_value(0),"level for the VMD output:\n 0: only tricolor (default)\n 1: all interfaces\n 2: connected components.")
       ("VMD-alpha-max",boost::program_options::value<double>( &this->m_VMD_alpha_max)->default_value(-1),"Value to chop off Voronoi facets for visualization; if used, recommendation is 25. (Advanced.)");
-
-    boost::program_options::options_description dynamic_desc("MD Calculations");
-    dynamic_desc.add_options()
-      ("xtc-filename,t",boost::program_options::value<std::string>(),"Loading an xtc file to run a sequence of interface calculations with options -s and -e.")
-      ("start,s",boost::program_options::value<unsigned>(&this->m_md_frame_startid)->default_value(1),"With option -t: starting MD frame. Default is 1.")
-      ("end,e",boost::program_options::value<unsigned>(&this->m_md_frame_endid)->default_value(std::numeric_limits<int>::max()),"With option -t: ending MD frame. Default is infinity.");
 
     description.
       add(this->m_file_loader.get_options_description()).
@@ -412,16 +441,6 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 	exit(EXIT_FAILURE);
       }
     
-    if (vm.count("xtc-filename")) 
-      {
-        this->m_xtc_filename = vm["xtc-filename"].as<std::string>();
-	if(this->m_md_frame_startid > this->m_md_frame_endid)
-	  {
-	    std::cerr << "Frame start id must be greater or equal to frame end id" <<std::endl;
-	    exit (EXIT_FAILURE);
-	  }
-      }    
-    
     //Construct output prefix for described options
     std::string prefix = "";
     prefix += this->m_partners_options_description.get_output_prefix();
@@ -454,14 +473,13 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
     //Open log files here!
     this->m_dapp.open_log();
 
-
-    this->m_dapp.log() << "Version "<< VERSION << std::endl;
-    
-    this->m_dapp.log() << "Running: ";
-    for(unsigned i = 0; i < argc; i++)
-      this->m_dapp.log() << " " << argv[i];
-    this->m_dapp.log() << std::endl << std::endl;    
-
+    if(this->m_dapp.verbose())
+      {
+	this->m_dapp.log() << "Running: ";
+	for(unsigned i = 0; i < argc; i++)
+	  this->m_dapp.log() << " " << argv[i];
+	this->m_dapp.log() << std::endl << std::endl;    
+      }
   }
   catch(std::exception& e) 
     {
@@ -896,7 +914,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 template <class SpaceFillingModelInterfaceTraits>
 void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::construct_systems_labels_hierarchy(void)
 {
-  this->m_dapp.log() << "Step 1: Constructing the hierarchy of system's labels..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Step 1: Constructing the hierarchy of system's labels..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -918,7 +937,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 template <class SpaceFillingModelInterfaceTraits>
 void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::load_particles_from_PDB_file(void)
 {
-  this->m_dapp.log() << std::endl << "Step 2: Loading and parsing the PDB file..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 2: Loading and parsing the PDB file..."<< std::endl;
   this->m_dapp.start_timer();
 
   bool ok = this->m_file_loader.build(this->m_partners_options_description.partners_begin(),
@@ -930,7 +950,11 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
       exit (EXIT_FAILURE);
     }
 
-  this->print_particles_statistics();
+  if(this->m_dapp.verbose())
+    {
+      this->m_file_loader.statistics(this->m_dapp.log());
+      this->m_dapp.log() << std::endl;  
+    }
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -939,7 +963,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 template <class SpaceFillingModelInterfaceTraits>
 void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::construct_geometric_model(void)
 {
-  this->m_dapp.log() << std::endl << "Step 3: Constructing the geometric model of molecular structures..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 3: Constructing the geometric model of molecular structures..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -965,10 +990,12 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
   //Default is REGULARIZED for Alpha_shape_3
   this->m_alpha_complex->set_mode(SpaceFillingModelInterfaceTraits::Alpha_complex::GENERAL);
 
-  this->print_geometric_model_statistics();
+  if(this->m_dapp.verbose())
+    this->print_geometric_model_statistics();
 
-  if(this->m_is_bsa)
-    this->print_bsa_statistics();
+  if(this->m_dapp.verbose())
+    if(this->m_is_bsa)
+      this->print_bsa_statistics();
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -978,7 +1005,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 template <class SpaceFillingModelInterfaceTraits>
 void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::classify_molecular_structures(void)
 {
-  this->m_dapp.log() << std::endl << "Step 4: Classifying the molecular structures..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 4: Classifying the molecular structures..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -994,7 +1022,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
   this->m_structure_classifier = 
     new typename SpaceFillingModelInterfaceTraits::Structure_classifier(*this->m_model_classifier);
 
-  this->print_classifier_statistics();
+  if(this->m_dapp.verbose())
+    this->print_classifier_statistics();
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -1004,7 +1033,8 @@ template <class SpaceFillingModelInterfaceTraits>
 void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::build_primitive_interfaces(void)
 {
 
- this->m_dapp.log() << std::endl << "Step 5: Building the primitives interfaces..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 5: Building the primitives interfaces..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -1017,8 +1047,6 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
   this->m_interface_builder = 
     new typename SpaceFillingModelInterfaceTraits::Interface_builder((*this->m_structure_classifier));
 
-  this->print_interface_builder_statistics();
-
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
 
@@ -1027,7 +1055,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 template <class SpaceFillingModelInterfaceTraits>
 void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::access_interfaces_and_statistics(void)
 {
-  this->m_dapp.log() << std::endl << "Step 6: Accessing interfaces and statistics"<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 6: Accessing interfaces and statistics"<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -1060,9 +1089,10 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 	  typename SpaceFillingModelInterfaceTraits::Bicolor_interface 
 	    bi = (*this->m_interface_builder).get_bicolor_interface(*it, *jt);
 	  if(bi.is_empty())
-	    this->m_dapp.log()  << std::endl << "No "
-			       << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*it)
-			       << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*jt) << " interface." << std::endl;
+	    if(this->m_dapp.verbose())
+	      this->m_dapp.log()  << std::endl << "No "
+				  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*it)
+				  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*jt) << " interface." << std::endl;
 	  
 	  std::vector<typename SpaceFillingModelInterfaceTraits::Mediated_interface> mediated_interfaces;
 	  std::vector<typename SpaceFillingModelInterfaceTraits::Tricolor_interface> tricolor_interfaces;
@@ -1073,11 +1103,14 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 	      mediated_interfaces.push_back((*this->m_interface_builder).get_mediated_interface(*it, *jt, *kt));
 	      tricolor_interfaces.push_back((*this->m_interface_builder).get_tricolor_interface(*it, *jt, *kt));
 	      if(this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt, *kt) == 0)
-		this->m_dapp.log() << std::endl << "No "
-				   << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*it)
-				   << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(*kt) << "-"
-				   << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*jt)
-				   << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(*kt) << " interface." << std::endl;
+		{
+		  if(this->m_dapp.verbose())
+		    this->m_dapp.log() << std::endl << "No "
+				       << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*it)
+				       << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(*kt) << "-"
+				       << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*jt)
+				       << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(*kt) << " interface." << std::endl;
+		}
 	      else
 		is_not_empty_interface = true;		
 	    }
@@ -1103,7 +1136,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 	    SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*jt);
 
 
-	  this->m_dapp.log() << std::endl << "Write particles in PDB file..."<< std::endl;
+	  if(this->m_dapp.verbose())
+	    this->m_dapp.log() << std::endl << "Write particles in PDB file..."<< std::endl;
 	  std::string f_name_pdb = f_name + "-interfaces.pdb";
 	  std::ofstream pdb_out(f_name_pdb.c_str());
 	  for(typename SpaceFillingModelInterfaceTraits::Bicolor_interface::Particles_of_label_iterator 
@@ -1122,7 +1156,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 	    
 
 	  std::string f_name_xml = f_name + "-interfaces.xml";
-	  this->m_dapp.log() << std::endl << "Write XML file..."<< std::endl;
+	  if(this->m_dapp.verbose())
+	    this->m_dapp.log() << std::endl << "Write XML file..."<< std::endl;
 	  std::ofstream xml_out(f_name_xml.c_str());
 	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(xml_out);
 	  for(unsigned i = 0; i < mediated_interfaces.size(); i++)
@@ -1144,7 +1179,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 
 	  std::string f_name_vmd = f_name + "-interfaces.vmd";
 	  std::ofstream vmd_out(f_name_vmd.c_str());
-	  this->m_dapp.log() << std::endl << "Write VMD file..."<< std::endl;
+	  if(this->m_dapp.verbose())
+	    this->m_dapp.log() << std::endl << "Write VMD file..."<< std::endl;
 	  for(unsigned i = 0; i < tricolor_interfaces.size(); i++)
 	    if(!tricolor_interfaces[i].is_empty())
 	      if(this->m_shelling_order)
@@ -1156,9 +1192,11 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 		  boost::archive::xml_oarchive* so_xml = new boost::archive::xml_oarchive(so_xml_out);
 		  typename SpaceFillingModelInterfaceTraits::Shelling_forest shelling_order;
 		  shelling_order.template build<typename SpaceFillingModelInterfaceTraits::Cell_complex_2_traits>(tricolor_interfaces[i]);
-		  this->print_shelling_order_statistics(shelling_order);
+		  if(this->m_dapp.verbose())
+		    this->print_shelling_order_statistics(shelling_order);
 		  shelling_order.print(dot_out);
-		  this->m_dapp.log()<< "Write shelling order contacts in xml file..."<< std::endl;
+		  if(this->m_dapp.verbose())
+		    this->m_dapp.log()<< "Write shelling order contacts in xml file..."<< std::endl;
 		  std::ostringstream oss;
 		  oss << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*it) 
 		      << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(*jt) 
@@ -1199,13 +1237,6 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 	it = m_forest.primitive_labels_begin(); it != m_forest.primitive_labels_end(); it++)
     this->m_dapp.log() << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(*it) << " ";
   this->m_dapp.log() << std::endl;
-}
-
-template <class SpaceFillingModelInterfaceTraits>
-void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::print_particles_statistics(void)
-{
-  this->m_file_loader.statistics(this->m_dapp.log());
-  this->m_dapp.log() << std::endl;  
 }
 
 template <class SpaceFillingModelInterfaceTraits>
@@ -1281,12 +1312,6 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 }
 
 template <class SpaceFillingModelInterfaceTraits>
-void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::print_interface_builder_statistics(void)
-{
-
-}
-
-template <class SpaceFillingModelInterfaceTraits>
 void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::print_bsa_statistics
 (typename SpaceFillingModelInterfaceTraits::Partner_label_traits::Label label)
 {
@@ -1320,13 +1345,18 @@ template <class Interface>
 void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::print_interface_particles_statistics
 (const Interface& interface)
 {
-  this->m_dapp.log() << "-- number of particles per connected component" << std::endl;
-  this->m_dapp.log() << "-- --";
-  for(typename Interface::Connected_components_iterator
-	it = interface.connected_components_begin();
-      it !=  interface.connected_components_end(); it++)
-    this->m_dapp.log() << " " << it->get_number_of_particles(); 
-  this->m_dapp.log() << std::endl << "-- -- Total: " << interface.get_number_of_particles() << std::endl;
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << "-- number of particles per connected component" << std::endl;
+      this->m_dapp.log() << "-- --";
+      for(typename Interface::Connected_components_iterator
+	    it = interface.connected_components_begin();
+	  it !=  interface.connected_components_end(); it++)
+	this->m_dapp.log() << " " << it->get_number_of_particles(); 
+      this->m_dapp.log() << std::endl << "-- -- Total: " << interface.get_number_of_particles() << std::endl;
+    }
+  else
+    this->m_dapp.log() << "nb particles: " << interface.get_number_of_particles() << std::endl;
 }
 
 template <class SpaceFillingModelInterfaceTraits>
@@ -1335,46 +1365,57 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 {
   T_Space_filling_model_interface_toolbox<SpaceFillingModelInterfaceTraits> toolbox;
 
-  this->m_dapp.log()  << std::endl << "Bicolor interface "
-		     << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(bi.get_first_partner())
-		     << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(bi.get_second_partner())
-		     << " statistics:" << std::endl;
-  this->m_dapp.log() << "-- number of connected components: "
-		    << bi.get_number_of_connected_components() << std::endl;
-
-  this->print_interface_particles_statistics(bi);
-
-  double total_area = 0;
-  this->m_dapp.log() << "-- number of contacts per connected component with interface area (in squared Angstrom): " << std::endl;
-  this->m_dapp.log() << "-- --";
-  for(typename SpaceFillingModelInterfaceTraits::Bicolor_interface::Connected_components_iterator
-	it = bi.connected_components_begin();
-      it !=  bi.connected_components_end(); it++)
+  if(this->m_dapp.verbose())
     {
-      double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
-					   it->contacts_end(), bi.get_first_partner());
-      total_area += area;
-      this->m_dapp.log() << " (" << it->get_number_of_contacts()
-			<< ", " << area << ")";
-    }
-  this->m_dapp.log() << std::endl << "-- -- Total: (" << bi.get_number_of_contacts() 
-		    << ", " << total_area << ")" << std::endl;
+      this->m_dapp.log()  << std::endl << "Bicolor interface "
+			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(bi.get_first_partner())
+			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(bi.get_second_partner())
+			  << " statistics:" << std::endl;
+      this->m_dapp.log() << "-- number of connected components: "
+			 << bi.get_number_of_connected_components() << std::endl;
 
-  double total_perimeter = 0;
-  this->m_dapp.log() << "-- size of frontier per connected component with perimeter (in Angstrom): " << std::endl;
-  this->m_dapp.log() << "-- --";
-  for(typename SpaceFillingModelInterfaceTraits::Bicolor_interface::Connected_components_iterator
-	it = bi.connected_components_begin();
-      it !=  bi.connected_components_end(); it++)
-    {
-      double perimeter = toolbox.compute_perimeter(*this->m_alpha_complex, it->frontier_begin(), 
-						   it->frontier_end());
-      total_perimeter += perimeter;
-      this->m_dapp.log() << " (" << it->get_size_of_frontier()
-			<< ", " << perimeter << ")";
+      this->print_interface_particles_statistics(bi);
+
+      double total_area = 0;
+      this->m_dapp.log() << "-- number of contacts per connected component with interface area (in squared Angstrom): " << std::endl;
+      this->m_dapp.log() << "-- --";
+      for(typename SpaceFillingModelInterfaceTraits::Bicolor_interface::Connected_components_iterator
+	    it = bi.connected_components_begin();
+	  it !=  bi.connected_components_end(); it++)
+	{
+	  double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
+					     it->contacts_end(), bi.get_first_partner());
+	  total_area += area;
+	  this->m_dapp.log() << " (" << it->get_number_of_contacts()
+			     << ", " << area << ")";
+	}
+      this->m_dapp.log() << std::endl << "-- -- Total: (" << bi.get_number_of_contacts() 
+			 << ", " << total_area << ")" << std::endl;
+
+      double total_perimeter = 0;
+      this->m_dapp.log() << "-- size of frontier per connected component with perimeter (in Angstrom): " << std::endl;
+      this->m_dapp.log() << "-- --";
+      for(typename SpaceFillingModelInterfaceTraits::Bicolor_interface::Connected_components_iterator
+	    it = bi.connected_components_begin();
+	  it !=  bi.connected_components_end(); it++)
+	{
+	  double perimeter = toolbox.compute_perimeter(*this->m_alpha_complex, it->frontier_begin(), 
+						       it->frontier_end());
+	  total_perimeter += perimeter;
+	  this->m_dapp.log() << " (" << it->get_size_of_frontier()
+			     << ", " << perimeter << ")";
+	}
+      this->m_dapp.log() << std::endl << "-- -- Total: (" << bi.get_size_of_frontier()
+			 << ", " << total_perimeter << ")" << std::endl;
     }
-  this->m_dapp.log() << std::endl << "-- -- Total: (" << bi.get_size_of_frontier()
-		    << ", " << total_perimeter << ")" << std::endl;
+  else
+    {
+      this->m_dapp.log()  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(bi.get_first_partner())
+			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(bi.get_second_partner())
+			  << std::endl;
+      this->m_dapp.log() << "nb cc: " << bi.get_number_of_connected_components() << std::endl;
+      this->print_interface_particles_statistics(bi);
+    }
     
 }
 
@@ -1384,77 +1425,93 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 {
   T_Space_filling_model_interface_toolbox<SpaceFillingModelInterfaceTraits> toolbox;
 
-  this->m_dapp.log()  << std::endl << "Mediated interface "
-		     << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_first_partner())
-		     << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator())
-		     << "-"
-		     << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_second_partner())
-		     << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator())
-		     << " statistics:" << std::endl;
-  this->m_dapp.log() << "-- number of connected components: "
-		    << mi.get_number_of_connected_components() << std::endl;
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log()  << std::endl << "Mediated interface "
+			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_first_partner())
+			  << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator())
+			  << "-"
+			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_second_partner())
+			  << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator())
+			  << " statistics:" << std::endl;
+      this->m_dapp.log() << "-- number of connected components: "
+			 << mi.get_number_of_connected_components() << std::endl;
 
-  this->print_interface_particles_statistics(mi);
+      this->print_interface_particles_statistics(mi);
 
-  double total_area_A = 0;
-  this->m_dapp.log() << "-- number of contacts (" 
-		     << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_first_partner()) 
-		     << " side) per connected component with interface area (in squared Angstrom): " << std::endl;
-  this->m_dapp.log() << "-- --";
-  for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
-	it = mi.connected_components_begin();
-      it !=  mi.connected_components_end(); it++)
-    if(it->get_number_of_contacts(mi.get_first_partner(), mi.get_mediator()) > 0) 
-      {
-	double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
-					   it->contacts_end(), mi.get_first_partner());
-	total_area_A += area;
-	this->m_dapp.log() << " (" << it->get_number_of_contacts(mi.get_first_partner(), mi.get_mediator())
-			   << ", " << area
-			   << ")";
-      }
-  this->m_dapp.log() << std::endl << "-- -- Total: (" 
-		     << mi.get_number_of_contacts(mi.get_first_partner(), mi.get_mediator())
-		     << ", " << total_area_A << ")" << std::endl;
+      double total_area_A = 0;
+      this->m_dapp.log() << "-- number of contacts (" 
+			 << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_first_partner()) 
+			 << " side) per connected component with interface area (in squared Angstrom): " << std::endl;
+      this->m_dapp.log() << "-- --";
+      for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
+	    it = mi.connected_components_begin();
+	  it !=  mi.connected_components_end(); it++)
+	if(it->get_number_of_contacts(mi.get_first_partner(), mi.get_mediator()) > 0) 
+	  {
+	    double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
+					       it->contacts_end(), mi.get_first_partner());
+	    total_area_A += area;
+	    this->m_dapp.log() << " (" << it->get_number_of_contacts(mi.get_first_partner(), mi.get_mediator())
+			       << ", " << area
+			       << ")";
+	  }
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << mi.get_number_of_contacts(mi.get_first_partner(), mi.get_mediator())
+			 << ", " << total_area_A << ")" << std::endl;
 
-  double total_area_B = 0;
-  this->m_dapp.log() << "-- number of contacts (" 
-		     << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_second_partner()) 
-		     << " side) per connected component with interface area (in squared Angstrom): " << std::endl;
-  this->m_dapp.log() << "-- --";
-  for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
-	it = mi.connected_components_begin();
-      it !=  mi.connected_components_end(); it++)
-    if(it->get_number_of_contacts(mi.get_second_partner(), mi.get_mediator()) > 0) 
-      {
-	double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
-					   it->contacts_end(), mi.get_second_partner());
-	total_area_B += area;
-	this->m_dapp.log() << " (" << it->get_number_of_contacts(mi.get_second_partner(), mi.get_mediator())
-			   << ", " << area
-			   << ")";
-      }
-  this->m_dapp.log() << std::endl << "-- -- Total: (" 
-		     << mi.get_number_of_contacts(mi.get_second_partner(), mi.get_mediator())
-		     << ", " << total_area_B << ")" << std::endl;
+      double total_area_B = 0;
+      this->m_dapp.log() << "-- number of contacts (" 
+			 << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_second_partner()) 
+			 << " side) per connected component with interface area (in squared Angstrom): " << std::endl;
+      this->m_dapp.log() << "-- --";
+      for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
+	    it = mi.connected_components_begin();
+	  it !=  mi.connected_components_end(); it++)
+	if(it->get_number_of_contacts(mi.get_second_partner(), mi.get_mediator()) > 0) 
+	  {
+	    double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
+					       it->contacts_end(), mi.get_second_partner());
+	    total_area_B += area;
+	    this->m_dapp.log() << " (" << it->get_number_of_contacts(mi.get_second_partner(), mi.get_mediator())
+			       << ", " << area
+			       << ")";
+	  }
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << mi.get_number_of_contacts(mi.get_second_partner(), mi.get_mediator())
+			 << ", " << total_area_B << ")" << std::endl;
 
 	      
-  double total_perimeter = 0;
-  this->m_dapp.log() << "-- size of frontier per connected component with perimeter (in Angstrom): " << std::endl;
-  this->m_dapp.log() << "-- --";
-  for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
-	it = mi.connected_components_begin();
-      it !=  mi.connected_components_end(); it++)
-    {
-      double perimeter = toolbox.compute_perimeter(*this->m_alpha_complex, it->frontier_begin(), 
-						   it->frontier_end());
-      total_perimeter += perimeter;
-      this->m_dapp.log() << " (" << it->get_size_of_frontier()
-			<< ", " << perimeter << ")";
+      double total_perimeter = 0;
+      this->m_dapp.log() << "-- size of frontier per connected component with perimeter (in Angstrom): " << std::endl;
+      this->m_dapp.log() << "-- --";
+      for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
+	    it = mi.connected_components_begin();
+	  it !=  mi.connected_components_end(); it++)
+	{
+	  double perimeter = toolbox.compute_perimeter(*this->m_alpha_complex, it->frontier_begin(), 
+						       it->frontier_end());
+	  total_perimeter += perimeter;
+	  this->m_dapp.log() << " (" << it->get_size_of_frontier()
+			     << ", " << perimeter << ")";
+	}
+      this->m_dapp.log() << std::endl << "-- -- Total: ("
+			 << mi.get_size_of_frontier() 
+			 << ", " << total_perimeter << ")" << std::endl;
     }
-  this->m_dapp.log() << std::endl << "-- -- Total: ("
-		    << mi.get_size_of_frontier() 
-		    << ", " << total_perimeter << ")" << std::endl;
+  else
+    {
+      this->m_dapp.log()  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_first_partner())
+			  << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator())
+			  << "-"
+			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_second_partner())
+			  << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator())
+			  << std::endl;
+      this->m_dapp.log() << "nb cc: "
+			 << mi.get_number_of_connected_components() << std::endl;
+
+      this->print_interface_particles_statistics(mi);
+    }
 
 }
 
@@ -1464,80 +1521,94 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 {
   T_Space_filling_model_interface_toolbox<SpaceFillingModelInterfaceTraits> toolbox;
 
-  this->m_dapp.log()  << std::endl << "Tricolor interface "
-		     << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_first_partner())
-		     << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_second_partner())
-		     << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(ti.get_mediator())
-		     << " statistics:" << std::endl;
-  this->m_dapp.log() << "-- number of connected components: "
-		    << ti.get_number_of_connected_components() << std::endl;
-
-
-  this->print_interface_particles_statistics(ti);
-
-  double total_area_A = 0;
-  this->m_dapp.log() << "-- number of contacts (" 
-		     << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_first_partner()) 
-		     << " side) per connected component with interface area (in squared Angstrom): " << std::endl;
-  this->m_dapp.log() << "-- --";
-  for(typename SpaceFillingModelInterfaceTraits::Tricolor_interface::Connected_components_iterator
-	it = ti.connected_components_begin();
-      it !=  ti.connected_components_end(); it++)
-    if(it->get_number_of_contacts(ti.get_first_partner(), ti.get_mediator()) > 0 or
-       it->get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()) > 0) 
-      {
-	double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
-					   it->contacts_end(), ti.get_first_partner());
-	total_area_A += area;
-	this->m_dapp.log() << " (" << (it->get_number_of_contacts(ti.get_first_partner(), ti.get_mediator()) +
-				       it->get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()))
-			   << ", " << area
-			   << ")";
-      }
-  this->m_dapp.log() << std::endl << "-- -- Total: (" 
-		     << (ti.get_number_of_contacts(ti.get_first_partner(), ti.get_mediator()) + 
-			 ti.get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()))
-		     << ", " << total_area_A << ")" << std::endl;
-
-  double total_area_B = 0;
-  this->m_dapp.log() << "-- number of contacts (" 
-		     << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_second_partner()) 
-		     << " side) per connected component with interface area (in squared Angstrom): " << std::endl;
-  this->m_dapp.log() << "-- --";
-  for(typename SpaceFillingModelInterfaceTraits::Tricolor_interface::Connected_components_iterator
-	it = ti.connected_components_begin();
-      it !=  ti.connected_components_end(); it++)
-    if(it->get_number_of_contacts(ti.get_second_partner(), ti.get_mediator()) > 0 or
-       it->get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()) > 0) 
-      {
-	double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
-					   it->contacts_end(), ti.get_second_partner());
-	total_area_B += area;
-	this->m_dapp.log() << " (" << (it->get_number_of_contacts(ti.get_second_partner(), ti.get_mediator()) +
-				       it->get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()))
-			   << ", " << area
-			   << ")";
-      }
-  this->m_dapp.log() << std::endl << "-- -- Total: (" 
-		     << (ti.get_number_of_contacts(ti.get_second_partner(), ti.get_mediator()) + 
-			 ti.get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()))
-		     << ", " << total_area_B << ")" << std::endl;
-	      
-  double total_perimeter = 0;
-  this->m_dapp.log() << "-- size of frontier per connected component with perimeter (in Angstrom): " << std::endl;
-  this->m_dapp.log() << "-- -- ";
-  for(typename SpaceFillingModelInterfaceTraits::Tricolor_interface::Connected_components_iterator
-	it = ti.connected_components_begin(); it !=  ti.connected_components_end(); it++)
+  if(this->m_dapp.verbose())
     {
-      double perimeter = toolbox.compute_perimeter(*this->m_alpha_complex, it->frontier_begin(), 
-						   it->frontier_end());
-      total_perimeter += perimeter;
-      this->m_dapp.log() << " (" << it->get_size_of_frontier()
-			<< ", " << perimeter << ")";
+      this->m_dapp.log()  << std::endl << "Tricolor interface "
+			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_first_partner())
+			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_second_partner())
+			  << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(ti.get_mediator())
+			  << " statistics:" << std::endl;
+      this->m_dapp.log() << "-- number of connected components: "
+			 << ti.get_number_of_connected_components() << std::endl;
+
+
+      this->print_interface_particles_statistics(ti);
+
+      double total_area_A = 0;
+      this->m_dapp.log() << "-- number of contacts (" 
+			 << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_first_partner()) 
+			 << " side) per connected component with interface area (in squared Angstrom): " << std::endl;
+      this->m_dapp.log() << "-- --";
+      for(typename SpaceFillingModelInterfaceTraits::Tricolor_interface::Connected_components_iterator
+	    it = ti.connected_components_begin();
+	  it !=  ti.connected_components_end(); it++)
+	if(it->get_number_of_contacts(ti.get_first_partner(), ti.get_mediator()) > 0 or
+	   it->get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()) > 0) 
+	  {
+	    double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
+					       it->contacts_end(), ti.get_first_partner());
+	    total_area_A += area;
+	    this->m_dapp.log() << " (" << (it->get_number_of_contacts(ti.get_first_partner(), ti.get_mediator()) +
+					   it->get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()))
+			       << ", " << area
+			       << ")";
+	  }
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << (ti.get_number_of_contacts(ti.get_first_partner(), ti.get_mediator()) + 
+			     ti.get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()))
+			 << ", " << total_area_A << ")" << std::endl;
+
+      double total_area_B = 0;
+      this->m_dapp.log() << "-- number of contacts (" 
+			 << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_second_partner()) 
+			 << " side) per connected component with interface area (in squared Angstrom): " << std::endl;
+      this->m_dapp.log() << "-- --";
+      for(typename SpaceFillingModelInterfaceTraits::Tricolor_interface::Connected_components_iterator
+	    it = ti.connected_components_begin();
+	  it !=  ti.connected_components_end(); it++)
+	if(it->get_number_of_contacts(ti.get_second_partner(), ti.get_mediator()) > 0 or
+	   it->get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()) > 0) 
+	  {
+	    double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
+					       it->contacts_end(), ti.get_second_partner());
+	    total_area_B += area;
+	    this->m_dapp.log() << " (" << (it->get_number_of_contacts(ti.get_second_partner(), ti.get_mediator()) +
+					   it->get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()))
+			       << ", " << area
+			       << ")";
+	  }
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << (ti.get_number_of_contacts(ti.get_second_partner(), ti.get_mediator()) + 
+			     ti.get_number_of_contacts(ti.get_first_partner(), ti.get_second_partner()))
+			 << ", " << total_area_B << ")" << std::endl;
+	      
+      double total_perimeter = 0;
+      this->m_dapp.log() << "-- size of frontier per connected component with perimeter (in Angstrom): " << std::endl;
+      this->m_dapp.log() << "-- -- ";
+      for(typename SpaceFillingModelInterfaceTraits::Tricolor_interface::Connected_components_iterator
+	    it = ti.connected_components_begin(); it !=  ti.connected_components_end(); it++)
+	{
+	  double perimeter = toolbox.compute_perimeter(*this->m_alpha_complex, it->frontier_begin(), 
+						       it->frontier_end());
+	  total_perimeter += perimeter;
+	  this->m_dapp.log() << " (" << it->get_size_of_frontier()
+			     << ", " << perimeter << ")";
+	}
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << ti.get_size_of_frontier() 
+			 << ", " << total_perimeter << ")" << std::endl;
     }
-  this->m_dapp.log() << std::endl << "-- -- Total: (" 
-		    << ti.get_size_of_frontier() 
-		    << ", " << total_perimeter << ")" << std::endl;
+  else
+    {
+      this->m_dapp.log()  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_first_partner())
+			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_second_partner())
+			  << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(ti.get_mediator())
+			  << std::endl;
+      this->m_dapp.log() << "nb cc: "
+			 << ti.get_number_of_connected_components() << std::endl;
+
+      this->print_interface_particles_statistics(ti);
+    }
 }
 
 template <class SpaceFillingModelInterfaceTraits>
@@ -1581,17 +1652,20 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 
   this->access_interfaces_and_statistics();
 
-  this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-  this->m_dapp.log() << "-- constructing the hierarchy of labels: " <<  this->m_dapp.get_time(0) << std::endl;
-  this->m_dapp.log() << "-- loading the PDB file: " <<  this->m_dapp.get_time(1) << std::endl;
-  this->m_dapp.log() << "-- constructing the alpha-complex: " <<  this->m_dapp.get_time(2) << std::endl;
-  this->m_dapp.log() << "-- classifying the molecular structures: " <<  this->m_dapp.get_time(3) << std::endl;
-  this->m_dapp.log() << "-- building the primitive interfaces: " <<  this->m_dapp.get_time(4) << std::endl;
-  this->m_dapp.log() << "-- accessing interfaces and statistics: " <<  this->m_dapp.get_time(5) << std::endl;
-  
-  this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
- 
-  this->m_dapp.log() << "Application terminated."<< std::endl;
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
+      this->m_dapp.log() << "-- constructing the hierarchy of labels: " <<  this->m_dapp.get_time(0) << std::endl;
+      this->m_dapp.log() << "-- loading the PDB file: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- constructing the alpha-complex: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- classifying the molecular structures: " <<  this->m_dapp.get_time(3) << std::endl;
+      this->m_dapp.log() << "-- building the primitive interfaces: " <<  this->m_dapp.get_time(4) << std::endl;
+      this->m_dapp.log() << "-- accessing interfaces and statistics: " <<  this->m_dapp.get_time(5) << std::endl;
+      
+      this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
+      
+      this->m_dapp.log() << "Application terminated."<< std::endl;
+    }
 
   //it is closed during the destruction of the application in any case
   this->m_dapp.close_log();
