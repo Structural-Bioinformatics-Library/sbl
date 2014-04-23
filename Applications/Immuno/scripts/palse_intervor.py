@@ -116,7 +116,7 @@ def prepare_multiple_boxplots(data, sizes, figure, labels):
 def prepare_multiple_barplots(data, sizes, ag_types_set, figure):
     # colors, see: http://www.imgt.org/IMGTScientificChart/RepresentationRules/colormenu.php
     cols = ["gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", "gray", \
-              "gray", "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
+              "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
     bp = {}
     # sort by alphabbetically by H/L, CDR/FR 
 

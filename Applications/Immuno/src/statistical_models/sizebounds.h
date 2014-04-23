@@ -2,11 +2,11 @@
 #define __SIZEBOUNDS__
 
 //number of bits necessary to represent the alphabet
-#define ALPHABET_BITS 5
+#define ALPHABET_BITS 3
 // xsm: If ALPHABET_CARD > 10, the symbols whose code is > 9 
 //  will be printed as A, B, C ...
 // does not work for ALPHABET_CARD > 36 (see cxtstring.h) to_string() 
-#define ALPHABET_CARD 20 //must be compatible
+#define ALPHABET_CARD 6 //must be compatible
 
 #define INDEP_CONTEXT 0
 

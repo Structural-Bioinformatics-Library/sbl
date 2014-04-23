@@ -38,8 +38,8 @@ unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k){
     //std::cout << cur_seq << std::endl; 
     for(int i = 0; i < cur_seq.length(); i++){
       cxtstring c;
-      int current = Aa_to_number(cur_seq[i]) - 1; // -1: temporary hack
-      // int current = Aa_to_class(cur_seq[i]) - 1; // -1: temporary hack
+      //int current = Aa_to_number(cur_seq[i]) - 1; // -1: temporary hack
+      int current = Aa_to_class(cur_seq[i]) - 1; // -1: temporary hack
       for(int j = 1; j <= k; j++){
 	int s;
 	int abs_pos = i - j;
@@ -50,8 +50,8 @@ unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k){
 	  //std::cout << "-";
 	}
 	else{
-	  s = Aa_to_number(cur_seq[abs_pos]) - 1; // -1: temporary hack	  
-	  // s = Aa_to_class(cur_seq[j])- 1; // -1: temporary hack
+	  // s = Aa_to_number(cur_seq[abs_pos]) - 1; // -1: temporary hack	  
+	   s = Aa_to_class(cur_seq[j])- 1; // -1: temporary hack
 	  //std::cout << cur_seq[abs_pos];
 	}
 	c.set(j - 1, s);
@@ -67,7 +67,8 @@ unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k){
 
 bool sequence_ok(std::string seq){
   for(unsigned int i = 0; i < seq.length(); i++)
-    if (Aa_to_number(seq[i]) == -1)
+    //    if (Aa_to_number(seq[i]) == -1)
+      if (Aa_to_class(seq[i]) == -1)
       return false;
     return true;
 }
