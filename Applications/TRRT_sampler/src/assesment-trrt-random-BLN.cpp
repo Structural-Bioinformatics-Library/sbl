@@ -761,7 +761,7 @@ int main(int argc, char *argv[])
 	Sample_rep_with_energy p = nng(*it);
 	// out_comp << dist(*it, p) << " " << it->second << " " << p.second <<std::endl;
 	out_comp << nng.get_distance(*it, p) << " " << it->second << " " << p.second <<std::endl;
-	if (nng.get_distance(*it, p) <= 1e-5) cont_common++;
+	if (nng.get_distance(*it, p) <= 1e-3) cont_common++;
       }
     out_comp << cont_common<<" "<<  sample2energy_map_samples.size() - cont_common << " " << sample2energy_map_probes.size() - cont_common ;
 
