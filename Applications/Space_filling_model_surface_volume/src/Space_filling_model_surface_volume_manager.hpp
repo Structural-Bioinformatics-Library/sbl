@@ -206,7 +206,7 @@ parse_command_line(int argc, char *argv[])
 
     boost::program_options::options_description volume_desc("Volumes");
     volume_desc.add_options()
-      ("Exact,E",boost::program_options::value<bool>(&this->m_is_exact_mode)->default_value(false)->default_value(true),"Switch to a more exact but slower computation.")
+      ("Exact,E",boost::program_options::value<bool>(&this->m_is_exact_mode)->default_value(false)->implicit_value(true),"Switch to a more exact but slower computation.")
       ("Digits,D",boost::program_options::value<unsigned>(&this->m_digits)->default_value(10),"Number of digits used for the output.")
       ("Intervals,I",boost::program_options::value<bool>(&this->m_is_interval)->default_value(false)->implicit_value(true),"Results are printed with interval format instead of double.");
 
