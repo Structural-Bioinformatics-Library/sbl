@@ -1,19 +1,11 @@
 /**
 \defgroup sbl-core Core
 
-\brief Generic C++ template library.
-
 \defgroup sbl-models Models
-
-\brief Biophysical models sorted by concepts.
 
 \defgroup sbl-applications Applications
 
-\brief Applications of algorithms in Core to Biophysical problems.
-
 \defgroup sbl-ref-manuals Reference Manuals
-
-\brief Reference manuals of all the packages of the library.
 */
 
 /**

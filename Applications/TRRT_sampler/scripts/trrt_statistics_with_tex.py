@@ -18,7 +18,6 @@ import Table
 import time
 import glob
 
-
 class TRRT_statistics_for_one_run:
 
     model_names = []
@@ -28,17 +27,15 @@ class TRRT_statistics_for_one_run:
     nb_quenched_mins_tomato = []
     nb_common_mins = []
     nb_common_mins_10_ss = [] 
-
+    energy_medians = []
     def __init__(self, options):
 
         self.options = options
 
-        if options.input_prefix:
-            self.input_prefix = options.input_prefix
-        else:
-            self.input_prefix = options.input_dir
+        path =  options.input_dir.split("/")
+        self.input_prefix = path[-1]
 
-        TRRT_statistics_for_one_run.model_names.append(options.input_prefix)
+        TRRT_statistics_for_one_run.model_names.append(self.input_prefix)
 
         if not options.input_dir:
             print "You should provide an input directory"
@@ -52,8 +49,9 @@ class TRRT_statistics_for_one_run:
         self.quenched_mins_energies = []
         self.quenched_mins_vs_wales_info = []
         self.quenched_mins_vs_wales_10_ss_info = []
+        self.energy_median = 0
 
-        self.db = Database(db = "%s.sqlite" % options.input_prefix)
+        self.db = Database(db = "%s.sqlite" % self.input_prefix)
 
         self.output_dir = "%s/projects/proj-research/andrea-papers/tex/critical-points-sampling/bln69-results" % self.getenv("HOME")
         self.latex_wrapper_fn = ""
@@ -105,16 +103,16 @@ class TRRT_statistics_for_one_run:
     
     def store_quenching_info(self, file_names):
 
-        quenched_mins_filename = options.input_dir + "/raw-data/" + options.input_prefix + "_quenched_mins.bin"
+        quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.bin"
 
         print quenched_mins_filename
         self.load_samples_from_binary(quenched_mins_filename, self.quenched_mins)
-        self.quenched_mins_DB.load_from_directory(options.input_dir+"/raw-data/" ,"%s_quenched_mins.xml" % options.input_prefix)
-        print options.input_dir + "/raw-data/" + options.input_prefix + "_quenched_mins.xml"
+        self.quenched_mins_DB.load_from_directory(options.input_dir+"/raw-data/" ,"%s_quenched_mins.xml" % self.input_prefix)
+        print options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.xml"
         
         self.quenched_mins_energies = self.quenched_mins_DB.get_all_float_from_database_as_one_list("quenched_mins/item/first")
         PALSE_statistic_handle.Rhist2d(self.quenched_mins_energies, "%s/%s/quenched_mins_energy_profile.eps"  % (self.output_dir,self.input_prefix),"Quenched_minima_energies", 24)
-        os.system("ps2pdf -dEPSCrop %s/%s/quenched_mins_energy_profile.eps %s/%s/quenched_mins_energy_profile.pdf" % (self.output_dir, self.options.input_prefix,self.output_dir, self.options.input_prefix))
+        os.system("ps2pdf -dEPSCrop %s/%s/quenched_mins_energy_profile.eps %s/%s/quenched_mins_energy_profile.pdf" % (self.output_dir, self.input_prefix,self.output_dir, self.input_prefix))
         file_names.append("quenched_mins_energy_profile")
 
         
@@ -128,12 +126,12 @@ class TRRT_statistics_for_one_run:
           #  critical_points.append([index, energy, self.quenched_mins[instance_index]])
         
     def store_quenching_vs_wales_info(self, file_names):
-        quenched_mins_filename = options.input_dir + "/raw-data/" + options.input_prefix + "_quenched_mins.bin"
+        quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.bin"
 
         print quenched_mins_filename
         self.load_samples_from_binary(quenched_mins_filename, self.quenched_mins)
-        self.quenched_mins_DB.load_from_directory(options.input_dir+"/raw-data/" ,"%s_quenched_mins.xml" % options.input_prefix)
-        print options.input_dir + "/raw-data/" + options.input_prefix + "_quenched_mins.xml"
+        self.quenched_mins_DB.load_from_directory(options.input_dir+"/raw-data/" ,"%s_quenched_mins.xml" % self.input_prefix)
+        print options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.xml"
 
         self.quenched_mins_energies = self.quenched_mins_DB.get_all_float_from_database_as_one_list("quenched_mins/item/first")
         
@@ -141,12 +139,12 @@ class TRRT_statistics_for_one_run:
 
         PALSE_statistic_handle.Rhist2d(self.quenched_mins_energies, "%s/%s/quenched_mins_energy_profile.eps"  % (self.output_dir,self.input_prefix),"Quenched_minima_energies", 24)
         
-        os.system("ps2pdf -dEPSCrop %s/%s/quenched_mins_energy_profile.eps %s/%s/quenched_mins_energy_profile.pdf" % (self.output_dir, self.options.input_prefix,self.output_dir, self.options.input_prefix))
+        os.system("ps2pdf -dEPSCrop %s/%s/quenched_mins_energy_profile.eps %s/%s/quenched_mins_energy_profile.pdf" % (self.output_dir, self.input_prefix,self.output_dir, self.input_prefix))
         file_names.append("quenched_mins_energy_profile")
 
 
-        comp_quenched_mins_filename = options.input_dir + "/raw-data/" + options.input_prefix + "_quenched_mins_vs_wales_threshold_m100.txt"       
-        comp_quenched_mins_filename2 = options.input_dir + "/raw-data/" + options.input_prefix + "_quenched_mins_vs_wales_10ss.txt"
+        comp_quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins_vs_wales_threshold_m100.txt"       
+        comp_quenched_mins_filename2 = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins_vs_wales_10_ss.txt"
 
         #store the comparison info
         fp = open(comp_quenched_mins_filename, "r" )
@@ -158,19 +156,15 @@ class TRRT_statistics_for_one_run:
         for line in fp:
             self.quenched_mins_vs_wales_10_ss_info.append(line)
         fp.close()
-        line = quenched_mins_vs_wales_info[-1]
+        line = self.quenched_mins_vs_wales_info[-1]
         vals = line.split(" ",3)
-        TRRT_statistics_for_one_run.nb_common_mins.append(float(vals[0]))
+        TRRT_statistics_for_one_run.nb_common_mins.append(int(vals[0]))
 
-        line = quenched_mins_vs_wales_info[-1]
+        line = self.quenched_mins_vs_wales_10_ss_info[-1]
         vals = line.split(" ",3)
-        TRRT_statistics_for_one_run.nb_common_mins_10_ss.append(float(vals[0]))
+        TRRT_statistics_for_one_run.nb_common_mins_10_ss.append(int(vals[0]))
 
 
-        
-        
-        
-        
 
     #imported from palse
     def Rplot2d_with_diag_line(l1, l2, ofilename, name1='l1', name2='l2'):
@@ -194,9 +188,11 @@ class TRRT_statistics_for_one_run:
         #            log_energies.append(math.log(e))
        # print energies
         PALSE_statistic_handle.Rhist2d(energies, "%s/%s/energy_profile.eps"  % (self.output_dir,self.input_prefix),"EnergyProfile", 24)
+        energies_np = np.array(energies)
+        TRRT_statistics_for_one_run.energy_medians.append(np.median(energies_np))
 #        PALSE_statistic_handle.Rhist2d(log_energies, "log_energy_profile.eps", "LogEnergyProfile")
 
-        os.system("ps2pdf -dEPSCrop %s/%s/energy_profile.eps %s/%s/energy_profile.pdf" % (self.output_dir, self.options.input_prefix,self.output_dir, self.options.input_prefix))
+        os.system("ps2pdf -dEPSCrop %s/%s/energy_profile.eps %s/%s/energy_profile.pdf" % (self.output_dir, self.input_prefix,self.output_dir, self.input_prefix))
         file_names.append("energy_profile")
 #        os.system("epstopdf log_energy_profile.eps")
 
@@ -208,10 +204,10 @@ class TRRT_statistics_for_one_run:
  #       log_delta_energies = []
  #       for e in delta_energies:
  #           log_delta_energies.append(math.log(e))
-        PALSE_statistic_handle.Rplot2d(lrmsds, delta_energies, "%s/%s/lrmsd_vs_delta_energy.eps" %(self.output_dir, self.options.input_prefix), "LRMSD", "DeltaEnergy", 24)
+        PALSE_statistic_handle.Rplot2d(lrmsds, delta_energies, "%s/%s/lrmsd_vs_delta_energy.eps" %(self.output_dir, self.input_prefix), "LRMSD", "DeltaEnergy", 24)
  #       PALSE_statistic_handle.Rplot2d(lrmsds, log_delta_energies, "lrmsd_vs_log_delta_energy.eps", "LRMSD", "LogDeltaEnergy")
 
-        os.system("ps2pdf -dEPSCrop %s/%s/lrmsd_vs_delta_energy.eps %s/%s/lrmsd_vs_delta_energy.pdf" % (self.output_dir, self.options.input_prefix,self.output_dir, self.options.input_prefix))
+        os.system("ps2pdf -dEPSCrop %s/%s/lrmsd_vs_delta_energy.eps %s/%s/lrmsd_vs_delta_energy.pdf" % (self.output_dir, self.input_prefix,self.output_dir, self.input_prefix))
         file_names.append("lrmsd_vs_delta_energy" )
 
   #      os.system("epstopdf lrmsd_vs_log_delta_energy.eps")
@@ -230,11 +226,11 @@ class TRRT_statistics_for_one_run:
     def convert_tomato_diagrams_to_pdf(self, file_names):
         pd_filename ="PD"
         dt_filename ="DG"
-        os.system("ps2pdf -dEPSCrop %s/stats-tomato/tomato_%s_PD.eps %s/%s/PD.pdf" % (self.options.input_dir,self.options.input_prefix,self.output_dir,self.options.input_prefix))
+        os.system("ps2pdf -dEPSCrop %s/stats-tomato/tomato_%s_PD.eps %s/%s/PD.pdf" % (self.options.input_dir,self.input_prefix,self.output_dir,self.input_prefix))
 
      #   self.create_database_of_minima_and_transition_states()
         #self.create_disconnectivity_tree_with_pele_from_database()
-        #os.system("ps2pdf -dEPSCrop %s/%s/DG.eps" %self.options.input_prefix)
+        #os.system("ps2pdf -dEPSCrop %s/%s/DG.eps" %self.input_prefix)
         file_names.append(pd_filename)
         #file_names.append(dt_filename)
 
@@ -308,14 +304,14 @@ class TRRT_statistics_for_one_run:
         dg.plot()
         #plt.show()
 
-        dg_filename = "%s/%s/DG.pdf" %(self.output_dir, self.options.input_prefix)
+        dg_filename = "%s/%s/DG.pdf" %(self.output_dir, self.input_prefix)
         plt.savefig(dg_filename)
     def store_trrt_time(self):
 
         return self.trrt_tree_DB.get_leftmost_data_values_from_database_as_float("time")[0]
         
     def store_initial_energy(self):
-        ehist = options.input_dir + "/stats-trrt/stats_"+ options.input_prefix+".ehist"
+        ehist = options.input_dir + "/stats-trrt/stats_"+ self.input_prefix+".ehist"
         fp = open(ehist , 'r')
         line = fp.readline()
         TRRT_statistics_for_one_run.initial_energies.append(float(line))
@@ -336,10 +332,10 @@ class TRRT_statistics_for_one_run:
         cmd = "%s.exe -L %s -e %s -t %s" % (self.options.application_name, self.options.trrt_file_name,self.options.extend_mode, self.options.nb_nn)       
         os.system(cmd)    
     def run_assessment(self)  :
-        quenched_mins_filename = options.input_dir + "/raw-data/" + options.input_prefix + "_quenched_mins.bin"
+        quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.bin"
         wales_filename = "bln_sampler/wales_threshold_m100.txt"
         wales_filename2 = "bln_sampler/wales_10_ss.txt"
-
+      #  wales_filename = "bln_sampler/wales_10_ss.txt"
         cmd = "%s.exe -s %s -w %s -e -100" % (self.options.application_name, quenched_mins_filename , wales_filename)
         os.system(cmd)    
         
@@ -397,20 +393,20 @@ class TRRT_statistics_for_one_run:
         fp.write("\\item average of iterations to find a moveset satisfying the neighborhood point:%s\n" % statistics_ar[0][6])
 
         fp.write("\\end{itemize}\n")
-        fp.write("The average time spent to generate a sample present in the RR-tree :%s\n" % time)
+        fp.write("The time spent to generate a samples present in the RR-tree :%s\n" % time)
 
-        if self.options.mode == "run" or self.options.mode == "tomato" or self.options.mode == "assess" :
+        if self.options.mode != "trrt" :
 
             statistics_tomato = []
             self.store_tomato_statistics(statistics_tomato)
             fp.write("When analysing the sampling with Tomato, we obtain:\n")
             fp.write("\\begin{itemize}\n")
-            fp.write("\\item nb of connected components in the nng :%s\n" % statistics_tomato[0][0])
-            fp.write("\\item nb of minima :%s\n" % statistics_tomato[0][1])
+            fp.write("\\item nb of connected components in the nng :%s\n" % statistics_tomato[0][0][0])
+            fp.write("\\item nb of minima :%s\n" % statistics_tomato[0][1][0])
 
-            TRRT_statistics_for_one_run.nb_mins_tomato.append(statistics_tomato[0][1])
+            TRRT_statistics_for_one_run.nb_mins_tomato.append(statistics_tomato[0][1][0])
 
-            fp.write("\\item nb of saddles :%s\n" % statistics_tomato[0][2])
+            fp.write("\\item nb of saddles :%s\n" % statistics_tomato[0][2][0])
             fp.write("\\end{itemize}\n")
 
         if (self.options.quench_info):
@@ -418,9 +414,9 @@ class TRRT_statistics_for_one_run:
             fp.write("When quenching the minima obtained by Tomato, we obtain:\n")
             fp.write("\\begin{itemize}\n")
             fp.write("\\item (matched minima, tomato-wales, wales-tomato) $E < -100 $: %s " % self.quenched_mins_vs_wales_info[-1])
-            fp.write("\\item (matched minima, tomato-wales, wales-tomato) wales top structures $: %s " % self.quenched_mins_vs_wales_10_ss_info[-1])
+            fp.write("\\item (matched minima, tomato-wales, wales-tomato) wales top structures : %s " % self.quenched_mins_vs_wales_10_ss_info[-1])
             fp.write("\\item matched minima  with $E < -100$ (energy; distance; energy-wales) : ")
-            if ( self.options.mode == "run" or self.options.mode == "assess"):
+            if ( self.options.mode == "run" or self.options.mode == "assess" or self.options.mode == "latex"):
                 for line in self.quenched_mins_vs_wales_info:
                     fp.write("%s ; " % line)
 
@@ -437,17 +433,17 @@ class TRRT_statistics_for_one_run:
         for file_name in hist_file_names:
             input_file_name = file_name
             fp.write("\\begin{figure}\n\n")
-            fp.write("\\begin{center}\\includegraphics[height=6cm]{%s}\\end{center}\n\n" % input_file_name)
+            fp.write("\\begin{center}\\includegraphics[height=6cm]{%s/%s/%s}\\end{center}\n\n" % (self.output_dir,self.input_prefix,input_file_name))
             fp.write("\\caption{%s}\n\n" % re.sub('_', '-', self.input_prefix))
             fp.write("\\end{figure}\n\n")
 
-        if self.options.mode == "run" or self.options.mode == "tomato" or self.options.mode == "assess":
+        if self.options.mode != "trrt":
             tomato_file_names = []
             self.convert_tomato_diagrams_to_pdf(tomato_file_names) 
             for file_name in tomato_file_names:
                 input_file_name = file_name
                 fp.write("\\begin{figure}\n\n")
-                fp.write("\\begin{center}\\includegraphics[height=6cm]{%s}\\end{center}\n\n" % input_file_name)
+                fp.write("\\begin{center}\\includegraphics[height=6cm]{%s/%s/%s}\\end{center}\n\n" %  (self.output_dir,self.input_prefix,input_file_name))
                 fp.write("\\caption{%s}\n\n" % re.sub('_', '-', self.input_prefix))
                 fp.write("\\end{figure}\n\n")    
         fp.close()
@@ -476,8 +472,8 @@ class TRRT_statistics_for_one_run:
             
             # load the trrt file 
 
-            self.load_samples_from_binary(options.input_dir + "/raw-data/" + options.input_prefix + "_samples.bin")
-            self.trrt_tree_DB.load_from_directory(options.input_dir,"raw-data/%s_trrt_sampler.xml"% options.input_prefix)
+            self.load_samples_from_binary(options.input_dir + "/raw-data/" + self.input_prefix + "_samples.bin")
+            self.trrt_tree_DB.load_from_directory(options.input_dir,"raw-data/%s_trrt_sampler.xml"% self.input_prefix)
 
             # generate histograms/plots
 
@@ -486,7 +482,7 @@ class TRRT_statistics_for_one_run:
             if (self.options.quench_info):
                 self.store_quenching_info(hist_file_names)
             # generate the tex file
-            self.generate_tex(self.options.input_prefix,hist_file_names)
+            self.generate_tex(self.input_prefix,hist_file_names)
 
         # run only the trrt
 
@@ -494,8 +490,8 @@ class TRRT_statistics_for_one_run:
             self.run_trrt_sampler()
             hist_file_names = []
 
-            self.load_samples_from_binary(options.input_dir + "/raw-data/" + options.input_prefix + "_samples.bin")
-            self.trrt_tree_DB.load_from_directory(options.input_dir,"raw-data/%s_trrt_sampler.xml"% options.input_prefix)
+            self.load_samples_from_binary(options.input_dir + "/raw-data/" + self.input_prefix + "_samples.bin")
+            self.trrt_tree_DB.load_from_directory(options.input_dir,"raw-data/%s_trrt_sampler.xml"% self.input_prefix)
 
             # generate histograms/plots
 
@@ -503,7 +499,7 @@ class TRRT_statistics_for_one_run:
             self.create_delta_energy_vs_lrmsd_graph(hist_file_names)
             # generate the tex file
 
-            self.generate_tex(self.options.input_prefix,hist_file_names)
+            self.generate_tex(self.input_prefix,hist_file_names)
 
             # run trrt_sampler + tomato + assessment
 
@@ -512,30 +508,43 @@ class TRRT_statistics_for_one_run:
         if self.options.mode == "tomato":
             self.run_tomato()
             hist_file_names = []
-            self.load_samples_from_binary(options.input_dir + "/raw-data/" + options.input_prefix + "_samples.bin",self.samples)
+            self.load_samples_from_binary(options.input_dir + "/raw-data/" + self.input_prefix + "_samples.bin",self.samples)
 
-            self.trrt_tree_DB.load_from_directory(options.input_dir,"raw-data/%s_trrt_sampler.xml"% options.input_prefix)
+            self.trrt_tree_DB.load_from_directory(options.input_dir,"raw-data/%s_trrt_sampler.xml"% self.input_prefix)
 
             self.create_energy_profile(hist_file_names)
             self.create_delta_energy_vs_lrmsd_graph(hist_file_names)
             if (self.options.quench_info):
                 self.store_quenching_info(hist_file_names)
-            self.generate_tex(self.options.input_prefix,hist_file_names)
+            self.generate_tex(self.input_prefix,hist_file_names)
 
     
             # assessment +  tex, assuming trrt has run and the files generated are available
         if self.options.mode == "assess":
             self.run_assessment()
             hist_file_names = []          
-            self.load_samples_from_binary(options.input_dir + "/raw-data/" + options.input_prefix + "_samples.bin",self.samples)
-            print "%s_tree_sampler.xml" % (options.input_prefix)
-            self.trrt_tree_DB.load_from_directory(options.input_dir+"/raw-data/","%s_tree_sampler.xml" % options.input_prefix)
+            self.load_samples_from_binary(options.input_dir + "/raw-data/" + self.input_prefix + "_samples.bin",self.samples)
+            print "%s_tree_sampler.xml" % (self.input_prefix)
+            self.trrt_tree_DB.load_from_directory(options.input_dir+"/raw-data/","%s_tree_sampler.xml" % self.input_prefix)
 
             self.create_energy_profile(hist_file_names)
             self.create_delta_energy_vs_lrmsd_graph(hist_file_names)
             if (self.options.quench_info):
                 self.store_quenching_vs_wales_info(hist_file_names)
-            self.generate_tex(self.options.input_prefix,hist_file_names)
+            self.generate_tex(self.input_prefix,hist_file_names)
+
+             # assessment assuming trrt&co has run and the files generated are available
+        if self.options.mode == "latex":
+            hist_file_names = []          
+            self.load_samples_from_binary(options.input_dir + "/raw-data/" + self.input_prefix + "_samples.bin",self.samples)
+            print "%s_tree_sampler.xml" % (self.input_prefix)
+            self.trrt_tree_DB.load_from_directory(options.input_dir+"/raw-data/","%s_tree_sampler.xml" % self.input_prefix)
+
+            self.create_energy_profile(hist_file_names)
+            self.create_delta_energy_vs_lrmsd_graph(hist_file_names)
+            if (self.options.quench_info):
+                self.store_quenching_vs_wales_info(hist_file_names)
+            self.generate_tex(self.input_prefix,hist_file_names)
 
  #i################################################################################
 
@@ -551,7 +560,7 @@ class TRRT_statistics:
             sys.exit("%s is not defined !" % name)
         else:
             return os.environ.get(name)
-    def dump_all_runs_table(self, fp):
+    def dump_all_runs_table_pack(self, fp):
         
         t = Table.Table(7, justs='lrclrcl', caption='Summary of results all runs', label="tab:label")
         t.add_header_row(['run', '$E_{0}$', 'accept ratio', '# $mins_{tomato}$', '# $mins_{quenched}$ ', '# matched mins E < -100', '# matched mins 10 ss'])
@@ -563,12 +572,28 @@ class TRRT_statistics:
         data.append(TRRT_statistics_for_one_run.nb_quenched_mins_tomato)
         data.append(TRRT_statistics_for_one_run.nb_common_mins)
         data.append(TRRT_statistics_for_one_run.nb_common_mins_10_ss)
-        
-        t.add_data(data, sigfigs=2)
-        t.print_table(fp)
+        for i in range(len(data)):
+            print len(data[i])
+      # t.add_data(data, sigfigs=2)
+       # t.print_table(fp)
+
+    def dump_all_runs_table(self, fp):
+
+        print "dumping the table"
+        fp.write("\\begin{tabular}{|l|l|l|l|l|l|}\n\n")
+        fp.write("\hline\n")
+        fp.write("$E_{0}$ & $E_{med}$ accept ratio & \\#$mins_t$ & \\# $mins_q$ & \\# $mins_m E < -100$ & \\#$mins_m$ 10 \\\\\n")
+        for i in range(len(TRRT_statistics_for_one_run.model_names)):
+            fp.write("\hline\n")
+            fp.write("\\multicolumn{6}{|c|}{%s} \\\\\n" % self.convert_model_name_to_latex_string(TRRT_statistics_for_one_run.model_names[i]))
+            fp.write("\hline\n")
+            # print TRRT_statistics_for_one_run.model_names[i], TRRT_statistics_for_one_run.initial_energies[i], TRRT_statistics_for_one_run.accept_ratios[i], TRRT_statistics_for_one_run.nb_mins_tomato[i], TRRT_statistics_for_one_run.nb_quenched_mins_tomato[i], TRRT_statistics_for_one_run.nb_common_mins[i], TRRT_statistics_for_one_run.nb_common_mins_10_ss[i]
+            fp.write("%.2f & %.2f & %.2f & %s & %s & %s & %s\\\\\n" % (TRRT_statistics_for_one_run.initial_energies[i], TRRT_statistics_for_one_run.energy_medians[i], TRRT_statistics_for_one_run.accept_ratios[i], TRRT_statistics_for_one_run.nb_mins_tomato[i], TRRT_statistics_for_one_run.nb_quenched_mins_tomato[i], TRRT_statistics_for_one_run.nb_common_mins[i], TRRT_statistics_for_one_run.nb_common_mins_10_ss[i]))
+        fp.write("\hline\n")
+        fp.write("\\end{tabular}\n")
 
     def dump_tex_report(self):
-        fp = open("%s/report_%s" % (self.output_dir, time.strftime("%d_%m_%Y")), 'w')
+        fp = open("%s/report_%s.tex" % (self.output_dir, time.strftime("%d_%m")), 'w')
 
         fp.write("\\documentclass{article}\n")
         fp.write("\\usepackage{graphicx}\n")
@@ -589,21 +614,51 @@ class TRRT_statistics:
         fp.write("\\textwidth 16cm\n")
         fp.write("\\oddsidemargin 0.5cm\n")
         fp.write("\\evensidemargin 0cm\n\n")
-        fp.write("\\input{../deluxetable.sty}\n\n")
+        #fp.write("\\input{../deluxetable.sty}\n\n")
 
         fp.write("\\begin{document}\n\n")
         fp.write("\\tableofcontents\n\n")
 
 
-        for model in self.model_names: 
-            latex_main_fn = "%s/%s/report_main.tex" % (self.output_dir, model)
-            fp.write("\\section{ %s}\n\n" % model)
+        for model in TRRT_statistics_for_one_run.model_names: 
+            
+            latex_main_fn = "%s/%s/report-main.tex" % (self.output_dir, model)
+            print latex_main_fn
+            fp.write("\\section{ %s}\n\n" % self.convert_model_name_to_latex_string(model))
             fp.write("\\input{ %s}\n\n" % latex_main_fn)
 
         self.dump_all_runs_table(fp)
 
         fp.write("\\end{document}\n\n")
         fp.close()
+    def convert_model_name_to_latex_string(self, model):
+        string_latex = model.replace("_","-")
+        return string_latex
+    def convert_model_name_to_latex_string_bis(self, model):
+        list_params = model.split("_");
+        print list_params
+        model_name = list_params[0]
+        nb_samples = list_params[1]
+        nb_samples = nb_samples.replace("samples","")
+        delta = ""
+        lambda_t = ""
+        start = ""
+        for i in range(len(list_params)):
+            if list_params[i] == "delta":
+                if list_params[i+2] == "lambda":
+                    delta = list_params[i+1]
+                else: 
+                    delta = list_params[i+1] +"."+ list_params[i+2]
+            if list_params[i] == "delta":
+                if list_params[i+2] == "start":
+                    lambda_t = list_params[i+1]
+                else: 
+                    lambda_t = list_params[i+1] +"."+ list_params[i+2]
+            if  list_params[i] == "start":   
+                start = list_params[i+1]
+
+        string_latex = "$(%s; %s; %s; %s; %s)$" %(model_name,nb_samples,delta,lambda_t,start)
+        return string_latex
 
     def run(self):
         if (options.input_dir is not None):
@@ -613,7 +668,9 @@ class TRRT_statistics:
             stats_for_one_run.run()
 
         if (options.input_Dir is not None):
-            self.model_names = glob.glob("%s/bln69*" % options.input_Dir)
+            
+            self.model_names = glob.glob("%s/bln69_10000s*rand98" % options.input_Dir)
+            print "I'm going to run the statistics for %s director(y)ies" % len(self.model_names)
             for model in self.model_names: 
                 self.options.input_dir = model
                 print model
@@ -621,7 +678,6 @@ class TRRT_statistics:
                 stats_for_one_run.run()
             self.dump_tex_report()
 
-        fp = open(self.latex_wrapper_fn, 'w')
 
 
 
@@ -643,10 +699,6 @@ parser.add_option("-m", "--mode", dest="mode", help="Run mode: (1) run trrt-samp
 # information added from the previous line: 
 # xfc: remove since we have it from the individual options run  / tomato  / assessment / latex
 parser.add_option("-a", "--application-name", dest="application_name", help="The name of the application to launch: trrt-sampler-BLN.exe, trrt-sampler-BLN-tree.exe,etc")
-
-
-# question: redundant with the information contained an individual run directory
-parser.add_option("-i", "--input-prefix", dest="input_prefix", help=".")
 
 # options for Tomato
 # xfc: plug option --tomato

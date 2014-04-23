@@ -105,11 +105,11 @@ class SBL_package_creator:
 
     def get_package_directory(self, package_name, package_type):
 
-        if "core" in package_type:
+        if "Core" in package_type:
             type_dir = "Core"
-        elif "models" in package_type:
+        elif "Models" in package_type:
             type_dir = "Models"
-        elif "applications" in package_type:
+        elif "Applications" in package_type:
             type_dir = "Applications"
         else:
             sys.exit("Error: %s is not a package type !" % package_type)
@@ -185,15 +185,15 @@ class SBL_package_creator:
             os.system("mkdir -p %s/include/SBL/Models" % package_dir) 
 
         if "CADS" in self.package_type:
-            os.system("mkdir-p  %s/include/SBL/CADS" % package_dir) 
+            os.system("mkdir -p  %s/include/SBL/CADS" % package_dir) 
         elif "GT" in self.package_type:
-            os.system("mkdir-p  %s/include/SBL/GT" % package_dir) 
+            os.system("mkdir -p  %s/include/SBL/GT" % package_dir) 
         elif "CSB" in self.package_type:
-            os.system("mkdir-p  %s/include/SBL/CSB" % package_dir) 
+            os.system("mkdir -p  %s/include/SBL/CSB" % package_dir) 
         elif "STATS" in self.package_type:
-            os.system("mkdir %s/include/ABS-core/STATS" % package_dir) 
+            os.system("mkdir %s/include/SBL/STATS" % package_dir) 
         elif "IO" in self.package_type:
-            os.system("mkdir %s/include/ABS-core/IO" % package_dir) 
+            os.system("mkdir %s/include/SBL/IO" % package_dir) 
 
 #i################################################################################
             

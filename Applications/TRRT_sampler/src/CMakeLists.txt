@@ -41,9 +41,9 @@ endif()
 #  link_directories($ENV{ANN_DIR}/lib)
 
 if(WITH_STATIC_APPLICATIONS)
-set(LOCALLIBS boost_serialization boost_program_options BLN ipopt dl coinhsl lapack blas m pthread)
+set(LOCALLIBS boost_serialization boost_system boost_filesystem boost_program_options BLN ipopt dl coinhsl lapack blas m pthread)
 else()
-set(LOCALLIBS boost_serialization boost_program_options BLN ipopt dl coinhsl lapack blas m)
+set(LOCALLIBS boost_serialization boost_system boost_filesystem boost_program_options BLN ipopt dl coinhsl lapack blas m)
 endif()
 
 #  add_executable(test test.cpp)

@@ -8,6 +8,7 @@
 #include <boost/archive/binary_oarchive.hpp>
 #include <boost/archive/binary_iarchive.hpp>
 #include <boost/serialization/map.hpp> 
+#include <boost/filesystem/path.hpp> 
 #include <iostream>
 #include <string>
 
@@ -26,6 +27,8 @@ private:
   unsigned    m_nb_samples;
   double m_lambda_Tmf;
   double m_T;
+
+  std::string m_quench;
   unsigned m_nb_fails_mode_min;
   unsigned m_nb_fails_mode_trans;
   double m_delta;
@@ -73,6 +76,7 @@ public:
 			     m_tomato(NULL),
 			     m_persistence_intervals(NULL),
 			     m_trrt_time(0),
+    m_quench("mins"),
     m_pivots_file_name(""),
     m_config_file_name(""),
     m_trrt_sampler_file_name("")
@@ -141,6 +145,8 @@ public:
   bool with_run_tomato(){
     return m_nb_nn_tomato > 0;
   }
+
+  void quench_samples();
 
 };
 
@@ -242,13 +248,18 @@ void T_TRRT_sampler_manager<TRRTSamplerTraits>::load_trrt_sampler_from_file()
       exit(EXIT_FAILURE);
 
     }
-
+  
   std::string filename_bin;
-
+  boost::filesystem::path trrt_sampler_file_path(m_trrt_sampler_file_name);
   boost::archive::xml_iarchive* xml = new boost::archive::xml_iarchive(in);
   m_query = new typename TRRTSamplerTraits::NNG_query();
   this->m_trrt = new typename TRRTSamplerTraits::TRRT_sampler(*m_query);
   *xml >> boost::serialization::make_nvp("samples_file_name", filename_bin);
+  filename_bin =  trrt_sampler_file_path.parent_path().string() + "/" + filename_bin;
+  //  filename_bin =  trrt_sampler_file_path.stem().string() + "/" + filename_bin;
+
+  std::cout<<"Binary file name: "<<filename_bin<<std::endl<<std::endl;
+
   std::ifstream in_bin(filename_bin.c_str(), std::ios::binary);
   boost::archive::binary_iarchive* bin = new boost::archive::binary_iarchive(in_bin);
   std::list<typename TRRTSamplerTraits::Sample_rep*> samples;
@@ -365,6 +376,7 @@ void T_TRRT_sampler_manager<TRRTSamplerTraits>::parse_command_line(int argc, cha
     ("nnq-mode,n", boost::program_options::value<std::string>(&this->m_nnq_mode), "NNQuery mode: nnq_l, nnq_e")
     ("extend-mode,e", boost::program_options::value<std::string>(&this->m_extend_mode), "Extend mode: interpolation vs moveset")
     ("nb-nn-tomato,t", boost::program_options::value<unsigned>(&this->m_nb_nn_tomato), "Run with tomato ; specify nb of neighbours for tomato")
+    ("quench,q", boost::program_options::value<std::string>(&this->m_quench), "Quench all points in TRRT(all) or just the minima from tomato (mins)")
 
 ;
 
@@ -541,10 +553,10 @@ void T_TRRT_sampler_manager<TRRTSamplerTraits>::run_tomato(){
   //     }
 
   // out_eps.close();
-
+  if (m_quench == "all") return;
   std::vector<typename TRRTSamplerTraits::Tomato::DAG::Vertex> mins;
   std::map<double,typename TRRTSamplerTraits::Sample_rep*> quenched_mins;
-
+  
 
   std::string filename_bin = m_output_prefix + "_quenched_mins.bin";
   std::ofstream out_bin(filename_bin.c_str(), std::ios::binary);
@@ -599,7 +611,6 @@ void T_TRRT_sampler_manager<TRRTSamplerTraits>::run_tomato(){
     samples.push_back(it->second);
   *bin << samples;
 
-  std::cout<<"First five values of mins: "<<std::endl;
   *xml << boost::serialization::make_nvp("quenched_mins", quenched_mins);
 
   delete bin;
@@ -623,6 +634,57 @@ void T_TRRT_sampler_manager<TRRTSamplerTraits>::run_tomato(){
   delete query;
 
 }
+template <class TRRTSamplerTraits>
+void T_TRRT_sampler_manager<TRRTSamplerTraits>::quench_samples(){
+
+  std::vector<typename TRRTSamplerTraits::Tomato::DAG::Vertex> mins;
+  std::map<double,typename TRRTSamplerTraits::Sample_rep*> quenched_mins;
+  
+
+  std::string filename_bin = m_output_prefix + "_quenched_samples.bin";
+  std::ofstream out_bin(filename_bin.c_str(), std::ios::binary);
+  boost::archive::binary_oarchive* bin = new boost::archive::binary_oarchive(out_bin);
+
+  std::string filename_mins = m_output_prefix + "_quenched_samples.xml";
+  std::ofstream out_mins(filename_mins.c_str());
+
+
+  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out_mins);
+  typename TRRTSamplerTraits::Height_evaluator eval_f; 
+
+
+  typename TRRTSamplerTraits::TRRT_sampler::Vertex_iterator vit = boost::vertices(m_trrt->get_tree()).first, 
+    vie = boost::vertices(m_trrt->get_tree()).second;
+  for(; vit != vie; vit++){ 
+
+    typename TRRTSamplerTraits::Sample_rep* s = m_sample_gen->get_quenched_sample(m_trrt->get_tree()[*vit].sample);
+
+    if (s != NULL){
+      boost::format fp("%.3f"); fp % eval_f(s);
+      // std::cout<<fp.str()<<std::endl;
+      std::istringstream i(fp.str());
+      double x; i>>x;
+      //  std::cout<<"Quenched sample energy:" <<x<<std::endl;
+      quenched_mins.insert(make_pair(x,s));
+
+    }
+
+    std::cout<<"Minimization worked for "<< quenched_mins.size()<<" samples"<<std::endl;
+  }
+
+  std::list<typename TRRTSamplerTraits::Sample_rep*> samples;
+  for(typename std::map<double,typename TRRTSamplerTraits::Sample_rep*>::iterator 
+	it = quenched_mins.begin(); it != quenched_mins.end(); it++)
+    samples.push_back(it->second);
+  *bin << samples;
+
+  *xml << boost::serialization::make_nvp("quenched_mins", quenched_mins);
+  
+  delete bin;
+  out_bin.close();
+  delete xml;
+}
+
 
 template <class TRRTSamplerTraits>
 void T_TRRT_sampler_manager<TRRTSamplerTraits>::run_application()
@@ -690,7 +752,9 @@ void T_TRRT_sampler_manager<TRRTSamplerTraits>::run_application()
   if (m_trrt_sampler_file_name != ""){
     load_trrt_sampler_from_file();
     inferr_prefix();
+    
   }
+  if (m_quench == "all") quench_samples();
   
     // std::string output_samples = m_output_prefix + ".enl";
     // std::ofstream out_samples(output_samples.c_str());
@@ -728,7 +792,10 @@ void T_TRRT_sampler_manager<TRRTSamplerTraits>::dump_tree_xml()
   std::string filename_tree = m_output_prefix + "_tree_sampler.xml";
   std::ofstream out_tree(filename_tree.c_str());
   boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out_tree);
-  *xml << boost::serialization::make_nvp("samples_file_name", filename_bin);
+  boost::filesystem::path filename_bin_path(filename_bin);
+  std::string filename_bin_alone = filename_bin_path.filename().string();
+  std::cout<<"Binary file name when saving: "<<filename_bin_alone<<std::endl<<std::endl;
+  *xml << boost::serialization::make_nvp("samples_file_name", filename_bin_alone);
   *xml << boost::serialization::make_nvp("tree_sampler",  m_trrt);
   *xml << boost::serialization::make_nvp("time", this->m_trrt_time);
 

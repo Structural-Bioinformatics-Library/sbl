@@ -1830,15 +1830,32 @@ ALIASES                += defReferenceManual{1}="\addtogroup sbl-ref-manuals \n 
 ########################################
 
 ALIASES                += refPackage{1}="\ref \1-package"
+
+#obsolete, will desappear
 ALIASES                += addPackageComponent{2}="\addtogroup \1-ref-manual \n @{ \n \li \2 \n @} \n \nosubgrouping"
+
+#internal command used in addPackageComponent
 ALIASES                += addMainClass{3}="\addtogroup \1-package \n @{ \n \li \2 : \3 \n  @}"
+
+#obsolete, will desappear
 ALIASES                += addPackageComponent{4}="\addMainClass{\1,\2,\4} \n \addtogroup \1-ref-manual \n @{ \n \class \2 \3 \3 <br />  \brief \4 <br /> \n @} \n \nosubgrouping"
+
+
+#add a main component into a package (the component will be listed as
+#a main component). The arguments are: the name of the package, the
+#name of the component, the file name, a brief and the description.
 ALIASES                += addPackageComponent{5}="\addMainClass{\1,\2,\4} \n \addtogroup \1-ref-manual \n @{ \n \class \2 \3 \3 <br />  \brief \4 <br /> \5 \n @} \n \nosubgrouping"
+
+#add an internal component into a package (the component will not be
+#listed as a main component but will be included in the reference
+#manual). The arguments are: the name of the package and the
+#description of the component.
 ALIASES                += addPackageInternalComponent{2}="\addtogroup \1-ref-manual \n @{ \n \2 \n @} \n \nosubgrouping"
 
- 
+#obsolete, will desappear
 ALIASES                += defPackage{2}="\defgroup \1-package \1 \n @{ \brief \2 <br />  \refReferenceManual{\1} -- \refUserManual{\1} <br /> \addLogo{\1} \n  Main classes:  \n  @}"
 
+#used in newSOMETHINGPackage, arguments are: name of the package, brief, authors
 ALIASES                += defPackage{3}="\defgroup \1-package \1 \n @{ \brief \2 <br /> \refReferenceManual{\1} -- \refUserManual{\1}. \addAuthors{\3} <br /> \addLogo{\1} \n  Main classes:  \n  @}"
 
 
@@ -1854,6 +1871,9 @@ ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addto
 ALIASES                += newSFMPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-sfm \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newConformationalPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newDataPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-data \n @{ \n \defPackage{\1, \3, \2} \n @}"
+
+ALIASES                += addExecutableToApplications{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
+ALIASES                += addExecutableToCore{3}="\addtogroup sbl-applications \n @{ \n -- <b>\1</b> : \2 (\ref \3-package) \n @}\n"
 
 ########################################
 # ALIASES FOR A DOCUMENTATION PAGE

@@ -5,14 +5,29 @@
 #include <boost/program_options/variables_map.hpp>
 #include <boost/program_options/parsers.hpp>
 #include <iostream>
+#include <CGAL/Cartesian_d.h>
+#include <CGAL/Cartesian.h>
 
+#include <SBL/Models/BLN_conformation.hpp>
+#include <SBL/Models/File_loader_for_points_d_with_energy.hpp>
+#include <SBL/Models/Points_d_file_loader.hpp>
+using namespace SBL;
+using namespace Models;
 using namespace Ipopt;
+
+typedef CGAL::Cartesian_d<double>          Kernel_d; 
+
+typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
+
+typedef T_Points_d_file_loader<Kernel_d::Point_d>                             File_loader; 
 
 struct Options
 {
 
   //for the moment the starting point(center of the hypershere on which the optimization is performed)
   std::string config_file;
+  // binary file containing the points
+  std::string bin_file;
 };
 
 
@@ -23,10 +38,43 @@ void parse_command_line(int argc, char *argv[], Options& options){
 
   description.add_options()
     ("config-file,c", boost::program_options::value<std::string>(&options.config_file), "Configuration file");
+
+  description.add_options()
+    ("bin-file,x", boost::program_options::value<std::string>(&options.bin_file), "Configuration file");
   boost::program_options::variables_map vm; 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
   boost::program_options::notify(vm);
 
+}
+
+template<class OutputIterator>
+OutputIterator load_from_bin(const Options& options, OutputIterator out)
+{
+  std::ifstream in(options.bin_file.c_str());
+  if(!in.is_open())
+    {
+      std::cerr << "Cannot open trrt file !" << std::endl;
+      exit(EXIT_FAILURE);
+
+    }
+ std::ifstream in_bin(options.bin_file.c_str(), std::ios::binary);
+
+  boost::archive::binary_iarchive* bin = new boost::archive::binary_iarchive(in_bin);
+  std::cout<<"Opened"<<std::endl;
+  std::list<Sample_rep*> samples;
+  *bin >> samples;
+  delete bin;
+  in_bin.close();
+
+  for(typename std::list<Sample_rep*>::const_iterator 
+	it = samples.begin(); it != samples.end(); it++)
+    {
+      double energy = e_eval(**it);
+      *out = new Sample_rep(**it);
+      out++;
+    }
+  
+  return out;
 }
 
 Number* load_init_point_from_file( Options& options){
@@ -84,6 +132,8 @@ int main(int argv, char* argc[])
   app->Options()->SetNumericValue("tol", 1e-7);
   app->Options()->SetStringValue("hessian_approximation" , "limited-memory");
   app->Options()->SetStringValue("output_file", "ipopt.out");
+  app->Options()->SetIntegerValue("print_level",5);
+
   // app->Options()->SetStringValue("derivative_test","first-order");
 
   std::cout<<"  Initialize the IpoptApplication and process the options "<<std::endl;
