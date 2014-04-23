@@ -927,7 +927,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
     delete this->m_forest_mediators;
   this->m_forest_mediators = new typename SpaceFillingModelInterfaceTraits::Structure_classifier::Mediator_labels_forest();
 
-  this->print_systems_labels_hierarchy_statistics();
+  if(this->m_dapp.verbose())
+    this->print_systems_labels_hierarchy_statistics();
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -1356,7 +1357,7 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
       this->m_dapp.log() << std::endl << "-- -- Total: " << interface.get_number_of_particles() << std::endl;
     }
   else
-    this->m_dapp.log() << "nb particles: " << interface.get_number_of_particles() << std::endl;
+    this->m_dapp.log() << interface.get_number_of_particles() << std::endl;
 }
 
 template <class SpaceFillingModelInterfaceTraits>
@@ -1412,8 +1413,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
     {
       this->m_dapp.log()  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(bi.get_first_partner())
 			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(bi.get_second_partner())
-			  << std::endl;
-      this->m_dapp.log() << "nb cc: " << bi.get_number_of_connected_components() << std::endl;
+			  << " #cc / #particles: ";
+      this->m_dapp.log() << bi.get_number_of_connected_components() << " ";
       this->print_interface_particles_statistics(bi);
     }
     
@@ -1505,10 +1506,9 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 			  << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator())
 			  << "-"
 			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_second_partner())
-			  << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator())
-			  << std::endl;
-      this->m_dapp.log() << "nb cc: "
-			 << mi.get_number_of_connected_components() << std::endl;
+			  << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator()) 
+			  << " #cc / #particles: ";
+      this->m_dapp.log() << mi.get_number_of_connected_components() << " ";
 
       this->print_interface_particles_statistics(mi);
     }
@@ -1603,10 +1603,8 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
       this->m_dapp.log()  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_first_partner())
 			  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_second_partner())
 			  << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(ti.get_mediator())
-			  << std::endl;
-      this->m_dapp.log() << "nb cc: "
-			 << ti.get_number_of_connected_components() << std::endl;
-
+			  << " #cc / #particles: ";
+      this->m_dapp.log() << ti.get_number_of_connected_components() << " ";
       this->print_interface_particles_statistics(ti);
     }
 }
