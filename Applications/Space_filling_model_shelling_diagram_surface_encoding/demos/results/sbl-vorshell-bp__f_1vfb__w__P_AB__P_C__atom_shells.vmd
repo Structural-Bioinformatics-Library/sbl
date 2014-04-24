@@ -1,12 +1,12 @@
 #!/usr/local/bin/vmd
-mol new /auto/sop-nas2a/u/sop-nas2a/vol/home_abs/tdreyfus/projects/abs-soft-suite/ABS-applications/Vorpatch/demos/data/1vfb.pdb type pdb first 0 last -1 step 1 filebonds 1 autobonds 1
+mol new /run/netsop/u/sop-nas2a/vol/home_abs/tdreyfus/projects/sbl/Applications/Space_filling_model_shelling_diagram_surface_encoding/demos/data/1vfb.pdb type pdb first 0 last -1 step 1 filebonds 1 autobonds 1
 mol delrep 0 top
-mol rename top {1vfb}
-mol representation VDW 1.000000 12.000000
+mol rename top {1vfb: Complex + Interfacial water}
+mol representation NewCartoon
 mol color ColorID "0"
 mol selection  { chain A B and not water and not hydrogen }
 mol addrep top
-mol representation VDW 1.000000 12.000000
+mol representation NewCartoon
 mol color ColorID "1"
 mol selection  { chain C and not water and not hydrogen }
 mol addrep top
@@ -88,9 +88,9 @@ set sel [atomselect top "name SD and element S"]
 $sel set radius 3.25
 set sel [atomselect top "name SG and element S"]
 $sel set radius 3.25
-mol new /auto/sop-nas2a/u/sop-nas2a/vol/home_abs/tdreyfus/projects/abs-soft-suite/ABS-applications/Vorpatch/demos/results/vorpatch__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb type pdb first 0 last -1 step 1 filebonds 1 autobonds 1
+mol new /run/netsop/u/sop-nas2a/vol/home_abs/tdreyfus/projects/sbl/Applications/Space_filling_model_shelling_diagram_surface_encoding/demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb type pdb first 0 last -1 step 1 filebonds 1 autobonds 1
 mol delrep 0 top
-mol rename top {1vfb: Atom Shelling of A}
+mol rename top {1vfb: Binding Patches A}
 mol representation VDW 1.000000 12.000000
 mol color ColorID "7"
 mol selection  { (chain B and resid 99 and name CA) }
@@ -175,9 +175,9 @@ set sel [atomselect top "name OG1 and element O"]
 $sel set radius 2.8
 set sel [atomselect top "name OH and element O"]
 $sel set radius 2.8
-mol new /auto/sop-nas2a/u/sop-nas2a/vol/home_abs/tdreyfus/projects/abs-soft-suite/ABS-applications/Vorpatch/demos/results/vorpatch__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb type pdb first 0 last -1 step 1 filebonds 1 autobonds 1
+mol new /run/netsop/u/sop-nas2a/vol/home_abs/tdreyfus/projects/sbl/Applications/Space_filling_model_shelling_diagram_surface_encoding/demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb type pdb first 0 last -1 step 1 filebonds 1 autobonds 1
 mol delrep 0 top
-mol rename top {1vfb: Atom Shelling of B}
+mol rename top {1vfb: Binding Patches B}
 mol representation VDW 1.000000 12.000000
 mol color ColorID "7"
 mol selection  { (chain C and resid 121 and name NE2) }

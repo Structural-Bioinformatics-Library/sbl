@@ -1929,7 +1929,7 @@ ALIASES                += "vorlumeEP=sbl-vorlume-pdb.exe"
 ALIASES                += "vorlumeET=sbl-vorlume-txt.exe"
 
 ALIASES                += sfmsdencoding="\refPackage{Space_filling_model_shelling_diagram_surface_encoding}"
-ALIASES                += vorshellE="vorshell.exe"
+ALIASES                += "vorshellE=sbl-vorshell-bp.exe"
 
 ALIASES                += sfmsdcomparison="\refPackage{Space_filling_model_shelling_diagram_comparison}"
 

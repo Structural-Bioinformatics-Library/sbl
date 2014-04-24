@@ -215,7 +215,7 @@ public:
       sphere. It defines also the number type used for representing
       the intersection points between the spheres. The last template
       parameter is a representation of the boundary of the union of
-      balls, as defined in section \ref sec-vorlume-workflow-boundary.
+      balls, as defined in T_Space_filling_model_surface_volume_manager::step_3_build_boundary.
   */
   inline void step_4_compute_volumes(void);
     

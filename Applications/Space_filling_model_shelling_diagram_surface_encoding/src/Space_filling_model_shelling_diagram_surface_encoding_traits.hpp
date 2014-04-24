@@ -182,9 +182,11 @@ public:
    SBL::Models::Water_label_traits, 
    SBL::Models::Extra_label_traits>                                 Particle_traits;
 
+  struct Particle_traits_with_interface_tag;
+
   //! 3D alpha-complex of the molecular structure (see \refPackage{Alpha_complex_of_molecular_model}).
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model
-  <Particle_traits>                                                 Alpha_complex;
+  <Particle_traits_with_interface_tag>                              Alpha_complex;
 
   //! \cond INTERNAL_PUBLIC_METHODS
   struct Is_less_particle;
@@ -277,6 +279,69 @@ public:
 
 //Implementation
 
+//! \brief Traits class for particles with a tag indicating if a particle is at an interface.
+template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>::
+  Particle_traits_with_interface_tag :
+  public T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>::Particle_traits
+{
+  //! Add an interface tag to the base particle data structure.
+  struct Particle_base : public Particle_traits::Particle_base
+  {
+
+  //Types
+
+public:
+
+    typedef Particle_base                           Self;
+
+    typedef typename Particle_traits::Particle_base Base;
+
+  //! \name Attributes
+  //! @{
+
+  private:
+
+    //! Inteface tag.
+    bool m_is_at_interface;
+
+  //! @}
+  //! \name Constructors
+  //! @{
+
+  public:
+
+    //! Default constructor initializing to false the interface tag.
+    inline Particle_base(void) 
+      : Base(),
+	m_is_at_interface(false)
+    {
+    }
+
+  //! @}
+  //! \name Interface tag
+  //! @{
+
+  public:
+
+    //! Check that the particle is at an interface.
+    inline bool is_at_interface(void)const
+    {
+      return this->m_is_at_interface;
+    }
+
+    //! Set to true the interface tag.
+    inline void set_at_interface(void)
+    {
+      this->m_is_at_interface = true;
+    }
+
+  //! @}
+    
+  };//end struct Particle_base
+
+};//end struct Particle_traits_with_interface_tag
+
   //! \cond INTERNAL_PUBLIC_METHODS
 //! \brief Less comparator for pointers over particles.
 template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
@@ -290,7 +355,7 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTr
   }
 };//end struct Is_less_particle
 
-//! \brief Representation of a face of the boundary of molecule.
+//! \brief Representation of a face of the boundary of a molecule.
 template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
 template <class Refs>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>::
@@ -310,9 +375,6 @@ public:
 
 private:
 
-  //! Tag checking that the particle associated to this face is at an interface.
-  bool m_is_at_interface;
-
   //! Tag checking that this face is at the boundary of a binding patch.
   bool m_is_at_patch_boundary;
     
@@ -325,7 +387,6 @@ public:
   //! Default constructor initializing to false all the tags.
   inline T_My_boundary_face(void) 
     : Base(),
-      m_is_at_interface(false), 
       m_is_at_patch_boundary(false)
   {
   }
@@ -336,16 +397,10 @@ public:
 
 public:
 
-  //! Set the interface tag.
-  inline void set_at_interface(void)
-  {
-    this->m_is_at_interface = true;
-  }
-
   //! Check that the particle associated to this face is at an interface.
   inline bool is_at_interface(void)const
   {
-    return this->m_is_at_interface;
+    return Base::get_dual_simplex()->is_at_interface();
   }
 
   //! Set the boundary tag.

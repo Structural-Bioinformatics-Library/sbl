@@ -159,11 +159,8 @@ public:
 private:
 
   //! Identify the atoms with the first label at the interfaces between the given partners, and construct the corresponding alpha-complex and boundary.
-  inline void identify_interface_atoms(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_1,
-				       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_2,
-				       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier& structure_classifier,
-				       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex*& alpha_complex,
-				       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary);
+  inline void identify_interface_particles(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_1,
+					   typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_2);
 
   //! Compute the CCBS of binding patches of the input partner using Union-Find over the halfedges.
   inline void compute_ccbs_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary,
@@ -187,28 +184,204 @@ private:
     
 public:
 
-  //! Step 1: Load the atoms from the input file.
-  inline void loading_particles_from_PDB_file(void);
+  /**
+   \brief Step 1: Load the atoms from the input file. 
 
-  //! Step 2: Identify the atoms at the interfaces between the two partners using the alpha-complex classifier.
-  inline void identify_interface_atoms(void);
+   \details This step is accomplished by the <a
+   HREF="http://esbtl.sourceforge.net/"> ESBTL library</a>, see also
+   \cite lcb-estbl-10 . Note that this library allows defining highly
+   parameterized PDB parsers, more or less stringent on the PDB
+   format.  In particular, it is possible to load all the particles
+   sharing a label into a C++ container. This step is taken care of by
+   the class SBL::Models::T_PDB_file_loader.*/
+  inline void step_1_load_particles_from_PDB_file(void);
 
-  //! Step 3: Compute the CCBS of binding patches of the two partners using Union-Find over the halfedges.
-  inline void compute_ccbs_of_patches(void);
+  /**
+   \brief Step 2: Build the alpha-complex of the input molecular structure.
 
-  //! Step 4: Compute the CCS of binding patches of the two partners using Union-Find over the faces.
-  inline void compute_ccs_of_patches(void);
+   \details In \vorshellE, the geometric model of a structure is
+   represented using the \eql{\alpha}-complex of its atoms. The
+   \refPackage{Alpha_complex_of_molecular_model} package defines the
+   SBL::CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>
+   class: each vertex of this \eql{\alpha}-complex is an atom as
+   defined in the \refPackage{ParticleTraits} concept. Since
+   \vorshellE is only used with atoms, only the model
+   Default_atom_with_epick_traits is used. However, if one wishes to
+   use \vorshellE with coarse grain models, the model
+   Coarse_atom_with_epick_traits is also available.*/
+  inline void step_2_build_alpha_complex(void);
 
-  //! Step 5: Mark the largest CCB for each binding patch of the two partners.
-  inline void mark_largest_ccbs_per_connected_component(void);
+  /**
+   \brief Step 3: Identify the atoms at the interfaces between the two partners using the alpha-complex classifier.
+
+   \details Classifying atoms and contacts between atoms has two
+   aspects:
+
+   \li the geometric models level: one wishes to find all the contacts
+   in a molecular model. The \refPackage{Molecular_model_classifier}
+   provides different geometric model classifiers. In particular, the
+   SBL::CSB::T_Molecular_model_classifier_for_alpha_complex class is used
+   when the geometric model is an \eql{\alpha}-complex.
+
+   \li the systems level: one wishes to find all the atoms belonging
+   to a given partner, or all contacts between atoms of two different
+   partners. The \refPackage{Molecular_structure_classifier} provides
+   the
+   SBL::CSB::T_Molecular_structure_classifier<\TParam{ParticleWithSystemLabelTraits},
+   \TParam{MolecularModelClassifier}> class to classify the atoms
+   endowed with a partner's label. The second template parameter is a
+   model classifier used to classify the contacts in the molecular
+   model.*/
+  inline void step_3_identify_interface_particles(void);
+
+  /**
+   \brief Step 4: Build the boundaries of binding patches of each partner.
+
+   \details As mentioned in section \ref sec-vorshell-defining-patches
+   , the boundary of each partner is represented using the half-edge
+   data structure (HDS) from the CGAL library. The package
+   \refPackage{Union_of_balls_boundary_3} provides enriched data
+   structures and algorithms for representing the boundary of a union
+   of balls in 3D. In particular, the class
+   SBL::GT::T_Union_of_balls_boundary_3_data_structure<\TParam{WeightedAlphaComplex3},
+   \TParam{IS_CCW}, \TParam{HalfedgeDSBase}> encapsulates the HDS. The
+   template parameters are as follows:
+ 
+   \li \TParam{WeightedAlphaComplex3} is a 3D weighted
+   \eql{\alpha}-complex of a set of balls. In \vorshellE, it is
+   instantiated with a geometric model of a molecule using the class
+   SBL::CSB::T_Alpha_complex_of_molecular_model.
+
+   \li \TParam{IS_CCW} is a tag to orientate the half-edges of the HDS
+   in the counter-clockwise orientation, or the opposite
+   orientation. The default value is true.
+
+   \li \TParam{HalfedgeDSBase} is the base representation of the
+   HDS. It is by default the class
+   CGAL::Halfedge_data_structure_default provided by the CGAL
+   library. In \vorshellE, a slightly different model is used for
+   improving the fifth step which requires intensively Union-Find
+   operations: each half-edge and face of the HDS is also represented
+   as a vertex of a Union-Find engine, allowing to use the class
+   SBL::CADS::T_Union_find_specializes instead of
+   SBL::CADS::T_Union_find_contains_with_map. Using
+   SBL::CADS::T_Union_find_specializes yields faster Union-Find
+   operations.*/
+  inline void step_4_build_binding_patches_boundaries(void);
+
+  /**
+   \brief Step 5: Compute the CCBS of binding patches of the two partners using Union-Find over the halfedges.
+
+   \details The CCBs are simply computed using Union-Find operations
+   over the half-edges bounding the binding patch.  As mentioned in
+   T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_4_build_binding_patches_boundaries
+   , the class SBL::CADS::T_Union_find_specializes<\TParam{T}> is
+   used, where \TParam{T} is the base half-edge type of the HDS. The
+   vertices of the Union-Find structure inherits from this base
+   half-edge type and then are used as half-edges themselves.*/
+  inline void step_5_compute_ccbs_of_patches(void);
+
+  /**
+   \brief Step 6: Compute the CCS of binding patches of the two partners using Union-Find over the faces.
+
+   \details The CCs are also computed using Union-Find operations by
+   connecting all the faces of the HDS in a patch sharing opposite
+   half-edges. Again, the class
+   SBL::CADS::T_Union_find_specializes<\TParam{T}> is used, where
+   \TParam{T} is the base face type of the HDS.*/
+  inline void step_6_compute_ccs_of_patches(void);
+
+  /**
+   \brief Step 7: Mark the largest CCB for each binding patch of the two partners.
+
+   \details The largest CCB of each CC is marked as the boundary of
+   the CC, all other CCBs being considered as holes. As mentionned in
+   section \ref sec-patches-properties, only marking the faces of the
+   largest CCB is not sufficient for computing the shelling
+   forest. This step is done as follows:
+
+   \li for each CC, we find the largest CCB bounding the CC;
+
+   \li we glue together the CCBS having each one halfedge bounding the
+   same particle: in this way, we glue the holes to larger CCBS
+   sharing a common particle;
+
+   \li we mark the faces bounding a halfedge in the recorded largest
+   CCBS as at the boundary of its CC;
+
+   \li if a binding patch has no boundary, we mark all the faces of
+   the corresponding CC as at the boundary of this CC;
+*/
+  inline void step_7_mark_largest_ccbs_per_connected_component(void);
   
-  //! Step 6: Build the Face Shelling Forests of the two partners using the Cell_complex_shelling_diagram builder.
-  inline void build_face_shelling_forests(void);
+  /**
+   \brief Step 8: Build the Face Shelling Forests of the two partners using the SBL::CADS::T_Cell_complex_shelling_diagram builder.
 
-  //! Step 7: Build the Atom Shelling Forests of the two partners by editing the corresponding Face Shelling Forests.
-  inline void build_atom_shelling_trees(void);
+   \details The face shelling forest is computed using the package
+   \refPackage{Cell_complex_shelling_diagram}. This package provides
+   data structures and algorithms for computing the shelling order
+   diagram of the (d,d-1)-skeleton of a cell complex of dimension
+   d. In particular, the class
+   SBL::CADS::T_Cell_complex_shelling_diagram<\TParam{Cell},\TParam{IsLowerCell}>
+   allows to construct such a diagram from a given cell complex. The
+   parameter \TParam{Cell} is the representation of the cell in the
+   cell-complex, that is a face of the HDS in this case. The parameter
+   \TParam{IsLowerCell} is a less-operator for the cells and is set by
+   default to the default less operator, if any. (NB: this operator is
+   a <em>less</em> operator, not an operator checking that a cell is a
+   face of codimension one of another cell.)`
 
-  //! Run all the algorithms from Step 1 to Step 7.
+   The construction of the shelling order diagram is done with the
+   method
+   SBL::CADS::T_Cell_complex_shelling_diagram::build <\TParam{CellComplexTraits}>(CellComplexTraits::Cell_complex)
+   that performs the following operations:
+
+   \li compute the dual graph of the (d,d-1)-skeleton of the input
+   cell complex, where all cells located on the boundary are glued
+   into a unique vertex called the boundary vertex.
+
+   \li compute the distance of all vertices of the dual graph from the
+   boundary vertex and set the shelling order of each cell following
+   this distance,
+
+   \li compute the connected components of cells having the same
+   shelling order using Union-Find operations, and create one shell
+   per connected component,
+
+   \li link the shells of consecutive orders that are incident, i.e
+   having at least two cells that are neighbors in the cell complex.
+
+   For the requirements of the template parameter
+   \TParam{CellComplexTraits}, see the package
+   \refPackage{Cell_complex_shelling_diagram}. */
+  inline void step_8_build_face_shelling_forests(void);
+
+  /**
+   \brief Step 9: Build the Atom Shelling Forests of the two partners by editing the corresponding Face Shelling Forests.
+
+   \details The atom shelling tree is also computed using the package
+   \refPackage{Cell_complex_shelling_diagram}. However, since the
+   topology of the atom shelling tree can be deduced from the topology
+   of the face shelling forest, we use the edit properties of the
+   class SBL::CADS::T_Cell_complex_shelling_diagram. In particular, one
+   can:
+
+   \li copy a tree rooted at a given shell into a new
+   SBL::CADS::T_Cell_complex_shelling_diagram (note that the shells in
+   the new diagram will be empty, only the topology is copied),
+
+   \li add any cell to a given shell,
+   
+   \li remove the empty shells that are not incident to any shell of
+   higher order,
+   
+   \li reorder all the shells incident to a given shell of lower order
+   by increasing size of cells,
+
+   These four operations yield the atom shelling tree.*/
+  inline void step_9_build_atom_shelling_trees(void);
+
+  //! Run all the algorithms from Step 1 to Step 9.
   inline void run_application(void); 
 
   //! @}
@@ -583,7 +756,7 @@ write_pymol_atom_shelling_tree(typename SpaceFillingModelShellingDiagramSurfaceE
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-loading_particles_from_PDB_file(void)
+step_1_load_particles_from_PDB_file(void)
 {
   if(this->m_dapp.verbose())
     this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the PDB file..."<< std::endl;
@@ -607,52 +780,21 @@ loading_particles_from_PDB_file(void)
   this->m_dapp.reset_timer();
 }
 
-template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-identify_interface_atoms(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_1,
-			 typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_2,
-			 typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier& structure_classifier,
-			 typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex*& alpha_complex,
-			 typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary)
-{
-  std::vector<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_handle> particles;
-  structure_classifier.get_particles(label_1, std::back_inserter(particles));
-
-  std::set<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_handle, 
-	   typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Is_less_particle>              particles_at_interface;
-  structure_classifier.get_particles_at_interface(label_1, label_2,
-						  std::inserter(particles_at_interface, particles_at_interface.begin()));
-  structure_classifier.get_particles_at_interface(label_1, label_2, SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Mediator_labels_traits::W_LABEL,
-						  std::inserter(particles_at_interface, particles_at_interface.begin()));
-
-  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex::Triangulation T;
-  for(unsigned i = 0; i < particles.size(); i++)
-    T.insert(*particles[i], this->m_file_loader.get_radius_of_water_probe());
-  
-  if(alpha_complex != NULL)
-    delete alpha_complex;
-  alpha_complex = new typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex(T, this->m_alpha);
-  
-  this->m_boundary_builder(boundary, *alpha_complex);
-
-  for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Face_iterator it = boundary.faces_begin(); it != boundary.faces_end(); it++)
-    if(particles_at_interface.find(it->get_dual_simplex()) != particles_at_interface.end())
-      {
-	assert(it->get_dual_simplex()->is_partner() && it->get_dual_simplex()->get_partner_label() == label_1);
-	it->set_at_interface();
-      }
-}
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-identify_interface_atoms(void)
+step_2_build_alpha_complex(void)
 {
-  if(this->m_file_loader.get_data().empty())
-    this->loading_particles_from_PDB_file();
-
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 2: Identify binding patch atoms..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 2: Building the alpha-complex..."<< std::endl;
+
+  if(this->m_file_loader.get_data().empty())
+    this->step_1_load_particles_from_PDB_file();
+
   this->m_dapp.start_timer();
+
+  if(this->m_alpha_complex != NULL)
+    delete this->m_alpha_complex;
 
   std::vector<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Atom> particles_ESBTL;
   for(unsigned i = 0; i < this->m_file_loader.get_data().size(); i++)
@@ -662,27 +804,106 @@ identify_interface_atoms(void)
 
   typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex::Triangulation  T(particles_ESBTL.begin(), particles_ESBTL.end(), 
 												  this->m_file_loader.get_radius_of_water_probe());
-  if(this->m_alpha_complex != NULL)
-    delete this->m_alpha_complex;
+  this->m_alpha_complex = new typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex(T, this->m_alpha);
+ 
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+}
+
+template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
+void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
+identify_interface_particles(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_1,
+			     typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_2)
+{
+  std::set<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_handle, 
+	   typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Is_less_particle>              particles_at_interface;
+  this->m_structure_classifier->get_particles_at_interface(label_1, label_2,
+							   std::inserter(particles_at_interface, particles_at_interface.begin()));
+  this->m_structure_classifier->get_particles_at_interface(label_1, label_2,
+							   SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Mediator_labels_traits::W_LABEL,
+							   std::inserter(particles_at_interface, particles_at_interface.begin()));
+
+  for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex::Finite_vertices_iterator
+	it = this->m_alpha_complex->finite_vertices_begin(); it != this->m_alpha_complex->finite_vertices_end(); it++)
+    if(particles_at_interface.find(it) != particles_at_interface.end())
+      {
+	assert(it->is_partner() && it->get_partner_label() == label_1);
+	it->set_at_interface();
+      }
+}
+
+template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
+void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
+step_3_identify_interface_particles(void)
+{
+  if(this->m_alpha_complex == NULL)
+    this->step_2_build_alpha_complex();
+
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 3: Identifying binding patch atoms..."<< std::endl;
+  this->m_dapp.start_timer();
+
   if(this->m_model_classifier != NULL)
     delete this->m_model_classifier;
   if(this->m_structure_classifier != NULL)
     delete this->m_structure_classifier;
-  this->m_alpha_complex = new typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex(T, this->m_alpha);
+
   this->m_model_classifier = new typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Model_classifier(*this->m_alpha_complex);
   this->m_structure_classifier = new typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier(*this->m_model_classifier);
 
-  this->identify_interface_atoms(SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::A_LABEL,
-				 SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::B_LABEL,
-				 *this->m_structure_classifier,
-				 this->m_alpha_complex_A,
-				 this->m_boundary_A);
+  this->identify_interface_particles(SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::A_LABEL,
+				     SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::B_LABEL);
 
-  this->identify_interface_atoms(SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::B_LABEL,
-				 SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::A_LABEL,
-				 *this->m_structure_classifier,
-				 this->m_alpha_complex_B,
-				 this->m_boundary_B);
+  this->identify_interface_particles(SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::B_LABEL,
+				     SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::A_LABEL);
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+}
+
+template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
+void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
+step_4_build_binding_patches_boundaries(void)
+{
+  if(this->m_alpha_complex == NULL)
+    this->step_3_identify_interface_particles();
+
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 4: Building the boundaries of each partner..."<< std::endl;
+  this->m_dapp.start_timer();
+
+  if(this->m_alpha_complex_A != NULL)
+    delete this->m_alpha_complex_A;
+  if(this->m_alpha_complex_B != NULL)
+    delete this->m_alpha_complex_B;
+
+  std::vector<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_handle> particles_A;
+  this->m_structure_classifier->get_particles(SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::A_LABEL,
+					      std::back_inserter(particles_A));
+  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex::Triangulation T_A;
+  for(unsigned i = 0; i < particles_A.size(); i++)
+    {
+      typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex::Triangulation::Vertex_handle 
+	v = T_A.insert(*particles_A[i], this->m_file_loader.get_radius_of_water_probe());
+      if(particles_A[i]->is_at_interface())
+	v->set_at_interface();      
+    }
+  this->m_alpha_complex_A = new typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex(T_A, this->m_alpha);
+  this->m_boundary_builder(this->m_boundary_A, *this->m_alpha_complex_A);
+
+  std::vector<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_handle> particles_B;
+  this->m_structure_classifier->get_particles(SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::B_LABEL,
+					      std::back_inserter(particles_B));
+  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex::Triangulation T_B;
+  for(unsigned i = 0; i < particles_B.size(); i++)
+    {
+      typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex::Triangulation::Vertex_handle 
+	v = T_B.insert(*particles_B[i], this->m_file_loader.get_radius_of_water_probe());
+      if(particles_B[i]->is_at_interface())
+	v->set_at_interface();      
+    }
+  this->m_alpha_complex_B = new typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex(T_B, this->m_alpha);
+  this->m_boundary_builder(this->m_boundary_B, *this->m_alpha_complex_B);
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -745,14 +966,14 @@ compute_ccbs_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncoding
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-compute_ccbs_of_patches(void)
+step_5_compute_ccbs_of_patches(void)
 {
 
   if(this->m_boundary_A.size_of_vertices() == 0)
-    this->identify_interface_atoms();
+    this->step_4_build_binding_patches_boundaries();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 3: Computing the CCBS of patches"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 5: Computing the CCBS of patches"<< std::endl;
   this->m_dapp.start_timer();
 
   this->compute_ccbs_of_patches(this->m_boundary_A, this->m_uf_halfedges_A);
@@ -780,14 +1001,14 @@ compute_ccs_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingT
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-compute_ccs_of_patches(void)
+step_6_compute_ccs_of_patches(void)
 {
 
   if(this->m_uf_halfedges_A.get_number_of_vertices() == 0)
-    this->compute_ccbs_of_patches();
+    this->step_5_compute_ccbs_of_patches();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 4: Computing the CCS of patches"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 6: Computing the CCS of patches"<< std::endl;
   this->m_dapp.start_timer();
     
   this->compute_ccs_of_patches(this->m_boundary_A, this->m_uf_faces_A);
@@ -820,7 +1041,7 @@ mark_largest_ccbs_per_connected_component(typename SpaceFillingModelShellingDiag
 	find->second = (typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Halfedge_handle)*it;
     }
 
-  //add boundary of holes to bounadry of patches sharing a common particle
+  //add boundary of holes to boundary of patches sharing a common particle
   for(unsigned i = 0; i < uf_halfedges.get_number_of_vertices(); i++)
     for(unsigned j = i+1; j < uf_halfedges.get_number_of_vertices(); j++)
       if(*uf_halfedges[i]->face()->get_dual_simplex() == *uf_halfedges[j]->face()->get_dual_simplex())
@@ -847,14 +1068,14 @@ mark_largest_ccbs_per_connected_component(typename SpaceFillingModelShellingDiag
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-mark_largest_ccbs_per_connected_component(void)
+step_7_mark_largest_ccbs_per_connected_component(void)
 {
 
   if(this->m_uf_faces_A.get_number_of_vertices() == 0)
-    this->compute_ccbs_of_patches();
+    this->step_6_compute_ccs_of_patches();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 5: Marking largest ccbs per connected component"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 7: Marking largest ccbs per connected component"<< std::endl;
   this->m_dapp.start_timer();
   
   this->mark_largest_ccbs_per_connected_component(this->m_uf_halfedges_A, this->m_uf_faces_A);
@@ -868,16 +1089,13 @@ mark_largest_ccbs_per_connected_component(void)
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-build_face_shelling_forests(void)
+step_8_build_face_shelling_forests(void)
 {
-
-  if(this->m_uf_faces_A.get_number_of_vertices() == 0)
-    this->compute_ccbs_of_patches();
   if(!this->m_uf_halfedges_A[0]->face()->is_at_patch_boundary())
-    this->mark_largest_ccbs_per_connected_component();
+    this->step_7_mark_largest_ccbs_per_connected_component();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 6: Building shelling order forests"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 8: Building shelling order forests"<< std::endl;
   this->m_dapp.start_timer();
     
   this->m_face_shelling_A.template build<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Face_complex_traits>(this->m_boundary_A, this->m_no_boundary_shell);
@@ -1066,14 +1284,14 @@ build_atom_shelling_tree(typename SpaceFillingModelShellingDiagramSurfaceEncodin
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-build_atom_shelling_trees(void)
+step_9_build_atom_shelling_trees(void)
 {
 
   if(this->m_face_shelling_A.get_maximal_shelling_order() == 0)
-    this->build_face_shelling_forests();
+    this->step_8_build_face_shelling_forests();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 7: Building the atom shelling tree"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 9: Building the atom shelling tree"<< std::endl;
   this->m_dapp.start_timer();
 
   std::string f_name_vmd = this->m_dapp.get_output_prefix() + "_atom_shells.vmd";
@@ -1207,30 +1425,36 @@ template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
 run_application(void)
 {
-  this->loading_particles_from_PDB_file();
+  this->step_1_load_particles_from_PDB_file();
 
-  this->identify_interface_atoms();
+  this->step_2_build_alpha_complex();
 
-  this->compute_ccbs_of_patches();
+  this->step_3_identify_interface_particles();
 
-  this->compute_ccs_of_patches();
+  this->step_4_build_binding_patches_boundaries();
 
-  this->mark_largest_ccbs_per_connected_component();
+  this->step_5_compute_ccbs_of_patches();
 
-  this->build_face_shelling_forests();
+  this->step_6_compute_ccs_of_patches();
 
-  this->build_atom_shelling_trees();
+  this->step_7_mark_largest_ccbs_per_connected_component();
+
+  this->step_8_build_face_shelling_forests();
+
+  this->step_9_build_atom_shelling_trees();
 
   if(this->m_dapp.verbose())
     {
       this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
       this->m_dapp.log() << "-- loading the PDB file: " <<  this->m_dapp.get_time(0) << std::endl;
-      this->m_dapp.log() << "-- identifying interface atoms: " <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << "-- computing CCBs of patches: " <<  this->m_dapp.get_time(2) << std::endl;
-      this->m_dapp.log() << "-- computing CCs of patches: " <<  this->m_dapp.get_time(3) << std::endl;
-      this->m_dapp.log() << "-- marking largest ccbs per cc: " <<  this->m_dapp.get_time(4) << std::endl;
-      this->m_dapp.log() << "-- building shelling order forests: " <<  this->m_dapp.get_time(5) << std::endl;
-      this->m_dapp.log() << "-- building atom shelling trees: " <<  this->m_dapp.get_time(6) << std::endl;
+      this->m_dapp.log() << "-- building the alpha-complex: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- identifying interface atoms: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- building the boundaries of binding patches: " <<  this->m_dapp.get_time(3) << std::endl;
+      this->m_dapp.log() << "-- computing CCBs of patches: " <<  this->m_dapp.get_time(4) << std::endl;
+      this->m_dapp.log() << "-- computing CCs of patches: " <<  this->m_dapp.get_time(5) << std::endl;
+      this->m_dapp.log() << "-- marking largest ccbs per cc: " <<  this->m_dapp.get_time(6) << std::endl;
+      this->m_dapp.log() << "-- building shelling order forests: " <<  this->m_dapp.get_time(7) << std::endl;
+      this->m_dapp.log() << "-- building atom shelling trees: " <<  this->m_dapp.get_time(8) << std::endl;
       this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
        this->m_dapp.log() << "Application terminated."<< std::endl;
     }
