@@ -94,6 +94,9 @@ private:
   //! Alpha-complex of the input set of spheres/atoms.
   typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex*                     m_alpha_complex;
 
+  //! Boundary of the union of the 3D balls in the alpha-complex.
+  typename SpaceFillingModelSurfaceVolumeTraits::Boundary*                          m_boundary;
+
   //! Most exact computation of the volumes and surface areas.
   typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact*  m_volume_exact;
 
@@ -130,16 +133,93 @@ public:
     
 public:
 
-  //! Step 1: Loads the data (3D balls or particles) from the input file.
-  inline void load_data_from_file(void);
+  /** \brief Step 1: Loads the data (3D balls or particles) from the input file.
+  
+      \details Loading a text file does not call for any comment. On
+      the other hand, loading a PDB file is accomplished by the <a
+      HREF="http://esbtl.sourceforge.net/"> ESBTL library</a>, see
+      also \cite lcb-estbl-10 . Note that this library allows defining
+      highly parameterized PDB parsers, more or less stringent on the
+      PDB format.  In particular, it is possible to load all the
+      particles sharing a label into a C++ container. This step is
+      taken care of by the class SBL::Models::T_PDB_file_loader.*/
+  inline void step_1_load_data_from_file(void);
 
-  //! Step 2: Builds the alpha-complex of the input data.
-  inline void construct_geometric_model(void);
+  /** \brief Step 2: Builds the alpha-complex of the input 3D balls / particles.
 
-  //! Step 3: Computes the volumes and surface areas from the alpha-complex.
-  inline void construct_volumes(void);
+      \details When using \vorlumeET, the \eql{\alpha}-complex of
+      these spheres is computed, as described in the CGAL
+      documentation. When using \vorlumeEP, the class
+      SBL::CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>
+      is used instead, allowing to represent each particle with a
+      vertex of the \eql{\alpha}-complex. The
+      \refPackage{ParticleTraits} concept defines the base data
+      structure for representing a particle.*/
+  inline void step_2_build_alpha_complex(void);
+
+  /** \brief Step 3: Computes the boundary of the union of the input 3D balls / particles.
+
+      \details The boundary of the union of balls is represented using
+      the <a
+      href="http://doc.cgal.org/latest/HalfedgeDS/index.html">Halfedge
+      Data Structure</a> of the CGAL library: each spherical cap is
+      represented by a face, each face being possibly bounded by one
+      or more oriented edges called the halfedges. When two faces are
+      adjacent, they share a common edge represented by two halfedges
+      with opposite orientations.
+
+      The package \refPackage{Union_of_balls_boundary_3} provides the
+      class
+      SBL::GT::T_Union_of_balls_boundary_3_data_structure<\TParam{WeightedAlphaComplex3},
+      \TParam{bool IS_CCW}, \TParam{typename HalfedgeDSBase}> for
+      representing this halfedge data structure. The first template
+      parameter is the representation of the \eql{\alpha}-complex of
+      the input data. The second parameter is a tag determining the
+      orientation of all the half-edges around a face (it is true by
+      default). Finally, the third parameter is the base for the used
+      halfedge data structure (a base minimal structure is given by
+      default).
+   */
+  inline void step_3_build_boundary(void);
+
+  /** \brief Step 4: Computes the volumes and surface areas from the alpha-complex.
+
+      \details As mentioned in section \ref sec-vorlume-using-output,
+      two computations are required for determining the volume of a
+      restriction \eql{R}:
+
+      \li computing the volume of a pyramid whose base is a spherical
+      cap, and apex is the center of the ball of \eql{R},
+
+      \li computing the volume of a pyramid whose base is the
+      restriction of a Voronoi face bounding \eql{R}, and apex is the
+      center of the ball of \eql{R}.
+
+      Summing the volumes of all pyramids partitioning \eql{R} allows
+      to determine the volume of \eql{R}. Note that the computation of
+      the volume of pyramids whose with a spherical cap base requires
+      the computation of the surface area of this pyramid. In
+      particular, the sum of all surface areas from a restriction
+      defines the surface area of this restriction.
+
+      The package \refPackage{Union_of_balls_surface_volume_3}
+      provides the class
+      SBL::GT::T_Union_of_balls_volume_3<\TParam{AlphaComplex3},
+      \TParam{SphericalKernel3}, \TParam{UnionOfBallsBoundary3}>
+      computing the volume of all the restrictions of an input set of
+      balls. The first parameter is a model of the
+      \eql{\alpha}-complex of the input balls. Note that the number
+      type used for representing the input data is derived from
+      \TParam{AlphaComplex3}. The second parameter is a kernel used to
+      define objects and constructions related the computation over a
+      sphere. It defines also the number type used for representing
+      the intersection points between the spheres. The last template
+      parameter is a representation of the boundary of the union of
+      balls, as defined in section \ref sec-vorlume-workflow-boundary.
+  */
+  inline void step_4_compute_volumes(void);
     
-  //! Runs all the algorithms from Step 1 to Step 3.
+  //! Runs all the algorithms from Step 1 to Step 4.
   inline void run_application(void); 
 
   //! @}
@@ -190,6 +270,7 @@ T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTrait
 {
   if(this->m_volume_exact != NULL) delete this->m_volume_exact;
   if(this->m_volume_inexact != NULL) delete this->m_volume_inexact;
+  if(this->m_boundary != NULL) delete this->m_boundary;
   if(this->m_alpha_complex != NULL) delete this->m_alpha_complex;
 }
 //! \endcond
@@ -294,7 +375,7 @@ parse_command_line(int argc, char *argv[])
 //! \endcond
 
 template <class SpaceFillingModelSurfaceVolumeTraits>
-void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::load_data_from_file(void)
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::step_1_load_data_from_file(void)
 {
   if(this->m_dapp.verbose())
     this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the input file..."<< std::endl;
@@ -318,15 +399,15 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
 }
 
 template <class SpaceFillingModelSurfaceVolumeTraits>
-void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::construct_geometric_model(void)
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::step_2_build_alpha_complex(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 2: Constructing the geometric model of molecular structures..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 2: Building the alpha-complex of the input 3D balls / particles..."<< std::endl;
 
   this->m_dapp.start_timer();
 
   if(this->m_file_loader.get_data().empty())
-    this->load_data_from_file();
+    this->step_1_load_data_from_file();
 
   typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Triangulation T;
   typename SpaceFillingModelSurfaceVolumeTraits::Triangulation_builder()(this->m_file_loader, T);
@@ -342,22 +423,45 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
 }
 
 template <class SpaceFillingModelSurfaceVolumeTraits>
-void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::construct_volumes(void)
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::step_3_build_boundary(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 3: Construct the volumes of restrictions..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 3: Building the boundary..."<< std::endl;
 
   this->m_dapp.start_timer();
 
   if(this->m_alpha_complex == NULL)
-    this->construct_geometric_model();
+    this->step_2_build_alpha_complex();
+
+  if(this->m_boundary != NULL)
+    delete this->m_boundary;
+
+  this->m_boundary = new typename SpaceFillingModelSurfaceVolumeTraits::Boundary(*this->m_alpha_complex);
+  typename SpaceFillingModelSurfaceVolumeTraits::Boundary_builder builder;
+  builder(*this->m_boundary);
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+}
+
+
+template <class SpaceFillingModelSurfaceVolumeTraits>
+void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::step_4_compute_volumes(void)
+{
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 4: Computing the volumes of restrictions..."<< std::endl;
+
+  this->m_dapp.start_timer();
+
+  if(this->m_boundary == NULL)
+    this->step_3_build_boundary();
 
   if(this->m_is_exact_mode)
     {
       if(this->m_volume_exact != NULL)
 	delete this->m_volume_exact;
       this->m_volume_exact = 
-	new typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact(*this->m_alpha_complex);
+	new typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact(*this->m_boundary);
 
       if(this->m_is_interval)
 	this->print_volumes_statistics_interval(*this->m_volume_exact);
@@ -369,7 +473,7 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
       if(this->m_volume_inexact != NULL)
 	delete this->m_volume_inexact;
       this->m_volume_inexact = 
-	new typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact(*this->m_alpha_complex);
+	new typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact(*this->m_boundary);
 
       if(this->m_is_interval)
 	this->print_volumes_statistics_interval(*this->m_volume_inexact);
@@ -576,11 +680,13 @@ write_xml_file(UnionOfBallsVolume3& volume)const
 template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::run_application(void)
 {
-  this->load_data_from_file();
+  this->step_1_load_data_from_file();
 
-  this->construct_geometric_model();
+  this->step_2_build_alpha_complex();
 
-  this->construct_volumes();
+  this->step_3_build_boundary();
+
+  this->step_4_compute_volumes();
 
   if(this->m_is_exact_mode)
     this->template write_xml_file<typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact,
@@ -593,8 +699,9 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
     {
       this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
       this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;
-      this->m_dapp.log() << "-- constructing the alpha-complex: " <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << "-- constructing volumes: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- building the alpha-complex: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- building the boundary: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- computing volumes: " <<  this->m_dapp.get_time(3) << std::endl;
       this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
       this->m_dapp.log() << "Application terminated."<< std::endl;
     }

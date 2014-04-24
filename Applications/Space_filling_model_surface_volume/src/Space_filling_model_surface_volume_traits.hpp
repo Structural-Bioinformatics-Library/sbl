@@ -101,6 +101,12 @@ public:
 
 public:
 
+  //! Data structure representing the boundary of the union of 3D balls. (see \refPackage{Union_of_balls_boundary_3}).
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>   Boundary;
+
+  //! Algorithm filling an input boundary data structure using the alpha-complex of a set of 3D balls. (see \refPackage{Union_of_balls_boundary_3}).
+  typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>               Boundary_builder;
+
   //! 3D Spherical kernel with exact representation for points on the boundary of the union (see \refPackage{CGAL 3D Spherical Geometry Kernel, http://doc.cgal.org/latest/Circular_kernel_3/index.html#Chapter_3D_Spherical_Geometry_Kernel}).
   typedef CGAL::Exact_spherical_kernel_3                                       Exact_spherical_kernel_3;
 
