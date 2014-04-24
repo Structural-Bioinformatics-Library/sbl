@@ -18,6 +18,7 @@ import colorsys
 ### begin functions
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
+# fill nested dictionnaries
 def fill_with_values(data, value, category, ag_type):
     if not category in data:
         data[category] = {}
@@ -171,8 +172,6 @@ dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 
 # data containers
 area = {}
-# cont = {}
-# size = {}
 part_nb = {}
 
 # Number of complexes having a given Ag type
@@ -229,56 +228,68 @@ for result_dir in dir_paths:
     for filepath in filepaths:
         print filepath
         filename = ntpath.basename(filepath) 
-        cplx_name = name_re.match(filename).group(1)        
-        ig_side_name = cplx_name[2:] # remove "Ag"
+        cplx_name = name_re.match(filename).group(1) # e.g. AgH_CDR1 
+        ig_side_name = cplx_name[2:] # e.g H_CDR1 
         # if there is only a mediated interface
         name_med = "AgW-" + ig_side_name + "W"
         # if there is a bicolor or a (bicolor + mediated interface = tricolor) interface
         name_bi_or_tri = cplx_name + "W"
-        name = name_bi_or_tri
-        disp_name = name.replace("W-", "").replace("W", "")
+        name = name_bi_or_tri # used to retrieve info from the XML files
+        # Used to group the values found into groups (HCDR, FR, ...)
+        disp_name = name.replace("W-", "").replace("W", "") 
 
         intervor_interf_DB = PALSE_xml_DB()
         intervor_interf_DB.load_from_directory(result_dir,filename)
-        if len(intervor_interf_DB.database) == 0:
+        if len(intervor_interf_DB.database) == 0: # empty file
+            print("File %s was empty" % filename)
             continue
 
 
         ### general statistics:
-        # stupid hack
+        # Hack to avoid an error when the tag does not have the expect name. 
+        # This should be handled with exceptions in PALSE!
         try:
-            first_partner = intervor_interf_DB.get_leftmost_data_values_from_database("%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
+            first_partner = intervor_interf_DB.get_leftmost_data_values_from_database(
+                "%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
         except SystemExit:
             name = name_med
+            print("Searching for %s instead" % name)
             disp_name = name.replace("W-", "").replace("W", "")
-            first_partner = intervor_interf_DB.get_leftmost_data_values_from_database("%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
+            # NB: this will exit if this second try did not work. This is the expected 
+            # behaviour because every file should have either a tricolor (possibly only 
+            # bicolor) or a mediated interface.
+            first_partner = intervor_interf_DB.get_leftmost_data_values_from_database(
+                "%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
             
-        #print "DISP_NAME: " + disp_name
 
         if first_partner == "Ag":
-            total_area_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_float("buried_surface_area_second_partner")
-            nb_particles_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer("%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))
+            total_area_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_float(
+                "buried_surface_area_second_partner")
+            nb_particles_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
+                "%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))
         else:
-            total_area_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_float("buried_surface_area_first_partner")
-            nb_particles_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer("%s_interface_output/%s_interface_statistics/number_of_particles_of_first_partner" % (name, name))
+            total_area_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_float(
+                "buried_surface_area_first_partner")
+            nb_particles_w = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
+                "%s_interface_output/%s_interface_statistics/number_of_particles_of_first_partner" % (name, name))
             
-
+        # used to check that values are consistent
         check_values[disp_name] = total_area_w[0]
-        # print total_area_w[0]
 
+        # record data
         fill_with_values(area, total_area_w[0], disp_name, cur_ag_type)
         fill_with_values(part_nb, nb_particles_w[0], disp_name, cur_ag_type)
 
         ### backbone vs sidechain statistics:
-        if (cplx_name == "AgIG"):
-            particles = intervor_interf_DB.get_all_elements_from_database("%s_interface_output/%s_interface_details/connected_component/particles/particle" % (name, name))
-
+        if (cplx_name == "AgIG"): # only for the whole complex
+            particles = intervor_interf_DB.get_all_elements_from_database(
+                "%s_interface_output/%s_interface_details/connected_component/particles/particle" % (name, name))
             backbone_atom_count = 0
             sidechain_atom_count = 0
 
             for part in particles[0]:
                 if part.find("label_str").text != "Ag":
-                    if part.find("atom_name").text in ["CA", "N", "C", "O"]:
+                    if part.find("atom_name").text in ("CA", "N", "C", "O"):
                         backbone_atom_count += 1
                     else:
                         sidechain_atom_count += 1
@@ -292,9 +303,8 @@ for result_dir in dir_paths:
                 atoms[cur_ag_type] = []
                 atoms[cur_ag_type].append([backbone_prop, sidechain_prop])
 
-            #if backbone_prop >= 0.3:
-            #    print "Spec!" + str(backbone_prop) + " " +  str(total_atom_count)
     
+    # Checking that areas are consistent
     sum_cdrh = 0
     sum_cdrl = 0
     sum_frh = 0
@@ -357,6 +367,7 @@ for result_dir in dir_paths:
 ### plotting
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
+print ag_count
 print area
 print part_nb
 
@@ -364,13 +375,15 @@ print part_nb
 get_avg(area, ag_count)
 get_avg(part_nb, ag_count)
 
+print area
+print part_nb
+
 # plt.subplots_adjust(top=0.85)
-fig = plt.figure(figsize=(14,7))
-prepare_3d_barplot(area, ag_count, ag_types_set, fig, 121, "Area")
-plt.tight_layout()
-# prepare_3d_barplot(cont, ag_count, ag_types_set, fig, 222, "#Contacts")
-prepare_3d_barplot(part_nb, ag_count, ag_types_set, fig, 122, "#Atoms")
-plt.tight_layout()
+#fig = plt.figure(figsize=(14,7))
+#prepare_3d_barplot(area, ag_count, ag_types_set, fig, 121, "Area")
+#plt.tight_layout()
+#prepare_3d_barplot(part_nb, ag_count, ag_types_set, fig, 122, "#Atoms")
+#plt.tight_layout()
 # plt.show()
 
 fig2 = plt.figure()
@@ -395,7 +408,7 @@ prepare_multiple_barplots(part_nb, ag_count, ag_types_set, fig5)
 plt.tight_layout()
 #plt.show()
 
-fig.savefig("3D-barplots.pdf", format="pdf")
+#fig.savefig("3D-barplots.pdf", format="pdf")
 fig2.savefig("boxplots.pdf", dpi=140, format="pdf")
 fig3.savefig("barplots_area.pdf", format="pdf")
 # fig4.savefig("barplots_contacts.pdf", format="pdf")

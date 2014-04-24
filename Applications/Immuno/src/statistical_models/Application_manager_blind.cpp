@@ -22,6 +22,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[]){
       ("input-file,i", boost_po::value<std::string>(), "Fasta file to be treated")
       ("context-length,k", boost_po::value<unsigned int>(), "Length of the context (maximum sequence length - 1)")
       ("output-file,o", boost_po::value<std::string>()->default_value("out.txt"), "Name of the output file")
+      ("positional-info,p", "Uses a special symbol when the context is out of the sequence")
       ;
       
     //transfer command line to variable this->vm
@@ -49,13 +50,14 @@ void Application_manager_blind::run_application(){
 
   std::string filename(this->vm["input-file"].as<std::string>());
   unsigned int k = this->vm["context-length"].as<unsigned int>();
-  //boost::timer::auto_cpu_timer t;
   std::string file_name = this->vm["output-file"].as<std::string>();
+  bool positional_info = (bool) this->vm.count("positional-info");
   std::ofstream ofs (file_name.c_str());
   unsigned int discarded_sequences = 0;
  
   cout <<  "File: " << filename << endl;
   cout << "Context size: " << k  <<endl;
+  cout << "Positional information: " << (positional_info ? "Yes" : "No") << endl;  
   cout<<"HARD SETTINGS (sizebounds.h)"<<endl;
   cout<<"ALPHABET CARD "<<ALPHABET_CARD<<endl;
   cout<<"ALPHABET BITS "<<ALPHABET_BITS<<endl;
@@ -65,7 +67,7 @@ void Application_manager_blind::run_application(){
   
   stats<statmodel_hashed> sts;
   // unsigned k=23; //context size = L-1
-  discarded_sequences = readAndCollect(filename, sts, k);
+  discarded_sequences = readAndCollect(filename, sts, k, positional_info);
   std::cout << "Discarded sequences: " <<  discarded_sequences << std::endl;
   //sts.print(STAT_VERBOSE);
   

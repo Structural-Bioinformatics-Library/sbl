@@ -435,12 +435,12 @@ template <class MODEL>
 void exhaustiveEvaluation(MODEL &sts, int order, std::ofstream &ofs){
   int map[MAX_CXT];
   // unsigned int nb_best_of_each = 5;
-  unsigned int order_leap = 1;
+  //unsigned int order_leap = 1;
   //std::set<std::pair<cxtbitstring, FLOAT_TYPE>, bigger_by_fitness> result_charts;
   std::vector<std::pair<cxtbitstring, FLOAT_TYPE> > result_charts;
   // Vector of vectors of iterators on a set of pairs for the <nb_best_of_each> best models having {0..order} bits set.
   //std::vector<std::vector<std::set<std::pair<cxtbitstring, FLOAT_TYPE> >::reverse_iterator> > best_of_each(order+1, std::vector<std::set<std::pair<cxtbitstring, FLOAT_TYPE> >::reverse_iterator>());
-  std::map<cxtbitstring, FLOAT_TYPE> cxt_map;
+  //std::map<cxtbitstring, FLOAT_TYPE> cxt_map;
   //WP softPattern[MAX_CXT];//initialized with zero probabilities
   int with_trees = 0;
   int printStatistics = 0;
@@ -458,17 +458,17 @@ void exhaustiveEvaluation(MODEL &sts, int order, std::ofstream &ofs){
     // store by increasing code length (decreasing probability) necessary for soft context only
     //result_charts.insert(std::make_pair(pattern, fitness));
     result_charts.push_back(std::make_pair(pattern, fitness));
-    // store in a map for quick parents search
-    cxt_map[pattern] = fitness;
+    // store in a map for quick neighbours search
+    //cxt_map[pattern] = fitness;
     ++first_loop;
   }
 
   std::cout << "    Printing the list of patterns sorted by code length for each order..." << std::endl;
   print_sorted_pattern_split_by_order(result_charts, order);
 
-
-  std::cout << "    Computing and printing gains to higher order models..." << std::endl;
-  print_gains_to_higher_order_models(cxt_map, order_leap, order); 
+  
+  //std::cout << "    Computing and printing gains to higher order models..." << std::endl;
+  //print_gains_to_higher_order_models(cxt_map, order_leap, order); 
 
 
   // NB: result_charts has been changed from set to vector

@@ -1,6 +1,8 @@
 #ifndef __DATAREADER
 #define __DATAREADER
 
+#define AA_ALPHABET 1 // 1: all residues, 0: classes
+
 #include <cctype>
 #include <cstdlib>
 #include <ctime>
@@ -10,8 +12,29 @@ int Aa_to_number(char c);
 int Aa_to_class(char c);
 bool sequence_ok(std::string seq);
 
+// positional info means that we use an extra symbol to tell when the context is outside 
+// of the sequences. This requires an alphabet size increased by 1. By convention , we set
+// its numerical representation to 0
+
 template <class Stats>
-unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k){
+unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k, bool positional_info){
+  if (AA_ALPHABET){    
+    if ((positional_info && ALPHABET_CARD != 21) ||
+	(!positional_info && ALPHABET_CARD != 20)){
+      std::cerr << "Error: ALPHABET_CARD does not agree with complete Aa alphabet size."  
+		<< std::endl;
+      exit(EXIT_FAILURE);
+    }
+  }
+  else{    
+    if ((positional_info && ALPHABET_CARD != 7) ||
+	(!positional_info && ALPHABET_CARD != 6)){
+      std::cerr << "Error: ALPHABET_CARD does not agree with class Aa alphabet size."  
+		<< std::endl;
+      exit(EXIT_FAILURE);
+    }
+  }
+
   Fasta_parser fp(filename);
   std::vector< std::pair<std::string, std::string> > sequences;
   unsigned long n = fp.get_all_entries(sequences);
@@ -31,55 +54,60 @@ unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k){
     std::string cur_seq = (*it).second;
     if (! sequence_ok(cur_seq)){
       discarded_sequences++;
-      
       std::cout << "Discarded: " + cur_seq << std::endl;
       continue;
     }
-    //std::cout << cur_seq << std::endl; 
+
     for(int i = 0; i < cur_seq.length(); i++){
       cxtstring c;
-      //int current = Aa_to_number(cur_seq[i]) - 1; // -1: temporary hack
-      int current = Aa_to_class(cur_seq[i]) - 1; // -1: temporary hack
+      int current;
+      if (AA_ALPHABET)
+	current  = Aa_to_number(cur_seq[i]);
+      else
+	current = Aa_to_class(cur_seq[i]);
+      if (!positional_info)
+	current -= 1;
+
       for(int j = 1; j <= k; j++){
 	int s;
-	int abs_pos = i - j;
-
+	int abs_pos = i - j; 
 	if (abs_pos < 0){
-	  // s = 0;
-	  s = rand() % ALPHABET_CARD; // random symbol
-	  //std::cout << "-";
+	  if (positional_info)
+	    s = 0; // "outside of sequence" symbol
+	  else
+	    s = rand() % ALPHABET_CARD; // random symbol
 	}
 	else{
-	  // s = Aa_to_number(cur_seq[abs_pos]) - 1; // -1: temporary hack	  
-	   s = Aa_to_class(cur_seq[j])- 1; // -1: temporary hack
-	  //std::cout << cur_seq[abs_pos];
+	  if (AA_ALPHABET)
+	    s = Aa_to_number(cur_seq[abs_pos]);
+	  else
+	    s = Aa_to_class(cur_seq[abs_pos]);
+	  if (!positional_info)
+	    s -= 1;
 	}
 	c.set(j - 1, s);
       }
-      //std::cout << c.to_string() << std::endl;
       sts.incr(c, current);
     }
-    //std::cout << std::endl;
   }
-  //std::cout << "   Done" << std::endl;
+  std::cout << "   Done" << std::endl;
   return discarded_sequences;
 }
 
 bool sequence_ok(std::string seq){
-  for(unsigned int i = 0; i < seq.length(); i++)
-    //    if (Aa_to_number(seq[i]) == -1)
-      if (Aa_to_class(seq[i]) == -1)
+  for(unsigned int i = 0; i < seq.length(); i++){
+    int val = -1;
+    if (AA_ALPHABET)
+      val = Aa_to_number(seq[i]);
+    else
+      val = Aa_to_class(seq[i]);
+    if (val == -1)
       return false;
+  }
     return true;
 }
 
 int Aa_to_class(char c){
-  if (ALPHABET_CARD != 6){
-    std::cerr << "ALPHABET_CARD != 6 for complete Aa alphabet"  
-	      << std::endl;
-    exit(EXIT_FAILURE);
-  }
-
   char mc = toupper(c);
   // hydrophobic "small"
   if (mc == 'G' || mc == 'A' || mc == 'V' || mc == 'C' ||
@@ -106,13 +134,7 @@ int Aa_to_class(char c){
 } 
 
 
-int Aa_to_number(char c){
-  if (ALPHABET_CARD != 20){
-    std::cerr << "ALPHABET_CARD != 20 for complete Aa alphabet"  
-	      << std::endl;
-    exit(EXIT_FAILURE);
-  }
-    
+int Aa_to_number(char c){    
   switch(toupper(c)){
   case 'A': return 1;
   case 'C': return 2;
