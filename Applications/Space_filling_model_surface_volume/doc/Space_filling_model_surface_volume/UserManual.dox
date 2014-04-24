@@ -340,7 +340,7 @@ The applications of \sfmvolume described above are based upon generic C++
 classes, so that additional versions can easily be developed for...
 
 In this section, we show how to derive such versions, by sketching the
-five steps which are involved -- see Fig. \reffig{fig-vorlume-workflow, Programmer's workflow}. These steps are:
+four steps which are involved -- see Fig. \reffig{fig-vorlume-workflow, Programmer's workflow}. These steps are:
 
 \li (1) Loading the input data from a PDB file or a text file
   describing a list of spheres (see T_Space_filling_model_surface_volume_manager::step_1_load_data_from_file).
@@ -361,7 +361,7 @@ five steps which are involved -- see Fig. \reffig{fig-vorlume-workflow, Programm
 <tr><td class="caption"> 
 
 <b> Programmer's workflow. </b> The blue dashed boxes indicate the
-five main steps of \vorlumeEP and \vorlumeET. The gray-filled boxes
+four main steps of \vorlumeEP and \vorlumeET. The gray-filled boxes
 indicate the Input / Output files, the black boxes indicate the
 processed data structures, and the ellipses indicate the steps of the
 process.
