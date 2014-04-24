@@ -11,9 +11,9 @@
  */
 
 //List of classes
-template <class SpaceFillingModelSurfaceVolumeTraits, class GetVolume>
+template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
 class T_Space_filling_model_surface_volume_restriction_output_serialization;
-template <class SpaceFillingModelSurfaceVolumeTraits, class GetVolume> 
+template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3> 
 class T_Space_filling_model_surface_volume_cavity_output_serialization;
 
 /**
@@ -25,10 +25,10 @@ class T_Space_filling_model_surface_volume_cavity_output_serialization;
 
    \tparam SpaceFillingModelSurfaceVolumeTraits Traits class defining the types used in Space_filling_model_surface_volume.
 
-   \tparam GetVolume Functor returning the volume of the restriction of a Voronoi cell to its associated ball.
+   \tparam UnionOfBallsVolume3 Functor returning the volume of the restriction of a Voronoi cell to its associated ball.
    }     
 */
-template <class SpaceFillingModelSurfaceVolumeTraits, class GetVolume>
+template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
 class T_Space_filling_model_surface_volume_restriction_output_serialization
 {
 
@@ -37,7 +37,7 @@ class T_Space_filling_model_surface_volume_restriction_output_serialization
 public:
 
   typedef T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits, 
-										GetVolume>                            Self;
+										UnionOfBallsVolume3>                            Self;
 
   //! \name Attributes
   //! @{
@@ -45,10 +45,10 @@ public:
 private:
 
   //! Vertex associated to the restriction.
-  typename GetVolume::Vertex_handle  m_v;
+  typename UnionOfBallsVolume3::Vertex_handle  m_v;
 
   //! Access to the volume of the restriction.
-  const GetVolume*                    m_volume;
+  const UnionOfBallsVolume3*                    m_volume;
 
   //! Tag checking that the resulting volume has to be serialized as an interval.
   bool                               m_is_interval;
@@ -63,8 +63,8 @@ private:
 public:
 
   //! Constructor initalizing each attribute.
-  inline T_Space_filling_model_surface_volume_restriction_output_serialization(const GetVolume* volume,
-									       typename GetVolume::Vertex_handle v,
+  inline T_Space_filling_model_surface_volume_restriction_output_serialization(const UnionOfBallsVolume3* volume,
+									       typename UnionOfBallsVolume3::Vertex_handle v,
 									       bool is_interval,
 									       unsigned digits);
 
@@ -97,10 +97,10 @@ public:
 
    \tparam SpaceFillingModelSurfaceVolumeTraits Traits class defining the types used in Space_filling_model_surface_volume.
 
-   \tparam GetVolume Functor returning the volume of the restriction of a Voronoi cell to its associated ball.
+   \tparam UnionOfBallsVolume3 Functor returning the volume of the restriction of a Voronoi cell to its associated ball.
    }     
 */
-template <class SpaceFillingModelSurfaceVolumeTraits, class GetVolume>
+template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
 class T_Space_filling_model_surface_volume_cavity_output_serialization
 {
 
@@ -109,7 +109,7 @@ class T_Space_filling_model_surface_volume_cavity_output_serialization
 public:
 
   typedef T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits, 
-									   GetVolume>                            Self;
+									   UnionOfBallsVolume3>                            Self;
 
   //! \name Attributes
   //! @{
@@ -120,7 +120,7 @@ private:
   unsigned         m_index;
 
   //! Access to the volume of the cavity.
-  const GetVolume* m_volume;
+  const UnionOfBallsVolume3* m_volume;
 
   //! Tag checking that the resulting volume has to be serialized as an interval.
   bool             m_is_interval;
@@ -135,7 +135,7 @@ private:
 public:
 
   //! Constructor initalizing each attribute.
-  inline T_Space_filling_model_surface_volume_cavity_output_serialization(const GetVolume* volume,
+  inline T_Space_filling_model_surface_volume_cavity_output_serialization(const UnionOfBallsVolume3* volume,
 									  unsigned index, 
 									  bool is_interval,
 									  unsigned digits);
@@ -162,10 +162,10 @@ public:
   
 //Implementation
 
-template <class SpaceFillingModelSurfaceVolumeTraits, class GetVolume>
-T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits, GetVolume>::
-T_Space_filling_model_surface_volume_restriction_output_serialization(const GetVolume* volume,
-		     typename GetVolume::Vertex_handle v,
+template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
+T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits, UnionOfBallsVolume3>::
+T_Space_filling_model_surface_volume_restriction_output_serialization(const UnionOfBallsVolume3* volume,
+		     typename UnionOfBallsVolume3::Vertex_handle v,
 		     bool is_interval,
 		     unsigned digits)
   : m_volume(volume),
@@ -177,14 +177,14 @@ T_Space_filling_model_surface_volume_restriction_output_serialization(const GetV
     (const_cast<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex*>(&volume->get_alpha_complex()));
 }
       
-template <class SpaceFillingModelSurfaceVolumeTraits, class GetVolume>
+template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
 template<class Archive> 
 void
-T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits, GetVolume>::
+T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits, UnionOfBallsVolume3>::
 save(Archive& ar, const unsigned version)const
 {
-  typename GetVolume::FT_output area = this->m_volume->area(this->m_v);
-  typename GetVolume::FT_output volume = this->m_volume->volume(this->m_v);
+  typename UnionOfBallsVolume3::FT_output area = this->m_volume->area(this->m_v);
+  typename UnionOfBallsVolume3::FT_output volume = this->m_volume->volume(this->m_v);
 
   typename SpaceFillingModelSurfaceVolumeTraits::Serialized_vertex v_ser(this->m_v);
   ar << boost::serialization::make_nvp("particle", v_ser);
@@ -228,18 +228,18 @@ save(Archive& ar, const unsigned version)const
     }
 }
 
-template <class SpaceFillingModelSurfaceVolumeTraits, class GetVolume>
+template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
 template<class Archive> 
 void
-T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits, GetVolume>::
+T_Space_filling_model_surface_volume_restriction_output_serialization<SpaceFillingModelSurfaceVolumeTraits, UnionOfBallsVolume3>::
 load(Archive& ar, const unsigned version)
 {
   assert(false);
 }
 
-template <class SpaceFillingModelSurfaceVolumeTraits, class GetVolume>
-T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits, GetVolume>::
-T_Space_filling_model_surface_volume_cavity_output_serialization(const GetVolume* volume,
+template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
+T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits, UnionOfBallsVolume3>::
+T_Space_filling_model_surface_volume_cavity_output_serialization(const UnionOfBallsVolume3* volume,
 		unsigned index, bool is_interval, unsigned digits)
   : m_volume(volume),
     m_index(index),
@@ -248,13 +248,13 @@ T_Space_filling_model_surface_volume_cavity_output_serialization(const GetVolume
 {
 }
       
-template <class SpaceFillingModelSurfaceVolumeTraits, class GetVolume>
+template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
 template<class Archive> 
 void
-T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits, GetVolume>::
+T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits, UnionOfBallsVolume3>::
 save(Archive& ar, const unsigned version)const
 {
-  typename GetVolume::FT_output area = this->m_volume->area(this->m_index);
+  typename UnionOfBallsVolume3::FT_output area = this->m_volume->area(this->m_index);
   if(this->m_is_interval)
     {
       double inf = area.inf();
@@ -278,10 +278,10 @@ save(Archive& ar, const unsigned version)const
     }
 }
 
-template <class SpaceFillingModelSurfaceVolumeTraits, class GetVolume>
+template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
 template<class Archive> 
 void
-T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits, GetVolume>::
+T_Space_filling_model_surface_volume_cavity_output_serialization<SpaceFillingModelSurfaceVolumeTraits, UnionOfBallsVolume3>::
 load(Archive& ar, const unsigned version)
 {
   assert(false);

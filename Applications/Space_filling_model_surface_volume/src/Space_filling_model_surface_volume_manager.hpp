@@ -155,16 +155,16 @@ public:
   inline void print_geometric_model_statistics(void);
 
   //! Print statistics on the volumes when the output type is an interval.
-  template <class GetVolume>
-  inline void print_volumes_statistics_interval(GetVolume& get_volume);
+  template <class UnionOfBallsVolume3>
+  inline void print_volumes_statistics_interval(UnionOfBallsVolume3& volume);
 
   //! Print statistics on the volumes when the output type is a double.
-  template <class GetVolume>
-  inline void print_volumes_statistics_double(GetVolume& get_volume);
+  template <class UnionOfBallsVolume3>
+  inline void print_volumes_statistics_double(UnionOfBallsVolume3& volume);
 
   //! Write into a xml archive the volumes and surface areas.
-  template <class GetVolume, class RestrictionOutput, class CavityOutput>
-  inline void write_xml_file(GetVolume& get_volume)const;
+  template <class UnionOfBallsVolume3, class RestrictionOutput, class CavityOutput>
+  inline void write_xml_file(UnionOfBallsVolume3& volume)const;
 
   //! @}
 
@@ -326,7 +326,7 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
     this->load_data_from_file();
 
   typename SpaceFillingModelSurfaceVolumeTraits::Triangulation T;
-  typename SpaceFillingModelSurfaceVolumeTraits::Construct_triangulation()(this->m_file_loader, T);
+  typename SpaceFillingModelSurfaceVolumeTraits::Triangulation_builder()(this->m_file_loader, T);
   if(this->m_alpha_complex != NULL)
     delete this->m_alpha_complex;
   this->m_alpha_complex = new typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex(T, this->m_alpha);
@@ -424,9 +424,9 @@ print_geometric_model_statistics(void)
 }
 
 template <class SpaceFillingModelSurfaceVolumeTraits>
-template <class GetVolume>
+template <class UnionOfBallsVolume3>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
-print_volumes_statistics_interval(GetVolume& volume)
+print_volumes_statistics_interval(UnionOfBallsVolume3& volume)
 {
   if(this->m_dapp.verbose())
     {
@@ -444,7 +444,7 @@ print_volumes_statistics_interval(GetVolume& volume)
       this->m_dapp.log() << "Total volume: " << volume.volume() << std::endl;
       this->m_dapp.log() << "Total surface area: " << volume.area() << std::endl;
 
-      typename GetVolume::FT_output area = 0;
+      typename UnionOfBallsVolume3::FT_output area = 0;
       for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
 	area += volume.get_area_of_cavity(i);
       this->m_dapp.log() << "Total cavity surface area: " << area << std::endl;
@@ -458,9 +458,9 @@ print_volumes_statistics_interval(GetVolume& volume)
 }
 
 template <class SpaceFillingModelSurfaceVolumeTraits>
-template <class GetVolume>
+template <class UnionOfBallsVolume3>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
-print_volumes_statistics_double(GetVolume& volume)
+print_volumes_statistics_double(UnionOfBallsVolume3& volume)
 {
   if(this->m_dapp.verbose())
     {
@@ -478,7 +478,7 @@ print_volumes_statistics_double(GetVolume& volume)
       this->m_dapp.log() << "Total volume: " << CGAL::to_double(volume.volume()) << std::endl;
       this->m_dapp.log() << "Total surface area: " << CGAL::to_double(volume.area()) << std::endl;
 
-      typename GetVolume::FT_output area = 0;
+      typename UnionOfBallsVolume3::FT_output area = 0;
       for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
 	area += volume.get_area_of_cavity(i);
       this->m_dapp.log() << "Total cavity surface area: " << CGAL::to_double(area) << std::endl;
@@ -492,9 +492,9 @@ print_volumes_statistics_double(GetVolume& volume)
 }
 
 template <class SpaceFillingModelSurfaceVolumeTraits>
-template <class GetVolume, class RestrictionOutput, class CavityOutput>
+template <class UnionOfBallsVolume3, class RestrictionOutput, class CavityOutput>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
-write_xml_file(GetVolume& volume)const
+write_xml_file(UnionOfBallsVolume3& volume)const
 {
   std::string f_name = this->m_dapp.get_output_prefix() + "_volumes.xml";
   std::ofstream xml_out(f_name.c_str());
@@ -540,7 +540,7 @@ write_xml_file(GetVolume& volume)const
   *xml << boost::serialization::make_nvp("restrictions", restrictions);
 
   std::list<CavityOutput> cavities;
-   typename GetVolume::FT_output area = 0;
+   typename UnionOfBallsVolume3::FT_output area = 0;
   for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
     {
       cavities.push_back(CavityOutput(&volume, i, this->m_is_interval, this->m_digits));

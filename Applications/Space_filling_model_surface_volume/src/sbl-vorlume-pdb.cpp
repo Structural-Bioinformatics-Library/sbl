@@ -20,7 +20,7 @@ typedef Particle_traits::Molecular_system                Molecular_system;
 typedef SBL::Models::T_PDB_file_loader<Molecular_system> File_loader;
 
 //Construct the triangulation for particles
-struct Construct_triangulation
+struct Triangulation_builder
 {
 
   void operator()(File_loader& file_loader, Alpha_complex::Triangulation& T)const
@@ -35,7 +35,7 @@ struct Construct_triangulation
       T.insert(particles_ESBTL[i], file_loader.get_radius_of_water_probe());
   }
   
-};//end struct Construct_triangulation
+};//end struct Triangulation_builder
 
 //Serialization of vertices
 typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex_base;
@@ -43,7 +43,7 @@ typedef SBL::GT::T_Triangulation_3_serialized_vertex_with_base
 <Alpha_complex, Particle_traits::Particle_base, Serialized_vertex_base>      Serialized_vertex;
 
 typedef T_Space_filling_model_surface_volume_traits
-<Alpha_complex, File_loader, Construct_triangulation, Serialized_vertex>                        Space_filling_model_surface_volume_traits;
+<Alpha_complex, File_loader, Triangulation_builder, Serialized_vertex>                        Space_filling_model_surface_volume_traits;
 typedef T_Space_filling_model_surface_volume_manager<Space_filling_model_surface_volume_traits> Space_filling_model_surface_volume_manager;
 
 int main(int argc, char *argv[])

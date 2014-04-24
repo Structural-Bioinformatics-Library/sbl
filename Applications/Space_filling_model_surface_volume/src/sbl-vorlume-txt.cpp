@@ -29,21 +29,21 @@ typedef CGAL::Weighted_point<K::Point_3, K::FT>                          Weighte
 typedef SBL::Models::T_Spheres_3_file_loader<Weighted_point, K::Point_3> File_loader;
 
 //Construct the triangulation for spheres
-struct  Construct_triangulation
+struct  Triangulation_builder
 {
   void operator()(File_loader& file_loader, Alpha_complex::Triangulation& T)const
   { 
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       T.insert(file_loader.get_data()[i]);
   }
-};//end struct Construct_triangulation
+};//end struct Triangulation_builder
 
 //Serialization of vertices
 typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex;
 
 //Instantiation of the application
 typedef T_Space_filling_model_surface_volume_traits
-<Alpha_complex, File_loader, Construct_triangulation, Serialized_vertex>                        Space_filling_model_surface_volume_traits;
+<Alpha_complex, File_loader, Triangulation_builder, Serialized_vertex>                        Space_filling_model_surface_volume_traits;
 typedef T_Space_filling_model_surface_volume_manager<Space_filling_model_surface_volume_traits> Space_filling_model_surface_volume_manager;
 
 int main(int argc, char *argv[])

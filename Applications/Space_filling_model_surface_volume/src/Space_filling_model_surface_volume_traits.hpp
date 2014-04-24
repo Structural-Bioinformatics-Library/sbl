@@ -4,7 +4,7 @@
 /**
 \file Space_filling_model_surface_volume_traits.hpp
 
-   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_surface_volume.
+   \brief Traits class defining the types for computing the surface and the volume of an union of 3D balls.
 
    \author Tom Dreyfus
 
@@ -55,7 +55,7 @@
 #endif
 
 //List of classes
-template <class AlphaComplex, class FileLoader, class ConstructTriangulation, class SerializedVertex> 
+template <class AlphaComplex, class FileLoader, class TriangulationBuilder, class SerializedVertex> 
 struct T_Space_filling_model_surface_volume_traits;
 
 /**
@@ -63,18 +63,36 @@ struct T_Space_filling_model_surface_volume_traits;
 
    Space_filling_model_surface_volume_traits.hpp,
 
-   Traits class defining the types used in the package,
+   \brief Traits class defining the types for computing the surface and the volume of an union of 3D balls.,
 
-   \tparam AlphaComplex 3D weighted alpha-complex of the input spheres.
+   \details It is designed such that the input of the application may
+   be either a family of 3D balls loaded from a txt file\, or a
+   molecular structure loaded from a PDB file. The dependency to the
+   input format is reduced to the four template parameters.
 
-   \tparam FileLoader File loader adapted to Space_filling_model_surface_volume (see \refPackage{FileLoader}). 
+   \tparam AlphaComplex 3D weighted alpha-complex of the input balls /
+   particles (see \refPackage{Alpha_complex_of_molecular_model}).
 
-   \tparam ConstructTriangulation Functor filling a triangulation with the objects loaded by the input file loader.
+   \tparam FileLoader Loader for PDB files or txt files listing 3D
+   balls (see \refPackage{FileLoader}). THe two models that are
+   proposed are T_PDB_file_loader and T_Spheres_3_file_loader.
 
-   \tparam SerializedVertex Serialized wrapper for vertices of the alpha-complex (see \refPackage{Alpha_complexes_extensions}).
+   \tparam TriangulationBuilder Algorithm building a triangulation
+   with the 3D balls / particles loaded by the file loader. It
+   requires a functor with two arguments: the file loader containing
+   the loaded data, and the output triangulation to fill.
+
+   \tparam SerializedVertex Serialized wrapper for vertices of the
+ alpha-complex (see \refPackage{Alpha_complexes_extensions}). Two
+ models are proposed:
+ SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex when the input
+ data is 3D balls and
+ SBL::GT::T_Triangulation_3_serialized_vertex_with_base when the input
+ data is particles.
+
  }
 */
-template <class AlphaComplex, class FileLoader, class ConstructTriangulation, class SerializedVertex> 
+template <class AlphaComplex, class FileLoader, class TriangulationBuilder, class SerializedVertex> 
 struct T_Space_filling_model_surface_volume_traits
 {
 
@@ -83,13 +101,13 @@ struct T_Space_filling_model_surface_volume_traits
 public:
 
   typedef T_Space_filling_model_surface_volume_traits
-  <AlphaComplex, FileLoader, ConstructTriangulation, SerializedVertex>                              Self;
+  <AlphaComplex, FileLoader, TriangulationBuilder, SerializedVertex>                              Self;
 
   typedef AlphaComplex                                                                              Alpha_complex;
 
   typedef FileLoader                                                                                File_loader;
 
-  typedef ConstructTriangulation                                                                    Construct_triangulation;
+  typedef TriangulationBuilder                                                                      Triangulation_builder;
 
   typedef SerializedVertex                                                                          Serialized_vertex;
     
