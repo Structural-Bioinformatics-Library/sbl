@@ -21,10 +21,8 @@ template <class SpaceFillingModelShellingDiagramComparisonTraits> class T_Space_
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_manager,
-
-   Space_filling_model_shelling_diagram_comparison_manager.hpp,
-     
+   \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_manager
+   ,
     Generic manager for reading arguments of the program and run the calculations,
 
    \tparam SpaceFillingModelShellingDiagramComparisonTraits Traits class defining

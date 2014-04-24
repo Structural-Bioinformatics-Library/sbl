@@ -87,10 +87,8 @@ struct T_Space_filling_model_interface_traits;
 
 
 /**
-   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_traits,
-
-   Space_filling_model_interface_traits.hpp,
-
+   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_traits
+   ,
    Traits class defining the types used in the package,
 
    \tparam PartnerLabelTraits Traits class defining the partners' labels (see \refPackage{MolecularSystemLabelsTraits}).

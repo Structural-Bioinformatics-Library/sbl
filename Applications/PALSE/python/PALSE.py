@@ -98,9 +98,9 @@ import numpy
 #Gnuplot
 import Gnuplot
 
-##\addPackageComponent{PALSE, Python_dico_vs_XML_Etree, PALSE.py,
+##\addPackageComponent{PALSE, Python_dico_vs_XML_Etree ,
 ##                     A class performing manipulations between python dictionaries and XML Etrees.,
-##                     A class performing manipulations (from python dico to ETRee, and vice versa) between python dictionaries and XML Etrees.
+##                     A class performing manipulations (from python dico to ETRee\, and vice versa) between python dictionaries and XML Etrees.
 ##                       }
 class Python_dico_vs_XML_Etree:
 
@@ -163,16 +163,18 @@ class Python_dico_vs_XML_Etree:
 
         ## @}
 
-##\addPackageComponent{PALSE, PALSE_xml_DB, PALSE.py,
+##\addPackageComponent{PALSE, PALSE_xml_DB ,
 ##                     A class to represent XML files having the same hierarchical structure.,
 ##
-##             	       This class parses a list of xml files\, returns one Element Tree (ETree)
-## 	       	       for each of them\, and stores these in a DB consistin of a list.
-Furthermore, the class allows selecting specific nodes common to all trees
-thanks to so-called XPath queries.
+##             	       This class parses a list of xml files\, returns
+## 	       	       one Element Tree (ETree) for each of them\, and
+## 	       	       stores these in a DB consistin of a list.
+## 	       	       Furthermore\, the class allows selecting
+## 	       	       specific nodes common to all trees thanks to
+## 	       	       so-called XPath queries.
 ## 	
 ## 	       	       xfc-comment: possibly pass the filter string to build_Document_Object_Models(self)
-## todo: add comments on filters, and mention examples of filters
+## todo: add comments on filters\, and mention examples of filters
 ## }
 class PALSE_xml_DB:
 
@@ -469,7 +471,7 @@ class PALSE_xml_DB:
         ## @}
 
 
-##\addPackageComponent{PALSE, PALSE_DS_manipulator, PALSE.py,
+##\addPackageComponent{PALSE, PALSE_DS_manipulator  ,
 ##                     A class providing functions to manipulate python Data Structures in general\, and lists of strings / native python data types in particular.,
 ##                     A class providing functions to manipulate (casts and  operations on lists) python Data Structures in general\, and lists of strings / native python data types in particular.
 ##                       }
@@ -619,7 +621,7 @@ class PALSE_DS_manipulator:
         ## @}
 	
 
-##\addPackageComponent{PALSE,  PALSE_statistic_handle, PALSE.py,
+##\addPackageComponent{PALSE,  PALSE_statistic_handle ,
 ##                     A class providing elementary statistics and plotting facilities.,
 ##                     All its functions are static members\, and resort to low level operations borrowed to R and scientific python.
 ##                       }		

@@ -74,10 +74,8 @@ template <class ParticleTraits> struct T_Space_filling_model_shelling_diagram_co
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_traits,
-
-   Space_filling_model_shelling_diagram_comparison_traits.hpp,
-
+   \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_traits
+   ,
    Traits class defining the types used in the package,
 
    \tparam ParticleTraits Traits class defining base

@@ -7,8 +7,8 @@ USER
 REFERENCE
 -- add link to XML etree
 
--- ckech macro like this: \toto{}{}{}
+-- ckech macro like this: \toto{}{}{} done (not possible)
 
--- macros: brief, doublons
+-- macros: brief, doublons (done)
 
--- ref manual: brief is gone
+-- ref manual: brief is gone (done)

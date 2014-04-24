@@ -125,9 +125,8 @@ template <class ParticleTraitsBase,
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits,
-
-   Space_filling_model_shelling_diagram_surface_encoding_traits.hpp,
+   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits
+   ,
 
    Traits class defining the types used in the package,
 

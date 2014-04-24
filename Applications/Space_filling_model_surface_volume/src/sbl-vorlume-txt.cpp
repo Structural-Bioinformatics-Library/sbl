@@ -9,10 +9,11 @@
 
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 
-#include <SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp>
-
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_manager.hpp"
+
+#include <boost/serialization/nvp.hpp>
+#include <boost/serialization/split_free.hpp>
 
 //Alpha complex definition
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
@@ -39,11 +40,35 @@ struct  Triangulation_builder
 };//end struct Triangulation_builder
 
 //Serialization of vertices
-typedef SBL::GT::T_Weighted_alpha_complex_3_serialized_vertex<Alpha_complex> Serialized_vertex;
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive>
+    inline void save(Archive& ar, const Alpha_complex::Vertex& v, const unsigned int version)
+    {
+      Weighted_point wp = v.point();
+      double x = CGAL::to_double(wp.point().x());
+      double y = CGAL::to_double(wp.point().y());
+      double z = CGAL::to_double(wp.point().z());
+      double r = CGAL::sqrt(CGAL::to_double(wp.weight()));
+      ar << boost::serialization::make_nvp("x", x);
+      ar << boost::serialization::make_nvp("y", y);
+      ar << boost::serialization::make_nvp("z", z);
+      ar << boost::serialization::make_nvp("radius", r);
+    }
+    template <class Archive>
+    inline void load(Archive& ar, const Alpha_complex::Vertex& v, const unsigned int version)
+    {
+      assert(false);
+    }
+  }
+}
+BOOST_SERIALIZATION_SPLIT_FREE(Alpha_complex::Vertex)
 
 //Instantiation of the application
 typedef T_Space_filling_model_surface_volume_traits
-<Alpha_complex, File_loader, Triangulation_builder, Serialized_vertex>                        Space_filling_model_surface_volume_traits;
+<Alpha_complex, File_loader, Triangulation_builder>                        Space_filling_model_surface_volume_traits;
 typedef T_Space_filling_model_surface_volume_manager<Space_filling_model_surface_volume_traits> Space_filling_model_surface_volume_manager;
 
 int main(int argc, char *argv[])

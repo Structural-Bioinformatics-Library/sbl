@@ -39,10 +39,8 @@ template <class ConformationalClusteringTraits> class T_Conformational_clusterin
 
 
 /**
-   \addPackageComponent{Conformational_clustering, T_Conformational_clustering_manager, 
-   
-   Conformational_clustering_manager.hpp, 
-   
+   \addPackageComponent{Conformational_clustering, T_Conformational_clustering_manager
+   ,    
    Generic manager for reading arguments of the program and run the calculations,
 
    \tparam ConformationalClusteringTraits Model of a traits class

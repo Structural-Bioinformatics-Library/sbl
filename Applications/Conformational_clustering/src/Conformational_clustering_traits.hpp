@@ -36,10 +36,8 @@ class T_Conformational_clustering_traits;
 
 
 /**
-   \addPackageComponent{Conformational_clustering, T_Conformational_clustering_traits,
-
-   Conformational_clustering_traits.hpp,
-
+   \addPackageComponent{Conformational_clustering, T_Conformational_clustering_traits
+   ,
    Traits class defining the types used in the package,
 
    \tparam SampleRep Representation of a sample in a d-dimensional

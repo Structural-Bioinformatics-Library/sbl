@@ -10,6 +10,16 @@
 
  */
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_LIST_HPP_
+#define _BOOST_SERIALIZATION_LIST_HPP_
+#include <boost/serialization/list.hpp>
+#endif
+
 //List of classes
 template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
 class T_Space_filling_model_surface_volume_restriction_output_serialization;
@@ -173,8 +183,6 @@ T_Space_filling_model_surface_volume_restriction_output_serialization(const Unio
     m_is_interval(is_interval),
     m_digits(digits)
 {
-  SpaceFillingModelSurfaceVolumeTraits::Serialized_vertex::set_alpha_complex
-    (const_cast<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex*>(&volume->get_alpha_complex()));
 }
       
 template <class SpaceFillingModelSurfaceVolumeTraits, class UnionOfBallsVolume3>
@@ -186,8 +194,7 @@ save(Archive& ar, const unsigned version)const
   typename UnionOfBallsVolume3::FT_output area = this->m_volume->area(this->m_v);
   typename UnionOfBallsVolume3::FT_output volume = this->m_volume->volume(this->m_v);
 
-  typename SpaceFillingModelSurfaceVolumeTraits::Serialized_vertex v_ser(this->m_v);
-  ar << boost::serialization::make_nvp("particle", v_ser);
+  ar << boost::serialization::make_nvp("particle", *this->m_v);
   bool is_buried = this->m_volume->is_buried(this->m_v);
   ar << boost::serialization::make_nvp("is_buried", is_buried);
   if(this->m_is_interval)

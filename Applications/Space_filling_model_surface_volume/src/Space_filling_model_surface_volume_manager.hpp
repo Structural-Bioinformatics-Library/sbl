@@ -4,9 +4,9 @@
 /**
    \file Space_filling_model_surface_volume_manager.hpp
 
-   \brief Generic manager for reading arguments of the program and running the calculations.
-   \author Tom Dreyfus
+   \brief Manager for running surface area and volume computation over a family of input 3D balls / particles.
 
+   \author Tom Dreyfus
  */
 
 #define VERSION "0.1047-3.6-Ic-107"
@@ -15,26 +15,22 @@
 #include <SBL/Models/Default_application.hpp>
 #endif
 
-#ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_OUTPUT_SERIALIZATION_HPP_
-#include "Space_filling_model_surface_volume_output_serialization.hpp"
-#endif
-
-
-//! todo: cavity volumes and areas
-
 //List of classes
 template <class SpaceFillingModelSurfaceVolumeTraits> class T_Space_filling_model_surface_volume_manager;
 
 /**
-   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_manager,
+   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_manager
+   ,
+   Manager for running surface area and volume computation over a family of input 3D balls / particles.,
 
-   Space_filling_model_surface_volume_manager.hpp,
-     
-    Generic manager for reading arguments of the program and run the calculations,
+   \details The class is designed such that all the defined operations
+   are independent from the input format (3D balls or particles)\,
+   allowing to compute the surface area and the volume of the boundary
+   of the union of input 3D balls loaded from a txt file\, or of a
+   molecular structure defined in a PDB file.
 
    \tparam SpaceFillingModelSurfaceVolumeTraits Traits class defining
-   the types used in Space_filling_model_surface_volume (see
-   T_Space_filling_model_surface_volume_traits).
+   the main data structures and algorithms used in the application.
 
    }
 */
@@ -87,7 +83,7 @@ private:
   //! Tag checking that the mode is set to the most exact calculation.
   bool                                                                              m_is_exact_mode;
 
-  //! Number of digits for the outptu volumes.
+  //! Number of digits for the output volumes.
   unsigned                                                                          m_digits;
 
   //! Tag checking that the output volumes are intervals.
@@ -111,12 +107,13 @@ private:
     
 public:
   
-  //! Constructs the manager from the application name, and the specific helper to use
+  //! Constructs the manager from the application name, and the specific helper to use.
   inline T_Space_filling_model_surface_volume_manager(const std::string& application_name,
 						      const std::string& specific_help);
 
-  //! Destructs the alpha-complex and the volume functors
+  //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex and the volume functors.
   inline ~T_Space_filling_model_surface_volume_manager(void);
+  //! \endcond
 
   //! @}
   //! \name Parser
@@ -124,8 +121,9 @@ public:
     
 public:
 
-  //! Reads the command line and store the options
+  //! \cond INTERNAL_PUBLIC_METHODS \brief Reads the command line and store the options
   inline void parse_command_line(int argc, char *argv[]);
+  //! \endcond
 
   //! @}
   //! \name Processes
@@ -133,16 +131,16 @@ public:
     
 public:
 
-  //! Step 1: Load the data (balls or particles) from the input file.
+  //! Step 1: Loads the data (3D balls or particles) from the input file.
   inline void load_data_from_file(void);
 
-  //! Step 2: Build the alpha-complex of the input data.
+  //! Step 2: Builds the alpha-complex of the input data.
   inline void construct_geometric_model(void);
 
   //! Step 3: Computes the volumes and surface areas from the alpha-complex.
   inline void construct_volumes(void);
     
-  //! Run all the algorithms from Step 1 to Step 3.
+  //! Runs all the algorithms from Step 1 to Step 3.
   inline void run_application(void); 
 
   //! @}
@@ -151,6 +149,7 @@ public:
     
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS 
   //! Print statistics on the alpha-complex
   inline void print_geometric_model_statistics(void);
 
@@ -165,6 +164,7 @@ public:
   //! Write into a xml archive the volumes and surface areas.
   template <class UnionOfBallsVolume3, class RestrictionOutput, class CavityOutput>
   inline void write_xml_file(UnionOfBallsVolume3& volume)const;
+  //! \endcond
 
   //! @}
 
@@ -184,6 +184,7 @@ T_Space_filling_model_surface_volume_manager(const std::string& application_name
 {
 }
   
+//! \cond INTERNAL_PUBLIC_METHODS
 template <class SpaceFillingModelSurfaceVolumeTraits>
 T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
   ~T_Space_filling_model_surface_volume_manager(void)
@@ -192,7 +193,9 @@ T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTrait
   if(this->m_volume_inexact != NULL) delete this->m_volume_inexact;
   if(this->m_alpha_complex != NULL) delete this->m_alpha_complex;
 }
+//! \endcond
 
+//! \cond INTERNAL_PUBLIC_METHODS
 template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
 parse_command_line(int argc, char *argv[])
@@ -289,6 +292,7 @@ parse_command_line(int argc, char *argv[])
       std::exit(1);
     }
 }
+//! \endcond
 
 template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::load_data_from_file(void)
@@ -325,7 +329,7 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
   if(this->m_file_loader.get_data().empty())
     this->load_data_from_file();
 
-  typename SpaceFillingModelSurfaceVolumeTraits::Triangulation T;
+  typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Triangulation T;
   typename SpaceFillingModelSurfaceVolumeTraits::Triangulation_builder()(this->m_file_loader, T);
   if(this->m_alpha_complex != NULL)
     delete this->m_alpha_complex;
@@ -379,6 +383,7 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
   this->m_dapp.reset_timer();
 }
 
+//! \cond INTERNAL_PUBLIC_METHODS 
 template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
 print_geometric_model_statistics(void)
@@ -564,6 +569,7 @@ write_xml_file(UnionOfBallsVolume3& volume)const
   delete xml;
   xml_out.close();
 }
+//! \endcond
 
 //-------------------------------------------------------------------
 //-- Main switch

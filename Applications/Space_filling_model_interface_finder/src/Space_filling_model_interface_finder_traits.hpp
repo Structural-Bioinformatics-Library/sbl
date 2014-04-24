@@ -79,10 +79,8 @@ struct T_Space_filling_model_interface_finder_traits;
 
 
 /**
-   \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_traits,
-
-   Space_filling_model_interface_finder_traits.hpp,
-
+   \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_traits
+   ,
    Traits class defining the types used in the package,
 
    \tparam ParticleTraits Traits class defining the types related to a particle (see \refPackage{ParticleTraits}).

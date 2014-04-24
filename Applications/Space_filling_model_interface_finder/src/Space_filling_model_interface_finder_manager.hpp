@@ -21,10 +21,8 @@ template <class SpaceFillingModelInterfaceFinderTraits>
 class T_Space_filling_model_interface_finder_manager;
 
   /**
-     \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_manager, 
-
-     Space_filling_model_interface_finder_manager.hpp, 
-
+     \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_manager
+     , 
      Generic manager for Space_filling_model_interface_finder.,
 
      Generic manager for Space_filling_model_interface_finder.     

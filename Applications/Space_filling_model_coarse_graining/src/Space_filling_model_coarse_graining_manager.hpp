@@ -23,10 +23,8 @@
 template <class SpaceFillingModelCoarseGrainingTraits> class T_Space_filling_model_coarse_graining_manager;
 
 /**
-   \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_manager,
-
-   Space_filling_model_coarse_graining_manager.hpp,
-     
+   \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_manager
+   ,     
     Generic manager for reading arguments of the program and run the calculations,
 
    \tparam SpaceFillingModelSurfaceVolumeTraits Traits class defining

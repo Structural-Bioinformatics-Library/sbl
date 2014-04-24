@@ -103,10 +103,8 @@ class T_Space_filling_model_coarse_graining_traits;
 
 
 /**
-   \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_traits,
-
-   Space_filling_model_coarse_graining_traits.hpp,
-
+   \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_traits
+   ,
    Traits class defining the types used in the package for txt files listing spheres,
 
    \tparam AlphaComplex 3D weighted alpha-complex of the input spheres.

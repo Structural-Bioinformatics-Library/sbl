@@ -722,7 +722,8 @@ namespace SBL
     };//end class T_Union_find_base
 
     /**
-       \addPackageComponent{Union_find,Union_find_default,Union_find.hpp,Default Union-Find data structure with no data attached to the vertices.}
+       \addPackageComponent{Union_find,Union_find_default
+       ,Default Union-Find data structure with no data attached to the vertices., \details Default Union-Find data structure with no data attached to the vertices.}
     */
     class Union_find_default : 
       public T_Union_find_base<bool, Union_find_vertex_data_structure_base, true>
@@ -764,7 +765,8 @@ namespace SBL
     };//end class Union_find_default
 
     /**
-       \addPackageComponent{Union_find,T_Union_find_contains,Union_find.hpp,Union-Find data structure where the vertices contains a data.}
+       \addPackageComponent{Union_find,T_Union_find_contains
+       ,Union-Find data structure where the vertices contains a data., \details Union-Find data structure where the vertices contains a data.}
     */
     template <class T>
     class T_Union_find_contains : 
@@ -807,7 +809,9 @@ namespace SBL
     };//end class T_Union_find_contains
 
     /**
-       \addPackageComponent{Union_find,T_Union_find_contains_with_map,Union_find.hpp,Union-Find data structure where the vertices contains a data.,
+       \addPackageComponent{Union_find, T_Union_find_contains_with_map
+       ,
+       Union-Find data structure where the vertices contains a data.,
 
        \details The data has to be comparable with the less operator
        }
@@ -995,7 +999,8 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Union_find, T_Union_find_specializes,Union_find.hpp, Union-Find data structure where the vertices inherit from a data type.}
+       \addPackageComponent{Union_find, T_Union_find_specializes
+       , Union-Find data structure where the vertices inherit from a data type., \details Union-Find data structure where the vertices inherit from a data type.}
     */
     template <class T>
     class T_Union_find_specializes : 

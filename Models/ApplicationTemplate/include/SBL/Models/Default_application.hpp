@@ -61,10 +61,8 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{ApplicationTemplate, Default_application,
-
-       Default_application.hpp,
-       
+       \addPackageComponent{ApplicationTemplate, Default_application
+       ,
        Application class with basic command line options and variables for a default application,
 
        It provides the follozing functionnality:

@@ -29,10 +29,8 @@ class T_Space_filling_model_interface_manager;
 
 
 /**
-   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_manager, 
-
-   Space_filling_model_interface_manager.hpp, 
-
+   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_manager
+   , 
    Generic manager for Space_filling_model_interface.,  
 
    \tparam SpaceFillingModelInterfaceTraits Traits class defining

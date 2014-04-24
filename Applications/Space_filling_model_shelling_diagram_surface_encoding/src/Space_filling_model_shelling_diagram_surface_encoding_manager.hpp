@@ -20,9 +20,8 @@
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits> class T_Space_filling_model_shelling_diagram_surface_encoding_manager;
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_manager,
-
-   Space_filling_model_shelling_diagram_surface_encoding_manager.hpp,
+   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_manager
+   ,
      
     Generic manager for reading arguments of the program and run the calculations,
 

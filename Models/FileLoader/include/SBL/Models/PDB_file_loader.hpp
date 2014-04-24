@@ -53,14 +53,12 @@ namespace SBL
 
     /**
        \addPackageComponent{FileLoader, T_PDB_file_loader
-     
-       PDB_file_loader.hpp,
-     
+       ,
         Generic application allowing to load one or more PDB files into molecular systems.,
 
         The different options are:
 
-       \li Load of one, n or a list of PDB files,
+       \li Load of one\, n or a list of PDB files\,
 
        \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded\, see
        \refdef{def-atomic-group-radii\, atomic group radii}.
@@ -80,7 +78,7 @@ namespace SBL
 
        \tparam PDBLineSelector Predicate for selecting in which system an atom will be included (default is ESBTL::PDB_line_selector_chain)
 
-       \tparam PDBLineFormat Format of a line in a PDB file, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
+       \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
        }
     */
     template <class ESBTLMolecularSystem = ESBTL::Default_system, 
