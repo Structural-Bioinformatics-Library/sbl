@@ -30,7 +30,7 @@ due to the geometric constructions involved (see
 \refdef{def-robust-geometric-software}).  Unlike all previous
 approaches which have systematically used fixed precision floating
 point (FP) calculations, applications of \sfmvolume advanced numerics (interval
-arithmetics and calculations on degree two algebraic numbers) to \em
+arithmetic and calculations on degree two algebraic numbers) to \em
 certify the surface areas and volumes reported. That is, any results
 is returned in the form of an interval of FP numbers, which is
 certified to contain the true result. This strategy has been used to
@@ -163,6 +163,12 @@ A basic calculation is launched as follows:
 > sbl-vorlume-txt.exe -f data/spheres.txt -v -o -l
 \endverbatim
 
+\toblue{
+The three options <em>-v</em>, <em>-o</em> and <em>-l</em> are
+respectively for a verbose standard output, an implicit prefix for the
+output files based on the command line options, and a redirection of
+the standard output into a log file.}
+
 \li <em> .pdb </em> file encoding a high-resolution molecular
 structure. In such a case, the ESBTL library is used for deducing the
 set of balls corresponding to the molecule. Various options are
@@ -176,11 +182,17 @@ follows:
 
 Note that in both cases, the option <em>-r \<value\></em> adds a fixed
 value to all radii, that is of particular interest when processing a
-PDB file when one wants the \refdef{def-SAS-model, solvent accessible model}
-of a molecule. This is radically different from the option
+PDB file when one wants the \refdef{def-SAS-model, solvent accessible
+model} of a molecule. This is radically different from the option
 <em>--alpha \<value\></em> that add a fixed weight to the squared
 radius of all spheres during the computation of the
-\eql{\alpha}-complex.
+\eql{\alpha}-complex.  
+
+\toblue{Note also that the option -E switch to a computation mode
+using an exact representation of the intersection points at the
+boundary of the union of balls, instead of using interval
+arithmetic. This results in more precise surface areas and volumes,
+but a more time consuming computation.}
 
 \anchor table-vorlume-input-files
 <center>
@@ -219,13 +231,13 @@ balls, the Betti numbers, etc..).
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/vorlume-pdb-fastest__f_1vfb__log.txt"> vorlume-pdb-fastest__f_1vfb__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/sbl-vorlume-pdb__f_1vfb__log.txt"> sbl-vorlume-pdb__f_1vfb__log.txt </a></td> <td> Log file containing high level information on the run of \sbl-vorlumeEP </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/vorlume-pdb-fastest__f_1vfb__volumes.xml"> vorlume-pdb-fastest__f_1vfb__volumes.xml </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
+<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/sbl-vorlume-pdb__f_1vfb__volumes.xml"> sbl-vorlume-pdb__f_1vfb__volumes.xml </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/vorlume-txt-fastest__f_spheres__log.txt"> vorlume-txt-fastest__f_spheres__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeET </td></tr>
+<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/sbl-vorlume-txt__f_spheres__log.txt"> sbl-vorlume-txt__f_spheres__log.txt </a></td> <td> Log file containing high level information on the run of \sbl-vorlumeET </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/vorlume-txt-fastest__f_spheres__volumes.xml"> vorlume-txt-fastest__f_spheres__volumes.xml </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
+<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/sbl-vorlume-txt__f_spheres__volumes.xml"> sbl-vorlume-txt__f_spheres__volumes.xml </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-input .</b>

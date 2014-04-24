@@ -195,7 +195,6 @@ save(Archive& ar, const unsigned version)const
 {
   typename UnionOfBallsVolume3::FT_output area = this->m_volume->area(this->m_v);
   typename UnionOfBallsVolume3::FT_output volume = this->m_volume->volume(this->m_v);
-
   ar << boost::serialization::make_nvp("particle", *this->m_v);
   bool is_buried = this->m_volume->is_buried(this->m_v);
   ar << boost::serialization::make_nvp("is_buried", is_buried);

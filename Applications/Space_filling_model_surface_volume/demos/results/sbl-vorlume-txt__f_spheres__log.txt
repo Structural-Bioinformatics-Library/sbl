@@ -1,0 +1,28 @@
+Running:  ../src/build/sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l
+
+
+Step 1: Loading and parsing the input file...
+Number of loaded data: 1
+-- Number of loaded spheres: 718
+
+
+Step 2: Constructing the geometric model of molecular structures...
+Computing statistics on the alpha-complex...
+-- number of finite simplices in the triangulation (from vertices to tetrahedra): 718 5238 8994 4473
+-- number of finite simplices in the alpha-complex (from vertices to tetrahedra): 718 1928 1471 311
+-- Betti numbers (0, 1, 2): 8 58 0
+-- Euler characteristic: -50
+
+Step 3: Construct the volumes of restrictions...
+Computing statistics on the volumes...
+Number of represented particles (total / buried / exposed): 718 0 718
+Total volume: 8585.534895
+Total surface area: 10001.72365
+Total cavity surface area: 0
+
+Times elapsed for computations (in seconds):
+-- loading the input file: 0.002
+-- constructing the alpha-complex: 0.036
+-- constructing volumes: 0.771
+Total: 0.809
+Application terminated.
