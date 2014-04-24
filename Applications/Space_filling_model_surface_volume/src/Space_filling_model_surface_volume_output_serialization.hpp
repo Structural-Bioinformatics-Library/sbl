@@ -1,6 +1,8 @@
 #ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_OUTPUT_SERIALIZATION_HPP_
 #define _SPACE_FILLING_MODEL_SURFACE_VOLUME_OUTPUT_SERIALIZATION_HPP_
 
+//! \cond INTERNAL_PUBLIC_METHODS
+
 /**
    \file Space_filling_model_surface_volume_output_serialization.hpp
 
@@ -294,5 +296,6 @@ load(Archive& ar, const unsigned version)
   assert(false);
 }
 
+//! \endcond
 
 #endif

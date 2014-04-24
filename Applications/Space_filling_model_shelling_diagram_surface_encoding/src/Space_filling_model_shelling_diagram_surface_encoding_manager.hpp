@@ -4,7 +4,7 @@
 /**
    \file Space_filling_model_shelling_diagram_surface_encoding_manager.hpp
 
-   \brief Generic manager for reading arguments of the program and running the calculations.
+   \brief Manager for running the construction of the atom shelling trees of the binding patches of two input partners.
 
    \author Tom Dreyfus
 
@@ -20,13 +20,18 @@
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits> class T_Space_filling_model_shelling_diagram_surface_encoding_manager;
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_manager
-   ,
+   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_manager,
      
-    Generic manager for reading arguments of the program and run the calculations,
+    Manager for running the construction of the atom shelling trees of the binding patches of two input partners,
 
-   \tparam SpaceFillingModelShellingDiagramSurfaceEncodingTraits Traits class defining
-   the types used in Space_filling_model_shelling_diagram_surface_encoding (see 
+    \details The class is designed such that all the defined
+   operations are independent from the particle model (atom or
+   pseudo-atom)\, allowing to construct the binding patches of two
+   partners in a molecular structure made of atoms or pseudo-atoms..
+
+   \tparam SpaceFillingModelShellingDiagramSurfaceEncodingTraits
+   Traits class defining the main data structures and algorithms used
+   in the application (see
    T_Space_filling_model_shelling_diagram_surface_encoding_traits).
 
    }
@@ -131,10 +136,10 @@ public:
   inline T_Space_filling_model_shelling_diagram_surface_encoding_manager(const std::string& application_name,
 									 const std::string& specific_help);
 
-public:
-
+  //! \cond INTERNAL_PUBLIC_METHODS
   //! Destruct the classifiers and the alpha-complexes.
   inline ~T_Space_filling_model_shelling_diagram_surface_encoding_manager(void);
+  //! \endcond
 
   //! @}
   //! \name Parser
@@ -142,8 +147,10 @@ public:
     
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS 
   //! Read the command line and store the options
   inline void parse_command_line(int argc, char *argv[]);
+  //! \endcond
 
   //! @}
   //! \name Processes
@@ -210,6 +217,7 @@ public:
     
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS
   //! Print high level statistics on the shelling forests (for atoms or faces).
   template <class ShellingForest>
   inline void print_shelling_forest_statistics(const ShellingForest& shelling);
@@ -232,6 +240,8 @@ public:
 					     typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex&  alpha_complex,
 					     typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label,
 					     std::ostream& out);
+  //! \endcond
+
 
   //! @}
   
@@ -253,6 +263,7 @@ T_Space_filling_model_shelling_diagram_surface_encoding_manager(const std::strin
 { 
 }
 
+//! \cond INTERNAL_PUBLIC_METHODS
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
 ~T_Space_filling_model_shelling_diagram_surface_encoding_manager(void)
@@ -405,8 +416,6 @@ parse_command_line(int argc, char *argv[])
       std::exit(1);
     }
 }
-
-
 
 //-------------------------------------------------------------------
 //-- Functions of general interest
@@ -570,6 +579,7 @@ write_pymol_atom_shelling_tree(typename SpaceFillingModelShellingDiagramSurfaceE
       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_representation_color(oss.str(), atom_shelling.get_color_of_shell(s), out);
     }
 }
+//! \endcond
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
@@ -598,11 +608,12 @@ loading_particles_from_PDB_file(void)
 }
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::identify_interface_atoms(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_1,
-								  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_2,
-								  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier& structure_classifier,
-								  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex*& alpha_complex,
-								  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary)
+void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
+identify_interface_atoms(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_1,
+			 typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_2,
+			 typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier& structure_classifier,
+			 typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex*& alpha_complex,
+			 typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary)
 {
   std::vector<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Structure_classifier::Particle_handle> particles;
   structure_classifier.get_particles(label_1, std::back_inserter(particles));
@@ -614,7 +625,7 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillin
   structure_classifier.get_particles_at_interface(label_1, label_2, SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Mediator_labels_traits::W_LABEL,
 						  std::inserter(particles_at_interface, particles_at_interface.begin()));
 
-  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Triangulation T;
+  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex::Triangulation T;
   for(unsigned i = 0; i < particles.size(); i++)
     T.insert(*particles[i], this->m_file_loader.get_radius_of_water_probe());
   
@@ -649,8 +660,8 @@ identify_interface_atoms(void)
 			      get_or_create_model(this->m_file_loader.get_model_number()),
 			      std::back_inserter(particles_ESBTL));
 
-  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Triangulation  T(particles_ESBTL.begin(), particles_ESBTL.end(), 
-										   this->m_file_loader.get_radius_of_water_probe());
+  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex::Triangulation  T(particles_ESBTL.begin(), particles_ESBTL.end(), 
+												  this->m_file_loader.get_radius_of_water_probe());
   if(this->m_alpha_complex != NULL)
     delete this->m_alpha_complex;
   if(this->m_model_classifier != NULL)
@@ -856,7 +867,8 @@ mark_largest_ccbs_per_connected_component(void)
 
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::build_face_shelling_forests(void)
+void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
+build_face_shelling_forests(void)
 {
 
   if(this->m_uf_faces_A.get_number_of_vertices() == 0)
@@ -1160,6 +1172,7 @@ build_atom_shelling_trees(void)
     
 }
 
+//! \cond INTERNAL_PUBLIC_METHODS
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 template <class ShellingForest>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
@@ -1185,6 +1198,7 @@ print_shelling_forest_statistics(const ShellingForest& shelling)
       this->m_dapp.log() << "-- -- Total: " << n << std::endl;
     }
 }
+//! \endcond
 
 //-------------------------------------------------------------------
 //-- Main switch

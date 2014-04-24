@@ -1,6 +1,7 @@
 #ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_WRITER_VMD_HPP_
 #define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_WRITER_VMD_HPP_
 
+//! \cond INTERNAL_PUBLIC_METHODS
 /**
    \file Space_filling_model_shelling_diagram_surface_encoding_writer_vmd.hpp
 
@@ -301,6 +302,7 @@ print_atom_selection(InputIterator begin, InputIterator end, std::ostream& out)
     out << " or (chain " << (*it)->chain_identifier() << " and resid " << (*it)->residue_sequence_number() << " and name " << (*it)->atom_name() << ")";
   out << " }" << std::endl;
 }
+//! \endcond
 
 #endif
 

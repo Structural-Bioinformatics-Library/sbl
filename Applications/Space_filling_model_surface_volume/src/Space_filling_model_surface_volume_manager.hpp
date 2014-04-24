@@ -19,8 +19,7 @@
 template <class SpaceFillingModelSurfaceVolumeTraits> class T_Space_filling_model_surface_volume_manager;
 
 /**
-   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_manager
-   ,
+   \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_manager,
    Manager for running surface area and volume computation over a family of input 3D balls / particles.,
 
    \details The class is designed such that all the defined operations
@@ -30,7 +29,7 @@ template <class SpaceFillingModelSurfaceVolumeTraits> class T_Space_filling_mode
    molecular structure defined in a PDB file.
 
    \tparam SpaceFillingModelSurfaceVolumeTraits Traits class defining
-   the main data structures and algorithms used in the application.
+   the main data structures and algorithms used in the application (see T_Space_filling_model_surface_volume_traits).
 
    }
 */

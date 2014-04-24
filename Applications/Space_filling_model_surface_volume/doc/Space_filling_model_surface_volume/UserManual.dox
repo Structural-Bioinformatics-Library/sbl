@@ -84,7 +84,7 @@ are represented by green curves.
 
 
 
-\section sec-using-vorlume Using vorlume-pdb-fastest.exe and vorlume-txt-fastest.exe
+\section sec-using-vorlume Using \vorlumeEP and \vorlumeET
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-vorlume-using-prereq Pre-requisites
@@ -160,18 +160,18 @@ diagram will be computed. Two file formats are used, as shown on Fig.
 A basic calculation is launched as follows:
 
 \verbatim
-> vorlume-txt-fastest.exe -f data/spheres.txt
+> sbl-vorlume-txt.exe -f data/spheres.txt -v -o -l
 \endverbatim
 
 \li <em> .pdb </em> file encoding a high-resolution molecular
 structure. In such a case, the ESBTL library is used for deducing the
 set of balls corresponding to the molecule. Various options are
 available for tunning the set of balls representing the molecule (see
-the class T_PDB_file_loader). A basic calculation is launched as
+the class SBL::Models::T_PDB_file_loader). A basic calculation is launched as
 follows:
 
 \verbatim
-> vorlume-pdb-fastest.exe -f data/1vfb.pdb
+> sbl-vorlume-pdb.exe -f data/1vfb.pdb -v -o -l
 \endverbatim
 
 Note that in both cases, the option <em>-r \<value\></em> adds a fixed

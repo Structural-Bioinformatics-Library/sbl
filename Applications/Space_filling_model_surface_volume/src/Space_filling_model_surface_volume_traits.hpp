@@ -59,8 +59,11 @@ struct T_Space_filling_model_surface_volume_traits;
 
    \details It is designed such that the input of the application may
    be either a family of 3D balls loaded from a txt file\, or a
-   molecular structure loaded from a PDB file. The dependency to the
-   input format is reduced to the four template parameters.
+   molecular structure loaded from a PDB file. In the latter case\, a
+   molecular structure is an ensemble of particles that can be atoms
+   or pseudo-atoms\, as defined in \refPackage{ParticleTraits}. The
+   dependency to the input format is reduced to the three template
+   parameters.
 
    \tparam AlphaComplex 3D weighted alpha-complex of the input balls /
    particles (see \refPackage{Alpha_complex_of_molecular_model}).

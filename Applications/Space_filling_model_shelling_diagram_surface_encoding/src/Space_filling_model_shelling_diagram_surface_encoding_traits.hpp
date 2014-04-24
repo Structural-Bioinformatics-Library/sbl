@@ -4,7 +4,7 @@
 /**
    \file Space_filling_model_shelling_diagram_surface_encoding_traits.hpp
 
-   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_shelling_diagram_surface_encoding.
+   \brief Traits class defining the types for encoding the shelling diagram of the binding patches at the interfaces between two partners.
 
    \author Tom Dreyfus
 
@@ -125,13 +125,19 @@ template <class ParticleTraitsBase,
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits
-   ,
+   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits,
 
-   Traits class defining the types used in the package,
+   Traits class defining the types for encoding the shelling diagram of the binding patches at the interfaces between two partners.,
 
-   \tparam ParticleTraitsBase Traits class defining base
-   representation of a particle (see \refPackage{ParticleTraits}).
+   \details It is designed such that the particles in the molecular
+   structure loaded from a PDB file may be atoms or pseudo-atoms\, as
+   defined in \refPackage{ParticleTraits}. The dependency to the input
+   format is reduced to two template parameters.
+
+   \tparam ParticleTraitsBase Traits class defining the base
+   representation of a particle (see \refPackage{ParticleTraits}). The
+   base at the end signifies that no system's label is attached to a
+   particle.
 
    \tparam ESBTLParticlesBuilder Builder of particles. When a PDB file
    is loaded\, if one wants to use a coarse representation of a
@@ -157,13 +163,6 @@ public:
 
 public:
 
-  //! Traits class defining particles with an attached system label (see \refPackage{ParticleTraits}).
-  typedef SBL::Models::T_Particle_with_system_label_traits
-  <ParticleTraitsBase, 
-   SBL::Models::AB_label_traits, 
-   SBL::Models::Water_label_traits, 
-   SBL::Models::Extra_label_traits>                                      Particle_traits;
-
   //! Representation of a molecular system (see \refPackage{ParticleTraits}).
   typedef typename ParticleTraitsBase::Molecular_system                  Molecular_system;
 
@@ -176,14 +175,20 @@ public:
 
 public:
 
-  //! 3D alpha-complex of the molecular model (see \refPackage{Alpha_complex_of_molecular_model}).
+  //! Traits class defining particles with an attached system label (see \refPackage{ParticleTraits}).
+  typedef SBL::Models::T_Particle_with_system_label_traits
+  <ParticleTraitsBase, 
+   SBL::Models::AB_label_traits, 
+   SBL::Models::Water_label_traits, 
+   SBL::Models::Extra_label_traits>                                 Particle_traits;
+
+  //! 3D alpha-complex of the molecular structure (see \refPackage{Alpha_complex_of_molecular_model}).
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model
   <Particle_traits>                                                 Alpha_complex;
 
-  //! 3D triangulation underlaying the alpha-complex (see \refPackage{Alpha_complex_of_molecular_model}).
-  typedef typename Alpha_complex::Triangulation_of_molecular_model  Triangulation;
-
+  //! \cond INTERNAL_PUBLIC_METHODS
   struct Is_less_particle;
+  //! \endcond
     
   //! @}
   //! \name Classifiers
@@ -191,11 +196,11 @@ public:
 
 public:
 
-  //! Structure classifying the particles and contacts when the geometric model is the alpha-complex (see \refPackage{Molecular_model_classifier}).
+  //! Algorithm classifying the particles and contacts when the geometric model is the alpha-complex (see \refPackage{Molecular_model_classifier}).
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
   <Alpha_complex>                                                   Model_classifier;
 
-  //! Structure classifying the particles and contacts following their labels and their geometry (see \refPackage{Molecular_structure_classifier}).
+  //! Algorithm classifying the particles and contacts following their systems' labels (see \refPackage{Molecular_structure_classifier}).
   typedef SBL::CSB::T_Molecular_structure_classifier
   <Particle_traits, Model_classifier>                               Structure_classifier;
     
@@ -203,42 +208,54 @@ public:
   //! \name Boundary Data Structures
   //! @{
 
-public:
+private:
 
+  //! \cond INTERNAL_PUBLIC_METHODS
   template <class Refs>
   struct T_My_boundary_face;
 
   struct My_boundary_items;
+  //! \endcond
+
+  //! Base Halfedge data structure for the boundary representation.
+  typedef CGAL::HalfedgeDS_vector<typename ParticleTraitsBase::Geometric_kernel,
+				  My_boundary_items>                                 Halfedge_DS_for_boundary;
+public:
 
   //! Boundary data structure of a molecule using its alpha-complex (see \refPackage{Union_of_balls_boundary_3}).
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
-  <Alpha_complex, true, 
-   CGAL::HalfedgeDS_vector<typename ParticleTraitsBase::Geometric_kernel, My_boundary_items> >           Boundary;
+  <Alpha_complex, true, Halfedge_DS_for_boundary>                                    Boundary;
 
-  //! Builder for the boundary of a molecule (see \refPackage{Union_of_balls_boundary_3}).
+  //! Algorithm building the boundary of a molecular structure (see \refPackage{Union_of_balls_boundary_3}).
   typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>                     Boundary_builder;
 
-  //! Union Find data structure where the vertices specializes the halfedges of the boundary of a molecule (see \refPackage{Union_find}).
+  //! Union-Find data structure where the vertices specializes the halfedges of the boundary of a molecular structure (see \refPackage{Union_find}).
   typedef SBL::CADS::T_Union_find_specializes<typename Boundary::Halfedge::Base_1>   Union_find_boundary_halfedges;
 
-  //! Union Find data structure where the vertices specializes the faces of the boundary of a molecule (see \refPackage{Union_find}).
+  //! Union-Find data structure where the vertices specializes the faces of the boundary of a molecular structure (see \refPackage{Union_find}).
   typedef SBL::CADS::T_Union_find_specializes<typename Boundary::Face::Base_1>       Union_find_boundary_faces;
 
   //! @}
   //! \name Shelling Diagram Data Structures
   //! @{
 
+private:
+
+  //! \cond INTERNAL_PUBLIC_METHODS
+  struct Particle_for_shelling;
+  //! \endcond
+
 public:
 
-  //! Shelling forest of the faces of the boundary of a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
+  //! Shelling forest of the faces of the atoms at the boundary of a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
   typedef SBL::CADS::T_Cell_complex_shelling_diagram<typename Boundary::Face_handle>                 Face_shelling_forest;
 
-  struct Particle_for_shelling;
-
   //! Shelling forest of the atoms of a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
-  typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle_for_shelling> Atom_shelling_forest;
+  typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle_for_shelling>                          Atom_shelling_forest;
 
+  //! \cond INTERNAL_PUBLIC_METHODS
   struct Face_complex_traits;
+  //! \endcond
     
   //! @}
   //! \name Output
@@ -246,11 +263,13 @@ public:
 
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS
   //! Writer for VMD visualization states for shelling diagrams.
-  typedef T_Space_filling_model_shelling_diagram_surface_encoding_writer_vmd<Particle_traits>     VMD_writer;
+  typedef T_Space_filling_model_shelling_diagram_surface_encoding_writer_vmd<Particle_traits>    VMD_writer;
 
   //! Writer for Pymol scripts for shelling diagrams.
   typedef T_Space_filling_model_shelling_diagram_surface_encoding_writer_pymol<Particle_traits>  Pymol_writer;
+  //! \endcond
     
   //! @}
   
@@ -258,6 +277,7 @@ public:
 
 //Implementation
 
+  //! \cond INTERNAL_PUBLIC_METHODS
 //! \brief Less comparator for pointers over particles.
 template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>::
@@ -548,5 +568,6 @@ public:
   //! @}
 
 };//end struct Face_complex_traits
+  //! \endcond
 
 #endif

@@ -239,6 +239,9 @@ namespace SBL
       //! Return the name of the input file when only one is given.
       inline const std::string& get_input_file_name(void)const;
 
+      //! Return the name of the ith input file.
+      inline const std::string& get_input_file_name(unsigned i)const;
+
       //! Return the number of the model used in the PDB files.
       inline unsigned get_model_number(void)const;
 
@@ -441,6 +444,15 @@ namespace SBL
 	  assert(this->m_file_names.size() == 1);
 	  return this->m_file_names.front();
 	}
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    const std::string&
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_input_file_name(unsigned i)const
+    {
+      assert(i < this->m_files_names.size());
+      return this->m_file_names[i];
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -773,6 +785,7 @@ namespace SBL
 	      in >> pdb_filename;
 	      if(in.eof())
 		continue;
+	      this->m_file_names.push_back(pdb_filename);
 	      this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
 	      if(!this->build(pdb_filename, this->m_systems.back()))
 		reading_ok = false;
@@ -810,6 +823,7 @@ namespace SBL
 	      in >> pdb_filename;
 	      if(in.eof())
 		continue;
+	      this->m_file_names.push_back(pdb_filename);
 	      this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
 	      if(!this->build(pdb_filename, begin, end, this->m_systems.back()))
 		reading_ok = false;

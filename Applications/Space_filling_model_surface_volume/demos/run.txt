@@ -1,2 +1,2 @@
-vorlume-pdb-fastest.exe -f data/1vfb.pdb -d results -o -l
-vorlume-txt-fastest.exe -f data/spheres.txt -d results -o -l
+sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -o -l -v
+sbl-vorlume-txt.exe -f data/spheres.txt -d results -o -l -v
