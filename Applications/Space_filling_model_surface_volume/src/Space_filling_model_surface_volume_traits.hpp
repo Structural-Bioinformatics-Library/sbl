@@ -54,7 +54,6 @@ struct T_Space_filling_model_surface_volume_traits;
 
 /**
    \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_traits ,
-   
    Traits class defining the types for computing the surface and the volume of an union of 3D balls.,
 
    \details It is designed such that the input of the application may

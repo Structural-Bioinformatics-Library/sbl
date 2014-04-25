@@ -21,13 +21,12 @@ template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits> class T_S
 
 /**
    \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_manager,
-     
-    Manager for running the construction of the atom shelling trees of the binding patches of two input partners,
+   Manager for running the construction of the atom shelling trees of the binding patches of two input partners,
 
     \details The class is designed such that all the defined
    operations are independent from the particle model (atom or
    pseudo-atom)\, allowing to construct the binding patches of two
-   partners in a molecular structure made of atoms or pseudo-atoms..
+   partners in a molecular structure made of atoms or pseudo-atoms.
 
    \tparam SpaceFillingModelShellingDiagramSurfaceEncodingTraits
    Traits class defining the main data structures and algorithms used

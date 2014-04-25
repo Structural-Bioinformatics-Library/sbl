@@ -1,4 +1,4 @@
-Running:  ../src/build/sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -o -v -l
+Running:  ../src/build/sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l
 
 
 Step 1: Loading and parsing the input file...
@@ -11,14 +11,16 @@ Details for each file:
 -- Number of other discarded hetatoms: 0
 
 
-Step 2: Constructing the geometric model of molecular structures...
+Step 2: Building the alpha-complex of the input 3D balls / particles...
 Computing statistics on the alpha-complex...
 -- number of finite simplices in the triangulation (from vertices to tetrahedra): 2731 20802 36061 17989
 -- number of finite simplices in the alpha-complex (from vertices to tetrahedra): 2731 18227 29340 13837
 -- Betti numbers (0, 1, 2): 1 8 14
 -- Euler characteristic: 7
 
-Step 3: Construct the volumes of restrictions...
+Step 3: Building the boundary...
+
+Step 4: Computing the volumes of restrictions...
 Computing statistics on the volumes...
 Number of represented particles (total / buried / exposed): 2731 1184 1547
 Total volume: 64648.00925
@@ -27,7 +29,8 @@ Total cavity surface area: 82.39004842
 
 Times elapsed for computations (in seconds):
 -- loading the input file: 0.024
--- constructing the alpha-complex: 0.118
--- constructing volumes: 1.532
-Total: 1.674
+-- building the alpha-complex: 0.12
+-- building the boundary: 0.093
+-- computing volumes: 1.4
+Total: 1.637
 Application terminated.

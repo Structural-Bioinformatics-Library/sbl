@@ -144,13 +144,13 @@ parse_command_line(int argc, char *argv[])
 {
   try{
     boost::program_options::options_description& description = this->m_dapp.get_options_description();
-
+    double epsilon;
     boost::program_options::options_description comparison_desc("Shell Comparison");
     comparison_desc.add_options()
       ("s,source",boost::program_options::value<std::string>(&this->m_source_file_name),"Source file name of Atom Shelling Tree")
       ("t,target",boost::program_options::value<std::string>(&this->m_target_file_name),"Target file name of Atom Shelling Tree")
       ("m,mode",boost::program_options::value<char>(&this->m_mode)->default_value('t'),"Mode for the cost calculation: t for topological (default) and g for geometric")
-      ("e,epsilon",boost::program_options::value<double>(&SpaceFillingModelShellingDiagramComparisonTraits::Is_product_edge::epsilon)->default_value(0),"For geometric comparisons, error on the distance comparison");
+      ("e,epsilon",boost::program_options::value<double>(&epsilon)->default_value(SpaceFillingModelShellingDiagramComparisonTraits::Get_geometric_cost::get_equal_distance_threshold()),"For geometric comparisons, error on the distance comparison");
     
     description.add(comparison_desc);
 
@@ -226,12 +226,13 @@ parse_command_line(int argc, char *argv[])
       }
     SpaceFillingModelShellingDiagramComparisonTraits::Get_cost::mode = this->m_mode;
     
-    if(SpaceFillingModelShellingDiagramComparisonTraits::Is_product_edge::epsilon < 0)
+    if(epsilon < 0)
       {
 	std::cerr << "Epsilon should be non negative !" <<std::endl;
 	exit(EXIT_FAILURE);
       }
-    
+
+    SpaceFillingModelShellingDiagramComparisonTraits::Get_geometric_cost::set_equal_distance_threshold(epsilon);
     
     //Construct output prefix for described options
     std::string prefix = "";
@@ -259,10 +260,10 @@ parse_command_line(int argc, char *argv[])
 	prefix_oss  << "_" << this->m_mode << "_";
 	prefix += prefix_oss.str();
       }
-    if(SpaceFillingModelShellingDiagramComparisonTraits::Is_product_edge::epsilon > 0)
+    if(SpaceFillingModelShellingDiagramComparisonTraits::Get_geometric_cost::get_equal_distance_threshold() > 0)
       {
 	std::ostringstream prefix_oss;
-	prefix_oss  << "_e_" << SpaceFillingModelShellingDiagramComparisonTraits::Is_product_edge::epsilon << "_";
+	prefix_oss  << "_e_" << SpaceFillingModelShellingDiagramComparisonTraits::Get_geometric_cost::get_equal_distance_threshold() << "_";
 	prefix += prefix_oss.str();
       }
 
@@ -419,15 +420,15 @@ template <class InputIterator>
 void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::print_forest_edit_matching(InputIterator begin, InputIterator end)
 {
   //construct maps from vertices to their names in the dot graph
-  std::map<typename SpaceFillingModelShellingDiagramComparisonTraits::Shell, unsigned> to_indices_A;
-  std::map<typename SpaceFillingModelShellingDiagramComparisonTraits::Shell, unsigned> to_indices_B;
+  std::map<typename SpaceFillingModelShellingDiagramComparisonTraits::Atom_shelling_forest::Shell, unsigned> to_indices_A;
+  std::map<typename SpaceFillingModelShellingDiagramComparisonTraits::Atom_shelling_forest::Shell, unsigned> to_indices_B;
   unsigned i = 0;
-  for(typename SpaceFillingModelShellingDiagramComparisonTraits::Shells_iterator
+  for(typename SpaceFillingModelShellingDiagramComparisonTraits::Atom_shelling_forest::Shells_iterator
 	it = this->m_atom_shelling_A.shells_begin();
       it != this->m_atom_shelling_A.shells_end(); i++, it++)
     to_indices_A.insert(std::make_pair(*it, i));
   i = 0;
-  for(typename SpaceFillingModelShellingDiagramComparisonTraits::Shells_iterator
+  for(typename SpaceFillingModelShellingDiagramComparisonTraits::Atom_shelling_forest::Shells_iterator
 	it = this->m_atom_shelling_B.shells_begin();
       it != this->m_atom_shelling_B.shells_end(); i++, it++)
     to_indices_B.insert(std::make_pair(*it, i));

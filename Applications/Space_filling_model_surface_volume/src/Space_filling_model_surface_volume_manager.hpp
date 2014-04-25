@@ -259,6 +259,7 @@ T_Space_filling_model_surface_volume_manager(const std::string& application_name
   :m_dapp(application_name),
    m_specific_help(specific_help),
    m_alpha_complex(NULL),
+   m_boundary(NULL),
    m_volume_exact(NULL),
    m_volume_inexact(NULL)
 {
@@ -437,9 +438,9 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
   if(this->m_boundary != NULL)
     delete this->m_boundary;
 
-  this->m_boundary = new typename SpaceFillingModelSurfaceVolumeTraits::Boundary(*this->m_alpha_complex);
+  this->m_boundary = new typename SpaceFillingModelSurfaceVolumeTraits::Boundary();
   typename SpaceFillingModelSurfaceVolumeTraits::Boundary_builder builder;
-  builder(*this->m_boundary);
+  builder(*this->m_boundary, *this->m_alpha_complex);
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();

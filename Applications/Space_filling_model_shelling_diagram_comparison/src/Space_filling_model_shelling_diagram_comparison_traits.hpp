@@ -4,7 +4,7 @@
 /**
    \file Space_filling_model_shelling_diagram_comparison_traits.hpp
 
-   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_shelling_diagram_comparison.
+   \brief Traits class defining the types for comparing the shelling diagrams of two binding patches.
 
    \author Tom Dreyfus
 
@@ -74,13 +74,16 @@ template <class ParticleTraits> struct T_Space_filling_model_shelling_diagram_co
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_traits
-   ,
-   Traits class defining the types used in the package,
+   \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_traits,
+   Traits class defining the types for comparing the shelling diagrams of two binding patches.,
 
-   \tparam ParticleTraits Traits class defining base
+   \details The only input being the shelling diagrams\, this class is
+   designed such that any shelling diagram whose cells are particles
+   can be used. The definition of the particle used in the shelling
+   diagrams as to be defined in the ParticleTraits class.
+
+   \tparam ParticleTraits Traits class defining the base
    representation of a particle (see \refPackage{ParticleTraits}).
-
  }
 */
 template <class ParticleTraits>
@@ -101,11 +104,10 @@ public:
   //! Representation of a particle of the molecular structure (see \refPackage{ParticleTraits}).
   typedef typename ParticleTraits::Particle_base                    Particle;
 
-  //! Representation of the atom shelling forest (see \refPackage{Cell_complex_shelling_diagram}).
+  //! Representation of the shelling diagram of a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
   typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle>      Atom_shelling_forest;
 
-  //! Underlaying graph of the atom shelling forest (see \refPackage{Cell_complex_shelling_diagram}).
-  typedef typename Atom_shelling_forest::Base::Graph                Graph;
+private:
 
   //! Representation of a shell of an atom shelling forest (see \refPackage{Cell_complex_shelling_diagram}).
   typedef typename Atom_shelling_forest::Shell                      Shell;
@@ -113,7 +115,8 @@ public:
   //! Iterator over the shells of an atom shelling forest (see \refPackage{Cell_complex_shelling_diagram}).
   typedef typename Atom_shelling_forest::Shells_iterator            Shells_iterator;
 
-  struct Is_less_shell;
+  //! Underlaying graph of the atom shelling forest (see \refPackage{Cell_complex_shelling_diagram}).
+  typedef typename Atom_shelling_forest::Base::Graph                Graph;
 
   //! @}
   //! \name Topological Comparison Cost
@@ -127,7 +130,7 @@ public:
   //! \name Geometric Comparison Cost
   //! @{
 
-public:
+private:
 
   //! 3D Geometric kernel used for representing the particles (see \refPackage{ParticleTraits}).
   typedef typename ParticleTraits::Geometric_kernel                 Input_kernel;
@@ -143,7 +146,9 @@ public:
   //! Vertex product graph of two distance graphes (see \refPackage{Product_graph}).
   typedef typename Product_graph_traits::Product_graph                                 Product_graph;
 
+  //! \cond INTERNAL_PUBLIC_METHODS
   struct Is_product_edge;
+  //! \endcond 
 
   //! Builder for a vertex product graph of two distance graphes, using predicates for inserting product vertices and product edges (see \refPackage{Product_graph}).
   typedef SBL::CADS::T_Vertex_product_graph_builder<Product_graph_traits,
@@ -152,6 +157,8 @@ public:
 
   //! Solver of maximal clique over a vertex product graph (see \refPackage{Maximal_clique_finder}).
   typedef SBL::CADS::T_Maximal_clique_finder<Product_graph>                                   Maximal_clique_finder;
+
+public:
 
   struct Get_geometric_cost;
 
@@ -163,6 +170,8 @@ public:
 
   struct Get_cost;
 
+  struct Is_less_shell;
+
   //! Tree edit distance algorithm over the underlaying graphes of atom shelling forests (see \refPackage{Ordered_forest_edit_distance}).
   typedef SBL::CADS::T_Ordered_forest_edit_distance<Graph, Get_cost, Is_less_shell> Ordered_forest_edit_distance;
 
@@ -172,7 +181,10 @@ public:
   //! Data structure representing a single step in the output edition of the tree edit distance (see \refPackage{Ordered_forest_edit_distance}).
   typedef typename Ordered_forest_edit_distance::Edit_unit_path                     Edit_unit_path;
 
+
+  //! \cond INTERNAL_PUBLIC_METHODS
   struct Serialized_edit_unit_path;
+  //! \endcond
 
   //! @}
   
@@ -230,7 +242,7 @@ public:
 
 };//end struct Is_less_shell
 
-//! Topological cost that just compares the number of cells in shells of two atom shelling forests.
+//! Topological cost that just compares the number of cells in shells of two atom shelling forests (see section \ref sec-spec-topo-cmp of user manual).
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
   Get_topological_cost
@@ -269,6 +281,7 @@ public:
 
 };//end struct Get_topological_cost
 
+//! \cond INTERNAL_PUBLIC_METHODS
 //! Predicate checking if two product vertices are linked by a product edge by comparing the distances between the pair of vertices of each product vertex.
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
@@ -315,12 +328,13 @@ public:
   //! @} 
 
 };//end struct Is_product_edge
+//! \endcond
 
 template<class ParticleTraits>
 typename T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Input_kernel::FT
 T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Is_product_edge::epsilon = 0.00001;
 
-//! Geometric cost that compares the distances between particles within a shell with another shell.
+//! Geometric cost that compares the distances between particles within a shell with another shell (see section \ref sec-spec-geom-cmp of user manual).
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
   Get_geometric_cost
@@ -411,11 +425,25 @@ private:
     return CGAL::sqrt(x*x + y*y + z*z);
   }
 
+public:
+
+  //! Set the threshold for considering two distances between two sets of two particles equal.
+  static inline void set_equal_distance_threshold(double epsilon)
+  {
+    Is_product_edge::epsilon = epsilon;
+  }
+
+  //! Get the threshold for considering two distances between two sets of two particles equal.
+  static inline const typename Input_kernel::FT& get_equal_distance_threshold(void)
+  {
+    return Is_product_edge::epsilon;
+  }
+
   //! @} 
     
 };//end struct  Get_geometric_cost
 
-//! Wrapper for the cost allowing to switch to the topological or geometric cost.
+//! Wrapper for the cost allowing to switch between topological and geometric cost.
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
   Get_cost
@@ -483,6 +511,7 @@ template<class ParticleTraits>
 char
 T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Get_cost::mode = 't';
 
+//! \cond INTERNAL_PUBLIC_METHODS
 //! Serialized data structure for the Edit_unit_path.
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
@@ -575,6 +604,7 @@ T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Serial
 template<class ParticleTraits>
 const typename T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Atom_shelling_forest*
 T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Serialized_edit_unit_path::m_forest_B = NULL;
+//! \endcond
 
 
 #endif

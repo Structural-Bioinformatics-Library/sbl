@@ -126,7 +126,6 @@ template <class ParticleTraitsBase,
 
 /**
    \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits,
-
    Traits class defining the types for encoding the shelling diagram of the binding patches at the interfaces between two partners.,
 
    \details It is designed such that the particles in the molecular
@@ -135,9 +134,12 @@ template <class ParticleTraitsBase,
    format is reduced to two template parameters.
 
    \tparam ParticleTraitsBase Traits class defining the base
-   representation of a particle (see \refPackage{ParticleTraits}). The
-   base at the end signifies that no system's label is attached to a
-   particle.
+   representation of a particle (see
+   \refPackage{ParticleTraits}). Since we enforce the system's labels
+   (two partners A and B and water as mediator)\, a particle in
+   ParticleTraitsBase has no attached system's label: the class
+   Particle_traits specializing ParticleTraitsBase will attach a
+   system's label to a particle.
 
    \tparam ESBTLParticlesBuilder Builder of particles. When a PDB file
    is loaded\, if one wants to use a coarse representation of a
