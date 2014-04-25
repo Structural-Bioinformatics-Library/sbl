@@ -1,5 +1,5 @@
 /**
-\newSFMPackage{Space_filling_model_shelling_diagram_surface_encoding, F. Cazals and T. Dreyfus and N. Malod-Dognin, Consider a binding patch i.e.. the atoms of a complex directly in contact with a partner. Space_filling_model_shelling_diagram_surface_encoding is a package providing several encoding of a binding patch\, and notably the <em>atom shelling tree</em>\, which generalized core-rim models. Binding patches can be compared using the applications of Space_filling_model_shelling_diagram_comparison.} */
+\newSFMPackage{Space_filling_model_shelling_diagram_surface_encoding, F. Cazals and T. Dreyfus and N. Malod-Dognin, Consider a binding patch i.e.. the atoms of a complex directly in contact with a partner. Space_filling_model_shelling_diagram_surface_encoding is a package providing several encodings of a binding patch\, and notably the <em>atom shelling tree</em>\, which generalizes core-rim models. Binding patches can be compared using the applications of Space_filling_model_shelling_diagram_comparison.} */
 
 /**
 \startPackageUserManual{Space_filling_model_shelling_diagram_surface_encoding}
@@ -36,12 +36,14 @@
 <b> Shelling a cell complex  </b>
 
 A Voronoi diagram is an example cell complex, whose cells are the
-Voronoi cells, two cells being connected by a Voronoi edge. Here the
-background cells are in white, and those being shelled in grey. These
-latter shells are partitioned in four shells, respectively at distance
-1, 2, and 3 from the background. Note that the cells at distance three
-consist of two connected components. The  relative position of the shells is encoded in a tree
-called a <em> shelling tree</em>.
+Voronoi cells, two cells being connected by a Voronoi edge. We aim at
+shelling the cells, by assigning them a number from the outside to the
+core. Here the background cells are in white, and those being shelled
+in grey. These latter shells are partitioned in four shells,
+respectively at distance 1, 2, and 3 from the background. Note that
+the cells at distance three consist of two connected components. The
+relative position of the shells is encoded in a tree called a <em>
+shelling tree</em>.
 
 </th>
 </tr>
@@ -50,12 +52,8 @@ called a <em> shelling tree</em>.
 </center>
 
 
-
-
-
-\subsection sec-goals-shelling-binding-patch Binding Patches (to be moved into appli 1)
+\subsection sec-goals-shelling-binding-patch Binding Patches
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
 
 
 Consider a binary complex involving two partners, represented with
@@ -167,11 +165,12 @@ of vorshell is given as follows:
 > sbl-vorshell-bp.exe -P AB -P C -f data/1vfb.pdb -w  -v -o -l
 \endverbatim
 
-\toblue{
-The three options <em>-v</em>, <em>-o</em> and <em>-l</em> are
-respectively for a verbose standard output, an implicit prefix for the
-output files based on the command line options, and a redirection of
-the standard output into a log file.}
+The three options are as follows:
+<em>-v</em> for verbose;
+<em>-o</em>  sets an implicit prefix for the output files based on the command line options;
+<em>-l</em>  redirects the standard output into a log file.
+
+
 
 While the options <em> -P A -P BC </em> define the two sets of chains
 identifying the partners from the file passed from <em> -f
@@ -574,7 +573,7 @@ an empty gap between the range [1,13] and [15,438].
 
 We recap by summarizing the main tasks accomplished by \vorshellE:
 
-<b>Step 0: Identifying binding patches and their atoms.</b> Given a
+<b>Step 1: Identifying binding patches and their atoms.</b> Given a
 complex, the interface atoms are identified as explained in
 \sfminterface. Moreover, the <em>exposed atoms</em> are marked: these
 constitute the atoms of the binding patch(es) of a given partner. (NB:
@@ -582,23 +581,23 @@ in \sfminterface, and as discussed in \cite cpj-rdppi-06 , selected
 atoms, in particular from the backbone, may be buried in their own
 sub-units, and yet, make privileged contacts with atoms of a partner.)
 
-<b>Step 1: Computing the HDS.</b>
+<b>Step 2: Computing the HDS.</b>
 The half-edge data structure encodes the boundary of the union of
 balls, as computed in \cite akkiraju1996tsm . A certified embedding in
 3D is obtained thanks to the robust geometric operations described in
 \cite cclt-dcska-09 .
 
-<b>Step 2: Computing the Connected Component of the Boundary (CCB).</b>
+<b>Step 3: Computing the Connected Component of the Boundary (CCB).</b>
 The CCB are the cycles bounding the patches.
 Given the HDS, finding all CCB of a patch requires running a Union-Find
 algorithm  \cite t-dsna-83 , which has (almost) linear complexity.
 
-<b>Step 3: Computing the Connected Component of Half-edges (CC).</b>
+<b>Step 4: Computing the Connected Component of Half-edges (CC).</b>
 To identify the connected components of a patch, 
 we run a Union-Find algorithm on all the half-edges of the patch.
 Note that each c.c. will yield a shelling graph/tree.
 
-<b>Step 4: Initializing the Shelling Order.</b>
+<b>Step 5: Initializing the Shelling Order.</b>
 \comment{%%Only the H-edges of the largest CCB of each CC are set to borders.}
 From steps 2 and 3, the largest CCB of each connected component is
 selected, and the corresponding faces are assigned a SO of zero.  This
@@ -606,7 +605,7 @@ step settles the case of connected component with several rims.
 
 \comment{%%%%%%%% <Shelling\_engine.h>}
 
-<b>Step 5: Computing the Shelling Order.</b>
+<b>Step 6: Computing the Shelling Order.</b>
 \comment{%%computation of the SO of the faces, SO = 1 for faces whose H-edges are borders.}
 \comment{Using the connectivity of faces encoded in the HDS, a priority queue
 is used to assign the SO to all the faces. The queue is initialized with
@@ -616,11 +615,11 @@ Using the dual graph of the two dimensional faces of the binding patch,
 computing the Shelling Order reduces to performing a breadth first traversal
 of that graph.
 
-<b>Step 6: Computing the shells.</b>
+<b>Step 7: Computing the shells.</b>
 A shell being a connected component of faces having the same S0, a
 Union-Find algorithm is also called to create the shells.
 
-<b>Step 7: Computing the Face Shelling Graph.</b> 
+<b>Step 8: Computing the Face Shelling Graph.</b> 
 \comment{%%All such pairs correspond to the edges of the Face Shelling Tree.}  
 A parent-child relationship between two shells is witnessed by a
 half-edge incident on two faces having a SO which differs by one
@@ -628,7 +627,7 @@ unit. Collecting all such pairs requires a linear pass over all
 half-edges. Constructing the Face Shelling Graph from the parent-child
 list is then straightforward.
 
-<b>Step 8: Selecting the  Face Shelling Tree.</b>
+<b>Step 9: Selecting the  Face Shelling Tree.</b>
 So far, one tree has been computed for each connected component of the
 patch. We select the tree selected corresponds to the largest
 component in the Face Shelling Graph. As discussed above, this settles
@@ -637,14 +636,14 @@ the case of patch with several connected components.
 
 \comment{%%%%%%%% <Application\_manager\_blind\_shelling.cpp>}
 
-<b>Step 9: Computing the Atom Shelling Tree from the Face Shelling Tree.</b>
+<b>Step 10: Computing the Atom Shelling Tree from the Face Shelling Tree.</b>
 Editing the atom shelling tree from the face shelling tree just
 requires handling atoms contributing several faces to the patch, as
 discussed in section \ref sec-algorithms-vorshell.
 
 \comment{\ref sec-face-shelling-tree }
 
-<b>Step 10: Ordering Atom Shelling Tree.</b>
+<b>Step 11: Ordering Atom Shelling Tree.</b>
 This step requires sorting the sons of a node by increasing size.
 
 

@@ -4,7 +4,7 @@
 /**
    \file Space_filling_model_shelling_diagram_surface_encoding_traits.hpp
 
-   \brief Traits class defining the types for encoding the shelling diagram of the binding patches at the interfaces between two partners.
+   \brief Traits class defining the types for encoding the shelling diagram of the binding patches at the interface between two partners.
 
    \author Tom Dreyfus
 
@@ -126,26 +126,25 @@ template <class ParticleTraitsBase,
 
 /**
    \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits,
-   Traits class defining the types for encoding the shelling diagram of the binding patches at the interfaces between two partners.,
+   Traits class defining the types for encoding the shelling diagram of the binding patches at the interface between two partners.,
 
-   \details It is designed such that the particles in the molecular
-   structure loaded from a PDB file may be atoms or pseudo-atoms\, as
-   defined in \refPackage{ParticleTraits}. The dependency to the input
-   format is reduced to two template parameters.
+   \details The particles in the molecular structure may be atoms or
+   pseudo-atoms\, as defined in \refPackage{ParticleTraits}. The
+   dependency to the input format is reduced to two template
+   parameters.
 
    \tparam ParticleTraitsBase Traits class defining the base
    representation of a particle (see
-   \refPackage{ParticleTraits}). Since we enforce the system's labels
+   \refPackage{ParticleTraits}). Since we enforce the systems' labels
    (two partners A and B and water as mediator)\, a particle in
    ParticleTraitsBase has no attached system's label: the class
-   Particle_traits specializing ParticleTraitsBase will attach a
-   system's label to a particle.
+   Particle_traits specializing ParticleTraitsBase actually attaches a
+   label to each particle.
 
-   \tparam ESBTLParticlesBuilder Builder of particles. When a PDB file
-   is loaded\, if one wants to use a coarse representation of a
-   molecule\, this builder allows to construct the coarse model of the
-   input molecule (see \refPackage{ParticleTraits}).   
- }
+   \tparam ESBTLParticlesBuilder Builder for particles\, which can be
+   atoms or pseudo-atoms. In the latter case\, the builder builds a
+   coarse-grain representation from the PDB file loaded\, (see
+   \refPackage{ParticleTraits}).  }
 */
 template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
@@ -168,7 +167,7 @@ public:
   //! Representation of a molecular system (see \refPackage{ParticleTraits}).
   typedef typename ParticleTraitsBase::Molecular_system                  Molecular_system;
 
-  //! Loader of PDB files (see \refPackage{FileLoader}).
+  //! Loader for PDB files (see \refPackage{FileLoader}).
   typedef SBL::Models::T_PDB_file_loader<Molecular_system>               PDB_file_loader;
     
   //! @}
@@ -200,7 +199,7 @@ public:
 
 public:
 
-  //! Algorithm classifying the particles and contacts when the geometric model is the alpha-complex (see \refPackage{Molecular_model_classifier}).
+  //! Algorithm classifying the particles and their contacts when the geometric model is the alpha-complex (see \refPackage{Molecular_model_classifier}).
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
   <Alpha_complex>                                                   Model_classifier;
 
@@ -226,17 +225,17 @@ private:
 				  My_boundary_items>                                 Halfedge_DS_for_boundary;
 public:
 
-  //! Boundary data structure of a molecule using its alpha-complex (see \refPackage{Union_of_balls_boundary_3}).
+  //! Data structure for the molecular boundary i.e. the boundary of the union of balls.
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
   <Alpha_complex, true, Halfedge_DS_for_boundary>                                    Boundary;
 
   //! Algorithm building the boundary of a molecular structure (see \refPackage{Union_of_balls_boundary_3}).
   typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>                     Boundary_builder;
 
-  //! Union-Find data structure where the vertices specializes the halfedges of the boundary of a molecular structure (see \refPackage{Union_find}).
+  //! Union-Find data structure whose vertices specialize the halfedges of the boundary of a molecular structure (see \refPackage{Union_find}).
   typedef SBL::CADS::T_Union_find_specializes<typename Boundary::Halfedge::Base_1>   Union_find_boundary_halfedges;
 
-  //! Union-Find data structure where the vertices specializes the faces of the boundary of a molecular structure (see \refPackage{Union_find}).
+  //! Union-Find data structure whose vertices specialize the faces of the boundary of a molecular structure (see \refPackage{Union_find}).
   typedef SBL::CADS::T_Union_find_specializes<typename Boundary::Face::Base_1>       Union_find_boundary_faces;
 
   //! @}
@@ -251,10 +250,10 @@ private:
 
 public:
 
-  //! Shelling forest of the faces of the atoms at the boundary of a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
+  //! Shelling forest of the faces (i.e. spherical caps) of the atoms involved in a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
   typedef SBL::CADS::T_Cell_complex_shelling_diagram<typename Boundary::Face_handle>                 Face_shelling_forest;
 
-  //! Shelling forest of the atoms of a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
+  //! Shelling forest of the atoms inovolved in a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
   typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle_for_shelling>                          Atom_shelling_forest;
 
   //! \cond INTERNAL_PUBLIC_METHODS
@@ -421,7 +420,7 @@ public:
 
 };//end struct T_My_boundary_face
 
-//! \brief Traits class defining all the items required by the boundary data structure.
+//! \brief Traits class defining all the items required by the data structure representing the boundary of the union.
 template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>:: 
   My_boundary_items

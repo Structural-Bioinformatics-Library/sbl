@@ -4,7 +4,7 @@
 /**
    \file Space_filling_model_shelling_diagram_surface_encoding_manager.hpp
 
-   \brief Manager for running the construction of the atom shelling trees of the binding patches of two input partners.
+   \brief Manager for running the construction of the atom shelling trees of the binding patches of two partners forming a complex.
 
    \author Tom Dreyfus
 
@@ -162,15 +162,15 @@ private:
 					   typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label_2);
 
   //! Compute the CCBS of binding patches of the input partner using Union-Find over the halfedges.
-  inline void compute_ccbs_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary,
+  inline void compute_CCB_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary,
 				      typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_halfedges& uf_halfedges)const;
 
   //! Compute the CCS of binding patches of the input partner using Union-Find over the faces.
-  inline void compute_ccs_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary,
+  inline void compute_CC_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary,
 				     typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_faces& uf_faces)const;
 
   //! Mark the largest CCB for each binding patch of the input partner.
-  inline void mark_largest_ccbs_per_connected_component(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_halfedges& uf_halfedges,
+  inline void mark_largest_CCB_per_connected_component(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_halfedges& uf_halfedges,
 							typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_faces& uf_faces)const;
 
   //! Compute the cc of the input shelling forest with the largest number of shells.
@@ -208,6 +208,7 @@ public:
    Default_atom_with_epick_traits is used. However, if one wishes to
    use \vorshellE with coarse grain models, the model
    Coarse_atom_with_epick_traits is also available.*/
+
   inline void step_2_build_alpha_complex(void);
 
   /**
@@ -234,7 +235,7 @@ public:
   inline void step_3_identify_interface_particles(void);
 
   /**
-   \brief Step 4: Build the boundaries of binding patches of each partner.
+   \brief Step 4: Build the boundary data structure of the binding patche of each partner.
 
    \details As mentioned in section \ref sec-vorshell-defining-patches
    , the boundary of each partner is represented using the half-edge
@@ -278,7 +279,7 @@ public:
    used, where \TParam{T} is the base half-edge type of the HDS. The
    vertices of the Union-Find structure inherits from this base
    half-edge type and then are used as half-edges themselves.*/
-  inline void step_5_compute_ccbs_of_patches(void);
+  inline void step_5_compute_CCB_of_patches(void);
 
   /**
    \brief Step 6: Compute the CCS of binding patches of the two partners using Union-Find over the faces.
@@ -288,7 +289,7 @@ public:
    half-edges. Again, the class
    SBL::CADS::T_Union_find_specializes<\TParam{T}> is used, where
    \TParam{T} is the base face type of the HDS.*/
-  inline void step_6_compute_ccs_of_patches(void);
+  inline void step_6_compute_CC_of_patches(void);
 
   /**
    \brief Step 7: Mark the largest CCB for each binding patch of the two partners.
@@ -311,7 +312,7 @@ public:
    \li if a binding patch has no boundary, we mark all the faces of
    the corresponding CC as at the boundary of this CC;
 */
-  inline void step_7_mark_largest_ccbs_per_connected_component(void);
+  inline void step_7_mark_largest_CCB_per_connected_component(void);
   
   /**
    \brief Step 8: Build the Face Shelling Forests of the two partners using the SBL::CADS::T_Cell_complex_shelling_diagram builder.
@@ -868,7 +869,7 @@ step_4_build_binding_patches_boundaries(void)
     this->step_3_identify_interface_particles();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 4: Building the boundaries of each partner..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Build the boundary data structure of the binding patch of each partner..." << std::endl;
   this->m_dapp.start_timer();
 
   if(this->m_alpha_complex_A != NULL)
@@ -910,7 +911,7 @@ step_4_build_binding_patches_boundaries(void)
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-compute_ccbs_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary,
+compute_CCB_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary,
 			typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_halfedges& uf_halfedges)const
 {
   for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Face_iterator it = boundary.faces_begin(); it != boundary.faces_end(); it++)
@@ -965,18 +966,18 @@ compute_ccbs_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncoding
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-step_5_compute_ccbs_of_patches(void)
+step_5_compute_CCB_of_patches(void)
 {
 
   if(this->m_boundary_A.size_of_vertices() == 0)
     this->step_4_build_binding_patches_boundaries();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 5: Computing the CCBS of patches"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 5: Computing the connected components of the patches' boundaries" << std::endl;
   this->m_dapp.start_timer();
 
-  this->compute_ccbs_of_patches(this->m_boundary_A, this->m_uf_halfedges_A);
-  this->compute_ccbs_of_patches(this->m_boundary_B, this->m_uf_halfedges_B);
+  this->compute_CCB_of_patches(this->m_boundary_A, this->m_uf_halfedges_A);
+  this->compute_CCB_of_patches(this->m_boundary_B, this->m_uf_halfedges_B);
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -985,7 +986,7 @@ step_5_compute_ccbs_of_patches(void)
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-compute_ccs_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary,
+compute_CC_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary& boundary,
 		       typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_faces& uf_faces)const
 {
   for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Face_iterator it = boundary.faces_begin(); it != boundary.faces_end(); it++)
@@ -1000,18 +1001,18 @@ compute_ccs_of_patches(typename SpaceFillingModelShellingDiagramSurfaceEncodingT
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-step_6_compute_ccs_of_patches(void)
+step_6_compute_CC_of_patches(void)
 {
 
   if(this->m_uf_halfedges_A.get_number_of_vertices() == 0)
-    this->step_5_compute_ccbs_of_patches();
+    this->step_5_compute_CCB_of_patches();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 6: Computing the CCS of patches"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 6: Computing the connected components of the patches"<< std::endl;
   this->m_dapp.start_timer();
     
-  this->compute_ccs_of_patches(this->m_boundary_A, this->m_uf_faces_A);
-  this->compute_ccs_of_patches(this->m_boundary_B, this->m_uf_faces_B);
+  this->compute_CC_of_patches(this->m_boundary_A, this->m_uf_faces_A);
+  this->compute_CC_of_patches(this->m_boundary_B, this->m_uf_faces_B);
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -1020,11 +1021,11 @@ step_6_compute_ccs_of_patches(void)
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-mark_largest_ccbs_per_connected_component(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_halfedges& uf_halfedges,
+mark_largest_CCB_per_connected_component(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_halfedges& uf_halfedges,
 					  typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_faces& uf_faces)const
 {  
   std::map<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Face_handle, typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Halfedge_handle> 
-    largest_ccbs_map;
+    largest_CCB_map;
   for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_halfedges::Leaders_iterator
 	it = uf_halfedges.leaders_begin(); it != uf_halfedges.leaders_end(); it++)
     {
@@ -1033,9 +1034,9 @@ mark_largest_ccbs_per_connected_component(typename SpaceFillingModelShellingDiag
       f = (typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Face_handle)uf_faces.find_set(&*f);
 
       typename std::map<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Face_handle, typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Halfedge_handle>::iterator
-	find = largest_ccbs_map.find(f);
-      if(find == largest_ccbs_map.end())
-	largest_ccbs_map.insert(std::make_pair(f, *it));
+	find = largest_CCB_map.find(f);
+      if(find == largest_CCB_map.end())
+	largest_CCB_map.insert(std::make_pair(f, *it));
       else if(uf_halfedges.get_size_of_independent_set(&*find->second) < uf_halfedges.get_size_of_independent_set(*it))
 	find->second = (typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Halfedge_handle)*it;
     }
@@ -1048,7 +1049,7 @@ mark_largest_ccbs_per_connected_component(typename SpaceFillingModelShellingDiag
 
   //mark on boundary the corresponding faces
   for(typename std::map<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Face_handle, typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Boundary::Halfedge_handle>::iterator
-	it = largest_ccbs_map.begin(); it != largest_ccbs_map.end(); it++)
+	it = largest_CCB_map.begin(); it != largest_CCB_map.end(); it++)
     for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Union_find_boundary_halfedges::Independent_set_iterator
 	  jt = uf_halfedges.independent_set_begin(uf_halfedges.find_set(&*it->second)); 
 	jt != uf_halfedges.independent_set_end(uf_halfedges.find_set(&*it->second)); jt++)
@@ -1067,18 +1068,18 @@ mark_largest_ccbs_per_connected_component(typename SpaceFillingModelShellingDiag
 
 template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-step_7_mark_largest_ccbs_per_connected_component(void)
+step_7_mark_largest_CCB_per_connected_component(void)
 {
 
   if(this->m_uf_faces_A.get_number_of_vertices() == 0)
-    this->step_6_compute_ccs_of_patches();
+    this->step_6_compute_CC_of_patches();
 
   if(this->m_dapp.verbose())
     this->m_dapp.log() << std::endl << "Step 7: Marking largest ccbs per connected component"<< std::endl;
   this->m_dapp.start_timer();
   
-  this->mark_largest_ccbs_per_connected_component(this->m_uf_halfedges_A, this->m_uf_faces_A);
-  this->mark_largest_ccbs_per_connected_component(this->m_uf_halfedges_B, this->m_uf_faces_B);
+  this->mark_largest_CCB_per_connected_component(this->m_uf_halfedges_A, this->m_uf_faces_A);
+  this->mark_largest_CCB_per_connected_component(this->m_uf_halfedges_B, this->m_uf_faces_B);
     
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -1091,7 +1092,7 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillin
 step_8_build_face_shelling_forests(void)
 {
   if(!this->m_uf_halfedges_A[0]->face()->is_at_patch_boundary())
-    this->step_7_mark_largest_ccbs_per_connected_component();
+    this->step_7_mark_largest_CCB_per_connected_component();
 
   if(this->m_dapp.verbose())
     this->m_dapp.log() << std::endl << "Step 8: Building shelling order forests"<< std::endl;
@@ -1424,36 +1425,39 @@ template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
 run_application(void)
 {
+  std::string step_1 = "Loading the PDB file";
+  std::string step_2 = "Building the alpha-complex";
+  std::string step_3 = "Identifying interface atoms";
+  std::string step_4 = "Building the HDS for binding patches";
+  std::string step_5 = "Computing CCB  of patches";
+  std::string step_6 = "Computing CC of patches";
+  std::string step_7 = "Marking largest CCB per CC";
+  std::string step_8 = "Building shelling order forests";
+  std::string step_9 = "Building atom shelling trees";
+  
   this->step_1_load_particles_from_PDB_file();
-
   this->step_2_build_alpha_complex();
-
   this->step_3_identify_interface_particles();
-
   this->step_4_build_binding_patches_boundaries();
-
-  this->step_5_compute_ccbs_of_patches();
-
-  this->step_6_compute_ccs_of_patches();
-
-  this->step_7_mark_largest_ccbs_per_connected_component();
-
+  this->step_5_compute_CCB_of_patches();
+  this->step_6_compute_CC_of_patches();
+  this->step_7_mark_largest_CCB_per_connected_component();
   this->step_8_build_face_shelling_forests();
-
   this->step_9_build_atom_shelling_trees();
 
   if(this->m_dapp.verbose())
     {
       this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-      this->m_dapp.log() << "-- loading the PDB file: " <<  this->m_dapp.get_time(0) << std::endl;
-      this->m_dapp.log() << "-- building the alpha-complex: " <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << "-- identifying interface atoms: " <<  this->m_dapp.get_time(2) << std::endl;
-      this->m_dapp.log() << "-- building the boundaries of binding patches: " <<  this->m_dapp.get_time(3) << std::endl;
-      this->m_dapp.log() << "-- computing CCBs of patches: " <<  this->m_dapp.get_time(4) << std::endl;
-      this->m_dapp.log() << "-- computing CCs of patches: " <<  this->m_dapp.get_time(5) << std::endl;
-      this->m_dapp.log() << "-- marking largest ccbs per cc: " <<  this->m_dapp.get_time(6) << std::endl;
-      this->m_dapp.log() << "-- building shelling order forests: " <<  this->m_dapp.get_time(7) << std::endl;
-      this->m_dapp.log() << "-- building atom shelling trees: " <<  this->m_dapp.get_time(8) << std::endl;
+      this->m_dapp.log() << step_1 <<  this->m_dapp.get_time(0) << std::endl;
+      this->m_dapp.log() << step_2 <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << step_3 <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << step_4 <<  this->m_dapp.get_time(3) << std::endl;
+      this->m_dapp.log() << step_5 <<  this->m_dapp.get_time(4) << std::endl;
+      this->m_dapp.log() << step_6 <<  this->m_dapp.get_time(5) << std::endl;
+      this->m_dapp.log() << step_7 <<  this->m_dapp.get_time(6) << std::endl;
+      this->m_dapp.log() << step_8 <<  this->m_dapp.get_time(7) << std::endl;
+      this->m_dapp.log() << step_9 <<  this->m_dapp.get_time(8) << std::endl;
+      
       this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
        this->m_dapp.log() << "Application terminated."<< std::endl;
     }
