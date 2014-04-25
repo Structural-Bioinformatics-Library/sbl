@@ -648,6 +648,7 @@ namespace SBL
 	this->m_Voronoi_facet_center;
       Vector_3_output v = this->get_target(edge).get_output_point(*this->m_alpha_complex) - 
 	this->m_Voronoi_facet_center;
+      
       return
 	CGAL::sqrt(CGAL::cross_product(u, v).squared_length()/ 4) * (this->is_positively_oriented(edge) ? 1 : -1);
     }
@@ -840,7 +841,7 @@ namespace SBL
 	{
 	  CGAL::Sign sign = this->is_last_edge_positively_oriented_filtered
 	    (this->m_boundary_edges.back().get<0>(), point);
-	  if(sign != CGAL::POSITIVE)
+	  if(sign == CGAL::NEGATIVE)
 	    {
 	      this->m_is_center_positively_oriented = false;
 	      this->m_boundary_edges.back().get<3>() = false;
@@ -864,7 +865,7 @@ namespace SBL
 	{
 	  CGAL::Sign sign = this->is_last_edge_positively_oriented_filtered
 	    (this->m_boundary_edges.back().get<0>(), point);
-	  if(sign != CGAL::POSITIVE)
+	  if(sign == CGAL::NEGATIVE)
 	    {
 	      this->m_is_center_positively_oriented = false;
 	      this->m_boundary_edges.back().get<3>() = false;
@@ -982,7 +983,7 @@ namespace SBL
       CGAL::Sign sign = this->is_last_edge_positively_oriented_filtered
 	(this->get_source(this->m_boundary_edges.back()),
 	 this->get_target(this->m_boundary_edges.back()));
-      if(sign != CGAL::POSITIVE)
+      if(sign == CGAL::NEGATIVE)
 	{
 	  this->m_is_center_positively_oriented = false;
 	  this->m_boundary_edges.back().get<3>() = false;

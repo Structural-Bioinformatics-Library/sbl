@@ -1,6 +1,7 @@
 //! \addExecutableToApplications{sbl-vorlume-txt.exe, Computes the volume of an union of balls from a plain txt file, Space_filling_model_surface_volume}
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
+//#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
 #include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
@@ -17,6 +18,7 @@
 
 //Alpha complex definition
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
+//typedef CGAL::Exact_predicates_exact_constructions_kernel   K;
 typedef CGAL::Regular_triangulation_euclidean_traits_3<K>   Traits;
 typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>       Vb;
 typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>         Cb;

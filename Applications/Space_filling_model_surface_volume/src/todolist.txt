@@ -3,26 +3,12 @@
 
 -- outputs:
 
-step1: atoms bla bla
-log file: 2731 atoms
-discarded waterS
-
-
-step2 on: balls
-
-Number of represented particles -> balls
-
 3 surface  areas: holes outer boundary total
 
 
 -- picts should be clickable
 
 -- code for cavities
-
--- doc: remark
-
--- default applii: 
-std::cout << "Copyright Inria / Algorithms -    Biology - Structure, 2014." << std::endl;
 
 -- serialization: link to a section providing a simple example
 

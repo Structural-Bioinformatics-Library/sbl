@@ -95,7 +95,7 @@ private:
   typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex*                     m_alpha_complex;
 
   //! Boundary of the union of the 3D balls in the alpha-complex.
-  typename SpaceFillingModelSurfaceVolumeTraits::Boundary*                          m_boundary;
+  typename SpaceFillingModelSurfaceVolumeTraits::Boundary                           m_boundary;
 
   //! Most exact computation of the volumes and surface areas.
   typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact*  m_volume_exact;
@@ -141,7 +141,7 @@ public:
       also \cite lcb-estbl-10 . Note that this library allows defining
       highly parameterized PDB parsers, more or less stringent on the
       PDB format.  In particular, it is possible to load all the
-      particles into C++ container(s), with selection mechanisms. This
+      atoms into C++ container(s), with selection mechanisms. This
       step is taken care of by the class
       SBL::Models::T_PDB_file_loader.*/
   inline void step_1_load_data_from_file(void);
@@ -259,7 +259,6 @@ T_Space_filling_model_surface_volume_manager(const std::string& application_name
   :m_dapp(application_name),
    m_specific_help(specific_help),
    m_alpha_complex(NULL),
-   m_boundary(NULL),
    m_volume_exact(NULL),
    m_volume_inexact(NULL)
 {
@@ -272,7 +271,6 @@ T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTrait
 {
   if(this->m_volume_exact != NULL) delete this->m_volume_exact;
   if(this->m_volume_inexact != NULL) delete this->m_volume_inexact;
-  if(this->m_boundary != NULL) delete this->m_boundary;
   if(this->m_alpha_complex != NULL) delete this->m_alpha_complex;
 }
 //! \endcond
@@ -318,12 +316,11 @@ parse_command_line(int argc, char *argv[])
     
     if (this->m_dapp.is_help())
       {
-	std::cout << "Space_filling_model_surface_volume is an application providing numerically certified estimates" << std::endl
-		  << "of the surface area and of the volume of a model defined by" << std::endl
-		  << "a collection of balls, e.g. a van der Waals or solvent accessible model." << std::endl 
-		  << this->m_specific_help << std::endl << std::endl;
-	std::cout << "Copyright Inria / Algorithms - Biology - Structure, 2014." << std::endl;
-	// std::cout << "Version "<< VERSION << std::endl << std::endl;
+	this->m_dapp.add_helper("Space_filling_model_surface_volume is an application providing numerically certified estimates\n");
+	this->m_dapp.add_helper("of the surface area and of the volume of a model defined by\n");
+	this->m_dapp.add_helper("a collection of balls, e.g. a van der Waals or solvent accessible model.\n");
+	this->m_dapp.add_helper(this->m_specific_help);
+	std::cout << this->m_dapp.get_helper() << std::endl;
 	std::cout << description << std::endl;
 	exit(EXIT_SUCCESS);
       }
@@ -435,12 +432,8 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
   if(this->m_alpha_complex == NULL)
     this->step_2_build_alpha_complex();
 
-  if(this->m_boundary != NULL)
-    delete this->m_boundary;
-
-  this->m_boundary = new typename SpaceFillingModelSurfaceVolumeTraits::Boundary();
   typename SpaceFillingModelSurfaceVolumeTraits::Boundary_builder builder;
-  builder(*this->m_boundary, *this->m_alpha_complex);
+  builder(this->m_boundary, *this->m_alpha_complex);
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
@@ -455,7 +448,7 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
 
   this->m_dapp.start_timer();
 
-  if(this->m_boundary == NULL)
+  if(this->m_boundary.get_number_of_connected_components_of_faces() == 0)
     this->step_3_build_boundary();
 
   if(this->m_is_exact_mode)
@@ -463,7 +456,7 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
       if(this->m_volume_exact != NULL)
 	delete this->m_volume_exact;
       this->m_volume_exact = 
-	new typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact(*this->m_boundary);
+	new typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact(this->m_boundary);
 
       if(this->m_is_interval)
 	this->print_volumes_statistics_interval(*this->m_volume_exact);
@@ -475,7 +468,7 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
       if(this->m_volume_inexact != NULL)
 	delete this->m_volume_inexact;
       this->m_volume_inexact = 
-	new typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact(*this->m_boundary);
+	new typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact(this->m_boundary);
 
       if(this->m_is_interval)
 	this->print_volumes_statistics_interval(*this->m_volume_inexact);
@@ -524,11 +517,11 @@ print_geometric_model_statistics(void)
 
       boost::tuple<unsigned, unsigned, unsigned> 
 	Betti = typename SpaceFillingModelSurfaceVolumeTraits::Get_Betti_numbers()(*this->m_alpha_complex);
-      this->m_dapp.log() << "-- Alpha-complex, Betti numbers (d=0, 1, 2): "
+      this->m_dapp.log() << "-- alpha-complex, Betti numbers (d=0, 1, 2): "
 			 << Betti.get<0>() << " "
 			 << Betti.get<1>() << " "
 			 << Betti.get<2>() << std::endl;
-      this->m_dapp.log() << "-- Alpha-complex, Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
+      this->m_dapp.log() << "-- alpha-complex, Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
     }
 
 }
@@ -546,7 +539,7 @@ print_volumes_statistics_interval(UnionOfBallsVolume3& volume)
       for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
 	if(volume.is_buried(i))
 	  n++;
-      this->m_dapp.log() << "Number of represented particles (total / buried / exposed): "
+      this->m_dapp.log() << "Number of represented balls (total / buried / exposed): "
 			 << volume.get_number_of_finite_vertices() << " " 
 			 << n << " " 
 			 << (volume.get_number_of_finite_vertices() - n) << std::endl;
@@ -580,7 +573,7 @@ print_volumes_statistics_double(UnionOfBallsVolume3& volume)
       for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
 	if(volume.is_buried(i))
 	  n++;
-      this->m_dapp.log() << "Number of represented particles (total / buried / exposed): "
+      this->m_dapp.log() << "Number of represented balls (total / buried / exposed): "
 			 << volume.get_number_of_finite_vertices() << " " 
 			 << n << " " 
 			 << (volume.get_number_of_finite_vertices() - n) << std::endl;

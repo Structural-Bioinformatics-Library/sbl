@@ -180,15 +180,15 @@ follows:
 > sbl-vorlume-pdb.exe -f data/1vfb.pdb -v -o -l
 \endverbatim
 
-Note that in both cases, the option <em>-r \<value\></em> adds a fixed
+\Remark{In both cases, the option <em>-r \<value\></em> adds a fixed
 value to all radii, that is of particular interest when processing a
 PDB file when one wants the \refdef{def-SAS-model, solvent accessible
 model} of a molecule. This is radically different from the option
 <em>--alpha \<value\></em> that add a fixed weight to the squared
 radius of all spheres during the computation of the
-\eql{\alpha}-complex.  
+\eql{\alpha}-complex.}
 
-\remark{The option <em>-E</em> switches to a computation mode using an
+\Remark{The option <em>-E</em> switches to a computation mode using an
 exact representation for the intersection points on the boundary of
 the union of balls -- instead of using a representation based on
 interval arithmetic. This results in more precise surface areas and

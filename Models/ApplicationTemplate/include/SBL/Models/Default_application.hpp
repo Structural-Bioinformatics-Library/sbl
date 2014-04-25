@@ -103,6 +103,9 @@ namespace SBL
       //! Tag checking that the current application does not run and shows only the help.
       bool                                        m_is_help;  
 
+      //! Helper of the application
+      std::string                                 m_helper;  
+
       //! Switch between different verbosity levels.
       unsigned                                    m_verbose;
 
@@ -189,6 +192,12 @@ namespace SBL
 
       //! Check that the current application does not run and shows only the help.
       inline bool is_help(void)const;
+
+      //! Set the helper of the application.
+      inline void add_helper(const std::string& helper);
+
+      //! Get the helper of the application.
+      inline std::string get_helper(void)const;
 
       //! @}
       //! \name Verbosity
@@ -279,6 +288,22 @@ namespace SBL
     bool Default_application::is_help(void)const
     {
       return this->m_is_help;
+    }
+
+    void Default_application::add_helper(const std::string& helper)
+    {
+      this->m_helper += helper;
+    }
+
+    std::string Default_application::get_helper(void)const
+    {
+      std::time_t rawtime;
+      std::time(&rawtime);
+      std::ostringstream oss;
+      oss << this->m_helper << std::endl << std::endl
+	  << "Copyright Inria / Algorithms - Biology - Structure, "
+	  << (std::gmtime(&rawtime)->tm_year+1900) << "." << std::endl;
+      return oss.str();
     }
 
     unsigned Default_application::verbose(void)const

@@ -71,7 +71,7 @@ namespace SBL
 
        \li if several models of the structure coexist\, which one do we consider.
 
-       \li the radii of particles (e.g: the radii of atoms\, the radius
+       \li the radii of atoms (e.g: the radii of atoms\, the radius
        of the water probe\, if any) 
 
        \tparam ESBTLMolecularSystem Representation of a molecular system in ESBTL (default is ESBTL::Default_system)
@@ -857,7 +857,7 @@ namespace SBL
       
 	  for(unsigned j = 0; j < this->get_all_data()[i].size(); j++)
 	    {
-	      out << "-- -- system " << (j+1) << ":";
+	      out << "-- -- system " << (j+1) << " (number of atoms per system):";
 	      for(unsigned k = 1; k <= this->get_all_data()[i][j].number_of_models(); k++)
 		if(this->get_all_data()[i][j].has_model(k))
 		  out << " " << std::distance
@@ -868,7 +868,7 @@ namespace SBL
 
 	  //stats on discarded atoms / hetatoms / hydrogens
 	  out << "-- Number of discarded atoms: " << this->m_atm_discarded[i] << std::endl;
-	  out << "-- Number of discarded water: " << this->m_hoh_discarded[i] << std::endl;
+	  out << "-- Number of discarded waters: " << this->m_hoh_discarded[i] << std::endl;
 	  out << "-- Number of discarded hydrogens: " << this->m_h_discarded[i] << std::endl;
 	  out << "-- Number of other discarded hetatoms: " << this->m_htm_discarded[i] << std::endl;
 	}
