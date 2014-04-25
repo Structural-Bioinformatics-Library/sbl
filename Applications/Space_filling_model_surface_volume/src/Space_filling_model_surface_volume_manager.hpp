@@ -146,7 +146,7 @@ public:
       SBL::Models::T_PDB_file_loader.*/
   inline void step_1_load_data_from_file(void);
 
-  /** \brief Step 2: Builds the alpha-complex of the input 3D balls / particles.
+  /** \brief Step 2: Builds the alpha-complex of the input 3D balls.
 
       \details When using \vorlumeET, the \eql{\alpha}-complex of
       these spheres is computed, as described in the CGAL
@@ -404,7 +404,7 @@ template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::step_2_build_alpha_complex(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 2: Building the alpha-complex of the input 3D balls / particles..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 2: Building the alpha-complex of the input 3D balls..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -428,7 +428,7 @@ template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::step_3_build_boundary(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 3: Building the boundary..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 3: Building the boundary of the union..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -524,11 +524,11 @@ print_geometric_model_statistics(void)
 
       boost::tuple<unsigned, unsigned, unsigned> 
 	Betti = typename SpaceFillingModelSurfaceVolumeTraits::Get_Betti_numbers()(*this->m_alpha_complex);
-      this->m_dapp.log() << "-- Betti numbers (0, 1, 2): "
+      this->m_dapp.log() << "-- Alpha-complex, Betti numbers (d=0, 1, 2): "
 			 << Betti.get<0>() << " "
 			 << Betti.get<1>() << " "
 			 << Betti.get<2>() << std::endl;
-      this->m_dapp.log() << "-- Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
+      this->m_dapp.log() << "-- Alpha-complex, Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
     }
 
 }
@@ -702,7 +702,7 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
       this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
       this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;
       this->m_dapp.log() << "-- building the alpha-complex: " <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << "-- building the boundary: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- building the boundary of the union: " <<  this->m_dapp.get_time(2) << std::endl;
       this->m_dapp.log() << "-- computing volumes: " <<  this->m_dapp.get_time(3) << std::endl;
       this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
       this->m_dapp.log() << "Application terminated."<< std::endl;

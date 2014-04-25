@@ -1,8 +1,18 @@
 
+-- xml: hier. serialization + remove redundancy
+
 -- outputs:
 
+step1: atoms bla bla
 log file: 2731 atoms
 discarded waterS
+
+
+step2 on: balls
+
+Number of represented particles -> balls
+
+3 surface  areas: holes outer boundary total
 
 
 -- picts should be clickable
