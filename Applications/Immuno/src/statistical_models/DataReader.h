@@ -17,7 +17,7 @@ bool sequence_ok(std::string seq);
 // its numerical representation to 0
 
 template <class Stats>
-unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k, bool positional_info){
+unsigned int readAndCollect(std::string filename, Stats & sts, unsigned k, bool positional_info){
   if (AA_ALPHABET){    
     if ((positional_info && ALPHABET_CARD != 21) ||
 	(!positional_info && ALPHABET_CARD != 20)){
@@ -36,6 +36,7 @@ unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k, bool p
   }
 
   Fasta_parser fp(filename);
+  // header of the seq + seq itself
   std::vector< std::pair<std::string, std::string> > sequences;
   unsigned long n = fp.get_all_entries(sequences);
   unsigned int discarded_sequences = 0;
@@ -58,6 +59,7 @@ unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k, bool p
       continue;
     }
 
+    // parse all symbols
     for(int i = 0; i < cur_seq.length(); i++){
       cxtstring c;
       int current;
@@ -68,6 +70,7 @@ unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k, bool p
       if (!positional_info)
 	current -= 1;
 
+      // build the size k context
       for(int j = 1; j <= k; j++){
 	int s;
 	int abs_pos = i - j; 
@@ -84,7 +87,7 @@ unsigned int readAndCollect(std::string filename,Stats & sts, unsigned k, bool p
 	    s = Aa_to_class(cur_seq[abs_pos]);
 	  if (!positional_info)
 	    s -= 1;
-	}
+	}//if
 	c.set(j - 1, s);
       }
       sts.incr(c, current);
