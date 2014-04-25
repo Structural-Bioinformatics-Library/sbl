@@ -456,8 +456,8 @@ print("#-----------")
 for key1 in part_nb: # name
     print("%s: " % key1)
     for key2 in part_nb[key1]: # ag type
-        print ("    %s: %s    %s" % (key2, part_nb[key1][key2], part_nb[key1][key2]))
-    TODO
+        print ("    %s: %s    %s" % (key2, part_nb[key1][key2], part_nb[key1][key2] / part_nb['AgIG'][key2]))
+    TODO CHECK
 ### plotting
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
