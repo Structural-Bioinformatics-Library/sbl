@@ -163,11 +163,11 @@ A basic calculation is launched as follows:
 > sbl-vorlume-txt.exe -f data/spheres.txt -v -o -l
 \endverbatim
 
-\toblue{
-The three options <em>-v</em>, <em>-o</em> and <em>-l</em> are
-respectively for a verbose standard output, an implicit prefix for the
-output files based on the command line options, and a redirection of
-the standard output into a log file.}
+The three options are as follows:
+<em>-v</em> for verbose;
+<em>-o</em>  sets an implicit prefix for the output files based on the command line options;
+<em>-l</em>  redirects the standard output into a log file.
+
 
 \li <em> .pdb </em> file encoding a high-resolution molecular
 structure. In such a case, the ESBTL library is used for deducing the
@@ -188,11 +188,11 @@ model} of a molecule. This is radically different from the option
 radius of all spheres during the computation of the
 \eql{\alpha}-complex.  
 
-\toblue{Note also that the option -E switch to a computation mode
-using an exact representation of the intersection points at the
-boundary of the union of balls, instead of using interval
-arithmetic. This results in more precise surface areas and volumes,
-but a more time consuming computation.}
+\remark{The option <em>-E</em> switches to a computation mode using an
+exact representation for the intersection points on the boundary of
+the union of balls -- instead of using a representation based on
+interval arithmetic. This results in more precise surface areas and
+volumes, but a more time consuming computation.}
 
 \anchor table-vorlume-input-files
 <center>
@@ -260,9 +260,6 @@ balls, the Betti numbers, etc..).
 </center>
 
 
-\toblue{What about the cavities ???}
-
-\toblue{for the caption, I created macros vorlumeET and vorlumeEP, since we have the two executables.}
 
 \section sec-vorlume-algos Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

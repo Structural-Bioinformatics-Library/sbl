@@ -1,8 +1,17 @@
 
--- GetVolume: UoB (done)
+-- outputs:
+
+log file: 2731 atoms
+discarded waterS
+
+
+-- picts should be clickable
+
+-- code for cavities
+
+-- doc: remark
 
 -- default applii: 
-
 std::cout << "Copyright Inria / Algorithms -    Biology - Structure, 2014." << std::endl;
 
 -- serialization: link to a section providing a simple example

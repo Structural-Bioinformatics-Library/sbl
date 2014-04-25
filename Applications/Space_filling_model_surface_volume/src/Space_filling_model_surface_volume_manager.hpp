@@ -141,8 +141,9 @@ public:
       also \cite lcb-estbl-10 . Note that this library allows defining
       highly parameterized PDB parsers, more or less stringent on the
       PDB format.  In particular, it is possible to load all the
-      particles sharing a label into a C++ container. This step is
-      taken care of by the class SBL::Models::T_PDB_file_loader.*/
+      particles into C++ container(s), with selection mechanisms. This
+      step is taken care of by the class
+      SBL::Models::T_PDB_file_loader.*/
   inline void step_1_load_data_from_file(void);
 
   /** \brief Step 2: Builds the alpha-complex of the input 3D balls / particles.
@@ -159,14 +160,14 @@ public:
 
   /** \brief Step 3: Computes the boundary of the union of the input 3D balls / particles.
 
-      \details The boundary of the union of balls is represented using
-      the <a
-      href="http://doc.cgal.org/latest/HalfedgeDS/index.html">Halfedge
-      Data Structure</a> of the CGAL library: each spherical cap is
-      represented by a face, each face being possibly bounded by one
-      or more oriented edges called the halfedges. When two faces are
-      adjacent, they share a common edge represented by two halfedges
-      with opposite orientations.
+      \details The boundary of the union of balls, which consists of
+spherical polygons bounded by circle arcs themselves bounded by points,
+is represented using the <a
+href="http://doc.cgal.org/latest/HalfedgeDS/index.html">Halfedge Data
+Structure</a> of the CGAL library: each spherical cap is represented
+by a face, each face being possibly bounded by one or more oriented
+edges called the halfedges. When two faces are adjacent, they share a
+common edge represented by two halfedges with opposite orientations.
 
       The package \refPackage{Union_of_balls_boundary_3} provides the
       class
@@ -175,10 +176,10 @@ public:
       representing this halfedge data structure. The first template
       parameter is the representation of the \eql{\alpha}-complex of
       the input data. The second parameter is a tag determining the
-      orientation of all the half-edges around a face (it is true by
-      default). Finally, the third parameter is the base for the used
-      halfedge data structure (a base minimal structure is given by
-      default).
+      orientation of all the half-edges around a face (by default, the
+      face lies to the left of the bounding half-edges). Finally, the
+      third parameter is the base class for the used halfedge data structure
+      (a base minimal structure is given by default).
    */
   inline void step_3_build_boundary(void);
 
@@ -189,18 +190,18 @@ public:
       restriction \eql{R}:
 
       \li computing the volume of a pyramid whose base is a spherical
-      cap, and apex is the center of the ball of \eql{R},
+      cap, and whose apex is the center of the ball of \eql{R},
 
       \li computing the volume of a pyramid whose base is the
-      restriction of a Voronoi face bounding \eql{R}, and apex is the
+      restriction of a Voronoi face bounding \eql{R}, and whose apex is the
       center of the ball of \eql{R}.
 
-      Summing the volumes of all pyramids partitioning \eql{R} allows
-      to determine the volume of \eql{R}. Note that the computation of
-      the volume of pyramids whose with a spherical cap base requires
-      the computation of the surface area of this pyramid. In
-      particular, the sum of all surface areas from a restriction
-      defines the surface area of this restriction.
+      Adding up the volumes of all pyramids partitioning \eql{R}
+      yields the volume of \eql{R}. Note that the computation of the
+      volume of pyramids whose base is a spherical cap requires
+      computing the surface area of this cap. In particular, the sum
+      of all surface areas from a restriction defines the surface area
+      of this restriction.
 
       The package \refPackage{Union_of_balls_surface_volume_3}
       provides the class
