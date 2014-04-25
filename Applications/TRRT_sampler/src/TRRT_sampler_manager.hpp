@@ -652,13 +652,16 @@ void T_TRRT_sampler_manager<TRRTSamplerTraits>::quench_samples(){
   boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out_mins);
   typename TRRTSamplerTraits::Height_evaluator eval_f; 
 
-
+  unsigned cont_failed = 0 ;
   typename TRRTSamplerTraits::TRRT_sampler::Vertex_iterator vit = boost::vertices(m_trrt->get_tree()).first, 
     vie = boost::vertices(m_trrt->get_tree()).second;
+
+  boost::progress_display show_progress(std::distance(vit, vie));
+
   for(; vit != vie; vit++){ 
 
     typename TRRTSamplerTraits::Sample_rep* s = m_sample_gen->get_quenched_sample(m_trrt->get_tree()[*vit].sample);
-
+    ++show_progress;
     if (s != NULL){
       boost::format fp("%.3f"); fp % eval_f(s);
       // std::cout<<fp.str()<<std::endl;
@@ -669,9 +672,11 @@ void T_TRRT_sampler_manager<TRRTSamplerTraits>::quench_samples(){
 
     }
 
-    std::cout<<"Minimization worked for "<< quenched_mins.size()<<" samples"<<std::endl;
+    else 
+      cont_failed++;
+      
   }
-
+    std::cout<<"Minimization didn't work for "<< cont_failed<<" samples"<<std::endl;
   std::list<typename TRRTSamplerTraits::Sample_rep*> samples;
   for(typename std::map<double,typename TRRTSamplerTraits::Sample_rep*>::iterator 
 	it = quenched_mins.begin(); it != quenched_mins.end(); it++)
@@ -750,6 +755,7 @@ void T_TRRT_sampler_manager<TRRTSamplerTraits>::run_application()
   }
 
   if (m_trrt_sampler_file_name != ""){
+    m_sample_gen = new typename TRRTSamplerTraits::Sample_generator(m_bbox.begin(), m_bbox.end());
     load_trrt_sampler_from_file();
     inferr_prefix();
     

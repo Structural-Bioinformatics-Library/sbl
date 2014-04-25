@@ -65,7 +65,6 @@ public:
 
   if (status != Solve_Succeeded && status != Solved_To_Acceptable_Level){ 
     status = app->ReOptimizeTNLP(nlp);
-  std::cout<<"Status rerun : "<<status<<std::endl;
   }
   
   // if (status == Solve_Succeeded) {

@@ -374,7 +374,6 @@ public:
 	coords.push_back(qext_arr[i]);
 	nb_failed_optimizations++;
       }
-    	std::cout<<"Optimization failed"<<std::endl;
     }
     //create the sample
     qext = new Sample_rep(3*nb_atoms, coords.begin(), coords.end());
@@ -412,7 +411,9 @@ Sample_rep* get_quenched_sample(Sample_rep* q)
       for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qsol_arr[i]); }
     
     q_quenched = new Sample_rep(3*nb_atoms, coords.begin(), coords.end());
+    // std::cout << "Size of generated pts vector: "<<generated_points.size()<<" "<<generated_points.capacity()<<std::endl;
     generated_points.push_back(q_quenched);
+
     return generated_points.back();
     
     }

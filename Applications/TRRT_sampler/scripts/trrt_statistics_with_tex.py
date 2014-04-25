@@ -24,7 +24,7 @@ class TRRT_statistics_for_one_run:
     initial_energies = []
     nb_mins_tomato = []
     accept_ratios = []
-    nb_quenched_mins_tomato = []
+    nb_quenched_mins = []
     nb_common_mins = []
     nb_common_mins_10_ss = [] 
     energy_medians = []
@@ -103,14 +103,24 @@ class TRRT_statistics_for_one_run:
     
     def store_quenching_info(self, file_names):
 
-        quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.bin"
+        quenched_mins_filename = ""
+        
+        if self.options.mode == "assess-no-tomato":
+            quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_samples.bin"
+
+        else: 
+            quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.bin"
 
         print quenched_mins_filename
         self.load_samples_from_binary(quenched_mins_filename, self.quenched_mins)
-        self.quenched_mins_DB.load_from_directory(options.input_dir+"/raw-data/" ,"%s_quenched_mins.xml" % self.input_prefix)
-        print options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.xml"
+        if self.options.mode == "assess-no-tomato":
+            self.quenched_mins_DB.load_from_directory(options.input_dir+"/raw-data/" ,"%s_quenched_samples.xml" % self.input_prefix)
+        else: 
+            self.quenched_mins_DB.load_from_directory(options.input_dir+"/raw-data/" ,"%s_quenched_mins.xml" % self.input_prefix)
+
         
         self.quenched_mins_energies = self.quenched_mins_DB.get_all_float_from_database_as_one_list("quenched_mins/item/first")
+
         PALSE_statistic_handle.Rhist2d(self.quenched_mins_energies, "%s/%s/quenched_mins_energy_profile.eps"  % (self.output_dir,self.input_prefix),"Quenched_minima_energies", 24)
         os.system("ps2pdf -dEPSCrop %s/%s/quenched_mins_energy_profile.eps %s/%s/quenched_mins_energy_profile.pdf" % (self.output_dir, self.input_prefix,self.output_dir, self.input_prefix))
         file_names.append("quenched_mins_energy_profile")
@@ -126,25 +136,44 @@ class TRRT_statistics_for_one_run:
           #  critical_points.append([index, energy, self.quenched_mins[instance_index]])
         
     def store_quenching_vs_wales_info(self, file_names):
-        quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.bin"
+
+        quenched_mins_filename_base = options.input_dir + "/raw-data/" + self.input_prefix
+        quenched_mins_filename = ""
+        if self.options.mode == "assess-no-tomato":
+            quenched_mins_filename = quenched_mins_filename_base + "_quenched_samples.bin"
+
+        else: 
+            quenched_mins_filename = quenched_mins_filename_base + "_quenched_mins.bin"
 
         print quenched_mins_filename
+
         self.load_samples_from_binary(quenched_mins_filename, self.quenched_mins)
-        self.quenched_mins_DB.load_from_directory(options.input_dir+"/raw-data/" ,"%s_quenched_mins.xml" % self.input_prefix)
-        print options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.xml"
+        if self.options.mode == "assess-no-tomato":
+            self.quenched_mins_DB.load_from_directory(options.input_dir+"/raw-data/" ,"%s_quenched_samples.xml" % self.input_prefix)
+        else: 
+            self.quenched_mins_DB.load_from_directory(options.input_dir+"/raw-data/" ,"%s_quenched_mins.xml" % self.input_prefix)
 
         self.quenched_mins_energies = self.quenched_mins_DB.get_all_float_from_database_as_one_list("quenched_mins/item/first")
         
-        TRRT_statistics_for_one_run.nb_quenched_mins_tomato.append(len(self.quenched_mins_energies))
+        TRRT_statistics_for_one_run.nb_quenched_mins.append(len(self.quenched_mins_energies))
 
         PALSE_statistic_handle.Rhist2d(self.quenched_mins_energies, "%s/%s/quenched_mins_energy_profile.eps"  % (self.output_dir,self.input_prefix),"Quenched_minima_energies", 24)
         
         os.system("ps2pdf -dEPSCrop %s/%s/quenched_mins_energy_profile.eps %s/%s/quenched_mins_energy_profile.pdf" % (self.output_dir, self.input_prefix,self.output_dir, self.input_prefix))
         file_names.append("quenched_mins_energy_profile")
 
+        if self.options.mode == "assess-no-tomato":
 
-        comp_quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins_vs_wales_threshold_m100.txt"       
-        comp_quenched_mins_filename2 = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins_vs_wales_10_ss.txt"
+            comp_quenched_mins_filename = quenched_mins_filename_base + "_quenched_samples_vs_wales_threshold_m100.txt"       
+        else: 
+            comp_quenched_mins_filename = quenched_mins_filename_base + "_quenched_mins_vs_wales_threshold_m100.txt"       
+
+        if self.options.mode == "assess-no-tomato":
+   
+            comp_quenched_mins_filename2 = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_samples_vs_wales_10_ss.txt"
+        else: 
+            comp_quenched_mins_filename2 = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins_vs_wales_10_ss.txt"
+        
 
         #store the comparison info
         fp = open(comp_quenched_mins_filename, "r" )
@@ -332,7 +361,14 @@ class TRRT_statistics_for_one_run:
         cmd = "%s.exe -L %s -e %s -t %s" % (self.options.application_name, self.options.trrt_file_name,self.options.extend_mode, self.options.nb_nn)       
         os.system(cmd)    
     def run_assessment(self)  :
-        quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.bin"
+        if self.options.mode == "assess-no-tomato":
+            quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_samples.bin"
+
+        else: 
+            quenched_mins_filename = options.input_dir + "/raw-data/" + self.input_prefix + "_quenched_mins.bin"
+
+        print quenched_mins_filename
+
         wales_filename = "bln_sampler/wales_threshold_m100.txt"
         wales_filename2 = "bln_sampler/wales_10_ss.txt"
       #  wales_filename = "bln_sampler/wales_10_ss.txt"
@@ -395,7 +431,7 @@ class TRRT_statistics_for_one_run:
         fp.write("\\end{itemize}\n")
         fp.write("The time spent to generate a samples present in the RR-tree :%s\n" % time)
 
-        if self.options.mode != "trrt" :
+        if self.options.mode != "trrt" and self.options.mode != "assess-no-tomato" :
 
             statistics_tomato = []
             self.store_tomato_statistics(statistics_tomato)
@@ -411,13 +447,24 @@ class TRRT_statistics_for_one_run:
 
         if (self.options.quench_info):
 
-            fp.write("When quenching the minima obtained by Tomato, we obtain:\n")
-            fp.write("\\begin{itemize}\n")
-            fp.write("\\item (matched minima, tomato-wales, wales-tomato) $E < -100 $: %s " % self.quenched_mins_vs_wales_info[-1])
-            fp.write("\\item (matched minima, tomato-wales, wales-tomato) wales top structures : %s " % self.quenched_mins_vs_wales_10_ss_info[-1])
-            fp.write("\\item matched minima  with $E < -100$ (energy; distance; energy-wales) : ")
-            if ( self.options.mode == "run" or self.options.mode == "assess" or self.options.mode == "latex"):
-                for line in self.quenched_mins_vs_wales_info:
+            if self.options.mode == "assess-no-tomato":
+                fp.write("When quenching all samples, we obtain:\n")
+                fp.write("\\begin{itemize}\n")
+                fp.write("\\item (matched minima, us-wales, wales-us) $E < -100 $: %s " % self.quenched_mins_vs_wales_info[-1])
+                fp.write("\\item (matched minima, us-wales, wales-us) wales top structures : %s " % self.quenched_mins_vs_wales_10_ss_info[-1])
+                # fp.write("\\item matched minima  with $E < -100$ (energy; distance; energy-wales) : ")
+                fp.write("\\item matched minima top ten (energy; distance; energy-wales) : ")
+
+            else:
+                fp.write("When quenching the minima obtained by Tomato, we obtain:\n")
+                fp.write("\\begin{itemize}\n")
+                fp.write("\\item (matched minima, tomato-wales, wales-tomato) $E < -100 $: %s " % self.quenched_mins_vs_wales_info[-1])
+                fp.write("\\item (matched minima, tomato-wales, wales-tomato) wales top structures : %s " % self.quenched_mins_vs_wales_10_ss_info[-1])
+                # fp.write("\\item matched minima  with $E < -100$ (energy; distance; energy-wales) : ")
+                fp.write("\\item matched minima top ten (energy; distance; energy-wales) : ")
+
+            if ( self.options.mode == "run" or self.options.mode == "assess" or self.options.mode == "latex" or self.options.mode == "assess-no-tomato"):
+                for line in self.quenched_mins_vs_wales_10_ss_info:
                     fp.write("%s ; " % line)
 
             else:
@@ -437,7 +484,7 @@ class TRRT_statistics_for_one_run:
             fp.write("\\caption{%s}\n\n" % re.sub('_', '-', self.input_prefix))
             fp.write("\\end{figure}\n\n")
 
-        if self.options.mode != "trrt":
+        if self.options.mode != "trrt" and self.options.mode != "assess-no-tomato":
             tomato_file_names = []
             self.convert_tomato_diagrams_to_pdf(tomato_file_names) 
             for file_name in tomato_file_names:
@@ -533,6 +580,19 @@ class TRRT_statistics_for_one_run:
                 self.store_quenching_vs_wales_info(hist_file_names)
             self.generate_tex(self.input_prefix,hist_file_names)
 
+        if self.options.mode == "assess-no-tomato":
+            #self.run_assessment()
+            hist_file_names = []          
+            self.load_samples_from_binary(options.input_dir + "/raw-data/" + self.input_prefix + "_samples.bin",self.samples)
+            print "%s_tree_sampler.xml" % (self.input_prefix)
+            self.trrt_tree_DB.load_from_directory(options.input_dir+"/raw-data/","%s_tree_sampler.xml" % self.input_prefix)
+
+            self.create_energy_profile(hist_file_names)
+            self.create_delta_energy_vs_lrmsd_graph(hist_file_names)
+            if (self.options.quench_info):
+                self.store_quenching_vs_wales_info(hist_file_names)
+            self.generate_tex(self.input_prefix,hist_file_names)
+
              # assessment assuming trrt&co has run and the files generated are available
         if self.options.mode == "latex":
             hist_file_names = []          
@@ -578,22 +638,42 @@ class TRRT_statistics:
        # t.print_table(fp)
 
     def dump_all_runs_table(self, fp):
-
-        print "dumping the table"
-        fp.write("\\begin{tabular}{|l|l|l|l|l|l|}\n\n")
-        fp.write("\hline\n")
-        fp.write("$E_{0}$ & $E_{med}$ accept ratio & \\#$mins_t$ & \\# $mins_q$ & \\# $mins_m E < -100$ & \\#$mins_m$ 10 \\\\\n")
-        for i in range(len(TRRT_statistics_for_one_run.model_names)):
+        if options.mode == "assess" or options.mode == "latex":
+            print "dumping the table"
+            fp.write("\\begin{tabular}{|l|l|l|l|l|l|l|}\n\n")
             fp.write("\hline\n")
-            fp.write("\\multicolumn{6}{|c|}{%s} \\\\\n" % self.convert_model_name_to_latex_string(TRRT_statistics_for_one_run.model_names[i]))
+            fp.write("$E_{0}$ & $E_{med}$ accept ratio & $mins_t$ & $mins_q$ & $mins_m E < -100$ & $mins_m$ 10 \\\\\n")
+            for i in range(len(TRRT_statistics_for_one_run.model_names)):
+                fp.write("\hline\n")
+                fp.write("\\multicolumn{7}{|c|}{%s} \\\\\n" % self.convert_model_name_to_latex_string(TRRT_statistics_for_one_run.model_names[i]))
+                fp.write("\hline\n")
+                # print TRRT_statistics_for_one_run.model_names[i], TRRT_statistics_for_one_run.initial_energies[i], TRRT_statistics_for_one_run.accept_ratios[i], TRRT_statistics_for_one_run.nb_mins_tomato[i], TRRT_statistics_for_one_run.nb_quenched_mins_tomato[i], TRRT_statistics_for_one_run.nb_common_mins[i], TRRT_statistics_for_one_run.nb_common_mins_10_ss[i]
+                fp.write("%.2f & %.2f & %.2f & %s & %s & %s & %s\\\\\n" % (TRRT_statistics_for_one_run.initial_energies[i], TRRT_statistics_for_one_run.energy_medians[i], TRRT_statistics_for_one_run.accept_ratios[i], TRRT_statistics_for_one_run.nb_mins_tomato[i], TRRT_statistics_for_one_run.nb_quenched_mins[i], TRRT_statistics_for_one_run.nb_common_mins[i], TRRT_statistics_for_one_run.nb_common_mins_10_ss[i]))
+                fp.write("\hline\n")
+                fp.write("\\end{tabular}\n")
+        if options.mode == "assess-no-tomato":
+            print "dumping the table"
+            fp.write("\\begin{tabular}{|l|l|l|l|l|l|}\n\n")
             fp.write("\hline\n")
-            # print TRRT_statistics_for_one_run.model_names[i], TRRT_statistics_for_one_run.initial_energies[i], TRRT_statistics_for_one_run.accept_ratios[i], TRRT_statistics_for_one_run.nb_mins_tomato[i], TRRT_statistics_for_one_run.nb_quenched_mins_tomato[i], TRRT_statistics_for_one_run.nb_common_mins[i], TRRT_statistics_for_one_run.nb_common_mins_10_ss[i]
-            fp.write("%.2f & %.2f & %.2f & %s & %s & %s & %s\\\\\n" % (TRRT_statistics_for_one_run.initial_energies[i], TRRT_statistics_for_one_run.energy_medians[i], TRRT_statistics_for_one_run.accept_ratios[i], TRRT_statistics_for_one_run.nb_mins_tomato[i], TRRT_statistics_for_one_run.nb_quenched_mins_tomato[i], TRRT_statistics_for_one_run.nb_common_mins[i], TRRT_statistics_for_one_run.nb_common_mins_10_ss[i]))
-        fp.write("\hline\n")
-        fp.write("\\end{tabular}\n")
-
+            fp.write("$E_{0}$ & $E_{med}$ accept ratio & $mins_q$ & $mins_m E < -100$ & $mins_m$ 10 \\\\\n")
+            print len(TRRT_statistics_for_one_run.model_names)
+            print len(TRRT_statistics_for_one_run.initial_energies)
+            print len(TRRT_statistics_for_one_run.accept_ratios)
+            print len(TRRT_statistics_for_one_run.nb_quenched_mins),
+            print len(TRRT_statistics_for_one_run.nb_common_mins)
+            print len(TRRT_statistics_for_one_run.nb_common_mins_10_ss)
+            for i in range(len(TRRT_statistics_for_one_run.model_names)):
+                fp.write("\hline\n")
+                fp.write("\\multicolumn{6}{|c|}{%s} \\\\\n" % self.convert_model_name_to_latex_string(TRRT_statistics_for_one_run.model_names[i]))
+                fp.write("\hline\n")
+                print TRRT_statistics_for_one_run.model_names[i], TRRT_statistics_for_one_run.initial_energies[i], TRRT_statistics_for_one_run.accept_ratios[i], TRRT_statistics_for_one_run.nb_quenched_mins[i], TRRT_statistics_for_one_run.nb_common_mins[i], TRRT_statistics_for_one_run.nb_common_mins_10_ss[i]
+                fp.write("%.2f & %.2f & %.2f & %s & %s & %s\\\\\n" % (TRRT_statistics_for_one_run.initial_energies[i], TRRT_statistics_for_one_run.energy_medians[i], TRRT_statistics_for_one_run.accept_ratios[i], TRRT_statistics_for_one_run.nb_quenched_mins[i], TRRT_statistics_for_one_run.nb_common_mins[i], TRRT_statistics_for_one_run.nb_common_mins_10_ss[i]))
+                fp.write("\hline\n")
+                fp.write("\\end{tabular}\n")
+                
+    
     def dump_tex_report(self):
-        fp = open("%s/report_%s.tex" % (self.output_dir, time.strftime("%d_%m")), 'w')
+        fp = open("%s/report_all_quench_%s.tex" % (self.output_dir, time.strftime("%d_%m")), 'w')
 
         fp.write("\\documentclass{article}\n")
         fp.write("\\usepackage{graphicx}\n")
@@ -669,7 +749,7 @@ class TRRT_statistics:
 
         if (options.input_Dir is not None):
             
-            self.model_names = glob.glob("%s/bln69_10000s*rand98" % options.input_Dir)
+            self.model_names = glob.glob("%s/bln69*" % options.input_Dir)
             print "I'm going to run the statistics for %s director(y)ies" % len(self.model_names)
             for model in self.model_names: 
                 self.options.input_dir = model
