@@ -38,6 +38,51 @@ def get_avg(data_dict, ag_count):
                 data_dict[key][key2] /= ag_count[key2]
 
 
+def print_stats_by_label(data, nb_compx):
+    sums = {}
+    
+    for key1 in data: # name
+        temp = 0
+        for key2 in data[key1]: # ag type
+            temp += data[key1][key2]
+        sums[key1] = temp
+
+    #print sums
+    print ("Averages across ligand types:" )
+    print ("#----------------------------" )
+    
+    for key in sums:
+        print ("    %s: %s" % (key, sums[key]/nb_compx))
+    print("")
+
+    print("Average Proportions across ligand types")
+    print("#--------------------------------------")
+    print("    HCDR/AgIG: %s %%" % (100 * sums['AgH_CDR'] / sums['AgIG']))
+    print("    LCDR/AgIG: %s %%" % (100 * sums['AgL_CDR'] / sums['AgIG']))
+    print("    HFR/AgIG: %s %%" % (100 * sums['AgH_FR'] / sums['AgIG']))
+    print("    LFR/AgIG: %s %%" % (100 * sums['AgL_FR'] / sums['AgIG']))   
+    print("")
+
+    print("    HCDR1/HCDR: %s %%" % (100 * sums['AgH_CDR1'] / sums['AgH_CDR']))
+    print("    HCDR2/HCDR: %s %%" % (100 * sums['AgH_CDR2'] / sums['AgH_CDR']))
+    print("    HCDR3/HCDR: %s %%" % (100 * sums['AgH_CDR3'] / sums['AgH_CDR']))
+    print("")
+
+    print("    HCDR1/AgIG: %s %%" % (100 * sums['AgH_CDR1'] / sums['AgIG']))
+    print("    HCDR2/AgIG: %s %%" % (100 * sums['AgH_CDR2'] / sums['AgIG']))
+    print("    HCDR3/AgIG: %s %%" % (100 * sums['AgH_CDR3'] / sums['AgIG']))
+    print("")
+    
+    print("    LCDR1/LCDR: %s %%" % (100 * sums['AgL_CDR1'] / sums['AgL_CDR']))
+    print("    LCDR2/LCDR: %s %%" % (100 * sums['AgL_CDR2'] / sums['AgL_CDR']))
+    print("    LCDR3/LCDR: %s %%" % (100 * sums['AgL_CDR3'] / sums['AgL_CDR']))
+    print("")
+
+    print("    LCDR1/AgIG: %s %%" % (100 * sums['AgL_CDR1'] / sums['AgIG']))
+    print("    LCDR2/AgIG: %s %%" % (100 * sums['AgL_CDR2'] / sums['AgIG']))
+    print("    LCDR3/AgIG: %s %%" % (100 * sums['AgL_CDR3'] / sums['AgIG']))
+
+
 # 3D batplots need the data to be formatted as follows:
 # x_pos: x voordinates for all data points
 # y_pos: y coordinates for all data points
@@ -167,7 +212,7 @@ def prepare_multiple_barplots(data, sizes, ag_types_set, figure):
 base_file_name = "intervor-IGAgW-fine-grained-atomic__"
 
 name_re = re.compile(base_file_name + "([^-]+)")
-dir_paths = glob.glob("STRIM_results/results_IMGT-*")
+dir_paths = glob.glob("STRIM_results/results_IMGT-1A*")
 #dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 
 # data containers
@@ -183,6 +228,8 @@ atoms = {}
 
 # Discard files if several IG types
 forbid_multiple_ag_types = True
+
+total_complexes = 0
 
 for result_dir in dir_paths:
     print(result_dir)
@@ -363,20 +410,59 @@ for result_dir in dir_paths:
             print("@AgIG")
             print(sumig, check_values["AgIG"])
     
+    total_complexes += 1
 
-### plotting
+#print ag_count
+#print area
+#print part_nb
+
+### print some statistics
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+# Proportion of the total area covered by HCDR, LCDR, HFR, LFR
+print("Ag types count:")
+print("###############")
+for key in ag_count:
+    print "%s: %s" % (key, ag_count[key])
+print("")
 
-print ag_count
-print area
-print part_nb
+print("Statistics for the area across ligand types")
+print("###########################################")
+print_stats_by_label(area, total_complexes)
+print("")
 
-# normalize by the number of structure with a given Ag type
+print("Statistics for the atom number across ligand types")
+print("##################################################")
+print_stats_by_label(part_nb, total_complexes)
+print("")
+
+# Normalize by the number of structure with a given Ag type
+# Careful! it mutates the data, which is why we call it here.
+# It would have been needed for the figures anyway.
 get_avg(area, ag_count)
 get_avg(part_nb, ag_count)
 
-print area
-print part_nb
+print("Averages by ligand type")
+print("########################")
+print("Area:")
+print("#----")
+for key1 in area: # name
+    print("%s: " % key1)
+    for key2 in area[key1]: # ag type
+        print ("    %s: %s" % (key2, area[key1][key2]))
+print("")
+
+print("Atom number:")
+print("#-----------")
+for key1 in part_nb: # name
+    print("%s: " % key1)
+    for key2 in part_nb[key1]: # ag type
+        print ("    %s: %s    %s" % (key2, part_nb[key1][key2], part_nb[key1][key2]))
+    TODO
+### plotting
+#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+
+#print area
+#print part_nb
 
 # plt.subplots_adjust(top=0.85)
 #fig = plt.figure(figsize=(14,7))
