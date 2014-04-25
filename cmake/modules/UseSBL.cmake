@@ -47,3 +47,13 @@ else()
    endif()
   endif()
 endif()
+
+# set common libs of executables that may be static
+if(BUILD_STATIC_SBL)
+  message(STATUS "Building static applications in SBL")
+  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
+  set(SBL_COMMON_LIBS boost_program_options boost_serialization pthread)
+else()
+  message(STATUS "Building dynamic applications in SBL")
+  set(SBL_COMMON_LIBS boost_program_options boost_serialization)
+endif()

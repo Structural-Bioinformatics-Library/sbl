@@ -7,6 +7,7 @@ import os
 import pdb
 import sys
 import re
+from optparse import OptionParser
 
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
@@ -16,12 +17,18 @@ def getenv_or_die(name):
 
 #configuration options
 class Config_options:
+    random_starts = []
 
     def __init__(self, machine, model, delta, start, itemp, lambda_temp, rgas, nb_samples, fails_min, fails_trans):
+        # load the random starts
+        if len(Config_options.random_starts) == 0:
+            f = open("random_quenched_BLN_100.txt")
+            Config_options.random_starts = f.readlines()
+            print "Number of random starts: %s " % len(Config_options.random_starts)
+        self.start = start
         self.machine = machine
         self.model = model
         self.delta = delta
-        self.start = start
         self.itemp = itemp
         self.lambda_temp = lambda_temp
         self.rgas = rgas
@@ -31,15 +38,20 @@ class Config_options:
 
         self.str_lambda_temp = "%s" % self.lambda_temp
         self.str_lambda_temp = re.sub("\.",'_', self.str_lambda_temp)
-        
+        if int(start) == 0:
+            self.str_start = "gmin"
+
+        else:
+            self.str_start = "rand%s" % start
+
         self.str_delta = "%s" % self.delta
         self.str_delta = re.sub("\.",'_', self.str_delta)
 
-        self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.start)
+        self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
 
     def dump_config_file(self):
 
-        ofname = "config_%s_%s_%ssamples_delta_%s_lamdba_%s_start_%s.txt" % (self.machine,self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.start)
+        ofname = "config_%s_%s_%ssamples_delta_%s_lamdba_%s_start_%s.txt" % (self.machine,self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
         fp = open(ofname, "w")
         fp.write("nb_samples %s\n" % self.nb_samples)
         fp.write("prefix %s\n" % self.prefix)
@@ -49,10 +61,10 @@ class Config_options:
         fp.write("LambdaTmf %s\n" % self.lambda_temp)
         fp.write("Delta %s\n" % self.delta)
         fp.write("TempInit %s\n" % self.itemp)
-        if self.start == 0:
-            fp.write("InitPoint %s\n" % self.init_points[0])
-        elif :
-            fp.write("InitPoint %s\n" % self.init_point[self.start])    
+        if int(self.start) == 0:
+            fp.write("InitPoint %s\n" % Config_options.random_starts[0])
+        else :
+            fp.write("InitPoint %s\n" % Config_options.random_starts[int(self.start)])    
         
         fp.close()
         return ofname
@@ -70,19 +82,14 @@ machines = ["prussik", "ascot", "cabestan", "windsor", "pecheur","machard", "did
 # 2. run job
 # 3. move back files
 
-deltas = [0.5]
+deltas = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
 #deltas = [0.05, 0.5, 1]
-
-#deltas = [1]
-#starts = ["gmin", "rand97", "psaddle"]
-starts = ["rand98"]
-
 model = ["bln69"]
-lambda_temps =  [1.1, 1.5, 1.01, 1.05, 1.001, 1.005]
+lambda_temps =  [1.001]
 itemp = [1]
 rgas = [1]
 #nb_samples = [10000, 20000, 50000, 100000]1.001, 
-nb_samples = [10000]
+nb_samples = [50000]
 fails_min = [10]
 fails_trans = [100]
 
@@ -115,7 +122,7 @@ def run_on_machine(machine, delta, start, lambda_temp, nb_samples):
    # print "Current working directory %s" % retval
 
     # prepare a specific fabfile for that machine: function name is 
-    cmd_on_remote = "./trrt-sampler-BLN.exe -f %s -n nnq_l -e g -t 4" %(machine_run_spec_fname)
+    cmd_on_remote = "./trrt-sampler-BLN.exe -f %s -n nnq_l -e g -q all " %(machine_run_spec_fname)
     print cmd_on_remote
 
     func_name = "run_%s" % machine
@@ -168,7 +175,7 @@ def run_on_machine(machine, delta, start, lambda_temp, nb_samples):
     # copy back the results
  #   cmd_copy_back = "rcp -r %s:/tmp/prefix /proj/abs/tempdata/croth/mols_archives/landscapes/bln" % (machine)
 
-def run_on_targets():
+def run_on_targets(options):
 
     #pdb.set_trace()
 
@@ -178,10 +185,12 @@ def run_on_targets():
   #  print deltas
   #  print starts
   #  print nb_samples
+  
+    starts = [options.start]
     print lambda_temps
     for d in deltas:
-        for start in starts:
-            for nb in nb_samples:
+        for nb in nb_samples:
+            for start in starts:
                 for lambda_temp in lambda_temps:
 
                     run_on_machine(machines[ctr], d, start, lambda_temp, nb)
@@ -205,4 +214,16 @@ def run_on_targets():
 #     print cmd
 #     os.system(cmd)
 
-run_on_targets()
+
+## parsing the command line
+ #i################################################################################
+
+parser = OptionParser()
+
+parser.add_option("-s", "--start", dest="start", help="Initial point for the sampler")
+
+## Main
+#i################################################################################
+(options, args) = parser.parse_args()
+
+run_on_targets(options)

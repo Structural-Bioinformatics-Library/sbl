@@ -345,10 +345,10 @@ extend_qnear(Sample_rep* q_near, Sample_rep*  q_rand)
   if (m_extend_mode == "o" )  q_ext = (*sample_generator).get_next_sample_moveset_ipopt(q_near, q_rand, m_delta);
   //hibrid extend: global if lambda<lambdamax, an with optimization otherwise
   if (m_extend_mode == "h" ) {
-    std::cout<<"Nb of fails: "<<m_nb_fails<<std::endl;
+    //   std::cout<<"Nb of fails: "<<m_nb_fails<<std::endl;
     if (m_nb_fails >= m_nb_fails_max - 1){
       q_ext = (*sample_generator).get_next_sample_moveset_ipopt(q_near, q_rand, m_delta);
-      std::cout<<"Hybrid:  performing optimization"<<std::endl;
+      // std::cout<<"Hybrid:  performing optimization"<<std::endl;
     }
     else  q_ext = (*sample_generator).get_next_sample_moveset_g(q_near, q_rand, m_delta);
     
@@ -357,7 +357,7 @@ extend_qnear(Sample_rep* q_near, Sample_rep*  q_rand)
 
   unsigned cont = 0;
   //if (m_extend_mode == "g" || m_extend_mode == "a" || m_extend_mode == "o" m_extend_mode == "g"){
-  if (m_extend_mode != "i") {
+  if (m_extend_mode != "i" && m_extend_mode != "h") {
     bool nn_ok = false;
 
     while (!nn_ok)
@@ -405,7 +405,7 @@ extend_qnear(Sample_rep* q_near, Sample_rep*  q_rand)
 	    }
 	    if (m_extend_mode == "h") {m_nb_false_neighbour++;  
 	      (*sample_generator).remove_last_sample();
-	      std::cout<<"NB of false neighbour"<<cont<<" "<< m_nb_false_neighbour<<std::endl;
+	      // std::cout<<"NB of false neighbour"<<cont<<" "<< m_nb_false_neighbour<<std::endl;
 	      q_ext = (*sample_generator).get_next_sample_moveset_g(q_near, q_rand, m_delta);
 	    }
 	  }

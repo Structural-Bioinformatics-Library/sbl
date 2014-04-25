@@ -8,18 +8,18 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-#include <SBL/Models/BLN_conformation.hpp>
-#include <SBL/Models/File_loader_for_points_d_with_energy.hpp>
-#include <SBL/Models/Points_d_file_loader.hpp>
-using namespace SBL;
-using namespace Models;
+//#include <SBL/Models/BLN_conformation.hpp>
+//#include <SBL/Models/File_loader_for_points_d_with_energy.hpp>
+//#include <SBL/Models/Points_d_file_loader.hpp>
+//using namespace SBL;
+//using namespace Models;
 using namespace Ipopt;
 
-typedef CGAL::Cartesian_d<double>          Kernel_d; 
+// typedef CGAL::Cartesian_d<double>          Kernel_d; 
 
-typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
+// typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
 
-typedef T_Points_d_file_loader<Kernel_d::Point_d>                             File_loader; 
+// typedef T_Points_d_file_loader<Kernel_d::Point_d>                             File_loader; 
 
 struct Options
 {
@@ -28,6 +28,8 @@ struct Options
   std::string config_file;
   // binary file containing the points
   std::string bin_file;
+
+  double tolerance;
 };
 
 
@@ -41,41 +43,46 @@ void parse_command_line(int argc, char *argv[], Options& options){
 
   description.add_options()
     ("bin-file,x", boost::program_options::value<std::string>(&options.bin_file), "Configuration file");
+
+  description.add_options()
+    ("tolerance,t", boost::program_options::value<double>(&options.tolerance), "Tolerance for the IPOPT");
+
+  
   boost::program_options::variables_map vm; 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
   boost::program_options::notify(vm);
 
 }
 
-template<class OutputIterator>
-OutputIterator load_from_bin(const Options& options, OutputIterator out)
-{
-  std::ifstream in(options.bin_file.c_str());
-  if(!in.is_open())
-    {
-      std::cerr << "Cannot open trrt file !" << std::endl;
-      exit(EXIT_FAILURE);
+// template<class OutputIterator>
+// OutputIterator load_from_bin(const Options& options, OutputIterator out)
+// {
+//   std::ifstream in(options.bin_file.c_str());
+//   if(!in.is_open())
+//     {
+//       std::cerr << "Cannot open trrt file !" << std::endl;
+//       exit(EXIT_FAILURE);
 
-    }
- std::ifstream in_bin(options.bin_file.c_str(), std::ios::binary);
+//     }
+//  std::ifstream in_bin(options.bin_file.c_str(), std::ios::binary);
 
-  boost::archive::binary_iarchive* bin = new boost::archive::binary_iarchive(in_bin);
-  std::cout<<"Opened"<<std::endl;
-  std::list<Sample_rep*> samples;
-  *bin >> samples;
-  delete bin;
-  in_bin.close();
+//   boost::archive::binary_iarchive* bin = new boost::archive::binary_iarchive(in_bin);
+//   std::cout<<"Opened"<<std::endl;
+//   std::list<Sample_rep*> samples;
+//   *bin >> samples;
+//   delete bin;
+//   in_bin.close();
 
-  for(typename std::list<Sample_rep*>::const_iterator 
-	it = samples.begin(); it != samples.end(); it++)
-    {
-      double energy = e_eval(**it);
-      *out = new Sample_rep(**it);
-      out++;
-    }
+//   for(typename std::list<Sample_rep*>::const_iterator 
+// 	it = samples.begin(); it != samples.end(); it++)
+//     {
+//       double energy = e_eval(**it);
+//       *out = new Sample_rep(**it);
+//       out++;
+//     }
   
-  return out;
-}
+//   return out;
+// }
 
 Number* load_init_point_from_file( Options& options){
 
@@ -91,6 +98,7 @@ Number* load_init_point_from_file( Options& options){
       if(str1.compare("InitPoint") == 0){
 	unsigned dimension;
 	in >> dimension;
+
 	double coord;
 
 	init_point = new Number[dimension];
@@ -106,7 +114,36 @@ Number* load_init_point_from_file( Options& options){
   in.close();
   return init_point;
 }
+Number* load_points_from_file( Options& options){
 
+  std::ifstream in(options.config_file.c_str());
+  Number* init_point;
+  std::cout<<"Filename"<<options.config_file.c_str()<<std::endl;
+  while(!in.eof())
+    {
+      std::string str1;
+
+      in >> str1;
+
+      if(str1.compare("InitPoint") == 0){
+	unsigned dimension;
+	in >> dimension;
+
+	double coord;
+
+	init_point = new Number[dimension];
+	for (unsigned i = 0; i < dimension; i++){
+	  in >> coord;
+	  init_point[i] = coord;
+	}
+	std::cout<<"InitPoint dimension is" << dimension<<std::endl;
+	in.close();
+	return init_point;
+      }
+    }
+  in.close();
+  return init_point;
+}
 
 int main(int argv, char* argc[])
 {
@@ -129,7 +166,8 @@ int main(int argv, char* argc[])
   SmartPtr<IpoptApplication> app = IpoptApplicationFactory();
   app->RethrowNonIpoptException(true);
   //  app->Options()->SetNumericValue("bound_relax_factor",0);
-  app->Options()->SetNumericValue("tol", 1e-7);
+  std::cout<<"Tolerance "<<options.tolerance<<std::endl;
+  app->Options()->SetNumericValue("tol",options.tolerance);
   app->Options()->SetStringValue("hessian_approximation" , "limited-memory");
   app->Options()->SetStringValue("output_file", "ipopt.out");
   app->Options()->SetIntegerValue("print_level",5);
