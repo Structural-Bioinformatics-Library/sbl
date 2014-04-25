@@ -212,7 +212,7 @@ def prepare_multiple_barplots(data, sizes, ag_types_set, figure):
 base_file_name = "intervor-IGAgW-fine-grained-atomic__"
 
 name_re = re.compile(base_file_name + "([^-]+)")
-dir_paths = glob.glob("STRIM_results/results_IMGT-1A*")
+dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 #dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 
 # data containers
