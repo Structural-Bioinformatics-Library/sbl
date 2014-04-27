@@ -608,7 +608,7 @@ namespace SBL
     T_Triangulation_3_serialized_vertex_with_info<Triangulation3, Triangulation3SerializedVertexBase>::
     save(Archive& ar, const unsigned version)const
     {
-      Base::save(ar, version);
+      ar << boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
       ar <<  boost::serialization::make_nvp("info", this->m_v->info());
     }
       
@@ -618,7 +618,7 @@ namespace SBL
     T_Triangulation_3_serialized_vertex_with_info<Triangulation3, Triangulation3SerializedVertexBase>::
     load(Archive& ar, const unsigned version)
     {
-      Base::load(ar, version);
+      ar >> boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
       ar >>  boost::serialization::make_nvp("info", this->m_v->info());  
     }
 
@@ -642,8 +642,8 @@ namespace SBL
     T_Triangulation_3_serialized_vertex_with_base<Triangulation3, BaseSerialized, Triangulation3SerializedVertexBase>::
     save(Archive& ar, const unsigned version)const
     {
-      Base::save(ar, version);
-      ar <<  boost::serialization::make_nvp("base", *(const BaseSerialized*)(&*this->m_v));
+      ar << boost::serialization::make_nvp("base_1", boost::serialization::base_object<Base>(*this));
+      ar <<  boost::serialization::make_nvp("base_2", *(const BaseSerialized*)(&*this->m_v));
     }
       
     template <class Triangulation3, class BaseSerialized, class Triangulation3SerializedVertexBase>
@@ -652,8 +652,8 @@ namespace SBL
     T_Triangulation_3_serialized_vertex_with_base<Triangulation3, BaseSerialized, Triangulation3SerializedVertexBase>::
     load(Archive& ar, const unsigned version)
     {
-      Base::load(ar, version);
-      ar >>  boost::serialization::make_nvp("base", *(BaseSerialized*)this->m_v);
+      ar >> boost::serialization::make_nvp("base_1", boost::serialization::base_object<Base>(*this));
+      ar >>  boost::serialization::make_nvp("base_2", *(BaseSerialized*)this->m_v);
     }
 
     template <class Triangulation3, class Triangulation3SerializedVertex>
@@ -719,7 +719,7 @@ namespace SBL
     T_Triangulation_3_serialized_cell_with_info<Triangulation3, Triangulation3SerializedVertex, Triangulation3SerializedCellBase>::
     save(Archive& ar, const unsigned version)const
     {
-      Base::save(ar, version);
+      ar << boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
       ar <<  boost::serialization::make_nvp("info", this->m_c->info());
     }
       
@@ -729,7 +729,7 @@ namespace SBL
     T_Triangulation_3_serialized_cell_with_info<Triangulation3, Triangulation3SerializedVertex, Triangulation3SerializedCellBase>::
     load(Archive& ar, const unsigned version)
     {
-      Base::load(ar, version);
+      ar >> boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
       ar >>  boost::serialization::make_nvp("info", this->m_c->info());  
     }
 
@@ -753,8 +753,8 @@ namespace SBL
     T_Triangulation_3_serialized_cell_with_base<Triangulation3, BaseSerialized, Triangulation3SerializedVertex, Triangulation3SerializedCellBase>::
     save(Archive& ar, const unsigned version)const
     {
-      Base::save(ar, version);
-      ar <<  boost::serialization::make_nvp("base", *(BaseSerialized*)this->m_c);
+      ar << boost::serialization::make_nvp("base_1", boost::serialization::base_object<Base>(*this));
+      ar <<  boost::serialization::make_nvp("base_2", *(BaseSerialized*)this->m_c);
     }
       
     template <class Triangulation3, class BaseSerialized, class Triangulation3SerializedVertex, class Triangulation3SerializedCellBase>
@@ -763,8 +763,8 @@ namespace SBL
     T_Triangulation_3_serialized_cell_with_base<Triangulation3, BaseSerialized, Triangulation3SerializedVertex, Triangulation3SerializedCellBase>::
     load(Archive& ar, const unsigned version)
     {
-      Base::load(ar, version);
-      ar >>  boost::serialization::make_nvp("base", *(BaseSerialized*)this->m_c);
+      ar >> boost::serialization::make_nvp("base_1", boost::serialization::base_object<Base>(*this));
+      ar >>  boost::serialization::make_nvp("base_2", *(BaseSerialized*)this->m_c);
     }
 
     template<class Triangulation3, class Triangulation3SerializedVertex, class Triangulation3SerializedCell>

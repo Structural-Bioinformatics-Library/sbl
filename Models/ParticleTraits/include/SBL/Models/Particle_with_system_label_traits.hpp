@@ -26,6 +26,11 @@
 #include <boost/serialization/nvp.hpp>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
+#define _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
+#include <boost/serialization/base_object.hpp>
+#endif
+
 //! \cond
 using namespace boost::serialization;
 //! \endcond 
@@ -202,9 +207,10 @@ namespace SBL
 	friend class access;
 
 	template<class Archive>
-	void serialize(Archive& ar, const unsigned version)
+	void serialize(Archive& ar, const unsigned int file_version)
 	{
-	  ParticleTraitsBase::Particle_base::serialize(ar, version);
+	  ar & boost::serialization::make_nvp("base", boost::serialization::base_object<typename ParticleTraitsBase::Particle_base>(*this));
+
 	  bool is_partner;
 	  bool is_mediator;
 	  int label_num;

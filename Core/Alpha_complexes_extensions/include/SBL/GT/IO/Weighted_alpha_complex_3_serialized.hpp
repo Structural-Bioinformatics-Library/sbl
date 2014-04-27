@@ -24,6 +24,11 @@
 #include <SBL/GT/IO/Regular_triangulation_3_serialized.hpp>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
+#define _BOOST_SERIALIZATION_BASE_OBJECT_HPP_
+#include <boost/serialization/base_object.hpp>
+#endif
+
 //! \cond
 using namespace boost::serialization;
 //! \endcond
@@ -304,7 +309,7 @@ namespace SBL
 	case WeightedAlphaComplex3::INTERIOR : status = "INTERIOR"; break;
 	}
       ar << boost::serialization::make_nvp("classification", status);
-      Base::save(ar, version);
+      ar << boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
     }
       
     template <class WeightedAlphaComplex3>
@@ -315,7 +320,7 @@ namespace SBL
     {
       std::string status;
       ar >> boost::serialization::make_nvp("classification", status);
-      Base::load(ar, version);
+      ar >> boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
     }
 
     template <class WeightedAlphaComplex3, class WeightedAlphaComplex3SerializedVertex>
@@ -361,7 +366,7 @@ namespace SBL
 	case WeightedAlphaComplex3::EXTERIOR : assert(false);
 	}
       ar << boost::serialization::make_nvp("classification", status);
-      Base::save(ar, version);
+      ar << boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
     }
       
     template <class WeightedAlphaComplex3, class WeightedAlphaComplex3SerializedVertex>
@@ -373,7 +378,7 @@ namespace SBL
     {
       std::string status;
       ar >> boost::serialization::make_nvp("classification", status);
-      Base::load(ar, version);
+      ar >> boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
     }
 
     template<class WeightedAlphaComplex3, class WeightedAlphaComplex3SerializedVertex, class WeightedAlphaComplex3SerializedCell>
