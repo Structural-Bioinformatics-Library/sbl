@@ -3,12 +3,13 @@
 
 -- outputs:
 
-3 surface  areas: holes outer boundary total
+3 surface  areas: holes outer boundary total : wait for Sebastien
 
 
--- picts should be clickable
+-- picts should be clickable : do not know how (after searching on the
+   web, only solutions using java, but <script> tags are not supported in doxygen)
 
--- code for cavities
+-- code for cavities : wait for Sebastien
 
 -- serialization: link to a section providing a simple example
 
