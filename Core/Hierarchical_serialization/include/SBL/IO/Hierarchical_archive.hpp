@@ -10,6 +10,10 @@
 #include <boost/archive/impl/xml_iarchive_impl.ipp>
 #include <boost/archive/impl/archive_serializer_map.ipp>
 
+#include <boost/archive/binary_oarchive.hpp>
+#include <fstream>
+#include <boost/serialization/map.hpp>
+
 
 namespace SBL
 {
@@ -55,33 +59,49 @@ namespace SBL
 
     private:
 
-      std::list<DataType> m_data;
+      std::map<DataType, unsigned>               m_data;
+      std::ofstream                              m_bin_out;
+      typename boost::archive::binary_oarchive*  m_bin_ar;
 
-      //here I have to define how to separate the serialization
-
-      //idea: we give the filename containing the archive and add this filename to the header
-      //then, we serialize as usual.
     public:
 
-      template <class InputIterator>
-      T_Hierarchical_oarchive(InputIterator begin, InputIterator end, std::ostream& out, std::ostream& out_data, const unsigned BOOST_PFTO int flags = 0)
-	: Base(out, flags), m_data(begin, end)
+      inline T_Hierarchical_oarchive(const std::string& bin_file_name, std::ostream& out, const unsigned BOOST_PFTO int flags = 0)
+	: Base(out, flags), m_bin_out(bin_file_name.c_str(), std::ios::binary)
       {
+	this->m_bin_ar = new typename boost::archive::binary_oarchive(this->m_bin_out);
+      }
+
+      inline ~T_Hierarchical_oarchive(void)
+      {
+	delete this->m_bin_ar;
+	this->m_bin_out.close();
+      }
+
+      inline void serialize_data(const DataType& t)
+      {
+	if(this->m_data.find(t) == this->m_data.end())
+	  {
+	    unsigned i = this->m_data.size();
+	    this->m_data.insert(std::make_pair(t, i));
+	    *this->m_bin_ar & i;
+	    *this->m_bin_ar & t;
+	  }
       }
 
       template <class T>
-      inline void save_override(T & t, const unsigned BOOST_PFTO int version)
+      inline void save(const T& t)
       {
-	// All for otherwise unhandled types are forwarded to the base class.
-	// This emulates behavior for function overloading.
-	Base::save_override(t, version);
+	std::cout << t << std::endl;
+      	Base::save(t);
       }
 
-      inline void save_override(DataType & t, const unsigned BOOST_PFTO int version)
+      inline void save(const DataType& t)
       {
-	// All for otherwise unhandled types are forwarded to the base class.
-	// This emulates behavior for function overloading.
-	Base::save_override(t, version);
+	assert(this->m_data.find(t) != this->m_data.end());
+	unsigned i = this->m_data.find(t)->second;
+	std::cout << i << std::endl;
+	// *this & boost::serialization::make_nvp("hierarchical_archive_index", i);
+	// Base::save(t);
       }
 
     };//end class T_Hierarchical_oarchive
