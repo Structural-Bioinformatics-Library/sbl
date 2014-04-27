@@ -11,7 +11,7 @@ class T_Landscape_explorer{
 public:
   typedef typename LandscapeExplorerTraits::SampleRep                      Sample_rep;
   typedef typename LandscapeExplorerTraits::SampledLandscapeRep            Landscape_rep;
-  typedef typename LandscapeExplorerTraits::Sample_generator               Sample_generator;
+  typedef typename LandscapeExplorerTraits::Sample_selector              Sample_selector;
   typedef typename LandscapeExplorerTraits::Sample_extender                Sample_extender;
   typedef typename LandscapeExplorerTraits::Acceptance_test                Acceptance_test;
   typedef typename LandscapeExplorerTraits::Stop_criterion                 Stop_criterion;
@@ -22,8 +22,8 @@ protected:
   
   // main instances
 
-  //generate the next processed point (e.g. BH: last, TRRT: p_near, etc)
-  Sample_generator* m_generate;
+  //select the next processed point (e.g. BH: last, TRRT: p_near, etc)
+  Sample_selector* m_select;
 
   //the extender provides :  moveset and quench operations
   Sample_extender*  m_extend;
@@ -43,29 +43,32 @@ public:
   inline T_Landscape_explorer(Sample_generator& generate, Sample_extender& extend,
 			      Acceptance_test& accept, Stop_criterion& m_stop,
 			      Landscape_rep& m_landscape):
- 
+    
+  {
   }
   inline ~T_Landscape_explorer(void)
   {
   }
-  inline void explore_landscape(void){
 
+  inline void explore_landscape(void){
     while(!(*m_stop)()){
 
       //select the point to be processed at this iteration
-      Sample_rep p_new = (*m_generate)();
+      Sample_rep p_new = (*m_select)();
 
       assert(p_curr != NULL);
 
-      //p_ext : extension of p_curr 
+      //p_ext : extension of p_new 
       Sample_rep p_ext = (*m_extend)(p_new);
 
       assert(p_ext != NULL);
 
       //if the extended point is accepted than record it into the ds
-      if ((*accept)(p_ext))
-
-	landscape->record(p_new, p_ext);
+      if ((*accept)(p_new, p_ext)){
+	// return the newly added point in the landscape
+	Sample_rep& p = m_landscape->record(p_new, p_ext);
+	m_select->update(p);
+      }
 
     }
 

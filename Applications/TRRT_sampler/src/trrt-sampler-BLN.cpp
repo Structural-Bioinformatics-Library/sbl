@@ -470,9 +470,6 @@ struct BLN_energy_evaluator{
 BLN_toolbox BLN_energy_evaluator::bln_toolbox;
 
 
-//typedef CADS::T_K_nearest_neighbour_query_with_LAESA<Sample_rep,Lrmsd_distance>   NNG_query;
-//typedef CADS::T_ANN_in_metric_space_LAESA<Euclidean_distance, true>   NNG_query;
-// typedef CADS::T_ANN_FLANN<Euclidean_distance, Get_point_from_sample>  NNG_query;
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>  ANN_proximity_tree;
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>  NNG_query;
 
