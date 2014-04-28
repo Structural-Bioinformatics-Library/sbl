@@ -7,11 +7,9 @@ import re
 import glob
 import numpy as np
 import matplotlib.pyplot as plt
-import operator
-import pylab
 import ntpath
 import math
-from mpl_toolkits.mplot3d import Axes3D
+# from mpl_toolkits.mplot3d import Axes3D
 import colorsys
 
 
@@ -19,15 +17,13 @@ import colorsys
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
 # fill nested dictionnaries
-def fill_with_values(data, value, category, ag_type):
-    if not category in data:
-        data[category] = {}
-        data[category][ag_type] = value
-    elif not ag_type in data[category]:
-        data[category][ag_type] = value
-    else:
-        data[category][ag_type] += value
-    
+def fill_with_values(data, value, category):
+    indx = -1
+    try:
+        indx = data[0].index(category)
+    except ValueError:
+        print("Unknown label %s" % category)
+    data[-1][indx] = value
 
 def get_avg(data_dict, ag_count):
     for key in data_dict.keys():
@@ -37,109 +33,75 @@ def get_avg(data_dict, ag_count):
             else:
                 data_dict[key][key2] /= ag_count[key2]
 
+def filter_data(data, cond, condindx):
+    res = [data[0]]
+    for elt in data:
+        if cond(elt[condindx]):
+            res.append(elt)
+    return res
 
-def print_stats_by_label(data, nb_compx):
-    sums = {}
-    
-    for key1 in data: # name
-        temp = 0
-        for key2 in data[key1]: # ag type
-            temp += data[key1][key2]
-        sums[key1] = temp
-
-    #print sums
-    print ("Averages across ligand types:" )
-    print ("#----------------------------" )
-    for key in sums:
-        print ("    %s: %s" % (key, sums[key]/nb_compx))
-    print("")
-
-    print("Average proportion of the Fab across ligand types")
-    print("#--------------------------------------")
-    print("    HCDR/AgIG: %s %%" % (100 * sums['AgH_CDR'] / sums['AgIG']))
-    print("    LCDR/AgIG: %s %%" % (100 * sums['AgL_CDR'] / sums['AgIG']))
-    print("    HFR/AgIG: %s %%" % (100 * sums['AgH_FR'] / sums['AgIG']))
-    print("    LFR/AgIG: %s %%" % (100 * sums['AgL_FR'] / sums['AgIG']))   
-    print("")
-
-    print("    HCDR1/HCDR: %s %%" % (100 * sums['AgH_CDR1'] / sums['AgH_CDR']))
-    print("    HCDR2/HCDR: %s %%" % (100 * sums['AgH_CDR2'] / sums['AgH_CDR']))
-    print("    HCDR3/HCDR: %s %%" % (100 * sums['AgH_CDR3'] / sums['AgH_CDR']))
-    print("")
-
-    print("    HCDR1/AgIG: %s %%" % (100 * sums['AgH_CDR1'] / sums['AgIG']))
-    print("    HCDR2/AgIG: %s %%" % (100 * sums['AgH_CDR2'] / sums['AgIG']))
-    print("    HCDR3/AgIG: %s %%" % (100 * sums['AgH_CDR3'] / sums['AgIG']))
-    print("")
-    
-    print("    LCDR1/LCDR: %s %%" % (100 * sums['AgL_CDR1'] / sums['AgL_CDR']))
-    print("    LCDR2/LCDR: %s %%" % (100 * sums['AgL_CDR2'] / sums['AgL_CDR']))
-    print("    LCDR3/LCDR: %s %%" % (100 * sums['AgL_CDR3'] / sums['AgL_CDR']))
-    print("")
-
-    print("    LCDR1/AgIG: %s %%" % (100 * sums['AgL_CDR1'] / sums['AgIG']))
-    print("    LCDR2/AgIG: %s %%" % (100 * sums['AgL_CDR2'] / sums['AgIG']))
-    print("    LCDR3/AgIG: %s %%" % (100 * sums['AgL_CDR3'] / sums['AgIG']))
-
-
-# 3D batplots need the data to be formatted as follows:
-# x_pos: x voordinates for all data points
-# y_pos: y coordinates for all data points
-# z_pos: z coordinates for all data points
-# Therefore we set x = [0 0 0 ... 1 1 1 ... 2 2 2 ...]
-# y = [data values]
-# z = [1 2 3 ... 1 2 3 ... 1 2 3 ...]
-def prepare_3d_barplot(data, sizes, ag_types_set, figure, coords, title):
-
-    # convert to list and sort according to labels (CDR, FR, ...)
-    sorted_data = [x for x in data.iteritems()]
-    sorted_data.sort(key=lambda x: x[0])
-
-    # list instead of set to get indexes
-    #ag_types_list = list(ag_types_set)
-
-    # positions of the points/bars in the plot
-    x_pos = []
-    x_labels = []
-    y_pos = []
-    y_labels = []
-    z_pos = []
-
-    for key in ag_types_set:
-        y_labels.append("%s (%s)" % (key, sizes[key]))
-
-    i = 0
-    for elt in sorted_data:
-        # exclude AgIG
-        if elt[0] == "AgIG":
+def multi_zip(data, indx):
+    res = []
+    first = True
+    for elt in data:
+        if first:
+            first = False
             continue
-        x_pos.extend([i]*len(ag_types_set))
-        x_labels.append(elt[0])
-        for val in ag_types_set:
-            if val in elt[1]:
-                y_pos.append(elt[1][val])
-            else:
-                y_pos.append(0)
-        z_pos.extend(range(len(ag_types_set)))
-        i += 1
+        res.append(elt[indx])
+    return res
 
-    y_pos = [val if np.isfinite(val) else 0 for val in y_pos]
+def div_zero_safe(x, y):
+    if y == 0:
+        return 0
+    return x / y
 
-    # colors by Ag type
-    nb_cols = len(y_labels)
-    hsv_tuples = [(x*1.0/nb_cols, 0.7, 0.7)for x in range(nb_cols)]
-    rgb_tuples = map(lambda x: colorsys.hsv_to_rgb(*x), hsv_tuples)
-    cols = rgb_tuples
-    
-    ax = fig.add_subplot(coords, projection='3d')
-    ax.bar(x_pos, y_pos, z_pos, zdir="y", alpha=0.8, color=cols)
-    ax.set_xticks([x + 0.5 for x in range(len(x_labels))])
-    ax.set_xticklabels(x_labels, rotation="vertical", fontsize=8)
-    ax.set_xbound((0, len(x_labels) + 1))
-    # ax.set_yticks([y + 0.5 for y in range(len(y_labels))])
-    ax.set_yticks(range(len(y_labels)))
-    ax.set_yticklabels(y_labels, fontsize=8)
-    ax.set_title(title)
+def print_stats_by_label(data):
+    # stats across ligand types
+    for i in range(2, len(data[0])):
+        cur_data = multi_zip(data, i)
+        label = data[0][i]
+        minval = min(cur_data)
+        avg = np.mean(cur_data)
+        median = np.median(cur_data)
+        maxval = max(cur_data)
+
+        # proportions stats
+        if "H_CDR" in label:
+            indx_cdr = 4
+        elif "L_CDR" in label:
+            indx_cdr = 15
+        else:
+            print("%s: %.3f %.3f %.3f %.3f" % (label, minval, avg, median, maxval))
+            print("")
+            continue
+
+        cdr = multi_zip(data, indx_cdr) 
+        rel_data = map(div_zero_safe, cur_data, cdr)
+        min_rel_cdr = min(rel_data)
+        avg_rel_cdr = np.mean(rel_data)
+        median_rel_cdr = np.median(rel_data)
+        max_rel_cdr = max(rel_data)
+        
+        agig = multi_zip(data, 2)
+        rel_data = map(div_zero_safe, cur_data, agig)
+        min_rel_agig = min(rel_data)
+        avg_rel_agig = np.mean(rel_data)
+        median_rel_agig = np.median(rel_data)
+        max_rel_agig = max(rel_data)
+
+        print("%s: %.3f %.3f %.3f %.3f" % (label, minval, avg, median, maxval))
+        print("%s/CDRs: %.3f %.3f %.3f %.3f" % (label, min_rel_cdr, avg_rel_cdr, median_rel_cdr, max_rel_cdr))
+        print("%s/AgIG: %.3f %.3f %.3f %.3f" % (label, min_rel_agig, avg_rel_agig, median_rel_agig, max_rel_agig))
+        print("")
+
+
+def print_stats_by_ligand_type(data, ag_counts):
+    for ltype in ag_counts:
+        filtered_data = filter_data(data, lambda x: x == ltype, 1)
+        print("# %s %s" % (ltype, len(filtered_data) - 1))
+        print("#------------")
+        print_stats_by_label(filtered_data)
+        print("")
 
 
 def prepare_multiple_boxplots(data, sizes, figure, labels):
@@ -158,49 +120,26 @@ def prepare_multiple_boxplots(data, sizes, figure, labels):
         i += 1
 
 
-def prepare_multiple_barplots(data, sizes, ag_types_set, figure):
+def prepare_multiple_barplots(data, ag_count, figure):
     # colors, see: http://www.imgt.org/IMGTScientificChart/RepresentationRules/colormenu.php
-    cols = ["gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", "gray", \
+    cols = ["white", "gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", "gray", "gray", \
               "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
-    bp = {}
-    # sort by alphabbetically by H/L, CDR/FR 
-
-    sorted_data = [x for x in data.iteritems()]
-    sorted_data.sort(key=lambda x: x[0])
-    labels = []
-
-    # data is indexed by H/L, CDR/FR
-    # reindex by ligand type
-    for elt in sorted_data:
-        if elt[0] == "AgIG":
-            continue
-        labels.append(elt[0])
-        for ag_type in ag_types_set:
-            if ag_type in elt[1]:
-                if ag_type in bp:
-                    bp[ag_type].append(elt[1][ag_type])
-                else:
-                    bp[ag_type] = [elt[1][ag_type]]
-            else:
-                if ag_type in bp:
-                    bp[ag_type].append(0)
-                else:
-                    bp[ag_type] = [0]
-                    
-    # Prepare the grid displaying the plots
-    bp_len = len(bp)
-    height = math.ceil(math.sqrt(bp_len))
-    width = math.ceil(bp_len / height)
+    slots_nb = len(data[0][2:])
+    labels = data[0][2:]
+    height = math.ceil(math.sqrt(len(ag_count)))
+    width = math.ceil(len(ag_count) / height)
     i = 0
-    for ag_type in bp:
-        ax = figure.add_subplot(height,width,(i+1))
-        ax.bar(range(len(bp[ag_type])), bp[ag_type], color=cols)
-  
-        ax.set_xticks([x + 0.5 for x in range(len(labels))])
+    for ltype in ag_count:
+        filtered_data = filter_data(data, lambda x: x == ltype, 1)
+        values = [np.median(multi_zip(filtered_data, x)) for x in range(2, len(data[0]))]
+        ax = figure.add_subplot(height, width, i+1)
+        ax.bar(range(slots_nb), values, color=cols)
+        ax.set_xticks([x + 0.5 for x in range(slots_nb)])
         ax.set_xticklabels(labels, rotation="vertical", fontsize=8)
-        ax.set_xbound((0, len(labels) + 1))
-        ax.set_title("%s (%s)" % (ag_type, sizes[ag_type]), fontsize=10)
+        ax.set_xbound((0, slots_nb + 1))
+        ax.set_title("%s (%s)" % (ltype, ag_count[ltype]), fontsize=10)
         i += 1
+ 
 
 ### end functions
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -214,15 +153,8 @@ name_re = re.compile(base_file_name + "([^-]+)")
 dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 #dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 
-# data containers
-area = {} # sum by name and antigen type
-part_nb = {} # sum by name and antigen type
-area_list = [] # all values
-part_nb_list = [] # all values
-
 # Number of complexes having a given Ag type
 ag_count = {}
-ag_types_set = set()
 
 # list of atoms at the interface
 atoms = {}
@@ -231,6 +163,8 @@ atoms = {}
 forbid_multiple_ag_types = True
 
 total_complexes = 0
+
+data = [["","","AgIG", "AgH", "AgH_CDR", "AgH_CDR1", "AgH_CDR2", "AgH_CDR3", "AgH_FR", "AgH_FR1", "AgH_FR2", "AgH_FR3", "AgH_FR4", "AgH_OTHER", "AgL", "AgL_CDR", "AgL_CDR1", "AgL_CDR2", "AgL_CDR3", "AgL_FR", "AgL_FR1", "AgL_FR2", "AgL_FR3", "AgL_FR4", "AgL_OTHER"]]
 
 for result_dir in dir_paths:
     # DEBUG
@@ -250,8 +184,7 @@ for result_dir in dir_paths:
         print("%s: No Fab" % result_dir)
         continue
     
-
-    pdb_id = result_dir[-4:]
+    pdb_id = result_dir[-6:]
 
     # type of Ag
     with open(result_dir + "/ligand_types.txt","r") as fh:
@@ -263,13 +196,16 @@ for result_dir in dir_paths:
     #if cur_ag_type != "Protein":
     #    continue
 
+    data.append([])
+    data[-1].append(pdb_id)
+    data[-1].append(cur_ag_type)
+    data[-1].extend([0.0]*23)
+
     if cur_ag_type in ag_count:
         ag_count[cur_ag_type] += 1
     else:
         ag_count[cur_ag_type] = 1
         
-    ag_types_set.add(cur_ag_type)
-
     check_values = {}
 
 
@@ -340,10 +276,7 @@ for result_dir in dir_paths:
         check_values[disp_name] = total_area_w[0]
 
         # record data
-        fill_with_values(area, total_area_w[0], disp_name, cur_ag_type)
-        fill_with_values(part_nb, nb_particles_w[0], disp_name, cur_ag_type)
-        area_list.append(total_area_w[0])
-        part_nb_list.append(nb_particles_w[0])
+        fill_with_values(data, total_area_w[0], disp_name)
 
         ### backbone vs sidechain statistics:
         if (cplx_name == "AgIG"): # only for the whole complex
@@ -430,15 +363,11 @@ for result_dir in dir_paths:
     
     total_complexes += 1
 
-#print ag_count
-#print area
-#print part_nb
+#for elt in data:
+#    print data
 
 ### print some statistics
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-print("")
-PALSE_statistic_handle.pearson(area_list, part_nb_list, "Area", "Atom number")
-print("")
 
 print("Ag types count:")
 print("Ag type | count")
@@ -449,55 +378,20 @@ print("")
 
 print("Statistics for the area across ligand types")
 print("###########################################")
-print_stats_by_label(area, total_complexes)
+print_stats_by_label(data)
 print("")
-
-print("Statistics for the atom number across ligand types")
-print("##################################################")
-print_stats_by_label(part_nb, total_complexes)
-print("")
-
-# Normalize by the number of structure with a given Ag type
-# Careful! it mutates the data, which is why we call it here.
-# It would have been needed for the figures anyway.
-get_avg(area, ag_count)
-get_avg(part_nb, ag_count)
 
 print("Averages by ligand type")
 print("########################")
-print("Area:")
-print("#----")
-print("Ag type | Area |  Proportion of the Fab")
-for key1 in area: # name
-    print("%s: " % key1)
-    for key2 in area[key1]: # ag type
-        print ("    %s: %s    %s %%" % (key2, area[key1][key2], (100 * area[key1][key2] / area['AgIG'][key2]) ))
-print("")
-
-print("Atom number:")
-print("#-----------")
-print("Ag type | Area |  Proportion of the Fab")
-for key1 in part_nb: # name
-    print("%s: " % key1)
-    for key2 in part_nb[key1]: # ag type
-        print ("    %s: %s    %s %%" % (key2, part_nb[key1][key2], (100 * part_nb[key1][key2] / part_nb['AgIG'][key2])))
+print_stats_by_ligand_type(data, ag_count)
 
 
 ### plotting
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-fig_cor = plt.figure()
-ax = fig_cor.add_subplot('111')
-ax.scatter(area_list, part_nb_list, c="r", marker="x")
-ax.set_title("Area vs atom number")
-ax.set_xlabel("Area")
-ax.set_ylabel("Atom number")
-
 # plt.subplots_adjust(top=0.85)
 #fig = plt.figure(figsize=(14,7))
 #prepare_3d_barplot(area, ag_count, ag_types_set, fig, 121, "Area")
-#plt.tight_layout()
-#prepare_3d_barplot(part_nb, ag_count, ag_types_set, fig, 122, "#Atoms")
 #plt.tight_layout()
 # plt.show()
 
@@ -509,7 +403,7 @@ plt.tight_layout()
 
 fig3 = plt.figure(figsize=(14,11))
 # fig3.suptitle("Area", fontsize=20)
-prepare_multiple_barplots(area, ag_count, ag_types_set, fig3)
+prepare_multiple_barplots(data, ag_count, fig3)
 plt.tight_layout()
 
 #fig4 = plt.figure(figsize=(14,9))
@@ -517,21 +411,76 @@ plt.tight_layout()
 #prepare_multiple_barplots(cont, ag_count, ag_types_set, fig4)
 #plt.tight_layout()
 
-fig5 = plt.figure(figsize=(14,11))
-# fig5.suptitle("#Atoms", fontsize=20)
-prepare_multiple_barplots(part_nb, ag_count, ag_types_set, fig5)
-plt.tight_layout()
-#plt.show()
-
-fig_cor.savefig("area_atom_nb_correlation.pdf", format="pdf")
 #fig.savefig("3D-barplots.pdf", format="pdf")
 fig2.savefig("boxplots.pdf", dpi=140, format="pdf")
 fig3.savefig("barplots_area.pdf", format="pdf")
 # fig4.savefig("barplots_contacts.pdf", format="pdf")
-fig5.savefig("barplots_atoms.pdf", format="pdf")
 
 
 #PALSE_statistic_handle.gnuplot2d(, , "q1.eps")
 #PALSE_statistic_handle.gnuplot2d(nb_atoms_AB, nb_interface_atoms_AB, "q1.eps")
 #PALSE_statistic_handle.gnuplot2d(nb_interface_atoms_AB, nb_interface_atoms_Wi_AB, "q2.eps")
 #PALSE_statistic_handle.gnuplot2d(nb_atoms_AB, area_AB, "q3.eps")
+
+
+"""
+Obsolete and not used: here for records
+# 3D batplots need the data to be formatted as follows:
+# x_pos: x voordinates for all data points
+# y_pos: y coordinates for all data points
+# z_pos: z coordinates for all data points
+# Therefore we set x = [0 0 0 ... 1 1 1 ... 2 2 2 ...]
+# y = [data values]
+# z = [1 2 3 ... 1 2 3 ... 1 2 3 ...]
+def prepare_3d_barplot(data, sizes, ag_types_set, figure, coords, title):
+
+    # convert to list and sort according to labels (CDR, FR, ...)
+    sorted_data = [x for x in data.iteritems()]
+    sorted_data.sort(key=lambda x: x[0])
+
+    # list instead of set to get indexes
+    #ag_types_list = list(ag_types_set)
+
+    # positions of the points/bars in the plot
+    x_pos = []
+    x_labels = []
+    y_pos = []
+    y_labels = []
+    z_pos = []
+
+    for key in ag_types_set:
+        y_labels.append("%s (%s)" % (key, sizes[key]))
+
+    i = 0
+    for elt in sorted_data:
+        # exclude AgIG
+        if elt[0] == "AgIG":
+            continue
+        x_pos.extend([i]*len(ag_types_set))
+        x_labels.append(elt[0])
+        for val in ag_types_set:
+            if val in elt[1]:
+                y_pos.append(elt[1][val])
+            else:
+                y_pos.append(0)
+        z_pos.extend(range(len(ag_types_set)))
+        i += 1
+
+    y_pos = [val if np.isfinite(val) else 0 for val in y_pos]
+
+    # colors by Ag type
+    nb_cols = len(y_labels)
+    hsv_tuples = [(x*1.0/nb_cols, 0.7, 0.7)for x in range(nb_cols)]
+    rgb_tuples = map(lambda x: colorsys.hsv_to_rgb(*x), hsv_tuples)
+    cols = rgb_tuples
+    
+    ax = fig.add_subplot(coords, projection='3d')
+    ax.bar(x_pos, y_pos, z_pos, zdir="y", alpha=0.8, color=cols)
+    ax.set_xticks([x + 0.5 for x in range(len(x_labels))])
+    ax.set_xticklabels(x_labels, rotation="vertical", fontsize=8)
+    ax.set_xbound((0, len(x_labels) + 1))
+    # ax.set_yticks([y + 0.5 for y in range(len(y_labels))])
+    ax.set_yticks(range(len(y_labels)))
+    ax.set_yticklabels(y_labels, fontsize=8)
+    ax.set_title(title)
+"""
