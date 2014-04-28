@@ -69,6 +69,11 @@ public:
 	// return the newly added point in the landscape
 	Sample_rep& p = m_landscape->record_new_samples_and_update_selector(p_new, p_ext, *m_select);
 
+	// record the extension
+	m_landscape->record_new_samples_and_update_selector(p_new, p_ext);
+	
+	// update the pool of the samples from which the selector will choose
+	m_landscape->update_selector(*m_select);
       }//endif accept
 
     }//end while
