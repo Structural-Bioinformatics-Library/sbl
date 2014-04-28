@@ -1,7 +1,3 @@
-#include <boost/archive/xml_iarchive.hpp>
-#include <boost/archive/xml_oarchive.hpp>
-#include <boost/archive/binary_oarchive.hpp>
-#include <boost/archive/binary_iarchive.hpp>
 #include <boost/serialization/list.hpp>
 #include <SBL/IO/Hierarchical_archive.hpp>
 #include <iostream>
@@ -12,11 +8,15 @@ template <class Dummy = void>
 struct Item
 {
   int index;
-  int index_2;
  static int count;
 
-  Item():index(count++), index_2(count++){}
+  Item():index(count++) {}
   ~Item(){count--;}
+
+  friend inline bool operator<(const Item<Dummy>& u, const Item<Dummy>& v)
+  {
+    return u.index < v.index;
+  }
 };
 
 template <class Dummy>
@@ -28,13 +28,9 @@ namespace boost {
     template<class Archive, class Dummy>
     void serialize(Archive& ar, Item<Dummy>& item, const unsigned BOOST_PFTO int version)
     {
-      ar & boost::serialization::make_nvp("index", item.index);
       if(!SBL::IO::is_hierarchical_archive(ar))
-	{
-	  ar & boost::serialization::make_nvp("index_2", item.index_2);
-	  
-	}
-    }
+	ar & boost::serialization::make_nvp("index", item.index);
+    }    
         
   } // namespace serialization
 } // namespace boost
@@ -43,19 +39,14 @@ namespace boost {
 
 int main()
 {
-  std::list<Item<>*> items;
+  std::list<Item<>* > items;
   
-  
-  std::ifstream in("test.xml");
-  boost::archive::xml_iarchive* xml = new boost::archive::xml_iarchive(in);
+  std::ifstream in("test_h.xml");
+  SBL::IO::T_Hierarchical_iarchive<Item<> >* xml = new SBL::IO::T_Hierarchical_iarchive<Item<> >("test.bin", in);
   *xml >> boost::serialization::make_nvp("list", items);
+  std::cout << "show" << std::endl;
   delete xml;
   in.close();
-
-  for(std::list<Item<>*>::const_iterator it = items.begin(); it != items.end(); it++)
-    std::cout << (*it)->index << " " << (*it)->index_2 << std::endl;
-
-  std::cout << "Loaded items: " << Item<>::count << std::endl;
-
+  std::cout << items.size() << std::endl;
   return 0;
 }

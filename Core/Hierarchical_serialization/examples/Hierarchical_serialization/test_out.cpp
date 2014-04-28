@@ -30,7 +30,7 @@ namespace boost {
     {
       if(!SBL::IO::is_hierarchical_archive(ar))
 	ar & boost::serialization::make_nvp("index", item.index);
-    }
+    }    
         
   } // namespace serialization
 } // namespace boost
@@ -55,8 +55,9 @@ int main()
   for(std::list<Item<>* >::iterator it = items.begin(); it != items.end(); it++)
     {
       xml2->serialize_data(**it);
-      *xml2 << boost::serialization::make_nvp("item", **it);
+      // *xml2 << boost::serialization::make_nvp("item", **it);
     }
+  *xml2 << boost::serialization::make_nvp("list", items);
   delete xml2;
   out2.close();
 
