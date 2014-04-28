@@ -11,7 +11,7 @@ class T_Landscape_explorer{
 public:
   typedef typename LandscapeExplorerTraits::SampleRep                      Sample_rep;
   typedef typename LandscapeExplorerTraits::SampledLandscapeRep            Landscape_rep;
-  typedef typename LandscapeExplorerTraits::Sample_selector              Sample_selector;
+  typedef typename LandscapeExplorerTraits::Sample_selector                Sample_selector;
   typedef typename LandscapeExplorerTraits::Sample_extender                Sample_extender;
   typedef typename LandscapeExplorerTraits::Acceptance_test                Acceptance_test;
   typedef typename LandscapeExplorerTraits::Stop_criterion                 Stop_criterion;
@@ -65,12 +65,13 @@ public:
 
       //if the extended point is accepted than record it into the ds
       if ((*accept)(p_new, p_ext)){
-	// return the newly added point in the landscape
-	Sample_rep& p = m_landscape->record(p_new, p_ext);
-	m_select->update(p);
-      }
 
-    }
+	// return the newly added point in the landscape
+	Sample_rep& p = m_landscape->record_new_samples_and_update_selector(p_new, p_ext, *m_select);
+
+      }//endif accept
+
+    }//end while
 
   }
 

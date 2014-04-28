@@ -2,6 +2,10 @@
 #include "BLN_cfortran/BLN_toolbox.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
+#include <BLN_sample_generator.hpp>
+
+
+
 
 template <class SamplerTraits>
 class BLN_sample_selector_for_RRT{
