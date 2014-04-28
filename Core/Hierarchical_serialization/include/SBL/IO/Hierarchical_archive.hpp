@@ -15,6 +15,7 @@
 #include <fstream>
 #include <boost/serialization/map.hpp>
 
+//todo: does not work with serialized stl containers ...
 
 namespace SBL
 {
@@ -60,11 +61,19 @@ namespace SBL
       friend class boost::archive::basic_xml_oarchive<Self>;
       friend class boost::archive::save_access;
 
+      struct Is_less_data
+      {
+	bool operator()(const DataType* p, const DataType* q)const
+	{
+	  return *p < *q;
+	}
+      };
+
     private:
 
-      std::map<DataType, unsigned>               m_data;
-      std::ofstream                              m_bin_out;
-      typename boost::archive::binary_oarchive*  m_bin_ar;
+      std::map<const DataType*, unsigned, Is_less_data>  m_data;
+      std::ofstream                                      m_bin_out;
+      typename boost::archive::binary_oarchive*          m_bin_ar;
 
     public:
 
@@ -84,6 +93,10 @@ namespace SBL
 
       inline void serialize_data(const DataType& t)
       {
+	this->serialize_data(&t);
+      }
+      inline void serialize_data(const DataType* t)
+      {
 	if(this->m_data.find(t) == this->m_data.end())
 	  {
 	    int i = this->m_data.size();
@@ -94,17 +107,22 @@ namespace SBL
       }
 
       template <class T>
-      inline Self& operator<<(const T& t)
+      inline void save_override(const T& t, const unsigned BOOST_PFTO int flags)
       {
-	return Base::operator<<(t);
+      	Base::save_override(t, flags);
       }
-
-      inline Self& operator<<(const boost::serialization::nvp<DataType>& t)
+      inline void save_override(const boost::serialization::nvp<DataType>& t, const unsigned BOOST_PFTO int flags)
       {
-	assert(this->m_data.find(t.value()) != this->m_data.end());
-	unsigned i = this->m_data.find(t.value())->second;
+      	assert(this->m_data.find(&t.value()) != this->m_data.end());
+      	unsigned i = this->m_data.find(&t.value())->second;
+	Base::save_start(t.name());
+	Self::save_override(t.const_value(), flags);
 	*this << boost::serialization::make_nvp("hierarchical_archive_index", i);
-	return Base::operator<<(t);
+	Base::save_end(t.name());
+      }
+      inline void save_override(const boost::serialization::nvp<DataType*>& t, const unsigned BOOST_PFTO int flags)
+      {
+      	Self::save_override(boost::serialization::make_nvp(t.name(), *t.value()), flags);
       }
 
     };//end class T_Hierarchical_oarchive
@@ -122,11 +140,11 @@ namespace SBL
 
       friend class boost::archive::detail::common_iarchive<Self>;
       friend class boost::archive::basic_xml_iarchive<Self>;
-      friend class boost::archive::save_access;
+      friend class boost::archive::load_access;
 
     private:
 
-      std::vector<DataType>  m_data;
+      std::vector<DataType*>  m_data;
 
     public:
 
@@ -143,7 +161,7 @@ namespace SBL
 	    if(i < 0)
 	      continue;
 	    assert(this->m_data.size() == i);
-	    this->m_data.push_back(DataType());
+	    this->m_data.push_back(NULL);
 	    *bin_ar & this->m_data.back();
 	  }
 	while(i >= 0);
@@ -155,29 +173,42 @@ namespace SBL
       {
       }
 
-      template <class T>
-      inline Self& operator>>(T& t)
+      template <class OutputIterator>
+      inline OutputIterator get_data(OutputIterator out)
       {
-      	std::cout << "t poulpe" << std::endl;
-      	Base::operator>>(t);
-      	std::cout << "end poulpe" << std::endl;
-      	return *this;
+	for(unsigned i = 0; i < this->m_data.size(); i++)
+	  {
+	    *out = this->m_data[i];
+	    out++;
+	  }
+	return out;
       }
-      inline Self& operator>>(boost::serialization::nvp<DataType>& t)
+
+      template <class T>
+      inline void load_override(T& t, const unsigned BOOST_PFTO int flags)
       {
-	std::cout << "good poulpe" << std::endl;
-	unsigned i;
+      	Base::load_override(t, flags);
+      }
+      inline void load_override(boost::serialization::nvp<DataType> t, const unsigned BOOST_PFTO int flags)
+      {
+      	unsigned i;
+	
+	Base::load_start(t.name());
+      	Self::load_override(t.value(), flags);
 	*this >> boost::serialization::make_nvp("hierarchical_archive_index", i);
-	std::cout << i << std::endl;
-	t = this->m_data[i];
-	DataType tp;
-	return Base::operator>>(tp);
+	Base::load_end(t.name());
+
+      	t.value() = *this->m_data[i];
+      	std::cout << "end testing nvp " << t.name() << " " << i << std::endl;
+      }
+      inline void load_override(boost::serialization::nvp<DataType*> t, const unsigned BOOST_PFTO int flags)
+      {
+      	Self::load_override(boost::serialization::make_nvp(t.name(), *t.value()), flags);
       }
 
     };//end class T_Hierarchical_iarchive
 
   }//end namespace IO 
 }//end namespace SBL
-
 
 #endif
