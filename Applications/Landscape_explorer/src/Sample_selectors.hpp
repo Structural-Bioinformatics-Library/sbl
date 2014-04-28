@@ -4,7 +4,11 @@
 #include <SBL/CADS/ANN_meta.hpp>
 //#include <BLN_sample_generator.hpp>
 
+//List of classes
 
+template <class ExplorerTraits> class Sample_selector_for_RRT;
+template <class ExplorerTraits> class Sample_selector_for_Stratified_RRT;
+template <class ExplorerTraits> class Sample_selector_for_BH;
 
 
 template <class ExplorerTraits>
@@ -18,7 +22,7 @@ class Sample_selector_for_RRT{
              
 
 protected: 
-
+  
   Sample_generator& m_sample_gen;
   //the query for nearest neighbour
   NN_query&  m_nn_query;
@@ -29,7 +33,7 @@ protected:
 public:
 
   
-  ~Sample_selector(Sample_generator& sample_gen)
+  ~Sample_selector_for_RRT(Sample_generator& sample_gen): m_sample_gen(sample_gen)
   {
   }
 
@@ -47,10 +51,11 @@ class Sample_selector_for_Stratified_RRT{
              
   typedef double                                            NT;
 
-  enum Bucket{"P","Q"}
+  //the two buckets of points 
+  enum Bucket{"P","Q"};
 
 protected: 
-  //an instance of sample generator: provides the next random sample and the
+  //an instance of sample generator: provides the next random sample
   Sample_generator& m_sample_gen;
   //the query representing the bucket of point that are on the "outskirts"
   NN_query&  m_nn_query_P;
@@ -61,27 +66,82 @@ protected:
   //delta displace parameter used to displace points in Q
   NT m_delta_displace_Q;
   //the current bucket of point from which we select : P or Q
-  Bucket bucket;
+  Bucket current_bucket;
   
   
 
 
 public:
 
-  
-  ~Sample_generator()
+  Sample_selector_for_Stratified_RRT(Sample_generator& sample_gen): m_sample_gen(sample_gen)
+  {
+  }
+  ~Sample_selector_for_Stratified_RRT()
   {
   }
 
-  inline void update(Sample_rep* p){
-    m_nn_query.add_point(p);
-    q = sample_generator.quench(p)
-     
+  inline void update(Sample_rep* p, Bucket& bucket){
+    switch (bucket)
+      {
+	//if we are processing point in the "higher" bucket
+
+      case Bucket::P : 
+	{
+	  m_nn_query_P.insert(p); break;
+	}	
+
+	//if we are processing point in the "quenched" bucket
+
+      case Bucket::Q : 
+	{	  
+	  m_nn_query_Q.insert(p);
+
+	}
+
+      }
+  }
+  
+  inline Sample_rep get_nearest_neighbour(Sample_rep* p_rand, Bucket& bucket, bool dist_ok){
+    
+    Sample_rep* nn; 
+    switch (bucket)
+      {
+      case Bucket::P : 
+	{
+	nn = m_nn_query_P(p_rand);
+	dist_ok = nn_query_engine.get_distance(p_rand, nn) > m_displace_delta_P; 
+	}
+
+      case Bucket::Q : 
+	{
+	  nn = m_nn_query_Q(p_rand);
+	  dist_ok = nn_query_engine.get_distance(p_rand, nn) > m_displace_delta_Q; 
+	}
+
+      }
+   
+    return nn;
+
   }
 
   inline Sample_rep operator(){
+
+    bool dist_ok = false;
+    Sample_rep p_select;
+
+    //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
+    while (!dist_ok){
+
+    Sample_rep p_rand = m_sample_gen.get_next_sample();
+    p_select = get_nearest_neighbour(p_rand, current_bucket, dist_ok);
+    
+    }
+    return p_select;
   }
+
 };
+
+  //The selector for BH
 
 template <class ExplorerTraits>
 class Sample_selector_for_BH{
@@ -93,21 +153,30 @@ class Sample_selector_for_BH{
 
 protected: 
 
-  
+  Sample_rep* m_last_sample;
+  Sample_generator& m_sample_gen;
 
 
 public:
-
   
-  ~Sample_generator()
+  
+  Sample_generator_for_BH():last_sample(NULL)
   {
   }
+  ~Sample_generator_for_BH():
+  {
+    delete last_sample;
+  }
 
-  inline void update(Sample_rep*){
+  inline void update(Sample_rep* p){
+    last_sample = p;
   }
 
   inline Sample_rep operator(){
-
-    if (bucket == Bucket::P) 
+    if (last_sample == NULL){
+      m_last_sample = m_sample_gen.get_next_random_sample();
+    }
+    return m_last_sample;
   }
+ 
 };
