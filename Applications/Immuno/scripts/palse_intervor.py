@@ -26,7 +26,7 @@ def fill_with_values(data, value, category, ag_type):
     elif not ag_type in data[category]:
         data[category][ag_type] = value
     else:
-        data[category][ag_type] += value        
+        data[category][ag_type] += value
     
 
 def get_avg(data_dict, ag_count):
@@ -50,12 +50,11 @@ def print_stats_by_label(data, nb_compx):
     #print sums
     print ("Averages across ligand types:" )
     print ("#----------------------------" )
-    
     for key in sums:
         print ("    %s: %s" % (key, sums[key]/nb_compx))
     print("")
 
-    print("Average Proportions across ligand types")
+    print("Average proportion of the Fab across ligand types")
     print("#--------------------------------------")
     print("    HCDR/AgIG: %s %%" % (100 * sums['AgH_CDR'] / sums['AgIG']))
     print("    LCDR/AgIG: %s %%" % (100 * sums['AgL_CDR'] / sums['AgIG']))
@@ -216,8 +215,10 @@ dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 #dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 
 # data containers
-area = {}
-part_nb = {}
+area = {} # sum by name and antigen type
+part_nb = {} # sum by name and antigen type
+area_list = [] # all values
+part_nb_list = [] # all values
 
 # Number of complexes having a given Ag type
 ag_count = {}
@@ -232,10 +233,11 @@ forbid_multiple_ag_types = True
 total_complexes = 0
 
 for result_dir in dir_paths:
-    print(result_dir)
+    # DEBUG
+    #print(result_dir)
     filepaths = glob.glob("%s/%sAg*-interfaces.xml" % (result_dir, base_file_name))
     
-    print("#i################################################################################")
+    # print("#i################################################################################")
 
     if len(filepaths) == 0:
         print("%s: Empty interface" % result_dir)
@@ -273,7 +275,8 @@ for result_dir in dir_paths:
 
     # Parse result files
     for filepath in filepaths:
-        print filepath
+        # DEBUG
+        # print filepath
         filename = ntpath.basename(filepath) 
         cplx_name = name_re.match(filename).group(1) # e.g. AgH_CDR1 
         ig_side_name = cplx_name[2:] # e.g H_CDR1 
@@ -286,7 +289,14 @@ for result_dir in dir_paths:
         disp_name = name.replace("W-", "").replace("W", "") 
 
         intervor_interf_DB = PALSE_xml_DB()
+
+        # temporary disabing of  PALSE output on stdout
+        tmp = sys.stdout
+        sys.stdout = open("/dev/null", "w")
         intervor_interf_DB.load_from_directory(result_dir,filename)
+        sys.stdout.close()
+        sys.stdout = tmp
+
         if len(intervor_interf_DB.database) == 0: # empty file
             print("File %s was empty" % filename)
             continue
@@ -295,18 +305,24 @@ for result_dir in dir_paths:
         ### general statistics:
         # Hack to avoid an error when the tag does not have the expect name. 
         # This should be handled with exceptions in PALSE!
+        # temporarily disable PALSE output on stdout
+        tmp = sys.stdout
+        sys.stdout = open("/dev/null", "w")
         try:
             first_partner = intervor_interf_DB.get_leftmost_data_values_from_database(
                 "%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
         except SystemExit:
             name = name_med
-            print("Searching for %s instead" % name)
+            # DEBUG
+            # print("Searching for %s instead" % name)
             disp_name = name.replace("W-", "").replace("W", "")
             # NB: this will exit if this second try did not work. This is the expected 
             # behaviour because every file should have either a tricolor (possibly only 
             # bicolor) or a mediated interface.
             first_partner = intervor_interf_DB.get_leftmost_data_values_from_database(
                 "%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
+        sys.stdout.close()
+        sys.stdout = tmp
             
 
         if first_partner == "Ag":
@@ -326,6 +342,8 @@ for result_dir in dir_paths:
         # record data
         fill_with_values(area, total_area_w[0], disp_name, cur_ag_type)
         fill_with_values(part_nb, nb_particles_w[0], disp_name, cur_ag_type)
+        area_list.append(total_area_w[0])
+        part_nb_list.append(nb_particles_w[0])
 
         ### backbone vs sidechain statistics:
         if (cplx_name == "AgIG"): # only for the whole complex
@@ -418,8 +436,12 @@ for result_dir in dir_paths:
 
 ### print some statistics
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-# Proportion of the total area covered by HCDR, LCDR, HFR, LFR
+print("")
+PALSE_statistic_handle.pearson(area_list, part_nb_list, "Area", "Atom number")
+print("")
+
 print("Ag types count:")
+print("Ag type | count")
 print("###############")
 for key in ag_count:
     print "%s: %s" % (key, ag_count[key])
@@ -445,24 +467,31 @@ print("Averages by ligand type")
 print("########################")
 print("Area:")
 print("#----")
+print("Ag type | Area |  Proportion of the Fab")
 for key1 in area: # name
     print("%s: " % key1)
     for key2 in area[key1]: # ag type
-        print ("    %s: %s" % (key2, area[key1][key2]))
+        print ("    %s: %s    %s %%" % (key2, area[key1][key2], (100 * area[key1][key2] / area['AgIG'][key2]) ))
 print("")
 
 print("Atom number:")
 print("#-----------")
+print("Ag type | Area |  Proportion of the Fab")
 for key1 in part_nb: # name
     print("%s: " % key1)
     for key2 in part_nb[key1]: # ag type
-        print ("    %s: %s    %s" % (key2, part_nb[key1][key2], part_nb[key1][key2] / part_nb['AgIG'][key2]))
-    TODO CHECK
+        print ("    %s: %s    %s %%" % (key2, part_nb[key1][key2], (100 * part_nb[key1][key2] / part_nb['AgIG'][key2])))
+
+
 ### plotting
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-#print area
-#print part_nb
+fig_cor = plt.figure()
+ax = fig_cor.add_subplot('111')
+ax.scatter(area_list, part_nb_list, c="r", marker="x")
+ax.set_title("Area vs atom number")
+ax.set_xlabel("Area")
+ax.set_ylabel("Atom number")
 
 # plt.subplots_adjust(top=0.85)
 #fig = plt.figure(figsize=(14,7))
@@ -494,6 +523,7 @@ prepare_multiple_barplots(part_nb, ag_count, ag_types_set, fig5)
 plt.tight_layout()
 #plt.show()
 
+fig_cor.savefig("area_atom_nb_correlation.pdf", format="pdf")
 #fig.savefig("3D-barplots.pdf", format="pdf")
 fig2.savefig("boxplots.pdf", dpi=140, format="pdf")
 fig3.savefig("barplots_area.pdf", format="pdf")
