@@ -9,7 +9,103 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+This package aims to use the serialization paradigm of boost for
+saving and reconstructing data on several files:
+
+-- the main archive, that is a xml file containing the main data structure
+
+-- the secondary archive, that is a plain text or binary file
+   containing secondary information mandatory for reconstructing the
+   data main data structure from the main archive.
+
+
+class SBL::IO::T_Hierarchical_serialization_xml_oarchive<\TParam{DataType}, \TParam{OutputArchive}> :
+
+-- the first template argument is the type of data that will be stored
+   in the secondary archive. When saving a data, an index is created
+   and associated to this data in a map from the data to its
+   index. This step requires a natural order over the DataType.
+
+-- the second template argument is the type of the second archive that
+   will contain the data. It is by default a text output archive, but
+   can be any kind of the boost output archive.
+
+
+How to use:
+
+1) Constructing the archive
+
+There are two ways for creating an object of type SBL::IO::T_Hierarchical_serialization_xml_oarchive<\TParam{DataType}, \TParam{OutputArchive}>:
+
+-- by giving output streams for the xml output archive and the secondary archive,
+
+-- by giving output streams only for the xml output archive.
+
+In the latter case, no secondary archive will be created, and all
+information on the data that are not stored in the xml output archive
+will be lost: this is useful when there is no need of reconstruction
+from the xml archive, and it is too heavy to save all the information
+of all data in the xml archive.
+
+
+2) Saving the data
+
+Before serializing data structures in the xml archive, the data to be
+partially serialized has to be stored and an index has to be
+created. This operation is done using the method
+SBL::IO::T_Hierarchical_serialization_xml_oarchive::store_data . This
+method takes as argument a const reference or a const pointer over an
+object of type \TParam{DataType}. If a secondary archive exists, the
+data is also stored in this archive. Note that a unique index and a
+unique copy of each data is stored, even if the method
+SBL::IO::T_Hierarchical_serialization_xml_oarchive::store_data is
+called several times on the same object.
+
+3) Serializing data structures in the xml archive.
+
+This step is exactly the same as usual, except that the index of
+serializing objects of type \TParam{DataType} will be also
+saved. Since all the data has to be already stored, pointers and
+references over objects of type \TParam{DataType} are treated exactly
+in the same manner (that is not the case for the boost
+archives). There are three important remarks:
+
+-- if the data structure to be serialized contains a stl container of
+   objects of type \TParam{DataType}, the serialization will not works
+   properly.
+
+-- if one wants to serialize partially an object of type
+   \TParam{DataType} in the xml archive (and not only its index), a
+   mechanism exists for selecting the information to put in the xml
+   archive in any case: the method SBL::IO::is_hierarchical_archive
+   allows to determine if a given archive is hierarchical or not. In
+   the serialization method of the class \TParam{DataType}, one should
+   test the type of the archive using this method in order to select
+   what are the information to put or not in the hierarchical archive.
+
+-- boost mechanisms require that the type \TParam{DataType} is a
+   wrapper, meaning that the macro BOOST_CLASS_IS_WRAPPER(DataType)
+   should be called after the definition of \TParam{DataType}.
+
+
+class SBL::IO::T_Hierarchical_serialization_xml_iarchive<\TParam{DataType}, \TParam{InputArchive}> :
+
+It works in the same manner as
+SBL::IO::T_Hierarchical_serialization_xml_oarchive, but with the following differences:
+
+-- the class uses a map from the indices to the objects of type
+   \TParam{DataType}. Since the indices are natural numbers from 0 to
+   n-1, n being the number of stored data, the map is a std
+   vector. When loading the data from the secondary archive, new
+   objects are created and pointers are stored in this vector, at the
+   position corresponding to their index. It is possible to access to
+   the set of all data with the method
+   SBL::IO::T_Hierarchical_serialization_xml_iarchive::get_data that
+   fill a container of \TParam{DataType} using an output iterator.
+
+-- there is no possibility to use the class
+   SBL::IO::T_Hierarchical_serialization_xml_iarchive without
+   secondary archive.
 
 \endPackageUserManual{Hierarchical_serialization}
 */
