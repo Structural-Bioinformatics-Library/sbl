@@ -1,6 +1,3 @@
-
--- xml: hier. serialization + remove redundancy
-
 -- outputs:
 
 3 surface  areas: holes outer boundary total : wait for Sebastien

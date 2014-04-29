@@ -145,6 +145,8 @@ namespace SBL
        \tparam DataType Data to partially serialize (it has to be comparable).
 
        \tparam OutputArchive Secondary archive type (default is text).
+
+       \tparam IsLessData Less comparator for DataType used for storing the data in the map (default is natural less operator).
        }
     */
     template <class DataType, class OutputArchive = boost::archive::text_oarchive, class IsLessData = std::less<DataType> >
@@ -257,10 +259,10 @@ namespace SBL
        ,XML input archive coupling the data from a secondary archive to the main xml archive.,
        
        \details It reads from an archive all the data of type DataType
-       and store them in a vector, their position corresopnding to
-       their index. Then, when deserializing the main xml input
-       archive, each time that the data is encountered and represetned
-       by its index, it is taken from the data stored in the vector,
+       and store them in a vector\, their position corresopnding to
+       their index. Then\, when deserializing the main xml input
+       archive\, each time that the data is encountered and represetned
+       by its index\, it is taken from the data stored in the vector\,
        avoiding duplication..
        
        \tparam DataType Data to partially serialize.
