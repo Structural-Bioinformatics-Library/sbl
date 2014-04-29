@@ -628,11 +628,6 @@ quick overview of the features provided by the class.
 \li <em> doxygen documentation </em>: we use doxygen for documenting
   the code. See section \ref subsec-package-doc for more details.
 
-\li <em> non-intrusive boost serialization </em>: the serialization of
-the data structures is done using the non-intrusive method from the
-boost library, allowing to serialize one data structure on different
-ways, depending from the context.
-
 
 \subsection subsec-developing-conventions-applis Applications
 
@@ -641,9 +636,20 @@ In developing the applications of packages in \SBLA, the following principles ha
 \li <em> traits and manager classes </em>: each application has a
   traits class defining the types used in the application, and a
   manager providing the methods for reading command-line input and
-  running the application following the input. The classes should be
-  named with the application name suffixed by "_traits" for the traits
-  class and "_manager" for the manager class.
+  running the application following the input. \toblue{The manager is
+  designed such that it does not depend on the input format. For
+  example, consider an application that computes the alpha-complex of
+  an input set of data, the data being either atoms of a molecule or
+  3D spheres: the manager should work regardless the type. In this
+  example, we need a concept for loading the input data, a concept for
+  the alpha-complex, and a concept for filling the
+  alpha-complex. These three concepts should be defined in the traits
+  class of the application. In \SBLA, the template parameters of the
+  traits classes of the applications are these concepts, allowing to
+  move from a data type to another just by creating a .cpp file
+  instantiating the traits class with the corresponding types.} The
+  classes should be named with the application name suffixed by
+  "_traits" for the traits class and "_manager" for the manager class.
 
 \li <em> minimal cpp files </em>: each application has a number of
   .cpp files corresponding to different versions of the
