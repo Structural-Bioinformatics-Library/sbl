@@ -173,7 +173,7 @@ namespace SBL
       std::string                                 m_atomic_group_radii_filename;
 
       //! List of systems for each loaded PDB file.
-      std::vector<std::vector<ESBTLMolecularSystem> > m_systems;
+      std::vector<std::vector<ESBTLMolecularSystem>*> m_systems;
 
       //! List of discarded atoms for each loaded PDB file.
       std::vector<int>                                m_atm_discarded;
@@ -195,6 +195,9 @@ namespace SBL
 
       //! Default Constructor
       inline T_PDB_file_loader(void);
+
+      //! Delete the systems
+      inline ~T_PDB_file_loader(void);
 
       //! @}
       //! \name Options Descriptions
@@ -271,12 +274,6 @@ namespace SBL
       inline bool build(const std::string& pdb_filename, InputIterator begin, InputIterator end, std::vector<ESBTLMolecularSystem>& systems);
     
     public:
-
-      //! Access to all the loaded PDB files (const).
-      inline const std::vector<std::vector<ESBTLMolecularSystem> >& get_all_data(void)const;
-
-      //! Access to all the loaded PDB files.
-      inline std::vector<std::vector<ESBTLMolecularSystem> >& get_all_data(void);
 
       //! Number of loaded PDB files.
       inline unsigned get_number_of_data(void)const;
@@ -393,6 +390,15 @@ namespace SBL
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    ~T_PDB_file_loader(void)
+    {
+      for(unsigned i = 0; i < this->m_systems.size(); i++)
+	delete this->m_systems[i];
+      this->m_systems.clear();
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     unsigned
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_model_number(void)const
@@ -456,22 +462,6 @@ namespace SBL
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    const std::vector<std::vector<ESBTLMolecularSystem> >&
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_all_data(void)const
-    {
-      return this->m_systems;
-    }
-
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    std::vector<std::vector<ESBTLMolecularSystem> >&
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_all_data(void)
-    {
-      return this->m_systems;
-    }
-
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     unsigned
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_number_of_data(void)const
@@ -485,7 +475,7 @@ namespace SBL
     get_data(unsigned i)const
     {
       assert(i < this->get_number_of_data());
-      return this->m_systems[i];
+      return *this->m_systems[i];
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -494,7 +484,7 @@ namespace SBL
     get_data(unsigned i)
     {
       assert(i < this->get_number_of_data());
-      return this->m_systems[i];
+      return *this->m_systems[i];
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -503,7 +493,7 @@ namespace SBL
     get_data(void)const
     {
       assert(this->get_number_of_data() == 1);
-      return this->m_systems.front();
+      return *this->m_systems.front();
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -512,7 +502,7 @@ namespace SBL
     get_data(void)
     {
       assert(this->get_number_of_data() == 1);
-      return this->m_systems.front();
+      return *this->m_systems.front();
     }
     
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -773,6 +763,8 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     build(void)
     {
+      for(unsigned i = 0; i < this->m_systems.size(); i++)
+	delete this->m_systems[i];
       this->m_systems.clear();
       bool reading_ok = true;
 
@@ -786,8 +778,8 @@ namespace SBL
 	      if(in.eof())
 		continue;
 	      this->m_file_names.push_back(pdb_filename);
-	      this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
-	      if(!this->build(pdb_filename, this->m_systems.back()))
+	      this->m_systems.push_back(new std::vector<ESBTLMolecularSystem>());
+	      if(!this->build(pdb_filename, *this->m_systems.back()))
 		reading_ok = false;
 	    }
 	  in.close();
@@ -796,8 +788,8 @@ namespace SBL
 	for(unsigned i = 0; i < this->m_file_names.size(); i++)
 	{
 	  std::ifstream in(this->m_file_names[i].c_str());
-	  this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
-	  if(!this->build(this->m_file_names[i], this->m_systems.back()))
+	  this->m_systems.push_back(new std::vector<ESBTLMolecularSystem>());
+	  if(!this->build(this->m_file_names[i], *this->m_systems.back()))
 	    reading_ok = false;
 	  in.close();
 	}
@@ -811,6 +803,8 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     build(InputIterator begin, InputIterator end)
     {
+      for(unsigned i = 0; i < this->m_systems.size(); i++)
+	delete this->m_systems[i];
       this->m_systems.clear();
       bool reading_ok = true;
 
@@ -824,8 +818,8 @@ namespace SBL
 	      if(in.eof())
 		continue;
 	      this->m_file_names.push_back(pdb_filename);
-	      this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
-	      if(!this->build(pdb_filename, begin, end, this->m_systems.back()))
+	      this->m_systems.push_back(new std::vector<ESBTLMolecularSystem>());
+	      if(!this->build(pdb_filename, begin, end, *this->m_systems.back()))
 		reading_ok = false;
 	    }
 	  in.close();
@@ -834,8 +828,8 @@ namespace SBL
 	for(unsigned i = 0; i < this->m_file_names.size(); i++)
 	{
 	  std::ifstream in(this->m_file_names[i].c_str());
-	  this->m_systems.push_back(std::vector<ESBTLMolecularSystem>());
-	  if(!this->build(this->m_file_names[i], begin, end, this->m_systems.back()))
+	  this->m_systems.push_back(new std::vector<ESBTLMolecularSystem>());
+	  if(!this->build(this->m_file_names[i], begin, end, *this->m_systems.back()))
 	    reading_ok = false;
 	  in.close();
 	}
@@ -848,21 +842,21 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     statistics(std::ostream& out, bool verbose)
     {
-      out << "Number of loaded PDB files: " << this->get_all_data().size() << std::endl;
+      out << "Number of loaded PDB files: " << this->get_number_of_data() << std::endl;
       out << "Details for each file:" << std::endl;
 
-      for(unsigned i = 0; i < this->get_all_data().size(); i++)
+      for(unsigned i = 0; i < this->get_number_of_data(); i++)
 	{
 	  out << "-- file " << (i+1) << ":";
       
-	  for(unsigned j = 0; j < this->get_all_data()[i].size(); j++)
+	  for(unsigned j = 0; j < this->get_data(i).size(); j++)
 	    {
 	      out << "-- -- system " << (j+1) << " (number of atoms per system):";
-	      for(unsigned k = 1; k <= this->get_all_data()[i][j].number_of_models(); k++)
-		if(this->get_all_data()[i][j].has_model(k))
+	      for(unsigned k = 1; k <= this->get_data(i)[j].number_of_models(); k++)
+		if(this->get_data(i)[j].has_model(k))
 		  out << " " << std::distance
-		    (this->get_all_data()[i][j].get_or_create_model(k).atoms_begin(),
-		     this->get_all_data()[i][j].get_or_create_model(k).atoms_end());
+		    (this->get_data(i)[j].get_or_create_model(k).atoms_begin(),
+		     this->get_data(i)[j].get_or_create_model(k).atoms_end());
 	      out << std::endl;
 	    }
 

@@ -44,6 +44,10 @@
 #include <boost/archive/xml_oarchive.hpp>
 #endif
 
+#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#endif
+
 #ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_OUTPUT_SERIALIZATION_HPP_
 #include "Space_filling_model_surface_volume_output_serialization.hpp"
 #endif
@@ -61,7 +65,7 @@ struct T_Space_filling_model_surface_volume_traits;
    molecular structure loaded from a PDB file. In the latter case\, a
    molecular structure is an ensemble of particles that can be atoms
    or pseudo-atoms\, as defined in \refPackage{ParticleTraits}. The
-   dependency to the input format is reduced to the three template
+   dependency to the input format is reduced to the four template
    parameters.
 
    \tparam AlphaComplex 3D weighted alpha-complex of the input balls /

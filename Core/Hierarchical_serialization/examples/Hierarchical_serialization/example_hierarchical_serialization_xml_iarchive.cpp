@@ -24,8 +24,8 @@ BOOST_CLASS_IS_WRAPPER(Item)
 //Wrapper taking two items ptr.
 struct Items
 {
-  Item* item_1;
-  Item* item_2;
+  Item item_1;
+  Item item_2;
 
 };//end struct Items
 
@@ -67,8 +67,8 @@ int main()
   // Load the items from the xml.
   *xml >> boost::serialization::make_nvp("items", items);
 
-  std::cout << "First  item : " << items.item_1->index << std::endl;
-  std::cout << "Second item : " << items.item_2->index << std::endl;
+  std::cout << "First  item : " << items.item_1.index << std::endl;
+  std::cout << "Second item : " << items.item_2.index << std::endl;
 
   // Close the archives and the files.
   delete xml;

@@ -19,16 +19,20 @@ saving and reconstructing data on several files:
    data main data structure from the main archive.
 
 
-class SBL::IO::T_Hierarchical_serialization_xml_oarchive<\TParam{DataType}, \TParam{OutputArchive}> :
+class SBL::IO::T_Hierarchical_serialization_xml_oarchive<\TParam{DataType}, \TParam{OutputArchive}, \TParam{IsLessData}> :
 
 -- the first template argument is the type of data that will be stored
    in the secondary archive. When saving a data, an index is created
    and associated to this data in a map from the data to its
-   index. This step requires a natural order over the DataType.
+   index.
 
 -- the second template argument is the type of the second archive that
    will contain the data. It is by default a text output archive, but
    can be any kind of the boost output archive.
+
+-- the third template argument is an ordering over the data, since we
+   need to store them in a map. By default, it takes the natural
+   ordering over the data.
 
 
 How to use:
@@ -68,11 +72,7 @@ serializing objects of type \TParam{DataType} will be also
 saved. Since all the data has to be already stored, pointers and
 references over objects of type \TParam{DataType} are treated exactly
 in the same manner (that is not the case for the boost
-archives). There are three important remarks:
-
--- if the data structure to be serialized contains a stl container of
-   objects of type \TParam{DataType}, the serialization will not works
-   properly.
+archives). There are two important remarks:
 
 -- if one wants to serialize partially an object of type
    \TParam{DataType} in the xml archive (and not only its index), a

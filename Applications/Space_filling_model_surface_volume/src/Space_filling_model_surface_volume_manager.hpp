@@ -601,7 +601,9 @@ write_xml_file(UnionOfBallsVolume3& volume)const
 {
   std::string f_name = this->m_dapp.get_output_prefix() + "_volumes.xml";
   std::ofstream xml_out(f_name.c_str());
-  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(xml_out);
+  typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Vertex>
+    Output_archive;
+  Output_archive* xml = new Output_archive(xml_out);
 
   unsigned nb = 0;
   unsigned ne = 0;
@@ -610,6 +612,7 @@ write_xml_file(UnionOfBallsVolume3& volume)const
       nb++;
     else
       ne++;
+
   unsigned n = nb + ne;
   *xml <<  boost::serialization::make_nvp("total_particles", n);
   *xml <<  boost::serialization::make_nvp("buried_particles", nb);
@@ -638,7 +641,10 @@ write_xml_file(UnionOfBallsVolume3& volume)const
   for(typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Finite_vertices_iterator 
 	it = volume.get_alpha_complex().finite_vertices_begin(); 
       it != volume.get_alpha_complex().finite_vertices_end(); it++)
-    restrictions.push_back(RestrictionOutput(&volume, it, this->m_is_interval, this->m_digits));
+    {
+      xml->store_data(&*it);
+      restrictions.push_back(RestrictionOutput(&volume, it, this->m_is_interval, this->m_digits));
+    }
 
   *xml << boost::serialization::make_nvp("restrictions", restrictions);
 

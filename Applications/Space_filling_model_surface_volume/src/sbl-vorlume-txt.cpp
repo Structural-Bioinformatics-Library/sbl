@@ -19,11 +19,13 @@
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
 typedef CGAL::Regular_triangulation_euclidean_traits_3<K>   Traits;
 typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>       Vb;
+
 typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>         Cb;
 typedef CGAL::Triangulation_data_structure_3<Vb, Cb>        Tds;
 typedef CGAL::Regular_triangulation_3<Traits, Tds>          Rt;
 typedef Rt                                                  Triangulation;
 typedef CGAL::Fixed_alpha_shape_3<Rt>                       Alpha_complex;
+BOOST_CLASS_IS_WRAPPER(Alpha_complex::Vertex)
 
 //File loader definition
 typedef CGAL::Weighted_point<K::Point_3, K::FT>                          Weighted_point;

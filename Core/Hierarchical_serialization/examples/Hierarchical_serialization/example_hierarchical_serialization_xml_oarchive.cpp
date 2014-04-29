@@ -18,8 +18,8 @@ struct Item
 
 int Item::count = 0;
 
-//! We need to say to boost that this class is a wrapper, allowing to serialize it properly.
-BOOST_CLASS_IS_WRAPPER(Item) 
+// // //! We need to say to boost that this class is a wrapper, allowing to serialize it properly.
+// BOOST_CLASS_IS_WRAPPER(Item) 
 
 //Wrapper taking two items.
 struct Items
