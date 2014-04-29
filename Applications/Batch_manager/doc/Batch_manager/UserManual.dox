@@ -1,0 +1,17 @@
+/**
+\newApplicationsPackage{Batch_manager, Data Analysis, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Batch_manager}
+
+\addAuthors{F. Cazals and T. Dreyfus}
+
+\addLogoLegend{Batch_manager}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Batch_manager}
+*/
