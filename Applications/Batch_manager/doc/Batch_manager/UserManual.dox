@@ -1,5 +1,5 @@
 /**
-\newApplicationsPackage{Batch_manager, Data Analysis, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\newDataPackage{Batch_manager, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
 */
 
 /**
@@ -11,7 +11,225 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+
+
+\section sec-goals-batch-manager  Goals: Managing Computer Experiments
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-goals Overall Goals
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A typical computer experiment consists of rounds, including:
+
+\li Data collection.  This step consists of collecting and organizing
+existing data, or of generating data.
+
+\li Program execution. This step consists of running a computer
+program, in general using various parameter sets.
+
+\li Statistical analysis. This step consists of performing statistics.  
+
+The current package provides a solution to handle the first two
+steps. For the third one, the user is referred to the
+\refPackage{PALSE} package.
+
+\subsection sec-ds-association-rules Dataset and association rules
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A <em>dataset</em> is a coherent collection of files, meant for
+processing by a given executable, say P.exe. A dataset is identified
+by the directory containing it -- and possibly extra information
+(creator, history, etc).
+
+The <em> arity</em> of the dataset is the number of files required for
+one run of the computer program P.exe. Let us consider two examples:
+
+\li A dataset of protein complexes: arity one. Assume that one has a
+computer program to investigate protein - protein interfaces. A
+typical dataset for this program consists of a collection of PDB
+files, each containing a protein - protein complex.
+
+\li A dataset of arity two. In statistics, a two-sample test (TST) is
+a statistical test aiming at comparing two point clouds, to check
+whether they come from the same distribution.  Assume that one has a
+computer program implementing a TST: a run of this program requires
+two files. Thus, a dataset consists of a list of pairs of files.
+
+
+If the arity of the dataset more than one, a <em>matching rule</em> is
+a mechanism specifying how the pairs (more generally tuples) of files
+from the dataset are assembled. The options provided are:
+
+\verbatim
+arity = integer    -> number of files needed for a run
+Asso_mode = 
+unary |            -> process individual files
+one-against-all |  -> process all pairs
+
+common-regex       -> all files matching the regex processed at once
+\endverbatim
+
+\Example{ A regex can be used to specify a common-prefix. In the TST
+example discussed above, assume that the files from the dataset
+consists of n=50 pairs of files, say (instance_i_alice.data,
+instance_i_bob.data), in such a way that n tests need to be launched
+-- one for each pair of files. The regular expression instance_i can
+be used to identify these pairs.
+<p> NB: we provide a mechanism checking that the number of files selected
+by a regex is consistent with the arity specified.
+}
+
+In this context, a <em> database</em> is a collection of datasets.
+
+\subsection sec-running-spec Running specification: with and without association rule
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+We wish to run the executable P.exe on a dataset.  Also assume that
+P.exe has a number of options.
+
+<b> Run specification tuples.</b> A <em> run specification tuple</em>
+also called <em> tuple</em> for short is a set of options fully
+specifying one execution. The tuple is represented a list of
+<em>name-value-pair</em>: the name stands for the option, and the
+value for the argument.
+
+For example: (f, 1vfb.pdb) stands for <em> -f 1vfb.pdb</em>, (n, 15)
+stand for <em> -n 15</em>, etc.
+
+We organize a run tuple into three parts, namely:
+
+\li IFO (Input File Options): the input files if any, associated with a dataset and
+possibly a matching rule.
+
+\li NFO (Non Input File OPtions): the options other than files.
+
+\li ODO (Output Directory Options): the output directory(ies), if any.
+
+
+A run <em> specification ensemble</em> is a list of run spec
+triples. The package provides two ways to generate such ensembles: 
+
+\li Enumeration: one lists the  individual run spec tuples.
+
+\li Cartesian product: the ensemble is obtained by taking the
+Cartesian product of options.
+
+
+<b> Run specification: without association rule.</b>
+Assume that P.exe does not require  pre-existing files. For example,
+P.exe generates datafiles, e.g. random data for testing.
+
+A run spec specifies runs of P.exe: 
+
+
+\li NFO: options other than files;
+\li ODO: one output directory for each ODO tuple.
+
+That is, a run spec specifies the creation of files arranged in the
+proper output directories. The execution can be dry (i.e. effective
+calls are not launched, in which case one retrieves the list of
+directories that would have been created. This is useful to retrieve a
+list of directories associated with datasets, as discussed above.
+
+
+<b> Run specification with an association rule.</b>
+Assume that P.exe also uses input files, as specified by a matching
+rule.
+
+\li IFO: input files associated with a dataset, as specified by a
+  matching rule;
+
+\li NFO: other options;
+
+\li ODO:  one output directory for each combination (dataset, NFO tuple).
+
+
+<b> Batch.</b> A <em> batch</em> is a pair dataset + run
+specification. A batch yields a directory whose name is the
+concatenation of the dataset + the run specification.
+
+
+
+
+
+\section sec-using-batch-manager Using the Batch Manager
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+NB: in preparing the workflow, distinguish the listing and the disk files.
+
+
+\subsection sec-main-classes Main Classes
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Classes provided:
+
+\li Dataset: list of files.
+
+\li Database: a collection of datasets.
+
+\li Association rule: rule to match files from a dataset.
+
+\li Run_spec_tuple: a list of nvp to specify one run.
+
+\li Run_spec_ensemble: a collection of run spec tuples.
+
+\li Batch: dataset + association rule + run spec ensemble.
+
+\li Batch_manager or Program_manager: handles the execution of P.exe
+on a database, for a run spec ensemble.
+
+
+\subsection sec-using-workflow Workflow
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+
+We now use the previous mechanisms to show how to handle various
+scenarii, such as:
+
+\li generate random test data, then run the main exe, then do the stats
+
+\li generate random test data and stop; run the main exe and stop;
+  do the stats.
+
+
+In the first case, the three steps are chained.
+
+In the second one, one breaks after each step: this happens if the
+steps are too long, or if one wishes to perform sanity checks before
+moving on. Breaking after the data generation is also mandatory to
+reuse the same test files, if these are generated at random.
+
+
+\verbatim
+# scenario 1
+./do_run_stats.py  -s run_spec_data_creation.txt -S exe - r run_spec_main_exe.txt -R exe --stats
+
+
+# scenario 2
+# 2a: generate the data
+./do_run_stats.py  -s run_spec_data_creation.txt -S exe
+
+# 2b: run the exe
+# note the -S dry: it is used to recover the list of directories associated with the data generation
+./do_run_stats.py  -s run_spec_data_creation.txt -S dry - r run_spec_main_exe.txt -R exe
+
+# 2c: do the stats
+# as above: the dry options are meant to recover the directory names
+# without re-generating the data and without re-launching the executions
+./do_run_stats.py  -s run_spec_data_creation.txt -S dry - r run_spec_main_exe.txt -R dry --stats
+\endverbatim
+
+
+\section sec-algos-batch-manger Algorithms and Methods
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+
+
+
+
+\section sec-depend-batch-manager External dependencies
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
 
 \endPackageUserManual{Batch_manager}
 */
