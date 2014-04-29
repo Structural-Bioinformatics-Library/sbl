@@ -23,9 +23,29 @@
 #include <fstream>
 #endif
 
+#ifndef _STL_LIST_
+#define _STL_LIST_
+#include <list>
+#endif
+
+#ifndef _STL_VECTOR_
+#define _STL_VECTOR_
+#include <vector>
+#endif
+
+#ifndef _STL_SET_
+#define _STL_SET_
+#include <set>
+#endif
+
 #ifndef _STL_MAP_
 #define _STL_MAP_
 #include <map>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_UTILITY_HPP_
+#define _BOOST_SERIALIZATION_UTILITY_HPP_
+#include <boost/serialization/utility.hpp>
 #endif
 
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
@@ -82,8 +102,6 @@
 #ifndef _BOOST_ARCHIVE_IMPL_ARCHIVE_SERIALIZER_MAP_IPP_
 #include <boost/archive/impl/archive_serializer_map.ipp>
 #endif
-
-//todo: test with serialized stl containers, some issues when used with containers of pointers ...
 
 namespace SBL
 {
@@ -201,10 +219,34 @@ namespace SBL
       inline void save_override(const T& t, const unsigned BOOST_PFTO int flags);
 
       //! Saves the input data in the archive by printing its index saved in the map.
-      inline void save_override(const boost::serialization::nvp<DataType>& t, const unsigned BOOST_PFTO int flags);
+      inline void save_override(boost::serialization::nvp<DataType> t, const unsigned BOOST_PFTO int flags);
 
-      //! Saves the input data in the archive by printing its index saved in the map, avoiding pointer tricks.
-      inline void save_override(const boost::serialization::nvp<DataType*>& t, const unsigned BOOST_PFTO int flags);
+      //! Saves the input data in the archive by printing its index saved in the map.
+      inline void save_override(boost::serialization::nvp<DataType*> t, const unsigned BOOST_PFTO int flags);
+
+      //! Override list serialization.
+      template <class T, class Allocator>
+      inline void save_override(boost::serialization::nvp<std::list<T, Allocator> > t, const unsigned BOOST_PFTO int flags);
+
+      //! Override vector serialization.
+      template <class T, class Allocator>
+      inline void save_override(boost::serialization::nvp<std::vector<T, Allocator> > t, const unsigned BOOST_PFTO int flags);
+
+      //! Override set serialization.
+      template <class T, class Compare, class Allocator>
+      inline void save_override(boost::serialization::nvp<std::set<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags);
+
+      //! Override multiset serialization.
+      template <class T, class Compare, class Allocator>
+      inline void save_override(boost::serialization::nvp<std::multiset<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags);
+
+      //! Override map serialization.
+      template <class Key, class T, class Compare, class Allocator>
+      inline void save_override(boost::serialization::nvp<std::map<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags);
+
+      //! Override multimap serialization.
+      template <class Key, class T, class Compare, class Allocator>
+      inline void save_override(boost::serialization::nvp<std::multimap<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags);
 
       //! @}
 
@@ -287,6 +329,30 @@ namespace SBL
 
       //! Loads into the input data from the archive by loading its index and searching in the loaded data, avoiding pointer tricks.
       inline void load_override(boost::serialization::nvp<DataType*> t, const unsigned BOOST_PFTO int flags);
+
+      //! Override list serialization.
+      template <class T, class Allocator>
+      inline void load_override(boost::serialization::nvp<std::list<T, Allocator> > t, const unsigned BOOST_PFTO int flags);
+
+      //! Override vector serialization.
+      template <class T, class Allocator>
+      inline void load_override(boost::serialization::nvp<std::vector<T, Allocator> > t, const unsigned BOOST_PFTO int flags);
+
+      //! Override set serialization.
+      template <class T, class Compare, class Allocator>
+      inline void load_override(boost::serialization::nvp<std::set<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags);
+
+      //! Override multiset serialization.
+      template <class T, class Compare, class Allocator>
+      inline void load_override(boost::serialization::nvp<std::multiset<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags);
+
+      //! Override map serialization.
+      template <class Key, class T, class Compare, class Allocator>
+      inline void load_override(boost::serialization::nvp<std::map<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags);
+
+      //! Override multimap serialization.
+      template <class Key, class T, class Compare, class Allocator>
+      inline void load_override(boost::serialization::nvp<std::multimap<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags);
 
       //! @}
 
@@ -403,24 +469,128 @@ namespace SBL
     template <class DataType, class OutputArchive, class IsLessData>
     void
     T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
-    save_override(const boost::serialization::nvp<DataType>& t, const unsigned BOOST_PFTO int flags)
+    save_override(boost::serialization::nvp<DataType> t, const unsigned BOOST_PFTO int flags)
     {
       assert(this->m_data.find(&t.value()) != this->m_data.end());
       unsigned i = this->m_data.find(&t.value())->second;
-      // Base::save_start(t.name());
-      std::cout << "save ?" << std::endl;
-      Base::save_override(t, flags);
       Base::save_override(boost::serialization::make_nvp("hierarchical_archive_index", i), flags);
-      //*this << boost::serialization::make_nvp("hierarchical_archive_index", i);
-      // Base::save_end(t.name());
+      Base::save_override(boost::serialization::make_nvp(t.name(), t.const_value()), flags);
     }
 
     template <class DataType, class OutputArchive, class IsLessData>
     void
     T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
-    save_override(const boost::serialization::nvp<DataType*>& t, const unsigned BOOST_PFTO int flags)
+    save_override(boost::serialization::nvp<DataType*> t, const unsigned BOOST_PFTO int flags)
     {
       Self::save_override(boost::serialization::make_nvp(t.name(), *t.value()), flags);
+    }
+
+    template <class DataType, class OutputArchive, class IsLessData>
+    template <class T, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    save_override(boost::serialization::nvp<std::list<T, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned i = t.const_value().size();
+      Self::save_start(t.name());
+      Self::save_override(boost::serialization::make_nvp("count", i), flags);
+      for(typename std::list<T, Allocator>::const_iterator it = t.const_value().begin(); it != t.const_value().end(); it++)
+	{
+	  T item = *it;
+	  Self::save_override(boost::serialization::make_nvp("item", item), flags);
+	}
+      Self::save_end(t.name());
+      
+    }
+
+    template <class DataType, class OutputArchive, class IsLessData>
+    template <class T, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    save_override(boost::serialization::nvp<std::vector<T, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned i = t.const_value().size();
+      Self::save_start(t.name());
+      Self::save_override(boost::serialization::make_nvp("count", i), flags);
+      for(typename std::vector<T, Allocator>::const_iterator it = t.const_value().begin(); it != t.const_value().end(); it++)
+	{
+	  T item = *it;
+	  Self::save_override(boost::serialization::make_nvp("item", item), flags);
+	}
+      Self::save_end(t.name());
+      
+    }
+
+    template <class DataType, class OutputArchive, class IsLessData>
+    template <class T, class Compare, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    save_override(boost::serialization::nvp<std::set<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned i = t.const_value().size();
+      Self::save_start(t.name());
+      Self::save_override(boost::serialization::make_nvp("count", i), flags);
+      for(typename std::set<T, Compare, Allocator>::const_iterator it = t.const_value().begin(); it != t.const_value().end(); it++)
+	{
+	  T item = *it;
+	  Self::save_override(boost::serialization::make_nvp("item", item), flags);
+	}
+      Self::save_end(t.name());
+      
+    }
+
+    template <class DataType, class OutputArchive, class IsLessData>
+    template <class T, class Compare, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    save_override(boost::serialization::nvp<std::multiset<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned i = t.const_value().size();
+      Self::save_start(t.name());
+      Self::save_override(boost::serialization::make_nvp("count", i), flags);
+      for(typename std::multiset<T, Compare, Allocator>::const_iterator it = t.const_value().begin(); it != t.const_value().end(); it++)
+	{
+	  T item = *it;
+	  Self::save_override(boost::serialization::make_nvp("item", item), flags);
+	}
+      Self::save_end(t.name());
+      
+    }
+
+    template <class DataType, class OutputArchive, class IsLessData>
+    template <class Key, class T, class Compare, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    save_override(boost::serialization::nvp<std::map<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned i = t.const_value().size();
+      Self::save_start(t.name());
+      Self::save_override(boost::serialization::make_nvp("count", i), flags);
+      for(typename std::map<Key, T, Compare, Allocator>::const_iterator it = t.const_value().begin(); it != t.const_value().end(); it++)
+	{
+	  std::pair<Key, T> item = *it;
+	  Self::save_override(boost::serialization::make_nvp("item", item), flags);
+	}
+      Self::save_end(t.name());
+      
+    }
+
+    template <class DataType, class OutputArchive, class IsLessData>
+    template <class Key, class T, class Compare, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    save_override(boost::serialization::nvp<std::multimap<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned i = t.const_value().size();
+      Self::save_start(t.name());
+      Self::save_override(boost::serialization::make_nvp("count", i), flags);
+      for(typename std::multimap<Key, T, Compare, Allocator>::const_iterator it = t.const_value().begin(); it != t.const_value().end(); it++)
+	{
+	  std::pair<Key, T> item = *it;
+	  Self::save_override(boost::serialization::make_nvp("item", item), flags);
+	}
+      Self::save_end(t.name());
+      
     }
 
     template <class DataType, class InputArchive>
@@ -460,7 +630,6 @@ namespace SBL
     T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
     load_override(T& t, const unsigned BOOST_PFTO int flags)
     {
-      std::cout << "load simple" << std::endl;
       Base::load_override(t, flags);
     }
 
@@ -471,15 +640,8 @@ namespace SBL
     {
       unsigned i;
 	
-      // Base::load_start(t.name());
-      std::cout << "load ?" << std::endl;
-      Base::load_override(t, flags);
-      // Self::load_override(t.value(), flags);
-      std::cout << "load index ?" << std::endl;
       Base::load_override(boost::serialization::make_nvp("hierarchical_archive_index", i), flags);
-      // *this >> boost::serialization::make_nvp("hierarchical_archive_index", i);
-      std::cout << "end load index" << std::endl;
-      // Base::load_end(t.name());
+      Base::load_override(boost::serialization::make_nvp(t.name(), t.value()), flags);
 
       t.value() = *this->m_data[i];
     }
@@ -490,14 +652,125 @@ namespace SBL
     load_override(boost::serialization::nvp<DataType*> t, const unsigned BOOST_PFTO int flags)
     {
       unsigned i;
-
-      Base::load_start(t.name());
-      //warning here: is it safe ?
-      Self::load_override(*t.value(), flags);
-      *this >> boost::serialization::make_nvp("hierarchical_archive_index", i);
-      Base::load_end(t.name());
+	
+      Base::load_override(boost::serialization::make_nvp("hierarchical_archive_index", i), flags);
+      Base::load_override(boost::serialization::make_nvp(t.name(), *t.value()), flags);
 
       t.value() = this->m_data[i];
+    }
+
+    template <class DataType, class InputArchive>
+    template <class T, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    load_override(boost::serialization::nvp<std::list<T, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned n;
+      Self::load_start(t.name());
+      Self::load_override(boost::serialization::make_nvp("count", n), flags);
+      for(unsigned i = 0; i < n; i++)
+	{
+	  T item;
+	  Self::load_override(boost::serialization::make_nvp("item", item), flags);
+	  t.value().push_back(item);
+	}
+      Self::load_end(t.name());
+      
+    }
+
+    template <class DataType, class InputArchive>
+    template <class T, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    load_override(boost::serialization::nvp<std::vector<T, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned n;
+      Self::load_start(t.name());
+      Self::load_override(boost::serialization::make_nvp("count", n), flags);
+      for(unsigned i = 0; i < n; i++)
+	{
+	  T item;
+	  Self::load_override(boost::serialization::make_nvp("item", item), flags);
+	  t.value().push_back(item);
+	}
+      Self::load_end(t.name());
+      
+    }
+
+    template <class DataType, class InputArchive>
+    template <class T, class Compare, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    load_override(boost::serialization::nvp<std::set<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned n;
+      Self::load_start(t.name());
+      Self::load_override(boost::serialization::make_nvp("count", n), flags);
+      for(unsigned i = 0; i < n; i++)
+	{
+	  T item;
+	  Self::load_override(boost::serialization::make_nvp("item", item), flags);
+	  t.value().insert(item);
+	}
+      Self::load_end(t.name());
+      
+    }
+
+    template <class DataType, class InputArchive>
+    template <class T, class Compare, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    load_override(boost::serialization::nvp<std::multiset<T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned n;
+      Self::load_start(t.name());
+      Self::load_override(boost::serialization::make_nvp("count", n), flags);
+      for(unsigned i = 0; i < n; i++)
+	{
+	  T item;
+	  Self::load_override(boost::serialization::make_nvp("item", item), flags);
+	  t.value().insert(item);
+	}
+      Self::load_end(t.name());
+      
+    }
+
+    template <class DataType, class InputArchive>
+    template <class Key, class T, class Compare, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    load_override(boost::serialization::nvp<std::map<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned n;
+      Self::load_start(t.name());
+      Self::load_override(boost::serialization::make_nvp("count", n), flags);
+      for(unsigned i = 0; i < n; i++)
+	{
+	  std::pair<Key, T> item;
+	  Self::load_override(boost::serialization::make_nvp("item", item), flags);
+	  t.value().insert(item);
+	}
+      Self::load_end(t.name());
+      
+    }
+
+    template <class DataType, class InputArchive>
+    template <class Key, class T, class Compare, class Allocator>
+    void
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    load_override(boost::serialization::nvp<std::multimap<Key, T, Compare, Allocator> > t, const unsigned BOOST_PFTO int flags)
+    {
+      unsigned n;
+      Self::load_start(t.name());
+      Self::load_override(boost::serialization::make_nvp("count", n), flags);
+      for(unsigned i = 0; i < n; i++)
+	{
+	  std::pair<Key, T> item;
+	  Self::load_override(boost::serialization::make_nvp("item", item), flags);
+	  t.value().insert(item);
+	}
+      Self::load_end(t.name());
+      
     }
     
   }//end namespace IO 

@@ -16,16 +16,42 @@
 #include <boost/serialization/split_free.hpp>
 
 //Alpha complex definition
+
+//Vertex with an index for an ordering used in the serialization.
+template < class GT, class Vb = CGAL::Triangulation_ds_vertex_base_3<> >
+class T_My_vertex_base : public Vb
+{
+public:
+  typedef T_My_vertex_base<GT, Vb> Self;
+  typedef Vb                       Base;
+private:
+  static int s_count;
+  int        m_index;
+public:
+  T_My_vertex_base(void) : Base(), m_index(s_count++) {}
+
+  template < class TDS2 >
+  struct Rebind_TDS {
+    typedef typename Vb::template Rebind_TDS<TDS2>::Other  Vb2;
+    typedef T_My_vertex_base<GT, Vb2>                Other;
+  };
+  friend inline bool operator<(const Self& u, const Self& v)
+  {
+    return u.m_index < v.m_index;
+  }
+};//end class T_My_vertex_base
+template < class GT, class Vb>
+int T_My_vertex_base<GT, Vb>::s_count = 0;
+
 typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
 typedef CGAL::Regular_triangulation_euclidean_traits_3<K>   Traits;
 typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>       Vb;
-
+typedef T_My_vertex_base<Traits, Vb>                        Mvb;
 typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>         Cb;
-typedef CGAL::Triangulation_data_structure_3<Vb, Cb>        Tds;
+typedef CGAL::Triangulation_data_structure_3<Mvb, Cb>       Tds;
 typedef CGAL::Regular_triangulation_3<Traits, Tds>          Rt;
 typedef Rt                                                  Triangulation;
 typedef CGAL::Fixed_alpha_shape_3<Rt>                       Alpha_complex;
-BOOST_CLASS_IS_WRAPPER(Alpha_complex::Vertex)
 
 //File loader definition
 typedef CGAL::Weighted_point<K::Point_3, K::FT>                          Weighted_point;

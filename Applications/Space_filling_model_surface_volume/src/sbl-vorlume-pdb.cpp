@@ -13,8 +13,6 @@ typedef SBL::Models::Default_atom_with_epick_traits      Particle_traits;
 
 typedef SBL::CSB::T_Alpha_complex_of_molecular_model
 <Particle_traits>                                        Alpha_complex;
-BOOST_CLASS_IS_WRAPPER(Particle_traits::Particle_base)
-BOOST_CLASS_IS_WRAPPER(Alpha_complex::Vertex)
 
 //File loader definition
 typedef Particle_traits::Molecular_system                Molecular_system;

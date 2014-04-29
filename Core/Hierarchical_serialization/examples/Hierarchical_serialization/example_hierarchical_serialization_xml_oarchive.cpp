@@ -18,14 +18,10 @@ struct Item
 
 int Item::count = 0;
 
-// // //! We need to say to boost that this class is a wrapper, allowing to serialize it properly.
-// BOOST_CLASS_IS_WRAPPER(Item) 
-
 //Wrapper taking two items.
 struct Items
 {
-  Item item_1;
-  Item item_2;
+  std::vector<Item> list;
 
 };//end struct Items
 
@@ -44,8 +40,7 @@ namespace boost {
     template<class Archive>
     void serialize(Archive& ar, Items& items, const unsigned BOOST_PFTO int version)
     {
-	ar & boost::serialization::make_nvp("item_1", items.item_1);
-	ar & boost::serialization::make_nvp("item_2", items.item_2);
+      ar & boost::serialization::make_nvp("list", items.list);
     }    
         
   } // namespace serialization
@@ -55,6 +50,9 @@ int main()
 {
   // Items to serialize
   Items items;
+  items.list.push_back(Item());
+  items.list.push_back(Item());
+  items.list.push_back(Item());
   
   // Open the files for the archive and the secondary archive (not mandatory).
   std::ofstream out("archive.xml");
@@ -65,8 +63,8 @@ int main()
     xml = new SBL::IO::T_Hierarchical_serialization_xml_oarchive<Item>(out, sec_out);
 
   // Register the items in the internal map (and in the secondary archive, if any).
-  xml->store_data(items.item_1);
-  xml->store_data(items.item_2);
+  for(std::vector<Item>::const_iterator it = items.list.begin(); it != items.list.end(); it++)
+    xml->store_data(*it);
 
   // Serialize the items in the xml.
   *xml << boost::serialization::make_nvp("items", items);

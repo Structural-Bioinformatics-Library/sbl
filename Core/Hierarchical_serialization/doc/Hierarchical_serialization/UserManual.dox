@@ -71,21 +71,15 @@ This step is exactly the same as usual, except that the index of
 serializing objects of type \TParam{DataType} will be also
 saved. Since all the data has to be already stored, pointers and
 references over objects of type \TParam{DataType} are treated exactly
-in the same manner (that is not the case for the boost
-archives). There are two important remarks:
-
--- if one wants to serialize partially an object of type
-   \TParam{DataType} in the xml archive (and not only its index), a
-   mechanism exists for selecting the information to put in the xml
-   archive in any case: the method SBL::IO::is_hierarchical_archive
-   allows to determine if a given archive is hierarchical or not. In
-   the serialization method of the class \TParam{DataType}, one should
-   test the type of the archive using this method in order to select
-   what are the information to put or not in the hierarchical archive.
-
--- boost mechanisms require that the type \TParam{DataType} is a
-   wrapper, meaning that the macro BOOST_CLASS_IS_WRAPPER(DataType)
-   should be called after the definition of \TParam{DataType}.
+in the same manner (that is not the case for the boost archives). Note
+that if one wants to serialize partially an object of type
+\TParam{DataType} in the xml archive (and not only its index), a
+mechanism exists for selecting the information to put in the xml
+archive in any case: the method SBL::IO::is_hierarchical_archive
+allows to determine if a given archive is hierarchical or not. In the
+serialization method of the class \TParam{DataType}, one should test
+the type of the archive using this method in order to select what are
+the information to put or not in the hierarchical archive.
 
 
 class SBL::IO::T_Hierarchical_serialization_xml_iarchive<\TParam{DataType}, \TParam{InputArchive}> :

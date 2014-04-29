@@ -1,6 +1,7 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <iostream>
 #include <fstream>
+#include <boost/serialization/list.hpp>
 
 //Simple structure with an index.
 struct Item
@@ -18,14 +19,10 @@ struct Item
 
 int Item::count = 0;
 
-//! We need to say to boost that this class is a wrapper, allowing to serialize it properly.
-BOOST_CLASS_IS_WRAPPER(Item) 
-
-//Wrapper taking two items ptr.
+//Wrapper taking two items.
 struct Items
 {
-  Item item_1;
-  Item item_2;
+  std::map<Item, unsigned> list;
 
 };//end struct Items
 
@@ -44,13 +41,12 @@ namespace boost {
     template<class Archive>
     void serialize(Archive& ar, Items& items, const unsigned BOOST_PFTO int version)
     {
-	ar & boost::serialization::make_nvp("item_1", items.item_1);
-	ar & boost::serialization::make_nvp("item_2", items.item_2);
+      ar & boost::serialization::make_nvp("list", items.list);
     }    
         
   } // namespace serialization
 } // namespace boost
-  
+
 int main()
 {
   //Items to load from the xml.
@@ -67,8 +63,8 @@ int main()
   // Load the items from the xml.
   *xml >> boost::serialization::make_nvp("items", items);
 
-  std::cout << "First  item : " << items.item_1.index << std::endl;
-  std::cout << "Second item : " << items.item_2.index << std::endl;
+  for(std::map<Item, unsigned>::const_iterator it = items.list.begin(); it != items.list.end(); it++)
+    std::cout << "Item : " << (*it).first.index << std::endl;
 
   // Close the archives and the files.
   delete xml;
