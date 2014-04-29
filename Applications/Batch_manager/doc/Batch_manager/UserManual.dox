@@ -178,6 +178,9 @@ Classes provided:
 \li Batch_manager or Program_manager: handles the execution of P.exe
 on a database, for a run spec ensemble.
 
+NB: the Program_manager typically uses 2 spec files: one for the DB,
+one for the run spec.
+
 
 \subsection sec-using-workflow Workflow
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
