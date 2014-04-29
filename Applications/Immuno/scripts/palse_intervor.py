@@ -23,6 +23,7 @@ def fill_with_values(data, value, category):
         indx = data[0].index(category)
     except ValueError:
         print("Unknown label %s" % category)
+        sys.exit()
     data[-1][indx] = value
 
 def get_avg(data_dict, ag_count):
@@ -108,9 +109,7 @@ def prepare_multiple_boxplots(data, sizes, figure, labels):
     data_size = len(data)
     height = math.ceil(math.sqrt(data_size))
     width =  math.ceil(data_size / height)
-
     i = 0
-    
     for elt in data:
         zipped = zip(*data[elt])
         ax = figure.add_subplot(height,width,i+1)
@@ -119,19 +118,18 @@ def prepare_multiple_boxplots(data, sizes, figure, labels):
         ax.set_xticklabels(labels, fontsize=8)
         i += 1
 
-
 def prepare_multiple_barplots(data, ag_count, figure):
     # colors, see: http://www.imgt.org/IMGTScientificChart/RepresentationRules/colormenu.php
     cols = ["white", "gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", "gray", "gray", \
               "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
-    slots_nb = len(data[0][2:])
-    labels = data[0][2:]
+    slots_nb = 23 #len(data[0][2:24])
+    labels = data[0][2:25]
     height = math.ceil(math.sqrt(len(ag_count)))
     width = math.ceil(len(ag_count) / height)
     i = 0
     for ltype in ag_count:
         filtered_data = filter_data(data, lambda x: x == ltype, 1)
-        values = [np.median(multi_zip(filtered_data, x)) for x in range(2, len(data[0]))]
+        values = [np.median(multi_zip(filtered_data, x)) for x in range(2, slots_nb + 2)]
         ax = figure.add_subplot(height, width, i+1)
         ax.bar(range(slots_nb), values, color=cols)
         ax.set_xticks([x + 0.5 for x in range(slots_nb)])
@@ -140,6 +138,33 @@ def prepare_multiple_barplots(data, ag_count, figure):
         ax.set_title("%s (%s)" % (ltype, ag_count[ltype]), fontsize=10)
         i += 1
  
+
+def prepare_multiple_histograms(data, ag_count, figure, indx, title):
+    height = math.ceil(math.sqrt(len(ag_count)))
+    width = math.ceil(len(ag_count) / height)
+    i = 0
+    for ltype in ag_count:
+        filtered_data = filter_data(data, lambda x: x == ltype, 1)
+        ax = figure.add_subplot(height, width, i+1)
+        ax.hist(multi_zip(filtered_data, indx), color="LightGrey")
+        ax.set_title("%s for %s (%s)" % (title, ltype, ag_count[ltype]))
+        i += 1
+
+def prepare_boxplots(data, ag_count, figure, indx, title):
+    values = []
+    labels = []
+    for ltype in ag_count:
+        filtered_data = filter_data(data, lambda x: x == ltype, 1)
+        values.append(multi_zip(filtered_data, indx))
+        labels.append(ltype + " (%s)" % ag_count[ltype])
+
+    ax = figure.add_subplot("111")
+    ax.boxplot(values)
+    ax.set_title("%s" % title, fontsize=10)
+    ax.set_xticklabels(labels, fontsize=8)
+        
+        
+        
 
 ### end functions
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -156,15 +181,17 @@ dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 # Number of complexes having a given Ag type
 ag_count = {}
 
-# list of atoms at the interface
+# number of IG atoms at the interface by ligand type
 atoms = {}
+
+# number of mediator atoms at the interface by ligand type
+med = {}
 
 # Discard files if several IG types
 forbid_multiple_ag_types = True
 
-total_complexes = 0
+data = [["","","AgIG", "AgH", "AgH_CDR", "AgH_CDR1", "AgH_CDR2", "AgH_CDR3", "AgH_FR", "AgH_FR1", "AgH_FR2", "AgH_FR3", "AgH_FR4", "AgH_OTHER", "AgL", "AgL_CDR", "AgL_CDR1", "AgL_CDR2", "AgL_CDR3", "AgL_FR", "AgL_FR1", "AgL_FR2", "AgL_FR3", "AgL_FR4", "AgL_OTHER", "mediator", "sidechain_prop"]]
 
-data = [["","","AgIG", "AgH", "AgH_CDR", "AgH_CDR1", "AgH_CDR2", "AgH_CDR3", "AgH_FR", "AgH_FR1", "AgH_FR2", "AgH_FR3", "AgH_FR4", "AgH_OTHER", "AgL", "AgL_CDR", "AgL_CDR1", "AgL_CDR2", "AgL_CDR3", "AgL_FR", "AgL_FR1", "AgL_FR2", "AgL_FR3", "AgL_FR4", "AgL_OTHER"]]
 
 for result_dir in dir_paths:
     # DEBUG
@@ -199,7 +226,7 @@ for result_dir in dir_paths:
     data.append([])
     data[-1].append(pdb_id)
     data[-1].append(cur_ag_type)
-    data[-1].extend([0.0]*23)
+    data[-1].extend([0.0] * (len(data[0]) - 2))
 
     if cur_ag_type in ag_count:
         ag_count[cur_ag_type] += 1
@@ -278,6 +305,12 @@ for result_dir in dir_paths:
         # record data
         fill_with_values(data, total_area_w[0], disp_name)
 
+        ### mediator statistics
+        if (cplx_name == "AgIG"): # only for the whole complex
+            nb_med_part = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
+                "%s_interface_output/%s_interface_statistics/number_of_particles_of_mediator" % (name, name))
+            fill_with_values(data, nb_med_part[0], "mediator")
+   
         ### backbone vs sidechain statistics:
         if (cplx_name == "AgIG"): # only for the whole complex
             particles = intervor_interf_DB.get_all_elements_from_database(
@@ -293,13 +326,17 @@ for result_dir in dir_paths:
                         sidechain_atom_count += 1
 
             total_atom_count = backbone_atom_count + sidechain_atom_count
-            backbone_prop = backbone_atom_count/total_atom_count
             sidechain_prop =  sidechain_atom_count/total_atom_count
+            fill_with_values(data, sidechain_prop, "sidechain_prop")
+            """
+            backbone_prop = backbone_atom_count/total_atom_count
             if cur_ag_type in atoms:
                 atoms[cur_ag_type].append([backbone_prop, sidechain_prop])
             else:
                 atoms[cur_ag_type] = []
                 atoms[cur_ag_type].append([backbone_prop, sidechain_prop])
+
+            """
 
     
     # Checking that areas are consistent
@@ -361,10 +398,24 @@ for result_dir in dir_paths:
             print("@AgIG")
             print(sumig, check_values["AgIG"])
     
-    total_complexes += 1
 
 #for elt in data:
 #    print data
+
+
+# correlations between number of mediator molecules and total  area
+med = multi_zip(data, 25)
+tar = multi_zip(data, 2)
+PALSE_statistic_handle.pearson(med, tar, "number of mediator molecules", "total interface area")
+
+fig_mediator_mol_nb_vs_total_interface_area_scat = plt.figure(figsize=(14,11))
+ax = fig_mediator_mol_nb_vs_total_interface_area_scat.add_subplot("111")
+ax.scatter(med, tar, c='r', alpha=0.3, s=45)
+ax.set_xlabel("Number of mediator molecules")
+ax.set_ylabel("Total interface area")
+fig_mediator_mol_nb_vs_total_interface_area_scat.savefig(
+    "mediator_molecule_number_vs_total_interface_area_scatterplot.pdf", type="pdf")
+
 
 ### print some statistics
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -381,7 +432,7 @@ print("###########################################")
 print_stats_by_label(data)
 print("")
 
-print("Averages by ligand type")
+print("Statistics for the area by ligand type")
 print("########################")
 print_stats_by_ligand_type(data, ag_count)
 
@@ -389,32 +440,43 @@ print_stats_by_ligand_type(data, ag_count)
 ### plotting
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-# plt.subplots_adjust(top=0.85)
-#fig = plt.figure(figsize=(14,7))
-#prepare_3d_barplot(area, ag_count, ag_types_set, fig, 121, "Area")
-#plt.tight_layout()
-# plt.show()
-
-fig2 = plt.figure()
-# fig2.suptitle("backbone vs sidechain contacts", fontsize=20)
-prepare_multiple_boxplots(atoms, ag_count, fig2, ["backbone", "sidechain"])
+fig_bb_vs_sc_hist = plt.figure(figsize=(14,11))
+prepare_multiple_histograms(data, ag_count, fig_bb_vs_sc_hist, 26, "Proportion of sidechain atoms")
 plt.tight_layout()
-#plt.show()
+fig_bb_vs_sc_hist.savefig("backbone_vs_sidechain_histograms.pdf", format="pdf") #dpi=140,
 
-fig3 = plt.figure(figsize=(14,11))
-# fig3.suptitle("Area", fontsize=20)
-prepare_multiple_barplots(data, ag_count, fig3)
+fig_bb_vs_sc_bxp = plt.figure(figsize=(14,11))
+prepare_boxplots(data, ag_count, fig_bb_vs_sc_bxp, 26, "Proportion of sidechain atoms")
 plt.tight_layout()
+fig_bb_vs_sc_bxp.savefig("backbone_vs_sidechain_boxplots.pdf", format="pdf") #dpi=140,
 
-#fig4 = plt.figure(figsize=(14,9))
-#fig4.suptitle("#Contacts", fontsize=20)
-#prepare_multiple_barplots(cont, ag_count, ag_types_set, fig4)
-#plt.tight_layout()
 
-#fig.savefig("3D-barplots.pdf", format="pdf")
-fig2.savefig("boxplots.pdf", dpi=140, format="pdf")
-fig3.savefig("barplots_area.pdf", format="pdf")
-# fig4.savefig("barplots_contacts.pdf", format="pdf")
+fig_area_by_ltype_and_ligand_brp = plt.figure(figsize=(14,11))
+prepare_multiple_barplots(data, ag_count, fig_area_by_ltype_and_ligand_brp)
+plt.tight_layout()
+fig_area_by_ltype_and_ligand_brp.savefig("area_by_ligand_type_and_label_barplots.pdf", format="pdf")
+
+
+fig_total_area_by_ltype_hist = plt.figure(figsize=(14,11))
+prepare_multiple_histograms(data, ag_count, fig_total_area_by_ltype_hist, 2, "Total area of interface")
+plt.tight_layout()
+fig_total_area_by_ltype_hist.savefig("total_area_by_ligand_type_histograms.pdf", format="pdf")
+
+fig_total_area_by_ltype_bxp = plt.figure(figsize=(14,11))
+prepare_boxplots(data, ag_count, fig_total_area_by_ltype_bxp, 2, "Total area of interface")
+plt.tight_layout()
+fig_total_area_by_ltype_bxp.savefig("total_area_by_ligand_type_boxplots.pdf", format="pdf")
+
+
+fig_mediator_mol_nb_by_ltype_hist = plt.figure(figsize=(14,11))
+prepare_multiple_histograms(data, ag_count, fig_mediator_mol_nb_by_ltype_hist, 25, "Number of mediator molecules")
+plt.tight_layout()
+fig_mediator_mol_nb_by_ltype_hist.savefig("mediator_molecules_number_by_ligand_type_histograms.pdf", format="pdf")
+
+fig_mediator_mol_nb_by_ltype_bxp = plt.figure(figsize=(14,11))
+prepare_boxplots(data, ag_count, fig_mediator_mol_nb_by_ltype_bxp, 25, "Number of mediator molecules")
+plt.tight_layout()
+fig_mediator_mol_nb_by_ltype_bxp.savefig("mediator_molecules_number_by_ligand_type_boxplots.pdf", format="pdf")
 
 
 #PALSE_statistic_handle.gnuplot2d(, , "q1.eps")
