@@ -12,6 +12,8 @@ import math
 # from mpl_toolkits.mplot3d import Axes3D
 import colorsys
 
+RND_CONST = 3
+RND_PRCT_CONST = 1
 
 ### begin functions
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
@@ -56,15 +58,20 @@ def div_zero_safe(x, y):
         return 0
     return x / y
 
-def print_stats_by_label(data):
+def print_stats_by_label(data, title):
     # stats across ligand types
+    print("\\begin{table}[H]")
+    print("\\begin{tabular}{| l | c c c c |}")
+    print("\\hline")
+    print("label & min  & average & median & max \\\\")
+    print("\\hline")
     for i in range(2, len(data[0])):
         cur_data = multi_zip(data, i)
         label = data[0][i]
-        minval = min(cur_data)
-        avg = np.mean(cur_data)
-        median = np.median(cur_data)
-        maxval = max(cur_data)
+        minval = round(min(cur_data), RND_CONST)
+        avg = round(np.mean(cur_data), RND_CONST)
+        median = round(np.median(cur_data), RND_CONST)
+        maxval = round(max(cur_data), RND_CONST)
 
         # proportions stats
         if "H_CDR" in label:
@@ -72,36 +79,41 @@ def print_stats_by_label(data):
         elif "L_CDR" in label:
             indx_cdr = 15
         else:
-            print("%s: %.3f %.3f %.3f %.3f" % (label, minval, avg, median, maxval))
-            print("")
+            print("%s (\\AA$^2$) & %.3f & %.3f & %.3f & %.3f \\\\" % (label, minval, avg, median, maxval))
+            print("\\hline")
             continue
 
         cdr = multi_zip(data, indx_cdr) 
         rel_data = map(div_zero_safe, cur_data, cdr)
-        min_rel_cdr = min(rel_data)
-        avg_rel_cdr = np.mean(rel_data)
-        median_rel_cdr = np.median(rel_data)
-        max_rel_cdr = max(rel_data)
+        min_rel_cdr = round(100 * min(rel_data), RND_PRCT_CONST)
+        avg_rel_cdr = round(100 * np.mean(rel_data), RND_PRCT_CONST)
+        median_rel_cdr = round(100 * np.median(rel_data) , RND_PRCT_CONST)
+        max_rel_cdr = round(100 * max(rel_data), RND_PRCT_CONST)
         
         agig = multi_zip(data, 2)
         rel_data = map(div_zero_safe, cur_data, agig)
-        min_rel_agig = min(rel_data)
-        avg_rel_agig = np.mean(rel_data)
-        median_rel_agig = np.median(rel_data)
-        max_rel_agig = max(rel_data)
+        min_rel_agig = round(100 * min(rel_data), RND_PRCT_CONST)
+        avg_rel_agig = round(100 * np.mean(rel_data), RND_PRCT_CONST)
+        median_rel_agig = round(100 * np.median(rel_data), RND_PRCT_CONST)
+        max_rel_agig = round(100 * max(rel_data), RND_PRCT_CONST)
 
-        print("%s: %.3f %.3f %.3f %.3f" % (label, minval, avg, median, maxval))
-        print("%s/CDRs: %.3f %.3f %.3f %.3f" % (label, min_rel_cdr, avg_rel_cdr, median_rel_cdr, max_rel_cdr))
-        print("%s/AgIG: %.3f %.3f %.3f %.3f" % (label, min_rel_agig, avg_rel_agig, median_rel_agig, max_rel_agig))
-        print("")
+        print("%s (\\AA$^2$) & %.3f & %.3f & %.3f & %.3f \\\\" % (label, minval, avg, median, maxval))
+        print("%s/CDRs (\\%%) & %.1f & %.1f & %.1f & %.1f \\\\" % \
+              (label, min_rel_cdr, avg_rel_cdr, median_rel_cdr, max_rel_cdr))
+        print("%s/AgIG (\\%%) & %.1f & %.1f & %.1f & %.1f \\\\" % \
+              (label, min_rel_agig, avg_rel_agig, median_rel_agig, max_rel_agig))
+        print("\\hline")
+    print("\\end{tabular}")
+    print("\\caption{%s}" % title)
+    print("\\end{table}")
 
 
-def print_stats_by_ligand_type(data, ag_counts):
+def print_stats_by_ligand_type(data, ag_counts, title):
     for ltype in ag_counts:
         filtered_data = filter_data(data, lambda x: x == ltype, 1)
-        print("# %s %s" % (ltype, len(filtered_data) - 1))
-        print("#------------")
-        print_stats_by_label(filtered_data)
+        #print("%s %s \\" % (ltype, len(filtered_data) - 1))
+        #print("#------------")
+        print_stats_by_label(filtered_data, title + ": %s (%d)" % (ltype, ag_counts[ltype]))
         print("")
 
 
@@ -114,8 +126,8 @@ def prepare_multiple_boxplots(data, sizes, figure, labels):
         zipped = zip(*data[elt])
         ax = figure.add_subplot(height,width,i+1)
         ax.boxplot(zipped)
-        ax.set_title("%s (%s)" % (elt, sizes[elt]), fontsize=10)
-        ax.set_xticklabels(labels, fontsize=8)
+        ax.set_title("%s (%s)" % (elt, sizes[elt]))
+        ax.set_xticklabels(labels)
         i += 1
 
 def prepare_multiple_barplots(data, ag_count, figure):
@@ -133,9 +145,9 @@ def prepare_multiple_barplots(data, ag_count, figure):
         ax = figure.add_subplot(height, width, i+1)
         ax.bar(range(slots_nb), values, color=cols)
         ax.set_xticks([x + 0.5 for x in range(slots_nb)])
-        ax.set_xticklabels(labels, rotation="vertical", fontsize=8)
+        ax.set_xticklabels(labels, rotation="vertical")
         ax.set_xbound((0, slots_nb + 1))
-        ax.set_title("%s (%s)" % (ltype, ag_count[ltype]), fontsize=10)
+        ax.set_title("%s (%s)" % (ltype, ag_count[ltype]))
         i += 1
  
 
@@ -160,8 +172,8 @@ def prepare_boxplots(data, ag_count, figure, indx, title):
 
     ax = figure.add_subplot("111")
     ax.boxplot(values)
-    ax.set_title("%s" % title, fontsize=10)
-    ax.set_xticklabels(labels, fontsize=8)
+    ax.set_title("%s" % title)
+    ax.set_xticklabels(labels)
         
         
         
@@ -190,8 +202,11 @@ med = {}
 # Discard files if several IG types
 forbid_multiple_ag_types = True
 
-data = [["","","AgIG", "AgH", "AgH_CDR", "AgH_CDR1", "AgH_CDR2", "AgH_CDR3", "AgH_FR", "AgH_FR1", "AgH_FR2", "AgH_FR3", "AgH_FR4", "AgH_OTHER", "AgL", "AgL_CDR", "AgL_CDR1", "AgL_CDR2", "AgL_CDR3", "AgL_FR", "AgL_FR1", "AgL_FR2", "AgL_FR3", "AgL_FR4", "AgL_OTHER", "mediator", "sidechain_prop"]]
+data = [["","","AgIG", "AgH", "AgH_CDR", "AgH_CDR1", "AgH_CDR2", "AgH_CDR3", "AgH_FR", "AgH_FR1", "AgH_FR2", "AgH_FR3", "AgH_FR4", "AgH_OTHER", "AgL", "AgL_CDR", "AgL_CDR1", "AgL_CDR2", "AgL_CDR3", "AgL_FR", "AgL_FR1", "AgL_FR2", "AgL_FR3", "AgL_FR4", "AgL_OTHER", "mediator_mol_nb", "sidechain_proportion"]]
 
+print("\\documentclass{article}")
+print("\\begin{document}")
+print("\\begin{verbatim}")
 
 for result_dir in dir_paths:
     # DEBUG
@@ -309,7 +324,7 @@ for result_dir in dir_paths:
         if (cplx_name == "AgIG"): # only for the whole complex
             nb_med_part = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
                 "%s_interface_output/%s_interface_statistics/number_of_particles_of_mediator" % (name, name))
-            fill_with_values(data, nb_med_part[0], "mediator")
+            fill_with_values(data, nb_med_part[0], "mediator_mol_nb")
    
         ### backbone vs sidechain statistics:
         if (cplx_name == "AgIG"): # only for the whole complex
@@ -327,7 +342,7 @@ for result_dir in dir_paths:
 
             total_atom_count = backbone_atom_count + sidechain_atom_count
             sidechain_prop =  sidechain_atom_count/total_atom_count
-            fill_with_values(data, sidechain_prop, "sidechain_prop")
+            fill_with_values(data, sidechain_prop, "sidechain_proportion")
             """
             backbone_prop = backbone_atom_count/total_atom_count
             if cur_ag_type in atoms:
@@ -402,6 +417,7 @@ for result_dir in dir_paths:
 #for elt in data:
 #    print data
 
+print("\\end{verbatim}")
 
 # correlations between number of mediator molecules and total  area
 med = multi_zip(data, 25)
@@ -420,23 +436,24 @@ fig_mediator_mol_nb_vs_total_interface_area_scat.savefig(
 ### print some statistics
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-print("Ag types count:")
-print("Ag type | count")
-print("###############")
+print("\\begin{table}[H]")
+print("\\begin{tabular}{l | c}")
+print("\\hline")
+print("Ag type & count \\\\")
+print("\\hline")
 for key in ag_count:
-    print "%s: %s" % (key, ag_count[key])
+    print "%s & %s \\\\" % (key, ag_count[key])
+print("")
+print("\\end{tabular}")
+print("\\caption{Ag types count}")
+print("\\end{table}")
+
+print_stats_by_label(data, "Statistics for the area across ligand types")
 print("")
 
-print("Statistics for the area across ligand types")
-print("###########################################")
-print_stats_by_label(data)
-print("")
+print_stats_by_ligand_type(data, ag_count, "Statistics for the area by ligand type")
 
-print("Statistics for the area by ligand type")
-print("########################")
-print_stats_by_ligand_type(data, ag_count)
-
-
+print("\\end{document}")
 ### plotting
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 

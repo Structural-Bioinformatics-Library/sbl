@@ -42,10 +42,10 @@ EQUALS = =
 CMAKE_EDIT_COMMAND = /usr/bin/ccmake
 
 # The top-level source directory on which CMake was run.
-CMAKE_SOURCE_DIR = /user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/src/statistical_models
+CMAKE_SOURCE_DIR = /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/src/statistical_models
 
 # The top-level build directory on which CMake was run.
-CMAKE_BINARY_DIR = /user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/build
+CMAKE_BINARY_DIR = /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/build
 
 #=============================================================================
 # Targets provided globally by CMake.
@@ -72,9 +72,9 @@ rebuild_cache/fast: rebuild_cache
 
 # The main all target
 all: cmake_check_build_system
-	$(CMAKE_COMMAND) -E cmake_progress_start /user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles /user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles/progress.marks
+	$(CMAKE_COMMAND) -E cmake_progress_start /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles/progress.marks
 	$(MAKE) -f CMakeFiles/Makefile2 all
-	$(CMAKE_COMMAND) -E cmake_progress_start /user/smarille/home/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles 0
+	$(CMAKE_COMMAND) -E cmake_progress_start /run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/build/CMakeFiles 0
 .PHONY : all
 
 # The main clean target
@@ -127,6 +127,19 @@ blind.exe/fast:
 	$(MAKE) -f CMakeFiles/blind.exe.dir/build.make CMakeFiles/blind.exe.dir/build
 .PHONY : blind.exe/fast
 
+#=============================================================================
+# Target rules for targets named test.exe
+
+# Build rule for target.
+test.exe: cmake_check_build_system
+	$(MAKE) -f CMakeFiles/Makefile2 test.exe
+.PHONY : test.exe
+
+# fast build rule for target.
+test.exe/fast:
+	$(MAKE) -f CMakeFiles/test.exe.dir/build.make CMakeFiles/test.exe.dir/build
+.PHONY : test.exe/fast
+
 Alphabet.o: Alphabet.cpp.o
 .PHONY : Alphabet.o
 
@@ -150,6 +163,30 @@ Alphabet.s: Alphabet.cpp.s
 Alphabet.cpp.s:
 	$(MAKE) -f CMakeFiles/Base.dir/build.make CMakeFiles/Base.dir/Alphabet.cpp.s
 .PHONY : Alphabet.cpp.s
+
+Appli_manager.o: Appli_manager.cpp.o
+.PHONY : Appli_manager.o
+
+# target to build an object file
+Appli_manager.cpp.o:
+	$(MAKE) -f CMakeFiles/Base.dir/build.make CMakeFiles/Base.dir/Appli_manager.cpp.o
+.PHONY : Appli_manager.cpp.o
+
+Appli_manager.i: Appli_manager.cpp.i
+.PHONY : Appli_manager.i
+
+# target to preprocess a source file
+Appli_manager.cpp.i:
+	$(MAKE) -f CMakeFiles/Base.dir/build.make CMakeFiles/Base.dir/Appli_manager.cpp.i
+.PHONY : Appli_manager.cpp.i
+
+Appli_manager.s: Appli_manager.cpp.s
+.PHONY : Appli_manager.s
+
+# target to generate assembly for a file
+Appli_manager.cpp.s:
+	$(MAKE) -f CMakeFiles/Base.dir/build.make CMakeFiles/Base.dir/Appli_manager.cpp.s
+.PHONY : Appli_manager.cpp.s
 
 Application_manager_blind.o: Application_manager_blind.cpp.o
 .PHONY : Application_manager_blind.o
@@ -295,6 +332,30 @@ statmodel.cpp.s:
 	$(MAKE) -f CMakeFiles/Base.dir/build.make CMakeFiles/Base.dir/statmodel.cpp.s
 .PHONY : statmodel.cpp.s
 
+test.o: test.cpp.o
+.PHONY : test.o
+
+# target to build an object file
+test.cpp.o:
+	$(MAKE) -f CMakeFiles/test.exe.dir/build.make CMakeFiles/test.exe.dir/test.cpp.o
+.PHONY : test.cpp.o
+
+test.i: test.cpp.i
+.PHONY : test.i
+
+# target to preprocess a source file
+test.cpp.i:
+	$(MAKE) -f CMakeFiles/test.exe.dir/build.make CMakeFiles/test.exe.dir/test.cpp.i
+.PHONY : test.cpp.i
+
+test.s: test.cpp.s
+.PHONY : test.s
+
+# target to generate assembly for a file
+test.cpp.s:
+	$(MAKE) -f CMakeFiles/test.exe.dir/build.make CMakeFiles/test.exe.dir/test.cpp.s
+.PHONY : test.cpp.s
+
 # Help Target
 help:
 	@echo "The following are some of the valid targets for this Makefile:"
@@ -305,9 +366,13 @@ help:
 	@echo "... blind.exe"
 	@echo "... edit_cache"
 	@echo "... rebuild_cache"
+	@echo "... test.exe"
 	@echo "... Alphabet.o"
 	@echo "... Alphabet.i"
 	@echo "... Alphabet.s"
+	@echo "... Appli_manager.o"
+	@echo "... Appli_manager.i"
+	@echo "... Appli_manager.s"
 	@echo "... Application_manager_blind.o"
 	@echo "... Application_manager_blind.i"
 	@echo "... Application_manager_blind.s"
@@ -326,6 +391,9 @@ help:
 	@echo "... statmodel.o"
 	@echo "... statmodel.i"
 	@echo "... statmodel.s"
+	@echo "... test.o"
+	@echo "... test.i"
+	@echo "... test.s"
 .PHONY : help
 
 
