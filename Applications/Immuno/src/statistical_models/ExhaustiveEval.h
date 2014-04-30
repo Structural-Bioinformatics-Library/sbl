@@ -1,13 +1,13 @@
 #ifndef __EXHAUSTIVEEVAL
 #define __EXHAUSTIVEEVAL
-#define MPREAL_DIGIT_PRECISION 500
+//#define MPREAL_DIGIT_PRECISION 500
 
 #include <cmath>
 #include <iostream>
 #include <fstream>
 #include <sstream> 
 
-#include <mpreal.h>
+//#include <mpreal.h>
 //#include <boost/math/bindings/mpreal.hpp> // xfc
 
 #include <boost/progress.hpp>
@@ -266,7 +266,7 @@ typedef LogWeightProb<FLOAT_TYPE> WP;
 // position is given a probability instead of 0 or 1.
 void get_soft_context(std::set<std::pair<cxtbitstring, FLOAT_TYPE>, bigger_by_fitness> &result_charts,
 		      WP softPattern[MAX_CXT], int k){
-  mpfr::mpreal::set_default_prec(mpfr::digits2bits(MPREAL_DIGIT_PRECISION));
+  //  mpfr::mpreal::set_default_prec(mpfr::digits2bits(MPREAL_DIGIT_PRECISION));
   WP unnormalized_a_posteriori_prob; //a posteriori prob of each relative position
   // a posteriori prob of each relative position USING UNIFORM PRIOR
   WP totalProb; // contains all context with their respective codelength/fitness		   

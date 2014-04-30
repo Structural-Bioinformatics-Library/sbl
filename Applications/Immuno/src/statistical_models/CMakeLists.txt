@@ -51,7 +51,7 @@ endif()
   add_executable(blind.exe blind.cpp )
   add_executable(test.exe test.cpp )
   
-  set(LIBS boost_program_options mpfr) 
+  #set(LIBS boost_program_options mpfr) 
 
   target_link_libraries(blind.exe Base ${LIBS}   )
   target_link_libraries(test.exe Base ${LIBS}   )
