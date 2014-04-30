@@ -163,20 +163,28 @@ NB: in preparing the workflow, distinguish the listing and the disk files.
 
 Classes provided:
 
-\li Dataset: list of files.
+\li BM_Dataset: list of files.
 
-\li Database: a collection of datasets.
+\li BM_Database: a collection of datasets. built from a spec file.
 
-\li Association rule: rule to match files from a dataset.
+\li BM_Association rule: rule to match files from a dataset.
 
-\li Run_spec_tuple: a list of nvp to specify one run.
+\li BM_Run_spec_tuple: a list of nvp to specify one run.
 
-\li Run_spec_ensemble: a collection of run spec tuples.
+\li BM_Run_spec_ensemble: a collection of run spec tuples.built from a
+spec file, be it an enum file, or a Cartesian product file.
 
-\li Batch: dataset + association rule + run spec ensemble.
+\li BM_Batch_varying_IFO: dataset + association rule + one run spec
+tuple.  yields a number of output directories equal to the number of
+run spec tuples.  NB: one such directory is meant for analysis with
+\refPackage{PALSE}.
 
-\li Batch_manager or Program_manager: handles the execution of P.exe
+\li BM_Batch_varying_NFO: here, the input files are fixed, and one
+varies the NFO options.
+
+\li BM_Batch_manager:  handles the execution of P.exe
 on a database, for a run spec ensemble.
+
 
 NB: the Program_manager typically uses 2 spec files: one for the DB,
 one for the run spec.
