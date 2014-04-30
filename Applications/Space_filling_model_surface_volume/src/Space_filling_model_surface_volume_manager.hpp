@@ -544,18 +544,22 @@ print_volumes_statistics_interval(UnionOfBallsVolume3& volume)
 			 << n << " " 
 			 << (volume.get_number_of_finite_vertices() - n) << std::endl;
 
-      this->m_dapp.log() << "Total volume: " << volume.volume() << std::endl;
-      this->m_dapp.log() << "Total surface area: " << volume.area() << std::endl;
-
       typename UnionOfBallsVolume3::FT_output area = 0;
       for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
 	area += volume.get_area_of_cavity(i);
-      this->m_dapp.log() << "Total cavity surface area: " << area << std::endl;
+      this->m_dapp.log() << "WARNING: only total are actually computed !!" << std::endl;
+      this->m_dapp.log() << "Volume of balls: " << volume.volume() << std::endl;
+      this->m_dapp.log() << "Volume of cavities: " << volume.volume() << std::endl;
+      this->m_dapp.log() << "Total volume: " << volume.volume() << std::endl;
+      this->m_dapp.log() << "Surface area of exterior boundary: " << volume.area() << std::endl;
+      this->m_dapp.log() << "Surface area of cavities: " << volume.area() << std::endl;
+      this->m_dapp.log() << "Total surface area: " << volume.area() << std::endl;
     }
   else
     {
-      this->m_dapp.log() << "Volume: " << volume.volume() << std::endl;
-      this->m_dapp.log() << "Surface Area: " << volume.area() << std::endl;
+      this->m_dapp.log() << "WARNING: only total are actually computed !!" << std::endl;
+      this->m_dapp.log() << "Volume (balls, cavities): " << volume.volume() << " "  << volume.volume() << " " << volume.volume() << std::endl;
+      this->m_dapp.log() << "Surface Area (exterior boundary, cavities, total): "<< volume.area() << " "<< volume.area() << " " << volume.area() << std::endl;
     }
     
 }
@@ -578,18 +582,23 @@ print_volumes_statistics_double(UnionOfBallsVolume3& volume)
 			 << n << " " 
 			 << (volume.get_number_of_finite_vertices() - n) << std::endl;
   
-      this->m_dapp.log() << "Total volume: " << CGAL::to_double(volume.volume()) << std::endl;
-      this->m_dapp.log() << "Total surface area: " << CGAL::to_double(volume.area()) << std::endl;
 
       typename UnionOfBallsVolume3::FT_output area = 0;
       for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
 	area += volume.get_area_of_cavity(i);
-      this->m_dapp.log() << "Total cavity surface area: " << CGAL::to_double(area) << std::endl;
+      this->m_dapp.log() << "WARNING: only total are actually computed !!" << std::endl;
+      this->m_dapp.log() << "Volume of balls: " << CGAL::to_double(volume.volume()) << std::endl;
+      this->m_dapp.log() << "Volume of cavities: " << CGAL::to_double(volume.volume()) << std::endl;
+      this->m_dapp.log() << "Total volume: " << CGAL::to_double(volume.volume()) << std::endl;
+      this->m_dapp.log() << "Surface area of exterior boundary: " << CGAL::to_double(volume.area()) << std::endl;
+      this->m_dapp.log() << "Surface area of cavities: " << CGAL::to_double(volume.area()) << std::endl;
+      this->m_dapp.log() << "Total surface area: " << CGAL::to_double(volume.area()) << std::endl;
     }
   else
     {
-      this->m_dapp.log() << "Volume: " << CGAL::to_double(volume.volume()) << std::endl;
-      this->m_dapp.log() << "Surface Area: " << CGAL::to_double(volume.area()) << std::endl;
+      this->m_dapp.log() << "WARNING: only total are actually computed !!" << std::endl;
+      this->m_dapp.log() << "Volume (balls, cavities, total): " << CGAL::to_double(volume.volume()) << " " << CGAL::to_double(volume.volume()) << " " << CGAL::to_double(volume.volume()) << std::endl;
+      this->m_dapp.log() << "Surface Area (exterior boundary, cavities, total): " << CGAL::to_double(volume.area()) << " " << CGAL::to_double(volume.area()) << " " << CGAL::to_double(volume.area()) << std::endl;
     }
 
 }
