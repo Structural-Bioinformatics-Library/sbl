@@ -1,9 +1,9 @@
-IF(DEFINED CMAKE_BUILD_TYPE)
-   SET(CMAKE_BUILD_TYPE ${CMAKE_BUILD_TYPE} CACHE STRING "Choose the type of build, options are: None(CMAKE_CXX_FLAGS or CMAKE_C_FLAGS used) Debug Release RelWithDebInfo MinSizeRel." FORCE)
-ELSE()                                      
-   message( FATAL_ERROR "Choose the type of build, options
-   are:-DCMAKE_BUILD_TYPE= None (CMAKE_CXX_FLAGS or CMAKE_C_FLAGS used) Debug Release RelWithDebInfo MinSizeRel. CMake will exit." )
-ENDIF()
+# IF(DEFINED CMAKE_BUILD_TYPE)
+#    SET(CMAKE_BUILD_TYPE ${CMAKE_BUILD_TYPE} CACHE STRING "Choose the type of build, options are: None(CMAKE_CXX_FLAGS or CMAKE_C_FLAGS used) Debug Release RelWithDebInfo MinSizeRel." FORCE)
+# ELSE()                                      
+#    message( FATAL_ERROR "Choose the type of build, options
+#    are:-DCMAKE_BUILD_TYPE= None (CMAKE_CXX_FLAGS or CMAKE_C_FLAGS used) Debug Release RelWithDebInfo MinSizeRel. CMake will exit." )
+# ENDIF()
 
 project(src)
 
@@ -42,16 +42,17 @@ endif()
    SET(CMAKE_CXX_FLAGS_DEBUG  "-O0 -g -Wall -Wextra ")
    
   ## list of .C or .cpp files, to be passes to add_library  
-  set(CFILES  Application_manager_blind.cpp Alphabet.cpp statmodel.cpp countset.cpp TreeAlphabet.cpp Parsing.cpp) #Debug.cpp
+  set(CFILES  Appli_manager.cpp Application_manager_blind.cpp Alphabet.cpp statmodel.cpp countset.cpp TreeAlphabet.cpp Parsing.cpp) #Debug.cpp
   ## set(CFILES ${CFILES} more_cfiles)
   #add_library (Base SHARED ${CFILES})
   add_library (Base STATIC ${CFILES})
 
   ## files containing a main 
   add_executable(blind.exe blind.cpp )
-
+  add_executable(test.exe test.cpp )
+  
   set(LIBS boost_program_options mpfr) 
 
   target_link_libraries(blind.exe Base ${LIBS}   )
-
+  target_link_libraries(test.exe Base ${LIBS}   )
 #install(TARGETS src RUNTIME DESTINATION bin)
