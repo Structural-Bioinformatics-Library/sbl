@@ -339,13 +339,16 @@ namespace SBL
 
     public:
 
+      //! Insert a point in the triangulation. Note that the method build of the particle is not called (conflicts with the alpha-complex).
       Particle_handle insert(const typename Base::Point& p, 
 			     typename Base::Cell_handle c = typename Base::Cell_handle());
 
+      //! Insert a particle in the triangulation and builds the particle.
       template <class ParticleBase>
       Particle_handle
       insert(const ParticleBase& p, const FT& added_weight = 0.);
     
+      //! Insert a range of particles in the triangulation and builds the particles.
       template <class InputIterator>
       void
       insert(InputIterator begin, InputIterator end,  const FT& added_weight = 0.);
@@ -481,8 +484,7 @@ namespace SBL
     insert(const typename Base::Point& p, typename Base::Cell_handle c)
     {
       Particle_handle v = Base::insert(p, c);
-      if(Base::is_vertex(v))
-	v->build();
+      return v;
     }
 
     template <class ParticleTraits, 
