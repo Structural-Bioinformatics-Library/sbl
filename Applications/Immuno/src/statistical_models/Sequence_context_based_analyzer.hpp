@@ -9,28 +9,6 @@
 #include <ctime>
 #include "Parsing.h"
 
-class Alphabet_as_map{
-
-protected:
-  std::map<char, int> char_to_int;
-
-public:
-
-  // construction from a serialized file
-  Alphabet_as_map(std::string fname);
-  
-  unsigned get_card() const {return char_to_int.size();}
-  
-  int get_symbol_for(char c){
-    std::map<char, int>::iterator it = char_to_int.find(c);
-    if (it == char_to_int.end()){
-      assert(0);
-    }
-    return (*it).second;
-  }
-};
-
-
 
 template<class SeqSymbolTocodingSymbol>
 class T_Sequence_context_based_analyzer{
