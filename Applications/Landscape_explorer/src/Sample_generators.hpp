@@ -1,9 +1,10 @@
 
 
-template <class ExplorerTraits>
-class BLN_sample_generator{
+template <class SampleRep, class HeightEvaluator>
+class BLN_sample_with_energy_generator{
 
-  typedef typenam ExplorerTraits::Sample_rep          Sample_rep;                                   
+  typedef SampleRep          Sample_rep;                                                                 
+  typedef HeightEvaluator    Height_evaluator;
 
   Sample_rep*                m_init_point;
   bool m_initialize;
@@ -99,28 +100,9 @@ public:
     //transform coords in appropriate format in order to perform uniform displace
     for ( unsigned i = 0; i < qnear->dimension();i++ ) qnear_arr[i] = qnear->cartesian(i); 
 
-    // double dist_prev[NATOMS];
-    // double bond_angle[NATOMS];
-    // double tor_angle[NATOMS];
-    // double radii[NATOMS][NATOMS];
-    // double costor[NATOMS];
-    // m_bln_toolbox.get_int_coords(qnear_arr, dist_prev, bond_angle, tor_angle, radii, costor);
-
-    // //  m_bln_toolbox.print_vec(dist_prev,"INITIAL");
-    // //       double qtest[3*NATOMS];
-    //  for ( unsigned i = 0; i < qnear->dimension();i++ ) qtest[i] = qnear->cartesian(i);
+ 
     m_mc_toolbox.uniform_displace(delta, qnear_arr, nb_atoms);
-
-    //  m_bln_toolbox.get_int_coords(qnear_arr, dist_prev, bond_angle, tor_angle, radii, costor);
-    
-    // m_bln_toolbox.print_vec(dist_prev,"DISPLACED");
-
-    // m_mc_toolbox.uniform_displace(delta, qtest, nb_atoms);
-
-    //m_bln_toolbox.get_int_coords(qtest, dist_prev, bond_angle, tor_angle, radii, costor);
-
-    // m_bln_toolbox.print_vec(dist_prev,"DISPLACED 2");
-
+  
 
     //reconvert to match constructor of point_d
     for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qnear_arr[i]) ;// std::cout<<coords[i]<<" "<<qnear->cartesian(i) <<"&";

@@ -1,0 +1,49 @@
+#include <Landscape_explorer.hpp>
+// #include <string>
+#include <iostream>
+#include <fstream>
+#include <stdlib.h>     /* srand, rand */
+#include <time.h> 
+
+
+using namespace SBL;
+using namespace SBL::CADS;
+using namespace ::CADS;
+
+template <class ParameterLoaderForLandscapeExplorer, class SampleGenerator, class SampleSelector, class SampleExtender, class AcceptanceTest, class StopCriterion, class LandscapeRep>
+class T_Landscape_explorer_traits
+{
+public:
+  typedef ParameterLoaderForLandscapeExplorer                       Parameters_loader;
+  typedef SampleGenerator                                           Sample_generator;
+  typedef SampleSelector                                            Sample_selector;
+  typedef SampleExtender                                            Sample_extender;
+  typedef AcceptanceTest                                            Acceptance_test;
+  typedef LandscapeRep                                              Landscape_rep;
+  typedef StopCriterion                                             Stop_criterion;
+
+  typedef typename Sample_generator::Sample_rep                     Sample_rep;
+  typedef typename Sample_generator::Height_evaluator               Height_evaluator;
+
+  typedef typename Sample_selector::NNGQuery                        NNG_query;
+
+  typedef typename NNG_query::Distance          Distance_function;
+  struct Explorer_traits{
+  public:
+    typedef Sample_rep                      Sample_rep;
+    typedef Landscape_rep                   Landscape_rep;
+    typedef Sample_selector                Sample_selector;
+    typedef Sample_extender                Sample_extender;
+    typedef Acceptance_test                Acceptance_test;
+    typedef Stop_criterion                 Stop_criterion;
+
+    
+  }
+  typedef T_Landscape_explorer<Explorer_Traits>                      Landscape_explorer;
+
+
+};
+
+
+
+
