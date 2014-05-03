@@ -6,7 +6,6 @@
 
 
 
-
 template <class SamplerTraits>
 class BLN_sample_selector_for_RRT{
 
