@@ -1,4 +1,0 @@
-/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/sbl/Applications/TRRT_sampler/src/optimization/CMakeFiles/BLN.dir
-/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/sbl/Applications/TRRT_sampler/src/optimization/CMakeFiles/test-atomistic-optimization.exe.dir
-/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/sbl/Applications/TRRT_sampler/src/optimization/CMakeFiles/test-spherical-optimization.exe.dir
-/auto/sop-nas2a/u/sop-nas2a/vol/home_abs/croth/projects/proj-soft/sbl/Applications/TRRT_sampler/src/optimization/CMakeFiles/test-unconstrained-optimization.exe.dir
