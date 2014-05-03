@@ -1,0 +1,366 @@
+#ifndef _PARAMETERS_LOADERS_FOR_LANDSCAPE_EXPLORER_
+#define _PARAMETERS_LOADERS_FOR_LANDSCAPE_EXPLORER_
+
+#include <boost/program_options.hpp>
+
+#include <assert.h>
+#include <vector>
+
+
+
+class Parameters_loader_for_TRRT;
+class Parameters_loader_for_stratified_TRRT;
+
+class Parameters_loader_for_TRRT{
+
+  //! \name Attributes
+  //! @{
+
+public:
+
+  //input
+
+  boost::program_options::options_description m_description;
+
+  std::vector<std::string>                    m_file_name;
+
+  std::vector<std::string>                    m_output_prefix;
+
+  //goes the StopCriterion
+
+  unsigned    m_nb_samples;
+
+  //goes to AcceptanceTest
+
+  double m_lambda_Tmf;
+
+  double m_T;
+
+  unsigned m_nb_fails_mode_min;
+
+  unsigned m_nb_fails_mode_trans;
+
+  double m_Boltz_K;
+
+  //goes to SampleSelector
+
+  double m_delta;
+
+  std::vector<double> m_coords;
+
+  //goes to SampleExtender
+  std::string m_extend_mode;
+
+  
+
+  //! @}
+
+  //! @}
+  //! \name Constructors
+  //! @{
+    
+public:
+
+  inline Parameters_loader_for_TRRT(void);
+
+  //! @}
+  //! \name Accessors
+  //! @{
+
+public:
+  
+  inline const boost::program_options::options_description& get_options_description(void)const;
+
+  inline boost::program_options::options_description& get_options_description(void);
+
+  inline std::string get_output_prefix(void)const;
+
+  //! @}
+  //! \name Modifiers
+  //! @{
+
+  template<class Sample_selector>
+  inline void set_params_for_the_selector(Sample_selector& selector);
+
+  template<class Sample_extender>
+  inline void set_params_for_the_extender(Sample_extender& extender);
+
+  template<class Acceptance_test>
+  inline void set_params_for_the_accept_test(Acceptance_test& accept);
+
+  template<class Stop_criterion>
+  inline void set_params_for_the_stop_criterion( Stop_criterion& stop);
+
+  //! @}
+
+  //! @}
+  //! \name Query
+  //! @{
+    
+public:
+
+  inline bool is_valid_options(std::string& message)const;
+
+  //! @}
+  //! \name Builder
+  //! @{
+    
+public:
+  template <class LandscapeExplorerTraits>
+
+
+  inline bool build(typename LandscapeExplorerTraits::Sample_selector& selector, 
+		    typename LandscapeExplorerTraits::Sample_extender& extender, 
+		    typename LandscapeExplorerTraits::Acceptance_test& accept, 
+		    typename LandscapeExplorerTraits::Stop_criterion& stop);
+  //! @}
+  //! \name Loader
+  //! @{
+    
+
+  void load_config_file(void);
+
+  void load_nb_samples(const std::string& str);
+
+  void load_lambda_tmf(const std::string& str);
+
+  void load_delta(const std::string& str);
+
+  void load_temperature(const std::string& str);
+  
+  void load_nb_fails_mode_min(const std::string& str);
+    
+  void load_nb_fails_mode_trans(const std::string& str);
+  
+  void load_boltzmann_constant(const std::string& str);
+
+  void load_init_point(std::vector<double>& coords);
+
+
+};
+  //! @}
+
+
+  //Implementation
+  Parameters_loader_for_TRRT::
+  Parameters_loader_for_TRRT(void)
+    : m_description("Configuration file loader")
+      m_nb_samples(1000),
+      m_T(70), 
+      m_lambda_Tmf(1.1),
+      m_nb_fails_mode_trans(100),
+      m_nb_fails_mode_min(10),
+      m_delta(0.1),
+      m_Boltz_K(3.297*pow(10, -27)),
+      m_output_prefix("test"),
+      m_init_point(NULL),
+      m_extend_mode("g"),
+  {
+    this->m_description.add_options()
+      ("filename,f",
+       boost::program_options::value<std::string> >(&this->m_file_name), 
+       "Input text file containing the parameters for the Landscape explorer");
+  }
+
+  template<class Sample_selector>
+  void 
+  Parameters_loader_for_TRRT::
+  set_params_for_the_selector(Sample_selector& selector){
+    selector.set_
+  }
+
+  template<class LandscapeExplorerTraits>
+  bool 
+  Parameters_loader_for_TRRT::
+  build(typename LandscapeExplorerTraits::Sample_selector& selector, 
+	typename LandscapeExplorerTraits::Sample_extender& extender, 
+	typename LandscapeExplorerTraits::Acceptance_test& accept, 
+	typename LandscapeExplorerTraits::Stop_criterion& stop){
+
+    set_params_for_the_selector(selector);
+    set_params_for_the_extender(extender);
+    set_params_for_the_accept_test(accept);
+    set_params_for_the_accept_test(stop);
+
+  }
+Parameters_loader_for_TRRT::
+Parameters_loader_for_TRRT(void)
+get_output_prefix(void)const
+    {
+      // to do :reimplement
+    }
+  
+
+      return prefix_oss.str();
+    }
+
+
+bool
+Parameters_loader_for_TRRT::
+is_valid_options(std::string& message)const
+{
+  std::ostringstream oss;
+  oss << "Error: ";
+  std::ifstream in(this->m_file_name.c_str());
+      if(!in.is_open())
+	{
+	  oss << "Cannot open " << this->m_file_name[i] << " .";
+	  message = oss.str();
+	  return false;
+	}
+      in.close();
+      
+
+  return true;
+}
+
+void Parameters_loader_for_TRRT::load_nb_samples(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_nb_samples;
+}
+
+void Parameters_loader_for_TRRT::load_lambda_tmf(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_lambda_Tmf;
+}
+
+void Parameters_loader_for_TRRT::load_delta(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_delta;
+}
+
+void Parameters_loader_for_TRRT::load_temperature(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_T;
+}
+
+void Parameters_loader_for_TRRT::load_nb_fails_mode_min(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_nb_fails_mode_min;
+}
+
+void Parameters_loader_for_TRRT::load_nb_fails_mode_trans(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_nb_fails_mode_trans;
+}
+
+void Parameters_loader_for_TRRT::load_boltzmann_constant(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_Boltz_K;
+}
+
+void Parameters_loader_for_TRRT::load_prefix(const std::string& str)
+{
+
+  std::istringstream iss(str);
+  iss >> m_output_prefix;
+}
+
+void Parameters_loader_for_TRRT::load_config_file()
+{
+  std::ifstream in(this->m_config_file_name.c_str());
+
+  //each line of a config file should contain two fields: the argument
+  //name and its value, separated by a space character
+  while(!in.eof())
+    {
+      std::string str1, str2;
+      in >> str1;
+      if(in.eof())
+	continue;
+      if(str1.compare("nb_samples") == 0){
+	in >> str2;
+	load_nb_samples(str2);
+      }
+      if(str1.compare("TempInit") == 0){
+	in >> str2;
+	load_temperature(str2);
+      }
+      if(str1.compare("FailsMin") == 0){
+	in >> str2;
+	load_nb_fails_mode_min(str2);
+      }
+      if(str1.compare("FailsTrans") == 0){
+	in >> str2;
+	load_nb_fails_mode_trans(str2);
+      }
+      if(str1.compare("LambdaTmf") == 0){
+	in >> str2;
+	load_lambda_tmf(str2);
+      }
+      if(str1.compare("Delta") == 0){
+	in >> str2; 	
+	load_delta(str2);
+      }
+      if(str1.compare("BoltzK") == 0){
+	in >> str2;
+	load_boltzmann_constant(str2);
+      }
+      if(str1.compare("prefix") == 0){
+	in >> str2;
+	load_prefix(str2);
+	std::cout<<"prefix "<<str2<<std::endl;
+      }
+ 
+      if(str1.compare("InitPoint") == 0){
+	unsigned dimension;
+	in >> dimension;
+	double coord;
+	std::vector<double> coords;
+	for (unsigned i = 0; i < dimension; i++){
+	  in >> coord;
+	  m_coords.push_back(coord);
+	}
+	
+      }
+      
+    }
+
+  in.close();
+}
+
+class Parameters_loader_for_stratified_TRRT{
+  //! \name Attributes
+  //! @{
+  
+public:
+
+  //input
+
+  boost::program_options::options_description m_description;
+
+  std::vector<std::string>                    m_file_names;
+
+  std::vector<Parameters_loader_for_TRRT*>     m_parameters_loaders;
+
+  
+
+};
+bool  Parameters_loader_for_stratified_TRRT::
+build(typename LandscapeExplorerTraits::Sample_selector& selector, 
+		    typename LandscapeExplorerTraits::Sample_extender& extender, 
+		    typename LandscapeExplorerTraits::Acceptance_test& accept, 
+		    typename LandscapeExplorerTraits::Stop_criterion& stop)
+{
+  this->m_points.clear();
+  m_parameters_loader.reserve(this->m_file_names.size());
+  m_parameters_loader.resize(this->m_file_names.size());
+
+  //for the moment we only handle 2 layers
+  assert(this->m_file_names.size() == 2);
+  for(unsigned i = 0; i < this->m_parameter_loaders.size(); i++)
+    {
+      m_parameters_loaders[i].set_file_name(this->m_file_names[i]);
+
+      m_parameters_loaders[i].build(selector[i], extender[i], accept[i], stop[i]);
+    }
+  return true;
+}
+#endif
