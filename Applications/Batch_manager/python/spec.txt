@@ -1,2 +1,4 @@
 arity 2
-cartesian-product ".*pdb" ".*pdb"
+combinatorial ".test"
+
+

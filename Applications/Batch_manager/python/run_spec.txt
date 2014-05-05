@@ -1,0 +1,7 @@
+EXECUTABLE ./test.exe
+IFO f1
+IFO f2
+NFO o
+NFO verb
+NFO number 1, 2, 3
+NFO mode a
