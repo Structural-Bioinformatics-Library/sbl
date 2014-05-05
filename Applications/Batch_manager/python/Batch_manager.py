@@ -16,11 +16,12 @@ class BM_Dataset:
         ## \name Built-in Methods
         ## @{
 
-	##Initialize an empty dataset with possibly a name.
-	def __init__(self, dataset_name = "dataset"):
+	##Initialize an empty dataset.
+	def __init__(self):
 
-                self.dataset_name = dataset_name
                 self.file_names = []
+
+                self.directory = None
 
 	##Return the number of files recorded in the dataset.
 	def __len__(self):
@@ -28,22 +29,13 @@ class BM_Dataset:
                 return len(self.file_names)
 
         ## @}
-        ## \name Parameters
-        ## @{
-
-        ##Name of this dataset.
-        def get_dataset_name(self):
-
-                return self.dataset_name
-
-        ##Set this dataset name.
-        def set_dataset_name(self, dataset_name):
-
-                self.dataset_name = dataset_name
-
-        ## @}
         ## \name Manipulating Data
         ## @{
+
+        def get_directory(self):
+
+                return self.directory
+                        
 
         ##\brief Add a file name to this dataset. 
         ##\details The file must exist.
@@ -58,6 +50,18 @@ class BM_Dataset:
         ##Add all file names in the list to this dataset.
         def add_data_from_list(self, file_name_list):
 
+                if not isinstance(file_name_list, list):
+                        print "Error at BM_Dataset::add_data_from_list Entry is not a list"
+                        exit(1)
+
+                if len(file_name_list) == 0:
+                        print "Error at BM_Dataset::add_data_from_list Input list is empty"
+                        exit(1)
+
+                if not isinstance(file_name_list[0], str):
+                        print "Error at BM_Dataset::add_data_from_list Entry is not a list of strings"
+                        exit(1)
+
                 for file_name in file_name_list:
                         self.add_data(file_name)
 
@@ -66,18 +70,31 @@ class BM_Dataset:
         def add_data_from_directory(self, directory, file_name_re = ".*", recursive = False):
 
                 if not os.path.isdir(directory):
-                        print "Error at BM_Datase::add_data_from_directory Directory does not exists: " + directory
+                        print "Error at BM_Dataset::add_data_from_directory Directory does not exists: " + directory
                         exit(1)
-                                       
-                for (dir_path, dir_names, file_names) in os.walk(directory):
-                        if recursive or dir_path == directory:
-                                for file_name in file_names:
-                                        file_name_rem = re.search(file_name_re, file_name)
-                                        if file_name_rem:
-                                                self.add_data(dir_path + "/" + file_name)  
+
+                if not isinstance(file_name_re, str):
+                        print "Error at BM_Dataset::add_data_from_directory Entry is not a regular expression"
+                        exit(1)
+
+                if not isinstance(recursive, bool):
+                        print "Error at BM_Dataset::add_data_from_directory Entry is not a boolean"
+                        exit(1)
+                                      
+                self.directory = os.path.abspath(directory)
+                for item in os.listdir(self.directory):
+                        if os.path.isfile(os.path.join(directory, item)):
+                                if re.search(file_name_re, item):
+                                        self.add_data(directory + "/" + item)  
+                        elif recursive and os.path.isdir(os.path.join(directory, item)):
+                                self.add_data_from_directory(os.path.join(directory, item), file_name_re, recursive)
 
         ##Remove all the file names matching the regular expression (default is all).
-        def remove_data(self, file_name_re = ".*"):     
+        def remove_data(self, file_name_re = ".*"):   
+
+                if not isinstance(file_name_re, str):
+                        print "Error at BM_Dataset::remove_data Entry is not a regular expression"
+                        exit(1)  
 
                 is_done = False
                 while not is_done:
@@ -92,6 +109,10 @@ class BM_Dataset:
         ##Access to the list of stored file names matching the input regular expression (default is all).
         def get_data(self, file_name_re = ".*"):
 
+                if not isinstance(file_name_re, str):
+                        print "Error at BM_Dataset::get_data Entry is not a regular expression"
+                        exit(1)  
+
                 file_names = []
                 for file_name in self.file_names:
                         file_name_rem = re.search(file_name_re, file_name)
@@ -100,7 +121,6 @@ class BM_Dataset:
 
                 return file_names
         
-
         ## @}
 
 
@@ -114,9 +134,8 @@ class BM_Database:
         ## @{
 
 	##Initialize an empty database with possibly a name.
-	def __init__(self, database_name = "database"):
+	def __init__(self):
 
-                self.database_name = database_name
                 self.datasets = []
 
 	##Return the number of datasets recorded in the database.
@@ -125,38 +144,89 @@ class BM_Database:
                 return len(self.datasets)
 
         ## @}
-        ## \name Parameters
-        ## @{
-
-        ##Name of this database.
-        def get_database_name(self):
-
-                return self.database_name
-
-        ##Set this database name.
-        def set_database_name(self, database_name):
-
-                self.database_name = database_name
-
-        ## @}
         ## \name  Manipulating Datasets
         ## @{
 
         ##Add a dataset to this database.
         def add_dataset(self, dataset):
 
-                self.datasets.append(database)
+                if not isinstance(dataset, BM_Dataset):
+                        print "Error at BM_Database::add_dataset Entry is not a dataset"
+                        exit(1)  
+
+                self.datasets.append(dataset)
 
         ##Add all datasets in the list to this database.
         def add_datasets_from_list(self, dataset_list):
 
+                if not isinstance(dataset_list, list):
+                        print "Error at BM_Database::add_datasets_from_list Entry is not a list"
+                        exit(1)
+
+                if len(dataset_list) == 0:
+                        print "Error at BM_Database::add_datasets_from_list Input list is empty"
+                        exit(1)
+
+                if not isinstance(dataset_list[0], BM_Dataset):
+                        print "Error at BM_Database::add_datasets_from_list Entry is not a list of datasets"
+                        exit(1)
+
                 for dataset in dataset_list:
                         self.add_dataset(dataset)
 
-        ##Add all datasets from the input specification file.
-        def add_datasets_from_specification_file(self, specification_file_name):
+        ##Search recursively in a directory all the files matching the input regular expression, and create one dataset per directory maximally at the input recursion_level
+        def add_datasets_from_directory(self, directory, file_name_re = ".*", recursion_level = 0):
 
-                print specification_file_name
+                if not os.path.isdir(directory):
+                        print "Error at BM_Database::add_datasets_from_directory Directory does not exists: " + directory
+                        exit(1)
+
+                if not isinstance(file_name_re, str):
+                        print "Error at BM_Database::add_datasets_from_directory Entry is not a regular expression"
+                        exit(1)
+
+                if not isinstance(recursion_level, int):
+                        print "Error at M_Database::add_datasets_from_directory Entry is not an integer"
+                        exit(1)
+                                  
+                dir_to_files = []
+                for (dir_path, dir_names, file_names) in os.walk(directory):
+                        i = 0
+                        if dir_path == directory:
+                                top_dir = directory + "/"
+                                i = 1
+                        else:
+                                top_dir = ""
+                                top_dir_rem = re.search(r'^/?([^/]+)(/?.*)', dir_path)
+                                while i <= recursion_level and top_dir_rem:
+                                        top_dir += top_dir_rem.group(1) + "/"
+                                        top_dir_rem = re.search(r'^/?([^/]+)(/?.*)', top_dir_rem.group(2))
+                                        i += 1
+                                
+                        if i == recursion_level + 1:
+                                index = 0
+                                for dir_to_file in dir_to_files:
+                                        if top_dir == dir_to_file[0]: 
+                                                break
+                                        index += 1
+                                if index == len(dir_to_files):
+                                        dir_to_files.append([top_dir, []])
+
+                                for file_name in file_names:
+                                        file_name_rem = re.search(file_name_re, file_name)
+                                        if file_name_rem:
+                                                dir_to_files[index][1].append(dir_path + "/" + file_name)
+
+                for dir_to_file in dir_to_files:
+                        if len(dir_to_file[1]) > 0:
+                                self.add_dataset(BM_Dataset())
+                                for f in dir_to_file[1]:
+                                        self.datasets[-1].add_data(f)
+
+        ##Return all the recorded datasets
+        def get_datasets(self):
+
+                return self.datasets
 
 
         ## @}
@@ -172,10 +242,8 @@ class BM_Dataset_association_rules:
         ## @{
 
 	##Initialize an empty association rule.
-	def __init__(self, association_rule_name = "association_rule"):
+	def __init__(self):
                 
-                #name of the association rules
-                self.association_rule_name = association_rule_name
                 #set of modes of associations
                 self.association_mode_list = []
                 #for each mode, set of regular expressions matching the input files
@@ -456,11 +524,17 @@ class BM_Run_specification_tuple:
         ## @{
 
 	##Initialize an empty run specification.
-	def __init__(self, run_specification_name = "run_specification"):
+	def __init__(self, executable_name = ""):
 
-                self.run_specification_name = run_specification_name
+                if not isinstance(executable_name, str):
+                        print "Error at BM_Run_specification_tuple::__init__ Entry is not a string"
+                        exit(1)
 
-                self.executable_name = ""
+                if executable_name != "" and not os.path.isfile(executable_name):
+                        print "Error at BM_Run_specification_tuple::__init__ Input executable is not a file"
+                        exit(1)
+
+                self.executable_name = os.path.abspath(executable_name)
                 self.nvp_list = []
 
 	##Return the number of specifications.
@@ -484,7 +558,7 @@ class BM_Run_specification_tuple:
                         print "Error at BM_Run_specification_tuple::set_executable_name File does not exists: " + executable_name
                         exit(1)
 
-                self.executable_name = executable_name
+                self.executable_name = os.path.abspath(executable_name)
 
         ## @}
         ## \name Options
@@ -496,6 +570,13 @@ class BM_Run_specification_tuple:
                         self.nvp_list.append([name])
                 else:
                         self.nvp_list.append([name, value])
+
+                return self
+
+        ##Add the option name for an input file option with a given value. If no value is given, it is an implicit value (for example, a boolean)
+        def add_file_option(self, name, value = ""):
+                self.nvp_list.append([name, os.path.abspath(value)])
+                return self
 
         ##Add the option name for an input file.
         def build_run_command(self):
@@ -510,6 +591,11 @@ class BM_Run_specification_tuple:
                                 cmd += " " + nvp[1]
                 return cmd
 
+        ##Run the specified command.
+        def run(self):
+                print "Running : " + self.build_run_command()                
+                os.system(self.build_run_command())
+
         ## @}
 
 
@@ -523,13 +609,9 @@ class BM_Run_specification_ensemble:
         ## @{
 
 	##Initialize an empty run specification ensemble.
-	def __init__(self, run_specification_ensemble_name = "run_specification_ensemble"):
-
-                self.run_specification_ensemble_name = run_specification_ensemble_name
+	def __init__(self):
 
                 self.run_specification_tuples = []
-
-                #here, I should have something for preparing the runs without the input files
 
 	##Return the number of specifications.
         def __len__(self):
@@ -545,7 +627,7 @@ class BM_Run_specification_ensemble:
                 if not isinstance(run_specification, BM_Run_specification_tuple):
                         print "Error at BM_Run_specification_ensemble::add_run_specification Input is not a run specification tuple type"
                         exit(1)
-                self.run_specification_tuples.append(run_specification)                
+                self.run_specification_tuples.append(run_specification)             
 
         ##Build all the run commands of the run specifications and return a list containing them
         def build_run_commands(self):
@@ -553,17 +635,45 @@ class BM_Run_specification_ensemble:
                 cmds = []
                 for run_specification in  self.run_specification_tuples:
                         cmds.append(run_specification.build_run_command())
-                return cmds
+                return cmds      
+
+        ##Run all the specifications
+        def run(self, output_directory, nb_instances = 1):
+                
+                if not os.path.isdir(output_directory):
+                        os.system("mkdir -p " + output_directory)
+                cwd = os.path.abspath(os.getcwd())
+                os.chdir(output_directory)                        
+                for run_specification in  self.run_specification_tuples:
+                        print "Running : " + run_specification.build_run_command() 
+                        for i in range(nb_instances):
+                                if nb_instances > 1:
+                                        os.system("mkdir " + output_directory + "/tmp_batch")
+                                        os.chdir(output_directory +  "/tmp_batch")
+
+                                os.system(run_specification.build_run_command())
+
+                                if nb_instances > 1:
+                                        for item in os.listdir(output_directory +  "/tmp_batch"):
+                                                if os.path.isdir(output_directory + "/tmp_batch/" + item):
+                                                        os.system("mv " + output_directory +  "/tmp_batch/" + item + " " + output_directory)
+                                                elif os.path.isfile(output_directory + "/tmp_batch/" + item):
+                                                        file_name_with_ext_rem = re.search(r'^(.+)\.(\w+)$', item)
+                                                        os.system("mv %s/%s/%s %s/%s_instance_%d.%s" % (output_directory, "tmp_batch", item, output_directory, file_name_with_ext_rem.group(1), i,  file_name_with_ext_rem.group(2)))
+                                                        
+                                        os.chdir(output_directory)
+                                        os.system("rm -rf " + output_directory + "/tmp_batch")
+                os.chdir(cwd)
 
         ## @}
 
 
 
-##\addPackageComponent{Batch_manager, BM_Non_file_option_set,
+##\addPackageComponent{Batch_manager, BM_NFO_set,
 ##                     Group a set of non file option values under one option name.,
 ##                     Group a set of non file option values under one option name.
 ##                       }
-class BM_Non_file_option_set:
+class BM_NFO_set:
 
         ## \name Built-in Methods
         ## @{
@@ -602,9 +712,9 @@ class BM_Non_file_option_set:
                         is_value = True
                         values = nvp_rem.group(2)
                         while is_value:
-                                value_rem = re.search(r'(\w+)\s*,(.*)', values)
+                                value_rem = re.search(r'(\S+)\s*,(.*)', values)
                                 if not value_rem:
-                                        value_rem = re.search(r'(\w+)', values)
+                                        value_rem = re.search(r'(\S+)', values)
                                         if value_rem:
                                                 is_value = False
                                                 self.option_values[-1].append(value_rem.group(1))
@@ -635,11 +745,11 @@ class BM_Non_file_option_set:
         ## @}
 
 
-##\addPackageComponent{Batch_manager, BM_Input_file_option_set,
-##                     Group a set of file option values under one option name.,
-##                     Group a set of file option values under one option name.
+##\addPackageComponent{Batch_manager, BM_IFO_set,
+##                     Set of input file options with multiple values.,
+##                     This data structure provides the method get_options_list allowing to return all possible tuples of input files for a run.
 ##                       }
-class BM_Input_file_option_set:
+class BM_IFO_set:
 
         ## \name Built-in Methods
         ## @{
@@ -674,18 +784,23 @@ class BM_Input_file_option_set:
 
 
 ##\addPackageComponent{Batch_manager, BM_Batch,
-##                     Definition of a batch with a daset\, an association rule and a run specification.,
-##                     Definition of a batch with a daset\, an association rule and a run specification.
+##                     Definition of a batch with a daset\, and a run specification.,
+##                     The functionnality are :
+##                     \li loading the batch from a couple (dataset\, specification_file)\,
+##
+##                     \li printing the commands to run\, or running them directly\,
+##
+##                     \li splitting the batch onto several smaller batches where the IFO or NFO are identical.
 ##                       }
 class BM_Batch:
 
         ## \name Built-in Methods
         ## @{
 
-	##Initialize an empty batch.
-	def __init__(self, batch_name = "batch"):
+        ##\cond INTERNAL_PUBLIC_METHODS
 
-                self.batch_name = batch_name
+	##Initialize an empty batch.
+	def __init__(self):
 
                 self.association_rule = BM_Dataset_association_rules()
 
@@ -693,33 +808,76 @@ class BM_Batch:
 
                 self.executable_name = ""
 
-                self.IFO = BM_Input_file_option_set()
+                self.IFO = BM_IFO_set()
 
-                self.NFO = BM_Non_file_option_set()
+                self.NFO = BM_NFO_set()
 
                 self.run_specifications = BM_Run_specification_ensemble()
 
+                self.is_built = False
+
+                self.output_directory = "%s" % (os.getcwd())
+
+
+        ##\endcond
+
         ## @}
-        ## \name Making the runs
+        ## \name Loading
         ## @{
 
+	##Set the current dataset from an existing dataset.
         def set_dataset(self, dataset):
 
                 if not isinstance(dataset, BM_Dataset):
-                        print "Error at BM_Batch_varying_IFO::set_dataset Entry is not a dataset"
+                        print "Error at BM_Batch::set_dataset Entry is not a dataset"
                         exit(1)
 
                 self.dataset = dataset
 
+	##Add a simple run specification to the batch.
+        def add_run_specification(self, run_specification):
+
+                if not isinstance(run_specification, BM_Run_specification_tuple):
+                        print "Error at BM_Batch::add_run_specification Entry is not a run specification"
+                        exit(1)
+
+                self.run_specifications.add_run_specification(run_specification)
+
+	##\brief Load the dataset from a directory.
+        ##\details Only the files for which the regular expression
+        ##file_name_re is found are loaded (all files are loaded by
+        ##default). The recursive tag checks that the subdirectories
+        ##of this directory are also included in the dataset (default
+        ##is False).
         def load_dataset(self, directory, file_name_re = ".*", recursive = False):
 
-                self.dataset.add_from_from_directory(directory, file_name_re, recursive)
+                self.dataset.add_data_from_directory(directory, file_name_re, recursive)
 
+	##\brief Load the specification of the runs from a specification file.
+        ##\details The specification file is parsed and four keywords
+        ##are recognized:
+        ##
+        ## \li EXECUTABLE \<executable-path\> : determines the path to the executable to run,
+        ##
+        ## \li IFO-REGEX : determines how to associate the input files of the dataset for each run (see BM_Dataset_association_rules),
+        ##
+        ## \li IFO \<option-name\>: option corresponding to an input
+        ## file. The argument is the name of the option without the
+        ## dash at the beginning. The arity of the input files is
+        ## determined by the number of times IFO appears (see BM_IFO_set).
+        ##
+        ## \li NFO \<option-name\> \<argument\> [, \<argument\>] [...]:
+        ## option not corresponding to an input file. The first
+        ## argument is the name of the option without the dash, the
+        ## other arguments separated separated by a comma are the
+        ## possible values of the option.
         def load_run_specification(self, file_name):
 
+                print "Loading the run specification..."
+                self.output_directory = ""
                 self.executable_name = ""
-                self.NFO = BM_Non_file_option_set()
-                self.IFO = BM_Input_file_option_set()
+                self.NFO = BM_NFO_set()
+                self.IFO = BM_IFO_set()
 
                 if not os.path.isfile(file_name):
                         print "Error at BM_Batch::load_run_specification File does not exists: " + file_name
@@ -730,11 +888,15 @@ class BM_Batch:
                 for line in f:
                         if re.search(r'[^\s\n]', line):
                                 executable_name_rem = re.search(r'\s*EXECUTABLE\s+(.+)\n', line)
-                                rule_rem = re.search(r'\s*RULE\s+(.+)\n', line)
+                                rule_rem = re.search(r'\s*IFO-REGEX\s+(.+)\n', line)
                                 IFO_rem = re.search(r'\s*IFO\s+(.+)\n', line)
                                 NFO_rem = re.search(r'\s*NFO\s+(.+)\n', line)
+                                EXO_rem = re.search(r'\s*EXO\s+(.+)\n', line)
                                 if executable_name_rem:
                                         self.executable_name = executable_name_rem.group(1)
+                                        short_name_rem = re.search(r'/([^/]+)\.', self.executable_name)
+                                        short_dir_rem = re.search(r'/(\w+)$', self.dataset.get_directory())
+                                        self.output_directory = "%s/%s-%s" % (os.getcwd(), short_name_rem.group(1), short_dir_rem.group(1))
                                 elif rule_rem:
                                         self.association_rule.add_association_from_line(rule_rem.group(1))
                                 elif IFO_rem:
@@ -744,10 +906,17 @@ class BM_Batch:
 
                 f.close()
 
-        def build_run_specifications(self):
 
-                if len(self.run_specifications.build_run_commands()) == 0:
+        ## @}
+        ## \name Building the Runs
+        ## @{
 
+        ##Builds the run specifications of each run of the batch, and return them.
+        def build_run_commands(self):
+
+                if not self.is_built:
+                        
+                        print "Building the batch from the whole..."
                         for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rule):
                                 for NFO_options in self.NFO.get_options_list():
                                         run_spec_tuple = BM_Run_specification_tuple()
@@ -757,14 +926,26 @@ class BM_Batch:
                                         for nvp in NFO_options:
                                                 run_spec_tuple.add_option(nvp[0], nvp[1])
                                         self.run_specifications.add_run_specification(run_spec_tuple)
+                        self.is_built = True
 
                 return self.run_specifications.build_run_commands()
 
-        def split_batch_per_IFO(self):
+        ##\brief Split the batch such that each new batch is invariant w.r.t the IFO. 
+        ##\details Note that it builds also the run specifications of
+        ##the new batches. Note also that the run specifications
+        ##manually added to the batch will remain in the current
+        ##batch, but will not be included in the splitted batches.
+        def split_per_IFO(self):
 
+                print "Building one batch per IFO tuple..."
                 batches = []
                 for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rule):
                         batches.append(BM_Batch())
+                        batches[-1].output_directory = "%s" % self.output_directory
+                        for nvp in IFO_options:
+                                short_file_rem = re.search(r'/(\w+)\.?\w*$', nvp[1])
+                                batches[-1].output_directory += "-%s%s" % (nvp[0], short_file_rem.group(1))
+
                         for NFO_options in self.NFO.get_options_list():
                                 run_spec_tuple = BM_Run_specification_tuple()
                                 run_spec_tuple.set_executable_name(self.executable_name)
@@ -773,15 +954,26 @@ class BM_Batch:
                                 for nvp in NFO_options:
                                         run_spec_tuple.add_option(nvp[0], nvp[1])
                                 batches[-1].run_specifications.add_run_specification(run_spec_tuple)
+                        batches[-1].is_built = True
 
                 return batches
 
-        def split_batch_per_NFO(self):
+        ##\brief Split the batch such that each new batch is invariant w.r.t the NFO. 
+        ##\details Note that it builds also the run specifications of
+        ##the new batches. Note also that the run specifications
+        ##manually added to the batch will remain in the current
+        ##batch, but will not be included in the splitted batches.
+        def split_per_NFO(self):
 
+                print "Building one batch per NFO tuple..."
                 batches = []
                 for NFO_options in self.NFO.get_options_list():
                         batches.append(BM_Batch())
-                        
+                        batches[-1].output_directory = "%s" % self.output_directory
+                        for nvp in NFO_options:
+                                i = self.NFO.option_names.index(nvp[0])
+                                if len(self.NFO.option_values[i]) > 1:
+                                        batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])           
                         for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rule):
                                 run_spec_tuple = BM_Run_specification_tuple()
                                 run_spec_tuple.set_executable_name(self.executable_name)
@@ -790,75 +982,38 @@ class BM_Batch:
                                 for nvp in NFO_options:
                                         run_spec_tuple.add_option(nvp[0], nvp[1])
                                 batches[-1].run_specifications.add_run_specification(run_spec_tuple)
+                        batches[-1].is_built = True
 
                 return batches
+
+
+        ## @}
+        ## \name Accessing the Runs
+        ## @{
+
+        ##\brief Simple access to the directory where the runs of the batch are run.
+        ##\details Note that if an option of the executable modifies
+        ##the output directory from the current directory, the output
+        ##will not be dumped into the batch output directory
+        def get_output_directory(self):
+
+                return self.output_directory
+
+        ##\brief Simple access to the run specification of each run.
+        def get_run_commands(self):
+
+                return self.run_specifications
+
+        ## @}
+        ## \name Starting the Runs
+        ## @{
+
+        def run(self, nb_instances = 1):
+
+                if not self.is_built:
+                        self.build_run_commands()
+
+                self.run_specifications.run(self.output_directory, nb_instances)
         
 
         ## @}
-
-##\addPackageComponent{Batch_manager, BM_Batch_varying_IFO,
-##                     Definition of a batch with a daset\, an association rule and a run specification where only IFO vary.,
-##                     Definition of a batch with a daset\, an association rule and a run specification where only IFO vary.
-##                       }
-class BM_Batch_varying_IFO:
-
-        ## \name Built-in Methods
-        ## @{
-
-	##Initialize an empty batch.
-	def __init__(self, batch_name = "batch"):
-
-                self.batch = BM_Batch(batch_name)
-
-        ## @}
-
-##\addPackageComponent{Batch_manager, BM_Batch_varying_NFO,
-##                     Definition of a batch with a daset\, an association rule and a run specification where only NFO vary.,
-##                     Definition of a batch with a daset\, an association rule and a run specification where only NFO vary.
-##                       }
-class BM_Batch_varying_NFO:
-
-        ## \name Built-in Methods
-        ## @{
-
-	##Initialize an empty batch.
-	def __init__(self, batch_name = "batch"):
-
-                self.batch_name = batch_name
-
-        ## @}
-
-##\addPackageComponent{Batch_manager, Batch_manager,
-##                     Manage batches by creating them\, running\, etc..,
-##                     Manage batches by creating them\, running\, etc..
-##                       }
-class BM_Batch_manager:
-
-        ## \name Built-in Methods
-        ## @{
-
-	##Initialize the batch manager.
-	def __init__(self):
-                print "nothing"
-
-        ## @}
-
-#TODO: ADD all-tuples RULE, THAT ENSURE THAT ANY RETURNED TUPLE IS UNIQUE DISRESPECT THE ORDER OF FILES IN THE TUPLE
-
-#Testing
-
-dataset = BM_Dataset()
-dataset.add_data_from_directory(".", ".*test", False)
-print "Size of data set: %d" % len(dataset)
-
-database = BM_Database()
-database.add_dataset(dataset)
-
-batch = BM_Batch()
-batch.set_dataset(dataset)
-batch.load_run_specification("run_spec.txt")
-batches = batch.split_batch_per_NFO()
-for b in batches:
-        print "NEW BATCH"
-        for cmd in b.build_run_specifications():
-                print cmd

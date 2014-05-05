@@ -1,4 +1,0 @@
-arity 2
-combinatorial ".test"
-
-

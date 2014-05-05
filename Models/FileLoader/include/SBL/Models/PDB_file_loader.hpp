@@ -563,6 +563,17 @@ namespace SBL
       if(this->m_water_B_factor_limit != 80)
 	prefix_oss << "_B_" << this->m_water_B_factor_limit << "_";
 
+      if(this->m_radius_water != 1.4)
+	{
+	  std::ostringstream oss;
+	  oss << this->m_radius_water;
+	  std::string radius = oss.str();
+	  int i = radius.find_first_of('.');
+	  if(i != std::string::npos)
+	    radius = radius.replace(i, 1, "_dot_");
+	  prefix_oss << "_r_" << radius << "_";
+	}
+
       if(this->m_atomic_group_radii_filename.compare("") != 0)
 	{
 	  int i = this->m_atomic_group_radii_filename.find_last_of('/');

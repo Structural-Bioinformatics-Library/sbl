@@ -1,31 +1,3 @@
-Running:  ../src/build/sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l
-
-
-Step 1: Loading and parsing the input file...
-Number of loaded data: 1
--- Number of loaded spheres: 718
-
-
-Step 2: Building the alpha-complex of the input 3D balls...
-Computing statistics on the alpha-complex...
--- number of finite simplices in the triangulation (from vertices to tetrahedra): 718 5238 8994 4473
--- number of finite simplices in the alpha-complex (from vertices to tetrahedra): 718 1928 1471 311
--- alpha-complex, Betti numbers (d=0, 1, 2): 8 58 0
--- alpha-complex, Euler characteristic: -50
-
-Step 3: Building the boundary of the union...
-
-Step 4: Computing the volumes of restrictions...
-Computing statistics on the volumes...
-Number of represented balls (total / buried / exposed): 718 0 718
-Total volume: 8585.534895
-Total surface area: 10001.72365
-Total cavity surface area: 0
-
-Times elapsed for computations (in seconds):
--- loading the input file: 0.002
--- building the alpha-complex: 0.036
--- building the boundary of the union: 0.046
--- computing volumes: 0.726
-Total: 0.81
-Application terminated.
+WARNING: only total are actually computed !!
+Volume (balls, cavities, total): 8585.53 8585.53 8585.53
+Surface Area (exterior boundary, cavities, total): 10001.7 10001.7 10001.7
