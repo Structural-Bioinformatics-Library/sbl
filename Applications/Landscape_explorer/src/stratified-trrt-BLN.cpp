@@ -83,17 +83,21 @@ public:
   }
 };
 
+
+
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN_proximity_tree;
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
 
 typedef Parameters_loader_for_stratified_TRRT                                Parameters_loader;
-typedef BLN_sample_generator_with_energy                                     Sample_generator;
-typedef Sample_selector_for_stratified_TRRT<Sample_rep>                      Sample_selector;
-typedef BLN_moveset_extender<>                                               Sample_extender;
+
+typedef T_BLN_energy_evaluator<Sample_rep>                                   Height_evaluator;
+typedef BLN_sample_with_energy_generator<Sample_rep,Height_evaluator>        Sample_generator;
+typedef Sample_selector_for_stratified_TRRT<Sample_generator, NNG_query>     Sample_selector;
+typedef BLN_moveset_extender<Sample_rep, Euclidean_distance>                 Sample_extender;
 typedef Metropolis_test<Sample_rep>                                          Acceptance_test;   
 typedef Stratified_TRRT_tree                                                 Landscape_rep;                
 
-typedef T_Landscape_explorer_traits<Parameters_loader, Sample_with_energy_generator, Sample_selector, Sample_extender, Acceptance_test, Landscape_rep> 
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Landscape_rep> 
 Landscape_explorer_traits;
 
 typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager;

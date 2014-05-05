@@ -10,13 +10,13 @@
 
 template <class SampleRep>
 class T_RRTGraphTraits{
-  typedef typename RRTGraphTraits::SampleRep                      Sample_rep;
-
+  typedef SampleRep                      Sample_rep;
+ 
 
   struct VertexProperties{                                
     Sample_rep sample;
     double energy;
-    inline VertexProperties():{}
+    inline VertexProperties(){}
     
     inline VertexProperties(const VertexProperties& vp):sample(vp.sample), energy(vp.energy){}
       
@@ -35,7 +35,7 @@ class T_RRTGraphTraits{
     // Adding a supplemental index for graph boost library
   struct Edge_property{
     double delta_energy;
-    inline Edge_property():distance(0),temp(0),delta_energy(0),compare_distance(0){}
+    inline Edge_property():delta_energy(0){}
     inline Edge_property(const Edge_property& ep):
 					   delta_energy(ep.delta_energy)
 					   {}
@@ -68,6 +68,7 @@ public:
   typedef typename RRTGraphTraits::Vertex                          Vertex;
   
   typedef typename RRTGraphTraits::Edge                            Edge;
+  typedef typename RRTGraphTraits::Tree                            Tree;
 
 
 public:
@@ -78,7 +79,10 @@ protected:
   
 
 public:
-  inline ~T_RRT_sampler(void)
+  inline T_TRRT_tree(void)
+  {
+  }
+  inline ~T_TRRT_tree(void)
   {
   }
 
@@ -120,6 +124,14 @@ public:
     
     
   }
+
+    inline void record_sample(Sample_rep& p){
+      Vertex u;
+      u = boost::add_vertex(tree);
+      p->set_secondary_index(u);
+      tree[u].sample = p.first;
+      tree[u].energy = p.second;
+    }
 
 };
 #endif

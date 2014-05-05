@@ -29,17 +29,19 @@ public:
 
   // nb of rejected points during a run
   long int m_nb_rejected;
+
+  long m_decrease_energy;
     
 protected:
-  
-  inline bool operator(Sample_rep& p, Sample_rep&  q){
+  template<class Sample_rep>
+  inline bool operator()(Sample_rep& p, Sample_rep&  q){
     
     bool res = false; // result
 
     double h_p = p.second;
     NT h_q = q.second;
   
-  if (h_new > h_near){
+  if (h_q > h_p){
     //NT expo = (h_new - h_near) / (m_Boltz_K*m_T);
 
     NT delta_h = h_q - h_p;
