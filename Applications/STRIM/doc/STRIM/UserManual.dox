@@ -1,5 +1,5 @@
 /**
-\newApplicationsPackage{STRIM,Data Management, S. Marillet and F. Cazals, A package to parse IMGT files and check their consistency.}
+\newDataPackage{STRIM, S. Marillet and F. Cazals, A package to parse IMGT files and check their consistency.}
 */
 
 /**
