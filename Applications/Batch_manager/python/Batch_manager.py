@@ -573,7 +573,7 @@ class BM_Run_specification_tuple:
 
                 return self
 
-        ##Add the option name for an input file option with a given value. If no value is given, it is an implicit value (for example, a boolean)
+        ##Add the option name for an input file option with the path to a file. The path is converted to an absolute path when stored.
         def add_file_option(self, name, value = ""):
                 self.nvp_list.append([name, os.path.abspath(value)])
                 return self
