@@ -66,8 +66,8 @@ public:
 
 	m_landscape.record(p_new, p_ext);
 	
-	// update the pool of the samples from which the selector will choose
-	m_landscape.update_selector(m_select);
+	// update the pool of the samples from which the selector will choose, the parameters of the extender and the stop criterion
+	m_landscape.update_params(m_select, m_extend, m_stop);
 
       }//endif accept
 

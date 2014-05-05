@@ -1,9 +1,12 @@
 #include "BLN_cfortran/MC_toolbox.hpp"
 #include "BLN_cfortran/BLN_toolbox.hpp"
+
 template <class SampleRep, class HeightEvaluator>
+
 class BLN_sample_with_energy_generator{
 
-  typedef SampleRep          Sample_rep;                                                                 
+  typedef SampleRep          Sample_rep;  
+  typedef std::pair<Sample_rep, double> Sample_rep_with_energy;
   typedef HeightEvaluator    Height_evaluator;
 
   bool m_initialize;
@@ -14,9 +17,8 @@ protected:
   BLN_toolbox m_bln_toolbox;
   //an instance of MC toolbox, (MC.cpp wrapped in a class)
   MC_toolbox m_mc_toolbox;
-
-
-  // Euclidean_distance dist;
+  
+  Height_evaluator eval_h;
 
 
 public:
@@ -28,7 +30,7 @@ public:
   }
   
 
-  //returns a new random sample
+  //returns a new random sample and its energy
   Sample_rep_with_energy get_next_sample(){
 
 
@@ -47,139 +49,20 @@ public:
   }
   
   Sample_rep p(3*n, coords.begin(), coords.end());
+  Sample_rep_with_energy p_with_energy= std::make_pair(p, eval_h(p));
 
-  return p;
+  
+  return p_with_energy;
   }
 
-  Sample_rep_with_energy* get_next_sample_moveset_i(Sample_rep* qnear, Sample_rep*  qrand, double delta){
-    assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
-    double distance = dist(qnear, qrand);
-    assert(distance > 0);
-  typename CGAL::Cartesian_d<double>::Vector_d v = (qrand->get_point()- qnear->get_point())/ (distance / delta);
-  typename CGAL::Cartesian_d<double>::Point_d point_new = qnear->get_point() + v;
-
-  generated_points.push_back(new Sample_rep(point_new.dimension(), point_new.cartesian_begin(), point_new.cartesian_end()));
-
-  //std::cout<<"Distance : "<<dist(generated_points.back(), qnear)<<" "<<dist(generated_points.back(), qrand)<<" "<<dist(qrand,qnear)<<std::endl;
-
-  return generated_points.back();
-  }
   
-  // returns the extended sample of qnear: qext; 
-  Sample_rep* get_next_sample_moveset_a(Sample_rep* qnear, Sample_rep*  qrand, double delta)
-  {
-
-    // // std::cout<<"Getting new sample: "<<std::endl;
-    // assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
-  
-    // unsigned nb_atoms = qrand->get_point().dimension()/3 ;
-    // double qnear_arr[3*nb_atoms];
-
-    // //the sample and its coordinates
-    // Sample_rep* qext ;
-    // std::vector<double> coords;
-   
-    // //transform coords in appropriate format in order to perform uniform displace
-    // for ( unsigned i = 0; i < qnear->dimension();i++ ) qnear_arr[i] = qnear->cartesian(i); 
-
- 
-    // m_mc_toolbox.uniform_displace(delta, qnear_arr, nb_atoms);
-  
-
-    // //reconvert to match constructor of point_d
-    // for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qnear_arr[i]) ;// std::cout<<coords[i]<<" "<<qnear->cartesian(i) <<"&";
-    // }
-    
-    // //create the sample
-    // qext = new Sample_rep(3*nb_atoms, coords.begin(), coords.end());
-    // generated_points.push_back(qext);
-    // //    std::cout<<"Distance : "<<dist(qext, qnear)<<std::endl;
-    // return generated_points.back();
-  }
-   Sample_rep* get_next_sample_moveset_g(Sample_rep* qnear, Sample_rep*  qrand, double delta)
-  {
-
-    // std::cout<<"Getting new sample: "<<std::endl;
-    assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
-  
-    unsigned nb_atoms = qrand->get_point().dimension()/3 ;
-    double qnear_arr[3*nb_atoms];
-
-    //the sample and its coordinates
-    Sample_rep* qext ;
-    std::vector<double> coords;
-   
-    //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < qnear->dimension();i++ ) qnear_arr[i] = qnear->cartesian(i); 
-
-    m_mc_toolbox.uniform_displace_on_sphere(delta, qnear_arr, nb_atoms);
-    //reconvert to match constructor of point_d
-    for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qnear_arr[i]) ;// std::cout<<coords[i]<<" "<<qnear->cartesian(i) <<"&";
-    }
-    
-    //create the sample
-    qext = new Sample_rep(3*nb_atoms, coords.begin(), coords.end());
-    generated_points.push_back(qext);
-    //    std::cout<<"Distance : "<<dist(qext, qnear)<<std::endl;
-    
-    return generated_points.back();
-  }
-  Sample_rep* get_next_sample_moveset_ipopt(Sample_rep* qnear, Sample_rep*  qrand, double delta)
-  {
-
-    assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
-  
-    unsigned nb_atoms = qrand->get_point().dimension()/3 ;
-    double qnear_arr[3*nb_atoms];
-    double qext_arr[3*nb_atoms];
-    double* qsol_arr;
-
-    //the sample and its coordinates
-    Sample_rep* qext ;
-    std::vector<double> coords;
-    
-    //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < qnear->dimension();i++ ) {
-      qnear_arr[i] = qnear->cartesian(i); 
-      //initialization of q ext
-      qext_arr[i]= qnear->cartesian(i); 
-    }
-    
-    m_mc_toolbox.uniform_displace_on_sphere(delta, qext_arr, nb_atoms);
-    
-    //Spherical_optimization_algo spherical_optimize;
-    
-    //  qsol_arr = spherical_optimize(delta, qnear_arr, qext_arr);
-
-    if (qsol_arr != NULL) 
-
-    //reconvert to match constructor of point_d
-      for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qsol_arr[i]); }
-    
-    else {
-      for ( unsigned i = 0; i < 3*nb_atoms;i++ ) {
-	coords.push_back(qext_arr[i]);
-	nb_failed_optimizations++;
-      }
-    }
-    //create the sample
-    qext = new Sample_rep(3*nb_atoms, coords.begin(), coords.end());
-    generated_points.push_back(qext);
-
-    // std::cout<<"Distance : "<<dist(qext, qnear)<<std::endl;
-    
-    return generated_points.back();
-  }
-
-Sample_rep* get_quenched_sample(Sample_rep* q)
+  std::pair<bool, Sample_rep_with_energy> get_quenched_sample(Sample_rep* q)
   {
   
     unsigned nb_atoms = q->get_point().dimension()/3 ;
     double q_arr[3*nb_atoms];
     double* qsol_arr;
 
-    //the sample and its coordinates
-    Sample_rep* q_quenched ;
     std::vector<double> coords;
     
     //transform coords in appropriate format in order to perform uniform displace
@@ -187,41 +70,43 @@ Sample_rep* get_quenched_sample(Sample_rep* q)
       q_arr[i] = q->cartesian(i); 
     }
         
-    Unconstrained_optimization_algo quench;
+    //Unconstrained_optimization_algo quench;
     
-    qsol_arr = quench(q_arr);
-    
+    //qsol_arr = quench(q_arr);
+    Sample_rep_with_energy  q_quenched;
 
     if (qsol_arr != NULL) {
 
-    //reconvert to match constructor of point_d
+      //reconvert to match constructor of point_d
       for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qsol_arr[i]); }
     
-    q_quenched = new Sample_rep(3*nb_atoms, coords.begin(), coords.end());
-    // std::cout << "Size of generated pts vector: "<<generated_points.size()<<" "<<generated_points.capacity()<<std::endl;
-    generated_points.push_back(q_quenched);
+      q_quenched.first = Sample_rep(3*nb_atoms, coords.begin(), coords.end());
+      q_quenched.second = eval_h(q_quenched) ;
 
-    return generated_points.back();
-    
+      // std::cout << "Size of generated pts vector: "<<generated_points.size()<<" "<<generated_points.capacity()<<std::endl;
+
+
+      return std::make_pair(true, q_quenched);
     }
 
-    else return NULL;    
+    else 
+      {
+      
+      q_quenched.first = q;
+      q_quenched.second = eval_h(q);
+      return std::make_pair(false, q_quenched)   ;
+      }
   }
 
 };
 
-
-struct BLN_energy_evaluator{
+template <class Sample_rep>
+class T_BLN_energy_evaluator{
 
   static BLN_toolbox bln_toolbox;
   
   // Chain conformation variables
   const static int n = NATOMS;
-  // static double q[3*n]; 
-  // static double radii[n][n];
-  // static double dist_prev[n];
-  // static double x_prod[n], bond_angle[n], tor_angle[n];
-  // static double costor[n], sinbond[n];
      
   double q[3*n]; 
   double radii[n][n];
@@ -233,19 +118,14 @@ struct BLN_energy_evaluator{
   static const double rk_theta = 20.0;
 
   
-  double operator()(Sample_rep* p){
+  double operator()(const Sample_rep& p){
 
 
     //fill in the array of coordinates (internal)
-    for(unsigned i = 0; i < 3*n; i++ ) q[i] = p->cartesian(i);
+    for(unsigned i = 0; i < 3*n; i++ ) q[i] = p.cartesian(i);
 
     //get the internal coordinates
     bln_toolbox.get_int_coords(q, dist_prev, bond_angle, tor_angle, radii, costor);
-
-    // std::cout<<std::setprecision(20);
-    //bln_toolbox.print_vec2(radii, "radii", n);
-    //bln_toolbox.print_int_coords(dist_prev, bond_angle, tor_angle);
-    //bln_toolbox.print_coords(q);
 
     double energy;
     //retrieve the energy: internal coords needed
@@ -254,4 +134,5 @@ struct BLN_energy_evaluator{
     return energy;
   }
 };
-BLN_toolbox BLN_energy_evaluator::bln_toolbox;
+template <class Sample_rep> 
+BLN_toolbox T_BLN_energy_evaluator<Sample_rep>::bln_toolbox;
