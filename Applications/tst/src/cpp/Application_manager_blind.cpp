@@ -449,11 +449,20 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
 //get some info in res and add the rest
 void Application_manager_blind::generate_output(string fname_base){//, string typestr){
     
-    res.file0 = boost::filesystem::unique_path(boost::filesystem::current_path() / 
-                           boost::filesystem::path(  (!if_name_mixed.empty()? if_name_mixed:if_name0) )).string();
-
-    res.file1 = boost::filesystem::unique_path(boost::filesystem::current_path() / 
-                           boost::filesystem::path(  if_name1 )).string();
+    boost::filesystem::path file0 = (!if_name_mixed.empty()? if_name_mixed:if_name0);
+    boost::filesystem::path file1 = if_name1; 
+    
+    if(file0.is_relative())
+      res.file0 = boost::filesystem::canonical(boost::filesystem::current_path() / 
+                           file0).string();
+    else
+      res.file0 = file0.string();
+                           
+    if(file1.is_relative())
+      res.file1 = boost::filesystem::canonical(boost::filesystem::current_path() / 
+                           file1).string();
+    else
+      res.file1 = file1.string();
                                
     
     res.size_0 =  pc.getCounts()[0];
