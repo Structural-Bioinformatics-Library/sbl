@@ -1,7 +1,17 @@
 EXECUTABLE ./test.exe
+
+IFO-REGEX common-regex "alice" "bob" "_(\d+.test)"
+
 IFO f1
 IFO f2
+
 NFO o
 NFO verb
 NFO number 1, 2, 3
 NFO mode a
+
+EXO instances 10
+
+RULE -> IFO-REGEX
+
+EXO means External options. Followed by a keyword then arguments (if any)

@@ -176,8 +176,6 @@ class BM_Dataset_association_rules:
                 
                 #name of the association rules
                 self.association_rule_name = association_rule_name
-                #number of input files of a program
-                self.arity = 0
                 #set of modes of associations
                 self.association_mode_list = []
                 #for each mode, set of regular expressions matching the input files
@@ -200,16 +198,8 @@ class BM_Dataset_association_rules:
 	#Set the association mode (unary, combinatorial, cartesian-product, common-regex, args).
         def add_association_mode(self, association_mode):
 
-                if association_mode not in ('unary', 'combinatorial', 'cartesian-product', 'common-regex'):
+                if association_mode not in ('none', 'unary', 'combinatorial', 'cartesian-product', 'common-regex'):
                         print "Error at BM_Dataset_association_rules::set_association_mode Unknown association mode: " + association_mode
-                        exit(1)
-
-                if association_mode in ('unary') and self.arity != 1:
-                        print "Error at BM_Dataset_association_rules::set_association_mode unary association mode but arity different from 1: " % (self.arity)
-                        exit(1)
-
-                if association_mode in ('cartesian-product', 'common-regex') and self.arity < 2:
-                        print "Error at BM_Dataset_association_rules::set_association_mode %s association mode but arity different from 1: %d" % (association_mode, self.arity)
                         exit(1)
                         
                 self.association_mode_list.append(association_mode)
@@ -221,6 +211,10 @@ class BM_Dataset_association_rules:
                         print "Error at BM_Dataset_association_rules::set_regular_expressions No matching association modes corresponding to the input regular expressions"
                         exit(1)
 
+                if self.association_mode_list[-1] in ('none') and len(regular_expressions) != 0:
+                        print "Error at BM_Dataset_association_rules::set_regular_expressions none mode but input regular expressions: %d" % len(regular_expressions)
+                        exit(1)
+
                 if self.association_mode_list[-1] in ('unary') and len(regular_expressions) != 1:
                         print "Error at BM_Dataset_association_rules::set_regular_expressions unary mode but more than one input regular expression: %d" % len(regular_expressions)
                         exit(1)
@@ -229,16 +223,13 @@ class BM_Dataset_association_rules:
                         print "Error at BM_Dataset_association_rules::set_regular_expressions combinatorial mode but more than one input regular expression: %d" % len(regular_expressions)
                         exit(1)
 
-                if self.association_mode_list[-1] in ('cartesian-product') and  len(regular_expressions) != self.arity:
-                        print "Error at BM_Dataset_association_rules::set_regular_expressions cartesian-product mode but number of input regular expression does not match the arity: %d"  % len(regular_expressions)
-                        exit(1)
-
-                if self.association_mode_list[-1] in ('common-regex') and  len(regular_expressions) != self.arity + 1:
-                        print "Error at BM_Dataset_association_rules::set_regular_expressions common-regex mode but number of input regular expression does not match the arity + 1: %d"  % len(regular_expressions)
-                        exit(1)
-
                 self.regular_expressions_list.append(regular_expressions)
 
+
+	#Add the null association
+        def add_none_association(self):
+                
+                self.add_rule("none", [])
 
 	#From a line of the specification file, find the regular expression corresponding to the unary mode.
         def add_unary_association(self, line):
@@ -262,28 +253,19 @@ class BM_Dataset_association_rules:
 
 	#From a line of the specification file, find the regular expressions corresponding to the cartesian-product mode.
         def add_cartesian_product_association(self, line, regular_expressions = []):
-                if len(regular_expressions) == self.arity:
+                cartesian_product_rem = re.search(r'^\s*\"([^\"]+)\"(.*)', line)
+                if not cartesian_product_rem:
                         self.add_rule("cartesian-product", regular_expressions)
-                else:                      
-                        cartesian_product_rem = re.search(r'^\s*\"([^\"]+)\"(.*)', line)
-                        if not cartesian_product_rem:
-                                print "Error at BM_Dataset_association_rules::add_cartesian_product_association regular expression not found: "  + line
-                                exit(1)
-
+                else:
                         regular_expressions.append(cartesian_product_rem.group(1))
                         self.add_cartesian_product_association(cartesian_product_rem.group(2), regular_expressions)
 
 	#From a line of the specification file, find the regular expressions corresponding to the common-regex mode.
         def add_common_regex_association(self, line, regular_expressions = []):
-
-                if len(regular_expressions) == self.arity + 1:
+                common_regex_rem = re.search(r'^\s*\"([^\"]+)\"(.*)', line)
+                if not common_regex_rem:
                         self.add_rule("common-regex", regular_expressions)
                 else:
-                        common_regex_rem = re.search(r'^\s*\"([^\"]+)\"(.*)', line)
-                        if not common_regex_rem:
-                                print "Error at BM_Dataset_association_rules::add_common_regex_association regular expression not found: "  + line
-                                exit(1)
-
                         regular_expressions.append(common_regex_rem.group(1))
                         self.add_common_regex_association(common_regex_rem.group(2), regular_expressions)
 
@@ -291,75 +273,34 @@ class BM_Dataset_association_rules:
         def add_association_from_line(self, line):
 
                 association_rem = re.search(r'\s*(\S)\s+(.+)', line)
-                if not association_rem:
+                none_association_rem = re.search(r'\s*none\s*', line)
+                if not association_rem and not none_association_rem:
                         print "Error at BM_Dataset_association_rules::add_association_from_line Line does not correspond to an association rule: "  + line
                         exit(1)
 
-                if association_rem.group(1) in ('unary'):
+                if none_association_rem:
+                        self.add_none_association()
+                if not none_association_rem and association_rem.group(1) in ('unary'):
                         self.add_unary_association(association_rem.group(2))
-                elif association_rem.group(1) in ('combinatorial'):
+                elif not none_association_rem and association_rem.group(1) in ('combinatorial'):
                         self.add_combinatorial_association(association_rem.group(2))
-                elif association_rem.group(1) in ('cartesian-product'):
+                elif not none_association_rem and association_rem.group(1) in ('cartesian-product'):
                         self.add_cartesian_product_association(association_rem.group(2))
-                elif association_rem.group(1) in ('common-regex'):
+                elif not none_association_rem and association_rem.group(1) in ('common-regex'):
                         self.add_common_regex_association(association_rem.group(2))
-                else:
+                elif not none_association_rem:
                         print "Error at BM_Dataset_association_rules::add_association_from_line Unkown association mode: "  + association_rem.group(1)
                         exit(1)
 
         ## @}
-        ## \name Load Rules
+        ## \name Building
         ## @{
-
-        ## @}
-        ## \name Arity
-        ## @{
-
-	##Access to the number of input files of the program.
-        def get_arity(self):
-                if arity < 1:
-                        print "Error at BM_Dataset_association_rules::get_arity Arity must be a positive integer: " + arity
-                        exit(1)
-                return self.arity
-
-	##Set the number of input files of the program.
-        def set_arity(self, arity):
-                if not isinstance(arity, int) or arity < 1:
-                        print "Error at BM_Dataset_association_rules::get_arity Arity must be a positive integer: " + arity
-                        exit(1)
-                self.arity = arity
 
 	##Add a rule, that is a mode with a corresponding set of regular expressions.
         def add_rule(self, association_mode, regular_expressions):
 
                 self.add_association_mode(association_mode)
                 self.add_regular_expressions(regular_expressions)
-                
-
-	##Read the association rules from a specification file.
-        def load_from_file(self, file_name):
-
-                self.arity = 0
-                self.association_mode_list = []
-                self.regular_expressions_list = []
-
-                if not os.path.isfile(file_name):
-                        print "Error at BM_Dataset_association_rules::add_associations_from_specification_file File does not exists: " + file_name
-                        exit(1)
-
-                f = open(file_name, 'r')
-                for line in f:
-                        if re.search(r'[^\s\n]', line):
-                                if self.arity == 0:
-                                        arity_rem = re.search(r'arity\s+(\d+)', line)
-                                        if arity_rem:
-                                                self.set_arity(int(arity_rem.group(1)))
-                                        else:
-                                                print "Error at BM_Dataset_association_rules::load_from_file File must start with arity."
-                                                exit(1)
-                                        
-                                else:
-                                        self.add_association_from_line(line)
                         
 
         ## @}
@@ -369,7 +310,6 @@ class BM_Dataset_association_rules:
 	#Return the list of tuples of files in the dataset matching the unary rule.
         def build_input_files_tuples_from_unary_rule(self, dataset, regular_expressions):
 
-
                 file_names = dataset.get_data(regular_expressions[0])
                 tuples = []
                 for file_name in file_names:
@@ -377,30 +317,30 @@ class BM_Dataset_association_rules:
                 return tuples
         
 	#Return the list of tuples of files in the dataset matching the combinatorial rule.
-        def build_files_tuples_combinatorially(self, file_names, tuples, index = 0, files_tuple = []):
+        def build_files_tuples_combinatorially(self, arity, file_names, tuples, index = 0, files_tuple = []):
                 
-                if len(file_names) > 0 and len(files_tuple) < self.arity:
+                if len(file_names) > 0 and len(files_tuple) < arity:
 
                         for i in range(len(file_names)):
                                 if i >= index:
                                         files_tuple.append(file_names[i])
-                                        if len(files_tuple) == self.arity:
+                                        if len(files_tuple) == arity:
                                                 obj = []
                                                 for name in files_tuple:
                                                         obj.append(name)
                                                 tuples.append(obj)
                                         else:
-                                                self.build_files_tuples_combinatorially(file_names, tuples, i + 1, files_tuple)
+                                                self.build_files_tuples_combinatorially(arity, file_names, tuples, i + 1, files_tuple)
                                         files_tuple.pop()
                                 
         
 	#Return the list of tuples of files in the dataset matching the unary rule.
-        def build_input_files_tuples_from_combinatorial_rule(self, dataset, regular_expressions):
+        def build_input_files_tuples_from_combinatorial_rule(self, arity, dataset, regular_expressions):
 
 
                 file_names = dataset.get_data(regular_expressions[0])
                 tuples = []
-                self.build_files_tuples_combinatorially(file_names, tuples)
+                self.build_files_tuples_combinatorially(arity, file_names, tuples)
                 return tuples
         
 	#Return the list of tuples of files in the dataset matching the cartesian-product rule.
@@ -482,7 +422,7 @@ class BM_Dataset_association_rules:
                 return tuples
         
 	##Return the list of tuples of files in the dataset matching the association rules.
-        def build_input_files_tuples(self, dataset):
+        def build_input_files_tuples(self, arity, dataset):
 
                 if not isinstance(dataset, BM_Dataset):
                         print "Error at BM_Dataset_association_rules::build_input_files_tuples Entry is not a dataset"
@@ -490,10 +430,12 @@ class BM_Dataset_association_rules:
 
                 tuples = []
                 for i in range(len(self.association_mode_list)):
+                        if self.association_mode_list[i] in ('none'):
+                                tuples.append([])
                         if self.association_mode_list[i] in ('unary'):
                                 tuples.extend(self.build_input_files_tuples_from_unary_rule(dataset, self.regular_expressions_list[i]))
                         if self.association_mode_list[i] in ('combinatorial'):
-                                tuples.extend(self.build_input_files_tuples_from_combinatorial_rule(dataset, self.regular_expressions_list[i]))
+                                tuples.extend(self.build_input_files_tuples_from_combinatorial_rule(arity, dataset, self.regular_expressions_list[i]))
                         elif self.association_mode_list[i] in ('cartesian-product'):
                                 tuples.extend(self.build_input_files_tuples_from_cartesian_product_rule(dataset, self.regular_expressions_list[i]))
                         elif self.association_mode_list[i] in ('common-regex'):
@@ -703,11 +645,9 @@ class BM_Input_file_option_set:
         ## @{
 
 	##Initialize an empty option.
-	def __init__(self, dataset, association_rules):
+	def __init__(self):
 
                 self.option_names = []
-
-                self.files_tuples = association_rules.build_input_files_tuples(dataset)
 
         ## @}
         ## \name Making the options
@@ -717,10 +657,11 @@ class BM_Input_file_option_set:
 
                 self.option_names.append(option_name)
 
-        def get_options_list(self):
+        def get_options_list(self, dataset, association_rules):
 
+                files_tuples = association_rules.build_input_files_tuples(len(self.option_names), dataset)
                 options_list = []
-                for files_tuple in self.files_tuples:
+                for files_tuple in files_tuples:
                         ifo = []
                         i = 0
                         for file_name in files_tuple:
@@ -752,7 +693,7 @@ class BM_Batch:
 
                 self.executable_name = ""
 
-                self.IFO = BM_Input_file_option_set(self.dataset, self.association_rule)
+                self.IFO = BM_Input_file_option_set()
 
                 self.NFO = BM_Non_file_option_set()
 
@@ -761,18 +702,6 @@ class BM_Batch:
         ## @}
         ## \name Making the runs
         ## @{
-
-        def set_association_rule(self, association_rule):
-
-                if not isinstance(association_rule, BM_Dataset_association_rules):
-                        print "Error at BM_Batch_varying_IFO::set_association_rule Entry is not an association rule"
-                        exit(1)
-
-                self.association_rule = association_rule
-
-        def load_association_rule(self, file_name):
-
-                self.association_rule.load_from_file(file_name)
 
         def set_dataset(self, dataset):
 
@@ -789,11 +718,11 @@ class BM_Batch:
         def load_run_specification(self, file_name):
 
                 self.executable_name = ""
-                self.IFO = BM_Input_file_option_set(self.dataset, self.association_rule)
                 self.NFO = BM_Non_file_option_set()
+                self.IFO = BM_Input_file_option_set()
 
                 if not os.path.isfile(file_name):
-                        print "Error at BM_Batch_varying_IFO::load_run_specification File does not exists: " + file_name
+                        print "Error at BM_Batch::load_run_specification File does not exists: " + file_name
                         exit(1)
 
                 f = open(file_name, 'r')
@@ -801,10 +730,13 @@ class BM_Batch:
                 for line in f:
                         if re.search(r'[^\s\n]', line):
                                 executable_name_rem = re.search(r'\s*EXECUTABLE\s+(.+)\n', line)
+                                rule_rem = re.search(r'\s*RULE\s+(.+)\n', line)
                                 IFO_rem = re.search(r'\s*IFO\s+(.+)\n', line)
                                 NFO_rem = re.search(r'\s*NFO\s+(.+)\n', line)
                                 if executable_name_rem:
                                         self.executable_name = executable_name_rem.group(1)
+                                elif rule_rem:
+                                        self.association_rule.add_association_from_line(rule_rem.group(1))
                                 elif IFO_rem:
                                         self.IFO.add_option_name(IFO_rem.group(1))
                                 elif NFO_rem:
@@ -812,7 +744,27 @@ class BM_Batch:
 
                 f.close()
 
-                for IFO_options in self.IFO.get_options_list():
+        def build_run_specifications(self):
+
+                if len(self.run_specifications.build_run_commands()) == 0:
+
+                        for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rule):
+                                for NFO_options in self.NFO.get_options_list():
+                                        run_spec_tuple = BM_Run_specification_tuple()
+                                        run_spec_tuple.set_executable_name(self.executable_name)
+                                        for nvp in IFO_options:
+                                                run_spec_tuple.add_option(nvp[0], nvp[1])
+                                        for nvp in NFO_options:
+                                                run_spec_tuple.add_option(nvp[0], nvp[1])
+                                        self.run_specifications.add_run_specification(run_spec_tuple)
+
+                return self.run_specifications.build_run_commands()
+
+        def split_batch_per_IFO(self):
+
+                batches = []
+                for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rule):
+                        batches.append(BM_Batch())
                         for NFO_options in self.NFO.get_options_list():
                                 run_spec_tuple = BM_Run_specification_tuple()
                                 run_spec_tuple.set_executable_name(self.executable_name)
@@ -820,10 +772,26 @@ class BM_Batch:
                                         run_spec_tuple.add_option(nvp[0], nvp[1])
                                 for nvp in NFO_options:
                                         run_spec_tuple.add_option(nvp[0], nvp[1])
-                                self.run_specifications.add_run_specification(run_spec_tuple)
+                                batches[-1].run_specifications.add_run_specification(run_spec_tuple)
 
-        def build_run_commands(self):
-                return self.run_specifications.build_run_commands()
+                return batches
+
+        def split_batch_per_NFO(self):
+
+                batches = []
+                for NFO_options in self.NFO.get_options_list():
+                        batches.append(BM_Batch())
+                        
+                        for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rule):
+                                run_spec_tuple = BM_Run_specification_tuple()
+                                run_spec_tuple.set_executable_name(self.executable_name)
+                                for nvp in IFO_options:
+                                        run_spec_tuple.add_option(nvp[0], nvp[1])
+                                for nvp in NFO_options:
+                                        run_spec_tuple.add_option(nvp[0], nvp[1])
+                                batches[-1].run_specifications.add_run_specification(run_spec_tuple)
+
+                return batches
         
 
         ## @}
@@ -880,22 +848,17 @@ class BM_Batch_manager:
 #Testing
 
 dataset = BM_Dataset()
-
 dataset.add_data_from_directory(".", ".*test", False)
 print "Size of data set: %d" % len(dataset)
 
 database = BM_Database()
 database.add_dataset(dataset)
 
-rules = BM_Dataset_association_rules()
-
-rules.load_from_file("spec.txt")
-tuples = rules.build_input_files_tuples(dataset)
-
-
 batch = BM_Batch()
-batch.set_association_rule(rules)
 batch.set_dataset(dataset)
-
 batch.load_run_specification("run_spec.txt")
-print batch.build_run_commands()
+batches = batch.split_batch_per_NFO()
+for b in batches:
+        print "NEW BATCH"
+        for cmd in b.build_run_specifications():
+                print cmd
