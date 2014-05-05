@@ -59,7 +59,14 @@ class IMGT_re:
     re_protein_ligand_name = re.compile('REMARK 410\s+(.*)')
     re_chain_domains=re.compile("([\w\d\_-]+)\s+([\w\d\s,-]+)")
     re_receptor_chain_domains=re.compile("(\S+)\s+([\w\d\_-]+)\s+([\w\d\s,-]+)")
+
+    #species
+    re_species = re.compile("REMARK 410\s+(.+)$")
     
+    # gene alleles
+    re_v_gene_allele = re.compile("REMARK 410 V-DOMAIN\s+IMGT gene and allele\s+(.*[vV].*)$")
+    re_j_gene_allele = re.compile("REMARK 410 V-DOMAIN\s+IMGT gene and allele\s+(.*[jJ].*)$")
+
     # receptor label
     re_receptorlabel = re.compile('REMARK 410\s([\S]+)')
 
@@ -371,7 +378,7 @@ class IMGT_PDB_parser:
         # chain id
         rem_chainid = IMGT_re.re_chainid_verbose.match(line0)
         if rem_chainid:
-            chainid = rem_chainid.group(2)
+            chainid = rem_chainid.group(2).strip()
         else:
               raise Regexp_exception(file_name, imgt_pdb_fp.current_line_number,
                                    "REMARK 410 Chain ID  1yej_H (1YEJH)", line0, 
@@ -382,7 +389,7 @@ class IMGT_PDB_parser:
         line = line.strip("\n")
         rem_chain_desc = IMGT_re.re_chain_description.match(line)
         if rem_chain_desc:
-            chain_description = rem_chain_desc.group(1)
+            chain_description = rem_chain_desc.group(1).strip()
             # infer the chain type
             HL_type = proteolytic_labels.infer_HL_type_from_chain_description(file_name, chain_description)
             chain_info.set_chain_infos(chainid, HL_type, chain_description)
@@ -400,17 +407,27 @@ class IMGT_PDB_parser:
         while True:
             line = imgt_pdb_fp.readline()
             line = line.rstrip("\n")
-            # New Chain if header found
+            # New chain if header found
             if IMGT_re.re_chainid_verbose.match(line):
                 # Go back to last line (otherwise we miss the header in the subsequent steps)
                 imgt_pdb_fp.seek(last_line)
                 break
-            elif len(line) == 0: break
+            elif len(line) == 0: 
+                break
 
             # grab the name of the variable domain
             rem_variable_domain_description = IMGT_re.re_variable_domain_description.match(line)
             if rem_variable_domain_description:
-                chain_info.set_variable_domain_description( rem_variable_domain_description.group(1) )
+                chain_info.set_variable_domain_description( rem_variable_domain_description.group(1).strip())
+
+            rem_v_gene_allele = IMGT_re.re_v_gene_allele.match(line)
+            if rem_v_gene_allele:
+                chain_info.set_v_gene_allele(rem_v_gene_allele.group(1).strip())
+                
+            rem_j_gene_allele = IMGT_re.re_j_gene_allele.match(line)
+            if rem_j_gene_allele:
+                chain_info.set_j_gene_allele(rem_j_gene_allele.group(1).strip())
+
 
             #linematch : lengths of the CDRs
             rem_cdrl = IMGT_re.re_cdrlengths.match(line)
@@ -446,8 +463,7 @@ class IMGT_PDB_parser:
         line1 = imgt_pdb_fp.readline()
         rem_pl_name = IMGT_re.re_protein_ligand_name.match(line1)
         if rem_pl_name:
-            pname = rem_pl_name.group(1)
-            pname = pname.rstrip()
+            pname = rem_pl_name.group(1).strip()
             receptor_info.set_protein_name(pname)
 
         #move on until 'IMGT receptor description found'
@@ -475,12 +491,24 @@ class IMGT_PDB_parser:
             raise Regexp_exception(file_name, imgt_pdb_fp.current_line_number,
                                    "REMARK 410 FAB-GAMMA-2A_KAPPA", line1.strip(), 
                                    "Receptor block: Missing_receptor_label")
+        # spcies header
+        line2 = imgt_pdb_fp.readline().strip() #line 2
+        if line2 != "REMARK 410 Species":
+            raise Regexp_exception(file_name, imgt_pdb_fp.current_line_number,
+                                       "REMARK 410 Species", line2, 
+                                       "Receptor_block: Missing_species_header")
+        # species value
+        species_line = imgt_pdb_fp.readline().strip() #line 3
+        rem_species = IMGT_re.re_species.match(species_line)
+        if not rem_species:
+            raise Regexp_exception(file_name, imgt_pdb_fp.current_line_number,
+                                       "REMARK 410 Mus musculus", species_line, 
+                                       "Receptor_block: Missing_species_values")
+        receptor_info.set_species(rem_species.group(1).strip())
 
-        imgt_pdb_fp.readline() #line 2
-        imgt_pdb_fp.readline() #line 3
         line4 = imgt_pdb_fp.readline()
-        # if processing an Ig receptor : grab the two chain
-        receptor_label = rem_receptorlabel.group(1)
+        # if processing an Ig receptor : grab the two chains
+        receptor_label = rem_receptorlabel.group(1).strip()
         if proteolytic_labels.receptor_known(receptor_label):
             #record label
             receptor_info.set_receptor_label(receptor_label)
@@ -491,7 +519,7 @@ class IMGT_PDB_parser:
                                        "REMARK 410 Chain ID", line4.strip(), 
                                        "Receptor_block: Missing_receptor_chain_id_header")
 
-            # grab the chain ids, which may be on several lines
+            # grab the chain ids, which may be on several lines if not an IG
             line5 = imgt_pdb_fp.readline()
             if not IMGT_re.re_chainids_stripped.match(line5):
                 raise Regexp_exception(file_name, imgt_pdb_fp.current_line_number,
@@ -539,8 +567,7 @@ class IMGT_PDB_parser:
         line = imgt_pdb_fp.readline()
         rem_pl_name = IMGT_re.re_protein_ligand_name.match(line)
         if rem_pl_name:
-            info = rem_pl_name.group(1)
-            info = info.rstrip()
+            info = rem_pl_name.group(1).strip()
             ligand_info.set_ligand_info(info)
             
         # seek the receptor description
@@ -553,7 +580,7 @@ class IMGT_PDB_parser:
                 line = imgt_pdb_fp.readline()
                 rem_any_desc = IMGT_re.re_410_any_string.match(line)
                 if rem_any_desc:
-                    ligand_label = rem_any_desc.group(1)
+                    ligand_label = rem_any_desc.group(1).strip()
                     if ligand_label == "Species": 
                         ligand_label="IMGT_no_ligand_label"
                     ligand_info.set_ligand_type(ligand_label)

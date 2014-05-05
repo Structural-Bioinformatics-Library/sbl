@@ -163,6 +163,7 @@ class File_specification_processor:
               new_receptor.add_chain_id(l_chain.chain_id)
               new_receptor.set_protein_name("Rebuilt artificial receptor")
               new_receptor.set_receptor_label("Rebuilt_artificial_receptor")
+              new_receptor.set_species("Rebuilt_artificial_receptor")
               # set as the receptor of the IMGT_IG_Ag_specification
               ig_ag_spec.set_receptor_info(new_receptor)
 

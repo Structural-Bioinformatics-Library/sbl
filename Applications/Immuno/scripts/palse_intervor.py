@@ -108,7 +108,7 @@ def print_stats_by_label(data, title):
     print("\\end{table}")
 
 
-def print_stats_by_ligand_type(data, ag_counts, title):
+def print_stats_by_partition_key(data, ag_counts, title):
     for ltype in ag_counts:
         filtered_data = filter_data(data, lambda x: x == ltype, 1)
         #print("%s %s \\" % (ltype, len(filtered_data) - 1))
@@ -174,12 +174,40 @@ def prepare_boxplots(data, ag_count, figure, indx, title):
     ax.boxplot(values)
     ax.set_title("%s" % title)
     ax.set_xticklabels(labels)
-        
-        
-        
+
+
+def prepare_scatterplot(x, y, xlab, ylab, figure):
+    ax = figure.add_subplot("111")
+    ax.scatter(x, y, c='r', alpha=0.3, s=45)
+    ax.set_xlabel(xlab)
+    ax.set_ylabel(ylab)
+       
+# messy data strikes again
+def clean_species(name):
+    if "humanized" in name.lower():
+        return "Humanized"
+    if "chimeric" in name.lower():
+        return "Chimeric"
+    return name
+
+# map containing various info about the complex
+# can be used for e.g. filtering
+def get_complex_info(result_dir):
+    info = {}
+    with open(result_dir + "/complex_info.txt", "r") as fh:
+        info["ag_types"] = fh.readline().strip().split()
+        info["species"] = clean_species(fh.readline().strip())
+        HVJ_allele = fh.readline().strip().split(" ")
+        info["hv_allele"] = HVJ_allele[0]
+        info["hj_allele"] = HVJ_allele[1]
+        LVJ_allele = fh.readline().strip().split(" ")
+        info["lv_allele"] = LVJ_allele[0]
+        info["lj_allele"] = LVJ_allele[1]
+    return info
 
 ### end functions
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
+
 
 
 ### Main
@@ -205,12 +233,15 @@ forbid_multiple_ag_types = True
 data = [["","","AgIG", "AgH", "AgH_CDR", "AgH_CDR1", "AgH_CDR2", "AgH_CDR3", "AgH_FR", "AgH_FR1", "AgH_FR2", "AgH_FR3", "AgH_FR4", "AgH_OTHER", "AgL", "AgL_CDR", "AgL_CDR1", "AgL_CDR2", "AgL_CDR3", "AgL_FR", "AgL_FR1", "AgL_FR2", "AgL_FR3", "AgL_FR4", "AgL_OTHER", "mediator_mol_nb", "sidechain_proportion"]]
 
 print("\\documentclass{article}")
+print("\\usepackage[T1]{fontenc}")
+print("\\catcode`_=12")
+print("\\begingroup\lccode`~=`_\\lowercase{\\endgroup\\let~\\sb}")
 print("\\begin{document}")
 print("\\begin{verbatim}")
 
 for result_dir in dir_paths:
     # DEBUG
-    #print(result_dir)
+    print(result_dir)
     filepaths = glob.glob("%s/%sAg*-interfaces.xml" % (result_dir, base_file_name))
     
     # print("#i################################################################################")
@@ -227,26 +258,42 @@ for result_dir in dir_paths:
         continue
     
     pdb_id = result_dir[-6:]
-
-    # type of Ag
-    with open(result_dir + "/ligand_types.txt","r") as fh:
-        cur_ag_type = fh.read().strip()
-
-    if forbid_multiple_ag_types and len(cur_ag_type.split(" ")) > 1:
+    
+    # information about the complex
+    try:
+        complex_info = get_complex_info(result_dir)
+    except IndexError:
+        # missing H/L VJ allele information
         continue
 
-    #if cur_ag_type != "Protein":
-    #    continue
+    # which value will be used to categorize complexes
+    # e.g. ag type, species ...
+    partition_key = "species"
+    #partition_key = "ag_types"
+    #partition_key = "hv_allele"
+    #partition_key = "hj_allele"
+    #partition_key = "lv_allele"
+    #partition_key = "lj_allele"
+
+    partition_value = complex_info[partition_key]
+    print(partition_value)
+    """
+    # filtering on the partition value
+    if len(partition_value) > 1:
+        continue
+    else:
+        partition_value = partition_value[0]
+    """
 
     data.append([])
     data[-1].append(pdb_id)
-    data[-1].append(cur_ag_type)
+    data[-1].append(partition_value)
     data[-1].extend([0.0] * (len(data[0]) - 2))
 
-    if cur_ag_type in ag_count:
-        ag_count[cur_ag_type] += 1
+    if partition_value in ag_count:
+        ag_count[partition_value] += 1
     else:
-        ag_count[cur_ag_type] = 1
+        ag_count[partition_value] = 1
         
     check_values = {}
 
@@ -345,11 +392,11 @@ for result_dir in dir_paths:
             fill_with_values(data, sidechain_prop, "sidechain_proportion")
             """
             backbone_prop = backbone_atom_count/total_atom_count
-            if cur_ag_type in atoms:
-                atoms[cur_ag_type].append([backbone_prop, sidechain_prop])
+            if partition_value in atoms:
+                atoms[partition_value].append([backbone_prop, sidechain_prop])
             else:
-                atoms[cur_ag_type] = []
-                atoms[cur_ag_type].append([backbone_prop, sidechain_prop])
+                atoms[partition_value] = []
+                atoms[partition_value].append([backbone_prop, sidechain_prop])
 
             """
 
@@ -419,18 +466,39 @@ for result_dir in dir_paths:
 
 print("\\end{verbatim}")
 
-# correlations between number of mediator molecules and total  area
+# correlations between number of mediator molecules and total area
 med = multi_zip(data, 25)
 tar = multi_zip(data, 2)
 PALSE_statistic_handle.pearson(med, tar, "number of mediator molecules", "total interface area")
 
 fig_mediator_mol_nb_vs_total_interface_area_scat = plt.figure(figsize=(14,11))
-ax = fig_mediator_mol_nb_vs_total_interface_area_scat.add_subplot("111")
-ax.scatter(med, tar, c='r', alpha=0.3, s=45)
-ax.set_xlabel("Number of mediator molecules")
-ax.set_ylabel("Total interface area")
+prepare_scatterplot(med, tar, "number of mediator molecules", "total interface area", 
+                    fig_mediator_mol_nb_vs_total_interface_area_scat)
 fig_mediator_mol_nb_vs_total_interface_area_scat.savefig(
-    "mediator_molecule_number_vs_total_interface_area_scatterplot.pdf", type="pdf")
+    "%s__mediator_molecule_number_vs_total_interface_area_scatterplot.pdf" % partition_key, type="pdf")
+
+
+# correlation between HCDR1 + HCDR2 and HCDR3
+hcdr12 = map(lambda x,y: x + y, multi_zip(data, 5), multi_zip(data, 6))
+hcdr3 = multi_zip(data, 7)
+PALSE_statistic_handle.pearson(hcdr12, hcdr3, "HCDR1 + HCDR2 areas", "HCDR3 area")
+
+hcdr12_vs_hcdr3_area_scat = plt.figure(figsize=(14,11))
+prepare_scatterplot(hcdr12, hcdr3, "HCDR1 + HCDR2 areas", "HCDR3 area",
+                    hcdr12_vs_hcdr3_area_scat)
+hcdr12_vs_hcdr3_area_scat.savefig(
+    "%s__hcdr1+2_vs_hcdr3_area_scatterplot.pdf" % partition_key, type="pdf")
+
+# correlation between LCDR1 + LCDR2 and LCDR3
+lcdr12 = map(lambda x,y: x + y, multi_zip(data, 16), multi_zip(data, 17))
+lcdr3 = multi_zip(data, 18)
+PALSE_statistic_handle.pearson(lcdr12, lcdr3, "LCDR1 + LCDR2 areas", "LCDR3 area")
+
+lcdr12_vs_lcdr3_area_scat = plt.figure(figsize=(14,11))
+prepare_scatterplot(lcdr12, lcdr3, "LCDR1 + LCDR2 areas", "LCDR3 area",
+                    lcdr12_vs_lcdr3_area_scat)
+lcdr12_vs_lcdr3_area_scat.savefig(
+    "%s__lcdr1+2_vs_lcdr3_area_scatterplot.pdf" % partition_key, type="pdf")
 
 
 ### print some statistics
@@ -448,52 +516,58 @@ print("\\end{tabular}")
 print("\\caption{Ag types count}")
 print("\\end{table}")
 
-print_stats_by_label(data, "Statistics for the area across ligand types")
+print_stats_by_label(data, "Statistics for the area across %s" % partition_key)
 print("")
 
-print_stats_by_ligand_type(data, ag_count, "Statistics for the area by ligand type")
+print_stats_by_partition_key(data, ag_count, "Statistics for the area by %s" % partition_key)
 
 print("\\end{document}")
+
+
 ### plotting
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
 fig_bb_vs_sc_hist = plt.figure(figsize=(14,11))
 prepare_multiple_histograms(data, ag_count, fig_bb_vs_sc_hist, 26, "Proportion of sidechain atoms")
 plt.tight_layout()
-fig_bb_vs_sc_hist.savefig("backbone_vs_sidechain_histograms.pdf", format="pdf") #dpi=140,
+fig_bb_vs_sc_hist.savefig("%s__backbone_vs_sidechain_histograms.pdf" % partition_key, format="pdf") #dpi=140,
 
 fig_bb_vs_sc_bxp = plt.figure(figsize=(14,11))
 prepare_boxplots(data, ag_count, fig_bb_vs_sc_bxp, 26, "Proportion of sidechain atoms")
 plt.tight_layout()
-fig_bb_vs_sc_bxp.savefig("backbone_vs_sidechain_boxplots.pdf", format="pdf") #dpi=140,
+fig_bb_vs_sc_bxp.savefig("%s__backbone_vs_sidechain_boxplots.pdf" % partition_key, format="pdf") #dpi=140,
 
 
 fig_area_by_ltype_and_ligand_brp = plt.figure(figsize=(14,11))
 prepare_multiple_barplots(data, ag_count, fig_area_by_ltype_and_ligand_brp)
 plt.tight_layout()
-fig_area_by_ltype_and_ligand_brp.savefig("area_by_ligand_type_and_label_barplots.pdf", format="pdf")
+fig_area_by_ltype_and_ligand_brp.savefig("%s__area_by_%s_and_label_barplots.pdf" % (partition_key, partition_key), 
+                                         format="pdf")
 
 
 fig_total_area_by_ltype_hist = plt.figure(figsize=(14,11))
 prepare_multiple_histograms(data, ag_count, fig_total_area_by_ltype_hist, 2, "Total area of interface")
 plt.tight_layout()
-fig_total_area_by_ltype_hist.savefig("total_area_by_ligand_type_histograms.pdf", format="pdf")
+fig_total_area_by_ltype_hist.savefig("%s__total_area_by_%s_histograms.pdf" % (partition_key, partition_key)
+                                     , format="pdf")
 
 fig_total_area_by_ltype_bxp = plt.figure(figsize=(14,11))
 prepare_boxplots(data, ag_count, fig_total_area_by_ltype_bxp, 2, "Total area of interface")
 plt.tight_layout()
-fig_total_area_by_ltype_bxp.savefig("total_area_by_ligand_type_boxplots.pdf", format="pdf")
+fig_total_area_by_ltype_bxp.savefig("%s__total_area_by_%s_boxplots.pdf" % (partition_key, partition_key), format="pdf")
 
 
 fig_mediator_mol_nb_by_ltype_hist = plt.figure(figsize=(14,11))
 prepare_multiple_histograms(data, ag_count, fig_mediator_mol_nb_by_ltype_hist, 25, "Number of mediator molecules")
 plt.tight_layout()
-fig_mediator_mol_nb_by_ltype_hist.savefig("mediator_molecules_number_by_ligand_type_histograms.pdf", format="pdf")
+fig_mediator_mol_nb_by_ltype_hist.savefig("%s__mediator_molecules_number_by_%s_histograms.pdf" % (partition_key, partition_key),
+                                          format="pdf")
 
 fig_mediator_mol_nb_by_ltype_bxp = plt.figure(figsize=(14,11))
 prepare_boxplots(data, ag_count, fig_mediator_mol_nb_by_ltype_bxp, 25, "Number of mediator molecules")
 plt.tight_layout()
-fig_mediator_mol_nb_by_ltype_bxp.savefig("mediator_molecules_number_by_ligand_type_boxplots.pdf", format="pdf")
+fig_mediator_mol_nb_by_ltype_bxp.savefig("%s__mediator_molecules_number_by_%s_boxplots.pdf" % (partition_key, partition_key), 
+                                         format="pdf")
 
 
 #PALSE_statistic_handle.gnuplot2d(, , "q1.eps")

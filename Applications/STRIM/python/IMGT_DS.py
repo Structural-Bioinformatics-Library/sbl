@@ -105,11 +105,12 @@ class IMGT_receptor:
     def __init__(self):
         self.protein_name = ""
         self.receptor_label = ""
+        self.species = ""
         self.chain_ids_list = set()
         # self.chain_ids_list=list()
         
     ## Assign a name to the receptor (e.g. "IG") 
-    def set_protein_name(self,pname):
+    def set_protein_name(self, pname):
         self.protein_name = pname
 
     ## Return the name of the receptor
@@ -118,8 +119,18 @@ class IMGT_receptor:
 
     ## Assign a label to the receptor
     def set_receptor_label(self, rec):
-        self.receptor_label=rec       
-        
+        self.receptor_label=rec
+       
+    ## Assign the name of the species from which the
+    # receptor comes from
+    def set_species(self, name):
+        self.species = name
+
+    ## Return the name of the species from which the
+    # receptor comes from
+    def get_species(self, name):
+        return self.species
+
     ## Return the label of the receptor
     def add_chain_id(self,id):
         # self.chain_ids_list.append(id)
@@ -131,12 +142,12 @@ class IMGT_receptor:
 
     ## __str__
     def __str__(self):
-        return "+-+IMGT::Receptor label <%s> with chain_ids %s" % \
-        (self.receptor_label,self.chain_ids_list)
+        return "+-+IMGT::Receptor label <%s> from <%s> with chain_ids %s" % \
+        (self.receptor_label, self.species, self.chain_ids_list)
 
     def __repr__(self):
-        return "IMGT_receptor(protein_name=%r, receptor_label=%r, chain_ids_list=%r)" % \
-            (self.protein_name,  self.receptor_label, self.chain_ids_list)
+        return "IMGT_receptor(protein_name=%r, receptor_label=%r, species=%r, chain_ids_list=%r)" % \
+            (self.protein_name,  self.receptor_label, self.species, self.chain_ids_list)
 
 
 #i################################################################################
@@ -274,6 +285,8 @@ class IMGT_chain:
         self.chain_id=""
         self.HL_type=""      # Heavy_chain or Light_chain; see infer_HL_enum() IMGT_HL_enum
         self.chain_description="" # VH-CH1 : a pair with the label of the Var domain followed by that of the Const
+        self.v_gene_allele = ""
+        self.j_gene_allele = ""
         self.cdrl = []
         self.variable_domain_description = ""
         self.cdrs_check_state = [0]*6
@@ -293,7 +306,17 @@ class IMGT_chain:
         self.cdr2 = IMGT_cdr(self.chain_id, self.HL_type, 2)
         self.cdr3 = IMGT_cdr(self.chain_id, self.HL_type, 3)
 
+    def set_v_gene_allele(self, allele):
+        self.v_gene_allele = allele
 
+    def get_v_gene_allele(self):
+        return self.v_gene_allele
+
+    def set_j_gene_allele(self, allele):
+        self.j_gene_allele = allele
+
+    def get_j_gene_allele(self):
+        return self.j_gene_allele
 
     ## Records if a residue was found at the start or stop position of the three CDRs.
     # Used to check that the numbering in the ATOM record are corresponding to CDRs.
@@ -350,14 +373,14 @@ class IMGT_chain:
             
     ## __str__
     def __str__(self):
-        info = "+-+IMGT::chain spec<chain_id:%s; HL_type:%s; chain_description:%s; lengths:%s>\n" % \
-               (self.chain_id, self.HL_type, self.chain_description, self.cdrl)
+        info = "+-+IMGT::chain spec<chain_id:%s; HL_type:%s; VJ types: %s %s; chain_description:%s; lengths:%s>\n" % \
+               (self.chain_id, self.HL_type, self.v_gene_allele, self.j_gene_allele, self.chain_description, self.cdrl)
         info += "    with CDR states: %s" % self.cdrs_check_state
         return info
 
     def __repr__(self):
-        return ("IMGT_chain(HL_type=%r, chain_description=%r, cdrl=%r, variable_domain_description=%r, " % \
-                (self.HL_type, self.chain_description, self.cdrl, self.variable_domain_description) + 
+        return ("IMGT_chain(HL_type=%r, chain_description=%r, v_gene_allele=%r, j_gene_allele=%r, cdrl=%r, variable_domain_description=%r, " % \
+                (self.HL_type, self.chain_description, self.v_gene_allele, self.j_gene_allele, self.cdrl, self.variable_domain_description) + 
                 "cdrs_check_state=%r, " % \
                 (self.cdrs_check_state) +
                 "cdr1=%r, cdr2=%r, cdr3=%r" % (self.cdr1, self.cdr2, self.cdr3))

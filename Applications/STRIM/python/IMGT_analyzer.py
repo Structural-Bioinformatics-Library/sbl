@@ -64,6 +64,10 @@ class IMGT_analyzer:
         # contains all the results
         self.IGs = list()
         self.IGs_selected = list()
+        # summary for the files
+        self.submitted_files = 0 
+        self.processed_files = 0
+        # file handle for the report
         try:
             self.report_file_handler = open("strim_report.txt", 'w')
         except IOError as e:
@@ -71,6 +75,7 @@ class IMGT_analyzer:
         self.exception_handlers = {"special": Special_exception_handler(self.report_file_handler),
                                    "parsing": Parsing_exception_handler(self.report_file_handler),
                                    "post_processing": Post_processing_exception_handler(self.report_file_handler)}
+        # for redundancy
         self.triplets = {}
 
     def __del__(self):
@@ -86,6 +91,8 @@ class IMGT_analyzer:
         # with -l : process a list of files : make sure we have a filter specification, and launch the calculation
         elif self.prog_options.imgt_list_filenames:
             self.process_files(self.prog_options.imgt_list_filenames)
+
+        self.print_report()
 
     def __init__per__file(self):
         # creating instances of classes
@@ -140,11 +147,12 @@ class IMGT_analyzer:
         # preparing the variables for the run on this file, namely self.current_file
         self.__init__per__file()
         global_out_dir = "STRIM_results"
+        self.submitted_files += 1 
 
         # parse the file
         if not self.imgt_parser.parse_IMGT_pdb(self.current_file, self.ig_ag_specs):
             logger.info("Processing failed, see the report")
-            return 0
+            return
 
         # append to the file name if several complexes come from the same file
         vmd_dir = global_out_dir + "/vmd_saved_states"
@@ -179,19 +187,23 @@ class IMGT_analyzer:
                     shutil.rmtree(out_dir)
                 os.makedirs(out_dir)   
 
-                # output a file containing the ligand types
-                fh = open(out_dir + "/ligand_types.txt", "w")
-
                 # prepare the partners
                 h_partner = ig_ag_spec.get_H_chain_id()
                 l_partner = ig_ag_spec.get_L_chain_id()
                 s_partner = ""
+                
+                # output a file containing some more info for palse_intervor
+                fh = open(out_dir + "/complex_info.txt", "w")
+
                 for info in ig_ag_spec.ligands_infos:
                     fh.write(info.ligand_type + " ")
                     for chain in info.chain_ids:
                         s_partner += chain
-
-                fh.write("\n")
+                fh.write("\n" + ig_ag_spec.receptor_info.species + "\n")
+                fh.write(ig_ag_spec.h_chain.v_gene_allele + " ")
+                fh.write(ig_ag_spec.h_chain.j_gene_allele + "\n")
+                fh.write(ig_ag_spec.l_chain.v_gene_allele + " ")
+                fh.write(ig_ag_spec.l_chain.j_gene_allele + "\n")
                 fh.close()
 
                 # prepare the command-line
@@ -199,8 +211,9 @@ class IMGT_analyzer:
                                    (h_partner, l_partner, s_partner)
 
                 if self.prog_options.intervor_exec:
-                    self.intervor_handler.run_intervor(self.current_file, self.prog_options.intervor_exec,
-                                                       intervor_opts, out_dir)
+                    pass
+                    # self.intervor_handler.run_intervor(self.current_file, self.prog_options.intervor_exec,
+                    #                                   intervor_opts, out_dir)
                 else:
                     sys.exit("Please provide an executable name for Intervor (-i switch)")
 
@@ -223,7 +236,7 @@ class IMGT_analyzer:
             
         logger.info("Successfully processed")
         self.__reset__per__file()
-        return 1
+        self.processed_files += 1
 
     ## Process a list of files
     # Assumes file names are separated by whitespaces
@@ -246,9 +259,6 @@ class IMGT_analyzer:
         except IOError:
             sys.exit("Fatal error, as I Could not open %s" % imgt_list_fns)
             
-        n = 0; m = 0
-        nb_processed_files = 0
-
         # read IDs in the list
         for line in imgt_list_fp:
             if re.match("^#",line) or len(line.strip()) == 0:
@@ -257,17 +267,18 @@ class IMGT_analyzer:
             if fn == "":
                 logger.info("Not found %s" % line)
                 continue
-            m += 1
-            n += 1
-            logger.info("\n-->File number:%d" % n)
+            
+            logger.info("\n-->File number:%d" % (self.submitted_files + 1))
             self.current_file = fn
             short_fn = os.path.basename(fn)
             self.exception_handlers["parsing"].add_file_name(short_fn)
             self.exception_handlers["post_processing"].add_file_name(short_fn)
             self.exception_handlers["special"].add_file_name(short_fn)
-            nb_processed_files += self.process_current_file()
+            
+            self.process_current_file()
 
-        logger.info("\n--- %s file names submitted. Processed files: %s out of %s found" % (n, nb_processed_files, m))
+        logger.info("\n--- %s file names submitted. Processed files: %s" % \
+                    (self.submitted_files, self.processed_files))
         logger.info("--- %s complexes were extracted \n" % len(self.IGs))
 
         imgt_list_fp.close()
@@ -279,8 +290,11 @@ class IMGT_analyzer:
             print ("%d%s| %s" % (nbt, spc, key))
         
 
-        # Report
+        #self.filter_results()
+        # self.dump_infos_for_binding_patches_for_noel()
 
+
+    def print_report(self):
         # no exception thrown
         safe_file_names = self.exception_handlers["parsing"].safe_file_names & \
                           self.exception_handlers["post_processing"].safe_file_names
@@ -291,15 +305,15 @@ class IMGT_analyzer:
         one_file_names =  (set(self.exception_handlers["parsing"].exception_container.keys()) | \
                           set(self.exception_handlers["post_processing"].exception_container.keys())) - \
                           both_file_names
-        
-        self.report_file_handler.write("%s files submitted. Processed: %s out of %s found\n" % \
-                                       (n, nb_processed_files, m))
+
+        self.report_file_handler.write("%s files submitted. Processed: %s\n" % \
+                                       (self.submitted_files, self.processed_files))
         self.report_file_handler.write("%s complexes were extracted\n\n" % len(self.IGs))
-                
+
         self.exception_handlers["special"].generate_report()
         self.exception_handlers["parsing"].generate_report()
         self.exception_handlers["post_processing"].generate_report()
-
+    
         self.report_file_handler.write("\n####################\n")
         self.report_file_handler.write("## Files with no exception: %s\n" % len(safe_file_names))
         for elt in safe_file_names:
@@ -308,11 +322,8 @@ class IMGT_analyzer:
         self.report_file_handler.write("\n## Files with either Parsing or Post-processing exceptions: %s\n" % len(one_file_names))
         for elt in one_file_names:
             self.report_file_handler.write(elt + "\n")
-        
+            
         self.report_file_handler.write("\n## Files with both exceptions: %s\n" % len(both_file_names))
         for elt in both_file_names:
             self.report_file_handler.write(elt + "\n")
-        self.report_file_handler.write("#%%%%%%%%%%%%%%%%%%%\n")
 
-        self.filter_results()
-        # self.dump_infos_for_binding_patches_for_noel()
