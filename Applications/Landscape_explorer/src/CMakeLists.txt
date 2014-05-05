@@ -47,14 +47,16 @@ endif()
 #  add_executable(test test.cpp)
  # target_link_libraries(test pthread)
 
-  add_executable(trrt-BLN.exe trrt-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
-  add_executable(stratified-trrt-BLN.exe stratified-trrt-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
-  add_executable(basin-hopping-BLN.exe basin-hopping-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
+ # add_executable(trrt-BLN.exe trrt-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
+  add_executable(trrt-BLN.exe trrt-BLN.cpp)
+  #add_executable(stratified-trrt-BLN.exe stratified-trrt-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
+  add_executable(stratified-trrt-BLN.exe stratified-trrt-BLN.cpp)
+ # add_executable(basin-hopping-BLN.exe basin-hopping-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
 
 
   target_link_libraries(trrt-BLN.exe ${LOCALLIBS})
   target_link_libraries(stratified-trrt-BLN.exe ${LOCALLIBS})
-  target_link_libraries(basin-hopping-BLN.exe ${LOCALLIBS})
+ # target_link_libraries(basin-hopping-BLN.exe ${LOCALLIBS})
 
 
 else()

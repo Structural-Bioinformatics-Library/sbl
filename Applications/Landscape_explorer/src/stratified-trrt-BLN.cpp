@@ -9,7 +9,7 @@
 #include "Landscape_explorer_manager.hpp"
 
 
-#include "Parameters_loaders_for_landscape_explorer.hpp"
+#include "Parameters_loader_for_landscape_explorer.hpp"
 #include "Sample_generators.hpp"
 #include "Sample_selectors.hpp"
 #include "Sample_extenders.hpp"
@@ -19,8 +19,8 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-#include "optimization/Spherical_optimization_algo.hpp"
-#include "optimization/Unconstrained_optimization_algo.hpp"
+//#include "optimization/Spherical_optimization_algo.hpp"
+//#include "optimization/Unconstrained_optimization_algo.hpp"
 
 
 using namespace SBL;
