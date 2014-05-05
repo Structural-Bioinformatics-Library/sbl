@@ -1,12 +1,11 @@
-
-
+#include "BLN_cfortran/MC_toolbox.hpp"
+#include "BLN_cfortran/BLN_toolbox.hpp"
 template <class SampleRep, class HeightEvaluator>
 class BLN_sample_with_energy_generator{
 
   typedef SampleRep          Sample_rep;                                                                 
   typedef HeightEvaluator    Height_evaluator;
 
-  Sample_rep*                m_init_point;
   bool m_initialize;
   const static int n = NATOMS;
 
@@ -17,32 +16,21 @@ protected:
   MC_toolbox m_mc_toolbox;
 
 
-  Euclidean_distance dist;
+  // Euclidean_distance dist;
 
 
 public:
 
-  BLN_sample_generator(){
-    nb_failed_optimizations = 0;
-    m_initialize = true;
+  BLN_sample_with_energy_generator(){
   }
-  ~BLN_sample_generator()
+  ~BLN_sample_with_energy_generator()
   {
   }
-  void set_init_point(Sample_rep* p){
-    if (p == NULL) init_point = ;
-    
-  }
+  
 
   //returns a new random sample
-  Sample_rep* get_next_sample(){
+  Sample_rep_with_energy get_next_sample(){
 
-
-    if (initialize)
-      {
-	generated_points.push_back(new Sample_rep(*init_point));
-	return generated_points.back();
-      }
 
   // cartesian coords
   double q[3*n];
@@ -58,18 +46,12 @@ public:
     coords.push_back(q[i]);
   }
   
-  Sample_rep* p = new Sample_rep(3*n, coords.begin(),coords.end());
+  Sample_rep p(3*n, coords.begin(), coords.end());
 
-  if (generated_points.size() == 0 && init_point == NULL) {
-   Sample_rep* q = get_quenched_sample(p);
-
+  return p;
   }
 
-  else  generated_points.push_back(p);
-  return generated_points.back();
-  }
-
-  Sample_rep* get_next_sample_moveset_i(Sample_rep* qnear, Sample_rep*  qrand, double delta){
+  Sample_rep_with_energy* get_next_sample_moveset_i(Sample_rep* qnear, Sample_rep*  qrand, double delta){
     assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
     double distance = dist(qnear, qrand);
     assert(distance > 0);
@@ -87,32 +69,32 @@ public:
   Sample_rep* get_next_sample_moveset_a(Sample_rep* qnear, Sample_rep*  qrand, double delta)
   {
 
-    // std::cout<<"Getting new sample: "<<std::endl;
-    assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
+    // // std::cout<<"Getting new sample: "<<std::endl;
+    // assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
   
-    unsigned nb_atoms = qrand->get_point().dimension()/3 ;
-    double qnear_arr[3*nb_atoms];
+    // unsigned nb_atoms = qrand->get_point().dimension()/3 ;
+    // double qnear_arr[3*nb_atoms];
 
-    //the sample and its coordinates
-    Sample_rep* qext ;
-    std::vector<double> coords;
+    // //the sample and its coordinates
+    // Sample_rep* qext ;
+    // std::vector<double> coords;
    
-    //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < qnear->dimension();i++ ) qnear_arr[i] = qnear->cartesian(i); 
+    // //transform coords in appropriate format in order to perform uniform displace
+    // for ( unsigned i = 0; i < qnear->dimension();i++ ) qnear_arr[i] = qnear->cartesian(i); 
 
  
-    m_mc_toolbox.uniform_displace(delta, qnear_arr, nb_atoms);
+    // m_mc_toolbox.uniform_displace(delta, qnear_arr, nb_atoms);
   
 
-    //reconvert to match constructor of point_d
-    for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qnear_arr[i]) ;// std::cout<<coords[i]<<" "<<qnear->cartesian(i) <<"&";
-    }
+    // //reconvert to match constructor of point_d
+    // for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qnear_arr[i]) ;// std::cout<<coords[i]<<" "<<qnear->cartesian(i) <<"&";
+    // }
     
-    //create the sample
-    qext = new Sample_rep(3*nb_atoms, coords.begin(), coords.end());
-    generated_points.push_back(qext);
-    //    std::cout<<"Distance : "<<dist(qext, qnear)<<std::endl;
-    return generated_points.back();
+    // //create the sample
+    // qext = new Sample_rep(3*nb_atoms, coords.begin(), coords.end());
+    // generated_points.push_back(qext);
+    // //    std::cout<<"Distance : "<<dist(qext, qnear)<<std::endl;
+    // return generated_points.back();
   }
    Sample_rep* get_next_sample_moveset_g(Sample_rep* qnear, Sample_rep*  qrand, double delta)
   {
@@ -165,9 +147,9 @@ public:
     
     m_mc_toolbox.uniform_displace_on_sphere(delta, qext_arr, nb_atoms);
     
-    Spherical_optimization_algo spherical_optimize;
+    //Spherical_optimization_algo spherical_optimize;
     
-    qsol_arr = spherical_optimize(delta, qnear_arr, qext_arr);
+    //  qsol_arr = spherical_optimize(delta, qnear_arr, qext_arr);
 
     if (qsol_arr != NULL) 
 

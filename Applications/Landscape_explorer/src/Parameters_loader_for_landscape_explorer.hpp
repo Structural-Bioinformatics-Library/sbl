@@ -22,9 +22,9 @@ public:
 
   boost::program_options::options_description m_description;
 
-  std::vector<std::string>                    m_file_name;
+  std::string                   m_config_file_name;
 
-  std::vector<std::string>                    m_output_prefix;
+  std::string                    m_output_prefix;
 
   //goes the StopCriterion
 
@@ -79,6 +79,10 @@ public:
   //! \name Modifiers
   //! @{
 
+  inline void set_file_name(std::string& str){
+    m_config_file_name = str;
+  }
+
   template<class Sample_selector>
   inline void set_params_for_the_selector(Sample_selector& selector);
 
@@ -107,8 +111,6 @@ public:
     
 public:
   template <class LandscapeExplorerTraits>
-
-
   inline bool build(typename LandscapeExplorerTraits::Sample_selector& selector, 
 		    typename LandscapeExplorerTraits::Sample_extender& extender, 
 		    typename LandscapeExplorerTraits::Acceptance_test& accept, 
@@ -136,6 +138,8 @@ public:
 
   void load_init_point(std::vector<double>& coords);
 
+  void load_prefix(const std::string& str);
+
 
 };
   //! @}
@@ -144,7 +148,7 @@ public:
   //Implementation
   Parameters_loader_for_TRRT::
   Parameters_loader_for_TRRT(void)
-    : m_description("Configuration file loader")
+    : m_description("Parameters loader for TRRT"),
       m_nb_samples(1000),
       m_T(70), 
       m_lambda_Tmf(1.1),
@@ -153,12 +157,11 @@ public:
       m_delta(0.1),
       m_Boltz_K(3.297*pow(10, -27)),
       m_output_prefix("test"),
-      m_init_point(NULL),
-      m_extend_mode("g"),
+      m_extend_mode("g")
   {
     this->m_description.add_options()
       ("filename,f",
-       boost::program_options::value<std::string> >(&this->m_file_name), 
+       boost::program_options::value<std::string >(&this->m_config_file_name), 
        "Input text file containing the parameters for the Landscape explorer");
   }
 
@@ -166,45 +169,37 @@ public:
   void 
   Parameters_loader_for_TRRT::
   set_params_for_the_selector(Sample_selector& selector){
-    selector.set_
+    // selector.set_nn_query();
   }
-
-  template<class LandscapeExplorerTraits>
-  bool 
-  Parameters_loader_for_TRRT::
-  build(typename LandscapeExplorerTraits::Sample_selector& selector, 
-	typename LandscapeExplorerTraits::Sample_extender& extender, 
-	typename LandscapeExplorerTraits::Acceptance_test& accept, 
-	typename LandscapeExplorerTraits::Stop_criterion& stop){
+template<class LandscapeExplorerTraits>
+bool  Parameters_loader_for_TRRT:: build(
+					   typename LandscapeExplorerTraits::Sample_selector& selector, 
+					   typename LandscapeExplorerTraits::Sample_extender& extender, 
+					   typename LandscapeExplorerTraits::Acceptance_test& accept, 
+					   typename LandscapeExplorerTraits::Stop_criterion& stop){
 
     set_params_for_the_selector(selector);
     set_params_for_the_extender(extender);
     set_params_for_the_accept_test(accept);
-    set_params_for_the_accept_test(stop);
+    set_params_for_the_stop_criterion(stop);
 
   }
+std::string 
 Parameters_loader_for_TRRT::
-Parameters_loader_for_TRRT(void)
 get_output_prefix(void)const
     {
       // to do :reimplement
     }
-  
+ 
 
-      return prefix_oss.str();
-    }
-
-
-bool
-Parameters_loader_for_TRRT::
-is_valid_options(std::string& message)const
+bool Parameters_loader_for_TRRT::is_valid_options(std::string& message)const
 {
   std::ostringstream oss;
   oss << "Error: ";
-  std::ifstream in(this->m_file_name.c_str());
+  std::ifstream in(this->m_config_file_name.c_str());
       if(!in.is_open())
 	{
-	  oss << "Cannot open " << this->m_file_name[i] << " .";
+	  oss << "Cannot open " << this->m_config_file_name << " .";
 	  message = oss.str();
 	  return false;
 	}
@@ -336,28 +331,88 @@ public:
 
   boost::program_options::options_description m_description;
 
-  std::vector<std::string>                    m_file_names;
+  std::vector<std::string>                    m_config_file_names;
 
-  std::vector<Parameters_loader_for_TRRT*>     m_parameters_loaders;
+  std::vector<Parameters_loader_for_TRRT>     m_parameters_loaders;
 
+  //! @}
+
+  //! @}
+  //! \name Constructors
+  //! @{
+    
+public:
+
+  inline Parameters_loader_for_stratified_TRRT(void);
+
+  //! @}
+  //! \name Accessors
+  //! @{
+
+public:
+  
+  inline const boost::program_options::options_description& get_options_description(void)const;
+
+  inline boost::program_options::options_description& get_options_description(void);
+
+  inline std::string get_output_prefix(void)const;
+
+  //! @}
+
+  //! @}
+  //! \name Query
+  //! @{
+    
+public:
+
+  inline bool is_valid_options(std::string& message)const;
+
+  //! @}
+  //! \name Builder
+  //! @{
+    
+public:
+  template <class LandscapeExplorerTraits>
+  inline bool build(typename LandscapeExplorerTraits::Sample_selector& selector, 
+		    typename LandscapeExplorerTraits::Sample_extender& extender, 
+		    typename LandscapeExplorerTraits::Acceptance_test& accept, 
+		    typename LandscapeExplorerTraits::Stop_criterion& stop);
+  //! @}
+  //! \name Loader
+  //! @{
+    
   
 
 };
+
+ //! @}
+
+
+  //Implementation
+  Parameters_loader_for_stratified_TRRT::
+  Parameters_loader_for_stratified_TRRT(void)
+    : m_description("Parameters loader for stratified TRRT")
+  {
+    this->m_description.add_options()
+      ("filenames,f",
+       boost::program_options::value<std::vector <std::string> >(&this->m_config_file_names), 
+       "Input text files containing the parameters for the Landscape explorer");
+  }
+template <class LandscapeExplorerTraits>
 bool  Parameters_loader_for_stratified_TRRT::
 build(typename LandscapeExplorerTraits::Sample_selector& selector, 
-		    typename LandscapeExplorerTraits::Sample_extender& extender, 
-		    typename LandscapeExplorerTraits::Acceptance_test& accept, 
-		    typename LandscapeExplorerTraits::Stop_criterion& stop)
+      typename LandscapeExplorerTraits::Sample_extender& extender, 
+      typename LandscapeExplorerTraits::Acceptance_test& accept, 
+      typename LandscapeExplorerTraits::Stop_criterion& stop)
 {
-  this->m_points.clear();
-  m_parameters_loader.reserve(this->m_file_names.size());
-  m_parameters_loader.resize(this->m_file_names.size());
+  m_parameters_loaders.reserve(this->m_config_file_names.size());
+  m_parameters_loaders.resize(this->m_config_file_names.size());
 
   //for the moment we only handle 2 layers
-  assert(this->m_file_names.size() == 2);
-  for(unsigned i = 0; i < this->m_parameter_loaders.size(); i++)
+  assert(this->m_config_file_names.size() == 2);
+  for(unsigned i = 0; i < this->m_parameters_loaders.size(); i++)
     {
-      m_parameters_loaders[i].set_file_name(this->m_file_names[i]);
+      m_parameters_loaders[i].set_file_name(this->m_config_file_names[i]);
 
       m_parameters_loaders[i].build(selector[i], extender[i], accept[i], stop[i]);
     }
