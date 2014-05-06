@@ -658,47 +658,27 @@ at these boundaries. While this process involves the ten aforementioned
 steps, the tasks are programmatically reparted over the seven following steps:}
 
 In this section, we explain how the 11 steps just described are
-implemented with the C++ classes of the library. As seen from Fig.
-\reffig{fig-vorshell-programmer-workflow, Programmer's workflow}, the
-11 steps actually resort to nine high level operations:
+implemented with the C++ classes of the library. The 11 steps actually
+resort to nine high level operations:
 
-\li (1) Parsing a PDB file (see T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_1_load_particles_from_PDB_file).
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_1_load_particles_from_PDB_file: loads the atoms from the input file.
 
-\li (2) Building the (\eql{\alpha}-complex) associated to the list of
-   all particles (see
-   T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_2_build_alpha_complex).
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_2_build_alpha_complex: builds the \eql{\alpha}-complex of the input molecular structure.
 
-\li (3) Identifying binding patches and their atoms (see T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_3_identify_interface_particles).
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_3_identify_interface_particles: identifies the atoms at the interfaces between the two partners using the \eql{\alpha}-complex classifier.
 
-\li (4) Building the boundary of each partner using the HDS (see T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_4_build_binding_patches_boundaries).
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_4_build_binding_patches_boundaries: builds the boundary data structure of the binding patche of each partner.
 
-\li (5) Computing the CCBs of binding patches using Union-Find (see T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_5_compute_ccbs_of_patches).
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_5_compute_CCB_of_patches: computes the CCBS of binding patches of the two partners using Union-Find over the halfedges.
 
-\li (6) Computing the CCs of binding patches using Union-Find (see T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_6_compute_ccs_of_patches).
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_6_compute_CC_of_patches: computes the CCS of binding patches of the two partners using Union-Find over the faces.
 
-\li (7) Marking the largest CCBS for each connected component of binding patches (see T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_7_mark_largest_ccbs_per_connected_component).
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_7_mark_largest_CCB_per_connected_component: marks the largest CCB for each binding patch of the two partners.
 
-\li (8) Building the Face Shelling forest of each binding patch (see T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_8_build_face_shelling_forests).
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_8_build_face_shelling_forests: builds the Face Shelling Forests of the two partners using the SBL::CADS::T_Cell_complex_shelling_diagram builder.
 
-\li (9) Building the Atom Shelling Tree from the selected Face
-Shelling Tree of each binding patch (see T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_9_build_atom_shelling_trees).
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_9_build_atom_shelling_trees: builds the Atom Shelling Forests of the two partners by editing the corresponding Face Shelling Forests.
 
-\anchor fig-vorshell-programmer-workflow
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/vorshell-programmer-workflow.jpg" height="1000"/>
-
-</td></tr>
-<tr><td class="caption"> 
-<b> Programmer's workflow: \vorshellE. </b>
-The blue dashed boxes indicate the seven main steps of \vorshellE. The
-gray-filled boxes indicate the Input / Output files, the black boxes
-indicate the processed data structures, and the ellipses indicate the
-steps of the process.
-</td></tr>
-</table>
-</center>
 
 \endPackageUserManual{Space_filling_model_shelling_diagram_surface_encoding}
 */

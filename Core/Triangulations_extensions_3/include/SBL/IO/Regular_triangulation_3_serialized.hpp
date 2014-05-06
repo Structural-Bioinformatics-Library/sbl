@@ -1,17 +1,17 @@
-#ifndef _SBL_GT_IO_REGULAR_TRIANGULATION_3_SERIALIZED_HPP_
-#define _SBL_GT_IO_REGULAR_TRIANGULATION_3_SERIALIZED_HPP_
+#ifndef _SBL_IO_REGULAR_TRIANGULATION_3_SERIALIZED_HPP_
+#define _SBL_IO_REGULAR_TRIANGULATION_3_SERIALIZED_HPP_
 
 /** \file Regular_triangulation_3_serialized.hpp
    \brief Traits class defining serializable data structures for simplices of a 3D Regular Triangulation of CGAL.
    \author Tom Dreyfus
    \details 
-   <b>Namespace</b>: GT\n
+   <b>Namespace</b>: IO\n
 
    <b>Dependency level</b>: 1\n
 
    <b>Dependency list</b>:
 
-   \li SBL/GT/IO/Triangulation_3_serialized.hpp
+   \li SBL/IO/Triangulation_3_serialized.hpp
  
    <b>External Dependency list</b> : 
 
@@ -20,8 +20,8 @@
    \li CGAL
 */
 
-#ifndef _SBL_GT_IO_TRIANGULATION_3_SERIALIZED_HPP_
-#include <SBL/GT/IO/Triangulation_3_serialized.hpp>
+#ifndef _SBL_IO_TRIANGULATION_3_SERIALIZED_HPP_
+#include <SBL/IO/Triangulation_3_serialized.hpp>
 #endif
 
 //! \cond

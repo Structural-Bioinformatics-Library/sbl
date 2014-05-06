@@ -11,10 +11,10 @@
 
 \tableofcontents
 
-\section sec-goals  Goals: Comparing Binding Patches
+\section sec-compatch-goals  Goals: Comparing Binding Patches
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-spec-problems Comparing Binding Patches
+\subsection sec-compatch-spec-problems Comparing Binding Patches
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A <em>binding patch</em> (patch for short) of a molecular model is a
@@ -114,7 +114,7 @@ binding patches, either from a geometric or topological standpoint.
 </center>
 \endhtmlonly
 
-\subsection sec-spec-topo-cmp Topological Comparison with the Tree Edit Distance
+\subsection sec-compatch-spec-topo-cmp Topological Comparison with the Tree Edit Distance
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b>Isotopology.</b>
@@ -165,7 +165,7 @@ isotopologic atoms normalized by the size of the two trees to be in
 \simt{T_1}{T_2} = 2 |T_1 \cap^{t} T_2| / (|T_1| + |T_2|)
 }
 
-\subsection sec-spec-geom-cmp Geometric Comparisons
+\subsection sec-compatch-spec-geom-cmp Geometric Comparisons
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -194,7 +194,7 @@ Mimicking equation (\ref eq-sim-tedt), the similarity between \eql{T_1} and \eql
 \eqlc{\simc{T_1}{T_2} = 2 |T_1 \cap^{c} T_2| / (|T_1| + |T_2|)}
 
 
-\subsection sec-spec-mixed-cmp Mixed Comparison
+\subsection sec-compatch-spec-mixed-cmp Mixed Comparison
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To strike a balance between geometric and topological criteria, we are
@@ -231,7 +231,7 @@ normalized by the size of the two  trees:
 
 
 
-\subsection sec-geom-topo-cmp Comparison Between the Two Approaches
+\subsection sec-compatch-geom-topo-cmp Comparison Between the Two Approaches
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 All the methods respect the isotopologic constraints, but only Clique
@@ -265,16 +265,16 @@ than \eql{\varepsilon}.
 
 
 
-\section sec-using Using compatch.exe
+\section sec-compatch-using Using compatch.exe
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-spec Specifications for \compath
+\subsection sec-compatch-spec Specifications for \compath
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 \tored{check the options of the current version}
 
 
-\subsection sec-io User's Workflow: Inputs and Outputs
+\subsection sec-compatch-io User's Workflow: Inputs and Outputs
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Given two patches (.ast file format), compatch.exe use the
@@ -337,17 +337,17 @@ Map node 3 from tree 1 with node 3 from tree 2, cost = 3
   mapping operations are followed by the corresponding lists of atom
   matchings.}
 
-\section sec-algos Algorithms and Methods
+\section sec-compatch-algos Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-spec-topo-cmp Topological Comparison with the Tree Edit Distance
+\subsection sec-compatch-spec-topo-cmp Topological Comparison with the Tree Edit Distance
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The computation of isotopologic atom sets reduces to the classical
  tree edit distance, see \cite bille2005survey , with the insertion /
  deletion / morphing costs discussed above.
 
-\subsection sec-spec-geom-cmp Geometric Comparisons via Maximum Clique Calculation
+\subsection sec-compatch-spec-geom-cmp Geometric Comparisons via Maximum Clique Calculation
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The computation of quasi-isometric subsets of atoms is rephrased as a
@@ -370,10 +370,20 @@ isotopology constraints reduce the number of edges in \eql{G_{T_1,T_2}},
 thus easing the maximum clique solving process.
 
 
-\section sec-code Programming
+\section sec-compatch-code-workflow Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-depend  External dependencies
+The applications of \sfmsdcomparison described above are based upon generic C++
+classes, so that additional versions can easily be developed for...
+
+In this section, we show how to derive such versions, by sketching the
+two steps which are involved. These steps are:
+
+\li T_Space_filling_model_shelling_diagram_comparison_manager::step_1_loading_atom_shelling_forests: loads the atom shelling trees. 
+
+\li T_Space_filling_model_shelling_diagram_comparison_manager::step_2_compare_atom_shelling_forests: compares the two atom shelling forests using the Tree Edit Distance.
+
+\section sec-compatch-depend  External dependencies
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 

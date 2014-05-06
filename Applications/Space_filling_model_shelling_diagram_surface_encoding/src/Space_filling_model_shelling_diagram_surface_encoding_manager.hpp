@@ -184,7 +184,7 @@ private:
 public:
 
   /**
-   \brief Step 1: Load the atoms from the input file. 
+   \brief Step 1: Loads the atoms from the input file. 
 
    \details This step is accomplished by the <a
    HREF="http://esbtl.sourceforge.net/"> ESBTL library</a>, see also
@@ -196,7 +196,7 @@ public:
   inline void step_1_load_particles_from_PDB_file(void);
 
   /**
-   \brief Step 2: Build the alpha-complex of the input molecular structure.
+   \brief Step 2: Builds the \eql{\alpha}-complex of the input molecular structure.
 
    \details In \vorshellE, the geometric model of a structure is
    represented using the \eql{\alpha}-complex of its atoms. The
@@ -212,7 +212,7 @@ public:
   inline void step_2_build_alpha_complex(void);
 
   /**
-   \brief Step 3: Identify the atoms at the interfaces between the two partners using the alpha-complex classifier.
+   \brief Step 3: Identifies the atoms at the interfaces between the two partners using the \eql{\alpha}-complex classifier.
 
    \details Classifying atoms and contacts between atoms has two
    aspects:
@@ -235,7 +235,7 @@ public:
   inline void step_3_identify_interface_particles(void);
 
   /**
-   \brief Step 4: Build the boundary data structure of the binding patche of each partner.
+   \brief Step 4: Builds the boundary data structure of the binding patche of each partner.
 
    \details As mentioned in section \ref sec-vorshell-defining-patches
    , the boundary of each partner is represented using the half-edge
@@ -270,7 +270,7 @@ public:
   inline void step_4_build_binding_patches_boundaries(void);
 
   /**
-   \brief Step 5: Compute the CCBS of binding patches of the two partners using Union-Find over the halfedges.
+   \brief Step 5: Computes the CCBS of binding patches of the two partners using Union-Find over the halfedges.
 
    \details The CCBs are simply computed using Union-Find operations
    over the half-edges bounding the binding patch.  As mentioned in
@@ -282,7 +282,7 @@ public:
   inline void step_5_compute_CCB_of_patches(void);
 
   /**
-   \brief Step 6: Compute the CCS of binding patches of the two partners using Union-Find over the faces.
+   \brief Step 6: Computes the CCS of binding patches of the two partners using Union-Find over the faces.
 
    \details The CCs are also computed using Union-Find operations by
    connecting all the faces of the HDS in a patch sharing opposite
@@ -292,7 +292,7 @@ public:
   inline void step_6_compute_CC_of_patches(void);
 
   /**
-   \brief Step 7: Mark the largest CCB for each binding patch of the two partners.
+   \brief Step 7: Marks the largest CCB for each binding patch of the two partners.
 
    \details The largest CCB of each CC is marked as the boundary of
    the CC, all other CCBs being considered as holes. As mentionned in
@@ -315,7 +315,7 @@ public:
   inline void step_7_mark_largest_CCB_per_connected_component(void);
   
   /**
-   \brief Step 8: Build the Face Shelling Forests of the two partners using the SBL::CADS::T_Cell_complex_shelling_diagram builder.
+   \brief Step 8: Builds the Face Shelling Forests of the two partners using the SBL::CADS::T_Cell_complex_shelling_diagram builder.
 
    \details The face shelling forest is computed using the package
    \refPackage{Cell_complex_shelling_diagram}. This package provides
@@ -357,7 +357,7 @@ public:
   inline void step_8_build_face_shelling_forests(void);
 
   /**
-   \brief Step 9: Build the Atom Shelling Forests of the two partners by editing the corresponding Face Shelling Forests.
+   \brief Step 9: Builds the Atom Shelling Forests of the two partners by editing the corresponding Face Shelling Forests.
 
    \details The atom shelling tree is also computed using the package
    \refPackage{Cell_complex_shelling_diagram}. However, since the
@@ -1313,6 +1313,9 @@ step_9_build_atom_shelling_trees(void)
     this->m_dapp.log() << "Maximal SO for first partner: " << this->m_atom_shelling_A.get_maximal_shelling_order() << std::endl;
   this->m_atom_shelling_A.print(out_dot_A);
   out_dot_A.close();
+  std::string pdf_file_name_A = this->m_dapp.get_output_prefix() +  "_atom_shelling_forest_A.pdf";
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Graph Visualization: dot -Tpdf " << f_name_dot_A << "-o " << pdf_file_name_A << std::endl;
     
   std::string f_name_pdb_A = this->m_dapp.get_output_prefix() + "_atom_shelling_forest_A.pdb";
   std::ofstream out_pdb_A(f_name_pdb_A.c_str());
@@ -1342,6 +1345,9 @@ step_9_build_atom_shelling_trees(void)
     this->m_dapp.log() << "Maximal SO for second partner: " << this->m_atom_shelling_B.get_maximal_shelling_order() << std::endl;
   this->m_atom_shelling_B.print(out_dot_B);
   out_dot_B.close();
+  std::string pdf_file_name_B = this->m_dapp.get_output_prefix() +  "_atom_shelling_forest_B.pdf";
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Graph Visualization: dot -Tpdf " << f_name_dot_B << "-o " << pdf_file_name_B << std::endl;
     
   std::string f_name_pdb_B = this->m_dapp.get_output_prefix() + "_atom_shelling_forest_B.pdb";
   std::ofstream out_pdb_B(f_name_pdb_B.c_str());
@@ -1374,17 +1380,19 @@ step_9_build_atom_shelling_trees(void)
 
   std::string f_name_xml_A = this->m_dapp.get_output_prefix() + "_atom_shelling_forest_A.xml";
   std::ofstream out_xml_A(f_name_xml_A.c_str());
-  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out_xml_A);
-  *xml << boost::serialization::make_nvp("atom_shelling_forest", this->m_atom_shelling_A);
-  delete xml;
-  out_xml_A.close();
+  boost::archive::xml_oarchive* xml_A = new boost::archive::xml_oarchive(out_xml_A);
+
+  *xml_A << boost::serialization::make_nvp("atom_shelling_forest", this->m_atom_shelling_A);
+
   std::string f_name_xml_B = this->m_dapp.get_output_prefix() + "_atom_shelling_forest_B.xml";
   std::ofstream out_xml_B(f_name_xml_B.c_str());
-  xml = new boost::archive::xml_oarchive(out_xml_B);
-  *xml << boost::serialization::make_nvp("atom_shelling_forest", this->m_atom_shelling_B);
-  delete xml;
-  out_xml_B.close();
+  boost::archive::xml_oarchive* xml_B = new boost::archive::xml_oarchive(out_xml_B);
+  *xml_B << boost::serialization::make_nvp("atom_shelling_forest", this->m_atom_shelling_B);
 
+  delete xml_B;
+  out_xml_B.close();
+  delete xml_A;
+  out_xml_A.close();
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
     

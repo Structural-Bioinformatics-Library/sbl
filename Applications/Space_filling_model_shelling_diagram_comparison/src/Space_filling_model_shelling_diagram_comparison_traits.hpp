@@ -124,7 +124,9 @@ private:
 
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS
   struct Get_topological_cost;
+  //! \endcond
 
   //! @}
   //! \name Geometric Comparison Cost
@@ -160,7 +162,9 @@ private:
 
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS
   struct Get_geometric_cost;
+  //! \endcond
 
   //! @}
   //! \name Tree Edit Distance
@@ -170,7 +174,9 @@ public:
 
   struct Get_cost;
 
+  //! \cond INTERNAL_PUBLIC_METHODS
   struct Is_less_shell;
+  //! \endcond
 
   //! Tree edit distance algorithm over the underlaying graphes of atom shelling forests (see \refPackage{Ordered_forest_edit_distance}).
   typedef SBL::CADS::T_Ordered_forest_edit_distance<Graph, Get_cost, Is_less_shell> Ordered_forest_edit_distance;
@@ -192,7 +198,9 @@ public:
 
 //Implementation
 
-//! Simple less comparator between the shells of an atom shelling forest (compare the number of cells in the shells).
+  //! \cond INTERNAL_PUBLIC_METHODS
+//! \brief Simple less comparator between the shells of an atom shelling forest (requirement of SBL::CADS::T_Ordered_forest_edit_distance)
+//! \details It simply compares the number of cells in the shells.
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
   Is_less_shell
@@ -242,7 +250,7 @@ public:
 
 };//end struct Is_less_shell
 
-//! Topological cost that just compares the number of cells in shells of two atom shelling forests (see section \ref sec-spec-topo-cmp of user manual).
+//! Topological cost that just compares the number of cells in shells of two atom shelling forests (see section \ref sec-compatch-spec-topo-cmp of user manual).
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
   Get_topological_cost
@@ -281,7 +289,6 @@ public:
 
 };//end struct Get_topological_cost
 
-//! \cond INTERNAL_PUBLIC_METHODS
 //! Predicate checking if two product vertices are linked by a product edge by comparing the distances between the pair of vertices of each product vertex.
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
@@ -332,9 +339,8 @@ public:
 template<class ParticleTraits>
 typename T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Input_kernel::FT
 T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Is_product_edge::epsilon = 0.00001;
-//! \endcond
 
-//! Geometric cost that compares the distances between particles within a shell with another shell (see section \ref sec-spec-geom-cmp of user manual).
+//! Geometric cost that compares the distances between particles within a shell with another shell (see section \ref sec-compatch-spec-geom-cmp of user manual).
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
   Get_geometric_cost
@@ -442,8 +448,9 @@ public:
   //! @} 
     
 };//end struct  Get_geometric_cost
+//! \endcond
 
-//! Wrapper for the cost allowing to switch between topological and geometric cost.
+//! Wrapper for the cost allowing to switch between topological and geometric cost (see section \ref sec-compatch-spec-problems of user manual).
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
   Get_cost

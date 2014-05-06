@@ -183,6 +183,9 @@ namespace SBL
       //! Secondary archive.
       OutputArchive*                                     m_sec_ar;
 
+      //! Tag checking that the secondary archive is well constructed in this object.
+      bool                                               m_internal_secondary_archive;
+
       //! @}
       //! \name Constructors / Destructors
       //! @{
@@ -416,7 +419,8 @@ namespace SBL
     T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     T_Hierarchical_serialization_xml_oarchive(std::ostream& out, const unsigned BOOST_PFTO int flags)
       : Base(out, flags),
-	m_sec_ar(NULL)
+	m_sec_ar(NULL),
+	m_internal_secondary_archive(false)
     {
     }
 
@@ -424,7 +428,8 @@ namespace SBL
     T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     T_Hierarchical_serialization_xml_oarchive(std::ostream& out, std::ostream& sec_out, const unsigned BOOST_PFTO int flags)
       : Base(out, flags),
-	m_sec_ar(new OutputArchive(sec_out))
+	m_sec_ar(new OutputArchive(sec_out)),
+	m_internal_secondary_archive(true)
     {
     }
 
@@ -433,7 +438,9 @@ namespace SBL
     T_Hierarchical_serialization_xml_oarchive(std::ostream& out, Self& other, const unsigned BOOST_PFTO int flags)
       : Base(out, flags),
 	m_sec_ar(other.m_sec_ar),
+	m_internal_secondary_archive(false),
 	m_data(other.m_data.begin(), other.m_data.end())
+	
     {
     }
 
@@ -441,7 +448,7 @@ namespace SBL
     T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     ~T_Hierarchical_serialization_xml_oarchive(void)
     {
-      if(this->m_sec_ar != NULL)
+      if(this->m_internal_secondary_archive)
 	{
 	  int i = -1;
 	  *this->m_sec_ar & i;

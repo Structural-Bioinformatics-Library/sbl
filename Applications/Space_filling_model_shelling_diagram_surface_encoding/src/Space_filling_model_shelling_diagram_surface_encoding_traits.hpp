@@ -231,13 +231,11 @@ public:
   //! \name Shelling Diagram Data Structures
   //! @{
 
-private:
+public:
 
   //! \cond INTERNAL_PUBLIC_METHODS
   struct Particle_for_shelling;
   //! \endcond
-
-public:
 
   //! Shelling forest of the faces (i.e. spherical caps) of the atoms involved in a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
   typedef SBL::CADS::T_Cell_complex_shelling_diagram<typename Boundary::Face_handle>                 Face_shelling_forest;
@@ -256,11 +254,13 @@ public:
 public:
 
   //! \cond INTERNAL_PUBLIC_METHODS
+
   //! Writer for VMD visualization states for shelling diagrams.
   typedef T_Space_filling_model_shelling_diagram_surface_encoding_writer_vmd<Particle_traits>    VMD_writer;
 
   //! Writer for Pymol scripts for shelling diagrams.
   typedef T_Space_filling_model_shelling_diagram_surface_encoding_writer_pymol<Particle_traits>  Pymol_writer;
+
   //! \endcond
     
   //! @}

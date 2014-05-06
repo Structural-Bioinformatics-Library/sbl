@@ -1,5 +1,5 @@
-#ifndef _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
-#define _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
+#ifndef _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
+#define _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
 
 /** \file Weighted_alpha_complex_3_serialized.hpp
    \brief Traits class defining serializable data structures for simplices of a 3D Regular Triangulation of CGAL.
@@ -11,7 +11,7 @@
 
    <b>Dependency list</b>:
 
-   \li SBL/GT/IO/Regular_triangulation_3_serialized.hpp
+   \li SBL/IO/Regular_triangulation_3_serialized.hpp
  
    <b>External Dependency list</b> : 
 
@@ -20,8 +20,8 @@
    \li CGAL
 */
 
-#ifndef _SBL_GT_IO_REGULAR_TRIANGULATION_3_SERIALIZED_HPP_
-#include <SBL/GT/IO/Regular_triangulation_3_serialized.hpp>
+#ifndef _SBL_IO_REGULAR_TRIANGULATION_3_SERIALIZED_HPP_
+#include <SBL/IO/Regular_triangulation_3_serialized.hpp>
 #endif
 
 #ifndef _BOOST_SERIALIZATION_BASE_OBJECT_HPP_

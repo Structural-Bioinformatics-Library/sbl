@@ -65,7 +65,7 @@ struct T_Space_filling_model_surface_volume_traits;
    molecular structure loaded from a PDB file. In the latter case\, a
    molecular structure is an ensemble of particles that can be atoms
    or pseudo-atoms\, as defined in \refPackage{ParticleTraits}. The
-   dependency to the input format is reduced to the four template
+   dependency to the input format is reduced to the three template
    parameters.
 
    \tparam AlphaComplex 3D weighted alpha-complex of the input balls /

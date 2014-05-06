@@ -45,11 +45,6 @@
 #include <CGAL/Weighted_point.h>
 #endif
 
-#ifndef _BOOST_SERIALIZATION_NVP_HPP_
-#define _BOOST_SERIALIZATION_NVP_HPP_
-#include <boost/serialization/nvp.hpp>
-#endif
-
 #ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
@@ -496,7 +491,10 @@ namespace SBL
 		  ar & boost::serialization::make_nvp("alternate_location", this->m_alternate_location);
 		  ar & boost::serialization::make_nvp("atom_name", this->m_atom_name);
 		  ar & boost::serialization::make_nvp("residue_name", this->m_residue_name);
-		  ar & boost::serialization::make_nvp("chain_identifier", this->m_chain_identifier);
+		  std::ostringstream oss; oss << this->m_chain_identifier;
+		  std::string str = oss.str();
+		  ar & boost::serialization::make_nvp("chain_identifier", str);
+		  this->m_chain_identifier = str[0];
 		  ar & boost::serialization::make_nvp("residue_sequence_number", m_residue_sequence_number);
 		  ar & boost::serialization::make_nvp("insertion_code", this->m_insertion_code);
 		  double x = CGAL::to_double(this->m_x); 
@@ -526,7 +524,10 @@ namespace SBL
 		  ar & boost::serialization::make_nvp("atom_name", this->m_atom_name);
 		  ar & boost::serialization::make_nvp("atom_serial_number", this->m_atom_serial_number);
 		  ar & boost::serialization::make_nvp("residue_name", this->m_residue_name);
-		  ar & boost::serialization::make_nvp("chain_identifier", this->m_chain_identifier);
+		  std::ostringstream oss; oss << this->m_chain_identifier;
+		  std::string str = oss.str();
+		  ar & boost::serialization::make_nvp("chain_identifier", str);
+		  this->m_chain_identifier = str[0];
 		}
       	    }
 	  if(!SBL::IO::is_hierarchical_archive(ar))

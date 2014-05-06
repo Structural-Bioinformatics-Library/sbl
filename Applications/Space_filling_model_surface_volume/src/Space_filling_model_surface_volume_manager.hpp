@@ -184,7 +184,7 @@ public:
    */
   inline void step_3_build_boundary(void);
 
-  /** \brief Step 4: Computes the volumes and surface areas from the alpha-complex.
+  /** \brief Step 4: Computes the volumes and surface areas from the \eql{\alpha}-complex.
 
       \details As mentioned in section \ref sec-vorlume-using-output,
       two computations are required for determining the volume of a

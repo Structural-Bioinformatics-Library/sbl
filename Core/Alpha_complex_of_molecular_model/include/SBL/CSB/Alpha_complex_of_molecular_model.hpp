@@ -12,11 +12,11 @@
  
    <b>Dependency list</b> : 
 
-   \li SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp
+   \li SBL/IO/Weighted_alpha_complex_3_serialized.hpp
 
-   \li SBL/GT/IO/Weighted_alpha_complex_3_with_VMD_output.hpp
+   \li SBL/IO/Weighted_alpha_complex_3_with_VMD_output.hpp
 
-   \li SBL/GT/IO/Regular_triangulation_3_with_VMD_output.hpp
+   \li SBL/IO/Regular_triangulation_3_with_VMD_output.hpp
  
    <b>External Dependency list</b> : 
 
@@ -68,16 +68,16 @@
 #include <CGAL/Fixed_alpha_shape_3.h>
 #endif
 
-#ifndef _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
-#include <SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp>
+#ifndef _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
+#include <SBL/IO/Weighted_alpha_complex_3_serialized.hpp>
 #endif
 
-#ifndef _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_WITH_VMD_OUTPUT_HPP_
-#include <SBL/GT/IO/Weighted_alpha_complex_3_with_VMD_output.hpp>
+#ifndef _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_WITH_VMD_OUTPUT_HPP_
+#include <SBL/IO/Weighted_alpha_complex_3_with_VMD_output.hpp>
 #endif
 
-#ifndef _SBL_GT_IO_REGULAR_TRIANGULATION_3_WITH_VMD_OUTPUT_HPP_
-#include <SBL/GT/IO/Regular_triangulation_3_with_VMD_output.hpp>
+#ifndef _SBL_IO_REGULAR_TRIANGULATION_3_WITH_VMD_OUTPUT_HPP_
+#include <SBL/IO/Regular_triangulation_3_with_VMD_output.hpp>
 #endif
 
 namespace SBL

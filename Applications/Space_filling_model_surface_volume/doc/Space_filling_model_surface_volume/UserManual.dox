@@ -332,35 +332,15 @@ The applications of \sfmvolume described above are based upon generic C++
 classes, so that additional versions can easily be developed for...
 
 In this section, we show how to derive such versions, by sketching the
-four steps which are involved -- see Fig. \reffig{fig-vorlume-workflow, Programmer's workflow}. These steps are:
+four steps which are involved. These steps are:
 
-\li (1) Loading the input data from a PDB file or a text file
-  describing a list of spheres (see T_Space_filling_model_surface_volume_manager::step_1_load_data_from_file).
+\li T_Space_filling_model_surface_volume_manager::step_1_load_data_from_file: loads the data (3D balls or particles) from the input file. 
 
-\li (2) Building the geometric model (\eql{\alpha}-complex) associated
-   to the list of all particles or all spheres (see T_Space_filling_model_surface_volume_manager::step_2_build_alpha_complex).
+\li T_Space_filling_model_surface_volume_manager::step_2_build_alpha_complex: builds the alpha-complex of the input 3D balls.
 
-\li (3) Building the boundary of the union of balls corresponding to the input data (see T_Space_filling_model_surface_volume_manager::step_3_build_boundary).
+\li T_Space_filling_model_surface_volume_manager::step_3_build_boundary: computes the boundary of the union of the input 3D balls / particles.
 
-\li (4) Computing the volumes of the restrictions of the balls in the \eql{\alpha}-complex (see T_Space_filling_model_surface_volume_manager::step_4_compute_volumes).
-
-\anchor fig-vorlume-workflow
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/vorlume-programmer-workflow.jpg" height="300"/>
-</td></tr>
-<tr><td class="caption"> 
-
-<b> Programmer's workflow. </b> The blue dashed boxes indicate the
-four main steps of \vorlumeEP and \vorlumeET. The gray-filled boxes
-indicate the Input / Output files, the black boxes indicate the
-processed data structures, and the ellipses indicate the steps of the
-process.
-
-</td></tr>
-</table>
-</center>
+\li T_Space_filling_model_surface_volume_manager::step_4_compute_volumes: computes the volumes and surface areas from the \eql{\alpha}-complex.
 
 
 \section sec-depend  External dependencies

@@ -76,8 +76,8 @@
 #include <fstream>
 #endif
 
-#ifndef _SBL_CSB_IO_MOLECULAR_INTERFACE_DATA_STRUCTURES_SERIALIZATION_OUTPUT_HPP_
-#include <SBL/CSB/IO/Molecular_interface_data_structures_serialization_output.hpp>
+#ifndef _SBL_IO_MOLECULAR_INTERFACE_DATA_STRUCTURES_SERIALIZATION_OUTPUT_HPP_
+#include <SBL/IO/Molecular_interface_data_structures_serialization_output.hpp>
 #endif
 
 //List of classes
