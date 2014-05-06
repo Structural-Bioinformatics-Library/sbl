@@ -127,6 +127,9 @@ namespace SBL
       //! Timer computing the time spent by a process.
       CGAL::Timer                                 m_timer;
 
+      //! List of names of the different steps of the application.
+      std::vector<std::string>                    m_step_names;
+
       //! Each time the timer is started and stopped, the time is added to this list.
       std::vector<double>                         m_times;
 
@@ -227,6 +230,18 @@ namespace SBL
       inline void close_log(void);
 
       //! @}
+      //! \name Step Names
+      //! @{
+
+    public:
+
+      //! Add the name of the last step recorded.
+      inline void add_step_name(const std::string& name);
+
+      //! Get the name of the ith step (starting at 1).
+      inline const std::string& get_step_name(unsigned i)const;
+
+      //! @}
       //! \name Timers
       //! @{
 
@@ -244,11 +259,14 @@ namespace SBL
       //! Return the number of times the reset operation was done on the timer.
       inline unsigned get_number_of_time_steps(void)const;
 
-      //! Access to the time of the ith reset (starting at 0).
+      //! Access to the time of the ith reset (starting at 1).
       inline const double& get_time(unsigned i)const;
 
       //! Return the sum of all times recorded at each reset.
       inline double get_total_time(void)const;
+
+      //! Print the summary of the time spent in each step.
+      inline void print_time_summary(void);
 
       //! @}
   
@@ -398,15 +416,36 @@ namespace SBL
 
     const double& Default_application::get_time(unsigned i)const
     {
-      return this->m_times[i];
+      assert(i > 0 && i <= this->m_times.size());
+      return this->m_times[i - 1];
     }
 
     double Default_application::get_total_time(void)const
     {
       double t = 0;
-      for(unsigned i  = 0; i < this->get_number_of_time_steps(); i++)
+      for(unsigned i  = 1; i <= this->get_number_of_time_steps(); i++)
 	t += this->get_time(i);
       return t;
+    }
+    void Default_application::print_time_summary(void)
+    {
+      this->log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
+      for(unsigned i = 1; i <= this->m_step_names.size(); i++)
+	this->log() << "-- " << this->get_step_name(i) << ": " << this->get_time(i) << std::endl;
+      this->log() << "Total: " <<  this->get_total_time() << std::endl;
+      
+      
+    }
+
+    void Default_application::add_step_name(const std::string& name)
+    {
+      this->m_step_names.push_back(name);
+    }
+
+    const std::string& Default_application::get_step_name(unsigned i)const
+    {
+      assert(i > 0 && i <= this->m_step_names.size());
+      return this->m_step_names[i - 1];
     }
     
     const boost::program_options::options_description&

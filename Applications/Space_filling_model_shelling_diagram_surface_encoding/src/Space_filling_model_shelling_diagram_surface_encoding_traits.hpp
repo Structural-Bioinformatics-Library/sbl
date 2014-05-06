@@ -86,19 +86,8 @@
 
 //Output
 
-#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
-#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
-#include <boost/archive/xml_oarchive.hpp>
-#endif
-
-#ifndef _BOOST_SERIALIZATION_NVP_HPP_
-#define _BOOST_SERIALIZATION_NVP_HPP_
-#include <boost/serialization/nvp.hpp>
-#endif
-
-#ifndef _BOOST_SERIALIZATION_LIST_HPP_
-#define _BOOST_SERIALIZATION_LIST_HPP_
-#include <boost/serialization/list.hpp>
+#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
 
 #ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_WRITER_VMD_HPP_

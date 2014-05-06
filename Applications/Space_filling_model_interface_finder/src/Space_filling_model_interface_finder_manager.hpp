@@ -462,8 +462,8 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
   if(this->m_dapp.verbose())
     {
       this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-      this->m_dapp.log() << "-- loading the PDB file: " <<  this->m_dapp.get_time(0) << std::endl;
-      this->m_dapp.log() << "-- finding the interfaces: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- loading the PDB file: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- finding the interfaces: " <<  this->m_dapp.get_time(2) << std::endl;
       if(this->m_is_bsa)
 	this->m_dapp.log() << "-- computing buried surface areas: " <<  this->m_dapp.get_time(2) << std::endl;
   

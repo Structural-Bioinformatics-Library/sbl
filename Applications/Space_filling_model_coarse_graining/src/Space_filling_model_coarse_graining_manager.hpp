@@ -1223,15 +1223,15 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
   if(this->m_dapp.verbose())
     {
       this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-      this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;
-      this->m_dapp.log() << "-- constructing the alpha-complexes: " <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << "-- constructing boundaries: " <<  this->m_dapp.get_time(2) << std::endl;
-      this->m_dapp.log() << "-- constructing medial-axisis: " <<  this->m_dapp.get_time(3) << std::endl;
-      this->m_dapp.log() << "-- constructing inner selections: " <<  this->m_dapp.get_time(4) << std::endl;
+      this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- constructing the alpha-complexes: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- constructing boundaries: " <<  this->m_dapp.get_time(3) << std::endl;
+      this->m_dapp.log() << "-- constructing medial-axisis: " <<  this->m_dapp.get_time(4) << std::endl;
+      this->m_dapp.log() << "-- constructing inner selections: " <<  this->m_dapp.get_time(5) << std::endl;
       if(this->m_epsilon_sampling > 0)
 	{
-	  this->m_dapp.log() << "-- constructing outer covers: " <<  this->m_dapp.get_time(5) << std::endl;
-	  this->m_dapp.log() << "-- constructing interpolated covers: " <<  this->m_dapp.get_time(6) << std::endl;
+	  this->m_dapp.log() << "-- constructing outer covers: " <<  this->m_dapp.get_time(6) << std::endl;
+	  this->m_dapp.log() << "-- constructing interpolated covers: " <<  this->m_dapp.get_time(7) << std::endl;
 	}
       this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
        this->m_dapp.log() << "Application terminated."<< std::endl;

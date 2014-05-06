@@ -161,13 +161,14 @@ public:
   /** \brief Step 3: Computes the boundary of the union of the input 3D balls / particles.
 
       \details The boundary of the union of balls, which consists of
-spherical polygons bounded by circle arcs themselves bounded by points,
-is represented using the <a
-href="http://doc.cgal.org/latest/HalfedgeDS/index.html">Halfedge Data
-Structure</a> of the CGAL library: each spherical cap is represented
-by a face, each face being possibly bounded by one or more oriented
-edges called the halfedges. When two faces are adjacent, they share a
-common edge represented by two halfedges with opposite orientations.
+      spherical polygons bounded by circle arcs themselves bounded by
+      points, is represented using the <a
+      href="http://doc.cgal.org/latest/HalfedgeDS/index.html">Halfedge
+      Data Structure</a> of the CGAL library: each spherical cap is
+      represented by a face, each face being possibly bounded by one
+      or more oriented edges called the halfedges. When two faces are
+      adjacent, they share a common edge represented by two halfedges
+      with opposite orientations.
 
       The package \refPackage{Union_of_balls_boundary_3} provides the
       class
@@ -377,7 +378,7 @@ template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::step_1_load_data_from_file(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the input file..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 1: " << this->m_dapp.get_step_name(1) << "..."<< std::endl;
   this->m_dapp.start_timer();
 
   bool ok = this->m_file_loader.build();
@@ -401,7 +402,7 @@ template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::step_2_build_alpha_complex(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 2: Building the alpha-complex of the input 3D balls..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 2: " << this->m_dapp.get_step_name(2) << "..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -425,7 +426,7 @@ template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::step_3_build_boundary(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 3: Building the boundary of the union..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 3: " << this->m_dapp.get_step_name(3) << "..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -444,7 +445,7 @@ template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::step_4_compute_volumes(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 4: Computing the volumes of restrictions..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 4: " << this->m_dapp.get_step_name(4) << "..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -690,12 +691,14 @@ write_xml_file(UnionOfBallsVolume3& volume)const
 template <class SpaceFillingModelSurfaceVolumeTraits>
 void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::run_application(void)
 {
+  this->m_dapp.add_step_name("Loading and parsing the input file");
+  this->m_dapp.add_step_name("Building the alpha-complex of the input 3D balls");
+  this->m_dapp.add_step_name("Building the boundary of the union");
+  this->m_dapp.add_step_name("Computing the volumes of restrictions");
+
   this->step_1_load_data_from_file();
-
   this->step_2_build_alpha_complex();
-
   this->step_3_build_boundary();
-
   this->step_4_compute_volumes();
 
   if(this->m_is_exact_mode)
@@ -707,12 +710,7 @@ void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolume
 
   if(this->m_dapp.verbose())
     {
-      this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-      this->m_dapp.log() << "-- loading the input file: " <<  this->m_dapp.get_time(0) << std::endl;
-      this->m_dapp.log() << "-- building the alpha-complex: " <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << "-- building the boundary of the union: " <<  this->m_dapp.get_time(2) << std::endl;
-      this->m_dapp.log() << "-- computing volumes: " <<  this->m_dapp.get_time(3) << std::endl;
-      this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
+      this->m_dapp.print_time_summary();
       this->m_dapp.log() << "Application terminated."<< std::endl;
     }
 

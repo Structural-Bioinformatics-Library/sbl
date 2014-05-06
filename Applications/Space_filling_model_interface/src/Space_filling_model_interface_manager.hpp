@@ -1651,12 +1651,12 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
   if(this->m_dapp.verbose())
     {
       this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-      this->m_dapp.log() << "-- constructing the hierarchy of labels: " <<  this->m_dapp.get_time(0) << std::endl;
-      this->m_dapp.log() << "-- loading the PDB file: " <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << "-- constructing the alpha-complex: " <<  this->m_dapp.get_time(2) << std::endl;
-      this->m_dapp.log() << "-- classifying the molecular structures: " <<  this->m_dapp.get_time(3) << std::endl;
-      this->m_dapp.log() << "-- building the primitive interfaces: " <<  this->m_dapp.get_time(4) << std::endl;
-      this->m_dapp.log() << "-- accessing interfaces and statistics: " <<  this->m_dapp.get_time(5) << std::endl;
+      this->m_dapp.log() << "-- constructing the hierarchy of labels: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- loading the PDB file: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- constructing the alpha-complex: " <<  this->m_dapp.get_time(3) << std::endl;
+      this->m_dapp.log() << "-- classifying the molecular structures: " <<  this->m_dapp.get_time(4) << std::endl;
+      this->m_dapp.log() << "-- building the primitive interfaces: " <<  this->m_dapp.get_time(5) << std::endl;
+      this->m_dapp.log() << "-- accessing interfaces and statistics: " <<  this->m_dapp.get_time(6) << std::endl;
       
       this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
       

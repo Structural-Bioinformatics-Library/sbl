@@ -21,9 +21,8 @@ template <class SpaceFillingModelShellingDiagramComparisonTraits> class T_Space_
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_manager
-   ,
-    Generic manager for reading arguments of the program and run the calculations,
+   \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_manager,
+   Manager for comparing the atom shelling trees of two binding patches,
 
    \tparam SpaceFillingModelShellingDiagramComparisonTraits Traits class defining
    the types used in Space_filling_model_shelling_diagram_comparison (see 
@@ -86,8 +85,10 @@ public:
     
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS 
   //! Read the command line and store the options
   inline void parse_command_line(int argc, char *argv[]);
+  //! \endcond
 
   //! @}
   //! \name Processes
@@ -96,10 +97,10 @@ public:
 public:
 
   //! Step 1: Load the two serialized atom shelling forests.
-  inline void loading_atom_shelling_forests(void);
+  inline void step_1_loading_atom_shelling_forests(void);
 
   //! Step 2: Compare the two atom shelling forests using the Tree Edit Distance.
-  inline void compare_atom_shelling_forests(void);
+  inline void step_2_compare_atom_shelling_forests(void);
 
   //! Run all the algorithms from Step 1 to Step 2.
   inline void run_application(void); 
@@ -110,6 +111,7 @@ public:
     
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS 
   //! Statistics over the loaded atom shelling forests.
   inline void print_shelling_diagrams_statistics(void);
 
@@ -120,6 +122,7 @@ public:
   //! Print into a dot file the matching between the two atom shelling forests.
   template <class InputIterator>
   inline void print_forest_edit_matching(InputIterator begin, InputIterator end);
+  //! \endcond
 
   //! @}
   
@@ -138,6 +141,7 @@ T_Space_filling_model_shelling_diagram_comparison_manager(const std::string& app
 { 
 }
 
+//! \cond INTERNAL_PUBLIC_METHODS 
 template <class SpaceFillingModelShellingDiagramComparisonTraits>
 void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::
 parse_command_line(int argc, char *argv[])
@@ -287,6 +291,7 @@ parse_command_line(int argc, char *argv[])
       std::exit(1);
     }
 }
+//! \endcond
 
 
 
@@ -295,10 +300,10 @@ parse_command_line(int argc, char *argv[])
 //-------------------------------------------------------------------
 
 template <class SpaceFillingModelShellingDiagramComparisonTraits>
-void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::loading_atom_shelling_forests(void)
+void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::step_1_loading_atom_shelling_forests(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 1: Loading the atom shelling forests..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 1: " << this->m_dapp.get_step_name(1) << "..."<< std::endl;
   this->m_dapp.start_timer();
 
   std::ifstream source_xml_in(this->m_source_file_name.c_str());
@@ -320,10 +325,10 @@ void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModel
 }
 
 template <class SpaceFillingModelShellingDiagramComparisonTraits>
-void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::compare_atom_shelling_forests(void)
+void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::step_2_compare_atom_shelling_forests(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 2: Comparing the atom shelling forests..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 2: " << this->m_dapp.get_step_name(2) << "..."<< std::endl;
   this->m_dapp.start_timer();
   
   typename SpaceFillingModelShellingDiagramComparisonTraits::Ordered_forest_edit_distance ofed;
@@ -341,6 +346,7 @@ void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModel
   this->m_dapp.reset_timer();
 }
 
+//! \cond INTERNAL_PUBLIC_METHODS 
 template <class SpaceFillingModelShellingDiagramComparisonTraits>
 void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::print_shelling_diagrams_statistics(void)
 {
@@ -492,6 +498,7 @@ void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModel
 
 
 }
+//! \endcond
 
 //-------------------------------------------------------------------
 //-- Main switch
@@ -499,16 +506,15 @@ void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModel
 template <class SpaceFillingModelShellingDiagramComparisonTraits>
 void T_Space_filling_model_shelling_diagram_comparison_manager<SpaceFillingModelShellingDiagramComparisonTraits>::run_application(void)
 {
-  this->loading_atom_shelling_forests();
+  this->m_dapp.add_step_name("Loading the atom shelling forests");
+  this->m_dapp.add_step_name("Comparing the atom shelling forests");
 
-  this->compare_atom_shelling_forests();
+  this->step_1_loading_atom_shelling_forests();
+  this->step_2_compare_atom_shelling_forests();
 
   if(this->m_dapp.verbose())
     {
-      this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-      this->m_dapp.log() << "-- loading the atom shelling forests: " <<  this->m_dapp.get_time(0) << std::endl;
-      this->m_dapp.log() << "-- comparing the atom shelling forests: " <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
+      this->m_dapp.print_time_summary();
       this->m_dapp.log() << "Application terminated."<< std::endl;
     }
 

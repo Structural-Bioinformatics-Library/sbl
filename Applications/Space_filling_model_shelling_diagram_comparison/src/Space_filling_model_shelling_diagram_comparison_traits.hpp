@@ -328,11 +328,11 @@ public:
   //! @} 
 
 };//end struct Is_product_edge
-//! \endcond
 
 template<class ParticleTraits>
 typename T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Input_kernel::FT
 T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::Is_product_edge::epsilon = 0.00001;
+//! \endcond
 
 //! Geometric cost that compares the distances between particles within a shell with another shell (see section \ref sec-spec-geom-cmp of user manual).
 template<class ParticleTraits>

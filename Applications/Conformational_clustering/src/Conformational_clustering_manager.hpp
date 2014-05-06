@@ -391,9 +391,9 @@ run_application(void)
   if(this->m_dapp.verbose())
     {
       this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-      this->m_dapp.log() << "-- loading the samples: " <<  this->m_dapp.get_time(0) << std::endl;
-      this->m_dapp.log() << "-- building the NN graph: " <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << "-- running watershed transform: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- loading the samples: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- building the NN graph: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- running watershed transform: " <<  this->m_dapp.get_time(3) << std::endl;
       this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
       this->m_dapp.log() << "Application terminated."<< std::endl;
     }

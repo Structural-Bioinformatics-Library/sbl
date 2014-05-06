@@ -759,7 +759,7 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillin
 step_1_load_particles_from_PDB_file(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the PDB file..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 1: " << this->m_dapp.get_step_name(1) << "..."<< std::endl;
   this->m_dapp.start_timer();
 
   bool ok = this->m_file_loader.build(this->m_partners.begin(), 
@@ -786,7 +786,7 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillin
 step_2_build_alpha_complex(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 2: Building the alpha-complex..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 2: " << this->m_dapp.get_step_name(2) << "..."<< std::endl;
 
   if(this->m_file_loader.get_data().empty())
     this->step_1_load_particles_from_PDB_file();
@@ -840,7 +840,7 @@ step_3_identify_interface_particles(void)
     this->step_2_build_alpha_complex();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 3: Identifying binding patch atoms..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 3: " << this->m_dapp.get_step_name(3) << "..."<< std::endl;
   this->m_dapp.start_timer();
 
   if(this->m_model_classifier != NULL)
@@ -869,7 +869,7 @@ step_4_build_binding_patches_boundaries(void)
     this->step_3_identify_interface_particles();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Build the boundary data structure of the binding patch of each partner..." << std::endl;
+    this->m_dapp.log() << std::endl << "Step 4: " << this->m_dapp.get_step_name(4) << "..."<< std::endl;
   this->m_dapp.start_timer();
 
   if(this->m_alpha_complex_A != NULL)
@@ -973,7 +973,7 @@ step_5_compute_CCB_of_patches(void)
     this->step_4_build_binding_patches_boundaries();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 5: Computing the connected components of the patches' boundaries" << std::endl;
+    this->m_dapp.log() << std::endl << "Step 5: " << this->m_dapp.get_step_name(5) << "..."<< std::endl;
   this->m_dapp.start_timer();
 
   this->compute_CCB_of_patches(this->m_boundary_A, this->m_uf_halfedges_A);
@@ -1008,7 +1008,7 @@ step_6_compute_CC_of_patches(void)
     this->step_5_compute_CCB_of_patches();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 6: Computing the connected components of the patches"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 6: " << this->m_dapp.get_step_name(6) << "..."<< std::endl;
   this->m_dapp.start_timer();
     
   this->compute_CC_of_patches(this->m_boundary_A, this->m_uf_faces_A);
@@ -1075,7 +1075,7 @@ step_7_mark_largest_CCB_per_connected_component(void)
     this->step_6_compute_CC_of_patches();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 7: Marking largest ccbs per connected component"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 7: " << this->m_dapp.get_step_name(7) << "..."<< std::endl;
   this->m_dapp.start_timer();
   
   this->mark_largest_CCB_per_connected_component(this->m_uf_halfedges_A, this->m_uf_faces_A);
@@ -1095,7 +1095,7 @@ step_8_build_face_shelling_forests(void)
     this->step_7_mark_largest_CCB_per_connected_component();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 8: Building shelling order forests"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 8: " << this->m_dapp.get_step_name(8) << "..."<< std::endl;
   this->m_dapp.start_timer();
     
   this->m_face_shelling_A.template build<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Face_complex_traits>(this->m_boundary_A, this->m_no_boundary_shell);
@@ -1291,7 +1291,7 @@ step_9_build_atom_shelling_trees(void)
     this->step_8_build_face_shelling_forests();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 9: Building the atom shelling tree"<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 9: " << this->m_dapp.get_step_name(9) << "..."<< std::endl;
   this->m_dapp.start_timer();
 
   std::string f_name_vmd = this->m_dapp.get_output_prefix() + "_atom_shells.vmd";
@@ -1425,15 +1425,15 @@ template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
 run_application(void)
 {
-  std::string step_1 = "Loading the PDB file";
-  std::string step_2 = "Building the alpha-complex";
-  std::string step_3 = "Identifying interface atoms";
-  std::string step_4 = "Building the HDS for binding patches";
-  std::string step_5 = "Computing CCB  of patches";
-  std::string step_6 = "Computing CC of patches";
-  std::string step_7 = "Marking largest CCB per CC";
-  std::string step_8 = "Building shelling order forests";
-  std::string step_9 = "Building atom shelling trees";
+  this->m_dapp.add_step_name("Loading the PDB file");
+  this->m_dapp.add_step_name("Building the alpha-complex");
+  this->m_dapp.add_step_name("Identifying interface atoms");
+  this->m_dapp.add_step_name("Building the HDS for binding patches");
+  this->m_dapp.add_step_name("Computing CCB  of patches");
+  this->m_dapp.add_step_name("Computing CC of patches");
+  this->m_dapp.add_step_name("Marking largest CCB per CC");
+  this->m_dapp.add_step_name("Building shelling order forests");
+  this->m_dapp.add_step_name("Building atom shelling trees");
   
   this->step_1_load_particles_from_PDB_file();
   this->step_2_build_alpha_complex();
@@ -1447,18 +1447,7 @@ run_application(void)
 
   if(this->m_dapp.verbose())
     {
-      this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-      this->m_dapp.log() << step_1 <<  this->m_dapp.get_time(0) << std::endl;
-      this->m_dapp.log() << step_2 <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << step_3 <<  this->m_dapp.get_time(2) << std::endl;
-      this->m_dapp.log() << step_4 <<  this->m_dapp.get_time(3) << std::endl;
-      this->m_dapp.log() << step_5 <<  this->m_dapp.get_time(4) << std::endl;
-      this->m_dapp.log() << step_6 <<  this->m_dapp.get_time(5) << std::endl;
-      this->m_dapp.log() << step_7 <<  this->m_dapp.get_time(6) << std::endl;
-      this->m_dapp.log() << step_8 <<  this->m_dapp.get_time(7) << std::endl;
-      this->m_dapp.log() << step_9 <<  this->m_dapp.get_time(8) << std::endl;
-      
-      this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
+      this->m_dapp.print_time_summary();
        this->m_dapp.log() << "Application terminated."<< std::endl;
     }
 
