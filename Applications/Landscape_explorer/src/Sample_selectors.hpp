@@ -12,21 +12,22 @@ template <class Sample_generator> class T_Sample_selector_for_BH;
 
 
 
-template <class Sample_generator, class NN_query>
+template <class SampleGenerator, class NNQuery>
 class T_Sample_selector_for_RRT{
 
   typedef NNQuery                                           NN_query;
   typedef SampleGenerator                                   Sample_generator;
-  typedef typename Sample_generator::SampleGenerator        Sample_rep;
-
+  typedef typename Sample_generator::Sample_rep        Sample_rep;
   typedef double                                            NT;
+  typedef std::pair<Sample_rep, NT>                    Sample_rep_with_energy;
+
              
 
 protected: 
   
   Sample_generator& m_sample_gen;
   //the query for nearest neighbour
-  NN_query&  m_nn_query;
+  NN_query*  m_nn_query;
   //delta displace parameter
   NT m_displace_delta;
   
@@ -48,9 +49,16 @@ public:
   inline void set_query(NN_query& nn_query){
     m_nn_query = nn_query;
   }
+  inline void init_query(NN_query& nn_query){
+    m_nn_query = new NN_query();
+  }
   inline void set_delta(NT delta){
     m_displace_delta = delta;
+  }  
+  inline NT get_delta(){
+    return m_displace_delta;
   }
+
   inline void set_sample_gen(Sample_generator& sample_gen){
     m_sample_gen = sample_gen;
   }
@@ -75,8 +83,8 @@ inline Sample_rep operator()(){
   //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
   while (!dist_ok){
 
-    Sample_rep p_rand = m_sample_gen.get_next_sample();
-    p_select = get_nearest_neighbour(p_rand, dist_ok);
+    Sample_rep_with_energy p_rand = m_sample_gen.get_next_sample();
+    p_select = get_nearest_neighbour(p_rand.first, dist_ok);
     
   }
   return p_select;
@@ -85,11 +93,12 @@ inline Sample_rep operator()(){
 
 
 };
-template <class SampleGenerator, NNQuery>
-class T_Sample_selector_for_Stratified_RRT{
+template <class SampleGenerator, class NNQuery>
+class T_Sample_selector_for_stratified_RRT{
+public:
   typedef NNQuery                                           NN_query;
   typedef SampleGenerator                                   Sample_generator;
-  typedef typename Sample_generator::SampleGenerator        Sample_rep;
+  typedef typename Sample_generator::Sample_rep        Sample_rep;
   typedef T_Sample_selector_for_RRT<Sample_generator, NN_query>            Sample_selector_for_RRT;
              
   typedef double                                             NT;
@@ -102,30 +111,42 @@ protected:
   
   unsigned int m_nb_layers;
 
-  Sample_generator& m_sample_gen;
+  Sample_generator m_sample_gen;
   
 
 
 public:
 
-  T_Sample_selector_for_Stratified_RRT()
-  { m_current_layer = 0;
+  T_Sample_selector_for_stratified_RRT()
+  { 
+    m_current_layer = 0;
+    
   }
-  ~T_Sample_selector_for_Stratified_RRT()
+  ~T_Sample_selector_for_stratified_RRT()
   {
+  }
+
+  inline NT get_delta(){
+    return m_sample_selectors[m_current_layer].get_delta();
+  }
+  inline void init_query(){
+    for (unsigned i = 0; i < m_sample_selectors.size(); i++)  
+      m_sample_selectors[i].init_query();
   }
   inline void set_sample_gen(Sample_generator& sample_gen){
     m_sample_gen = sample_gen;
     for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i].set_sample_gen(m_sample_gen);
   }
 
-  inline void update(Sample_rep& p){
-
+  inline void update(Sample_rep& p_quenched, Sample_rep& p){
     m_sample_selectors[m_current_layer].update(p);
+    m_sample_selectors[0].update(p_quenched);
     if (m_current_layer < m_nb_layers-1) m_current_layer ++;
     else m_current_layer = 0;
   }
-  
+  inline Sample_selector_for_RRT& operator[](unsigned i){
+    m_sample_selectors[i];
+  }
 
   inline Sample_rep operator()(){
 

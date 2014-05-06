@@ -9,7 +9,7 @@ class Metropolis_test_with_temperature_tuning{
 public:
   typedef double                                                       NT;
   
-public:
+protected:
   
   // Boltzmann constant
   NT m_Boltz_K;
@@ -32,14 +32,14 @@ public:
 
   long m_decrease_energy;
     
-protected:
-  template<class Sample_rep>
-  inline bool operator()(Sample_rep& p, Sample_rep&  q){
+public:
+  template<class ELSample>
+  inline bool operator()(ELSample& p, ELSample&  q){
     
     bool res = false; // result
 
-    double h_p = p.second;
-    NT h_q = q.second;
+    NT h_p = p.get_energy();
+    NT h_q = q.get_energy();
   
   if (h_q > h_p){
     //NT expo = (h_new - h_near) / (m_Boltz_K*m_T);
@@ -83,6 +83,33 @@ protected:
     }
 
   return res;
+
+  }
+};
+class Stratified_metropolis_test_with_temperature_tuning{
+
+public:
+  typedef double                                                       NT;
+
+  typedef Metropolis_test_with_temperature_tuning                      Metropolis_T;
+  
+protected:
+  std::vector<Metropolis_T>         m_metropolis_tests;
+  unsigned int m_current_layer;
+
+public:
+  inline Metropolis_T& operator[](unsigned i){
+    m_metropolis_tests[i];
+  }
+
+  inline void update(unsigned current_layer){
+    m_current_layer =  current_layer;
+    
+  }
+  template<class ELSample>
+  inline bool operator()(ELSample& p, ELSample&  q){
+    
+    return m_metropolis_tests[m_current_layer](p,q);
 
   }
 };

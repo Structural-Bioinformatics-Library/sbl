@@ -9,8 +9,10 @@ template <class LandscapeExplorerTraits>
 class T_Landscape_explorer{
 
 public:
-  typedef typename LandscapeExplorerTraits::SampleRep                      Sample_rep;
-  typedef typename LandscapeExplorerTraits::SampledLandscapeRep            Landscape_rep;
+  typedef typename LandscapeExplorerTraits::EL_sample                  EL_sample;
+  typedef typename EL_sample::NT                                       NT;
+
+  typedef typename LandscapeExplorerTraits::Landscape_rep            Landscape_rep;
   typedef typename LandscapeExplorerTraits::Sample_selector                Sample_selector;
   typedef typename LandscapeExplorerTraits::Sample_extender                Sample_extender;
   typedef typename LandscapeExplorerTraits::Acceptance_test                Acceptance_test;
@@ -36,7 +38,6 @@ protected:
   //DS containing the output: this has to be serializable
   Landscape_rep&   m_landscape;
   
-
 public:
   
   inline T_Landscape_explorer(Sample_selector& select, Sample_extender& extend,
@@ -48,22 +49,25 @@ public:
   }
   inline ~T_Landscape_explorer(void)
   {
-  }
-
+  
   inline void explore_landscape(void){
-    while(!(m_stop)()){
+    while(!m_stop()){
 
       //select the point to be processed at this iteration
-      Sample_rep p_new = m_select();
+      EL_sample p_new = m_select();
 
       //p_ext : extension of p_new 
-      Sample_rep p_ext = m_extend(p_new);
+      EL_sample p_ext = m_extend(p_new);
+
+      //get the energy and set it on the sample 
+      NT energy = m_landscape.get_energy(p_ext);
+      p_ext.set_energy(energy);
 
       //if the extended point is accepted than record it into the ds
       if (m_accept(p_new, p_ext)){
 
 	// record the extension
-
+	
 	m_landscape.record(p_new, p_ext);
 	
 	// update the pool of the samples from which the selector will choose, the parameters of the extender and the stop criterion

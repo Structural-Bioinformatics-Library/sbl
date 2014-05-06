@@ -39,13 +39,13 @@ private:
 
   typename LandscapeExplorerTraits::Acceptance_test* m_accept;
 
-  typename LandscapeExplorerTraits::StopCriterion* m_stop;
+  typename LandscapeExplorerTraits::Stop_criterion* m_stop;
   typename LandscapeExplorerTraits::Landscape_explorer* m_landscape_explorer;
 
 
   typename LandscapeExplorerTraits::Landscape_rep* m_landscape;
 
-  typename LandscapeExplorerTraits::NNG_query* m_query;
+  // typename LandscapeExplorerTraits::NNG_query* m_query;
   
   double                                 m_landscape_explore_time;
 
@@ -93,7 +93,6 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
 
   description.add_options()
     ("landscape-filename,L", boost::program_options::value<std::string>(&this->m_landscape_sampler_file_name), "Load a landscape rep from file to perform analysis")
-    ("extend-mode,e", boost::program_options::value<std::string>(&this->m_extend_mode), "Extend mode: interpolation vs moveset")
     ("quench,q", boost::program_options::value<std::string>(&this->m_quench), "Quench all points issued from a sampling")
 
 ;
@@ -101,7 +100,8 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
   boost::program_options::variables_map vm; 
 
   m_params_loader = new typename LandscapeExplorerTraits::Parameters_loader();
-  description.add_options(m_params_loader->get_options_description());
+  description.add(m_params_loader->get_options_description());
+
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
   boost::program_options::notify(vm);
 
@@ -131,17 +131,13 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   m_landscape = new typename LandscapeExplorerTraits::Landscape_rep();
   m_stop = new typename LandscapeExplorerTraits::Stop_criterion();
 
-  m_params_loader->build(m_sample_gen, m_select, m_extend, m_accept, m_landscape, m_stop);
+  m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);
    
-  m_query = new typename LandscapeExplorerTraits::NNG_query();
-  m_select->set_query(m_query);
-  
-  m_landscape = new typename LandscapeExplorerTraits::Landscape_rep(*m_query, *m_sample_gen);
 
-  m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_landscape,*m_stop);
+  m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_stop, *m_landscape);
   //do it all
   m_landscape_explorer->explore_landscape();
-  if (m_quench == "all") m_landscape->quench_samples();
+  // if (m_quench == "all") m_landscape->quench_samples();
 
 }
 
@@ -175,7 +171,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
   // out_tree.close();
 }
 
-
+//to do 
 template <class LandscapeExplorerTraits>
 template <class Distance>
 void T_Landscape_explorer_manager<LandscapeExplorerTraits>::make_compare_distances()
@@ -186,52 +182,6 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::make_compare_distanc
   // 	it = boost::edges(m_landscape->get_tree()).first; it != boost::edges(m_landscape->get_tree()).second; it++) 
   //   m_landscape->get_tree()[*it].compare_distance = dist(m_landscape->get_tree()[boost::source(*it, m_landscape->get_tree())].sample, 
   // 						    m_landscape->get_tree()[boost::target(*it, m_landscape->get_tree())].sample);
-  
-}
-
-
-template <class LandscapeExplorerTraits> 
-template <class Distance>
-void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_histograms()
-{
-  // Distance dist;
-
-  // std::string output_ehist ="stats_"+ m_output_prefix + ".ehist";
-  // std::ofstream out_ehist(output_ehist.c_str());
-  
-  
-  // std::string output_dhist ="stats_"+ m_output_prefix + ".dhist";
-  // std::ofstream out_dhist(output_dhist.c_str());
-
-  // typename LandscapeExplorerTraits::Landscape_rep::Vertex_iterator vit = boost::vertices(m_landscape->get_tree()).first, 
-  //   vie = boost::vertices(m_landscape->get_tree()).second;
-  // for(; vit != vie; vit++){ 
-  //   out_ehist << m_landscape->get_tree()[*vit].energy<<std::endl;
-  //   // std::cout<<"check point: "<<    m_landscape->get_tree()[*vit].sample->get_point() << std::endl;
-  // }
-
-  // // std::cout<<"Done vertices hist"<<std::endl;
-  // typename LandscapeExplorerTraits::Landscape_rep::Edge_iterator eit = boost::edges(m_landscape->get_tree()).first, 
-  //   eie = boost::edges(m_landscape->get_tree()).second;
-  
-  // for(; eit != eie; eit++) {
-  //   //  std::cout<<"lrmsd edges: "<<    m_landscape->get_tree()[boost::source(*eit, m_landscape->get_tree())].sample->dimension() << std::endl;
-  //   //std::cout<<"lrmsd edges: "<<    m_landscape->get_tree()[boost::target(*eit, m_landscape->get_tree())].sample->dimension() << std::endl;
-
-  //   out_dhist << m_landscape->get_tree()[*eit].compare_distance <<std::endl;
-  // }
-  //   std::string output_accept= "stats_"+ m_output_prefix + "_accept_lrmsd_denergy.plot";
-  //   std::ofstream out_accept(output_accept.c_str());
-  //   std::string output_reject = "stats_"+ m_output_prefix + "_reject_lrmsd_denergy.plot";
-  //   std::ofstream out_reject(output_reject.c_str());
-
-  //   typename LandscapeExplorerTraits::Landscape_rep::Sample_pair_to_energy_map::iterator ait =  m_landscape->get_accepted_metro_map().begin(), aie =  m_landscape->get_accepted_metro_map().end();  
-  //   typename LandscapeExplorerTraits::Landscape_rep::Sample_pair_to_energy_map::iterator rit =  m_landscape->get_reject_map().begin(), rie =  m_landscape->get_reject_map().end();
-    
-  //   for(; ait != aie; ait++) 
-  //     out_reject << dist((ait->first).first,(ait->first).second)<<" "<< ait->second  <<std::endl;
-  //   for(; rit != rie; rit++) 
-  //     out_reject << dist((rit->first).first,(rit->first).second)<<" "<< rit->second  <<std::endl;
   
 
 }

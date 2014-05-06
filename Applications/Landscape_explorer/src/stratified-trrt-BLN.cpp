@@ -28,9 +28,65 @@ using namespace SBL::CADS;
 using namespace ::CADS;
 
 
+
+
 typedef CGAL::Cartesian_d<double>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
+
+class EL_sample : public Sample_rep{
+
+
+public:
+
+  typedef Sample_rep                                    Base;
+  typedef double                                        NT;
+
+protected:
+
+  //!Function value associated with the sample
+  NT m_energy;
+  bool has_energy;
+
+public:
+  EL_sample(): Base(){has_energy = false;}
+public:
+  // Construction
+  EL_sample(const EL_sample& sample): Base(sample), m_energy(sample.m_energy){has_energy = true;}
+  EL_sample(const Base& sample, double energy): Base(sample), m_energy(energy) {has_energy = true;}
+  EL_sample(double energy): Base(), m_energy(energy), has_energy(true){}
+  EL_sample(const Base& sample): Base(sample), has_energy(false){}
+  template<class InputIterator>
+  EL_sample(unsigned dim, InputIterator begin, InputIterator end): Base(dim, begin, end), has_energy(false){}
+  double& get_energy() {return m_energy;}
+  double get_energy() const {return m_energy;}
+
+  void set_energy(double energy) { 
+    has_energy = true;
+    m_energy = energy;}
+  
+
+  friend inline std::ostream& operator <<(std::ostream& out, const EL_sample& s){
+    out<<" "<< (Base)s<<" "<<s.get_energy();
+    return out;
+  }
+
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, unsigned version)
+  {
+    ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Sample_rep>(*this));
+    ar & boost::serialization::make_nvp("energy", get_energy());
+  }
+
+}; 
+
+
 typedef Kernel_d::Squared_distance_d      Squared_distance;
         
 
@@ -90,14 +146,35 @@ typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG
 
 typedef Parameters_loader_for_stratified_TRRT                                Parameters_loader;
 
-typedef T_BLN_energy_evaluator<Sample_rep>                                   Height_evaluator;
-typedef BLN_sample_with_energy_generator<Sample_rep,Height_evaluator>        Sample_generator;
-typedef Sample_selector_for_stratified_TRRT<Sample_generator, NNG_query>     Sample_selector;
-typedef BLN_moveset_extender<Sample_rep, Euclidean_distance>                 Sample_extender;
-typedef Metropolis_test<Sample_rep>                                          Acceptance_test;   
-typedef Stratified_TRRT_tree                                                 Landscape_rep;                
+typedef T_BLN_energy_evaluator<EL_sample>                                   Height_evaluator;
+typedef T_BLN_sample_with_energy_generator<EL_sample,Height_evaluator>        Sample_generator;
+typedef T_Sample_selector_for_stratified_RRT<Sample_generator, NNG_query>     Sample_selector;
+typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
+typedef Stratified_metropolis_test_with_temperature_tuning                                          Acceptance_test;   
 
-typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Landscape_rep> 
+typedef T_RRTGraphTraits<EL_sample>                                         RRT_representation_graph_traits;
+typedef T_Stratified_TRRT_tree< RRT_representation_graph_traits>                                                Landscape_rep;                
+class Stop_criterion{
+
+protected:
+  unsigned int nb_samples;
+  unsigned int current_nb_samples;
+public:
+
+  inline Stop_criterion(void): current_nb_samples(0){}
+  inline ~Stop_criterion(void){}
+
+  inline bool operator ()(){
+    return (current_nb_samples >= nb_samples);
+    
+  }
+  inline void update(){
+    current_nb_samples++;
+  }
+
+};
+
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep> 
 Landscape_explorer_traits;
 
 typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager;

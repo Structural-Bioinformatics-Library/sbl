@@ -10,6 +10,7 @@
 
 template <class SampleRep>
 class T_RRTGraphTraits{
+public:
   typedef SampleRep                      Sample_rep;
  
 
@@ -132,6 +133,18 @@ public:
       tree[u].sample = p.first;
       tree[u].energy = p.second;
     }
+
+  inline Sample_rep& get_sample(unsigned i){
+
+      return tree[i-1].sample;
+
+    }
+  inline unsigned nb_of_samples(void){
+
+    return boost::num_vertices(tree);
+
+    }
+  
 
 };
 #endif

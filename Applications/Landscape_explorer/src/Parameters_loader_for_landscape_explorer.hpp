@@ -110,11 +110,11 @@ public:
   //! @{
     
 public:
-  template <class LandscapeExplorerTraits>
-  inline bool build(typename LandscapeExplorerTraits::Sample_selector& selector, 
-		    typename LandscapeExplorerTraits::Sample_extender& extender, 
-		    typename LandscapeExplorerTraits::Acceptance_test& accept, 
-		    typename LandscapeExplorerTraits::Stop_criterion& stop);
+  template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
+  inline bool build(Sample_selector& selector, 
+		    Sample_extender& extender, 
+		    Acceptance_test& accept, 
+		    Stop_criterion& stop);
   //! @}
   //! \name Loader
   //! @{
@@ -171,12 +171,12 @@ public:
   set_params_for_the_selector(Sample_selector& selector){
     // selector.set_nn_query();
   }
-template<class LandscapeExplorerTraits>
+template<class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
 bool  Parameters_loader_for_TRRT:: build(
-					   typename LandscapeExplorerTraits::Sample_selector& selector, 
-					   typename LandscapeExplorerTraits::Sample_extender& extender, 
-					   typename LandscapeExplorerTraits::Acceptance_test& accept, 
-					   typename LandscapeExplorerTraits::Stop_criterion& stop){
+					   Sample_selector& selector, 
+					   Sample_extender& extender, 
+					   Acceptance_test& accept, 
+					   Stop_criterion& stop){
 
     set_params_for_the_selector(selector);
     set_params_for_the_extender(extender);
@@ -372,11 +372,11 @@ public:
   //! @{
     
 public:
-  template <class LandscapeExplorerTraits>
-  inline bool build(typename LandscapeExplorerTraits::Sample_selector& selector, 
-		    typename LandscapeExplorerTraits::Sample_extender& extender, 
-		    typename LandscapeExplorerTraits::Acceptance_test& accept, 
-		    typename LandscapeExplorerTraits::Stop_criterion& stop);
+  template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion >
+  inline bool build(Sample_selector& selector, 
+		    Sample_extender& extender, 
+		    Acceptance_test& accept, 
+		    Stop_criterion& stop);
   //! @}
   //! \name Loader
   //! @{
@@ -388,22 +388,31 @@ public:
  //! @}
 
 
-  //Implementation
-  Parameters_loader_for_stratified_TRRT::
-  Parameters_loader_for_stratified_TRRT(void)
-    : m_description("Parameters loader for stratified TRRT")
-  {
-    this->m_description.add_options()
-      ("filenames,f",
-       boost::program_options::value<std::vector <std::string> >(&this->m_config_file_names), 
-       "Input text files containing the parameters for the Landscape explorer");
-  }
-template <class LandscapeExplorerTraits>
+//Implementation
+
+Parameters_loader_for_stratified_TRRT::
+Parameters_loader_for_stratified_TRRT(void)
+  : m_description("Parameters loader for stratified TRRT")
+{
+  this->m_description.add_options()
+    ("filenames,f",
+     boost::program_options::value<std::vector <std::string> >(&this->m_config_file_names), 
+     "Input text files containing the parameters for the Landscape explorer");
+}
+
+ boost::program_options::options_description& 
+ Parameters_loader_for_stratified_TRRT::
+ get_options_description(void){
+   return m_description;
+ }
+template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
+
+
 bool  Parameters_loader_for_stratified_TRRT::
-build(typename LandscapeExplorerTraits::Sample_selector& selector, 
-      typename LandscapeExplorerTraits::Sample_extender& extender, 
-      typename LandscapeExplorerTraits::Acceptance_test& accept, 
-      typename LandscapeExplorerTraits::Stop_criterion& stop)
+build(Sample_selector& selector, 
+      Sample_extender& extender, 
+      Acceptance_test& accept, 
+      Stop_criterion& stop)
 {
   m_parameters_loaders.reserve(this->m_config_file_names.size());
   m_parameters_loaders.resize(this->m_config_file_names.size());
@@ -414,7 +423,7 @@ build(typename LandscapeExplorerTraits::Sample_selector& selector,
     {
       m_parameters_loaders[i].set_file_name(this->m_config_file_names[i]);
 
-      m_parameters_loaders[i].build(selector[i], extender[i], accept[i], stop[i]);
+      m_parameters_loaders[i].build(selector[i], extender, accept[i], stop);
     }
   return true;
 }
