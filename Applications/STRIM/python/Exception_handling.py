@@ -488,7 +488,7 @@ class Not_enough_chains_left_exception(Exception):
             self.ig_ag_specification
 
 
-##\addPackageComponent{STRIM, Multiple_ligands_types_exception, Exception_handling.py, Base class for handling excecptions}
+##\addPackageComponent{STRIM, Multiple_ligands_types_exception, Exception_handling.py, one line}
 class Multiple_ligands_types_exception(Exception):
     """
     Class Multiple_ligands_types_exception: an IG_Ag_specification has several
@@ -508,6 +508,30 @@ class Multiple_ligands_types_exception(Exception):
 
     def __repr__(self):
         return "Multiple_ligands_types_exception(ig_ag_specification=%r)" % \
+            self.ig_ag_specification
+
+
+##\addPackageComponent{STRIM, Multiple_ligands_chains_exception, Exception_handling.py, one line}
+class Multiple_ligands_chains_exception(Exception):
+    """
+    Class Multiple_ligands_chains_exception: an IG_Ag_specification has several
+    ligands.
+
+    @extends Exception
+    """
+
+    def __init__(self, ig_ag_spec):
+        self.ig_ag_specification = ig_ag_spec
+        self.file_name = os.path.basename(self.ig_ag_specification.file_name)
+        self.diagnosis = " %s ligand chains were found: %s" % \
+                         (len(self.ig_ag_specification.ligands_infos),
+                          [x.chain_ids for x in self.ig_ag_specification.ligands_infos])
+
+    def __str__(self):
+        return "Multiple_ligands_chains_exception. Diagnosis:%s" % self.diagnosis
+
+    def __repr__(self):
+        return "Multiple_ligands_chains_exception(ig_ag_specification=%r)" % \
             self.ig_ag_specification
 
 

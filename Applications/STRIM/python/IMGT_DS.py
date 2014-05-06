@@ -47,8 +47,8 @@ class IMGT_ligand:
     def __init__(self):
         self.ligand_type = ""
         self.ligand_info = ""
-        # self.chain_ids = list();
-        self.chain_ids = set();
+        self.chain_ids = set()
+        self.lengths = {}
 
     ## Add the ID of chain to the ligand
     def add_chain_id(self,id):
@@ -74,16 +74,34 @@ class IMGT_ligand:
     ## Return the the name of the ligand
     def get_ligand_info(self):
         return self.ligand_info
+
+    ## increment the length of a chain in the ligand
+    def increment_chain_length(self, chain_id):
+        if chain_id not in self.lengths:
+            self.lengths[chain_id] = 1
+        else:
+            self.lengths[chain_id] += 1
+
+    ## set the length of a chain in the ligand
+    def set_chain_length(self, chain_id, length):
+        self.lengths[chain_id] = length
+
+    ## return the length a a chain
+    def get_chain_length(self, chain_id):
+        if chain_id in self.lengths:
+            return self.lengths[chain_id]
+        return 0
         
     ## __str__
     def __str__(self):
-        info = "+-+IMGT::Ligand-dump <%s> has chain_ids: %s\n" % (self.ligand_type,self.chain_ids)
+        info = "+-+IMGT::Ligand-dump <%s> has chain_ids: %s with lengths %s\n" \
+               % (self.ligand_type, self.chain_ids, self.lengths)
         info += "    IMGT::Ligand-info <%s>" % self.ligand_info
         return info
 
     def __repr__(self):
-        return "IMGT_ligand(ligand_type=%r, ligand_info=%r, chain_ids=%r)" % \
-            (self.ligand_type, self.ligand_info, self.chain_ids)
+        return "IMGT_ligand(ligand_type=%r, ligand_info=%r, chain_ids=%r, lengths=%r)" % \
+            (self.ligand_type, self.ligand_info, self.chain_ids, self.lengths)
     
 
 #i################################################################################
@@ -477,10 +495,15 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
     def check_ligand_types_number(self):
         lig_types = set()
         for ligand in self.ligands_infos:
-            for lig_type in ligand.ligand_type.split(" "):
-                lig_types.add(lig_type)
+            lig_types.add(ligand.ligand_type)
         if len(lig_types) > 1:
             raise Multiple_ligands_types_exception(self)
+        
+    ## Check if the current complex has several ligand 
+    # @throws Multiple_ligands_chains_exception
+    def check_ligand_chains_number(self):
+        if len(self.ligands_infos) > 1:
+            raise Multiple_ligands_chains_exception(self)
 
     ## Check if the CDRs have been well humbered in both chains
     # @throws IMGT_exception
@@ -488,7 +511,6 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
         self.h_chain.check_cdrs_state()
         self.l_chain.check_cdrs_state()
             
-
     ## Return the ID of the H chain
     # @throws IMGT_exception
     def get_H_chain_id(self):

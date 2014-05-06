@@ -56,7 +56,7 @@ class IMGT_analyzer:
     filtered to retain IGs with specific properties
     """
 
-    def __init__(self,options):
+    def __init__(self, options):
         # where to find the files
         self.imgt_dir = getenv_or_die("IMGT_DIR")
         # command line options provided by optparser
@@ -77,6 +77,7 @@ class IMGT_analyzer:
                                    "post_processing": Post_processing_exception_handler(self.report_file_handler)}
         # for redundancy
         self.triplets = {}
+        self.no_redundancy = False
 
     def __del__(self):
         self.report_file_handler.close()
@@ -170,12 +171,13 @@ class IMGT_analyzer:
             if key in self.triplets:
                 self.triplets[key] += 1
                 # already found, do not run intervor
-                continue
+                if (self.no_redundancy):
+                    continue
             else:
                 self.triplets[key] = 1
             
             # possibly run Intervor
-            if self.prog_options.execute_intervor:                
+            if self.prog_options.execute_intervor:
                 # prepare the output directory
                 out_dir = global_out_dir + "/results_" + \
                           os.path.splitext(os.path.basename(self.current_file))[0]
@@ -204,6 +206,13 @@ class IMGT_analyzer:
                 fh.write(ig_ag_spec.h_chain.j_gene_allele + "\n")
                 fh.write(ig_ag_spec.l_chain.v_gene_allele + " ")
                 fh.write(ig_ag_spec.l_chain.j_gene_allele + "\n")
+                fh.write(" ".join(map(str, ig_ag_spec.h_chain.cdrl)) + "\n")
+                fh.write(" ".join(map(str, ig_ag_spec.l_chain.cdrl)) + "\n")
+                vals = 0
+                for linf in ig_ag_spec.ligands_infos:
+                    for lchain in linf.chain_ids:
+                        vals += linf.get_chain_length(lchain)
+                fh.write(str(vals) + "\n")
                 fh.close()
 
                 # prepare the command-line
@@ -284,10 +293,11 @@ class IMGT_analyzer:
         imgt_list_fp.close()
 
         # redundancy 
+        logger.info("Redundancy information:")
         for key in self.triplets:
             nbt = self.triplets[key]
-            spc = " "*(6 - len(str(nbt)))
-            print ("%d%s| %s" % (nbt, spc, key))
+            spc = " "*(6 - len(str(nbt))) # pretty printing
+            logger.info("%d%s| %s" % (nbt, spc, key))
         
 
         #self.filter_results()

@@ -81,7 +81,11 @@ class File_specification_processor:
                 # we virtually remove it and therefore, it is no longer canonical
                 raise Not_enough_chains_left_exception(self.file_specification)
             # Paranoid: if there is one ligand (since the file is canonical),
-            # their should be one ligand type
+            # their should be one ligand and one ligand type
+            try:
+                IG_Ag_spec.check_ligand_chains_number()
+            except Multiple_ligands_chains_exception as e:
+                self.exception_handlers["post_processing"].record(e)
             try:
                 IG_Ag_spec.check_ligand_types_number()
             except Multiple_ligands_types_exception as e:
@@ -128,25 +132,48 @@ class File_specification_processor:
             ig_ag_spec.set_chain_info(h_chain)
             ig_ag_spec.set_chain_info(l_chain)
 
-            # fill with ligand chains (from their IDs)
-            # make a new ligand with only the chains required 
-            # (in contact with the IG) concatenate ligand types
-            new_ligand = IMGT_DS.IMGT_ligand()
-            lig_types = set()
-            lig_info = set()
-
+            # several cases here:
+            # 1) the original ligand has one chain
+            # 2) the original ligand has several chains and all are in the infered complex
+            # 3) the orignal ligand has several chains and only some are in the infered complex
+            # 4) Same stuff with several ligands in the original complex
+            # To cope with this, we do the following for all Ag chains in the infered complex:
+            #    - take all rebuilt ligands and check if one of them has its chains in the same 
+            #      original ligand as the current chain
+            #    - if yes, add the current chain to the rebuilt ligand
+            #    - if not, build a new ligand with the current chain
+            # We should thus get a list of ligands in the complex with the same properties 
+            # as the original ones except that some chains may have been removed from them since 
+            # not in contact
+            rebuilt_ligands = []
             for ag_chain in compx[2]:
-                ligand_info = self.file_specification.get_ligand_by_chain_id(ag_chain)
-                new_ligand.add_chain_id(ag_chain)
-                lig_types.add(ligand_info.ligand_type)
-                lig_info.add(ligand_info.ligand_info)
-
-            lig_types_ordered = sorted(list(lig_types))
-            lig_info_ordered = sorted(list(lig_info))
-            new_ligand.set_ligand_type(" ".join(lig_types_ordered))
-            new_ligand.set_ligand_info(" ".join(lig_info_ordered))
-            ig_ag_spec.add_ligand_info(new_ligand)
-
+                found = False
+                # ligands rebuilt so far for this rebuilt complex
+                for l in rebuilt_ligands:
+                    # get the original ligand for the current chain
+                    orig_ligand = self.file_specification.get_ligand_by_chain_id(ag_chain)
+                    # if the first chain from the rebuilt ligand and the current chain
+                    # come from the same ligand in the original complex (checking the 
+                    # first chain is enough since by construction, the following chains
+                    # also satisfy this condition)
+                    if l.chain_ids[0] in orig_ligand.chain_ids:
+                        # add it to the rebuilt ligand
+                        l.add_chain_id(ag_chain)
+                        l.set_chain_length(ag_chain, orig_ligand.get_chain_length(ag_chain))
+                        found  = True
+                        break # for l in rebuilt_ligands
+                # build a new ligand
+                if not found:
+                    new_ligand = IMGT_DS.IMGT_ligand()
+                    # info from the original complex
+                    orig_ligand = self.file_specification.get_ligand_by_chain_id(ag_chain)
+                    new_ligand.add_chain_id(ag_chain)
+                    new_ligand.set_ligand_type(orig_ligand.ligand_type)
+                    new_ligand.set_ligand_info(orig_ligand.ligand_info)
+                    new_ligand.set_chain_length(ag_chain, orig_ligand.get_chain_length(ag_chain))
+                    # add to rebuilt ig_ag
+                    ig_ag_spec.add_ligand_info(new_ligand)
+            
             # find a receptor with the right chains
             receptor_found = False
             for receptor in self.file_specification.receptors_infos:
@@ -167,7 +194,14 @@ class File_specification_processor:
               # set as the receptor of the IMGT_IG_Ag_specification
               ig_ag_spec.set_receptor_info(new_receptor)
 
+            # if several ligands, record for the report
+            try:
+                ig_ag_spec.check_ligand_chains_number()
+            except Multiple_ligands_chains_exception as e:
+                self.exception_handlers["post_processing"].record(e)
+
             # add the IMGT_IG_ag_specification to the list to be returned
+            # except if several ligands with distinct types are present
             try:
                 ig_ag_spec.check_ligand_types_number()
                 IG_Ag_specs.append(ig_ag_spec)
@@ -231,7 +265,7 @@ class  Partners_inferencer:
                 self.ag_chain_ids.add(chain_id)
 
     ## Check that, after renumbering checks, enough chains are remaning for 
-    # the inference to be eprformed.
+    # the inference to be performed.
     # @throws Not_enough_chains_left_exception
     def check_chains_number(self):
         if not (self.h_chain_ids and self.l_chain_ids and self.ag_chain_ids):
@@ -264,7 +298,7 @@ class  Partners_inferencer:
             os.makedirs(temp_dir_name)
 
         # if intervor cannot run (e.g. missing env variable) just leave
-        # <complexes> will be empty and the analysis will carry one for other 
+        # <complexes> will be empty and the analysis will carry on for other 
         # files
         if not intervor.run_intervor(self.file_name, intervor_exec_name, \
                                      intervor_options, temp_dir_name):
@@ -331,7 +365,7 @@ class  Partners_inferencer:
             p2_id = pair[1]
             value = int(contact.find("property_value").text)
 
-            if not(p1_id in  all_chains and p2_id  in all_chains):
+            if not(p1_id in all_chains and p2_id in all_chains):
                 continue
             key = (p1_id, p2_id)
 
@@ -426,10 +460,12 @@ class  Partners_inferencer:
                 # ltype = self.ig_ag_spec.get_ligand_by_chain_id(ag).ligand_type            
                 # ag_fh.write("%s %s\n" % (ltype, nb_igag_contacts))
                 
+                # record the LH chain making the highest number of contacts
                 if nb_igag_contacts > max_val:
                     max_val = nb_igag_contacts
                     max_indx =  best_lh.index(lh)
 
+            # add the Ag chain to the LH chain making the highest number of contacts
             if max_indx > -1:                    
                 best_lh[max_indx].append(ag)
 
@@ -438,6 +474,7 @@ class  Partners_inferencer:
                 self.exception_handlers["post_processing"].record(
                     Ag_with_multiple_IGs_exception(self.file_name, ag, chains_in_contact))
 
+        # if there is an Ag with the H and L chains
         for elt in best_lh:
             if len(elt) > 2:
                 result.append(elt)

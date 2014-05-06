@@ -628,6 +628,9 @@ class IMGT_PDB_parser:
 
         # IMGT_file__spec to be filled
         file_spec = IMGT_DS.IMGT_file_specification(fname)
+
+        # aa serial number for computing a chain's length
+        sn = -1
     
         try:
             imgt_pdb_fp = Line_file_handler(open(fname, "r"))
@@ -689,15 +692,20 @@ class IMGT_PDB_parser:
                 except Regexp_exception as e:
                     self.exception_handlers["parsing"].record(e)
 
-            # catch atom
-            if re.search("^ATOM",line) or re.search("^HETATM",line):
+            # catch atom and update CDRs status if necessary
+            if re.search("^ATOM", line) or re.search("^HETATM", line):
                 atom_record = PDB.get_record_from_pdbline(line)
+                last_sn = sn
                 sn = atom_record["res_seqnum"]
                 cid = atom_record["chain_id"]
                 if cid:
                     found_chain = file_spec.get_chain_by_chain_id(cid)
                     if found_chain :
                         found_chain.update_cdrs_state(sn)
+                    else:
+                        found_lig = file_spec.get_ligand_by_chain_id(cid)
+                        if found_lig and sn != last_sn:
+                            found_lig.increment_chain_length(cid)
                 
         # The parsing is over, and at that point, file_spec may not be canonical (a canonical IG has one receptor
         # formed by one H and ne L chain, and has one Ag).

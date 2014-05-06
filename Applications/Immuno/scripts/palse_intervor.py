@@ -28,13 +28,13 @@ def fill_with_values(data, value, category):
         sys.exit()
     data[-1][indx] = value
 
-def get_avg(data_dict, ag_count):
+def get_avg(data_dict, partition_key_count):
     for key in data_dict.keys():
         for key2 in data_dict[key]:
-            if ag_count[key2] == 0:
+            if partition_key_count[key2] == 0:
                 data_dict[key][key2] = 0
             else:
-                data_dict[key][key2] /= ag_count[key2]
+                data_dict[key][key2] /= partition_key_count[key2]
 
 def filter_data(data, cond, condindx):
     res = [data[0]]
@@ -106,40 +106,27 @@ def print_stats_by_label(data, title):
     print("\\end{tabular}")
     print("\\caption{%s}" % title)
     print("\\end{table}")
+    print("\\clearpage")
 
-
-def print_stats_by_partition_key(data, ag_counts, title):
-    for ltype in ag_counts:
+def print_stats_by_partition_key(data, partition_key_counts, title):
+    for ltype in partition_key_counts:
         filtered_data = filter_data(data, lambda x: x == ltype, 1)
         #print("%s %s \\" % (ltype, len(filtered_data) - 1))
         #print("#------------")
-        print_stats_by_label(filtered_data, title + ": %s (%d)" % (ltype, ag_counts[ltype]))
+        print_stats_by_label(filtered_data, title + ": %s (%d)" % (ltype, partition_key_counts[ltype]))
         print("")
 
 
-def prepare_multiple_boxplots(data, sizes, figure, labels):
-    data_size = len(data)
-    height = math.ceil(math.sqrt(data_size))
-    width =  math.ceil(data_size / height)
-    i = 0
-    for elt in data:
-        zipped = zip(*data[elt])
-        ax = figure.add_subplot(height,width,i+1)
-        ax.boxplot(zipped)
-        ax.set_title("%s (%s)" % (elt, sizes[elt]))
-        ax.set_xticklabels(labels)
-        i += 1
-
-def prepare_multiple_barplots(data, ag_count, figure):
+def prepare_multiple_barplots(data, partition_key_count, figure):
     # colors, see: http://www.imgt.org/IMGTScientificChart/RepresentationRules/colormenu.php
-    cols = ["white", "gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", "gray", "gray", \
-              "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
-    slots_nb = 23 #len(data[0][2:24])
+    cols = ["white", "gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", "gray", \
+            "gray", "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
+    slots_nb = 23
     labels = data[0][2:25]
-    height = math.ceil(math.sqrt(len(ag_count)))
-    width = math.ceil(len(ag_count) / height)
+    height = math.ceil(math.sqrt(len(partition_key_count)))
+    width = math.ceil(len(partition_key_count) / height)
     i = 0
-    for ltype in ag_count:
+    for ltype in partition_key_count:
         filtered_data = filter_data(data, lambda x: x == ltype, 1)
         values = [np.median(multi_zip(filtered_data, x)) for x in range(2, slots_nb + 2)]
         ax = figure.add_subplot(height, width, i+1)
@@ -147,28 +134,28 @@ def prepare_multiple_barplots(data, ag_count, figure):
         ax.set_xticks([x + 0.5 for x in range(slots_nb)])
         ax.set_xticklabels(labels, rotation="vertical")
         ax.set_xbound((0, slots_nb + 1))
-        ax.set_title("%s (%s)" % (ltype, ag_count[ltype]))
+        ax.set_title("%s (%s)" % (ltype, partition_key_count[ltype]))
         i += 1
  
 
-def prepare_multiple_histograms(data, ag_count, figure, indx, title):
-    height = math.ceil(math.sqrt(len(ag_count)))
-    width = math.ceil(len(ag_count) / height)
+def prepare_multiple_histograms(data, partition_key_count, figure, indx, title):
+    height = math.ceil(math.sqrt(len(partition_key_count)))
+    width = math.ceil(len(partition_key_count) / height)
     i = 0
-    for ltype in ag_count:
+    for ltype in partition_key_count:
         filtered_data = filter_data(data, lambda x: x == ltype, 1)
         ax = figure.add_subplot(height, width, i+1)
         ax.hist(multi_zip(filtered_data, indx), color="LightGrey")
-        ax.set_title("%s for %s (%s)" % (title, ltype, ag_count[ltype]))
+        ax.set_title("%s for %s (%s)" % (title, ltype, partition_key_count[ltype]))
         i += 1
 
-def prepare_boxplots(data, ag_count, figure, indx, title):
+def prepare_boxplots(data, partition_key_count, figure, indx, title):
     values = []
     labels = []
-    for ltype in ag_count:
+    for ltype in partition_key_count:
         filtered_data = filter_data(data, lambda x: x == ltype, 1)
         values.append(multi_zip(filtered_data, indx))
-        labels.append(ltype + " (%s)" % ag_count[ltype])
+        labels.append(ltype + " (%s)" % partition_key_count[ltype])
 
     ax = figure.add_subplot("111")
     ax.boxplot(values)
@@ -190,7 +177,7 @@ def clean_species(name):
         return "Chimeric"
     return name
 
-# map containing various info about the complex
+# map containing various information about the complex
 # can be used for e.g. filtering
 def get_complex_info(result_dir):
     info = {}
@@ -203,6 +190,9 @@ def get_complex_info(result_dir):
         LVJ_allele = fh.readline().strip().split(" ")
         info["lv_allele"] = LVJ_allele[0]
         info["lj_allele"] = LVJ_allele[1]
+        info["h_cdr_lengths"] = map(int, fh.readline().strip().split())
+        info["l_cdr_lengths"] = map(int, fh.readline().strip().split())
+        info["ag_size"] = int(fh.readline().strip())
     return info
 
 ### end functions
@@ -212,14 +202,26 @@ def get_complex_info(result_dir):
 
 ### Main
 
+# which value will be used to categorize complexes
+# e.g. ag type, species ...
+#partition_key = "species"
+#partition_key = "ag_types"
+partition_key = "hv_allele"
+#partition_key = "hj_allele"
+#partition_key = "lv_allele"
+#partition_key = "lj_allele"
+#partition_key = "h_cdr_lengths"
+#partition_key = "l_cdr_lengths"
+#partition_key = "ag_size"
+
 base_file_name = "intervor-IGAgW-fine-grained-atomic__"
 
 name_re = re.compile(base_file_name + "([^-]+)")
 dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 #dir_paths = glob.glob("STRIM_results/results_IMGT-*")
 
-# Number of complexes having a given Ag type
-ag_count = {}
+# Number of complexes having a given partition key
+partition_key_count = {}
 
 # number of IG atoms at the interface by ligand type
 atoms = {}
@@ -234,14 +236,16 @@ data = [["","","AgIG", "AgH", "AgH_CDR", "AgH_CDR1", "AgH_CDR2", "AgH_CDR3", "Ag
 
 print("\\documentclass{article}")
 print("\\usepackage[T1]{fontenc}")
+print("\\usepackage{longtable}")
 print("\\catcode`_=12")
 print("\\begingroup\lccode`~=`_\\lowercase{\\endgroup\\let~\\sb}")
 print("\\begin{document}")
 print("\\begin{verbatim}")
+print("")
 
 for result_dir in dir_paths:
     # DEBUG
-    print(result_dir)
+    # print(result_dir)
     filepaths = glob.glob("%s/%sAg*-interfaces.xml" % (result_dir, base_file_name))
     
     # print("#i################################################################################")
@@ -266,34 +270,27 @@ for result_dir in dir_paths:
         # missing H/L VJ allele information
         continue
 
-    # which value will be used to categorize complexes
-    # e.g. ag type, species ...
-    partition_key = "species"
-    #partition_key = "ag_types"
-    #partition_key = "hv_allele"
-    #partition_key = "hj_allele"
-    #partition_key = "lv_allele"
-    #partition_key = "lj_allele"
-
     partition_value = complex_info[partition_key]
-    print(partition_value)
-    """
-    # filtering on the partition value
-    if len(partition_value) > 1:
-        continue
-    else:
-        partition_value = partition_value[0]
-    """
-
+    # DEBUG
+    # print(partition_value)
+    
+    # filtering on the partition value: only keep complexes
+    # with a single ag type.
+    if partition_key == "ag_types":
+        if len(partition_value) > 1: 
+            continue
+        else:
+            partition_value = partition_value[0]
+    
     data.append([])
     data[-1].append(pdb_id)
     data[-1].append(partition_value)
     data[-1].extend([0.0] * (len(data[0]) - 2))
 
-    if partition_value in ag_count:
-        ag_count[partition_value] += 1
+    if partition_value in partition_key_count:
+        partition_key_count[partition_value] += 1
     else:
-        ag_count[partition_value] = 1
+        partition_key_count[partition_value] = 1
         
     check_values = {}
 
@@ -470,6 +467,7 @@ print("\\end{verbatim}")
 med = multi_zip(data, 25)
 tar = multi_zip(data, 2)
 PALSE_statistic_handle.pearson(med, tar, "number of mediator molecules", "total interface area")
+print("")
 
 fig_mediator_mol_nb_vs_total_interface_area_scat = plt.figure(figsize=(14,11))
 prepare_scatterplot(med, tar, "number of mediator molecules", "total interface area", 
@@ -477,11 +475,11 @@ prepare_scatterplot(med, tar, "number of mediator molecules", "total interface a
 fig_mediator_mol_nb_vs_total_interface_area_scat.savefig(
     "%s__mediator_molecule_number_vs_total_interface_area_scatterplot.pdf" % partition_key, type="pdf")
 
-
 # correlation between HCDR1 + HCDR2 and HCDR3
 hcdr12 = map(lambda x,y: x + y, multi_zip(data, 5), multi_zip(data, 6))
 hcdr3 = multi_zip(data, 7)
 PALSE_statistic_handle.pearson(hcdr12, hcdr3, "HCDR1 + HCDR2 areas", "HCDR3 area")
+print("")
 
 hcdr12_vs_hcdr3_area_scat = plt.figure(figsize=(14,11))
 prepare_scatterplot(hcdr12, hcdr3, "HCDR1 + HCDR2 areas", "HCDR3 area",
@@ -493,6 +491,7 @@ hcdr12_vs_hcdr3_area_scat.savefig(
 lcdr12 = map(lambda x,y: x + y, multi_zip(data, 16), multi_zip(data, 17))
 lcdr3 = multi_zip(data, 18)
 PALSE_statistic_handle.pearson(lcdr12, lcdr3, "LCDR1 + LCDR2 areas", "LCDR3 area")
+print("")
 
 lcdr12_vs_lcdr3_area_scat = plt.figure(figsize=(14,11))
 prepare_scatterplot(lcdr12, lcdr3, "LCDR1 + LCDR2 areas", "LCDR3 area",
@@ -504,22 +503,26 @@ lcdr12_vs_lcdr3_area_scat.savefig(
 ### print some statistics
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-print("\\begin{table}[H]")
-print("\\begin{tabular}{l | c}")
+#print("\\begin{table}[H]")
+#print("\\begin{tabular}{l | c}")
+print("\\begin{longtable}{l | c}")
+print("\\caption{Ag types count}\\\\")
 print("\\hline")
 print("Ag type & count \\\\")
 print("\\hline")
-for key in ag_count:
-    print "%s & %s \\\\" % (key, ag_count[key])
+for key in partition_key_count:
+    print "%s & %s \\\\" % (key, partition_key_count[key])
 print("")
-print("\\end{tabular}")
-print("\\caption{Ag types count}")
-print("\\end{table}")
+#print("\\end{tabular}")
+#print("\\caption{Ag types count}")
+#print("\\end{table}")
+print("\\end{longtable}")
+print("\\clearpage")
 
 print_stats_by_label(data, "Statistics for the area across %s" % partition_key)
 print("")
 
-print_stats_by_partition_key(data, ag_count, "Statistics for the area by %s" % partition_key)
+print_stats_by_partition_key(data, partition_key_count, "Statistics for the area by %s" % partition_key)
 
 print("\\end{document}")
 
@@ -528,43 +531,43 @@ print("\\end{document}")
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
 fig_bb_vs_sc_hist = plt.figure(figsize=(14,11))
-prepare_multiple_histograms(data, ag_count, fig_bb_vs_sc_hist, 26, "Proportion of sidechain atoms")
+prepare_multiple_histograms(data, partition_key_count, fig_bb_vs_sc_hist, 26, "Proportion of sidechain atoms")
 plt.tight_layout()
 fig_bb_vs_sc_hist.savefig("%s__backbone_vs_sidechain_histograms.pdf" % partition_key, format="pdf") #dpi=140,
 
 fig_bb_vs_sc_bxp = plt.figure(figsize=(14,11))
-prepare_boxplots(data, ag_count, fig_bb_vs_sc_bxp, 26, "Proportion of sidechain atoms")
+prepare_boxplots(data, partition_key_count, fig_bb_vs_sc_bxp, 26, "Proportion of sidechain atoms")
 plt.tight_layout()
 fig_bb_vs_sc_bxp.savefig("%s__backbone_vs_sidechain_boxplots.pdf" % partition_key, format="pdf") #dpi=140,
 
 
 fig_area_by_ltype_and_ligand_brp = plt.figure(figsize=(14,11))
-prepare_multiple_barplots(data, ag_count, fig_area_by_ltype_and_ligand_brp)
+prepare_multiple_barplots(data, partition_key_count, fig_area_by_ltype_and_ligand_brp)
 plt.tight_layout()
 fig_area_by_ltype_and_ligand_brp.savefig("%s__area_by_%s_and_label_barplots.pdf" % (partition_key, partition_key), 
                                          format="pdf")
 
 
 fig_total_area_by_ltype_hist = plt.figure(figsize=(14,11))
-prepare_multiple_histograms(data, ag_count, fig_total_area_by_ltype_hist, 2, "Total area of interface")
+prepare_multiple_histograms(data, partition_key_count, fig_total_area_by_ltype_hist, 2, "Total area of interface")
 plt.tight_layout()
 fig_total_area_by_ltype_hist.savefig("%s__total_area_by_%s_histograms.pdf" % (partition_key, partition_key)
                                      , format="pdf")
 
 fig_total_area_by_ltype_bxp = plt.figure(figsize=(14,11))
-prepare_boxplots(data, ag_count, fig_total_area_by_ltype_bxp, 2, "Total area of interface")
+prepare_boxplots(data, partition_key_count, fig_total_area_by_ltype_bxp, 2, "Total area of interface")
 plt.tight_layout()
 fig_total_area_by_ltype_bxp.savefig("%s__total_area_by_%s_boxplots.pdf" % (partition_key, partition_key), format="pdf")
 
 
 fig_mediator_mol_nb_by_ltype_hist = plt.figure(figsize=(14,11))
-prepare_multiple_histograms(data, ag_count, fig_mediator_mol_nb_by_ltype_hist, 25, "Number of mediator molecules")
+prepare_multiple_histograms(data, partition_key_count, fig_mediator_mol_nb_by_ltype_hist, 25, "Number of mediator molecules")
 plt.tight_layout()
 fig_mediator_mol_nb_by_ltype_hist.savefig("%s__mediator_molecules_number_by_%s_histograms.pdf" % (partition_key, partition_key),
                                           format="pdf")
 
 fig_mediator_mol_nb_by_ltype_bxp = plt.figure(figsize=(14,11))
-prepare_boxplots(data, ag_count, fig_mediator_mol_nb_by_ltype_bxp, 25, "Number of mediator molecules")
+prepare_boxplots(data, partition_key_count, fig_mediator_mol_nb_by_ltype_bxp, 25, "Number of mediator molecules")
 plt.tight_layout()
 fig_mediator_mol_nb_by_ltype_bxp.savefig("%s__mediator_molecules_number_by_%s_boxplots.pdf" % (partition_key, partition_key), 
                                          format="pdf")
@@ -636,4 +639,20 @@ def prepare_3d_barplot(data, sizes, ag_types_set, figure, coords, title):
     ax.set_yticks(range(len(y_labels)))
     ax.set_yticklabels(y_labels, fontsize=8)
     ax.set_title(title)
+
+
+#obsolete
+def prepare_multiple_boxplots(data, sizes, figure, labels):
+    data_size = len(data)
+    height = math.ceil(math.sqrt(data_size))
+    width =  math.ceil(data_size / height)
+    i = 0
+    for elt in data:
+        zipped = zip(*data[elt])
+        ax = figure.add_subplot(height,width,i+1)
+        ax.boxplot(zipped)
+        ax.set_title("%s (%s)" % (elt, sizes[elt]))
+        ax.set_xticklabels(labels)
+        i += 1
+
 """
