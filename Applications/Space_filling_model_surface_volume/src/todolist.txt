@@ -1,3 +1,5 @@
+NOT DONE
+
 -- outputs:
 
 3 surface  areas: holes outer boundary total : wait for Sebastien
@@ -9,6 +11,9 @@
    image in a full page...)
 
 -- code for cavities : wait for Sebastien
+
+
+DONE 
 
 -- serialization: link to a section providing a simple example
 
