@@ -4,7 +4,7 @@
 template <class SampleRep, class HeightEvaluator>
 
 class BLN_sample_with_energy_generator{
-
+public:
   typedef SampleRep          Sample_rep;  
   typedef std::pair<Sample_rep, double> Sample_rep_with_energy;
   typedef HeightEvaluator    Height_evaluator;

@@ -22,16 +22,16 @@ public:
   typedef LandscapeRep                                              Landscape_rep;
   typedef StopCriterion                                             Stop_criterion;
 
-  typedef typename Sample_generator::Sample_rep                     Sample_rep;
+  typedef typename Sample_generator::EL_sample                      El_sample;
   typedef typename Sample_generator::Height_evaluator               Height_evaluator;
 
-  typedef typename Sample_selector::NNGQuery                        NNG_query;
+  typedef typename Sample_selector::NN_query                        NNG_query;
 
   typedef typename NNG_query::Distance          Distance_function;
   struct Explorer_traits{
   public:
   
-    typedef typename Sample_generator::Sample_rep     Sample_rep;
+    typedef typename Sample_generator::EL_sample     El_sample;
     typedef LandscapeRep                   Landscape_rep;
     typedef SampleSelector                Sample_selector;
     typedef SampleExtender                Sample_extender;
@@ -41,6 +41,7 @@ public:
     
   };
   typedef T_Landscape_explorer<Explorer_traits>                      Landscape_explorer;
+
 
 
 };

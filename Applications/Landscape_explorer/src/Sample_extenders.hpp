@@ -1,9 +1,9 @@
 #include "BLN_cfortran/MC_toolbox.hpp"
 
-template <class SampleRep, class Distance>
+template <class ELSample, class Distance>
 class T_BLN_sample_extender{
 
-  typedef  SampleRep         Sample_rep;                                   
+  typedef  ELSample                                   EL_sample;                                   
   typedef double                                       NT;
 
   const static int n = NATOMS;
@@ -11,20 +11,22 @@ class T_BLN_sample_extender{
 protected: 
 
   //an instance of MC toolbox, (MC.cpp wrapped in a class)
-  MC_toolbox& m_mc_toolbox;
+  MC_toolbox m_mc_toolbox;
   // extend mode "a"-- atomic moveset, "g" --global moveset, "i" --interpolation, "o" quench on the sphere
   std::string m_extend_mode;
   //to do initialize
 
   NT m_displace_delta;
 
-  Distance* dist;
+  Distance* m_dist;
+
+  
 
 
 public:           
 
   T_BLN_sample_extender(){
-    dist = new Distance();
+    m_dist = new Distance();
     m_extend_mode = "g";
   }
   ~T_BLN_sample_extender()
@@ -38,36 +40,29 @@ public:
     m_displace_delta = delta;
   }
 
-  inline Sample_rep operator()(Sample_rep& p){
-    Sample_rep p_ext;
-    switch (m_extend_mode)
-      {
-	//  case "i":
-	//	{ p_ext = get_next_sample_moveset_i(p, m_sample_gen.get_last_sample(), m_displace_delta); break;}
-      case "g":
-	{ p_ext = get_next_sample_moveset_g(p, m_displace_delta); break;}
-      case "a":
-	{ p_ext = get_next_sample_moveset_a(p, m_displace_delta);}
-     
-      } 
+  inline EL_sample operator()(EL_sample& p){
+    EL_sample p_ext;
+    if (m_extend_mode == "g") p_ext = get_next_sample_moveset_g(p, m_displace_delta);
+    else if (m_extend_mode == "a") p_ext = get_next_sample_moveset_a(p, m_displace_delta);
+
 
   }
 
-    inline Sample_rep get_next_sample_moveset_i(Sample_rep& qnear, Sample_rep&  qrand, double delta){
+    inline EL_sample get_next_sample_moveset_i(EL_sample& qnear, EL_sample&  qrand, double delta){
   //   assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
   //   double distance = dist(qnear, qrand);
   //   assert(distance > 0);
   // typename CGAL::Cartesian_d<double>::Vector_d v = (qrand->get_point()- qnear->get_point())/ (distance / delta);
   // typename CGAL::Cartesian_d<double>::Point_d point_new = qnear->get_point() + v;
 
-  // generated_points.push_back(new Sample_rep(point_new.dimension(), point_new.cartesian_begin(), point_new.cartesian_end()));
+  // generated_points.push_back(new EL_sample(point_new.dimension(), point_new.cartesian_begin(), point_new.cartesian_end()));
 
   // //std::cout<<"Distance : "<<dist(generated_points.back(), qnear)<<" "<<dist(generated_points.back(), qrand)<<" "<<dist(qrand,qnear)<<std::endl;
 
     }
   
   // returns the extended sample of qnear: qext; 
-    inline Sample_rep get_next_sample_moveset_a(Sample_rep& p, double delta)
+    inline EL_sample get_next_sample_moveset_a(EL_sample& p, double delta)
     {
 
   
@@ -85,12 +80,15 @@ public:
     for ( unsigned i = 0; i < 3*nb_atoms;i++ ) coords.push_back(p_arr[i]) ;
     
     //create the sample
-    Sample_rep p_ext(3*nb_atoms, coords.begin(), coords.end());
+    typedef EL_sample::Base p_ext(3*nb_atoms, coords.begin(), coords.end());
+    doubl m_eval_h(p_ext);
+    EL_sample s_ext(p_ext, energy)
 
+    
     return p_ext;
     }
 
-    inline  Sample_rep get_next_sample_moveset_g(Sample_rep& p, double delta)
+    inline  EL_sample get_next_sample_moveset_g(EL_sample& p, double delta)
   {
   
     unsigned nb_atoms = p.get_point().dimension()/3 ;
@@ -108,11 +106,11 @@ public:
     }
     
     //create the sample
-    Sample_rep p_ext(3*nb_atoms, coords.begin(), coords.end());
+    EL_sample p_ext(3*nb_atoms, coords.begin(), coords.end());
 
     return p_ext;
   }
-  // Sample_rep* get_next_sample_moveset_ipopt(Sample_rep* qnear, Sample_rep*  qrand, double delta)
+  // EL_sample* get_next_sample_moveset_ipopt(EL_sample* qnear, EL_sample*  qrand, double delta)
   // {
 
   //   assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
@@ -123,7 +121,7 @@ public:
   //   double* qsol_arr;
 
   //   //the sample and its coordinates
-  //   Sample_rep* qext ;
+  //   EL_sample* qext ;
   //   std::vector<double> coords;
     
   //   //transform coords in appropriate format in order to perform uniform displace
@@ -151,7 +149,7 @@ public:
   //     }
   //   }
   //   //create the sample
-  //   qext = new Sample_rep(3*nb_atoms, coords.begin(), coords.end());
+  //   qext = new EL_sample(3*nb_atoms, coords.begin(), coords.end());
   //   generated_points.push_back(qext);
 
   //   // std::cout<<"Distance : "<<dist(qext, qnear)<<std::endl;
@@ -159,7 +157,7 @@ public:
   //   return generated_points.back();
   // }
 
-// Sample_rep* get_quenched_sample(Sample_rep* q)
+// EL_sample* get_quenched_sample(EL_sample* q)
 //   {
   
 //     unsigned nb_atoms = q->get_point().dimension()/3 ;
@@ -167,7 +165,7 @@ public:
 //     double* qsol_arr;
 
 //     //the sample and its coordinates
-//     Sample_rep* q_quenched ;
+//     EL_sample* q_quenched ;
 //     std::vector<double> coords;
     
 //     //transform coords in appropriate format in order to perform uniform displace
@@ -185,7 +183,7 @@ public:
 //     //reconvert to match constructor of point_d
 //       for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qsol_arr[i]); }
     
-//     q_quenched = new Sample_rep(3*nb_atoms, coords.begin(), coords.end());
+//     q_quenched = new EL_sample(3*nb_atoms, coords.begin(), coords.end());
 //     // std::cout << "Size of generated pts vector: "<<generated_points.size()<<" "<<generated_points.capacity()<<std::endl;
 //     generated_points.push_back(q_quenched);
 
