@@ -158,32 +158,18 @@ concatenation of the dataset + the run specification.
 NB: in preparing the workflow, distinguish the listing and the disk files.
 
 
-\subsection sec-main-classes Main Classes
+\subsection sec-using-batch-manager-main-classes Main Classes
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Classes provided:
+Main classes provided:
 
 \li BM_Dataset: list of files.
 
 \li BM_Database: a collection of datasets. built from a spec file.
 
-\li BM_Association rule: rule to match files from a dataset.
+\li BM_Run_specification_tuple: a list of nvp to specify one run.
 
-\li BM_Run_spec_tuple: a list of nvp to specify one run.
-
-\li BM_Run_spec_ensemble: a collection of run spec tuples.built from a
-spec file, be it an enum file, or a Cartesian product file.
-
-\li BM_Batch_varying_IFO: dataset + association rule + one run spec
-tuple.  yields a number of output directories equal to the number of
-run spec tuples.  NB: one such directory is meant for analysis with
-\refPackage{PALSE}.
-
-\li BM_Batch_varying_NFO: here, the input files are fixed, and one
-varies the NFO options.
-
-\li BM_Batch_manager:  handles the execution of P.exe
-on a database, for a run spec ensemble.
+\li BM_Batch:
 
 
 NB: the Program_manager typically uses 2 spec files: one for the DB,
@@ -230,6 +216,47 @@ reuse the same test files, if these are generated at random.
 ./do_run_stats.py  -s run_spec_data_creation.txt -S dry - r run_spec_main_exe.txt -R dry --stats
 \endverbatim
 
+In the following, we provide three examples showing how to use the classes of this package.
+
+\subsection sec-using-batch-manager-simple-run Specifying the Runs of a Batch
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example shows how to specify one run of an application computing
+the volume of a molecular structure, and run the batch. 
+
+\include batch-simple-example.py
+
+\subsection sec-using-batch-manager-dataset-run Specifying a Batch over a Data Set
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example shows how to specify a batch using a run specification
+file and a data set, then how to split the batch, and then run the
+splited batches. The first file corresponds to the run specification
+file of the application computing the volume of a molecular
+structure. The second file is the python script running the batches.
+
+\include batch-vorlume-pdb.spec
+
+\include batch-dataset-example.py
+
+\subsection sec-using-batch-manager-datageneration-run Generating Data and Making Batches over this Data
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+This example shows how to use the Batch_manager for generating the
+data set with a first application, then use this data set for running
+batches of a second application. It first generates files listing 3D
+balls, then use these 3D balls as input of the application computing
+the volume of the union of the balls in each file. The first file is
+the specification of the application generating files of random 3D
+balls. The second file is the specification of the application
+computing the volumes. The third file is the python script generating
+and running the batches.
+
+\include batch-generate-spheres.spec
+
+\include batch-vorlume-txt.spec
+
+\include batch-datageneration-example.py
 
 \section sec-algos-batch-manger Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
