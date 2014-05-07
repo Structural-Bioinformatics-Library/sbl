@@ -11,18 +11,14 @@ struct Item
 
   Item():index(count++) {}
 
-  friend inline bool operator<(const Item& u, const Item& v)
-  {
-    return u.index < v.index;
-  }
 };//end struct Item
 
 int Item::count = 0;
 
-//Wrapper taking two items.
+//Wrapper taking a list of items.
 struct Items
 {
-  std::map<Item, unsigned> list;
+  std::list<Item> list;
 
 };//end struct Items
 
@@ -63,8 +59,8 @@ int main()
   // Load the items from the xml.
   *xml >> boost::serialization::make_nvp("items", items);
 
-  for(std::map<Item, unsigned>::const_iterator it = items.list.begin(); it != items.list.end(); it++)
-    std::cout << "Item : " << (*it).first.index << std::endl;
+  for(std::list<Item>::const_iterator it = items.list.begin(); it != items.list.end(); it++)
+    std::cout << "Item : " << (*it).index << std::endl;
 
   // Close the archives and the files.
   delete xml;

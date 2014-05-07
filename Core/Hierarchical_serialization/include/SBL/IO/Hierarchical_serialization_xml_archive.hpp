@@ -195,6 +195,9 @@ namespace SBL
       //! Initializes with a file for the xml archive, and a file for the secondary archive.
       inline T_Hierarchical_serialization_xml_oarchive(std::ostream& out, std::ostream& sec_out, const unsigned BOOST_PFTO int flags = 0);
 
+      //! Initializes with a file for the xml archive, and fill the data map with an existing one.
+      inline T_Hierarchical_serialization_xml_oarchive(std::ostream& out, Self& other, const unsigned BOOST_PFTO int flags = 0);
+
       //! Deletes the secondary archive, if any.
       inline ~T_Hierarchical_serialization_xml_oarchive(void);
 
@@ -305,6 +308,9 @@ namespace SBL
 
       //! Initializes with a file for the xml archive, and a file for the secondary archive.
       inline T_Hierarchical_serialization_xml_iarchive(std::istream& in, std::istream& sec_in, const unsigned BOOST_PFTO int flags = 0);
+
+      //! Initializes with a file for the xml archive, and fill the data map with an existing one.
+      inline T_Hierarchical_serialization_xml_iarchive(std::istream& out, Self& other, const unsigned BOOST_PFTO int flags = 0);
 
       //! @}
       //! \name Access Data
@@ -419,6 +425,15 @@ namespace SBL
     T_Hierarchical_serialization_xml_oarchive(std::ostream& out, std::ostream& sec_out, const unsigned BOOST_PFTO int flags)
       : Base(out, flags),
 	m_sec_ar(new OutputArchive(sec_out))
+    {
+    }
+
+    template <class DataType, class OutputArchive, class IsLessData>
+    T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
+    T_Hierarchical_serialization_xml_oarchive(std::ostream& out, Self& other, const unsigned BOOST_PFTO int flags)
+      : Base(out, flags),
+	m_sec_ar(other.m_sec_ar),
+	m_data(other.m_data.begin(), other.m_data.end())
     {
     }
 
@@ -615,6 +630,14 @@ namespace SBL
       while(i >= 0);
 
       delete sec_ar;
+    }
+
+    template <class DataType, class InputArchive>
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Hierarchical_serialization_xml_iarchive(std::istream& in, Self& other, const unsigned BOOST_PFTO int flags)
+      : Base(in, flags),
+	m_data(other.m_data.begin(), other.m_data.end())
+    {
     }
 
     template <class DataType, class InputArchive>

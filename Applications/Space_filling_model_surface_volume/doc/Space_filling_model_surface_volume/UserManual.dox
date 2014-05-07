@@ -209,10 +209,11 @@ The main output is the list of volumes and surface areas per
 restriction of ball. When a ball is associated to an atom, information
 on the corresponding atom are also attached. The output volumes and
 surface areas are by default represented as floating numbers with ten
-digits, (one can switch to the interval representation with the
-option <em>-I</em>, and change the number of digits using <em>-D
-\<value\> </em>). All these data are stored in a XML file for an easy
-parsing using PALSE.
+digits, (one can switch to the interval representation with the option
+<em>-I</em>, and change the number of digits using <em>-D \<value\>
+</em>). All these data are stored in a XML file for an easy parsing
+using \refPackage{PALSE}. An example of serialization is available in the
+ user manual of \refPackage{Hierarchical_serialization}.
 
 The sum of all volumes and areas are also dumped on the log, together
 with a number of statistics (the number of simplices in the underlying

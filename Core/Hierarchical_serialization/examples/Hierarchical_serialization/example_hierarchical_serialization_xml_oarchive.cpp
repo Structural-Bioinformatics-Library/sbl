@@ -10,6 +10,7 @@ struct Item
 
   Item():index(count++) {}
 
+  //Necessary ordering over the items for sorting them in the hierarchical output xml archive.
   friend inline bool operator<(const Item& u, const Item& v)
   {
     return u.index < v.index;
@@ -18,7 +19,7 @@ struct Item
 
 int Item::count = 0;
 
-//Wrapper taking two items.
+//Wrapper taking a vector of items.
 struct Items
 {
   std::vector<Item> list;
@@ -54,7 +55,7 @@ int main()
   items.list.push_back(Item());
   items.list.push_back(Item());
   
-  // Open the files for the archive and the secondary archive (not mandatory).
+  // Open the files for the archive and the secondary archive (secondary is not mandatory).
   std::ofstream out("archive.xml");
   std::ofstream sec_out("secondary_archive.txt");
 
