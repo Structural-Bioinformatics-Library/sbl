@@ -705,50 +705,117 @@ class BM_NFO_set:
 
                 self.option_values = []
 
+                self.coupled_options = []
+
         ##\endcond
 
         ## @}
         ## \name Options Management
         ## @{
 
+        ##If the string represents a tuple of the form (a, b, c, ...), create a list containing all the elements of the tuple
+        def get_list_from_tuple_as_string(self, string):
+                L = []
+                tuple_str = string
+                is_tuple = True
+                while is_tuple:
+                        tuple_rem = re.search(r'\(\s*(\S+)\s*,\s*(.*)\s*\)', tuple_str)
+                        if tuple_rem:
+                                L.append(tuple_rem.group(1))
+                                tuple_str = "(" + tuple_rem.group(2) + ")"
+
+                        else:
+                                tuple_rem = re.search(r'\(\s*(\S+)\s*\)', tuple_str)
+                                #if found it is the last element of the tuple
+                                if tuple_rem:
+                                        is_tuple = False
+                                        L.append(tuple_rem.group(1))
+                                #it is an error otherwise
+                                else:
+                                        print "Error at BM_NFO_set::get_list_from_tuple_as_string String does not represent a tuple"
+                                        exit(1)
+                return L
+
+        ##If the string represents an enumeration of the form a b c ..., create a list containing all the elements of the enumeration. The optional regex matches the elements of the enumeration.
+        def get_list_from_enumeration_as_string(self, string, regex = "\S+"):
+                L = []
+                enum_str = string
+                is_enum = True
+                while is_enum:
+                        enum_rem = re.search(r'(%s)\s+(.*)' % regex, enum_str)
+                        if enum_rem:
+                                L.append(enum_rem.group(1))
+                                enum_str = enum_rem.group(2)
+
+                        else:
+                                enum_rem = re.search(r'(%s)' % regex, enum_str)
+                                #if found it is the last element of the enumeration
+                                if enum_rem:
+                                        is_enum = False
+                                        L.append(enum_rem.group(1))
+                                #it is an error otherwise
+                                else:
+                                        print "Error at BM_NFO_set::get_list_from_senumartion_as_tring String does not represent an enumeration"
+                                        exit(1)
+                return L
+
         ##Parse a string for determining the name of the option and its values
         def add_option_from_string(self, string):
                 name_rem = re.search(r'^\s*(\w+)\s*$', string)
-                nvp_rem = re.search(r'^\s*(\w+)\s+(.*)', string)
+                nvp_rem = re.search(r'^\s*([^\(\)\s]+)\s+(.*)', string)
+                coupled_nvp_rem = re.search(r'^\s*\(([^\(\)]+)\)\s+(.*)', string)
                 if name_rem:
                         self.option_names.append(name_rem.group(1))
                         self.option_values.append([""])
                 elif nvp_rem:
-                        self.option_names.append(nvp_rem.group(1))
+                        L = self.get_list_from_enumeration_as_string(string)
+                        self.option_names.append(L[0])
                         self.option_values.append([])
-                        is_value = True
-                        values = nvp_rem.group(2)
-                        while is_value:
-                                value_rem = re.search(r'(\S+)\s*,(.*)', values)
-                                if not value_rem:
-                                        value_rem = re.search(r'(\S+)', values)
-                                        if value_rem:
-                                                is_value = False
-                                                self.option_values[-1].append(value_rem.group(1))
-                                else:
-                                        self.option_values[-1].append(value_rem.group(1))
-                                        values = value_rem.group(2)
+                        for i in range(len(L)):
+                                if i > 0:
+                                        self.option_values[-1].append(L[i])
+                elif coupled_nvp_rem:
+                        self.coupled_options.append([])
+                        L = self.get_list_from_enumeration_as_string(string, "\([^\(\)]+\)")
+                        names =  self.get_list_from_tuple_as_string(L[0])
+                        for i in range(len(L)):
+                                if i > 0:
+                                        self.coupled_options[-1].append([])
+                                        values =  self.get_list_from_tuple_as_string(L[i])
+                                        for j in range(len(values)):
+                                                self.coupled_options[-1][-1].append([names[j], values[j]])
+                else:
+                        print "Error at BM_NFO_set::add_option_from_string Bad NFO syntax : %s" % string
+                        exit(1)
+                        
+                                
 
         ##\cond INTERNAL_PUBLIC_METHODS
 
         ##Recursive method for creating all possible tuples involving all the options. 
-        def get_options_list_recursive(self, options_list, index, options = []):
+        def get_options_list_recursive(self, options_list, index_options, index_couple, options = []):
 
-                if index == len(self.option_names):
+                if index_options == len(self.option_names) and index_couple == len(self.coupled_options):
                         opt = []
                         for option in options:
                                 opt.append(option)
                         options_list.append(opt)
-                else:
-                        for option_value in self.option_values[index]:
-                                options.append([self.option_names[index], option_value])
-                                self.get_options_list_recursive(options_list, index + 1, options)
+                elif index_options < len(self.option_names):
+                        for option_value in self.option_values[index_options]:
+                                options.append([self.option_names[index_options], option_value])
+                                self.get_options_list_recursive(options_list, index_options + 1, index_couple, options)
                                 options.pop()
+                elif index_couple < len(self.coupled_options):
+                        for coupled_option in self.coupled_options[index_couple]:
+
+                                n = 0
+                                for nvp in coupled_option:
+                                        options.append(nvp)
+                                        n += 1
+                                self.get_options_list_recursive(options_list, index_options, index_couple + 1, options)
+
+                                for i in range(n):
+                                        options.pop()
 
         ##\endcond
 
@@ -756,7 +823,7 @@ class BM_NFO_set:
         def get_options_list(self):
 
                 options_list = []
-                self.get_options_list_recursive(options_list, 0)
+                self.get_options_list_recursive(options_list, 0, 0)
                 return options_list
 
         ## @}
@@ -919,10 +986,13 @@ class BM_Batch:
                                 IFO_rem = re.search(r'\s*IFO\s+(.+)\n', line)
                                 NFO_rem = re.search(r'\s*NFO\s+(.+)\n', line)
                                 if EXECUTABLE_rem:
-                                        self.executable_path = EXECUTABLE_rem.group(1)
+                                        self.executable_path = os.path.abspath(EXECUTABLE_rem.group(1))
                                         short_name_rem = re.search(r'/([^/]+)\.', self.executable_path)
-                                        short_dir_rem = re.search(r'/(\w+)$', self.dataset.get_directory())
-                                        self.output_directory = "%s/%s-%s" % (os.getcwd(), short_name_rem.group(1), short_dir_rem.group(1))
+                                        if self.dataset.get_directory() != None:
+                                                short_dir_rem = re.search(r'/(\w+)$', self.dataset.get_directory())
+                                                self.output_directory = "%s/%s-%s" % (os.getcwd(), short_name_rem.group(1), short_dir_rem.group(1))
+                                        else:
+                                                self.output_directory = "%s/%s" % (os.getcwd(), short_name_rem.group(1))
                                 elif IFO_REGEX_rem:
                                         self.association_rules.add_association_from_line(IFO_REGEX_rem.group(1))
                                 elif IFO_rem:
@@ -997,9 +1067,15 @@ class BM_Batch:
                         batches.append(BM_Batch())
                         batches[-1].output_directory = "%s" % self.output_directory
                         for nvp in NFO_options:
-                                i = self.NFO.option_names.index(nvp[0])
-                                if len(self.NFO.option_values[i]) > 1:
-                                        batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])           
+
+                                if self.NFO.option_names.count(nvp[0]) > 0:
+                                        i = self.NFO.option_names.index(nvp[0])
+                                        if len(self.NFO.option_values[i]) > 1:
+                                                batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1]) 
+                                #otherwise, it is a coupled option, so we can add it freely
+                                else:
+                                        batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])    
+
                         for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
                                 run_spec_tuple = BM_Run_specification_tuple()
                                 run_spec_tuple.set_executable_path(self.executable_path)

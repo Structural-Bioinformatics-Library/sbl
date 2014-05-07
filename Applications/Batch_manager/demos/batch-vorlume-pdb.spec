@@ -8,4 +8,4 @@ NFO l
 NFO o
 NFO v
 NFO w
-NFO r 0, 1.4
+NFO r 0 1.4

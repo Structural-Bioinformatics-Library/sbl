@@ -5,6 +5,5 @@ IFO-REGEX none
 NFO l
 NFO o
 NFO v
-NFO n 100, 200, 500, 1000, 10000
+NFO (n, max-radius) (100, 1) (200, 2) (500, 3) (1000, 4) (10000, 5)
 NFO box-size 10
-NFO max-radius 1, 2, 3, 4, 5
