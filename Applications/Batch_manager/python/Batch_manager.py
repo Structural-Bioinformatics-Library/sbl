@@ -232,9 +232,10 @@ class BM_Database:
         ## @}
 
 
-##\addPackageComponent{Batch_manager, BM_Dataset_association_rules ,
-##                     Associate rule between files of a dataset.,
-##                     Associate rule between files of a dataset.
+##\addPackageInternalComponent{Batch_manager, 
+##                             \class BM_Dataset_association_rules 
+##                             \brief Associate rule between files of a dataset.
+##                             \details Associate rule between files of a dataset.
 ##                       }
 class BM_Dataset_association_rules:
 
@@ -523,48 +524,49 @@ class BM_Run_specification_tuple:
         ## \name Built-in Methods
         ## @{
 
-	##Initialize an empty run specification.
-	def __init__(self, executable_name = ""):
+	##Initialize a run specification with possibly the executable path.
+	def __init__(self, executable_path = ""):
 
-                if not isinstance(executable_name, str):
+                if not isinstance(executable_path, str):
                         print "Error at BM_Run_specification_tuple::__init__ Entry is not a string"
                         exit(1)
 
-                if executable_name != "" and not os.path.isfile(executable_name):
+                if executable_path != "" and not os.path.isfile(executable_path):
                         print "Error at BM_Run_specification_tuple::__init__ Input executable is not a file"
                         exit(1)
 
-                self.executable_name = os.path.abspath(executable_name)
+                self.executable_path = os.path.abspath(executable_path)
                 self.nvp_list = []
 
-	##Return the number of specifications.
+	##Return the number of options in the specification.
         def __len__(self):
 
                 return len(self.nvp_list)
 
         ## @}
-        ## \name Parameters
+        ## \name Executable Path
         ## @{
 
-        ##Get the executable file name.
-        def get_executable_name(self):
+        ##Get the executable path.
+        def get_executable_path(self):
 
-                return self.executable_name
+                return self.executable_path
 
-        ##Set the executable file name.
-        def set_executable_name(self, executable_name):
+        ##Set the executable file path.
+        def set_executable_path(self, executable_path):
 
-                if not os.path.isfile(executable_name):
-                        print "Error at BM_Run_specification_tuple::set_executable_name File does not exists: " + executable_name
+                if not os.path.isfile(executable_path):
+                        print "Error at BM_Run_specification_tuple::set_executable_path File does not exists: " + executable_path
                         exit(1)
 
-                self.executable_name = os.path.abspath(executable_name)
+                self.executable_path = os.path.abspath(executable_path)
 
         ## @}
-        ## \name Options
+        ## \name Options Management
         ## @{
 
-        ##Add the option name for an input option with a given value. If no value is given, it is an implicit value (for example, a boolean)
+        ##\brief Add the option name for an input option with a given value. 
+        ##\details If no value is given, it is an implicit value (for example, a boolean). Note that the object itself is returned such that it is possible to add multiple options in one instruction.
         def add_option(self, name, value = ""):
                 if value == "":
                         self.nvp_list.append([name])
@@ -573,15 +575,16 @@ class BM_Run_specification_tuple:
 
                 return self
 
-        ##Add the option name for an input file option with the path to a file. The path is converted to an absolute path when stored.
+        ##\brief Add the option name for an input file option with the path to a file. 
+        ##\details The path is converted to an absolute path when stored. Note that the object itself is returned such that it is possible to add multiple options in one instruction.
         def add_file_option(self, name, value = ""):
                 self.nvp_list.append([name, os.path.abspath(value)])
                 return self
 
-        ##Add the option name for an input file.
+        ##Create the command line corresponding to the specified run.
         def build_run_command(self):
                 
-                cmd = self.executable_name
+                cmd = self.executable_path
                 for nvp in self.nvp_list:
                         if len(nvp[0]) == 1:
                                 cmd += " -" + nvp[0]
@@ -591,7 +594,7 @@ class BM_Run_specification_tuple:
                                 cmd += " " + nvp[1]
                 return cmd
 
-        ##Run the specified command.
+        ##Starts the specified run.
         def run(self):
                 print "Running : " + self.build_run_command()                
                 os.system(self.build_run_command())
@@ -599,21 +602,26 @@ class BM_Run_specification_tuple:
         ## @}
 
 
-##\addPackageComponent{Batch_manager, BM_Run_specification_ensemble ,
-##                     A list of run specifications.,
-##                     A list of run specifications.
+##\addPackageInternalComponent{Batch_manager,
+##                     \class BM_Run_specification_ensemble
+##                     \brief A list of run specifications.
+##                     \details It manages also the start of the runs\, in particular when several instances of the same run are required.
 ##                       }
 class BM_Run_specification_ensemble:
 
         ## \name Built-in Methods
         ## @{
 
+        ##\cond INTERNAL_PUBLIC_METHODS
+
 	##Initialize an empty run specification ensemble.
 	def __init__(self):
 
                 self.run_specification_tuples = []
 
-	##Return the number of specifications.
+        ##\endcond
+
+	##Return the number of run specifications.
         def __len__(self):
 
                 return len(self.run_specification_tuples)
@@ -622,14 +630,14 @@ class BM_Run_specification_ensemble:
         ## \name Runs
         ## @{
 
-        ##Add the option name for an input option with a given value. If no value is given, it is an implicit value (for example, a boolean)
+        ##Add a run specification to the list.
         def add_run_specification(self, run_specification):
                 if not isinstance(run_specification, BM_Run_specification_tuple):
                         print "Error at BM_Run_specification_ensemble::add_run_specification Input is not a run specification tuple type"
                         exit(1)
                 self.run_specification_tuples.append(run_specification)             
 
-        ##Build all the run commands of the run specifications and return a list containing them
+        ##Build all the run commands from the list of specifications, and return them as a list.
         def build_run_commands(self):
                 
                 cmds = []
@@ -637,7 +645,15 @@ class BM_Run_specification_ensemble:
                         cmds.append(run_specification.build_run_command())
                 return cmds      
 
-        ##Run all the specifications
+        ##\brief Start all the runs in the list.
+        ##\details Each run is started in the output directory. The
+        ##second options indicate the numberr of time each run has to
+        ##be started. If it is started more than once, a temporary
+        ##directory is created and the runs are started from this
+        ##temporary directory; when a run terminates, the created
+        ##output data is moved in the output directory and a tag
+        ##identifying the instance number is added to the output data
+        ##name.
         def run(self, output_directory, nb_instances = 1):
                 
                 if not os.path.isdir(output_directory):
@@ -669,37 +685,33 @@ class BM_Run_specification_ensemble:
 
 
 
-##\addPackageComponent{Batch_manager, BM_NFO_set,
-##                     Group a set of non file option values under one option name.,
-##                     Group a set of non file option values under one option name.
+##\addPackageInternalComponent{Batch_manager,
+##                             \class BM_NFO_set
+##                             \brief Set of non-file options with multiple values.
+##                     
+##                             \details This data structure provides the method get_options_list allowing to return all possible combination of non-file options for a run.
 ##                       }
 class BM_NFO_set:
 
         ## \name Built-in Methods
         ## @{
 
-	##Initialize an empty option.
+        ##\cond INTERNAL_PUBLIC_METHODS
+
+	##Initialize an empty non-file option.
 	def __init__(self):
 
                 self.option_names = []
 
                 self.option_values = []
 
+        ##\endcond
+
         ## @}
-        ## \name Making the options
+        ## \name Options Management
         ## @{
 
-        def add_option_from_value(self, name, value):
-
-                self.option_names.append(name)
-                self.option_values.append([value])
-
-
-        def add_option_from_list(self, name, values):
-
-                self.option_names.append(name)
-                self.option_values.append(values)
-
+        ##Parse a string for determining the name of the option and its values
         def add_option_from_string(self, string):
                 name_rem = re.search(r'^\s*(\w+)\s*$', string)
                 nvp_rem = re.search(r'^\s*(\w+)\s+(.*)', string)
@@ -722,7 +734,9 @@ class BM_NFO_set:
                                         self.option_values[-1].append(value_rem.group(1))
                                         values = value_rem.group(2)
 
+        ##\cond INTERNAL_PUBLIC_METHODS
 
+        ##Recursive method for creating all possible tuples involving all the options. 
         def get_options_list_recursive(self, options_list, index, options = []):
 
                 if index == len(self.option_names):
@@ -736,6 +750,9 @@ class BM_NFO_set:
                                 self.get_options_list_recursive(options_list, index + 1, options)
                                 options.pop()
 
+        ##\endcond
+
+        ##Creates all the possible tuples of options for a run.
         def get_options_list(self):
 
                 options_list = []
@@ -745,28 +762,36 @@ class BM_NFO_set:
         ## @}
 
 
-##\addPackageComponent{Batch_manager, BM_IFO_set,
-##                     Set of input file options with multiple values.,
-##                     This data structure provides the method get_options_list allowing to return all possible tuples of input files for a run.
+##\addPackageInternalComponent{Batch_manager,
+##                     \class BM_IFO_set
+##                     \brief Set of input file options with multiple values.
+##                     \details This data structure provides the method get_options_list allowing to return all possible tuples of input files for a run.
 ##                       }
 class BM_IFO_set:
 
         ## \name Built-in Methods
         ## @{
 
-	##Initialize an empty option.
+        ##\cond INTERNAL_PUBLIC_METHODS
+
+	##Initialize an empty input file option set.
 	def __init__(self):
 
                 self.option_names = []
+       
+        ##\endcond
 
         ## @}
-        ## \name Making the options
+        ## \name Options Management
         ## @{
 
+        ##Add the name of an option into the list.
         def add_option_name(self, option_name):
 
                 self.option_names.append(option_name)
 
+        ##\brief From the input dataset and association rules, create the tuples of files.
+        ##\details Note that the number of option names determine the arity, i.e the size of a tuple of input files.
         def get_options_list(self, dataset, association_rules):
 
                 files_tuples = association_rules.build_input_files_tuples(len(self.option_names), dataset)
@@ -784,7 +809,7 @@ class BM_IFO_set:
 
 
 ##\addPackageComponent{Batch_manager, BM_Batch,
-##                     Definition of a batch with a daset\, and a run specification.,
+##                     Definition of a batch with a daset\, and specification of runs.,
 ##                     The functionnality are :
 ##                     \li loading the batch from a couple (dataset\, specification_file)\,
 ##
@@ -802,11 +827,11 @@ class BM_Batch:
 	##Initialize an empty batch.
 	def __init__(self):
 
-                self.association_rule = BM_Dataset_association_rules()
+                self.association_rules = BM_Dataset_association_rules()
 
                 self.dataset = BM_Dataset()
 
-                self.executable_name = ""
+                self.executable_path = ""
 
                 self.IFO = BM_IFO_set()
 
@@ -875,7 +900,7 @@ class BM_Batch:
 
                 print "Loading the run specification..."
                 self.output_directory = ""
-                self.executable_name = ""
+                self.executable_path = ""
                 self.NFO = BM_NFO_set()
                 self.IFO = BM_IFO_set()
 
@@ -886,19 +911,20 @@ class BM_Batch:
                 f = open(file_name, 'r')
                 #get first the executable name, then the options
                 for line in f:
+                        #skip empty lines
                         if re.search(r'[^\s\n]', line):
-                                executable_name_rem = re.search(r'\s*EXECUTABLE\s+(.+)\n', line)
-                                rule_rem = re.search(r'\s*IFO-REGEX\s+(.+)\n', line)
+                                #look for key words and treat each case
+                                EXECUTABLE_rem = re.search(r'\s*EXECUTABLE\s+(.+)\n', line)
+                                IFO_REGEX_rem = re.search(r'\s*IFO-REGEX\s+(.+)\n', line)
                                 IFO_rem = re.search(r'\s*IFO\s+(.+)\n', line)
                                 NFO_rem = re.search(r'\s*NFO\s+(.+)\n', line)
-                                EXO_rem = re.search(r'\s*EXO\s+(.+)\n', line)
-                                if executable_name_rem:
-                                        self.executable_name = executable_name_rem.group(1)
-                                        short_name_rem = re.search(r'/([^/]+)\.', self.executable_name)
+                                if EXECUTABLE_rem:
+                                        self.executable_path = EXECUTABLE_rem.group(1)
+                                        short_name_rem = re.search(r'/([^/]+)\.', self.executable_path)
                                         short_dir_rem = re.search(r'/(\w+)$', self.dataset.get_directory())
                                         self.output_directory = "%s/%s-%s" % (os.getcwd(), short_name_rem.group(1), short_dir_rem.group(1))
-                                elif rule_rem:
-                                        self.association_rule.add_association_from_line(rule_rem.group(1))
+                                elif IFO_REGEX_rem:
+                                        self.association_rules.add_association_from_line(IFO_REGEX_rem.group(1))
                                 elif IFO_rem:
                                         self.IFO.add_option_name(IFO_rem.group(1))
                                 elif NFO_rem:
@@ -917,10 +943,10 @@ class BM_Batch:
                 if not self.is_built:
                         
                         print "Building the batch from the whole..."
-                        for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rule):
+                        for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
                                 for NFO_options in self.NFO.get_options_list():
                                         run_spec_tuple = BM_Run_specification_tuple()
-                                        run_spec_tuple.set_executable_name(self.executable_name)
+                                        run_spec_tuple.set_executable_path(self.executable_path)
                                         for nvp in IFO_options:
                                                 run_spec_tuple.add_option(nvp[0], nvp[1])
                                         for nvp in NFO_options:
@@ -939,7 +965,7 @@ class BM_Batch:
 
                 print "Building one batch per IFO tuple..."
                 batches = []
-                for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rule):
+                for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
                         batches.append(BM_Batch())
                         batches[-1].output_directory = "%s" % self.output_directory
                         for nvp in IFO_options:
@@ -948,7 +974,7 @@ class BM_Batch:
 
                         for NFO_options in self.NFO.get_options_list():
                                 run_spec_tuple = BM_Run_specification_tuple()
-                                run_spec_tuple.set_executable_name(self.executable_name)
+                                run_spec_tuple.set_executable_path(self.executable_path)
                                 for nvp in IFO_options:
                                         run_spec_tuple.add_option(nvp[0], nvp[1])
                                 for nvp in NFO_options:
@@ -974,9 +1000,9 @@ class BM_Batch:
                                 i = self.NFO.option_names.index(nvp[0])
                                 if len(self.NFO.option_values[i]) > 1:
                                         batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])           
-                        for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rule):
+                        for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
                                 run_spec_tuple = BM_Run_specification_tuple()
-                                run_spec_tuple.set_executable_name(self.executable_name)
+                                run_spec_tuple.set_executable_path(self.executable_path)
                                 for nvp in IFO_options:
                                         run_spec_tuple.add_option(nvp[0], nvp[1])
                                 for nvp in NFO_options:
