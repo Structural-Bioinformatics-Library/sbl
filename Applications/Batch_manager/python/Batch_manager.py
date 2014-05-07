@@ -8,7 +8,7 @@ import sys
 import os
 
 ##\addPackageComponent{Batch_manager, BM_Dataset ,
-##                     Data structure representing a dataset of a batch\, i.e a collection of files to associate to a given run specification.,
+##                     Data structure representing a dataset\, i.e a collection of files.,
 ##                     The existence of each file added to the dataset is tested.
 ##                       }
 class BM_Dataset:
@@ -125,7 +125,7 @@ class BM_Dataset:
 
 
 ##\addPackageComponent{Batch_manager, BM_Database ,
-##                     Data structure representing a set of datasets of a batch.,
+##                     Data structure representing a set of datasets.,
 ##                     The datasets can be added one by one\, or from specification file.
 ##                       }
 class BM_Database:
@@ -809,7 +809,7 @@ class BM_IFO_set:
 
 
 ##\addPackageComponent{Batch_manager, BM_Batch,
-##                     Definition of a batch with a daset\, and specification of runs.,
+##                     Definition of a batch with a data set\, and specification of runs.,
 ##                     The functionnality are :
 ##                     \li loading the batch from a couple (dataset\, specification_file)\,
 ##

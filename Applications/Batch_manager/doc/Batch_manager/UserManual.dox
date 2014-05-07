@@ -163,13 +163,13 @@ NB: in preparing the workflow, distinguish the listing and the disk files.
 
 Main classes provided:
 
-\li BM_Dataset: list of files.
+\li Batch_manager::BM_Dataset:  data structure representing a dataset, i.e a collection of files.
 
-\li BM_Database: a collection of datasets. built from a spec file.
+\li Batch_manager::BM_Database: data structure representing a set of datasets.
 
-\li BM_Run_specification_tuple: a list of nvp to specify one run.
+\li Batch_manager::BM_Run_specification_tuple: a list of name-value-pairs to specify one run.
 
-\li BM_Batch:
+\li Batch_manager::BM_Batch: definition of a batch with a data set, and specification of runs.
 
 
 NB: the Program_manager typically uses 2 spec files: one for the DB,

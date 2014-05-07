@@ -156,7 +156,7 @@ class Python_dico_vs_XML_Etree:
 			print "rooted tree\n"
 			return(etree.ElementTree(my_forest[0]))
 		
-        ##Function that converts an etree node tree into a dict.
+        ##Function that converts an etree element tree into a dict.
 	@staticmethod
 	def convert_XML_Etree_to_python_dictionary(my_tree):
 		return Python_dico_vs_XML_Etree.elem_to_dict(my_tree.getroot())
@@ -170,7 +170,7 @@ class Python_dico_vs_XML_Etree:
 ## 	       	       one Element Tree (ETree) for each of them\, and
 ## 	       	       stores these in a DB consistin of a list.
 ## 	       	       Furthermore\, the class allows selecting
-## 	       	       specific nodes common to all trees thanks to
+## 	       	       specific elements common to all trees thanks to
 ## 	       	       so-called XPath queries.
 ## 	
 ## 	       	       xfc-comment: possibly pass the filter string to build_Document_Object_Models(self)
@@ -275,144 +275,127 @@ class PALSE_xml_DB:
 			return [True, rem_attrib.group(1)]
 		else:
 			return [False, ""]
+	
+        ##Retrieves the list of all the elements matching the XPath query from the given root.
+	def get_all_elements_from_root(self, xpath_query, root):
+		L = []
+		new_query = self.convert_prefix_to_uri(xpath_query)
 
-        ##Retrieves the first (leftmost) data_value matching the XPath query in the given ETree.
-	def get_leftmost_data_value_from_tree(self, xpath_query, my_tree, type = str):
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				data_value_list.append(type(node.attrib[p[1]]))
-			else:
-				data_value_list.append(type(node.text))
-		return data_value_list[0]
-
-        ##Retrieves the last (rightmost) data_value matching the XPath query in the given ETree.
-	def get_rightmost_data_value_from_tree(self, xpath_query, my_tree, type = str):
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				data_value_list.append(type(node.attrib[p[1]]))
-			else:
-				data_value_list.append(type(node.text))
-		return data_value_list[-1]
-	
-        ##Retrieves list of leftmost data_values matching the XPath query over all the ETrees of the database (one leftmost data_value per ETree).
-	def get_leftmost_data_values_from_database(self, xpath_query, type = str):
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_leftmost_data_value_from_tree(new_query, self.database[i], type)
-				L.append(data_value)
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-        ##Retrieves list of rightmost data_values matching the XPath query over all the ETrees of the database (one lrightmost data_value per ETree).
-	def get_rightmost_data_values_from_database(self, xpath_query, type = str):
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_rightmost_data_value_from_tree(new_query, self.database[i], type)
-				L.append(data_value)
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-        ##Retrieves the list of all the data_values matching the XPath query in the given ETree.
-	def get_all_data_values_from_tree(self, xpath_query, my_tree, type = str):
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				data_value_list.append(type(node.attrib[p[1]]))
-			else:
-				data_value_list.append(type(node.text))
-		return data_value_list
-	
-        ##Retrieves the list of all the data_values matching the XPath query in each ETree, and	returns them as a list of lists (one list per ETree)
-	def get_all_data_values_from_database(self, xpath_query, type = str):
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				sublist = self.get_all_data_values_from_tree(new_query, self.database[i], type)
-				L.append(sublist)
-			except:
-				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-				exit(1)
-		return(L)	
+                elements = root.iterfind(new_query)
+                for element in elements:
+                        L.append(element)
+                if len(L) == 0:
+                        raise ET.ParseError("No element found with XPath query: " + new_query)
+		return L
 	
         ##Retrieves the list of all the elements matching the XPath query in the given ETree.
 	def get_all_elements_from_tree(self, xpath_query, my_tree):
-		root=my_tree.getroot()
-		element_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in root.iterfind(new_query):
-			element_list.append(element)
-		return element_list
+		
+                return self.get_all_elements_from_root(xpath_query, my_tree.getroot())
 	
         ##Retrieves the list of all the elements matching the XPath query in each ETree, and returns them as a list of lists (one list per ETree).
 	def get_all_elements_from_database(self, xpath_query):
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
+
+		LL = []
+
 		for i in range(len(self.database)):
-			try:
-				sublist = self.get_all_elements_from_tree(new_query, self.database[i])
-				L.append(sublist)
-			except:
-				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-        ##Retrieves the list of all the data_values matching the XPath query in the given list of elements.
-	def get_data_values_from_elements(self, elements, xpath_query, type = str):
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in elements:
-			for x in element.iterfind(new_query):
-				p = self.get_attribute(xpath_query)
-				if p[0]:
-					data_value_list.append(type(x.attrib[p[1]]))
-				else:
-					data_value_list.append(type(x.text))
-		return data_value_list	
+                        LL.append(self.get_all_elements_from_tree(xpath_query, self.database[i], type))
+		return LL
 	
         ##Is the given data_value pointed by the given Xpath query.
-	def is_data_value_in_tree(self, xpath_query, my_tree, data_value):
-		root=my_tree.getroot()
+	def is_data_value_in_tree(self, xpath_query, my_tree, data_value, type = str):
+
 		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
+
+                elements = root.iterfind(new_query)
+                for element in elements:
+                        p = self.get_attribute(xpath_query)
+                        if p[0]:
+                                if type(element.attrib[p[1]]) == type(data_value):
+                                        return True
+                                elif type(element.text) == type(data_value):
+                                        return True
+                return False
+	
+        ##Retrieves the list of all the data_values matching the XPath query from the given root.
+	def get_all_data_values_from_root(self, xpath_query, root, type = str):
+
+                elements = self.get_all_elements_from_root(xpath_query, root)
+		L = []
+		for element in elements:
 			p = self.get_attribute(xpath_query)
 			if p[0]:
-				if node.attrib[p[1]] == str(data_value):
-					return True
+				L.append(type(element.attrib[p[1]]))
 			else:
-				if node.text == str(data_value):
-					return True
-		return False
+				L.append(type(element.text))
+		return L
+	
+        ##Retrieves the list of all the data_values matching the XPath query in the given ETree.
+	def get_all_data_values_from_tree(self, xpath_query, my_tree, type = str):
+
+                return self.get_all_data_values_from_root(xpath_query, my_tree.getroot(), type)
+	
+        ##Retrieves the list of all the data_values matching the XPath query in each ETree, and	returns them as a list of lists (one list per ETree)
+	def get_all_data_values_from_database(self, xpath_query, type = str):
+
+		LL = []
+
+		for i in range(len(self.database)):
+                        LL.append(self.get_all_data_values_from_tree(xpath_query, self.database[i], type))
+		return LL
+	
+        ##Retrieves the list of all the data_values matching the XPath query in the given list of elements.
+	def get_all_data_values_from_elements(self, elements, xpath_query, type = str):
+		LL = []
+		for element in elements:
+                        LL.append(elf.get_all_data_values_from_root(xpath_query, element, type))
+                return LL
+
+        ##Retrieves the first (leftmost) data_value matching the XPath query in the given ETree.
+	def get_leftmost_data_value_from_tree(self, xpath_query, my_tree, type = str):
+
+                L = self.get_all_data_values_from_tree(xpath_query, my_tree, type)
+                if len(L) > 0:
+                        return L[0]
+                else:
+                        return None
+	
+        ##Retrieves list of leftmost data_values matching the XPath query over all the ETrees of the database (one leftmost data_value per ETree).
+	def get_leftmost_data_values_from_database(self, xpath_query, type = str):
+
+		L = []
+
+		for i in range(len(self.database)):
+                        L.append(self.get_leftmost_data_value_from_tree(xpath_query, self.database[i], type))
+		return L
+
+        ##Retrieves the last (rightmost) data_value matching the XPath query in the given ETree.
+	def get_rightmost_data_value_from_tree(self, xpath_query, my_tree, type = str):
+
+                L = self.get_all_data_values_from_tree(xpath_query, my_tree, type)
+                if len(L) > 0:
+                        return L[-1]
+                else:
+                        return None
+	
+        ##Retrieves list of rightmost data_values matching the XPath query over all the ETrees of the database (one lrightmost data_value per ETree).
+	def get_rightmost_data_values_from_database(self, xpath_query, type = str):
+
+		L = []
+
+		for i in range(len(self.database)):
+                        L.append(self.get_rightmost_data_value_from_tree(xpath_query, self.database[i], type))
+		return L	
 	
         ##Retrieves the filename list of all XML documents having the given data_value pointed by the given XPath query
-	def get_data_source_file(self, xpath_query, data_value):
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
+	def get_data_source_file(self, xpath_query, data_value, type = str):
+
+		L = []
+
 		for i in range(len(self.database)):
-			if self.is_data_value_in_tree(new_query, self.database[i], data_value):
+			if self.is_data_value_in_tree(xpath_query, self.database[i], data_value, type):
 				L.append( self.filenames[i] )
-		return(L)
+		return L
 
         ## @}
         ## \name Filtering Elements
