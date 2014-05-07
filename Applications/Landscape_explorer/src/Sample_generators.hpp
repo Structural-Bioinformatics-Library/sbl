@@ -1,13 +1,11 @@
 #include "BLN_cfortran/MC_toolbox.hpp"
 #include "BLN_cfortran/BLN_toolbox.hpp"
 
-template <class SampleRep, class HeightEvaluator>
+template <class ELSample>
 
-class BLN_sample_with_energy_generator{
+class T_BLN_sample_with_energy_generator{
 public:
-  typedef SampleRep          Sample_rep;  
-  typedef std::pair<Sample_rep, double> Sample_rep_with_energy;
-  typedef HeightEvaluator    Height_evaluator;
+  typedef ELSample          EL_sample;  
 
   bool m_initialize;
   const static int n = NATOMS;
@@ -18,20 +16,18 @@ protected:
   //an instance of MC toolbox, (MC.cpp wrapped in a class)
   MC_toolbox m_mc_toolbox;
   
-  Height_evaluator eval_h;
-
 
 public:
 
-  BLN_sample_with_energy_generator(){
+  T_BLN_sample_with_energy_generator(){
   }
-  ~BLN_sample_with_energy_generator()
+  ~T_BLN_sample_with_energy_generator()
   {
   }
   
 
   //returns a new random sample and its energy
-  Sample_rep_with_energy get_next_sample(){
+  EL_sample operator()(){
 
 
   // cartesian coords
@@ -48,59 +44,56 @@ public:
     coords.push_back(q[i]);
   }
   
-  Sample_rep p(3*n, coords.begin(), coords.end());
-  Sample_rep_with_energy p_with_energy= std::make_pair(p, eval_h(p));
+  EL_sample p(3*n, coords.begin(), coords.end());
 
   
-  return p_with_energy;
+  return p;
   }
 
-  
-  std::pair<bool, Sample_rep_with_energy> get_quenched_sample(Sample_rep* q)
+};
+  template <class EL_sample>
+
+  class T_BLN_quencher{
+
+  public:
+   inline std::pair<bool, EL_sample> operator()(EL_sample& p)
   {
   
-    unsigned nb_atoms = q->get_point().dimension()/3 ;
-    double q_arr[3*nb_atoms];
-    double* qsol_arr;
+    unsigned nb_atoms = p.get_point().dimension()/3 ;
+    double p_arr[3*nb_atoms];
+    double* psol_arr;
 
     std::vector<double> coords;
     
     //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < q->dimension();i++ ) {
-      q_arr[i] = q->cartesian(i); 
+    for ( unsigned i = 0; i < p.dimension();i++ ) {
+      p_arr[i] = p.cartesian(i); 
     }
         
     //Unconstrained_optimization_algo quench;
     
     //qsol_arr = quench(q_arr);
-    Sample_rep_with_energy  q_quenched;
+    EL_sample  p_quenched;
 
-    if (qsol_arr != NULL) {
+    if (psol_arr != NULL) {
 
       //reconvert to match constructor of point_d
-      for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(qsol_arr[i]); }
+      for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(psol_arr[i]); }
     
-      q_quenched.first = Sample_rep(3*nb_atoms, coords.begin(), coords.end());
-      q_quenched.second = eval_h(q_quenched) ;
+      p_quenched = EL_sample(3*nb_atoms, coords.begin(), coords.end());
 
-      // std::cout << "Size of generated pts vector: "<<generated_points.size()<<" "<<generated_points.capacity()<<std::endl;
-
-
-      return std::make_pair(true, q_quenched);
+      return std::make_pair(true, p_quenched);
     }
 
     else 
       {
-      
-      q_quenched.first = q;
-      q_quenched.second = eval_h(q);
-      return std::make_pair(false, q_quenched)   ;
+      return std::make_pair(false, p_quenched);
       }
   }
 
 };
 
-template <class Sample_rep>
+template <class ELSample>
 class T_BLN_energy_evaluator{
 
   static BLN_toolbox bln_toolbox;
@@ -117,8 +110,8 @@ class T_BLN_energy_evaluator{
   static const double rk_r = 231.2;
   static const double rk_theta = 20.0;
 
-  
-  double operator()(const Sample_rep& p){
+public:
+  double operator()(const ELSample& p){
 
 
     //fill in the array of coordinates (internal)
@@ -134,5 +127,5 @@ class T_BLN_energy_evaluator{
     return energy;
   }
 };
-template <class Sample_rep> 
-BLN_toolbox T_BLN_energy_evaluator<Sample_rep>::bln_toolbox;
+template <class ELSample> 
+BLN_toolbox T_BLN_energy_evaluator<ELSample>::bln_toolbox;

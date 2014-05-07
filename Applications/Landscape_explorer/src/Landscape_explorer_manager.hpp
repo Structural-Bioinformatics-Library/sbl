@@ -111,11 +111,11 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
 	exit(EXIT_FAILURE);
       }
 
-  if(!vm.count("filename") && !vm.count("landscape-filename"))
-      {
-	std::cerr << "You have to provide a configuration file (-f)" << std::endl;
-	exit(EXIT_FAILURE);
-      }
+  // if( !vm.count("landscape-filename"))
+  //     {
+  // 	std::cerr << "You have to provide a configuration file (-f)" << std::endl;
+  // 	exit(EXIT_FAILURE);
+  //     }
   
 }
 

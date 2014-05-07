@@ -10,19 +10,21 @@
 #include "TRRT_tree.hpp"
 
 
-template <class RRTGraphTraits, class HeightEvaluator>
+template <class RRTGraphTraits, class HeightEvaluator, class Quencher>
 class T_Stratified_TRRT_tree{
 
   // Types used in the sequel
 public:
 
   typedef T_TRRT_tree<RRTGraphTraits>                                TRRT_tree;
-  typedef typename RRTGraphTraits::Sample_rep                      Sample_rep;
+  typedef typename RRTGraphTraits::EL_sample                      EL_sample;
   typedef typename RRTGraphTraits::Vertex                          Vertex;
   typedef typename RRTGraphTraits::Tree                            Tree;
 
   typedef typename RRTGraphTraits::Edge                            Edge;
+  typedef HeightEvaluator                                 Height_evaluator;
 
+  typedef double                                             NT;
 
 public:
 
@@ -33,6 +35,8 @@ public:
   unsigned int m_nb_layers;
 
   Height_evaluator m_eval_h;
+  
+  Quencher quench;
 
 protected:
   
@@ -55,6 +59,11 @@ public:
   {
     ar & boost::serialization::make_nvp("trees", m_trees);
   }
+
+  inline NT get_energy(EL_sample& p){
+    if (p.has_energy()) return p.get_energy();
+    else return m_eval_h(p);
+  }
   template<class SampleSelector, class SampleExtender, class StopCriterion>
   inline void update_params(SampleSelector& select, SampleExtender& extend, StopCriterion& stop){
 
@@ -75,11 +84,16 @@ public:
     stop.update();
   }
 
-  inline void record_quenched_sample(Sample_rep& p){
-    // q = extender.quench(p);
-    m_trees[0].record_sample(p);
+  inline void record_quenched_sample(EL_sample& p){
+    // q = extender.quench(p)
+    
+    std::pair<bool, EL_sample> p_quenched = quench(p);
+    if (p_quenched.first){
+    get_energy(p_quenched.second);
+    m_trees[0].record_sample(p_quenched.second);
+    }
   }
-  inline void record(Sample_rep& p, Sample_rep& q){
+  inline void record(EL_sample& p, EL_sample& q){
     
     m_trees[m_current_layer].record(p, q);
     record_quenched_sample(q);

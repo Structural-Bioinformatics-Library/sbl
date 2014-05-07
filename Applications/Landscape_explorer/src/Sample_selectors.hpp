@@ -17,9 +17,8 @@ class T_Sample_selector_for_RRT{
 
   typedef NNQuery                                           NN_query;
   typedef SampleGenerator                                   Sample_generator;
-  typedef typename Sample_generator::Sample_rep        Sample_rep;
+  typedef typename Sample_generator::EL_sample        EL_sample;
   typedef double                                            NT;
-  typedef std::pair<Sample_rep, NT>                    Sample_rep_with_energy;
 
              
 
@@ -30,7 +29,7 @@ protected:
   NN_query*  m_nn_query;
   //delta displace parameter
   NT m_displace_delta;
-  
+  EL_sample* m_init_point;
 
 public:
 
@@ -43,18 +42,21 @@ public:
   {
   }
 
-  inline void update(Sample_rep& p){
-    m_nn_query.insert(p);
+  inline void update(EL_sample& p){
+    m_nn_query->insert(p);
   }
-  inline void set_query(NN_query& nn_query){
-    m_nn_query = nn_query;
-  }
-  inline void init_query(NN_query& nn_query){
+  // inline void set_query(NN_query& nn_query){
+  //   m_nn_query = &nn_query;
+  // }
+  inline void init_query(){
     m_nn_query = new NN_query();
   }
   inline void set_delta(NT delta){
     m_displace_delta = delta;
   }  
+  inline void set_init_point(std::vector<NT>& coords){
+    m_init_point = new EL_sample(coords.size(), coords.begin(), coords.end());
+  } 
   inline NT get_delta(){
     return m_displace_delta;
   }
@@ -63,28 +65,30 @@ public:
     m_sample_gen = sample_gen;
   }
 
-  inline Sample_rep get_nearest_neighbour(Sample_rep& p_rand, bool dist_ok){
+  inline EL_sample get_nearest_neighbour(EL_sample& p_rand, bool dist_ok){
     
-    Sample_rep nn; 
+    EL_sample nn; 
     
-    nn = m_nn_query(p_rand);
-    dist_ok = m_nn_query.get_distance(p_rand, nn) > m_displace_delta; 
+    nn = (*m_nn_query)(p_rand);
+    dist_ok = (m_nn_query->get_distance(p_rand, nn) > m_displace_delta); 
    
     return nn;
 
   }
  
 
-inline Sample_rep operator()(){
+inline EL_sample operator()(){
+
+  
 
   bool dist_ok = false;
-  Sample_rep p_select;
+  EL_sample p_select;
 
   //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
   while (!dist_ok){
 
-    Sample_rep_with_energy p_rand = m_sample_gen.get_next_sample();
-    p_select = get_nearest_neighbour(p_rand.first, dist_ok);
+    EL_sample p_rand = m_sample_gen();
+    p_select = get_nearest_neighbour(p_rand, dist_ok);
     
   }
   return p_select;
@@ -98,7 +102,7 @@ class T_Sample_selector_for_stratified_RRT{
 public:
   typedef NNQuery                                           NN_query;
   typedef SampleGenerator                                   Sample_generator;
-  typedef typename Sample_generator::Sample_rep        Sample_rep;
+  typedef typename Sample_generator::EL_sample          EL_sample;
   typedef T_Sample_selector_for_RRT<Sample_generator, NN_query>            Sample_selector_for_RRT;
              
   typedef double                                             NT;
@@ -138,17 +142,19 @@ public:
     for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i].set_sample_gen(m_sample_gen);
   }
 
-  inline void update(Sample_rep& p_quenched, Sample_rep& p){
+  inline void update(EL_sample& p_quenched, EL_sample& p){
     m_sample_selectors[m_current_layer].update(p);
     m_sample_selectors[0].update(p_quenched);
     if (m_current_layer < m_nb_layers-1) m_current_layer ++;
     else m_current_layer = 0;
   }
   inline Sample_selector_for_RRT& operator[](unsigned i){
+    assert(i < m_sample_selectors.size());
+    //TODO: constructe the sample selectors before (as we said, with a vector of pointers, or with a list of selectors...)
     m_sample_selectors[i];
   }
 
-  inline Sample_rep operator()(){
+  inline EL_sample operator()(){
 
     return m_sample_selectors[m_current_layer]();
   }
@@ -161,13 +167,13 @@ template <class ExplorerTraits>
 class T_Sample_selector_for_BH{
 
   typedef typename ExplorerTraits::SampleGenerator           Sample_generator;
-  typedef typename ExplorerTraits::SampleRep                 Sample_rep; 
+  typedef typename ExplorerTraits::SampleRep                 EL_sample; 
              
   typedef double                                            NT;
 
 protected: 
 
-  Sample_rep  m_last_sample;
+  EL_sample  m_last_sample;
   Sample_generator& m_sample_gen;
   bool initialized;
 
@@ -183,11 +189,11 @@ public:
   {
   }
 
-  inline void update(Sample_rep& p){
+  inline void update(EL_sample& p){
     m_last_sample = p;
   }
 
-  inline Sample_rep operator()(){
+  inline EL_sample operator()(){
     if (!initialized){
       m_last_sample = m_sample_gen.get_next_sample();
       initialized = true;

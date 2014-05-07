@@ -45,10 +45,9 @@ public:
 			      Landscape_rep& landscape):
     m_select(select), m_extend(extend), m_accept(accept), m_stop(stop), m_landscape(landscape)
     
-  {
-  }
+  {}
   inline ~T_Landscape_explorer(void)
-  {
+  {}
   
   inline void explore_landscape(void){
     while(!m_stop()){
