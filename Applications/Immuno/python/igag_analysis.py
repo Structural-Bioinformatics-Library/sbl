@@ -165,14 +165,14 @@ class Igag_data_collector:
             return False
         return True
 
-    # TODO: only get mouse, human and others
-    # messy data strikes again
+    # only get mouse and human data. Aggregate the rest
     def _clean_species(self, name):
-        if "humanized" in name.lower():
-            return "Humanized"
-        if "chimeric" in name.lower():
-            return "Chimeric"
-        return name
+        ln = name.lower()
+        if re.match("\s*mus\s+musculus", ln):
+            return "Mouse"
+        if re.match("\s*homo\s+sapiens", ln):
+            return "Human"
+        return "Other"
 
     # transforms a V-gene name and allele into its family
     # IGKV12-44*01 -> IGKV12

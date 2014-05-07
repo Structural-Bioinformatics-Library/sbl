@@ -173,7 +173,7 @@ are used:
 \li Parsing i.e. syntactical exceptions (in green on Fig. \ref fig-exc-rel);
 
 \li Post-processing i.e. semantic exceptions (in blue on
-Fig. \reffig-exc-rel).
+Fig. \ref fig-exc-rel ).
 
 These exceptions are further detailed in section \ref sec-exceptions-details
 and in Fig. \ref fig-exc-rel .
@@ -417,9 +417,16 @@ We now detail the three  aforementioned classes of exceptions:
 
 \li Multiple_ligands_types_exception: an IG is in contact with
       several antigenes which are of different types (protein,
-      carbohydrate, ...). This may indicate a problem during partners
-      inference and can be an issue when computing ligand-specific
-      statistics.
+      carbohydrate, ...). This may, in certain cases, 
+      indicate a problem during partners inference and can be an issue 
+      when computing ligand-specific statistics.
+      Note that, although this exception is non-blocking, such
+      complexes are currently discarded.
+
+\li Multiple_ligands_chains_exception: an IG is in contact with
+      several antigenes. This might, in certain cases, indicate a 
+      problem during partners inference and can be an issue when 
+      computing ligand-specific statistics. Such complexes are kept.
 
 \li Ag_with_multiple_IGs_exception: an antigene is in contact with
       several IGs. It is recommended to check the file manually.
@@ -607,13 +614,15 @@ non trivial task since discarding entries solely based on sequence
 conservation for the IG is not relevant since the critical information
 is embodied within CDR.
 
-Following \cite cazals-bpatches-2012, we use the following methodology:
+\comment{Following \cite cazals-bpatches-2012, we use the following methodology:}
+We use the following methodology:
 
-\li one
+\li For each complex, we define a <em> triplet </em> which consists in
+    the chain labels of both H and L chains (see section
+    \ref sec-using-prereqs-termin ) and the name of the ligand.
 
-\li two
-
-
+\li Only one complex is selected among the complexes defining the same
+    triplets.
 
 \section sec-code Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

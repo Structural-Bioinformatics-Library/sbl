@@ -293,11 +293,11 @@ class IMGT_analyzer:
         imgt_list_fp.close()
 
         # redundancy 
-        logger.info("Redundancy information:")
+        logger.info("Redundancy information: number of complexes with a given triplet ")
         for key in self.triplets:
             nbt = self.triplets[key]
             spc = " "*(6 - len(str(nbt))) # pretty printing
-            logger.info("%d%s| %s" % (nbt, spc, key))
+            logger.info("%d%s %s" % (nbt, spc, key))
         
 
         #self.filter_results()

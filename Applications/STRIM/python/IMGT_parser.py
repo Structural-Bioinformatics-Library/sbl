@@ -422,7 +422,7 @@ class IMGT_PDB_parser:
 
             rem_v_gene_allele = IMGT_re.re_v_gene_allele.match(line)
             if rem_v_gene_allele:
-                chain_info.set_v_gene_allele(val)
+                chain_info.set_v_gene_allele(rem_v_gene_allele.group(1).strip())
                 
             rem_j_gene_allele = IMGT_re.re_j_gene_allele.match(line)
             if rem_j_gene_allele:

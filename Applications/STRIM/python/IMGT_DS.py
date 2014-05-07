@@ -24,6 +24,7 @@ logger.addHandler(log_handler)
 logger.propagate = False
 # end logging stuff
 
+
 #i################################################################################
 
 ## Class IMGT_ligand: specification of a ligand as found in the "ligand(s)" section
@@ -337,10 +338,10 @@ class IMGT_chain:
         self.cdr3 = IMGT_cdr(self.chain_id, self.HL_type, 3)
 
 
-    def _check_and_truncate(name):
+    def _check_and_truncate(self, name):
         tmp = name.split(",")
         if len(tmp) > 1:
-            logger.warning("Warning: several alleles found for file %s, chain %s. " % \
+            logger.warning("WARNING: several alleles found for file %s, chain %s. " % \
                            (self.file_name, self.chain_id) + \
                            "Only the first will be kept")
         return tmp[0].strip()
