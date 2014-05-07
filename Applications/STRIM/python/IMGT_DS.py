@@ -11,6 +11,18 @@ import PDB                                      # PDB parsing
 from HL_chain_enum import HL_enum
 from Exception_handling import *
 
+# logging stuff
+import logging
+logger = logging.getLogger(__name__)
+logger.setLevel(logging.INFO)
+
+# create a file handler
+log_handler = logging.FileHandler('strim.log')
+log_handler.setLevel(logging.INFO)
+logger.addHandler(log_handler)
+# No output on stdout
+logger.propagate = False
+# end logging stuff
 
 #i################################################################################
 
@@ -324,14 +336,23 @@ class IMGT_chain:
         self.cdr2 = IMGT_cdr(self.chain_id, self.HL_type, 2)
         self.cdr3 = IMGT_cdr(self.chain_id, self.HL_type, 3)
 
+
+    def _check_and_truncate(name):
+        tmp = name.split(",")
+        if len(tmp) > 1:
+            logger.warning("Warning: several alleles found for file %s, chain %s. " % \
+                           (self.file_name, self.chain_id) + \
+                           "Only the first will be kept")
+        return tmp[0].strip()
+            
     def set_v_gene_allele(self, allele):
-        self.v_gene_allele = allele
+        self.v_gene_allele = self._check_and_truncate(allele)
 
     def get_v_gene_allele(self):
         return self.v_gene_allele
 
     def set_j_gene_allele(self, allele):
-        self.j_gene_allele = allele
+        self.j_gene_allele = self._check_and_truncate(allele)
 
     def get_j_gene_allele(self):
         return self.j_gene_allele
