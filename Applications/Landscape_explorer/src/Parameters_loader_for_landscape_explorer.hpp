@@ -169,19 +169,51 @@ public:
   void 
   Parameters_loader_for_TRRT::
   set_params_for_the_selector(Sample_selector& selector){
-    // selector.set_nn_query();
+
+    selector.init_query();
+    selector.set_init_point(m_coords);
+    selector.set_delta(m_delta);
   }
+
+  template<class Sample_extender>
+  void 
+  Parameters_loader_for_TRRT::
+  set_params_for_the_extender(Sample_extender& extender){
+    //set the delta of the layer of the initial point; the delta parameter will be updated at each iteration when changing the layer
+    extender.set_delta(m_delta);
+    extender.set_extend_mode(m_extend_mode);
+
+  }
+template<class Acceptance_test>
+void 
+Parameters_loader_for_TRRT::
+set_params_for_the_accept_test(Acceptance_test& accept){
+
+  accept.set_kB(m_Boltz_K);
+  accept.set_nb_fails_max(m_nb_fails_mode_min);
+  accept.set_T_init(m_T);
+  accept.set_lambda(m_lambda_Tmf);
+  
+}
+template<class Stop_criterion>
+void 
+Parameters_loader_for_TRRT::
+set_params_for_the_stop_criterion(Stop_criterion& stop){
+  stop.set_nb_samples(m_nb_samples);
+}
+
+
 template<class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
 bool  Parameters_loader_for_TRRT:: build(
 					   Sample_selector& selector, 
 					   Sample_extender& extender, 
 					   Acceptance_test& accept, 
 					   Stop_criterion& stop){
-
-    set_params_for_the_selector(selector);
-    set_params_for_the_extender(extender);
-    set_params_for_the_accept_test(accept);
-    set_params_for_the_stop_criterion(stop);
+  load_config_file();
+  set_params_for_the_selector(selector);
+  set_params_for_the_extender(extender);
+  set_params_for_the_accept_test(accept);
+  set_params_for_the_stop_criterion(stop);
 
   }
 std::string 
@@ -333,7 +365,7 @@ public:
 
   std::vector<std::string>                    m_config_file_names;
 
-  std::vector<Parameters_loader_for_TRRT>     m_parameters_loaders;
+  std::list<Parameters_loader_for_TRRT>       m_parameters_loaders;
 
   //! @}
 
@@ -414,16 +446,15 @@ build(Sample_selector& selector,
       Acceptance_test& accept, 
       Stop_criterion& stop)
 {
-  m_parameters_loaders.reserve(this->m_config_file_names.size());
-  m_parameters_loaders.resize(this->m_config_file_names.size());
-
   //for the moment we only handle 2 layers
   assert(this->m_config_file_names.size() == 2);
-  for(unsigned i = 0; i < this->m_parameters_loaders.size(); i++)
+  for(unsigned i = 0; i < this->m_config_file_names.size(); i++)
     {
-      m_parameters_loaders[i].set_file_name(this->m_config_file_names[i]);
-
-      m_parameters_loaders[i].build(selector[i], extender, accept[i], stop);
+      Parameters_loader_for_TRRT loader;
+      loader.set_file_name(this->m_config_file_names[i]);
+      loader.build(selector[i], extender, accept[i], stop);
+      m_parameters_loaders.push_back(loader);
+      
     }
   return true;
 }

@@ -19,8 +19,8 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-//#include "optimization/Spherical_optimization_algo.hpp"
-//#include "optimization/Unconstrained_optimization_algo.hpp"
+#include "optimization/Spherical_optimization_algo.hpp"
+#include "optimization/Unconstrained_optimization_algo.hpp"
 
 
 using namespace SBL;
@@ -46,25 +46,27 @@ protected:
 
   //!Function value associated with the sample
   NT m_energy;
-  bool has_energy;
+  bool m_has_energy;
 
 public:
-  EL_sample(): Base(){has_energy = false;}
+  EL_sample(): Base(), m_has_energy(false){}
 public:
   // Construction
-  EL_sample(const EL_sample& sample): Base(sample), m_energy(sample.m_energy){has_energy = true;}
-  EL_sample(const Base& sample, double energy): Base(sample), m_energy(energy) {has_energy = true;}
-  EL_sample(double energy): Base(), m_energy(energy), has_energy(true){}
-  EL_sample(const Base& sample): Base(sample), has_energy(false){}
+  EL_sample(const EL_sample& sample): Base(sample), m_energy(sample.m_energy),m_has_energy(sample.m_has_energy){}
+  EL_sample(const Base& sample, double energy): Base(sample), m_energy(energy), m_has_energy(true){}
+  EL_sample(const Base& sample): Base(sample), m_has_energy(false){}
   template<class InputIterator>
-  EL_sample(unsigned dim, InputIterator begin, InputIterator end): Base(dim, begin, end), has_energy(false){}
+  EL_sample(unsigned dim, InputIterator begin, InputIterator end): Base(dim, begin, end), m_has_energy(false){}
   double& get_energy() {return m_energy;}
   double get_energy() const {return m_energy;}
 
-  void set_energy(double energy) { 
-    has_energy = true;
-    m_energy = energy;}
-  
+  void set_energy(double energy){ 
+    m_has_energy = true;
+    m_energy = energy;
+  }
+  bool has_energy(){
+    return m_has_energy;
+  }
 
   friend inline std::ostream& operator <<(std::ostream& out, const EL_sample& s){
     out<<" "<< (Base)s<<" "<<s.get_energy();
@@ -94,7 +96,7 @@ struct Euclidean_distance
 {
 
   typedef Squared_distance::FT FT;
-  typedef Sample_rep*          Point;
+  typedef EL_sample          Point;
   typedef FT                   ElementType;
   typedef FT                   ResultType;
   typedef bool                 is_kdtree_distance;
@@ -104,11 +106,11 @@ private:
 
   
 public:
-  inline double operator()(Sample_rep& p, Sample_rep& q)const
+  inline double operator()(const EL_sample& p, const EL_sample& q)const
   {
     return CGAL::sqrt(this->m_squared_distance(p.get_point(), q.get_point()));
   }
-  inline double operator()(Sample_rep* p, Sample_rep* q)const
+  inline double operator()(const EL_sample* p, const EL_sample* q)const
   {
     return (*this)(*p, *q);
   }
@@ -146,30 +148,35 @@ typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG
 
 typedef Parameters_loader_for_stratified_TRRT                                Parameters_loader;
 
-typedef T_BLN_energy_evaluator<EL_sample>                                   Height_evaluator;
-typedef T_BLN_sample_with_energy_generator<EL_sample,Height_evaluator>        Sample_generator;
+typedef T_BLN_energy_evaluator<EL_sample>                                     Height_evaluator;
+typedef T_BLN_quencher<EL_sample>                                             Quencher;
+
+typedef T_BLN_sample_with_energy_generator<EL_sample>                         Sample_generator;
 typedef T_Sample_selector_for_stratified_RRT<Sample_generator, NNG_query>     Sample_selector;
 typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
 typedef Stratified_metropolis_test_with_temperature_tuning                                          Acceptance_test;   
 
 typedef T_RRTGraphTraits<EL_sample>                                         RRT_representation_graph_traits;
-typedef T_Stratified_TRRT_tree< RRT_representation_graph_traits>                                                Landscape_rep;                
+typedef T_Stratified_TRRT_tree< RRT_representation_graph_traits, Height_evaluator, Quencher>                                                Landscape_rep;                
 class Stop_criterion{
 
 protected:
-  unsigned int nb_samples;
-  unsigned int current_nb_samples;
+  unsigned int m_nb_samples;
+  unsigned int m_current_nb_samples;
 public:
 
-  inline Stop_criterion(void): current_nb_samples(0){}
+  inline Stop_criterion(void): m_current_nb_samples(0){}
   inline ~Stop_criterion(void){}
 
   inline bool operator ()(){
-    return (current_nb_samples >= nb_samples);
+    return (m_current_nb_samples >= m_nb_samples);
     
   }
+  inline void set_nb_samples(unsigned int nb_samples){
+    m_nb_samples = nb_samples;
+  }
   inline void update(){
-    current_nb_samples++;
+    m_current_nb_samples++;
   }
 
 };

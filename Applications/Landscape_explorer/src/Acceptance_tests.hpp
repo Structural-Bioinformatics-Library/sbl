@@ -33,6 +33,19 @@ protected:
   long m_decrease_energy;
     
 public:
+
+  inline void set_kB(NT kB){
+    m_Boltz_K = kB;
+  }
+  inline void set_nb_fails_max(NT nb_fails_max){
+    m_nb_fails_max =  nb_fails_max;
+  }
+  inline void set_T_init(NT T){
+    m_T = T;
+  }
+  inline void set_lambda(NT lambda){
+    m_lambda_Tmf = lambda;
+  }
   template<class ELSample>
   inline bool operator()(ELSample& p, ELSample&  q){
     

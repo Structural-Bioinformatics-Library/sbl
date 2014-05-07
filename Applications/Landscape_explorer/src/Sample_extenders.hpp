@@ -36,8 +36,13 @@ public:
   void set_extend_mode(std::string& extend_mode){
     m_extend_mode = extend_mode;
   }
-  inline void update(NT delta){
+
+  inline void set_delta(NT delta){
     m_displace_delta = delta;
+
+  }
+  inline void update(NT delta){
+    set_delta(delta);
   }
 
   inline EL_sample operator()(EL_sample& p){
@@ -80,10 +85,7 @@ public:
     for ( unsigned i = 0; i < 3*nb_atoms;i++ ) coords.push_back(p_arr[i]) ;
     
     //create the sample
-    typedef EL_sample::Base p_ext(3*nb_atoms, coords.begin(), coords.end());
-    doubl m_eval_h(p_ext);
-    EL_sample s_ext(p_ext, energy)
-
+    EL_sample p_ext(3*nb_atoms, coords.begin(), coords.end());
     
     return p_ext;
     }

@@ -23,7 +23,7 @@ public:
   typedef StopCriterion                                             Stop_criterion;
 
   typedef typename Sample_generator::EL_sample                      El_sample;
-  typedef typename Sample_generator::Height_evaluator               Height_evaluator;
+  //  typedef typename Sample_generator::Height_evaluator               Height_evaluator;
 
   typedef typename Sample_selector::NN_query                        NNG_query;
 
@@ -31,7 +31,7 @@ public:
   struct Explorer_traits{
   public:
   
-    typedef typename Sample_generator::EL_sample     El_sample;
+    typedef typename Sample_generator::EL_sample     EL_sample;
     typedef LandscapeRep                   Landscape_rep;
     typedef SampleSelector                Sample_selector;
     typedef SampleExtender                Sample_extender;

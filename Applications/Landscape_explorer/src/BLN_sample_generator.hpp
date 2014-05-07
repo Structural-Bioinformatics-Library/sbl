@@ -34,13 +34,13 @@ public:
     generated_points.clear();
   }
 
-  inline Sample_rep void set_init_point(const Sample_rep& p){ if(init_point != NULL) delete init_point; init_point = new Sample_rep(p);}
+  inline Sample_rep  set_init_point(const Sample_rep& p){ if(init_point != NULL) delete init_point; init_point = new Sample_rep(p);}
 
 
   //converts the internal coords myga_ic(input) into cartesian coords q(ouput)
   
   //returns a new random sample
-  Sample_rep* get_next_sample(){
+  Sample_rep_with_energy get_next_sample(){
 
     if (generated_points.size() == 0 && init_point != NULL)
       {
