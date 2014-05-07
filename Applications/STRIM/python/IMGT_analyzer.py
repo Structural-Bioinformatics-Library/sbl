@@ -77,7 +77,7 @@ class IMGT_analyzer:
                                    "post_processing": Post_processing_exception_handler(self.report_file_handler)}
         # for redundancy
         self.triplets = {}
-        self.no_redundancy = False
+        self.no_redundancy = True
 
     def __del__(self):
         self.report_file_handler.close()
@@ -220,9 +220,8 @@ class IMGT_analyzer:
                                    (h_partner, l_partner, s_partner)
 
                 if self.prog_options.intervor_exec:
-                    pass
-                    # self.intervor_handler.run_intervor(self.current_file, self.prog_options.intervor_exec,
-                    #                                   intervor_opts, out_dir)
+                    self.intervor_handler.run_intervor(self.current_file, self.prog_options.intervor_exec,
+                                                       intervor_opts, out_dir)
                 else:
                     sys.exit("Please provide an executable name for Intervor (-i switch)")
 

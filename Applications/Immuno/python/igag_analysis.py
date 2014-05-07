@@ -147,8 +147,13 @@ class Igag_data_collector:
 
     def fill_dataset(self):
         for result_dir in self.dir_paths:
+            # DEBUG
+            print(result_dir)
             self.current_result_dir = result_dir
-            entry = self.fetch_entry()
+            try:
+                entry = self.fetch_entry()
+            except IndexError:
+                continue
             if entry:
                 self.dataset.update_from_entry(entry)
 
@@ -179,9 +184,20 @@ class Igag_data_collector:
     def _get_family_from_gene_name(self, name):
         return re.match("^([A-Z0-9]+)", name).group(1)
 
+    # Only one ligand type is allowed. Check that there 
+    # is only one and return it.
+    def _get_ligand_types(self, line):
+        tmp = line.split(" ")
+        if tmp > 1:
+            for i in range(len(tmp) - 1):
+                if tmp[i] != tmp[i+1]:
+                    sys.exit("Error: multiple ag types found")
+            return tmp[0].strip()
+        return line
+
     def fetch_global_info(self, entry):
         with open(self.current_result_dir + "/complex_info.txt", "r") as fh:
-            entry.categories["ag_type"] = fh.readline().strip()
+            entry.categories["ag_type"] = self._get_ligand_types(fh.readline().strip())
             entry.categories["species"] = self._clean_species(fh.readline().strip())
             HVJ_allele = fh.readline().strip().split(" ")
             entry.categories["vh_family"] = self._get_family_from_gene_name(HVJ_allele[0])
