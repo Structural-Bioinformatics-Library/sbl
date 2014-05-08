@@ -672,7 +672,10 @@ class BM_Run_specification_ensemble:
                                 if nb_instances > 1:
                                         for item in os.listdir(output_directory +  "/tmp_batch"):
                                                 if os.path.isdir(output_directory + "/tmp_batch/" + item):
-                                                        os.system("mv " + output_directory +  "/tmp_batch/" + item + " " + output_directory)
+                                                        if os.path.isdir("%s/%s_instance_%d" % (output_directory, item, i)):
+                                                                os.system("mv %s/tmp_batch/%s/* %s/%s_instance_%d" %  (output_directory, item, output_directory, item, i))
+                                                        else:
+                                                                os.system("mv %s/tmp_batch/%s %s/%s_instance_%d" % (output_directory, item, output_directory, item, i))
                                                 elif os.path.isfile(output_directory + "/tmp_batch/" + item):
                                                         file_name_with_ext_rem = re.search(r'^(.+)\.(\w+)$', item)
                                                         os.system("mv %s/%s/%s %s/%s_instance_%d.%s" % (output_directory, "tmp_batch", item, output_directory, file_name_with_ext_rem.group(1), i,  file_name_with_ext_rem.group(2)))
@@ -1088,6 +1091,83 @@ class BM_Batch:
 
                 return batches
 
+        ##\brief Split the batch such that the new batch is invariant w.r.t the input NFO name. 
+        ##\details Note that it builds also the run specifications of
+        ##the new batches. Note also that the run specifications
+        ##manually added to the batch will remain in the current
+        ##batch, but will not be included in the splitted batches.
+        def split_per_selected_NFO_option(self, option_name):
+
+                batches_dict = dict()
+                for NFO_options in self.NFO.get_options_list():
+                        
+                        for nvp in NFO_options:
+                                if nvp[0] is option_name:
+                                        key = nvp[1]
+                                        if key not in batches_dict.keys():
+                                                batches_dict[key] = BM_Batch()
+                                                batches_dict[key].output_directory = "%s-%s%s" % (self.output_directory, option_name, key)
+                        for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
+                                run_spec_tuple = BM_Run_specification_tuple()
+                                run_spec_tuple.set_executable_path(self.executable_path)
+                                for nvp in IFO_options:
+                                        run_spec_tuple.add_option(nvp[0], nvp[1])
+                                for nvp in NFO_options:
+                                        run_spec_tuple.add_option(nvp[0], nvp[1])
+                                batches_dict[key].run_specifications.add_run_specification(run_spec_tuple)
+                        batches_dict[key].is_built = True
+
+                batches = []
+                for key in batches_dict.keys():
+                        batches.append(batches_dict[key])
+                return batches
+
+        ##\brief Split the batch such that the new batch is invariant w.r.t the input IFO name. 
+        ##\details Note that it builds also the run specifications of
+        ##the new batches. Note also that the run specifications
+        ##manually added to the batch will remain in the current
+        ##batch, but will not be included in the splitted batches.
+        def split_per_selected_IFO_option(self, option_name):
+
+                batches_dict = dict()
+                i = self.IFO.option_names.index(option_name)
+                for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
+                        
+                        if IFO_options[i][1] not in batches_dict.keys():
+                                batches_dict[IFO_options[i][1]] = BM_Batch()
+                                short_file_rem = re.search(r'/(\w+)\.?\w*$', IFO_options[i][1])
+                                batches_dict[IFO_options[i][1]].output_directory = "%s-%s%s" % (self.output_directory, option_name, short_file_rem.group(1))
+                        
+                        for NFO_options in self.NFO.get_options_list():
+                                run_spec_tuple = BM_Run_specification_tuple()
+                                run_spec_tuple.set_executable_path(self.executable_path)
+                                for nvp in IFO_options:
+                                        run_spec_tuple.add_option(nvp[0], nvp[1])
+                                for nvp in NFO_options:
+                                        run_spec_tuple.add_option(nvp[0], nvp[1])
+                                batches_dict[IFO_options[i][1]].run_specifications.add_run_specification(run_spec_tuple)
+                        batches_dict[IFO_options[i][1]].is_built = True
+
+                batches = []
+                for key in batches_dict.keys():
+                        batches.append(batches_dict[key])
+                return batches
+
+        ##\brief Split the batch such that the new batch is invariant w.r.t the input option. 
+        ##\details Note that it builds also the run specifications of
+        ##the new batches. Note also that the run specifications
+        ##manually added to the batch will remain in the current
+        ##batch, but will not be included in the splitted batches.
+        def split_per_selected_option(self, option_name):
+
+                print "Building one batch per input option..."
+                if self.IFO.option_names.count(option_name) > 0:
+                        return self.split_per_selected_IFO_option(option_name)
+                elif self.NFO.option_names.count(option_name) > 0:
+                        return self.split_per_selected_NFO_option(option_name)
+                else:
+                        return self.split_per_selected_NFO_option(option_name)
+
 
         ## @}
         ## \name Accessing the Runs
@@ -1110,6 +1190,7 @@ class BM_Batch:
         ## \name Starting the Runs
         ## @{
 
+        ##\brief Does the runs nb_instances times
         def run(self, nb_instances = 1):
 
                 if not self.is_built:
@@ -1117,5 +1198,9 @@ class BM_Batch:
 
                 self.run_specifications.run(self.output_directory, nb_instances)
         
+
+        ##\brief Synonym of run, but the number of instances has no default value.
+        def repeat(self, nb_instances):
+                self.run(nb_instances)
 
         ## @}
