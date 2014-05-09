@@ -42,42 +42,45 @@ third one, the user is referred to the \refPackage{PALSE} package.
 \section sec-batch-manager-using Using the Batch Manager
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The whole package is written using Python. The following sections present:
+The whole package is written using Python. 
 
-\li the different objects that are manipulated in section \ref sec-batch-manager-using-prereqs
+Section \ref sec-batch-manager-using-prereqs discusses the different
+objects manipulated, and in particular so-called <em>batches</em>.
+Section \ref sec-batch-manager-using-input specifies the way batches
+are created.  Finally, \ref sec-batch-manager-using-output explain how
+to run batches.
 
-\li the loading of the input data for creating batches in section  \ref sec-batch-manager-using-input
-
-\li the running of a batch and the output data in section  \ref sec-batch-manager-using-output
+\li the running of a batch and the output data in section  
 
 \subsection sec-batch-manager-using-prereqs Pre-requisites
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
-\subsubsection  sec-batch-manager-using-input-dataset Data set
+\subsubsection  sec-batch-manager-using-input-dataset Dataset
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-<b> Data set</b> A <em>data set</em> is a coherent collection of
+<b> Dataset</b> A <em>dataset</em> is a coherent collection of
 files, meant for processing by a given executable, say P.exe in the
 sequel.
 
-<p> A data set is identified by the directory containing it -- and
-possibly extra information (creator, history, etc).
+<p> A dataset is identified by the directory containing it.
 
-<b> Data base</b> A <em> data base</em> is a list of data sets. There
-are two ways for creating a data base:
+<b> Database</b> A <em> database</em> is a list of datasets. There
+are two ways to list the entries contained within a database:
 
-\li Enumeration: one lists the individual data sets in the data base.
+\li Enumeration: one lists the individual datasets in the database.
 
-\li Regular Expression: one makes a regular expression for finding all
-the directories to be loaded as data sets in the data base.
+\li Regular Expression: one defines a regular expression identifying
+all the sub-directories of a given directory, to be included in the
+database.
 
 
 \subsubsection  sec-batch-manager-using-prereqs-run-specification Run Specification
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-We wish to run the executable P.exe on a data set. Also assume that
-P.exe has a number of command-line options using the following conventions: 
+We wish to run the executable P.exe on a dataset. Also assume that
+P.exe has a number of command-line options, complying with the
+following usual conventions:
 
 \li the option is composed of one dash followed by one letter, or two dashes and more than one letter,
 
@@ -100,7 +103,7 @@ tuples. The package provides two ways to generate such ensembles:
 \li Enumeration: one lists the  individual run specification tuples.
 
 \li Specification file: one loads a file specifying the list of run
-specification tuples.
+specification tuples -- see section \ref sec-batch-manager-using-input.
 
 
 \subsubsection  sec-batch-manager-using-prereqs-ifo Input File Options
@@ -110,34 +113,18 @@ When the argument of an option of an executable is an input file, we
 say that the option is a <em> Input File Option </em> (IFO). The
 number of IFO of an executable determines its <em> arity
 </em>. Running a batch possibly requires varying the input files of
-the executable: the set of input files is determined by an input data
-set. 
+the executable: the set of input files is determined by an input
+dataset.
 
 Specifying an IFO requires three ingredients: (i) the name of the
-option, (ii) a data set containing the possible input files of the
+option, (ii) a dataset containing the possible input files of the
 option, and (iii) a rule specifying how to generate the
-name-value-pairs of IFO within a run. There are five types of rules:
+name-value-pairs of IFO within a run. 
 
-\li <em> none </em> rule : when an executable has no IFO, there is no rule.
 
-\li <em> unary </em> rule : when an executable has a unique IFO, one
-name-value-pair per run is created for each file in an input data set.
+\tored{fc: how come we have a pound # in the declaration?}
 
-\li <em> cartesian-product </em> rule : when an executable has an
-arity \eql{k > 1} with a data set of \eql{n \geq k} files, a
-\eql{k}-tuple of name-value-pairs is created per run for all
-\eql{n\times k} possible tuples of files in the input data set.
-
-\li <em> combinatorial </em> rule : when an executable has an arity
-\eql{k > 1} with a data set of \eql{n \geq k} files, a \eql{k}-tuple
-of name-value-pairs is created per run for all \eql{\{n\choose k\}}
-possible combination of files in the input data set. 
-
-\li <em> common-regex </em> rule : when an executable has an arity
-\eql{k > 1}, a \eql{k}-tuple of name-value-pairs is created per run
-for all possible combination of files in the input data set that share
-a common given regular expression.
-
+<b> Specification: Option name.</b>
 The IFO are specified in a run specification file with the following
 syntax:
 
@@ -146,15 +133,45 @@ syntax:
 #IFO file-2 ".*"
 \endverbatim
 
-It specifies two IFO with names <b> file-1 </b> and <b> file-2 </b>,
-the input files being any file of a given data set.
+This example specifies two IFO with names <b> file-1 </b> and <b>
+file-2 </b>, the input files being any file of a given dataset.
+
+\tored{dataset: mentioned in the preamble, thus we need something here}
+
+<b> Specification: Dataset.</b>
+
+<b> Specification: Name-value-pairs.</b>
+There are five types of rules:
+
+\li <em> none </em> rule : when an executable has no IFO, there is no rule.
+
+\li <em> unary </em> rule : when an executable has a unique IFO, one
+name-value-pair per run is created for each file in an input dataset.
+
+\li <em> combinatorial </em> rule : when an executable has an arity
+\eql{k > 1} with a dataset of \eql{n \geq k} files, a \eql{k}-tuple
+of name-value-pairs is created per run for all \eql{\{n\choose k\}}
+possible combination of files in the input dataset. 
+
+\li <em> cartesian-product </em> rule : when an executable has an
+arity \eql{k > 1} with a dataset of \eql{n \geq k} files, a
+\eql{k}-tuple of name-value-pairs is created per run for all \eql{n^k}
+possible tuples of files in the input dataset. Note that this options
+only makes sense provided that the ordering of files passed matters.
+
+\li <em> common-regex </em> rule : when an executable has an arity
+\eql{k > 1}, a \eql{k}-tuple of name-value-pairs is created per run
+for all possible combination of files in the input dataset that share
+a common given regular expression.
+
+
 
 \verbatim 
 #IFO-REGEX combinatorial
 \endverbatim
 
 It specifies the combinatorial rule such that all possible combinations
-of files in a data set are included.
+of files in a dataset are included.
 
 
 \subsubsection  sec-batch-manager-using-prereqs-nfo Non-input File Options
@@ -171,6 +188,8 @@ name-value-pairs.
 
 \li doing the cartesian product of the list of values of the different
 NFO.
+
+\tored{text first, example second}
 
 The NFO are specified in a run specification file with the following
 syntax:
@@ -199,15 +218,15 @@ vertices </b> has the value <b> 10 </b>, <b> edges </b> has the value
 \subsubsection sec-batch-manager-using-prereqs-batches Batches
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-A <em> batch </em> is the association of a data set, a run
-specification file and an output directory: the files in the data set
-are used for filling the input file options values using the
-association rules specified in the run specification file. More
-precisely, given a data set and a run specification file, it
-constructs a run specification ensemble as follows:
+A <em> batch </em> is the association of a dataset and a run
+specification file: the files in the dataset are used for filling the
+input file options values using the association rules specified in the
+run specification file. More precisely, given a dataset and a run
+specification file, it constructs a run specification ensemble as
+follows:
 
 \li it generates all the possible lists of name-value-pairs of IFO
-using the files of the input data set, and matching the association
+using the files of the input dataset, and matching the association
 rule;
 
 \li it generates all the possible lists of name-value-pairs of NFO by
@@ -217,47 +236,55 @@ making the cartesian product of the ensemble of values of the NFO;
 of the executable by making the cartesian product of the two ensemble
 of lists of IFO and NFO.
 
-It is possible to split a batch into several smaller batches. There
-are three ways to do that:
-
-\li split per NFO: it constructs new batches such that each batch is
-invariant w.r.t all the NFO values,
-
-\li split per IFO: it constructs new batches such that each batch is
-invariant w.r.t all the input files,
-
-\li split per option: it constructs new batches such that each batch
-is invariant w.r.t the value associated to an input option name.
-
-
-When running a batch, the output directory is created, then the
-executable is run from this output directory. A default output
+A batch yields an output directory containing the output file, the
+directory name being automatically inferred.  A default output
 directory name is given as the name of the executable without
-extension followed by the name of the directory of the data set. For
+extension followed by the name of the directory of the dataset. For
 example, if on wants to run the executable <b> P.exe </b> with the
-data set <b> data </b>, the name of the output directory will be <b>
-P-data </b>. 
+dataset <b> data </b>, the name of the output directory will be <b>
+P-data </b>.
 
-When splitting a batch, each batch has its own output directory: the
-name of the output directory of a splited batch is the one of the
-non-splited batch followed by the name-value-pairs that are invariant
-in the splited batch, but vary in the non-splited batch. See section
-\ref sec-batch-manager-using-example-datageneration-run for an
-example.
+In fact, when running a batch, the output directory is created, and
+the executable is run from this output directory.
 
-\subsection sec-batch-manager-using-input Input: Data Set and Run Specifications
+\subsubsection sec-batch-manager-using-prereqs-batch-splitting Splitting Batches
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+A  batch can be split into smaller batches, in three ways:
+
+\li split per NFO: each resulting is invariant w.r.t all the NFO
+values.
+
+\li split per IFO: each resulting batch is invariant w.r.t all the
+input files.
+
+\li split per option: each resulting batch is invariant w.r.t the
+value associated to an input option name.
+
+\li split per option: each resulting batch is invariant w.r.t the
+combination of values associated to the option names present in the
+list passed. (That is, as opposed to the previous case, the batch
+fixes the values for several options.)
+
+When splitting a batch, each resulting batch has its own output
+directory: the name of the output directory of a splited batch is the
+one of the parent batch, followed by the name-value-pairs of the
+invariant options. See section \ref
+sec-batch-manager-using-example-datageneration-run for an example.
+
+\subsection sec-batch-manager-using-input Input: Dataset and Run Specifications
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Creating a batch requires two input:
 
-\li the input data set: it is loaded using the method
+\li the input dataset: it is loaded using the method
 Batch_manager::BM_Batch::load_dataset. This method takes three
-arguments: (i) the directory of the data set,(ii) a regular expression
-matching all the files to be included in the data set, and (iii) a tag
-checking whether sub-directories should also be included in the data
-set. The following command loads a data set from the directory <b>
-input-data </b> with all the files it contains, but without searching
-in the sub-directories.
+arguments: (i) the directory of the dataset,(ii) a regular expression
+matching all the files to be included in the dataset, and (iii) a tag
+checking whether sub-directories should also be included in the
+dataset to recursively collect the files. The following command loads
+a dataset from the directory <b> input-data </b> with all the files it
+contains, but without searching in the sub-directories.
 
 \verbatim
 batch.load_dataset("input-data", ".*", False)
@@ -298,7 +325,7 @@ sec-batch-manager-using-examples
 \subsection sec-batch-manager-using-output Output: Runs of Batches
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Once a batch is created and associated to a data set and a run
+Once a batch is created and associated to a dataset and a run
 specification ensemble, one can run the batch, i.e running all the
 executions listed in the run specification ensemble. This is done
 using the method Batch_manager::BM_Batch::run :
@@ -309,16 +336,18 @@ batch.run()
 
 If it does not exist, the output directory is created and will be
 filled with the output of the different execution. The method
-Batch_manager::BM_Batch::print_batch allows to print the list of
-executions without running them:
+Batch_manager::BM_Batch::print_batch dumps into the console the list
+of command line executions, without running them:
 
 \verbatim
 batch.print_batch()
 \endverbatim
 
 It is also possible to run the batch such that each execution is
-repeated a number of time using the method
-Batch_manager::BM_Batch::repeat :
+repeated a number of time. This feature is of special interest to
+generate several instances of random data, to be used to probe an
+algorithm. The corresponding method is
+Batch_manager::BM_Batch::repeat:
 
 \verbatim
 batch.repeat(10)
@@ -328,6 +357,8 @@ In this case, each output data directly created in the output
 directory of the batch is suffixed with <b> _instance_n </b>, where n
 is replaced by the number of the instance of the execution that
 generated this data.
+
+
 
 Finally, it is possible to split a batch as mentioned in section \ref
 sec-batch-manager-using-prereqs-batches, and run them separately:
@@ -368,16 +399,19 @@ chaining two processes.
 \subsubsection sec-batch-manager-using-example-simple-run Specifying the Runs of a Batch
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+
+\tored{replace o by output-prefix or the like}
+
 This example shows how to specify one run of an application computing
 the volume of a molecular structure, and run the batch. 
 
 \include batch-simple-example.py
 
-\subsubsection sec-batch-manager-using-example-dataset-run Specifying a Batch over a Data Set
+\subsubsection sec-batch-manager-using-example-dataset-run Specifying a Batch over a Dataset
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example shows how to specify a batch using a run specification
-file and a data set, then how to split the batch, and then run the
+file and a dataset, then how to split the batch, and then run the
 splited batches. The first file corresponds to the run specification
 file of the application computing the volume of a molecular
 structure. The second file is the python script running the batches.
@@ -390,7 +424,7 @@ structure. The second file is the python script running the batches.
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 This example shows how to use the Batch_manager for generating the
-data set with a first application, then use this data set for running
+dataset with a first application, then use this dataset for running
 batches of a second application. It first generates files listing 3D
 balls, then use these 3D balls as input of the application computing
 the volume of the union of the balls in each file. The first file is
@@ -398,6 +432,8 @@ the specification of the application generating files of random 3D
 balls. The second file is the specification of the application
 computing the volumes. The third file is the python script generating
 and running the batches.
+
+\tored{sbl-generate-spheres: replace by a python code doing it in 10 lines}
 
 \include batch-generate-spheres.spec
 
@@ -419,7 +455,7 @@ and running the batches.
 We organize a run tuple into two parts, namely:
 
 \li IFO (Input File Options): the input files if any, associated with
-a data set and possibly matching rule indicating how to associate the
+a dataset and possibly matching rule indicating how to associate the
 files within a run.
 
 \li NFO (Non Input File OPtions): the options other than files.
@@ -540,7 +576,7 @@ Main classes provided:
 
 \li Batch_manager::BM_Run_specification_tuple: a list of name-value-pairs to specify one run.
 
-\li Batch_manager::BM_Batch: definition of a batch with a data set\, and specification of runs.
+\li Batch_manager::BM_Batch: definition of a batch with a dataset\, and specification of runs.
 
 
 NB: the Program_manager typically uses 2 spec files: one for the DB\,
