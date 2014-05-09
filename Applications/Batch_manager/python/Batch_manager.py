@@ -659,7 +659,8 @@ class BM_Run_specification_ensemble:
                 if not os.path.isdir(output_directory):
                         os.system("mkdir -p " + output_directory)
                 cwd = os.path.abspath(os.getcwd())
-                os.chdir(output_directory)                        
+                os.chdir(output_directory)           
+
                 for run_specification in  self.run_specification_tuples:
                         print "Running : " + run_specification.build_run_command() 
                         for i in range(nb_instances):
