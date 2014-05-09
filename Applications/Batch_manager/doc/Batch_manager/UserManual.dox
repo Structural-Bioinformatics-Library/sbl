@@ -12,6 +12,15 @@
 \tableofcontents
 
 
+sec-batch-manager-goals
+sec-batch-manager-using
+sec-batch-manager-using-prereqs
+sec-manager-using-input
+sec-batch-manager-using-output
+sec-batch-manager-algos
+sec-batch-manager-code
+sec-batch-manager-depend
+
 
 \section sec-goals-batch-manager  Goals: Managing Computer Experiments
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -159,14 +168,12 @@ case, an output directory is created, containing the results of all
 executions on all files, for fixed NFO.
 
 \li The NFO vary within the batch, the IFO are fixed. In this case, an
-output directory is created, containing the results
+output directory is created, containing all the results.
 
 
 In any case, the output directory name is the concatenation of the
 dataset + the invariant options (NFO or IFO) used.
 
-\tored{Tom: above, I am confused by the second option: it only makes
-sense if there is a single tuple of files, right?}
 
 
 
