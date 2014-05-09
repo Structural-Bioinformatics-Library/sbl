@@ -139,8 +139,6 @@ class Igag_data_collector:
         self.dir_paths = glob.glob(self.res_dir_name + "/" + \
                                    self.res_subdir_prefix + "*")
         self.xml_files_glob = xfg
-        self.round_precision = 3
-        self.round_precision_percent = 1
         self.label_re = re.compile(self.base_file_name + "([^-]+)")
         self.dataset = Dataset()
         self.current_result_dir = ""
