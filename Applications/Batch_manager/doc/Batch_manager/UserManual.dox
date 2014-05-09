@@ -35,9 +35,8 @@ program, in general using various parameter sets.
 \li Statistical analysis. This step consists of performing statistics.  
 
 The current package provides a solution to handle the first two steps
-\toblue{using a file specifying how to run the computer
-experiment}. For the third one, the user is referred to the
-\refPackage{PALSE} package.
+using a file specifying how to run the computer experiment. For the
+third one, the user is referred to the \refPackage{PALSE} package.
 
 
 \section sec-batch-manager-using Using the Batch Manager
@@ -58,7 +57,6 @@ The whole package is written using Python. The following sections present:
 \subsubsection  sec-batch-manager-using-input-dataset Data set
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\toblue{
 <b> Data set</b> A <em>data set</em> is a coherent collection of
 files, meant for processing by a given executable, say P.exe in the
 sequel.
@@ -72,28 +70,28 @@ are two ways for creating a data base:
 \li Enumeration: one lists the individual data sets in the data base.
 
 \li Regular Expression: one makes a regular expression for finding all
-the directories to be loaded as data sets in the data base.}
+the directories to be loaded as data sets in the data base.
 
 
 \subsubsection  sec-batch-manager-using-prereqs-run-specification Run Specification
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We wish to run the executable P.exe on a data set. Also assume that
-P.exe has a number of command-line options \toblue{using the following conventions: 
+P.exe has a number of command-line options using the following conventions: 
 
 \li the option is composed of one dash followed by one letter, or two dashes and more than one letter,
 
-\li the argument of the option follows directly the option separated by only space characters.}
+\li the argument of the option follows directly the option separated by only space characters.
 
 <b> Run specification tuples.</b> A <em> run specification tuple</em>
 also called <em> tuple</em> for short is a set of options fully
 specifying one execution of P.exe. The tuple is represented as a list
 of <em>name-value-pair</em>: the name stands for the option, and the
-value for the argument. \toblue{When the option does not require any
-argument, its value is the empty string.}
+value for the argument. When the option does not require any
+argument, its value is the empty string.
 
 For example: (f, 1vfb.pdb) stands for <em> -f 1vfb.pdb</em>, (number, 15)
-stands for <em> --number 15</em>, (verbose, ""),  \toblue{stands for <em> --verbose </em>}, etc.
+stands for <em> --number 15</em>, (verbose, ""),  stands for <em> --verbose </em>, etc.
 
 
 A run <em> specification ensemble</em> is a list of run specification
@@ -101,8 +99,8 @@ tuples. The package provides two ways to generate such ensembles:
 
 \li Enumeration: one lists the  individual run specification tuples.
 
-\li \toblue{Specification file: one loads a file specifying the list of run
-specification tuples.}
+\li Specification file: one loads a file specifying the list of run
+specification tuples.
 
 
 \subsubsection  sec-batch-manager-using-prereqs-ifo Input File Options
@@ -243,8 +241,9 @@ P-data </b>.
 When splitting a batch, each batch has its own output directory: the
 name of the output directory of a splited batch is the one of the
 non-splited batch followed by the name-value-pairs that are invariant
-in the splited batch, but vary in the non-splited batch. See \ref
-... for an example.
+in the splited batch, but vary in the non-splited batch. See section
+\ref sec-batch-manager-using-example-datageneration-run for an
+example.
 
 \subsection sec-batch-manager-using-input Input: Data Set and Run Specifications
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -276,20 +275,21 @@ run-specification.txt </b> in the current directory.
 batch.load_run_specification("run-specification.txt")
 \endverbatim
 
-A <em> run specification file <\em> is a file specifying how to
+A <em> run specification file </em> is a file specifying how to
 construct the run specification tuples of a specification
 ensemble. Each command line of the specification file starts with a
-key word indicating how should be interpreted the line. There are four key words:
+key word indicating how should be interpreted the line. There are four
+key words:
 
-\li #EXECUTABLE : specifies the path to the executable to run.
+\li \#EXECUTABLE : specifies the path to the executable to run.
 
-\li #IFO : specifies one input file option (see section \ref
+\li \#IFO : specifies one input file option (see section \ref
 sec-batch-manager-using-prereqs-ifo).
 
-\li #IFO-REGEX : specifies the rule for associating the IFO (see
+\li \#IFO-REGEX : specifies the rule for associating the IFO (see
 section \ref sec-batch-manager-using-prereqs-ifo).
 
-\li #NFO : specifies non-input file option(s) (see section \ref
+\li \#NFO : specifies non-input file option(s) (see section \ref
 sec-batch-manager-using-prereqs-nfo).
 
 Some examples of run specification files are given in section \ref
@@ -308,7 +308,13 @@ batch.run()
 \endverbatim
 
 If it does not exist, the output directory is created and will be
-filled with the output of the different execution. 
+filled with the output of the different execution. The method
+Batch_manager::BM_Batch::print_batch allows to print the list of
+executions without running them:
+
+\verbatim
+batch.print_batch()
+\endverbatim
 
 It is also possible to run the batch such that each execution is
 repeated a number of time using the method
@@ -351,7 +357,7 @@ In all cases, one output directory is created per batch with the
 convention of the section \ref sec-batch-manager-using-prereqs-batches
 
 
-\subsection sec-batch-manager-using-examples Example of Use
+\subsection sec-batch-manager-using-examples Examples
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 In the following, we present three examples of use of Batch_manager:
@@ -398,13 +404,16 @@ and running the batches.
 \include batch-vorlume-txt.spec
 
 \include batch-datageneration-example.py
+}
 
+\section sec-batch-manager-code Programmer's Workflow
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+\endPackageUserManual{Batch_manager}
+
+*/
 
 \comment{
-\section sec-batch-manager-code Programmer's Workflow
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%\}
-
 
 
 We organize a run tuple into two parts, namely:
