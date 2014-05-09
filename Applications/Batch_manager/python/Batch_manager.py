@@ -1145,6 +1145,22 @@ class BM_Batch:
                         batches.append(batches_dict[key])
                 return batches
 
+        ## Same as previous but do it recursively over a list of option names.
+        def split_per_selected_IFO_options(self, option_names):
+
+                if len(option_names) == 1:
+                        return self.split_per_selected_IFO_option(option_names[0])
+                elif len(option_names) > 1:
+                        batches = []
+                        name = option_names.pop()
+                        for batch in self.split_per_selected_IFO_option(name):
+                                batches.extend(batch.split_per_selected_IFO_options(option_names))
+                        option_names.append(name)
+                        return batches
+                        
+                else:
+                        return self
+
         ##\brief Split the batch such that the new batch is invariant w.r.t the input option. 
         ##\details Note that it builds also the run specifications of
         ##the new batches. Note also that the run specifications
