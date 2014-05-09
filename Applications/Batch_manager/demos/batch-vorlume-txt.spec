@@ -1,8 +1,8 @@
 EXECUTABLE sbl-vorlume-txt.exe
 
-IFO-REGEX unary "\.txt"
+IFO-REGEX unary
 
-IFO f
+IFO f "\.txt$"
 
 NFO l
 NFO o

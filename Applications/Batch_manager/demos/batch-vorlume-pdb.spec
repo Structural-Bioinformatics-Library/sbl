@@ -1,8 +1,8 @@
 EXECUTABLE sbl-vorlume-pdb.exe
 
-IFO-REGEX unary "\.pdb"
+IFO-REGEX unary
 
-IFO f
+IFO f "\.pdb$"
 
 NFO l
 NFO o
