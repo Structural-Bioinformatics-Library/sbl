@@ -417,7 +417,7 @@ convention of the section \ref sec-batch-manager-using-prereqs-batches
 \subsection sec-batch-manager-using-examples Examples
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-In the following, we present three examples of use of Batch_manager:
+In the following, we present three examples of use of \refPackage{Batch_manager}:
 the first one manually specifying a batch , the second one using a run
 specification file, and the third one using the split of a batch for
 chaining two processes.
@@ -446,7 +446,7 @@ structure. The second file is the python script running the batches.
 \subsubsection sec-batch-manager-using-example-datageneration-run Generating Data and Making Batches over this Data
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-This example shows how to use the Batch_manager for generating the
+This example shows how to use the \refPackage{Batch_manager} for generating the
 dataset with a first application, then use this dataset for running
 batches of a second application. It first generates files listing 3D
 balls, then use these 3D balls as input of the application computing
@@ -468,6 +468,39 @@ generating and running the batches.
 
 \section sec-batch-manager-code Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+In addition to Batch_manager::BM_Batch, there are four main classes
+involved in the \refPackage{Batch_manager} package:
+
+\li Batch_manager::BM_Data_set : data structure listing the file names
+in the directory constituing the dataset. Note that when loading files
+using the method Batch_manager::BM_Data_set::load_from_directory, it
+stores the absolute path to each loaded file.
+
+\li Batch_manager::BM_Data_base : data structure listing datasets. The
+two main methods are Batch_manager::BM_Data_base::add_dataset adding a
+dataset to the database, and
+Batch_manager::BM_Data_base::add_datasets_from_directory creating one
+dataset per sub-directory of the input directory at a given recursive
+level
+
+\li Batch_manager::BM_Run_specification_tuple : data structure
+representing the specification of one run. The two main methods are
+Batch_manager:::BM_Run_specification_tuple::add_option that adds a
+name-value-pair option to the current run, and
+Batch_manager:::BM_Run_specification_tuple::add_file_option that adds
+a name-value-pair file option to the current run. In the second case,
+the existence of the file is checked. 
+
+\li Batch_manager::BM_Run_specification_ensemble : data structure
+listing run specification tuples. The three main methods are
+Batch_manager:::BM_Run_specification_ensemble::add_run_specification
+that adds a run specification to the ensemble,
+Batch_manager:::BM_Run_specification_ensemble::build_run_commands that
+return the list of commands corresponding to the set of run
+specifications, and,
+Batch_manager:::BM_Run_specification_ensemble::run that executes all
+the runs specified in the ensemble.		   
 
 \endPackageUserManual{Batch_manager}
 

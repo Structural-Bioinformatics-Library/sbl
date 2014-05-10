@@ -32,6 +32,7 @@ class BM_Dataset:
         ## \name Manipulating Data
         ## @{
 
+	##Return the directory absolute path.
         def get_directory(self):
 
                 return self.directory
@@ -39,7 +40,7 @@ class BM_Dataset:
 
         ##\brief Add a file name to this dataset. 
         ##\details The file must exist.
-        def add_data(self, file_name):
+        def _add_data(self, file_name):
 
                 if not os.path.isfile(file_name):
                         print "Error at BM_Datase::add_data File does not exists: " + file_name
@@ -47,47 +48,35 @@ class BM_Dataset:
 
                 self.file_names.append(os.path.abspath(file_name))
 
-        ##Add all file names in the list to this dataset.
-        def add_data_from_list(self, file_name_list):
-
-                if not isinstance(file_name_list, list):
-                        print "Error at BM_Dataset::add_data_from_list Entry is not a list"
-                        exit(1)
-
-                if len(file_name_list) == 0:
-                        print "Error at BM_Dataset::add_data_from_list Input list is empty"
-                        exit(1)
-
-                if not isinstance(file_name_list[0], str):
-                        print "Error at BM_Dataset::add_data_from_list Entry is not a list of strings"
-                        exit(1)
-
-                for file_name in file_name_list:
-                        self.add_data(file_name)
-
         ##Add all file names in an input directory matching the input regular expression (default is all) with a possible recursive rule (default is False).
         ##\details The directory must exist.
-        def add_data_from_directory(self, directory, file_name_re = ".*", recursive = False):
-
-                if not os.path.isdir(directory):
-                        print "Error at BM_Dataset::add_data_from_directory Directory does not exists: " + directory
-                        exit(1)
-
-                if not isinstance(file_name_re, str):
-                        print "Error at BM_Dataset::add_data_from_directory Entry is not a regular expression"
-                        exit(1)
-
-                if not isinstance(recursive, bool):
-                        print "Error at BM_Dataset::add_data_from_directory Entry is not a boolean"
-                        exit(1)
+        def _load_from_directory_recursive(self, directory, file_name_re, recursive):
                                       
-                self.directory = os.path.abspath(directory)
                 for item in os.listdir(self.directory):
                         if os.path.isfile(os.path.join(directory, item)):
                                 if re.search(file_name_re, item):
-                                        self.add_data(directory + "/" + item)  
+                                        self._add_data(directory + "/" + item)  
                         elif recursive and os.path.isdir(os.path.join(directory, item)):
-                                self.add_data_from_directory(os.path.join(directory, item), file_name_re, recursive)
+                                self.load_from_directory(os.path.join(directory, item), file_name_re, recursive)
+
+        ##Add all file names in an input directory matching the input regular expression (default is all) with a possible recursive rule (default is False).
+        ##\details The directory must exist.
+        def load_from_directory(self, directory, file_name_re = ".*", recursive = False):
+
+                if not os.path.isdir(directory):
+                        print "Error at BM_Dataset::load_from_directory Directory does not exists: " + directory
+                        exit(1)
+
+                if not isinstance(file_name_re, str):
+                        print "Error at BM_Dataset::load_from_directory Entry is not a regular expression"
+                        exit(1)
+
+                if not isinstance(recursive, bool):
+                        print "Error at BM_Dataset::load_from_directory Entry is not a boolean"
+                        exit(1)
+                                      
+                self.directory = os.path.abspath(directory)
+                self._load_from_directory_recursive(self.directory, file_name_re, recursive)
 
         ##Remove all the file names matching the regular expression (default is all).
         def remove_data(self, file_name_re = ".*"):   
@@ -156,24 +145,6 @@ class BM_Database:
 
                 self.datasets.append(dataset)
 
-        ##Add all datasets in the list to this database.
-        def add_datasets_from_list(self, dataset_list):
-
-                if not isinstance(dataset_list, list):
-                        print "Error at BM_Database::add_datasets_from_list Entry is not a list"
-                        exit(1)
-
-                if len(dataset_list) == 0:
-                        print "Error at BM_Database::add_datasets_from_list Input list is empty"
-                        exit(1)
-
-                if not isinstance(dataset_list[0], BM_Dataset):
-                        print "Error at BM_Database::add_datasets_from_list Entry is not a list of datasets"
-                        exit(1)
-
-                for dataset in dataset_list:
-                        self.add_dataset(dataset)
-
         ##Search recursively in a directory all the files matching the input regular expression, and create one dataset per directory maximally at the input recursion_level
         def add_datasets_from_directory(self, directory, file_name_re = ".*", recursion_level = 0):
 
@@ -221,7 +192,7 @@ class BM_Database:
                         if len(dir_to_file[1]) > 0:
                                 self.add_dataset(BM_Dataset())
                                 for f in dir_to_file[1]:
-                                        self.datasets[-1].add_data(f)
+                                        self.datasets[-1]._add_data(f)
 
         ##Return all the recorded datasets
         def get_datasets(self):
@@ -234,8 +205,7 @@ class BM_Database:
 
 ##\addPackageInternalComponent{Batch_manager, 
 ##                             \class BM_Dataset_association_rules 
-##                             \brief Associate rule between files of a dataset.
-##                             \details Associate rule between files of a dataset.
+##                             \brief Associate a rule between files of a dataset.
 ##                       }
 class BM_Dataset_association_rules:
 
@@ -255,13 +225,8 @@ class BM_Dataset_association_rules:
         ## \name Internal Methods
         ## @{
 
-	#Get the association mode.
-        def get_association_mode_list(self):
-
-                return self.association_mode_list
-
 	#Set the association mode (unary, combinatorial, cartesian-product, common-regex, args).
-        def add_association_mode(self, association_mode):
+        def _add_association_mode(self, association_mode):
 
                 if association_mode not in ('none', 'unary', 'combinatorial', 'cartesian-product', 'common-regex'):
                         print "Error at BM_Dataset_association_rules::set_association_mode Unknown association mode: " + association_mode
@@ -270,69 +235,66 @@ class BM_Dataset_association_rules:
                 self.association_mode_list.append(association_mode)
 
 	#Set the regular expressions corresponding to the association mode.
-        def add_regular_expression(self, regex):
+        def _add_regular_expression(self, regex):
 
                 self.common_regex.append(regex)
 
 
+	##Add a rule, that is a mode with a corresponding set of regular expressions.
+        def _add_rule(self, association_mode, regex = ""):
+
+                self._add_association_mode(association_mode)
+                self._add_regular_expression(regex)
+
 	#Add the null association
-        def add_none_association(self):
+        def _add_none_association(self):
                 
-                self.add_rule("none")
+                self._add_rule("none")
 
 	#From a line of the specification file, find the regular expression corresponding to the unary mode.
-        def add_unary_association(self):
+        def _add_unary_association(self):
                 
-                self.add_rule("unary")
+                self._add_rule("unary")
 
 	#From a line of the specification file, find the regular expression corresponding to the combinatorial mode.
-        def add_combinatorial_association(self):
+        def _add_combinatorial_association(self):
                 
-                self.add_rule("combinatorial")
+                self._add_rule("combinatorial")
 
 	#From a line of the specification file, find the regular expressions corresponding to the cartesian-product mode.
-        def add_cartesian_product_association(self):
-                self.add_rule("cartesian-product")
+        def _add_cartesian_product_association(self):
+                self._add_rule("cartesian-product")
 
 	#From a line of the specification file, find the regular expressions corresponding to the common-regex mode.
-        def add_common_regex_association(self, line):
+        def _add_common_regex_association(self, line):
                 common_regex_rem = re.search(r'^\s*\"([^\"]+)\"(.*)', line)
                 if common_regex_rem:
-                        self.add_rule("common-regex", "(" + common_regex_rem.group(1) + ")")
+                        self._add_rule("common-regex", "(" + common_regex_rem.group(1) + ")")
 
 	#From a line of the specification file, find the association mode and the list of regular expressions, and add them.
-        def add_association_from_line(self, line):
+        def _add_association_from_line(self, line):
 
                 association_rem = re.search(r'\s*(\S+)', line)
                 common_regex_rem = re.search(r'\s*(\S+)\s(.+)', line)
                 none_association_rem = re.search(r'\s*none\s*', line)
                 if not association_rem and not none_association_rem:
-                        print "Error at BM_Dataset_association_rules::add_association_from_line Line does not correspond to an association rule: "  + line
+                        print "Error at BM_Dataset_association_rules::_add_association_from_line Line does not correspond to an association rule: "  + line
                         exit(1)
 
                 if none_association_rem:
-                        self.add_none_association()
+                        self._add_none_association()
                 elif not none_association_rem and common_regex_rem and common_regex_rem.group(1) in ('common-regex'):
-                        self.add_common_regex_association(common_regex_rem.group(2))
+                        self._add_common_regex_association(common_regex_rem.group(2))
                 if not none_association_rem and not common_regex_rem and association_rem.group(1) in ('unary'):
-                        self.add_unary_association()
+                        self._add_unary_association()
                 elif not none_association_rem and not common_regex_rem and association_rem.group(1) in ('combinatorial'):
-                        self.add_combinatorial_association()
+                        self._add_combinatorial_association()
                 elif not none_association_rem and not common_regex_rem and association_rem.group(1) in ('cartesian-product'):
-                        self.add_cartesian_product_association()
+                        self._add_cartesian_product_association()
                 elif not none_association_rem:
-                        print "Error at BM_Dataset_association_rules::add_association_from_line Unkown association mode: "  + association_rem.group(1)
+                        print "Error at BM_Dataset_association_rules::_add_association_from_line Unkown association mode: "  + association_rem.group(1)
                         exit(1)
 
-        ## @}
-        ## \name Building
-        ## @{
-
-	##Add a rule, that is a mode with a corresponding set of regular expressions.
-        def add_rule(self, association_mode, regex = ""):
-
-                self.add_association_mode(association_mode)
-                self.add_regular_expression(regex)
                         
 
         ## @}
@@ -340,7 +302,7 @@ class BM_Dataset_association_rules:
         ## @{
         
 	#Return the list of tuples of files in the dataset matching the unary rule.
-        def build_input_files_tuples_from_unary_rule(self, dataset, regular_expressions):
+        def _build_input_files_tuples_from_unary_rule(self, dataset, regular_expressions):
 
                 file_names = dataset.get_data(regular_expressions[0])
                 tuples = []
@@ -349,7 +311,7 @@ class BM_Dataset_association_rules:
                 return tuples
         
 	#Return the list of tuples of files in the dataset matching the combinatorial rule.
-        def build_files_tuples_combinatorially(self, arity, file_names, tuples, index = 0, files_tuple = []):
+        def _build_files_tuples_combinatorially(self, arity, file_names, tuples, index = 0, files_tuple = []):
                 
                 if len(file_names) > 0 and len(files_tuple) < arity:
 
@@ -362,25 +324,25 @@ class BM_Dataset_association_rules:
                                                         obj.append(name)
                                                 tuples.append(obj)
                                         else:
-                                                self.build_files_tuples_combinatorially(arity, file_names, tuples, i + 1, files_tuple)
+                                                self._build_files_tuples_combinatorially(arity, file_names, tuples, i + 1, files_tuple)
                                         files_tuple.pop()
                                 
         
 	#Return the list of tuples of files in the dataset matching the unary rule.
-        def build_input_files_tuples_from_combinatorial_rule(self, arity, dataset, regular_expressions):
+        def _build_input_files_tuples_from_combinatorial_rule(self, arity, dataset, regular_expressions):
 
                 for regex in regular_expressions:
                         if not (regex in regular_expressions[0]) or not (regex in regular_expressions[0]):
-                                print "Error at BM_Dataset_association_rules::build_input_files_tuples_from_combinatorial_rule combinatorial rule but different regular expressions for input files."
+                                print "Error at BM_Dataset_association_rules::_build_input_files_tuples_from_combinatorial_rule combinatorial rule but different regular expressions for input files."
                                 exit(1)
                                 
                 file_names = dataset.get_data(regular_expressions[0])
                 tuples = []
-                self.build_files_tuples_combinatorially(arity, file_names, tuples)
+                self._build_files_tuples_combinatorially(arity, file_names, tuples)
                 return tuples
         
 	#Return the list of tuples of files in the dataset matching the cartesian-product rule.
-        def build_files_tuples_recursively(self, file_names_list, tuples, files_tuple = []):
+        def _build_files_tuples_recursively(self, file_names_list, tuples, files_tuple = []):
                 
                 if len(file_names_list) > 0:
                         file_names = file_names_list.pop(0)
@@ -392,24 +354,24 @@ class BM_Dataset_association_rules:
                                                 obj.append(file_name)
                                         tuples.append(obj)
                                 else:
-                                        self.build_files_tuples_recursively(file_names_list, tuples, files_tuple)
+                                        self._build_files_tuples_recursively(file_names_list, tuples, files_tuple)
                                 files_tuple.pop()
                         file_names_list.insert(0, file_names)
                                         
         
 	#Return the list of tuples of files in the dataset matching the cartesian-product rule.
-        def build_input_files_tuples_from_cartesian_product_rule(self, dataset, regular_expressions):
+        def _build_input_files_tuples_from_cartesian_product_rule(self, dataset, regular_expressions):
 
                 file_names_list = []
                 for regex in regular_expressions:
                         file_names_list.append(dataset.get_data(regex))
 
                 tuples = []
-                self.build_files_tuples_recursively(file_names_list, tuples)
+                self._build_files_tuples_recursively(file_names_list, tuples)
                 return tuples
         
 	#Return the list of tuples of files in the dataset matching the cartesian-product rule.
-        def build_files_tuples_recursively_with_pattern(self, file_names_list, tuples, pattern, files_tuple = []):
+        def _build_files_tuples_recursively_with_pattern(self, file_names_list, tuples, pattern, files_tuple = []):
                 
                 if len(file_names_list) > 0:
                         file_names = file_names_list.pop(0)
@@ -422,13 +384,13 @@ class BM_Dataset_association_rules:
                                                         obj.append(file_name)
                                                 tuples.append(obj)
                                         else:
-                                                self.build_files_tuples_recursively(file_names_list, tuples, files_tuple)
+                                                self._build_files_tuples_recursively(file_names_list, tuples, files_tuple)
                                         files_tuple.pop()
                         file_names_list.insert(0, file_names)
                                         
         
 	#Return the list of tuples of files in the dataset matching the common-regex rule.
-        def build_input_files_tuples_from_common_regex_rule(self, dataset, regular_expressions, common_regex):
+        def _build_input_files_tuples_from_common_regex_rule(self, dataset, regular_expressions, common_regex):
 
                 file_names_list = []
                 for i in range(len(regular_expressions)):
@@ -450,7 +412,7 @@ class BM_Dataset_association_rules:
                                                         file_tuple.append(file_name)
                                                         found_file = True
                                                 elif found_file and file_name_rem:
-                                                        print "Error at BM_Dataset_association_rules::build_input_files_tuples_from_common_regex_rule: not unique file matching common regular expression"
+                                                        print "Error at BM_Dataset_association_rules::_build_input_files_tuples_from_common_regex_rule: not unique file matching common regular expression"
                                                         exit(1)
                                 tuples.append(file_tuple)
                                                 
@@ -476,25 +438,25 @@ class BM_Dataset_association_rules:
                                 if len(IFO_regexs) != 1:
                                         print "Error at BM_Dataset_association_rules::build_input_files_tuples unary rule but arity is: %d" % len(IFO_regexs)
                                         exit(1)
-                                tuples.extend(self.build_input_files_tuples_from_unary_rule(dataset, IFO_regexs))
+                                tuples.extend(self._build_input_files_tuples_from_unary_rule(dataset, IFO_regexs))
 
                         if self.association_mode_list[i] in ('combinatorial'):
                                 if len(IFO_regexs) < 2:
                                         print "Error at BM_Dataset_association_rules::build_input_files_tuples combinatorial rule but arity is: %d" % len(IFO_regexs)
                                         exit(1)
-                                tuples.extend(self.build_input_files_tuples_from_combinatorial_rule(len(IFO_regexs), dataset, IFO_regexs))
+                                tuples.extend(self._build_input_files_tuples_from_combinatorial_rule(len(IFO_regexs), dataset, IFO_regexs))
 
                         elif self.association_mode_list[i] in ('cartesian-product'):
                                 if len(IFO_regexs) < 2:
                                         print "Error at BM_Dataset_association_rules::build_input_files_tuples cartesian-product rule but arity is: %d" % len(IFO_regexs)
                                         exit(1)
-                                tuples.extend(self.build_input_files_tuples_from_cartesian_product_rule(dataset, IFO_regexs))
+                                tuples.extend(self._build_input_files_tuples_from_cartesian_product_rule(dataset, IFO_regexs))
 
                         elif self.association_mode_list[i] in ('common-regex'):
                                 if len(IFO_regexs) < 2:
                                         print "Error at BM_Dataset_association_rules::build_input_files_tuples common-regex rule but arity is: %d" % len(IFO_regexs)
                                         exit(1)
-                                tuples.extend(self.build_input_files_tuples_from_common_regex_rule(dataset, IFO_regexs, self.common_regex[i]))
+                                tuples.extend(self._build_input_files_tuples_from_common_regex_rule(dataset, IFO_regexs, self.common_regex[i]))
                         
                 return tuples
 
@@ -588,10 +550,9 @@ class BM_Run_specification_tuple:
         ## @}
 
 
-##\addPackageInternalComponent{Batch_manager,
-##                     \class BM_Run_specification_ensemble
-##                     \brief A list of run specifications.
-##                     \details It manages also the start of the runs\, in particular when several instances of the same run are required.
+##\addPackageComponent{Batch_manager, BM_Run_specification_ensemble,
+##                     A list of run specifications.,
+##                     It manages also the start of the runs\, in particular when several instances of the same run are required.
 ##                       }
 class BM_Run_specification_ensemble:
 
@@ -704,7 +665,7 @@ class BM_NFO_set:
         ## @{
 
         ##If the string represents a tuple of the form (a, b, c, ...), create a list containing all the elements of the tuple
-        def get_list_from_tuple_as_string(self, string):
+        def _get_list_from_tuple_as_string(self, string):
                 L = []
                 tuple_str = string
                 is_tuple = True
@@ -722,12 +683,12 @@ class BM_NFO_set:
                                         L.append(tuple_rem.group(1))
                                 #it is an error otherwise
                                 else:
-                                        print "Error at BM_NFO_set::get_list_from_tuple_as_string String does not represent a tuple"
+                                        print "Error at BM_NFO_set::_get_list_from_tuple_as_string String does not represent a tuple"
                                         exit(1)
                 return L
 
         ##If the string represents an enumeration of the form a b c ..., create a list containing all the elements of the enumeration. The optional regex matches the elements of the enumeration.
-        def get_list_from_enumeration_as_string(self, string, regex = "\S+"):
+        def _get_list_from_enumeration_as_string(self, string, regex = "\S+"):
                 L = []
                 enum_str = string
                 is_enum = True
@@ -745,12 +706,12 @@ class BM_NFO_set:
                                         L.append(enum_rem.group(1))
                                 #it is an error otherwise
                                 else:
-                                        print "Error at BM_NFO_set::get_list_from_senumartion_as_tring String does not represent an enumeration"
+                                        print "Error at BM_NFO_set::_get_list_from_senumartion_as_tring String does not represent an enumeration"
                                         exit(1)
                 return L
 
         ##Parse a string for determining the name of the option and its values
-        def add_option_from_string(self, string):
+        def _add_option_from_string(self, string):
                 name_rem = re.search(r'^\s*(\w+)\s*$', string)
                 nvp_rem = re.search(r'^\s*([^\(\)\s]+)\s+(.*)', string)
                 coupled_nvp_rem = re.search(r'^\s*\(([^\(\)]+)\)\s+(.*)', string)
@@ -758,7 +719,7 @@ class BM_NFO_set:
                         self.option_names.append(name_rem.group(1))
                         self.option_values.append([""])
                 elif nvp_rem:
-                        L = self.get_list_from_enumeration_as_string(string)
+                        L = self._get_list_from_enumeration_as_string(string)
                         self.option_names.append(L[0])
                         self.option_values.append([])
                         for i in range(len(L)):
@@ -766,16 +727,16 @@ class BM_NFO_set:
                                         self.option_values[-1].append(L[i])
                 elif coupled_nvp_rem:
                         self.coupled_options.append([])
-                        L = self.get_list_from_enumeration_as_string(string, "\([^\(\)]+\)")
-                        names =  self.get_list_from_tuple_as_string(L[0])
+                        L = self._get_list_from_enumeration_as_string(string, "\([^\(\)]+\)")
+                        names =  self._get_list_from_tuple_as_string(L[0])
                         for i in range(len(L)):
                                 if i > 0:
                                         self.coupled_options[-1].append([])
-                                        values =  self.get_list_from_tuple_as_string(L[i])
+                                        values =  self._get_list_from_tuple_as_string(L[i])
                                         for j in range(len(values)):
                                                 self.coupled_options[-1][-1].append([names[j], values[j]])
                 else:
-                        print "Error at BM_NFO_set::add_option_from_string Bad NFO syntax : %s" % string
+                        print "Error at BM_NFO_set::_add_option_from_string Bad NFO syntax : %s" % string
                         exit(1)
                         
                                 
@@ -783,7 +744,7 @@ class BM_NFO_set:
         ##\cond INTERNAL_PUBLIC_METHODS
 
         ##Recursive method for creating all possible tuples involving all the options. 
-        def get_options_list_recursive(self, options_list, index_options, index_couple, options = []):
+        def _get_options_list_recursive(self, options_list, index_options, index_couple, options = []):
 
                 if index_options == len(self.option_names) and index_couple == len(self.coupled_options):
                         opt = []
@@ -793,7 +754,7 @@ class BM_NFO_set:
                 elif index_options < len(self.option_names):
                         for option_value in self.option_values[index_options]:
                                 options.append([self.option_names[index_options], option_value])
-                                self.get_options_list_recursive(options_list, index_options + 1, index_couple, options)
+                                self._get_options_list_recursive(options_list, index_options + 1, index_couple, options)
                                 options.pop()
                 elif index_couple < len(self.coupled_options):
                         for coupled_option in self.coupled_options[index_couple]:
@@ -802,7 +763,7 @@ class BM_NFO_set:
                                 for nvp in coupled_option:
                                         options.append(nvp)
                                         n += 1
-                                self.get_options_list_recursive(options_list, index_options, index_couple + 1, options)
+                                self._get_options_list_recursive(options_list, index_options, index_couple + 1, options)
 
                                 for i in range(n):
                                         options.pop()
@@ -813,7 +774,7 @@ class BM_NFO_set:
         def get_options_list(self):
 
                 options_list = []
-                self.get_options_list_recursive(options_list, 0, 0)
+                self._get_options_list_recursive(options_list, 0, 0)
                 return options_list
 
         ## @}
@@ -845,7 +806,7 @@ class BM_IFO_set:
         ## @{
 
         ##Add the name of an option into the list and the regex represented the list of files (default is all files).
-        def add_option(self, name, regex = ".*"):
+        def _add_option(self, name, regex = ".*"):
 
                 self.option_names.append(name)
                 self.option_regexs.append(regex)
@@ -935,7 +896,7 @@ class BM_Batch:
         ##is False).
         def load_dataset(self, directory, file_name_re = ".*", recursive = False):
 
-                self.dataset.add_data_from_directory(directory, file_name_re, recursive)
+                self.dataset.load_from_directory(directory, file_name_re, recursive)
 
 	##\brief Load the specification of the runs from a specification file.
         ##\details The specification file is parsed and four keywords
@@ -987,13 +948,13 @@ class BM_Batch:
                                         else:
                                                 self.output_directory = "%s/%s" % (os.getcwd(), short_name_rem.group(1))
                                 elif IFO_REGEX_rem:
-                                        self.association_rules.add_association_from_line(IFO_REGEX_rem.group(1))
+                                        self.association_rules._add_association_from_line(IFO_REGEX_rem.group(1))
                                 elif IFO_with_regex_rem:
-                                        self.IFO.add_option(IFO_with_regex_rem.group(1), IFO_with_regex_rem.group(2))
+                                        self.IFO._add_option(IFO_with_regex_rem.group(1), IFO_with_regex_rem.group(2))
                                 elif IFO_rem:
-                                        self.IFO.add_option(IFO_rem.group(1))
+                                        self.IFO._add_option(IFO_rem.group(1))
                                 elif NFO_rem:
-                                        self.NFO.add_option_from_string(NFO_rem.group(1))
+                                        self.NFO._add_option_from_string(NFO_rem.group(1))
 
                 f.close()
 
