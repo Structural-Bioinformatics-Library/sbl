@@ -298,7 +298,7 @@ class BM_Dataset_association_rules:
         def add_common_regex_association(self, line):
                 common_regex_rem = re.search(r'^\s*\"([^\"]+)\"(.*)', line)
                 if common_regex_rem:
-                        self.add_rule("common-regex", common_regex_rem.group(1))
+                        self.add_rule("common-regex", "(" + common_regex_rem.group(1) + ")")
 
 	#From a line of the specification file, find the association mode and the list of regular expressions, and add them.
         def add_association_from_line(self, line):

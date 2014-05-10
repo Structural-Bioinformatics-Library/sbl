@@ -4,8 +4,8 @@ IFO-REGEX unary
 
 IFO f "\.pdb$"
 
-NFO l
-NFO o
-NFO v
-NFO w
-NFO r 0 1.4
+NFO log
+NFO output-prefix
+NFO verbose
+NFO water
+NFO radius 0 1.4

@@ -4,6 +4,6 @@ IFO-REGEX unary
 
 IFO f "\.txt$"
 
-NFO l
-NFO o
-NFO v
+NFO log
+NFO output-prefix
+NFO verbose
