@@ -472,15 +472,15 @@ generating and running the batches.
 In addition to Batch_manager::BM_Batch, there are four main classes
 involved in the \refPackage{Batch_manager} package:
 
-\li Batch_manager::BM_Data_set : data structure listing the file names
+\li Batch_manager::BM_Dataset : data structure listing the file names
 in the directory constituing the dataset. Note that when loading files
-using the method Batch_manager::BM_Data_set::load_from_directory, it
+using the method Batch_manager::BM_Dataset::load_from_directory, it
 stores the absolute path to each loaded file.
 
-\li Batch_manager::BM_Data_base : data structure listing datasets. The
-two main methods are Batch_manager::BM_Data_base::add_dataset adding a
+\li Batch_manager::BM_Database : data structure listing datasets. The
+two main methods are Batch_manager::BM_Database::add_dataset adding a
 dataset to the database, and
-Batch_manager::BM_Data_base::add_datasets_from_directory creating one
+Batch_manager::BM_Database::add_datasets_from_directory creating one
 dataset per sub-directory of the input directory at a given recursive
 level
 
