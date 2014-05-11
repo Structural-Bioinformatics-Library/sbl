@@ -365,7 +365,7 @@ public:
 
   std::vector<std::string>                    m_config_file_names;
 
-  std::list<Parameters_loader_for_TRRT>       m_parameters_loaders;
+  std::list<Parameters_loader_for_TRRT*>      m_parameters_loaders;
 
   //! @}
 
@@ -376,6 +376,8 @@ public:
 public:
 
   inline Parameters_loader_for_stratified_TRRT(void);
+
+  inline ~Parameters_loader_for_stratified_TRRT(void);
 
   //! @}
   //! \name Accessors
@@ -432,6 +434,15 @@ Parameters_loader_for_stratified_TRRT(void)
      "Input text files containing the parameters for the Landscape explorer");
 }
 
+Parameters_loader_for_stratified_TRRT::
+~Parameters_loader_for_stratified_TRRT(void)
+{
+  for(typename std::list<Parameters_loader_for_TRRT*>::iterator
+	it = m_parameters_loaders.begin(); it != m_parameters_loaders.end(); it++)
+    delete *it;
+  m_parameters_loaders.clear();
+}
+
  boost::program_options::options_description& 
  Parameters_loader_for_stratified_TRRT::
  get_options_description(void){
@@ -450,9 +461,9 @@ build(Sample_selector& selector,
   assert(this->m_config_file_names.size() == 2);
   for(unsigned i = 0; i < this->m_config_file_names.size(); i++)
     {
-      Parameters_loader_for_TRRT loader;
-      loader.set_file_name(this->m_config_file_names[i]);
-      loader.build(selector[i], extender, accept[i], stop);
+      Parameters_loader_for_TRRT* loader = new Parameters_loader_for_TRRT();
+      loader->set_file_name(this->m_config_file_names[i]);
+      loader->build(selector[i], extender, accept[i], stop);
       m_parameters_loaders.push_back(loader);
       
     }

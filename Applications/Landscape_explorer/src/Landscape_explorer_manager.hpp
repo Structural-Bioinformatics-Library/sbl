@@ -126,6 +126,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 {
   m_sample_gen = new typename LandscapeExplorerTraits::Sample_generator();
   m_select = new typename LandscapeExplorerTraits::Sample_selector();
+  m_select->set_sample_gen(*m_sample_gen);
   m_extend = new typename LandscapeExplorerTraits::Sample_extender();
   m_accept = new typename LandscapeExplorerTraits::Acceptance_test();
   m_landscape = new typename LandscapeExplorerTraits::Landscape_rep();
@@ -133,10 +134,12 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 
   m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);
    
-
+  std::cout << "parameters built"<< std::endl;
   m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_stop, *m_landscape);
+  std::cout << "explorer created"<< std::endl;
   //do it all
   m_landscape_explorer->explore_landscape();
+  std::cout << "exploration done"<< std::endl;
   // if (m_quench == "all") m_landscape->quench_samples();
 
 }

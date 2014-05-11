@@ -61,14 +61,12 @@ public:
       //get the energy and set it on the sample 
       NT energy = m_landscape.get_energy(p_ext);
       p_ext.set_energy(energy);
-
       //if the extended point is accepted than record it into the ds
       if (m_accept(p_new, p_ext)){
 
 	// record the extension
 	
 	m_landscape.record(p_new, p_ext);
-	
 	// update the pool of the samples from which the selector will choose, the parameters of the extender and the stop criterion
 	m_landscape.update_params(m_select, m_extend, m_stop);
 

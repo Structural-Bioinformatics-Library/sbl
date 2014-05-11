@@ -19,8 +19,8 @@
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
 
-#include "optimization/Spherical_optimization_algo.hpp"
-#include "optimization/Unconstrained_optimization_algo.hpp"
+//#include "optimization/Spherical_optimization_algo.hpp"
+//#include "optimization/Unconstrained_optimization_algo.hpp"
 
 
 using namespace SBL;
@@ -108,6 +108,7 @@ private:
 public:
   inline double operator()(const EL_sample& p, const EL_sample& q)const
   {
+    std::cout << this->m_squared_distance(p.get_point(), q.get_point()) << std::endl;
     return CGAL::sqrt(this->m_squared_distance(p.get_point(), q.get_point()));
   }
   inline double operator()(const EL_sample* p, const EL_sample* q)const
@@ -133,7 +134,6 @@ public:
   L_rmsd lrmsd;
   //computes the lrmsd distance btw to samples
   NT operator()(Sample_rep& p1, Sample_rep& p2)const{
-
     return lrmsd(p1.get_point(),p2.get_point());
   }
   NT operator()(Sample_rep* p1, Sample_rep* p2)const{
@@ -148,7 +148,7 @@ typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG
 
 typedef Parameters_loader_for_stratified_TRRT                                Parameters_loader;
 
-typedef T_BLN_energy_evaluator<EL_sample>                                     Height_evaluator;
+typedef T_BLN_energy_evaluator<EL_sample>                                   Height_evaluator;
 typedef T_BLN_quencher<EL_sample>                                             Quencher;
 
 typedef T_BLN_sample_with_energy_generator<EL_sample>                         Sample_generator;

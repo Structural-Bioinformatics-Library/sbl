@@ -8,12 +8,17 @@ endif()
 
 find_package(CGAL)
 find_package(SBL)
+
 ## include dirs for Eigen
-include_directories( $ENV{EIGEN} )
-if ( CGAL_FOUND AND SBL_FOUND)
+include(${CMAKE_ROOT}/Modules/FindPkgConfig.cmake)
+pkg_search_module(EIGEN eigen2 eigen3)
+if ( CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
 
   include( ${CGAL_USE_FILE} )
   include( ${SBL_USE_FILE} )
+
+  include_directories(${EIGEN_INCLUDE_DIRS})
+  include_directories(.)
 
  if(WITH_PROFILING)
   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -pg")  
@@ -28,6 +33,7 @@ endif()
   add_definitions(-DBLN_DIMENSION=207)
   enable_language(Fortran)
   add_library (BLN STATIC BLN_cfortran/intcoords.f90 BLN_cfortran/BLN0.f90 BLN_cfortran/dprand.f) 
+  add_library (Optimizer STATIC optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp) 
 
  # include_directories($ENV{FLANN_ROOT}/include)
 
@@ -39,19 +45,19 @@ endif()
   link_directories(/usr/local/lib)
 
 if(WITH_STATIC_APPLICATIONS)
-set(LOCALLIBS boost_serialization boost_system boost_filesystem boost_program_options BLN ipopt dl coinhsl lapack blas m pthread)
+set(LOCALLIBS boost_serialization boost_system boost_filesystem boost_program_options BLN Optimizer ipopt dl coinhsl lapack blas m pthread)
 else()
-set(LOCALLIBS boost_serialization boost_system boost_filesystem boost_program_options BLN ipopt dl coinhsl lapack blas m)
+set(LOCALLIBS boost_serialization boost_system boost_filesystem boost_program_options BLN Optimizer ipopt dl coinhsl lapack blas m)
 endif()
 
 #  add_executable(test test.cpp)
  # target_link_libraries(test pthread)
 
- # add_executable(trrt-BLN.exe trrt-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
+ # add_executable(trrt-BLN.exe trrt-BLN.cpp )
  # add_executable(trrt-BLN.exe trrt-BLN.cpp)
-  #add_executable(stratified-trrt-BLN.exe stratified-trrt-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
+  #add_executable(stratified-trrt-BLN.exe stratified-trrt-BLN.cpp)
   add_executable(stratified-trrt-BLN.exe stratified-trrt-BLN.cpp)
- # add_executable(basin-hopping-BLN.exe basin-hopping-BLN.cpp optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp)
+ # add_executable(basin-hopping-BLN.exe basin-hopping-BLN.cpp)
 
 
  # target_link_libraries(trrt-BLN.exe ${LOCALLIBS})

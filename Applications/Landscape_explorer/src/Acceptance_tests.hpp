@@ -111,17 +111,27 @@ protected:
   unsigned int m_current_layer;
 
 public:
+
+  inline Stratified_metropolis_test_with_temperature_tuning(unsigned nb_instances = 2)
+    : m_metropolis_tests(nb_instances),
+      m_current_layer(0)
+  {
+    assert(nb_instances > 1);
+  }
+
+public:
   inline Metropolis_T& operator[](unsigned i){
     m_metropolis_tests[i];
   }
 
   inline void update(unsigned current_layer){
+    assert(current_layer < m_metropolis_tests.size());
     m_current_layer =  current_layer;
     
   }
   template<class ELSample>
   inline bool operator()(ELSample& p, ELSample&  q){
-    
+    assert(m_current_layer < m_metropolis_tests.size());
     return m_metropolis_tests[m_current_layer](p,q);
 
   }
