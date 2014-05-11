@@ -109,6 +109,7 @@ public:
   //template <class SplitType>
   //  void mutinfo_applicationNN(std::string typestr);
   
+  void nonSeqMutInfo_application();
   
   void CTW_regressor_application();
 
@@ -123,7 +124,7 @@ public:
   void mutinfo_application2(string typestr);*/
 
   void generate_output(std::string fname_base);//, std::string typestr);
-  void generate_output_expec_gain(std::string fname_base, bool rp, std::string header="");
+  void generate_output_expec_gain(std::string fname_base, bool rp, std::string header="", bool nonseq=false);
 
 
 };

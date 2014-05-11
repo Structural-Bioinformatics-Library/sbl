@@ -54,6 +54,11 @@ public:
   double knn_switch_conditional_cost;
   double knn_bma_conditional_cost;
   double knn_conditional_cost;
+  
+  double nonseq_knn_perm_pvalue;
+  double nonseq_knn_mutinfo;
+  
+  
   std::string knn_k_of_n;
   std::string knn_parameters;
   //double p_value_bound;
@@ -143,7 +148,11 @@ void serialize(Archive & ar, RP_MDL_result & r, const unsigned int version)
     ar & boost::serialization::make_nvp("knn_bma_pvalue_bound", r.knn_bma_pvalue_bound);
     ar & boost::serialization::make_nvp("knn_pvalue_bound", r.knn_pvalue_bound);
     ar & boost::serialization::make_nvp("knn_perm_pvalue", r.knn_perm_pvalue);
-     
+
+    ar & boost::serialization::make_nvp("nonseq_knn_perm_pvalue", r.nonseq_knn_perm_pvalue);  
+    ar & boost::serialization::make_nvp("nonseq_knn_mutinfo", r.nonseq_knn_mutinfo);  
+
+    
     ar & boost::serialization::make_nvp("nperm", r.nperm);
     ar & boost::serialization::make_nvp("rand_seed2_perm", r.rand_seed2);
 

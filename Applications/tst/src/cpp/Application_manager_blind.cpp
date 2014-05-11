@@ -412,37 +412,40 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //#include "PFS.h"
 
 
-// ATTENTION: this will use the last gains 
-void Application_manager_blind::generate_output_expec_gain(string fname_base, bool rp, string header){
-  //    std::string ofilename1 =(boost::filesystem::path(xml_path) / 
+// ATTENTION: this will use the last gains
+void Application_manager_blind::generate_output_expec_gain(string fname_base, bool rp, string header,bool nonseq) {
+    //    std::string ofilename1 =(boost::filesystem::path(xml_path) /
 //                           boost::filesystem::path( ss.str()+".a_posteriori_probs.csv" )).string();
-      std::string ofilename1 =(boost::filesystem::path(xml_path) / 
+    std::string ofilename1 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path(  string("output_MDL_") + fname_base+".expec_gains.csv" )).string();
 
-   //feedback: expected gain in each location stored in 6th element of point tuple
-   std::ofstream ofs(ofilename1.c_str());
+    //feedback: expected gain in each location stored in 6th element of point tuple
+    std::ofstream ofs(ofilename1.c_str());
 
     //first line shows no-hypercompression and perm p_value for CTW2
-    //res.cts2_pvalue_bound 
+    //res.cts2_pvalue_bound
 
-  //this is for the first line in the expected gain file
-  if(rp){
-      if(do_switch)
-        ofs<<"cts2_pvalue="<<res.cts2_pvalue_bound;
-      else
-        ofs<<"ctw2_pvalue_bound="<<res.ctw2_pvalue_bound;
+    //this is for the first line in the expected gain file
+    if(nonseq){
+      ofs<<header<<res.nonseq_knn_perm_pvalue;
+    }
+    else if(rp) {
+        if(do_switch)
+            ofs<<"cts2_pvalue="<<res.cts2_pvalue_bound;
+        else
+            ofs<<"ctw2_pvalue_bound="<<res.ctw2_pvalue_bound;
         //<<", " <<"ctw2_perm_pvalue="<<res.perm_pvalue<<", nperm="<<nperm ;
-    }else{
+    } else {
         ofs<<header<<res.knn_switch_pvalue_bound;
     }
-    
+
     ofs<<", theta0="<<res.theta0<<endl;
-    
-     //DO THIS FOR EACH SYMBOL: SHOWING ALL a posteriori probs GAINS : 
-     // ATTENTION: this will use the last gains recorded in 6th record of tuples
-     for(typename Point_cloud::iterator it= pc.get_begin();it!=pc.get_end();it++){
-       ofs<<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl;
-     }
+
+    //DO THIS FOR EACH SYMBOL: SHOWING ALL a posteriori probs GAINS :
+    // ATTENTION: this will use the last gains recorded in 6th record of tuples
+    for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+        ofs<<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl;
+    }
 
 }
 
@@ -952,24 +955,176 @@ void Application_manager_blind::switching_application() {
    
     if(compute_expectedGain){
       sws_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
-                                 pc.get_end_point_d(), pc.get_begin_gain());
+                                 pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
     
       generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_SW",false, "switch(theta0+knn)_pvalue=");
 
       bma_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
-                                 pc.get_end_point_d(), pc.get_begin_gain());
+                                 pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
     
       generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_BMA",false, "bma(theta0+knn)_pvalue=");
 
 
       knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
-                                  pc.get_end_point_d(), pc.get_begin_gain());
+                                  pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
       
       generate_output_expec_gain(fname0+"_"+fname1+ "_KNN",false, "knn_pvalue=");
     }
     
 }
 
+
+
+void Application_manager_blind::nonSeqMutInfo_application() {
+    typedef Point_cloud::WP WP;
+    typedef Point_cloud::FT FT;
+
+    typedef Point_cloud::Point_d Point_d;
+    typedef Point_cloud::CountVec CountVec;
+    typedef Point_cloud::Sym_Type Sym_type;
+    typedef Point_cloud::P0Dist_T P0Dist_T;
+    typedef Point_cloud::size_type size_type;
+        
+    //typedef std::pair<const Point_d*,Sym_type> Pair;
+    typedef T_Pair<Point_d,Sym_type> Pair;
+    
+    typedef CADS::T_ANN_metric_space_proximity_tree<Distance<Kernel_d, Pair> >    ANN_proximity_tree;
+    //typedef CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
+    typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
+//    int nTrees=20;
+//    ANN_proximity_tree::set_bucket_maximal_size(20);
+    int nTrees=100;
+    ANN_proximity_tree::set_bucket_maximal_size(20);
+    stringstream ss2;
+    ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
+    res.knn_parameters =  ss2.str();
+    
+
+    KNN knn(nTrees);
+    //KNN knn;
+    
+    typedef LabeledKNN<CountVec, KNN> LKNN;
+    
+
+
+    LKNN lknn(knn);
+
+    typedef K_power_of_N<size_type> Kofn; 
+    Kofn::setPower(2.0/3.0);
+    res.knn_k_of_n = Kofn::toString();
+
+    //Kofn k_of_n;   
+    //cout<<k_of_n.toString()<<" "<<k_of_n(100)<<endl;
+    //exit(0);
+    
+    
+    Sym_type alphaCard = pc.get_number_of_pops();
+    
+    //dont use kt estimator, just plain ML
+    bool kt=false;
+    KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn > knn_pfs(lknn,alphaCard,kt);
+    Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> const_pfs(pc.get_P0Dist(),alphaCard);
+
+    
+    //TRAIN BOTH ESTIMATORS
+    //process all points
+    knn_pfs.processAll(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+    const_pfs.processAll(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+    
+    
+ 
+    cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
+    ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+
+    //COMPUTE ESTIMATED MUTINFO HERE
+    //##### predict is called inside and values are cached
+    FT knn_mutinfo = knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
+                                 pc.get_end_point_d(), pc.get_begin_gain(),pc.get_end_gain());
+    
+    
+    //USE CACHE: knn_pfs trained it 
+    LKNN::use_cache = true;
+    
+    double knn_perm_pvalue=999;
+
+    if(nperm>0){
+      //permutation test
+      //cout<<"SEED: "<<rand_seed2<<endl;
+      boost::random::mt19937 gen(rand_seed2);
+
+      pc.save_ids_state();
+      int extreme_count=0;
+      cout<<"ref : "<<knn_mutinfo <<endl;
+      for(int i=0;i<nperm;i++){
+        pc.shuffle_population_ids(gen);
+         
+        FT knn_mutinfo_perm; 
+        if(LKNN::use_cache){
+          //use knn_pfs, which has the updated cached structure //we don't have to reset n
+
+          //COMPUTE ESTIMATED MUTINFO HERE
+          //##### 
+          // NO GAIN OUTPUT HERE indicated by pc.get_end_gain(),pc.get_end_gain()
+          knn_mutinfo_perm = knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
+                                 pc.get_end_point_d(), pc.get_end_gain(),pc.get_end_gain());
+
+        }else{//otherwise I need a fresh expert for each permutation (with the same seed for knn)
+          cout<<"random seed for knn_pfs_perm proximity trees: "<<rand_seed2<<endl;
+          ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+          KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs_perm(lknn,alphaCard);//lknn is an empty structure
+          //TRAIN IT
+          knn_pfs_perm.processAll(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+
+          // NO GAIN OUTPUT HERE indicated by pc.get_end_gain(),pc.get_end_gain()
+          knn_mutinfo_perm = knn_pfs_perm.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
+                                 pc.get_end_point_d(), pc.get_end_gain(),pc.get_end_gain());
+
+        }
+  
+        
+        cout<<"mutinfo perm: "<<knn_mutinfo_perm<<endl;
+        if(knn_mutinfo_perm>=knn_mutinfo)
+          extreme_count++;
+      }
+      //+1 suggested here: http://www.ncbi.nlm.nih.gov/pmc/articles/PMC379178/
+      //www.stat.cmu.edu/~cshalizi/402/lectures/08-bootstrap/lecture-08.pdf
+      //www.ncbi.nlm.nih.gov/pubmed/21044043
+      //The valid but conservative p-value pu has been recommended by a number of authors
+      //including Davison and Hinkley (1997), Manly (1997) and Ernst (2004).
+      knn_perm_pvalue= ((double)extreme_count+1)/((double)nperm+1);
+      cout//<<"\textreme_count:"<<extreme_count
+        //<<scientific
+        <<"KNN permpval: "<<knn_perm_pvalue<<endl;
+      
+      pc.restore_ids_state();
+    }      
+    
+    res.knn_switch_conditional_cost = 999;
+    res.knn_switch_pvalue_bound = 999;
+    res.knn_bma_conditional_cost = 999;
+    res.knn_bma_pvalue_bound = 999;
+    res.knn_conditional_cost = 999;
+    res.knn_pvalue_bound = 999;
+  
+    res.knn_perm_pvalue = 999;
+    res.nonseq_knn_perm_pvalue = knn_perm_pvalue;
+    res.nonseq_knn_mutinfo = knn_mutinfo;
+   
+    
+    std::string fname0,fname1;
+    if(!if_name_mixed.empty()){
+      fname0 = boost::filesystem::path(if_name_mixed).filename().string();
+    }else{
+      fname0 = boost::filesystem::path(if_name0).filename().string();
+      fname1 = boost::filesystem::path(if_name1).filename().string();
+    }
+   
+    
+    generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_NONSEQ",false, "nonseqKNN_perm_pvalue=", true);
+
+    
+    
+}
 
 
 
@@ -1100,11 +1255,13 @@ void Application_manager_blind::run_application()
     }
 
 
+    if(1)
+      nonSeqMutInfo_application();
 
-
-    switching_application();
+    if(0)
+      switching_application();
     
-    if(1)       
+    if(0)       
       CTW_regressor_application();
     
     //switching_application2(oss.str());

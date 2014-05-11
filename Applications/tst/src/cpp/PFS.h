@@ -248,6 +248,8 @@ protected:
 
  public:
 
+   typedef typename WP::FT_Type FT;
+   
    PFS(Sym_type _alphaCard):alphaCard(_alphaCard){}
    
    ///predict(x)
@@ -295,20 +297,44 @@ protected:
     return total_prob;
   }
 
+  template <class Sym_iterator, class Ctxt_iterator>
+  void processAll(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+    if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
+      std::cerr<<"PFS::process : Lists of different size."<<std::endl;
+      exit(1);
+    }
+    
+    boost::progress_display show_progress(sym_end - sym_begin); 
+    
+    Sym_iterator sym_it=sym_begin;
+    Ctxt_iterator ctxt_it=ctxt_begin;
+    for(;sym_it!=sym_end;sym_it++,ctxt_it++){
+      process(*sym_it,*ctxt_it);
+      //std::cout<< total_prob << std::endl;
+      //std::cout.flush();
+      ++show_progress;
+    }
+  }
+
     template <class Sym_iterator, class Ctxt_iterator, class Out_gain_iterator>
-    void compute_expectedGain(PFS & ref_pfs,Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,Out_gain_iterator out_it ) {
+    FT compute_expectedGain(PFS & ref_pfs,Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,Out_gain_iterator out_beg,Out_gain_iterator out_end ) {
         if(sym_end-sym_begin!=ctxt_end-ctxt_begin) {
             std::cerr<<"PFS::compute_expectedGain : Lists of different size."<<std::endl;
             exit(1);
         }
+        
+        bool output=!(out_beg==out_end);
 
         boost::progress_display show_progress(sym_end - sym_begin); 
         
+        FT expec_expec_gain = 0; 
+        
         Sym_iterator sym_it=sym_begin;
         Ctxt_iterator ctxt_it=ctxt_begin;
-        for(;sym_it!=sym_end;sym_it++,ctxt_it++,out_it++){
+        Out_gain_iterator out_it = out_beg;
+        for(;sym_it!=sym_end;sym_it++,ctxt_it++){
 
-            typename WP::FT_Type expec_gain=0;
+            FT expec_gain=0;
 
             //compute prob for each symbol in each context given by given point clouds
             for(Sym_type sym=0; sym<alphaCard; sym++) {
@@ -318,13 +344,19 @@ protected:
                 WP ref_sym_prob = ref_pfs.predict(*sym_it,*ctxt_it);
 
                 //contribution to expected gain
-                expec_gain+=  this_sym_prob.getWeightProb() * log2(this_sym_prob/ref_sym_prob) ;
+                if(!this_sym_prob.isZero()) // 0 log 0 = 0 (wont happen with KT )
+                  expec_gain+=  this_sym_prob.getWeightProb() * log2(this_sym_prob/ref_sym_prob) ;
 
             }
-            *out_it=expec_gain;//just the expected gain=KL divergence
+            if(output){
+              *out_it=expec_gain;//just the expected gain=KL divergence
+              out_it++;
+            }
+            expec_expec_gain += expec_gain;
             ++show_progress;
         }
 
+        return expec_expec_gain/FT(sym_end - sym_begin);
     }
 
   

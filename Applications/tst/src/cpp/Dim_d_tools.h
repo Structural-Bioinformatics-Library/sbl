@@ -649,17 +649,17 @@ template <class FT, class CountVectorType, class SymType>
   return ((FT)v[s]+virt)/((FT)total + virt*(FT)alpha);
 }
 
-// template <class FT, class CountVectorType, class SymType>
-//   FT MLEstimator(const CountVectorType &v, SymType s){
-//   typename CountVectorType::size_type alpha=v.size();
-// 
-//   typename CountVectorType::value_type total=0;
-// 
-//   for(unsigned int i=0;i<alpha;i++)
-//     total+=v[i];
-// 
-//   return ((FT)v[s])/((FT)total);
-// }
+template <class FT, class CountVectorType, class SymType>
+  FT MLEstimator(const CountVectorType &v, SymType s){
+  typename CountVectorType::size_type alpha=v.size();
+
+  typename CountVectorType::value_type total=0;
+
+  for(unsigned int i=0;i<alpha;i++)
+    total+=v[i];
+
+  return ((FT)v[s])/((FT)total);
+}
 
 
 

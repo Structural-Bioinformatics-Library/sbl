@@ -61,6 +61,11 @@ public:
     }
   }
 
+  inline bool isZero() const{
+    return zero;
+  }
+
+  
   //operator double() { return (double)getWeightProb(); }
 
   //double to_double() const{

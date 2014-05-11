@@ -22,6 +22,7 @@ protected:
   LabeledKNN knn; // not a reference because cloning would be broken
   size_type n; //seen samples
   Kofn k_of_n;//functor object
+  bool kt;//if true use KT estimator otherwise ML
   
 public:
 
@@ -31,7 +32,7 @@ public:
     n=0;
   }
   
-  KNN_PFS(LabeledKNN & _knn,Sym_type _alphaCard):Parent(_alphaCard),knn(_knn),n(0){}
+  KNN_PFS(LabeledKNN & _knn,Sym_type _alphaCard,bool _kt=true):Parent(_alphaCard),knn(_knn),n(0),kt(_kt){}
   
   bool isValid(const Sym_type & x){
     return (x<this->alphaCard) && (x>=0);
@@ -49,8 +50,11 @@ public:
     
     knn.get_knn_counts(counts, &c,k);
     
-    return seqKTEstimator<WP>( counts , x);
-    
+    if(kt)
+      return seqKTEstimator<WP>( counts , x);
+    else
+      return MLEstimator<WP>( counts , x);
+      
   }
 
   void process (const Sym_type & x, const Point_d & c){

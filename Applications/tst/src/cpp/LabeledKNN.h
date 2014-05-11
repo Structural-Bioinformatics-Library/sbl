@@ -50,10 +50,22 @@ public:
     knn.set_query_type(KNN::ANN_BY_K);
   }
   
-  ///be careful: pointers to Point_d are inserted
+  ///be careful: pointers to Point_d and Sym_type are inserted
   void insert(Sym_type * x, Point_d* c){
     if(!use_cache)//else: already trained, nothing to insert
       knn.insert(Pair(c,x));
+  }
+
+  ///be careful: pointers to Point_d and Sym_type are inserted
+  template <class Sym_iterator, class Ctxt_iterator>
+  void insert(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+    if(!use_cache){//else: already trained, nothing to insert
+        Sym_iterator sym_it=sym_begin;
+        Ctxt_iterator ctxt_it=ctxt_begin;
+        for(;sym_it!=sym_end;sym_it++,ctxt_it++){
+          knn.insert(Pair(&*ctxt_it,&*sym_it));
+        }
+    }
   }
   
   void get_knn_counts(CountVec & counts, Point_d* c, size_type k){
