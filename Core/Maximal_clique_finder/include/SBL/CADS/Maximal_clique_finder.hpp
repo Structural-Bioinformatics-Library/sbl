@@ -57,7 +57,7 @@ namespace SBL
 
     /**
        \addPackageComponent{Maximal_clique_finder,
-       \class T_Maximal_cliquer_finder
+       \class T_Maximal_clique_finder
      
        \brief Functor returning the vertices of a maximal clique of an input graph.
 
@@ -145,7 +145,7 @@ namespace SBL
 
     
 
-    };//end class T_Maximal_cliquer_finder
+    };//end class T_Maximal_clique_finder
 
     //Implementation
 

@@ -52,8 +52,7 @@ namespace SBL
     class T_PDB_file_loader;
 
     /**
-       \addPackageComponent{FileLoader, T_PDB_file_loader
-       ,
+       \addPackageComponent{FileLoader, T_PDB_file_loader,
         Generic application allowing to load one or more PDB files into molecular systems.,
 
         The different options are:

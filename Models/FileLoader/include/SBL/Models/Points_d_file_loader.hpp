@@ -53,8 +53,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{FileLoader, Points_d_file_loader
-       ,
+       \addPackageComponent{FileLoader, T_Points_d_file_loader,
        Loader for one or more txt files listing dD points,
 
        \tparam PointD  Representation of a points in dimension D.

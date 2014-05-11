@@ -28,51 +28,45 @@ namespace SBL
     template <class UnionOfBallsMedialAxis3> 
     class T_Union_of_balls_medial_axis_3_builder;
 
-    ///////////////////////////////////////////////////////////////////////
-    //! \class T_Construct_medial_axis_of_union_of_balls
-    //! 
-    //! \brief Algorithm constructing the medial axis of an union of balls.
-    //! 
-    //! 
-    //! The medial axis of a closed surface is the set of centers of empty
-    //! balls which touch the surface at more than one point. For an union
-    //! of balls B, the medial axis is the intersection of the alpha-shape
-    //! of B for alpha = 0, with the Voronoi diagram of the intersection
-    //! points at the boundary of B.\n
-    //!
-    //! The method for computing this medial axis follows the article The
-    //! medial axis of a union of balls from Amenta et al in 2001. It
-    //! consists on 8 steps:
-    //!
-    //! - Step 0: computing the weighted alpha-shape of the input balls.
-    //!
-    //! - Step 1: adding to the medial axis all singular faces of the 0-shape.
-    //!
-    //! - Step 2: computing the Delaunay triangulation of intersection points on the boundary of union of input balls.
-    //!
-    //! - Step 3: determining crossing and alpha-shape edges of dual of the Delaunay triangulation.
-    //!
-    //! - Step 4: tagging as inside of the medial axis all Voronoi vertices that are centers of input balls.
-    //!
-    //! - Step 5: tagging as outside of the medial axis all infinite Voronoi vertices.
-    //!
-    //! - Step 6: for each Voronoi cell with at least one labeled vertex not bounding an alpha-shape edge, labeling as inside or outside all bounding Voronoi vertices.
-    //!
-    //! - Step 7: adding all full / clipped Voronoi faces that are in the medial axis.
-    //!
-    //!
-    //! Note that all intermediate data structures are stored during the
-    //! process and the class provides accessors for these data
-    //! structures.
-    //!
-    //!
-    //! \tparam Kernel
-    //! \brief Geometric kernel for constant size objects, predicates and constructions from the CGAL library
-    //!
-    //! \tparam RealType
-    //! \brief Representation of a real number for Delaunay computation
-    //!
-    ///////////////////////////////////////////////////////////////////////
+    /**\addPackageComponent{Union_of_balls_medial_axis_3, T_Union_of_balls_medial_axis_3_builder,
+
+       Algorithm constructing the medial axis of an union of balls.,
+     
+     The medial axis of a closed surface is the set of centers of
+     empty balls which touch the surface at more than one point. For
+     an union of balls B\, the medial axis is the intersection of the
+     alpha-shape of B for alpha = 0\, with the Voronoi diagram of the
+     intersection points at the boundary of B.
+    
+     The method for computing this medial axis follows the article The
+     medial axis of a union of balls from Amenta et al in 2001. It
+     consists on 8 steps:
+    
+     - Step 0: computing the weighted alpha-shape of the input balls.
+    
+     - Step 1: adding to the medial axis all singular faces of the 0-shape.
+    
+     - Step 2: computing the Delaunay triangulation of intersection points on the boundary of union of input balls.
+    
+     - Step 3: determining crossing and alpha-shape edges of dual of the Delaunay triangulation.
+    
+     - Step 4: tagging as inside of the medial axis all Voronoi vertices that are centers of input balls.
+    
+     - Step 5: tagging as outside of the medial axis all infinite Voronoi vertices.
+    
+     - Step 6: for each Voronoi cell with at least one labeled vertex not bounding an alpha-shape edge\, labeling as inside or outside all bounding Voronoi vertices.
+    
+     - Step 7: adding all full / clipped Voronoi faces that are in the medial axis.
+    
+     Note that all intermediate data structures are stored during the
+     process and the class provides accessors for these data
+     structures.
+    
+     \tparam Kernel Geometric kernel for constant size objects\, predicates and constructions from the CGAL library
+    
+     \tparam RealType Representation of a real number for Delaunay computation
+     }
+    */
     template <class UnionOfBallsMedialAxis3> 
     class T_Union_of_balls_medial_axis_3_builder
     {
