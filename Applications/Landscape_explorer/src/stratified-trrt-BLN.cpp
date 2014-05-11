@@ -108,8 +108,7 @@ private:
 public:
   inline double operator()(const EL_sample& p, const EL_sample& q)const
   {
-    std::cout << this->m_squared_distance(p.get_point(), q.get_point()) << std::endl;
-    return CGAL::sqrt(this->m_squared_distance(p.get_point(), q.get_point()));
+     return CGAL::sqrt(this->m_squared_distance(p.get_point(), q.get_point()));
   }
   inline double operator()(const EL_sample* p, const EL_sample* q)const
   {
