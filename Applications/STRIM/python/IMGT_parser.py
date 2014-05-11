@@ -1,10 +1,8 @@
-# file IMGT.py
+# \file IMGT_parser.py
 
-"""@package docstring
-Documentation for this module.
-
-Main steps : Parsing a file + filling an IMGT_file_specification + throwing exceptions
-"""
+#\package STRIM 
+#Documentation for this module.
+#Main steps : Parsing a file + filling an IMGT_file_specification + throwing exceptions
 
 import pdb
 import re
@@ -47,14 +45,16 @@ def dump_hash_table(dico, msg):
     print("---end of hash table")
 
 
-##\addPackageComponent{STRIM, IMGT_re, All regular expressions used to parse IMGT files., All regular expressions used to parse IMGT files.}
+##\addPackageComponent{STRIM, IMGT_re,
+##                            All regular expressions used to parse IMGT files.,
+##                            The file header of an IMGT PDB file
+##                            contains a number of pieces of
+##                            information : this class contains a
+##                            number of regular expressions used to
+##                            parse these blocks. 
+##                            }
 class IMGT_re:
 
-    """
-   The file header of an IMGT PDB file contains a number of pieces of
-    information : this class contains a number of regular expressions
-    used to parse these blocks. 
-    """
     re_receptor = re.compile("^(\S+)")
     re_protein_ligand_name = re.compile('REMARK 410\s+(.*)')
     re_chain_domains=re.compile("([\w\d\_-]+)\s+([\w\d\s,-]+)")
@@ -97,55 +97,53 @@ class IMGT_re:
     re_resolution=re.compile("REMARK\s+2\s+RESOLUTION\.\s+([\d\.]+)\s+ANGSTROMS\.")
 
 
-##\addPackageComponent{STRIM, IMGT_proteolytic_frags_aka_receptors_labels, A description of all proteolytic fragments of IG., A description of all proteolytic fragments of IG.}
+##\addPackageComponent{STRIM, IMGT_proteolytic_frags_aka_receptors_labels, 
+##                            A description of all proteolytic fragments of IG.,
+##    For immunoglobulins (Ig)\, std IMGT types are presented in the section
+##      {\em IMGT/PROTEIN-DB and IMGT/3Dstructure-DB keywords and labels: IG
+##      proteolytic fragments} at
+##      http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#notes
+##
+##    The standard labels are of three types:
+##    <ul>
+##    <li> Receptor: refers to the FAB\, FAB2 or Fc region of the Ig
+##    <li> Chain: Heavy (alpha\, delta\, epsilon\, mu\, gamma) or Light chain (kappa\, lambda)
+##    <li> Domain(s): constant or variable
+##    </ul>
+##
+##    When the receptor refers to the FAB or FAB2 region of the Ig\, we find
+##    four domains\, that is 2 on the H and L chain. For example:
+##
+##    two
+##    FAB-ALPHA_KAPPA         
+##    VH-CH1          VH\, CH1
+##    L-KAPPA         V-KAPPA\, C-KAPPA
+##
+##    If it refers to the Fc region --- Ig sometimes complexes on the Fc
+##    fragment\, we only get two domain on the heavy chain. For example:
+##
+##    one
+##    FC-GAMMA-2-B  	CH2-CH3  	CH2\, CH3
+##
+##    All these specifications are found in the file
+##    txt/IMGT_Ig_proteolytic_fragments_labels.txt\, which is parsed by the
+##    class IMGT_proteolytic_frags_aka_receptors_labels.  Upon parsing this
+##    file\, the class fills four dictionaries--see attributes.
+##
+##    In particular\, given an IMGT domain label\, this class can determine
+##    the type (Heavy_chain or Light_chain) of the chain by seeking the
+##    label in the values of the maps. See function
+##    infer_HL_type_from_chain_description().
+##
+##    The instance of class IMGT_proteolytic_labels
+##    should be used within the IMGT module (parse_IMGT_pdb) and should not
+##    be visible\, a priori\, from the main application.
+##    %%
+##    Upon parsing the IMGT PDB file\, the information is transferred into an
+##    instance of class IMGT_file_specification\, which also contains the functions
+##    to know whether a chain is heavy of light.
+##    }
 class IMGT_proteolytic_frags_aka_receptors_labels:
-
-    """
-    For immunoglobulins (Ig), std IMGT types are presented in the section
-      {\em IMGT/PROTEIN-DB and IMGT/3Dstructure-DB keywords and labels: IG
-      proteolytic fragments} at
-      http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#notes
-
-    The standard labels are of three types:
-    <ul>
-    <li> Receptor: refers to the FAB, FAB2 or Fc region of the Ig
-    <li> Chain: Heavy (alpha, delta, epsilon, mu, gamma) or Light chain (kappa, lambda)
-    <li> Domain(s): constant or variable
-    </ul>
-
-    When the receptor refers to the FAB or FAB2 region of the Ig, we find
-    four domains, that is 2 on the H and L chain. For example:
-
-    two
-    FAB-ALPHA_KAPPA         
-    VH-CH1          VH, CH1
-    L-KAPPA         V-KAPPA, C-KAPPA
-
-    If it refers to the Fc region --- Ig sometimes complexes on the Fc
-    fragment, we only get two domain on the heavy chain. For example:
-
-    one
-    FC-GAMMA-2-B  	CH2-CH3  	CH2, CH3
-
-    All these specifications are found in the file
-    txt/IMGT_Ig_proteolytic_fragments_labels.txt, which is parsed by the
-    class IMGT_proteolytic_frags_aka_receptors_labels.  Upon parsing this
-    file, the class fills four dictionaries--see attributes.
-
-    In particular, given an IMGT domain label, this class can determine
-    the type (Heavy_chain or Light_chain) of the chain by seeking the
-    label in the values of the maps. See function
-    infer_HL_type_from_chain_description().
-
-    The instance of class IMGT_proteolytic_labels
-    should be used within the IMGT module (parse_IMGT_pdb) and should not
-    be visible, a priori, from the main application.
-    %%
-    Upon parsing the IMGT PDB file, the information is transferred into an
-    instance of class IMGT_file_specification, which also contains the functions
-    to know whether a chain is heavy of light
-
-    """
 
     def __init__(self):
         # heavy chain
@@ -155,7 +153,7 @@ class IMGT_proteolytic_frags_aka_receptors_labels:
         self.L_receptor2chain = dict()
         self.L_receptor2domains = dict() 
     
-    # label : of a chain or domain
+    ## label : of a chain or domain
     def infer_HL_type_from_chain_description(self, file_name, chain_label):
         if  chain_label in self.H_receptor2chain.values():
             return HL_enum.H
@@ -217,7 +215,7 @@ class IMGT_proteolytic_frags_aka_receptors_labels:
             raise Regexp_exception(file_name, imgt_labels_fp.current_line_number, \
                                    "FC-ALPHA\tCH2-CH3\tCH2, CH3", line1, "load_labels")
 
-    # note that checking on map is enough        
+    ## note that checking on map is enough        
     def receptor_known(self, rec):        
         return rec in self.H_receptor2chain
 
@@ -259,24 +257,16 @@ class IMGT_proteolytic_frags_aka_receptors_labels:
         dump_hash_table(self.L_receptor2domains,"H_receptor2chain") 
 
 
-#i################################################################################
-## Class Line_file_handler: allows to record the line number of the file being 
-# read. Except for open, the usage is the same as a default file handler.
-# Example: 
-#    lfh = Line_file_handler(open("my_file.txt", "r"))
-#    lfh.readline()
-#    lfh.close() 
-#i################################################################################
-##\addPackageComponent{STRIM, Line_file_handler, To record line numbers in read files., To record line numbers in read files.}
+##\addPackageComponent{STRIM, Line_file_handler , 
+##                     To record line numbers in read files.,
+##    Allows to record the line number of the file being 
+##    read. Except for open\, the usage is similar to the default file handler.
+##    Example: 
+##       lfh = Line_file_handler(open("\my_file.txt\"\, "\r\"))
+##       lfh.readline()
+##       lfh.close() 
+##    }
 class Line_file_handler:
-    """
-    Allows to record the line number of the file being 
-    read. Except for open, the usage is similar to the default file handler.
-    Example: 
-       lfh = Line_file_handler(open("my_file.txt", "r"))
-       lfh.readline()
-       lfh.close() 
-    """
     def __init__(self, fh):
         self.file_handler = fh
         self.current_line_number = 0
@@ -295,20 +285,21 @@ class Line_file_handler:
         return self.file_handler.readline()
 
 
-##\addPackageComponent{STRIM, IMGT_PDB_parser, Parser for IMGT PDB files., Parser for IMGT PDB files.}
+##\addPackageComponent{STRIM, IMGT_PDB_parser, 
+##                            Parser for IMGT PDB files., 
+##    Given an IMGT file\, the parser spots blocks for receptors\,
+##    ligands\, chains\, and fills an instance of the class
+##    IMGT_file_specification. For each piece of information\, upon
+##    finding an anchor of the block\, a dedicated function parsing this
+##    block is called.
+##
+##    A complex is called canonical provided that the PDB file contains
+##    one receptor\, two chains (one H and one L) and one ligand.  To encode this\, we use
+##    four binary pieces of information related to the Receptor\, the
+##    Chains\, the Ligand Types\, and the Ligand(s) Instances.
+##
+##    }
 class IMGT_PDB_parser:
-
-    """Given an IMGT file, the parser spots blocks for receptors,
-    ligands, chains, and fills an instance of the class
-    IMGT_file_specification. For each piece of information, upon
-    finding an anchor of the block, a dedicated function parsing this
-    block is called.
-
-    A complex is called canonical provided that the PDB file contains
-    one receptor, two chains (one H and one L) and one ligand.  To encode this, we use
-    four binary pieces of information related to the Receptor, the
-    Chains, the Ligand Types, and the Ligand(s) Instances.
-    """
 
     def __init__(self, exc_handlers, v_flag=False):
         self.pdb_fname_under_processing = ""
@@ -354,8 +345,8 @@ class IMGT_PDB_parser:
             self.exception_handlers["special"].record(e)
         return False
             
-    ## Function parse_chainid_block
-    ## http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#notes
+    ## \brief Function parse_chainid_block
+    ## \details http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#notes
     def parse_chainid_block(self, file_name, imgt_pdb_fp, line0, proteolytic_labels, chain_info):
 
         """
@@ -717,20 +708,20 @@ class IMGT_PDB_parser:
             raise Blocking_exception(e, "Final catch")
 
 
-##\addPackageComponent{STRIM, IMGT_filter, Filter to select files based on receptor type and/or ligand type and/or resolution., Filter to select files based on receptor type and/or ligand type and/or resolution.}
+##\addPackageComponent{STRIM, IMGT_filter, 
+##                     Filter to select files based on receptor type and/or ligand type and/or resolution., 
+##    Allows the user to filter files\, based on names of the IG receptor\, ligand\, 
+##    on resolution\, as well as the 
+##
+##    See filter.txt file for one example.
+##    }
 class IMGT_filter:
-
-    """
-    Allows the user to filter files, based on names of the IG receptor, ligand, 
-    on resolution, as well as the 
-
-    See filter.txt file for one example.
-    """
 
     def __init__(self):
         self.filter_loaded = False
         self.filter_config_dict=dict()        
 
+    ##Load filter
     def load_filter_config(self,fname):
         self.filter_loaded = True
         re_filter_receptor=re.compile("(SELECT-RECEPTOR)(\W)(\S*)")

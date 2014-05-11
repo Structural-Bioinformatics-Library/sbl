@@ -1,5 +1,5 @@
 # file IMGT_DS
-## @package STRIM
+# @package STRIM
 
 import pdb
 import re
@@ -24,36 +24,32 @@ logger.addHandler(log_handler)
 logger.propagate = False
 # end logging stuff
 
-
-#i################################################################################
-
-# Class IMGT_ligand: specification of a ligand as found in the "ligand(s)" section
-# of IMGT annotations in IMGT-PDB files.
-
-#i################################################################################
-
-# REMARK 410 ligand(s)
-# REMARK 410 Lysozyme C [hen egg white] (HEL) EC:3.2.1.17                      
-# REMARK 410 IMGT receptor type
-# REMARK 410 
-# REMARK 410 IMGT receptor description
-# REMARK 410 Protein                                                           
-# REMARK 410 Species
-# REMARK 410 Gallus gallus (Chicken)                                           
-# REMARK 410 Chain ID
-# REMARK 410 1vfb_C      
-
-# REMARK 410 ligand(s)
-# REMARK 410 Manganese (II) Ion                                                
-# REMARK 410 IMGT receptor type
-# REMARK 410 
-# REMARK 410 IMGT receptor description
-# REMARK 410 Ion                                                               
-# REMARK 410 Species
-# REMARK 410 Chain ID
-# REMARK 410 1mhp_2
-
-##\addPackageComponent{STRIM, IMGT_ligand, Contains the information parsed in a ligand block., Contains the information parsed in a ligand block.}
+##\addPackageComponent{STRIM, IMGT_ligand,
+##                     Contains the information parsed in a ligand block., 
+##  Specification of a ligand as found in the \"ligand(s)\" section
+## of IMGT annotations in IMGT-PDB files.
+##
+## REMARK 410 ligand(s)
+## REMARK 410 Lysozyme C [hen egg white] (HEL) EC:3.2.1.17                      
+## REMARK 410 IMGT receptor type
+## REMARK 410 
+## REMARK 410 IMGT receptor description
+## REMARK 410 Protein                                                           
+## REMARK 410 Species
+## REMARK 410 Gallus gallus (Chicken)                                           
+## REMARK 410 Chain ID
+## REMARK 410 1vfb_C      
+##
+## REMARK 410 ligand(s)
+## REMARK 410 Manganese (II) Ion                                                
+## REMARK 410 IMGT receptor type
+## REMARK 410 
+## REMARK 410 IMGT receptor description
+## REMARK 410 Ion                                                               
+## REMARK 410 Species
+## REMARK 410 Chain ID
+## REMARK 410 1mhp_2 
+## }
 class IMGT_ligand:
 
     ## Constructor
@@ -117,19 +113,15 @@ class IMGT_ligand:
             (self.ligand_type, self.ligand_info, self.chain_ids, self.lengths)
     
 
-#i################################################################################
-
-## Class IMGT_receptor: specification of a receptor as found in the "IMGT protein 
-# name" section of IMGT annotations in PDB IMGT-files. 
-
-#i################################################################################
-
-# we just found line0, and proceed with the subsequent ones:
-# see function parse_receptor_block()
-
-# Value returned : 0 or 1 depending on whether the receptor is that of an Ig
-
-##\addPackageComponent{STRIM, IMGT_receptor, Contains the information parsed in a receptor block., Contains the information parsed in a receptor block.}
+##\addPackageComponent{STRIM, IMGT_receptor, 
+##                     Contains the information parsed in a receptor block., 
+##  Specification of a receptor as found in the \"IMGT protein name\" section of IMGT annotations in PDB IMGT-files.
+##
+## We just found line0\, and proceed with the subsequent ones:
+## see function parse_receptor_block()
+##
+## Value returned : 0 or 1 depending on whether the receptor is that of an Ig.
+## }
 class IMGT_receptor:
 
     ## Constructor
@@ -152,13 +144,11 @@ class IMGT_receptor:
     def set_receptor_label(self, rec):
         self.receptor_label=rec
        
-    ## Assign the name of the species from which the
-    # receptor comes from
+    ## Assign the name of the species from which the receptor comes from
     def set_species(self, name):
         self.species = name
 
-    ## Return the name of the species from which the
-    # receptor comes from
+    ## Return the name of the species from which the receptor comes from
     def get_species(self, name):
         return self.species
 
@@ -180,15 +170,11 @@ class IMGT_receptor:
         return "IMGT_receptor(protein_name=%r, receptor_label=%r, species=%r, chain_ids_list=%r)" % \
             (self.protein_name,  self.receptor_label, self.species, self.chain_ids_list)
 
-
-#i################################################################################
-
-## Class IMGT_cdr: represents a CDR in a given chain
-# Mainly used to dump a VMD savestate with colored CDRs
-
-#i################################################################################
-
-##\addPackageComponent{STRIM, IMGT_cdr, Contains the information about a CDR and methods for displaying it in VMD., Contains the information about a CDR and methods for displaying it in VMD.}
+##\addPackageComponent{STRIM, IMGT_cdr, 
+##                  Contains the information about a CDR and methods for displaying it in VMD.,
+##  Represents a CDR in a given chain.
+##  Mainly used to dump a VMD savestate with colored CDRs.
+##  }
 class IMGT_cdr:
 
     ## Constructor
@@ -216,8 +202,7 @@ class IMGT_cdr:
         # L, CDR 3: "dark" green
         if self.HL_type == HL_enum.L and self.cdr_id == 3: return 20
 
-    ## Return a string giving the bounds, in term of residue positions,
-    # of the current CDR.
+    ## Return a string giving the bounds, in term of residue positions, of the current CDR.
     def get_cdr_bounds_for_vmd (self):
         if self.cdr_id == 1:
             return "(resid >=27 and resid<=38)"
@@ -232,7 +217,7 @@ class IMGT_cdr:
     ## Print VMD commands to highlight the current CDR and color it.
     def vmd_dump(self, fn):
         with open(fn, "a") as fp:
-            ## First selection: all AA of the CDR
+            # First selection: all AA of the CDR
             #mol representation VDW 1.000000 8.000000
 
             str = "chain %s and %s" % (self.chain_id, self.get_cdr_bounds_for_vmd())
@@ -245,8 +230,8 @@ class IMGT_cdr:
             fp.write(("mol selection { %s }\n" % str))
             fp.write("mol addrep top")
 
-            ## Second selection: interface AA of the CDR
-            ## create a representation and assign it to the molecule
+            # Second selection: interface AA of the CDR
+            # create a representation and assign it to the molecule
             #mol representation Lines 1.000000
             #mol color Name
             #mol selection {all}
@@ -257,57 +242,54 @@ class IMGT_cdr:
         return "IMGT_cdr(chain_id=%r, HL_type=%r, cdr_id=%r)" % \
             (self.chain_id, self.HL_type, self.cdr_id)
 
-
-#i################################################################################
-
-## Class IMGT_chain: specification of an IG chain as found in the "Chain ID" section 
-# of IMGT annotations in PDB IMGT-files. 
-
-#i################################################################################
-
-# Parsing IMGT chain block
-# at this stage, we just grab the domain name and the lengths of the CDRs
-
-# we just found line0, and proceed with the subsequent ones:
-# REMARK 410 Chain ID                1vfb_A (1VFBA)
-# REMARK 410 IMGT chain description  V-KAPPA
-# REMARK 410 Chain amino acid sequence
-# REMARK 410 [                                          V-REGION               
-# REMARK 410 DIVLTQSPASLSASVGETVTITCRASGNIHNYLAWYQQKQGKSPQLLVYYTTTLADGVPSRFSGSG
-# REMARK 410                             ] [J-REGION ]                         
-# REMARK 410 SGTQYSLKINSLQPEDFGSYYCQHFWSTPRTFGGGTKLEIK                         
-# REMARK 410 V-DOMAIN      IMGT domain description  V-KAPPA
-# REMARK 410 V-DOMAIN      IMGT gene and allele     IGKV12-41*02, IGKV12-41*01 
-# REMARK 410 V-DOMAIN      IMGT gene and allele     IGKJ1*01, IGKJ2*01         
-# REMARK 410 V-DOMAIN      CDR-IMGT length          [6.3.9]
-# REMARK 410 V-DOMAIN      Sheet composition        [A' B D E] [A" C C' C" F G]
-# REMARK 410 V-DOMAIN                                [   CDR1   ]              
-# REMARK 410 V-DOMAIN      DIVLTQSPASLSASVGETVTITCRASGNI......HNYLAWYQQKQGKSPQL
-# REMARK 410 V-DOMAIN         [  CDR2  ]                                       
-# REMARK 410 V-DOMAIN      LVYYT.......TTLADGVP.SRFSGSG..SGTQYSLKINSLQPEDFGSYYC
-# REMARK 410 V-DOMAIN      [   CDR3    ]
-# REMARK 410 V-DOMAIN      QHFWS....TPRTFGGGTKLEIK
-# REMARK 410
-# REMARK 410 Chain ID                1vfb_B (1VFBB)
-# REMARK 410 IMGT chain description  VH
-# REMARK 410 Chain amino acid sequence
-# REMARK 410 [                                           V-REGION              
-# REMARK 410 QVQLQESGPGLVAPSQSLSITCTVSGFSLTGYGVNWVRQPPGKGLEWLGMIWGDGNTDYNSALKSR
-# REMARK 410                               ]N-A[   J-REGION   ]                
-# REMARK 410 LSISKDNSKSQVFLKMNSLHTDDTARYYCARERDYRLDYWGQGTTLTVSS                
-# REMARK 410 V-DOMAIN      IMGT domain description  VH
-# REMARK 410 V-DOMAIN      IMGT gene and allele     IGHV2-6-7*01, IGHV2-6-7*02 
-# REMARK 410 V-DOMAIN      IMGT gene and allele     IGHJ4*01                   
-# REMARK 410 V-DOMAIN      CDR-IMGT length          [8.7.13]
-# REMARK 410 V-DOMAIN      Sheet composition        [A' B D E] [A" C C' C" F G]
-# REMARK 410 V-DOMAIN                                [   CDR1   ]              
-# REMARK 410 V-DOMAIN      QVQLQESGP.GLVAPSQSLSITCTVSGFSL....TGYGVNWVRQPPGKGLEW
-# REMARK 410 V-DOMAIN         [  CDR2  ]                                       
-# REMARK 410 V-DOMAIN      LGMIWGD...GNTDYNSALK.SRLSISKDNSKSQVFLKMNSLHTDDTARYYC
-# REMARK 410 V-DOMAIN      [   CDR3    ]
-# REMARK 410 V-DOMAIN      ARERDYRLDYWGQGTTLTVSS
-
-##\addPackageComponent{STRIM, IMGT_chain, Contains the information parsed in a chain id block., Contains the information parsed in a chain id block.}
+##\addPackageComponent{STRIM, IMGT_chain, 
+##                     Contains the information parsed in a chain id block., 
+##  Specification of an IG chain as found in the \"Chain ID\" section 
+##  of IMGT annotations in PDB IMGT-files.
+##
+## Parsing IMGT chain block
+## at this stage\, we just grab the domain name and the lengths of the CDRs
+##
+## we just found line0\, and proceed with the subsequent ones:
+## REMARK 410 Chain ID                1vfb_A (1VFBA)
+## REMARK 410 IMGT chain description  V-KAPPA
+## REMARK 410 Chain amino acid sequence
+## REMARK 410 [                                          V-REGION               
+## REMARK 410 DIVLTQSPASLSASVGETVTITCRASGNIHNYLAWYQQKQGKSPQLLVYYTTTLADGVPSRFSGSG
+## REMARK 410                             ] [J-REGION ]                         
+## REMARK 410 SGTQYSLKINSLQPEDFGSYYCQHFWSTPRTFGGGTKLEIK                         
+## REMARK 410 V-DOMAIN      IMGT domain description  V-KAPPA
+## REMARK 410 V-DOMAIN      IMGT gene and allele     IGKV12-41*02\, IGKV12-41*01 
+## REMARK 410 V-DOMAIN      IMGT gene and allele     IGKJ1*01\, IGKJ2*01         
+## REMARK 410 V-DOMAIN      CDR-IMGT length          [6.3.9]
+## REMARK 410 V-DOMAIN      Sheet composition        [A\' B D E] [A\" C C\' C\" F G]
+## REMARK 410 V-DOMAIN                                [   CDR1   ]              
+## REMARK 410 V-DOMAIN      DIVLTQSPASLSASVGETVTITCRASGNI......HNYLAWYQQKQGKSPQL
+## REMARK 410 V-DOMAIN         [  CDR2  ]                                       
+## REMARK 410 V-DOMAIN      LVYYT.......TTLADGVP.SRFSGSG..SGTQYSLKINSLQPEDFGSYYC
+## REMARK 410 V-DOMAIN      [   CDR3    ]
+## REMARK 410 V-DOMAIN      QHFWS....TPRTFGGGTKLEIK
+## REMARK 410
+## REMARK 410 Chain ID                1vfb_B (1VFBB)
+## REMARK 410 IMGT chain description  VH
+## REMARK 410 Chain amino acid sequence
+## REMARK 410 [                                           V-REGION              
+## REMARK 410 QVQLQESGPGLVAPSQSLSITCTVSGFSLTGYGVNWVRQPPGKGLEWLGMIWGDGNTDYNSALKSR
+## REMARK 410                               ]N-A[   J-REGION   ]                
+## REMARK 410 LSISKDNSKSQVFLKMNSLHTDDTARYYCARERDYRLDYWGQGTTLTVSS                
+## REMARK 410 V-DOMAIN      IMGT domain description  VH
+## REMARK 410 V-DOMAIN      IMGT gene and allele     IGHV2-6-7*01\, IGHV2-6-7*02 
+## REMARK 410 V-DOMAIN      IMGT gene and allele     IGHJ4*01                   
+## REMARK 410 V-DOMAIN      CDR-IMGT length          [8.7.13]
+## REMARK 410 V-DOMAIN      Sheet composition        [A\' B D E] [A\" C C\' C\" F G]
+## REMARK 410 V-DOMAIN                                [   CDR1   ]              
+## REMARK 410 V-DOMAIN      QVQLQESGP.GLVAPSQSLSITCTVSGFSL....TGYGVNWVRQPPGKGLEW
+## REMARK 410 V-DOMAIN         [  CDR2  ]                                       
+## REMARK 410 V-DOMAIN      LGMIWGD...GNTDYNSALK.SRLSISKDNSKSQVFLKMNSLHTDDTARYYC
+## REMARK 410 V-DOMAIN      [   CDR3    ]
+## REMARK 410 V-DOMAIN      ARERDYRLDYWGQGTTLTVSS
+##
+##  }
 class IMGT_chain:
 
     ## Constructor
@@ -325,8 +307,8 @@ class IMGT_chain:
         self.cdr2 = None
         self.cdr3 = None
 
-    ## Assign three types of information to the current chain:
-    # its ID, its type (H or L) and a description (e.g VH-CH1, L-KAPPA)
+    ## \brief Assign three types of information to the current chain:
+    ## \details its ID, its type (H or L) and a description (e.g VH-CH1, L-KAPPA)
     def set_chain_infos(self, achainid, hl_type, achain_description):
         self.chain_id = achainid
         self.HL_type = hl_type
@@ -358,8 +340,8 @@ class IMGT_chain:
     def get_j_gene_allele(self):
         return self.j_gene_allele
 
-    ## Records if a residue was found at the start or stop position of the three CDRs.
-    # Used to check that the numbering in the ATOM record are corresponding to CDRs.
+    ## \brief Records if a residue was found at the start or stop position of the three CDRs.
+    ## \details Used to check that the numbering in the ATOM record are corresponding to CDRs.
     def update_cdrs_state(self, seq_num):
         # cdr 1 has started
         if seq_num == 27:
@@ -380,9 +362,9 @@ class IMGT_chain:
         elif seq_num == 117:
             self.cdrs_check_state[5] = 1
 
-    ## Check that all start and stop position of the three CDRs have been recorded. 
-    # Raises an exception otherwise
-    # @throws Numbering_exception
+    ## \brief Check that all start and stop position of the three CDRs have been recorded. 
+    ## \details Raises an exception otherwise
+    ## \throws Numbering_exception
     def check_cdrs_state(self):
         if sum(self.cdrs_check_state) != 6:
             raise Numbering_exception(self.file_name, self.chain_id, self.cdrs_check_state)
@@ -426,15 +408,11 @@ class IMGT_chain:
                 "cdr1=%r, cdr2=%r, cdr3=%r" % (self.cdr1, self.cdr2, self.cdr3))
 
 
-
-#i################################################################################
-
-## Class IMGT_specification_base: class gathering the common features of 
-# IMGT_file_specification and IMGT_IG_Ag_specification
-
-#i################################################################################
-
-##\addPackageComponent{STRIM, IMGT_specification_base, Common features for global specifications., Common features for global specifications.}
+##\addPackageComponent{STRIM, IMGT_specification_base, 
+##                            Common features for global specifications., 
+## Class gathering the common features of 
+## IMGT_file_specification and IMGT_IG_Ag_specification.
+## }
 class IMGT_specification_base(object):
     def __init__(self, fname):
         self.file_name = fname
@@ -468,22 +446,19 @@ class IMGT_specification_base(object):
 
 
 
-#i################################################################################
-
-## Class IMGT_IG_Ag_specification: specification of a canonical IG - Ag complex.
+#i#
+# Class IMGT_IG_Ag_specification: specification of a canonical IG - Ag complex.
 # It should contain one receptor, H chain, one L chain and one or more ligand 
 # chains.
-# @extends IMGT_specification_base
+#i#
 
-#i################################################################################
-
-##\addPackageComponent{STRIM, IMGT_IG_Ag_specification, Contains the information about a complex (one receptor composed of one H and one L chain\, one or more Ag chains bound by the receptor)., Contains the information about a complex (one receptor composed of one H and one L chain\, one or more Ag chains bound by the receptor).}
+##\addPackageComponent{STRIM, IMGT_IG_Ag_specification, 
+##                     Contains the information about a complex (one receptor composed of one H and one L chain\, one or more Ag chains bound by the receptor).,
+##    The specification of an IG - Ag complex. The fields are those found in the IMGT 
+##    file: receptor\, chains\, ligands\, resolution.
+##    \extends IMGT_specification_base
+##}
 class IMGT_IG_Ag_specification(IMGT_specification_base):
-
-    """
-    The specification of an IG - Ag complex. The fields are those found in the IMGT 
-    file: receptor, chains, ligands, resolution.
-    """
 
     ## Constructor
     def __init__(self, fname):
@@ -512,8 +487,8 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
             raise IMGT_exception("Chain %s has unknown type <%s>" % (chain.chain_id, chain.get_HL_type()))
 
 
-    ## Check if the current complex has several ligand types 
-    # @throws Multiple_ligands_types_exception
+    ## \brief Check if the current complex has several ligand types 
+    ## \throws Multiple_ligands_types_exception
     def check_ligand_types_number(self):
         lig_types = set()
         for ligand in self.ligands_infos:
@@ -521,28 +496,28 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
         if len(lig_types) > 1:
             raise Multiple_ligands_types_exception(self)
         
-    ## Check if the current complex has several ligand 
-    # @throws Multiple_ligands_chains_exception
+    ## \brief Check if the current complex has several ligand 
+    ## \throws Multiple_ligands_chains_exception
     def check_ligand_chains_number(self):
         if len(self.ligands_infos) > 1:
             raise Multiple_ligands_chains_exception(self)
 
-    ## Check if the CDRs have been well humbered in both chains
-    # @throws IMGT_exception
+    ## \brief Check if the CDRs have been well humbered in both chains
+    ## \throws IMGT_exception
     def check_chains_cdrs(self):
         self.h_chain.check_cdrs_state()
         self.l_chain.check_cdrs_state()
             
-    ## Return the ID of the H chain
-    # @throws IMGT_exception
+    ## \brief Return the ID of the H chain
+    ## \throws IMGT_exception
     def get_H_chain_id(self):
         if self.h_chain is not None:
             return self.h_chain.chain_id
         else:
             raise IMGT_exception("Did not find the Heavy chain")
             
-    ## Return the ID of the L chain
-    # @throws IMGT_exception
+    ## \brief Return the ID of the L chain
+    ## \throws IMGT_exception
     def get_L_chain_id(self):
         if self.l_chain is not None:
             return self.l_chain.chain_id
@@ -559,7 +534,7 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
                 fp.write( ("mol new %s type pdb first 0 last -1 step 1 filebonds 1 autobonds 1 waitfor all\n" % (current_file) ))
                 fp.write( ("mol delrep 0 top\n\n") )
 
-                ## The first selection contains the whole PDB file
+                # The first selection contains the whole PDB file
                 fp.write("#Firs selection: whole PDB file\n")
                 fp.write("mol representation NewCartoon\n")
                 fp.write("mol color Name\n")
@@ -574,7 +549,7 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
                 # remove last "and "
                 ligand_chains = ligand_chains[:-3]
                 
-                ## The second one contains the whole ligand
+                # The second one contains the whole ligand
                 #fp.write("mol representation Lines 1.000000\n") # nope: we do not see ions
                 fp.write("#Second selection: the ligand\n")
                 fp.write("mol representation CPK\n")
@@ -583,7 +558,7 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
                 fp.write( ("mol selection { %s} \n" % ligand_chains) )
                 fp.write("mol addrep top\n\n")
             
-                ## Note that the reps for the CDR are dumped from IMGT_cdr::vmd_dump
+                # Note that the reps for the CDR are dumped from IMGT_cdr::vmd_dump
 
         elif tag_beg_end == "end":
             with open(vmd_fn, "a") as fp:
@@ -640,21 +615,18 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
                 "resolution=%r)" % self.resolution)
 
 
-#i################################################################################
-
-## Class IMGT_file_specification: contains everything that has been parsed in the 
+#i#
+# Class IMGT_file_specification: contains everything that has been parsed in the 
 # file: resolution, receptors, ligands, chains
-# @extends IMGT_specification_base
+#i#
 
-#i################################################################################
-
-##\addPackageComponent{STRIM, IMGT_file_specification, Contains all the information parsed in a IMGT-PDB file., Contains all the information parsed in a IMGT-PDB file.}
+##\addPackageComponent{STRIM, IMGT_file_specification, 
+##                     Contains all the information parsed in a IMGT-PDB file., 
+##  The specification of a file. The fields are those found in the IMGT file: receptor\,
+##    chains\, ligands\, resolution.
+##  \extends  IMGT_specification_base
+##    }
 class IMGT_file_specification(IMGT_specification_base):
-
-    """
-    The specification of a file. The fields are those found in the IMGT file: receptor,
-    chains, ligands, resolution.    
-    """
 
     ## Constructor
     def __init__(self, fname):
@@ -684,8 +656,8 @@ class IMGT_file_specification(IMGT_specification_base):
             return True
         return False
 
-    ## If the current file contains only a is canonical comnplex
-    # return the IMGT_IG_Ag_specification corresponding to that complex
+    ## \brief If the current file contains only a is canonical comnplex.
+    ## \details return the IMGT_IG_Ag_specification corresponding to that complex
     def to_IMGT_IG_Ag_specification(self):
         if not self.is_canonical():
             str = "Cannot convert IMGT_file specification to IMGT_IG_Ag_specification "
@@ -700,16 +672,14 @@ class IMGT_file_specification(IMGT_specification_base):
         return IG_Ag_spec
 
 
-    ## Check if the current file can be split into one or more
-    # IMGT_IG_Ag_specification(s)
+    ## Check if the current file can be split into one or more IMGT_IG_Ag_specification(s)
     def can_be_split(self):
         if len(self.heavy_chains_infos) >= 1 and len(self.light_chains_infos) >= 1 \
            and len(self.ligands_infos) > 0:
             return True
         return False
 
-    ## Return the IMGT_chain corresponding to the chain id gven in parameter
-    # or false if it does not exist in this file specification.
+    ## Return the IMGT_chain corresponding to the chain id gven in parameter or false if it does not exist in this file specification.
     def get_chain_by_chain_id(self, chain_id):
         for chain in self.heavy_chains_infos:
             if chain_id == chain.chain_id:
@@ -718,8 +688,7 @@ class IMGT_file_specification(IMGT_specification_base):
             if chain_id == chain.chain_id:
                 return chain
         return False
-    # Return the IMGT_ligand corresponding to the chain id gven in parameter
-    # or false if it does not exist in this file specification.
+    ## Return the IMGT_ligand corresponding to the chain id gven in parameter or false if it does not exist in this file specification.
     def get_ligand_by_chain_id(self, chain_id):
         for chain in self.ligands_infos:
             if chain_id in chain.chain_ids:

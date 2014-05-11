@@ -59,10 +59,9 @@ class File_specification_processor:
         self.file_specification = file_spec
         self.exception_handlers = exc_handlers
 
-    ## Returns a list of canonical IMGT_IG_Ag_specifications from the
-    # IMGT_file_specification. Raises exception if impossible
-    # @throws Not_enough_chains_left_exception
-    # @throws Stoichiometry_exception
+    ## \brief Returns a list of canonical IMGT_IG_Ag_specifications from the IMGT_file_specification. Raises exception if impossible
+    ## \throws Not_enough_chains_left_exception
+    ## \throws Stoichiometry_exception
     def get_canonical_specifications(self):
         # one canonical complex has been found (Yay)
         if self.file_specification.is_canonical():
@@ -103,8 +102,7 @@ class File_specification_processor:
         # No can do: abort for this file
         raise Stoichiometry_exception(self.file_specification)
         
-    ## Return a list of canonical IMGT_IG_Ag_specificaitons from a
-    # non-canonical IMGT_file_specification
+    ## Return a list of canonical IMGT_IG_Ag_specificaitons from a non-canonical IMGT_file_specification
     def _split_file_specification(self):
         # inferencer to get the complexes in contact
         inferencer = Partners_inferencer(self.file_specification, 
@@ -218,18 +216,17 @@ class File_specification_processor:
             (self.file_specification, self.exception_handlers)
 
 
-##\addPackageComponent{STRIM, Partners_inferencer, Computes contacts between all chains in an IMGT_file_specification to infer which L and H chains are partners and to which Ag(s) they are bound, Computes contacts between all chains in an IMGT_file_specification to infer which L and H chains are partners and to which Ag(s) they are bound}
+##\addPackageComponent{STRIM, Partners_inferencer, 
+##                            Computes contacts between all chains in an IMGT_file_specification to infer which L and H chains are partners and to which Ag(s) they are bound., 
+##    Given a file specification\, runs intervor-bif and parses the
+##    resulting file to obtain the number of atoms at the interface of
+##    every pair of molecules.
+##    Then\, HL pairs are sorted by decreasing order of atoms at the
+##    interface and selected going down this list until no H or L chain
+##    remains.
+##    Finally\, complexes are formed between HL pairs and Ag
+##    chain if they are in contact.}
 class  Partners_inferencer:
-    """
-    Given a file specification, runs intervor-bif and parses the
-    resulting file to obtain the number of atoms at the interface of
-    every pair of molecules.
-    Then, HL pairs are sorted by decreasing order of atoms at the
-    interface and selected going down this list until no H or L chain
-    remains.
-    Finally, complexes are formed between HL pairs and Ag
-    chain if they are in contact
-    """
 
     def __init__(self, spec, exc_handlers):
         self.h_chain_ids = set()
@@ -264,18 +261,17 @@ class  Partners_inferencer:
             for chain_id in ligand.chain_ids:
                 self.ag_chain_ids.add(chain_id)
 
-    ## Check that, after renumbering checks, enough chains are remaning for 
-    # the inference to be performed.
-    # @throws Not_enough_chains_left_exception
+    ## \brief Check that, after renumbering checks, enough chains are remaning for the inference to be performed.
+    # \throws Not_enough_chains_left_exception
     def check_chains_number(self):
         if not (self.h_chain_ids and self.l_chain_ids and self.ag_chain_ids):
             raise Not_enough_chains_left_exception(self.ig_ag_spec)
 
-    ## Return a list of complexes inferred from the IMGT_file_specification 
-    # Structure: [
-    #   [H1, L1, [Ag1a, Ag1b, ...]], 
-    #   [H2, L2, [Ag2a, Ag2b, ...]], 
-    #   ...]
+    ## \brief Return a list of complexes inferred from the IMGT_file_specification Structure:
+    ##\details  [
+    ##   [H1, L1, [Ag1a, Ag1b, ...]], 
+    ##   [H2, L2, [Ag2a, Ag2b, ...]], 
+    ##   ...]
     def infer_complexes(self, complexes):
         temp_dir_name = "temp_intervor/complex_inference_" + \
                         os.path.splitext(os.path.basename(self.file_name))[0]
@@ -337,10 +333,10 @@ class  Partners_inferencer:
                temp[2]:
                 complexes.append(temp)
 
-    ## Parse Intervor's results.
-    # Return two dictionnary, one counting the number of contacts between all H 
-    # and L chains, one counting the number of contacts between all Ag and H or 
-    # L chains
+    ## \brief Parse Intervor's results.
+    ## \details Return two dictionnary, one counting the number of contacts between all H 
+    ## and L chains, one counting the number of contacts between all Ag and H or 
+    ## L chains.
     def _get_info_from_xml(self, dir_name, lh_contact_dict, ag_contact_dict):
         interface_db = PALSE.PALSE_xml_DB()
         all_chains = self.l_chain_ids | self.h_chain_ids | self.ag_chain_ids
@@ -381,11 +377,11 @@ class  Partners_inferencer:
             # Ag vs Ag contact we do not care
             # else: pass
                             
-    ## Infer which chains form a complex based on the number of contacts between 
-    # pairs of chains. A complex must have exactly one H chain, one L chain, and
-    # one or more Ags.
-    # Returns a list of complexes. A complex is a list were the two first elements
-    # are H and L chains (unordered) and the remaining elements are the Ag chains.
+    ## \brief Infer which chains form a complex based on the number of contacts between pairs of chains. 
+    ## \details A complex must have exactly one H chain, one L chain, and
+    ## one or more Ags.
+    ## Returns a list of complexes. A complex is a list were the two first elements
+    ## are H and L chains (unordered) and the remaining elements are the Ag chains.
     def _find_3_parts_complexes(self, lh_contact_dict, ag_contact_dict):
         # to dump the number of atoms at the interfaces
         # ag_fh = open("ag_nb_atoms.txt", "a")
@@ -482,7 +478,7 @@ class  Partners_inferencer:
         # ag_fh.close()
         return result
 
-    ## Dump number of atoms at the interfaces for statistics
+    ## Dump number of atoms at the interfaces for statistics.
     def dump_lh(self, lh):
         lh_fh = open("lh_nb_atoms.txt", "a")
         for key in lh:

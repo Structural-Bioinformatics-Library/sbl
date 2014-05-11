@@ -170,13 +170,14 @@ class Special_exception_handler(Exception_handler_base):
             (self.exception_container, self.file_handler)
 
 
-##\addPackageComponent{STRIM, Parsing_exception_handler, Recording the exceptions found while parsing., Recording the exceptions found while parsing.}
+##\addPackageComponent{STRIM, Parsing_exception_handler, 
+##                     Recording the exceptions found while parsing.,
+##    Records the exceptions which happend when
+##    parsing the files. See class IMGT_parser in IMGT_parser.py
+##    \extends Exception_handler_base
+##    }
 class Parsing_exception_handler(Exception_handler_base):
-    """
-    Class Parsing_exception_handler: records the exceptions which happend when
-    parsing the files. See class IMGT_parser in IMGT_parser.py
-    @extends Exception_handler_base:
-    """
+
     def __init__(self, fh):
         super(Parsing_exception_handler, self).__init__(fh)
   
@@ -202,13 +203,14 @@ class Parsing_exception_handler(Exception_handler_base):
         return "Parsing_exception_handler()\n"  + "%s" % super(Parsing_exception_handler, self).__repr__()
                 
 
-##\addPackageComponent{STRIM, Post_processing_exception_handler, To record the excecptions found., To record the excecptions found.}
+##\addPackageComponent{STRIM, Post_processing_exception_handler,
+##                     To record the excecptions found.,
+##    Records the exceptions which happend 
+##    when post-processing the files. See Post_processing.py 
+##    \extends Exception_handler_base
+##    }
 class Post_processing_exception_handler(Exception_handler_base):
-    """
-    Class Post_processing_exception_handler: records the exceptions which happend 
-    when post-processing the files. See Post_processing.py 
-    @extends Exception_handler_base:
-    """
+
     def __init__(self, fh):
         super(Post_processing_exception_handler, self).__init__(fh)
        
@@ -241,16 +243,16 @@ class Post_processing_exception_handler(Exception_handler_base):
         return "Post_processing_exception_handler()\n" + "%s" % super(Post_processing_exception_handler, self).__repr__()
 
 
-##\addPackageComponent{STRIM, Blocking_exception, one line., one line.}
+##\addPackageComponent{STRIM, Blocking_exception, 
+##                            One line.,
+##    All the exceptions below except for IMGT_exception 
+##    must be caught and recorded by an exception handler. This exception will not
+##    and we usually be risen after a Stoichiometry_exception or 
+##    Not_enough_chains_left_exception was risen.
+##    
+##    \extends Exception
+##   }
 class Blocking_exception(Exception):
-    """
-    Class Blocking_exception: all the exceptions below except for IMGT_exception 
-    must be caught and recorded by an exception handler. This exception will not
-    and we usually be risen after a Stoichiometry_exception or 
-    Not_enough_chains_left_exception was risen.
-    
-    @extends Exception
-    """
 
     def __init__(self, other_except, msg):
         self.exception = other_except
@@ -266,14 +268,14 @@ class Blocking_exception(Exception):
             (self.exception, self.message, self.file_name)
 
     
-##\addPackageComponent{STRIM, IMGT_exception, one line., one line.}
+##\addPackageComponent{STRIM, IMGT_exception,
+##                     One line., 
+##    Class IMGT_exception: internal problem exception. Idealy\, it shoud never be 
+##    thrown. If it is\, then something unexpected by the developer has append.
+##
+##    \extends Exception   
+##   }
 class IMGT_exception(Exception):
-    """
-    Class IMGT_exception: internal problem exception. Idealy, it shoud never be 
-    thrown. If it is, then something unexpected by the developer has append.
-
-    @extends Exception    
-    """
     
     def __init__(self, msg):
         self.message = msg.strip()
@@ -285,14 +287,14 @@ class IMGT_exception(Exception):
         return "IMGT_exception(message=%r)" % self.message
 
 
-##\addPackageComponent{STRIM, Regexp_exception, One line., One line.}
+##\addPackageComponent{STRIM, Regexp_exception, 
+##                     One line.,
+##    Class Regexp_exception: the parser read something unexpected so that no regexp
+##    could match it.
+##
+##    \extends Exception 
+##  }
 class Regexp_exception(Exception):
-    """
-    Class Regexp_exception: the parser read something unexpected so that no regexp
-    could match it.
-
-    @extends Exception    
-    """
     
     def __init__(self, fname, ln, exp_line, cur_line, comment):
         self.file_name = os.path.basename(fname)
@@ -314,15 +316,16 @@ class Regexp_exception(Exception):
                 (self.expected_line, self.comment))
 
 
-##\addPackageComponent{STRIM, Proteolytic_label_exception, one line., one line.}
+##\addPackageComponent{STRIM, Proteolytic_label_exception,
+##                     One line.,
+##    Class Proteolytic_label_exception: the IMGT receptor description found in an
+##    IMGT-PDB file does not correspond to any IG receptor in the proteolytic labels.
+##    see: http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf
+##
+##    \extends Exception
+##   }
 class Proteolytic_label_exception(Exception):
-    """
-    Class Proteolytic_label_exception: the IMGT receptor description found in an
-    IMGT-PDB file does not correspond to any IG receptor in the proteolytic labels.
-    see: http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf
 
-    @extends Exception
-    """
     def __init__(self, fname, label):
         self.file_name = os.path.basename(fname)
         self.receptor_label = label.strip()
@@ -335,15 +338,16 @@ class Proteolytic_label_exception(Exception):
             (self.file_name, self.receptor_label)
 
 
-##\addPackageComponent{STRIM, Chain_description_exception, one line., one line.}
+##\addPackageComponent{STRIM, Chain_description_exception, 
+##                     One line.,
+##    The IMGT chain description found in an 
+##    IMGT-PDB file does not correspond to any IG chain in the proteolytic labels.
+##    see: http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf
+##
+##    \extends Exception  
+##  }
 class Chain_description_exception(Exception):
-    """
-    Class Chain_description_exception: the IMGT chain description found in an 
-    IMGT-PDB file does not correspond to any IG chain in the proteolytic labels.
-    see: http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf
 
-    @extends Exception    
-    """
     def __init__(self, fname, label):
         self.file_name = os.path.basename(fname)
         self.chain_label = label.strip()
@@ -356,13 +360,14 @@ class Chain_description_exception(Exception):
             (self.file_name, self.chain_label)       
 
 
-##\addPackageComponent{STRIM, Numbering_exception, one line., one line.}
+##\addPackageComponent{STRIM, Numbering_exception, 
+##                     One line.,
+##    The IMGT numbering of the CDR is unexpected or wrong.
+##
+##    \extends Exception  
+##  }
 class Numbering_exception(Exception):
-    """
-    Class Numbering_exception: the IMGT numbering of the CDR is unexpected or wrong.
 
-    @extends Exception    
-    """
     def __init__(self, fname, chainid, code):
         self.file_name =  os.path.basename(fname)
         self.chain_id = chainid
@@ -390,11 +395,8 @@ class Numbering_exception(Exception):
             (self.file_name, self.chain_id, self.code)
 
 
-##\addPackageComponent{STRIM, Stoichiometry_exception, one line., one line.}
+##\addPackageComponent{STRIM, Stoichiometry_exception, one line., The file is not canonical.}
 class Stoichiometry_exception(Exception):
-    """
-    Class Stoichiometry_exception: the file is not canonical.
-    """
 
     def __init__(self, file_spec):
         self.file_specification = file_spec
@@ -452,18 +454,19 @@ class Stoichiometry_exception(Exception):
         return "Stoichiometry_exception(file_specification=%r)" % self.file_specification
 
 
-##\addPackageComponent{STRIM, Not_enough_chains_left_exception, one line., one line.}
+##\addPackageComponent{STRIM, Not_enough_chains_left_exception, 
+##                     One line., 
+##    After various checks (especially about 
+##    the numbering)\, the number of healthy chains does not correspond to that of a 
+##    canonical IG anymore.
+##
+##    \extends Exception
+##
+##    \attention can receive either an IMGT_IG_Ag_specification or an 
+##    IMGT_file_specification as argument. Consider it when processing the exception.
+##    }
 class Not_enough_chains_left_exception(Exception):
-    """
-    Class Not_enough_chains_left_exception: after various checks (especially about 
-    the numbering), the number of healthy chains does not correspond to that of a 
-    canonical IG anymore.
 
-    @extends Exception
-
-    @attention can receive either an IMGT_IG_Ag_specification or an 
-    IMGT_file_specification as argument. Consider it when processing the exception.
-    """
     def __init__(self, imgt_spec):
         self.ig_ag_specification = imgt_spec
         self.file_name = os.path.basename(imgt_spec.file_name)
@@ -477,14 +480,13 @@ class Not_enough_chains_left_exception(Exception):
             self.ig_ag_specification
 
 
-##\addPackageComponent{STRIM, Multiple_ligands_types_exception , one line., one line.}
+##\addPackageComponent{STRIM, Multiple_ligands_types_exception ,
+##                     One line.,
+##    An IG_Ag_specification has several ligand of dfferent types.
+##
+##    \extends Exception
+##  }
 class Multiple_ligands_types_exception(Exception):
-    """
-    Class Multiple_ligands_types_exception: an IG_Ag_specification has several
-    ligand of dfferent types.
-
-    @extends Exception
-    """
 
     def __init__(self, ig_ag_spec):
         self.ig_ag_specification = ig_ag_spec
@@ -502,15 +504,11 @@ class Multiple_ligands_types_exception(Exception):
 
 ##\addPackageComponent{STRIM, Multiple_ligands_chains_exception ,
 ##                     one line.,
-##                     one line.
+##    An IG_Ag_specification has several ligands.
+##
+##    \extends Exception
 ##                       }
 class Multiple_ligands_chains_exception(Exception):
-    """
-    Class Multiple_ligands_chains_exception: an IG_Ag_specification has several
-    ligands.
-
-    @extends Exception
-    """
 
     def __init__(self, ig_ag_spec):
         self.ig_ag_specification = ig_ag_spec
@@ -527,14 +525,15 @@ class Multiple_ligands_chains_exception(Exception):
             self.ig_ag_specification
 
 
-##\addPackageComponent{STRIM, Ag_with_multiple_IGs_exception, one line., one line.}
+##\addPackageComponent{STRIM, Ag_with_multiple_IGs_exception, 
+##                     One line., 
+##    One ligand has been found to interact with
+##    several IGs.
+##
+##    \extends Exception
+##  }
 class Ag_with_multiple_IGs_exception(Exception):
-    """
-    Class Ag_with_multiple_IGs_exception: one ligand has been found to interact with
-    several IGs.
 
-    @extends Exception
-    """
     def __init__(self, fname, ag_ch_id, hl_pairs_ch_ids):
         self.file_name =  os.path.basename(fname)
         self.ag_chain_id = ag_ch_id

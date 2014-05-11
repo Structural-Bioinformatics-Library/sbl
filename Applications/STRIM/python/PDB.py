@@ -10,23 +10,16 @@ def getenv_or_die(name):
     else:
         return os.environ.get(name)    
 
-#i################################################################################
-
-## class PDB_exception
-
-#i################################################################################
+##\addPackageComponent{STRIM, PDB_exception, Throwing an exeception when a PDB specification fails., Throwing an exeception when a PDB specification fails.}
 class PDB_exception(Exception):
-    """
-    Throwing an exeception when a PDB specification fails
-    """
+
     def __init__(self,msg):
         self.msg = msg
     def __str__(self):
         return repr( "PDB_exception <%s>" % self.msg)
 
-##-------------------------------------------------------------------------------
-##Function to get dict of pdb atom record store in pdbline
-##In:
+##\brief Function to get dict of pdb atom record store in pdbline
+##\details In:
 ##  pdbline: read from inteface file
 ##out:
 ##  atom_rec_dic : storing records based on char/columns specified in pdb atom record specification
