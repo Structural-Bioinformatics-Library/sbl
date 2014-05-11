@@ -67,6 +67,7 @@ public:
   template<class SampleSelector, class SampleExtender, class StopCriterion>
   inline void update_params(SampleSelector& select, SampleExtender& extend, StopCriterion& stop){
 
+    std::cout << "current layer for update params: " << m_current_layer << std::endl;
     //update the selector of the current_layer
     if (m_current_layer == 0){
       unsigned last = m_trees[0].nb_of_samples();
@@ -79,25 +80,26 @@ public:
       select.update(m_trees[0].get_sample(last_quenched),  m_trees[m_current_layer].get_sample(last));
     }
 
+    std::cout << "update extend" << std::endl;
     extend.update(select[m_current_layer].get_delta());
 
+    std::cout << "update stop" << std::endl;
     stop.update();
   }
 
   inline void record_quenched_sample(EL_sample& p){
     // q = extender.quench(p)
-    
+    std::cout << "about to quench"<< std::endl;
     std::pair<bool, EL_sample> p_quenched = quench(p);
+    std::cout << "quenched"<< std::endl;
     if (p_quenched.first){
-    get_energy(p_quenched.second);
-    m_trees[0].record_sample(p_quenched.second);
+      get_energy(p_quenched.second);
+      m_trees[0].record_sample(p_quenched.second);
     }
   }
   inline void record(EL_sample& p, EL_sample& q){
-    
     m_trees[m_current_layer].record(p, q);
     record_quenched_sample(q);
-    
     
   }
 

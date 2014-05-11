@@ -2,8 +2,8 @@
 #define  __SPHERICAL_OPTIMIZER_HPP__
 
 #include "coin/IpTNLP.hpp"
-#include "BLN_toolbox.hpp"
-#include "MC_toolbox.hpp"
+#include "BLN_cfortran/BLN_toolbox.hpp"
+#include "BLN_cfortran/MC_toolbox.hpp"
 
 using namespace Ipopt;
 

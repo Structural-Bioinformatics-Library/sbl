@@ -46,10 +46,11 @@ public:
   }
 
   inline EL_sample operator()(EL_sample& p){
-    EL_sample p_ext;
-    if (m_extend_mode == "g") p_ext = get_next_sample_moveset_g(p, m_displace_delta);
-    else if (m_extend_mode == "a") p_ext = get_next_sample_moveset_a(p, m_displace_delta);
 
+    if (m_extend_mode == "g") return get_next_sample_moveset_g(p, m_displace_delta);
+    else if (m_extend_mode == "a") return get_next_sample_moveset_a(p, m_displace_delta);
+    else
+      assert(false);
 
   }
 

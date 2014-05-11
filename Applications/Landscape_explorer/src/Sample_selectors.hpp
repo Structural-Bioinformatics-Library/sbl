@@ -24,7 +24,7 @@ class T_Sample_selector_for_RRT{
 
 protected: 
   
-  Sample_generator& m_sample_gen;
+  Sample_generator* m_sample_gen;
   //the query for nearest neighbour
   NN_query*  m_nn_query;
   //delta displace parameter
@@ -35,11 +35,16 @@ public:
 
   
   T_Sample_selector_for_RRT()
+    : m_sample_gen(NULL),
+      m_nn_query(new NN_query())
   {
   }
 
   ~T_Sample_selector_for_RRT()
   {
+    if(m_nn_query != NULL)
+      delete m_nn_query;
+    m_nn_query = NULL;
   }
 
   inline void update(EL_sample& p){
@@ -56,30 +61,29 @@ public:
   }  
   inline void set_init_point(std::vector<NT>& coords){
     m_init_point = new EL_sample(coords.size(), coords.begin(), coords.end());
+    m_nn_query->insert(*m_init_point);
   } 
   inline NT get_delta(){
     return m_displace_delta;
   }
 
   inline void set_sample_gen(Sample_generator& sample_gen){
-    m_sample_gen = sample_gen;
+    m_sample_gen = &sample_gen;
   }
 
-  inline EL_sample get_nearest_neighbour(EL_sample& p_rand, bool dist_ok){
-    
-    EL_sample nn; 
-    
-    nn = (*m_nn_query)(p_rand);
+  inline EL_sample get_nearest_neighbour(EL_sample& p_rand, bool& dist_ok){
+    assert(m_nn_query != NULL);
+    EL_sample nn = (*m_nn_query)(p_rand);
     dist_ok = (m_nn_query->get_distance(p_rand, nn) > m_displace_delta); 
-   
+    
     return nn;
 
   }
  
 
 inline EL_sample operator()(){
+    assert(m_sample_gen != NULL);
 
-  
 
   bool dist_ok = false;
   EL_sample p_select;
@@ -87,7 +91,7 @@ inline EL_sample operator()(){
   //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
   while (!dist_ok){
 
-    EL_sample p_rand = m_sample_gen();
+    EL_sample p_rand = (*m_sample_gen)();
     p_select = get_nearest_neighbour(p_rand, dist_ok);
     
   }
@@ -112,18 +116,19 @@ protected:
   std::vector<Sample_selector_for_RRT> m_sample_selectors;
 
   unsigned int m_current_layer;
-  
-  unsigned int m_nb_layers;
 
-  Sample_generator m_sample_gen;
+  Sample_generator* m_sample_gen;
   
 
 
 public:
 
-  T_Sample_selector_for_stratified_RRT()
+  T_Sample_selector_for_stratified_RRT(unsigned nb_selectors = 2)
+    : m_sample_selectors(nb_selectors),
+      m_sample_gen(NULL),
+      m_current_layer(0)
   { 
-    m_current_layer = 0;
+    assert(nb_selectors > 1);
     
   }
   ~T_Sample_selector_for_stratified_RRT()
@@ -131,6 +136,7 @@ public:
   }
 
   inline NT get_delta(){
+    assert(m_current_layer < m_sample_selectors.size());
     return m_sample_selectors[m_current_layer].get_delta();
   }
   inline void init_query(){
@@ -138,14 +144,15 @@ public:
       m_sample_selectors[i].init_query();
   }
   inline void set_sample_gen(Sample_generator& sample_gen){
-    m_sample_gen = sample_gen;
-    for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i].set_sample_gen(m_sample_gen);
+    m_sample_gen = &sample_gen;
+    for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i].set_sample_gen(*m_sample_gen);
   }
 
   inline void update(EL_sample& p_quenched, EL_sample& p){
+    assert(m_current_layer < m_sample_selectors.size());
     m_sample_selectors[m_current_layer].update(p);
     m_sample_selectors[0].update(p_quenched);
-    if (m_current_layer < m_nb_layers-1) m_current_layer ++;
+    if (m_current_layer + 1 < m_sample_selectors.size()) m_current_layer ++;
     else m_current_layer = 0;
   }
   inline Sample_selector_for_RRT& operator[](unsigned i){
@@ -155,7 +162,7 @@ public:
   }
 
   inline EL_sample operator()(){
-
+    assert(m_current_layer < m_sample_selectors.size());
     return m_sample_selectors[m_current_layer]();
   }
 
@@ -174,7 +181,7 @@ class T_Sample_selector_for_BH{
 protected: 
 
   EL_sample  m_last_sample;
-  Sample_generator& m_sample_gen;
+  Sample_generator* m_sample_gen;
   bool initialized;
 
 
@@ -182,6 +189,7 @@ public:
   
   
   T_Sample_selector_for_BH()
+    : m_sample_gen(NULL)
   {
     initialized = false;
   }
@@ -194,8 +202,9 @@ public:
   }
 
   inline EL_sample operator()(){
+    assert(m_sample_gen != NULL);
     if (!initialized){
-      m_last_sample = m_sample_gen.get_next_sample();
+      m_last_sample = m_sample_gen->get_next_sample();
       initialized = true;
     }
     return m_last_sample;

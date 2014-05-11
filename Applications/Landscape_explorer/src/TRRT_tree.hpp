@@ -101,12 +101,13 @@ public:
     //if first node add p to the tree as well
     if (init()){
       u = boost::add_vertex(tree);
-      p.set_secondary_index(v);
+      p.set_secondary_index(u);
       tree[u].sample = p;
     }
 
     //add the q node in the tree
     v = boost::add_vertex(tree);
+    std::cout << "nb recorded samples: " << boost::num_vertices(tree) << std::endl;
     q.set_secondary_index(v);
     tree[v].sample = q;
 	
@@ -118,7 +119,7 @@ public:
     if(tree[v].sample.get_energy() > tree[u].sample.get_energy())
       tree[e].delta_energy = tree[v].sample.get_energy() - tree[u].sample.get_energy();
     else
-      tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy();    
+      tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy();   
   }
 
     inline void record_sample(EL_sample& p){
@@ -126,6 +127,7 @@ public:
       u = boost::add_vertex(tree);
       p.set_secondary_index(u);
       tree[u].sample = p;
+      std::cout << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
     }
 
   inline EL_sample& get_sample(unsigned i){
