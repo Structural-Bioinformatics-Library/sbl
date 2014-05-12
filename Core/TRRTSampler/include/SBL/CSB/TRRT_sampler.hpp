@@ -39,7 +39,7 @@ public:
 
     friend class access;
     template<class Archive> 
-    inline void serialize(Archive& ar, unsigned version)
+    inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
       ar & boost::serialization::make_nvp("energy", energy);
       ar & boost::serialization::make_nvp("sample", sample);

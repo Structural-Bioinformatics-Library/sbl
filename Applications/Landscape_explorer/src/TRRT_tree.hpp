@@ -25,7 +25,7 @@ public:
 
     friend class access;
     template<class Archive> 
-    inline void serialize(Archive& ar, unsigned version)
+    inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
       ar & boost::serialization::make_nvp("sample", sample);
     }
@@ -42,7 +42,7 @@ public:
 
     friend class access;
     template<class Archive> 
-    inline void serialize(Archive& ar, unsigned version)
+    inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
       ar & boost::serialization::make_nvp("delta_energy", delta_energy);
     }
@@ -88,7 +88,7 @@ public:
 
   friend class access;
   template <class Archive>
-  inline void serialize(Archive& ar, unsigned version)
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("tree", tree);
   }
@@ -142,7 +142,7 @@ public:
     return boost::num_vertices(tree);
 
     }
-  
+
 
 };
 #endif

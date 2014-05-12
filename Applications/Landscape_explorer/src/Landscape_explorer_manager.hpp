@@ -149,6 +149,17 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 template <class LandscapeExplorerTraits>
 void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
 {
+
+  std::string filename_txt = m_output_prefix + "_samples.txt";
+  std::ofstream out_txt(filename_txt.c_str());
+  std::string filename_tree = m_output_prefix + "_tree_sampler.xml";
+  std::ofstream out_tree(filename_tree.c_str());
+
+  typename LandscapeExplorerTraits::Output_archive ar_landscape(out_tree, out_txt);
+  m_landscape->dump_xml(ar_landscape);
+  //m_accept->dump_xml(ar_landscape);
+
+  
   std::string filename_bin = m_output_prefix + "_samples.bin";
   // std::ofstream out_bin(filename_bin.c_str(), std::ios::binary);
   // boost::archive::binary_oarchive* bin = new boost::archive::binary_oarchive(out_bin);

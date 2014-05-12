@@ -55,7 +55,7 @@ public:
   }
   friend class access;
   template <class Archive>
-  inline void serialize(Archive& ar, unsigned version)
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("trees", m_trees);
   }
@@ -109,6 +109,20 @@ public:
     m_trees[m_current_layer].record(p, q);
     return record_quenched_sample(q);
   }
+  template <class OutputArchive>
+inline void dump_xml(OutputArchive& ar)
+{
+  
+  for (unsigned i = 0; i < m_trees.size(); i++)
+    for (unsigned j = 0; j < m_trees[i].nb_of_samples(); j++)
+      ar.store_data(m_trees[i].get_sample(j));
+
+  ar << boost::serialization::make_nvp("tree_sampler",  *this);
+    
+  
+}
+
+
 
 };
 #endif

@@ -80,10 +80,16 @@ public:
   friend class access;
 
   template <class Archive>
-  inline void serialize(Archive& ar, unsigned version)
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
-    ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Sample_rep>(*this));
-    ar & boost::serialization::make_nvp("energy", get_energy());
+    if(!SBL::IO::is_hierarchical_archive(ar))
+      {
+	ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Sample_rep>(*this));
+	ar & boost::serialization::make_nvp("energy", get_energy());
+      }
+    else
+      ar & boost::serialization::make_nvp("sample_index", Base::get_index());
+      
   }
 
 }; 
