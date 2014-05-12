@@ -131,19 +131,17 @@ defining the dataset.
 to specify the name-value-pairs. We illustrate each of them with an
 example;
 
-\tored{IFO-REGEX becomes IFO-ASSOC-RULE}
-
 \li <em> none </em> rule : when an executable has no IFO, there is no rule.
 
 \verbatim 
-IFO-REGEX none
+IFO-ASSOC-RULE none
 \endverbatim
 
 \li <em> unary </em> rule : when an executable has a unique IFO, one
 name-value-pair is created for each file in an input dataset.
 
 \verbatim 
-IFO-REGEX unary
+IFO-ASSOC-RULE unary
 \endverbatim
 
 \li <em> combinatorial </em> rule : when an executable has an arity
@@ -152,7 +150,7 @@ of name-value-pairs is created for all \eql{\{n\choose k\}}
 possible combinations of files in the input dataset. 
 
 \verbatim 
-IFO-REGEX combinatorial
+IFO-ASSOC-RULE combinatorial
 \endverbatim
 
 \li <em> cartesian-product </em> rule : when an executable has an
@@ -162,7 +160,7 @@ possible tuples of files in the input dataset. Note that this options
 only makes sense provided that the ordering of files matters.
 
 \verbatim 
-IFO-REGEX cartesian-product
+IFO-ASSOC-RULE cartesian-product
 \endverbatim
 
 \li <em> common-regex </em> rule : when an executable has an arity
@@ -171,31 +169,18 @@ for all possible combination of files in the input dataset that share
 a common given regular expression.
 
 \verbatim 
-IFO-REGEX common-regex "_instance_\\d"
+IFO-ASSOC-RULE common-regex "_instance_\\d"
 \endverbatim
 
 
 \subsubsection  sec-batch-manager-using-prereqs-nfo Non-input File Options
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{structure this section like the previous one}
-
 When the argument of an option of an executable is not an input file,
 we say that the option is a <em> Non-input File Option </em>
-(NFO). Running a batch possibly requires varying the values of the NFO
-of the executable. There are two ways to vary the values of the NFO:
+(NFO). 
 
-\li associating \eql{k > 1} NFO and their values: if there are \eql{n
-> 1} values, this results on \eql{n} \eql{k}-tuples of
-name-value-pairs.
-
-\li doing the cartesian product of the list of values of the different
-NFO.
-
-\tored{text first, example second}
-
-The NFO are specified in a run specification file using three
-different syntaxes:
+There are three ways to declare a NFO:
 
 \li by declaring only a name:
 
@@ -220,6 +205,10 @@ This last syntax associates the NFO declared together, meaning that
 the values of the tuple of NFO can only be one of the declared tuples
 of values.
 
+When running a batch, the cartesian product of the different NFO or
+tuples of NFO is done for inferring the list of possible combinations
+of NFO.
+
 
 \subsubsection sec-batch-manager-using-prereqs-run-spec-file Run Specification File
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -233,7 +222,7 @@ file starts with a keyword, and there are four such keywords:
 \li IFO : specifies one input file option (see section \ref
 sec-batch-manager-using-prereqs-ifo).
 
-\li IFO-REGEX : specifies the rule for associating the IFO (see
+\li IFO-ASSOC-RULE : specifies the rule for associating the IFO (see
 section \ref sec-batch-manager-using-prereqs-ifo).
 
 \li NFO : specifies non-input file option(s) (see section \ref
@@ -252,8 +241,6 @@ run specification file. More precisely, given a dataset and a run
 specification file, a run specification ensemble is constructed as
 follows:
 
-\tored{Tom: I rephrased the following}
-
 \li First, the association rule is used on the dataset to create the
 IFO part of all run specifications.
 
@@ -261,7 +248,7 @@ IFO part of all run specifications.
 \li Second, the values provided for the NFO are used to create the NFO
 part of all run specifications.
 
-\li Finally, the set of all run specification tuples if formed by
+\li Finally, the set of all run specification tuples is formed by
 taking the cartesian product of the previous two ensembles.
 
 

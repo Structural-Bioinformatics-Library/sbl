@@ -932,7 +932,7 @@ class BM_Batch:
         ##
         ## \li EXECUTABLE \<executable-path\> : determines the path to the executable to run,
         ##
-        ## \li IFO-REGEX : determines how to associate the input files of the dataset for each run (see BM_Dataset_association_rules),
+        ## \li IFO-ASSOC-RULE : determines how to associate the input files of the dataset for each run (see BM_Dataset_association_rules),
         ##
         ## \li IFO \<option-name\>: option corresponding to an input
         ## file. The argument is the name of the option without the
@@ -963,7 +963,7 @@ class BM_Batch:
                         if re.search(r'[^\s\n]', line):
                                 #look for key words and treat each case
                                 EXECUTABLE_rem = re.search(r'\s*EXECUTABLE\s+(.+)\n', line)
-                                IFO_REGEX_rem = re.search(r'\s*IFO-REGEX\s+(.+)\n', line)
+                                IFO_REGEX_rem = re.search(r'\s*IFO-ASSOC-RULE\s+(.+)\n', line)
                                 IFO_with_regex_rem = re.search(r'\s*IFO\s+(\S+)\s+\"(.*)\"\n', line)
                                 IFO_rem = re.search(r'\s*IFO\s+(\S+)\s*\n', line)
                                 NFO_rem = re.search(r'\s*NFO\s+(.+)\n', line)

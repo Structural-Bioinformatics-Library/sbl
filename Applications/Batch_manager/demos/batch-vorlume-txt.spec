@@ -1,6 +1,6 @@
 EXECUTABLE sbl-vorlume-txt.exe
 
-IFO-REGEX unary
+IFO-ASSOC-RULE unary
 
 IFO f "\.txt$"
 
