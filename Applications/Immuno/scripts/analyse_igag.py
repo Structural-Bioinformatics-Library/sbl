@@ -12,32 +12,36 @@ import sys
 RND_CONST = 3
 RND_PRCT_CONST = 1
 
-# TODO: broken fixit and move n to the end of the code
-def prepare_scatterplot(x, y, title, xlab, ylab, figure, w=1, h=1, pos=1, pax=None, marker='ro'):
+def prepare_scatterplot(x, y, title, xlab, ylab, figure, w=1, h=1, pos=1, pax=None, symbol='o', col='r', lab=""):
     ax = None
     if (not pax):
         ax = figure.add_subplot(h, w, pos)
     else:
         ax = pax
-    ax.scatter(x, y, marker, alpha=0.3)#, s=45)
+    ax.plot(x, y, marker=symbol, color=col, alpha=0.6, linestyle="None", label=lab, clip_on=False)
     if (not pax):
         ax.set_xlabel(xlab)
         ax.set_ylabel(ylab)
         ax.set_title(title)
     return ax
 
-def prepare_3D_scatterplot(x, y, z, title, xlab, ylab, zlab, figure, w=1, h=1, pos=1):
-    ax = fig.add_subplot(h, w, pos, projection='3d')
-    ax.scatter(x, y, z, c='r', alpha=0.3, s=45)
-    ax.set_xlabel(xlab)
-    ax.set_ylabel(ylab)
-    ax.set_zlabel(zlab)
-    ax.set_title(title)
+def prepare_3D_scatterplot(x, y, z, title, xlab, ylab, zlab, figure, w=1, h=1, pos=1, pax=None, symbol='o', col='r', lab=""):
+    ax = None
+    if (not pax):
+        ax = fig.add_subplot(h, w, pos, projection='3d')
+    else:
+        ax = pax
+    ax.plot(x, y, z, marker=symbol, color=col, alpha=0.6, linestyle="None", label=lab, clip_on=False)
+    if (not pax):
+        ax.set_xlabel(xlab)
+        ax.set_ylabel(ylab)
+        ax.set_zlabel(zlab)
+        ax.set_title(title)
     return ax
 
 def prepare_hist(x, title, xlab, figure, w=1, h=1, pos=1):
     ax = figure.add_subplot(h, w, pos)
-    ax.hist(x, color="gray", alpha = 0.3)
+    ax.hist(x, color="gray", alpha = 0.6)
     ax.set_xlabel(xlab)
     ax.set_title(title)
     return ax
@@ -106,27 +110,22 @@ def get_figure_dimensions_from_data_with_single_keys(data):
 
 # for a 3D plot, makes a "brochette" along the z-axis :).
 # note: a set is used to avoid making several brochettes at the same location
-def make_brochette_coordinates(d1, d2, d3, density = 50):
+def make_brochette_coordinates(d1, d2, d3):
     res = []
     coords = set()
     minval = min(d3)
     maxval = max(d3)
     for i in range(len(d1)):
-        #for z in np.linspace(min(d3), max(d3), density):
-        #coords.add((d1[i], d2[i], minval))
         coords.add((d1[i], d2[i], minval, maxval))
     for elt in coords:
         res.append( ((elt[0], elt[0]), (elt[1], elt[1]), (elt[2], elt[3])) )
     return res
-    # sorting is necessary when plotting with lines
-    # return zip(*sorted(list(coordinates)))
-
 
 start = time.clock()
 
 # Gathering data
 #i################################################################################
-col = igag.Igag_data_collector(rsp="results_IMGT-1A")
+col = igag.Igag_data_collector(rsp="results_IMGT-")
 col.fill_dataset()
 
 # for the scatterplot of H area vs L area by species and Ag type
@@ -237,7 +236,7 @@ figs = {}
 dims = get_figure_dimensions_from_data_with_composed_keys(h_area)
 # one figure for each value of each element of the key
 for key in h_area: # or l_area, same stuff
-    top = max(max(h_area[key]), max(l_area[key]))
+    top = min(max(h_area[key]), max(l_area[key]))
     for i in range(len(key)):
         if key[i] not in figs:
             figs[key[i]] = plt.figure(figsize=(dims[key[i]][0]*10, dims[key[i]][1]*8))
@@ -252,7 +251,7 @@ for f in figs:
     figs[f].tight_layout()
     figs[f].savefig("%s__area_h_vs_l_scatterplot.pdf" % f, type="pdf")
 
-    """
+"""
     # individual figures
     fig = plt.figure(figsize=(14,11))
     ax = prepare_scatterplot(h_area[key], l_area[key],
@@ -265,16 +264,15 @@ for f in figs:
     ax.plot((0, top), (0, top), alpha=0.6)
     fig.savefig("%s_%s__area_h_vs_l_scatterplot.pdf" % key,
                 type="pdf")
-    """
+"""
 
 # Ag size
-# TODO number of atoms instead of residues (Modify strim)
 dim = get_figure_dimensions_from_data_with_single_keys(ag_size_distrib)
 fig = plt.figure(figsize=(dim[0]*10, dim[1]*8))
 for key in ag_size_distrib:
     prepare_hist(ag_size_distrib[key], "Ag size distribution for %s (%s structures)" % \
                  (key, len(ag_size_distrib[key])), 
-                 "Number of amino-acid", fig, dim[0], dim[1], len(fig.axes) + 1)
+                 "Number of atoms", fig, dim[0], dim[1], len(fig.axes) + 1)
 fig.tight_layout()
 fig.savefig("ag_size_hist.pdf", type="pdf")
 
@@ -668,36 +666,184 @@ for key in lcdr1_area: # or other cdrs same stuff
 
 print(time.clock() - start)
 """
+# all plots in one figure
+
+markers = {"Mouse":"o", "Human":"s", "Other":"^"}
+colors = {"Protein":"r", "Peptide":"b", "Chemical":"g"}
+
+# HCDR1 vs HCDR2 vs HCDR3 
 fig = plt.figure(figsize=(3*10, 2*8))
-symbols = ['ro', 'rb', 'rg', 'so', 'sb', 'sg', '^o', '^b', '^g',]
+#symbols = ['o', 's', '^', 'o', 's', '^', 'o', 's', '^']
+#colors = ['r', 'r', 'r', 'g', 'g', 'g', 'b', 'b', 'b']
 axs = [None]*5
 for key in hcdr1_area: # or other cdrs same stuff
-    if key[1] not in ["Protein", "Peptide", "Chemical"]:
+    try:
+        marker = markers[key[0]]
+        color = colors[key[1]]
+    except KeyError:
         continue
-    marker = symbols[i]
+    plot_label = "%s + %s" % key
     axs[0] = prepare_scatterplot(hcdr1_area[key], hcdr2_area[key],
-                        "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
-                        "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", 
-                        fig, 3, 2, 1, axs[0], marker)
+                                 "", "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", 
+                                 fig, 3, 2, 1, axs[0], marker, color, plot_label)
     axs[1] = prepare_scatterplot(hcdr1_area[key], hcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
-                        "HCDR1 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 2, axs[1], marker)
+                                 "", "HCDR1 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
+                                 fig, 3, 2, 2, axs[1], marker, color, plot_label)
     axs[2] = prepare_scatterplot(hcdr2_area[key], hcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(hcdr2_area[key])),
-                        "HCDR2 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 3, axs[2], marker)
+                                 "", "HCDR2 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
+                        fig, 3, 2, 3, axs[2], marker, color, plot_label)
     axs[3] = prepare_3D_scatterplot(hcdr1_area[key], hcdr2_area[key], hcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
-                        "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 4, axs[3], marker)
+                                    "", "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", 
+                                    "HCDR3 area in Angstrom^2", 
+                                    fig, 3, 2, 4, axs[3], marker, color, plot_label)
     hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key] )
     axs[4] = prepare_scatterplot(hcdr12, hcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
-                        "HCDR1 + HCDR2 areas in Aa", "HCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 5, axs[4], marker)
-    i += 1
-
+                                 "", "HCDR1 + HCDR2 areas in Angstrom^2", "HCDR3 area in Angstrom^2", 
+                                 fig, 3, 2, 5, axs[4], marker, color, plot_label)
+axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
 fig.tight_layout()
-fig.savefig("%s_%s__hcdr1_vs_hcdr2_vs_hcdr3_area_scatterplot.pdf" % key,
+fig.savefig("all__hcdr1_vs_hcdr2_vs_hcdr3_area_scatterplot.pdf",
             type="pdf")
+
+
+# LCDR1 vs LCDR2 vs LCDR3 
+fig = plt.figure(figsize=(3*10, 2*8))
+#symbols = ['o', 's', '^', 'o', 's', '^', 'o', 's', '^']
+#colors = ['r', 'r', 'r', 'g', 'g', 'g', 'b', 'b', 'b']
+axs = [None]*5
+for key in lcdr1_area: # or other cdrs same stuff
+    try:
+        marker = markers[key[0]]
+        color = colors[key[1]]
+    except KeyError:
+        continue
+    plot_label = "%s + %s" % key
+    axs[0] = prepare_scatterplot(lcdr1_area[key], lcdr2_area[key],
+                                 "", "LCDR1 area in Angstrom^2", "LCDR2 area in Angstrom^2", 
+                                 fig, 3, 2, 1, axs[0], marker, color, plot_label)
+    axs[1] = prepare_scatterplot(lcdr1_area[key], lcdr3_area[key],
+                                 "", "LCDR1 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
+                                 fig, 3, 2, 2, axs[1], marker, color, plot_label)
+    axs[2] = prepare_scatterplot(lcdr2_area[key], lcdr3_area[key],
+                                 "", "LCDR2 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
+                        fig, 3, 2, 3, axs[2], marker, color, plot_label)
+    axs[3] = prepare_3D_scatterplot(lcdr1_area[key], lcdr2_area[key], lcdr3_area[key],
+                                    "", "LCDR1 area in Angstrom^2", "LCDR2 area in Angstrom^2", 
+                                    "LCDR3 area in Angstrom^2", 
+                                    fig, 3, 2, 4, axs[3], marker, color, plot_label)
+    lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key] )
+    axs[4] = prepare_scatterplot(lcdr12, lcdr3_area[key],
+                                 "", "LCDR1 + LCDR2 areas in Angstrom^2", "LCDR3 area in Angstrom^2", 
+                                 fig, 3, 2, 5, axs[4], marker, color, plot_label)
+axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+fig.tight_layout()
+fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_area_scatterplot.pdf",
+            type="pdf")
+
+# HCDR1 vs HCDR2 vs HCDR3 
+fig = plt.figure(figsize=(3*10, 2*8))
+axs = [None]*5
+for key in hcdr1_size:
+    min_hcdr3 = min(hcdr3_size[key])
+    max_hcdr3 = max(hcdr3_size[key])
+hcdr3_lims = (min_hcdr3, max_hcdr3)
+for key in hcdr1_size: # or other cdrs same stuff
+    try:
+        marker = markers[key]
+        color = "r"
+    except KeyError:
+        continue
+    plot_label = "%s" % key
+    axs[0] = prepare_scatterplot(hcdr1_size[key], hcdr2_size[key],
+                                 "", "HCDR1 size in Aa", "HCDR2 size in Aa", 
+                                 fig, 3, 2, 1, axs[0], marker, color, plot_label)
+    axs[1] = prepare_scatterplot(hcdr1_size[key], hcdr3_size[key],
+                                 "", "HCDR1 size in Aa", "HCDR3 size in Aa", 
+                                 fig, 3, 2, 2, axs[1], marker, color, plot_label)
+    axs[2] = prepare_scatterplot(hcdr2_size[key], hcdr3_size[key],
+                                 "", "HCDR2 size in Aa", "HCDR3 size in Aa", 
+                        fig, 3, 2, 3, axs[2], marker, color, plot_label)
+    axs[3] = prepare_3D_scatterplot(hcdr1_size[key], hcdr2_size[key], hcdr3_size[key],
+                                    "", "HCDR1 size in Aa", "HCDR2 size in Aa", 
+                                    "HCDR3 size in Aa", 
+                                    fig, 3, 2, 4, axs[3], marker, color, plot_label)
+    bro = make_brochette_coordinates(hcdr1_size[key], hcdr2_size[key], hcdr3_lims)
+    for elt in bro:
+        axs[3].plot(elt[0], elt[1], elt[2], color="black", alpha=0.3)
+    hcdr12 = map(add, hcdr1_size[key], hcdr2_size[key])
+    axs[4] = prepare_scatterplot(hcdr12, hcdr3_size[key],
+                                 "", "HCDR1 + HCDR2 sizes in Aa", "HCDR3 size in Aa", 
+                                 fig, 3, 2, 5, axs[4], marker, color, plot_label)
+axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+fig.tight_layout()
+fig.savefig("all__hcdr1_vs_hcdr2_vs_hcdr3_size_scatterplot.pdf",
+            type="pdf")
+
+
+# LCDR1 vs LCDR2 vs LCDR3 
+fig = plt.figure(figsize=(3*10, 2*8))
+axs = [None]*5
+# bounds for brochette stuff
+for key in lcdr1_size:
+    min_lcdr3 = min(lcdr3_size[key])
+    max_lcdr3 = max(lcdr3_size[key])
+lcdr3_lims = (min_lcdr3, max_lcdr3)
+for key in lcdr1_size: # or other cdrs same stuff
+    try:
+        marker = markers[key]
+        color = "r"
+    except KeyError:
+        continue
+    plot_label = "%s" % key
+    axs[0] = prepare_scatterplot(lcdr1_size[key], lcdr2_size[key],
+                                 "", "LCDR1 size in Aa", "LCDR2 size in Aa", 
+                                 fig, 3, 2, 1, axs[0], marker, color, plot_label)
+    axs[1] = prepare_scatterplot(lcdr1_size[key], lcdr3_size[key],
+                                 "", "LCDR1 size in Aa", "LCDR3 size in Aa", 
+                                 fig, 3, 2, 2, axs[1], marker, color, plot_label)
+    axs[2] = prepare_scatterplot(lcdr2_size[key], lcdr3_size[key],
+                                 "", "LCDR2 size in Aa", "LCDR3 size in Aa", 
+                        fig, 3, 2, 3, axs[2], marker, color, plot_label)
+    axs[3] = prepare_3D_scatterplot(lcdr1_size[key], lcdr2_size[key], lcdr3_size[key],
+                                    "", "LCDR1 size in Aa", "LCDR2 size in Aa", 
+                                    "LCDR3 size in Aa", 
+                                    fig, 3, 2, 4, axs[3], marker, color, plot_label)
+    bro = make_brochette_coordinates(lcdr1_size[key], lcdr2_size[key], lcdr3_lims)
+    for elt in bro:
+        axs[3].plot(elt[0], elt[1], elt[2], color="black", alpha=0.3)
+    lcdr12 = map(add, lcdr1_size[key], lcdr2_size[key] )
+    axs[4] = prepare_scatterplot(lcdr12, lcdr3_size[key],
+                                 "", "LCDR1 + LCDR2 sizes in Aa", "LCDR3 size in Aa", 
+                                 fig, 3, 2, 5, axs[4], marker, color, plot_label)
+axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+fig.tight_layout()
+fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_size_scatterplot.pdf",
+            type="pdf")
+
+
+# H vs L scatterplots
+fig = plt.figure(figsize=(13, 8))
+ax = None
+topx = 0
+topy = 0
+for key in h_area: # or l_area, same stuff
+    try:
+        marker = markers[key[0]]
+        color = colors[key[1]]
+    # we don't consider this species/ligand type
+    except KeyError:
+        continue
+    plot_label = "%s + %s" % key
+    topx = max(topx, max(h_area[key]))
+    topy = max(topy, max(l_area[key]))
+    ax = prepare_scatterplot(h_area[key], l_area[key], "",                                 
+                             "area of H chain", "area of L chain", 
+                             fig, 1, 1, 1, ax, marker, color, plot_label)
+top = min(topx, topy)
+ax.plot((0, top), (0, top), alpha=0.6)
+box = ax.get_position()
+ax.set_position([box.x0, box.y0, box.width * 0.9, box.height])
+lgd = ax.legend(loc='center left', bbox_to_anchor=(1, 0.5), numpoints=1)
+#fig.tight_layout()
+fig.savefig("all__area_h_vs_l_scatterplot.pdf", type="pdf", 
+            bbox_extra_artists=(lgd,), bbox_inches='tight')

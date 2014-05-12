@@ -159,7 +159,7 @@ class File_specification_processor:
                     if l.chain_ids[0] in orig_ligand.chain_ids:
                         # add it to the rebuilt ligand
                         l.add_chain_id(ag_chain)
-                        l.set_chain_length(ag_chain, orig_ligand.get_chain_length(ag_chain))
+                        l.set_atom_number(ag_chain, orig_ligand.get_atom_number(ag_chain))
                         found  = True
                         break # for l in rebuilt_ligands
                 # build a new ligand
@@ -170,7 +170,7 @@ class File_specification_processor:
                     new_ligand.add_chain_id(ag_chain)
                     new_ligand.set_ligand_type(orig_ligand.ligand_type)
                     new_ligand.set_ligand_info(orig_ligand.ligand_info)
-                    new_ligand.set_chain_length(ag_chain, orig_ligand.get_chain_length(ag_chain))
+                    new_ligand.set_atom_number(ag_chain, orig_ligand.get_atom_number(ag_chain))
                     # add to rebuilt ig_ag
                     ig_ag_spec.add_ligand_info(new_ligand)
             

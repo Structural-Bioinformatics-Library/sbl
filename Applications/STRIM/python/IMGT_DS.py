@@ -61,7 +61,7 @@ class IMGT_ligand:
         self.ligand_type = ""
         self.ligand_info = ""
         self.chain_ids = set()
-        self.lengths = {}
+        self.atom_nb = {}
 
     ## Add the ID of chain to the ligand
     def add_chain_id(self,id):
@@ -88,33 +88,33 @@ class IMGT_ligand:
     def get_ligand_info(self):
         return self.ligand_info
 
-    ## increment the length of a chain in the ligand
-    def increment_chain_length(self, chain_id):
-        if chain_id not in self.lengths:
-            self.lengths[chain_id] = 1
+    ## increment the number of atoms in the ligand
+    def increment_atom_number(self, chain_id):
+        if chain_id not in self.atom_nb:
+            self.atom_nb[chain_id] = 1
         else:
-            self.lengths[chain_id] += 1
+            self.atom_nb[chain_id] += 1
 
-    ## set the length of a chain in the ligand
-    def set_chain_length(self, chain_id, length):
-        self.lengths[chain_id] = length
+    ## set the number of atoms of a chain in the ligand
+    def set_atom_number(self, chain_id, length):
+        self.atom_nb[chain_id] = length
 
-    ## return the length a a chain
-    def get_chain_length(self, chain_id):
-        if chain_id in self.lengths:
-            return self.lengths[chain_id]
+    ## return the number of atoms in a chain
+    def get_atom_number(self, chain_id):
+        if chain_id in self.atom_nb:
+            return self.atom_nb[chain_id]
         return 0
         
     ## __str__
     def __str__(self):
-        info = "+-+IMGT::Ligand-dump <%s> has chain_ids: %s with lengths %s\n" \
-               % (self.ligand_type, self.chain_ids, self.lengths)
+        info = "+-+IMGT::Ligand-dump <%s> has chain_ids: %s with %s atoms\n" \
+               % (self.ligand_type, self.chain_ids, self.atom_nb)
         info += "    IMGT::Ligand-info <%s>" % self.ligand_info
         return info
 
     def __repr__(self):
-        return "IMGT_ligand(ligand_type=%r, ligand_info=%r, chain_ids=%r, lengths=%r)" % \
-            (self.ligand_type, self.ligand_info, self.chain_ids, self.lengths)
+        return "IMGT_ligand(ligand_type=%r, ligand_info=%r, chain_ids=%r, atom_nb=%r)" % \
+            (self.ligand_type, self.ligand_info, self.chain_ids, self.atom_nb)
     
 
 #i################################################################################

@@ -211,7 +211,7 @@ class IMGT_analyzer:
                 vals = 0
                 for linf in ig_ag_spec.ligands_infos:
                     for lchain in linf.chain_ids:
-                        vals += linf.get_chain_length(lchain)
+                        vals += linf.get_atom_number(lchain)
                 fh.write(str(vals) + "\n")
                 fh.close()
 
@@ -222,6 +222,7 @@ class IMGT_analyzer:
                 if self.prog_options.intervor_exec:
                     self.intervor_handler.run_intervor(self.current_file, self.prog_options.intervor_exec,
                                                        intervor_opts, out_dir)
+                    #pass
                 else:
                     sys.exit("Please provide an executable name for Intervor (-i switch)")
 
