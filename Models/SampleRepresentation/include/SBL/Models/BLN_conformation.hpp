@@ -51,7 +51,6 @@ public:
   enum CPT_tag{MIN, SADDLE, REGULAR, NOT_DEF};
 
 protected:
-  static std::map<int, BLN_conformation*> s_conformations;
   static int s_counter;
   int m_index;
   int m_secondary_index;
@@ -82,11 +81,11 @@ public:
     assert(this->m_point.dimension() > i);
     return (this->m_point)[i];
   }
-  static inline std::map<int, BLN_conformation*>& get_conformations(){return s_conformations;}
   inline int& get_index(){return m_index;}
   inline int get_index()const{return m_index;}
   inline void set_secondary_index(int i){m_secondary_index = i;}
   inline int get_secondary_index(void)const{return m_secondary_index;}
+  inline void set_point(const Point_d& p){m_point = p;}  
   inline Point_d& get_point(){return m_point;}  
   inline const Point_d& get_point()const{return m_point;}  
 
@@ -176,44 +175,28 @@ public:
   // public:
 
   friend class access;
-      
-  // template<class Archive>
-  void serialize(boost::archive::binary_iarchive& ar, const unsigned version)
-  {
-    int dim;
-    ar & dim;
-    std::list<FT> coordinates;
-    ar & coordinates;
-    get_point() = Point_d(dim, coordinates.begin(), coordinates.end());
-    ar & get_ii_wales();
-    ar & get_ii_wales_of_minima().first;
-    ar & get_ii_wales_of_minima().second;
-    ar & get_cpt_tag_wales();
-    ar & get_index();
-    if(BLN_conformation::get_conformations().find(get_index()) == BLN_conformation::get_conformations().end())
-      BLN_conformation::get_conformations().insert(std::make_pair(get_index(), this));
 
-  }
-      
-  void serialize(boost::archive::binary_oarchive& ar, const unsigned version)
+  template <class Archive>
+  void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     int dim = get_point().dimension();
-    ar & dim;
+    ar & boost::serialization::make_nvp("dimension", dim);
     std::list<FT> coordinates;
     for(unsigned i = 0; i < get_point().dimension(); i++)
       coordinates.push_back(get_point()[i]);
-    ar & coordinates;
-    ar & get_ii_wales();
-    ar & get_ii_wales_of_minima().first;
-    ar & get_ii_wales_of_minima().second;
-    ar & get_cpt_tag_wales();
-    ar & get_index();
-    if(BLN_conformation::get_conformations().find(get_index()) == BLN_conformation::get_conformations().end())
-      BLN_conformation::get_conformations().insert(std::make_pair(get_index(), this));
-  }
-  void serialize(boost::archive::xml_oarchive& ar, const long unsigned int version)
-  {
-    ar & boost::serialization::make_nvp("instance_index", get_index());
+    if(coordinates.empty())
+      {
+	ar & boost::serialization::make_nvp("coordinates", coordinates);
+	set_point(Point_d(dim, coordinates.begin(), coordinates.end()));
+      }
+    else
+      ar & boost::serialization::make_nvp("coordinates", coordinates);
+
+    // ar & boost::serialization::make_nvp("wales_index", get_ii_wales());
+    // ar & boost::serialization::make_nvp("wales_minima_first", get_ii_wales_of_minima().first);
+    // ar & boost::serialization::make_nvp("wales_minima_second", get_ii_wales_of_minima().second);
+    // ar & boost::serialization::make_nvp("cpt_tag_wales", get_cpt_tag_wales());
+    ar & boost::serialization::make_nvp("index", get_index()); 
   }
       
   //   template<class Archive> 
@@ -253,23 +236,9 @@ public:
 
 };
 
-template <class LinearKerneldD> 
-std::map<int, T_BLN_conformation<LinearKerneldD>*> 
-T_BLN_conformation<LinearKerneldD>::s_conformations;
 template <class LinearKerneldD> int T_BLN_conformation<LinearKerneldD>::s_counter=0;
 template <class LinearKerneldD> unsigned T_BLN_conformation<LinearKerneldD>::bln_mins=0;
 template <class LinearKerneldD> unsigned T_BLN_conformation<LinearKerneldD>::bln_saddles=0;
-
-template <class LinearKernelD>
-void boost::serialization::serialize(boost::archive::xml_iarchive& ar, T_BLN_conformation<LinearKernelD>& conf, unsigned version)
-{
-  unsigned i;
-  ar & boost::serialization::make_nvp("instance_index", i);
-  assert(T_BLN_conformation<LinearKernelD>::get_conformations().find(i) != T_BLN_conformation<LinearKernelD>::get_conformations().end());
-  std::swap(conf, *T_BLN_conformation<LinearKernelD>::get_conformations()[i]);
-  delete T_BLN_conformation<LinearKernelD>::get_conformations()[i];
-  T_BLN_conformation<LinearKernelD>::get_conformations()[i] = &conf;
-}
 
 struct Stats_for_BLN_with_Tomato{
   template <class DAG>

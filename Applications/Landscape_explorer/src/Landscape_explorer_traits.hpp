@@ -4,6 +4,7 @@
 #include <fstream>
 #include <stdlib.h>     /* srand, rand */
 #include <time.h> 
+#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 
 
 using namespace SBL;
@@ -42,7 +43,7 @@ public:
   };
   typedef T_Landscape_explorer<Explorer_traits>                      Landscape_explorer;
 
-
+  typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive< typename Sample_generator::EL_sample> Output_archive;
 
 };
 
