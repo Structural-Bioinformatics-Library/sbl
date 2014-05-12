@@ -71,7 +71,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("filename1,g", boost_po::value<std::string>(), "Training file for population 1")
       //("filenamez,z", boost_po::value<std::string>(), "Unlabeled training file. Just for RPTree building.")
 
-      ("theta0,t", boost_po::value<double>(), "parameter for the random device sampling with distributiob Bernoulli(theta0), ignored if a mixed population file is provided. default is -1=use ML")
+      ("randomize,Z","Use random device. otherwise use ML for theta0")
+      ("theta0,t", boost_po::value<double>(), "parameter for the random device sampling with distributiob Bernoulli(theta0), ignored if a mixed population file is provided or if not using the random device. ")
       ("maxnsamples,n", boost_po::value<Point_cloud::size_type>(), "Max number of samples to be used for all the point cloud. default is max")
 
 
@@ -126,8 +127,9 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("rand_seed2,q",boost_po::value<unsigned int>(), "Seed for the monte carlo random number generator (permutations) ")
       //("twosample,t", boost_po::value<std::string>(), "Output file containing data for two sample test (GoF test based on training data)")
  
-      ("expecgain,E","Compute a posteriori expected gain at each given point.")
+      ("expecgain,E","Compute a posteriori expected gain at each given point.(for MDL versions only)")
  
+      
       ;
     
     //transfer command line to variable vm
@@ -223,6 +225,13 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else 
       theta0 = -1.0;
 
+    if (vm.count("randomize"))  
+      randomize = true; 
+    else 
+      randomize = false;
+    
+    
+    
     if (vm.count("maxnsamples"))  
       maxnsamples = vm["maxnsamples"].as<Point_cloud::size_type>(); 
     else 
@@ -416,8 +425,15 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 void Application_manager_blind::generate_output_expec_gain(string fname_base, bool rp, string header,bool nonseq) {
     //    std::string ofilename1 =(boost::filesystem::path(xml_path) /
 //                           boost::filesystem::path( ss.str()+".a_posteriori_probs.csv" )).string();
-    std::string ofilename1 =(boost::filesystem::path(xml_path) /
-                             boost::filesystem::path(  string("output_MDL_") + fname_base+".expec_gains.csv" )).string();
+    
+  string prefix;
+  if(nonseq)
+    prefix="output_MUTINFO_";
+  else 
+    prefix="output_MDL_";
+  
+  std::string ofilename1 =(boost::filesystem::path(xml_path) /
+                             boost::filesystem::path(  prefix + fname_base+".expec_gains.csv" )).string();
 
     //feedback: expected gain in each location stored in 6th element of point tuple
     std::ofstream ofs(ofilename1.c_str());
@@ -427,7 +443,7 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
 
     //this is for the first line in the expected gain file
     if(nonseq){
-      ofs<<header<<res.nonseq_knn_perm_pvalue;
+      ofs<<header<<mutinfo_res.nonseq_knn_perm_pvalue;
     }
     else if(rp) {
         if(do_switch)
@@ -485,6 +501,71 @@ void Application_manager_blind::generate_output(string fname_base){//, string ty
     std::ofstream ofs2((boost::filesystem::path(xml_path) /  boost::filesystem::path( string("res_MDL_")+fname_base/*+typestr*/+extension)).string().c_str());
     boost::archive::xml_oarchive xml(ofs2);
     xml << boost::serialization::make_nvp("MDL_RESULT",res);
+  
+    for(unsigned p=0;p<pc.get_number_of_pops();p++){
+      Data_summary ds;
+      Point_cloud::pop_filtered_point_d_iterator beg=pc.get_begin_pop_filtered_point_d(p);
+      Point_cloud::pop_filtered_point_d_iterator end=pc.get_end_pop_filtered_point_d(p);
+      
+      //this doesn't make any sense here since population are sorted according to RP tree //ds.first_point=*beg;
+      ds.dim=pc.get_dim();
+      ds.n=pc.getCounts()[p];
+      ds.spec=pc.getSpec(p);
+      //dummy
+      //covariance;
+      T_barycenter_d<Kernel_d, Point_cloud::pop_filtered_point_d_iterator> barycentr;
+      ds.mean=barycentr(beg,end);
+      
+      stringstream ss;//create a stringstream
+      ss << "data"<<p;
+      
+      xml << boost::serialization::make_nvp(ss.str().c_str(),ds);
+      
+      //xml2 << boost::serialization::make_nvp(ss.str().c_str(),ds);
+      
+    }
+  
+
+
+ 
+  
+}
+
+
+void Application_manager_blind::generate_mutinfo_output(string fname_base){//, string typestr){
+    
+    boost::filesystem::path file0 = (!if_name_mixed.empty()? if_name_mixed:if_name0);
+    boost::filesystem::path file1 = if_name1; 
+    
+    if(file0.is_relative())
+      mutinfo_res.file0 = boost::filesystem::canonical(boost::filesystem::current_path() / 
+                           file0).string();
+    else
+      mutinfo_res.file0 = file0.string();
+                           
+    if(file1.is_relative())
+      mutinfo_res.file1 = boost::filesystem::canonical(boost::filesystem::current_path() / 
+                           file1).string();
+    else
+      mutinfo_res.file1 = file1.string();
+                               
+    
+    mutinfo_res.size_0 =  pc.getCounts()[0];
+    mutinfo_res.size_1 =  pc.getCounts()[1];
+
+    mutinfo_res.proportional_weights = proportional_weights;
+    mutinfo_res.rand_seed = rand_seed;
+    mutinfo_res.rand_seed2 = rand_seed2;
+    //resolution in linux for user/system times is 10000000ns=0.01s
+    //mutinfo_res.cpu_time=timerMDL.format(2, "%t");
+    
+    //XML result
+  
+    std::string extension=".xml";
+    
+    std::ofstream ofs2((boost::filesystem::path(xml_path) /  boost::filesystem::path( string("res_MUTINFO_")+fname_base/*+typestr*/+extension)).string().c_str());
+    boost::archive::xml_oarchive xml(ofs2);
+    xml << boost::serialization::make_nvp("MUTINFO_PERM_RESULT",mutinfo_res);
   
     for(unsigned p=0;p<pc.get_number_of_pops();p++){
       Data_summary ds;
@@ -993,11 +1074,17 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
 //    int nTrees=20;
 //    ANN_proximity_tree::set_bucket_maximal_size(20);
+    
+    timerMutInfoPerm.start();
+    
     int nTrees=100;
     ANN_proximity_tree::set_bucket_maximal_size(20);
     stringstream ss2;
     ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
-    res.knn_parameters =  ss2.str();
+    mutinfo_res.knn_parameters =  ss2.str();
+
+    cout<<"random seed for knn_pfs proximity trees: "<<rand_seed<<endl;
+    ANN_proximity_tree::Splitter::set_random_seed(rand_seed);
     
 
     KNN knn(nTrees);
@@ -1005,13 +1092,11 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     
     typedef LabeledKNN<CountVec, KNN> LKNN;
     
-
-
     LKNN lknn(knn);
 
     typedef K_power_of_N<size_type> Kofn; 
     Kofn::setPower(2.0/3.0);
-    res.knn_k_of_n = Kofn::toString();
+    mutinfo_res.knn_k_of_n = Kofn::toString();
 
     //Kofn k_of_n;   
     //cout<<k_of_n.toString()<<" "<<k_of_n(100)<<endl;
@@ -1025,21 +1110,22 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn > knn_pfs(lknn,alphaCard,kt);
     Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> const_pfs(pc.get_P0Dist(),alphaCard);
 
+
+
     
     //TRAIN BOTH ESTIMATORS
     //process all points
+    cout<<"training..."<<endl;
     knn_pfs.processAll(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     const_pfs.processAll(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+    cout<<"done training."<<endl;
     
     
- 
-    cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
-    ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
 
     //COMPUTE ESTIMATED MUTINFO HERE
     //##### predict is called inside and values are cached
     FT knn_mutinfo = knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
-                                 pc.get_end_point_d(), pc.get_begin_gain(),pc.get_end_gain());
+                                 pc.get_end_point_d(), pc.get_begin_gain(),pc.get_end_gain(),true);
     
     
     //USE CACHE: knn_pfs trained it 
@@ -1069,8 +1155,8 @@ void Application_manager_blind::nonSeqMutInfo_application() {
                                  pc.get_end_point_d(), pc.get_end_gain(),pc.get_end_gain());
 
         }else{//otherwise I need a fresh expert for each permutation (with the same seed for knn)
-          cout<<"random seed for knn_pfs_perm proximity trees: "<<rand_seed2<<endl;
-          ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+          cout<<"random seed for knn_pfs_perm proximity trees: "<<rand_seed<<endl;
+          ANN_proximity_tree::Splitter::set_random_seed(rand_seed);
           KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs_perm(lknn,alphaCard);//lknn is an empty structure
           //TRAIN IT
           knn_pfs_perm.processAll(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
@@ -1099,17 +1185,13 @@ void Application_manager_blind::nonSeqMutInfo_application() {
       pc.restore_ids_state();
     }      
     
-    res.knn_switch_conditional_cost = 999;
-    res.knn_switch_pvalue_bound = 999;
-    res.knn_bma_conditional_cost = 999;
-    res.knn_bma_pvalue_bound = 999;
-    res.knn_conditional_cost = 999;
-    res.knn_pvalue_bound = 999;
-  
-    res.knn_perm_pvalue = 999;
-    res.nonseq_knn_perm_pvalue = knn_perm_pvalue;
-    res.nonseq_knn_mutinfo = knn_mutinfo;
-   
+    timerMutInfoPerm.stop();
+
+    
+    mutinfo_res.nonseq_knn_perm_pvalue = knn_perm_pvalue;
+    mutinfo_res.nonseq_knn_mutinfo = knn_mutinfo;
+    mutinfo_res.cpu_time = timerMutInfoPerm.format(2, "%t");
+    mutinfo_res.nperm = nperm;
     
     std::string fname0,fname1;
     if(!if_name_mixed.empty()){
@@ -1119,7 +1201,9 @@ void Application_manager_blind::nonSeqMutInfo_application() {
       fname1 = boost::filesystem::path(if_name1).filename().string();
     }
    
-    
+    stringstream ss;//create a stringstream for the base name
+    ss<< fname0+"_"+fname1+"_nperm" <<nperm;//
+    generate_mutinfo_output(ss.str());
     generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_NONSEQ",false, "nonseqKNN_perm_pvalue=", true);
 
     
@@ -1136,9 +1220,13 @@ void Application_manager_blind::run_application()
     RInside R;          // create an embedded R instance
 
     //load two separate point clouds when file is not mixed
-    Point_cloud* pc0=new Point_cloud();
-    Point_cloud* pc1=new Point_cloud();
-
+    Point_cloud* pc0=NULL;
+    Point_cloud* pc1=NULL;
+    if(randomize &&  if_name_mixed.empty()) {
+      pc0=new Point_cloud();
+      pc1=new Point_cloud();
+    }
+    
     if(!Rdescriptor_files) {
 
         if(!if_name_mixed.empty()) {
@@ -1151,14 +1239,24 @@ void Application_manager_blind::run_application()
             pc.load_multiple_pops_point_cloud(if_name_mixed);
 
         } else {
+            if(randomize){
+              if(!if_name0.empty())
+                  // load samples of population 0
+                  pc0->load_point_cloud(if_name0);
 
-            if(!if_name0.empty())
-                // load samples of population 0
-                pc0->load_point_cloud(if_name0);
+              if(!if_name1.empty())
+                  // load samples of population 1
+                  pc1->load_point_cloud(if_name1);
+            }else{
+              if(!if_name0.empty())
+                  // load samples of population 0
+                  pc.load_point_cloud(if_name0);
 
-            if(!if_name1.empty())
-                // load samples of population 1
-                pc1->load_point_cloud(if_name1);
+              if(!if_name1.empty())
+                  // load samples of population 1
+                  pc.load_point_cloud(if_name1);
+              
+            }
         }
         if(!cy_name.empty())
             // load points be classified
@@ -1181,13 +1279,24 @@ void Application_manager_blind::run_application()
             pc.load_multiple_pops_point_cloud_from_R(if_name_mixed);
 
         } else {
-            if(!if_name0.empty())
-                // load samples of population 0
-                pc0->load_point_cloud_from_R(if_name0);
+            if(randomize){
+              if(!if_name0.empty())
+                  // load samples of population 0
+                  pc0->load_point_cloud_from_R(if_name0);
 
-            if(!if_name1.empty())
-                // load samples of population 1
-                pc1->load_point_cloud_from_R(if_name1);
+              if(!if_name1.empty())
+                  // load samples of population 1
+                  pc1->load_point_cloud_from_R(if_name1);
+            }else{
+              if(!if_name0.empty())
+                  // load samples of population 0
+                  pc.load_point_cloud_from_R(if_name0);
+
+              if(!if_name1.empty())
+                  // load samples of population 1
+                  pc.load_point_cloud_from_R(if_name1);
+              
+            }
         }
         if(!cy_name.empty())
             // load points to be classified
@@ -1204,7 +1313,7 @@ void Application_manager_blind::run_application()
 
 
     //random device
-    if(if_name_mixed.empty()) {
+    if(randomize &&  if_name_mixed.empty()) {
         vector<Point_cloud::WP> * P0Dist=NULL;
         //theta0 for two pops
         if(theta0>=0) {
@@ -1221,15 +1330,18 @@ void Application_manager_blind::run_application()
         if(P0Dist)
             delete P0Dist;
           
-        res.theta0 = pc.get_P0Dist()[0].getWeightProb();
-
+    }else{
+      pc.set_P0Dist_as_ML();
     }
+    res.theta0 = pc.get_P0Dist()[0].getWeightProb();
+    mutinfo_res.theta0 = pc.get_P0Dist()[0].getWeightProb();
     
     cout << "knownroot:"<<knownroot<<endl;
 
-    
-    delete pc0;
-    delete pc1;
+    if(pc0!=NULL)
+      delete pc0;
+    if(pc1!=NULL)
+      delete pc1;
 
     //assing ids: for graph persistence (each point=node identified by this id)
     pc.assign_id_to_points();

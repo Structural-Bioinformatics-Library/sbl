@@ -73,6 +73,10 @@ protected:
   
   //theta0 for sampling from the two pops
   double theta0;
+  
+  //indicates whether random device should be used
+  bool randomize;
+  
   //max number of samples (for subsampling)
   Point_cloud::size_type maxnsamples;
   
@@ -81,8 +85,10 @@ protected:
   //timer for MDL algorithm (twopass or CTW)
   cpu_timer timerMDL;
   cpu_timer timerKS;
+  cpu_timer timerMutInfoPerm;
   
   RP_MDL_result res;
+  MutInfo_result mutinfo_res;
   
   bool compute_expectedGain;
   
@@ -124,8 +130,10 @@ public:
   void mutinfo_application2(string typestr);*/
 
   void generate_output(std::string fname_base);//, std::string typestr);
+  void generate_mutinfo_output(std::string fname_base);//, std::string typestr);
   void generate_output_expec_gain(std::string fname_base, bool rp, std::string header="", bool nonseq=false);
 
+  
 
 };
 

@@ -315,9 +315,10 @@ protected:
       ++show_progress;
     }
   }
-
+  
+    ///returns normalized sum of expected gains
     template <class Sym_iterator, class Ctxt_iterator, class Out_gain_iterator>
-    FT compute_expectedGain(PFS & ref_pfs,Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,Out_gain_iterator out_beg,Out_gain_iterator out_end ) {
+    FT compute_expectedGain(PFS & ref_pfs,Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,Out_gain_iterator out_beg,Out_gain_iterator out_end, bool display_progress=false ) {
         if(sym_end-sym_begin!=ctxt_end-ctxt_begin) {
             std::cerr<<"PFS::compute_expectedGain : Lists of different size."<<std::endl;
             exit(1);
@@ -325,7 +326,9 @@ protected:
         
         bool output=!(out_beg==out_end);
 
-        boost::progress_display show_progress(sym_end - sym_begin); 
+        boost::progress_display * show_progress;
+        if(display_progress)
+          show_progress = new boost::progress_display(sym_end - sym_begin); 
         
         FT expec_expec_gain = 0; 
         
@@ -353,9 +356,12 @@ protected:
               out_it++;
             }
             expec_expec_gain += expec_gain;
-            ++show_progress;
+            if(display_progress)
+              ++*show_progress;
         }
 
+        if(display_progress)
+          delete show_progress;
         return expec_expec_gain/FT(sym_end - sym_begin);
     }
 
