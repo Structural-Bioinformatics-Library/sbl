@@ -3,10 +3,9 @@ from Batch_manager import *
 #generate random spheres
 batch_data = BM_Batch()
 batch_data.load_run_specification("batch-generate-spheres.spec")
-batches = batch_data.split_per_NFO()
-output_dirs = []
+output_dirs = []     
 #Run each splited batch ten times
-for b in batches:
+for b in  batch_data.split_per_NFO():
     b.run(10)
     output_dirs.append(b.get_output_directory())
 

@@ -658,6 +658,8 @@ class BM_NFO_set:
 
                 self.coupled_options = []
 
+                self.options_list = []
+
         ##\endcond
 
         ## @}
@@ -770,12 +772,24 @@ class BM_NFO_set:
 
         ##\endcond
 
+
         ##Creates all the possible tuples of options for a run.
+        def add_option_from_nvp_list(self, nvp_list):
+                self.options_list.append([])
+                for nvp in nvp_list:
+                       self.options_list[-1].append([nvp[0], nvp[1]])
+
+
+        ##Creates all the possible tuples of options for a run.
+        def build_options_list(self):
+
+                self.options_list = []
+                self._get_options_list_recursive(self.options_list, 0, 0)
+
+        ##Return the list of possible combinations of NFO
         def get_options_list(self):
 
-                options_list = []
-                self._get_options_list_recursive(options_list, 0, 0)
-                return options_list
+                return self.options_list
 
         ## @}
 
@@ -798,6 +812,8 @@ class BM_IFO_set:
                 self.option_names = []
 
                 self.option_regexs = []
+
+                self.options_list = []
        
         ##\endcond
 
@@ -811,19 +827,31 @@ class BM_IFO_set:
                 self.option_names.append(name)
                 self.option_regexs.append(regex)
 
+        ##Add a nvp to the options list
+        def add_option_from_nvp_list(self, nvp_list):
+                self.options_list.append([])
+                for nvp in nvp_list:
+                       self.options_list[-1].append([nvp[0], nvp[1]])
+
         ##\brief From the input dataset and association rules, create the tuples of files.
         ##\details Note that the number of option names determine the arity, i.e the size of a tuple of input files.
-        def get_options_list(self, dataset, association_rules):
+        def build_options_list(self, dataset, association_rules):
+
+                self.options_list = []
                 files_tuples = association_rules.build_input_files_tuples(self.option_regexs, dataset)
-                options_list = []
                 for files_tuple in files_tuples:
                         ifo = []
                         i = 0
                         for file_name in files_tuple:
                                 ifo.append([self.option_names[i], file_name])
                                 i += 1
-                        options_list.append(ifo)
-                return options_list
+                        self.options_list.append(ifo)
+
+
+        ##\brief Return the list of possible combinations of IFO
+        def get_options_list(self):
+
+                return self.options_list
 
         ## @}
 
@@ -845,13 +873,13 @@ class BM_Batch:
         ##\cond INTERNAL_PUBLIC_METHODS
 
 	##Initialize an empty batch.
-	def __init__(self):
+	def __init__(self, dataset = BM_Dataset(), executable_path = "", association_rules = BM_Dataset_association_rules()) :
 
-                self.association_rules = BM_Dataset_association_rules()
+                self.dataset = dataset
 
-                self.dataset = BM_Dataset()
+                self.executable_path = executable_path
 
-                self.executable_path = ""
+                self.association_rules = association_rules
 
                 self.IFO = BM_IFO_set()
 
@@ -969,7 +997,13 @@ class BM_Batch:
                 if not self.is_built:
                         
                         print "Building the batch from the whole..."
-                        for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
+
+                        if len(self.IFO.get_options_list()) == 0:
+                                self.IFO.build_options_list(self.dataset, self.association_rules)
+                        if len(self.NFO.get_options_list()) == 0:
+                                self.NFO.build_options_list()
+
+                        for IFO_options in self.IFO.get_options_list():
                                 for NFO_options in self.NFO.get_options_list():
                                         run_spec_tuple = BM_Run_specification_tuple()
                                         run_spec_tuple.set_executable_path(self.executable_path)
@@ -991,22 +1025,24 @@ class BM_Batch:
 
                 print "Building one batch per IFO tuple..."
                 batches = []
-                for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
-                        batches.append(BM_Batch())
+
+                if len(self.IFO.get_options_list()) == 0:
+                        self.IFO.build_options_list(self.dataset, self.association_rules)
+                if len(self.NFO.get_options_list()) == 0:
+                        self.NFO.build_options_list()
+
+                for IFO_options in self.IFO.get_options_list():
+                        batches.append(BM_Batch(self.dataset, self.executable_path, self.asociation_rules))
+                        batches[-1].IFO.add_option_from_nvp_list(IFO_options)
                         batches[-1].output_directory = "%s" % self.output_directory
                         for nvp in IFO_options:
                                 short_file_rem = re.search(r'/(\w+)\.?\w*$', nvp[1])
                                 batches[-1].output_directory += "-%s%s" % (nvp[0], short_file_rem.group(1))
 
                         for NFO_options in self.NFO.get_options_list():
-                                run_spec_tuple = BM_Run_specification_tuple()
-                                run_spec_tuple.set_executable_path(self.executable_path)
-                                for nvp in IFO_options:
-                                        run_spec_tuple.add_option(nvp[0], nvp[1])
-                                for nvp in NFO_options:
-                                        run_spec_tuple.add_option(nvp[0], nvp[1])
-                                batches[-1].run_specifications.add_run_specification(run_spec_tuple)
-                        batches[-1].is_built = True
+                                batches[-1].NFO.add_option_from_nvp_list(NFO_options)
+
+                        batches[-1].build_run_commands()
 
                 return batches
 
@@ -1019,9 +1055,16 @@ class BM_Batch:
 
                 print "Building one batch per NFO tuple..."
                 batches = []
+
+                if len(self.IFO.get_options_list()) == 0:
+                        self.IFO.build_options_list(self.dataset, self.association_rules)
+                if len(self.NFO.get_options_list()) == 0:
+                        self.NFO.build_options_list()
+
                 for NFO_options in self.NFO.get_options_list():
-                        batches.append(BM_Batch())
+                        batches.append(BM_Batch(self.dataset, self.executable_path, self.association_rules))
                         batches[-1].output_directory = "%s" % self.output_directory
+                        batches[-1].NFO.add_option_from_nvp_list(NFO_options)
                         for nvp in NFO_options:
 
                                 if self.NFO.option_names.count(nvp[0]) > 0:
@@ -1032,15 +1075,11 @@ class BM_Batch:
                                 else:
                                         batches[-1].output_directory += "-%s%s" % (nvp[0], nvp[1])    
 
-                        for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
-                                run_spec_tuple = BM_Run_specification_tuple()
-                                run_spec_tuple.set_executable_path(self.executable_path)
-                                for nvp in IFO_options:
-                                        run_spec_tuple.add_option(nvp[0], nvp[1])
-                                for nvp in NFO_options:
-                                        run_spec_tuple.add_option(nvp[0], nvp[1])
-                                batches[-1].run_specifications.add_run_specification(run_spec_tuple)
-                        batches[-1].is_built = True
+                        for IFO_options in self.IFO.get_options_list():
+                                batches[-1].IFO.add_option_from_nvp_list(IFO_options)
+
+
+                        batches[-1].build_run_commands()
 
                 return batches
 
@@ -1051,28 +1090,31 @@ class BM_Batch:
         ##batch, but will not be included in the splitted batches.
         def split_per_selected_NFO_option(self, option_name):
 
+                if len(self.IFO.get_options_list()) == 0:
+                        self.IFO.build_options_list(self.dataset, self.association_rules)
+                if len(self.NFO.get_options_list()) == 0:
+                        self.NFO.build_options_list()
+
                 batches_dict = dict()
                 for NFO_options in self.NFO.get_options_list():
-                        
+                        #first find the option_name in the list, and
+                        #look for an existing batch with the
+                        #corresponding value. If no one, add a new
+                        #batch
                         for nvp in NFO_options:
-                                if nvp[0] is option_name:
+                                if nvp[0] in option_name and option_name in nvp[0] :
                                         key = nvp[1]
                                         if key not in batches_dict.keys():
-                                                batches_dict[key] = BM_Batch()
+                                                batches_dict[key] = BM_Batch(self.dataset, self.executable_path, self.association_rules)
                                                 batches_dict[key].output_directory = "%s-%s%s" % (self.output_directory, option_name, key)
-                        for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
-                                run_spec_tuple = BM_Run_specification_tuple()
-                                run_spec_tuple.set_executable_path(self.executable_path)
-                                for nvp in IFO_options:
-                                        run_spec_tuple.add_option(nvp[0], nvp[1])
-                                for nvp in NFO_options:
-                                        run_spec_tuple.add_option(nvp[0], nvp[1])
-                                batches_dict[key].run_specifications.add_run_specification(run_spec_tuple)
-                        batches_dict[key].is_built = True
-
+                                                for IFO_options in self.IFO.get_options_list():
+                                                        batches_dict[key].IFO.add_option_from_nvp_list(IFO_options)
+                                        batches_dict[key].NFO.add_option_from_nvp_list(NFO_options)
+                        
                 batches = []
                 for key in batches_dict.keys():
                         batches.append(batches_dict[key])
+                        batches[-1].build_run_commands()
                 return batches
 
         ##\brief Split the batch such that the new batch is invariant w.r.t the input IFO name. 
@@ -1083,27 +1125,28 @@ class BM_Batch:
         def split_per_selected_IFO_option(self, option_name):
 
                 batches_dict = dict()
+
+                if len(self.IFO.get_options_list()) == 0:
+                        self.IFO.build_options_list(self.dataset, self.association_rules)
+                if len(self.NFO.get_options_list()) == 0:
+                        self.NFO.build_options_list()
+
                 i = self.IFO.option_names.index(option_name)
-                for IFO_options in self.IFO.get_options_list(self.dataset, self.association_rules):
+                for IFO_options in self.IFO.get_options_list():
                         
                         if IFO_options[i][1] not in batches_dict.keys():
-                                batches_dict[IFO_options[i][1]] = BM_Batch()
+                                batches_dict[IFO_options[i][1]] = BM_Batch(self.dataset, self.executable_path, self.association_rules)
                                 short_file_rem = re.search(r'/(\w+)\.?\w*$', IFO_options[i][1])
                                 batches_dict[IFO_options[i][1]].output_directory = "%s-%s%s" % (self.output_directory, option_name, short_file_rem.group(1))
+                                for NFO_options in self.NFO.get_options_list():
+                                        batches_dict[IFO_options[i][1]].NFO.add_option_from_nvp_list(NFO_options)
                         
-                        for NFO_options in self.NFO.get_options_list():
-                                run_spec_tuple = BM_Run_specification_tuple()
-                                run_spec_tuple.set_executable_path(self.executable_path)
-                                for nvp in IFO_options:
-                                        run_spec_tuple.add_option(nvp[0], nvp[1])
-                                for nvp in NFO_options:
-                                        run_spec_tuple.add_option(nvp[0], nvp[1])
-                                batches_dict[IFO_options[i][1]].run_specifications.add_run_specification(run_spec_tuple)
-                        batches_dict[IFO_options[i][1]].is_built = True
+                        batches_dict[IFO_options[i][1]].IFO.add_option_from_nvp_list(IFO_options)
 
                 batches = []
                 for key in batches_dict.keys():
                         batches.append(batches_dict[key])
+                        batches[-1].build_run_commands()
                 return batches
 
         ##\brief Split the batch such that the new batch is invariant w.r.t the input option. 
@@ -1116,26 +1159,23 @@ class BM_Batch:
                 print "Building one batch per input option..."
                 if self.IFO.option_names.count(option_name) > 0:
                         return self.split_per_selected_IFO_option(option_name)
-                elif self.NFO.option_names.count(option_name) > 0:
-                        return self.split_per_selected_NFO_option(option_name)
                 else:
                         return self.split_per_selected_NFO_option(option_name)
 
         ## Same as previous but do it recursively over a list of option names.
         def split_per_selected_options(self, option_names):
-
                 if len(option_names) == 1:
-                        return self.split_per_selected_IFO_option(option_names[0])
+                        return self.split_per_selected_option(option_names[0])
                 elif len(option_names) > 1:
                         batches = []
                         name = option_names.pop()
-                        for batch in self.split_per_selected_IFO_option(name):
-                                batches.extend(batch.split_per_selected_IFO_options(option_names))
+                        for batch in self.split_per_selected_option(name):   
+                                batches.extend(batch.split_per_selected_options(option_names))
                         option_names.append(name)
                         return batches
                         
                 else:
-                        return self
+                        return [self]
 
 
         ## @}
@@ -1163,9 +1203,12 @@ class BM_Batch:
         def print_batch(self):
 
                 if not self.is_built:
-                        print self.build_run_commands()
+                        for cmd in self.build_run_commands():
+                                print cmd
                 else:
-                        return self.run_specifications.build_run_commands()
+                        for cmd in self.run_specifications.build_run_commands():
+                                print cmd
+                print ""
 
         ##\brief Does the runs nb_instances times
         def run(self, nb_instances = 1):
