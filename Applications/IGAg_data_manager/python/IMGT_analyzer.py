@@ -45,7 +45,7 @@ def dump_hash_table(dico, msg):
     print("---end of hash table")
 
 
-##\addPackageComponent{IGAg_data_manager, IMGT_analyzer, Runs the whole analysis on one or a list of files., Runs the whole analysis on one or a list of files.}
+##\addPackageComponent{IGAg_data_manager, IMGT_analyzer::IMGT_analyzer, Runs the whole analysis on one or a list of files., Runs the whole analysis on one or a list of files.}
 class IMGT_analyzer:
 
     """

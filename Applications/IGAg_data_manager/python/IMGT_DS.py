@@ -24,7 +24,7 @@ logger.addHandler(log_handler)
 logger.propagate = False
 # end logging stuff
 
-##\addPackageComponent{IGAg_data_manager, IMGT_ligand,
+##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_ligand,
 ##                     Contains the information parsed in a ligand block., 
 ##  Specification of a ligand as found in the \"ligand(s)\" section
 ## of IMGT annotations in IMGT-PDB files.
@@ -113,7 +113,7 @@ class IMGT_ligand:
             (self.ligand_type, self.ligand_info, self.chain_ids, self.lengths)
     
 
-##\addPackageComponent{IGAg_data_manager, IMGT_receptor, 
+##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_receptor, 
 ##                     Contains the information parsed in a receptor block., 
 ##  Specification of a receptor as found in the \"IMGT protein name\" section of IMGT annotations in PDB IMGT-files.
 ##
@@ -170,7 +170,7 @@ class IMGT_receptor:
         return "IMGT_receptor(protein_name=%r, receptor_label=%r, species=%r, chain_ids_list=%r)" % \
             (self.protein_name,  self.receptor_label, self.species, self.chain_ids_list)
 
-##\addPackageComponent{IGAg_data_manager, IMGT_cdr, 
+##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_cdr, 
 ##                  Contains the information about a CDR and methods for displaying it in VMD.,
 ##  Represents a CDR in a given chain.
 ##  Mainly used to dump a VMD savestate with colored CDRs.
@@ -242,7 +242,7 @@ class IMGT_cdr:
         return "IMGT_cdr(chain_id=%r, HL_type=%r, cdr_id=%r)" % \
             (self.chain_id, self.HL_type, self.cdr_id)
 
-##\addPackageComponent{IGAg_data_manager, IMGT_chain, 
+##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_chain, 
 ##                     Contains the information parsed in a chain id block., 
 ##  Specification of an IG chain as found in the \"Chain ID\" section 
 ##  of IMGT annotations in PDB IMGT-files.
@@ -408,7 +408,7 @@ class IMGT_chain:
                 "cdr1=%r, cdr2=%r, cdr3=%r" % (self.cdr1, self.cdr2, self.cdr3))
 
 
-##\addPackageComponent{IGAg_data_manager, IMGT_specification_base, 
+##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_specification_base, 
 ##                            Common features for global specifications., 
 ## Class gathering the common features of 
 ## IMGT_file_specification and IMGT_IG_Ag_specification.
@@ -452,7 +452,7 @@ class IMGT_specification_base(object):
 # chains.
 #i#
 
-##\addPackageComponent{IGAg_data_manager, IMGT_IG_Ag_specification, 
+##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_IG_Ag_specification, 
 ##                     Contains the information about a complex (one receptor composed of one H and one L chain\, one or more Ag chains bound by the receptor).,
 ##    The specification of an IG - Ag complex. The fields are those found in the IMGT 
 ##    file: receptor\, chains\, ligands\, resolution.
@@ -620,7 +620,7 @@ class IMGT_IG_Ag_specification(IMGT_specification_base):
 # file: resolution, receptors, ligands, chains
 #i#
 
-##\addPackageComponent{IGAg_data_manager, IMGT_file_specification, 
+##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_file_specification, 
 ##                     Contains all the information parsed in a IMGT-PDB file., 
 ##  The specification of a file. The fields are those found in the IMGT file: receptor\,
 ##    chains\, ligands\, resolution.

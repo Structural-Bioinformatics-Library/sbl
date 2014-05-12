@@ -546,7 +546,7 @@ pair must belong to two different chains), based on the
 \eql{\alpha}-complex of the solvent accessible model \cite mmmii-10 .
 The executable Intervor-bif, from the package \refPackage{Space_filling_model_interface_finder},
 allows collecting such pairs without a prescription on which chains
-are being studied.  The PALSE library used to parse the corresponding
+are being studied.  The \refPackage{PALSE} library used to parse the corresponding
 results is provided as well (see Section \ref sec-igagdm-using-prereqs-env-variables and
 \ref sec-igagdm-dependencies).
 
@@ -559,7 +559,7 @@ More precisely, the following steps are undertaken:
 Intervor-bif-atomic.exe is run to obtain a graph whose vertices
 are the chains in the input file. Each edge is endowed with the number
 of atoms found at the interface between these two chains. 
-PALSE is used to retrieve the graph from the output of
+\refPackage{PALSE} is used to retrieve the graph from the output of
 intervor-bif.
  </li>
 
@@ -643,29 +643,29 @@ We use the following methodology:
 \subsection sec-igagdm-code-ds-list List of data structures
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The list of exceptions has been given in section  \ref sec-igagdm-algos--exceptions-details.
+The list of exceptions has been given in section  \ref sec-igagdm-algos-exceptions-details.
 
 The important remaining classes are:
 
-\li IMGT_file_specification: contains all the information that has
+\li IMGT_DS::IMGT_file_specification: contains all the information that has
     been extracted from a file: receptors, chains, ligands chains and
     types, file name, resolution. Extends IMGT_specification_base.
 
-\li IMGT_IG_Ag_specification: contains the information about a
+\li IMGT_DS::IMGT_IG_Ag_specification : contains the information about a
     complex, namely: receptor, H and L chains, ligand chains and
     types, resolution, file name. Extends IMGT specification base.
 
-\li IMGT_receptor: contains the information found in the receptor block of
+\li IMGT_DS::IMGT_receptor: contains the information found in the receptor block of
     the IMGT annotation (protein name, label, chain IDs).
 
-\li IMGT_chain: contains the information found in the chain id block
+\li IMGT_DS::IMGT_chain: contains the information found in the chain id block
     (chain id, HL-type, description, variable domain description,
     CDRs, their lengths and numbering correctness).
 
-\li IMGT_cdr: Represents one CDR in a given chain. It is defined by
+\li IMGT_DS::IMGT_cdr: Represents one CDR in a given chain. It is defined by
     its chain ID, chain, type (H or L) and ID (e.g CDR 1, 2 or 3).
 
-\li IMGT_ligand: contains the information found in the ligand block of
+\li IMGT_DS::IMGT_ligand: contains the information found in the ligand block of
     the IMGT annotation (type, label, chain IDs).
 
 
@@ -674,18 +674,18 @@ The important remaining classes are:
 
 The core classes of the application are the following:
 
-\li IMGT_PDB_parser: reads the IMGT-PDB file, fills the corresponding
+\li IMGT_parser::IMGT_PDB_parser: reads the IMGT-PDB file, fills the corresponding
     data structures accordingly and possibly raises exceptions (in
     green in \ref fig-exc-rel).
 
-\li File_specification_processor: Performs various checks on a file
+\li Post_processing::File_specification_processor: Performs various checks on a file
     specification. Namely checks whether it is canonical, or if it can be
     split in several complexes, and whether its chains are correctly
     numbered (see Fig \ref fig-workflow). If necessary calls
     Partners_inferencer and builds the inferred complexes. Possibly
     raises exceptions (in blue in \ref fig-exc-rel)
 
-\li Partners_inferencer: given a IMGT_PDB file and the corresponding
+\li Post_processing::Partners_inferencer: given a IMGT_PDB file and the corresponding
     file specification, performs a contact analysis to infer which
     chains form a complex. See \ref sec-igagdm-algos-partners for a more
     detailed description.
