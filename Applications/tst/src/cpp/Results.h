@@ -30,6 +30,7 @@ public:
 
   bool proportional_weights;
   double theta0;
+  bool use_random_device;
   
   double nonseq_knn_perm_pvalue;
   double nonseq_knn_mutinfo;
@@ -68,6 +69,8 @@ public:
   bool proportional_weights;
   double unconditional_cost;
   double theta0;
+  bool use_random_device;
+
   //double best_conditional_cost;
   double cts2_pvalue_bound;
   double ctw2_pvalue_bound;
@@ -150,8 +153,8 @@ void serialize(Archive & ar, MutInfo_result & r, const unsigned int version)
     ar & boost::serialization::make_nvp("knn_parameters", r.knn_parameters);
   
     ar & boost::serialization::make_nvp("theta0", r.theta0);
-
-
+    ar & boost::serialization::make_nvp("use_random_device", r.use_random_device);
+  
     ar & boost::serialization::make_nvp("nonseq_knn_perm_pvalue", r.nonseq_knn_perm_pvalue);  
     ar & boost::serialization::make_nvp("nonseq_knn_mutinfo", r.nonseq_knn_mutinfo);  
 
@@ -191,6 +194,7 @@ void serialize(Archive & ar, RP_MDL_result & r, const unsigned int version)
     
     ar & boost::serialization::make_nvp("unconditional_cost", r.unconditional_cost);
     ar & boost::serialization::make_nvp("theta0", r.theta0);
+    ar & boost::serialization::make_nvp("use_random_device", r.use_random_device);
 
     //ar & boost::serialization::make_nvp("p_value_bound", r.p_value_bound);
     ar & boost::serialization::make_nvp("cts2_pvalue_bound", r.cts2_pvalue_bound);

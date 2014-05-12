@@ -71,7 +71,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("filename1,g", boost_po::value<std::string>(), "Training file for population 1")
       //("filenamez,z", boost_po::value<std::string>(), "Unlabeled training file. Just for RPTree building.")
 
-      ("randomize,Z","Use random device. otherwise use ML for theta0")
+      ("randomize,Z","Use the random device. otherwise use ML for theta0")
       ("theta0,t", boost_po::value<double>(), "parameter for the random device sampling with distributiob Bernoulli(theta0), ignored if a mixed population file is provided or if not using the random device. ")
       ("maxnsamples,n", boost_po::value<Point_cloud::size_type>(), "Max number of samples to be used for all the point cloud. default is max")
 
@@ -1033,24 +1033,27 @@ void Application_manager_blind::switching_application() {
 
     
     //vector<WP::FT_Type> out_expec_gain(pc.get_size());
-   
-    if(compute_expectedGain){
-      sws_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
-                                 pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
+
     
-      generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_SW",false, "switch(theta0+knn)_pvalue=");
-
-      bma_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
-                                 pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
-    
-      generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_BMA",false, "bma(theta0+knn)_pvalue=");
-
-
-      knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
-                                  pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
-      
-      generate_output_expec_gain(fname0+"_"+fname1+ "_KNN",false, "knn_pvalue=");
-    }
+//////////////////////// THIS IS NOT COMPATIBLE WITH CACHED STRUCTURE SINCE here we are querying each point twice (once per symbol)
+//     if(compute_expectedGain){
+//       sws_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
+//                                  pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
+//     
+//       generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_SW",false, "switch(theta0+knn)_pvalue=");
+// 
+//       bma_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
+//                                  pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
+//     
+//       generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_BMA",false, "bma(theta0+knn)_pvalue=");
+// 
+// 
+//       knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
+//                                   pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
+//       
+//       generate_output_expec_gain(fname0+"_"+fname1+ "_KNN",false, "knn_pvalue=");
+//     }
+////////////////////////
     
 }
 
@@ -1157,7 +1160,7 @@ void Application_manager_blind::nonSeqMutInfo_application() {
         }else{//otherwise I need a fresh expert for each permutation (with the same seed for knn)
           cout<<"random seed for knn_pfs_perm proximity trees: "<<rand_seed<<endl;
           ANN_proximity_tree::Splitter::set_random_seed(rand_seed);
-          KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs_perm(lknn,alphaCard);//lknn is an empty structure
+          KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs_perm(lknn,alphaCard,kt);//lknn is an empty structure
           //TRAIN IT
           knn_pfs_perm.processAll(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
 
@@ -1314,6 +1317,8 @@ void Application_manager_blind::run_application()
 
     //random device
     if(randomize &&  if_name_mixed.empty()) {
+        mutinfo_res.use_random_device = true;
+        res.use_random_device = true;
         vector<Point_cloud::WP> * P0Dist=NULL;
         //theta0 for two pops
         if(theta0>=0) {
@@ -1331,6 +1336,8 @@ void Application_manager_blind::run_application()
             delete P0Dist;
           
     }else{
+      mutinfo_res.use_random_device = false;
+      res.use_random_device = false;
       pc.set_P0Dist_as_ML();
     }
     res.theta0 = pc.get_P0Dist()[0].getWeightProb();
