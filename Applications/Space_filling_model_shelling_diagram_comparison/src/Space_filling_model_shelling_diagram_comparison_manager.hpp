@@ -114,7 +114,7 @@ public:
   /**
    \brief Step 2: Compares the two atom shelling forests using the Tree Edit Distance.
 
-   \details As explained in section \ref sec-compatch-spec-problems,
+   \details As explained in section \ref sec-compatch-goals
    the ordered tree edit distance is used for comparing two atom
    shelling trees. It is designed such that the costs of edition may
    be the topological one, or the geometric one, depending on the

@@ -1932,6 +1932,7 @@ ALIASES                += sfmsdencoding="\refPackage{Space_filling_model_shellin
 ALIASES                += "vorshellE=sbl-vorshell-bp.exe"
 
 ALIASES                += sfmsdcomparison="\refPackage{Space_filling_model_shelling_diagram_comparison}"
+ALIASES                += "compatchE=sbl-compatch.exe"
 
 ALIASES                += confclust="\refPackage{Conformational_clustering}"
 

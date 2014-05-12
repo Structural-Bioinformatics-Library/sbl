@@ -159,7 +159,7 @@ Given the 3D structure of a complex (a .pdb file), and the two sets of
 chain IDs of the considered partners, \vorshellE generates the atom
 shelling trees of the two patches.  The workflow is presented on
 Fig. \reffig{fig-vorshell-workflow, User's workflow}. An example run
-of vorshell is given as follows:
+of \vorshellE is given as follows:
 
 \verbatim
 > sbl-vorshell-bp.exe -P AB -P C -f data/1vfb.pdb -w  -v -o -l
@@ -246,7 +246,7 @@ with the option <em> -l </em>.
 <table  border="1" class="image">
 <tr><td><IMG align="MIDDLE" src="../fig/vorshell-user-workflow.jpg" height="300"/></td></tr>
 <tr><td class="caption">
-<b> User's workflow: \vorshellE .</b></td></tr>
+<b> User's workflow: sbl-vorshell-bp.exe .</b></td></tr>
 </table>
 </center>
 

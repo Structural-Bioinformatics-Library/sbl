@@ -450,7 +450,7 @@ public:
 };//end struct  Get_geometric_cost
 //! \endcond
 
-//! Wrapper for the cost allowing to switch between topological and geometric cost (see section \ref sec-compatch-spec-problems of user manual).
+//! Wrapper for the cost allowing to switch between topological and geometric cost (see section \ref sec-compatch-goals of user manual).
 template<class ParticleTraits>
 struct T_Space_filling_model_shelling_diagram_comparison_traits<ParticleTraits>::
   Get_cost
