@@ -79,10 +79,6 @@
 from lxml import etree
 import xml.etree.ElementTree as ET
 
-#PDB files
-from Bio.PDB import PDBParser
-from Bio.PDB import parse_pdb_header
-
 #regular expressions
 import re
 
@@ -101,6 +97,10 @@ import numpy
 
 #Gnuplot
 import Gnuplot
+
+#PDB files
+from Bio.PDB import PDBParser
+from Bio.PDB import parse_pdb_header
 
 ##\addPackageComponent{PALSE, Python_dico_vs_XML_Etree ,
 ##                     A class performing manipulations between python dictionaries and XML Etrees.,
