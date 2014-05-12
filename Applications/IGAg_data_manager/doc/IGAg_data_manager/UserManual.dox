@@ -27,6 +27,10 @@ Space_filling_model_interface_finder)}
 
 \todo svg images use absolute path.
 
+\todo some briefs of classes are not yet done.
+
+\todo check that I did not do  mistakes in this doc
+
 \section sec-igagdm-goals Goals of this package
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
