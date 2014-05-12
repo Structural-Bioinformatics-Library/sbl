@@ -1,6 +1,6 @@
 # \file IMGT_parser.py
 
-#\package STRIM 
+#\package IGAg_data_manager 
 #Documentation for this module.
 #Main steps : Parsing a file + filling an IMGT_file_specification + throwing exceptions
 
@@ -24,7 +24,7 @@ import logging
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 # create a file handler
-log_handler = logging.FileHandler('strim.log')
+log_handler = logging.FileHandler('IGAg_data_manager_log')
 log_handler.setLevel(logging.INFO)
 logger.addHandler(log_handler)
 # No output on stdout
@@ -45,7 +45,7 @@ def dump_hash_table(dico, msg):
     print("---end of hash table")
 
 
-##\addPackageComponent{STRIM, IMGT_re,
+##\addPackageComponent{IGAg_data_manager, IMGT_re,
 ##                            All regular expressions used to parse IMGT files.,
 ##                            The file header of an IMGT PDB file
 ##                            contains a number of pieces of
@@ -97,7 +97,7 @@ class IMGT_re:
     re_resolution=re.compile("REMARK\s+2\s+RESOLUTION\.\s+([\d\.]+)\s+ANGSTROMS\.")
 
 
-##\addPackageComponent{STRIM, IMGT_proteolytic_frags_aka_receptors_labels, 
+##\addPackageComponent{IGAg_data_manager, IMGT_proteolytic_frags_aka_receptors_labels, 
 ##                            A description of all proteolytic fragments of IG.,
 ##    For immunoglobulins (Ig)\, std IMGT types are presented in the section
 ##      {\em IMGT/PROTEIN-DB and IMGT/3Dstructure-DB keywords and labels: IG
@@ -257,7 +257,7 @@ class IMGT_proteolytic_frags_aka_receptors_labels:
         dump_hash_table(self.L_receptor2domains,"H_receptor2chain") 
 
 
-##\addPackageComponent{STRIM, Line_file_handler , 
+##\addPackageComponent{IGAg_data_manager, Line_file_handler , 
 ##                     To record line numbers in read files.,
 ##    Allows to record the line number of the file being 
 ##    read. Except for open\, the usage is similar to the default file handler.
@@ -285,7 +285,7 @@ class Line_file_handler:
         return self.file_handler.readline()
 
 
-##\addPackageComponent{STRIM, IMGT_PDB_parser, 
+##\addPackageComponent{IGAg_data_manager, IMGT_PDB_parser, 
 ##                            Parser for IMGT PDB files., 
 ##    Given an IMGT file\, the parser spots blocks for receptors\,
 ##    ligands\, chains\, and fills an instance of the class
@@ -708,7 +708,7 @@ class IMGT_PDB_parser:
             raise Blocking_exception(e, "Final catch")
 
 
-##\addPackageComponent{STRIM, IMGT_filter, 
+##\addPackageComponent{IGAg_data_manager, IMGT_filter, 
 ##                     Filter to select files based on receptor type and/or ligand type and/or resolution., 
 ##    Allows the user to filter files\, based on names of the IG receptor\, ligand\, 
 ##    on resolution\, as well as the 

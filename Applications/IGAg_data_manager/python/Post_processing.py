@@ -16,7 +16,7 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 # create a file handler
-log_handler = logging.FileHandler('strim.log')
+log_handler = logging.FileHandler('IGAg_data_manager_log')
 log_handler.setLevel(logging.INFO)
 logger.addHandler(log_handler)
 # No output on stdout
@@ -43,7 +43,7 @@ CONTACT_NB_CUTOFF = 1
 L_H_NB_CONTACT_CUTOFF = 1
 
 
-##\addPackageComponent{STRIM, File_specification_processor, 
+##\addPackageComponent{IGAg_data_manager, File_specification_processor, 
 ##                     Performs checks and \, if necessary \, splits an IMGT_file_specification in several IMGT_IG_Ag_specifications.,
 ##                     Given a file specification\, the folllowing steps are followed:
 ##                       Check if the file specification is canonical:
@@ -216,7 +216,7 @@ class File_specification_processor:
             (self.file_specification, self.exception_handlers)
 
 
-##\addPackageComponent{STRIM, Partners_inferencer, 
+##\addPackageComponent{IGAg_data_manager, Partners_inferencer, 
 ##                            Computes contacts between all chains in an IMGT_file_specification to infer which L and H chains are partners and to which Ag(s) they are bound., 
 ##    Given a file specification\, runs intervor-bif and parses the
 ##    resulting file to obtain the number of atoms at the interface of
@@ -343,9 +343,9 @@ class  Partners_inferencer:
 
         # Get file (and prevent messy output in the shell)
         try:
-            sys.stdout = open("strim_intervor-bif.log", "a")
+            sys.stdout = open("IGAg_data_manager_intervor_bif_log.txt", "a")
         except IOError:
-            sys.exit("Could not open strim_intervor-bif.log")
+            sys.exit("Could not open IGAg_data_manager_intervor_bif_log.txt")
             
         interface_db.load_from_directory(dir_name, "intervor-bif_-big.xml")
         sys.stdout.close()

@@ -1,11 +1,11 @@
 /**
-\newDataPackage{STRIM, S. Marillet and F. Cazals, A package to parse IMGT files and check their consistency.}
+\newDataPackage{IGAg_data_manager, S. Marillet and F. Cazals, A package to parse IMGT files and check their consistency.}
 */
 
 /**
-\startPackageUserManual{STRIM}
+\startPackageUserManual{IGAg_data_manager}
 
-\addLogoLegend{STRIM}
+\addLogoLegend{IGAg_data_manager}
 
 \tableofcontents
 
@@ -13,7 +13,7 @@
 \comment{This is for the complex 1GGI, the same complexe is cited for
   the other examples (file names, screenshots)
 
-\tored{logo of the application: ABS-applications/STRIM/doc/STRIM/fig/STRIM_logo.jpg: what about  a 
+\tored{logo of the application: ABS-applications/IGAg_data_manager/doc/IGAg_data_manager/fig/IGAg_data_manager_logo.jpg: what about  a 
 graph produced by intervor-bif? we should pick a complex and use it throughout the file}
 }
 
@@ -25,7 +25,9 @@ Space_filling_model_interface_finder)}
 
 \todo list of internal classes : which classes are really important ? what are the ones that interest only the programmer ?
 
-\section sec-strim-goals Goals of this package
+\todo svg images use absolute path.
+
+\section sec-igagdm-goals Goals of this package
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This package provides a parser and a set of utilities to easily handle
@@ -46,7 +48,7 @@ H and L chains;
 \li Studying the stability and the specificity of the interaction;
 
 
-To identify complexes within an IMGT-PDB file, \refPackage{STRIM} provides
+To identify complexes within an IMGT-PDB file, \refPackage{IGAg_data_manager} provides
 functionalities to:
 
 \li Extract the information contained in the IMGT annotation of IMGT-PDB
@@ -63,14 +65,14 @@ the data.
 
 
 
-\section sec-strim-using Using STRIM to parse IMGT PDB Files
+\section sec-igagdm-using Using IGAg_data_manager to parse IMGT PDB Files
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\subsection sec-strim-using-prereqs Pre-requisites
+\subsection sec-igagdm-using-prereqs Pre-requisites
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsubsection  sec-strim-using-prereqs-env-variables Environment Variables
+\subsubsection  sec-igagdm-using-prereqs-env-variables Environment Variables
 \comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 The following environment variables must be set:
@@ -80,13 +82,13 @@ The following environment variables must be set:
 
 \li \p $INTERVOR: pointing to a directory containing the executables
        from the \refPackage{Space_filling_model_interface} package, if using them (see
-       Section \ref sec-strim-dependencies).
+       Section \ref sec-igagdm-dependencies).
 
 \li \p $PYTHONPATH: must contain the path to the \refPackage{PALSE}
        library if it is used to parse the results produced (see
-       Section \ref sec-strim-dependencies).
+       Section \ref sec-igagdm-dependencies).
 
-\subsubsection  sec-strim-using-prereqs-format IMGT file format
+\subsubsection  sec-igagdm-using-prereqs-format IMGT file format
 \comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 
@@ -127,7 +129,7 @@ following sub-sections: </li>
 
  
 
-\subsubsection sec-strim-using-prereqs-termin Terminology
+\subsubsection sec-igagdm-using-prereqs-termin Terminology
 \comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 A <em>protein complex</em> or \em complex for short refers to one IG
@@ -135,7 +137,7 @@ receptor, one H chain, one L chain and one partner which may consists
 of several chains. For example, the ligand may consist of a protein
 with two sub-units, of a protein with an ion, etc. In the latter case,
 the identification of these chains making up the complex requires a
-contact analysis, as described in section \ref sec-strim-algos-partners.
+contact analysis, as described in section \ref sec-igagdm-algos-partners.
 The receptor is the entity formed by the H and L chains.
 
 Such a complex is the unit on which all the analyses are carried out.
@@ -153,7 +155,7 @@ details). To identify those corresponding to IGs, one resorts to the
 <em>proteolytic label</em> found in the line below <tt>"REMARK 410
 IMGT receptor description"</tt> in a receptor block.
 
-Along with \refPackage{STRIM} is provided a file which lists
+Along with \refPackage{IGAg_data_manager} is provided a file which lists
 all the IG proteolytic labels.
 
 <b> Identifying chains. </b> 
@@ -167,7 +169,7 @@ for DESCRIPTION", "Receptor") and the chain labels ("Standardized
 labels for DESCRIPTION", "Chain")
 
 
-\subsubsection sec-strim-using-prereqs-exceptions-sketch Exceptions: Sketch
+\subsubsection sec-igagdm-using-prereqs-exceptions-sketch Exceptions: Sketch
 \comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 In order to deal with potential problems while parsing or while
@@ -183,25 +185,25 @@ are used:
 \li Post-processing i.e. semantic exceptions (in blue on
 Fig. \ref fig-exc-rel ).
 
-These exceptions are further detailed in section \ref  sec-strim-algos-exceptions-details
+These exceptions are further detailed in section \ref  sec-igagdm-algos-exceptions-details
 and in Fig. \ref fig-exc-rel .
 
 
-\subsection sec-strim-using-input Input: Specifications and File Types
+\subsection sec-igagdm-using-input Input: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\refPackage{STRIM} can be called on a file list for automatic processing (-l
+\refPackage{IGAg_data_manager} can be called on a file list for automatic processing (-l
 switch). In that case, the file should consist in the PDB IDs of the
 files (e.g. 1G9M) separated by line breaks. Lines starting with a "#"
 are considered as comments.
 
 
-\subsection sec-strim-using-output Output
+\subsection sec-igagdm-using-output Output
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Upon parsing a list of files, the diagnosis are summarized within two files:
 
-\subsubsection sec-strim-using-output-log-file Log File
+\subsubsection sec-igagdm-using-output-log-file Log File
 \comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 The <b> log file</b> merely lists the individual files processed, the
@@ -212,7 +214,7 @@ The log file also contains one command line per complex found, to
 study a given complex using applications from the
 \refPackage{Space_filling_model_interface} package.
 
-\subsubsection sec-strim-using-output-report-file Report File
+\subsubsection sec-igagdm-using-output-report-file Report File
 \comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
 \comment{The <b> report file</b> provides a detailed summary for the batch:}
@@ -285,29 +287,29 @@ It also prints the summary of exceptions raised for every file.
 </li>
 </ul>
 
-\subsubsection sec-strim-using-output-per-file  Per-file information
+\subsubsection sec-igagdm-using-output-per-file  Per-file information
 \comment{%%iii--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%--%-}
 
-\refPackage{STRIM} also provides information on a per-file basis, which decomposes in
+\refPackage{IGAg_data_manager} also provides information on a per-file basis, which decomposes in
 three pieces of information:
 
 <ul>
 <li> In report.txt: the list of exceptions raised on that file.</li>
 
-<li> In the directory <tt>STRIM_results/vmd_saved_states</tt> : a
+<li> In the directory <tt>IGAg_data_manager_results/vmd_saved_states</tt> : a
 directory containing the visualization of the complexes with
 highlighted and colored CDRs, using <a
 HREF="http://www.ks.uiuc.edu/Research/vmd/"> Visual Molecular
 Dynamics</a>.  If Intervor from the \refPackage{Space_filling_model_interface} package has
 been run, the resulting interfaces are overlaid on the structure.</li>
 
-<li> In the directory <tt>STRIM_results/results_IMGT-1GGI_i</tt> (Only
+<li> In the directory <tt>IGAg_data_manager_results/results_IMGT-1GGI_i</tt> (Only
 if Intervor from the \refPackage{Space_filling_model_interface} package has been run):
 corresponding to the i-th complex found in the file.
 
 <ul> <li> A file <tt>ligand_types.txt</tt> listing the ligand types found
 in the file for that complex. As mentioned in section \ref
-sec-strim-using-prereqs-termin, the ligand may indeed involve several chains
+sec-igagdm-using-prereqs-termin, the ligand may indeed involve several chains
 of different types.
 
 </li>
@@ -317,24 +319,24 @@ produced by Intervor for this complex are stored in this directory.</li>
 </ul>
 </ul>
 
-\subsection sec-strim-using-example Example 
+\subsection sec-igagdm-using-example Example 
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-strim-output-files
+\anchor table-igagdm-output-files
 <center>
 <table  border="1" class="image">
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a href="../STRIM/results/strim.log.txt">strim.log</a></td> <td> Log file containing high level information on the run of \refPackage{STRIM} </td></tr>
+<tr> <td> <a href="../IGAg_data_manager/results/IGAg_data_manager_log.txt">IGAg_data_manager_log.txt</a></td> <td> Log file containing high level information on the run of \refPackage{IGAg_data_manager} </td></tr>
 
-<tr> <td> <a href="../STRIM/results/strim_report.txt">strim_report.txt</a></td> <td> File reporting all the  exceptions raised during the run, both as a summary and on a per-file basis </td></tr>
+<tr> <td> <a href="../IGAg_data_manager/results/IGAg_data_manager_report.txt">IGAg_data_manager_report.txt</a></td> <td> File reporting all the  exceptions raised during the run, both as a summary and on a per-file basis </td></tr>
 
-<tr><td> <a href="../STRIM/results/IMGT-1GGI_0.vmd.txt">IMGT-1GGI_0.vmd</a></td> <td> VMD savestate file for the first complex in the file IMGT-1GGI.pdb (chains J, M and Q)</td></tr>
+<tr><td> <a href="../IGAg_data_manager/results/IMGT-1GGI_0.vmd.txt">IMGT-1GGI_0.vmd</a></td> <td> VMD savestate file for the first complex in the file IMGT-1GGI.pdb (chains J, M and Q)</td></tr>
 
-<tr><td><a href="../STRIM/results/ligand_types.txt">ligand_types.txt</a></td><td>File listing the ligand types for the first complex in the file IMGT-1GGI.pdb (chains J, M and Q)</td></tr>
+<tr><td><a href="../IGAg_data_manager/results/ligand_types.txt">ligand_types.txt</a></td><td>File listing the ligand types for the first complex in the file IMGT-1GGI.pdb (chains J, M and Q)</td></tr>
 
 </table>
-<b> Files generated by \refPackage{STRIM}.</b>
+<b> Files generated by \refPackage{IGAg_data_manager}.</b>
 </center>
 
 
@@ -373,10 +375,10 @@ VMD savestate files, using <a HREF="http://www.ks.uiuc.edu/Research/vmd/"> VMD</
 </table>
 </center>
 
-\section sec-strim-algos Algorithms and Methods
+\section sec-igagdm-algos Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-strim-algos-exceptions-details Exceptions: Details
+\subsection sec-igagdm-algos-exceptions-details Exceptions: Details
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 We now detail the three  aforementioned classes of exceptions:
@@ -478,7 +480,7 @@ context.
 
 
 
-\subsection sec-strim-algos-parsing Parsing
+\subsection sec-igagdm-algos-parsing Parsing
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The parsing of the IMGT-PDB files is done using Regular expressions.
@@ -519,7 +521,7 @@ Is the file canonical?
 <center>
 <table  border="1" class="image">
 <tr><td>
-<IMG align="MIDDLE" src="../fig/strim-workflow.jpg" height="300"/>
+<IMG align="MIDDLE" src="../fig/IGAg_data_manager-workflow.jpg" height="300"/>
 </td></tr>
 <tr><td class="caption"> 
 
@@ -534,7 +536,7 @@ Fig. \ref fig-exc-rel.
 
 
 
-\subsection sec-strim-algos-partners Inferring Complexes within Non-Canonical Files
+\subsection sec-igagdm-algos-partners Inferring Complexes within Non-Canonical Files
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 When a file is not canonical, contacts between chains are used to
@@ -545,8 +547,8 @@ pair must belong to two different chains), based on the
 The executable Intervor-bif, from the package \refPackage{Space_filling_model_interface_finder},
 allows collecting such pairs without a prescription on which chains
 are being studied.  The PALSE library used to parse the corresponding
-results is provided as well (see Section \ref sec-strim-using-prereqs-env-variables and
-\ref sec-strim-dependencies).
+results is provided as well (see Section \ref sec-igagdm-using-prereqs-env-variables and
+\ref sec-igagdm-dependencies).
 
 More precisely, the following steps are undertaken:
 
@@ -590,7 +592,7 @@ analyses.
 <tr>
 
 <td> <IMG align="MIDDLE" src="../fig/1GGI-vdW-model.jpg" height="300"/> </td>
-<td> <IMG align="MIDDLE" src="../fig/STRIM_logo.jpg" height="300"/> </td>
+<td> <IMG align="MIDDLE" src="../fig/IGAg_data_manager_logo.jpg" height="300"/> </td>
 
 </tr>
 
@@ -616,7 +618,7 @@ are the ligand chains. Thus, this file defines two complexes.
 </center>
 
 
-\subsection sec-strim-algos-db-redundancy Tracking Redundancies
+\subsection sec-igagdm-algos-db-redundancy Tracking Redundancies
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Given that selected pairs (IG, Ag) have been co-crystallized several
@@ -630,18 +632,18 @@ We use the following methodology:
 
 \li For each complex, we define a <em> triplet </em> which consists in
     the chain labels of both H and L chains (see section
-    \ref sec-strim-using-prereqs-termin ) and the name of the ligand.
+    \ref sec-igagdm-using-prereqs-termin ) and the name of the ligand.
 
 \li Only one complex is selected among the complexes defining the same
     triplets.
 
-\section sec-strim-code Programmer's Workflow
+\section sec-igagdm-code Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-strim-code-ds-list List of data structures
+\subsection sec-igagdm-code-ds-list List of data structures
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-The list of exceptions has been given in section  \ref sec-strim-algos--exceptions-details.
+The list of exceptions has been given in section  \ref sec-igagdm-algos--exceptions-details.
 
 The important remaining classes are:
 
@@ -685,17 +687,17 @@ The core classes of the application are the following:
 
 \li Partners_inferencer: given a IMGT_PDB file and the corresponding
     file specification, performs a contact analysis to infer which
-    chains form a complex. See \ref sec-strim-algos-partners for a more
+    chains form a complex. See \ref sec-igagdm-algos-partners for a more
     detailed description.
  
 
 \comment{
-\section sec-strim-depend-strim  External dependencies
+\section sec-igagdm-depend  External dependencies
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-strim-dependencies External dependencies
+\section sec-igagdm-dependencies External dependencies
 
-Depending on the usage, \refPackage{STRIM} has from none to three
+Depending on the usage, \refPackage{IGAg_data_manager} has from none to three
 external dependencies. If the user only wants to analyze \em canonical
 files (consisting of one receptor, one H chain, one L chain and one
 ligand chain), then no external library or software is needed.
@@ -710,6 +712,6 @@ ligand chains within a complex, it is necessary to provide an executable for
 \refPackage{Space_filling_model_interface} (specified by the -i switch and which can be found in \p $INTERVOR.
 
 
-\endPackageUserManual{STRIM}
+\endPackageUserManual{IGAg_data_manager}
 */
 

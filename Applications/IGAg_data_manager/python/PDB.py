@@ -10,7 +10,7 @@ def getenv_or_die(name):
     else:
         return os.environ.get(name)    
 
-##\addPackageComponent{STRIM, PDB_exception, Throwing an exeception when a PDB specification fails., Throwing an exeception when a PDB specification fails.}
+##\addPackageComponent{IGAg_data_manager, PDB_exception, Throwing an exeception when a PDB specification fails., Throwing an exeception when a PDB specification fails.}
 class PDB_exception(Exception):
 
     def __init__(self,msg):

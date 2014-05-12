@@ -5,7 +5,7 @@ import os.path
 # Used for pretty printing
 INDENT_BASE = "    "
 
-##\addPackageInternalComponent{STRIM, 
+##\addPackageInternalComponent{IGAg_data_manager, 
 ##                            \class Exception_handler_base 
 ##                            \brief Contains the common features of all exception handler classes.
 ##                             }
@@ -153,7 +153,7 @@ class Exception_handler_base(object):
             (self.exception_container, self.file_handler)
 
 
-##\addPackageComponent{STRIM, Special_exception_handler, Recording special exceptions., Recording special exceptions.}
+##\addPackageComponent{IGAg_data_manager, Special_exception_handler, Recording special exceptions., Recording special exceptions.}
 class Special_exception_handler(Exception_handler_base):
 
     def generate_report(self):
@@ -170,7 +170,7 @@ class Special_exception_handler(Exception_handler_base):
             (self.exception_container, self.file_handler)
 
 
-##\addPackageComponent{STRIM, Parsing_exception_handler, 
+##\addPackageComponent{IGAg_data_manager, Parsing_exception_handler, 
 ##                     Recording the exceptions found while parsing.,
 ##    Records the exceptions which happend when
 ##    parsing the files. See class IMGT_parser in IMGT_parser.py
@@ -203,7 +203,7 @@ class Parsing_exception_handler(Exception_handler_base):
         return "Parsing_exception_handler()\n"  + "%s" % super(Parsing_exception_handler, self).__repr__()
                 
 
-##\addPackageComponent{STRIM, Post_processing_exception_handler,
+##\addPackageComponent{IGAg_data_manager, Post_processing_exception_handler,
 ##                     To record the excecptions found.,
 ##    Records the exceptions which happend 
 ##    when post-processing the files. See Post_processing.py 
@@ -243,7 +243,7 @@ class Post_processing_exception_handler(Exception_handler_base):
         return "Post_processing_exception_handler()\n" + "%s" % super(Post_processing_exception_handler, self).__repr__()
 
 
-##\addPackageComponent{STRIM, Blocking_exception, 
+##\addPackageComponent{IGAg_data_manager, Blocking_exception, 
 ##                            One line.,
 ##    All the exceptions below except for IMGT_exception 
 ##    must be caught and recorded by an exception handler. This exception will not
@@ -268,7 +268,7 @@ class Blocking_exception(Exception):
             (self.exception, self.message, self.file_name)
 
     
-##\addPackageComponent{STRIM, IMGT_exception,
+##\addPackageComponent{IGAg_data_manager, IMGT_exception,
 ##                     One line., 
 ##    Class IMGT_exception: internal problem exception. Idealy\, it shoud never be 
 ##    thrown. If it is\, then something unexpected by the developer has append.
@@ -287,7 +287,7 @@ class IMGT_exception(Exception):
         return "IMGT_exception(message=%r)" % self.message
 
 
-##\addPackageComponent{STRIM, Regexp_exception, 
+##\addPackageComponent{IGAg_data_manager, Regexp_exception, 
 ##                     One line.,
 ##    Class Regexp_exception: the parser read something unexpected so that no regexp
 ##    could match it.
@@ -316,7 +316,7 @@ class Regexp_exception(Exception):
                 (self.expected_line, self.comment))
 
 
-##\addPackageComponent{STRIM, Proteolytic_label_exception,
+##\addPackageComponent{IGAg_data_manager, Proteolytic_label_exception,
 ##                     One line.,
 ##    Class Proteolytic_label_exception: the IMGT receptor description found in an
 ##    IMGT-PDB file does not correspond to any IG receptor in the proteolytic labels.
@@ -338,7 +338,7 @@ class Proteolytic_label_exception(Exception):
             (self.file_name, self.receptor_label)
 
 
-##\addPackageComponent{STRIM, Chain_description_exception, 
+##\addPackageComponent{IGAg_data_manager, Chain_description_exception, 
 ##                     One line.,
 ##    The IMGT chain description found in an 
 ##    IMGT-PDB file does not correspond to any IG chain in the proteolytic labels.
@@ -360,7 +360,7 @@ class Chain_description_exception(Exception):
             (self.file_name, self.chain_label)       
 
 
-##\addPackageComponent{STRIM, Numbering_exception, 
+##\addPackageComponent{IGAg_data_manager, Numbering_exception, 
 ##                     One line.,
 ##    The IMGT numbering of the CDR is unexpected or wrong.
 ##
@@ -395,7 +395,7 @@ class Numbering_exception(Exception):
             (self.file_name, self.chain_id, self.code)
 
 
-##\addPackageComponent{STRIM, Stoichiometry_exception, one line., The file is not canonical.}
+##\addPackageComponent{IGAg_data_manager, Stoichiometry_exception, one line., The file is not canonical.}
 class Stoichiometry_exception(Exception):
 
     def __init__(self, file_spec):
@@ -454,7 +454,7 @@ class Stoichiometry_exception(Exception):
         return "Stoichiometry_exception(file_specification=%r)" % self.file_specification
 
 
-##\addPackageComponent{STRIM, Not_enough_chains_left_exception, 
+##\addPackageComponent{IGAg_data_manager, Not_enough_chains_left_exception, 
 ##                     One line., 
 ##    After various checks (especially about 
 ##    the numbering)\, the number of healthy chains does not correspond to that of a 
@@ -480,7 +480,7 @@ class Not_enough_chains_left_exception(Exception):
             self.ig_ag_specification
 
 
-##\addPackageComponent{STRIM, Multiple_ligands_types_exception ,
+##\addPackageComponent{IGAg_data_manager, Multiple_ligands_types_exception ,
 ##                     One line.,
 ##    An IG_Ag_specification has several ligand of dfferent types.
 ##
@@ -502,7 +502,7 @@ class Multiple_ligands_types_exception(Exception):
             self.ig_ag_specification
 
 
-##\addPackageComponent{STRIM, Multiple_ligands_chains_exception ,
+##\addPackageComponent{IGAg_data_manager, Multiple_ligands_chains_exception ,
 ##                     one line.,
 ##    An IG_Ag_specification has several ligands.
 ##
@@ -525,7 +525,7 @@ class Multiple_ligands_chains_exception(Exception):
             self.ig_ag_specification
 
 
-##\addPackageComponent{STRIM, Ag_with_multiple_IGs_exception, 
+##\addPackageComponent{IGAg_data_manager, Ag_with_multiple_IGs_exception, 
 ##                     One line., 
 ##    One ligand has been found to interact with
 ##    several IGs.

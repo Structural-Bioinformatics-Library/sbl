@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 
 # create a file handler
-log_handler = logging.FileHandler('strim.log')
+log_handler = logging.FileHandler('IGAg_data_manager_log')
 log_handler.setLevel(logging.INFO)
 logger.addHandler(log_handler)
 # No output on stdout
@@ -22,7 +22,7 @@ logger.propagate = False
 ## Class Intervor_handler: handles interface calculation with Intervor.
 
 #i################################################################################
-##\addPackageComponent{STRIM, Intervor_handler, Interface to run Intervor., Interface to run Intervor.}
+##\addPackageComponent{IGAg_data_manager, Intervor_handler, Interface to run Intervor., Interface to run Intervor.}
 class Intervor_handler:
 
     """

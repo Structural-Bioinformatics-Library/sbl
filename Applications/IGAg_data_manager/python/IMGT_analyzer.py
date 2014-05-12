@@ -20,7 +20,7 @@ import logging
 logger = logging.getLogger(__name__)
 logger.setLevel(logging.INFO)
 # create a file handler
-log_handler = logging.FileHandler('strim.log')
+log_handler = logging.FileHandler('IGAg_data_manager_log')
 log_handler.setLevel(logging.INFO)
 logger.addHandler(log_handler)
 # No output on stdout
@@ -45,7 +45,7 @@ def dump_hash_table(dico, msg):
     print("---end of hash table")
 
 
-##\addPackageComponent{STRIM, IMGT_analyzer, Runs the whole analysis on one or a list of files., Runs the whole analysis on one or a list of files.}
+##\addPackageComponent{IGAg_data_manager, IMGT_analyzer, Runs the whole analysis on one or a list of files., Runs the whole analysis on one or a list of files.}
 class IMGT_analyzer:
 
     """
@@ -69,7 +69,7 @@ class IMGT_analyzer:
         self.processed_files = 0
         # file handle for the report
         try:
-            self.report_file_handler = open("strim_report.txt", 'w')
+            self.report_file_handler = open("IGAg_data_manager_log_report.txt", 'w')
         except IOError as e:
             sys.exit("Error: could not create report file (%s)" % e)
         self.exception_handlers = {"special": Special_exception_handler(self.report_file_handler),
@@ -147,7 +147,7 @@ class IMGT_analyzer:
     def process_current_file(self):
         # preparing the variables for the run on this file, namely self.current_file
         self.__init__per__file()
-        global_out_dir = "STRIM_results"
+        global_out_dir = "IGAg_data_manager_results"
         self.submitted_files += 1 
 
         # parse the file
