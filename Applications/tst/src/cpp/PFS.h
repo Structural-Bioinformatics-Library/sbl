@@ -317,34 +317,28 @@ protected:
   }
   
     ///returns normalized sum of expected gains
-    template <class Sym_iterator, class Ctxt_iterator, class Out_gain_iterator>
-    FT compute_expectedGain(PFS & ref_pfs,Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,Out_gain_iterator out_beg,Out_gain_iterator out_end, bool display_progress=false ) {
-        if(sym_end-sym_begin!=ctxt_end-ctxt_begin) {
-            std::cerr<<"PFS::compute_expectedGain : Lists of different size."<<std::endl;
-            exit(1);
-        }
+    template <class Ctxt_iterator, class Out_gain_iterator>
+    FT compute_expectedGain(PFS & ref_pfs,Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,Out_gain_iterator out_beg,Out_gain_iterator out_end, bool display_progress=false ) {
         
         bool output=!(out_beg==out_end);
 
         boost::progress_display * show_progress;
         if(display_progress)
-          show_progress = new boost::progress_display(sym_end - sym_begin); 
+          show_progress = new boost::progress_display(ctxt_end - ctxt_begin); 
         
         FT expec_expec_gain = 0; 
         
-        Sym_iterator sym_it=sym_begin;
-        Ctxt_iterator ctxt_it=ctxt_begin;
         Out_gain_iterator out_it = out_beg;
-        for(;sym_it!=sym_end;sym_it++,ctxt_it++){
+        for(Ctxt_iterator ctxt_it=ctxt_begin;ctxt_it!=ctxt_end;ctxt_it++){
 
             FT expec_gain=0;
 
             //compute prob for each symbol in each context given by given point clouds
             for(Sym_type sym=0; sym<alphaCard; sym++) {
 
-                WP this_sym_prob = predict(*sym_it,*ctxt_it);
+                WP this_sym_prob = predict(sym,*ctxt_it);
 
-                WP ref_sym_prob = ref_pfs.predict(*sym_it,*ctxt_it);
+                WP ref_sym_prob = ref_pfs.predict(sym,*ctxt_it);
 
                 //contribution to expected gain
                 if(!this_sym_prob.isZero()) // 0 log 0 = 0 (wont happen with KT )
@@ -362,7 +356,7 @@ protected:
 
         if(display_progress)
           delete show_progress;
-        return expec_expec_gain/FT(sym_end - sym_begin);
+        return expec_expec_gain/FT(ctxt_end - ctxt_begin);
     }
 
   

@@ -1127,7 +1127,7 @@ void Application_manager_blind::nonSeqMutInfo_application() {
 
     //COMPUTE ESTIMATED MUTINFO HERE
     //##### predict is called inside and values are cached
-    FT knn_mutinfo = knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
+    FT knn_mutinfo = knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_point_d(),
                                  pc.get_end_point_d(), pc.get_begin_gain(),pc.get_end_gain(),true);
     
     
@@ -1154,7 +1154,7 @@ void Application_manager_blind::nonSeqMutInfo_application() {
           //COMPUTE ESTIMATED MUTINFO HERE
           //##### 
           // NO GAIN OUTPUT HERE indicated by pc.get_end_gain(),pc.get_end_gain()
-          knn_mutinfo_perm = knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
+          knn_mutinfo_perm = knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_point_d(),
                                  pc.get_end_point_d(), pc.get_end_gain(),pc.get_end_gain());
 
         }else{//otherwise I need a fresh expert for each permutation (with the same seed for knn)
@@ -1165,7 +1165,7 @@ void Application_manager_blind::nonSeqMutInfo_application() {
           knn_pfs_perm.processAll(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
 
           // NO GAIN OUTPUT HERE indicated by pc.get_end_gain(),pc.get_end_gain()
-          knn_mutinfo_perm = knn_pfs_perm.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
+          knn_mutinfo_perm = knn_pfs_perm.compute_expectedGain(const_pfs,pc.get_begin_point_d(),
                                  pc.get_end_point_d(), pc.get_end_gain(),pc.get_end_gain());
 
         }
