@@ -113,11 +113,12 @@ option, and (iii) a rule specifying how to generate the
 name-value-pairs of IFO within a run. 
 
 <b> Specification: Option name.</b> The IFO are specified in a run
-specification file \toblue{with the keyword IFO followed by the option
-name and possibly a regular expression characterizing the input file
-names for this option. The following example declares two input files
-with the option names <b> file-1 </b> and <b> file-2 </b>, the input
-files being any file of a given dataset: }
+specification file formally defined below, with the keyword IFO
+followed by the option name and possibly a regular expression
+characterizing the input file names for this option. In the following
+example, one declares two input files with the option names <b> file-1
+</b> and <b> file-2 </b>, the input files being any file of a given
+dataset:
 
 \verbatim 
 IFO file-1 ".*"
@@ -176,11 +177,9 @@ IFO-ASSOC-RULE common-regex "_instance_\\d"
 \subsubsection  sec-batch-manager-using-prereqs-nfo Non-input File Options
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-When the argument of an option of an executable is not an input file,
-we say that the option is a <em> Non-input File Option </em>
-(NFO). 
-
-There are three ways to declare a NFO:
+When the argument of an option is not an input file, the option is
+termed a <em> Non-input File Option </em> (NFO). The following
+examples illustrate the three ways to declare a NFO:
 
 \li by declaring only a name:
 
@@ -194,21 +193,18 @@ NFO verbose
 NFO prefix alice bob
 \endverbatim
 
-\li by declaring one tuple of names followed by tuples of values with
-the same number of elements:
+\li \tored{by declaring one tuple of names followed by tuples of values with
+the same number of elements, so as to instantiate the options of the
+first tuples with the values of the remaining ones (the assignment
+respects the linear ordering):}
 
 \verbatim 
-NFO (vertices, edges) (10, 9)  (100, 99)  (1000, 999) 
+NFO (numvertices, numedges) (10, 9)  (100, 99)  (1000, 999) 
 \endverbatim
 
-This last syntax associates the NFO declared together, meaning that
-the values of the tuple of NFO can only be one of the declared tuples
-of values.
-
-When running a batch, the cartesian product of the different NFO or
-tuples of NFO is done for inferring the list of possible combinations
-of NFO.
-
+\tored{Note that the last two options yield a list of values.  If several NFO
+options are declared, the cartesian product of these lists is taken,
+therefore defining the list of possible combinations of NFO.}
 
 \subsubsection sec-batch-manager-using-prereqs-run-spec-file Run Specification File
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -449,46 +445,43 @@ and fourth, the main python script.
 \section sec-batch-manager-code Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-In addition to Batch_manager::BM_Batch, there are four main classes
-involved in the \refPackage{Batch_manager} package:
+In addition to Batch_manager::BM_Batch, the \refPackage{Batch_manager}
+package involves four main classes:
 
-\li Batch_manager::BM_Dataset : data structure listing the file names
-in the directory constituing the dataset. Note that when loading files
-using the method Batch_manager::BM_Dataset::load_from_directory, it
-stores the absolute path to each loaded file.
+\li Batch_manager::BM_Dataset : a class to list the file names in the
+directory defining a dataset. Note that when loading files using the
+method Batch_manager::BM_Dataset::load_from_directory, the absolute
+path to each loaded file gets stored.
 
-\li Batch_manager::BM_Database : data structure listing datasets. The
-two main methods are Batch_manager::BM_Database::add_dataset adding a
+\li Batch_manager::BM_Database : a class to list datasets. The two
+main methods are Batch_manager::BM_Database::add_dataset, to add a
 dataset to the database, and
-Batch_manager::BM_Database::add_datasets_from_directory creating one
+Batch_manager::BM_Database::add_datasets_from_directory, to create one
 dataset per sub-directory of the input directory at a given recursive
-level
+level.
 
-\li Batch_manager::BM_Run_specification_tuple : data structure
-representing the specification of one run. The two main methods are
+\li Batch_manager::BM_Run_specification_tuple : a class to
+represent the specification of one run. The two main methods are
 Batch_manager::BM_Run_specification_tuple::add_option that adds a
 name-value-pair option to the current run, and
 Batch_manager::BM_Run_specification_tuple::add_file_option that adds
 a name-value-pair file option to the current run. In the second case,
 the existence of the file is checked. 
 
-\li Batch_manager::BM_Run_specification_ensemble : data structure
-listing run specification tuples. The three main methods are
+\li Batch_manager::BM_Run_specification_ensemble : a class to list run
+specification tuples. The three main methods are
 Batch_manager::BM_Run_specification_ensemble::add_run_specification
-that adds a run specification to the ensemble,
-Batch_manager::BM_Run_specification_ensemble::build_run_commands that
-return the list of commands corresponding to the set of run
-specifications, and,
-Batch_manager::BM_Run_specification_ensemble::run that executes all
-the runs specified in the ensemble.		   
+which adds a run specification to the ensemble,
+Batch_manager::BM_Run_specification_ensemble::build_run_commands which
+returns the list of commands corresponding to the set of run
+specifications, and, Batch_manager::BM_Run_specification_ensemble::run
+which executes all the runs specified in the ensemble.
 
 \endPackageUserManual{Batch_manager}
 
 */
 
 \comment{
-
-
 We organize a run tuple into two parts, namely:
 
 \li IFO (Input File Options): the input files if any, associated with
