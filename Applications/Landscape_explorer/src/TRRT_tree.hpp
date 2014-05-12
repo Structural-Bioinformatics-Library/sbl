@@ -96,7 +96,7 @@ public:
     return boost::num_vertices(tree) == 0;
   }
   
-  inline void record(EL_sample& p, EL_sample& q){
+  inline bool record(EL_sample& p, EL_sample& q){
     Vertex u,v;
     //if first node add p to the tree as well
     if (init()){
@@ -119,7 +119,9 @@ public:
     if(tree[v].sample.get_energy() > tree[u].sample.get_energy())
       tree[e].delta_energy = tree[v].sample.get_energy() - tree[u].sample.get_energy();
     else
-      tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy();   
+      tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy(); 
+
+    return true;
   }
 
     inline void record_sample(EL_sample& p){
@@ -131,8 +133,8 @@ public:
     }
 
   inline EL_sample& get_sample(unsigned i){
-
-      return tree[i-1].sample;
+    assert(i < nb_of_samples());
+    return tree[i].sample;
 
     }
   inline unsigned nb_of_samples(void){

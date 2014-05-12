@@ -149,7 +149,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 template <class LandscapeExplorerTraits>
 void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
 {
-  // std::string filename_bin = m_output_prefix + "_samples.bin";
+  std::string filename_bin = m_output_prefix + "_samples.bin";
   // std::ofstream out_bin(filename_bin.c_str(), std::ios::binary);
   // boost::archive::binary_oarchive* bin = new boost::archive::binary_oarchive(out_bin);
   // std::list<typename LandscapeExplorerTraits::Sample_rep > samples;
