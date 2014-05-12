@@ -65,17 +65,21 @@ public:
     else return m_eval_h(p);
   }
   template<class SampleSelector, class SampleExtender, class StopCriterion>
-  inline void update_params(SampleSelector& select, SampleExtender& extend, StopCriterion& stop){
+  inline void update_params(SampleSelector& select, SampleExtender& extend, StopCriterion& stop, bool quench_ok){
 
     std::cout << "current layer for update params: " << m_current_layer << std::endl;
     //update the selector of the current_layer
     if (m_current_layer == 0){
-      unsigned last = m_trees[0].nb_of_samples();
-	select.update(m_trees[0].get_sample(last), m_trees[0].get_sample(last-1));
+      assert(m_trees[0].nb_of_samples() > 1);
+      unsigned last = m_trees[0].nb_of_samples() - 1;
+      unsigned before_last = last - 1;
+      select.update(m_trees[0].get_sample(last), m_trees[0].get_sample(before_last));
     }
     else{
-      unsigned last_quenched = m_trees[0].nb_of_samples();
-      unsigned last = m_trees[m_current_layer].nb_of_samples();
+      assert(m_trees[0].nb_of_samples() > 0);
+      assert( m_trees[m_current_layer].nb_of_samples() > 0);
+      unsigned last_quenched = m_trees[0].nb_of_samples() - 1;
+      unsigned last = m_trees[m_current_layer].nb_of_samples() - 1;
 
       select.update(m_trees[0].get_sample(last_quenched),  m_trees[m_current_layer].get_sample(last));
     }
@@ -87,20 +91,23 @@ public:
     stop.update();
   }
 
-  inline void record_quenched_sample(EL_sample& p){
+  inline bool record_quenched_sample(EL_sample& p){
     // q = extender.quench(p)
     std::cout << "about to quench"<< std::endl;
     std::pair<bool, EL_sample> p_quenched = quench(p);
-    std::cout << "quenched"<< std::endl;
     if (p_quenched.first){
-      get_energy(p_quenched.second);
+      std::cout << "quenched"<< std::endl;
+      double energy = get_energy(p_quenched.second);
+      p_quenched.second.set_energy(energy);
+      
       m_trees[0].record_sample(p_quenched.second);
     }
+
+    return p_quenched.first;
   }
-  inline void record(EL_sample& p, EL_sample& q){
+  inline bool record(EL_sample& p, EL_sample& q){
     m_trees[m_current_layer].record(p, q);
-    record_quenched_sample(q);
-    
+    return record_quenched_sample(q);
   }
 
 };

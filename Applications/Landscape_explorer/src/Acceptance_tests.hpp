@@ -34,6 +34,13 @@ protected:
     
 public:
 
+  Metropolis_test_with_temperature_tuning(): m_nb_fails(0), m_nb_rejected(0), m_decrease_energy(0),  Tmf_multiplications(0), Tmf_divisions(0) {}
+
+  inline std::string  get_params_string(void){
+    boost::format ft("Temp:  %s;  Lambda :%s ; kB : %s; ");
+    ft % m_T % m_lambda_Tmf %  m_Boltz_K;
+    return ft.str();
+  }
   inline void set_kB(NT kB){
     m_Boltz_K = kB;
   }
@@ -54,6 +61,7 @@ public:
     NT h_p = p.get_energy();
     NT h_q = q.get_energy();
   
+
   if (h_q > h_p){
     //NT expo = (h_new - h_near) / (m_Boltz_K*m_T);
 
@@ -134,6 +142,12 @@ public:
     assert(m_current_layer < m_metropolis_tests.size());
     return m_metropolis_tests[m_current_layer](p,q);
 
+  }
+
+  inline std::string  get_params_string(void){
+
+    std::string str = m_metropolis_tests[0].get_params_string() +  m_metropolis_tests[1].get_params_string();
+    return str;
   }
 };
 

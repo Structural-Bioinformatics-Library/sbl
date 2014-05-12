@@ -48,6 +48,7 @@ public:
   }
 
   inline void update(EL_sample& p){
+    assert(m_nn_query != NULL);
     m_nn_query->insert(p);
   }
   // inline void set_query(NN_query& nn_query){
@@ -151,6 +152,7 @@ public:
   inline void update(EL_sample& p_quenched, EL_sample& p){
     assert(m_current_layer < m_sample_selectors.size());
     m_sample_selectors[m_current_layer].update(p);
+    std::cout << p_quenched.get_point() << std::endl;
     m_sample_selectors[0].update(p_quenched);
     if (m_current_layer + 1 < m_sample_selectors.size()) m_current_layer ++;
     else m_current_layer = 0;
