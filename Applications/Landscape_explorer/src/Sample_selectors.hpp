@@ -55,12 +55,15 @@ public:
   //   m_nn_query = &nn_query;
   // }
   inline void init_query(){
+    if(m_nn_query != NULL)
+      delete m_nn_query;
     m_nn_query = new NN_query();
   }
   inline void set_delta(NT delta){
     m_displace_delta = delta;
   }  
   inline void set_init_point(std::vector<NT>& coords){
+    std::cout<<"InitPoint in layer"<<coords.size()<<std::endl;
     m_init_point = new EL_sample(coords.size(), coords.begin(), coords.end());
     m_nn_query->insert(*m_init_point);
   } 
@@ -114,7 +117,7 @@ public:
 
 protected: 
 
-  std::vector<Sample_selector_for_RRT> m_sample_selectors;
+  std::vector<Sample_selector_for_RRT*> m_sample_selectors;
 
   unsigned int m_current_layer;
 
@@ -125,47 +128,63 @@ protected:
 public:
 
   T_Sample_selector_for_stratified_RRT(unsigned nb_selectors = 2)
-    : m_sample_selectors(nb_selectors),
+    : m_sample_selectors(nb_selectors, new Sample_selector_for_RRT()),
       m_sample_gen(NULL),
-      m_current_layer(0)
+      m_current_layer(1)
   { 
     assert(nb_selectors > 1);
     
   }
   ~T_Sample_selector_for_stratified_RRT()
   {
+    for(unsigned i = 0; i < m_sample_selectors.size(); i++)
+      delete m_sample_selectors[i];
+    m_sample_selectors.clear();
   }
 
   inline NT get_delta(){
     assert(m_current_layer < m_sample_selectors.size());
-    return m_sample_selectors[m_current_layer].get_delta();
+    return m_sample_selectors[m_current_layer]->get_delta();
   }
   inline void init_query(){
     for (unsigned i = 0; i < m_sample_selectors.size(); i++)  
-      m_sample_selectors[i].init_query();
+      m_sample_selectors[i]->init_query();
   }
   inline void set_sample_gen(Sample_generator& sample_gen){
     m_sample_gen = &sample_gen;
-    for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i].set_sample_gen(*m_sample_gen);
+    for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i]->set_sample_gen(*m_sample_gen);
   }
 
-  inline void update(EL_sample& p_quenched, EL_sample& p){
-    assert(m_current_layer < m_sample_selectors.size());
-    m_sample_selectors[m_current_layer].update(p);
-    std::cout << p_quenched.get_point() << std::endl;
-    m_sample_selectors[0].update(p_quenched);
-    if (m_current_layer + 1 < m_sample_selectors.size()) m_current_layer ++;
-    else m_current_layer = 0;
+  // inline void update(EL_sample& p_quenched, unsigned layer  EL_sample& p){
+  //   assert(m_current_layer < m_sample_selectors.size());
+  //   m_sample_selectors[m_current_layer].update(p);
+  //   std::cout << p_quenched.get_point() << std::endl;
+  //   m_sample_selectors[0].update(p_quenched);
+  //   if (m_current_layer + 1 < m_sample_selectors.size()) m_current_layer ++;
+  //   else m_current_layer = 0;
+
+  //   std::cout<<"Current layer"<<m_current_layer<<std::endl;
+  // }
+
+
+  inline void update_query(EL_sample& p, unsigned layer){
+    assert(layer < m_sample_selectors.size());
+    m_sample_selectors[layer]->update(p);
+  }
+  inline void update_layer(unsigned layer){
+    assert(layer < m_sample_selectors.size());
+    m_current_layer = layer; 
+    std::cout<<"Current layer"<<m_current_layer<<std::endl;
   }
   inline Sample_selector_for_RRT& operator[](unsigned i){
     assert(i < m_sample_selectors.size());
     //TODO: constructe the sample selectors before (as we said, with a vector of pointers, or with a list of selectors...)
-    m_sample_selectors[i];
+    return *m_sample_selectors[i];
   }
 
   inline EL_sample operator()(){
     assert(m_current_layer < m_sample_selectors.size());
-    return m_sample_selectors[m_current_layer]();
+    return (*m_sample_selectors[m_current_layer])();
   }
 
 };
