@@ -965,8 +965,9 @@ class BM_Batch:
                 f = open(file_name, 'r')
                 #get first the executable name, then the options
                 for line in f:
-                        #skip empty lines
-                        if re.search(r'[^\s\n]', line):
+                        #skip empty lines and skip comments
+                        if re.search(r'[^\s\n]', line) and not re.search(r'\s*\#', line):
+
                                 #look for key words and treat each case
                                 EXECUTABLE_rem = re.search(r'\s*EXECUTABLE\s+(.+)\n', line)
                                 IFO_REGEX_rem = re.search(r'\s*IFO-ASSOC-RULE\s+(.+)\n', line)
