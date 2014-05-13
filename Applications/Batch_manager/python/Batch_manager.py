@@ -971,8 +971,11 @@ class BM_Batch:
                                         self.executable_path = os.path.abspath(EXECUTABLE_rem.group(1))
                                         short_name_rem = re.search(r'/([^/]+)\.', self.executable_path)
                                         if self.dataset.get_directory() != None:
-                                                short_dir_rem = re.search(r'/(\w+)$', self.dataset.get_directory())
-                                                self.output_directory = "%s/%s-%s" % (os.getcwd(), short_name_rem.group(1), short_dir_rem.group(1))
+                                                short_dir_rem = re.search(r'/([^/]+)$', self.dataset.get_directory())
+                                                if short_dir_rem:
+                                                        self.output_directory = "%s/%s-%s" % (os.getcwd(), short_name_rem.group(1), short_dir_rem.group(1))
+                                                else:
+                                                        self.output_directory = "%s/%s-%s" % (os.getcwd(), self.dataset.get_directory(), short_dir_rem.group(1))
                                         else:
                                                 self.output_directory = "%s/%s" % (os.getcwd(), short_name_rem.group(1))
                                 elif IFO_REGEX_rem:
