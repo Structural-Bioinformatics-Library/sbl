@@ -646,7 +646,7 @@ template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_geometric_model(unsigned i)
 {
   typename SpaceFillingModelCoarseGrainingTraits::Triangulation T;
-  typename SpaceFillingModelCoarseGrainingTraits::Construct_triangulation()(this->m_file_loader, i, T);
+  typename SpaceFillingModelCoarseGrainingTraits::Triangulation_builder()(this->m_file_loader, i, T);
   this->m_alpha_complex.push_back(new typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex(T, this->m_alpha));
 }
 

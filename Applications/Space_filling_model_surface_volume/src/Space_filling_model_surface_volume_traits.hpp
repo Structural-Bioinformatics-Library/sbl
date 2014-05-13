@@ -73,7 +73,7 @@ struct T_Space_filling_model_surface_volume_traits;
 
    \tparam FileLoader Loader for PDB files or txt files listing 3D
    balls (see \refPackage{FileLoader}). THe two models that are
-   proposed are T_PDB_file_loader and T_Spheres_3_file_loader.
+   proposed are SBL::Models::T_PDB_file_loader and SBL::Models::T_Spheres_3_file_loader.
 
    \tparam TriangulationBuilder Algorithm building a triangulation
    with the 3D balls / particles loaded by the file loader. It

@@ -277,7 +277,7 @@ class BM_Dataset_association_rules:
                 association_rem = re.search(r'\s*(\S+)', line)
                 common_regex_rem = re.search(r'\s*(\S+)\s(.+)', line)
                 none_association_rem = re.search(r'\s*none\s*', line)
-                if not association_rem and not none_association_rem:
+                if not association_rem and not none_association_rem and not common_regex_rem:
                         print "Error at BM_Dataset_association_rules::_add_association_from_line Line does not correspond to an association rule: "  + line
                         exit(1)
 
@@ -285,16 +285,15 @@ class BM_Dataset_association_rules:
                         self._add_none_association()
                 elif not none_association_rem and common_regex_rem and common_regex_rem.group(1) in ('common-regex'):
                         self._add_common_regex_association(common_regex_rem.group(2))
-                if not none_association_rem and not common_regex_rem and association_rem.group(1) in ('unary'):
+                elif not none_association_rem and not common_regex_rem and association_rem.group(1) in ('unary'):
                         self._add_unary_association()
                 elif not none_association_rem and not common_regex_rem and association_rem.group(1) in ('combinatorial'):
                         self._add_combinatorial_association()
                 elif not none_association_rem and not common_regex_rem and association_rem.group(1) in ('cartesian-product'):
                         self._add_cartesian_product_association()
-                elif not none_association_rem:
+                else:
                         print "Error at BM_Dataset_association_rules::_add_association_from_line Unkown association mode: "  + association_rem.group(1)
                         exit(1)
-
                         
 
         ## @}
@@ -873,13 +872,13 @@ class BM_Batch:
         ##\cond INTERNAL_PUBLIC_METHODS
 
 	##Initialize an empty batch.
-	def __init__(self, dataset = BM_Dataset(), executable_path = "", association_rules = BM_Dataset_association_rules()) :
+	def __init__(self) :
 
-                self.dataset = dataset
+                self.dataset = BM_Dataset()
 
-                self.executable_path = executable_path
+                self.executable_path = ""
 
-                self.association_rules = association_rules
+                self.association_rules = BM_Dataset_association_rules()
 
                 self.IFO = BM_IFO_set()
 
@@ -1035,7 +1034,10 @@ class BM_Batch:
                         self.NFO.build_options_list()
 
                 for IFO_options in self.IFO.get_options_list():
-                        batches.append(BM_Batch(self.dataset, self.executable_path, self.asociation_rules))
+                        batches.append(BM_Batch())
+                        batches[-1].dataset = self.dataset
+                        batches[-1].executable_path = self.executable_path
+                        batches[-1].association_rules = self.association_rules
                         batches[-1].IFO.add_option_from_nvp_list(IFO_options)
                         batches[-1].output_directory = "%s" % self.output_directory
                         for nvp in IFO_options:
@@ -1065,7 +1067,10 @@ class BM_Batch:
                         self.NFO.build_options_list()
 
                 for NFO_options in self.NFO.get_options_list():
-                        batches.append(BM_Batch(self.dataset, self.executable_path, self.association_rules))
+                        batches.append(BM_Batch())
+                        batches[-1].dataset = self.dataset
+                        batches[-1].executable_path = self.executable_path
+                        batches[-1].association_rules = self.association_rules
                         batches[-1].output_directory = "%s" % self.output_directory
                         batches[-1].NFO.add_option_from_nvp_list(NFO_options)
                         for nvp in NFO_options:
@@ -1108,7 +1113,10 @@ class BM_Batch:
                                 if nvp[0] in option_name and option_name in nvp[0] :
                                         key = nvp[1]
                                         if key not in batches_dict.keys():
-                                                batches_dict[key] = BM_Batch(self.dataset, self.executable_path, self.association_rules)
+                                                batches_dict[key] = BM_Batch()
+                                                batches_dict[key].dataset = self.dataset
+                                                batches_dict[key].executable_path = self.executable_path
+                                                batches_dict[key].association_rules = self.association_rules
                                                 batches_dict[key].output_directory = "%s-%s%s" % (self.output_directory, option_name, key)
                                                 for IFO_options in self.IFO.get_options_list():
                                                         batches_dict[key].IFO.add_option_from_nvp_list(IFO_options)
@@ -1136,15 +1144,18 @@ class BM_Batch:
 
                 i = self.IFO.option_names.index(option_name)
                 for IFO_options in self.IFO.get_options_list():
-                        
-                        if IFO_options[i][1] not in batches_dict.keys():
-                                batches_dict[IFO_options[i][1]] = BM_Batch(self.dataset, self.executable_path, self.association_rules)
-                                short_file_rem = re.search(r'/(\w+)\.?\w*$', IFO_options[i][1])
-                                batches_dict[IFO_options[i][1]].output_directory = "%s-%s%s" % (self.output_directory, option_name, short_file_rem.group(1))
+                        key = IFO_options[i][1]
+                        if key not in batches_dict.keys():
+                                batches_dict[key] = BM_Batch()
+                                batches_dict[key].dataset = self.dataset
+                                batches_dict[key].executable_path = self.executable_path
+                                batches_dict[key].association_rules = self.association_rules
+                                short_file_rem = re.search(r'/(\w+)\.?\w*$', key)
+                                batches_dict[key].output_directory = "%s-%s%s" % (self.output_directory, option_name, short_file_rem.group(1))
                                 for NFO_options in self.NFO.get_options_list():
-                                        batches_dict[IFO_options[i][1]].NFO.add_option_from_nvp_list(NFO_options)
+                                        batches_dict[key].NFO.add_option_from_nvp_list(NFO_options)
                         
-                        batches_dict[IFO_options[i][1]].IFO.add_option_from_nvp_list(IFO_options)
+                        batches_dict[key].IFO.add_option_from_nvp_list(IFO_options)
 
                 batches = []
                 for key in batches_dict.keys():

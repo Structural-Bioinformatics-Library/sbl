@@ -4,7 +4,7 @@
 /**
 \file Space_filling_model_coarse_graining_traits.hpp
 
-   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_coarse_graining.
+   \brief  Traits class defining the types for computing the inner, outer and interpolated covers of an union of 3D balls.
 
    \author Tom Dreyfus
 
@@ -98,21 +98,36 @@
 #endif
 
 //List of classes
-template <class AlphaComplex, class FileLoader> 
+template <class AlphaComplex, class FileLoader, class TriangulationBuilder> 
 class T_Space_filling_model_coarse_graining_traits;
 
 
 /**
-   \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_traits
-   ,
-   Traits class defining the types used in the package for txt files listing spheres,
+   \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_coarse_graining_traits ,
+   Traits class defining the types for computing the inner\, outer and interpolated covers of an union of 3D balls.,
+   
+   It is designed such that the input of the application may
+   be either a family of 3D balls loaded from a txt file\, or a
+   molecular structure loaded from a PDB file. In the latter case\, a
+   molecular structure is an ensemble of particles that can be atoms
+   or pseudo-atoms\, as defined in \refPackage{ParticleTraits}. The
+   dependency to the input format is reduced to the three template
+   parameters.
 
-   \tparam AlphaComplex 3D weighted alpha-complex of the input spheres.
+   \tparam AlphaComplex 3D weighted alpha-complex of the input balls /
+   particles (see \refPackage{Alpha_complex_of_molecular_model}).
 
-   \tparam FileLoader File loader adapted to Space_filling_model_coarse_graining (see \refPackage{FileLoader}).  
+   \tparam FileLoader Loader for PDB files or txt files listing 3D
+   balls (see \refPackage{FileLoader}). THe two models that are
+   proposed are SBL::Models::T_PDB_file_loader and SBL::Models::T_Spheres_3_file_loader.
+
+   \tparam TriangulationBuilder Algorithm building a triangulation
+   with the 3D balls / particles loaded by the file loader. It
+   requires a functor with three arguments: the file loader containing
+   the loaded data\, the index of the system containing the data\, and the output triangulation to fill. 
  }
 */
-template <class AlphaComplex, class FileLoader> 
+template <class AlphaComplex, class FileLoader, class TriangulationBuilder> 
 class T_Space_filling_model_coarse_graining_traits
 {
 
@@ -120,11 +135,13 @@ class T_Space_filling_model_coarse_graining_traits
 
 public:
 
-  typedef T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader>  Self;
+  typedef T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader, TriangulationBuilder>  Self;
 
   typedef AlphaComplex                                                            Alpha_complex;
 
   typedef FileLoader                                                              File_loader;
+
+  typedef TriangulationBuilder                                                    Triangulation_builder;
     
   //! \name Base geometric objects
   //! @{
@@ -154,8 +171,6 @@ public:
 
   //! Underlaying 3D triangulation of the alpha-complex.
   typedef typename Alpha_complex::Triangulation          Triangulation;
-
-  struct Construct_triangulation;
     
   //! @}
   //! \name Boundary of Union of 3D Balls
@@ -292,37 +307,9 @@ public:
 
 //Implementation
 
-//! Construct the triangulation of the ith list of objects loaded in the input file loader.
-template <class AlphaComplex, class FileLoader>
-struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader>::
-  Construct_triangulation
-{
-
-  //Types
-
-public:
-
-  typedef Construct_triangulation Self;
-
-  //! \name Functors
-  //! @{
-
-public:
-
-  //! The file loader object contains a list of list of loaded spheres, and i points the ith list of spheres. 
-  void operator()(File_loader& file_loader, unsigned i, Triangulation& T)const
-  { 
-    for(unsigned j = 0; j < file_loader.get_ith_data(i).size(); j++)
-      T.insert(file_loader.get_ith_data(i)[j]);
-  }
-
-  //! @}
-
-};//end struct Construct_triangulation
-
 //! Data attached to a vertex in the triangulation of arrangements (that is a vertex in the medial-axis)
-template <class AlphaComplex, class FileLoader>
-struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader>::
+template <class AlphaComplex, class FileLoader, class TriangulationBuilder>
+struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader, TriangulationBuilder>::
   Info_for_triangulation_of_arrangements
 {
 
@@ -351,8 +338,8 @@ public:
 };//end struct Info_for_triangulation_of_arrangements
 
   //! Return the set of 3D spheres intersecting a given 3D sphere.
-template <class AlphaComplex, class FileLoader>
-struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader>::
+template <class AlphaComplex, class FileLoader, class TriangulationBuilder>
+struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader, TriangulationBuilder>::
   Get_overlapping_spheres
 {
 
@@ -470,8 +457,8 @@ public:
 };//end Get_overlapping_spheres
 
 //! Return the volume of an arrangement.
-template <class AlphaComplex, class FileLoader>
-struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader>::
+template <class AlphaComplex, class FileLoader, class TriangulationBuilder>
+struct T_Space_filling_model_coarse_graining_traits<AlphaComplex, FileLoader, TriangulationBuilder>::
   Get_volume
 {
 
