@@ -24,9 +24,10 @@ logger.addHandler(log_handler)
 logger.propagate = False
 # end logging stuff
 
-##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_ligand,
-##                     Contains the information parsed in a ligand block., 
-##  Specification of a ligand as found in the \"ligand(s)\" section
+##\addPackageInternalComponent{IGAg_data_manager,
+##                             \class  IMGT_DS::IMGT_ligand
+##                             \brief Contains the information parsed in a ligand block.
+##                              \details Specification of a ligand as found in the \"ligand(s)\" section
 ## of IMGT annotations in IMGT-PDB files.
 ##
 ## REMARK 410 ligand(s)
@@ -113,9 +114,10 @@ class IMGT_ligand:
             (self.ligand_type, self.ligand_info, self.chain_ids, self.lengths)
     
 
-##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_receptor, 
-##                     Contains the information parsed in a receptor block., 
-##  Specification of a receptor as found in the \"IMGT protein name\" section of IMGT annotations in PDB IMGT-files.
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class IMGT_DS::IMGT_receptor
+##                             \brief Contains the information parsed in a receptor block.
+##                             \details Specification of a receptor as found in the \"IMGT protein name\" section of IMGT annotations in PDB IMGT-files.
 ##
 ## We just found line0\, and proceed with the subsequent ones:
 ## see function parse_receptor_block()
@@ -170,9 +172,10 @@ class IMGT_receptor:
         return "IMGT_receptor(protein_name=%r, receptor_label=%r, species=%r, chain_ids_list=%r)" % \
             (self.protein_name,  self.receptor_label, self.species, self.chain_ids_list)
 
-##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_cdr, 
-##                  Contains the information about a CDR and methods for displaying it in VMD.,
-##  Represents a CDR in a given chain.
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class IMGT_DS::IMGT_cdr
+##                             \brief Contains the information about a CDR and methods for displaying it in VMD.
+##                             \details Represents a CDR in a given chain.
 ##  Mainly used to dump a VMD savestate with colored CDRs.
 ##  }
 class IMGT_cdr:
@@ -242,9 +245,10 @@ class IMGT_cdr:
         return "IMGT_cdr(chain_id=%r, HL_type=%r, cdr_id=%r)" % \
             (self.chain_id, self.HL_type, self.cdr_id)
 
-##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_chain, 
-##                     Contains the information parsed in a chain id block., 
-##  Specification of an IG chain as found in the \"Chain ID\" section 
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class IMGT_DS::IMGT_chain
+##                             \brief Contains the information parsed in a chain id block.
+##                             \details Specification of an IG chain as found in the \"Chain ID\" section 
 ##  of IMGT annotations in PDB IMGT-files.
 ##
 ## Parsing IMGT chain block
@@ -408,9 +412,10 @@ class IMGT_chain:
                 "cdr1=%r, cdr2=%r, cdr3=%r" % (self.cdr1, self.cdr2, self.cdr3))
 
 
-##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_specification_base, 
-##                            Common features for global specifications., 
-## Class gathering the common features of 
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                            \class IMGT_DS::IMGT_specification_base
+##                            \brief Common features for global specifications.
+##                            \details Class gathering the common features of 
 ## IMGT_file_specification and IMGT_IG_Ag_specification.
 ## }
 class IMGT_specification_base(object):

@@ -17,11 +17,11 @@ logger.addHandler(log_handler)
 logger.propagate = False
 # end logging stuff
 
-#i################################################################################
+#i#
 
-## Class Intervor_handler: handles interface calculation with Intervor.
+#Class Intervor_handler: handles interface calculation with Intervor.
 
-#i################################################################################
+#i#
 ##\addPackageComponent{IGAg_data_manager, Intervor_handler::Intervor_handler, Interface to run Intervor., Interface to run Intervor.}
 class Intervor_handler:
 

@@ -43,9 +43,10 @@ CONTACT_NB_CUTOFF = 1
 L_H_NB_CONTACT_CUTOFF = 1
 
 
-##\addPackageComponent{IGAg_data_manager, Post_processing::File_specification_processor, 
-##                     Performs checks and \, if necessary \, splits an IMGT_file_specification in several IMGT_IG_Ag_specifications.,
-##                     Given a file specification\, the folllowing steps are followed:
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Post_processing::File_specification_processor
+##                             \brief Performs checks and \, if necessary \, splits an IMGT_file_specification in several IMGT_IG_Ag_specifications.
+##                             \details Given a file specification\, the folllowing steps are followed:
 ##                       Check if the file specification is canonical:
 ##                           - if yes check if all chains are well-numbered
 ##                                - if yes\, build and return the corresponding IG_Ag_specification

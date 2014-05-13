@@ -45,9 +45,10 @@ def dump_hash_table(dico, msg):
     print("---end of hash table")
 
 
-##\addPackageComponent{IGAg_data_manager, IMGT_parser::IMGT_re,
-##                            All regular expressions used to parse IMGT files.,
-##                            The file header of an IMGT PDB file
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class IMGT_parser::IMGT_re
+##                             \brief All regular expressions used to parse IMGT files.
+##                             \details The file header of an IMGT PDB file
 ##                            contains a number of pieces of
 ##                            information : this class contains a
 ##                            number of regular expressions used to
@@ -97,9 +98,10 @@ class IMGT_re:
     re_resolution=re.compile("REMARK\s+2\s+RESOLUTION\.\s+([\d\.]+)\s+ANGSTROMS\.")
 
 
-##\addPackageComponent{IGAg_data_manager, IMGT_parser::IMGT_proteolytic_frags_aka_receptors_labels, 
-##                            A description of all proteolytic fragments of IG.,
-##    For immunoglobulins (Ig)\, std IMGT types are presented in the section
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class IMGT_parser::IMGT_proteolytic_frags_aka_receptors_labels
+##                             \brief A description of all proteolytic fragments of IG.
+##                             \details For immunoglobulins (Ig)\, std IMGT types are presented in the section
 ##      {\em IMGT/PROTEIN-DB and IMGT/3Dstructure-DB keywords and labels: IG
 ##      proteolytic fragments} at
 ##      http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#notes
@@ -257,9 +259,10 @@ class IMGT_proteolytic_frags_aka_receptors_labels:
         dump_hash_table(self.L_receptor2domains,"H_receptor2chain") 
 
 
-##\addPackageComponent{IGAg_data_manager, IMGT_parser::Line_file_handler , 
-##                     To record line numbers in read files.,
-##    Allows to record the line number of the file being 
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class IMGT_parser::Line_file_handler
+##                             \brief To record line numbers in read files.
+##                             \details Allows to record the line number of the file being 
 ##    read. Except for open\, the usage is similar to the default file handler.
 ##    Example: 
 ##       lfh = Line_file_handler(open("\my_file.txt\"\, "\r\"))
@@ -285,9 +288,10 @@ class Line_file_handler:
         return self.file_handler.readline()
 
 
-##\addPackageComponent{IGAg_data_manager, IMGT_parser::IMGT_PDB_parser, 
-##                            Parser for IMGT PDB files., 
-##    Given an IMGT file\, the parser spots blocks for receptors\,
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class IMGT_parser::IMGT_PDB_parser 
+##                             \brief Parser for IMGT PDB files.
+##                             \details Given an IMGT file\, the parser spots blocks for receptors\,
 ##    ligands\, chains\, and fills an instance of the class
 ##    IMGT_file_specification. For each piece of information\, upon
 ##    finding an anchor of the block\, a dedicated function parsing this
@@ -708,9 +712,10 @@ class IMGT_PDB_parser:
             raise Blocking_exception(e, "Final catch")
 
 
-##\addPackageComponent{IGAg_data_manager, IMGT_parser::IMGT_filter, 
-##                     Filter to select files based on receptor type and/or ligand type and/or resolution., 
-##    Allows the user to filter files\, based on names of the IG receptor\, ligand\, 
+##\addPackageInternalComponent{IGAg_data_manager,
+##                             \class  IMGT_parser::IMGT_filter 
+##                             \brief Filter to select files based on receptor type and/or ligand type and/or resolution. 
+##                             \details Allows the user to filter files\, based on names of the IG receptor\, ligand\, 
 ##    on resolution\, as well as the 
 ##
 ##    See filter.txt file for one example.
