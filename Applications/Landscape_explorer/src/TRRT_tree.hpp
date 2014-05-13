@@ -96,7 +96,7 @@ public:
     return boost::num_vertices(tree) == 0;
   }
   
-  inline bool record(EL_sample& p, EL_sample& q){
+  inline bool record_sampels_and_update_params(EL_sample& p, EL_sample& q){
     Vertex u,v;
     //if first node add p to the tree as well
     if (init()){
@@ -124,12 +124,62 @@ public:
     return true;
   }
 
-    inline void record_sample(EL_sample& p){
+   
+  inline bool record(EL_sample& p, EL_sample& q){
+    Vertex u,v;
+    //if first node add p to the tree as well
+    if (init()){
+      u = record_sample(p);
+    }
+
+    //add the q node in the tree
+    v = record_sample(q);
+	
+    //add the edge
+    u = p.get_secondary_index();
+    Edge e = boost::add_edge(v,u, tree).first;
+
+    // add the delta energy weight to the edge
+    if(tree[v].sample.get_energy() > tree[u].sample.get_energy())
+      tree[e].delta_energy = tree[v].sample.get_energy() - tree[u].sample.get_energy();
+    else
+      tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy(); 
+
+    return true;
+  }
+  template < class SampleSelector, class SampleExtender,  class StopCriterion>
+  inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, SampleExtender& extend, StopCriterion& stop){
+   
+    Vertex u,v;
+    //if first node add p to the tree as well
+    if (init()){
+      u = record_sample(p);
+    }
+
+    //add the q node in the tree
+    v = record_sample(q);
+	
+    //add the edge
+    u = p.get_secondary_index();
+    Edge e = boost::add_edge(v,u, tree).first;
+
+    // add the delta energy weight to the edge
+    if(tree[v].sample.get_energy() > tree[u].sample.get_energy())
+      tree[e].delta_energy = tree[v].sample.get_energy() - tree[u].sample.get_energy();
+    else
+      tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy(); 
+
+    return true;
+  }
+
+
+    inline Vertex record_sample(EL_sample& p){
       Vertex u;
       u = boost::add_vertex(tree);
       p.set_secondary_index(u);
       tree[u].sample = p;
       std::cout << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
+      return u;
     }
 
   inline EL_sample& get_sample(unsigned i){
