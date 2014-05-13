@@ -24,9 +24,10 @@ logger.addHandler(log_handler)
 logger.propagate = False
 # end logging stuff
 
-##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_ligand,
-##                     Contains the information parsed in a ligand block., 
-##  Specification of a ligand as found in the \"ligand(s)\" section
+##\addPackageInternalComponent{IGAg_data_manager,
+##                             \class  IMGT_DS::IMGT_ligand
+##                             \brief Contains the information parsed in a ligand block.
+##                              \details Specification of a ligand as found in the \"ligand(s)\" section
 ## of IMGT annotations in IMGT-PDB files.
 ##
 ## REMARK 410 ligand(s)
@@ -57,7 +58,7 @@ class IMGT_ligand:
         self.ligand_type = ""
         self.ligand_info = ""
         self.chain_ids = set()
-        self.lengths = {}
+        self.atom_nb = {}
 
     ## Add the ID of chain to the ligand
     def add_chain_id(self,id):
@@ -84,38 +85,39 @@ class IMGT_ligand:
     def get_ligand_info(self):
         return self.ligand_info
 
-    ## increment the length of a chain in the ligand
-    def increment_chain_length(self, chain_id):
-        if chain_id not in self.lengths:
-            self.lengths[chain_id] = 1
+    ## increment the number of atoms of a chain in the ligand
+    def increment_atom_number(self, chain_id):
+        if chain_id not in self.atom_nb:
+            self.atom_nb[chain_id] = 1
         else:
-            self.lengths[chain_id] += 1
+            self.atom_nb[chain_id] += 1
 
-    ## set the length of a chain in the ligand
-    def set_chain_length(self, chain_id, length):
-        self.lengths[chain_id] = length
+    ## set the number of atoms of a chain in the ligand
+    def set_atom_number(self, chain_id, anb):
+        self.atom_nb[chain_id] = anb
 
-    ## return the length a a chain
-    def get_chain_length(self, chain_id):
-        if chain_id in self.lengths:
-            return self.lengths[chain_id]
+    ## return the number of atoms of a chain
+    def get_atom_number(self, chain_id):
+        if chain_id in self.atom_nb:
+            return self.atom_nb[chain_id]
         return 0
         
     ## __str__
     def __str__(self):
-        info = "+-+IMGT::Ligand-dump <%s> has chain_ids: %s with lengths %s\n" \
-               % (self.ligand_type, self.chain_ids, self.lengths)
+        info = "+-+IMGT::Ligand-dump <%s> has chain_ids: %s with %s atoms\n" \
+               % (self.ligand_type, self.chain_ids, self.atom_nb)
         info += "    IMGT::Ligand-info <%s>" % self.ligand_info
         return info
 
     def __repr__(self):
-        return "IMGT_ligand(ligand_type=%r, ligand_info=%r, chain_ids=%r, lengths=%r)" % \
-            (self.ligand_type, self.ligand_info, self.chain_ids, self.lengths)
+        return "IMGT_ligand(ligand_type=%r, ligand_info=%r, chain_ids=%r, atom_nb=%r)" % \
+            (self.ligand_type, self.ligand_info, self.chain_ids, self.atom_nb)
     
 
-##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_receptor, 
-##                     Contains the information parsed in a receptor block., 
-##  Specification of a receptor as found in the \"IMGT protein name\" section of IMGT annotations in PDB IMGT-files.
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class IMGT_DS::IMGT_receptor
+##                             \brief Contains the information parsed in a receptor block.
+##                             \details Specification of a receptor as found in the \"IMGT protein name\" section of IMGT annotations in PDB IMGT-files.
 ##
 ## We just found line0\, and proceed with the subsequent ones:
 ## see function parse_receptor_block()
@@ -170,9 +172,10 @@ class IMGT_receptor:
         return "IMGT_receptor(protein_name=%r, receptor_label=%r, species=%r, chain_ids_list=%r)" % \
             (self.protein_name,  self.receptor_label, self.species, self.chain_ids_list)
 
-##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_cdr, 
-##                  Contains the information about a CDR and methods for displaying it in VMD.,
-##  Represents a CDR in a given chain.
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class IMGT_DS::IMGT_cdr
+##                             \brief Contains the information about a CDR and methods for displaying it in VMD.
+##                             \details Represents a CDR in a given chain.
 ##  Mainly used to dump a VMD savestate with colored CDRs.
 ##  }
 class IMGT_cdr:
@@ -242,9 +245,10 @@ class IMGT_cdr:
         return "IMGT_cdr(chain_id=%r, HL_type=%r, cdr_id=%r)" % \
             (self.chain_id, self.HL_type, self.cdr_id)
 
-##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_chain, 
-##                     Contains the information parsed in a chain id block., 
-##  Specification of an IG chain as found in the \"Chain ID\" section 
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class IMGT_DS::IMGT_chain
+##                             \brief Contains the information parsed in a chain id block.
+##                             \details Specification of an IG chain as found in the \"Chain ID\" section 
 ##  of IMGT annotations in PDB IMGT-files.
 ##
 ## Parsing IMGT chain block
@@ -408,9 +412,10 @@ class IMGT_chain:
                 "cdr1=%r, cdr2=%r, cdr3=%r" % (self.cdr1, self.cdr2, self.cdr3))
 
 
-##\addPackageComponent{IGAg_data_manager, IMGT_DS::IMGT_specification_base, 
-##                            Common features for global specifications., 
-## Class gathering the common features of 
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                            \class IMGT_DS::IMGT_specification_base
+##                            \brief Common features for global specifications.
+##                            \details Class gathering the common features of 
 ## IMGT_file_specification and IMGT_IG_Ag_specification.
 ## }
 class IMGT_specification_base(object):

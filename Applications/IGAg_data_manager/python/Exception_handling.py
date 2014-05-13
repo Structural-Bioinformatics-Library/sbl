@@ -153,7 +153,9 @@ class Exception_handler_base(object):
             (self.exception_container, self.file_handler)
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Special_exception_handler, Recording special exceptions., Recording special exceptions.}
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Special_exception_handler
+##                             \brief Recording special exceptions.}
 class Special_exception_handler(Exception_handler_base):
 
     def generate_report(self):
@@ -170,9 +172,10 @@ class Special_exception_handler(Exception_handler_base):
             (self.exception_container, self.file_handler)
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Parsing_exception_handler, 
-##                     Recording the exceptions found while parsing.,
-##    Records the exceptions which happend when
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Parsing_exception_handler
+##                             \brief Recording the exceptions found while parsing.
+##                             \details Records the exceptions which happend when
 ##    parsing the files. See class IMGT_parser in IMGT_parser.py
 ##    \extends Exception_handler_base
 ##    }
@@ -203,9 +206,10 @@ class Parsing_exception_handler(Exception_handler_base):
         return "Parsing_exception_handler()\n"  + "%s" % super(Parsing_exception_handler, self).__repr__()
                 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Post_processing_exception_handler,
-##                     To record the excecptions found.,
-##    Records the exceptions which happend 
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Post_processing_exception_handler
+##                              \brief To record the excecptions found.
+##                              \details Records the exceptions which happend 
 ##    when post-processing the files. See Post_processing.py 
 ##    \extends Exception_handler_base
 ##    }
@@ -243,9 +247,10 @@ class Post_processing_exception_handler(Exception_handler_base):
         return "Post_processing_exception_handler()\n" + "%s" % super(Post_processing_exception_handler, self).__repr__()
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Blocking_exception, 
-##                            One line.,
-##    All the exceptions below except for IMGT_exception 
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Blocking_exception 
+##                             \brief One line.
+##    \details All the exceptions below except for IMGT_exception 
 ##    must be caught and recorded by an exception handler. This exception will not
 ##    and we usually be risen after a Stoichiometry_exception or 
 ##    Not_enough_chains_left_exception was risen.
@@ -268,9 +273,10 @@ class Blocking_exception(Exception):
             (self.exception, self.message, self.file_name)
 
     
-##\addPackageComponent{IGAg_data_manager, Exception_handling::IMGT_exception,
-##                     One line., 
-##    Class IMGT_exception: internal problem exception. Idealy\, it shoud never be 
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::IMGT_exception
+##                             \brief One line. 
+##                             \details Internal problem exception. Idealy\, it shoud never be 
 ##    thrown. If it is\, then something unexpected by the developer has append.
 ##
 ##    \extends Exception   
@@ -287,9 +293,10 @@ class IMGT_exception(Exception):
         return "IMGT_exception(message=%r)" % self.message
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Regexp_exception, 
-##                     One line.,
-##    Class Regexp_exception: the parser read something unexpected so that no regexp
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Regexp_exception
+##                             \brief One line.
+##                              \details The parser read something unexpected so that no regexp
 ##    could match it.
 ##
 ##    \extends Exception 
@@ -316,9 +323,10 @@ class Regexp_exception(Exception):
                 (self.expected_line, self.comment))
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Proteolytic_label_exception,
-##                     One line.,
-##    Class Proteolytic_label_exception: the IMGT receptor description found in an
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Proteolytic_label_exception
+##                             \brief One line.
+##                             \details The IMGT receptor description found in an
 ##    IMGT-PDB file does not correspond to any IG receptor in the proteolytic labels.
 ##    see: http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf
 ##
@@ -338,9 +346,10 @@ class Proteolytic_label_exception(Exception):
             (self.file_name, self.receptor_label)
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Chain_description_exception, 
-##                     One line.,
-##    The IMGT chain description found in an 
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Chain_description_exception
+##                             \brief One line.
+##                             \details The IMGT chain description found in an 
 ##    IMGT-PDB file does not correspond to any IG chain in the proteolytic labels.
 ##    see: http://www.imgt.org/textes/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf
 ##
@@ -360,9 +369,10 @@ class Chain_description_exception(Exception):
             (self.file_name, self.chain_label)       
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Numbering_exception, 
-##                     One line.,
-##    The IMGT numbering of the CDR is unexpected or wrong.
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Numbering_exception
+##                             \brief One line.
+##                             \details The IMGT numbering of the CDR is unexpected or wrong.
 ##
 ##    \extends Exception  
 ##  }
@@ -395,7 +405,10 @@ class Numbering_exception(Exception):
             (self.file_name, self.chain_id, self.code)
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Stoichiometry_exception, one line., The file is not canonical.}
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Stoichiometry_exception
+##                              \brief one line.
+##                              \details The file is not canonical.}
 class Stoichiometry_exception(Exception):
 
     def __init__(self, file_spec):
@@ -454,9 +467,10 @@ class Stoichiometry_exception(Exception):
         return "Stoichiometry_exception(file_specification=%r)" % self.file_specification
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Not_enough_chains_left_exception, 
-##                     One line., 
-##    After various checks (especially about 
+##\addPackageInternalComponent{IGAg_data_manager,
+##                             \class Exception_handling::Not_enough_chains_left_exception
+##                             \brief One line. 
+##                             \details After various checks (especially about 
 ##    the numbering)\, the number of healthy chains does not correspond to that of a 
 ##    canonical IG anymore.
 ##
@@ -480,9 +494,10 @@ class Not_enough_chains_left_exception(Exception):
             self.ig_ag_specification
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Multiple_ligands_types_exception ,
-##                     One line.,
-##    An IG_Ag_specification has several ligand of dfferent types.
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Multiple_ligands_types_exception
+##                              \brief One line.
+##                              \details An IG_Ag_specification has several ligand of dfferent types.
 ##
 ##    \extends Exception
 ##  }
@@ -502,9 +517,10 @@ class Multiple_ligands_types_exception(Exception):
             self.ig_ag_specification
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Multiple_ligands_chains_exception ,
-##                     one line.,
-##    An IG_Ag_specification has several ligands.
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Multiple_ligands_chains_exception
+##                             \brief one line.
+##                             \details An IG_Ag_specification has several ligands.
 ##
 ##    \extends Exception
 ##                       }
@@ -525,9 +541,10 @@ class Multiple_ligands_chains_exception(Exception):
             self.ig_ag_specification
 
 
-##\addPackageComponent{IGAg_data_manager, Exception_handling::Ag_with_multiple_IGs_exception, 
-##                     One line., 
-##    One ligand has been found to interact with
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Exception_handling::Ag_with_multiple_IGs_exception
+##                             \brief One line. 
+##                             \details One ligand has been found to interact with
 ##    several IGs.
 ##
 ##    \extends Exception

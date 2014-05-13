@@ -43,9 +43,10 @@ CONTACT_NB_CUTOFF = 1
 L_H_NB_CONTACT_CUTOFF = 1
 
 
-##\addPackageComponent{IGAg_data_manager, Post_processing::File_specification_processor, 
-##                     Performs checks and \, if necessary \, splits an IMGT_file_specification in several IMGT_IG_Ag_specifications.,
-##                     Given a file specification\, the folllowing steps are followed:
+##\addPackageInternalComponent{IGAg_data_manager, 
+##                             \class Post_processing::File_specification_processor
+##                             \brief Performs checks and \, if necessary \, splits an IMGT_file_specification in several IMGT_IG_Ag_specifications.
+##                             \details Given a file specification\, the folllowing steps are followed:
 ##                       Check if the file specification is canonical:
 ##                           - if yes check if all chains are well-numbered
 ##                                - if yes\, build and return the corresponding IG_Ag_specification
@@ -157,7 +158,7 @@ class File_specification_processor:
                     if l.chain_ids[0] in orig_ligand.chain_ids:
                         # add it to the rebuilt ligand
                         l.add_chain_id(ag_chain)
-                        l.set_chain_length(ag_chain, orig_ligand.get_chain_length(ag_chain))
+                        l.set_atom_number(ag_chain, orig_ligand.get_atom_number(ag_chain))
                         found  = True
                         break # for l in rebuilt_ligands
                 # build a new ligand
@@ -168,7 +169,7 @@ class File_specification_processor:
                     new_ligand.add_chain_id(ag_chain)
                     new_ligand.set_ligand_type(orig_ligand.ligand_type)
                     new_ligand.set_ligand_info(orig_ligand.ligand_info)
-                    new_ligand.set_chain_length(ag_chain, orig_ligand.get_chain_length(ag_chain))
+                    new_ligand.set_atom_number(ag_chain, orig_ligand.get_atom_number(ag_chain))
                     # add to rebuilt ig_ag
                     ig_ag_spec.add_ligand_info(new_ligand)
             
@@ -226,7 +227,7 @@ class File_specification_processor:
 ##    remains.
 ##    Finally\, complexes are formed between HL pairs and Ag
 ##    chain if they are in contact.}
-class Partners_inferencer:
+class  Partners_inferencer:
 
     def __init__(self, spec, exc_handlers):
         self.h_chain_ids = set()

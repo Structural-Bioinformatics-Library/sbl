@@ -1,15 +1,25 @@
 #! /usr/bin/python
 
+from __future__ import division
+import matplotlib as mpl
 import matplotlib.pyplot as plt
 from mpl_toolkits.mplot3d import Axes3D
 import igag_analysis as igag
 import time
 import math
 import numpy as np
-from operator import mul, add
+from operator import mul, add, div
 import sys
+import scipy.stats as stat
 
-RND_CONST = 3
+"""
+mpl.rcParams["axes.labelsize"] = 20
+mpl.rcParams["xtick.labelsize"] = "large"
+"""
+font = {'size': 20}
+mpl.rc('font', **font)
+
+RND_CONST = 1
 RND_PRCT_CONST = 1
 
 def prepare_scatterplot(x, y, title, xlab, ylab, figure, w=1, h=1, pos=1, pax=None, symbol='o', col='r', lab=""):
@@ -46,7 +56,7 @@ def prepare_hist(x, title, xlab, figure, w=1, h=1, pos=1):
     ax.set_title(title)
     return ax
 
-def prepare_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
+def prepare_label_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
     cols = ["white", "gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", \
             "gray", "gray", "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
     ax = figure.add_subplot(h, w, pos)
@@ -54,6 +64,13 @@ def prepare_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
     # color the boxes
     for patch, color in zip(box['boxes'], cols):
         patch.set_facecolor(color)
+    ax.set_title("%s" % title)
+    ax.set_xticklabels(labels, rotation="vertical")
+    return ax
+
+def prepare_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
+    ax = figure.add_subplot(h, w, pos)
+    box = ax.boxplot(data)
     ax.set_title("%s" % title)
     ax.set_xticklabels(labels, rotation="vertical")
     return ax
@@ -121,12 +138,21 @@ def make_brochette_coordinates(d1, d2, d3):
         res.append( ((elt[0], elt[0]), (elt[1], elt[1]), (elt[2], elt[3])) )
     return res
 
+def safediv(x, y):
+    if y == 0:
+        return 0
+    return x / y
+
 start = time.clock()
 
 # Gathering data
 #i################################################################################
 col = igag.Igag_data_collector(rsp="results_IMGT-")
+#col = igag.Igag_data_collector(rdn="IGAg_data_manager_results")
 col.fill_dataset()
+
+# infos about the data
+meta = {}
 
 # for the scatterplot of H area vs L area by species and Ag type
 h_area = {}
@@ -155,19 +181,32 @@ lcdr1_area = {}
 lcdr2_area = {}
 lcdr3_area = {}
 
+# correlation area vs atom number
+total_area = []
+total_atom_nb = []
+
+# side chain proportions
+sidechain_props = {}
+
 print (time.clock() - start)
 start = time.clock()
 
 for entry in col.dataset.entries:
     
+    # meta data
+    key = (entry.categories["species"], entry.categories["ag_type"])
+    if key not in meta:
+        meta[key] = 0
+    meta[key] += 1        
+
     # H vs L
     key = (entry.categories["species"], entry.categories["ag_type"])
     # only one check because they are updated together
     if key not in h_area:
         h_area[key] = []
         l_area[key] = []
-    h_area[key].append(entry.hierarchical_data["AgH"])
-    l_area[key].append(entry.hierarchical_data["AgL"])
+    h_area[key].append(entry.hierarchical_data_area["AgH"])
+    l_area[key].append(entry.hierarchical_data_area["AgL"])
 
     # Ag size
     key = entry.categories["ag_type"]
@@ -184,7 +223,7 @@ for entry in col.dataset.entries:
             area_bxp[key].append([])
     i = 0
     for lab in entry.hierarchical_labels:
-        area_bxp[key][i].append(entry.hierarchical_data[lab])
+        area_bxp[key][i].append(entry.hierarchical_data_area[lab])
         i += 1
 
     
@@ -215,24 +254,41 @@ for entry in col.dataset.entries:
         lcdr1_area[key] = []
         lcdr2_area[key] = []
         lcdr3_area[key] = []
-    hcdr1_area[key].append(entry.hierarchical_data["AgH_CDR1"])
-    hcdr2_area[key].append(entry.hierarchical_data["AgH_CDR2"])
-    hcdr3_area[key].append(entry.hierarchical_data["AgH_CDR3"])
-    lcdr1_area[key].append(entry.hierarchical_data["AgL_CDR1"])
-    lcdr2_area[key].append(entry.hierarchical_data["AgL_CDR2"])
-    lcdr3_area[key].append(entry.hierarchical_data["AgL_CDR3"])
+    hcdr1_area[key].append(entry.hierarchical_data_area["AgH_CDR1"])
+    hcdr2_area[key].append(entry.hierarchical_data_area["AgH_CDR2"])
+    hcdr3_area[key].append(entry.hierarchical_data_area["AgH_CDR3"])
+    lcdr1_area[key].append(entry.hierarchical_data_area["AgL_CDR1"])
+    lcdr2_area[key].append(entry.hierarchical_data_area["AgL_CDR2"])
+    lcdr3_area[key].append(entry.hierarchical_data_area["AgL_CDR3"])
+
+    # area vs atom number correlation
+    total_area.append(entry.hierarchical_data_area["AgIG"])
+    total_atom_nb.append(entry.hierarchical_data_atom_nb["AgIG"])
+
+    # side chain props
+    key = (entry.categories["species"], entry.categories["ag_type"])
+    if key not in sidechain_props:
+        sidechain_props[key] = []
+    sidechain_props[key].append(entry.global_data["sidechain_proportion"])
+
     
 labels = entry.hierarchical_labels
 
 print(time.clock() - start)
 start = time.clock()
 
-# plotting
+
+# output
 #i################################################################################
+# meta data
+print "Species / ligand types count"
+for key in meta:
+    print "%s: %s" % (key, meta[key])
 
 # H vs L scatterplots
 # the plots are grouped for each possible value of every element of the key
 figs = {}
+lgd = {}
 dims = get_figure_dimensions_from_data_with_composed_keys(h_area)
 # one figure for each value of each element of the key
 for key in h_area: # or l_area, same stuff
@@ -246,7 +302,9 @@ for key in h_area: # or l_area, same stuff
                                  "area of H chain", "area of L chain", 
                                  figs[key[i]], dims[key[i]][0], dims[key[i]][1],
                                  len(figs[key[i]].axes) + 1) # number of graphs already in the figure
-        ax.plot((0, top), (0, top), alpha=0.6)
+        ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
+        lgd = ax.legend(loc='best', fancybox=True)
+        lgd.get_frame().set_alpha(0.3)
 for f in figs:
     figs[f].tight_layout()
     figs[f].savefig("%s__area_h_vs_l_scatterplot.pdf" % f, type="pdf")
@@ -261,7 +319,7 @@ for f in figs:
                         fig)
     # add x = y line
     top = max(max(h_area[key]), max(l_area[key]))
-    ax.plot((0, top), (0, top), alpha=0.6)
+    ax.plot((0, top), (0, top), alpha=0.6, label = "x = y")
     fig.savefig("%s_%s__area_h_vs_l_scatterplot.pdf" % key,
                 type="pdf")
 """
@@ -295,7 +353,7 @@ for key in area_bxp:
     for i in range(len(key)):
         if key[i] not in figs:
             figs[key[i]] = plt.figure(figsize=(dims[key[i]][0]*10, dims[key[i]][1]*8))
-        prepare_boxplots(area_bxp[key], labels,  
+        prepare_label_boxplots(area_bxp[key], labels,  
                          "Area by label. Species: %s, Ag type: %s (%s structures)" % \
                          (key[0], key[1], len(area_bxp[key][0])), figs[key[i]], dims[key[i]][0], dims[key[i]][1],
                          len(figs[key[i]].axes) + 1) # number of graphs already in the figure
@@ -306,7 +364,7 @@ for f in figs:
     """ 
     # individual figures
     fig = plt.figure(figsize=(14,11))
-    prepare_boxplots(area_bxp[key], labels, "Area by label. Species: %s, Ag type: %s (%s structures)" % \
+    prepare_label_boxplots(area_bxp[key], labels, "Area by label. Species: %s, Ag type: %s (%s structures)" % \
                      (key[0], key[1], len(area_bxp[key][0])), fig)
     fig.savefig("%s_%s__area_by_label_boxplot.pdf" % key, type="pdf")
     # written stats
@@ -673,9 +731,10 @@ colors = {"Protein":"r", "Peptide":"b", "Chemical":"g"}
 
 # HCDR1 vs HCDR2 vs HCDR3 
 fig = plt.figure(figsize=(3*10, 2*8))
-#symbols = ['o', 's', '^', 'o', 's', '^', 'o', 's', '^']
-#colors = ['r', 'r', 'r', 'g', 'g', 'g', 'b', 'b', 'b']
 axs = [None]*5
+# used for the correlation coef
+all_hcdr12 = []
+all_hcdr3 = []
 for key in hcdr1_area: # or other cdrs same stuff
     try:
         marker = markers[key[0]]
@@ -696,7 +755,9 @@ for key in hcdr1_area: # or other cdrs same stuff
                                     "", "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", 
                                     "HCDR3 area in Angstrom^2", 
                                     fig, 3, 2, 4, axs[3], marker, color, plot_label)
-    hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key] )
+    hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key])
+    all_hcdr12.extend(hcdr12)
+    all_hcdr3.extend(hcdr3_area[key])
     axs[4] = prepare_scatterplot(hcdr12, hcdr3_area[key],
                                  "", "HCDR1 + HCDR2 areas in Angstrom^2", "HCDR3 area in Angstrom^2", 
                                  fig, 3, 2, 5, axs[4], marker, color, plot_label)
@@ -704,13 +765,15 @@ axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
 fig.tight_layout()
 fig.savefig("all__hcdr1_vs_hcdr2_vs_hcdr3_area_scatterplot.pdf",
             type="pdf")
+print("Pearson coefficient for HCDR1 + HCDR2 vs HCDR3 areas: %s (p = %s)" % stat.pearsonr(all_hcdr12, all_hcdr3))
 
 
 # LCDR1 vs LCDR2 vs LCDR3 
 fig = plt.figure(figsize=(3*10, 2*8))
-#symbols = ['o', 's', '^', 'o', 's', '^', 'o', 's', '^']
-#colors = ['r', 'r', 'r', 'g', 'g', 'g', 'b', 'b', 'b']
 axs = [None]*5
+# used for the correlation coef
+all_lcdr12 = []
+all_lcdr3 = []
 for key in lcdr1_area: # or other cdrs same stuff
     try:
         marker = markers[key[0]]
@@ -731,7 +794,9 @@ for key in lcdr1_area: # or other cdrs same stuff
                                     "", "LCDR1 area in Angstrom^2", "LCDR2 area in Angstrom^2", 
                                     "LCDR3 area in Angstrom^2", 
                                     fig, 3, 2, 4, axs[3], marker, color, plot_label)
-    lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key] )
+    lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key])
+    all_lcdr12.extend(lcdr12)
+    all_lcdr3.extend(lcdr3_area[key])
     axs[4] = prepare_scatterplot(lcdr12, lcdr3_area[key],
                                  "", "LCDR1 + LCDR2 areas in Angstrom^2", "LCDR3 area in Angstrom^2", 
                                  fig, 3, 2, 5, axs[4], marker, color, plot_label)
@@ -739,6 +804,8 @@ axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
 fig.tight_layout()
 fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_area_scatterplot.pdf",
             type="pdf")
+print("Pearson coefficient for LCDR1 + LCDR2 vs LCDR3 areas: %s (p = %s)" % stat.pearsonr(all_lcdr12, all_lcdr3))
+
 
 # HCDR1 vs HCDR2 vs HCDR3 
 fig = plt.figure(figsize=(3*10, 2*8))
@@ -824,6 +891,10 @@ fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_size_scatterplot.pdf",
 # H vs L scatterplots
 fig = plt.figure(figsize=(13, 8))
 ax = None
+# number of complexes for which BSA(H) > BSA(L)
+h_gt_l = 0
+total_cpx = 0
+# used to draw the x = y line until the right limit
 topx = 0
 topy = 0
 for key in h_area: # or l_area, same stuff
@@ -836,14 +907,66 @@ for key in h_area: # or l_area, same stuff
     plot_label = "%s + %s" % key
     topx = max(topx, max(h_area[key]))
     topy = max(topy, max(l_area[key]))
+    h_gt_l += sum(map(lambda x,y: (1 if x > y else 0), h_area[key], l_area[key]))
+    total_cpx += len(h_area[key])
     ax = prepare_scatterplot(h_area[key], l_area[key], "",                                 
                              "area of H chain", "area of L chain", 
                              fig, 1, 1, 1, ax, marker, color, plot_label)
 top = min(topx, topy)
-ax.plot((0, top), (0, top), alpha=0.6)
+ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
 box = ax.get_position()
 ax.set_position([box.x0, box.y0, box.width * 0.9, box.height])
 lgd = ax.legend(loc='center left', bbox_to_anchor=(1, 0.5), numpoints=1)
-#fig.tight_layout()
 fig.savefig("all__area_h_vs_l_scatterplot.pdf", type="pdf", 
             bbox_extra_artists=(lgd,), bbox_inches='tight')
+print("Number of complexes with H area strictly greater than L area: %d / %d (%f%%)" % (h_gt_l, total_cpx, 100 * h_gt_l / total_cpx))
+
+
+# relative and absolute contributions of labels
+print("Contribution of labels by species / ligand type")
+col_nb = len(area_bxp)
+col_spec = " c |"*col_nb
+print("\\begin{tabular}{| %s}" % col_spec)
+print("\\hline")
+table = [[] for x in range(len(labels) + 1)]
+table[0].append("")
+for j in range(1, len(labels) + 1):
+    table[j].append(labels[j - 1].replace("_", "\_"))
+i = 1
+for key in area_bxp:
+    if key[1] not in ["Protein", "Peptide", "Chemical"]:
+        continue
+    table[0].append("%s - %s" % (key[0], key[1]))
+    for j in range(1, len(labels) + 1):
+        median = np.median(area_bxp[key][j - 1])
+        relative = map(safediv, area_bxp[key][j - 1], area_bxp[key][0])
+        percent = np.median(map(lambda x: 100*x, relative))
+        table[j].append(str(round(median, RND_CONST)) + " (" + \
+                        str(round(percent, RND_PRCT_CONST)) + "\\%)" )
+    i += 1
+for row in table:
+    line = []
+    for cell in row:
+        line.append(cell)
+    print(" & ".join(line) + " \\\\")
+print("\\hline")
+print("\\end{tabular}")
+
+
+# area vs atom number
+print("Pearson coefficient for interface area vs atom number: %s (p = %s)" % stat.pearsonr(total_area, total_atom_nb))
+
+
+# side chain proportions
+bxp_lab = []
+sc_data = []
+fig = plt.figure(figsize=(10, 8))
+for key in sidechain_props:
+    if key[1] not in ["Protein", "Peptide", "Chemical"]:
+        continue
+    bxp_lab.append(key)
+    sc_data.append(sidechain_props[key])
+prepare_boxplots(sc_data, bxp_lab, "Relative number of side chain atoms at interface", fig)
+fig.tight_layout()
+fig.savefig("all__side_chain_proportion.pdf", type="pdf")
+    

@@ -45,16 +45,17 @@ def dump_hash_table(dico, msg):
     print("---end of hash table")
 
 
-##\addPackageComponent{IGAg_data_manager, IMGT_analyzer::IMGT_analyzer, Runs the whole analysis on one or a list of files., Runs the whole analysis on one or a list of files.}
+##\addPackageComponent{IGAg_data_manager, IMGT_analyzer::IMGT_analyzer, 
+##                     Runs the whole analysis on one or a list of files., 
+##                     This module parses IMGT files. For a given
+##                     file\, one ore more instances of the class
+##                     IMGT_IG_Ag_specification is (are) filled.
+##
+##                     The summaries IMGT_IG_Ag_specification are
+##                     stored into a list; this list can be filtered
+##                     to retain IGs with specific properties
+##  }
 class IMGT_analyzer:
-
-    """
-    This module parses IMGT files. For a given file, one ore more 
-    instances of the class IMGT_IG_Ag_specification is (are) filled. 
-
-    The summaries IMGT_IG_Ag_specification are stored into a list; this list can be 
-    filtered to retain IGs with specific properties
-    """
 
     def __init__(self, options):
         # where to find the files
@@ -211,7 +212,7 @@ class IMGT_analyzer:
                 vals = 0
                 for linf in ig_ag_spec.ligands_infos:
                     for lchain in linf.chain_ids:
-                        vals += linf.get_chain_length(lchain)
+                        vals += linf.get_atom_number(lchain)
                 fh.write(str(vals) + "\n")
                 fh.close()
 

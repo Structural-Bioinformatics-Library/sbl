@@ -39,7 +39,32 @@ class Entry:
             "lcdr2_length": 0,
             "lcdr3_length": 0            
         }
-        self.hierarchical_data = {
+        self.hierarchical_data_area = {
+            "AgIG": 0, 
+            "AgH": 0,
+            "AgH_CDR": 0,
+            "AgH_CDR1": 0,
+            "AgH_CDR2": 0,
+            "AgH_CDR3": 0,
+            "AgH_FR": 0,
+            "AgH_FR1": 0,
+            "AgH_FR2": 0,
+            "AgH_FR3": 0,
+            "AgH_FR4": 0,
+            "AgH_OTHER": 0,
+            "AgL": 0,
+            "AgL_CDR": 0,
+            "AgL_CDR1": 0,
+            "AgL_CDR2": 0,
+            "AgL_CDR3": 0,
+            "AgL_FR": 0,
+            "AgL_FR1": 0,
+            "AgL_FR2": 0,
+            "AgL_FR3": 0,
+            "AgL_FR4": 0,
+            "AgL_OTHER": 0
+        }
+        self.hierarchical_data_atom_nb = {
             "AgIG": 0, 
             "AgH": 0,
             "AgH_CDR": 0,
@@ -76,10 +101,10 @@ class Entry:
         
     # Return a list with a meaningfull ordering from the 
     # internal dictionary representation
-    def hierachical_data_ordered(self):
+    def hierachical_data_ordered(self, data):
         res = []
         for lab in self.hierarchical_labels:
-            res.append(self.hierachical_data[lab])
+            res.append(data[lab])
         return res
 
     def __str__(self):
@@ -89,9 +114,13 @@ class Entry:
         res.append("# Global_data")
         for gd in self.global_data:
             res.append(gd + ": " + str(self.global_data[gd]))
-        res.append("# hierachical_data")
+        res.append("# hierachical_data_area")
         for hl in self.hierarchical_labels:
-            res.append(hl + ": " + str(self.hierarchical_data[hl]))
+            res.append(hl + ": " + str(self.hierarchical_data_area[hl]))
+        res.append("\n")
+        res.append("# hierachical_data_atom_nb")
+        for hl in self.hierarchical_labels:
+            res.append(hl + ": " + str(self.hierarchical_data_atom_nb[hl]))
         res.append("\n")
         return "\n".join(res)
 
@@ -150,7 +179,10 @@ class Igag_data_collector:
             self.current_result_dir = result_dir
             try:
                 entry = self.fetch_entry()
-            except IndexError:
+            # from self.fetch_global_info()
+            except IndexError as e:
+                print("%s: missing data" % result_dir)
+                print(e)
                 continue
             if entry:
                 self.dataset.update_from_entry(entry)
@@ -278,7 +310,7 @@ class Igag_data_collector:
                 print("@AgIG")
                 print(sumig, check_values["AgIG"])
         
-    def fetch_XML_info(self, fpath, entry, check_values):
+    def fetch_XML_info(self, fpath, entry, check_area_values, check_nb_part_values):
         fname = ntpath.basename(fpath) 
         cplx_name = self.label_re.match(fname).group(1) # e.g. AgH_CDR1 
         ig_side_name = cplx_name[2:] # e.g H_CDR1 
@@ -332,20 +364,21 @@ class Igag_data_collector:
         if first_partner == "Ag":
             total_area = intervor_interf_DB.get_leftmost_data_values_from_database_as_float(
                 "buried_surface_area_second_partner")
-            #nb_particles = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
-            #    "%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))
+            nb_particles = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
+                "%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))
         else:
             total_area = intervor_interf_DB.get_leftmost_data_values_from_database_as_float(
                 "buried_surface_area_first_partner")
-            #nb_particles = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
-            #    "%s_interface_output/%s_interface_statistics/number_of_particles_of_first_partner" % (name, name))
+            nb_particles = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
+                "%s_interface_output/%s_interface_statistics/number_of_particles_of_first_partner" % (name, name))
             
         # used later to check that area values are consistent
-        check_values[disp_name] = total_area[0]
+        check_area_values[disp_name] = total_area[0]
+        check_nb_part_values[disp_name] = nb_particles[0]
 
         # record data
-        entry.hierarchical_data[disp_name] = total_area[0]
-        # entry.hierarchical_data[disp_name] = nb_particles[0]
+        entry.hierarchical_data_area[disp_name] = total_area[0]
+        entry.hierarchical_data_atom_nb[disp_name] = nb_particles[0]
 
         ### mediator statistics
         if (cplx_name == "AgIG"): # only for the whole complex
@@ -376,13 +409,15 @@ class Igag_data_collector:
         if not self.is_valid_entry(filepaths):
             return
         entry.pdb_id = self.current_result_dir[-6:]
-        check_values = {}
+        check_area_values = {}
+        check_nb_part_values = {}
 
         self.fetch_global_info(entry)
         for fpath in filepaths:
-            self.fetch_XML_info(fpath, entry, check_values)
+            self.fetch_XML_info(fpath, entry, check_area_values, check_nb_part_values)
             
-        self.check_hierarchical_data_consistency(check_values)
+        self.check_hierarchical_data_consistency(check_area_values)
+        self.check_hierarchical_data_consistency(check_nb_part_values)
         return entry
         
  
