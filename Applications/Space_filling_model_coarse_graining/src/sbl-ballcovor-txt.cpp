@@ -59,10 +59,19 @@ public:
 
 };
 
+//Construct the triangulation for spheres
+struct  Triangulation_builder
+{
+  void operator()(File_loader& file_loader, unsigned index, Alpha_complex::Triangulation& T)const
+  { 
+    T.insert(file_loader.get_data()[index]);
+  }
+};//end struct Triangulation_builder
+
 
 //Instantiation of the application
-typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader>                  Space_filling_model_coarse_graining_traits;
-typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits> Space_filling_model_coarse_graining_manager;
+typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader, Triangulation_builder> Space_filling_model_coarse_graining_traits;
+typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits>       Space_filling_model_coarse_graining_manager;
 
 int main(int argc, char *argv[])
 {

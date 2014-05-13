@@ -84,9 +84,25 @@ public:
 
 };
 
-typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader>                  Space_filling_model_coarse_graining_traits;
+//Construct the triangulation for particles
+struct Triangulation_builder
+{
 
-typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits> Space_filling_model_coarse_graining_manager;
+  void operator()(File_loader& file_loader, unsigned index, Alpha_complex::Triangulation& T)const
+  { 
+    SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder particles_builder;
+    std::vector<Particle_traits::Atom> particles_ESBTL;
+    particles_builder(file_loader.get_data()[index].
+		      get_or_create_model(file_loader.get_model_number()),
+		      std::back_inserter(particles_ESBTL));
+    for(unsigned i = 0; i < particles_ESBTL.size(); i++)
+      T.insert(particles_ESBTL[i], file_loader.get_radius_of_water_probe());
+  }
+  
+};//end struct Triangulation_builder
+
+typedef T_Space_filling_model_coarse_graining_traits<Alpha_complex, File_loader, Triangulation_builder> Space_filling_model_coarse_graining_traits;
+typedef T_Space_filling_model_coarse_graining_manager<Space_filling_model_coarse_graining_traits>       Space_filling_model_coarse_graining_manager;
 
 int main(int argc, char *argv[])
 {
