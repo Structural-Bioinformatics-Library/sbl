@@ -412,7 +412,13 @@ class BM_Dataset_association_rules:
                                                         file_tuple.append(file_name)
                                                         found_file = True
                                                 elif found_file and file_name_rem:
-                                                        print "Error at BM_Dataset_association_rules::_build_input_files_tuples_from_common_regex_rule: not unique file matching common regular expression"
+                                                        #xfc: dump the IFO name, the regexp, the numerous options
+                                                        print "Error at BM_Dataset_association_rules::_build_input_files_tuples_from_common_regex_rule: IFO value identified by common regular expression is not unique"
+                                                        print "Index (0..n-1) of the IFO in the spec file",i+1
+                                                        print "Regexp",common_regex
+                                                        print "Candidate file #1:",file_tuple[-1]
+                                                        print "Candidate file #2:",file_name
+
                                                         exit(1)
                                 tuples.append(file_tuple)
                                                 
