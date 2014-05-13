@@ -292,7 +292,7 @@ class BM_Dataset_association_rules:
                 elif not none_association_rem and not common_regex_rem and association_rem.group(1) in ('cartesian-product'):
                         self._add_cartesian_product_association()
                 elif not none_association_rem:
-                        print "Error at BM_Dataset_association_rules::_add_association_from_line Unkown association mode: "  + association_rem.group(1)
+                        print "Error at BM_Dataset_association_rules::_add_association_from_line Unknown association mode: "  + association_rem.group(1)
                         exit(1)
 
                         
