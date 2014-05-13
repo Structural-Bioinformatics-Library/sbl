@@ -288,20 +288,22 @@ class Line_file_handler:
         return self.file_handler.readline()
 
 
-##\addPackageInternalComponent{IGAg_data_manager, 
-##                             \class IMGT_parser::IMGT_PDB_parser 
-##                             \brief Parser for IMGT PDB files.
-##                             \details Given an IMGT file\, the parser spots blocks for receptors\,
-##    ligands\, chains\, and fills an instance of the class
-##    IMGT_file_specification. For each piece of information\, upon
-##    finding an anchor of the block\, a dedicated function parsing this
-##    block is called.
+##\addPackageComponent{IGAg_data_manager, IMGT_parser::IMGT_PDB_parser,
+##                     Parser for IMGT PDB files.,
+##                     Given an IMGT file\, the parser spots blocks
+##                     for receptors\, ligands\, chains\, and fills an
+##                     instance of the class
+##                     IMGT_file_specification. For each piece of
+##                     information\, upon finding an anchor of the
+##                     block\, a dedicated function parsing this block
+##                     is called.
 ##
-##    A complex is called canonical provided that the PDB file contains
-##    one receptor\, two chains (one H and one L) and one ligand.  To encode this\, we use
-##    four binary pieces of information related to the Receptor\, the
-##    Chains\, the Ligand Types\, and the Ligand(s) Instances.
-##
+##                     A complex is called canonical provided that the
+##                     PDB file contains one receptor\, two chains
+##                     (one H and one L) and one ligand.  To encode
+##                     this\, we use four binary pieces of information
+##                     related to the Receptor\, the Chains\, the
+##                     Ligand Types\, and the Ligand(s) Instances.
 ##    }
 class IMGT_PDB_parser:
 

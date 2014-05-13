@@ -22,7 +22,10 @@ logger.propagate = False
 #Class Intervor_handler: handles interface calculation with Intervor.
 
 #i#
-##\addPackageComponent{IGAg_data_manager, Intervor_handler::Intervor_handler, Interface to run Intervor., Interface to run Intervor.}
+##\addPackageComponent{IGAg_data_manager, Intervor_handler::Intervor_handler, 
+##                     Interface to run Intervor., 
+##                     Interface to run Intervor.
+## }
 class Intervor_handler:
 
     """
