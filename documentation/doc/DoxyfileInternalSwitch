@@ -2,6 +2,10 @@
 #CUSTOMIZED VARIABLES#
 ######################
 
+# The ENABLED_SECTIONS tag can be used to enable conditional
+# documentation sections, marked by \if sectionname ... \endif.
+
+ENABLED_SECTIONS       = INTERNAL_PUBLIC_METHODS
 
 # The INTERNAL_DOCS tag determines if documentation
 # that is typed after a \internal command is included. If the tag is set

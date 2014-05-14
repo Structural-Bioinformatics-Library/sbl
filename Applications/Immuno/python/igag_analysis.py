@@ -101,7 +101,7 @@ class Entry:
         
     # Return a list with a meaningfull ordering from the 
     # internal dictionary representation
-    def hierachical_data_ordered(self, data):
+    def hierachical_data_ordered_list(self, data):
         res = []
         for lab in self.hierarchical_labels:
             res.append(data[lab])
@@ -158,10 +158,14 @@ class Dataset:
 
 
 class Igag_data_collector:
-    def __init__(self, rdn = "STRIM_results", 
+    def __init__(self, side = "IG", rdn = "STRIM_results", 
                  rsp = "results_IMGT-",
                  bfn = "intervor-IGAgW-fine-grained-atomic__",
                  xfg = "Ag*-interfaces.xml"):
+        accepted_sides = ("IG", "Ag", "both")
+        if side not in accepted_sides:
+            sys.exit("Error: side parameter only accepts values %s" % accepted_sides)
+        self.interface_side = side
         self.res_dir_name = rdn
         self.res_subdir_prefix = rsp
         self.base_file_name = bfn
@@ -175,28 +179,27 @@ class Igag_data_collector:
     def fill_dataset(self):
         for result_dir in self.dir_paths:
             # DEBUG
-            print(result_dir)
+            # print(result_dir)
             self.current_result_dir = result_dir
             try:
                 entry = self.fetch_entry()
-            # from self.fetch_global_info()
+            # exception from self.fetch_global_info()
             except IndexError as e:
-                print("%s: missing data" % result_dir)
-                print(e)
+                print("    %s: missing data (%s)" % (result_dir, e))
                 continue
             if entry:
                 self.dataset.update_from_entry(entry)
 
     def is_valid_entry(self, filepaths):
         if len(filepaths) == 0:
-            print("%s: Empty interface" % self.current_result_dir)
+            print("    %s: Empty interface" % self.current_result_dir)
             return False
         # no contact with the Fab? Discard, probably non-specific contact
         if not (("%s/%sAgH_CDR-interfaces.xml" % (self.current_result_dir, self.base_file_name)) in filepaths or \
                 ("%s/%sAgL_CDR-interfaces.xml" % (self.current_result_dir, self.base_file_name)) in filepaths or \
                 ("%s/%sAgH_FR-interfaces.xml" % (self.current_result_dir, self.base_file_name)) in filepaths or \
                 ("%s/%sAgL_FR-interfaces.xml" % (self.current_result_dir, self.base_file_name)) in filepaths):
-            print("%s: No Fab" % self.current_result_dir)
+            print("    %s: No Fab" % self.current_result_dir)
             return False
         return True
 
@@ -247,6 +250,8 @@ class Igag_data_collector:
 
     # Check that the values between labels are consistent
     def check_hierarchical_data_consistency(self, check_values):
+        # DEBUG
+        # print("Checking sums...")
         # needed to avoid false positives in case of rounding error
         prec = 0.00001
         sum_cdrh = 0
@@ -268,7 +273,7 @@ class Igag_data_collector:
             elif elt == "AgL_FR1" or elt == "AgL_FR2" or elt == "AgL_FR3" or elt == "AgL_FR4":
                 sum_frl += check_values[elt]
 
-        # consistency for the dum of CDR + FR by chain
+        # consistency for the sum of CDR + FR by chain
         if "AgH_OTHER" in check_values:
             sumh = sum_cdrh + sum_frh + check_values["AgH_OTHER"]
         else:
@@ -309,6 +314,8 @@ class Igag_data_collector:
             if(abs(sumig - check_values["AgIG"]) > prec):
                 print("@AgIG")
                 print(sumig, check_values["AgIG"])
+        # DEBUG
+        # print("Done")
         
     def fetch_XML_info(self, fpath, entry, check_area_values, check_nb_part_values):
         fname = ntpath.basename(fpath) 
@@ -324,7 +331,7 @@ class Igag_data_collector:
         sys.stdout.close()
         sys.stdout = tmp
         if len(intervor_interf_DB.database) == 0: # empty file
-            print("File %s was empty" % fname)
+            print("    File %s was empty" % fname)
             return
 
         # prepare the tag names to be searched
@@ -360,25 +367,40 @@ class Igag_data_collector:
 
         first_partner = intervor_interf_DB.get_leftmost_data_values_from_database(
             "%s_interface_output/%s_interface_statistics/first_partner" % (name, name))[0]
-            
-        if first_partner == "Ag":
+        
+        # if self.interface_side = IG, the first partner can be {H,L}CDR{1,2,3}
+        if (self.interface_side == "IG" and first_partner != "Ag") or \
+           (self.interface_side == "Ag" and first_partner == "Ag"):
             total_area = intervor_interf_DB.get_leftmost_data_values_from_database_as_float(
-                "buried_surface_area_second_partner")
+                "buried_surface_area_first_partner")[0]
             nb_particles = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
-                "%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))
-        else:
+                "%s_interface_output/%s_interface_statistics/number_of_particles_of_first_partner" % (name, name))[0]
+        elif (self.interface_side == "IG" and first_partner == "Ag") or \
+             (self.interface_side == "Ag" and first_partner != "Ag"):
             total_area = intervor_interf_DB.get_leftmost_data_values_from_database_as_float(
-                "buried_surface_area_first_partner")
+                "buried_surface_area_second_partner")[0]
             nb_particles = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
-                "%s_interface_output/%s_interface_statistics/number_of_particles_of_first_partner" % (name, name))
-            
+                "%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))[0]
+        elif self.interface_side_side == "both":
+            total_area = intervor_interf_DB.get_leftmost_data_values_from_database_as_float(
+                "buried_surface_area_second_partner")[0] + \
+                intervor_interf_DB.get_leftmost_data_values_from_database_as_float(
+                    "buried_surface_area_first_partner")[0]
+            nb_particles = intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
+                "%s_interface_output/%s_interface_statistics/number_of_particles_of_second_partner" % (name, name))[0] + \
+                intervor_interf_DB.get_leftmost_data_values_from_database_as_integer(
+                    "%s_interface_output/%s_interface_statistics/number_of_particles_of_first_partner" % (name, name))[0]
+        else: 
+            sys.exit("WHAT?!?!?!")
+        
+
         # used later to check that area values are consistent
-        check_area_values[disp_name] = total_area[0]
-        check_nb_part_values[disp_name] = nb_particles[0]
+        check_area_values[disp_name] = total_area
+        check_nb_part_values[disp_name] = nb_particles
 
         # record data
-        entry.hierarchical_data_area[disp_name] = total_area[0]
-        entry.hierarchical_data_atom_nb[disp_name] = nb_particles[0]
+        entry.hierarchical_data_area[disp_name] = total_area
+        entry.hierarchical_data_atom_nb[disp_name] = nb_particles
 
         ### mediator statistics
         if (cplx_name == "AgIG"): # only for the whole complex
@@ -416,8 +438,9 @@ class Igag_data_collector:
         for fpath in filepaths:
             self.fetch_XML_info(fpath, entry, check_area_values, check_nb_part_values)
             
-        self.check_hierarchical_data_consistency(check_area_values)
-        self.check_hierarchical_data_consistency(check_nb_part_values)
+        if self.interface_side == "IG":
+            self.check_hierarchical_data_consistency(check_area_values)
+            self.check_hierarchical_data_consistency(check_nb_part_values)
         return entry
         
  
