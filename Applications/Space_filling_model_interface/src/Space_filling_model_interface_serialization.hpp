@@ -252,6 +252,7 @@ save(Archive& ar, const unsigned version)const
     (this->m_A, this->m_bi.connected_components_begin(), this->m_bi.connected_components_end(), this->m_bi.get_first_partner(), ar);
   toolbox.dump_areas
     (this->m_A, this->m_bi.connected_components_begin(), this->m_bi.connected_components_end(), this->m_bi.get_second_partner(), ar);
+  toolbox.dump_mean_curvatures(this->m_bi, this->m_A, ar);
   
   typename SpaceFillingModelInterfaceTraits::Bicolor_interface_details_serialization bid(this->m_bi);
   std::string details_str = interface_str + "_details";
@@ -327,6 +328,7 @@ save(Archive& ar, const unsigned version)const
     (this->m_A, this->m_mi.connected_components_begin(), this->m_mi.connected_components_end(), this->m_mi.get_first_partner(), ar);
   toolbox.dump_areas
     (this->m_A, this->m_mi.connected_components_begin(), this->m_mi.connected_components_end(), this->m_mi.get_second_partner(), ar);
+  toolbox.dump_mean_curvatures(this->m_mi, this->m_A, ar);
 
   typename SpaceFillingModelInterfaceTraits::Mediated_interface_details_serialization mid(this->m_mi);
   std::string details_str = interface_str + "_details";
@@ -401,6 +403,7 @@ save(Archive& ar, const unsigned version)const
     (this->m_A, this->m_ti.connected_components_begin(), this->m_ti.connected_components_end(), this->m_ti.get_first_partner(), ar);
   toolbox.dump_areas
     (this->m_A, this->m_ti.connected_components_begin(), this->m_ti.connected_components_end(), this->m_ti.get_second_partner(), ar);
+  toolbox.dump_mean_curvatures(this->m_ti, this->m_A, ar);
 
   typename SpaceFillingModelInterfaceTraits::Tricolor_interface_details_serialization tid(this->m_ti);
   std::string details_str = interface_str + "_details";

@@ -1406,6 +1406,46 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 	}
       this->m_dapp.log() << std::endl << "-- -- Total: (" << bi.get_size_of_frontier()
 			 << ", " << total_perimeter << ")" << std::endl;
+	      
+      double mean_signed_curvatures_1 = 0;
+      double mean_signed_curvatures_2 = 0;
+      this->m_dapp.log() << "-- mean signed curvature per connected component (both sides): " << std::endl;
+      this->m_dapp.log() << "-- -- ";
+      for(typename SpaceFillingModelInterfaceTraits::Bicolor_interface::Connected_components_iterator
+	    it = bi.connected_components_begin(); it !=  bi.connected_components_end(); it++)
+	{
+	  double mean_signed_curvature_cc_1 = toolbox.compute_mean_signed_curvature(bi.get_first_partner(), 
+										    (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										    *this->m_alpha_complex);
+	  double mean_signed_curvature_cc_2 = toolbox.compute_mean_signed_curvature(bi.get_second_partner(), 
+										   (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										    *this->m_alpha_complex);
+	  mean_signed_curvatures_1 += mean_signed_curvature_cc_1;
+	  mean_signed_curvatures_2 += mean_signed_curvature_cc_2;
+	  this->m_dapp.log() << " (" << mean_signed_curvature_cc_1 << ", " << mean_signed_curvature_cc_2 << ")";
+	}
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << mean_signed_curvatures_1 << ", " << mean_signed_curvatures_2 << ")" << std::endl;
+	      
+      double mean_unsigned_curvatures_1 = 0;
+      double mean_unsigned_curvatures_2 = 0;
+      this->m_dapp.log() << "-- mean unsigned curvature per connected component (both sides): " << std::endl;
+      this->m_dapp.log() << "-- -- ";
+      for(typename SpaceFillingModelInterfaceTraits::Bicolor_interface::Connected_components_iterator
+	    it = bi.connected_components_begin(); it !=  bi.connected_components_end(); it++)
+	{
+	  double mean_unsigned_curvature_cc_1 = toolbox.compute_mean_unsigned_curvature(bi.get_first_partner(), 
+											(*it).not_frontier_begin(), (*it).not_frontier_end(), 
+											*this->m_alpha_complex);
+	  double mean_unsigned_curvature_cc_2 = toolbox.compute_mean_unsigned_curvature(bi.get_second_partner(), 
+											(*it).not_frontier_begin(), (*it).not_frontier_end(), 
+											*this->m_alpha_complex);
+	  mean_unsigned_curvatures_1 += mean_unsigned_curvature_cc_1;
+	  mean_unsigned_curvatures_2 += mean_unsigned_curvature_cc_2;
+	  this->m_dapp.log() << " (" << mean_unsigned_curvature_cc_1 << ", " << mean_unsigned_curvature_cc_2 << ")";
+	}
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << mean_unsigned_curvatures_1 << ", " << mean_unsigned_curvatures_2 << ")" << std::endl;
     }
   else
     {
@@ -1497,6 +1537,46 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
       this->m_dapp.log() << std::endl << "-- -- Total: ("
 			 << mi.get_size_of_frontier() 
 			 << ", " << total_perimeter << ")" << std::endl;
+	      
+      double mean_signed_curvatures_1 = 0;
+      double mean_signed_curvatures_2 = 0;
+      this->m_dapp.log() << "-- mean signed curvature per connected component (both sides): " << std::endl;
+      this->m_dapp.log() << "-- -- ";
+      for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
+	    it = mi.connected_components_begin(); it !=  mi.connected_components_end(); it++)
+	{
+	  double mean_signed_curvature_cc_1 = toolbox.compute_mean_signed_curvature(mi.get_first_partner(), 
+										    (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										    *this->m_alpha_complex);
+	  double mean_signed_curvature_cc_2 = toolbox.compute_mean_signed_curvature(mi.get_second_partner(), 
+										    (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										    *this->m_alpha_complex);
+	  mean_signed_curvatures_1 += mean_signed_curvature_cc_1;
+	  mean_signed_curvatures_2 += mean_signed_curvature_cc_2;
+	  this->m_dapp.log() << " (" << mean_signed_curvature_cc_1 << ", " << mean_signed_curvature_cc_2 << ")";
+	}
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << mean_signed_curvatures_1 << ", " << mean_signed_curvatures_2 << ")" << std::endl;
+	      
+      double mean_unsigned_curvatures_1 = 0;
+      double mean_unsigned_curvatures_2 = 0;
+      this->m_dapp.log() << "-- mean unsigned curvature per connected component (both sides): " << std::endl;
+      this->m_dapp.log() << "-- -- ";
+      for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
+	    it = mi.connected_components_begin(); it !=  mi.connected_components_end(); it++)
+	{
+	  double mean_unsigned_curvature_cc_1 = toolbox.compute_mean_unsigned_curvature(mi.get_first_partner(), 
+											(*it).not_frontier_begin(), (*it).not_frontier_end(), 
+											*this->m_alpha_complex);
+	  double mean_unsigned_curvature_cc_2 = toolbox.compute_mean_unsigned_curvature(mi.get_second_partner(), 
+											(*it).not_frontier_begin(), (*it).not_frontier_end(), 
+											*this->m_alpha_complex);
+	  mean_unsigned_curvatures_1 += mean_unsigned_curvature_cc_1;
+	  mean_unsigned_curvatures_2 += mean_unsigned_curvature_cc_2;
+	  this->m_dapp.log() << " (" << mean_unsigned_curvature_cc_1 << ", " << mean_unsigned_curvature_cc_2 << ")";
+	}
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << mean_unsigned_curvatures_1 << ", " << mean_unsigned_curvatures_2 << ")" << std::endl;
     }
   else
     {
@@ -1595,6 +1675,47 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
       this->m_dapp.log() << std::endl << "-- -- Total: (" 
 			 << ti.get_size_of_frontier() 
 			 << ", " << total_perimeter << ")" << std::endl;
+	      
+      double mean_signed_curvatures_1 = 0;
+      double mean_signed_curvatures_2 = 0;
+      this->m_dapp.log() << "-- mean signed curvature per connected component (both sides): " << std::endl;
+      this->m_dapp.log() << "-- -- ";
+      for(typename SpaceFillingModelInterfaceTraits::Tricolor_interface::Connected_components_iterator
+	    it = ti.connected_components_begin(); it !=  ti.connected_components_end(); it++)
+	{
+	  double mean_signed_curvature_cc_1 = toolbox.compute_mean_signed_curvature(ti.get_first_partner(), 
+										    (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										    *this->m_alpha_complex);
+	  double mean_signed_curvature_cc_2 = toolbox.compute_mean_signed_curvature(ti.get_second_partner(), 
+										    (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										    *this->m_alpha_complex);
+	  mean_signed_curvatures_1 += mean_signed_curvature_cc_1;
+	  mean_signed_curvatures_2 += mean_signed_curvature_cc_2;
+	  this->m_dapp.log() << " (" << mean_signed_curvature_cc_1 << ", " << mean_signed_curvature_cc_2 << ")";
+	}
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << mean_signed_curvatures_1 << ", " << mean_signed_curvatures_2 << ")" << std::endl;
+	      
+      double mean_unsigned_curvatures_1 = 0;
+      double mean_unsigned_curvatures_2 = 0;
+      this->m_dapp.log() << "-- mean unsigned curvature per connected component (both sides): " << std::endl;
+      this->m_dapp.log() << "-- -- ";
+      for(typename SpaceFillingModelInterfaceTraits::Tricolor_interface::Connected_components_iterator
+	    it = ti.connected_components_begin(); it !=  ti.connected_components_end(); it++)
+	{
+	  double mean_unsigned_curvature_cc_1 = toolbox.compute_mean_unsigned_curvature(ti.get_first_partner(), 
+											(*it).not_frontier_begin(), (*it).not_frontier_end(), 
+											*this->m_alpha_complex);
+	  double mean_unsigned_curvature_cc_2 = toolbox.compute_mean_unsigned_curvature(ti.get_second_partner(), 
+											(*it).not_frontier_begin(), (*it).not_frontier_end(), 
+											*this->m_alpha_complex);
+	  mean_unsigned_curvatures_1 += mean_unsigned_curvature_cc_1;
+	  mean_unsigned_curvatures_2 += mean_unsigned_curvature_cc_2;
+	  this->m_dapp.log() << " (" << mean_unsigned_curvature_cc_1 << ", " << mean_unsigned_curvature_cc_2 << ")";
+	}
+      this->m_dapp.log() << std::endl << "-- -- Total: (" 
+			 << mean_unsigned_curvatures_1 << ", " << mean_unsigned_curvatures_2 << ")" << std::endl;
+
     }
   else
     {
