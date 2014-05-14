@@ -2,8 +2,8 @@ from Batch_manager import *
 
 #Compute the volume of molecular structures.
 batch = BM_Batch()
-#Load a dataset from a directory.
-batch.load_dataset("data")
+#Load a dataset from a directory: take all the files, even in subdirectories.
+batch.load_dataset("data", ".*", True)
 #Load the run specification from a file.
 batch.load_run_specification("batch-vorlume-pdb.spec")
 

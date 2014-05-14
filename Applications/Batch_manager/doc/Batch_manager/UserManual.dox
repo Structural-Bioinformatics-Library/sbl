@@ -170,7 +170,7 @@ for all possible combination of files in the input dataset that share
 a common given regular expression.
 
 \verbatim 
-IFO-ASSOC-RULE common-regex "_instance_\\d"
+IFO-ASSOC-RULE common-regex "_instance_\d"
 \endverbatim
 
 
@@ -351,6 +351,20 @@ directory of the batch is suffixed with <b> _instance_n </b>, where n
 is replaced by the number of the instance of the execution that
 generated this data.
 
+\toblue{If one wants to create scripts for running each execution
+separately (e.g when using other systems for running the batch, as <a
+href="http://www.delafond.org/traducmanfr/man/man1/qsub.1.html"> QSUB
+</a>), the method make_scripts create one executable python script for
+each execution:}
+
+\verbatim
+batch.make_scripts()
+\endverbatim
+
+\toblue{ This will print in the output directory of the batch one file
+per execution with the name <b>
+run_\<output_directory_name\>_\<index\> </b>, where the index
+identifies the execution among all the executions of the batch.}
 
 
 Finally, it is possible to split a batch as mentioned in section \ref

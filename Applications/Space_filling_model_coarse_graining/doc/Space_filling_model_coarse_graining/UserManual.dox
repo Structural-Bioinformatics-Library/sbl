@@ -11,7 +11,7 @@
 
 \tableofcontents
 
-\section sec-goal-ballcovor Goal: Designing Volume Based Coarse Grain Models
+\section sec-ballcovor-goals Goal: Designing Volume Based Coarse Grain Models
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this application, we present various volume based geometric
@@ -21,7 +21,7 @@ preservation of molecular volumes, the geometric models generated can
 further be decorated with bio-physical properties.
 
 
-\subsection sec-vol-approx Volumetric Approximations
+\subsection sec-ballcovor-goals-vol-approx Volumetric Approximations
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Consider a molecular model \eql{S} defined as a union of balls, e.g.
@@ -29,7 +29,7 @@ the \refdef{def-SAS-model, solvent accessible model} of an atomic
 resolution system.  Also assume that one has a <em>geometric approximation</em> 
 scheme to approximate a collection of \eql{n}
 particles (atoms or pseudo-atoms) by a set of \eql{k} balls, with
-\eql{k<n}.  In section \ref sec-algorithms , we shall actually deal
+\eql{k<n}.  In section \ref sec-ballcovor-algos , we shall actually deal
 with three such schemes:
 
 \li <em> Inner approximation</em>.  An approximation by default since
@@ -51,7 +51,7 @@ be obtained using a number of balls \eql{k} equal to 2-5% of the number of
 atoms.
 
 
-\subsection sec-atomic-CG From Atomic to Coarse Grain Models
+\subsection sec-ballcovor-goals-atomic-CG From Atomic to Coarse Grain Models
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Our algorithms are of special interest to coarse grain a molecular
@@ -93,7 +93,7 @@ model, offering the possibility to compute normal modes, etc.
    complement. For example, to model cross-linking experiments, one
    may impose pseudo-atoms to model the exposed LYS separately.
 
-\subsection sec-hier-CG Hierarchical Coarse Grain Models
+\subsection sec-ballcovor-goals-hier-CG Hierarchical Coarse Grain Models
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The aforementioned algorithm can be used iteratively to produce a
@@ -105,11 +105,11 @@ C++ code to produce such models}
 
 \tored{which ballcovor?}
 
-\section sec-using-ballcovor Using \ballcovorET and \ballcovorEU
+\section sec-ballcovor-using Using \ballcovorET and \ballcovorEU
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 
-\subsection sec-approx-schemes Pre-requisites: Volumetric Approximation Schemes
+\subsection sec-ballcovor-using-prereqs Pre-requisites: Volumetric Approximation Schemes
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To present the user's workflow, we specify more carefully the
@@ -237,7 +237,7 @@ approximations.
 
 \todo{fc:Tom, we need the user's workflow here: input, output, etc}
 
-\section sec-algorithms Algorithms and Methods
+\section sec-ballcovor-algos Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 In this section, we sketch the algorithms used to compute the three
@@ -245,7 +245,7 @@ geometric approximations.
 
 \todo{Tom: we need to find a way to insert pseudo-code, see below}
  
-\subsection sec-inner-approximation Inner Approximation
+\subsection sec-ballcovor-algos-inner Inner Approximation
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The main ingredients of the inner approximation are as follows
@@ -303,7 +303,7 @@ we move back to step (1).
 
 
 
-\subsection sec-outer-algo Outer Approximation
+\subsection sec-ballcovor-algos-outer Outer Approximation
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The solve the outer problem, we enlarge the balls from the set
@@ -343,7 +343,7 @@ of the boundary of the input object induced by the Apollonius Voronoi
 diagram is presented in section \ref sec-expansion-radii.
 
 
-\subsection sec-interp-algo Interpolated Approximation
+\subsection sec-ballcovor-algos-interp Interpolated Approximation
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Consider an inner approximation together with the associated
@@ -394,7 +394,7 @@ Compute:
 // Inner approximation
 
 -- Select the set  \eql{\calS} consisting of \eql{k} balls amidst \eql{\calC}, 
-using the greedy algorithm from section  \ref sec-inner-approximation
+using the greedy algorithm from section  \ref sec-ballcovor-algos-inner
 
 // Optional: connectivity enforcement
 
@@ -409,14 +409,14 @@ connectivity of \eql{\domainS}, as explained in section ???
 \eql{\eps_M}, using the \eql{\codec{Mesher\_3}} mesher from the CGAL library}
 
 -- Compute the expansion radii of the balls in the selection
-\eql{\calS}, as specified in section \ref sec-outer-algo
+\eql{\calS}, as specified in section \ref sec-ballcovor-algos-outer
 
 
 // Interpolated approximation
 
 -- Compute the interpolated radii of the balls defining the
 interpolated approximation, as specified in section
-  \ref sec-interp-algo
+  \ref sec-ballcovor-algos-interp
 
 
 <b> Computing the inner, outer, and interpolated approximations
@@ -425,14 +425,14 @@ interpolated approximation, as specified in section
 
 
 
-\section sec-ballcovor-workflow Programmer's Workflow
+\section sec-ballcovor-code Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \todo{fc:make on pass on this section once the basic packages such as MA will have been polished}
 
 
 We now present the geometric objects used by the algorithms, following
-the flow presented in section \ref sec-using-ballcovor, and mentioning the <a
+the flow presented in section \ref sec-ballcovor-using, and mentioning the <a
 HREF="http://www.cgal.org"> CGAL</a> classes used and their template
 parameters when appropriate.
 
@@ -532,7 +532,7 @@ polygon. Such a ball has a center which is a \eql{\codec{Point\_3}} from
 
 \subsection sec-candidate-balls The set \eql{\calC} of candidate balls
 
-As recalled in section \ref sec-inner-approximation, the candidate
+As recalled in section \ref sec-ballcovor-algos-inner, the candidate
 balls defining the set \eql{\calC} are only centered on the vertices
 of the medial axis.
 

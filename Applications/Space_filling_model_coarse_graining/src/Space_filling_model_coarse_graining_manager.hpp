@@ -103,11 +103,11 @@ private:
 
   //! Outer cover constructed from the inner cover.
   std::vector<std::vector<typename SpaceFillingModelCoarseGrainingTraits::
-			  Input_sphere_3> >                                         m_outer_cover;
+			  Input_kernel::Sphere_3> >                                         m_outer_cover;
 
   //! Interpolated cover constructed from the inner and outer covers.
   std::vector<std::vector<typename SpaceFillingModelCoarseGrainingTraits::
-			  Input_sphere_3> >                                         m_interpolated_cover;
+			  Input_kernel::Sphere_3> >                                         m_interpolated_cover;
 
   //! @}
   //! \name Constructors / Destructors
@@ -645,7 +645,7 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_geometric_model(unsigned i)
 {
-  typename SpaceFillingModelCoarseGrainingTraits::Triangulation T;
+  typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Triangulation T;
   typename SpaceFillingModelCoarseGrainingTraits::Triangulation_builder()(this->m_file_loader, i, T);
   this->m_alpha_complex.push_back(new typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex(T, this->m_alpha));
 }
@@ -821,24 +821,24 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 {
 
   this->m_outer_cover.push_back(std::vector<typename SpaceFillingModelCoarseGrainingTraits::
-				Input_sphere_3>());
+				Input_kernel::Sphere_3>());
 
   typename SpaceFillingModelCoarseGrainingTraits::Sampler sampler;
-  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_sphere_3> input_spheres;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3> input_spheres;
   for(typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Finite_vertices_iterator
 	it = this->m_alpha_complex[i]->finite_vertices_begin();
       it != this->m_alpha_complex[i]->finite_vertices_end(); it++)
     input_spheres.push_back(typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Geom_traits::Sphere_3
 			    (it->point().point(),
 			     it->point().weight()));
-  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_point_3> sampling;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Point_3> sampling;
   sampler(*this->m_boundary[i], this->m_epsilon_sampling, std::back_inserter(sampling));
 
-  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_sphere_3> inner_cover;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3> inner_cover;
   for(unsigned j = 0; j < this->m_selection[i].size(); j++)
     inner_cover.push_back
-      (typename SpaceFillingModelCoarseGrainingTraits::Input_sphere_3
-       (typename SpaceFillingModelCoarseGrainingTraits::Input_point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
+      (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3
+       (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
 							this->m_selection[i][j]->get_maximal_sphere().center().y(),
 							this->m_selection[i][j]->get_maximal_sphere().center().z()),
 	this->m_selection[i][j]->get_maximal_sphere().squared_radius()));
@@ -872,13 +872,13 @@ template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::construct_interpolated_cover(unsigned i)
 {
   this->m_interpolated_cover.push_back(std::vector<typename SpaceFillingModelCoarseGrainingTraits::
-				       Input_sphere_3>());
+				       Input_kernel::Sphere_3>());
 
-  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_sphere_3> inner_cover;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3> inner_cover;
   for(unsigned j = 0; j < this->m_selection[i].size(); j++)
     inner_cover.push_back
-      (typename SpaceFillingModelCoarseGrainingTraits::Input_sphere_3
-       (typename SpaceFillingModelCoarseGrainingTraits::Input_point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
+      (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3
+       (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
 							this->m_selection[i][j]->get_maximal_sphere().center().y(),
 							this->m_selection[i][j]->get_maximal_sphere().center().z()),
 	this->m_selection[i][j]->get_maximal_sphere().squared_radius()));
@@ -1112,7 +1112,7 @@ template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
 write_VMD_file(unsigned i, std::ostream& out)const
 {
-  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_sphere_3> input_spheres;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3> input_spheres;
   for(typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Finite_vertices_iterator
 	it = this->m_alpha_complex[i]->finite_vertices_begin();
       it != this->m_alpha_complex[i]->finite_vertices_end(); it++)
@@ -1123,13 +1123,13 @@ write_VMD_file(unsigned i, std::ostream& out)const
 					 input_spheres.end(),
 					 out, i);
 
-  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_sphere_3> inner_cover;
+  std::vector<typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3> inner_cover;
   for(unsigned j = 0; j < this->m_selection[i].size(); j++)
     inner_cover.push_back
-      (typename SpaceFillingModelCoarseGrainingTraits::Input_sphere_3
-       (typename SpaceFillingModelCoarseGrainingTraits::Input_point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
-							this->m_selection[i][j]->get_maximal_sphere().center().y(),
-							this->m_selection[i][j]->get_maximal_sphere().center().z()),
+      (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Sphere_3
+       (typename SpaceFillingModelCoarseGrainingTraits::Input_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
+									      this->m_selection[i][j]->get_maximal_sphere().center().y(),
+									      this->m_selection[i][j]->get_maximal_sphere().center().z()),
 	this->m_selection[i][j]->get_maximal_sphere().squared_radius()));
   Space_filling_model_coarse_graining_writer_vmd::dump_simplif_balls(inner_cover.begin(),
 					   inner_cover.end(),

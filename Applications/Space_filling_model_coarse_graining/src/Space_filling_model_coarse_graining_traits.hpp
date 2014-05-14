@@ -143,65 +143,36 @@ public:
 
   typedef TriangulationBuilder                                                    Triangulation_builder;
     
-  //! \name Base geometric objects
-  //! @{
-
-public:
-
-  //! Representation of the number type of input objects.
-  typedef typename Alpha_complex::Geom_traits::Kernel     Input_kernel;
-
-  //! Representation of the number type of input objects.
-  typedef typename Input_kernel::FT                       Input_ft;
-
-  //! Representation of a 3D input point. 
-  typedef typename Input_kernel::Point_3                  Input_point_3;
-
-  //! Representation of a 3D input sphere.
-  typedef typename Input_kernel::Sphere_3                 Input_sphere_3;
-
-  //! Representation of a 3D sphere as a weighted point.
-  typedef CGAL::Weighted_point<Input_point_3, Input_ft>   Weighted_point;
-    
-  //! @}
-  //! \name Alpha Complex
-  //! @{
-
-public:
-
-  //! Underlaying 3D triangulation of the alpha-complex.
-  typedef typename Alpha_complex::Triangulation          Triangulation;
-    
-  //! @}
-  //! \name Boundary of Union of 3D Balls
-  //! @{
-
-public:
-
-  //! Data structure encoding the boundary of the union of 3D balls (see \refPackage{Union_of_balls_boundary_3}).
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
-  <Alpha_complex>                                                   Boundary;
-
-  //! Builder of the boundary from the alpah-complex of a set of balls (see \refPackage{Union_of_balls_boundary_3}).
-  typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>         Boundary_builder;
-    
   //! @}
   //! \name Medial Axis of Union of 3D Balls
   //! @{
 
 public:
 
+  //! Representation of the number type of input objects.
+  typedef typename Alpha_complex::Geom_traits::Kernel               Input_kernel;
+
+  //! Data structure encoding the boundary of the union of 3D balls (see \refPackage{Union_of_balls_boundary_3}).
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
+  <Alpha_complex>                                                   Boundary;
+
+  //! Algorithm building the boundary from the \eql{alpha}-complex of a set of balls (see \refPackage{Union_of_balls_boundary_3}).
+  typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>    Boundary_builder;
+
   //! Representation of the medial-axis of the union of 3D balls (see \refPackage{Union_of_balls_medial_axis_3}).
   typedef SBL::GT::T_Union_of_balls_medial_axis_3_data_structure
-  <Alpha_complex, Input_ft>                          Medial_axis;
+  <Alpha_complex, typename Input_kernel::FT>                        Medial_axis;
 
 
-  //! Builder for the medial-axis of the union of 3D balls (see \refPackage{Union_of_balls_medial_axis_3}).
-  typedef SBL::GT::T_Union_of_balls_medial_axis_3_builder<Medial_axis>     Medial_axis_builder;
+  //! Algorithm building the medial-axis of the union of 3D balls (see \refPackage{Union_of_balls_medial_axis_3}).
+  typedef SBL::GT::T_Union_of_balls_medial_axis_3_builder
+  <Medial_axis>                                                     Medial_axis_builder;
+
+private:
 
   //! 3D geometric kernel used for representing the objects in the medial-axis (see \refPackage{Union_of_balls_medial_axis_3}).
   typedef typename Medial_axis::
-  Delaunay_triangulation_3::Geom_traits::Kernel                       Medial_axis_kernel;
+  Delaunay_triangulation_3::Geom_traits::Kernel                     Medial_axis_kernel;
 
   //! @}
   //! \name Volume Computation
@@ -216,17 +187,17 @@ public:
   //! 3D Spherical kernel with interval arithmetic.
   typedef CGAL::Spherical_kernel_3
   <CGAL::Simple_cartesian<CGAL::Interval_nt<false> >, 
-   Algebraic_kernel_for_volume>                                 Spherical_kernel_for_volume;
+   Algebraic_kernel_for_volume>                                  Spherical_kernel_for_volume;
 
   //! Computation of the surface and volume of a collection of balls (see \refPackage{Union_of_balls_surface_volume_3}).
   typedef SBL::GT::T_Union_of_balls_volume_3
-  <Alpha_complex, Spherical_kernel_for_volume>                  Union_of_balls_volume_3;
+  <Alpha_complex, Spherical_kernel_for_volume>                   Union_of_balls_volume_3;
     
   //! @}
   //! \name Inner cover
   //! @{
 
-public:
+private:
 
   //! Traits class for the 3D triangulation of the arrangements (i.e 3D balls) used in the inner cover.
   typedef CGAL::Regular_triangulation_euclidean_traits_3
@@ -251,6 +222,8 @@ public:
   typedef CGAL::Triangulation_data_structure_3
   <Triangulation_vertex_base_3, Triangulation_cell_base_3>       TDS_of_arrangements;
 
+public:
+
   //! Data structure of the triangulation of arrangements.
   typedef CGAL::Regular_triangulation_3
   <Triangulation_of_arrangements_traits, TDS_of_arrangements>    Triangulation_of_arrangements;
@@ -269,6 +242,7 @@ public:
   //! Greedy selection algorithm where the arrangements are 3D balls, and weights are volume of the arrangements (see \refPackage{Greedy_selection}).
   <typename Medial_axis::Vertex_handle, Get_volume,
    Get_overlapping_spheres>                                         Greedy_selection;
+
 #endif
 
   //! @}
@@ -278,10 +252,10 @@ public:
 public:
 
   //! Sampler of the surface of an union of 3D balls (see \refPackage{Union_of_balls_mesh_3}). 
-  typedef SBL::GT::T_Union_of_balls_epsilon_mesh_3<Boundary>         Sampler;
+  typedef SBL::GT::T_Union_of_balls_epsilon_mesh_3<Boundary>                Sampler;
 
-  //! Builder of the outer cover of a set of balls from ttheir inner cover.
-  typedef T_Space_filling_model_coarse_graining_outer_cover<Alpha_complex>                     Outer_cover;
+  //! Builder of the outer cover of a set of balls from their inner cover.
+  typedef T_Space_filling_model_coarse_graining_outer_cover<Alpha_complex>  Outer_cover;
 
   //! @}
   //! \name Interpolated cover
@@ -424,7 +398,7 @@ public:
 
     for(unsigned i = 0; i < adjacent_vertices.size(); i++)
       if(Compare_weighted_squared_radius_3()(v->point(), adjacent_vertices[i]->point(), 
-					     Input_ft(0)) == CGAL::NEGATIVE)
+					     typename Input_kernel::FT(0)) == CGAL::NEGATIVE)
 	{
 	  v->info().neighbors.insert(adjacent_vertices[i]->info().v);
 	  vertices.push(adjacent_vertices[i]);
@@ -441,7 +415,7 @@ public:
 	for(unsigned i = 0; i < adjacent_vertices.size(); i++)
 	  if(v != adjacent_vertices[i] && 
 	     Compare_weighted_squared_radius_3()(v->point(), adjacent_vertices[i]->point(), 
-						 Input_ft(0)) == CGAL::NEGATIVE &&
+						 typename Input_kernel::FT(0)) == CGAL::NEGATIVE &&
 	     v->info().neighbors.find(adjacent_vertices[i]->info().v) == v->info().neighbors.end())
 	    {
 	      v->info().neighbors.insert(adjacent_vertices[i]->info().v);
@@ -479,8 +453,8 @@ public:
   //! Compute the volume of the arrangement represented by the input medial-axis vertex.
   FT operator()(typename Medial_axis::Vertex_handle v)const
   {
-    std::list<Input_sphere_3> spheres;
-    spheres.push_back(Input_sphere_3
+    std::list<typename Input_kernel::Sphere_3> spheres;
+    spheres.push_back(typename Input_kernel::Sphere_3
 		      (CGAL::Cartesian_converter<Medial_axis_kernel, Input_kernel>()
 		       (v->get_maximal_sphere().center()),
 		       v->get_maximal_sphere().squared_radius()));
@@ -492,9 +466,9 @@ public:
   template <class InputIterator>
   FT operator()(InputIterator begin, InputIterator end)const
   {
-    std::list<Input_sphere_3> spheres;
+    std::list<typename Input_kernel::Sphere_3> spheres;
     for(InputIterator it = begin; it != end; it++)
-      spheres.push_back(Input_sphere_3
+      spheres.push_back(typename Input_kernel::Sphere_3
 			(CGAL::Cartesian_converter<Medial_axis_kernel, Input_kernel>()
 			 ((*it)->get_maximal_sphere().center()),
 			 (*it)->get_maximal_sphere().squared_radius()));
