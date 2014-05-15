@@ -1,8 +1,0 @@
-- see how to handle non-IG receptors (specific entity, ligand)
-  - > after answer from IMGT
-
-Much later or never: 
-- How to handle thresholding for the number of contacts between HL and ligand?
-- reimplement IMGT_renumbering
-- Try to understand how renumbering and filter work 
-
