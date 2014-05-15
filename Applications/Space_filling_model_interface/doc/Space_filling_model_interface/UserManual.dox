@@ -571,6 +571,26 @@ considering \eql{A} as a primitive partner is exactly the same than
 the hierarchical manifold interface of \eql{AB}. This is also true for
 the hierarchical mediated interface.
 
+\subsection sec-intervor-algos-curvatures Curvatures
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The curvature of each connected component of all Voronoi interfaces
+(hierarchical or primitive, bicolor, mediated or tricolor) is computed
+twice, one calculation for each partner. First, all the Voronoi edges
+in the interior of the connected component involving the selected
+partner are gathered. At this step, there are only two possibilities:
+
+\li there is only one involved particle in the selected partner,
+
+\li there are two involved particles in the selected partner.
+
+In both cases, we orientate the Delaunay edges dual of the Voronoi
+faces incident to the Voronoi edges such that the particles in the
+selected partner are the sources of these Delaunay edges. Then, we
+compute the curvature associated to a Voronoi edge
+
+
+
 \section sec-code-workflow Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
