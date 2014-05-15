@@ -46,7 +46,7 @@ def dump_hash_table(dico, msg):
 
 
 ##\addPackageComponent{IGAg_data_manager, IMGT_analyzer::IMGT_analyzer, 
-##                     Runs the whole analysis on one or a list of files., 
+##                     Runs the whole analysis on a set of files.,
 ##                     This module parses IMGT files. For a given
 ##                     file\, one ore more instances of the class
 ##                     IMGT_IG_Ag_specification is (are) filled.
