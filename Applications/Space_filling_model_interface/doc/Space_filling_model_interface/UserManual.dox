@@ -587,7 +587,19 @@ partner are gathered. At this step, there are only two possibilities:
 In both cases, we orientate the Delaunay edges dual of the Voronoi
 faces incident to the Voronoi edges such that the particles in the
 selected partner are the sources of these Delaunay edges. Then, we
-compute the curvature associated to a Voronoi edge
+compute the curvature associated to a Voronoi edge using:
+
+\li the orientated angle between the two Delaunay edges,
+
+\li the length of the Voronoi edge (finite since it is in the interior
+of the interface).
+
+The sum of the curvatures of all the interior Voronoi edges of a
+connected component defines its curvature, and the sum of the
+curvature of all connected components of an interface defines the
+curvature of the interface. Note that an unsigned version of the
+curvature is also computed (when summing the curvatures of interior
+Voronoi edges, the absolute value of the curvature is considered).
 
 
 
