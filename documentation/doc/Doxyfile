@@ -1803,10 +1803,10 @@ TEMPLATE_RELATIONS     = NO
 # ALIASES FOR NAMING THE PART OF SBL
 ########################################
 
-ALIASES                 =SBL="SBL"
-ALIASES                +=SBLC="\ref sbl-core"
-ALIASES                +=SBLM="\ref sbl-models"
-ALIASES                +=SBLA="\ref sbl-applications"
+ALIASES                 ="SBL=SBL"
+ALIASES                +="SBLC=\ref sbl-core"
+ALIASES                +="SBLM=\ref sbl-models"
+ALIASES                +="SBLA=\ref sbl-applications"
 
 ########################################
 # ALIASES FOR THE USER MANUAL
@@ -1844,7 +1844,6 @@ ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addto
 ALIASES                += newSFMPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-sfm \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newConformationalPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newDataPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-data \n @{ \n \defPackage{\1, \3, \2} \n @}"
-
 
 ########################################
 # ALIASES FOR A COMPONENT DEFINITION

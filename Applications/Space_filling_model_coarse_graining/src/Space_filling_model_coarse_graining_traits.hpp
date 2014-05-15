@@ -72,6 +72,10 @@
 
 //Output
 
+#ifndef  _SPACE_FILLING_MODEL_COARSE_GRAINING_WRITER_VMD_HPP_
+#include "Space_filling_model_coarse_graining_writer_vmd.hpp"
+#endif
+
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #include <boost/archive/xml_oarchive.hpp>
