@@ -21,9 +21,7 @@ graph produced by intervor-bif? we should pick a complex and use it throughout t
 intervor package anymore, but Space_filling_model_interface and
 Space_filling_model_interface_finder)}
 
-\todo svg images use absolute path.
-
-\todo some briefs of classes are not yet done.
+\todo some briefs of selected internal classes are not yet done.
 
 \todo check that I did not do  mistakes in this doc
 
