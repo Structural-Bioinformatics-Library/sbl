@@ -1,6 +1,14 @@
 #ifndef _CONFORMATIONAL_CLUSTERING_MANAGER_HPP_
 #define _CONFORMATIONAL_CLUSTERING_MANAGER_HPP_
 
+/**
+   \file Conformational_clustering_manager.hpp
+
+   \brief Generic manager for reading arguments of the program and running the calculations.
+
+   \author Tom Dreyfus
+ */
+
 #ifndef _SBL_MODELS_DEFAULT_APPLICATION_HPP_
 #include <SBL/Models/Default_application.hpp>
 #endif
@@ -30,9 +38,21 @@
 template <class ConformationalClusteringTraits> class T_Conformational_clustering_manager;
 
 
+/**
+   \addPackageComponent{Conformational_clustering, T_Conformational_clustering_manager
+   ,    
+   Generic manager for reading arguments of the program and run the calculations,
+
+   \tparam ConformationalClusteringTraits Model of a traits class
+   defining the types used in the manager (see
+   T_Conformational_clustering_traits).   
+ }
+*/
 template <class ConformationalClusteringTraits>
 class T_Conformational_clustering_manager
 {
+
+  //Types
 
 public:
 
@@ -41,71 +61,64 @@ public:
   //! \name Attributes
   //! @{
 
-public:
+private:
 
-  //Input
+  //! Base application providing the base options.
+  SBL::Models::Default_application                                        m_dapp;
 
-  double                                               m_persistence_threshold_maxima;
+  //! Helper specific to a specific version of the application.
+  std::string                                                             m_specific_help;
 
-  bool                                                 m_normalized_gradient;
+  //! Threshold of persistence used for smoothing the clustering.
+  double                                                                  m_persistence_threshold;
 
-  unsigned                                             m_number_of_neighbors;
+  //! Tag to know if the pseudo-gradient in the nearest neighbors graph has to be normalized or not.
+  bool                                                                    m_normalized_gradient;
 
-  bool                                                 m_interactive;
+  //! Number of nearest neighbors to search for building the neaerst neighbors graph.
+  unsigned                                                                m_number_of_neighbors;
 
+  //! Tag to know if the program has to be interactive, i.e the user can interactively set the persistence threshold.
+  bool                                                                    m_interactive;
 
-  //Objects
+  //! Load from a file the data to be used as samples.
+  typename ConformationalClusteringTraits::File_loader                    m_file_loader;
 
-  SBL::Models::Default_application                     m_dapp;
+  //! Set of samples.
+  std::vector<typename ConformationalClusteringTraits::Sample*>           m_samples;
 
-  std::string                                          m_specific_help;
+  //! Nearest neighbors graph.
+  typename ConformationalClusteringTraits::Nearest_neighbors_graph        m_graph;
 
-  typename ConformationalClusteringTraits::File_loader                m_file_loader;
-
-  std::vector<typename ConformationalClusteringTraits::Sample*>       m_samples;
-
-  typename ConformationalClusteringTraits::Nearest_neighbors_graph    m_graph;
-
-  typename ConformationalClusteringTraits::NNG_builder                m_builder;
+  //! Nearest neighbors graph builder.
+  typename ConformationalClusteringTraits::NNG_builder                    m_builder;
   
-  typename ConformationalClusteringTraits::Elevated_graph_function    m_height_function;
+  //! Elevating function for the nearest neighbors graph.
+  typename ConformationalClusteringTraits::Elevated_graph_function        m_elevating_function;
   
-  typename ConformationalClusteringTraits::Watershed_transform_for_maxima          m_watershed_transform_max;
+  //! The watershed transform engine for clustering.
+  typename ConformationalClusteringTraits::Watershed_transform_for_maxima m_watershed_transform_max;
   
   //! @}
-  //! \name Constructors
+  //! \name Constructors / Destructors
   //! @{
     
 public:
 
+  //! Construct the manager by initializing the name of the application, and the specific helper to use.
   inline T_Conformational_clustering_manager(const std::string& application_name,
-					     const std::string& specific_help)
-    : m_dapp(application_name),
-      m_specific_help(specific_help),
-      m_persistence_threshold_maxima(0),
-      m_graph(),
-      m_builder(),
-      m_watershed_transform_max()
-  {
-  }
+					     const std::string& specific_help);
 
-  inline ~T_Conformational_clustering_manager(void)
-  {
-    while(!this->m_samples.empty())
-      {
-      	if(this->m_samples.back() != NULL)
-      	  delete this->m_samples.back();
-      	this->m_samples.pop_back();
-      }
-  }
+  //! Destruct all the samples created during the load.
+  inline ~T_Conformational_clustering_manager(void);
 
   //! @}
-  //! \name Input
+  //! \name Parser
   //! @{
     
 public:
 
-  //read command line
+  //! Read the command line and store the options
   inline void parse_command_line(int argc, char*argv[]);
 
   //! @}
@@ -114,14 +127,16 @@ public:
 
 public:
 
+  //! Step 1: Load the data from the input file, and create the samples from the input data.
   inline void load_samples(void);
 
+  //! Step 2: Build the nearest neighbors graph of the input samples.
   inline void build_nn_graph(void);
 
-  inline void run_watershed_transform_max(void);
-
+  //! Step 3: Run the cluster algorithm using the watershed transform.
   inline void run_watershed_transform(void);
 
+  //! Run all the algorithms from Step 1 to Step 3.
   inline void run_application(void);
 
   //! @}
@@ -130,10 +145,13 @@ public:
 
 public:
 
+  //! Set the implicit output prefix, if any, and if the interactive mode is over.
   inline void set_prefix(bool with_persistence_threshold);
 
+  //! Print the persistence diagram into a txt file, and run gnuplot for drawing it.
   inline void print_persistence_diagram(void);
 
+  //! Print the clusters into a serialized XML file.
   inline void print_clusters(void);
 
   //! @}
@@ -143,7 +161,32 @@ public:
 //Implementation
 
 template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::parse_command_line(int argc, char*argv[])
+T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+T_Conformational_clustering_manager(const std::string& application_name, const std::string& specific_help)
+  : m_dapp(application_name),
+    m_specific_help(specific_help),
+    m_persistence_threshold(0),
+    m_graph(),
+    m_builder(),
+    m_watershed_transform_max()
+{
+}
+
+template <class ConformationalClusteringTraits>
+T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+~T_Conformational_clustering_manager(void)
+{
+  while(!this->m_samples.empty())
+    {
+      if(this->m_samples.back() != NULL)
+	delete this->m_samples.back();
+      this->m_samples.pop_back();
+    }
+}
+
+template <class ConformationalClusteringTraits>
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+parse_command_line(int argc, char*argv[])
 {
 	
   try{
@@ -151,8 +194,8 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::parse_
 
     boost::program_options::options_description watershed_transform_desc("Watershed Transform Parameters");
     watershed_transform_desc.add_options()
-      ("persistence-threshold,p", boost::program_options::value<double>(&m_persistence_threshold_maxima)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
-      ("normalized-gradient,N", boost::program_options::value<bool>(&m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for height function vector field.")
+      ("persistence-threshold,p", boost::program_options::value<double>(&m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
+      ("normalized-gradient,N", boost::program_options::value<bool>(&m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for elevating function vector field.")
       ("number-neighbors,n", boost::program_options::value<unsigned>(&m_number_of_neighbors)->default_value(1),"Number of neighbors in the Nearest Neighbor Graph")
       ("interactive,i", boost::program_options::value<bool>(&m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.");
 
@@ -205,10 +248,13 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::parse_
 
     // this->m_dapp.log() << "Version "<< VERSION << std::endl;
     
-    this->m_dapp.log() << "Running: ";
-    for(unsigned i = 0; i < argc; i++)
-      this->m_dapp.log() << " " << argv[i];
-    this->m_dapp.log() << std::endl << std::endl;    
+    if(this->m_dapp.verbose())
+      {
+	this->m_dapp.log() << "Running: ";
+	for(unsigned i = 0; i < argc; i++)
+	  this->m_dapp.log() << " " << argv[i];
+	this->m_dapp.log() << std::endl << std::endl;    
+      }
 
   }
   catch(std::exception& e) 
@@ -220,9 +266,11 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::parse_
 }
 
 template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::load_samples(void)
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+load_samples(void)
 {
-  this->m_dapp.log() << "Step 1: Loading the samples..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Step 1: Loading the samples..."<< std::endl;
 
   this->m_dapp.start_timer();
 
@@ -244,28 +292,40 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::load_s
 }
 
 template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::build_nn_graph(void)
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+build_nn_graph(void)
 {
-  this->m_dapp.log() << "Step 2: Constructing the NN graph..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Step 2: Constructing the NN graph..."<< std::endl;
 
   this->m_dapp.start_timer();
 
-  this->m_dapp.log() << "Constructing the vertices..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Constructing the vertices..."<< std::endl;
   this->m_builder(this->m_samples.begin(), this->m_samples.end(), this->m_graph);
 
-  typename ConformationalClusteringTraits::Distance_function_vertices distance(this->m_graph); 
+  typename ConformationalClusteringTraits::Distance_function_for_NNG_vertices distance(this->m_graph); 
   typename ConformationalClusteringTraits::Nearest_neighbors_query nn_query(distance);
 
   nn_query.set_number_of_neighbors(this->m_number_of_neighbors);
   nn_query.insert(boost::vertices(this->m_graph).first, boost::vertices(this->m_graph).second);
 
-  this->m_dapp.log() << "Constructing the edges..."<< std::endl; 
-  boost::progress_display show_progress(boost::num_vertices(this->m_graph), this->m_dapp.log());
-  for(typename boost::graph_traits<typename ConformationalClusteringTraits::Nearest_neighbors_graph>::vertex_iterator 
-	it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
+  if(this->m_dapp.verbose())
     {
-      this->m_builder(*it, nn_query, this->m_graph);
-      ++show_progress;
+      this->m_dapp.log() << "Constructing the edges..."<< std::endl; 
+      boost::progress_display show_progress(boost::num_vertices(this->m_graph), this->m_dapp.log());
+      for(typename boost::graph_traits<typename ConformationalClusteringTraits::Nearest_neighbors_graph>::vertex_iterator 
+	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
+	{
+	  this->m_builder(*it, nn_query, this->m_graph);
+	  ++show_progress;
+	}
+    }
+  else
+    {
+      for(typename boost::graph_traits<typename ConformationalClusteringTraits::Nearest_neighbors_graph>::vertex_iterator 
+	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
+	this->m_builder(*it, nn_query, this->m_graph);
     }
     
   this->m_dapp.stop_timer();
@@ -273,12 +333,16 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::build_
 }
 
 template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::run_watershed_transform_max(void)
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+run_watershed_transform(void)
 {
-  this->m_dapp.log() << "Running watershed transform for maxima..."<< std::endl;
-  
-  this->m_height_function.set_is_normalized(this->m_normalized_gradient);
-  this->m_watershed_transform_max.build(this->m_graph, this->m_height_function);
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Step 3: Running watershed transform..."<< std::endl;
+
+  this->m_dapp.start_timer();
+
+  this->m_elevating_function.set_is_normalized(this->m_normalized_gradient);
+  this->m_watershed_transform_max.build(this->m_graph, this->m_elevating_function);
 
   this->print_persistence_diagram();
 
@@ -295,8 +359,8 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::run_wa
 	    iss >> threshold;
 	    if(threshold >= 0)
 	      {
-		this->m_persistence_threshold_maxima = threshold;
-		this->m_watershed_transform_max.update_persistence_threshold(this->m_persistence_threshold_maxima);
+		this->m_persistence_threshold = threshold;
+		this->m_watershed_transform_max.update_persistence_threshold(this->m_persistence_threshold);
 		this->m_dapp.log() << "Number of clusters: " << this->m_watershed_transform_max.get_number_of_maxima() << std::endl;
 	      }
 	  }
@@ -307,34 +371,48 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::run_wa
       }
     while(threshold >= 0);
   else
-    this->m_watershed_transform_max.update_persistence_threshold(this->m_persistence_threshold_maxima);
+    this->m_watershed_transform_max.update_persistence_threshold(this->m_persistence_threshold);
   this->print_clusters();
-  
-}
-
-
-template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::run_watershed_transform(void)
-{
-  this->m_dapp.log() << "Step 3: Running watershed transform..."<< std::endl;
-
-  this->m_dapp.start_timer();
-
-  this->run_watershed_transform_max();
 
   this->m_dapp.stop_timer();
   this->m_dapp.reset_timer();
 }
 
+template <class ConformationalClusteringTraits>
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+run_application(void)
+{
+  this->load_samples();
+
+  this->build_nn_graph();
+
+  this->run_watershed_transform();
+
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
+      this->m_dapp.log() << "-- loading the samples: " <<  this->m_dapp.get_time(1) << std::endl;
+      this->m_dapp.log() << "-- building the NN graph: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- running watershed transform: " <<  this->m_dapp.get_time(3) << std::endl;
+      this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
+      this->m_dapp.log() << "Application terminated."<< std::endl;
+    }
+  
+ 
+
+  //it is closed during the destruction of the application in any case
+  this->m_dapp.close_log();
+}
 
 template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::set_prefix(bool with_persistence_threshold)
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+set_prefix(bool with_persistence_threshold)
 {
   std::string prefix = "";
-  if(with_persistence_threshold && this->m_persistence_threshold_maxima > 0)
+  if(with_persistence_threshold && this->m_persistence_threshold > 0)
     {
       std::ostringstream threshold_oss;
-      threshold_oss << this->m_persistence_threshold_maxima;
+      threshold_oss << this->m_persistence_threshold;
       std::string threshold = threshold_oss.str();
       int i = threshold.find_first_of('.');
       if(i != std::string::npos)
@@ -353,9 +431,11 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::set_pr
 
 
 template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::print_persistence_diagram(void)
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+print_persistence_diagram(void)
 {
-  this->m_dapp.log() << "Print persistence diagram..." << std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Print persistence diagram..." << std::endl;
 
   this->set_prefix(false);
 
@@ -382,15 +462,18 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::print_
 
 
 template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::print_clusters(void)
+void T_Conformational_clustering_manager<ConformationalClusteringTraits>::
+print_clusters(void)
 {
-  this->m_dapp.log() << "Print clusters..." << std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Print clusters..." << std::endl;
   
   this->set_prefix(true);
 
   this->m_dapp.log() << "Number of clusters: " << this->m_watershed_transform_max.get_number_of_maxima() << std::endl;
 
-  this->m_dapp.log() << "Saving Clusters..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << "Saving Clusters..."<< std::endl;
   std::vector<typename ConformationalClusteringTraits::NNG_vertex> maxima;
   this->m_watershed_transform_max.get_maxima(std::back_inserter(maxima));
 
@@ -398,7 +481,7 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::print_
   std::ofstream out(filename.c_str());
   boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
   unsigned n = this->m_watershed_transform_max.get_number_of_maxima();
-  *xml << boost::serialization::make_nvp("persistence_threshold", this->m_persistence_threshold_maxima);
+  *xml << boost::serialization::make_nvp("persistence_threshold", this->m_persistence_threshold);
   *xml << boost::serialization::make_nvp("number_of_clusters", n);
   for(unsigned i = 0; i < maxima.size(); i++)
     {
@@ -415,28 +498,6 @@ void T_Conformational_clustering_manager<ConformationalClusteringTraits>::print_
   delete xml;
   out.close();
 
-}
-
-template <class ConformationalClusteringTraits>
-void T_Conformational_clustering_manager<ConformationalClusteringTraits>::run_application(void)
-{
-  this->load_samples();
-
-  this->build_nn_graph();
-
-  this->run_watershed_transform();
-
-  this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-  this->m_dapp.log() << "-- loading the samples: " <<  this->m_dapp.get_time(0) << std::endl;
-  this->m_dapp.log() << "-- building the NN graph: " <<  this->m_dapp.get_time(1) << std::endl;
-  this->m_dapp.log() << "-- running watershed transform: " <<  this->m_dapp.get_time(2) << std::endl;
-  
-  this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
- 
-  this->m_dapp.log() << "Application terminated."<< std::endl;
-
-  //it is closed during the destruction of the application in any case
-  this->m_dapp.close_log();
 }
 
   

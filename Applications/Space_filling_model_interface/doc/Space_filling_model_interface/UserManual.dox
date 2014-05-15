@@ -320,12 +320,15 @@ script uses \palseP over the generated xml files to get these
 statistics:
 
 \verbatim
-data_base = PALSE_xml_DB.load_from_directory(".")
+data_base = PALSE_xml_DB()
+data_base.load_from_directory(".")
 
-number_of_atoms_at_AB = data_base.get_leftmost_data_value_from_database_as_integer("AB_interface_output/AB_interface_statistics/number_of_particles")
+number_of_atoms_at_AB_str = data_base.get_leftmost_data_value_from_database("AB_interface_output/AB_interface_statistics/number_of_particles")
+number_of_atoms_at_AB = PALSE_DS_manipulator.convert_strlist_to_intlist(number_of_atoms_at_AB_str)
 PALSE_statistic_handle.Rhist2d(number_of_atoms_at_AB, "hist-interface-atoms-AB.eps")
 
-surface_areas_at_AB = data_base.get_leftmost_data_value_from_database_as_float("AB_interface_output/total_area")
+surface_areas_at_AB_str = data_base.get_leftmost_data_value_from_database("AB_interface_output/total_area")
+surface_areas_at_AB = PALSE_DS_manipulator.convert_strlist_to_floatlist(surface_areas_at_AB_str)
 PALSE_statistic_handle.Rhist2d(surface_areas_at_AB, "hist-interface-areas-AB.eps")
 \endverbatim
 
@@ -567,6 +570,26 @@ manifold: the primitive manifold interface of \eql{AB} obtained by
 considering \eql{A} as a primitive partner is exactly the same than
 the hierarchical manifold interface of \eql{AB}. This is also true for
 the hierarchical mediated interface.
+
+\subsection sec-intervor-algos-curvatures Curvatures
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+The curvature of each connected component of all Voronoi interfaces
+(hierarchical or primitive, bicolor, mediated or tricolor) is computed
+twice, one calculation for each partner. First, all the Voronoi edges
+in the interior of the connected component involving the selected
+partner are gathered. At this step, there are only two possibilities:
+
+\li there is only one involved particle in the selected partner,
+
+\li there are two involved particles in the selected partner.
+
+In both cases, we orientate the Delaunay edges dual of the Voronoi
+faces incident to the Voronoi edges such that the particles in the
+selected partner are the sources of these Delaunay edges. Then, we
+compute the curvature associated to a Voronoi edge
+
+
 
 \section sec-code-workflow Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

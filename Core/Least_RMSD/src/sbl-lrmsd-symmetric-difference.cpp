@@ -1,7 +1,9 @@
-#include "sbl_lrmsd.hpp>
+//! \addExecutableToCore{sbl-lrmsd-symmetric-difference.exe, Compute the symmetric difference of two sets of conformations using the l-RMSD distance between the conformations (one least per input plain txt file), Least_RMSD}
+
+#include "sbl_lrmsd.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>
 
-typedef T_Points_d_file_loader<Conformation>  File_loader;
+typedef SBL::Models::T_Points_d_file_loader<Conformation>  File_loader;
 
 int main(int argc, char *argv[])
 {

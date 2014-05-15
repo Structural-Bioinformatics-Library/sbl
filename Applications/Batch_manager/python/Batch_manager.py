@@ -1225,11 +1225,10 @@ class BM_Batch:
         def print_batch(self):
 
                 if not self.is_built:
-                        for cmd in self.build_run_commands():
-                                print cmd
-                else:
-                        for cmd in self.run_specifications.build_run_commands():
-                                print cmd
+                        self.build_run_commands()
+                        
+                for cmd in self.run_specifications.build_run_commands():
+                        print cmd
                 print ""
 
         ##\brief Does the runs nb_instances times
@@ -1244,5 +1243,23 @@ class BM_Batch:
         ##\brief Synonym of run, but the number of instances has no default value.
         def repeat(self, nb_instances):
                 self.run(nb_instances)
+        
+
+        ##\brief Make one file per execution instead of runnning them.
+        ##\details Usefull when using another system for executing all the run.
+        def make_scripts(self):
+
+                if not self.is_built:
+                        self.build_run_commands()
+
+                short_dir_rem = re.search("([^/]+)$", self.output_directory)
+                i = 0
+                for cmd in self.run_specifications.build_run_commands():
+                        f = open("%s/run_%s_%d.py" % (self.output_directory, short_dir_rem.group(1), i))
+                        f.write("#!/usr/bin/python\n")
+                        f.write("os.system(\"%s\")\n" % cmd)
+                        f.close()
+                        os.system("chmod u+x %s/run_%s_%d.py" % (self.output_directory, short_dir_rem.group(1), i))
+                        i += 1
 
         ## @}

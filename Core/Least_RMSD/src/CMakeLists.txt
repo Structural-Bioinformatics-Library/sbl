@@ -9,13 +9,13 @@ endif()
 include(${CMAKE_ROOT}/Modules/FindPkgConfig.cmake)
 pkg_search_module(EIGEN eigen2 eigen3)
 
-find_package(SBL)
 find_package(CGAL)
+find_package(SBL)
 
 if(CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
-
-  include(${SBL_USE_FILE})  
+  
   include( ${CGAL_USE_FILE} )
+  include(${SBL_USE_FILE})
 
   include_directories(${EIGEN_INCLUDE_DIRS})
 
@@ -23,15 +23,9 @@ if(CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
   add_executable(sbl-lrmsd-symmetric-difference.exe sbl-lrmsd-symmetric-difference.cpp)
   add_executable(sbl-lrmsd-pdb.exe sbl-lrmsd-pdb.cpp)
 
-  if(WITH_STATIC_UTILITIES)
-     set(LOCAL_LIBS boost_program_options pthread)
-  else()
-     set(LOCAL_LIBS boost_program_options)    
-  endif()  
-
-  target_link_libraries(sbl-lrmsd-conformations.exe ${LOCAL_LIBS})
-  target_link_libraries(sbl-lrmsd-symmetric-difference.exe ${LOCAL_LIBS})
-  target_link_libraries(sbl-lrmsd-pdb.exe ${LOCAL_LIBS})
+  target_link_libraries(sbl-lrmsd-conformations.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(sbl-lrmsd-symmetric-difference.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(sbl-lrmsd-pdb.exe ${SBL_COMMON_LIBS})
 
   install(TARGETS sbl-lrmsd-conformations.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
   install(TARGETS sbl-lrmsd-symmetric-difference.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
@@ -40,6 +34,6 @@ if(CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
 
 else()
 
-  message(STATUS "This program requires the EIGEN and CGAL libraries, and the ABS Software Suite, and will not be compiled.")
+  message(STATUS "This program requires the EIGEN, CGAL and SBL libraries, and will not be compiled.")
 
 endif()

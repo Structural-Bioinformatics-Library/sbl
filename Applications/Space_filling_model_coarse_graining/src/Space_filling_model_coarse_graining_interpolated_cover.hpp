@@ -1,0 +1,176 @@
+#ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_INTERPOLATED_COVER_HPP_
+#define _SPACE_FILLING_MODEL_COARSE_GRAINING_INTERPOLATED_COVER_HPP_
+
+/**
+\file Space_filling_model_coarse_graining_interpolated_cover.hpp
+
+   \brief Engine computing the interpolated cover between given inner and outer covers.
+
+   \author Tom Dreyfus
+
+ */
+
+#ifndef _STL_ASSERT_H_
+#define _STL_ASSERT_H_
+#include <assert.h>
+#endif
+
+#ifndef _STL_VECTOR_
+#define _STL_VECTOR_
+#include <vector>
+#endif
+
+//List of classes
+template <class AlphaComplex3>  class T_Space_filling_model_coarse_graining_interpolated_cover; 
+
+/**
+   \addPackageInternalComponent{Space_filling_model_coarse_graining, 
+
+   \class T_Space_filling_model_coarse_graining_interpolated_cover
+
+   \brief Engine computing the interpolated cover between given inner and outer covers.
+
+   \tparam AlphaComplex3 Model of an alpha-complex used for computing the volume of the inteprolated covers.
+   }
+*/
+template<class AlphaComplex3>
+class T_Space_filling_model_coarse_graining_interpolated_cover
+{
+
+  //Types
+      
+public:
+
+  typedef T_Space_filling_model_coarse_graining_interpolated_cover<AlphaComplex3> Self;
+            
+  //! 3D geometric kernel defining the objects used in the alpha-complex.
+  typedef typename AlphaComplex3::Geom_traits::Kernel                             K;
+
+  //! Number type used for representing the objects in the alpha-complex.
+  typedef typename K::FT                                                          FT;
+
+private:
+
+  //! Representation of a 3D point in the alpha-complex.
+  typedef typename K::Point_3                                                     Point_3;
+
+  //! Representation of a 3D sphere in the alpha-complex.
+  typedef typename K::Sphere_3                                                    Sphere_3;
+
+  //! Representation of a 3D weighted point in the alpha-complex.
+  typedef typename CGAL::Weighted_point<Point_3, FT>                              Weighted_point;
+
+  //! List of weighted points.
+  typedef typename std::vector<Weighted_point>                                    Weighted_point_vector;
+
+  //! Algebraic kernel defining types for computations over a 3D sphere.
+  typedef CGAL::Algebraic_kernel_for_spheres_2_3<CGAL::Interval_nt<false> >       AK;
+
+  //! 3D geometric kernel defining objects related to computations over a sphere.
+  typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<CGAL::Interval_nt<false> > , AK> SK;
+
+  //! Computation of surface area and volume of a set of 3D balls.
+  typedef SBL::GT::T_Union_of_balls_volume_3<AlphaComplex3, SK>                   Union_of_balls_volume_3;
+
+  //! @}
+  //! \name Constructors
+  //! @{
+
+public:
+
+  //! Default constructor.
+  inline T_Space_filling_model_coarse_graining_interpolated_cover(void);
+
+  //! @}
+  //! \name Functor
+  //! @{
+
+public:
+
+  //! \brief Make a linear interpolation from the balls defining an inner cover (begin_inner, end_inner) to the ones defining an outer cover (begin_outer, end_outer).
+  //! \details The input volume is the target volume to obtain with
+  //! the linear interpolation. The algorithm stops when the target
+  //! volume is obtained with an error of epsilon. The interpolated
+  //! balls are stored in the output iterator.
+  template <class InputIterator, class OutputIterator>
+  inline  OutputIterator operator()(InputIterator begin_inner, InputIterator end_inner, 
+				    InputIterator begin_outer, InputIterator end_outer, 
+				    const FT& volume,
+				    const FT& epsilon,
+				    OutputIterator out)const;
+
+  //! @}
+
+};//end class T_Space_filling_model_coarse_graining_interpolated_cover
+
+//Implementation
+
+template<class AlphaComplex3>
+T_Space_filling_model_coarse_graining_interpolated_cover<AlphaComplex3>::
+T_Space_filling_model_coarse_graining_interpolated_cover(void)
+{
+}
+
+template<class AlphaComplex3>
+template <class InputIterator, class OutputIterator>
+OutputIterator
+T_Space_filling_model_coarse_graining_interpolated_cover<AlphaComplex3>::
+operator()
+  (InputIterator begin_inner, InputIterator end_inner, 
+   InputIterator begin_outer, InputIterator end_outer, 
+   const FT& volume,
+   const FT& epsilon,
+   OutputIterator out)const
+{
+  std::vector<Sphere_3> spheres_lower(begin_inner, end_inner);
+  std::vector<Sphere_3> spheres_upper(begin_outer, end_outer);
+  Union_of_balls_volume_3 volume_inner(begin_inner, end_inner);
+  Union_of_balls_volume_3 volume_outer(begin_outer, end_outer);
+
+  FT lower_volume = CGAL::to_double(volume_inner.volume());
+  FT upper_volume = CGAL::to_double(volume_outer.volume());
+
+  assert(lower_volume <= volume && volume <= upper_volume);
+
+  while(volume - lower_volume >= epsilon ||
+	upper_volume - volume >= epsilon)
+    {
+      std::vector<Sphere_3> spheres_interpolated;
+      for(unsigned i = 0; i < spheres_lower.size(); i++)
+	{
+	  assert(spheres_lower[i].squared_radius() <= spheres_upper[i].squared_radius());
+	  spheres_interpolated.push_back(Sphere_3(spheres_lower[i].center(),
+						  (spheres_upper[i].squared_radius() + 
+						   spheres_lower[i].squared_radius())/2));
+	}
+
+      Union_of_balls_volume_3 volume_interpolated(spheres_interpolated.begin(), 
+						  spheres_interpolated.end());
+      FT interpolated_volume = CGAL::to_double(volume_interpolated.volume());
+
+      if(interpolated_volume < volume)
+	for(unsigned i = 0; i < spheres_interpolated.size(); i++)
+	  {
+	    lower_volume = interpolated_volume;
+	    spheres_lower[i] = spheres_interpolated[i];
+	  }
+      else
+	for(unsigned i = 0; i < spheres_interpolated.size(); i++)
+	  {
+	    upper_volume = interpolated_volume;
+	    spheres_upper[i] = spheres_interpolated[i];
+	  }
+    }
+
+  for(unsigned i = 0; i < spheres_lower.size(); i++)
+    {
+      *out = Sphere_3(spheres_lower[i].center(), (spheres_upper[i].squared_radius() +
+						  spheres_lower[i].squared_radius())/2);
+      out++;
+    }
+
+  return out;
+}
+
+
+#endif

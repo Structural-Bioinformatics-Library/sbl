@@ -23,8 +23,11 @@
    sub-tree rooted at \f$l\f$ is denoted \f$P(l)\f$. Note that if \f$l\f$
    is a primitive label, then \f$P(l)=\{l\}\f$.
 
-   Given the list of particles of a molecular system \f$ \cal
-   A \f$, \f$P\f$ induces a unique partition of \f$ \cal A \f$.
+   \toblue{ Given the list of particles of a molecular system \f$ \cal
+   B \f$, \f$P\f$ induces a unique partition of \f$ \cal B \f$. The
+   restriction \f$ {\cal B}[l]\f$ of \f$ \cal B \f$ to the label
+   \f$l\f$, is the set of particles within \f$ \cal B \f$ having
+   \f$l\f$ as label.}
 
    The semantics associated with the three aforementioned lists of
    labels is the following:

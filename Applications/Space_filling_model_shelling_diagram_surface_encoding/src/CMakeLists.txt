@@ -8,26 +8,19 @@ if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )  
 endif()
 
-find_package(SBL)
 find_package(CGAL QUIET COMPONENTS Core)
+find_package(SBL)
 
 if ( CGAL_FOUND AND SBL_FOUND )
 
-  include(${SBL_USE_FILE}) 
   include(${CGAL_USE_FILE}) 
+  include(${SBL_USE_FILE}) 
 
-if(BUILD_STATIC_SBL)
-  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
-  set(COMMON_LIBS boost_program_options boost_serialization pthread)
-else()
-  set(COMMON_LIBS boost_program_options boost_serialization)
-endif()
+  add_executable(sbl-vorshell-bp.exe sbl-vorshell-bp.cpp)
 
-  add_executable(vorshell-bp.exe vorshell-bp.cpp)
+  target_link_libraries(sbl-vorshell-bp.exe ${SBL_COMMON_LIBS})
 
-  target_link_libraries(vorshell-bp.exe ${COMMON_LIBS})
-
-  install(TARGETS vorshell-bp.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS sbl-vorshell-bp.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
 
 else()
 

@@ -21,13 +21,7 @@ graph produced by intervor-bif? we should pick a complex and use it throughout t
 intervor package anymore, but Space_filling_model_interface and
 Space_filling_model_interface_finder)}
 
-\todo reference lefranc2003imgt : authors list is too long and breaks the line (just generate a warning)
-
-\todo list of internal classes : which classes are really important ? what are the ones that interest only the programmer ?
-
-\todo svg images use absolute path.
-
-\todo some briefs of classes are not yet done.
+\todo some briefs of selected internal classes are not yet done.
 
 \todo check that I did not do  mistakes in this doc
 
@@ -125,7 +119,7 @@ following sub-sections: </li>
 
 <li> With respect to the original PDB file, the residue positions have
       been renumbered to follow the IMGT numbering scheme, known as
-      the <em> collier de perles </em> numbering \cite lefranc2003imgt .
+      the <em> collier de perles </em> numbering \cite lefranc2003imgtshort.
 
 </li> 
 
