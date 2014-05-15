@@ -11,38 +11,47 @@
 
 \section sec-bsa-intro Introduction
 
-Let \eql{a} and \eql{b} be two partner's labels (see the package
-\refPackage{MolecularSystemLabelsTraits} for a description of the
-system's labels) and \eql{{\cal B}[a]} and \eql{{\cal B}[b]} be their
-associated molecular models forming the complex \eql{{\cal B} = {\cal
-B}[a]\cup {\cal B}[b]}. Note that in general, the partners are
-represented with their solvent accessible models. The Buried Surface
-Area (BSA for short) of the molecular model \eql{\cal B} is the area
-of the surface of \eql{{\cal B}[a]} and \eql{{\cal B}[b]} which gets
-buried within \eql{\cal B}.
+Consider a complex involving two species, \eql{a_i} and \eql{a_j},
+called partner's labels --- see the package
+\refPackage{MolecularSystemLabelsTraits} for a description of such
+labels. Denote \eql{{\cal B}[a_i]} and \eql{{\cal B}[a_j]}
+their associated molecular models.  In general, each such model is
+represented by a collection of balls defining the partner's solvent
+accessible model. With these notations, the complex involving the two
+partners is defined by \eql{{\cal B} = {\cal B}[a_i]\cup {\cal
+B}[a_j]}.
 
-More formally, let \eql{\partial{\cal B}[a]} be the boundary of the union
-of balls in \eql{{\cal B}[a]}, and likewise for \eql{{\cal B}[b]}. The BSA is
-defined by:
+The <b>Buried Surface Area</b> (BSA for short) of the molecular model
+\eql{\cal B} is the area of the surface of \eql{{\cal B}[a_i]} and
+\eql{{\cal B}[a_j]} which gets buried within \eql{\cal B}.
+\comment{%%}
+More formally, let \eql{\partial{\cal B}[a_i]} be the boundary of the
+union of balls in \eql{{\cal B}[a_i]}, and likewise for \eql{{\cal
+B}[a_j]}. The BSA is defined by the surface area exposed by the
+individual partners, minus that of the complex:
 
-\eql{BSA({\cal B}) = \marea{\partial{\cal B}[a]} + \marea{\partial{\cal B}[b]} - \marea{\partial{\cal B}}}.
+<center>
+\eql{BSA({\cal B}) = \marea{\partial{\cal B}[a_i]} + \marea{\partial{\cal B}[a_j]} - \marea{\partial{\cal B}}}.
+</center>
 
-For a different way to compute it, consider \eql{\partial{\cal B}[a]\cap\partial{\cal B}}
-, the surface of \eql{\cal B} restricted to the exposed surface of
-\eql{{\cal B}[a]} in \eql{\cal B}, ie., prosaically, the contribution
-of \eql{{\cal B}[a]} in the complex.
+The BSA can be assigned to the individual partners, which yields an
+algorithms to compute it.  To see how, let \eql{\partial{\cal
+B}[a_i]\cap\partial{\cal B}} be the surface of \eql{\cal B} restricted
+to the exposed surface of \eql{{\cal B}[a_i]}, that is, prosaically,
+the contribution of \eql{{\cal B}[a_i]} to the exposed surface of the
+complex.
 
-Define 
+The BSA associated with the partners \eql{a_i} verifies
 
-\eql{BSA({\cal B}[a]) = \marea{\partial{\cal B}[a]} - \marea{\partial{\cal B}[a]\cap\partial{\cal B}}}.
+<center>
+\eql{BSA({\cal B}[a_i]) = \marea{\partial{\cal B}[a_i]} - \marea{\partial{\cal B}[a_i]\cap\partial{\cal B}}},
+</center>
 
-Since \eql{\partial{\cal B}[a]} and \eql{\partial{\cal B}[b]} make
-a partition of \eql{\partial{\cal B}}, one has:
+so that one has
 
-\eql{BSA({\cal B}[a]) + BSA({\cal B}[b]) = \marea{\partial{\cal B}[a]} + \marea{\partial{\cal B}[b]}  - (\marea{\partial{\cal B}[a]\cap\partial{\cal B}} + \marea{\partial{\cal B}[a]\cap\partial{\cal B}})}
-
-\eql{BSA({\cal B}[a]) + BSA({\cal B}[b]) = BSA({\cal B})}
-
+<center>
+\eql{BSA({\cal B} = BSA({\cal B}[a_i]) + BSA({\cal B}[b_i])}.
+</center>
 
 This package provides tools for computing the BSA of one partner in a
 molecular structure, possibly at different scales (the label of the
