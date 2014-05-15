@@ -173,12 +173,12 @@ namespace SBL
       struct Primitive_label_classifier
       {
 	template <class Particle>
-	std::pair<bool, Label> operator()(const Particle& p) const
+	std::pair<bool, Label> operator()(const Particle& p)const
 	{
 	  std::pair <bool, Label> type_and_label;
 	  // Will probably be modified because of the way IMGT annotates the PDB files.
 	  // Maybe not actually, the cast to int seems to ignore letters at the end of 
-	  // the numbers. It is dirtynot so nice and probably not standard behaviour though
+	  // the numbers. It is not so nice and probably not standard behaviour though
 	  int residue_number = p.residue_sequence_number();
    
 	  //std::cerr << residue_number << std::endl;
