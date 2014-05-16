@@ -91,10 +91,11 @@ public:
   ///the vector<WP::FT_Type> is for the compression gain obtained for each point in each permutation
   /// or just the expected gain using a posterior dist (vector with just one element at index0)
   ///size_type( 7th element) : id of the point : for the graph persistence, each point corresponds to a node that must be identified
+  ///8th element: conditional a posteriori prob of symbol 0 
   typedef std::size_t NodeIdType;
   typedef unsigned int Sym_Type;
   typedef  LogWeightProb<double> WP;   
-  typedef boost::tuple<Point_d,FT,std::string, Sym_Type,double,double, std::vector<WP::FT_Type> , NodeIdType > tuple;
+  typedef boost::tuple<Point_d,FT,std::string, Sym_Type,double,double, std::vector<WP::FT_Type> , NodeIdType, WP::FT_Type > tuple;
   typedef std::vector<tuple> vect; 
   typedef typename vect::size_type        size_type;
  
@@ -116,6 +117,17 @@ public:
     }
   };
 
+  template <int element, class Type>
+  struct NonConstTupleToithElement:
+  public std::unary_function<Type, tuple const&>
+  {
+    Type operator()(tuple & p) const
+    {
+      return p.template get<element>();
+    }
+  };
+
+  
   typedef WP::FT_Type & FT_Type_ref;
 
   struct TupleToFirstOf6thElement:
@@ -135,11 +147,13 @@ public:
   
   typedef TupleToithElement<0,Point_d_const_ref> TupleToPoint_d;
   typedef TupleToithElement<3,Sym_Type_const_ref> TupleToSymType;
+  typedef NonConstTupleToithElement<8,FT_Type_ref> TupleToPcond;
   typedef TupleToFirstOf6thElement TupleToGain;
   
   typedef boost::transform_iterator<TupleToPoint_d, const_iterator, Point_d_const_ref> point_d_iterator;
   typedef boost::transform_iterator<TupleToSymType, const_iterator, Sym_Type_const_ref> sym_type_iterator;
   typedef boost::transform_iterator<TupleToGain, iterator, FT_Type_ref> gain_iterator;
+  typedef boost::transform_iterator<TupleToPcond, iterator, FT_Type_ref> pcond_iterator;
 
   
   
@@ -214,6 +228,10 @@ public:
 
   gain_iterator get_begin_gain(){return gain_iterator(points.begin(), TupleToGain());}
   gain_iterator get_end_gain(){return gain_iterator(points.end(), TupleToGain());}
+
+  pcond_iterator get_begin_pcond(){return pcond_iterator(points.begin(), TupleToPcond());}
+  pcond_iterator get_end_pcond(){return pcond_iterator(points.end(), TupleToPcond());}
+
   
   pop_filtered_point_d_iterator get_begin_pop_filtered_point_d(int pop) {return pop_filtered_point_d_iterator(pop_filtered_iterator(Belongs_to_pop(pop),points.begin(),points.end()),TupleToPoint_d());}
   pop_filtered_point_d_iterator get_end_pop_filtered_point_d(int pop) {return pop_filtered_point_d_iterator(pop_filtered_iterator(Belongs_to_pop(pop),points.end(),points.end()),TupleToPoint_d());}

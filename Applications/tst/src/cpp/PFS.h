@@ -317,10 +317,13 @@ protected:
   }
   
     ///returns normalized sum of expected gains
-    template <class Ctxt_iterator, class Out_gain_iterator>
-    FT compute_expectedGain(PFS & ref_pfs,Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,Out_gain_iterator out_beg,Out_gain_iterator out_end, bool display_progress=false ) {
+    template <class Ctxt_iterator, class Out_gain_iterator, class Out_pcond_iterator>
+    FT compute_expectedGain(PFS & ref_pfs,Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end,
+                            Out_gain_iterator out_beg,Out_gain_iterator out_end, 
+                            Out_pcond_iterator pcond_out_beg,Out_pcond_iterator pcond_out_end,bool display_progress=false ) {
         
         bool output=!(out_beg==out_end);
+        bool output_pcond=!(pcond_out_beg==pcond_out_end);
 
         boost::progress_display * show_progress;
         if(display_progress)
@@ -329,15 +332,20 @@ protected:
         FT expec_expec_gain = 0; 
         
         Out_gain_iterator out_it = out_beg;
+        Out_pcond_iterator pcond_out_it = pcond_out_beg;
         for(Ctxt_iterator ctxt_it=ctxt_begin;ctxt_it!=ctxt_end;ctxt_it++){
 
             FT expec_gain=0;
+            //conditional prob of symbol 0
+            WP pcond0;
 
             //compute prob for each symbol in each context given by given point clouds
             for(Sym_type sym=0; sym<alphaCard; sym++) {
 
                 WP this_sym_prob = predict(sym,*ctxt_it);
-
+                if(sym==0)
+                   pcond0 = this_sym_prob;
+                
                 WP ref_sym_prob = ref_pfs.predict(sym,*ctxt_it);
 
                 //contribution to expected gain
@@ -348,6 +356,10 @@ protected:
             if(output){
               *out_it=expec_gain;//just the expected gain=KL divergence
               out_it++;
+            }
+            if(output_pcond){
+              *pcond_out_it=pcond0.getWeightProb();//just the expected gain=KL divergence
+              pcond_out_it++;
             }
             expec_expec_gain += expec_gain;
             if(display_progress)

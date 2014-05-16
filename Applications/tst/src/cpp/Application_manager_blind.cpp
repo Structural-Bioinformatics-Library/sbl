@@ -460,7 +460,7 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
     //DO THIS FOR EACH SYMBOL: SHOWING ALL a posteriori probs GAINS :
     // ATTENTION: this will use the last gains recorded in 6th record of tuples
     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
-        ofs<<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl;
+        ofs<<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<" "<<it->get<8>()<<endl;
     }
 
 }
@@ -1128,7 +1128,8 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     //COMPUTE ESTIMATED MUTINFO HERE
     //##### predict is called inside and values are cached
     FT knn_mutinfo = knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_point_d(),
-                                 pc.get_end_point_d(), pc.get_begin_gain(),pc.get_end_gain(),true);
+                                 pc.get_end_point_d(), pc.get_begin_gain(),pc.get_end_gain(),
+                                                  pc.get_begin_pcond(), pc.get_end_pcond(), true);
     
     
     //USE CACHE: knn_pfs trained it 
@@ -1155,7 +1156,8 @@ void Application_manager_blind::nonSeqMutInfo_application() {
           //##### 
           // NO GAIN OUTPUT HERE indicated by pc.get_end_gain(),pc.get_end_gain()
           knn_mutinfo_perm = knn_pfs.compute_expectedGain(const_pfs,pc.get_begin_point_d(),
-                                 pc.get_end_point_d(), pc.get_end_gain(),pc.get_end_gain());
+                                 pc.get_end_point_d(), pc.get_end_gain(),pc.get_end_gain(),
+                                                               pc.get_end_pcond(),pc.get_end_pcond());
 
         }else{//otherwise I need a fresh expert for each permutation (with the same seed for knn)
           cout<<"random seed for knn_pfs_perm proximity trees: "<<rand_seed<<endl;
@@ -1166,7 +1168,8 @@ void Application_manager_blind::nonSeqMutInfo_application() {
 
           // NO GAIN OUTPUT HERE indicated by pc.get_end_gain(),pc.get_end_gain()
           knn_mutinfo_perm = knn_pfs_perm.compute_expectedGain(const_pfs,pc.get_begin_point_d(),
-                                 pc.get_end_point_d(), pc.get_end_gain(),pc.get_end_gain());
+                                 pc.get_end_point_d(), pc.get_end_gain(),pc.get_end_gain(),
+                                                               pc.get_end_pcond(),pc.get_end_pcond());
 
         }
   
