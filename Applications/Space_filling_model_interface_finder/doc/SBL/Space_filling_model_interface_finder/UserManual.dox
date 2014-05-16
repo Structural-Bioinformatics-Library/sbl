@@ -1,5 +1,5 @@
 /**
-\newSFMPackage{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, Here you should put an abstract of your package}
+\newSFMPackage{Space_filling_model_interface_finder, F. Cazals and T. Dreyfus, Create the graph of binary interfaces reporting all non empty binary interfaces within a molecular complex.}
 */
 
 /**
@@ -56,9 +56,8 @@ average 10 squared Angstroms \cite jbc-ppiqs-08.}
 
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-
 Consider a model in a PDB file. This model consists of chains, and the
-resids within a chain are unique. We assume (details below), that each
+residues within a chain are unique. We assume (details below), that each
 particle has been assigned a primitive label. 
 
 Consider the \eql{\alpha}-complex of the solvent accessible
@@ -70,8 +69,7 @@ labels. Such a group defines an interface, for which two parameters
 are reported: first, the number of atoms involved, and second, the
 number of connected components.
 
-Primitive labels can be specified in three ways.
-
+Primitive labels can be specified in two ways.
 
 <b>Specification by chain</b>. This is the default mode. One label is
 created for each chain, so that \intervorEbif reports all contacts
@@ -88,10 +86,14 @@ can be used to split several chains using the same pattern.
 
 The example 1 GGI used in immuno with Simon.
 
+\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
+
 
 \tored{Example 2: contacts within domains within a homo-trimer.}
 
 The example EFF-1 from Felix Rey
+
+\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
  
 We define a template splitting a chain into 5 domains, and apply it to a list of chains:
 
@@ -147,8 +149,49 @@ ranges of atoms -- no need to specify the chains.
 \subsection sec-bif-using-input Input: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\subsection sec-bif-using-output Output: Specifications and File Types
+\anchor table-vorlume-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/secret-C_elegans-EFF-1-partners.txt"> secret-C_elegans-EFF-1-partners.txt </a></td> <td> Specification file defining the domains of molecules in secret-C_elegans-EFF-1.pdb </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-bif-using-input .</b>
+</center>
+
+
+\subsection sec-bif-using-output Output: Dot Graph
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\anchor table-vorlume-output-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-bif-loaded-labels-atomic__f_1vfb__log.txt"> sbl-vorlume-pdb__f_1vfb__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+
+</table>
+<b> Output files for the runs described in section \ref sec-vorlume-using-input .</b>
+</center>
+
+
+
+\anchor fig-bif-user-workflow
+<center>
+<table  border="1" class="image">
+<tr><td>
+<IMG align="MIDDLE" src="../fig/bif-user-workflow.jpg" height="300"/>
+</td></tr>
+<tr><td class="caption"> 
+
+<b>User's workflow: \intervorEbif.</b>
+
+</td></tr>
+</table>
+</center>
 
 
 
@@ -184,12 +227,7 @@ interfaces.
 \section sec-bif-depend  External dependencies
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-
-
-\section sec-intervor-bif Using intervor-bif.exe to Indentify Binary Interfaces
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-
+Graphviz
 
 
 
