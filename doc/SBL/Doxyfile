@@ -1921,7 +1921,7 @@ ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 ALIASES                += sfminterface="\refPackage{Space_filling_model_interface}"
 ALIASES                += intervorEabwatomic="intervor-ABW-atomic.exe"
 ALIASES                += intervorEigagwatomic="intervor-IGAgW-atomic.exe"
-ALIASES                += intervorEbif="intervor-BIF.exe"
+ALIASES                += intervorEbif="sbl-bif-loaded-labels-atomic.exe"
 
 ALIASES                += sfmvolume="\refPackage{Space_filling_model_surface_volume}"
 ALIASES                += "vorlumeEP=sbl-vorlume-pdb.exe"
