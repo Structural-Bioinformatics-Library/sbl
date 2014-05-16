@@ -149,11 +149,13 @@ ranges of atoms -- no need to specify the chains.
 \subsection sec-bif-using-input Input: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-vorlume-input-files
+\anchor table-bif-input-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../demos/data/secret-C_elegans-EFF-1.pdb"> secret-C_elegans-EFF-1.pdb </a></td> <td> Homotrimer </td></tr>
 
 <tr><td><a HREF="../demos/data/secret-C_elegans-EFF-1-partners.txt"> secret-C_elegans-EFF-1-partners.txt </a></td> <td> Specification file defining the domains of molecules in secret-C_elegans-EFF-1.pdb </td></tr>
 
@@ -162,19 +164,23 @@ ranges of atoms -- no need to specify the chains.
 </center>
 
 
-\subsection sec-bif-using-output Output: Dot Graph
+\subsection sec-bif-using-output Output: Binary Interfaces Graph
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\anchor table-vorlume-output-files
+\anchor table-bif-output-files
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-loaded-labels-atomic__f_1vfb__log.txt"> sbl-vorlume-pdb__f_1vfb__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__log.txt"> sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__log.txt </a></td> <td> Log file containing high level information on the run of \intervorEbif </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__graph.xml"> sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__graph.xml </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__graph.dot"> sbl-bif-loaded-labels-label__f_secret-C_elegans-EFF-1__w__P_secret-C_elegans-EFF-1-partners__graph.dot </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz></tr>
 
 </table>
-<b> Output files for the runs described in section \ref sec-vorlume-using-input .</b>
+<b> Output files for the runs described in section \ref sec-bif-using-output .</b>
 </center>
 
 
