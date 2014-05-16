@@ -296,8 +296,8 @@ tree and the target tree for the tree edit distance. The option <em>
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../Space_filling_model_shelling_diagram_comparison/data/1vfb_atom_shelling_tree_A.xml"> 1vfb_atom_shelling_tree_A.xml </a></td> <td> Atom shelling tree of the binding patch of the partner A of the IGAg complex 1vfb </td></tr>
-<tr><td><a HREF="../Space_filling_model_shelling_diagram_comparison/data/1vfb_atom_shelling_tree_B.xml"> 1vfb_atom_shelling_tree_B.xml </a></td> <td> Atom shelling tree of the binding patch of the partner B of the IGAg complex 1vfb </td></tr>
+<tr><td><a HREF="../demos/data/1vfb_atom_shelling_tree_A.xml"> 1vfb_atom_shelling_tree_A.xml </a></td> <td> Atom shelling tree of the binding patch of the partner A of the IGAg complex 1vfb </td></tr>
+<tr><td><a HREF="../demos/data/1vfb_atom_shelling_tree_B.xml"> 1vfb_atom_shelling_tree_B.xml </a></td> <td> Atom shelling tree of the binding patch of the partner B of the IGAg complex 1vfb </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-compatch-using-input .</b>
@@ -326,11 +326,11 @@ with the option <em> -l </em>.
 <table  border="1" class="image">
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__log.txt"> sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__log.txt </a></td> <td> Log file containing high level information on the run of \compatchE </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__log.txt"> sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__log.txt </a></td> <td> Log file containing high level information on the run of \compatchE </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_script.xml">sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_script.xml </a></td> <td> XML file describing how to move from the source tree to the target tree </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_script.xml">sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_script.xml </a></td> <td> XML file describing how to move from the source tree to the target tree </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_matching.dot">sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_matching.dot  </a></td> <td> dot file for visualizing the matching between the two input trees </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_matching.dot">sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_matching.dot  </a></td> <td> dot file for visualizing the matching between the two input trees </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-compatch-using-input .</b>

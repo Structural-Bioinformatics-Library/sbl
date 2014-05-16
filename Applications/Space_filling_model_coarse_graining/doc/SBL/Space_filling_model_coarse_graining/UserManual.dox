@@ -188,9 +188,9 @@ approximations.
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../Space_filling_model_coarse_graining/data/spheres.txt"> spheres.txt </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
+<tr><td><a HREF="../demos/data/spheres.txt"> spheres.txt </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
 
-<tr><td><a HREF="../Space_filling_model_coarse_graining/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
+<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-ballcovor-using-input .</b>
@@ -205,17 +205,17 @@ approximations.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_coarse_graining/results/ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__log.txt">ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__log.txt </a></td> <td> Log file containing high level information on the run of \ballcovorEU </td></tr>
+<tr> <td> <a HREF="../demos/results/ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__log.txt">ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__log.txt </a></td> <td> Log file containing high level information on the run of \ballcovorEU </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_coarse_graining/results/ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.xml">ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.xml </a></td> <td> XML file describing the inner, outer and interpolated covers </td></tr>
+<tr> <td> <a HREF="../demos/results/ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.xml">ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.xml </a></td> <td> XML file describing the inner, outer and interpolated covers </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_coarse_graining/results/ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.vmd">ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.vmd </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
+<tr> <td> <a HREF="../demos/results/ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.vmd">ballcovor-pdb-U__f_1vfb__selection-ratio_0_dot_02__c__O_0_dot_5__covers.vmd </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_coarse_graining/results/ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__log.txt">ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__log.txt </a></td> <td> Log file containing high level information on the run of \ballcovorET </td></tr>
+<tr> <td> <a HREF="../demos/results/ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__log.txt">ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__log.txt </a></td> <td> Log file containing high level information on the run of \ballcovorET </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_coarse_graining/results/ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.xml">ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.xml </a></td> <td> XML file describing the inner, outer and interpolated covers </td></tr>
+<tr> <td> <a HREF="../demos/results/ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.xml">ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.xml </a></td> <td> XML file describing the inner, outer and interpolated covers </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_coarse_graining/results/ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.vmd">ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.vmd </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
+<tr> <td> <a HREF="../demos/results/ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.vmd">ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.vmd </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-ballcovor-using-input .</b>

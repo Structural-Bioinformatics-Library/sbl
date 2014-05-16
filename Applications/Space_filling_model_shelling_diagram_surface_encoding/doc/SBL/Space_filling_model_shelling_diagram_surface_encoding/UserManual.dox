@@ -187,7 +187,7 @@ Note also that the radius of all atoms is increased by 1.4 by default
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../Space_filling_model_shelling_diagram_surface_encoding/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
+<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-vorshell-using-input .</b>
@@ -222,21 +222,21 @@ with the option <em> -l </em>.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__log.txt"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__log.txt </a></td> <td> Log file containing high level information on the run of \vorshellE </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__log.txt"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__log.txt </a></td> <td> Log file containing high level information on the run of \vorshellE </td></tr>
 
-<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.xml"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.xml </a></td> <td> XML file describing the Atom Shelling Tree of binding patches of partner A</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.xml"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.xml </a></td> <td> XML file describing the Atom Shelling Tree of binding patches of partner A</td></tr>
 
-<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.xml"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.xml </a></td> <td> XML file describing the Atom Shelling Tree of binding patches of partner B</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.xml"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.xml </a></td> <td> XML file describing the Atom Shelling Tree of binding patches of partner B</td></tr>
 
-<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.dot"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.dot </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Tree of binding patches of partner A</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.dot"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.dot </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Tree of binding patches of partner A</td></tr>
 
-<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.dot"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.dot </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Tree of binding patches of partner B</td></tr>
+<tr> <td>  <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.dot"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.dot </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Tree of binding patches of partner B</td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb </a></td> <td> PDB file containing all the atoms of the Atom Shelling Tree of partner A</td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb </a></td> <td> PDB file containing all the atoms of the Atom Shelling Tree of partner A</td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb </a></td> <td> PDB file containing all the atoms of the Atom Shelling Tree of partner B</td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb </a></td> <td> PDB file containing all the atoms of the Atom Shelling Tree of partner B</td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shells.vmd"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shells.vmd </a></td> <td> VMD visualization state file for observing the shells with VMD</td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shells.vmd"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shells.vmd </a></td> <td> VMD visualization state file for observing the shells with VMD</td></tr>
 </table>
 <b> Output files for the run described in section \ref sec-vorshell-using-input .</b>
 </center>

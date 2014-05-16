@@ -194,9 +194,9 @@ volumes, but a more time consuming computation.}
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../Space_filling_model_surface_volume/data/spheres.txt"> spheres.txt </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
+<tr><td><a HREF="../demos/data/spheres.txt"> spheres.txt </a></td> <td> A list of 3D spheres (a line contains the coordinates and the radius of one sphere) </td></tr>
 
-<tr><td><a HREF="../Space_filling_model_surface_volume/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
+<tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-vorlume-using-input .</b>
@@ -226,13 +226,13 @@ balls, the Betti numbers, etc..).
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/sbl-vorlume-pdb__f_1vfb__log.txt"> sbl-vorlume-pdb__f_1vfb__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__log.txt"> sbl-vorlume-pdb__f_1vfb__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/sbl-vorlume-pdb__f_1vfb__volumes.xml"> sbl-vorlume-pdb__f_1vfb__volumes.xml </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__volumes.xml"> sbl-vorlume-pdb__f_1vfb__volumes.xml </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/sbl-vorlume-txt__f_spheres__log.txt"> sbl-vorlume-txt__f_spheres__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeET </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__log.txt"> sbl-vorlume-txt__f_spheres__log.txt </a></td> <td> Log file containing high level information on the run of \vorlumeET </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_surface_volume/results/sbl-vorlume-txt__f_spheres__volumes.xml"> sbl-vorlume-txt__f_spheres__volumes.xml </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__volumes.xml"> sbl-vorlume-txt__f_spheres__volumes.xml </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-input .</b>
