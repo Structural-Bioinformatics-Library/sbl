@@ -84,8 +84,8 @@ class SBL_package_doc_manager:
             
         os.chdir("%s" % self.output_directory)                
         os.system("cp -r %s/%s ." % (self.sbl,package_dir))
-        os.system("cp -r %s/documentation/doc ." % self.sbl)
-        os.chdir("doc")
+        os.system("cp -r %s/doc ." % self.sbl)
+        os.chdir("share/doc/SBL")
 
         if self.internal_docs:
             doxyfile = open("Doxyfile", "a")
@@ -111,8 +111,8 @@ class SBL_package_doc_manager:
             
         os.chdir("%s" % self.output_directory)
 
-        os.system("cmake %s -DCMAKE_INSTALL_PREFIX=%s; make; make install;" % (self.sbl, self.output_directory))
-        os.chdir("doc")
+        os.system("cmake %s -DCMAKE_INSTALL_PREFIX=%s; make install;" % (self.sbl, self.output_directory))
+        os.chdir("share/doc/SBL")
 
         if self.internal_docs:
             doxyfile = open("Doxyfile", "a")
@@ -129,7 +129,7 @@ class SBL_package_doc_manager:
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)
         else:
-            print "Main page in: %s/doc/html/index.html" % (self.output_directory)
+            print "Main page in: %s/share/doc/html/index.html" % (self.output_directory)
 
 #i################################################################################
                 

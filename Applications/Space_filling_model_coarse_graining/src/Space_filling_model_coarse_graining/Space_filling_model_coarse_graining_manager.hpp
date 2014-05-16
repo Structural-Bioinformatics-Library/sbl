@@ -147,7 +147,7 @@ private:
   inline void build_alpha_complex(unsigned i);
 
   //! When several lists of particles are downloaded, construct the ith boundary.
-  inline void build_boundary_of_union_of_balls(unsigned i);
+  inline void build_boundary(unsigned i);
 
   //! When several lists of particles are downloaded, construct the ith medial-axis.
   inline void build_medial_axis(unsigned i);
@@ -191,19 +191,143 @@ public:
       structure for representing a particle.*/
   inline void step_2_build_alpha_complexes(void);
 
-  //! Step 3: Constructs the boundary of the union of the 3D input balls from their alpha-complex.
-  inline void step_3_build_boundaries_of_unions_of_balls(void);
+  /** \brief Step 3: Builds the boundary of each union of input 3D balls / particles.
 
-  //! Step 4: Constructs the medial axis of the union of the 3D input balls from their boundary.
+      \details The boundary of the union of balls, which consists of
+      spherical polygons bounded by circle arcs themselves bounded by
+      points, is represented using the <a
+      href="http://doc.cgal.org/latest/HalfedgeDS/index.html">Halfedge
+      Data Structure</a> of the CGAL library: each spherical cap is
+      represented by a face, each face being possibly bounded by one
+      or more oriented edges called the halfedges. When two faces are
+      adjacent, they share a common edge represented by two halfedges
+      with opposite orientations.
+
+      The package \refPackage{Union_of_balls_boundary_3} provides the
+      class
+      SBL::GT::T_Union_of_balls_boundary_3_data_structure<\TParam{WeightedAlphaComplex3},
+      \TParam{bool IS_CCW}, \TParam{typename HalfedgeDSBase}> for
+      representing this halfedge data structure. The first template
+      parameter is the representation of the \eql{\alpha}-complex of
+      the input data. The second parameter is a tag determining the
+      orientation of all the half-edges around a face (by default, the
+      face lies to the left of the bounding half-edges). Finally, the
+      third parameter is the base class for the used halfedge data structure
+      (a base minimal structure is given by default).
+
+      In \refPackage{Space_filling_model_coarse_graining}, the boundary is used for two purposes:
+
+      \li for computing the intersection points of the input 3D balls
+      at the boundary of their union,
+
+      \li for computing the volume of the union using the package
+      \refPackage{Union_of_balls_volume_3}.
+   */
+  inline void step_3_build_boundaries(void);
+
+  /** \brief Step 4: Builds the medial axis of each union of input 3D balls / particles.
+
+      \details The medial-axis is computed by restricting the Voronoi
+      diagram \eql{\dtvs} of the boundary points located within
+      regular components of the \eql{\alpha}-shape \cite amenta2001pcu
+      . This algorithm is implemented in the package
+      \refPackage{Union_of_balls_medial_axis_3}. It defines two classes:
+
+      \li the data structure itself,
+      SBL::GT::T_Union_of_balls_medial_axis_3_data_structure\<
+      \TParam{WeightedAlphaComplex3}, \TParam{NTBoundary},
+      \TParam{HalfedgeDSBase}\>. The first template parameter is a
+      representation of the \eql{\alpha}-complex of the input 3D
+      balls. The second template parameter is the number type used for
+      the representation of the intersection points atthe boundary of
+      the union of balls. The last template parameter is a base
+      halfedge data structure used for representing the medial-axis.
+
+      \li the algorithm,
+      SBL::GT::T_Union_of_balls_medial_axis_3_builder\<
+      \TParam{UnionOfBallsMedialAxis3}\>, where the template parameter
+      is a representation of the medial-axis.
+
+      As mentionned in section \ref sec-ballcovor-algos-DTV ,
+      computing the medial-axis requires the construction of the
+      Delaunay triangulation of the intersection points on the
+      boundary of the union. The difficulties faced for computing such
+      a triangulation are handled in the package
+      \refPackage{Delaunay_triangulation_spherical_traits_3}.
+   */
   inline void step_4_build_medial_axes(void);
 
-  //! Step 5: Uses the greedy selection algorithm for constructing the inner cover from the medial axis.
+
+  /** \brief Step 5: Uses the greedy selection algorithm for selecting balls for the inner cover.
+
+      \details There are two versions ofthe greedy selection algorithm
+      defined in the package \refPackage{Greedy_selection}:
+
+      \li SBL::CADS::T_Greedy_selection\< \TParam{Arrangement},
+      \TParam{GetWeightOfArrangement},
+      \TParam{GetOverlappingArrangement}\> : when constructed, the
+      intersection graph is constructed. The intersection graph
+      represents the overlap of the input arrangements. This is used
+      as a filter for improving the speed of the
+      selection. Furthermore, when one wants to enforce the number of
+      connected components of the selection, this graph is used for
+      selecting a minimal number of balls to add to the selection.
+
+      \li SBL::CADS::T_Greedy_selection_incremental\<
+      \TParam{Arrangement}, \TParam{GetWeightOfArrangement},
+      \TParam{GetOverlappingArrangement}\> : the intersection graph is
+      constructed during the selection, avoiding the preprocessing
+      step. It is faster when a few amount of balls have to be
+      selected. When one wants to enforce the number of connected
+      components, balls are selected with the greedy selection until
+      the number of connected components is obtained.
+
+      In both cases, the first template parameter is a representation
+      of an Arrangement (e.g a 3D ball). The second template parameter
+      is a functor returning the weight of an arrangement or of the
+      union of several arrangements (e.g the volume of the union of 3D
+      balls). The last template parameter is a predicate checking that
+      two arrangements are overlapping (e.g two 3D balls overlap iff
+      they intersect).
+   */
   inline void step_5_make_inner_selections(void);
 
-  //! Step 6 (optional): Makes a sample of the input domain and use the inner cover for constructing an outer cover ofthe input domain.
+  /** Step 6 (optional): Builds a sample of the input domain and uses the inner cover for constructing an outer cover.
+
+      \details In this section, we present a strategy to compute the expansion radii
+      of Eq. \ref eq-expansion-radius.
+
+      Assume that \eql{\domainOB} has been sampled, and denote
+      \eql{\domainOP} the corresponding point cloud.  We assume that
+      for some \eql{\eps_M > 0}, the one-sided Hausdorff distance
+      between the boundary and the samples satisfies
+      \eql{\HDist{\domainOB}{\domainOP} \leq \eps_M}.  \comment{%%}
+      Let \eql{C_p\subset \domainOP} be a point set initially
+      consisting of the points from the sampled boundary not covered
+      by \eql{\domainS}.  \comment{%%} Let \eql{C_B} be the set of
+      balls to be expanded, initialized as the subset of balls from
+      the selection contributing to \eql{\domainSB}.  \comment{%%} For
+      a given ball \eql{B_i\in C_B}, we proceed in two stages. First,
+      the point in \eql{C_p \cap \vorCellApo{B_i}} maximizing
+      \eql{\delta_i(p)} is computed.  \comment{%%} To account for the
+      discretization, the corresponding additive distance is increased
+      by \eql{\eps_M}.  \comment{%%} Second, the ball \eql{B_i} is
+      removed from \eql{C_B}, and all points in \eql{C_p\cap
+      \vorCellApo{B_i}} are removed from \eql{C_p}. The process is
+      iterated until exhaustion of \eql{C_p}.
+      
+      Note that the previous algorithm does not require computing
+      \eql{\vorCellApo{B_i}}, since the assignment of a point to its
+      Apollonius Voronoi cell only requires computing its additive
+      distances to all balls in \eql{C_B}. 
+   */
   inline void step_6_build_outer_covers(void);
 
-  //! Step 7 (optional): Makes a linear interpolation in between the inner and the outer covers such that the volume of the input domain is preserved.
+
+  /** Step 7 (optional): Makes a linear interpolation in between the inner and the outer covers such that the volume of the input domain is preserved.
+
+      \details todo
+   */
   inline void step_7_build_interpolated_covers(void);
     
   //! Runs all the algorithms from step 1 to step 5, with optionnaly running steps 6 and 7.
@@ -704,7 +828,7 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 }
 
 template <class SpaceFillingModelCoarseGrainingTraits>
-void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::build_boundary_of_union_of_balls(unsigned i)
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::build_boundary(unsigned i)
 {
   this->m_boundary.push_back(new typename SpaceFillingModelCoarseGrainingTraits::Boundary(*this->m_alpha_complex[i]));
   typename SpaceFillingModelCoarseGrainingTraits::Boundary_builder builder;
@@ -714,7 +838,7 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 }
 
 template <class SpaceFillingModelCoarseGrainingTraits>
-void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::step_3_build_boundaries_of_unions_of_balls(void)
+void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::step_3_build_boundaries(void)
 {
   if(this->m_dapp.verbose())
     this->m_dapp.log() << std::endl << "Step 3: " << this->m_dapp.get_step_name(3) << "..."<< std::endl;
@@ -725,7 +849,7 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
     this->step_2_build_alpha_complexes();
 
   for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
-    this->build_boundary_of_union_of_balls(i);
+    this->build_boundary(i);
 
   if(this->m_dapp.verbose())
     this->print_boundary_statistics();
@@ -750,7 +874,7 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
   this->m_dapp.start_timer();
 
   if(this->m_medial_axis.empty())
-    this->step_3_build_boundaries_of_unions_of_balls();
+    this->step_3_build_boundaries();
 
   for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
     this->build_medial_axis(i);
@@ -1244,7 +1368,7 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 
   this->step_1_load_data_from_file();
   this->step_2_build_alpha_complexes();
-  this->step_3_build_boundaries_of_unions_of_balls();
+  this->step_3_build_boundaries();
   this->step_4_build_medial_axes();
   this->step_5_make_inner_selections();
   if(this->m_epsilon_sampling > 0)

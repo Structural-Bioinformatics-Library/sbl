@@ -382,16 +382,32 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
 
   if(this->m_dapp.verbose())
     {
+      bool is_complete_intervor_analysis = false;
       typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph_edge_set edges(&this->m_graph);
       for(typename boost::graph_traits<typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph>::edge_iterator 
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
 	edges.insert(*it);
 
       for(typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph_edge_set::const_iterator it = edges.begin(); it != edges.end(); it++)
-	this->m_dapp.log() << "-- " << boost::get(boost::edge_name, this->m_graph, *it)
-			   << ": " << boost::get(boost::edge_weight, this->m_graph, *it) << " atoms defining " 
-			   << boost::get(boost::edge_weight2, this->m_graph, *it) << " connected components." 
-			   << std::endl;
+	{
+	  this->m_dapp.log() << "-- " << boost::get(boost::edge_name, this->m_graph, *it)
+			     << ": " << boost::get(boost::edge_weight, this->m_graph, *it) << " atoms defining " 
+			     << boost::get(boost::edge_weight2, this->m_graph, *it) << " connected components." 
+			     << std::endl;
+	  if(boost::get(boost::edge_name, this->m_graph, *it).size() == 2)
+	    this->m_dapp.log() << "-- advanced analysis with: sbl-intervor-ABW-atomic.exe" 
+			       << " -f " << this->m_file_loader.get_input_file_name() 
+			       << " -P " << boost::get(boost::edge_name, this->m_graph, *it)[0] 
+			       << " -P " << boost::get(boost::edge_name, this->m_graph, *it)[1]
+			       << " -v -o -l -w" << std::endl;
+	  else
+	    is_complete_intervor_analysis = true;
+	}
+      if(is_complete_intervor_analysis)
+	this->m_dapp.log() << "-- advanced analysis with: sbl-intervor-loaded-labels-atomic.exe" 
+			   << " -f " << this->m_file_loader.get_input_file_name() 
+			   << " -P " << this->m_partners_filename
+			   << " -v -o -l -w" << std::endl;
     }
   
   this->m_dapp.stop_timer();
@@ -435,7 +451,9 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
       this->m_dapp.log() << "Areas in squared Angstrom: " << std::endl;
       for(typename std::map<typename SpaceFillingModelInterfaceFinderTraits::Get_identifier::result_type, double>::const_iterator
 	    it = this->m_bsas.begin(); it != this->m_bsas.end(); it++)
-	this->m_dapp.log() << "-- " << it->first << ": " << it->second << std::endl;
+	{
+	  this->m_dapp.log() << "-- " << it->first << ": " << it->second << std::endl;
+	}
     }
 
   this->m_dapp.stop_timer();

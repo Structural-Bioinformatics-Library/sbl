@@ -173,7 +173,7 @@ public:
       The package \refPackage{Union_of_balls_boundary_3} provides the
       class
       SBL::GT::T_Union_of_balls_boundary_3_data_structure<\TParam{WeightedAlphaComplex3},
-      \TParam{bool IS_CCW}, \TParam{typename HalfedgeDSBase}> for
+      \TParam{bool IS_CCW}, \TParam{HalfedgeDSBase}> for
       representing this halfedge data structure. The first template
       parameter is the representation of the \eql{\alpha}-complex of
       the input data. The second parameter is a tag determining the

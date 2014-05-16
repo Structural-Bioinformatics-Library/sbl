@@ -517,7 +517,7 @@ LAYOUT_FILE            =
 # of the bibliography can be controlled using LATEX_BIB_STYLE. To use this
 # feature you need bibtex and perl available in the search path.
 
-CITE_BIB_FILES         = "src/abs.bib" "src/biogeom.bib" "src/mcs.bib" "src/geom.bib"
+CITE_BIB_FILES         = "abs.bib" "biogeom.bib" "mcs.bib" "geom.bib"
 
 #---------------------------------------------------------------------------
 # configuration options related to warning and progress messages
@@ -579,7 +579,7 @@ WARN_LOGFILE           =
 # directories like "/usr/src/myproject". Separate the files or directories
 # with spaces.
 
-INPUT                  = "." "../include" "../applications"
+INPUT                  = "." "../../../include"
 
 # This tag can be used to specify the character encoding of the source files
 # that doxygen parses. Internally doxygen uses the UTF-8 encoding, which is
@@ -611,7 +611,7 @@ RECURSIVE              = YES
 # Note that relative paths are relative to the directory from which doxygen is
 # run.
 
-EXCLUDE                = "../include/ESBTL"
+EXCLUDE                = "../../../include/ESBTL"
 
 # The EXCLUDE_SYMLINKS tag can be used to select whether or not files or
 # directories that are symbolic links (a Unix file system feature) are excluded
@@ -639,7 +639,7 @@ EXCLUDE_SYMBOLS        = boost::serialization::*
 # directories that contain example code fragments that are included (see
 # the \include command).
 
-EXAMPLE_PATH           = "../examples" "../demos"
+EXAMPLE_PATH           = "examples" "demos"
 
 # If the value of the EXAMPLE_PATH tag contains directories, you can use the
 # EXAMPLE_PATTERNS tag to specify one or more wildcard pattern (like *.cpp
@@ -1166,8 +1166,8 @@ PAPER_TYPE             = a4
 # The EXTRA_PACKAGES tag can be to specify one or more names of LaTeX
 # packages that should be included in the LaTeX output.
 
-#"../src/formulas" 
-EXTRA_PACKAGES         = comment amssymb amsmath xspace "../src/macros-code" "../src/macros-symbols"  "../src/volume-macros" "../src/ballcovor-macros" "../src/binding-patches-macros" "../src/npc-macros"
+#"formulas" 
+EXTRA_PACKAGES         = comment amssymb amsmath xspace "macros-code" "macros-symbols"  "volume-macros" "ballcovor-macros" "binding-patches-macros" "npc-macros"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until
