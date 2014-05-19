@@ -51,7 +51,6 @@ public:
     else if (m_extend_mode == "a") return get_next_sample_moveset_a(p, m_displace_delta);
     else
       assert(false);
-
   }
 
     inline EL_sample get_next_sample_moveset_i(EL_sample& qnear, EL_sample&  qrand, double delta){
@@ -197,6 +196,19 @@ public:
 //     else return NULL;    
 //   }
 
+
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("extend_mode", m_extend_mode);
+
+  }
 };
 
 

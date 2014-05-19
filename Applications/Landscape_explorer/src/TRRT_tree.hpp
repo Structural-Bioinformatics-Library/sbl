@@ -75,12 +75,15 @@ public:
 
   Tree tree;             // tree grown
 
+  unsigned m_nb_quench_fails;
+
 protected:
   
 
 public:
-  inline T_TRRT_tree(void)
+  inline T_TRRT_tree(void):m_nb_quench_fails(0)
   {
+    
   }
   inline ~T_TRRT_tree(void)
   {
@@ -91,6 +94,7 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("tree", tree);
+ 
   }
   inline bool init(){
     return boost::num_vertices(tree) == 0;
@@ -107,7 +111,7 @@ public:
 
     //add the q node in the tree
     v = boost::add_vertex(tree);
-    std::cout << "nb recorded samples: " << boost::num_vertices(tree) << std::endl;
+    // std::cout << "nb recorded samples: " << boost::num_vertices(tree) << std::endl;
     q.set_secondary_index(v);
     tree[v].sample = q;
 	

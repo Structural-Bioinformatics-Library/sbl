@@ -106,6 +106,28 @@ public:
   return res;
 
   }
+
+
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("nb_rejected", m_nb_rejected);
+    ar & boost::serialization::make_nvp("T", m_T);
+    ar & boost::serialization::make_nvp("LambdaTmf", m_lambda_Tmf);
+    ar & boost::serialization::make_nvp("Tmf_multiplications",Tmf_multiplications);
+    ar & boost::serialization::make_nvp("Tmf_divisions",Tmf_divisions);
+    ar & boost::serialization::make_nvp("nb_fails_max", m_nb_fails_max);
+    ar & boost::serialization::make_nvp("nb_decrease", m_decrease_energy);
+
+      
+  }
+  
 };
 class Stratified_metropolis_test_with_temperature_tuning{
 
@@ -115,22 +137,33 @@ public:
   typedef Metropolis_test_with_temperature_tuning                      Metropolis_T;
   
 protected:
-  std::vector<Metropolis_T>         m_metropolis_tests;
+  std::vector<Metropolis_T*>         m_metropolis_tests;
   unsigned int m_current_layer;
-
+  
 public:
 
   inline Stratified_metropolis_test_with_temperature_tuning(unsigned nb_instances = 2)
-    : m_metropolis_tests(nb_instances),
+    : m_metropolis_tests(nb_instances, NULL),
       m_current_layer(0)
   {
+    for(unsigned i = 0; i < m_metropolis_tests.size(); i++)
+      m_metropolis_tests[i] = new Metropolis_T();
     assert(nb_instances > 1);
+  }
+
+  inline ~Stratified_metropolis_test_with_temperature_tuning()
+  {
+    for (unsigned i = 0; i < m_metropolis_tests.size(); i++ )
+      delete m_metropolis_tests[i];
+    m_metropolis_tests.clear();
   }
 
 public:
   inline Metropolis_T& operator[](unsigned i){
-    m_metropolis_tests[i];
+    assert(i < m_metropolis_tests.size());
+    return *m_metropolis_tests[i];
   }
+
 
   inline void update(unsigned current_layer){
     assert(current_layer < m_metropolis_tests.size());
@@ -140,14 +173,29 @@ public:
   template<class ELSample>
   inline bool operator()(ELSample& p, ELSample&  q){
     assert(m_current_layer < m_metropolis_tests.size());
-    return m_metropolis_tests[m_current_layer](p,q);
+    return (*m_metropolis_tests[m_current_layer])(p,q);
 
   }
 
   inline std::string  get_params_string(void){
 
-    std::string str = m_metropolis_tests[0].get_params_string() +  m_metropolis_tests[1].get_params_string();
+    std::string str = m_metropolis_tests[m_current_layer]->get_params_string();
+
+    // std::string str = m_metropolis_tests[0]->get_params_string() +  m_metropolis_tests[1]->get_params_string();
     return str;
+  }
+
+   //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("tests", m_metropolis_tests);
+
   }
 };
 

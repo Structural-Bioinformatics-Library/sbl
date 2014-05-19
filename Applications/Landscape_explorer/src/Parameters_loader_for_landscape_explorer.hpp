@@ -169,7 +169,6 @@ public:
   void 
   Parameters_loader_for_TRRT::
   set_params_for_the_selector(Sample_selector& selector){
-
     selector.init_query();
     selector.set_init_point(m_coords);
     selector.set_delta(m_delta);
@@ -461,11 +460,9 @@ build(Sample_selector& selector,
   assert(this->m_config_file_names.size() == 2);
   for(unsigned i = 0; i < this->m_config_file_names.size(); i++)
     {
-      Parameters_loader_for_TRRT* loader = new Parameters_loader_for_TRRT();
-      loader->set_file_name(this->m_config_file_names[i]);
-      loader->build(selector[i], extender, accept[i], stop);
-      m_parameters_loaders.push_back(loader);
-      
+      m_parameters_loaders.push_back(new Parameters_loader_for_TRRT());
+      m_parameters_loaders.back()->set_file_name(this->m_config_file_names[i]);
+      m_parameters_loaders.back()->build(selector[i], extender, accept[i], stop);
     }
   return true;
 }
