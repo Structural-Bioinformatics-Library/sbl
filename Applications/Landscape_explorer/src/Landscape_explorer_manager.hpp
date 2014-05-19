@@ -135,7 +135,6 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);
    
   std::cout << "parameters built"<< std::endl;
-  std::cout << (*m_select)[0].get_delta()  << " " << (*m_select)[1].get_delta() <<  std::endl;
   m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_stop, *m_landscape);
   std::cout << "explorer created"<< std::endl;
   //do it all
@@ -162,6 +161,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
 
   typename LandscapeExplorerTraits::Output_archive* ar_landscape = new  typename LandscapeExplorerTraits::Output_archive(out_land, out_bin);
   m_landscape->dump_xml(*ar_landscape);
+
 
   boost::archive::binary_oarchive* ar_mins = new boost::archive::binary_oarchive(out_min_bin);
   m_landscape->dump_mins_to_binary(*ar_mins);

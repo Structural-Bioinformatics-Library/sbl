@@ -55,6 +55,8 @@ public:
   }
   template<class ELSample>
   inline bool operator()(ELSample& p, ELSample&  q){
+    assert(p.has_energy());
+    assert(q.has_energy());
     
     bool res = false; // result
 
@@ -144,7 +146,7 @@ public:
 
   inline Stratified_metropolis_test_with_temperature_tuning(unsigned nb_instances = 2)
     : m_metropolis_tests(nb_instances, NULL),
-      m_current_layer(0)
+      m_current_layer(1)
   {
     for(unsigned i = 0; i < m_metropolis_tests.size(); i++)
       m_metropolis_tests[i] = new Metropolis_T();

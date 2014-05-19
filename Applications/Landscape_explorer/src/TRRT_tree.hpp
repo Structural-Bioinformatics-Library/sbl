@@ -59,7 +59,7 @@ public:
    
  };
 
-template <class RRTGraphTraits>
+template <class RRTGraphTraits, class HeightEvaluator, class Quencher>
 class T_TRRT_tree{
 
   // Types used in the sequel
@@ -69,13 +69,18 @@ public:
   
   typedef typename RRTGraphTraits::Edge                            Edge;
   typedef typename RRTGraphTraits::Tree                            Tree;
-
+  typedef HeightEvaluator                                 Height_evaluator;
+  typedef double                                             NT;
 
 public:
 
   Tree tree;             // tree grown
 
   unsigned m_nb_quench_fails;
+
+  Height_evaluator m_eval_h;
+
+
 
 protected:
   
@@ -96,10 +101,14 @@ public:
     ar & boost::serialization::make_nvp("tree", tree);
  
   }
+
   inline bool init(){
     return boost::num_vertices(tree) == 0;
   }
-  
+  inline NT get_energy(EL_sample& p){
+    if (p.has_energy()) return p.get_energy();
+    else return m_eval_h(p);
+  }
   inline bool record_sampels_and_update_params(EL_sample& p, EL_sample& q){
     Vertex u,v;
     //if first node add p to the tree as well
@@ -151,17 +160,20 @@ public:
 
     return true;
   }
-  template < class SampleSelector, class SampleExtender,  class StopCriterion>
-  inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, SampleExtender& extend, StopCriterion& stop){
+  template < class SampleSelector, class SampleExtender,class AcceptTest, class StopCriterion>
+  inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
    
     Vertex u,v;
     //if first node add p to the tree as well
     if (init()){
       u = record_sample(p);
+      select.update_query(p);
+
     }
 
     //add the q node in the tree
     v = record_sample(q);
+    select.update_query(q);
 	
     //add the edge
     u = p.get_secondary_index();
@@ -173,6 +185,9 @@ public:
     else
       tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy(); 
 
+
+    stop.update(nb_of_samples());
+
     return true;
   }
 
@@ -182,7 +197,7 @@ public:
       u = boost::add_vertex(tree);
       p.set_secondary_index(u);
       tree[u].sample = p;
-      std::cout << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
+      //   std::cout << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
       return u;
     }
 
@@ -197,6 +212,24 @@ public:
 
     }
 
+  template <class OutputArchive>
+  inline void dump_xml(OutputArchive& ar)
+  {
+    
+    for (unsigned j = 0; j < nb_of_samples(); j++)
+	ar.store_data(get_sample(j));
+    
+    ar << boost::serialization::make_nvp("tree_sampler",  *this);
+    
+  }
+
+  
+  template <class OutputArchive>
+  inline void dump_mins_to_binary(OutputArchive& ar)
+  {
+    
+    //todo
+  }
 
 };
 #endif

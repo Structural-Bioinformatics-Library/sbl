@@ -165,6 +165,11 @@ public:
        "Input text file containing the parameters for the Landscape explorer");
   }
 
+  boost::program_options::options_description&
+  Parameters_loader_for_TRRT::get_options_description(){
+    return m_description;
+  }
+
   template<class Sample_selector>
   void 
   Parameters_loader_for_TRRT::
