@@ -360,6 +360,7 @@ namespace SBL
       inline void clear(void);
 
       //no_boundary_shell: allows to group each patch with no boundary into a shell
+      //! Build this shelling diagram from the input cell-complex.
       template <class CellComplexTraits>
       inline void build(typename CellComplexTraits::Cell_complex& complex, bool no_boundary_shell = false, 
 			const CellComplexTraits& traits = CellComplexTraits());

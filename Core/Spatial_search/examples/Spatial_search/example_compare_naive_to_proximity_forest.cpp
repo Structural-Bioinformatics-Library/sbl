@@ -7,7 +7,7 @@
 #include <SBL/CADS/ANN_FLANN_wrapper.hpp>
 
 typedef CGAL::Cartesian_d<double> K;
-
+using namespace SBL;
 struct Is_lower_point
 {
   bool operator()(const K::Point_d& p, const K::Point_d& q)

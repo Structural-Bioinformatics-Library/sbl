@@ -1,0 +1,67 @@
+Running:  ../src/build/sbl-vorshell-bp.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l
+
+
+Step 1: Loading and parsing the PDB file...
+Number of loaded PDB files: 1
+Details for each file:
+-- file 1:-- -- system 1: 1730
+-- -- system 2: 1001
+-- -- system 3: 48
+-- Number of discarded atoms: 0
+-- Number of discarded water: 0
+-- Number of discarded hydrogens: 677
+-- Number of other discarded hetatoms: 0
+
+
+Step 2: Building the alpha-complex...
+
+Step 3: Identifying binding patch atoms...
+
+Step 4: Building the boundaries of each partner...
+
+Step 5: Computing the CCBS of patches
+
+Step 6: Computing the CCS of patches
+
+Step 7: Marking largest ccbs per connected component
+
+Step 8: Building shelling order forests
+-- maximal shelling order: 5
+-- number of connected components per shelling order: 
+-- -- 4 1 1 2 2
+-- number of cells per shelling order: 
+-- -- 45 56 36 17 2
+-- -- Total: 156
+-- maximal shelling order: 5
+-- number of connected components per shelling order: 
+-- -- 4 1 1 2 2
+-- number of cells per shelling order: 
+-- -- 44 42 30 16 2
+-- -- Total: 134
+
+Step 9: Building the atom shelling tree
+-- maximal shelling order: 5
+-- number of connected components per shelling order: 
+-- -- 1 1 1 2 1
+-- number of cells per shelling order: 
+-- -- 36 50 34 14 1
+-- -- Total: 135
+-- maximal shelling order: 5
+-- number of connected components per shelling order: 
+-- -- 1 1 1 2 2
+-- number of cells per shelling order: 
+-- -- 40 36 26 16 2
+-- -- Total: 120
+
+Times elapsed for computations (in seconds):
+-- loading the PDB file: 0.026
+-- building the alpha-complex: 0.051
+-- identifying interface atoms: 0.032
+-- building the boundaries of binding patches: 0.141
+-- computing CCBs of patches: 0
+-- computing CCs of patches: 0
+-- marking largest ccbs per cc: 0
+-- building shelling order forests: 0.001
+-- building atom shelling trees: 0.02
+Total: 0.271
+Application terminated.
