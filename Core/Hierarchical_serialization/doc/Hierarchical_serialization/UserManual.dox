@@ -110,17 +110,15 @@ of all data in the xml archive.
 
 \subsubsection sec-serialization-hierarchical-output-saving Saving the Data
 
-Before serializing data structures in the xml archive, the data to be
-partially serialized has to be stored and an index has to be
-created. This operation is done using the method
-SBL::IO::T_Hierarchical_serialization_xml_oarchive::store_data . This
-method takes as argument a const reference or a const pointer over an
-object of type \TParam{DataType}. If a secondary archive exists, the
-data is also stored in this archive. Note that a unique index and a
-unique copy of each data is stored, even if the method
-SBL::IO::T_Hierarchical_serialization_xml_oarchive::store_data is
-called several times on the same object.
+During the serialization of a data structure, the data is stored in a
+map with its serialization index, i.e an index identifying the data in
+the map. If a secondary archive exists, the data is also stored in
+this archive. Note that a unique index and a unique copy of each data
+is stored, even if the data exists in multiple copies. 
 
+It is also possible to call the method
+SBL::IO::T_Hierarchical_serialization_xml_oarchive::store_data for
+storing the data.
 
 \subsubsection sec-serialization-hierarchical-output-serializing Serializing the Data Structure
 

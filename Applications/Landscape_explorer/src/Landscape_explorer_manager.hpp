@@ -135,6 +135,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);
    
   std::cout << "parameters built"<< std::endl;
+  std::cout << (*m_select)[0].get_delta()  << " " << (*m_select)[1].get_delta() <<  std::endl;
   m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_stop, *m_landscape);
   std::cout << "explorer created"<< std::endl;
   //do it all
@@ -150,39 +151,33 @@ template <class LandscapeExplorerTraits>
 void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
 {
 
-  std::string filename_txt = m_output_prefix + "_samples.txt";
-  std::ofstream out_txt(filename_txt.c_str());
-  std::string filename_tree = m_output_prefix + "_tree_sampler.xml";
-  std::ofstream out_tree(filename_tree.c_str());
-
-  typename LandscapeExplorerTraits::Output_archive ar_landscape(out_tree, out_txt);
-  m_landscape->dump_xml(ar_landscape);
-  //m_accept->dump_xml(ar_landscape);
-
-  
   std::string filename_bin = m_output_prefix + "_samples.bin";
-  // std::ofstream out_bin(filename_bin.c_str(), std::ios::binary);
-  // boost::archive::binary_oarchive* bin = new boost::archive::binary_oarchive(out_bin);
-  // std::list<typename LandscapeExplorerTraits::Sample_rep > samples;
-  // for(typename boost::graph_traits<typename LandscapeExplorerTraits::Landscape_rep::    >::vertex_iterator
-  // 	it = boost::vertices(m_landscape->; it != boost::vertices(m_landscape->get_tree()).second; it++) 
-  //   samples.push_back(m_landscape->get_tree()[*it].sample);
-  // *bin << boost::serialization::make_nvp("samples",  samples);
-  // delete bin;
-  // out_bin.close();
+  std::ofstream out_bin(filename_bin.c_str());
+  
+  std::string filename_min_bin = m_output_prefix + "_minima.bin";
+  std::ofstream out_min_bin(filename_min_bin.c_str());
 
-  // std::string filename_tree = m_output_prefix + "_tree_sampler.xml";
-  // std::ofstream out_tree(filename_tree.c_str());
-  // boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out_tree);
-  // boost::filesystem::path filename_bin_path(filename_bin);
-  // std::string filename_bin_alone = filename_bin_path.filename().string();
-  // std::cout<<"Binary file name when saving: "<<filename_bin_alone<<std::endl<<std::endl;
-  // *xml << boost::serialization::make_nvp("samples_file_name", filename_bin_alone);
-  // *xml << boost::serialization::make_nvp("tree_sampler",  m_landscape);
-  // *xml << boost::serialization::make_nvp("time", this->m_landscape_time);
+  std::string filename_land = m_output_prefix + "_landscape_sampler.xml";
+  std::ofstream out_land(filename_land.c_str());
+
+  typename LandscapeExplorerTraits::Output_archive* ar_landscape = new  typename LandscapeExplorerTraits::Output_archive(out_land, out_bin);
+  m_landscape->dump_xml(*ar_landscape);
+
+  boost::archive::binary_oarchive* ar_mins = new boost::archive::binary_oarchive(out_min_bin);
+  m_landscape->dump_mins_to_binary(*ar_mins);
+
+  *ar_landscape << boost::serialization::make_nvp("extend",*m_extend);
+  *ar_landscape << boost::serialization::make_nvp("stop", *m_stop);
+  *ar_landscape << boost::serialization::make_nvp("accept", *m_accept);
+  *ar_landscape << boost::serialization::make_nvp("select", *m_select);
 
 
-  // out_tree.close();
+  delete ar_landscape;
+  delete ar_mins;
+  out_land.close();
+  out_min_bin.close();
+  out_bin.close();
+
 }
 
 //to do 

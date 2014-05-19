@@ -33,6 +33,10 @@ protected:
 
 public:
 
+  unsigned debug_index;
+
+public:
+
   
   T_Sample_selector_for_RRT()
     : m_sample_gen(NULL),
@@ -50,6 +54,7 @@ public:
   inline void update(EL_sample& p){
     assert(m_nn_query != NULL);
     m_nn_query->insert(p);
+   
   }
   // inline void set_query(NN_query& nn_query){
   //   m_nn_query = &nn_query;
@@ -59,15 +64,17 @@ public:
       delete m_nn_query;
     m_nn_query = new NN_query();
   }
-  inline void set_delta(NT delta){
+  inline void set_delta(const NT& delta){
     m_displace_delta = delta;
   }  
   inline void set_init_point(std::vector<NT>& coords){
     std::cout<<"InitPoint in layer"<<coords.size()<<std::endl;
     m_init_point = new EL_sample(coords.size(), coords.begin(), coords.end());
-    m_nn_query->insert(*m_init_point);
+    if(!coords.empty())
+      m_nn_query->insert(*m_init_point);
   } 
-  inline NT get_delta(){
+  inline const NT& get_delta()const{
+    // std::cout<<"get delta: " <<m_displace_delta<<std::endl;
     return m_displace_delta;
   }
 
@@ -78,6 +85,7 @@ public:
   inline EL_sample get_nearest_neighbour(EL_sample& p_rand, bool& dist_ok){
     assert(m_nn_query != NULL);
     EL_sample nn = (*m_nn_query)(p_rand);
+
     dist_ok = (m_nn_query->get_distance(p_rand, nn) > m_displace_delta); 
     
     return nn;
@@ -87,21 +95,34 @@ public:
 
 inline EL_sample operator()(){
     assert(m_sample_gen != NULL);
-
-
-  bool dist_ok = false;
-  EL_sample p_select;
-
-  //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
-  while (!dist_ok){
-
-    EL_sample p_rand = (*m_sample_gen)();
-    p_select = get_nearest_neighbour(p_rand, dist_ok);
+   
     
+    bool dist_ok = false;
+    EL_sample p_select;
+    
+    //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
+    while (!dist_ok){
+      
+      EL_sample p_rand = (*m_sample_gen)();
+      p_select = get_nearest_neighbour(p_rand, dist_ok);
+      
   }
   return p_select;
 }
 
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+	ar & boost::serialization::make_nvp("delta", m_displace_delta);
+	ar & boost::serialization::make_nvp("init_point", *m_init_point);
+      
+  }
 
 
 };
@@ -128,12 +149,13 @@ protected:
 public:
 
   T_Sample_selector_for_stratified_RRT(unsigned nb_selectors = 2)
-    : m_sample_selectors(nb_selectors, new Sample_selector_for_RRT()),
+    : m_sample_selectors(nb_selectors, NULL),
       m_sample_gen(NULL),
       m_current_layer(1)
   { 
+    for(unsigned i = 0; i < m_sample_selectors.size(); i++)
+      m_sample_selectors[i] = new Sample_selector_for_RRT();
     assert(nb_selectors > 1);
-    
   }
   ~T_Sample_selector_for_stratified_RRT()
   {
@@ -174,10 +196,10 @@ public:
   inline void update_layer(unsigned layer){
     assert(layer < m_sample_selectors.size());
     m_current_layer = layer; 
-    std::cout<<"Current layer"<<m_current_layer<<std::endl;
   }
   inline Sample_selector_for_RRT& operator[](unsigned i){
     assert(i < m_sample_selectors.size());
+    // std::cout<<"get delta current layer: " <<i<<std::endl;
     //TODO: constructe the sample selectors before (as we said, with a vector of pointers, or with a list of selectors...)
     return *m_sample_selectors[i];
   }
@@ -186,7 +208,17 @@ public:
     assert(m_current_layer < m_sample_selectors.size());
     return (*m_sample_selectors[m_current_layer])();
   }
+    //Serialization
+      
+  public:
 
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("selectors", m_sample_selectors);      
+  }
 };
 
   //The selector for BH

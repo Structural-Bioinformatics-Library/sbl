@@ -87,9 +87,11 @@ public:
 	ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Sample_rep>(*this));
 	ar & boost::serialization::make_nvp("energy", get_energy());
       }
-    else
+    else{
       ar & boost::serialization::make_nvp("sample_index", Base::get_index());
-      
+      ar & boost::serialization::make_nvp("energy", get_energy());
+    }
+
   }
 
 }; 
@@ -180,8 +182,22 @@ public:
   inline void set_nb_samples(unsigned int nb_samples){
     m_nb_samples = nb_samples;
   }
-  inline void update(){
-    m_current_nb_samples++;
+  inline void update(unsigned nb_samples){
+    m_current_nb_samples = nb_samples;
+  }
+  
+
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
+
   }
 
 };

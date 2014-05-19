@@ -210,11 +210,11 @@ namespace SBL
 
     public:
 
-      //! Stores in the map (and in the secondary archive if any) the input data.
-      inline void store_data(const DataType& t);
+      //! Stores in the map (and in the secondary archive if any) the input data, and return its serialization index.
+      inline unsigned store_data(const DataType& t);
 
-      //! Stores in the map (and in the secondary archive if any) the input data.
-      inline void store_data(const DataType* t);
+      //! Stores in the map (and in the secondary archive if any) the input data, and return its serialization index.
+      inline unsigned store_data(const DataType* t);
 
       //! @}
       //! \name Overrloaded Methods
@@ -457,28 +457,31 @@ namespace SBL
     }
 
     template <class DataType, class OutputArchive, class IsLessData>
-    void
+    unsigned
     T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     store_data(const DataType& t)
     {
-      this->store_data(&t);
+      return this->store_data(&t);
     }
 
     template <class DataType, class OutputArchive, class IsLessData>
-    void
+    unsigned
     T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     store_data(const DataType* t)
     {
-      if(this->m_data.find(t) == this->m_data.end())
+      typename std::map<const DataType*, unsigned, Is_less_data>::const_iterator find = this->m_data.find(t);
+      if(find == this->m_data.end())
 	{
 	  int i = this->m_data.size();
-	  this->m_data.insert(std::make_pair(t, i));
+	  find = this->m_data.insert(std::make_pair(new DataType(*t), i)).first;	  
 	  if(this->m_sec_ar != NULL)
 	    {
-	      *this->m_sec_ar & i;
-	      *this->m_sec_ar & t;
+	      *this->m_sec_ar & find->second;
+	      *this->m_sec_ar & find->first;
 	    }
 	}
+
+      return find->second;
     }
 
     template <class DataType, class OutputArchive, class IsLessData>
@@ -495,8 +498,7 @@ namespace SBL
     T_Hierarchical_serialization_xml_oarchive<DataType, OutputArchive, IsLessData>::
     save_override(boost::serialization::nvp<DataType> t, const unsigned BOOST_PFTO int flags)
     {
-      assert(this->m_data.find(&t.value()) != this->m_data.end());
-      unsigned i = this->m_data.find(&t.value())->second;
+      unsigned i = this->store_data(t.const_value());
       Base::save_override(boost::serialization::make_nvp("hierarchical_archive_index", i), flags);
       Base::save_override(boost::serialization::make_nvp(t.name(), t.const_value()), flags);
     }

@@ -39,6 +39,9 @@ public:
   
   Quencher quench;
 
+  unsigned m_nb_quench_fails;
+
+
   std::map<double, unsigned int> m_energy_thresholds; 
 
 protected:
@@ -48,6 +51,7 @@ public:
 
   inline T_Stratified_TRRT_tree(void)
   {
+    m_nb_quench_fails = 0;
     m_current_layer = 1;
     m_nb_layers = 2;
     m_trees.reserve(m_nb_layers);
@@ -66,49 +70,51 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("trees", m_trees);
+    ar & boost::serialization::make_nvp("nb_quench_fails", m_nb_quench_fails);
+
   }
 
   inline NT get_energy(EL_sample& p){
     if (p.has_energy()) return p.get_energy();
     else return m_eval_h(p);
   }
-  template<class SampleSelector, class SampleExtender, class StopCriterion>
-  inline void update_params(SampleSelector& select, SampleExtender& extend, StopCriterion& stop, bool quench_ok){
+  template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
+  inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
+    if (m_current_layer == m_nb_layers -1) m_current_layer = 0;
+    else m_current_layer++;
+    
+    select.update_layer(m_current_layer);
+    accept.update(m_current_layer);
+    
 
-    std::cout << "current layer for update params: " << m_current_layer << std::endl;
-    //update the selector of the current_layer
-    if (m_current_layer == 0){
-      unsigned last = m_trees[0].nb_of_samples() - 1;
-      unsigned before_last = last - 1;
-      select.update(m_trees[0].get_sample(last), m_trees[0].get_sample(before_last));
-    }
-    else{
-      unsigned last_quenched = m_trees[0].nb_of_samples() - 1;
-      unsigned last = m_trees[m_current_layer].nb_of_samples() - 1;
+    // std::cout << "update extend" << std::endl;
 
-      select.update(m_trees[0].get_sample(last_quenched),  m_trees[m_current_layer].get_sample(last));	
-    }
-
-    std::cout << "update extend" << std::endl;
     extend.update(select[m_current_layer].get_delta());
 
-    std::cout << "update stop" << std::endl;
-    stop.update();
+    // std::cout << "update stop" << std::endl;
+    
+    stop.update(m_trees[0].nb_of_samples() + m_trees[1].nb_of_samples());
+    
   }
 
   inline bool init(){
     return (m_trees[1].nb_of_samples() == 0);
   }
 
-  template<class SampleSelector, class SampleExtender, class StopCriterion>
-  inline void record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, SampleExtender& extend, StopCriterion& stop){
+  template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
+  inline void record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
 
 
     if (init()){
       unsigned layer_p = record_sample(p);
+      select.update_query(p, m_current_layer);
+      std::cout<<"Layer of p"<< layer_p;
+
+
     }
     
     unsigned layer_q = record_sample(q);
+    // std::cout<<"Layer of q"<< layer_q;
     select.update_query(q, layer_q);
      
       
@@ -117,15 +123,21 @@ public:
     bool quench_ok =  q_quenched_with_info.second.first;
     if (quench_ok) select.update_query(q_quenched_with_info.second.second, q_quenched_with_info.first);
 
-    m_current_layer = layer_q + 1;
+    if (m_current_layer == m_nb_layers -1) m_current_layer = 0;
+    else m_current_layer++;
     
     select.update_layer(m_current_layer);
+    accept.update(m_current_layer);
+    
+    // std::cout<<" current delta: " << select[m_current_layer].get_delta();
+    std::cout<<" current delta: " <<m_current_layer<<" " << select[m_current_layer].get_delta();
 
-    std::cout << "update extend" << std::endl;
+    // std::cout << "update extend" << std::endl;
     extend.update(select[m_current_layer].get_delta());
 
-     std::cout << "update stop" << std::endl;
-     stop.update();
+    // std::cout << "update stop" << std::endl;
+    
+    stop.update(m_trees[0].nb_of_samples() + m_trees[1].nb_of_samples());
   }
 
 
@@ -153,13 +165,12 @@ public:
   inline unsigned record_sample(EL_sample& p){
     unsigned layer;
     std::map<double, unsigned int>::iterator it = m_energy_thresholds.lower_bound(p.get_energy());
-
+    // std::cout<<"Energy "<<p.get_energy()<<" " <<it->second<<std::endl;
     if (it == m_energy_thresholds.begin()){
       layer = 0;
       m_trees[0].record_sample(p);
     }
     else{
-	it--;
 	layer =  it->second;
 	m_trees[it->second].record_sample(p);
     }  
@@ -186,6 +197,18 @@ public:
     
   
 }
+
+  
+  
+  template <class OutputArchive>
+  inline void dump_mins_to_binary(OutputArchive& ar)
+  {
+    
+    for (unsigned j = 0; j < m_trees[0].nb_of_samples(); j++)
+      ar & m_trees[0].get_sample(j);
+        
+  
+  }
 
 
 

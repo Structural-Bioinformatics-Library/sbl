@@ -43,7 +43,7 @@ public:
   };
   typedef T_Landscape_explorer<Explorer_traits>                      Landscape_explorer;
 
-  typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive< typename Sample_generator::EL_sample> Output_archive;
+  typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive< typename Sample_generator::EL_sample, boost::archive::binary_oarchive> Output_archive;
 
 };
 
