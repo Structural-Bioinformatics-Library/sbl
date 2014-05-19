@@ -15,6 +15,8 @@ template <class Sample_generator> class T_Sample_selector_for_BH;
 template <class SampleGenerator, class NNQuery>
 class T_Sample_selector_for_RRT{
 
+public:
+
   typedef NNQuery                                           NN_query;
   typedef SampleGenerator                                   Sample_generator;
   typedef typename Sample_generator::EL_sample        EL_sample;
@@ -51,7 +53,7 @@ public:
     m_nn_query = NULL;
   }
 
-  inline void update(EL_sample& p){
+  inline void update_query(EL_sample& p){
     assert(m_nn_query != NULL);
     m_nn_query->insert(p);
    
@@ -82,32 +84,34 @@ public:
     m_sample_gen = &sample_gen;
   }
 
-  inline EL_sample get_nearest_neighbour(EL_sample& p_rand, bool& dist_ok){
+  inline EL_sample& get_nearest_neighbour(EL_sample& p_rand, bool& dist_ok){
     assert(m_nn_query != NULL);
-    EL_sample nn = (*m_nn_query)(p_rand);
+    const EL_sample& nn = (*m_nn_query)(p_rand);
 
     dist_ok = (m_nn_query->get_distance(p_rand, nn) > m_displace_delta); 
     
-    return nn;
+    return const_cast<EL_sample&>(nn);
 
   }
  
 
-inline EL_sample operator()(){
+inline EL_sample& operator()(){
     assert(m_sample_gen != NULL);
    
     
     bool dist_ok = false;
-    EL_sample p_select;
+    EL_sample* p_select = NULL;
     
     //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
     while (!dist_ok){
       
       EL_sample p_rand = (*m_sample_gen)();
-      p_select = get_nearest_neighbour(p_rand, dist_ok);
+      p_select = &get_nearest_neighbour(p_rand, dist_ok);
       
-  }
-  return p_select;
+    }
+    
+    assert(p_select != NULL);
+    return *p_select;
 }
 
     //Serialization
@@ -191,7 +195,7 @@ public:
 
   inline void update_query(EL_sample& p, unsigned layer){
     assert(layer < m_sample_selectors.size());
-    m_sample_selectors[layer]->update(p);
+    m_sample_selectors[layer]->update_query(p);
   }
   inline void update_layer(unsigned layer){
     assert(layer < m_sample_selectors.size());
@@ -204,7 +208,7 @@ public:
     return *m_sample_selectors[i];
   }
 
-  inline EL_sample operator()(){
+  inline EL_sample& operator()(){
     assert(m_current_layer < m_sample_selectors.size());
     return (*m_sample_selectors[m_current_layer])();
   }
@@ -254,7 +258,7 @@ public:
     m_last_sample = p;
   }
 
-  inline EL_sample operator()(){
+  inline EL_sample& operator()(){
     assert(m_sample_gen != NULL);
     if (!initialized){
       m_last_sample = m_sample_gen->get_next_sample();

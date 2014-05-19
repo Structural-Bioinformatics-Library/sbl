@@ -17,7 +17,7 @@ class T_Stratified_TRRT_tree{
   // Types used in the sequel
 public:
 
-  typedef T_TRRT_tree<RRTGraphTraits>                                TRRT_tree;
+  typedef T_TRRT_tree<RRTGraphTraits, HeightEvaluator, Quencher>                                TRRT_tree;
   typedef typename RRTGraphTraits::EL_sample                      EL_sample;
   typedef typename RRTGraphTraits::Vertex                          Vertex;
   typedef typename RRTGraphTraits::Tree                            Tree;
@@ -80,8 +80,10 @@ public:
   }
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
-    if (m_current_layer == m_nb_layers -1) m_current_layer = 0;
-    else m_current_layer++;
+    if(m_current_layer + 1 == m_nb_layers)
+      m_current_layer = 0;
+    else
+      m_current_layer++;
     
     select.update_layer(m_current_layer);
     accept.update(m_current_layer);
@@ -98,17 +100,21 @@ public:
   }
 
   inline bool init(){
+    std::cout<<"Initializing "<<m_trees[1].nb_of_samples()<<std::endl;
     return (m_trees[1].nb_of_samples() == 0);
   }
 
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline void record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
+      assert(p.has_energy());
+      assert(q.has_energy());
 
 
     if (init()){
       unsigned layer_p = record_sample(p);
+
       select.update_query(p, m_current_layer);
-      std::cout<<"Layer of p"<< layer_p;
+      // std::cout<<"Layer of p "<< layer_p<<" "<<p.get_energy()<<std::endl;
 
 
     }
@@ -121,16 +127,19 @@ public:
     std::pair<unsigned, std::pair<bool, EL_sample> > q_quenched_with_info = record_quenched_sample(p);
 
     bool quench_ok =  q_quenched_with_info.second.first;
-    if (quench_ok) select.update_query(q_quenched_with_info.second.second, q_quenched_with_info.first);
+    if (quench_ok) 
+      select.update_query(q_quenched_with_info.second.second, q_quenched_with_info.first);
 
-    if (m_current_layer == m_nb_layers -1) m_current_layer = 0;
-    else m_current_layer++;
+    if (m_current_layer + 1 == m_nb_layers)
+      m_current_layer = 0;
+    else 
+      m_current_layer++;
     
     select.update_layer(m_current_layer);
     accept.update(m_current_layer);
     
     // std::cout<<" current delta: " << select[m_current_layer].get_delta();
-    std::cout<<" current delta: " <<m_current_layer<<" " << select[m_current_layer].get_delta();
+    // std::cout<<" current delta: " <<m_current_layer<<" " << select[m_current_layer].get_delta();
 
     // std::cout << "update extend" << std::endl;
     extend.update(select[m_current_layer].get_delta());
@@ -145,13 +154,11 @@ public:
 
     unsigned layer ;
 
-    std::cout << "about to quench"<< std::endl;
 
     std::pair<bool, EL_sample> p_quenched = quench(p);
 
     if (p_quenched.first){
 
-      std::cout << "quenched"<< std::endl;
 
       double energy = get_energy(p_quenched.second);
 
@@ -165,13 +172,20 @@ public:
   inline unsigned record_sample(EL_sample& p){
     unsigned layer;
     std::map<double, unsigned int>::iterator it = m_energy_thresholds.lower_bound(p.get_energy());
+
+
+    // std::cout<<"Recording in layer  "<<it->second<<std::endl;
+
     // std::cout<<"Energy "<<p.get_energy()<<" " <<it->second<<std::endl;
     if (it == m_energy_thresholds.begin()){
+      //std::cout<<"Recording in layer 0 "<<m_trees[0].nb_of_samples()<<std::endl;
       layer = 0;
       m_trees[0].record_sample(p);
     }
     else{
 	layer =  it->second;
+	//	std::cout<<"Recording in layer 1 "<<m_trees[1].nb_of_samples()<<std::endl;
+
 	m_trees[it->second].record_sample(p);
     }  
       return layer;

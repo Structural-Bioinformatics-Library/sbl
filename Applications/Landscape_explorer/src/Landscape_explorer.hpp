@@ -57,7 +57,7 @@ public:
 
 
 
-      EL_sample p_new = m_select();
+      EL_sample& p_new = m_select();
 
 
       if (!p_new.has_energy()){
@@ -66,10 +66,9 @@ public:
 	NT energy = m_landscape.get_energy(p_new);
 	p_new.set_energy(energy);
 
-	std::cout<<"Energy initial"<<energy<<std::endl;
       }
      
-      std::cout<< m_accept.get_params_string()<<std::endl;
+      assert(p_new.has_energy());
       //p_ext : extension of p_new 
       EL_sample p_ext = m_extend(p_new);
 
@@ -78,10 +77,10 @@ public:
       NT energy = m_landscape.get_energy(p_ext);
       p_ext.set_energy(energy);
 
+      assert(p_ext.has_energy());
       //if the extended point is accepted than record it into the ds
-      if (m_accept(p_new, p_ext)){
-	
-	m_landscape.record_samples_and_update_params(p_new, p_ext, m_select, m_extend, m_accept, m_stop);
+     if (m_accept(p_new, p_ext)){
+ 	m_landscape.record_samples_and_update_params(p_new, p_ext, m_select, m_accept, m_extend, m_stop);
 
 	//   // update the pool of the samples from which the selector will choose, the parameters of the extender and the stop criterion
 	// m_landscape.update_params(m_select, m_extend, m_stop, is_ok);
@@ -90,7 +89,7 @@ public:
 
       }//endif accept
 
-      else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
+        // else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
 
     }//end while
 
