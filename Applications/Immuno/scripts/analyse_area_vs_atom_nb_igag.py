@@ -10,6 +10,7 @@ import matplotlib.pyplot as plt
 import scipy.stats as stat
 import numpy as np
 from operator import add
+from math import isinf, isnan
 
 font = {'size': 20}
 mpl.rc('font', **font)
@@ -32,14 +33,34 @@ atoms_IG = []
 area_Ag = []
 atoms_Ag = []
 colors = []
+curvature_Ag = []
+curvature_IG = []
+
+inf_or_nan = set()
 
 # paranoid check
 print(len(col_IG.dataset.entries))
 print(len(col_Ag.dataset.entries))
 
+for entry in col_Ag.dataset.entries:
+    #if entry.pdb_id == "1DBA_0":
+    #    continue
+    cag = entry.global_data["signed_curvature_IG_binding_patch"]
+    cig = entry.global_data["signed_curvature_Ag_binding_patch"]
+    if isinf(cag) or isnan(cag) or isinf(cig) or isnan(cig):
+        print cig, cag, entry.pdb_id
+        inf_or_nan.add(entry.pdb_id)
+        continue
+    curvature_Ag.append(cag)
+    curvature_IG.append(cig)
+    area_Ag.append(entry.hierarchical_data_area["AgIG"])
+    atoms_Ag.append(entry.hierarchical_data_atom_nb["AgIG"])
+
 for entry in col_IG.dataset.entries:
     #if entry.pdb_id == "1DBA_0":
     #    continue
+    if entry.pdb_id in inf_or_nan:
+        continue
     area_IG.append(entry.hierarchical_data_area["AgIG"])
     atoms_IG.append(entry.hierarchical_data_atom_nb["AgIG"])
     ag_type = entry.categories["ag_type"]
@@ -52,34 +73,32 @@ for entry in col_IG.dataset.entries:
     else :
         colors.append("k")
 
-for entry in col_Ag.dataset.entries:
-    #if entry.pdb_id == "1DBA_0":
-    #    continue
-    area_Ag.append(entry.hierarchical_data_area["AgIG"])
-    atoms_Ag.append(entry.hierarchical_data_atom_nb["AgIG"])
 
 # paranoid check
 print(len(area_IG))
 print(len(atoms_IG))
 print(len(area_Ag))
 print(len(atoms_Ag))
+print(len(curvature_Ag))
+print(len(curvature_IG))
 
 # area per atom
 ratio_IG = map(safediv, area_IG, atoms_IG)
 ratio_Ag = map(safediv, area_Ag, atoms_Ag)
 
-print(stat.pearsonr(ratio_IG, ratio_Ag))
-print(stat.spearmanr(ratio_IG, ratio_Ag))
-print(max(ratio_IG), np.median(ratio_IG), min(ratio_IG))
-print(max(ratio_Ag), np.median(ratio_Ag), min(ratio_Ag))
+print("Average BSA per atom for IG vs Ag:")
+print("Pearson: " + str(stat.pearsonr(ratio_IG, ratio_Ag)))
+print("Spearman: " + str(stat.spearmanr(ratio_IG, ratio_Ag)))
+# print(max(ratio_IG), np.median(ratio_IG), min(ratio_IG))
+# print(max(ratio_Ag), np.median(ratio_Ag), min(ratio_Ag))
 
 # identify the outlier
 print(col_Ag.dataset.entries[ratio_Ag.index(max(ratio_Ag))].pdb_id)
 
 # ouput for MIC correlation
-print("IG, Ag")
-for i in range(len(ratio_IG)):
-    print("%s, %s" % (ratio_IG[i], ratio_Ag[i]))
+#print("IG, Ag")
+#for i in range(len(ratio_IG)):
+#    print("%s, %s" % (ratio_IG[i], ratio_Ag[i]))
 
 # scatterplot by ag_type
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
@@ -116,5 +135,29 @@ ax.set_xlabel("BSA (Angstrom^2)")
 ax.set_ylabel("number of atoms")
 fig.savefig("all__area_vs_atoms_both_sides.pdf", type="pdf")
 
+# scatterplot of BSA per atoms vs curvature
 
+fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+ax = fig.add_subplot("111")
+ax.scatter(ratio_Ag, curvature_Ag, marker='o', c=colors, alpha=0.4)
+ax.set_xlabel("BSA (Angstrom^2)")
+ax.set_ylabel("Average signed curvature")
+fig.savefig("all__area_vs_curvature_Ag_side.pdf", type="pdf")
 
+print("Average BSA per atom vs average signed curvature. Ag side:")
+print("Pearson: " + str(stat.pearsonr(ratio_Ag, curvature_Ag)))
+print("Spearman: " + str(stat.spearmanr(ratio_Ag, curvature_Ag)))
+
+fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+ax = fig.add_subplot("111")
+ax.scatter(ratio_IG, curvature_IG, marker='o', c=colors, alpha=0.4)
+ax.set_xlabel("BSA (Angstrom^2)")
+ax.set_ylabel("Average signed curvature")
+fig.savefig("all__area_vs_curvature_IG_side.pdf", type="pdf")
+
+print("Average BSA per atom vs average signed curvature. IG side:")
+print("Pearson: " + str(stat.pearsonr(ratio_IG, curvature_IG)))
+print("Spearman: " + str(stat.spearmanr(ratio_IG, curvature_IG)))
+
+# print curvature_IG
+# print curvature_Ag
