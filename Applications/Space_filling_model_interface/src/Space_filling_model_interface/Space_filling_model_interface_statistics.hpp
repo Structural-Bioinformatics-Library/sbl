@@ -301,6 +301,10 @@ compute_curvature(const typename SpaceFillingModelInterfaceTraits::Partner_label
 
   typename SpaceFillingModelInterfaceTraits::Alpha_complex::Facet facet(cell, 6 - (i + j + k));
 
+  //we do not compute the curvature of a facet that is not interior since the dual is infinite...
+  if(A.classify(facet) != SpaceFillingModelInterfaceTraits::Alpha_complex::INTERIOR)
+    return 0;
+
   //todo: take account of orientation.
   typename SpaceFillingModelInterfaceTraits::Alpha_complex::Edge edge_1(cell, j, i);
   typename SpaceFillingModelInterfaceTraits::Alpha_complex::Edge edge_2(cell, j, k);

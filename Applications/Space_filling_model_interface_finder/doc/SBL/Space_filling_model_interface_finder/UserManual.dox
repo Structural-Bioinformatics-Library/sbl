@@ -200,8 +200,6 @@ ranges of atoms -- no need to specify the chains.
 </center>
 
 
-
-
 \section sec-bif-algos Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -230,12 +228,27 @@ interfaces.
 \section sec-bif-code Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+The applications of \refPackage{Space_filling_model_interface_finder} described above are based upon generic C++
+classes, so that additional versions can easily be developed for...
+
+In this section, we show how to derive such versions, by sketching the
+three steps which are involved. These steps are:
+
+\li T_Space_filling_model_interface_finder_manager::step_1_load_particles_from_PDB_file: loads the particles from the input file. 
+
+\li T_Space_filling_model_interface_finder_manager::step_2_find_interfaces: finds the mediated interfaces defined by the primitive labels.
+
+\li T_Space_filling_model_interface_finder_manager::step_3_compute_buried_surface_areas: computes the Buried Surface Area for each reported mediated interface. 
+
+
 \section sec-bif-depend  External dependencies
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Graphviz
-
-
+For visualizing the Interface Graph, we recommend you to install
+Graphviz (see the <a HREF="http://www.graphviz.org"> Graphviz web
+site</a>), and using the circo software for drawing the graph from a
+.dot file. Note that there are other software from the Graphviz
+library for drawing the graphs with different embedding.
 
 \endPackageUserManual{Space_filling_model_interface_finder}
 */

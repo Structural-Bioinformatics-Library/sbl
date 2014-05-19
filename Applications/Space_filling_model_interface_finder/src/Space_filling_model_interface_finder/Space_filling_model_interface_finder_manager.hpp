@@ -4,7 +4,8 @@
 /**
    \file Space_filling_model_interface_finder_manager.hpp
 
-   \brief Generic manager for reading arguments of the program and running the calculations.
+   \brief Manager for finding all the mediated interfaces within a molecular complex.
+
    \author Tom Dreyfus
 
  */
@@ -21,11 +22,15 @@ template <class SpaceFillingModelInterfaceFinderTraits>
 class T_Space_filling_model_interface_finder_manager;
 
   /**
-     \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_manager
-     , 
-     Generic manager for Space_filling_model_interface_finder.,
+     \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_manager, 
+     Manager for finding all the mediated interfaces within a molecular complex.,
 
-     Generic manager for Space_filling_model_interface_finder.     
+   \details The class is designed such that the engine looks for
+   interfaces on molecular complexes made of atoms or
+   pseudo-atoms.
+
+   \tparam SpaceFillingModelInterfaceFinderTraits Traits class defining
+   the main data structures and algorithms used in the application (see T_Space_filling_model_interface_finder_traits).    
      } 
   */
 template <class SpaceFillingModelInterfaceFinderTraits>
@@ -49,7 +54,6 @@ private:
   //! Helper specific to a specific version of the application.
   std::string                                  m_specific_help;
 
-  //! \brief
 
   //! Threshold for the minimal number of contacts in an interface for the itnerface to be reported.
   unsigned                                     m_threshold;
@@ -79,15 +83,15 @@ private:
   typename SpaceFillingModelInterfaceFinderTraits::Interfaces_graph            m_graph_with_threshold;
 
   //! List of the Buried Surface Areas sorted by partners.
-  std::map<typename SpaceFillingModelInterfaceFinderTraits::Get_identifier::result_type, double> m_bsas;
+  std::map<typename SpaceFillingModelInterfaceFinderTraits::Get_label_identifier::result_type, double> m_bsas;
 
   //! @}
   //! \name Constructors
   //! @{
     
 public:
-  
-  //! Construct the manager by initializing the name of the application, and the specific helper to use.
+
+  //! Constructs the manager from the application name, and the specific helper to use.
   inline T_Space_filling_model_interface_finder_manager(const std::string& application_name, const std::string& specific_help);
 
   //! @}
@@ -96,11 +100,13 @@ public:
     
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS 
   //! Access to the file loader.
   inline const typename SpaceFillingModelInterfaceFinderTraits::PDB_file_loader& get_file_loader(void)const;
 
   //! Access to the filename for loading the labels.
   inline const std::string& get_partners_filename(void)const;
+  //! \endcond
 
   //! @}
   //! \name Parser
@@ -108,8 +114,10 @@ public:
     
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS 
   //! Read the command line and store the options
   inline void parse_command_line(int argc, char *argv[]);
+  //! \endcond
 
   //! @}
   //! \name Processes
@@ -117,29 +125,51 @@ public:
     
 public:
 
-  //! Step 1: Load the molecular complex from the input PDB file.
-  inline void load_particles_from_PDB_file(void);
+  /**
+   \brief Step 1: Loads the particles from the input file. 
 
-  //! Step 2: Find all binary interfaces in the molecular complex.
-  inline void find_interfaces(void);
+   \details This step is accomplished by the <a
+   HREF="http://esbtl.sourceforge.net/"> ESBTL library</a>, see also
+   \cite lcb-estbl-10 . Note that this library allows defining highly
+   parameterized PDB parsers, more or less stringent on the PDB
+   format.  In particular, it is possible to load all the particles
+   sharing a label into a C++ container. This step is taken care of by
+   the class SBL::Models::T_PDB_file_loader.*/
+  inline void step_1_load_particles_from_PDB_file(void);
+
+
+  /**
+   \brief Step 2: Finds the mediated interfaces defined by the primitive labels.
+
+   \details This step is accomplished by the class
+   T_Space_filling_model_interface_finder. For all possible pairs of
+   different primitive labels, it looks for an existing mediated
+   interface, counts the number of particles at the interface if any,
+   and report the interface as an edge in the Interface graph. At the
+   end of this step, the edges of the Interface graph are sorted in
+   decreasing number of particles, and the existing mediated
+   interfaces are reported.*/
+  inline void step_2_find_interfaces(void);
+
+  /**
+   \brief Step 3 (optional): Computes the Buried Surface Area for each reported mediated interface. 
+
+   \details This step is accomplished using the package
+   \refPackage{Buried_surface_area}. Since the particles has not
+   necessarily a predefined primitive label, the class
+   SBL::CSB::T_Buried_surface_area_without_label is used: it takes as
+   input a predicate checking that a particle has a given primitive
+   label.*/
+  inline void step_3_compute_buried_surface_areas(void);
     
-  //! Run all the algorithms from Step 1 to Step 2.
+  //! Run all the algorithms from Step 1 to Step 2, with optionnaly running step 3.
   inline void run_application(void); 
-
-  //! @}
-  //! \name Statistics
-  //! @{
-    
-public:
-
-  //! Compute the Buried Surface Area for each partner.
-  inline void compute_buried_surface_areas(void);
 
   //! @}
   //! \name Output Files
   //! @{
     
-public:
+private:
     
   //! Print statistics on the interfaces graph.
   inline void print_interface_graph(void);
@@ -165,6 +195,7 @@ T_Space_filling_model_interface_finder_manager(const std::string& application_na
 {
 }
 
+//! \cond INTERNAL_PUBLIC_METHODS
 template <class SpaceFillingModelInterfaceFinderTraits>
 const typename SpaceFillingModelInterfaceFinderTraits::PDB_file_loader& 
 T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::get_file_loader(void)const
@@ -298,6 +329,7 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
       std::exit(1);
     }
 }
+//! \endcond
 
 
 
@@ -314,7 +346,7 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
   out.close();
 
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << "See the graph with:  dot -Tpdf " <<  f_name  << " -o " << this->m_dapp.get_output_prefix() << "_graph.pdf" << std::endl;
+    this->m_dapp.log() << "See the graph with:  circo -Tpdf " <<  f_name  << " -o " << this->m_dapp.get_output_prefix() << "_graph.pdf" << std::endl;
 }
 
 
@@ -333,10 +365,10 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
 }
 
 template <class SpaceFillingModelInterfaceFinderTraits>
-void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::load_particles_from_PDB_file(void)
+void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::step_1_load_particles_from_PDB_file(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 1: Loading and parsing the PDB file..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 1: " << this->m_dapp.get_step_name(1) << "..."<< std::endl;
   this->m_dapp.start_timer();
 
   bool ok = this->m_file_loader.build();
@@ -355,15 +387,15 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
 }
 
 template <class SpaceFillingModelInterfaceFinderTraits>
-void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::find_interfaces(void)
+void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::step_2_find_interfaces(void)
 {
-    if(this->m_dapp.verbose())
-      this->m_dapp.log() << std::endl << "Step 2: Find the binary interfaces..."<< std::endl;
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 2: " << this->m_dapp.get_step_name(2) << "..."<< std::endl;
 
   this->m_dapp.start_timer();
 
   if(this->m_file_loader.get_data().empty())
-    this->load_particles_from_PDB_file();
+    this->step_1_load_particles_from_PDB_file();
 
   std::vector<typename SpaceFillingModelInterfaceFinderTraits::Particle_traits::Atom> particles_ESBTL;
   for(unsigned i = 0; i < this->m_file_loader.get_data().size(); i++)
@@ -416,15 +448,15 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
 }
 
 template <class SpaceFillingModelInterfaceFinderTraits>
-void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::compute_buried_surface_areas(void)
+void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::step_3_compute_buried_surface_areas(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Compute the buried surface areas..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 3: " << this->m_dapp.get_step_name(3) << "..."<< std::endl;
 
   this->m_dapp.start_timer();
 
   if(this->m_file_loader.get_data().empty())
-    this->load_particles_from_PDB_file();
+    this->step_1_load_particles_from_PDB_file();
 
   this->m_bsas.clear();
 
@@ -449,7 +481,7 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
   if(this->m_dapp.verbose())
     {
       this->m_dapp.log() << "Areas in squared Angstrom: " << std::endl;
-      for(typename std::map<typename SpaceFillingModelInterfaceFinderTraits::Get_identifier::result_type, double>::const_iterator
+      for(typename std::map<typename SpaceFillingModelInterfaceFinderTraits::Get_label_identifier::result_type, double>::const_iterator
 	    it = this->m_bsas.begin(); it != this->m_bsas.end(); it++)
 	{
 	  this->m_dapp.log() << "-- " << it->first << ": " << it->second << std::endl;
@@ -467,26 +499,22 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
 template <class SpaceFillingModelInterfaceFinderTraits>
 void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFinderTraits>::run_application(void)
 {
-  this->load_particles_from_PDB_file();
-
-  this->find_interfaces();
-
+  this->m_dapp.add_step_name("Loading the input particles from a PDB file");
+  this->m_dapp.add_step_name("Finding the mediated interfaces");
   if(this->m_is_bsa)
-    this->compute_buried_surface_areas();
+    this->m_dapp.add_step_name("Building the Buried Surface Areas");
+
+  this->step_1_load_particles_from_PDB_file();
+  this->step_2_find_interfaces();
+  if(this->m_is_bsa)
+    this->step_3_compute_buried_surface_areas();
 
   this->write_dot_file();
   this->write_xml_file();
 
   if(this->m_dapp.verbose())
     {
-      this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-      this->m_dapp.log() << "-- loading the PDB file: " <<  this->m_dapp.get_time(1) << std::endl;
-      this->m_dapp.log() << "-- finding the interfaces: " <<  this->m_dapp.get_time(2) << std::endl;
-      if(this->m_is_bsa)
-	this->m_dapp.log() << "-- computing buried surface areas: " <<  this->m_dapp.get_time(2) << std::endl;
-  
-      this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
-      
+      this->m_dapp.print_time_summary();
       this->m_dapp.log() << "Application terminated."<< std::endl;
     }
 

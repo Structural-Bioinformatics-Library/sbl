@@ -4,7 +4,7 @@
 /**
 \file Space_filling_model_interface_finder_traits.hpp
 
-   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_interface_finder.
+   \brief Traits class defining the types for computing the Interface Graph of a molecular complex.
 
    \author Tom Dreyfus
 
@@ -74,23 +74,33 @@
 
 
 //List of classes
-template <class ParticleTraits, class ESBTLParticlesBuilder, class GetIdentifier>    
+template <class ParticleTraits, class ESBTLParticlesBuilder, class GetLabelIdentifier>    
 struct T_Space_filling_model_interface_finder_traits;
 
 
 /**
-   \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_traits
-   ,
-   Traits class defining the types used in the package,
+   \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_traits,
+   Traits class defining the types for computing the Interface Graph of a molecular complex.,
+
+   \details It is designed such that the input of the application is a
+   molecular structure loaded from a PDB file\, represented with
+   particles that can be atoms or pseudo-atoms\, as defined in
+   \refPackage{ParticleTraits}. The dependency to the input format is
+   reduced to the three template parameters.
 
    \tparam ParticleTraits Traits class defining the types related to a particle (see \refPackage{ParticleTraits}).
 
    \tparam ESBTLParticlesBuilder Build the particles loaded from a file loader (in particular\, allows to construct coarse grain models\, see \refPackage{ParticleTraits}).
 
-   \tparam GetIdentifier Get the primitive label identifier associated to a particle.
+   \tparam GetLabelIdentifier Functor returning the identifier of the
+   primitive label of a particle. It takes as argument a particle\, and
+   return the identifier of its primitive label. The type of the
+   identifier is named result_type and has to be a concatenable type
+   (e.g a string).
+
  }
 */
-template <class ParticleTraits, class ESBTLParticlesBuilder, class GetIdentifier>
+template <class ParticleTraits, class ESBTLParticlesBuilder, class GetLabelIdentifier>
 class T_Space_filling_model_interface_finder_traits
 {
 
@@ -100,13 +110,13 @@ public:
 
   typedef T_Space_filling_model_interface_finder_traits<ParticleTraits,
 				ESBTLParticlesBuilder,
-				GetIdentifier>                       Self;
+				GetLabelIdentifier>                       Self;
 
-  typedef ParticleTraits                                             Particle_traits;
+  typedef ParticleTraits                                                  Particle_traits;
 
-  typedef ESBTLParticlesBuilder                                      ESBTL_particles_builder;
+  typedef ESBTLParticlesBuilder                                           ESBTL_particles_builder;
 
-  typedef GetIdentifier                                              Get_identifier;
+  typedef GetLabelIdentifier                                              Get_label_identifier;
     
   //! \name Load a PDB file
   //! @{
@@ -128,16 +138,18 @@ public:
 
   //! Engine finding all water-mediated binary interfaces of an input molecular complex.
   typedef T_Space_filling_model_interface_finder
-  <ParticleTraits, SBL::Models::Water_label_traits, GetIdentifier>  BIF; 
+  <ParticleTraits, SBL::Models::Water_label_traits, GetLabelIdentifier>  BIF; 
 
   //! Graph representation of the binary interfaces found with the BIF engine.
-  typedef typename BIF::Interfaces_graph                            Interfaces_graph;
+  typedef typename BIF::Interfaces_graph                                Interfaces_graph;
 
+  //! \cond INTERNAL_PUBLIC_METHODS
   struct Is_lower_edge;
 
   //! Set of edges of the Interfaces_graph sorted by increasing number of contacts.
   typedef std::multiset<typename boost::graph_traits<Interfaces_graph>::edge_descriptor,
 			Is_lower_edge>                                                   Interfaces_graph_edge_set;
+  //! \endcond
     
   //! @}
   //! \name Statistics
@@ -145,7 +157,9 @@ public:
 
 public:
 
+  //! \cond INTERNAL_PUBLIC_METHODS
   struct Is_in_partner;
+  //! \endcond
 
   //! Compute the Buried Surface Area of a set of undefined partners (see \refPackage{Buried_surface_area}).
   typedef SBL::CSB::T_Buried_surface_area_without_label<ParticleTraits> Buried_surface_area;
@@ -156,9 +170,10 @@ public:
 
 //Implementation
 
+//! \cond INTERNAL_PUBLIC_METHODS
 //! Less comparator for Interfaces_graph edges comparing the number of contacts in the corresponding interface.
-template <class ParticleTraits, class ESBTLParticlesBuilder, class GetIdentifier>
-struct T_Space_filling_model_interface_finder_traits<ParticleTraits, ESBTLParticlesBuilder, GetIdentifier>::
+template <class ParticleTraits, class ESBTLParticlesBuilder, class GetLabelIdentifier>
+struct T_Space_filling_model_interface_finder_traits<ParticleTraits, ESBTLParticlesBuilder, GetLabelIdentifier>::
   Is_lower_edge
 {
 
@@ -207,8 +222,8 @@ public:
 };//end struct Is_lower_edge
 
 //! Predicate checking that a particle is in a given partner.
-template <class ParticleTraits, class ESBTLParticlesBuilder, class GetIdentifier>
-struct T_Space_filling_model_interface_finder_traits<ParticleTraits, ESBTLParticlesBuilder, GetIdentifier>::
+template <class ParticleTraits, class ESBTLParticlesBuilder, class GetLabelIdentifier>
+struct T_Space_filling_model_interface_finder_traits<ParticleTraits, ESBTLParticlesBuilder, GetLabelIdentifier>::
   Is_in_partner
 {
 
@@ -224,10 +239,10 @@ public:
 private:
 
   //! Access to the partner identifier of a particle.
-  Get_identifier                       m_get_identifier;
+  Get_label_identifier                       m_get_identifier;
 
   //! Type for the identifier of the partner.
-  typename Get_identifier::result_type m_identifier;
+  typename Get_label_identifier::result_type m_identifier;
     
   //! @}
   //! \name Constructors
@@ -258,5 +273,6 @@ public:
   //! @}
 
 };//end struct Is_in_partner
+  //! \endcond
 
 #endif

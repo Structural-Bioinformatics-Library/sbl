@@ -123,7 +123,8 @@ public:
     
 public:
 
-  //! \cond INTERNAL_PUBLIC_METHODS \brief Reads the command line and store the options
+  //! \cond INTERNAL_PUBLIC_METHODS 
+  //! \brief Reads the command line and store the options
   inline void parse_command_line(int argc, char *argv[]);
   //! \endcond
 

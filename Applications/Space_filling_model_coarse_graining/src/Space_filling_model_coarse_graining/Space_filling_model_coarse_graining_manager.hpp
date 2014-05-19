@@ -1363,8 +1363,11 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
   this->m_dapp.add_step_name("Building the boundary");
   this->m_dapp.add_step_name("Building the medial-axis");
   this->m_dapp.add_step_name("Making the inner selection");
-  this->m_dapp.add_step_name("Building the outer cover");
-  this->m_dapp.add_step_name("Building the interpolated cover");
+  if(this->m_epsilon_sampling > 0)
+    {
+      this->m_dapp.add_step_name("Building the outer cover");
+      this->m_dapp.add_step_name("Building the interpolated cover");
+    }
 
   this->step_1_load_data_from_file();
   this->step_2_build_alpha_complexes();
