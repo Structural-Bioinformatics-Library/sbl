@@ -11,11 +11,8 @@
 
 \tableofcontents
 
-\section sec-goals  Goals: Comparing Binding Patches
+\section sec-compatch-goals  Goals: Comparing Binding Patches
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-spec-problems Comparing Binding Patches
-\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 A <em>binding patch</em> (patch for short) of a molecular model is a
 set of atoms involved in an interaction with a partner in a complex,
@@ -114,7 +111,14 @@ binding patches, either from a geometric or topological standpoint.
 </center>
 \endhtmlonly
 
-\subsection sec-spec-topo-cmp Topological Comparison with the Tree Edit Distance
+
+\section sec-compatch-using Using sbl-compatch.exe
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-compatch-using-prereqs Prerequisites 
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+\subsubsection sec-compatch-using-prereqs-topo-cmp Topological Comparison with the Tree Edit Distance
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 <p><b>Isotopology.</b>
@@ -165,7 +169,7 @@ isotopologic atoms normalized by the size of the two trees to be in
 \simt{T_1}{T_2} = 2 |T_1 \cap^{t} T_2| / (|T_1| + |T_2|)
 }
 
-\subsection sec-spec-geom-cmp Geometric Comparisons
+\subsubsection sec-compatch-using-prereqs-geom-cmp Geometric Comparisons
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -194,7 +198,7 @@ Mimicking equation (\ref eq-sim-tedt), the similarity between \eql{T_1} and \eql
 \eqlc{\simc{T_1}{T_2} = 2 |T_1 \cap^{c} T_2| / (|T_1| + |T_2|)}
 
 
-\subsection sec-spec-mixed-cmp Mixed Comparison
+\subsubsection sec-compatch-using-prereqs-mixed-cmp Mixed Comparison
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 To strike a balance between geometric and topological criteria, we are
@@ -231,7 +235,7 @@ normalized by the size of the two  trees:
 
 
 
-\subsection sec-geom-topo-cmp Comparison Between the Two Approaches
+\subsubsection sec-compatch-using-prereqs-geom-topo-cmp Comparison Between the Two Approaches
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 All the methods respect the isotopologic constraints, but only Clique
@@ -261,75 +265,91 @@ than \eql{\varepsilon}.
 
 
 
+This section describes the application's options and file formats.
 
-
-
-
-\section sec-using Using compatch.exe
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-\subsection sec-spec Specifications for \compath
+\subsection sec-compatch-using-input Input
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\tored{check the options of the current version}
+Given the atom shelling trees of two binding patches (XML file
+format), \compatchE use the tree-edit-distance based methods to
+measure their dissimilarity, and also record the optimum
+tree-edit-script (the sequence of tree-edit operations). An example
+run of \compatchE is given as follows:
 
+\verbatim
+> sbl-compatch.exe -s data/1vfb_atom_shelling_tree_A.xml -t data/1vfb_atom_shelling_tree_B.xml -m g -v -o -l
+\endverbatim
 
-\subsection sec-io User's Workflow: Inputs and Outputs
+The three options are as follows:
+<em>-v</em> for verbose;
+<em>-o</em>  sets an implicit prefix for the output files based on the command line options;
+<em>-l</em>  redirects the standard output into a log file.
+
+The two options <em> -s data/1vfb_atom_shelling_tree_A.xml </em> and
+<em> -t data/1vfb_atom_shelling_tree_B.xml </em> determine the source
+tree and the target tree for the tree edit distance. The option <em>
+-m g </em> is the mode used for the cost (g for geometric).
+
+\anchor table-compatch-input-files
+<center>
+<table  border="1" class="image">
+
+<tr><td>File Name </td> <td> Description </td> </tr>
+
+<tr><td><a HREF="../Space_filling_model_shelling_diagram_comparison/data/1vfb_atom_shelling_tree_A.xml"> 1vfb_atom_shelling_tree_A.xml </a></td> <td> Atom shelling tree of the binding patch of the partner A of the IGAg complex 1vfb </td></tr>
+<tr><td><a HREF="../Space_filling_model_shelling_diagram_comparison/data/1vfb_atom_shelling_tree_B.xml"> 1vfb_atom_shelling_tree_B.xml </a></td> <td> Atom shelling tree of the binding patch of the partner B of the IGAg complex 1vfb </td></tr>
+
+</table>
+<b> Input files for the run described in section \ref sec-compatch-using-input .</b>
+</center>
+
+\subsection sec-compatch-using-output Output
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-Given two patches (.ast file format), compatch.exe use the
-tree-edit-distance based methods to measure their dissimilarity, and
-also record the optimum tree-edit-script (the sequence of tree-edit
-operations) in the custom file format described on the Fig.
-\reffig{fig-compatch-tree-edit-script-format, 2}. The numerical values
-(dissimilarity scores, size of the two trees, tree-edit-distance
-values and running times) are printed into the console or the log
-file.
+There are two output files that are created from the last command line:
+
+\li one xml file encoding the tree edit script for moving from the
+source tree to the target tree.
+
+\li one input file for Graphviz (see section \ref sec-graphviz) so as
+to visualize the matching between the two input atom shelling
+trees. For the cases where Graphviz is not installed, the option <em>
+--eps-format </em> tells the program to also dump encapsulated
+postscript (eps) files.
+
+During its execution, a record on the main steps undertaken is dumped
+into the called window. This information can be sent stored a log file
+with the option <em> -l </em>.
+
+\anchor table-compatch-output-files
+<center>
+<table  border="1" class="image">
+<tr><td>File Name </td> <td> Description </td></tr>
+
+<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__log.txt"> sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__log.txt </a></td> <td> Log file containing high level information on the run of \compatchE </td></tr>
+
+<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_script.xml">sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_script.xml </a></td> <td> XML file describing how to move from the source tree to the target tree </td></tr>
+
+<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_comparison/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_matching.dot">sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_matching.dot  </a></td> <td> dot file for visualizing the matching between the two input trees </td></tr>
+
+</table>
+<b> Output files for the run described in section \ref sec-compatch-using-input .</b>
+</center>
 
 \anchor fig-compatch-workflow
 \htmlonly
 <center>
 <table border>
 <th Align=center>
-<IMG align="MIDDLE" src="../fig/compatch.jpg" width="400"/>
+<IMG align="MIDDLE" src="../fig/compatch-workflow.jpg" width="400"/>
 </th>
 </table>
 
 <caption> 
-<b>The Workflow in compatch.exe</b>
+<b>User's workflow: sbl-compatch.exe</b>
 </caption>
 
 
-</center>
-\endhtmlonly
-
-\anchor fig-compatch-tree-edit-script-format
-\htmlonly
-<center>
-<table border>
-<th Align=center>
-<pre>
-./test/1a3r_A.ast	./test/1a3r_B.ast
-Delete node 1 from tree 1, cost = 3
-Delete node 1 from tree 2, cost = 1
-Map node 2 from tree 1 with node 2 from tree 2, cost = 4
-    1932 (61.261 85.936 90.979)	 <-> 	3454 (63.623 66.66 98.256)
-    2098 (70.15 77.144 100.862)	 <-> 	3393 (74.594 76.314 94.763)
-    2100 (69.981 76.698 98.432)	 <-> 	3394 (72.268 75.409 94.954)
-Map node 3 from tree 1 with node 3 from tree 2, cost = 3
-    1967 (72.941 80.456 99.934)	 <-> 	3432 (69.053 75.438 91.536)
-</pre>
-</th>
-</table>
-
-<caption> 
-<b> The tree-edit-script (.tes) file format.</b> The first
-  line recall the filename of the two input atom shelling trees. The
-  consecutive lines present the optimum tree-edit script (sequence of
-  tree-edit operations) for transforming the first tree into the
-  second one, and for each operation the associated cost is given.
-
-</caption>
 </center>
 \endhtmlonly
 
@@ -337,17 +357,17 @@ Map node 3 from tree 1 with node 3 from tree 2, cost = 3
   mapping operations are followed by the corresponding lists of atom
   matchings.}
 
-\section sec-algos Algorithms and Methods
+\section sec-compatch-algos Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-spec-topo-cmp Topological Comparison with the Tree Edit Distance
+\subsection sec-compatch-spec-topo-cmp Topological Comparison with the Tree Edit Distance
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The computation of isotopologic atom sets reduces to the classical
  tree edit distance, see \cite bille2005survey , with the insertion /
  deletion / morphing costs discussed above.
 
-\subsection sec-spec-geom-cmp Geometric Comparisons via Maximum Clique Calculation
+\subsection sec-compatch-spec-geom-cmp Geometric Comparisons via Maximum Clique Calculation
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The computation of quasi-isometric subsets of atoms is rephrased as a
@@ -370,11 +390,18 @@ isotopology constraints reduce the number of edges in \eql{G_{T_1,T_2}},
 thus easing the maximum clique solving process.
 
 
-\section sec-code Programming
+\section sec-compatch-code-workflow Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-depend  External dependencies
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+The applications of \sfmsdcomparison described above are based upon generic C++
+classes, so that additional versions can easily be developed for...
+
+In this section, we show how to derive such versions, by sketching the
+two steps which are involved. These steps are:
+
+\li T_Space_filling_model_shelling_diagram_comparison_manager::step_1_loading_atom_shelling_forests: loads the atom shelling trees. 
+
+\li T_Space_filling_model_shelling_diagram_comparison_manager::step_2_compare_atom_shelling_forests: compares the two atom shelling forests using the Tree Edit Distance.
 
 
 \endPackageUserManual{Space_filling_model_shelling_diagram_comparison}

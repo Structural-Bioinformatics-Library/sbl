@@ -93,13 +93,23 @@ import rpy2.robjects as robjects
 
 #Stats
 from scipy import stats
+import numpy
 
 #Gnuplot
 import Gnuplot
 
+#PDB files
+from Bio.PDB import PDBParser
+from Bio.PDB import parse_pdb_header
 
-##\addPackageComponent{PALSE, Python_dico_vs_XML_Etree, PALSE.py, A class performing manipulations between python dictionaries and XML Etrees.}
+##\addPackageComponent{PALSE, Python_dico_vs_XML_Etree ,
+##                     A class performing manipulations between python dictionaries and XML Etrees.,
+##                     A class performing manipulations (from python dico to ETRee\, and vice versa) between python dictionaries and XML Etrees.
+##                       }
 class Python_dico_vs_XML_Etree:
+
+        ## \name Internal Methods
+        ## @{
 
 	##Recursive function that converts an etree node tree into a dict. Should not be called directly !
 	@staticmethod
@@ -116,12 +126,10 @@ class Python_dico_vs_XML_Etree:
 		d[key] = value
 		return d
 
-	@staticmethod
+	
+	##Recursive function that convert a dict of dict into an element tree. Should not be called directly !
+        @staticmethod
 	def dict_to_elem(dic):
-		"""
-		Recursive function that convert a dict of dict into an element tree
-		Should not be called directly !
-		"""
 		node_list=[]
 		for key,val in dic.iteritems():
 			# try to create an element with a specific
@@ -139,95 +147,231 @@ class Python_dico_vs_XML_Etree:
 					my_elem.append(e)
 			node_list.append(my_elem)
 		return node_list
+
+        ## @}
+        ## \name Dictionnary vs ETree
+        ## @{
 	
+	##Function that convert a dict of dict into an element tree
 	@staticmethod
 	def convert_python_dictionary_to_XML_Etree(dic):
-		"""
-		Function that convert a dict of dict into an element tree
-		"""
 		my_forest = Python_dico_vs_XML_Etree.dict_to_elem(dic)
 		if len(my_forest)==1:
 			print "rooted tree\n"
 			return(etree.ElementTree(my_forest[0]))
 		
+        ##Function that converts an etree element tree into a dict.
 	@staticmethod
 	def convert_XML_Etree_to_python_dictionary(my_tree):
-		"""
-		Function that converts an etree node tree into a dict.
-		"""
 		return Python_dico_vs_XML_Etree.elem_to_dict(my_tree.getroot())
 
-# class PALSE_xml_DB
-# xfc: formerly PALSE_xml_handle
-#i################################################################################
+        ## @}
+
+##\addPackageComponent{PALSE, BioPDB_vs_XML_Etree , A class performing manipulations between the PDB format from BioPython and XML Etrees.,
+##                    \details A class performing manipulations between the PDB format from BioPython and XML Etrees. The class allows loading directly a text PDB file into an ETree\, without using the PDBML format.  }
+class BioPDB_vs_XML_Etree:
+
+        ## \name Internal Methods
+        ## @{
+
+        ##Convert the header of a PDB file to an XML ETree. Should not be  called directly !
+	@staticmethod
+	def convert_PDB_header_to_XML_ElementTree(header):
+		return Python_dico_vs_XML_Etree.dict_to_elem(header)[0]
+
+        ##Convert a PDB atom to an XML ETree. Should not be  called directly !
+	@staticmethod
+	def convert_PDB_atom_to_XML_ElementTree(atom):
+
+		e_atom = etree.Element('atom')
+		
+		e_atom.set('sigatm', str(atom.get_sigatm()))
+		e_atom.set('siguij', str(atom.get_siguij()))
+		e_atom.set('anisou', str(atom.get_anisou()))
+		e_atom.set('serial_number', str(atom.get_serial_number()))
+		e_atom.set('name', str(atom.get_name()))
+		e_atom.set('id', str(atom.get_id()))
+		e_atom.set('full_id', str(atom.get_full_id()))
+		e_atom.set('coord', str(atom.get_coord()))
+		e_atom.set('bfactor', str(atom.get_bfactor()))
+		e_atom.set('occupancy', str(atom.get_occupancy()))
+		e_atom.set('fullname', str(atom.get_fullname()))
+		e_atom.set('altloc', str(atom.get_altloc()))
+		e_atom.set('vector', str(atom.get_vector()))
+		e_atom.set('level', str(atom.get_level()))
+		e_atom.set('element', str(atom.element))
+
+		return e_atom
+
+        ##Convert a PDB residue to an XML ETree. Should not be  called directly !
+	@staticmethod
+	def convert_PDB_residue_to_XML_ElementTree(residue):
+
+		e_residue = etree.Element('residue')
+		e_residue.set('id', str(residue.get_id()))
+		e_residue.set('full_id', str(residue.get_full_id()))
+		e_residue.set('level', str(residue.get_level()))
+		e_residue.set('resname', str(residue.get_resname()))
+		e_residue.set('segid', str(residue.get_segid()))
+		for atom in residue:
+			e_residue.append(BioPDB_vs_XML_Etree.convert_PDB_atom_to_XML_ElementTree(atom))
+
+		return e_residue
+
+        ##Convert a PDB chain to an XML ETree. Should not be  called directly !
+	@staticmethod
+	def convert_PDB_chain_to_XML_ElementTree(chain):
+
+		e_chain = etree.Element('chain')
+		e_chain.set('id', str(chain.get_id()))
+		e_chain.set('full_id', str(chain.get_full_id()))
+		e_chain.set('level', str(chain.get_level()))
+		for residue in chain:
+			e_chain.append(BioPDB_vs_XML_Etree.convert_PDB_residue_to_XML_ElementTree(residue))
+			
+		return e_chain
+
+        ##Convert a PDB model to an XML ETree. Should not be  called directly !
+	@staticmethod
+	def convert_PDB_model_to_XML_ElementTree(model):
+
+		e_model = etree.Element('model')
+		e_model.set('id', str(model.get_id()))
+		e_model.set('full_id', str(model.get_full_id()))
+		e_model.set('level', str(model.get_level()))
+
+		for chain in model:
+			e_model.append(BioPDB_vs_XML_Etree.convert_PDB_chain_to_XML_ElementTree(chain))
+
+		return e_model
+
+        ##Convert a PDB structure to an XML ETree. Should not be  called directly !
+	@staticmethod
+	def convert_PDB_structure_to_XML_ElementTree(structure):
+
+		e_structure =  etree.Element('structure')
+		e_structure.set('id', str(structure.get_id()))
+		e_structure.set('full_id', str(structure.get_full_id()))
+		e_structure.set('level', str(structure.get_level()))
+
+		for model in structure:
+			e_structure.append(BioPDB_vs_XML_Etree.convert_PDB_model_to_XML_ElementTree(model))
+
+		return e_structure
+
+        ##Convert a PDB file to an XML ETree. Should not be  called directly !
+	@staticmethod
+	def convert_PDB_to_XML_Etree(filename):
+		
+		e_pdb = etree.Element("PDB")
+
+		header = parse_pdb_header(filename)
+		e_pdb.append(BioPDB_vs_XML_Etree.convert_PDB_header_to_XML_ElementTree(header))
+
+		structure = PDBParser().get_structure('MOLECULE',filename)
+		e_pdb.append(BioPDB_vs_XML_Etree.convert_PDB_structure_to_XML_ElementTree(structure))
+
+		return etree.ElementTree(e_pdb)
+
+        ## @}
+        ## \name Load PDB files
+        ## @{
+
+        ##Function that load a PDB file from filename and convert the output dictionary to a XML tree of this database.
+	@staticmethod
+	def load_PDB_file(filename):
+		return BioPDB_vs_XML_Etree.convert_PDB_to_XML_Etree(filename)
+
+        ##Function that load all PDB files in the filelist and convert the output dictionaries to XML trees of this database.
+	@staticmethod
+	def load_PDB_files(filelist):
+		database = PALSE_xml_DB()
+		for filename in filelist:
+			database.append(BioPDB_vs_XML_Etree.load_PDB_file(filename))
+		return database
+
+        ##Function that load all PDB files in the input	directory matching the regexp.
+	@staticmethod
+	def load_PDB_files_from_directory(input_dir, regex = ""):
+		database =  PALSE_xml_DB()
+		re_filter = re.compile("")
+		if regex != "":
+			re_filter = re.compile(regex)
+
+		list_of_files = os.listdir(input_dir)
+		pdb_counter = 0
+		for fname in list_of_files:
+			dir_fname = input_dir+"/"+fname			
+			splitted_name = fname.split('.')
+			ext = splitted_name[ len(splitted_name)-1 ]
+			
+			if ext=="pdb" or ext=="PDB":
+				pdb_counter+=1
+				if regex != "":
+					rem = re_filter.search(fname)
+					if not rem:
+						continue
+				try:
+					database.append(BioPDB_vs_XML_Etree.load_PDB_file(dir_fname))
+				except:
+					database.append(BioPDB_vs_XML_Etree.load_PDB_file(dir_fname))
+					#pdb.set_trace()
+					print "--> XML Error: Cannot load "+fname+"\n"
+
+		print "XML: "+str(len(database))+" / "+str(pdb_counter)+" PDB files were loaded\n"
+		return database
+		
+        ## @}
+
+##\addPackageComponent{PALSE, PALSE_xml_DB ,
+##                     A class to represent XML files having the same hierarchical structure.,
+##
+##             	       This class parses a list of xml files\, returns
+## 	       	       one Element Tree (ETree) for each of them\, and
+## 	       	       stores these in a DB consistin of a list.
+## 	       	       Furthermore\, the class allows selecting
+## 	       	       specific elements common to all trees thanks to
+## 	       	       so-called XPath queries.
+## 	
+## 	       	       xfc-comment: possibly pass the filter string to build_Document_Object_Models(self)
+## todo: add comments on filters\, and mention examples of filters
+## }
 class PALSE_xml_DB:
 
-	"""
-	This class parses a list of xml files, returns one Element Tree (ETree)
-	for each of them, and allows selecting specific nodes of
-	a given ETree thanks to a so-called XPath query.
+        ## \name Constructions
+        ## @{
 	
-	xfc-comment: possibly pass the filter string to build_Document_Object_Models(self)
-	"""
-	
+	##Default constructor.
 	def __init__(self):
-		"""
-		Constructor
-		"""
 		self.database = []
 		self.filenames = []
 		self.input_dir = ""
 		self.input_file_filter_str = "" # string for the regexp used to filter the input files
 		self.re_attrib = re.compile("\[@(.+)\]$")
 
+        ## @}
+        ## \name Internal Methods
+        ## @{
+
+        ##Number of trees in the database.
 	def __len__(self):
 		return len(self.database)
 
+        ##Add a etree to the database.
 	def append(self, et):
-		"""
-		Add a etree to the database.
-		"""
 		self.database.append(et)
-		
-	def add_pdb_namespaces(self):
-		"""
-		Add all namespaces specific to xml files from PDB.
-		"""
-		self.add_namespace("PDBx", "http://pdbml.pdb.org/schema/pdbx-v40.xsd")
-		
-	def add_namespace(self, prefix, uri):
-		"""
-		Add a namespace represented by a URI and its prefix.
-		"""
-		ET._namespace_map[uri] = prefix
-	
-	def convert_prefix_to_uri(self, xpath_query):
-		"""
-		Convert all registered prefixes in the query to their associated URI.
-		"""
-		new_query = xpath_query
-		for uri in ET._namespace_map:
-			new_query = re.sub("%s:" % ET._namespace_map[uri], "{%s}" % uri, new_query)
-		return new_query
+			
+        ##Add the given Element tree into the database (at the last position).
+	def add_XML_etree(self, my_tree, tree_name):
+		self.database.append(my_tree)
+		self.filenames.append(tree_name)
 
-	def get_attribute(self, xpath_query):
-		"""
-		Returns the following pair: first, a boolean that is
-		True iff the XPath query points to the attribute of a
-		tag; second, if first is True, it is the attribute.
-		"""
-		rem_attrib = self.re_attrib.search(xpath_query)
-		if rem_attrib:
-			return [True, rem_attrib.group(1)]
-		else:
-			return [False, ""]
+        ## @}
+        ## \name Load Files
+        ## @{
 		
-
+        ##Parse the input directory, possibly filter the filenames, and build one ETree for each file retained.
 	def load_from_directory(self, input_dir, regex=""):
-		"""
-		Parse the input directory, possibly filter the filenames, and build one ETree
-		for each file retained.
-		"""
 		self.input_dir = input_dir
 		self.input_file_filter_str = regex
 		re_filter = re.compile("")
@@ -265,403 +409,166 @@ class PALSE_xml_DB:
 
 		print "XML: "+str(len(self.database))+" / "+str(xml_counter)+" files were loaded\n"
 		
-	
-	def add_XML_etree(self, my_tree, tree_name):
-		"""
-		Add the given Element tree into the database (at the last position)
-		"""
-		self.database.append(my_tree)
-		self.filenames.append(tree_name)
-
-	def get_leftmost_data_value_from_tree(self, xpath_query, my_tree):
-		"""
-		Retrieves the first (leftmost) data_value matching the XPath query in the given ETree
-		"""
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				data_value_list.append(node.attrib[p[1]])
-			else:
-				data_value_list.append(node.text)
-		return data_value_list[0]
-
-	def get_rightmost_data_value_from_tree(self, xpath_query, my_tree):
-		"""
-		Retrieves the last (rightmost) data_value matching the XPath query in the given ETree
-		"""
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				data_value_list.append(node.attrib[p[1]])
-			else:
-				data_value_list.append(node.text)
-		return data_value_list[-1]
-	
-	def get_leftmost_data_values_from_database(self, xpath_query):
-		"""
-		Retrieves list of leftmost data_values matching the XPath query over all the ETrees of the database
-		(one leftmost data_value per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_leftmost_data_value_from_tree(new_query, self.database[i])
-				L.append(data_value)
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-	def get_rightmost_data_values_from_database(self, xpath_query):
-		"""
-		Retrieves list of rightmost data_values matching the XPath query over all the ETrees of the database
-		(one rightmost data_value per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_rightmost_data_value_from_tree(new_query, self.database[i])
-				L.append(data_value)
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-	
-	def get_leftmost_data_values_from_database_as_integer(self, xpath_query):
-		"""
-		Retrieves list of leftmost integer data_values matching the XPath query over all the ETrees of the database
-		(one leftmost data_value per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_leftmost_data_value_from_tree(new_query, self.database[i])
-				L.append(int(data_value))
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-	
-	
-	def get_rightmost_data_values_from_database_as_integer(self, xpath_query):
-		"""
-		Retrieves list of rightmost integer data_values matching the XPath query over all the ETrees of the database
-		(one rightmost data_value per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_rightmost_data_value_from_tree(new_query, self.database[i])
-				L.append(int(data_value))
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-	
-	def get_leftmost_data_values_from_database_as_float(self, xpath_query):
-		"""
-		Retrieves list of leftmost float data_values matching the XPath query over all the ETrees of the database
-		(one leftmost data_value per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_leftmost_data_value_from_tree(new_query, self.database[i])
-				L.append(float(data_value))
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-	def get_rightmost_data_values_from_database_as_float(self, xpath_query):
-		"""
-		Retrieves list of rightmost float data_values matching the XPath query over all the ETrees of the database
-		(one rightmost data_value per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				data_value = self.get_rightmost_data_value_from_tree(new_query, self.database[i])
-				L.append(float(data_value))
-			
-			except:
-				print "Cannot find: "+xpath_query+" in XML "+str(i)
-				exit(1)
-		return(L)
-	
-	def get_all_data_values_from_tree(self, xpath_query, my_tree):
-		"""
-		Retrieves the list of all the data_values matching the XPath query in the given ETree
-		"""
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				data_value_list.append(node.attrib[p[1]])
-			else:
-				data_value_list.append(node.text)
-		return data_value_list
-	
-	def get_all_data_values_from_tree_as_float(self, xpath_query, my_tree):
-		"""
-		Retrieves the list of all the float numbers matching the XPath query in the given ETree
-		"""
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				data_value_list.append(float(node.attrib[p[1]]))
-			else:
-				data_value_list.append(float(node.text))
-		return data_value_list
-	
-	def get_all_data_values_from_tree_as_integer(self, xpath_query, my_tree):
-		"""
-		Retrieves the list of all the float numbers matching the XPath query in the given ETree
-		"""
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				data_value_list.append(int(node.attrib[p[1]]))
-			else:
-				data_value_list.append(int(node.text))
-		return data_value_list
-	
-	def is_data_value_in_tree(self, xpath_query, my_tree, data_value):
-		"""
-		Is the given data_value pointed by the given Xpath query
-		"""
-		root=my_tree.getroot()
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for node in root.iterfind(new_query):
-			p = self.get_attribute(xpath_query)
-			if p[0]:
-				if node.attrib[p[1]] == str(data_value):
-					return True
-			else:
-				if node.text == str(data_value):
-					return True
-		return False
-	
-	def get_data_source_file(self, xpath_query, data_value):
-		"""
-		Retrieves the filename list of all XML documents having the given data_value pointed by the given XPath query
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			if self.is_data_value_in_tree(new_query, self.database[i], data_value):
-				L.append( self.filenames[i] )
-		return(L)
-	
-	def get_all_data_values_from_database(self, xpath_query):
-		"""
-		Retrieves the list of all the data_values matching the XPath query in each ETree, and
-		returns them as a list of lists (one list per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				sublist = self.get_all_data_values_from_tree(new_query, self.database[i])
-				L.append(sublist)
-			except:
-				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-				exit(1)
-		return(L)
-
-	def get_all_float_from_database(self, xpath_query):
-		"""
-		Retrieves the list of all the float numbers matching the XPath query in each ETree, and
-		returns them as a list of lists (one list per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				sublist = self.get_all_data_values_from_tree_as_float(new_query, self.database[i])
-				L.append(sublist)
-			except:
-				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-				exit(1)
-		return(L)
-
-	def get_all_float_from_database_as_one_list(self, xpath_query):
-		"""
-		Retrieves the list of all the float numbers matching the XPath query in each ETree, and
-		returns them as one list
-		"""
-		L= self.get_all_float_from_database(xpath_query)
-		l = []
-		for x in L:
-			l += x
-		return l
-
-	def get_all_int_from_database(self, xpath_query):
-		"""
-		Retrieves the list of all the integers matching the XPath query in each ETree, and
-		returns them as a list of lists (one list per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				sublist = self.get_all_int_from_tree(new_query, self.database[i])
-				L.append(sublist)
-			except:
-				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-				exit(1)
-		return(L)
-
-	def get_all_int_from_database_as_one_list(self, xpath_query):
-		"""
-		Retrieves the list of all the float numbers matching the XPath query in each ETree, and
-		returns them as one list
-		"""
-		L= self.get_all_int_from_database(xpath_query)
-		l = []
-		for x in L:
-			l += x
-		return l
-	
-	
-	def get_data_values_from_elements(self, elements, xpath_query):
-		"""
-		Retrieves the list of all the data_values matching the XPath query in the given list of elements
-		"""
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in elements:
-			for x in element.iterfind(new_query):
-				p = self.get_attribute(xpath_query)
-				if p[0]:
-					data_value_list.append(x.attrib[p[1]])
-				else:
-					data_value_list.append(x.text)
-		return data_value_list
-	
-	def get_data_values_from_elements_as_float(self, elements, xpath_query):
-		"""
-		Retrieves the list of all the data_values matching the XPath query in the given list of elements
-		"""
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in elements:
-			for x in element.iterfind(new_query):
-				p = self.get_attribute(xpath_query)
-				if p[0]:
-					data_value_list.append(float(x.attrib[p[1]]))
-				else:
-					data_value_list.append(float(x.text))
-		return data_value_list
-	
-	def get_data_values_from_elements_as_integer(self, elements, xpath_query):
-		"""
-		Retrieves the list of all the data_values matching the XPath query in the given list of elements
-		"""
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in elements:
-			for x in element.iterfind(new_query):
-				p = self.get_attribute(xpath_query)
-				if p[0]:
-					data_value_list.append(int(x.attrib[p[1]]))
-				else:
-					data_value_list.append(int(x.text))
-		return data_value_list
+        ##Add all namespaces specific to xml files from PDB.
+	def add_pdb_namespaces(self):
+		self.add_namespace("PDBx", "http://pdbml.pdb.org/schema/pdbx-v40.xsd")
 		
-	
-	def get_all_elements_from_tree(self, xpath_query, my_tree):
-		"""
-		Retrieves the list of all the elements matching the XPath query in the given ETree
-		"""
-		root=my_tree.getroot()
-		element_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in root.iterfind(new_query):
-			element_list.append(element)
-		return element_list
-	
-	def get_all_elements_from_database(self, xpath_query):
-		"""
-		Retrieves the list of all the elements matching the XPath query in each ETree, and
-		returns them as a list of lists (one list per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				sublist = self.get_all_elements_from_tree(new_query, self.database[i])
-				L.append(sublist)
-			except:
-				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-                                exit(1)
-		return(L)
-	
-	def get_all_elements_from_database_as_one_list(self, xpath_query):
-		"""
-		Retrieves the list of all the elements matching the XPath query in each ETree, and
-		returns them as a list of lists (one list per ETree)
-		"""
-		L=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for i in range(len(self.database)):
-			try:
-				L += self.get_all_elements_from_tree(new_query, self.database[i])
-			except:
-				print "Cannot find: "+ xpath_query +" in XML "+str(i)
-				exit(1)
-		return(L)
+        ##Add a namespace represented by a URI and its prefix.
+	def add_namespace(self, prefix, uri):
+		ET._namespace_map[uri] = prefix
 
-	def get_leftmost_serialized_list_from_tree(self, xpath_query, my_tree):
-		"""
-		Retrieves the first (leftmost) boost serialized vector/list matching the XPath query in the given ETree
-		"""
-		root=my_tree.getroot()
-		data_value_list=[]
-		new_query = self.convert_prefix_to_uri(xpath_query)
-		for element in root.iterfind(new_query):
-			if element.tag=="item":
-				data_value_list.append(element.text)
-                return data_value_list
+        ## @}
+        ## \name Queries
+        ## @{
 	
+        ##Convert all registered prefixes in the query to their associated URI.
+	def convert_prefix_to_uri(self, xpath_query):
+		new_query = xpath_query
+		for uri in ET._namespace_map:
+			new_query = re.sub("%s:" % ET._namespace_map[uri], "{%s}" % uri, new_query)
+		return new_query
+
+        ##Returns the following pair: first, a boolean that is True iff the XPath query points to the attribute of a tag; second, if first is True, it is the attribute.
+	def get_attribute(self, xpath_query):
+		rem_attrib = self.re_attrib.search(xpath_query)
+		if rem_attrib:
+			return [True, rem_attrib.group(1)]
+		else:
+			return [False, ""]
+	
+        ##Retrieves the list of all the elements matching the XPath query from the given root.
+	def get_all_elements_from_root(self, xpath_query, root):
+		L = []
+		new_query = self.convert_prefix_to_uri(xpath_query)
+
+                elements = root.iterfind(new_query)
+                for element in elements:
+                        L.append(element)
+                if len(L) == 0:
+                        raise ET.ParseError("No element found with XPath query: " + new_query)
+		return L
+	
+        ##Retrieves the list of all the elements matching the XPath query in the given ETree.
+	def get_all_elements_from_tree(self, xpath_query, my_tree):
+		
+                return self.get_all_elements_from_root(xpath_query, my_tree.getroot())
+	
+        ##Retrieves the list of all the elements matching the XPath query in each ETree, and returns them as a list of lists (one list per ETree).
+	def get_all_elements_from_database(self, xpath_query):
+
+		LL = []
+
+		for i in range(len(self.database)):
+                        LL.append(self.get_all_elements_from_tree(xpath_query, self.database[i], type))
+		return LL
+	
+        ##Is the given data_value pointed by the given Xpath query.
+	def is_data_value_in_tree(self, xpath_query, my_tree, data_value, type = str):
+
+		new_query = self.convert_prefix_to_uri(xpath_query)
+
+                elements = root.iterfind(new_query)
+                for element in elements:
+                        p = self.get_attribute(xpath_query)
+                        if p[0]:
+                                if type(element.attrib[p[1]]) == type(data_value):
+                                        return True
+                                elif type(element.text) == type(data_value):
+                                        return True
+                return False
+	
+        ##Retrieves the list of all the data_values matching the XPath query from the given root.
+	def get_all_data_values_from_root(self, xpath_query, root, type = str):
+
+                elements = self.get_all_elements_from_root(xpath_query, root)
+		L = []
+		for element in elements:
+			p = self.get_attribute(xpath_query)
+			if p[0]:
+				L.append(type(element.attrib[p[1]]))
+			else:
+				L.append(type(element.text))
+		return L
+	
+        ##Retrieves the list of all the data_values matching the XPath query in the given ETree.
+	def get_all_data_values_from_tree(self, xpath_query, my_tree, type = str):
+
+                return self.get_all_data_values_from_root(xpath_query, my_tree.getroot(), type)
+	
+        ##Retrieves the list of all the data_values matching the XPath query in each ETree, and	returns them as a list of lists (one list per ETree)
+	def get_all_data_values_from_database(self, xpath_query, type = str):
+
+		LL = []
+
+		for i in range(len(self.database)):
+                        LL.append(self.get_all_data_values_from_tree(xpath_query, self.database[i], type))
+		return LL
+	
+        ##Retrieves the list of all the data_values matching the XPath query in the given list of elements.
+	def get_all_data_values_from_elements(self, elements, xpath_query, type = str):
+		LL = []
+		for element in elements:
+                        LL.append(elf.get_all_data_values_from_root(xpath_query, element, type))
+                return LL
+
+        ##Retrieves the first (leftmost) data_value matching the XPath query in the given ETree.
+	def get_leftmost_data_value_from_tree(self, xpath_query, my_tree, type = str):
+
+                L = self.get_all_data_values_from_tree(xpath_query, my_tree, type)
+                if len(L) > 0:
+                        return L[0]
+                else:
+                        return None
+	
+        ##Retrieves list of leftmost data_values matching the XPath query over all the ETrees of the database (one leftmost data_value per ETree).
+	def get_leftmost_data_values_from_database(self, xpath_query, type = str):
+
+		L = []
+
+		for i in range(len(self.database)):
+                        L.append(self.get_leftmost_data_value_from_tree(xpath_query, self.database[i], type))
+		return L
+
+        ##Retrieves the last (rightmost) data_value matching the XPath query in the given ETree.
+	def get_rightmost_data_value_from_tree(self, xpath_query, my_tree, type = str):
+
+                L = self.get_all_data_values_from_tree(xpath_query, my_tree, type)
+                if len(L) > 0:
+                        return L[-1]
+                else:
+                        return None
+	
+        ##Retrieves list of rightmost data_values matching the XPath query over all the ETrees of the database (one lrightmost data_value per ETree).
+	def get_rightmost_data_values_from_database(self, xpath_query, type = str):
+
+		L = []
+
+		for i in range(len(self.database)):
+                        L.append(self.get_rightmost_data_value_from_tree(xpath_query, self.database[i], type))
+		return L	
+	
+        ##Retrieves the filename list of all XML documents having the given data_value pointed by the given XPath query
+	def get_data_source_file(self, xpath_query, data_value, type = str):
+
+		L = []
+
+		for i in range(len(self.database)):
+			if self.is_data_value_in_tree(xpath_query, self.database[i], data_value, type):
+				L.append( self.filenames[i] )
+		return L
+
+        ## @}
+        ## \name Filtering Elements
+        ## @{
+	
+        ## \brief Filter the input elements and create a list of filtered elements. 
+        ## \details For each element in the input list, if
+        ##there exists a child pointed by the xpath query having as
+        ##text a number positively compared to the input data_value
+        ##with the imput comparator, it is added to the filtered
+        ##output. Note that the pointed data_values have to be
+        ##convertible to float.
 	def filter_elements_by_data_values_compare_to(self, elements, xpath_query, data_value, comp):
-		"""
-		Filter the input elements and create a list of filtered
-		elements as follows: for each element in the input list, if
-		there exists a child pointed by the xpath query having
-		as text a number positively compared to the input
-		data_value with the imput comparator, it is added to the
-		filtered output. Note that the pointed data_values have to
-		be convertible to float.
-		"""
 		filtered_elements = []
 		new_query = self.convert_prefix_to_uri(xpath_query)
 		for element in elements:
@@ -678,196 +585,89 @@ class PALSE_xml_DB:
 							filtered_elements.append(element)
 							is_ok = True
 		return filtered_elements
-	
-	def filter_elements_by_data_values_equal_to(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the equal comparator.
-		"""
 
+	##Same as previous but with the equal comparator.
+	def filter_elements_by_data_values_equal_to(self, elements, xpath_query, data_value):
 		def comp(x, y): return x == y
 		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
 	
-	def filter_elements_by_data_values_equal_to_integer(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the equal comparator for integers.
-		"""
-
-		def comp(x, y): return int(x) == int(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_equal_to_float(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the equal comparator for floats.
-		"""
-
-		def comp(x, y): return float(x) == float(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
+	##Same as previous but with the less comparator.
 	def filter_elements_by_data_values_lower_than(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the less comparator.
-		"""
-
 		def comp(x, y): return x < y
 		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
 	
-	def filter_elements_by_data_values_lower_than_integer(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the less comparator of integers.
-		"""
-
-		def comp(x, y): return int(x) < int(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_lower_than_float(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the less comparator of floats.
-		"""
-
-		def comp(x, y): return float(x) < float(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	
+        ##Same as previous but with the less or equal comparator.
 	def filter_elements_by_data_values_leq_than(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the less or equal comparator.
-		"""
-
 		def comp(x, y): return x <= y
 		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
 
-	def filter_elements_by_data_values_leq_than_integer(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the less or equal comparator of integers.
-		"""
-
-		def comp(x, y): return int(x) <= int(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_leq_than_float(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the less or equal comparator of floats.
-		"""
-
-		def comp(x, y): return float(x) <= float(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
+        ##Same as previous but with the more comparator.
 	def filter_elements_by_data_values_greater_than(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the more comparator.
-		"""
-
 		def comp(x, y): return x > y
 		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_greater_than_integer(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the more comparator of integers.
-		"""
-
-		def comp(x, y): return int(x) > int(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-	def filter_elements_by_data_values_greater_than_float(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the more comparator of floats.
-		"""
-
-		def comp(x, y): return float(x) > float(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-	
-
+		
+        ##Same as previous but with the more or equal comparator.
 	def filter_elements_by_data_values_geq_than(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the more or equal comparator.
-		"""
-
 		def comp(x, y): return x >= y
 		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
 
-	def filter_elements_by_data_values_geq_than_integer(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the more or equal comparator of integers.
-		"""
-
-		def comp(x, y): return int(x) >= int(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
-
-	def filter_elements_by_data_values_geq_than_float(self, elements, xpath_query, data_value):
-		"""
-		Same as previous but with the more or equal comparator of integers.
-		"""
-
-		def comp(x, y): return float(x) >= float(y)
-		return self.filter_elements_by_data_values_compare_to(elements, xpath_query, data_value, comp)
+        ## @}
 
 
-# class PALSE_DS_manipulator
-#i################################################################################
+##\addPackageComponent{PALSE, PALSE_DS_manipulator  ,
+##                     A class providing functions to manipulate python Data Structures in general\, and lists of strings / native python data types in particular.,
+##                     A class providing functions to manipulate (casts and  operations on lists) python Data Structures in general\, and lists of strings / native python data types in particular.
+##                       }
 class PALSE_DS_manipulator:
-	"""
-	A class providing functions to manipulate python Data
-	Structures in general, and lists of strings / native python data
-	types in particular.
-	"""
-	
+
+        ## \name List Manipulations
+        ## @{
+
+	##Return the transpose of a list of lists. The lists have to share the same length.	
 	@staticmethod
-	def convert_txtlist_to_floatlist(l):
-		"""
-		Converts a list of strings into a list of float values
-		"""
-		float_l = []
-		for i in range(len(l)):
-			float_l.append( float(l[i]) )
-		return float_l
+	def transpose_listoflists(ll):
+                if len(ll) == 0:
+                        return ll;
+
+                size = len(ll[0])
+                for i in range(len(ll)):
+                        if size != len(ll[i]):
+				print "List of lists is not a matrix !"
+				exit(1)
+                                
+                ll_t = []
+                for i in range(len(ll[0])):
+                        ll_t.append([])
+                        for j in range(len(ll)):
+                                ll_t[-1].append(ll[j][i])
+		return ll_t
 	
+	
+	##Converts a list of lists to a unique list containing all the elements.
 	@staticmethod
-	def convert_txtlist_to_intlist(l):
-		"""
-		Converts a list of strings into a list of integer values
-		"""
-		int_l = []
-		for i in range(len(l)):
-			int_l.append( int(l[i]) )
-		return int_l
-	
-	@staticmethod
-	def convert_txt_listoflists_to_int_listoflists(ll):
-		"""
-		Returns a list of lists of integers
-		"""
-		int_ll = []
-		for l in ll:
-			int_ll.append( PALSE_DS_manipulator.convert_txtlist_to_intlist(l) )
-		return int_ll	
-	
-	
-	@staticmethod
-	def convert_txt_listoflists_to_float_listoflists(ll):
-		"""
-		Returns a list of lists of integers
-		"""
-		float_ll = []
-		for l in ll:
-			float_ll.append( PALSE_DS_manipulator.convert_txtlist_to_floatlist(l) )
-		return float_ll	
-	
+	def convert_listoflists_to_list(ll):
+		l = []
+		for i in range(len(ll)):
+                        for j in range(len(ll[i])):
+                                l.append( ll[i][j] )
+		return l
+		
+	##Writes the contents of the given two lists into a .csv file.
 	@staticmethod
 	def print_two_lists(l1, l2, name1, name2, filename):
-		"""
-		writes the contents of the given two lists into a .csv file
-		"""
 		my_file = open(filename, "w")
 		my_file.write("\""+name1+"\",\""+name2+"\"\n")
 		for i in range(len(l1)):
 			my_file.write('%.20f,%.20f\n' % ( l1[i], l2[i] ) )
 		my_file.close()
 
+        ## @}
+        ## \name Dictionnary Manipulations
+        ## @{
+
+	##Builds a dictionnary, using Key_list's elements as key, and data_list's element as data.
 	@staticmethod
 	def make_dictionnary(key_list, data_list):
-		"""
-		Builds a dictionnary, using Key_list's elements as key, and data_list's element as data
-		"""
 		dic={}
 		if len(key_list)!=len(data_list):
 			return dic
@@ -875,22 +675,18 @@ class PALSE_DS_manipulator:
 			dic[ key_list[i] ] = data_list[i]
 		return dic
 	
+	##Creates a dictionnary from the pairs <key,data> in dic such that key is in allowed_keys.
 	@staticmethod
 	def filter_dictionnary_by_keyvalues(dic, allowed_keys):
-		"""
-		Creates a dictionnary from the pairs <key,data> in dic such that key is in allowed_keys
-		"""
 		filtered_dic={}
 		for akey in allowed_keys:
 			if akey in dic:
 				filtered_dic[akey] = dic[akey]
 		return filtered_dic
 	
+	##Creates a dictionnary from the pairs <key,data> in dic such that key satisfies the regular expression regexp_str.
 	@staticmethod
 	def filter_dictionnary_by_keyregexp(dic, regexp_str):
-		"""
-		Creates a dictionnary from the pairs <key,data> in dic such that key satisfies the regular expression regexp_str
-		"""
 		filtered_dic={}
 		regexp_filter = re.compile(regexp_str)
 		for key,val in dic.iteritems():
@@ -898,45 +694,40 @@ class PALSE_DS_manipulator:
 				filtered_dic[key] = val
 		return filtered_dic
 	
+	##Creates a dictionnary from the pairs <key,data> in dic such that data is in allowed_data.
 	@staticmethod
 	def filter_dictionnary_by_datavalues(dic, allowed_data):
-		"""
-		Creates a dictionnary from the pairs <key,data> in dic such that data is in allowed_data
-		"""
 		filtered_dic={}
 		for key,data in dic.iteritems():
 			if data in allowed_data:
 				filtered_dic[key] = data
 		return filtered_dic
 	
+	##Creates a dictionnary from the pairs <key,data> in dic such that data is less than UB.
 	@staticmethod
 	def filter_dictionnary_by_data_less(dic, UB):
-		"""
-		Creates a dictionnary from the pairs <key,data> in dic such that data is less than UB
-		"""
 		filtered_dic={}
 		for key,data in dic.iteritems():
 			if data < UB:
 				filtered_dic[key] = data
 		return filtered_dic
 	
+	##Creates a dictionnary from the pairs <key,data> in dic such that data is greater or equal to LB.
 	@staticmethod
 	def filter_dictionnary_by_data_geq(dic, LB):
-		"""
-		Creates a dictionnary from the pairs <key,data> in dic such that data is greater or equal to LB
-		"""
 		filtered_dic={}
 		for key,data in dic.iteritems():
 			if data >= LB:
 				filtered_dic[key] = data
 		return filtered_dic
-	
-	
+		
+        ## @}
+        ## \name CSV vs XML Manipulations
+        ## @{
+
+	##Converts a .csv file into a .xml file.
 	@staticmethod
 	def convert_csvfile_to_xmlfile(csvfilename, xmlfilename):
-		"""
-		Converts a .csv file into a .xml file
-		"""
 		try:
 			incsv  = open(csvfilename, "r")
 		except IOError:
@@ -969,28 +760,27 @@ class PALSE_DS_manipulator:
 		outxml.write( "</Document>\n" )
 		outxml.close()
 		incsv.close()
+		
+        ## @}
 	
 
-# class PALSE_statistic_handle
-#i################################################################################		
+##\addPackageComponent{PALSE,  PALSE_statistic_handle ,
+##                     A class providing elementary statistics and plotting facilities.,
+##                     All its functions are static members\, and resort to low level operations borrowed to R and scientific python.
+##                       }		
 class PALSE_statistic_handle:
-	"""
-	A class providing elementary statistics and plotting facilities.
-	All its functions are static members, and
-	resort to low level operations borrowed to R and scientific python.
-	"""
-	
+
+        ## \name 2D Plots
+        ## @{
+
+	## \brief Plots the data of list L1 against the ones of L2 using gnuplot.
+        ## \details The arguments are in order: the list of x row
+        ## data; the list of y row data (a list of list), the output
+        ## file name, the main title of the graph, the x axis name,
+        ## the y axis name, a title for each y row data, a drawing
+        ## method for each y row data.
 	@staticmethod
-	def gnuplot2d(lx, ly, ofilename, _title = '', namex='x', namey='y', lytitles = [], lywith = []):
-		"""
-		Plots the data of list L1 against the ones of L2 using
-		gnuplot. The arguments are in order: the list of x row data;
-		the list of y row data (a list of list), the output
-		file name, the main title of the graph, the x axis
-		name, the y axis name, a title for each y row data, a
-		drawing method for each y row data
-		"""
-		
+	def gnuplot2d(lx, ly, ofilename, _title = '', namex='x', namey='y', lytitles = [], lywith = []):		
 		graph = Gnuplot.Gnuplot()
 		graph('set xlabel \"%s\"' % namex)
 		graph('set ylabel \"%s\"' % namey)
@@ -1024,11 +814,9 @@ class PALSE_statistic_handle:
 				
 		graph.hardcopy(ofilename, enhanced=1,color=1,fontsize=24)
 
+        ## Plots the histogram of data in l using R.
 	@staticmethod
 	def Rhist2d(l, ofilename, name1='l', fontsize = 16):
-		"""
-		Plots the histogram of data in l using R
-		"""
 		#setting up R object
 		rcommand1 = "postscript(\""+ofilename+"\")"
 		robjects.r(rcommand1)
@@ -1039,11 +827,9 @@ class PALSE_statistic_handle:
 		robjects.r(string_plot)
 		robjects.r("dev.off()")
 
+        ##Plots the data of list L1 against the ones of L2 using R.
 	@staticmethod
 	def Rplot2d(l1, l2, ofilename, name1='l1', name2='l2', fontsize = 16):
-		"""
-		Plots the data of list L1 against the ones of L2 using R
-		"""
 		#setting up R object
 		rcommand1 = "postscript(\""+ofilename+"\")"
 		robjects.r(rcommand1)
@@ -1055,12 +841,30 @@ class PALSE_statistic_handle:
 		string_plot = "plot("+name1+","+name2+", pch=4)"
 		robjects.r(string_plot)
 		robjects.r("dev.off()")
+		
+        ## @}
+        ## \name Basic Statistics
+        ## @{
 
+        ##Computes the median using  SciPy. The second argument allows to compute the median of each list instead of the whole.
+	@staticmethod
+	def median(l, is_list_of_list = False):
+                if is_list_of_list:
+                        my_median = numpy.median(l, 1)
+                else:
+                        my_median = numpy.median(l)
+
+                print "Median of input list: " + str(my_median)
+		return(my_median)
+
+		
+        ## @}
+        ## \name Advanced Statistics
+        ## @{
+
+        ##Computes Spearman's correlation between the data of list L1 and the ones of L2 using R.
 	@staticmethod
 	def Rspearman(l1, l2, name1='l1', name2='l2'):
-		"""
-		Computes Spearman's correlation between the data of list L1 and the ones of L2 using R
-		"""
 		#setting up R object
 		x_R = robjects.FloatVector(l1)
 		y_R = robjects.FloatVector(l2)
@@ -1071,20 +875,16 @@ class PALSE_statistic_handle:
 		print "Spearman correlation between "+name1+" and "+name2+" = ",spearman_r
 		return spearman_r
 
+        ##Computes Spearman's correlation between the data of list L1 and the ones of L2 using Scipy.
 	@staticmethod
 	def spearman(l1, l2, name1='l1', name2='l2'):
-		"""
-		Computes Spearman's correlation between the data of list L1 and the ones of L2 using Scipy
-		"""
 		my_stats = stats.spearmanr(l1,l2)
 		print "Spearman correlation between "+name1+" and "+name2+"; coef = ",my_stats[0],", p-value = ",my_stats[1]
 		return(my_stats)
 	
+        ##Computes the Mann-Whitney's U-test between the data of list L1 and the ones of L2 using R.
 	@staticmethod
 	def Rmann_whitney(l1, l2, name1='l1', name2='l2'):
-		"""
-		Computes the Mann-Whitney's U-test between the data of list L1 and the ones of L2 using R
-		"""
 		#setting up R object
 		x_R = robjects.FloatVector(l1)
 		y_R = robjects.FloatVector(l2)
@@ -1094,40 +894,35 @@ class PALSE_statistic_handle:
 		wilcoxon_r = robjects.r.pvalue[0]
 		print "Mann-Whitney U-test between "+name1+" and "+name2+" = ",wilcoxon_r
 		return wilcoxon_r
-
+	
+        ##Computes the Mann-Whitney's U-test between the data of list L1 and the ones of L2 using Scipy.
 	@staticmethod
 	def mann_whitney(l1, l2, name1='l1', name2='l2'):
-		"""
-		Computes the Mann-Whitney's U-test between the data of list L1 and the ones of L2 using Scipy
-		"""
 		mann_whitney_u = stats.mannwhitneyu(l1, l2)
 		print "Mann-Whitney U-test between "+name1+" and "+name2+": ",mann_whitney_u
 		return mann_whitney_u
+
+        ##Computes the Wilcoxon's Rank-Sum-test between the data of list L1 and the ones of L2 using R.
 	@staticmethod	
 	def Rwilcoxon(l1, l2, name1='l1', name2='l2'):
-		"""
-		Computes the Wilcoxon's Rank-Sum-test between the data of list L1 and the ones of L2 using R
-		"""
 		wilcoxon_r = stats.wilcoxon(l1,l2)
 		print "Wilcoxon rank-sum-test between "+name1+" and "+name2+": ",wilcoxon_r
 		return wilcoxon_r
 	
+        ##Computes Kendall's tau correlation between the data of list L1 and the ones of L2 using Scipy.
 	@staticmethod
 	def kendalltau(l1, l2, name1='l1', name2='l2'):
-		"""
-		Computes Kendall's tau correlation between the data of list L1 and the ones of L2 using Scipy
-		"""
 		mykendall = stats.kendalltau(l1,l2)
 		print "Kenndall's tau rank test between "+name1+" and "+name2+": ",mykendall
 		return mykendall
 
+        ##Computes Pearson's correlation between the data of list L1 and the ones of L2 using Scipy.
 	@staticmethod
 	def pearson(l1, l2, name1='l1', name2='l2'):
-		"""
-		Computes Pearson's correlation between the data of list L1 and the ones of L2 using Scipy
-		"""
 		mypearson = stats.pearsonr(l1,l2)
 		print "Pearson test between "+name1+" and "+name2+": ",mypearson
 		return mypearson
+
+        ## @}
 
 

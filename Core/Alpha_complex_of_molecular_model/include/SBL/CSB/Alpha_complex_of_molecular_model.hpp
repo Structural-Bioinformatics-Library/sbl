@@ -12,17 +12,15 @@
  
    <b>Dependency list</b> : 
 
-   \li SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp
+   \li SBL/IO/Weighted_alpha_complex_3_serialized.hpp
 
-   \li SBL/GT/IO/Weighted_alpha_complex_3_with_VMD_output.hpp
+   \li SBL/IO/Weighted_alpha_complex_3_with_VMD_output.hpp
 
-   \li SBL/GT/IO/Regular_triangulation_3_with_VMD_output.hpp
+   \li SBL/IO/Regular_triangulation_3_with_VMD_output.hpp
  
    <b>External Dependency list</b> : 
 
    \li CGAL
-
-   \li boost/serialization
 */
 
 #ifndef _CGAL_REGULAR_TRIANGULATION_EUCLIDEAN_TRAITS_3_H_
@@ -70,16 +68,16 @@
 #include <CGAL/Fixed_alpha_shape_3.h>
 #endif
 
-#ifndef _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
-#include <SBL/GT/IO/Weighted_alpha_complex_3_serialized.hpp>
+#ifndef _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
+#include <SBL/IO/Weighted_alpha_complex_3_serialized.hpp>
 #endif
 
-#ifndef _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_WITH_VMD_OUTPUT_HPP_
-#include <SBL/GT/IO/Weighted_alpha_complex_3_with_VMD_output.hpp>
+#ifndef _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_WITH_VMD_OUTPUT_HPP_
+#include <SBL/IO/Weighted_alpha_complex_3_with_VMD_output.hpp>
 #endif
 
-#ifndef _SBL_GT_IO_REGULAR_TRIANGULATION_3_WITH_VMD_OUTPUT_HPP_
-#include <SBL/GT/IO/Regular_triangulation_3_with_VMD_output.hpp>
+#ifndef _SBL_IO_REGULAR_TRIANGULATION_3_WITH_VMD_OUTPUT_HPP_
+#include <SBL/IO/Regular_triangulation_3_with_VMD_output.hpp>
 #endif
 
 namespace SBL
@@ -90,11 +88,11 @@ namespace SBL
 
     //List of classes
     template <class Dt, class AlphaExactComparisonTag>
-    struct T_Alpha_complex_base;
+    struct T_Alpha_complex_base_3;
     template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag>
-    struct T_Alpha_complex_vertex_base;
+    struct T_Alpha_complex_vertex_base_3;
     template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag>
-    struct T_Alpha_complex_cell_base;
+    struct T_Alpha_complex_cell_base_3;
     template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
@@ -120,10 +118,10 @@ namespace SBL
        }
     */
     template <class Dt, class AlphaExactComparisonTag>  
-    struct T_Alpha_complex_base : public CGAL::Fixed_alpha_shape_3<Dt>
+    struct T_Alpha_complex_base_3 : public CGAL::Fixed_alpha_shape_3<Dt>
     {
-      inline T_Alpha_complex_base(const typename Dt::FT& alpha = 0.):CGAL::Fixed_alpha_shape_3<Dt>(alpha){}
-      inline T_Alpha_complex_base(Dt& T, const typename Dt::FT& alpha = 0.):CGAL::Fixed_alpha_shape_3<Dt>(T, alpha){}
+      inline T_Alpha_complex_base_3(const typename Dt::FT& alpha = 0.):CGAL::Fixed_alpha_shape_3<Dt>(alpha){}
+      inline T_Alpha_complex_base_3(Dt& T, const typename Dt::FT& alpha = 0.):CGAL::Fixed_alpha_shape_3<Dt>(T, alpha){}
     };//end struct T_Alpha_complex_base_3
     
     /**
@@ -137,7 +135,7 @@ namespace SBL
        }
     */
     template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag>
-    struct T_Alpha_complex_vertex_base : public CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>
+    struct T_Alpha_complex_vertex_base_3 : public CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>
     {
     };//end struct T_Alpha_complex_vertex_base_3
     
@@ -152,7 +150,7 @@ namespace SBL
        }
     */
     template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag>
-    struct T_Alpha_complex_cell_base : public CGAL::Fixed_alpha_shape_cell_base_3<Traits, Cb>
+    struct T_Alpha_complex_cell_base_3 : public CGAL::Fixed_alpha_shape_cell_base_3<Traits, Cb>
     {
     };//end struct T_Alpha_complex_cell_base_3
     
@@ -172,8 +170,8 @@ namespace SBL
        }
     */
     template <class ParticleTraits,
-	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base, 
-	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base>
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base_3, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base_3>
     struct T_Alpha_complex_of_molecular_model_traits
     {
 
@@ -301,8 +299,8 @@ namespace SBL
        }
     */
     template <class ParticleTraits, 
-	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base, 
-	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base>  
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base_3, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base_3>  
     class T_Triangulation_of_molecular_model : 
       public T_Alpha_complex_of_molecular_model_traits<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Regular_triangulation_3_base
     {
@@ -341,13 +339,16 @@ namespace SBL
 
     public:
 
+      //! Insert a point in the triangulation. Note that the method build of the particle is not called (conflicts with the alpha-complex).
       Particle_handle insert(const typename Base::Point& p, 
 			     typename Base::Cell_handle c = typename Base::Cell_handle());
 
+      //! Insert a particle in the triangulation and builds the particle.
       template <class ParticleBase>
       Particle_handle
       insert(const ParticleBase& p, const FT& added_weight = 0.);
     
+      //! Insert a range of particles in the triangulation and builds the particles.
       template <class InputIterator>
       void
       insert(InputIterator begin, InputIterator end,  const FT& added_weight = 0.);
@@ -370,9 +371,9 @@ namespace SBL
        }
     */
     template <class ParticleTraits, 
-	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base, 
-	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base,
-	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase = T_Alpha_complex_base>  
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase = T_Alpha_complex_vertex_base_3, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase = T_Alpha_complex_cell_base_3,
+	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase = T_Alpha_complex_base_3>  
     class T_Alpha_complex_of_molecular_model : 
       public 
     GT::T_Weighted_alpha_complex_3_with_VMD_output
@@ -483,8 +484,7 @@ namespace SBL
     insert(const typename Base::Point& p, typename Base::Cell_handle c)
     {
       Particle_handle v = Base::insert(p, c);
-      if(Base::is_vertex(v))
-	v->build();
+      return v;
     }
 
     template <class ParticleTraits, 

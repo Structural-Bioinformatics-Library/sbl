@@ -1,5 +1,5 @@
 /**
-\newSFMPackage{Space_filling_model_shelling_diagram_surface_encoding, F. Cazals and T. Dreyfus and N. Malod-Dognin, Consider a binding patch i.e.. the atoms of a complex directly in contact with a partner. Space_filling_model_shelling_diagram_surface_encoding is a package providing several encoding of a binding patch\, and notably the <em>atom shelling tree</em>\, which generalized core-rim models. Binding patches can be compared using the applications of Space_filling_model_shelling_diagram_comparison.} */
+\newSFMPackage{Space_filling_model_shelling_diagram_surface_encoding, F. Cazals and T. Dreyfus and N. Malod-Dognin, Consider a binding patch i.e.. the atoms of a complex directly in contact with a partner. Space_filling_model_shelling_diagram_surface_encoding is a package providing several encodings of a binding patch\, and notably the <em>atom shelling tree</em>\, which generalizes core-rim models. Binding patches can be compared using the applications of Space_filling_model_shelling_diagram_comparison.} */
 
 /**
 \startPackageUserManual{Space_filling_model_shelling_diagram_surface_encoding}
@@ -36,12 +36,14 @@
 <b> Shelling a cell complex  </b>
 
 A Voronoi diagram is an example cell complex, whose cells are the
-Voronoi cells, two cells being connected by a Voronoi edge. Here the
-background cells are in white, and those being shelled in grey. These
-latter shells are partitioned in four shells, respectively at distance
-1, 2, and 3 from the background. Note that the cells at distance three
-consist of two connected components. The  relative position of the shells is encoded in a tree
-called a <em> shelling tree</em>.
+Voronoi cells, two cells being connected by a Voronoi edge. We aim at
+shelling the cells, by assigning them a number from the outside to the
+core. Here the background cells are in white, and those being shelled
+in grey. These latter shells are partitioned in four shells,
+respectively at distance 1, 2, and 3 from the background. Note that
+the cells at distance three consist of two connected components. The
+relative position of the shells is encoded in a tree called a <em>
+shelling tree</em>.
 
 </th>
 </tr>
@@ -50,12 +52,8 @@ called a <em> shelling tree</em>.
 </center>
 
 
-
-
-
-\subsection sec-goals-shelling-binding-patch Binding Patches (to be moved into appli 1)
+\subsection sec-goals-shelling-binding-patch Binding Patches
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
 
 
 Consider a binary complex involving two partners, represented with
@@ -148,7 +146,7 @@ background, respectively consist of one and two atoms.</td></tr>
 
 
 
-\section sec-vorshell-using Using vorshell-bp.exe
+\section sec-vorshell-using Using \vorshellE
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 This section describes the application's options and file formats.
@@ -161,11 +159,18 @@ Given the 3D structure of a complex (a .pdb file), and the two sets of
 chain IDs of the considered partners, \vorshellE generates the atom
 shelling trees of the two patches.  The workflow is presented on
 Fig. \reffig{fig-vorshell-workflow, User's workflow}. An example run
-of vorshell is given as follows:
+of \vorshellE is given as follows:
 
 \verbatim
-> vorshell-bp.exe -P AB -P C -f data/1vfb.pdb -w
+> sbl-vorshell-bp.exe -P AB -P C -f data/1vfb.pdb -w  -v -o -l
 \endverbatim
+
+The three options are as follows:
+<em>-v</em> for verbose;
+<em>-o</em>  sets an implicit prefix for the output files based on the command line options;
+<em>-l</em>  redirects the standard output into a log file.
+
+
 
 While the options <em> -P A -P BC </em> define the two sets of chains
 identifying the partners from the file passed from <em> -f
@@ -217,21 +222,21 @@ with the option <em> -l </em>.
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/vorshell__f_1vfb__w__P_AB__P_C__log.txt"> vorshell__f_1vfb__w__P_AB__P_C__log.txt </a></td> <td> Log file containing high level information on the run of \vorshellE </td></tr>
+<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__log.txt"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__log.txt </a></td> <td> Log file containing high level information on the run of \vorshellE </td></tr>
 
-<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.xml"> vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.xml </a></td> <td> XML file describing the Atom Shelling Tree of binding patches of partner A</td></tr>
+<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.xml"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.xml </a></td> <td> XML file describing the Atom Shelling Tree of binding patches of partner A</td></tr>
 
-<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.xml"> vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.xml </a></td> <td> XML file describing the Atom Shelling Tree of binding patches of partner B</td></tr>
+<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.xml"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.xml </a></td> <td> XML file describing the Atom Shelling Tree of binding patches of partner B</td></tr>
 
-<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.dot"> vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.dot </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Tree of binding patches of partner A</td></tr>
+<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.dot"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.dot </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Tree of binding patches of partner A</td></tr>
 
-<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.dot"> vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.dot </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Tree of binding patches of partner B</td></tr>
+<tr> <td>  <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.dot"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.dot </a></td> <td> dot file to be used with Graphviz for visualizing the Atom Shelling Tree of binding patches of partner B</td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb"> vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb </a></td> <td> PDB file containing all the atoms of the Atom Shelling Tree of partner A</td></tr>
+<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_A.pdb </a></td> <td> PDB file containing all the atoms of the Atom Shelling Tree of partner A</td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb"> vorshell__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb </a></td> <td> PDB file containing all the atoms of the Atom Shelling Tree of partner B</td></tr>
+<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shelling_forest_B.pdb </a></td> <td> PDB file containing all the atoms of the Atom Shelling Tree of partner B</td></tr>
 
-<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/vorshell__f_1vfb__w__P_AB__P_C__atom_shells.vmd"> vorshell__f_1vfb__w__P_AB__P_C__atom_shells.vmd </a></td> <td> VMD visualization state file for observing the shells with VMD</td></tr>
+<tr> <td> <a HREF="../Space_filling_model_shelling_diagram_surface_encoding/results/sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shells.vmd"> sbl-vorshell-bp__f_1vfb__w__P_AB__P_C__atom_shells.vmd </a></td> <td> VMD visualization state file for observing the shells with VMD</td></tr>
 </table>
 <b> Output files for the run described in section \ref sec-vorshell-using-input .</b>
 </center>
@@ -239,9 +244,9 @@ with the option <em> -l </em>.
 \anchor fig-vorshell-workflow
 <center>
 <table  border="1" class="image">
-<tr><td><IMG align="MIDDLE" src="../fig/vorshell.jpg" height="300"/></td></tr>
+<tr><td><IMG align="MIDDLE" src="../fig/vorshell-user-workflow.jpg" height="300"/></td></tr>
 <tr><td class="caption">
-<b> User's workflow: \vorshellE .</b></td></tr>
+<b> User's workflow: sbl-vorshell-bp.exe .</b></td></tr>
 </table>
 </center>
 
@@ -568,7 +573,7 @@ an empty gap between the range [1,13] and [15,438].
 
 We recap by summarizing the main tasks accomplished by \vorshellE:
 
-<b>Step 0: Identifying binding patches and their atoms.</b> Given a
+<b>Step 1: Identifying binding patches and their atoms.</b> Given a
 complex, the interface atoms are identified as explained in
 \sfminterface. Moreover, the <em>exposed atoms</em> are marked: these
 constitute the atoms of the binding patch(es) of a given partner. (NB:
@@ -576,23 +581,23 @@ in \sfminterface, and as discussed in \cite cpj-rdppi-06 , selected
 atoms, in particular from the backbone, may be buried in their own
 sub-units, and yet, make privileged contacts with atoms of a partner.)
 
-<b>Step 1: Computing the HDS.</b>
+<b>Step 2: Computing the HDS.</b>
 The half-edge data structure encodes the boundary of the union of
 balls, as computed in \cite akkiraju1996tsm . A certified embedding in
 3D is obtained thanks to the robust geometric operations described in
 \cite cclt-dcska-09 .
 
-<b>Step 2: Computing the Connected Component of the Boundary (CCB).</b>
+<b>Step 3: Computing the Connected Component of the Boundary (CCB).</b>
 The CCB are the cycles bounding the patches.
 Given the HDS, finding all CCB of a patch requires running a Union-Find
 algorithm  \cite t-dsna-83 , which has (almost) linear complexity.
 
-<b>Step 3: Computing the Connected Component of Half-edges (CC).</b>
+<b>Step 4: Computing the Connected Component of Half-edges (CC).</b>
 To identify the connected components of a patch, 
 we run a Union-Find algorithm on all the half-edges of the patch.
 Note that each c.c. will yield a shelling graph/tree.
 
-<b>Step 4: Initializing the Shelling Order.</b>
+<b>Step 5: Initializing the Shelling Order.</b>
 \comment{%%Only the H-edges of the largest CCB of each CC are set to borders.}
 From steps 2 and 3, the largest CCB of each connected component is
 selected, and the corresponding faces are assigned a SO of zero.  This
@@ -600,7 +605,7 @@ step settles the case of connected component with several rims.
 
 \comment{%%%%%%%% <Shelling\_engine.h>}
 
-<b>Step 5: Computing the Shelling Order.</b>
+<b>Step 6: Computing the Shelling Order.</b>
 \comment{%%computation of the SO of the faces, SO = 1 for faces whose H-edges are borders.}
 \comment{Using the connectivity of faces encoded in the HDS, a priority queue
 is used to assign the SO to all the faces. The queue is initialized with
@@ -610,11 +615,11 @@ Using the dual graph of the two dimensional faces of the binding patch,
 computing the Shelling Order reduces to performing a breadth first traversal
 of that graph.
 
-<b>Step 6: Computing the shells.</b>
+<b>Step 7: Computing the shells.</b>
 A shell being a connected component of faces having the same S0, a
 Union-Find algorithm is also called to create the shells.
 
-<b>Step 7: Computing the Face Shelling Graph.</b> 
+<b>Step 8: Computing the Face Shelling Graph.</b> 
 \comment{%%All such pairs correspond to the edges of the Face Shelling Tree.}  
 A parent-child relationship between two shells is witnessed by a
 half-edge incident on two faces having a SO which differs by one
@@ -622,7 +627,7 @@ unit. Collecting all such pairs requires a linear pass over all
 half-edges. Constructing the Face Shelling Graph from the parent-child
 list is then straightforward.
 
-<b>Step 8: Selecting the  Face Shelling Tree.</b>
+<b>Step 9: Selecting the  Face Shelling Tree.</b>
 So far, one tree has been computed for each connected component of the
 patch. We select the tree selected corresponds to the largest
 component in the Face Shelling Graph. As discussed above, this settles
@@ -631,14 +636,14 @@ the case of patch with several connected components.
 
 \comment{%%%%%%%% <Application\_manager\_blind\_shelling.cpp>}
 
-<b>Step 9: Computing the Atom Shelling Tree from the Face Shelling Tree.</b>
+<b>Step 10: Computing the Atom Shelling Tree from the Face Shelling Tree.</b>
 Editing the atom shelling tree from the face shelling tree just
 requires handling atoms contributing several faces to the patch, as
 discussed in section \ref sec-algorithms-vorshell.
 
 \comment{\ref sec-face-shelling-tree }
 
-<b>Step 10: Ordering Atom Shelling Tree.</b>
+<b>Step 11: Ordering Atom Shelling Tree.</b>
 This step requires sorting the sons of a node by increasing size.
 
 
@@ -652,201 +657,28 @@ its HDS, identifying its boundaries, and running the shelling starting
 at these boundaries. While this process involves the ten aforementioned
 steps, the tasks are programmatically reparted over the seven following steps:}
 
-In this section, we explain how the 10 steps just described are
-implemented with the C++ classes of the library. As seen from Fig.
-\reffig{fig-vorshell-programmer-workflow, Programmer's workflow}, the ten steps actually
-resort to seven high level operations:
+In this section, we explain how the 11 steps just described are
+implemented with the C++ classes of the library. The 11 steps actually
+resort to nine high level operations:
 
-\li (1) Parsing a PDB file.
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_1_load_particles_from_PDB_file: loads the atoms from the input file.
 
-\li (2) Building the geometric model (\eql{\alpha}-complex) associated
-   to the list of all atoms.
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_2_build_alpha_complex: builds the \eql{\alpha}-complex of the input molecular structure.
 
-\li (3) Identifying binding patches and their atoms.
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_3_identify_interface_particles: identifies the atoms at the interfaces between the two partners using the \eql{\alpha}-complex classifier.
 
-\li (4) Building the boundary of each partner using the HDS.
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_4_build_binding_patches_boundaries: builds the boundary data structure of the binding patche of each partner.
 
-\li (5) Computing the CCBs and CCs of binding patches using Union-Find.
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_5_compute_CCB_of_patches: computes the CCBS of binding patches of the two partners using Union-Find over the halfedges.
 
-\li (6) Computing the Face Shelling forest of each binding patch.
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_6_compute_CC_of_patches: computes the CCS of binding patches of the two partners using Union-Find over the faces.
 
-\li (7) Computing the Atom Shelling Tree from the selected Face
-Shelling Tree of each binding patch.
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_7_mark_largest_CCB_per_connected_component: marks the largest CCB for each binding patch of the two partners.
 
-\anchor fig-vorshell-programmer-workflow
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/vorshell-programmer-workflow.jpg" height="1000"/>
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_8_build_face_shelling_forests: builds the Face Shelling Forests of the two partners using the SBL::CADS::T_Cell_complex_shelling_diagram builder.
 
-</td></tr>
-<tr><td class="caption"> 
-<b> Programmer's workflow: \vorshellE. </b>
-The blue dashed boxes indicate the seven main steps of \vorshellE. The
-gray-filled boxes indicate the Input / Output files, the black boxes
-indicate the processed data structures, and the ellipses indicate the
-steps of the process.
-</td></tr>
-</table>
-</center>
+\li T_Space_filling_model_shelling_diagram_surface_encoding_manager::step_9_build_atom_shelling_trees: builds the Atom Shelling Forests of the two partners by editing the corresponding Face Shelling Forests.
 
-
-\subsection sec-vorshell-workflow-step-1 Parsing a PDB file
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-This step is accomplished by the <a
-HREF="http://esbtl.sourceforge.net/"> ESBTL library</a>, see also
-\cite lcb-estbl-10 . Note that this library allows defining highly
-parameterized PDB parsers, more or less stringent on the PDB format.
-In particular, it is possible to load all the particles sharing a
-label into a C++ container. This step is taken care of by the class
-T_PDB_file_loader.
-
-\subsection sec-vorshell-workflow-step-2 Building the Geometric Model
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-In \vorshellE, the geometric model of a structure is represented using
-the \eql{\alpha}-complex of its atoms. The
-\refPackage{Alpha_complex_of_molecular_model} package defines the
-CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>
-class: each vertex of this \eql{\alpha}-complex is an atom as defined
-in the \refPackage{ParticleTraits} concept. Since \vorshellE is only
-used with atoms, only the model Default_atom_with_epick_traits is
-used. However, if one wishes to use \vorshellE with coarse grain models,
-the model Coarse_atom_with_epick_traits is also available.
-
-\subsection sec-vorshell-workflow-step-3 Identifying the Binding Patches and their Atoms
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-Classifying atoms and contacts between atoms has two aspects:
-
-\li the geometric models level: one wishes to find all the contacts in
-a molecular model. The \refPackage{Molecular_model_classifier}
-provides different geometric model classifiers. In particular, the
-CSB::T_Molecular_model_classifier_for_alpha_complex class is used when
-the geometric model is an \eql{\alpha}-complex.
-
-\li the systems level: one wishes to find all the atoms belonging to a
-given partner, or all contacts between atoms of two different
-partners. The \refPackage{Molecular_structure_classifier} provides the
-CSB::T_Molecular_structure_classifier<\TParam{ParticleWithSystemLabelTraits},
-\TParam{MolecularModelClassifier}> class to classify the atoms endowed
-with a partner's label. The second template parameter is a model
-classifier used to classify the contacts in the molecular model.
-
-\subsection sec-vorshell-workflow-step-4 Building the Boundary of each Partner
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-As mentioned in section \ref sec-vorshell-defining-patches , the
-boundary of each partner is represented using the half-edge data
-structure (HDS) from the CGAL library. The package
-\refPackage{Union_of_balls_boundary_3} provides enriched data
-structures and algorithms for representing the boundary of a union of
-balls in 3D. In particular, the class
-GT::T_Union_of_balls_boundary_3_data_structure<\TParam{WeightedAlphaComplex3},
-\TParam{IS_CCW}, \TParam{HalfedgeDSBase}> encapsulates the HDS. The
-template parameters are as follows:
- 
-\li \TParam{WeightedAlphaComplex3} is a 3D weighted
-\eql{\alpha}-complex of a set of balls. In \vorshellE, it is
-instantiated with a geometric model of a molecule using the class
-CSB::T_Alpha_complex_of_molecular_model.
-
-\li \TParam{IS_CCW} is a tag to orientate the half-edges of the HDS in
-the counter-clockwise orientation, or the opposite orientation. The
-default value is true.
-
-\li \TParam{HalfedgeDSBase} is the base representation of the HDS. It
-is by default the class CGAL::Halfedge_data_structure_default provided
-by the CGAL library. In \vorshellE, a slightly different model is used
-for improving the fifth step which requires intensively Union-Find
-operations: each half-edge and face of the HDS is also represented as
-a vertex of a Union-Find engine, allowing to use the class
-CADS::T_Union_find_specializes instead of
-CADS::T_Union_find_contains_with_map. Using
-CADS::T_Union_find_specializes yields faster Union-Find operations.
-
-\subsection sec-vorshell-workflow-step-5 Computing the CCBs and CCs of Binding Patches
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-The CCBs are simply computed using Union-Find operations over the
-half-edges bounding the binding patch.  As mentioned in section \ref
-sec-vorshell-workflow-step-4 , the class
-CADS::T_Union_find_specializes<\TParam{T}> is used, where \TParam{T}
-is the base half-edge type of the HDS. The vertices of the Union-Find
-structure inherits from this base half-edge type and then are used as
-half-edges themselves.
-
-The CCs are also computed using Union-Find operations by connecting
-all the faces of the HDS in a patch sharing opposite
-half-edges. Again, the class
-CADS::T_Union_find_specializes<\TParam{T}> is used, where \TParam{T}
-is the base face type of the HDS.
-
-Note that at the end of this step, the largest CCB of each CC is
-marked as the boundary of the CC, all other CCBs being considered as
-holes.
-
-\subsection sec-vorshell-workflow-step-6 Computing the Face Shelling Forest
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-The face shelling forest is computed using the package
-\refPackage{Cell_complex_shelling_diagram}. This package provides data
-structures and algorithms for computing the shelling order diagram of
-the (d,d-1)-skeleton of a cell complex of dimension d. In particular,
-the class
-CADS::T_Cell_complex_shelling_diagram<\TParam{Cell},\TParam{IsLowerCell}>
-allows to construct such a diagram from a given cell complex. The
-parameter \TParam{Cell} is the representation of the cell in the
-cell-complex, that is a face of the HDS in this case. The parameter
-\TParam{IsLowerCell} is a less-operator for the cells and is set by
-default to the default less operator, if any. (NB: this operator is a
-<em>less</em> operator, not an operator checking that a cell is a face
-of codimension one of another cell.)`
-
-The construction of the shelling order diagram is done with the method
-CADS::T_Cell_complex_shelling_diagram::build<\TParam{CellComplexTraits}>(CellComplexTraits::Cell_complex) that
-performs the following operations:
-
-\li compute the dual graph of the (d,d-1)-skeleton of the input cell
-complex, where all cells located on the boundary are glued into a
-unique vertex called the boundary vertex.
-
-\li compute the distance of all vertices of the dual graph from
-the boundary vertex and set the shelling order of each cell following
-this distance,
-
-\li compute the connected components of cells having the same shelling
-order using Union-Find operations, and create one shell per connected
-component,
-
-\li link the shells of consecutive orders that are incident, i.e
-having at least two cells that are neighbors in the cell complex.
-
-For the requirements of the template parameter
-\TParam{CellComplexTraits}, see the package
-\refPackage{Cell_complex_shelling_diagram}. 
-
-\subsection sec-vorshell-workflow-step-7 Computing the Atom Shelling Tree
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-The atom shelling tree is also computed using the package
-\refPackage{Cell_complex_shelling_diagram}. However, since the topology of
-the atom shelling tree can be deduced from the topology of the face
-shelling forest, we use the edit properties of the class
-CADS::T_Cell_complex_shelling_diagram. In particular, one can:
-
-\li copy a tree rooted at a given shell into a new
-CADS::T_Cell_complex_shelling_diagram (note that the shells in the new
-diagram will be empty, only the topology is copied),
-
-\li add any cell to a given shell,
-
-\li remove the empty shells that are not incident to any shell of higher order,
-
-\li reorder all the shells incident to a given shell of lower order by increasing size of cells,
-
-These four operations yield the atom shelling tree.
 
 \endPackageUserManual{Space_filling_model_shelling_diagram_surface_encoding}
 */

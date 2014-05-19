@@ -102,6 +102,8 @@ namespace SBL
 
     public:
 
+      static inline void set_random_seed(unsigned i);
+
       template <class InputIterator>
       inline void build(InputIterator begin, InputIterator end);
 
@@ -334,6 +336,14 @@ namespace SBL
     {
     }
 
+    template<class DistanceFunction>
+    void
+    T_ANN_splitter_default<DistanceFunction>::
+    set_random_seed(unsigned i)
+    {
+      std::srand(i);
+    }
+
     //For the incremental version, no need to shuffle since only sets of size tau  are provided
     template<class DistanceFunction>
     template <class InputIterator>
@@ -342,7 +352,6 @@ namespace SBL
     build(InputIterator begin, InputIterator end) 
     {
       assert(this->m_pt != NULL);
-      //std::srand(time(NULL));
       unsigned index = std::rand() % ANN_metric_space_proximity_tree::get_bucket_maximal_size();
       InputIterator it = begin;
       std::advance(it, index);

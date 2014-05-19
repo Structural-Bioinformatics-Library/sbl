@@ -28,7 +28,7 @@ typedef K::Point_d                                           Point_d;
 
 typedef Point_d                                              Conformation;
 
-typedef CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
+typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
 
 template <class FileLoader>
 void parse_command_line(int argc, char*argv[], FileLoader& loader)

@@ -171,13 +171,23 @@ namespace SBL
 	  mpfi_acos(u, u);
 
 	int cmp = mpfi_cmp(l, u);
-	CGAL::Interval_nt<PROTECTED> output
-	  (cmp <= 0 ? mpfi_get_d(l) : mpfi_get_d(u),
-	   cmp <= 0 ? mpfi_get_d(u) : mpfi_get_d(l));
-	mpfi_clear(l);
-	mpfi_clear(u);
+	if(cmp == 0)
+	  {
+	    CGAL::Interval_nt<PROTECTED> output(mpfi_get_d(l));
+	    mpfi_clear(l);
+	    mpfi_clear(u);
+	    return output;
+	  }
+	else
+	  {
+	    CGAL::Interval_nt<PROTECTED> output
+	      (cmp < 0 ? mpfi_get_d(l) : mpfi_get_d(u),
+	       cmp < 0 ? mpfi_get_d(u) : mpfi_get_d(l));
+	    mpfi_clear(l);
+	    mpfi_clear(u);
+	    return output;
+	  }
 
-	return output;
       }
 
     };//end struct Get_arc_cosinus

@@ -58,7 +58,7 @@ struct Is_included
 };
 
 //Representation of the DAG, and data structure for the output in DOT format.
-typedef CADS::T_Directed_acyclic_graph<Set_with_output>            DAG;
+typedef SBL::CADS::T_Directed_acyclic_graph<Set_with_output>            DAG;
 
 int main(){
   //Instantiate a DAG where the maximal elements are the roots of the DAG.
