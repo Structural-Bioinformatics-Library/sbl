@@ -4,8 +4,6 @@ cmake_minimum_required(VERSION 2.4.5)
 
 set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
 
-set(CMAKE_INSTALL_PREFIX ".")
-
 if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )
 endif()
@@ -14,12 +12,12 @@ endif()
 #                            Installing Documentation                #
 #--------------------------------------------------------------------#
 
-if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/documentation/doc) 
-  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/documentation/doc DESTINATION .)
+if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/doc) 
+  install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/doc DESTINATION share)
 endif()
 
 #--------------------------------------------------------------------#
-#                            Installing Core                     #
+#                            Installing Core                         #
 #--------------------------------------------------------------------#
 
 
@@ -33,20 +31,20 @@ foreach(dir ${SBL_CORE_CONFIGURED_PACKAGES})
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/include DESTINATION .)
   endif()
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src DESTINATION applications/${dir})
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/src DESTINATION share/doc/SBL)
   endif()
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc DESTINATION .)
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc DESTINATION share)
   endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/${dir}/fig) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/${dir}/fig DESTINATION doc)
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL)
   endif()
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION .)
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/examples DESTINATION share/doc/SBL)
   endif() 
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/tests) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/tests DESTINATION .)
-  endif()
+#  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/tests) 
+#    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Core/${dir}/tests DESTINATION .)
+#  endif()
 endforeach()
 
 #--------------------------------------------------------------------#
@@ -62,10 +60,10 @@ foreach(dir ${SBL_MODELS_CONFIGURED_PACKAGES})
     install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/include DESTINATION .)
   endif()
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc DESTINATION .)
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc DESTINATION share)
   endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc/${dir}/fig) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc/${dir}/fig DESTINATION doc)
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc/SBL/${dir}/fig) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Models/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL)
   endif()
 endforeach()
 
@@ -79,28 +77,29 @@ file(GLOB SBL_APPLICATIONS_CONFIGURED_PACKAGES RELATIVE "${CMAKE_CURRENT_SOURCE_
 # install Applications
 foreach(dir ${SBL_APPLICATIONS_CONFIGURED_PACKAGES})
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src DESTINATION applications/${dir})
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/src DESTINATION share/doc/SBL)
   endif()
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos DESTINATION applications/${dir})
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos DESTINATION share/doc/SBL)
   endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos/results) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos/results DESTINATION doc/${dir})
-  endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos/data) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos/data DESTINATION doc/${dir})
-  endif()
+#  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos/results) 
+#    install(DIRECTORY
+#    ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos/results DESTINATION share/doc/SBL/)
+#  endif()
+#  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos/data) 
+#    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/demos/data DESTINATION share/doc/SBL)
+#  endif()
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc DESTINATION .)
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc DESTINATION share)
   endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/${dir}/fig) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/${dir}/fig DESTINATION doc)
+  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/SBL/${dir}/fig) 
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/doc/SBL/${dir}/fig DESTINATION share/doc/SBL)
   endif()
-  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins DESTINATION applications/${dir})
-  endif()
+#  if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins) 
+#    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/plugins DESTINATION applications/${dir})
+#  endif()
   if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python) 
-    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python DESTINATION applications/${dir})
+    install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/Applications/${dir}/python DESTINATION lib)
   endif()
 endforeach()
 
@@ -115,24 +114,81 @@ install(DIRECTORY ${ESBTL_VERSIONS_DIRECTORIES}/include DESTINATION .)
 
 
 #--------------------------------------------------------------------#
-#                            Installing CMakeLists                   #
+#                            Installing CMake                        #
 #--------------------------------------------------------------------#
 
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/cmake/modules/SBLConfig.cmake DESTINATION .)
-
-install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION .)
-
-install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/installation/CMakeLists.txt DESTINATION .)
-
+install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share)
 
 #-----------------------------------------------------------------------#
 #                            Generation of tar.gz and zip for the moment#
 #-----------------------------------------------------------------------#
 
-include(InstallRequiredSystemLibraries)
+#include(InstallRequiredSystemLibraries)
+#set(CPACK_GENERATOR "TGZ" "ZIP")
+#include(CPack) 
 
-set(CPACK_GENERATOR "TGZ" "ZIP")
+#-------------------------------------------------#
+#                            Generation of tests  #
+#-------------------------------------------------#
 
-include(CPack) 
+if ( SBL_TESTS ) 
 
+# list tests in Core
+file(GLOB TESTS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
+#include CMakeLists.txt
+foreach(dir ${TESTS_DIR})
+    file(GLOB REL_DIR RELATIVE "${dir}/tests" "${dir}/tests/*")
+    if (EXISTS ${dir}/tests/${REL_DIR}/CMakeLists.txt) 
+      add_subdirectory(${dir}/tests/${REL_DIR}) 
+    endif()
+endforeach()
 
+include(CTest) 
+
+endif()
+
+#-------------------------------------------------------#
+#                            Generation of applications #
+#-------------------------------------------------------#
+
+if ( SBL_APPLICATIONS )
+
+# list applications in Applications
+file(GLOB APPLICATIONS_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Applications/*")
+file(GLOB APPLICATIONS_CORE_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
+
+#include CMakeLists.txt
+foreach(dir ${APPLICATIONS_DIR})
+    file(GLOB REL_DIR RELATIVE "${dir}/src" "${dir}/src/*")
+    if(EXISTS ${dir}/src/CMakeLists.txt) 
+      add_subdirectory(${dir}/src)
+    endif()
+endforeach()
+
+foreach(dir ${APPLICATIONS_CORE_DIR})
+    file(GLOB REL_DIR RELATIVE "${dir}/src" "${dir}/src/*")
+    if(EXISTS ${dir}/src/CMakeLists.txt) 
+      add_subdirectory(${dir}/src)
+    endif()
+endforeach()
+
+endif()
+
+#-------------------------------------------------------#
+#                            Generation of examples     #
+#-------------------------------------------------------#
+
+if ( SBL_EXAMPLES )
+
+# list applications in Applications
+file(GLOB EXAMPLES_DIR "${CMAKE_CURRENT_SOURCE_DIR}/Core/*")
+
+#include CMakeLists.txt
+foreach(dir ${EXAMPLES_DIR})
+    file(GLOB REL_DIR RELATIVE "${dir}/examples" "${dir}/examples/*")
+    if(EXISTS ${dir}/examples/CMakeLists.txt) 
+      add_subdirectory(${dir}/examples)
+    endif()
+endforeach()
+
+endif()

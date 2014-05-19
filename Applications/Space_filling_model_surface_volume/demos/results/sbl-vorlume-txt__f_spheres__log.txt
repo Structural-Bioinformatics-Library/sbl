@@ -1,0 +1,3 @@
+WARNING: only total are actually computed !!
+Volume (balls, cavities, total): 8585.53 8585.53 8585.53
+Surface Area (exterior boundary, cavities, total): 10001.7 10001.7 10001.7

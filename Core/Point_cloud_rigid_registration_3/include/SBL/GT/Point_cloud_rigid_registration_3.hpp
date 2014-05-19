@@ -11,9 +11,8 @@
 
    <b>Dependency list</b>: None\n
  
-   <b>External Dependency list</b> :  
+   <b>External Dependency list</b> :  None
 
-   \li boost/serialization
 */
 
 #ifndef EIGEN_NO_DEBUG

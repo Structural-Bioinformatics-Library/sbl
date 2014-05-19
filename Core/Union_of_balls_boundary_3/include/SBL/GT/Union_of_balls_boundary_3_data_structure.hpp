@@ -1408,10 +1408,27 @@ namespace SBL
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
     get_circular_arc(Halfedge_handle h)const
     {
-      return typename SphericalKernel3::Circular_arc_3
-	(this->template get_supporting_circle<SphericalKernel3>(h),
-	 this->template get_point<SphericalKernel3>(h->opposite()->vertex()),
-	 this->template get_point<SphericalKernel3>(h->vertex()));
+      assert(!h->is_degenerated());
+      if(h->is_full_circle())
+	return typename SphericalKernel3::Circular_arc_3
+	  (this->template get_supporting_circle<SphericalKernel3>(h));
+      else if(h->is_degenerated_full_circle())
+	return typename SphericalKernel3::Circular_arc_3
+	  (this->template get_supporting_circle<SphericalKernel3>(h),
+	   this->template get_point<SphericalKernel3>(h->vertex()));
+      else
+	{
+	  typename SphericalKernel3::Circular_arc_point_3
+	    source = this->template get_point<SphericalKernel3>(h->opposite()->vertex());
+	  typename SphericalKernel3::Circular_arc_point_3
+	    target = this->template get_point<SphericalKernel3>(h->vertex());
+	  if(source != target)
+	    return typename SphericalKernel3::Circular_arc_3
+	      (this->template get_supporting_circle<SphericalKernel3>(h), source, target);
+	  else
+	    return typename SphericalKernel3::Circular_arc_3
+	      (this->template get_supporting_circle<SphericalKernel3>(h), source);
+	}
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>

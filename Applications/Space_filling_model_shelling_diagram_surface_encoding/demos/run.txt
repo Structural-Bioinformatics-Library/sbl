@@ -1,1 +1,0 @@
-vorpatch.exe -f data/1vfb.pdb -P AB -P C -w -d results -o -l

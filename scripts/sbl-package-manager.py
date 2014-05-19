@@ -199,28 +199,25 @@ class SBL_package_creator:
             
     def make_doc(self, package_dir):
 
-        os.system("mkdir %s/doc" % package_dir) 
-        os.system("mkdir %s/doc/%s" % (package_dir, self.package_name)) 
+        os.system("mkdir -p %s/doc/SBL/%s" % (package_dir, self.package_name)) 
 
 #i################################################################################
 
     def make_tests(self, package_dir):
 
-        os.system("mkdir %s/tests" % package_dir) 
-        os.system("mkdir %s/tests/%s" % (package_dir, self.package_name)) 
+        os.system("mkdir -p %s/tests/%s" % (package_dir, self.package_name)) 
 
 #i################################################################################
 
     def make_examples(self, package_dir):
 
-        os.system("mkdir %s/examples" % package_dir) 
-        os.system("mkdir %s/examples/%s" % (package_dir, self.package_name)) 
+        os.system("mkdir -p %s/examples/%s" % (package_dir, self.package_name)) 
 
 #i################################################################################
 
     def make_sources(self, package_dir):
 
-        os.system("mkdir %s/src" % package_dir) 
+        os.system("mkdir -p %s/src/%s" % (package_dir, self.package_name)) 
 
 #i################################################################################
 
@@ -234,7 +231,7 @@ class SBL_package_creator:
 
         os.system("mkdir -p %s/demos/data" % package_dir) 
         os.system("mkdir -p %s/demos/results" % package_dir) 
-        os.system("touch %s/demos/run.txt" % package_dir) 
+        os.system("touch %s/demos/run_%s.txt" % (package_dir, self.package_name)) 
 
 #i################################################################################
 
@@ -274,7 +271,7 @@ class SBL_package_creator:
     def make_package_description_file(self):
 
         package_dir = self.get_package_directory(self.package_name, self.package_type)
-        doc_dir = "%s/doc/%s" % (package_dir, self.package_name)
+        doc_dir = "%s/doc/SBL/%s" % (package_dir, self.package_name)
 
         if "CADS" in self.package_type:
             typeP = "CADS"
@@ -298,7 +295,12 @@ class SBL_package_creator:
 
         f.write("/**\n")
         if typeP in "Applications":
-            f.write("\\new%sPackage{%s, %s, %s, Here you should put an abstract of your package}\n" % (typeP, self.package_name, self.application_group, self.authors))
+            if self.application_group in "Data Analysis":
+                f.write("\\newDataPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+            elif self.application_group in "Space Filling Model":
+                f.write("\\newSFMPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+            elif self.application_group in "Conformational Analysis":
+                f.write("\\newConformationalPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
         else:
             f.write("\\new%sPackage{%s, Here you should put an abstract of your package}\n" % (typeP, self.package_name))
             

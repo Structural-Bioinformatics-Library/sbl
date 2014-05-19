@@ -2,7 +2,7 @@
 #define _SBL_MODELS_POINTS_D_FILE_LOADER_HPP_
 
 /** \file Points_d_file_loader.hpp
-   \brief Application allowing to load a text file listing CGAL weighted points.
+   \brief Loader for one or more txt files listing dD points.
    \author Tom Dreyfus
    \details 
    <b>Namespace</b>: None\n
@@ -11,7 +11,9 @@
 
    <b>Dependency list</b>: None\n
  
-   <b>External Dependency list</b> :
+   <b>External Dependency list</b> :\n
+
+   \li boost/program_options
    
 */
 
@@ -49,14 +51,13 @@ namespace SBL
     //List of classes
     template <class PointD> class T_Points_d_file_loader;
 
-    /**
-       \addPackageComponent{FileLoader,
-     
-       \class T_Points_d_file_loader
-     
-       \brief Generic application allowing to load a text file into a vector of CGAL objects.
 
-       }     
+    /**
+       \addPackageComponent{FileLoader, T_Points_d_file_loader,
+       Loader for one or more txt files listing dD points,
+
+       \tparam PointD  Representation of a points in dimension D.
+       }
     */
     template <class PointD>
     class T_Points_d_file_loader
@@ -68,8 +69,10 @@ namespace SBL
   
       typedef T_Points_d_file_loader<PointD>            Self;
 
+      //! Representation of a point.
       typedef PointD                                    Point;
 
+      //! List of points in a file.
       typedef std::vector<PointD>                       Point_d_vector;
 
       //! \name Attributes
@@ -77,14 +80,13 @@ namespace SBL
 
     public:
 
-      //input
-
+      //! Description of the command line options.
       boost::program_options::options_description m_description;
 
+      //! File names listing the points.
       std::vector<std::string>                    m_file_names;
 
-      //output
-
+      //! Containers for the points, one per file.
       std::vector<Point_d_vector>                 m_points;
 
       //! @}
@@ -93,57 +95,65 @@ namespace SBL
     
     public:
 
+      //! Default constructor
       inline T_Points_d_file_loader(void);
 
       //! @}
-      //! \name Accessors
+      //! \name Options Descriptions
       //! @{
     
     public:
 
-      inline const std::vector<Point_d_vector>& get_all_data(void)const;
-
-      inline std::vector<Point_d_vector>& get_all_data(void);
-
-      inline unsigned get_number_of_data(void)const;
-
-      inline const Point_d_vector& get_data(unsigned i)const;
-
-      inline Point_d_vector& get_data(unsigned i);
-
-      inline const Point_d_vector& get_data(void)const;
-
-      inline Point_d_vector& get_data(void);
-
+      //! Return the description of the command line options (const).
       inline const boost::program_options::options_description& get_options_description(void)const;
 
+      //! Return the description of the command line options.
       inline boost::program_options::options_description& get_options_description(void);
 
-      inline std::string get_output_prefix(void)const;
-
-      //! @}
-      //! \name Query
-      //! @{
-    
-    public:
-
+      //! Check that the parsed options are valid for this loader.
       inline bool is_valid_options(std::string& message)const;
 
       //! @}
-      //! \name Builder
+      //! \name Output Prefix
       //! @{
     
     public:
 
-      inline bool build(void);
+      //! Access to the output prefix of this loader.
+      inline std::string get_output_prefix(void)const;
 
       //! @}
-      //! \name Statistics
+      //! \name Data Management
       //! @{
     
     public:
 
-      inline void statistics(std::ostream& out)const;
+      //! Access to all the containers of points (const).
+      inline const std::vector<Point_d_vector>& get_all_data(void)const;
+
+      //! Access to all the containers of points.
+      inline std::vector<Point_d_vector>& get_all_data(void);
+
+      //! Number of containers of points.
+      inline unsigned get_number_of_data(void)const;
+
+      //! ith container of points corresponding to the ith input file (const).
+      inline const Point_d_vector& get_data(unsigned i)const;
+
+      //! ith container of points corresponding to the ith input file.
+      inline Point_d_vector& get_data(unsigned i);
+
+      //! Container of points (use only if one input file was provided) (const).
+      inline const Point_d_vector& get_data(void)const;
+
+      //! Container of points (use only if one input file was provided).
+      inline Point_d_vector& get_data(void);
+
+      //! Once the command line options were parsed, build the containers of points from the input files.
+      inline bool build(void);
+
+      //! Print high level statistics on the loaded points.
+      inline void statistics(std::ostream& out, bool verbose = true)const;
 
       //! @}
 
@@ -320,7 +330,7 @@ namespace SBL
     template <class PointD>
     void
     T_Points_d_file_loader<PointD>::
-    statistics(std::ostream& out)const
+    statistics(std::ostream& out, bool verbose)const
     {
       out << "Number of loaded data: " << this->m_points.size() << std::endl;
       for(unsigned i = 0; i < this->m_points.size(); i++)
