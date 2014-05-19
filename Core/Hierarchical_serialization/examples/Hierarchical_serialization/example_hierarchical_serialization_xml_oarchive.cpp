@@ -6,7 +6,7 @@
 struct Item
 {
   int index;
- static int count;
+  static int count;
 
   Item():index(count++) {}
 
@@ -19,10 +19,10 @@ struct Item
 
 int Item::count = 0;
 
-//Wrapper taking a vector of items.
+//Wrapper taking a list of items.
 struct Items
 {
-  std::vector<Item> list;
+  std::list<Item> list;
 
 };//end struct Items
 
@@ -60,20 +60,31 @@ int main()
   std::ofstream sec_out("secondary_archive.txt");
 
   // Open the hierarchical archive.
-  SBL::IO::T_Hierarchical_serialization_xml_oarchive<Item>*
-    xml = new SBL::IO::T_Hierarchical_serialization_xml_oarchive<Item>(out, sec_out);
+  SBL::IO::T_Hierarchical_serialization_xml_oarchive<Item> xml(out, sec_out);
 
   // Register the items in the internal map (and in the secondary archive, if any).
-  for(std::vector<Item>::const_iterator it = items.list.begin(); it != items.list.end(); it++)
-    xml->store_data(*it);
+  // for(std::list<Item>::const_iterator it = items.list.begin(); it != items.list.end(); it++)
+  //   xml->store_data(*it);
 
   // Serialize the items in the xml.
-  *xml << boost::serialization::make_nvp("items", items);
+  xml << boost::serialization::make_nvp("items", items);
 
-  // Close the archives and the files.
-  delete xml;
-  out.close();
-  sec_out.close();
+
+  // // Open the hierarchical archive.
+  // SBL::IO::T_Hierarchical_serialization_xml_oarchive<Item>*
+  //   xml = new SBL::IO::T_Hierarchical_serialization_xml_oarchive<Item>(out, sec_out);
+
+  // // Register the items in the internal map (and in the secondary archive, if any).
+  // // for(std::list<Item>::const_iterator it = items.list.begin(); it != items.list.end(); it++)
+  // //   xml->store_data(*it);
+
+  // // Serialize the items in the xml.
+  // *xml << boost::serialization::make_nvp("items", items);
+
+  // // Close the archives and the files.
+  // delete xml;
+  // out.close();
+  // sec_out.close();
 
   return 0;
 }
