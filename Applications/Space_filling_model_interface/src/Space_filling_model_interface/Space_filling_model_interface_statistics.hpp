@@ -302,7 +302,6 @@ compute_curvature(const typename SpaceFillingModelInterfaceTraits::Partner_label
   typename SpaceFillingModelInterfaceTraits::Alpha_complex::Facet facet(cell, 6 - (i + j + k));
 
   //todo: take account of orientation.
-  assert(false);
   typename SpaceFillingModelInterfaceTraits::Alpha_complex::Edge edge_1(cell, j, i);
   typename SpaceFillingModelInterfaceTraits::Alpha_complex::Edge edge_2(cell, j, k);
 

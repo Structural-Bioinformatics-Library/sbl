@@ -1163,6 +1163,11 @@ void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::
 	    {
 	      if(this->m_is_bsa)
 		{
+		  if(this->m_bsa == NULL)
+		    this->m_bsa = new typename SpaceFillingModelInterfaceTraits::Buried_surface_area(this->m_alpha_complex->finite_vertices_begin(),
+												     this->m_alpha_complex->finite_vertices_end(),
+												     this->m_file_loader.get_radius_of_water_probe(),
+												     this->m_alpha);
 		  double d = CGAL::to_double((*this->m_bsa)(bi.get_first_partner()));
 		  *xml << boost::serialization::make_nvp("buried_surface_area_first_partner", d);
 		  d = CGAL::to_double((*this->m_bsa)(bi.get_second_partner()));
@@ -1323,12 +1328,11 @@ template <class SpaceFillingModelInterfaceTraits>
 void T_Space_filling_model_interface_manager<SpaceFillingModelInterfaceTraits>::print_bsa_statistics
 (void)
 {
-  if(this->m_bsa != NULL)
-    delete this->m_bsa;
-  this->m_bsa = new typename SpaceFillingModelInterfaceTraits::Buried_surface_area(this->m_alpha_complex->finite_vertices_begin(),
-								 this->m_alpha_complex->finite_vertices_end(),
-								 this->m_file_loader.get_radius_of_water_probe(),
-								 this->m_alpha);
+  if(this->m_bsa == NULL)
+    this->m_bsa = new typename SpaceFillingModelInterfaceTraits::Buried_surface_area(this->m_alpha_complex->finite_vertices_begin(),
+										     this->m_alpha_complex->finite_vertices_end(),
+										     this->m_file_loader.get_radius_of_water_probe(),
+										     this->m_alpha);
 
   typename SpaceFillingModelInterfaceTraits::Structure_classifier::Partner_labels_forest p_forest;
   typename SpaceFillingModelInterfaceTraits::Structure_classifier::Mediator_labels_forest m_forest;
