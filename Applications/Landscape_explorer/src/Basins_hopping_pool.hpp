@@ -1,0 +1,195 @@
+#ifndef _BASIN_HOPPING_POOL_HPP_
+#define _BASIN_HOPPING_POOL_HPP_
+
+#include<boost/graph/adjacency_list.hpp>
+#include<boost/graph/subgraph.hpp>
+#include <boost/progress.hpp>
+#include <boost/format.hpp>
+#include <boost/serialization/nvp.hpp>
+#include <boost/graph/adj_list_serialize.hpp>
+#include <limits>
+
+template <class ELSample>
+class T_BHGraphTraits{
+public:
+  typedef ELSample                      EL_sample;
+ 
+
+  struct VertexProperties{                                
+    EL_sample sample;
+
+    inline VertexProperties(){}
+    
+    inline VertexProperties(const VertexProperties& vp):sample(vp.sample){}
+      
+  public:
+
+    friend class access;
+    template<class Archive> 
+    inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+    {
+      ar & boost::serialization::make_nvp("sample", sample);
+    }
+
+  };
+
+  // Adding a supplemental index for graph boost library
+  struct Edge_property{
+    double delta_energy;
+    inline Edge_property():delta_energy(0){}
+    inline Edge_property(const Edge_property& ep):
+      delta_energy(ep.delta_energy)
+    {}
+
+    friend class access;
+    template<class Archive> 
+    inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+    {
+      ar & boost::serialization::make_nvp("delta_energy", delta_energy);
+    }
+  };
+  typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, VertexProperties, Edge_property>   Graph;
+  
+  typedef boost::graph_traits<Graph>                                                                             Traits;
+
+  typedef typename Traits::vertex_descriptor                                                                     Vertex;
+  typedef typename Traits::edge_descriptor                                                                       Edge;
+  typedef typename Traits::vertex_iterator                                                                       Vertex_iterator;
+  typedef typename Traits::edge_iterator                                                                         Edge_iterator;
+  typedef typename Traits::adjacency_iterator                                                                    Adjacency_iterator;
+   
+};
+
+
+template <class BHGraphTraits, class HeightEvaluator, class Quencher>
+class T_Basin_hopping_pool{
+
+  // Types used in the sequel
+public:
+
+  typedef typename BHGraphTraits::EL_sample                      EL_sample;
+  typedef typename BHGraphTraits::Vertex                          Vertex;
+  typedef typename BHGraphTraits::Vertex_iterator                 Vertex_iterator;
+  typedef typename BHGraphTraits::Graph                           Basin_hopping_graph;
+
+  typedef typename BHGraphTraits::Edge                            Edge;
+  typedef HeightEvaluator                                 Height_evaluator;
+
+  typedef double                                             NT;
+
+public:
+
+  Basin_hopping_graph m_minima_graph ;         //the graph of minima
+
+  Height_evaluator m_eval_h;
+  
+  Quencher quench;
+
+
+
+protected:
+  
+
+public:
+
+  inline T_Basin_hopping_pool(void)
+  {
+  }
+  inline ~T_Basin_hopping_pool(void)
+  {
+  }
+  friend class access;
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("minima_graph", m_minima_graph);
+  }
+  inline unsigned nb_of_samples()const
+  {
+    return boost::num_vertices(m_minima_graph);
+  }
+
+  inline NT get_energy(EL_sample& p){
+    if (p.has_energy()) return p.get_energy();
+    else return m_eval_h(p);
+  }
+  template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
+  inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
+    
+    accept.update();
+    
+
+    // std::cout << "update extend" << std::endl;
+
+    extend.update(select.get_delta());
+
+    // std::cout << "update stop" << std::endl;
+    
+    stop.update(nb_of_samples());
+    
+  }
+
+  inline bool init(){
+    return (nb_of_samples() == 0);
+  }
+  template < class SampleSelector, class SampleExtender,class AcceptTest, class StopCriterion>
+  inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
+   
+    Vertex u,v;
+    //if first node add p to the minima graph as well
+    if (init()){
+      u = record_sample(p);
+
+    }
+
+    //add the q node in the minima graph
+    v = record_sample(q);
+	
+    //add the edge
+    u = p.get_secondary_index();
+    Edge e = boost::add_edge(v,u, m_minima_graph).first;
+
+    // add the delta energy weight to the edge
+    if(m_minima_graph[v].sample.get_energy() > m_minima_graph[u].sample.get_energy())
+      m_minima_graph[e].delta_energy = m_minima_graph[v].sample.get_energy() - m_minima_graph[u].sample.get_energy();
+    else
+      m_minima_graph[e].delta_energy = m_minima_graph[u].sample.get_energy() - m_minima_graph[v].sample.get_energy(); 
+
+    select.update(q);
+    stop.update(nb_of_samples());
+    
+
+    return true;
+  }
+ 
+  
+  inline Vertex record_sample(EL_sample& p){
+      Vertex u = boost::add_vertex(m_minima_graph);
+      p.set_secondary_index(u);
+      m_minima_graph[u].sample = p;
+      return u;
+    }
+  inline EL_sample& get_sample(Vertex u){
+    assert(u < nb_of_samples());
+    return m_minima_graph[u].sample;
+
+    }
+  
+  template <class OutputArchive>
+  inline void dump_xml(OutputArchive& ar)
+  {    
+    ar << boost::serialization::make_nvp("landscape_sampler",  *this);
+  } 
+  
+  
+  template <class OutputArchive>
+  inline void dump_mins_to_binary(OutputArchive& ar)
+  {
+    for (Vertex_iterator it = boost::vertices(m_minima_graph).first; it != boost::vertices(m_minima_graph).second; it++)
+      ar & get_sample(*it);
+  }
+
+
+
+};
+#endif
