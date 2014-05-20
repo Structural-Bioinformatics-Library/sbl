@@ -1,0 +1,29 @@
+project(Space_filling_model_shelling_diagram_comparison)
+
+cmake_minimum_required(VERSION 2.4.5)
+
+set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
+
+if ( COMMAND cmake_policy )
+  cmake_policy( SET CMP0003 NEW )  
+endif()
+
+find_package(CGAL QUIET COMPONENTS Core)
+find_package(SBL)
+
+if ( CGAL_FOUND AND SBL_FOUND )
+
+  include(${CGAL_USE_FILE}) 
+  include(${SBL_USE_FILE}) 
+
+  add_executable(sbl-compatch.exe sbl-compatch.cpp)
+
+  target_link_libraries(sbl-compatch.exe ${SBL_COMMON_LIBS})
+
+  install(TARGETS sbl-compatch.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+
+else()
+
+  message(STATUS "This program requires the CGAL and SBL libraries, and will not be compiled.")
+
+endif()

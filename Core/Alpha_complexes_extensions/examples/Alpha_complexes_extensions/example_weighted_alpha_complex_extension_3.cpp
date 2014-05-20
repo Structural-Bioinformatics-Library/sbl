@@ -30,7 +30,6 @@ typedef GT::T_Weighted_alpha_complex_extension_3<Alpha_complex_3>          Alpha
 //Instantiation of the Is_counter_clockwise_oriented predicate using
 //the spherical kernel.
 typedef Alpha_complex_extension::Is_counter_clockwise_oriented             Is_counter_clockwise_oriented;
-typedef Alpha_complex_extension::T_Get_Betti_numbers<>                     Get_Betti_numbers;
 
 int main(int argc, char *argv[])
 {
@@ -54,11 +53,6 @@ int main(int argc, char *argv[])
   std::cout << "number of edges: "  << A.number_of_finite_edges() << std::endl;
   std::cout << "number of facets: "  << A.number_of_finite_facets() << std::endl;
   std::cout << "number of cells: "  << A.number_of_finite_cells() << std::endl;
-       
-  Get_Betti_numbers Betti;
-  boost::tuple<unsigned, unsigned, unsigned> numbers = Betti(A);
-  std::cout << "Betti numbers: " 
-	    << numbers.get<0>() << " " << numbers.get<1>() << " " << numbers.get<2>() << std::endl;
 
   //For each finite cell of the regular triangulation, if a bounding
   //facet (here, the one opposite to the vertex of index 3) is in the

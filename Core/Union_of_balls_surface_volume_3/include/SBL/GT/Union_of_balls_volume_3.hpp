@@ -458,7 +458,8 @@ namespace SBL
     {
       FT_input squared_height = 
 	face->get_dual_simplex()->point().weight() + this->get_alpha_complex().get_alpha();
-      return area * CGAL::sqrt(m_ft_converter(squared_height / 9));
+
+      return area * CGAL::sqrt(this->m_ft_converter(squared_height / 9));
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
