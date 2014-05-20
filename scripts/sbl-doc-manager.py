@@ -111,7 +111,7 @@ class SBL_package_doc_manager:
             
         os.chdir("%s" % self.output_directory)
 
-        os.system("cmake %s; make; make install;" % self.sbl)
+        os.system("cmake %s -DCMAKE_INSTALL_PREFIX=%s; make; make install;" % (self.sbl, self.output_directory))
         os.chdir("doc")
 
         if self.internal_docs:

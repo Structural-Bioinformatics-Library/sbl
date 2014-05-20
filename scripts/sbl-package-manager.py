@@ -54,9 +54,17 @@ class SBL_package_creator:
 
         find_cmd = "find %s/%s -mindepth 1 -maxdepth 1" % (self.sbl, part_name)
         for path in os.popen(find_cmd).readlines():
+            path = path.replace("\n", "")
             rem_package_name = re.search(r'%s/(.+)' % part_name, path)
             if rem_package_name:
                 print rem_package_name.group(1)
+            find_src_cmd = "find %s -mindepth 1 -maxdepth 2 -name \"*cpp\"" % path
+            for src_path in os.popen(find_src_cmd).readlines():
+                rem_src_name = re.search(r'%s/src/(.+)\.cpp' % path, src_path)
+                if rem_src_name:
+                    print "-- " + rem_src_name.group(1) + ".exe"
+                
+            
 
 
 #i################################################################################
@@ -97,11 +105,11 @@ class SBL_package_creator:
 
     def get_package_directory(self, package_name, package_type):
 
-        if "core" in package_type:
+        if "Core" in package_type:
             type_dir = "Core"
-        elif "models" in package_type:
+        elif "Models" in package_type:
             type_dir = "Models"
-        elif "applications" in package_type:
+        elif "Applications" in package_type:
             type_dir = "Applications"
         else:
             sys.exit("Error: %s is not a package type !" % package_type)
@@ -177,13 +185,15 @@ class SBL_package_creator:
             os.system("mkdir -p %s/include/SBL/Models" % package_dir) 
 
         if "CADS" in self.package_type:
-            os.system("mkdir-p  %s/include/SBL/CADS" % package_dir) 
+            os.system("mkdir -p  %s/include/SBL/CADS" % package_dir) 
         elif "GT" in self.package_type:
-            os.system("mkdir-p  %s/include/SBL/GT" % package_dir) 
+            os.system("mkdir -p  %s/include/SBL/GT" % package_dir) 
         elif "CSB" in self.package_type:
-            os.system("mkdir-p  %s/include/SBL/CSB" % package_dir) 
+            os.system("mkdir -p  %s/include/SBL/CSB" % package_dir) 
         elif "STATS" in self.package_type:
-            os.system("mkdir-p  %s/include/SBL/STATS" % package_dir) 
+            os.system("mkdir %s/include/SBL/STATS" % package_dir) 
+        elif "IO" in self.package_type:
+            os.system("mkdir %s/include/SBL/IO" % package_dir) 
 
 #i################################################################################
             
@@ -274,6 +284,8 @@ class SBL_package_creator:
             typeP = "CSB"
         elif "STATS" in self.package_type:
             typeP = "STATS"
+        elif "IO" in self.package_type:
+            typeP = "IO"
         elif "Models" in self.package_type:
             typeP = "Models"
         elif "Applications" in self.package_type:
@@ -286,7 +298,12 @@ class SBL_package_creator:
 
         f.write("/**\n")
         if typeP in "Applications":
-            f.write("\\new%sPackage{%s, %s, %s, Here you should put an abstract of your package}\n" % (typeP, self.package_name, self.application_group, self.authors))
+            if self.application_group in "Data Analysis":
+                f.write("\\newDataPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+            elif self.application_group in "Space Filling Model":
+                f.write("\\newSFMPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+            elif self.application_group in "Conformational Analysis":
+                f.write("\\newConformationalPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
         else:
             f.write("\\new%sPackage{%s, Here you should put an abstract of your package}\n" % (typeP, self.package_name))
             
@@ -343,7 +360,7 @@ parser.add_option("-t", dest="package_type", type="string",  help="Type of the n
 parser.add_option("-g", dest="application_group", type="string",  help="For applications only: group containing the application")
 parser.add_option("-a", dest="authors", type="string",  help="For applications only: authors of the application")
 
-parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages")
+parser.add_option("-l", action="store_true", dest="list_packages", default=False, help="List the available packages with their executables if any (excluding examples and tests)")
 
 parser.add_option("-r", dest="package_rename", type="string", help="Rename an existing package")
 

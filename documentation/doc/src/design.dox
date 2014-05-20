@@ -189,9 +189,9 @@ We now detail the composition of the directories:
 
 \subsubsection subsubsec-library-include Directory include
 
-This directory consists of three directories:
+This directory consists of a number of directories equal to the number of sections in \SBLC plus two:
 
-\li \SBLC : it contains one directory per section, containing the C++
+\li parts of \SBLC  : it contains one directory per section, containing the C++
 headers of all packages defined in that section.
 
 \li \SBLM : it contains the C++ headers of all the concepts defined
@@ -533,6 +533,10 @@ Models/MolecularSystemLabelsTraits/include
 
 \endverbatim
 
+Note that the include directory may contain also a IO directory that
+contains headers defining the various Input and Output for the data
+structures defined in the package.
+
 \subsection subsec-package-tests Directory tests
 
 Contains one directory with the name of the package, containing
@@ -632,9 +636,20 @@ In developing the applications of packages in \SBLA, the following principles ha
 \li <em> traits and manager classes </em>: each application has a
   traits class defining the types used in the application, and a
   manager providing the methods for reading command-line input and
-  running the application following the input. The classes should be
-  named with the application name suffixed by "_traits" for the traits
-  class and "_manager" for the manager class.
+  running the application following the input. \toblue{The manager is
+  designed such that it does not depend on the input format. For
+  example, consider an application that computes the alpha-complex of
+  an input set of data, the data being either atoms of a molecule or
+  3D spheres: the manager should work regardless the type. In this
+  example, we need a concept for loading the input data, a concept for
+  the alpha-complex, and a concept for filling the
+  alpha-complex. These three concepts should be defined in the traits
+  class of the application. In \SBLA, the template parameters of the
+  traits classes of the applications are these concepts, allowing to
+  move from a data type to another just by creating a .cpp file
+  instantiating the traits class with the corresponding types.} The
+  classes should be named with the application name suffixed by
+  "_traits" for the traits class and "_manager" for the manager class.
 
 \li <em> minimal cpp files </em>: each application has a number of
   .cpp files corresponding to different versions of the
