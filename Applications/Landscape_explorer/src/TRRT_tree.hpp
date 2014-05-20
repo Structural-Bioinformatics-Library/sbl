@@ -109,33 +109,33 @@ public:
     if (p.has_energy()) return p.get_energy();
     else return m_eval_h(p);
   }
-  inline bool record_sampels_and_update_params(EL_sample& p, EL_sample& q){
-    Vertex u,v;
-    //if first node add p to the tree as well
-    if (init()){
-      u = boost::add_vertex(tree);
-      p.set_secondary_index(u);
-      tree[u].sample = p;
-    }
+  // inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q){
+  //   Vertex u,v;
+  //   //if first node add p to the tree as well
+  //   if (init()){
+  //     u = boost::add_vertex(tree);
+  //     p.set_secondary_index(u);
+  //     tree[u].sample = p;
+  //   }
 
-    //add the q node in the tree
-    v = boost::add_vertex(tree);
-    // std::cout << "nb recorded samples: " << boost::num_vertices(tree) << std::endl;
-    q.set_secondary_index(v);
-    tree[v].sample = q;
+  //   //add the q node in the tree
+  //   v = boost::add_vertex(tree);
+  //   // std::cout << "nb recorded samples: " << boost::num_vertices(tree) << std::endl;
+  //   q.set_secondary_index(v);
+  //   tree[v].sample = q;
 	
-    //  add the edge
-    u = p.get_secondary_index();
-    Edge e = boost::add_edge(v,u, tree).first;
+  //   //  add the edge
+  //   u = p.get_secondary_index();
+  //   Edge e = boost::add_edge(v,u, tree).first;
 
-    // add the delta energy weight to the edge
-    if(tree[v].sample.get_energy() > tree[u].sample.get_energy())
-      tree[e].delta_energy = tree[v].sample.get_energy() - tree[u].sample.get_energy();
-    else
-      tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy(); 
+  //   // add the delta energy weight to the edge
+  //   if(tree[v].sample.get_energy() > tree[u].sample.get_energy())
+  //     tree[e].delta_energy = tree[v].sample.get_energy() - tree[u].sample.get_energy();
+  //   else
+  //     tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy(); 
 
-    return true;
-  }
+  //   return true;
+  // }
 
    
   inline bool record(EL_sample& p, EL_sample& q){

@@ -24,11 +24,8 @@ public:
   typedef StopCriterion                                             Stop_criterion;
 
   typedef typename Sample_generator::EL_sample                      El_sample;
-  //  typedef typename Sample_generator::Height_evaluator               Height_evaluator;
 
-  typedef typename Sample_selector::NN_query                        NNG_query;
-
-  typedef typename NNG_query::Distance          Distance_function;
+  typedef typename Sample_extender::Distance          Distance_function;
   struct Explorer_traits{
   public:
   

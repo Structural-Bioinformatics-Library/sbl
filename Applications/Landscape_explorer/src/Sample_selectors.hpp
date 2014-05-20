@@ -227,11 +227,11 @@ public:
 
   //The selector for BH
 
-template <class ExplorerTraits>
+template <class SampleGenerator>
 class T_Sample_selector_for_BH{
 
-  typedef typename ExplorerTraits::SampleGenerator           Sample_generator;
-  typedef typename ExplorerTraits::SampleRep                 EL_sample; 
+  typedef SampleGenerator                                   Sample_generator;
+  typedef typename SampleGenerator::EL_sample               EL_sample; 
              
   typedef double                                            NT;
 
@@ -245,26 +245,45 @@ protected:
 public:
   
   
-  T_Sample_selector_for_BH()
+  inline T_Sample_selector_for_BH()
     : m_sample_gen(NULL)
   {
     initialized = false;
   }
-  ~T_Sample_selector_for_BH()
+  inline ~T_Sample_selector_for_BH()
   {
   }
+
+  inline void set_sample_gen(Sample_generator& sample_gen){
+    m_sample_gen = &sample_gen;
+  }
+
+  inline void set_init_point(const std::vector<NT>& coords){
+    m_last_sample = EL_sample(coords.size(), coords.begin(), coords.end());
+    initialized = true;
+  } 
 
   inline void update(EL_sample& p){
     m_last_sample = p;
   }
 
-  inline EL_sample& operator()(){
+  inline EL_sample& operator()(void){
     assert(m_sample_gen != NULL);
     if (!initialized){
-      m_last_sample = m_sample_gen->get_next_sample();
+      m_last_sample = (*m_sample_gen)();
       initialized = true;
     }
     return m_last_sample;
+  }
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {  
   }
  
 };

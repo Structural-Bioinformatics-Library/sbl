@@ -1,9 +1,13 @@
 #include "BLN_cfortran/MC_toolbox.hpp"
 
-template <class ELSample, class Distance>
+template <class ELSample, class DistanceFunction>
 class T_BLN_sample_extender{
 
-  typedef  ELSample                                   EL_sample;                                   
+public:
+  
+  typedef DistanceFunction                              Distance;
+
+  typedef  ELSample                                    EL_sample;                                   
   typedef double                                       NT;
 
   const static int n = NATOMS;
@@ -18,7 +22,7 @@ protected:
 
   NT m_displace_delta;
 
-  Distance* m_dist;
+  DistanceFunction* m_dist;
 
   
 
@@ -26,7 +30,7 @@ protected:
 public:           
 
   T_BLN_sample_extender(){
-    m_dist = new Distance();
+    m_dist = new DistanceFunction();
     m_extend_mode = "g";
   }
   ~T_BLN_sample_extender()
@@ -62,7 +66,7 @@ public:
 
   // generated_points.push_back(new EL_sample(point_new.dimension(), point_new.cartesian_begin(), point_new.cartesian_end()));
 
-  // //std::cout<<"Distance : "<<dist(generated_points.back(), qnear)<<" "<<dist(generated_points.back(), qrand)<<" "<<dist(qrand,qnear)<<std::endl;
+  // //std::cout<<"DistanceFunction : "<<dist(generated_points.back(), qnear)<<" "<<dist(generated_points.back(), qrand)<<" "<<dist(qrand,qnear)<<std::endl;
 
     }
   
@@ -154,7 +158,7 @@ public:
   //   qext = new EL_sample(3*nb_atoms, coords.begin(), coords.end());
   //   generated_points.push_back(qext);
 
-  //   // std::cout<<"Distance : "<<dist(qext, qnear)<<std::endl;
+  //   // std::cout<<"DistanceFunction : "<<dist(qext, qnear)<<std::endl;
     
   //   return generated_points.back();
   // }
@@ -212,3 +216,90 @@ public:
 };
 
 
+
+template <class ELSample, class DistanceFunction, class Quencher>
+class T_BH_sample_extender: public T_BLN_sample_extender<ELSample, DistanceFunction>{
+
+public:
+
+  typedef T_BLN_sample_extender<ELSample, DistanceFunction> Base;
+  
+  typedef DistanceFunction Distance;
+  
+protected:
+
+  unsigned m_nb_fails_delta;
+
+  unsigned m_nb_fails_delta_max;
+
+  unsigned m_nb_quench_fails; 
+
+  Quencher m_quench;
+
+  double  m_epsilon;
+
+  double  m_tau_Dmf;
+
+public:
+
+  inline T_BH_sample_extender(void)
+    : m_nb_fails_delta(0),
+      m_nb_fails_delta_max(10),
+      m_nb_quench_fails(0), 
+      m_epsilon(1e-5),
+      m_tau_Dmf(1.01)
+  {
+  }
+
+  inline void set_tau_Dmf(double d)
+  {
+    m_tau_Dmf = d; 
+  }
+
+  inline void set_nb_fails_delta_max(unsigned i)
+  {
+    m_nb_fails_delta_max = i;
+  }
+
+  inline ELSample operator()(ELSample& p){
+
+    std::pair<bool, ELSample> quenched_q(false, ELSample());
+    unsigned i = 0;
+    while(!quenched_q.first)
+      {
+	ELSample q = Base::get_next_sample_moveset_g(p, Base::m_displace_delta);
+	std::cout << "try to quench with: " << m_tau_Dmf << std::endl;
+	quenched_q = m_quench(q);
+	if(!quenched_q.first)
+	  {
+	    std::cout << "bad quench" << std::endl;
+	    m_nb_quench_fails++;
+	  }
+	else if((*Base::m_dist)(p, quenched_q.second) < m_epsilon)
+	  {
+	    m_nb_fails_delta++;
+	    std::cout << "same point: " << m_tau_Dmf << std::endl;
+	    if(m_nb_fails_delta >= m_nb_fails_delta_max)
+	      {
+		m_nb_fails_delta = 0;
+		Base::m_displace_delta *= m_tau_Dmf;
+	      }
+	    quenched_q.first = false;
+	  }
+      }
+    
+    return quenched_q.second;
+  }
+  //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {  
+    ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
+  }
+
+};
