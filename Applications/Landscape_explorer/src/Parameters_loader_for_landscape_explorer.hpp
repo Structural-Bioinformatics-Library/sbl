@@ -10,6 +10,7 @@
 
 class Parameters_loader_for_TRRT;
 class Parameters_loader_for_stratified_TRRT;
+class Parameters_loader_for_BH;
 
 class Parameters_loader_for_TRRT{
 
@@ -223,10 +224,12 @@ bool  Parameters_loader_for_TRRT:: build(
 std::string 
 Parameters_loader_for_TRRT::
 get_output_prefix(void)const
-    {
-      // to do :reimplement
-    }
- 
+{
+  return m_output_prefix + "__TRRT";
+  // to do :reimplement
+  
+}
+
 
 bool Parameters_loader_for_TRRT::is_valid_options(std::string& message)const
 {
@@ -447,6 +450,18 @@ Parameters_loader_for_stratified_TRRT::
   m_parameters_loaders.clear();
 }
 
+std::string 
+Parameters_loader_for_stratified_TRRT::
+get_output_prefix(void)const
+{
+  std::string prefix = "";
+  for(typename std::list<Parameters_loader_for_TRRT*>::const_iterator
+	it = m_parameters_loaders.begin(); it != m_parameters_loaders.end(); it++)
+    prefix += (*it)->m_output_prefix + "__";
+  return prefix + "stratified_TRRT";
+  // to do :reimplement
+}
+
  boost::program_options::options_description& 
  Parameters_loader_for_stratified_TRRT::
  get_options_description(void){
@@ -471,4 +486,362 @@ build(Sample_selector& selector,
     }
   return true;
 }
+
+class Parameters_loader_for_BH {
+
+  //! \name Attributes
+  //! @{
+
+public:
+
+  //input
+
+  boost::program_options::options_description m_description;
+
+  std::string                   m_config_file_name;
+
+  std::string                    m_output_prefix;
+
+  //goes the StopCriterion
+
+  unsigned    m_nb_samples;
+
+  //goes to AcceptanceTest
+
+  double m_lambda_Tmf;
+
+  double m_T;
+
+  double m_Boltz_K;
+
+  std::vector<double> m_coords;
+
+  //goes to SampleSelector
+
+  double m_delta;
+
+  std::string m_extend_mode;
+
+  double m_tau_Dmf;
+
+  unsigned m_nb_fails_temp_max;
+
+  unsigned m_nb_fails_delta_max;
+  
+
+  //! @}
+
+  //! @}
+  //! \name Constructors
+  //! @{
+    
+public:
+
+  inline Parameters_loader_for_BH(void);
+
+  //! @}
+  //! \name Accessors
+  //! @{
+
+public:
+  
+  inline const boost::program_options::options_description& get_options_description(void)const;
+
+  inline boost::program_options::options_description& get_options_description(void);
+
+  inline std::string get_output_prefix(void)const;
+
+  //! @}
+  //! \name Modifiers
+  //! @{
+
+  inline void set_file_name(std::string& str){
+    m_config_file_name = str;
+  }
+
+  template<class Sample_selector>
+  inline void set_params_for_the_selector(Sample_selector& selector);
+
+  template<class Sample_extender>
+  inline void set_params_for_the_extender(Sample_extender& extender);
+
+  template<class Acceptance_test>
+  inline void set_params_for_the_accept_test(Acceptance_test& accept);
+
+  template<class Stop_criterion>
+  inline void set_params_for_the_stop_criterion( Stop_criterion& stop);
+
+  //! @}
+
+  //! @}
+  //! \name Query
+  //! @{
+    
+public:
+
+  inline bool is_valid_options(std::string& message)const;
+
+  //! @}
+  //! \name Builder
+  //! @{
+    
+public:
+  template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
+  inline bool build(Sample_selector& selector, 
+		    Sample_extender& extender, 
+		    Acceptance_test& accept, 
+		    Stop_criterion& stop);
+  //! @}
+  //! \name Loader
+  //! @{
+    
+
+  void load_config_file(void);
+
+  void load_nb_samples(const std::string& str);
+
+  void load_lambda_tmf(const std::string& str);
+
+  void load_delta(const std::string& str);
+
+  void load_tau_dmf(const std::string& str);
+
+  void load_temperature(const std::string& str);
+  
+  void load_nb_fails_temp_max(const std::string& str);
+    
+  void load_nb_fails_delta_max(const std::string& str);
+  
+  void load_boltzmann_constant(const std::string& str);
+
+  void load_init_point(std::vector<double>& coords);
+
+  void load_prefix(const std::string& str);
+
+
+};
+
+//Implementation
+
+  Parameters_loader_for_BH::
+  Parameters_loader_for_BH(void)
+    : m_description("Parameters loader for Basin Hopping"),
+      m_nb_samples(1000),
+      m_T(70), 
+      m_lambda_Tmf(1.1),
+      m_delta(0.1),
+      m_tau_Dmf(1.01),
+      m_nb_fails_temp_max(10),
+      m_nb_fails_delta_max(10),
+      m_Boltz_K(3.297*pow(10, -27)),
+      m_output_prefix("test"),
+      m_extend_mode("g")
+  {
+    this->m_description.add_options()
+      ("filename,f",
+       boost::program_options::value<std::string >(&this->m_config_file_name), 
+       "Input text file containing the parameters for the Landscape explorer");
+  }
+
+  boost::program_options::options_description&
+  Parameters_loader_for_BH::get_options_description(){
+    return m_description;
+  }
+
+  template<class Sample_selector>
+  void 
+  Parameters_loader_for_BH::
+  set_params_for_the_selector(Sample_selector& selector){
+    selector.set_init_point(m_coords);
+  }
+
+  template<class Sample_extender>
+  void 
+  Parameters_loader_for_BH::
+  set_params_for_the_extender(Sample_extender& extender){
+    extender.set_tau_Dmf(m_tau_Dmf);
+    extender.set_nb_fails_delta_max(m_nb_fails_delta_max);
+    extender.set_delta(m_delta);
+
+  }
+template<class Acceptance_test>
+void 
+Parameters_loader_for_BH::
+set_params_for_the_accept_test(Acceptance_test& accept){
+
+  accept.set_kB(m_Boltz_K);
+  accept.set_nb_fails_max(m_nb_fails_temp_max);
+  accept.set_T_init(m_T);
+  accept.set_lambda(m_lambda_Tmf);
+  
+}
+template<class Stop_criterion>
+void 
+Parameters_loader_for_BH::
+set_params_for_the_stop_criterion(Stop_criterion& stop){
+  stop.set_nb_samples(m_nb_samples);
+}
+
+
+template<class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
+bool  Parameters_loader_for_BH:: build(
+					   Sample_selector& selector, 
+					   Sample_extender& extender, 
+					   Acceptance_test& accept, 
+					   Stop_criterion& stop){
+  load_config_file();
+  set_params_for_the_selector(selector);
+  set_params_for_the_extender(extender);
+  set_params_for_the_accept_test(accept);
+  set_params_for_the_stop_criterion(stop);
+
+  }
+std::string 
+Parameters_loader_for_BH::
+get_output_prefix(void)const
+{
+  return m_output_prefix + "__basin_hopping";
+  // to do :reimplement
+}
+ 
+
+bool Parameters_loader_for_BH::is_valid_options(std::string& message)const
+{
+  std::ostringstream oss;
+  oss << "Error: ";
+  std::ifstream in(this->m_config_file_name.c_str());
+      if(!in.is_open())
+	{
+	  oss << "Cannot open " << this->m_config_file_name << " .";
+	  message = oss.str();
+	  return false;
+	}
+      in.close();
+      
+
+  return true;
+}
+
+void Parameters_loader_for_BH::load_nb_samples(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_nb_samples;
+}
+
+void Parameters_loader_for_BH::load_lambda_tmf(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_lambda_Tmf;
+}
+
+void Parameters_loader_for_BH::load_delta(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_delta;
+}
+
+void Parameters_loader_for_BH::load_tau_dmf(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_tau_Dmf;
+}
+
+void Parameters_loader_for_BH::load_temperature(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_T;
+}
+
+void Parameters_loader_for_BH::load_nb_fails_temp_max(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_nb_fails_temp_max;
+}
+
+void Parameters_loader_for_BH::load_nb_fails_delta_max(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_nb_fails_delta_max;
+}
+
+void Parameters_loader_for_BH::load_boltzmann_constant(const std::string& str)
+{
+  std::istringstream iss(str);
+  iss >> m_Boltz_K;
+}
+
+void Parameters_loader_for_BH::load_prefix(const std::string& str)
+{
+
+  std::istringstream iss(str);
+  iss >> m_output_prefix;
+}
+
+void Parameters_loader_for_BH::load_config_file()
+{
+  std::ifstream in(this->m_config_file_name.c_str());
+
+  //each line of a config file should contain two fields: the argument
+  //name and its value, separated by a space character
+  while(!in.eof())
+    {
+      std::string str1, str2;
+      in >> str1;
+      if(in.eof())
+	continue;
+      if(str1.compare("nb_samples") == 0){
+	in >> str2;
+	load_nb_samples(str2);
+      }
+      if(str1.compare("TempInit") == 0){
+	in >> str2;
+	load_temperature(str2);
+      }
+      if(str1.compare("FailsTemp") == 0){
+	in >> str2;
+	load_nb_fails_temp_max(str2);
+      }
+      if(str1.compare("FailsDelta") == 0){
+	in >> str2;
+	load_nb_fails_delta_max(str2);
+      }
+      if(str1.compare("LambdaTmf") == 0){
+	in >> str2;
+	load_lambda_tmf(str2);
+      }
+      if(str1.compare("Delta") == 0){
+	in >> str2; 	
+	load_delta(str2);
+      }
+      if(str1.compare("TauDmf") == 0){
+	in >> str2;
+	load_tau_dmf(str2);
+      }
+      if(str1.compare("BoltzK") == 0){
+	in >> str2;
+	load_boltzmann_constant(str2);
+      }
+      if(str1.compare("prefix") == 0){
+	in >> str2;
+	load_prefix(str2);
+	std::cout<<"prefix "<<str2<<std::endl;
+      }
+ 
+      if(str1.compare("InitPoint") == 0){
+	unsigned dimension;
+	in >> dimension;
+	double coord;
+	std::vector<double> coords;
+	for (unsigned i = 0; i < dimension; i++){
+	  in >> coord;
+	  m_coords.push_back(coord);
+	}
+	
+      }
+      
+    }
+
+  in.close();
+}
+
 #endif

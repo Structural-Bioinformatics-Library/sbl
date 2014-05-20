@@ -52,7 +52,7 @@ private:
 public:
 
   T_Landscape_explorer_manager() : Default_application("Landscape_explorer"),
-				   m_output_prefix("test"),
+				   m_output_prefix(""),
 				   m_sample_gen(NULL),
 				   m_select(NULL),
 				   m_extend(NULL),
@@ -150,13 +150,13 @@ template <class LandscapeExplorerTraits>
 void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
 {
 
-  std::string filename_bin = m_output_prefix + "_samples.bin";
+  std::string filename_bin = m_params_loader->get_output_prefix() + "__samples.bin";
   std::ofstream out_bin(filename_bin.c_str());
   
-  std::string filename_min_bin = m_output_prefix + "_minima.bin";
+  std::string filename_min_bin = m_params_loader->get_output_prefix() + "__minima.bin";
   std::ofstream out_min_bin(filename_min_bin.c_str());
 
-  std::string filename_land = m_output_prefix + "_landscape_sampler.xml";
+  std::string filename_land = m_params_loader->get_output_prefix() + "__landscape_sampler.xml";
   std::ofstream out_land(filename_land.c_str());
 
   typename LandscapeExplorerTraits::Output_archive* ar_landscape = new  typename LandscapeExplorerTraits::Output_archive(out_land, out_bin);
