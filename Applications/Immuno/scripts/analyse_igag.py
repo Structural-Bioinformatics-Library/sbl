@@ -149,7 +149,7 @@ start = time.clock()
 
 # Gathering data
 #i################################################################################
-col = igag.Igag_data_collector()# rsp="results_IMGT-1A")
+col = igag.Igag_data_collector()#rsp="results_IMGT-1A")
 #col = igag.Igag_data_collector(rdn="IGAg_data_manager_results")
 col.fill_dataset()
 
@@ -280,8 +280,8 @@ for entry in col.dataset.entries:
     key1 = entry.categories["ag_type"]
     key2 = entry.categories["species"]
     if key1 not in lname_count:
-        lname.count[key1] = {}
-    if key2 not in  lname.count[key1]:
+        lname_count[key1] = {}
+    if key2 not in  lname_count[key1]:
         lname_count[key1][key2] = set()
     lname_count[key1][key2].add(entry.global_data["ag_names"])
 
@@ -291,13 +291,25 @@ labels = entry.hierarchical_labels
 print(time.clock() - start)
 start = time.clock()
 
-
 for key in lname_count:
     print(key)
-    print(lname_count[key]["Mouse"] & lname_count[key]["Human"])
-    print(lname_count[key]["Mouse"] - lname_count[key]["Human"])
-    print(lname_count[key]["Human"] - lname_count[key]["Mouse"])
-
+    try:
+        names = lname_count[key]["Mouse"] & lname_count[key]["Human"]
+        print("Human and Mouse common ligands:")
+        for elt in (names):
+            print("    " + elt)
+        names = lname_count[key]["Mouse"] - lname_count[key]["Human"]
+        print("Mouse only:")
+        for elt in (names):
+            print("    " + elt)
+        names = lname_count[key]["Human"] - lname_count[key]["Mouse"]
+        print("Human only:")
+        for elt in (names):
+            print("    " + elt)
+        print("")
+    except KeyError:
+        print("")
+    
 sys.exit()
 
 # output

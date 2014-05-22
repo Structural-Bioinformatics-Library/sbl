@@ -60,6 +60,7 @@ for entry in col_Ag.dataset.entries:
     cag = entry.global_data["signed_curvature_IG_binding_patch"]
     cig = entry.global_data["signed_curvature_Ag_binding_patch"]
     if isinf(cag) or isnan(cag) or isinf(cig) or isnan(cig):
+        print "INFINITY or NAN"
         print cig, cag, entry.pdb_id
         inf_or_nan.add(entry.pdb_id)
         continue
@@ -98,7 +99,7 @@ print(len(curvature_IG))
 ratio_IG = map(safediv, area_IG, atoms_IG)
 ratio_Ag = map(safediv, area_Ag, atoms_Ag)
 
-"""
+
 
 print("Average BSA per atom for IG vs Ag:")
 print("Pearson: " + str(stat.pearsonr(ratio_IG, ratio_Ag)))
@@ -117,29 +118,28 @@ print(col_Ag.dataset.entries[ratio_Ag.index(max(ratio_Ag))].pdb_id)
 # scatterplot of average BSA per atom on each side, colored by ag type
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
-ax.scatter(ratio_IG, ratio_Ag, marker='o', c=colors, alpha=0.4)
+ax.scatter(ratio_IG, ratio_Ag, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA per atom, IG binding patch")
 ax.set_ylabel("BSA per atom, Ag binding patch")
 fig.savefig("all__area_per_atom_IGside_vs_Agside.pdf", type="pdf")
 
-""" 
+
 # scatterplot of average BSA per atom on each side, colored by ag size
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
 minval = min(ag_size)
 maxval = max(ag_size)
 heat_colors = [get_rgba(log(minval), log(maxval), log(x)) for x in ag_size]
-print(sorted(ag_size))
-ax.scatter(ratio_IG, ratio_Ag, marker='o', c=heat_colors, alpha=1)
+ax.scatter(ratio_IG, ratio_Ag, marker='o', c=heat_colors, alpha=1, lw=0)
 ax.set_xlabel("BSA per atom, IG binding patch")
 ax.set_ylabel("BSA per atom, Ag binding patch")
-fig.savefig("all__area_per_atom_IGside_vs_Agside.pdf", type="pdf")
+fig.savefig("all__area_per_atom_IGside_vs_Agside_heatmap.pdf", type="pdf")
 
-"""
+
 # scatterplots of BSA vs atom_number 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
-ax.scatter(area_IG, atoms_IG, marker='o', c=colors, alpha=0.4)
+ax.scatter(area_IG, atoms_IG, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA (Angstrom^2)")
 ax.set_ylabel("number of atoms")
 fig.savefig("all__area_vs_atoms_IG_side.pdf", type="pdf")
@@ -147,7 +147,7 @@ fig.savefig("all__area_vs_atoms_IG_side.pdf", type="pdf")
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
-ax.scatter(area_Ag, atoms_Ag, marker='o', c=colors, alpha=0.4)
+ax.scatter(area_Ag, atoms_Ag, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA (Angstrom^2)" )
 ax.set_ylabel("number of atoms")
 fig.savefig("all__area_vs_atoms_Ag_side.pdf", type="pdf")
@@ -157,7 +157,7 @@ atoms_both = map(add, atoms_IG, atoms_Ag)
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
-ax.scatter(area_both, atoms_both, marker='o', c=colors, alpha=0.4)
+ax.scatter(area_both, atoms_both, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA (Angstrom^2)")
 ax.set_ylabel("number of atoms")
 fig.savefig("all__area_vs_atoms_both_sides.pdf", type="pdf")
@@ -166,7 +166,7 @@ fig.savefig("all__area_vs_atoms_both_sides.pdf", type="pdf")
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
-ax.scatter(ratio_Ag, curvature_Ag, marker='o', c=colors, alpha=0.4)
+ax.scatter(ratio_Ag, curvature_Ag, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA (Angstrom^2)")
 ax.set_ylabel("Average signed curvature")
 fig.savefig("all__area_vs_curvature_Ag_side.pdf", type="pdf")
@@ -177,7 +177,7 @@ print("Spearman: " + str(stat.spearmanr(ratio_Ag, curvature_Ag)))
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
-ax.scatter(ratio_IG, curvature_IG, marker='o', c=colors, alpha=0.4)
+ax.scatter(ratio_IG, curvature_IG, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA (Angstrom^2)")
 ax.set_ylabel("Average signed curvature")
 fig.savefig("all__area_vs_curvature_IG_side.pdf", type="pdf")
@@ -189,4 +189,3 @@ print("Spearman: " + str(stat.spearmanr(ratio_IG, curvature_IG)))
 # print curvature_IG
 # print curvature_Ag
 
-"""
