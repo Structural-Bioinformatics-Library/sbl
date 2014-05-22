@@ -65,25 +65,28 @@
 \title{}
 \author{Me}
 
+%labels tree
+\newcommand{\labelroot}[1]{root(#1)}
 
 % balls with labels
-\newcommand{\ballsWL}[1]{B[#1]}
+\newcommand{\ballsWL}[1]{\calB[#1]}
 \newcommand{\ballsWLR}[2]{B_{#2}[#1]}
 
 % BSA of a collection of balls
-\newcommand{\BSA}[1]{\text{BSA}(#1)}
+\newcommand{\BSA}[1]{\text{BSA}_\calB(#1)}
 
 % BSA of a collection of balls, restricted to a label
-\newcommand{\BSAl}[2]{\text{BSA}(#1, #2)}
+\newcommand{\BSAl}[2]{\text{BSA}_\calB(#1, #2)}
+\newcommand{\BSAh}[3]{\text{BSA}_\calB(#1 \prec #2 \prec #3)}
 
 % space filling diagram: arg is a collection of balls
 \newcommand{\sfm}[1]{\calF_{#1}}
 \newcommand{\sfmb}[1]{\partial \calF_{#1}}
 
 % ball selector
-\newcommand{\ballssel}[1]{B[#1]}
+\newcommand{\ballssel}[1]{\calB[#1]}
 % ball selector
-\newcommand{\ballsselR}[2]{B[{#1} \text{ in } #2]}
+\newcommand{\ballsselR}[2]{\calB[{#1} \prec  #2]}
 
 \newcommand{\marea}[1]{\text{Area}(#1)}
 
@@ -118,10 +121,10 @@ partners.
 
 \section{BSA for binary complexes}
 
-For a binary complex involving two partners $A$ and $B$, the BSA is
+For a binary complex involving two partners $a$ and $b$, the BSA is
 easily defined: the BSA of the complex is the sum of the BSA of the
-partners, the BSA of a partner $A$ being the surface area of the exposed
-atoms of that partner, which get covered by the atoms of partner $B$
+partners, the BSA of a partner $a$ being the surface area of the exposed
+atoms of that partner, which get covered by the atoms of partner $b$
 in the complex. See Fig. \ref{fig:bsa-binary}.
 
 We  generalize this notion in two directions: first, we accommodate
@@ -133,11 +136,16 @@ decompose the IG into its H and L chains.
   hierarchical structure}
 
 \paragraph{Partners and labels.}
-We denote $B$ the balls defining the partners. We also assume that
-these atoms come with a hierarchical set $L$ of labels,
-organized into a forest of trees.
+We denote $\calB$ the balls defining the partners. We also assume that
+these atoms come with a hierarchical set $L$ of labels, organized into
+a forest of directed trees. {\toblue We may identify without ambiguity
+  the set $L$ to an abstract label root all the trees in the
+  forest. For example, with the partial order $\prec$ over the labels
+  of $L$ induced by the directed trees, $l \prec L$ means $l\in
+  L$. Finally, for any label $l\in L$, the root of the tree containing
+  $l$ is denoted $\labelroot{l}$.}
 
-For example, for the IG-Ag complex, the set L consists of two trees:
+For example, for the IG-Ag complex, the set $L$ consists of two trees:
 the tree for the  IG consists of a root with two children H and L; the
 tree for  Ag consists of the root only.
 
@@ -160,44 +168,38 @@ labels.
 With these notations, the complex is defined by the union of balls,
 also known as {\em space filling model} or SFM
 \begin{equation}
-\sfm{B} = \cup_{B_i\in B} B_i.  
+\sfm{\calB} = \cup_{B_i\in \calB} B_i.  
 \end{equation}
 %%
 It is well known that the volume and the surface area of this model
-can be computed from the partition of $\sfm{\ballssel{B}}$ induced by
-the Voronoi (power) diagram of the balls in $B$. That is, defining the
-{\em Voronoi restriction} $\ballrestriction{B_i}{B}$ of a ball $B_i$
-in the Voronoi diagram of the balls $B$ as the intersection between
+can be computed from the partition of $\sfm{\calB}$ induced by
+the Voronoi (power) diagram of the balls in $\calB$. That is, defining the
+{\em Voronoi restriction} $\ballrestriction{B_i}{\calB}$ of a ball $B_i$
+in the Voronoi diagram of the balls $\calB$ as the intersection between
 this ball and its Voronoi region, one has:
 %%
 \begin{equation}
-\sfm{B} = \cup \ballrestriction{B_i}{B}
+\sfm{\calB} = \cup \ballrestriction{B_i}{\calB}
 \end{equation}
-
-\td{$\sfm{\ballssel{B}}$ is that correct ?}
 
 Likewise, the space filling model of the i-th partner is defined by
-the union of balls  $\sfm{\ballssel{r_i}}$.
+the union of balls $\sfm{\ballssel{r_i}}$.
 
-If $l$ is a label found in the tree rooted at $r_i$, the SFM of $r_i$
-restricted to $l$ consists of the union of restrictions identified by
-$l$, that is:
+ The SFM of $\labelroot{l}$ restricted to
+$l$ consists of the union of restrictions identified by $l$, that is:
 %%
 \begin{equation}
-\sfm{\ballsselR{l}{r_i}} =  \cup_{B_i \in P(l)} \ballrestriction{B_i}{\ballssel{r_i}}.
+\sfm{\ballsselR{l}{\labelroot{l}}} =  \cup_{B_i \in \ballssel{l}} \ballrestriction{B_i}{\ballssel{\labelroot{l}}}.
 \end{equation}
 
-\td{$\cup_{B_i \in\ballssel{l}} \ballrestriction{B_i}{\ballssel{r_i}}$ is that correct ?}
-\td{$l < r_i$ : we did not define an order}
-
 \paragraph{Buried surface area.}
-Having defined $\sfm{\ballssel{l<r_i}}$, we finally introduce the
+Having defined $\sfm{\ballssel{l\prec \labelroot{l}}}$, we finally introduce the
 quantities defining an additive BSA for all labels in general, and all
 partners in particular:
 %%
 \begin{itemize}
-\item $\sfmb{\ballsselR{l}{r_i}}$: contributions of the atoms identified by
-  $l$ to the boundary $\partial \sfm{\ballssel{r_i}}$ of the ith partner.
+\item $\sfmb{\ballsselR{l}{\labelroot{l}}}$: contributions of the atoms identified by
+  $l$ to the boundary $\partial \sfm{\ballssel{\labelroot{l}}}$ of the ith partner.
 
 \item $\sfmb{\ballsselR{l}{L}}$: contributions of the atoms identified by
   $l$ to the boundary of the whole complex.
@@ -209,17 +211,25 @@ covered by the remaining partners in the complex. The {\em buried
   surface area} or BSA is the area of the latter. Formally:
 
 \begin{equation}
-\BSA{r_i}{L}  = \marea{
-\sfmb{\ballsselR{l}{r_i}}} - \marea{\sfmb{\ballsselR{l}{L}}}.
+\BSAh{l}{\labelroot{l}}{L} = \marea{
+\sfmb{\ballsselR{l}{\labelroot{l}}}} - \marea{\sfmb{\ballsselR{l}{L}}}.
 \end{equation}
 
-\td{one wants the BSA of $l$, not $r_i$, and it is what is defined}
+{\toblue Since $\labelroot{l}$ is always the unique root of $l$, and
+  since we always look at a partner in the whole complex, the notation
+  can be reduced without any ambiguity to $\BSA{l} =
+  \BSAh{l}{\labelroot{l}}{L}$. In the simple case of a binary complex
+  with two partners $a$ and $b$, the BSA of each partner is then
+  $\BSA{a}$ and $\BSA{b}$, and the BSA of the whole complex is
+  $\BSA{a} + \BSA{b}$.}
 
 
 \begin{figure}[H] 
 \centerline{ 
 \includegraphics[height=5cm]{fig/bsa-2d-example-binary}}
-\caption{{\bf Buried Surface Area (BSA) in a binary complex}} 
+\caption{{\bf Buried Surface Area (BSA) in a binary complex.} The set
+  of labels $L$ is reduced to two labels $a$ and $b$, and the binary
+  complex is defined by two balls $\calB = \{B_1, B_2\}$}.
 \label{fig:bsa-binary} 
 \end{figure} 
 
@@ -228,7 +238,7 @@ covered by the remaining partners in the complex. The {\em buried
 \centerline{ 
 \includegraphics[height=10cm]{fig/bsa-2d-example-IGAg}}
 \caption{{\bf Buried Surface Area (BSA) in a complex whose partners
-    have a  hierarchical structure: example of an IG-Ag complex} On
+    have a  hierarchical structure: example of an IG-Ag complex.} On
   this fictitious example, the  antigen partner, Ag, consists of a
   single ball, while the IG partner involves two balls, respectively
   corresponding to the heavy and light chains of the IG.}
