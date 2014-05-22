@@ -134,14 +134,14 @@ public:
   }
   template < class SampleSelector, class SampleExtender,class AcceptTest, class StopCriterion>
   inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
-   
+    std::cout<<"recording sample with energy : "<<p.get_energy()<<q.get_energy()<<std::endl;
     Vertex u,v;
     //if first node add p to the minima graph as well
     if (init()){
       u = record_sample(p);
 
     }
-
+    
     //add the q node in the minima graph
     v = record_sample(q);
 	
@@ -185,8 +185,10 @@ public:
   template <class OutputArchive>
   inline void dump_mins_to_binary(OutputArchive& ar)
   {
+    std::list<EL_sample> samples;
     for (Vertex_iterator it = boost::vertices(m_minima_graph).first; it != boost::vertices(m_minima_graph).second; it++)
-      ar & get_sample(*it);
+      samples.push_back(get_sample(*it));
+    ar & samples;
   }
 
 

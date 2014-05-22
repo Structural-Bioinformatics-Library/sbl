@@ -1,3 +1,5 @@
+#ifndef _UNCONSTRAINED_OPTIMIZATION_ALGO_HPP_
+#define _UNCONSTRAINED_OPTIMIZATION_ALGO_HPP_
 
 #include "coin/IpIpoptApplication.hpp"
 #include "Unconstrained_optimizer.hpp"
@@ -36,7 +38,7 @@ public:
   SmartPtr<IpoptApplication> app = IpoptApplicationFactory();
   app->RethrowNonIpoptException(true);
   //  app->Options()->SetNumericValue("bound_relax_factor",0);
-  app->Options()->SetNumericValue("tol", 1e-3);
+  app->Options()->SetNumericValue("tol", 1e-5);
   app->Options()->SetStringValue("hessian_approximation" , "limited-memory");
   app->Options()->SetStringValue("output_file", "ipopt.out");
   app->Options()->SetIntegerValue("print_level",0);
@@ -71,3 +73,5 @@ public:
 
 }
 };
+
+#endif

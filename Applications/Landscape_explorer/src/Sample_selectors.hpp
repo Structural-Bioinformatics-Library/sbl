@@ -9,8 +9,7 @@
 template <class Sample_generator, class NN_query> class T_Sample_selector_for_RRT;
 template <class Sample_generator, class NN_query> class T_Sample_selector_for_Stratified_RRT;
 template <class Sample_generator> class T_Sample_selector_for_BH;
-
-
+template <class SampleGenerator,class NNQuery> class T_Sample_selector_for_RRT_BH;
 
 template <class SampleGenerator, class NNQuery>
 class T_Sample_selector_for_RRT{
@@ -42,7 +41,8 @@ public:
   
   T_Sample_selector_for_RRT()
     : m_sample_gen(NULL),
-      m_nn_query(new NN_query())
+      m_nn_query(new NN_query()),
+      m_displace_delta(0)
   {
   }
 
@@ -69,7 +69,7 @@ public:
   inline void set_delta(const NT& delta){
     m_displace_delta = delta;
   }  
-  inline void set_init_point(std::vector<NT>& coords){
+  inline void set_init_point(const std::vector<NT>& coords){
     std::cout<<"InitPoint in layer"<<coords.size()<<std::endl;
     m_init_point = new EL_sample(coords.size(), coords.begin(), coords.end());
     if(!coords.empty())
@@ -286,4 +286,94 @@ public:
   {  
   }
  
+};
+
+template <class SampleGenerator,class NNQuery>
+class T_Sample_selector_for_RRT_BH : public T_Sample_selector_for_BH<SampleGenerator>,
+				     public T_Sample_selector_for_RRT<SampleGenerator, NNQuery>
+{
+
+public:
+  
+  typedef T_Sample_selector_for_BH<SampleGenerator>    Base_BH;
+  typedef T_Sample_selector_for_RRT<SampleGenerator, NNQuery>    Base_RRT;
+  typedef NNQuery                                           NN_query;
+  typedef SampleGenerator                                   Sample_generator;
+  typedef typename Sample_generator::EL_sample        EL_sample;
+  typedef double                                            NT;
+
+  enum Mode {RRT, BH};
+  
+
+protected:
+
+  Mode  m_current_mode; 
+
+  unsigned m_nb_switch_rrt;
+
+  unsigned m_nb_select_bh;
+
+public:
+  T_Sample_selector_for_RRT_BH(): m_nb_select_bh(0),m_nb_switch_rrt(2), m_current_mode(BH)  {
+  }
+  
+  inline void update_query(EL_sample& p){
+    Base_RRT::update_query(p);
+  }
+  inline void update_mode(Mode mode){
+    m_current_mode =  mode;
+  }
+
+  inline void update(EL_sample& p){
+    Base_RRT::update_query(p);
+    Base_BH::update(p);
+    
+  }
+
+  inline void set_sample_gen(Sample_generator& sample_gen){
+    Base_BH::set_sample_gen(sample_gen);
+    Base_RRT::set_sample_gen(sample_gen);
+
+  }
+
+  inline void set_init_point(const std::vector<NT>& coords){
+
+    Base_BH::set_init_point(coords);
+    Base_RRT::set_init_point(coords);
+
+  }
+
+  inline EL_sample& operator()(void){
+
+    if (m_current_mode == RRT){
+
+      //    std::cout<<"Switching to TRRT"<<std::endl;
+      update_mode(BH);
+      return Base_RRT::operator()();
+    }
+
+    if (m_current_mode == BH){
+      m_nb_select_bh++;
+      if (m_nb_switch_rrt == m_nb_select_bh){
+	update_mode(RRT);
+	m_nb_select_bh = 0 ;
+      }
+      return Base_BH::operator()();
+
+      }
+  }
+
+   //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {  
+    ar & boost::serialization::make_nvp("bh_select", boost::serialization::base_object<Base_BH>(*this));
+    ar & boost::serialization::make_nvp("rrt_select", boost::serialization::base_object<Base_RRT>(*this) );
+  }
+
 };

@@ -246,7 +246,7 @@ public:
     : m_nb_fails_delta(0),
       m_nb_fails_delta_max(10),
       m_nb_quench_fails(0), 
-      m_epsilon(1e-5),
+      m_epsilon(1e-2),
       m_tau_Dmf(1.01)
   {
   }
@@ -268,17 +268,18 @@ public:
     while(!quenched_q.first)
       {
 	ELSample q = Base::get_next_sample_moveset_g(p, Base::m_displace_delta);
-	std::cout << "try to quench with: " << m_tau_Dmf << std::endl;
+	//	std::cout << "try to quench with: " << Base::m_displace_delta  << std::endl;
 	quenched_q = m_quench(q);
+	//	std::cout<< (*Base::m_dist)(p, quenched_q.second) <<std::endl;
 	if(!quenched_q.first)
 	  {
-	    std::cout << "bad quench" << std::endl;
+	    //    std::cout << "bad quench" << std::endl;
 	    m_nb_quench_fails++;
 	  }
 	else if((*Base::m_dist)(p, quenched_q.second) < m_epsilon)
 	  {
 	    m_nb_fails_delta++;
-	    std::cout << "same point: " << m_tau_Dmf << std::endl;
+	    // std::cout << "same point: " << m_tau_Dmf << std::endl;
 	    if(m_nb_fails_delta >= m_nb_fails_delta_max)
 	      {
 		m_nb_fails_delta = 0;
@@ -303,3 +304,102 @@ public:
   }
 
 };
+
+// template <class ELSample, class DistanceFunction, class Quencher>
+// class T_BH_RRT_sample_extender: public T_BLN_sample_extender<ELSample, DistanceFunction>{
+
+// public:
+
+//   typedef T_BLN_sample_extender<ELSample, DistanceFunction> Base;
+  
+//   typedef DistanceFunction Distance;
+
+  
+// protected:
+
+//   unsigned m_nb_fails_delta;
+
+//   unsigned m_nb_fails_delta_max;
+
+//   unsigned m_nb_quench_fails; 
+
+//   Quencher m_quench;
+
+//   double  m_epsilon;
+
+//   double  m_tau_Dmf;
+
+//   unsigned m_nb_switch_trrt;
+
+//   unsigned m_nb_extend;
+
+// public:
+
+//   inline T_BH_RRT_sample_extender(void)
+//     : m_nb_fails_delta(0),
+//       m_nb_fails_delta_max(10),
+//       m_nb_quench_fails(0), 
+//       m_epsilon(1e-2),
+//       m_tau_Dmf(1.01),
+//       m_nb_switch_trrt(30),
+//       m_nb_extend(0)
+//   {
+//   }
+
+//   inline void set_tau_Dmf(double d)
+//   {
+//     m_tau_Dmf = d; 
+//   }
+
+//   inline void set_nb_fails_delta_max(unsigned i)
+//   {
+//     m_nb_fails_delta_max = i;
+//   }
+
+//   inline ELSample operator()(ELSample& p){
+
+//     std::pair<bool, ELSample> quenched_q(false, ELSample());
+
+//     if (m_nb_extend == m_nb_switch_trrt)
+//       return Base::operator()(p);
+    
+//     unsigned i = 0;
+//     while(!quenched_q.first)
+//       {
+// 	ELSample q = Base::get_next_sample_moveset_g(p, Base::m_displace_delta);
+// 		std::cout << "try to quench with: " << Base::m_displace_delta  << std::endl;
+// 	quenched_q = m_quench(q);
+// 	std::cout<< (*Base::m_dist)(p, quenched_q.second) <<std::endl;
+// 	if(!quenched_q.first)
+// 	  {
+// 	       std::cout << "bad quench" << std::endl;
+// 	    m_nb_quench_fails++;
+// 	  }
+// 	else if((*Base::m_dist)(p, quenched_q.second) < m_epsilon)
+// 	  {
+// 	    m_nb_fails_delta++;
+// 	    std::cout << "same point: " << m_tau_Dmf << std::endl;
+// 	    if(m_nb_fails_delta >= m_nb_fails_delta_max)
+// 	      {
+// 		m_nb_fails_delta = 0;
+// 		Base::m_displace_delta *= m_tau_Dmf;
+// 	      }
+// 	    quenched_q.first = false;
+// 	  }
+//       }
+//     m_nb_extend++;
+//     return quenched_q.second;
+//   }
+//   // Serialization
+      
+//   public:
+
+//   friend class access;
+
+//   template <class Archive>
+//   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+//   {  
+//     ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Base>(*this));
+//   }
+
+// };

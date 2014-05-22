@@ -1,3 +1,6 @@
+#ifndef _SAMPLE_GENERATORS_HPP_
+#define _SAMPLE_GENERATORS_HPP_
+
 #include "BLN_cfortran/MC_toolbox.hpp"
 #include "BLN_cfortran/BLN_toolbox.hpp"
 #include "optimization/Unconstrained_optimization_algo.hpp"
@@ -121,3 +124,5 @@ public:
 };
 template <class ELSample> 
 BLN_toolbox T_BLN_energy_evaluator<ELSample>::bln_toolbox;
+
+#endif

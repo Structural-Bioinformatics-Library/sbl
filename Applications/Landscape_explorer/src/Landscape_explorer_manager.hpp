@@ -11,7 +11,7 @@
 #include <boost/filesystem/path.hpp> 
 #include <iostream>
 #include <string>
-
+#include <CGAL/Timer.h>
 using namespace SBL;
 using namespace Models;
 
@@ -138,7 +138,19 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_stop, *m_landscape);
   std::cout << "explorer created"<< std::endl;
   //do it all
-  m_landscape_explorer->explore_landscape();
+  // m_landscape_explorer->explore_landscape();
+  boost::progress_display show_progress(m_params_loader->get_nb_samples());
+  CGAL::Timer	t;
+  t.start () ;
+
+  while(!m_landscape_explorer->is_stopping())
+    {
+      if(m_landscape_explorer->explore_landscape_unit())
+	++show_progress;	
+    }
+
+  t.stop();
+  m_landscape_explore_time = t.time()/m_params_loader->get_nb_samples();
   std::cout << "exploration done"<< std::endl;
   // if (m_quench == "all") m_landscape->quench_samples();
 
@@ -170,6 +182,8 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
   *ar_landscape << boost::serialization::make_nvp("stop", *m_stop);
   *ar_landscape << boost::serialization::make_nvp("accept", *m_accept);
   *ar_landscape << boost::serialization::make_nvp("select", *m_select);
+  *ar_landscape << boost::serialization::make_nvp("time", m_landscape_explore_time);
+
 
 
   delete ar_landscape;
