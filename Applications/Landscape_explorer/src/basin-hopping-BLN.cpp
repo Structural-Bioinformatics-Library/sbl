@@ -150,9 +150,6 @@ public:
 
 
 
-typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN_proximity_tree;
-typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
-
 typedef Parameters_loader_for_BH                                Parameters_loader;
 
 typedef T_BLN_energy_evaluator<EL_sample>                                   Height_evaluator;
@@ -160,7 +157,7 @@ typedef T_BLN_quencher<EL_sample>                                             Qu
 
 typedef T_BLN_sample_with_energy_generator<EL_sample>                         Sample_generator;
 typedef T_Sample_selector_for_BH<Sample_generator>                            Sample_selector;
-typedef T_BH_sample_extender<EL_sample, Euclidean_distance, Quencher>                 Sample_extender;
+typedef T_BH_sample_extender<EL_sample, Lrmsd_distance, Quencher>                 Sample_extender;
 typedef Metropolis_test_with_temperature_tuning                                          Acceptance_test;   
 
 typedef T_BHGraphTraits<EL_sample>                                         BH_representation_graph_traits;

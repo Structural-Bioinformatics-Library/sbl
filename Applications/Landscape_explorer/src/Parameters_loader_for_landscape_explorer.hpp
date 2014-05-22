@@ -76,6 +76,8 @@ public:
 
   inline std::string get_output_prefix(void)const;
 
+  inline unsigned get_nb_samples(void)const;
+
   //! @}
   //! \name Modifiers
   //! @{
@@ -228,6 +230,12 @@ get_output_prefix(void)const
   return m_output_prefix + "__TRRT";
   // to do :reimplement
   
+}
+
+unsigned 
+Parameters_loader_for_TRRT::get_nb_samples(void)const
+{
+  return m_nb_samples;
 }
 
 
@@ -398,6 +406,8 @@ public:
 
   inline std::string get_output_prefix(void)const;
 
+  inline unsigned get_nb_samples(void)const;
+
   //! @}
 
   //! @}
@@ -460,6 +470,16 @@ get_output_prefix(void)const
     prefix += (*it)->m_output_prefix + "__";
   return prefix + "stratified_TRRT";
   // to do :reimplement
+}
+
+unsigned 
+Parameters_loader_for_stratified_TRRT::get_nb_samples(void)const
+{
+  unsigned nb_samples = 0;
+  for(typename std::list<Parameters_loader_for_TRRT*>::const_iterator
+	it = m_parameters_loaders.begin(); it != m_parameters_loaders.end(); it++)
+    nb_samples += (*it)->get_nb_samples();
+  return nb_samples;
 }
 
  boost::program_options::options_description& 
@@ -550,6 +570,8 @@ public:
   inline boost::program_options::options_description& get_options_description(void);
 
   inline std::string get_output_prefix(void)const;
+
+  inline unsigned get_nb_samples(void)const;
 
   //! @}
   //! \name Modifiers
@@ -702,6 +724,12 @@ get_output_prefix(void)const
 {
   return m_output_prefix + "__basin_hopping";
   // to do :reimplement
+}
+
+unsigned 
+Parameters_loader_for_BH::get_nb_samples(void)const
+{
+  return m_nb_samples;
 }
  
 

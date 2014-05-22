@@ -66,6 +66,7 @@ class T_TRRT_tree{
 public:
   typedef typename RRTGraphTraits::EL_sample                      EL_sample;
   typedef typename RRTGraphTraits::Vertex                          Vertex;
+  typedef typename RRTGraphTraits::Vertex_iterator                 Vertex_iterator;
   
   typedef typename RRTGraphTraits::Edge                            Edge;
   typedef typename RRTGraphTraits::Tree                            Tree;
@@ -227,8 +228,10 @@ public:
   template <class OutputArchive>
   inline void dump_mins_to_binary(OutputArchive& ar)
   {
-    
-    //todo
+    std::list<EL_sample> samples;
+    for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
+      samples.push_back(get_sample(*it));
+    ar & samples;
   }
 
 };

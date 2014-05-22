@@ -5,7 +5,6 @@
 #include <boost/format.hpp>
 
 
-
 template <class LandscapeExplorerTraits>
 class T_Landscape_explorer{
 
@@ -49,9 +48,14 @@ public:
   {}
   inline ~T_Landscape_explorer(void)
   {}
+
+  inline bool is_stopping(void)const
+  {
+    return this->m_stop();
+  }
   
-  inline void explore_landscape(void){
-    while(!m_stop()){
+  inline bool explore_landscape_unit(void){
+
 
       //select the point to be processed at this iteration
 
@@ -85,16 +89,24 @@ public:
 	//   // update the pool of the samples from which the selector will choose, the parameters of the extender and the stop criterion
 	// m_landscape.update_params(m_select, m_extend, m_stop, is_ok);
 
-
+	return true;
 
       }//endif accept
 
         // else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
+     return false;
+  }
+  
+  inline void explore_landscape(void){
 
+
+    while(!this->is_stopping()){
+      this->explore_landscape_unit();
     }//end while
 
   }
 
 };
   
+
 #endif

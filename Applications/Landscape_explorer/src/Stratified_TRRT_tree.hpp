@@ -100,7 +100,6 @@ public:
   }
 
   inline bool init(){
-    std::cout<<"Initializing "<<m_trees[1].nb_of_samples()<<std::endl;
     return (m_trees[1].nb_of_samples() == 0);
   }
 
@@ -216,12 +215,8 @@ public:
   
   template <class OutputArchive>
   inline void dump_mins_to_binary(OutputArchive& ar)
-  {
-    
-    for (unsigned j = 0; j < m_trees[0].nb_of_samples(); j++)
-      ar & m_trees[0].get_sample(j);
-        
-  
+  {    
+    m_trees[0].dump_mins_to_binary(ar);
   }
 
 
