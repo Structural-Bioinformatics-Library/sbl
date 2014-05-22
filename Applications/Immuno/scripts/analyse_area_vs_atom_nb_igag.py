@@ -10,7 +10,7 @@ import matplotlib.pyplot as plt
 import scipy.stats as stat
 import numpy as np
 from operator import add
-from math import isinf, isnan
+from math import isinf, isnan, log
 
 font = {'size': 20}
 mpl.rc('font', **font)
@@ -18,10 +18,21 @@ mpl.rc('font', **font)
 UNIT_FIG_WIDTH = 10
 UNIT_FIG_HEIGHT = 8
 
+
 def safediv(x, y):
     if y == 0:
         return 0
     return x / y
+
+def get_rgba(minimum, maximum, value):
+    r = 1
+    g = 1 - (value - minimum)/(maximum - minimum)
+    b = 0
+    a = 1
+    return r, g, b, a
+
+
+# end functions
 
 col_IG = igag.Igag_data_collector(side="IG")#, rsp="results_IMGT-1A")
 col_IG.fill_dataset()
@@ -35,6 +46,7 @@ atoms_Ag = []
 colors = []
 curvature_Ag = []
 curvature_IG = []
+ag_size = []
 
 inf_or_nan = set()
 
@@ -55,6 +67,7 @@ for entry in col_Ag.dataset.entries:
     curvature_IG.append(cig)
     area_Ag.append(entry.hierarchical_data_area["AgIG"])
     atoms_Ag.append(entry.hierarchical_data_atom_nb["AgIG"])
+    ag_size.append(entry.global_data["ag_size"])
 
 for entry in col_IG.dataset.entries:
     #if entry.pdb_id == "1DBA_0":
@@ -73,7 +86,6 @@ for entry in col_IG.dataset.entries:
     else :
         colors.append("k")
 
-
 # paranoid check
 print(len(area_IG))
 print(len(atoms_IG))
@@ -85,6 +97,8 @@ print(len(curvature_IG))
 # area per atom
 ratio_IG = map(safediv, area_IG, atoms_IG)
 ratio_Ag = map(safediv, area_Ag, atoms_Ag)
+
+"""
 
 print("Average BSA per atom for IG vs Ag:")
 print("Pearson: " + str(stat.pearsonr(ratio_IG, ratio_Ag)))
@@ -100,7 +114,7 @@ print(col_Ag.dataset.entries[ratio_Ag.index(max(ratio_Ag))].pdb_id)
 #for i in range(len(ratio_IG)):
 #    print("%s, %s" % (ratio_IG[i], ratio_Ag[i]))
 
-# scatterplot by ag_type
+# scatterplot of average BSA per atom on each side, colored by ag type
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
 ax.scatter(ratio_IG, ratio_Ag, marker='o', c=colors, alpha=0.4)
@@ -108,7 +122,20 @@ ax.set_xlabel("BSA per atom, IG binding patch")
 ax.set_ylabel("BSA per atom, Ag binding patch")
 fig.savefig("all__area_per_atom_IGside_vs_Agside.pdf", type="pdf")
 
+""" 
+# scatterplot of average BSA per atom on each side, colored by ag size
+fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+ax = fig.add_subplot("111")
+minval = min(ag_size)
+maxval = max(ag_size)
+heat_colors = [get_rgba(log(minval), log(maxval), log(x)) for x in ag_size]
+print(sorted(ag_size))
+ax.scatter(ratio_IG, ratio_Ag, marker='o', c=heat_colors, alpha=1)
+ax.set_xlabel("BSA per atom, IG binding patch")
+ax.set_ylabel("BSA per atom, Ag binding patch")
+fig.savefig("all__area_per_atom_IGside_vs_Agside.pdf", type="pdf")
 
+"""
 # scatterplots of BSA vs atom_number 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
@@ -161,3 +188,5 @@ print("Spearman: " + str(stat.spearmanr(ratio_IG, curvature_IG)))
 
 # print curvature_IG
 # print curvature_Ag
+
+"""

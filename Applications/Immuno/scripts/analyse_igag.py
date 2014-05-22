@@ -190,11 +190,14 @@ total_atom_nb = []
 # side chain proportions
 sidechain_props = {}
 
+# ligand names cout and overlap between Mouse and Human
+lname_count = {}
+
 print (time.clock() - start)
 start = time.clock()
 
 for entry in col.dataset.entries:
-    
+    """
     # meta data
     key = (entry.categories["species"], entry.categories["ag_type"])
     if key not in meta:
@@ -272,6 +275,15 @@ for entry in col.dataset.entries:
     if key not in sidechain_props:
         sidechain_props[key] = []
     sidechain_props[key].append(entry.global_data["sidechain_proportion"])
+    """
+    # ligand names cout and overlap between Mouse and Human
+    key1 = entry.categories["ag_type"]
+    key2 = entry.categories["species"]
+    if key1 not in lname_count:
+        lname.count[key1] = {}
+    if key2 not in  lname.count[key1]:
+        lname_count[key1][key2] = set()
+    lname_count[key1][key2].add(entry.global_data["ag_names"])
 
 labels = entry.hierarchical_labels
 
@@ -279,6 +291,14 @@ labels = entry.hierarchical_labels
 print(time.clock() - start)
 start = time.clock()
 
+
+for key in lname_count:
+    print(key)
+    print(lname_count[key]["Mouse"] & lname_count[key]["Human"])
+    print(lname_count[key]["Mouse"] - lname_count[key]["Human"])
+    print(lname_count[key]["Human"] - lname_count[key]["Mouse"])
+
+sys.exit()
 
 # output
 #i################################################################################
@@ -356,7 +376,7 @@ for key in area_bxp:
         if key[i] not in figs:
             figs[key[i]] = plt.figure(figsize=(dims[key[i]][0]*10, dims[key[i]][1]*8))
         prepare_label_boxplots(area_bxp[key], labels,  
-                         "Area by label. Species: %s, Ag type: %s (%s structures)" % \
+                         "Area by label. Species: %s, \nAg type: %s (%s structures)" % \
                          (key[0], key[1], len(area_bxp[key][0])), figs[key[i]], dims[key[i]][0], dims[key[i]][1],
                          len(figs[key[i]].axes) + 1) # number of graphs already in the figure
 for f in figs:
@@ -366,7 +386,7 @@ for f in figs:
     """ 
     # individual figures
     fig = plt.figure(figsize=(14,11))
-    prepare_label_boxplots(area_bxp[key], labels, "Area by label. Species: %s, Ag type: %s (%s structures)" % \
+    prepare_label_boxplots(area_bxp[key], labels, "Area by label. Species: %s, \nAg type: %s (%s structures)" % \
                      (key[0], key[1], len(area_bxp[key][0])), fig)
     fig.savefig("%s_%s__area_by_label_boxplot.pdf" % key, type="pdf")
     # written stats
