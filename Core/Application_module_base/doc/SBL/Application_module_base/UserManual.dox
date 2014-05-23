@@ -1,0 +1,15 @@
+/**
+\newModulesPackage{Application_module_base, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Application_module_base}
+
+\addLogoLegend{Application_module_base}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Application_module_base}
+*/

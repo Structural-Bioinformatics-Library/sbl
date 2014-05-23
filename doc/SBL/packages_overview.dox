@@ -3,6 +3,8 @@
 
 \defgroup sbl-models Models
 
+\defgroup sbl-modules Modules
+
 \defgroup sbl-applications Applications
 
 \brief Applications of the SBL libary.

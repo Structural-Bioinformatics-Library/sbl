@@ -18,6 +18,10 @@
 #include <SBL/GT/Betti_numbers_3.hpp>
 #endif
 
+#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
+#include <SBL/Modules/Application_module_base.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -37,7 +41,7 @@ namespace SBL
        }
     */
     template <class AlphaComplexOfMolecularModelTraits>
-    class T_Alpha_complex_of_molecular_model_module
+    class T_Alpha_complex_of_molecular_model_module : public SBL::Modules::Application_module_base
     {
 
       //Types
@@ -77,7 +81,7 @@ namespace SBL
 
       typename Alpha_complex::FT                  m_alpha;
 
-      boost::program_options::options_description m_options;
+      boost::program_options::options_description m_description;
 
       //! @}
       //! \name Constructors
@@ -232,7 +236,7 @@ namespace SBL
       this->m_alpha_complex = NULL;
 
       Triangulation T;
-      for(Inputiterator it = begin; it != end; it++)
+      for(InputIterator it = begin; it != end; it++)
 	T.insert(*it, added_radius);
       this->m_alpha_complex = new Alpha_complex(T, this->m_alpha);
     }
@@ -271,7 +275,7 @@ namespace SBL
 	  << cells.size() << std::endl;
 
       boost::tuple<unsigned, unsigned, unsigned> 
-	Betti = typename Betti_numbers_3()(*this->m_alpha_complex);
+	Betti = Betti_numbers_3()(*this->m_alpha_complex);
       out << "-- alpha-complex, Betti numbers (d=0, 1, 2): "
 	  << Betti.get<0>() << " "
 	  << Betti.get<1>() << " "

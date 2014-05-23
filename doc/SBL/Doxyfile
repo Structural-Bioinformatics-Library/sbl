@@ -1841,6 +1841,8 @@ ALIASES                += newIOPackage{2}="\defReferenceManual{\1} \n \addtogrou
 
 ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-models\n @{ \n \defPackage{\1, \2} \n @}"
 
+ALIASES                += newModulesPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-modules\n @{\n \defPackage{\1, \2} \n @}"
+
 ALIASES                += newSFMPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-sfm \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newConformationalPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newDataPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-data \n @{ \n \defPackage{\1, \3, \2} \n @}"
