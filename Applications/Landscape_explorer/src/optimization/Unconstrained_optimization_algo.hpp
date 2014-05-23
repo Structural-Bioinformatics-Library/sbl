@@ -38,7 +38,7 @@ public:
   SmartPtr<IpoptApplication> app = IpoptApplicationFactory();
   app->RethrowNonIpoptException(true);
   //  app->Options()->SetNumericValue("bound_relax_factor",0);
-  app->Options()->SetNumericValue("tol", 1e-5);
+  app->Options()->SetNumericValue("tol", 1e-8);
   app->Options()->SetStringValue("hessian_approximation" , "limited-memory");
   app->Options()->SetStringValue("output_file", "ipopt.out");
   app->Options()->SetIntegerValue("print_level",0);

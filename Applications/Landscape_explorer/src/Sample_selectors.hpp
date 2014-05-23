@@ -55,12 +55,15 @@ public:
 
   inline void update_query(EL_sample& p){
     assert(m_nn_query != NULL);
-    m_nn_query->insert(p);
-   
+    // double d = m_nn_query->get_distance((*m_nn_query)(p), p);
+    // if(d > 0)
+    //   {
+	// std::cout<<"Eh bah oui "<< d <<std::endl;
+	m_nn_query->insert(p);
+      // }
   }
-  // inline void set_query(NN_query& nn_query){
-  //   m_nn_query = &nn_query;
-  // }
+    // inline void set_query(NN_query& nn_query){
+  //   m_nn_query = &nn_query;}
   inline void init_query(){
     if(m_nn_query != NULL)
       delete m_nn_query;
