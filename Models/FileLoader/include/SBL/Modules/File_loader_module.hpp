@@ -27,17 +27,17 @@ namespace SBL
   {
 
     //List of classes
-    template <class FileLoaderTraits>
+    template <class FileLoaderModuleTraits>
     class T_File_loader_module;
 
     /**
        \addPackageComponent{FileLoader, T_File_loader_module,
        Application's module for loading input files.,
 
-       \tparam FileLoaderTraits Traits class defining types for loading a file.
+       \tparam FileLoaderModuleTraits Traits class defining types for loading a file.
        }
     */
-    template <class FileLoaderTraits>
+    template <class FileLoaderModuleTraits>
     class T_File_loader_module : public SBL::Modules::Application_module_base
     {
 
@@ -45,7 +45,7 @@ namespace SBL
 
     public:
   
-      typedef T_File_loader_module<FileLoaderTraits>              Self;
+      typedef T_File_loader_module<FileLoaderModuleTraits>              Self;
 
       //! @}
       //! \name Traits Requirements
@@ -53,9 +53,9 @@ namespace SBL
 
     public:
 
-      typedef typename FileLoaderTraits::File_loader                     File_loader;
+      typedef typename FileLoaderModuleTraits::File_loader                     File_loader;
 
-      typedef typename FileLoaderTraits::Input_data_builder              Input_data_builder;
+      typedef typename FileLoaderModuleTraits::Input_data_builder              Input_data_builder;
 
       typedef typename Input_data_builder::result_type                   Input_data;
 
@@ -104,10 +104,10 @@ namespace SBL
     public:
 
       //! Const access to the options' description of the module.
-      inline const boost::program_options::options_description& get_options(void)const;
+      inline const boost::program_options::options_description* get_options(void)const;
 
       //! Access to the options' description of the module.
-      inline boost::program_options::options_description& get_options(void);
+      inline boost::program_options::options_description* get_options(void);
 
       inline std::string get_output_prefix(void)const;
 
@@ -117,15 +117,12 @@ namespace SBL
       //! Report high-level statistics on the module.
       inline void statistics(std::ostream& out);
 
-      //! Report the output of the module in an output file.
-      inline void report(std::ostream& out);
-
       //! Load the files and construct the input data.
       inline void run(void);
 
-      //! Load the files and construct the input data.
-      template <class InputIterator>
-      inline void run(InputIterator begin, InputIterator end);
+      // //! Load the files and construct the input data.
+      // template <class InputIterator>
+      // inline void run(InputIterator begin, InputIterator end);
 
       //! @}
       
@@ -133,111 +130,104 @@ namespace SBL
 
     //Implementation
 
-    template <class FileLoaderTraits>
-    T_File_loader_module<FileLoaderTraits>::
+    template <class FileLoaderModuleTraits>
+    T_File_loader_module<FileLoaderModuleTraits>::
     T_File_loader_module(void)
       : m_file_loader()
     {
 
     }
 
-    template <class FileLoaderTraits>
-    const typename T_File_loader_module<FileLoaderTraits>::File_loader&
-    T_File_loader_module<FileLoaderTraits>::
+    template <class FileLoaderModuleTraits>
+    const typename T_File_loader_module<FileLoaderModuleTraits>::File_loader&
+    T_File_loader_module<FileLoaderModuleTraits>::
     get_file_loader(void)const
     {
       return this->m_file_loader;
     }
 
-    template <class FileLoaderTraits>
-    typename T_File_loader_module<FileLoaderTraits>::File_loader&
-    T_File_loader_module<FileLoaderTraits>::
+    template <class FileLoaderModuleTraits>
+    typename T_File_loader_module<FileLoaderModuleTraits>::File_loader&
+    T_File_loader_module<FileLoaderModuleTraits>::
     get_file_loader(void)
     {
       return this->m_file_loader;
     }
 
-    template <class FileLoaderTraits>
-    const typename T_File_loader_module<FileLoaderTraits>::Input_data&
-    T_File_loader_module<FileLoaderTraits>::
+    template <class FileLoaderModuleTraits>
+    const typename T_File_loader_module<FileLoaderModuleTraits>::Input_data&
+    T_File_loader_module<FileLoaderModuleTraits>::
     get_input_data(void)const
     {
       return this->m_input_data;
     }
 
-    template <class FileLoaderTraits>
-    typename T_File_loader_module<FileLoaderTraits>::Input_data&
-    T_File_loader_module<FileLoaderTraits>::
+    template <class FileLoaderModuleTraits>
+    typename T_File_loader_module<FileLoaderModuleTraits>::Input_data&
+    T_File_loader_module<FileLoaderModuleTraits>::
     get_input_data(void)
     {
       return this->m_input_data;
     }
 
-    template <class FileLoaderTraits>
-    const boost::program_options::options_description&
-    T_File_loader_module<FileLoaderTraits>::
+    template <class FileLoaderModuleTraits>
+    const boost::program_options::options_description*
+    T_File_loader_module<FileLoaderModuleTraits>::
     get_options(void)const
     {
-      return this->m_file_loader.get_options_description();
+      return &this->m_file_loader.get_options_description();
     }
 
-    template <class FileLoaderTraits>
-    boost::program_options::options_description&
-    T_File_loader_module<FileLoaderTraits>::
+    template <class FileLoaderModuleTraits>
+    boost::program_options::options_description*
+    T_File_loader_module<FileLoaderModuleTraits>::
     get_options(void)
     {
-      return this->m_file_loader.get_options_description();
+      return &this->m_file_loader.get_options_description();
     }
 
-    template <class FileLoaderTraits>
+    template <class FileLoaderModuleTraits>
     std::string
-    T_File_loader_module<FileLoaderTraits>::
+    T_File_loader_module<FileLoaderModuleTraits>::
     get_output_prefix(void)const
     {
       return this->m_file_loader.get_output_prefix();
     }
 
-    template <class FileLoaderTraits>
+    template <class FileLoaderModuleTraits>
     bool
-    T_File_loader_module<FileLoaderTraits>::
+    T_File_loader_module<FileLoaderModuleTraits>::
     check_options(std::string& message)const
     {
       return this->m_file_loader.is_valid_options(message);
     }
 
-    template <class FileLoaderTraits>
+    template <class FileLoaderModuleTraits>
     void
-    T_File_loader_module<FileLoaderTraits>::
+    T_File_loader_module<FileLoaderModuleTraits>::
     statistics(std::ostream& out)
     {
       this->m_file_loader.statistics(out);
     }
 
-    template <class FileLoaderTraits>
+    template <class FileLoaderModuleTraits>
     void
-    T_File_loader_module<FileLoaderTraits>::
-    report(std::ostream& out)
-    {
-    }
-
-    template <class FileLoaderTraits>
-    void
-    T_File_loader_module<FileLoaderTraits>::
+    T_File_loader_module<FileLoaderModuleTraits>::
     run(void)
     {
       this->m_file_loader.build();
       Input_data_builder()(this->m_file_loader, this->m_input_data);
     }
 
-    template <class FileLoaderTraits>
-    template <class InputIterator>
-    void
-    T_File_loader_module<FileLoaderTraits>::
-    run(InputIterator begin, InputIterator end)
-    {
-      this->m_file_loader.build(begin, end);
-      Input_data_builder()(this->m_file_loader, this->m_input_data);
-    }
+    // template <class FileLoaderModuleTraits>
+    // template <class InputIterator>
+    // void
+    // T_File_loader_module<FileLoaderModuleTraits>::
+    // run(InputIterator begin, InputIterator end)
+    // {
+    //   this->m_file_loader.build(begin, end);
+    //   Input_data_builder()(this->m_file_loader, this->m_input_data);
+    // }
 
   }//end namespace Modules
 

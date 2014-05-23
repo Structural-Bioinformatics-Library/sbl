@@ -87,12 +87,53 @@ namespace SBL
       //! The second member is the corresponding primitive label.
       struct Primitive_label_classifier
       {
-	template <class Particle>
-	std::pair<bool, Label> operator()(const Particle& p)const
+
+      private:
+
+	std::vector<std::string>                    m_partners;
+
+	boost::program_options::options_description m_description;
+
+      public:
+
+	inline Primitive_label_classifier(void)
+	  : m_description("AB Partners")
 	{
-	  if(p.system_index() == 1)
+	  this->m_description.add_options()
+	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying a partner: regexp  [A-Z]+");
+	}
+
+	inline const std::vector<std::string>& get_partners(void)const
+	{
+	  return this->m_partners;
+	}
+
+	inline boost::program_options::options_description* get_options_description(void)
+	{
+	  return &this->m_description;
+	}
+
+	inline const boost::program_options::options_description* get_options_description(void)const
+	{
+	  return &this->m_description;
+	}
+
+	inline std::string get_output_prefix(void)const
+	{
+	  std::string prefix;
+	  for(unsigned i = 0; i < this->m_partners.size(); i++)
+	    prefix += "_P_" + this->m_partners[i];
+	  prefix += "_";
+	  return prefix;
+	}
+
+	template <class Particle>
+	inline std::pair<bool, Label> operator()(const Particle& p)const
+	{
+	  assert(this->m_partners.size() == 2);
+	  if(this->m_partners[0].find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, A_LABEL);
-	  else if(p.system_index() == 2)
+	  else if(this->m_partners[1].find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, B_LABEL);
 	  else
 	    return std::make_pair(false, A_LABEL);

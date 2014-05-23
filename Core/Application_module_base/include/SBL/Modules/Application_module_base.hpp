@@ -40,25 +40,63 @@ namespace SBL
       typedef Application_module_base Self;
 
       //! Const access to the options' description of the module.
-      virtual const boost::program_options::options_description& get_options(void)const = 0;
+      virtual const boost::program_options::options_description* get_options(void)const;
 
       //! Access to the options' description of the module.
-      virtual boost::program_options::options_description& get_options(void) = 0;
+      virtual boost::program_options::options_description* get_options(void);
 
-      virtual std::string get_output_prefix(void)const = 0;
+      virtual std::string get_output_prefix(void)const;
 
       //! Check that the input options' values are coherent.
-      virtual bool check_options(std::string& message)const = 0;
+      virtual bool check_options(std::string& message)const;
 
       //! Report high-level statistics on the module.
-      virtual void statistics(std::ostream& out) = 0;
+      virtual void statistics(std::ostream& out);
 
       //! Report the output of the module in an output file.
-      virtual void report(std::ostream& out) = 0;
+      virtual void report(std::ostream& out);
 
       //! @}
 
     };//end class Application_module_base
+
+    //Implementation
+
+    const boost::program_options::options_description* 
+    Application_module_base::get_options(void)const
+    {
+      return NULL;
+    }
+
+    boost::program_options::options_description* 
+    Application_module_base::get_options(void)
+    {
+      return NULL;
+    }
+
+    std::string 
+    Application_module_base::get_output_prefix(void)const
+    {
+      return "";
+    }
+
+    bool 
+    Application_module_base::check_options(std::string& message)const
+    {
+      return true;
+    }
+
+    void 
+    Application_module_base::statistics(std::ostream& out)
+    {
+    }
+
+    void 
+    Application_module_base::report(std::ostream& out)
+    {
+    }
+
+    
   
   }//end namespace Modules
 

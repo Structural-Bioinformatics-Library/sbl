@@ -1,0 +1,198 @@
+#ifndef _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
+#define _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
+
+/** \file Molecular_structure_classifier_module.hpp
+   \brief Application's module for classifying the particles of a molecular structure following their system's labels.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
+
+   \li ESBTL
+*/
+
+#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
+#include <SBL/Modules/Application_module_base.hpp>
+#endif
+
+namespace SBL
+{
+
+  namespace Modules
+  {
+
+    //List of classes
+    template <class MolecularStructureClassifierModuleTraits>
+    class T_Molecular_structure_classifier_module;
+
+    /**
+       \addPackageComponent{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
+       Application's module for classifying the particles of a molecular structure following their system's labels.,
+
+       \tparam MolecularStructureClassifierModuleTraits Traits class defining types for classyfing a molecular structure.
+       }
+    */
+    template <class MolecularStructureClassifierModuleTraits>
+    class T_Molecular_structure_classifier_module : public SBL::Modules::Application_module_base
+    {
+
+      //Types
+
+    public:
+  
+      typedef T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>              Self;
+
+      //! @}
+      //! \name Traits Requirements
+      //! @{
+
+    public:
+
+      typedef typename MolecularStructureClassifierModuleTraits::Molecular_structure_classifier  Molecular_structure_classifier;
+
+      //! @}
+      //! \name Other Types
+      //! @{
+
+    public:
+
+      typedef typename Molecular_structure_classifier::Molecular_model_classifier          Molecular_model_classifier;
+
+      typedef typename Molecular_model_classifier::Molecular_model                         Molecular_model;
+
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      //! The model classifier itself.
+      Molecular_model_classifier*       m_model_classifier;
+
+      //! The structure classifier itself.
+      Molecular_structure_classifier*   m_structure_classifier;
+
+      //! @}
+      //! \name Constructors
+      //! @{
+    
+    public:
+
+      //! Default Constructor
+      inline T_Molecular_structure_classifier_module(void);
+
+      //! Default Constructor
+      inline ~T_Molecular_structure_classifier_module(void);
+
+      //! @}
+      //! \name Accessors
+      //! @{
+    
+    public:
+
+      //! Const access to the file loader.
+      inline const Molecular_structure_classifier& get_classifier(void)const;
+
+      //! Access to the file loader.
+      inline Molecular_structure_classifier& get_classifier(void);
+
+      //! @}
+      //! \name Requirements
+      //! @{
+    
+    public:
+
+      //! Report high-level statistics on the module.
+      inline void statistics(std::ostream& out);
+
+      //! Report the output of the module in an output file.
+      inline void report(std::ostream& out);
+
+      //! Construct the classifier.
+      inline void run(Molecular_model& model);
+
+      //! @}
+      
+    };//end class T_Molecular_structure_classifier_module
+
+    //Implementation
+
+    template <class MolecularStructureClassifierModuleTraits>
+    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    T_Molecular_structure_classifier_module(void)
+      : m_model_classifier(NULL),
+	m_structure_classifier(NULL)
+    {
+
+    }
+
+    template <class MolecularStructureClassifierModuleTraits>
+    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    ~T_Molecular_structure_classifier_module(void)
+    {
+      if(this->m_model_classifier != NULL)
+	delete this->m_model_classifier;
+      this->m_model_classifier = NULL;
+      if(this->m_structure_classifier != NULL)
+	delete this->m_structure_classifier;
+      this->m_structure_classifier = NULL;
+    }
+
+    template <class MolecularStructureClassifierModuleTraits>
+    const typename T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::Molecular_structure_classifier&
+    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    get_classifier(void)const
+    {
+      assert(this->m_structure_classifier != NULL);
+      return *this->m_structure_classifier;
+    }
+
+    template <class MolecularStructureClassifierModuleTraits>
+    typename T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::Molecular_structure_classifier&
+    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    get_classifier(void)
+    {
+      assert(this->m_structure_classifier != NULL);
+      return *this->m_structure_classifier;
+    }
+
+    template <class MolecularStructureClassifierModuleTraits>
+    void
+    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    statistics(std::ostream& out)
+    {
+      //TODO
+    }
+
+    template <class MolecularStructureClassifierModuleTraits>
+    void
+    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    report(std::ostream& out)
+    {
+      //TODO
+    }
+
+    template <class MolecularStructureClassifierModuleTraits>
+    void
+    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    run(Molecular_model& model)
+    {
+      if(this->m_model_classifier != NULL)
+	delete this->m_model_classifier;
+      this->m_model_classifier = NULL;
+      this->m_model_classifier = new Molecular_model_classifier(model);
+      if(this->m_structure_classifier != NULL)
+	delete this->m_structure_classifier;
+      this->m_structure_classifier = NULL;
+      this->m_structure_classifier = new Molecular_structure_classifier(*this->m_model_classifier);
+    }
+
+  }//end namespace Modules
+
+}//end namespace SBL
+
+#endif

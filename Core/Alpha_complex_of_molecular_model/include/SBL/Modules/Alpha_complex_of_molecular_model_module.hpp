@@ -29,18 +29,18 @@ namespace SBL
   {
 
     //List of classes
-    template <class AlphaComplexOfMolecularModelTraits> class T_Alpha_complex_of_molecular_model_module;
+    template <class AlphaComplexOfMolecularModelModuleTraits> class T_Alpha_complex_of_molecular_model_module;
 
     /**
        \addPackageComponent{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model_module,
        Application's module for building the alpha-complex of a molecular model.,
 
 
-       \tparam AlphaComplexOfMolecularModelTraits Traits class for the module (see \refUserManual{Alpha_complex_of_molecular_model} user's manual).
+       \tparam AlphaComplexOfMolecularModelModuleTraits Traits class for the module (see \refUserManual{Alpha_complex_of_molecular_model} user's manual).
 
        }
     */
-    template <class AlphaComplexOfMolecularModelTraits>
+    template <class AlphaComplexOfMolecularModelModuleTraits>
     class T_Alpha_complex_of_molecular_model_module : public SBL::Modules::Application_module_base
     {
 
@@ -48,7 +48,7 @@ namespace SBL
 
     public:
 
-      typedef T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits> Self;
+      typedef T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits> Self;
 
       //! @}
       //! \name Traits Requirements
@@ -57,7 +57,7 @@ namespace SBL
     public:
 
       //! Model of the alpha-complpex of a molecular model.
-      typedef typename AlphaComplexOfMolecularModelTraits::Alpha_complex                Alpha_complex;
+      typedef typename AlphaComplexOfMolecularModelModuleTraits::Alpha_complex                Alpha_complex;
 
       //! @}
       //! \name Internal Types
@@ -77,11 +77,11 @@ namespace SBL
     private:
 
       //! Output alpha-complex
-      Alpha_complex*                              m_alpha_complex;
+      Alpha_complex*                               m_alpha_complex;
 
-      typename Alpha_complex::FT                  m_alpha;
+      typename Alpha_complex::FT                   m_alpha;
 
-      boost::program_options::options_description m_description;
+      boost::program_options::options_description* m_description;
 
       //! @}
       //! \name Constructors
@@ -115,21 +115,12 @@ namespace SBL
     public:
 
       //! Const access to the options' description of the module.
-      inline const boost::program_options::options_description& get_options(void)const;
+      inline const boost::program_options::options_description* get_options(void)const;
 
       //! Access to the options' description of the module.
-      inline boost::program_options::options_description& get_options(void);
+      inline boost::program_options::options_description* get_options(void);
 
       inline std::string get_output_prefix(void)const;
-
-      //! Check that the input options' values are coherent.
-      inline bool check_options(std::string& message)const;
-
-      //! \brief Run the module by building the alpha-complex of the input particles, the radius of each particle being increased with added_radius.
-      //! \pre There is at least one particle.
-      //! \pre added_radius >= 0.
-      template <class InputIterator>
-      inline void run(InputIterator begin, InputIterator end, const typename Alpha_complex::FT& added_radius = 0.);
 
       //! Report high-level statistics on the built alpha-complex.
       inline void statistics(std::ostream& out);
@@ -137,72 +128,81 @@ namespace SBL
       //! Report the alpha-complex in an output file.
       inline void report(std::ostream& out);
 
+      //! \brief Run the module by building the alpha-complex of the input particles, the radius of each particle being increased with added_radius.
+      //! \pre There is at least one particle.
+      //! \pre added_radius >= 0.
+      template <class InputIterator>
+      inline void run(InputIterator begin, InputIterator end, const typename Alpha_complex::FT& added_radius = 0.);
+
       //! @}
 
     };//end class T_Alpha_complex_of_molecular_model_module
   
     //Implementation
 
-    template <class AlphaComplexOfMolecularModelTraits>
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
+    template <class AlphaComplexOfMolecularModelModuleTraits>
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     T_Alpha_complex_of_molecular_model_module(void)
-      : m_description("Alpha-complex"),
+      : m_description(new boost::program_options::options_description("Alpha-complex")),
 	m_alpha_complex(NULL),
 	m_alpha(0)
     {
-      this->m_description.add_options()
+      this->m_description->add_options()
 	("a,alpha",
 	 boost::program_options::value<double>(&this->m_alpha)->default_value(0.), "alpha value for the alpha-complex");
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
-    template <class AlphaComplexOfMolecularModelTraits>
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
+    template <class AlphaComplexOfMolecularModelModuleTraits>
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     ~T_Alpha_complex_of_molecular_model_module(void)
     {
       if(this->m_alpha_complex != NULL) 
 	delete this->m_alpha_complex;
       this->m_alpha_complex = NULL;
+      if(this->m_description != NULL) 
+	delete this->m_description;
+      this->m_description = NULL;
     }
     //! \endcond
 
-    template <class AlphaComplexOfMolecularModelTraits>
-    const typename T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::Alpha_complex&
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
+    template <class AlphaComplexOfMolecularModelModuleTraits>
+    const typename T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Alpha_complex&
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     get_alpha_complex(void)const
     {
       assert(this->m_alpha_complex != NULL);
       return *this->m_alpha_complex;
     }
 
-    template <class AlphaComplexOfMolecularModelTraits>
-    typename T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::Alpha_complex&
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
+    template <class AlphaComplexOfMolecularModelModuleTraits>
+    typename T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Alpha_complex&
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     get_alpha_complex(void)
     {
       assert(this->m_alpha_complex != NULL);
       return *this->m_alpha_complex;
     }
 
-    template <class AlphaComplexOfMolecularModelTraits>
-    const boost::program_options::options_description& 
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
+    template <class AlphaComplexOfMolecularModelModuleTraits>
+    const boost::program_options::options_description*
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     get_options(void)const
     {
       return this->m_description;
     }
 
-    template <class AlphaComplexOfMolecularModelTraits>
-    boost::program_options::options_description& 
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
+    template <class AlphaComplexOfMolecularModelModuleTraits>
+    boost::program_options::options_description*
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     get_options(void)
     {
       return this->m_description;
     }
 
-    template <class AlphaComplexOfMolecularModelTraits>
+    template <class AlphaComplexOfMolecularModelModuleTraits>
     std::string
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     get_output_prefix(void)const
     {
       std::ostringstream oss;
@@ -214,18 +214,10 @@ namespace SBL
       return "_alpha_"  + alpha + "_";
     }
 
-    template <class AlphaComplexOfMolecularModelTraits>
-    bool
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
-    check_options(std::string& message)const
-    {
-      return true;
-    }
-
-    template <class AlphaComplexOfMolecularModelTraits>
+    template <class AlphaComplexOfMolecularModelModuleTraits>
     template <class InputIterator>
     void
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     run(InputIterator begin, InputIterator end, const typename Alpha_complex::FT& added_radius)
     {
       assert(std::distance(begin, end) > 0);
@@ -242,9 +234,9 @@ namespace SBL
     }
 
 
-    template <class AlphaComplexOfMolecularModelTraits>
+    template <class AlphaComplexOfMolecularModelModuleTraits>
     void
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     statistics(std::ostream& out)
     {
       out << "Computing statistics on the alpha-complex..."<< std::endl;
@@ -284,9 +276,9 @@ namespace SBL
 
     }
 
-    template <class AlphaComplexOfMolecularModelTraits>
+    template <class AlphaComplexOfMolecularModelModuleTraits>
     void
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelTraits>::
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     report(std::ostream& out)
     {
       //nothing to report for the moment

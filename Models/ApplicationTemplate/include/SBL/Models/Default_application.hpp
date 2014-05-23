@@ -242,6 +242,12 @@ namespace SBL
       //! Get the name of the ith step (starting at 1).
       inline const std::string& get_step_name(unsigned i)const;
 
+      //! Starts a new step with the given name by starting the timer.
+      inline void step_begin(const std::string& name);
+
+      //! Terminates the last step by stopping and reseting the timer.
+      inline void step_end(void);
+
       //! @}
       //! \name Timers
       //! @{
@@ -393,7 +399,12 @@ namespace SBL
 	    return this->get_output_directory() + "/" + this->m_default_output_prefix  + "_";
 	}
       else  
-	return this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
+	{
+	  std::string prefix = this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
+	  for(unsigned i = 0; i < this->m_modules.size(); i++)
+	    prefix += this->m_modules[i]->get_output_prefix();
+	  return prefix;
+	}
     }
 
     const std::string& Default_application::get_output_directory(void)const
@@ -461,6 +472,18 @@ namespace SBL
       assert(i > 0 && i <= this->m_step_names.size());
       return this->m_step_names[i - 1];
     }
+
+    void Default_application::step_begin(const std::string& name)
+    {
+      this->add_step_name(name);
+      this->start_timer();
+    }
+
+    void Default_application::step_end(void)
+    {
+      this->stop_timer();
+      this->reset_timer();
+    }
     
     const boost::program_options::options_description&
     Default_application::get_options_description(void)const
@@ -507,8 +530,8 @@ namespace SBL
     void Default_application::add_module(SBL::Modules::Application_module_base* module)
     {
       this->m_modules.push_back(module);
-      this->get_options_description().add(module->get_options());
-      this->add_output_prefix(module->get_output_prefix());
+      if(module->get_options() != NULL)
+	this->get_options_description().add(*module->get_options());
     }
 
     void  Default_application::parse_command_line(int argc, char *argv[])
@@ -535,12 +558,6 @@ namespace SBL
 	  std::cerr  << message << std::endl;
 	  exit(EXIT_FAILURE);
 	}
-      for(unsigned i = 0; i < this->m_modules.size(); i++)
-	if(!this->m_modules[i]->check_options(message))
-	  {
-	    std::cerr  << message << std::endl;
-	    exit(EXIT_FAILURE);
-	  }
 
     
       if(this->is_help())
@@ -549,7 +566,22 @@ namespace SBL
 	  std::cout << this->get_options_description() << std::endl;
 	  exit(EXIT_SUCCESS);
 	}
-  
+
+      for(unsigned i = 0; i < this->m_modules.size(); i++)
+	if(!this->m_modules[i]->check_options(message))
+	  {
+	    std::cerr  << message << std::endl;
+	    exit(EXIT_FAILURE);
+	  }
+
+      this->open_log();  
+      if(this->verbose())
+	{
+	  this->log() << "Running: ";
+	  for(unsigned i = 0; i < argc; i++)
+	    this->log() << " " << argv[i];
+	  this->log() << std::endl << std::endl;
+	}
     }
 
     void  Default_application::statistics(void)

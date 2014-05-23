@@ -1,18 +1,34 @@
 //! \addExecutableToApplications{sbl-alpha-complex.exe, Alpha-complex application test}
 
 #include <SBL/Models/Default_application.hpp>
-#include <SBL/Models/Default_atom_traits.hpp>
-#include <SBL/Models/PDB_file_loader.hpp>
-#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
-#include <SBL/Modules/File_loader_module.hpp>
-#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
 
-typedef SBL::Models::Default_atom_with_epick_traits::
-Default_atoms_builder                                              ESBTL_particles_builder;
+#include <SBL/Models/PDB_file_loader.hpp>
+
+#include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/Models/AB_label_traits.hpp>
+#include <SBL/Models/Water_label_traits.hpp>
+#include <SBL/Models/No_label_traits.hpp>
+#include <SBL/Models/Particle_with_system_label_traits.hpp>
+
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
+#include <SBL/CSB/Molecular_structure_classifier.hpp>
+
+#include <SBL/Modules/File_loader_module.hpp>
+#include <SBL/Modules/Partner_labels_traits_module.hpp>
+#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
+#include <SBL/Modules/Molecular_structure_classifier_module.hpp>
 
 struct Traits
 {
-  typedef SBL::Models::Default_atom_with_epick_traits                Particle_traits;
+
+  typedef SBL::Models::AB_label_traits                                Partner_labels_traits;
+
+  typedef SBL::Models::T_Particle_with_system_label_traits
+  <SBL::Models::Default_atom_with_epick_traits, 
+   SBL::Models::AB_label_traits,
+   SBL::Models::Water_label_traits,
+   SBL::Models::No_label_traits>                                      Particle_traits;
 
   typedef SBL::Models::T_PDB_file_loader
   <SBL::Models::Default_atom_with_epick_traits::Molecular_system>    File_loader;
@@ -35,57 +51,73 @@ struct Traits
 
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model
   <Particle_traits>                                                  Alpha_complex;
+
+  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex>      Molecular_model_classifier;
+
+  typedef SBL::CSB::T_Molecular_structure_classifier
+  <Particle_traits, Molecular_model_classifier>                      Molecular_structure_classifier;
 };
-
-
-typedef SBL::Modules::T_File_loader_module<Traits>                      File_loader_module;
-typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits> Alpha_complex_of_molecular_model_module;
 
 struct Manager : public SBL::Models::Default_application
 {
   typedef SBL::Models::Default_application Base;
 
-  File_loader_module*                      file_loader_module;
-  Alpha_complex_of_molecular_model_module* alpha_complex_module;
+  SBL::Modules::T_Partner_labels_traits_module<Traits>*            partner_labels_module;
+  SBL::Modules::T_File_loader_module<Traits>*                      file_loader_module;
+  SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>* alpha_complex_module;
+  SBL::Modules::T_Molecular_structure_classifier_module<Traits>*   structure_classifier_module;
 
   inline Manager(const std::string& application_name): 
     Base(application_name),
-    file_loader_module(new File_loader_module()),
-    alpha_complex_module(new Alpha_complex_of_molecular_model_module())
+    partner_labels_module(new SBL::Modules::T_Partner_labels_traits_module<Traits>()),
+    file_loader_module(new SBL::Modules::T_File_loader_module<Traits>()),
+    alpha_complex_module(new SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>()),
+    structure_classifier_module(new SBL::Modules::T_Molecular_structure_classifier_module<Traits>())
   {
+    Base::add_module(partner_labels_module);
     Base::add_module(file_loader_module);
     Base::add_module(alpha_complex_module);
+    Base::add_module(structure_classifier_module);
   }
 
   inline ~Manager() 
   {
+    if(partner_labels_module != NULL)
+      delete partner_labels_module;
+    partner_labels_module = NULL;
     if(file_loader_module != NULL)
       delete file_loader_module;
     file_loader_module = NULL;
     if(alpha_complex_module != NULL)
       delete alpha_complex_module;
     alpha_complex_module = NULL;
+    if(structure_classifier_module != NULL)
+      delete structure_classifier_module;
+    structure_classifier_module = NULL;
   }
   
   inline void run_application(void)
   {   
-    Base::open_log();
-    this->add_step_name("Step 1: Loading File");
-    Base::start_timer();
-    file_loader_module->run();
-    Base::stop_timer();
-    Base::reset_timer();
+    Base::step_begin("Loading Partners");
+    Base::step_end();
 
-    this->add_step_name("Step 2: Building Alpha-complex");
-    Base::start_timer();
+    Base::step_begin("Loading File");
+    file_loader_module->run();
+    Base::step_end();
+
+    //todo: the alpha complex should take as argument the primitive label classifier
+    assert(false);
+    Base::step_begin("Building Alpha-complex");
     alpha_complex_module->run(file_loader_module->get_input_data().begin(),
 			      file_loader_module->get_input_data().end(),
 			      file_loader_module->get_file_loader().get_radius_of_water_probe());
-    Base::stop_timer();
-    Base::reset_timer();
+    Base::step_end();
+
+    Base::step_begin("Classifying the Molecular Structure");
+    structure_classifier_module->run(alpha_complex_module->get_alpha_complex());
+    Base::step_end();
 
     Base::statistics();
-    Base::close_log();
   }
 
 };
