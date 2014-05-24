@@ -88,7 +88,6 @@ public:
 
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN_proximity_tree;
-ANN_proximity_tree::set_is_unique_point(true);
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
 
 typedef Parameters_loader_for_stratified_TRRT                                Parameters_loader;
@@ -147,6 +146,7 @@ typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                 
 
 int main(int argc, char *argv[])
 {
+  ANN_proximity_tree::set_is_unique_point(true);
 
   Landscape_explorer_manager app;
   app.parse_command_line(argc, argv);
