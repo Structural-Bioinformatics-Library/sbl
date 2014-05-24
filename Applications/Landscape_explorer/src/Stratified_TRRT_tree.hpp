@@ -135,7 +135,7 @@ public:
       select.update_query(q, layer_q);
      
       
-    std::pair<unsigned, std::pair<bool, EL_sample> > q_quenched_with_info = record_quenched_sample(p);
+      std::pair<unsigned, std::pair<bool, EL_sample> > q_quenched_with_info = record_quenched_sample(p, select);
 
     bool quench_ok =  q_quenched_with_info.second.first;
     if (quench_ok) 
@@ -163,14 +163,15 @@ public:
   }
 
 
-  inline std::pair<unsigned int,  std::pair<bool, EL_sample> > record_quenched_sample(EL_sample& p){
+  template <class SampleSelector>
+  inline std::pair<unsigned int,  std::pair<bool, EL_sample> > record_quenched_sample(EL_sample& p, SampleSelector& select){
 
     unsigned layer ;
 
 
     std::pair<bool, EL_sample> p_quenched = quench(p);
 
-    if (p_quenched.first){
+    if (p_quenched.first && !select.is_existing(p_quenched.second, get_layer(p_quenched.second))){
 
       this->set_energy(p_quenched.second);
 
@@ -208,11 +209,11 @@ public:
       return layer;
       
   }
-  inline bool record(EL_sample& p, EL_sample& q, unsigned layer){
+  // inline bool record(EL_sample& p, EL_sample& q, unsigned layer){
       
-    m_trees[layer].record(p, q);
-    return record_quenched_sample(q);
-  }
+  //   m_trees[layer].record(p, q);
+  //   return record_quenched_sample(q);
+  // }
   
 
   
