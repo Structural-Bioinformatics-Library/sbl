@@ -139,6 +139,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   std::cout << "explorer created"<< std::endl;
   //do it all
   // m_landscape_explorer->explore_landscape();
+  std::cout << "manager: " << m_params_loader->get_nb_samples() << std::endl;	
   boost::progress_display show_progress(m_params_loader->get_nb_samples());
   CGAL::Timer	t;
   t.start () ;
