@@ -50,6 +50,7 @@ public:
   }
   
   EL_sample p;
+  ELSampleConcept::default_sample(p);
   ELSampleConcept::make_sample(3*n, coords.begin(), coords.end(), p);
   return p;
   }
@@ -78,6 +79,7 @@ public:
 
       //reconvert to match constructor of point_d
       for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).get_point().dimension();i++ ){ coords.push_back(psol_arr[i]); }
+      ELSampleConcept::default_sample(p_quenched);
       ELSampleConcept::make_sample(ELSampleConcept::get_sample(p).get_point().dimension(), coords.begin(), coords.end(), p_quenched);
       return std::make_pair(true, p_quenched);
     }
