@@ -149,6 +149,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
       if(m_landscape_explorer->explore_landscape_unit())
 	while(nb_samples < m_landscape->number_of_samples())
 	  {
+	    std::cout << nb_samples << std::endl;
 	    nb_samples++;
 	    ++show_progress;	
 	  }
