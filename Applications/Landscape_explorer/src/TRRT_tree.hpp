@@ -218,7 +218,7 @@ public:
     return tree[i].sample;
 
     }
-  inline unsigned number_of_samples(void){
+  inline unsigned number_of_samples(void)const{
 
     return boost::num_vertices(tree);
 
