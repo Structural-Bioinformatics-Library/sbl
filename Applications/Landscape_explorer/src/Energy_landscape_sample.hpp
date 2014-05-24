@@ -64,7 +64,7 @@ namespace ELSampleConcept
   {
   }
   template <class SampleRep>
-  static void delete_sample(T_EL_sample<SampleRep>* sample)
+  static void delete_sample(T_EL_sample<SampleRep>*& sample)
   {
     if(sample != NULL)
       delete sample;
@@ -75,7 +75,7 @@ namespace ELSampleConcept
   {
   }
   template <class SampleRep>
-  static void default_sample(T_EL_sample<SampleRep>* sample)
+  static void default_sample(T_EL_sample<SampleRep>*& sample)
   {
     sample = NULL;
   }
