@@ -178,7 +178,7 @@ public:
    
     Vertex u,v;
     //if first node add p to the tree as well
-    if (init()){
+    if (init() && !select.is_existing(p)){
       u = record_sample(p);
       select.update_query(p);
 
