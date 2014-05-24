@@ -145,9 +145,9 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 
   while(!m_landscape_explorer->is_stopping())
     {
-      unsigned nb_samples = m_landscape_explorer->number_of_samples();
+      unsigned nb_samples = m_landscape->number_of_samples();
       if(m_landscape_explorer->explore_landscape_unit())
-	while(nb_samples < m_landscape_explorer->number_of_samples())
+	while(nb_samples < m_landscape->number_of_samples())
 	  {
 	    nb_samples++;
 	    ++show_progress;	
