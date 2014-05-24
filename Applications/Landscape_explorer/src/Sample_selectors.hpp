@@ -53,7 +53,7 @@ public:
     if(m_nn_query != NULL)
       delete m_nn_query;
     m_nn_query = NULL;
-    ELSampleConcept::delete_sample(m_init_point);
+    ELSampleConcept::defaultsample(m_init_point);
   }
 
   inline void update_query(EL_sample& p){
