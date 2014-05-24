@@ -202,6 +202,8 @@ namespace SBL
 
       static double    s_unbalanced_ratio;
 
+      static bool      s_is_unique_point;
+
     public:
 
       inline T_ANN_metric_space_proximity_tree(Self* parent = NULL);
@@ -284,6 +286,8 @@ namespace SBL
 
       static inline void set_unbalanced_ratio(double d);
 
+      static inline void set_is_unique_point(bool b);
+
       //Queries 
 
     public:
@@ -362,7 +366,9 @@ namespace SBL
 	distances.push_back(this->m_pt->get_distance(this->m_pivot, *it));
       std::sort(distances.begin(), distances.end());
       this->m_median = distances[distances.size() / 2];
+
       assert(*distances.begin() != *distances.rbegin());
+      assert(this->m_median > 0);
     }
 
     // template<class DistanceFunction>
@@ -409,6 +415,10 @@ namespace SBL
     template<class DistanceFunction, class SplitterFunction>
     typename T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::FT
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::s_range = 1;
+
+    template<class DistanceFunction, class SplitterFunction>
+    bool
+    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::s_is_unique_point = false;
 
     template<class DistanceFunction, class SplitterFunction>
     unsigned
@@ -525,6 +535,12 @@ namespace SBL
     insert_in_bucket(const Point& p)
     {
       assert(!this->is_split_bucket());
+      if(Self::is_unique_point())
+	{
+	  for(unsigned i = 0; i < this->m_bucket.size(); i++)
+	    if(this->get_distance(p, this->m_bucket[i]) == 0)
+	      return;
+	}
       this->m_bucket.push_back(p);
       if(this->is_overfull_bucket())
 	this->split_bucket();
@@ -795,6 +811,14 @@ namespace SBL
     set_unbalanced_ratio(double d)
     {
       Self::s_unbalanced_ratio = d;
+    }
+  
+    template<class DistanceFunction, class SplitterFunction>
+    void
+    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
+    set_is_unique_point(bool b)
+    {
+      Self::s_is_unique_point = b;
     }
   
     template<class DistanceFunction, class SplitterFunction>
