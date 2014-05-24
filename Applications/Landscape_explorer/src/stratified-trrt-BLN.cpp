@@ -113,6 +113,7 @@ public:
   inline ~Stop_criterion(void){}
 
   inline bool operator ()(){
+    std::cout << m_current_nb_samples << " / " << m_nb_samples << std::endl;
     return (m_current_nb_samples >= m_nb_samples);
     
   }
