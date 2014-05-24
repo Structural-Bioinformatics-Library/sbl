@@ -153,6 +153,8 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 	    nb_samples++;
 	    ++show_progress;	
 	  }
+      else
+	std::cout << "nothing: " << nb_samples << std::endl;
     }
   
   t.stop();
