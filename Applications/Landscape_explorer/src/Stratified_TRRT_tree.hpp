@@ -111,9 +111,12 @@ public:
 
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline void record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
-      assert(ELSampleConcept::get_sample(p).has_energy());
-      assert(ELSampleConcept::get_sample(q).has_energy());
+    assert(ELSampleConcept::get_sample(p).has_energy());
+    assert(ELSampleConcept::get_sample(q).has_energy());
 
+    
+    if(select.is_existing(q))
+      return;
 
     if (init()){
       unsigned layer_p = record_sample(p);
@@ -123,12 +126,12 @@ public:
 
 
     }
-    
-    unsigned layer_q = record_sample(q);
 
-    //std::cout<<"Layer of q "<< layer_q<<" "<<ELSampleConcept::get_sample(q).get_point()<<std::endl;
-          // std::cout<<"Layer of q"<< layer_q;
-    select.update_query(q, layer_q);
+      unsigned layer_q = record_sample(q);
+
+      //std::cout<<"Layer of q "<< layer_q<<" "<<ELSampleConcept::get_sample(q).get_point()<<std::endl;
+      // std::cout<<"Layer of q"<< layer_q;
+      select.update_query(q, layer_q);
      
       
     std::pair<unsigned, std::pair<bool, EL_sample> > q_quenched_with_info = record_quenched_sample(p);

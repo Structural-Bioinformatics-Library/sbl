@@ -312,9 +312,6 @@ OutputIterator select_samples (unsigned nb_profiles, InputIterator begin, InputI
 }
 int main(int argc, char *argv[])
 {
-
-  ANN::set_is_unique_point(true);
-  ANN_lrmsd::set_is_unique_point(true);
   BLN_sample_generator s_gen;
   Options options;
 

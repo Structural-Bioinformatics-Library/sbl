@@ -146,7 +146,6 @@ typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                 
 
 int main(int argc, char *argv[])
 {
-  ANN_proximity_tree::set_is_unique_point(true);
 
   Landscape_explorer_manager app;
   app.parse_command_line(argc, argv);
