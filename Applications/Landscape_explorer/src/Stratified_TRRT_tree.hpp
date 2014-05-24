@@ -75,6 +75,14 @@ public:
 
   }
 
+  inline unsigned number_of_samples(void)const
+  {
+    unsigned n = 0;
+    for(unsigned i = 0; i < m_trees.size(); i++)
+      n += m_trees[i].number_of_samples();
+    
+  }
+
   inline void set_energy(EL_sample& p){
     if(!ELSampleConcept::get_sample(p).has_energy())
       ELSampleConcept::get_sample(p).set_energy(m_eval_h(p));
