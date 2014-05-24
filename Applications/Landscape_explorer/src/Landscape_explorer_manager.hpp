@@ -150,7 +150,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 	while(nb_samples <= m_landscape->number_of_samples())
 	  {
 	    nb_samples++;
-	    show_progress++;	
+	    ++show_progress;	
 	  }
     }
   
