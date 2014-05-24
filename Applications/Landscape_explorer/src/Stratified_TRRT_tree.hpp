@@ -118,7 +118,8 @@ public:
     if(select.is_existing(q, get_layer(q)))
       return false;
 
-    if (init()){
+    if (init() && !select.is_existing(p, get_layer(p)))
+      {
       unsigned layer_p = record_sample(p);
 
       select.update_query(p, m_current_layer);
