@@ -126,7 +126,7 @@ public:
     
     unsigned layer_q = record_sample(q);
 
-    std::cout<<"Layer of q "<< layer_q<<" "<<ELSampleConcept::get_sample(q).get_point()<<std::endl;
+    //std::cout<<"Layer of q "<< layer_q<<" "<<ELSampleConcept::get_sample(q).get_point()<<std::endl;
           // std::cout<<"Layer of q"<< layer_q;
     select.update_query(q, layer_q);
      
