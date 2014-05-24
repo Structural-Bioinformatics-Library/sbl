@@ -80,12 +80,10 @@ typedef T_BLN_sample_with_energy_generator<EL_sample>  BLN_sample_generator;
 
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN;
-ANN::set_is_unique_point(true);
 typedef SBL::CADS::T_ANN_meta<ANN>                                           NNG_query;
 
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Lrmsd_distance>     ANN_lrmsd;
-ANN_lrmsd::set_is_unique_point(true);
 typedef SBL::CADS::T_ANN_meta<ANN_lrmsd>                                 NNG_query_lrmsd;
 
 
@@ -315,6 +313,8 @@ OutputIterator select_samples (unsigned nb_profiles, InputIterator begin, InputI
 int main(int argc, char *argv[])
 {
 
+  ANN::set_is_unique_point(true);
+  ANN_lrmsd::set_is_unique_point(true);
   BLN_sample_generator s_gen;
   Options options;
 
