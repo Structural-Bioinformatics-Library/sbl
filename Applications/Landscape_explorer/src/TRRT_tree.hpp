@@ -7,6 +7,7 @@
 #include <boost/format.hpp>
 #include <boost/serialization/nvp.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
+#include "Energy_landscape_sample.hpp"
 
 template <class ELSample>
 class T_RRTGraphTraits{
@@ -93,6 +94,8 @@ public:
   }
   inline ~T_TRRT_tree(void)
   {
+    for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
+      ELSampleConcept::delete_sample(tree[*it].sample);
   }
 
   friend class access;
@@ -106,9 +109,15 @@ public:
   inline bool init(){
     return boost::num_vertices(tree) == 0;
   }
-  inline NT get_energy(EL_sample& p){
-    if (p.has_energy()) return p.get_energy();
-    else return m_eval_h(p);
+
+  inline void set_energy(EL_sample& p){
+    if(!ELSampleConcept::get_sample(p).has_energy())
+      ELSampleConcept::get_sample(p).set_energy(m_eval_h(p));
+    assert(ELSampleConcept::get_sample(p).has_energy());
+  }
+  inline const NT& get_energy(EL_sample& p){
+    this->set_energy(p);
+    return ELSampleConcept::get_sample(p).get_energy();
   }
   // inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q){
   //   Vertex u,v;
@@ -154,10 +163,10 @@ public:
     Edge e = boost::add_edge(v,u, tree).first;
 
     // add the delta energy weight to the edge
-    if(tree[v].sample.get_energy() > tree[u].sample.get_energy())
-      tree[e].delta_energy = tree[v].sample.get_energy() - tree[u].sample.get_energy();
+    if(get_energy(tree[v].sample) > get_energy(tree[u].sample))
+      tree[e].delta_energy = get_energy(tree[v].sample) - get_energy(tree[u].sample);
     else
-      tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy(); 
+      tree[e].delta_energy = get_energy(tree[u].sample) - get_energy(tree[v].sample); 
 
     return true;
   }
@@ -181,11 +190,10 @@ public:
     Edge e = boost::add_edge(v,u, tree).first;
 
     // add the delta energy weight to the edge
-    if(tree[v].sample.get_energy() > tree[u].sample.get_energy())
-      tree[e].delta_energy = tree[v].sample.get_energy() - tree[u].sample.get_energy();
+    if(get_energy(tree[v].sample) > get_energy(tree[u].sample))
+      tree[e].delta_energy = get_energy(tree[v].sample) - get_energy(tree[u].sample);
     else
-      tree[e].delta_energy = tree[u].sample.get_energy() - tree[v].sample.get_energy(); 
-
+      tree[e].delta_energy = get_energy(tree[u].sample) - get_energy(tree[v].sample); 
 
     stop.update(nb_of_samples());
 
@@ -196,7 +204,7 @@ public:
     inline Vertex record_sample(EL_sample& p){
       Vertex u;
       u = boost::add_vertex(tree);
-      p.set_secondary_index(u);
+      ELSampleConcept::get_sample(p).set_secondary_index(u);
       tree[u].sample = p;
       //   std::cout << "nb recorded samples in record_sample: " << boost::num_vertices(tree) << std::endl;
       return u;
@@ -215,11 +223,7 @@ public:
 
   template <class OutputArchive>
   inline void dump_xml(OutputArchive& ar)
-  {
-    
-    for (unsigned j = 0; j < nb_of_samples(); j++)
-	ar.store_data(get_sample(j));
-    
+  {    
     ar << boost::serialization::make_nvp("tree_sampler",  *this);
     
   }

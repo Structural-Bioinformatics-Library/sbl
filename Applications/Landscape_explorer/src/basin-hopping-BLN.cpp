@@ -33,69 +33,9 @@ using namespace ::CADS;
 typedef CGAL::Cartesian_d<double>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
+typedef T_EL_sample<Sample_rep>*          EL_sample;
 
-class EL_sample : public Sample_rep{
-
-
-public:
-
-  typedef Sample_rep                                    Base;
-  typedef double                                        NT;
-
-protected:
-
-  //!Function value associated with the sample
-  NT m_energy;
-  bool m_has_energy;
-
-public:
-  EL_sample(): Base(), m_has_energy(false){}
-public:
-  // Construction
-  EL_sample(const EL_sample& sample): Base(sample), m_energy(sample.m_energy),m_has_energy(sample.m_has_energy){}
-  EL_sample(const Base& sample, double energy): Base(sample), m_energy(energy), m_has_energy(true){}
-  EL_sample(const Base& sample): Base(sample), m_has_energy(false){}
-  template<class InputIterator>
-  EL_sample(unsigned dim, InputIterator begin, InputIterator end): Base(dim, begin, end), m_has_energy(false){}
-  double& get_energy() {return m_energy;}
-  double get_energy() const {return m_energy;}
-
-  void set_energy(double energy){ 
-    m_has_energy = true;
-    m_energy = energy;
-  }
-  bool has_energy(){
-    return m_has_energy;
-  }
-
-  friend inline std::ostream& operator <<(std::ostream& out, const EL_sample& s){
-    out<<" "<< (Base)s<<" "<<s.get_energy();
-    return out;
-  }
-
-    //Serialization
-      
-  public:
-
-  friend class access;
-
-  template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    if(!SBL::IO::is_hierarchical_archive(ar))
-      {
-	ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Sample_rep>(*this));
-	ar & boost::serialization::make_nvp("energy", get_energy());
-      }
-    else{
-      ar & boost::serialization::make_nvp("sample_index", Base::get_index());
-      ar & boost::serialization::make_nvp("energy", get_energy());
-    }
-
-  }
-
-}; 
-
+typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<T_EL_sample<Sample_rep>, boost::archive::binary_oarchive> Output_archive;
 
 typedef Kernel_d::Squared_distance_d      Squared_distance;
         
@@ -116,11 +56,8 @@ private:
 public:
   inline double operator()(const EL_sample& p, const EL_sample& q)const
   {
-     return CGAL::sqrt(this->m_squared_distance(p.get_point(), q.get_point()));
-  }
-  inline double operator()(const EL_sample* p, const EL_sample* q)const
-  {
-    return (*this)(*p, *q);
+    return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
+					       ELSampleConcept::get_sample(q).get_point()));
   }
 
 };                          
@@ -130,6 +67,7 @@ public:
 
   typedef Kernel_d::FT                                             NT;
   typedef Kernel_d::FT                                             FT;
+  typedef EL_sample                                                Point;
   typedef typename CGAL::Cartesian<NT>                             Kernel_3;
   typedef typename Kernel_3::Point_3                               Point_3;
   typedef std::list<Point_3>                                       Point_3_list;
@@ -140,11 +78,9 @@ public:
   
   L_rmsd lrmsd;
   //computes the lrmsd distance btw to samples
-  NT operator()(Sample_rep& p1, Sample_rep& p2)const{
-    return lrmsd(p1.get_point(),p2.get_point());
-  }
-  NT operator()(Sample_rep* p1, Sample_rep* p2)const{
-    return (*this)(*p1, *p2);
+  NT operator()(const EL_sample& p1, const EL_sample& p2)const{
+    return lrmsd(ELSampleConcept::get_sample(p1).get_point(),
+		 ELSampleConcept::get_sample(p2).get_point());
   }
 };
 
@@ -199,7 +135,7 @@ public:
 
 };
 
-typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep> 
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;
 
 typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager;

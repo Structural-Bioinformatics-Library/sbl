@@ -170,7 +170,6 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
 
   std::string filename_land = m_params_loader->get_output_prefix() + "__landscape_sampler.xml";
   std::ofstream out_land(filename_land.c_str());
-
   typename LandscapeExplorerTraits::Output_archive* ar_landscape = new  typename LandscapeExplorerTraits::Output_archive(out_land, out_bin);
   m_landscape->dump_xml(*ar_landscape);
 
