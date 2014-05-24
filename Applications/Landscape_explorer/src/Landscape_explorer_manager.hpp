@@ -146,9 +146,9 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   while(!m_landscape_explorer->is_stopping())
     {
       unsigned nb_samples = m_landscape->number_of_samples();
-      m_landscape_explorer->explore_landscape_unit();
-      for(unsigned i = nb_samples; i < m_landscape->number_of_samples(); i++)
-	++show_progress;
+      if(m_landscape_explorer->explore_landscape_unit())
+	for(unsigned i = nb_samples; i < m_landscape->number_of_samples(); i++)
+	  ++show_progress;
     }
   
   t.stop();
@@ -177,7 +177,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
 
 
   boost::archive::binary_oarchive* ar_mins = new boost::archive::binary_oarchive(out_min_bin);
-  m_landscape->dump_mins_to_binary(*ar_mins);
+  // m_landscape->dump_mins_to_binary(*ar_mins);
 
   *ar_landscape << boost::serialization::make_nvp("extend",*m_extend);
   *ar_landscape << boost::serialization::make_nvp("stop", *m_stop);
