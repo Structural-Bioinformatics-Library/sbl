@@ -172,6 +172,9 @@ public:
   }
   template < class SampleSelector, class SampleExtender,class AcceptTest, class StopCriterion>
   inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
+
+    if(select.is_existing(q))
+      return false;
    
     Vertex u,v;
     //if first node add p to the tree as well
