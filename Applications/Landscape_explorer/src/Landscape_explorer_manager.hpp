@@ -177,7 +177,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
 
 
   boost::archive::binary_oarchive* ar_mins = new boost::archive::binary_oarchive(out_min_bin);
-  // m_landscape->dump_mins_to_binary(*ar_mins);
+  m_landscape->dump_mins_to_binary(*ar_mins);
 
   *ar_landscape << boost::serialization::make_nvp("extend",*m_extend);
   *ar_landscape << boost::serialization::make_nvp("stop", *m_stop);
