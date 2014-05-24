@@ -363,6 +363,13 @@ public:
 
   }
 
+  inline bool is_existing(EL_sample& p)const{
+    if(m_current_mode == RRT)
+      return Base_RRT::is_existing(p);
+    else
+      return Base_BH::is_existing(p);
+  }
+
   inline EL_sample& operator()(void){
 
     if (m_current_mode == RRT){
