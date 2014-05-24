@@ -63,6 +63,7 @@ public:
     
   inline void update_query(EL_sample& p){
     assert(m_nn_query != NULL);
+    assert(!this->is_existing(p));
     // double d = m_nn_query->get_distance((*m_nn_query)(p), p);
     // if(d > 0)
     //   {
@@ -215,6 +216,7 @@ public:
 
   inline void update_query(EL_sample& p, unsigned layer){
     assert(layer < m_sample_selectors.size());
+    assert(!this->is_existing(p, layer));
     m_sample_selectors[layer]->update_query(p);
   }
   inline void update_layer(unsigned layer){
