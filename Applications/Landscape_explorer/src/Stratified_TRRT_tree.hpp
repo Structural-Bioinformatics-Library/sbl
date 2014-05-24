@@ -170,13 +170,15 @@ public:
 
 
     std::pair<bool, EL_sample> p_quenched = quench(p);
-
+    
     if (p_quenched.first && !select.is_existing(p_quenched.second, get_layer(p_quenched.second))){
 
       this->set_energy(p_quenched.second);
 
       layer = record_sample(p_quenched.second);
     }
+    else
+      p_quenched.first = false;
 
     return std::make_pair(layer, p_quenched);
   }
