@@ -114,10 +114,6 @@ public:
     assert(ELSampleConcept::get_sample(p).has_energy());
     assert(ELSampleConcept::get_sample(q).has_energy());
 
-    
-    if(select.is_existing(q))
-      return;
-
     if (init()){
       unsigned layer_p = record_sample(p);
 
