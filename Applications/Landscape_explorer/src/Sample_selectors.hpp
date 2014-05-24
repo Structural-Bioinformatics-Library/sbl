@@ -205,7 +205,6 @@ public:
   // }
 
   inline bool is_existing(EL_sample& p)const{
-    assert(layer < m_sample_selectors.size());
     return m_sample_selectors[m_current_layer]->is_existing(p);
   }
 
