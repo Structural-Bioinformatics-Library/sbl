@@ -111,6 +111,10 @@ public:
   {
     return boost::num_vertices(m_minima_graph);
   }
+  inline unsigned number_of_samples(void)const
+  {
+    return boost::num_vertices(m_minima_graph);    
+  }
 
 
   inline void set_energy(EL_sample& p){

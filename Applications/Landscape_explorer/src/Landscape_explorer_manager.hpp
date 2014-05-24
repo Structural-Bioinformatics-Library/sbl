@@ -145,10 +145,15 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 
   while(!m_landscape_explorer->is_stopping())
     {
+      unsigned nb_samples = m_landscape_explorer->number_of_samples();
       if(m_landscape_explorer->explore_landscape_unit())
-	++show_progress;	
+	while(nb_samples < m_landscape_explorer->number_of_samples())
+	  {
+	    nb_samples++;
+	    ++show_progress;	
+	  }
     }
-
+  
   t.stop();
   m_landscape_explore_time = t.time()/m_params_loader->get_nb_samples();
   std::cout << "exploration done"<< std::endl;

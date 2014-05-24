@@ -218,6 +218,11 @@ public:
     return tree[i].sample;
 
     }
+  inline unsigned number_of_samples(void){
+
+    return boost::num_vertices(tree);
+
+    }
   inline unsigned nb_of_samples(void){
 
     return boost::num_vertices(tree);
