@@ -68,6 +68,7 @@ namespace ELSampleConcept
   {
     if(sample != NULL)
       delete sample;
+    sample = NULL;
   }
 
   template <class SampleRep>
