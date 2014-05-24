@@ -159,7 +159,7 @@ public:
     v = record_sample(q);
 	
     //add the edge
-    u = p.get_secondary_index();
+    u = ELSampleConcept::get_sample(p).get_secondary_index();
     Edge e = boost::add_edge(v,u, tree).first;
 
     // add the delta energy weight to the edge
@@ -186,7 +186,7 @@ public:
     select.update_query(q);
 	
     //add the edge
-    u = p.get_secondary_index();
+    u = ELSampleConcept::get_sample(p).get_secondary_index();
     Edge e = boost::add_edge(v,u, tree).first;
 
     // add the delta energy weight to the edge

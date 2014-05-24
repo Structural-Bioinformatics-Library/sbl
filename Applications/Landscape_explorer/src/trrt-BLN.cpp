@@ -57,13 +57,9 @@ private:
 public:
   inline double operator()(const EL_sample& p, const EL_sample& q)const
   {
-     return CGAL::sqrt(this->m_squared_distance(p.get_point(), q.get_point()));
+     return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
+						ELSampleConcept::get_sample(q).get_point()));
   }
-  inline double operator()(const EL_sample* p, const EL_sample* q)const
-  {
-    return (*this)(*p, *q);
-  }
-
 };                          
 
 struct Lrmsd_distance{

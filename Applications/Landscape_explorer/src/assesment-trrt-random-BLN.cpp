@@ -21,6 +21,7 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include "Sample_generators.hpp"
 #include "Sample_generators.hpp"
+#include "Energy_landsape_sample.hpp"
 
 using namespace SBL;
 using namespace Models;
@@ -29,72 +30,7 @@ using namespace Models;
 typedef CGAL::Cartesian_d<double>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
-
-class Sample_rep_with_energy : public Sample_rep{
-
-
-public:
-
-  typedef Sample_rep                                    Base;
-  typedef double                                        NT;
-
-protected:
-
-  //!Function value associated with the sample
-  NT m_energy;
-  bool m_has_energy;
-
-public:
-  Sample_rep_with_energy(): Base(), m_has_energy(false){}
-public:
-  // Construction
-  Sample_rep_with_energy(const Sample_rep_with_energy& sample): Base(sample), m_energy(sample.m_energy),m_has_energy(sample.m_has_energy){}
-  Sample_rep_with_energy(const Base& sample, double energy): Base(sample), m_energy(energy), m_has_energy(true){}
-  Sample_rep_with_energy(const Base& sample): Base(sample), m_has_energy(false){}
-  template<class InputIterator>
-  Sample_rep_with_energy(unsigned dim, InputIterator begin, InputIterator end): Base(dim, begin, end), m_has_energy(false){}
-  double& get_energy() {return m_energy;}
-  double get_energy() const {return m_energy;}
-
-  void set_energy(double energy){ 
-    m_has_energy = true;
-    m_energy = energy;
-  }
-  bool has_energy(){
-    return m_has_energy;
-  }
-
-  friend inline std::ostream& operator <<(std::ostream& out, const Sample_rep_with_energy& s){
-    out<<" "<< (Base)s<<" "<<s.get_energy();
-    return out;
-  }
-
-  friend inline bool operator <(const Sample_rep_with_energy& s, const Sample_rep_with_energy& t){
-    return s.get_energy() < t.get_energy();
-  }
-
-  //Serialization
-      
-public:
-
-  friend class access;
-
-  template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    if(!SBL::IO::is_hierarchical_archive(ar))
-      {
-	ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Sample_rep>(*this));
-	ar & boost::serialization::make_nvp("energy", get_energy());
-      }
-    else{
-      ar & boost::serialization::make_nvp("sample_index", Base::get_index());
-      ar & boost::serialization::make_nvp("energy", get_energy());
-    }
-
-  }
-
-}; 
+typedef T_EL_sample<Sample_rep>*          EL_sample;
 
 typedef Kernel_d::Squared_distance_d      Squared_distance;      
 
@@ -105,27 +41,24 @@ struct Euclidean_distance
 {
 
   typedef Squared_distance::FT    FT;
-  typedef Sample_rep_with_energy* Point;
+  typedef EL_sample               Point;
 
 private:
   Squared_distance m_squared_distance;
 
   
 public:
-  inline double operator()(const Sample_rep_with_energy& p, const Sample_rep_with_energy& q)const
+  inline double operator()(const EL_sample& p, const EL_sample& q)const
   {
-    return CGAL::sqrt(this->m_squared_distance(p.get_point(), q.get_point()));
-  }
-  inline double operator()(const Sample_rep_with_energy* p, const Sample_rep_with_energy* q)const
-  {
-    return (*this)(*p, *q);
+     return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
+						ELSampleConcept::get_sample(q).get_point()));
   }
 };
 
 struct Lrmsd_distance{
 public:
 
-  typedef Sample_rep_with_energy*                              Point;
+  typedef EL_sample                                            Point;
   typedef double                                               FT;
   typedef SBL::CSB::T_Least_RMSD_cartesian<Kernel_d::Point_d>  L_rmsd;
  
@@ -133,17 +66,15 @@ public:
   
   L_rmsd lrmsd;
   //computes the lrmsd distance btw to samples
-  FT operator()(const Sample_rep_with_energy& p1, const Sample_rep_with_energy& p2)const{
-    return lrmsd(p1.get_point(),p2.get_point());
-  }
-  FT operator()(const Sample_rep_with_energy* p1, const Sample_rep_with_energy* p2)const{
-    return (*this)(*p1, *p2);
+  FT operator()(const EL_sample& p1, const EL_sample& p2)const{
+    return lrmsd(ELSampleConcept::get_sample(p1).get_point(),
+		 ELSampleConcept::get_sample(p2).get_point());
   }
 };    
 
 
-typedef T_BLN_energy_evaluator<Sample_rep_with_energy>              BLN_energy_evaluator;
-typedef T_BLN_sample_with_energy_generator<Sample_rep_with_energy>  BLN_sample_generator;
+typedef T_BLN_energy_evaluator<EL_sample>                           BLN_energy_evaluator;
+typedef T_BLN_sample_with_energy_generator<EL_sample>               BLN_sample_generator;
 
 
 // typedef CADS::T_K_nearest_neighbour_query_with_LAESA<Sample_rep,Lrmsd_distance>   NNG_query;
@@ -220,11 +151,12 @@ OutputIterator generate_probes(const Options& options, BLN_sample_generator& s_g
   unsigned nb_samples_generated = 0;
   while(nb_samples_generated < options.generate)
     {
-      Sample_rep_with_energy* s = new Sample_rep_with_energy(s_gen());
-      double energy = e_eval(*s);
+      EL_sample s = s_gen();
+      double energy = e_eval(s);
       if (energy <=  options.emax)
 	{
-	  *out = new Sample_rep_with_energy(*(Sample_rep*)s, energy);
+	  ELSampleConcept::get_sample(s).set_energy(energy);
+	  *out = s;
 	  out++;
 	  nb_samples_generated++;
 	}
@@ -249,41 +181,14 @@ void save_probes(const Options& options, InputIterator begin, InputIterator end)
 
   for(InputIterator it = begin; it != end; it++)
     {
-      Sample_rep_with_energy* p = *it;
-      unsigned dim = p->dimension();
-      for (unsigned i = 0; i< dim; i++) out<< p->cartesian(i) <<" ";
+      EL_sample p = *it;
+      unsigned dim = ELSampleConcept::get_sample(p).dimension();
+      for (unsigned i = 0; i< dim; i++) out<< ELSampleConcept::get_sample(p).cartesian(i) <<" ";
       out<<std::endl;
     }
 
   out.close();
 
-
-}
-
-template<class OutputIterator>
-OutputIterator load_probes(const Options& options, OutputIterator out)
-{
-  BLN_energy_evaluator e_eval;
-  std::ifstream in(options.filename_random.c_str());
-  if(!in.is_open())
-    {
-      std::cerr << "Cannot open probes file !" << std::endl;
-      exit(EXIT_FAILURE);
-
-    }
-
-  std::vector<Sample_rep_with_energy> samples;
-  std::cout<<"Samples : "<<samples.size()<<std::endl;
-  for(unsigned i =0; i< samples.size(); i++)
-    {
-      double energy = e_eval(samples[i]);
-      *out = new Sample_rep_with_energy((Sample_rep)samples[i], energy);
-      out++;
-    }
-
-  in.close();
-
-  return out;
 
 }
 
@@ -303,21 +208,22 @@ OutputIterator load_from_bin(const Options& options, OutputIterator out)
   // *xml >> boost::serialization::make_nvp("samples_file_name", bin_filename);
  std::ifstream in_bin(options.filename_sample.c_str(), std::ios::binary);
 
-  boost::archive::binary_iarchive* bin = new boost::archive::binary_iarchive(in_bin);
+ boost::archive::binary_iarchive* bin = new boost::archive::binary_iarchive(in_bin);
   std::cout<<"Opened"<<std::endl;
-  std::list<Sample_rep_with_energy> samples;
+  std::list<EL_sample> samples;
   *bin >> samples;
   delete bin;
   in_bin.close();
   // delete xml;
 
-  for(typename std::list<Sample_rep_with_energy>::const_iterator 
+  for(typename std::list<EL_sample>::const_iterator 
 	it = samples.begin(); it != samples.end(); it++)
     {
       double energy = e_eval(*it);
 
       if (energy <=  options.emax){
-	*out = new Sample_rep_with_energy(*it, energy);
+	ELSampleConcept::get_sample(*it).set_energy(energy);
+	*out = *it;
 	out++;}
     }
   return out;
@@ -337,10 +243,10 @@ OutputIterator load_from_samples(const Options& options, OutputIterator out)
   file_loader.m_file_names.push_back(options.wales_filename_sample.c_str());
   file_loader.build();
 
-  std::vector<Sample_rep_with_energy> samples;
+  std::vector<EL_sample> samples;
   
   for(unsigned i = 0; i < file_loader.get_data().size(); i++)
-    samples.push_back(Sample_rep_with_energy(file_loader.get_data()[i]));
+    samples.push_back(file_loader.get_data()[i]);
 
   for(unsigned i =0; i< samples.size(); i++)
     {
@@ -351,7 +257,8 @@ OutputIterator load_from_samples(const Options& options, OutputIterator out)
       if (energy <=  options.emax)
 	{
 	  // out_wales_100 << samples[i].get_point()<<std::endl;
-	  *out = new Sample_rep_with_energy((Sample_rep)samples[i], energy);
+	  ELSampleConcept::get_sample(samples[i]).set_energy(energy);
+	  *out = samples[i];
 	  //std::cout<<"Wales energy under 100"<<energy<<std::endl;
 	  out++;
 	}
@@ -379,8 +286,8 @@ int main(int argc, char *argv[])
   BLN_sample_generator s_gen;
   Options options;
 
-  std::multiset<Sample_rep_with_energy*> sample2energy_map_probes;
-  std::multiset<Sample_rep_with_energy*> sample2energy_map_samples;
+  std::multiset<EL_sample> sample2energy_map_probes;
+  std::multiset<EL_sample> sample2energy_map_samples;
   parse_command_line(argc, argv, options);
   
 
@@ -413,7 +320,7 @@ int main(int argc, char *argv[])
     //NNG_query_lrmsd nng(dist);
     NNG_query_lrmsd nng(dist);
     boost::progress_display show_progress_database(sample2energy_map_probes.size());
-    for(typename std::multiset<Sample_rep_with_energy*>::iterator 
+    for(typename std::multiset<EL_sample>::iterator 
 	  it = sample2energy_map_probes.begin(); it != sample2energy_map_probes.end(); it++)
       {
 	++show_progress_database;
@@ -423,13 +330,13 @@ int main(int argc, char *argv[])
     //queries
     boost::progress_display show_progress(sample2energy_map_samples.size());
     unsigned cont_common = 0;
-    for(typename std::multiset<Sample_rep_with_energy*>::iterator 
+    for(typename std::multiset<EL_sample>::iterator 
 	it = sample2energy_map_samples.begin(); it != sample2energy_map_samples.end(); it++)
       {
 	++show_progress;
-	Sample_rep_with_energy* p =  nng(*it);
+	EL_sample p =  nng(*it);
 	// out_comp << dist(*it, p) << " " << it->get_energy() << " " << p.get_energy() <<std::endl;
-	out_comp << nng.get_distance(*it, p) << " " << (*it)->get_energy() << " " << p->get_energy() <<std::endl;
+	out_comp << nng.get_distance(*it, p) << " " << ELSampleConcept::get_sample(*it).get_energy() << " " << ELSampleConcept::get_sample(p).get_energy() <<std::endl;
 	if (nng.get_distance(*it, p) <= 1e-3) cont_common++;
       }
     out_comp << cont_common<<" "<<  sample2energy_map_samples.size() - cont_common << " " << sample2energy_map_probes.size() - cont_common ;
@@ -447,8 +354,6 @@ int main(int argc, char *argv[])
       assert(sample2energy_map_probes.size() == options.generate);
       save_probes(options, sample2energy_map_probes.begin(), sample2energy_map_probes.end());
     }
-  else if(options.filename_random.compare("") != 0)
-    load_probes(options, std::inserter(sample2energy_map_probes, sample2energy_map_probes.begin()));
     
   NNG_query query;
 
@@ -475,7 +380,7 @@ int main(int argc, char *argv[])
     srand (time(NULL));
     unsigned nb_profiles = 100;
 
-    std::multiset<Sample_rep_with_energy*> selected_samples;
+    std::multiset<EL_sample> selected_samples;
     select_samples(nb_profiles, sample2energy_map_samples.begin(), sample2energy_map_samples.end(), std::inserter(selected_samples, selected_samples.begin()));
     assert(selected_samples.size() == nb_profiles);
 
@@ -501,10 +406,10 @@ int main(int argc, char *argv[])
   double average = 0;
   std::cout<<"Distances :"<<std::endl;
 
-  for(typename std::multiset<Sample_rep_with_energy*>::iterator 
+  for(typename std::multiset<EL_sample>::iterator 
 	it = sample2energy_map_probes.begin(); it != sample2energy_map_probes.end(); it++)
     {
-      Sample_rep_with_energy* p = knn(*it);
+      EL_sample p = knn(*it);
       average += dist(*it, p);
       std::cout<<"Distance :"<<dist(*it, p)<<std::endl;
     }

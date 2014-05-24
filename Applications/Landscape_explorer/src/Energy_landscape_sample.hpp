@@ -31,6 +31,20 @@ namespace ELSampleConcept
     return *sample;
   }
 
+  template <class SampleRep>
+  static void make_sample(const typename T_EL_sample<SampleRep>::Point_d& p, T_EL_sample<SampleRep>& sample)
+  {
+    sample.set_point(p);
+  }
+
+  template <class SampleRep>
+  static void make_sample(const typename T_EL_sample<SampleRep>::Point_d& p, T_EL_sample<SampleRep>*& sample)
+  {
+    if(sample != NULL)
+      delete sample;
+    sample = new T_EL_sample<SampleRep>(p);
+  }
+
   template <class InputIterator, class SampleRep>
   static void make_sample(unsigned dimension, InputIterator begin, InputIterator end, T_EL_sample<SampleRep>& sample)
   {
