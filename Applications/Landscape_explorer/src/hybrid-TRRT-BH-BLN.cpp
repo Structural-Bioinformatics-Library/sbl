@@ -90,6 +90,7 @@ public:
 typedef Parameters_loader_for_BH                                Parameters_loader;
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN_proximity_tree;
+ANN_proximity_tree::set_is_unique_point(true);
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NN_query;
 
 typedef T_BLN_energy_evaluator<EL_sample>                                   Height_evaluator;
