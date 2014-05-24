@@ -78,7 +78,7 @@ public:
   inline void set_energy(EL_sample& p){
     if(!ELSampleConcept::get_sample(p).has_energy())
       ELSampleConcept::get_sample(p).set_energy(m_eval_h(p));
-    assert(gELSampleConcept::et_sample(p).has_energy());
+    assert(ELSampleConcept::get_sample(p).has_energy());
   }
   inline const NT& get_energy(EL_sample& p){
     this->set_energy(p);
