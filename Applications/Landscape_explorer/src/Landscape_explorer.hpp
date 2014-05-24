@@ -70,7 +70,7 @@ public:
       m_landscape.set_energy(p_ext);
 
       //if the extended point is accepted than record it into the ds
-     if (m_accept(p_new, p_ext))
+    if (!m_select.is_existing(p_ext) && m_accept(p_new, p_ext))
        {
 	 m_landscape.record_samples_and_update_params(p_new, p_ext, 
 						      m_select,

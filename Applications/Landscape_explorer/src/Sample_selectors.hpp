@@ -284,6 +284,9 @@ public:
     m_last_sample = p;
   }
 
+  inline bool is_existing(EL_sample& p)const{
+    return false;
+  }
   inline EL_sample& operator()(void){
     assert(m_sample_gen != NULL);
     if (!initialized){
