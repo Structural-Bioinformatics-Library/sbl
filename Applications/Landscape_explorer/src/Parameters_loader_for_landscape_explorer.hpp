@@ -475,11 +475,7 @@ get_output_prefix(void)const
 unsigned 
 Parameters_loader_for_stratified_TRRT::get_nb_samples(void)const
 {
-  unsigned nb_samples = 0;
-  for(typename std::list<Parameters_loader_for_TRRT*>::const_iterator
-	it = m_parameters_loaders.begin(); it != m_parameters_loaders.end(); it++)
-    nb_samples += (*it)->get_nb_samples();
-  return nb_samples;
+  return m_parameters_loaders.back()->get_nb_samples();
 }
 
  boost::program_options::options_description& 
