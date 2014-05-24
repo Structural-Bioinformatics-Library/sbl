@@ -80,7 +80,7 @@ public:
     unsigned n = 0;
     for(unsigned i = 0; i < m_trees.size(); i++)
       n += m_trees[i].number_of_samples();
-    
+    return n;
   }
 
   inline void set_energy(EL_sample& p){
