@@ -208,6 +208,11 @@ public:
     return m_sample_selectors[m_current_layer]->is_existing(p);
   }
 
+  inline bool is_existing(EL_sample& p, unsigned layer)const{
+    assert(layer < m_sample_selectors.size());
+    return m_sample_selectors[layer]->is_existing(p);
+  }
+
   inline void update_query(EL_sample& p, unsigned layer){
     assert(layer < m_sample_selectors.size());
     m_sample_selectors[layer]->update_query(p);

@@ -110,9 +110,13 @@ public:
   }
 
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
-  inline void record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
+  inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
     assert(ELSampleConcept::get_sample(p).has_energy());
     assert(ELSampleConcept::get_sample(q).has_energy());
+
+    
+    if(select.is_existing(q, get_layer(q)))
+      return false;
 
     if (init()){
       unsigned layer_p = record_sample(p);
@@ -153,6 +157,8 @@ public:
     // std::cout << "update stop" << std::endl;
     
     stop.update(m_trees[0].nb_of_samples() + m_trees[1].nb_of_samples());
+
+    return true;
   }
 
 
@@ -171,6 +177,13 @@ public:
     }
 
     return std::make_pair(layer, p_quenched);
+  }
+  inline unsigned get_layer(EL_sample& p){
+    typename std::map<double, unsigned int>::iterator it = m_energy_thresholds.lower_bound(get_energy(p));
+    if (it == m_energy_thresholds.begin())
+      return 0;
+    else
+      return it->second;      
   }
   inline unsigned record_sample(EL_sample& p){
     unsigned layer;

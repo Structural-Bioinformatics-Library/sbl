@@ -70,26 +70,19 @@ public:
       m_landscape.set_energy(p_ext);
 
       //if the extended point is accepted than record it into the ds
-    if (!m_select.is_existing(p_ext) && m_accept(p_new, p_ext))
-       {
-	 m_landscape.record_samples_and_update_params(p_new, p_ext, 
-						      m_select,
-						      m_accept,
-						      m_extend, 
-						      m_stop);
-
-	//   // update the pool of the samples from which the selector will choose, the parameters of the extender and the stop criterion
-	// m_landscape.update_params(m_select, m_extend, m_stop, is_ok);
-
-	return true;
-
-      }//endif accept
-     else
-       {
-	 ELSampleConcept::delete_sample(p_ext);
-	 // else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
-	 return false;
-       }
+    if(m_accept(p_new, p_ext))
+      return
+	m_landscape.record_samples_and_update_params(p_new, p_ext, 
+						     m_select,
+						     m_accept,
+						     m_extend, 
+						     m_stop);
+    else
+      {
+	ELSampleConcept::delete_sample(p_ext);
+	// else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
+	return false;
+      }
   }
   
   inline void explore_landscape(void){
