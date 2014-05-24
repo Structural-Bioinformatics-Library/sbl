@@ -58,7 +58,7 @@ public:
 
 
   inline bool is_existing(EL_sample& p)const{
-    return m_nn_query->get_distance((*m_nn_query)(p), p) == 0;
+    return m_nn_query->get_distance((*m_nn_query)(p), p) < 1e-5;
   }
     
   inline void update_query(EL_sample& p){
