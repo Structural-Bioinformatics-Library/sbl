@@ -366,7 +366,10 @@ namespace SBL
 	distances.push_back(this->m_pt->get_distance(this->m_pivot, *it));
       std::sort(distances.begin(), distances.end());
       this->m_median = distances[distances.size() / 2];
-
+      std::cout << "nb distances: " << distances.size() << std::endl;
+      for(unsigned i = 0; i < distances.size(); i++)
+	std::cout << distances[i] << " ";
+      std::cout << std::endl;
       assert(*distances.begin() != *distances.rbegin());
       assert(this->m_median > 0);
     }
