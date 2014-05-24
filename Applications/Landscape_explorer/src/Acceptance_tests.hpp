@@ -3,6 +3,7 @@
 
 #include <boost/format.hpp>
 #include <boost/serialization/nvp.hpp>
+#include "Energy_landscape_sample.hpp"
 
 class Metropolis_test_with_temperature_tuning{
 
@@ -54,14 +55,14 @@ public:
     m_lambda_Tmf = lambda;
   }
   template<class ELSample>
-  inline bool operator()(ELSample& p, ELSample&  q){
-    assert(p.has_energy());
-    assert(q.has_energy());
+  inline bool operator()(const ELSample& p, const ELSample& q){
+    assert(ELSampleConcept::get_sample(p).has_energy());
+    assert(ELSampleConcept::get_sample(q).has_energy());
     
     bool res = false; // result
 
-    NT h_p = p.get_energy();
-    NT h_q = q.get_energy();
+    NT h_p = ELSampleConcept::get_sample(p).get_energy();
+    NT h_q = ELSampleConcept::get_sample(q).get_energy();
   
 
   if (h_q > h_p){
@@ -173,7 +174,7 @@ public:
     
   }
   template<class ELSample>
-  inline bool operator()(ELSample& p, ELSample&  q){
+  inline bool operator()(const ELSample& p, const ELSample& q){
     assert(m_current_layer < m_metropolis_tests.size());
     return (*m_metropolis_tests[m_current_layer])(p,q);
 

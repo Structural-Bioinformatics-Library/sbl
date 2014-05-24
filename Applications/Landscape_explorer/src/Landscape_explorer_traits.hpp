@@ -11,7 +11,7 @@ using namespace SBL;
 using namespace SBL::CADS;
 using namespace ::CADS;
 
-template <class ParameterLoaderForLandscapeExplorer, class SampleGenerator, class SampleSelector, class SampleExtender, class AcceptanceTest, class StopCriterion, class LandscapeRep>
+template <class ParameterLoaderForLandscapeExplorer, class SampleGenerator, class SampleSelector, class SampleExtender, class AcceptanceTest, class StopCriterion, class LandscapeRep, class OutputArchive>
 class T_Landscape_explorer_traits
 {
 public:
@@ -22,6 +22,7 @@ public:
   typedef AcceptanceTest                                            Acceptance_test;
   typedef LandscapeRep                                              Landscape_rep;
   typedef StopCriterion                                             Stop_criterion;
+  typedef OutputArchive                                             Output_archive;
 
   typedef typename Sample_generator::EL_sample                      El_sample;
 
@@ -40,7 +41,6 @@ public:
   };
   typedef T_Landscape_explorer<Explorer_traits>                      Landscape_explorer;
 
-  typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive< typename Sample_generator::EL_sample, boost::archive::binary_oarchive> Output_archive;
 
 };
 

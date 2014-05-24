@@ -8,6 +8,7 @@
 #include <boost/serialization/nvp.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 #include <limits>
+#include "Energy_landscape_sample.hpp"
 
 template <class ELSample>
 class T_BHGraphTraits{
@@ -97,6 +98,8 @@ public:
   }
   inline ~T_Basin_hopping_pool(void)
   {
+    for (Vertex_iterator it = boost::vertices(m_minima_graph).first; it != boost::vertices(m_minima_graph).second; it++)
+      ELSampleConcept::delete_sample(m_minima_graph[*it].sample);
   }
   friend class access;
   template <class Archive>
@@ -109,10 +112,17 @@ public:
     return boost::num_vertices(m_minima_graph);
   }
 
-  inline NT get_energy(EL_sample& p){
-    if (p.has_energy()) return p.get_energy();
-    else return m_eval_h(p);
+
+  inline void set_energy(EL_sample& p){
+    if(!ELSampleConcept::get_sample(p).has_energy())
+      ELSampleConcept::get_sample(p).set_energy(m_eval_h(p));
+    assert(ELSampleConcept::get_sample(p).has_energy());
   }
+  inline const NT& get_energy(EL_sample& p){
+    this->set_energy(p);
+    return ELSampleConcept::get_sample(p).get_energy();
+  }
+
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
     
@@ -134,7 +144,7 @@ public:
   }
   template < class SampleSelector, class SampleExtender,class AcceptTest, class StopCriterion>
   inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
-    std::cout<<"recording sample with energy : "<<p.get_energy()<<q.get_energy()<<std::endl;
+    std::cout<<"recording sample with energy : "<<get_energy(p) << get_energy(q)<<std::endl;
     Vertex u,v;
     //if first node add p to the minima graph as well
     if (init()){
@@ -146,14 +156,14 @@ public:
     v = record_sample(q);
 	
     //add the edge
-    u = p.get_secondary_index();
+    u = ELSampleConcept::get_sample(p).get_secondary_index();
     Edge e = boost::add_edge(v,u, m_minima_graph).first;
 
     // add the delta energy weight to the edge
-    if(m_minima_graph[v].sample.get_energy() > m_minima_graph[u].sample.get_energy())
-      m_minima_graph[e].delta_energy = m_minima_graph[v].sample.get_energy() - m_minima_graph[u].sample.get_energy();
+    if(get_energy(m_minima_graph[v].sample) > get_energy(m_minima_graph[u].sample))
+      m_minima_graph[e].delta_energy = get_energy(m_minima_graph[v].sample) - get_energy(m_minima_graph[u].sample);
     else
-      m_minima_graph[e].delta_energy = m_minima_graph[u].sample.get_energy() - m_minima_graph[v].sample.get_energy(); 
+      m_minima_graph[e].delta_energy = get_energy(m_minima_graph[u].sample) - get_energy(m_minima_graph[v].sample); 
 
     select.update(q);
     stop.update(nb_of_samples());
@@ -165,7 +175,7 @@ public:
   
   inline Vertex record_sample(EL_sample& p){
       Vertex u = boost::add_vertex(m_minima_graph);
-      p.set_secondary_index(u);
+      ELSampleConcept::get_sample(p).set_secondary_index(u);
       m_minima_graph[u].sample = p;
       return u;
     }

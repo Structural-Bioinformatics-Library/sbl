@@ -1,5 +1,6 @@
 #include "BLN_cfortran/MC_toolbox.hpp"
 #include "BLN_cfortran/BLN_toolbox.hpp"
+#include "Energy_landscape_sample.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 //#include <BLN_sample_generator.hpp>
@@ -30,7 +31,7 @@ protected:
   NN_query*  m_nn_query;
   //delta displace parameter
   NT m_displace_delta;
-  EL_sample* m_init_point;
+  EL_sample m_init_point;
 
 public:
 
@@ -44,6 +45,7 @@ public:
       m_nn_query(new NN_query()),
       m_displace_delta(0)
   {
+    ELSampleConcept::default_sample(m_init_point);
   }
 
   ~T_Sample_selector_for_RRT()
@@ -51,6 +53,7 @@ public:
     if(m_nn_query != NULL)
       delete m_nn_query;
     m_nn_query = NULL;
+    ELSampleConcept::delete_sample(m_init_point);
   }
 
   inline void update_query(EL_sample& p){
@@ -74,9 +77,9 @@ public:
   }  
   inline void set_init_point(const std::vector<NT>& coords){
     std::cout<<"InitPoint in layer"<<coords.size()<<std::endl;
-    m_init_point = new EL_sample(coords.size(), coords.begin(), coords.end());
+    ELSampleConcept::make_sample(coords.size(), coords.begin(), coords.end(), m_init_point);
     if(!coords.empty())
-      m_nn_query->insert(*m_init_point);
+      m_nn_query->insert(m_init_point);
   } 
   inline const NT& get_delta()const{
     // std::cout<<"get delta: " <<m_displace_delta<<std::endl;
@@ -110,7 +113,8 @@ inline EL_sample& operator()(){
       
       EL_sample p_rand = (*m_sample_gen)();
       p_select = &get_nearest_neighbour(p_rand, dist_ok);
-      
+      if(!dist_ok)
+	ELSampleConcept::delete_sample(p_rand);
     }
     
     assert(p_select != NULL);
@@ -127,7 +131,7 @@ inline EL_sample& operator()(){
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
 	ar & boost::serialization::make_nvp("delta", m_displace_delta);
-	ar & boost::serialization::make_nvp("init_point", *m_init_point);
+	ar & boost::serialization::make_nvp("init_point", m_init_point);
       
   }
 
@@ -251,10 +255,12 @@ public:
   inline T_Sample_selector_for_BH()
     : m_sample_gen(NULL)
   {
+    ELSampleConcept::default_sample(m_last_sample);
     initialized = false;
   }
   inline ~T_Sample_selector_for_BH()
   {
+    ELSampleConcept::delete_sample(m_last_sample);
   }
 
   inline void set_sample_gen(Sample_generator& sample_gen){
@@ -262,7 +268,7 @@ public:
   }
 
   inline void set_init_point(const std::vector<NT>& coords){
-    m_last_sample = EL_sample(coords.size(), coords.begin(), coords.end());
+    ELSampleConcept::make_sample(coords.size(), coords.begin(), coords.end(), m_last_sample);
     initialized = true;
   } 
 

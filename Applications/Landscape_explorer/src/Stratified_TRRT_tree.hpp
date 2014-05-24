@@ -9,6 +9,7 @@
 #include <boost/graph/adj_list_serialize.hpp>
 #include "TRRT_tree.hpp"
 #include <limits>
+#include "Energy_landscape_sample.hpp"
 
 
 template <class RRTGraphTraits, class HeightEvaluator, class Quencher>
@@ -74,9 +75,14 @@ public:
 
   }
 
-  inline NT get_energy(EL_sample& p){
-    if (p.has_energy()) return p.get_energy();
-    else return m_eval_h(p);
+  inline void set_energy(EL_sample& p){
+    if(!ELSampleConcept::get_sample(p).has_energy())
+      ELSampleConcept::get_sample(p).set_energy(m_eval_h(p));
+    assert(gELSampleConcept::et_sample(p).has_energy());
+  }
+  inline const NT& get_energy(EL_sample& p){
+    this->set_energy(p);
+    return ELSampleConcept::get_sample(p).get_energy();
   }
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
@@ -105,8 +111,8 @@ public:
 
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline void record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
-      assert(p.has_energy());
-      assert(q.has_energy());
+      assert(ELSampleConcept::get_sample(p).has_energy());
+      assert(ELSampleConcept::get_sample(q).has_energy());
 
 
     if (init()){
@@ -120,7 +126,7 @@ public:
     
     unsigned layer_q = record_sample(q);
 
-    std::cout<<"Layer of q "<< layer_q<<" "<<q.get_point()<<std::endl;
+    std::cout<<"Layer of q "<< layer_q<<" "<<ELSampleConcept::get_sample(q).get_point()<<std::endl;
           // std::cout<<"Layer of q"<< layer_q;
     select.update_query(q, layer_q);
      
@@ -160,10 +166,7 @@ public:
 
     if (p_quenched.first){
 
-
-      double energy = get_energy(p_quenched.second);
-
-      p_quenched.second.set_energy(energy);
+      this->set_energy(p_quenched.second);
 
       layer = record_sample(p_quenched.second);
     }
@@ -172,7 +175,7 @@ public:
   }
   inline unsigned record_sample(EL_sample& p){
     unsigned layer;
-    std::map<double, unsigned int>::iterator it = m_energy_thresholds.lower_bound(p.get_energy());
+    std::map<double, unsigned int>::iterator it = m_energy_thresholds.lower_bound(get_energy(p));
 
 
     // std::cout<<"Recording in layer  "<<it->second<<std::endl;
@@ -202,16 +205,9 @@ public:
   
   template <class OutputArchive>
   inline void dump_xml(OutputArchive& ar)
-  {
-    
-    for (unsigned i = 0; i < m_trees.size(); i++)
-      for (unsigned j = 0; j < m_trees[i].nb_of_samples(); j++)
-	ar.store_data(m_trees[i].get_sample(j));
-    
+  {    
     ar << boost::serialization::make_nvp("tree_sampler",  *this);
-    
-  
-}
+  }
 
   
   

@@ -4,6 +4,7 @@
 #include "BLN_cfortran/MC_toolbox.hpp"
 #include "BLN_cfortran/BLN_toolbox.hpp"
 #include "optimization/Unconstrained_optimization_algo.hpp"
+#include "Energy_landscape_sample.hpp"
 
 template <class ELSample>
 
@@ -48,9 +49,8 @@ public:
     coords.push_back(q[i]);
   }
   
-  EL_sample p(3*n, coords.begin(), coords.end());
-
-  
+  EL_sample p;
+  ELSampleConcept::make_sample(3*n, coords.begin(), coords.end(), p);
   return p;
   }
 
@@ -60,29 +60,30 @@ public:
   class T_BLN_quencher{
 
   public:
-   inline std::pair<bool, EL_sample> operator()(EL_sample& p)
+   inline std::pair<bool, EL_sample> operator()(const EL_sample& p)
   {
-    double p_arr[p.get_point().dimension()];
+    double p_arr[ELSampleConcept::get_sample(p).get_point().dimension()];
 
     std::vector<double> coords;
     
     //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < p.get_point().dimension();i++ ) {
-      p_arr[i] = p.get_point().cartesian(i); 
+    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).get_point().dimension();i++ ) {
+      p_arr[i] = ELSampleConcept::get_sample(p).get_point().cartesian(i); 
     }
         
     Unconstrained_optimization_algo quench;
     double* psol_arr = quench(p_arr);
+    EL_sample p_quenched;
     if (psol_arr != NULL) {
 
       //reconvert to match constructor of point_d
-      for ( unsigned i = 0; i < p.get_point().dimension();i++ ){ coords.push_back(psol_arr[i]); }
-
-      return std::make_pair(true, EL_sample(p.get_point().dimension(), coords.begin(), coords.end()));
+      for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).get_point().dimension();i++ ){ coords.push_back(psol_arr[i]); }
+      ELSampleConcept::make_sample(ELSampleConcept::get_sample(p).get_point().dimension(), coords.begin(), coords.end(), p_quenched);
+      return std::make_pair(true, p_quenched);
     }
     else 
       {
-	return std::make_pair(false, EL_sample());
+	return std::make_pair(false, p_quenched);
       }
   }
 
@@ -110,7 +111,7 @@ public:
 
 
     //fill in the array of coordinates (internal)
-    for(unsigned i = 0; i < 3*n; i++ ) q[i] = p.cartesian(i);
+    for(unsigned i = 0; i < 3*n; i++ ) q[i] = ELSampleConcept::get_sample(p).cartesian(i);
 
     //get the internal coordinates
     bln_toolbox.get_int_coords(q, dist_prev, bond_angle, tor_angle, radii, costor);

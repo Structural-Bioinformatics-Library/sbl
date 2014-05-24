@@ -3,6 +3,7 @@
 
 #include <boost/progress.hpp>
 #include <boost/format.hpp>
+#include "Energy_landscape_sample.hpp"
 
 
 template <class LandscapeExplorerTraits>
@@ -10,9 +11,9 @@ class T_Landscape_explorer{
 
 public:
   typedef typename LandscapeExplorerTraits::EL_sample                  EL_sample;
-  typedef typename EL_sample::NT                                       NT;
 
   typedef typename LandscapeExplorerTraits::Landscape_rep            Landscape_rep;
+  typedef typename Landscape_rep::NT                                       NT;
   typedef typename LandscapeExplorerTraits::Sample_selector                Sample_selector;
   typedef typename LandscapeExplorerTraits::Sample_extender                Sample_extender;
   typedef typename LandscapeExplorerTraits::Acceptance_test                Acceptance_test;
@@ -62,29 +63,20 @@ public:
 
 
       EL_sample& p_new = m_select();
+      m_landscape.set_energy(p_new);   
 
-
-      if (!p_new.has_energy()){
-
-
-	NT energy = m_landscape.get_energy(p_new);
-	p_new.set_energy(energy);
-
-      }
-     
-      assert(p_new.has_energy());
       //p_ext : extension of p_new 
       EL_sample p_ext = m_extend(p_new);
+      m_landscape.set_energy(p_ext);
 
-
-      //get the energy and set it on the sample 
-      NT energy = m_landscape.get_energy(p_ext);
-      p_ext.set_energy(energy);
-
-      assert(p_ext.has_energy());
       //if the extended point is accepted than record it into the ds
-     if (m_accept(p_new, p_ext)){
- 	m_landscape.record_samples_and_update_params(p_new, p_ext, m_select, m_accept, m_extend, m_stop);
+     if (m_accept(p_new, p_ext))
+       {
+	 m_landscape.record_samples_and_update_params(p_new, p_ext, 
+						      m_select,
+						      m_accept,
+						      m_extend, 
+						      m_stop);
 
 	//   // update the pool of the samples from which the selector will choose, the parameters of the extender and the stop criterion
 	// m_landscape.update_params(m_select, m_extend, m_stop, is_ok);
@@ -92,9 +84,12 @@ public:
 	return true;
 
       }//endif accept
-
-        // else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
-     return false;
+     else
+       {
+	 ELSampleConcept::delete_sample(p_ext);
+	 // else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
+	 return false;
+       }
   }
   
   inline void explore_landscape(void){
