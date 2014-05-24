@@ -242,9 +242,8 @@ public:
   {
     std::list<EL_sample> samples;
     for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
-      ar & ELSampleConcept::get_sample(get_sample(*it));
-    // samples.push_back(get_sample(*it));
-    // ar & samples;
+      samples.push_back(get_sample(*it));
+    ar & samples;
   }
 
 };

@@ -172,13 +172,13 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::dump_xml_summary()
 
   std::string filename_land = m_params_loader->get_output_prefix() + "__landscape_sampler.xml";
   std::ofstream out_land(filename_land.c_str());
-  typename LandscapeExplorerTraits::Output_archive* ar_landscape = new  typename LandscapeExplorerTraits::Output_archive(out_land, out_bin);
-  m_landscape->dump_xml(*ar_landscape);
 
 
   boost::archive::binary_oarchive* ar_mins = new boost::archive::binary_oarchive(out_min_bin);
   m_landscape->dump_mins_to_binary(*ar_mins);
 
+  typename LandscapeExplorerTraits::Output_archive* ar_landscape = new  typename LandscapeExplorerTraits::Output_archive(out_land, out_bin);
+  m_landscape->dump_xml(*ar_landscape);
   *ar_landscape << boost::serialization::make_nvp("extend",*m_extend);
   *ar_landscape << boost::serialization::make_nvp("stop", *m_stop);
   *ar_landscape << boost::serialization::make_nvp("accept", *m_accept);
