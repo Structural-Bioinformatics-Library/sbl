@@ -165,7 +165,7 @@ public:
 
     // std::cout << "update stop" << std::endl;
     
-    stop.update(m_trees[0].nb_of_samples() + m_trees[1].nb_of_samples());
+    stop.update(this->number_of_samples());
 
     return true;
   }
