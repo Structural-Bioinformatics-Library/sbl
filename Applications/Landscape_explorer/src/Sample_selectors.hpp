@@ -56,13 +56,18 @@ public:
     ELSampleConcept::delete_sample(m_init_point);
   }
 
+
+  inline bool is_existing(EL_sample& p){
+    return m_nn_query->get_distance((*m_nn_query)(p), p) == 0;
+  }
+    
   inline void update_query(EL_sample& p){
     assert(m_nn_query != NULL);
     // double d = m_nn_query->get_distance((*m_nn_query)(p), p);
     // if(d > 0)
     //   {
 	// std::cout<<"Eh bah oui "<< d <<std::endl;
-	m_nn_query->insert(p);
+    m_nn_query->insert(p);
       // }
   }
     // inline void set_query(NN_query& nn_query){
@@ -199,6 +204,10 @@ public:
   //   std::cout<<"Current layer"<<m_current_layer<<std::endl;
   // }
 
+  inline bool is_existing(EL_sample& p, unsigned layer){
+    assert(layer < m_sample_selectors.size());
+    return m_sample_selectors[layer]->is_existing(p);
+  }
 
   inline void update_query(EL_sample& p, unsigned layer){
     assert(layer < m_sample_selectors.size());
