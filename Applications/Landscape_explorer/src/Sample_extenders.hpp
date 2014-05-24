@@ -88,6 +88,7 @@ public:
     
     //create the sample
     EL_sample p_ext;
+    ELSampleConcept::default_sample(p_ext);
     ELSampleConcept::make_sample(3*nb_atoms, coords.begin(), coords.end(), p_ext);
     return p_ext;
     }
@@ -111,6 +112,7 @@ public:
     
     //create the sample
     EL_sample p_ext;
+    ELSampleConcept::default_sample(p_ext);
     ELSampleConcept::make_sample(3*nb_atoms, coords.begin(), coords.end(), p_ext);
     return p_ext;
   }
