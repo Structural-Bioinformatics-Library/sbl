@@ -57,7 +57,7 @@ public:
   }
 
 
-  inline bool is_existing(EL_sample& p){
+  inline bool is_existing(EL_sample& p)const{
     return m_nn_query->get_distance((*m_nn_query)(p), p) == 0;
   }
     
@@ -204,9 +204,9 @@ public:
   //   std::cout<<"Current layer"<<m_current_layer<<std::endl;
   // }
 
-  inline bool is_existing(EL_sample& p, unsigned layer){
+  inline bool is_existing(EL_sample& p)const{
     assert(layer < m_sample_selectors.size());
-    return m_sample_selectors[layer]->is_existing(p);
+    return m_sample_selectors[m_current_layer]->is_existing(p);
   }
 
   inline void update_query(EL_sample& p, unsigned layer){
