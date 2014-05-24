@@ -139,7 +139,6 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   std::cout << "explorer created"<< std::endl;
   //do it all
   // m_landscape_explorer->explore_landscape();
-  std::cout << "manager: " << m_params_loader->get_nb_samples() << std::endl;	
   boost::progress_display show_progress(m_params_loader->get_nb_samples());
   CGAL::Timer	t;
   t.start () ;
@@ -149,10 +148,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
       unsigned nb_samples = m_landscape->number_of_samples();
       m_landscape_explorer->explore_landscape_unit();
       for(unsigned i = nb_samples; i < m_landscape->number_of_samples(); i++)
-	{
-	  ++show_progress;
-	  std::cout << "manager: " << nb_samples << " / "<< m_landscape->number_of_samples() << std::endl;	
-	}
+	++show_progress;
     }
   
   t.stop();
