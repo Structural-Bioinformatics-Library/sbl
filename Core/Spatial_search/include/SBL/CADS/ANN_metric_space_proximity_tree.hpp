@@ -202,8 +202,6 @@ namespace SBL
 
       static double    s_unbalanced_ratio;
 
-      static bool      s_is_unique_point;
-
     public:
 
       inline T_ANN_metric_space_proximity_tree(Self* parent = NULL);
@@ -285,8 +283,6 @@ namespace SBL
       static inline void set_range(const FT& range);
 
       static inline void set_unbalanced_ratio(double d);
-
-      static inline void set_is_unique_point(bool b);
 
       //Queries 
 
@@ -417,10 +413,6 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::s_range = 1;
 
     template<class DistanceFunction, class SplitterFunction>
-    bool
-    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::s_is_unique_point = false;
-
-    template<class DistanceFunction, class SplitterFunction>
     unsigned
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::s_bucket_maximal_size = 15;
 
@@ -535,13 +527,6 @@ namespace SBL
     insert_in_bucket(const Point& p)
     {
       assert(!this->is_split_bucket());
-      if(Self::s_is_unique_point)
-	{
-	  for(typename Point_container::const_iterator it = this->m_bucket.begin(); 
-	      it != this->m_bucket.begin(); it++)
-	    if(this->get_distance(p, *it) == 0)
-	      return;
-	}
       this->m_bucket.push_back(p);
       if(this->is_overfull_bucket())
 	this->split_bucket();
@@ -812,14 +797,6 @@ namespace SBL
     set_unbalanced_ratio(double d)
     {
       Self::s_unbalanced_ratio = d;
-    }
-  
-    template<class DistanceFunction, class SplitterFunction>
-    void
-    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    set_is_unique_point(bool b)
-    {
-      Self::s_is_unique_point = b;
     }
   
     template<class DistanceFunction, class SplitterFunction>

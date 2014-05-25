@@ -174,6 +174,29 @@ namespace SBL
 	  this->m_label.extra = label;
 	}
 
+	void set_system_label(const  Primitive_partner_classifier& partner_classifier = Primitive_partner_classifier(),
+			      const  Primitive_mediator_classifier& mediator_classifier = Primitive_mediator_classifier(),
+			      const  Primitive_extra_classifier& extra_classifier = Primitive_extra_classifier())
+	{
+
+	  std::pair<bool, Partner_label> p_pair = partner_classifier(*this);
+	  if(p_pair.first)
+	    this->set_system_label(p_pair.second);
+	  else
+	    {
+	      std::pair<bool, Mediator_label> m_pair = mediator_classifier(*this);
+	      if(m_pair.first)
+		this->set_system_label(m_pair.second);
+	      else
+		{
+		  std::pair<bool, Extra_label> e_pair = extra_classifier(*this);
+		  assert(e_pair.first);
+		  this->set_system_label(e_pair.second);
+		}
+	    }
+      
+	}
+
 	void build(void)
 	{
 	  ParticleTraitsBase::Particle_base::build();
@@ -182,25 +205,9 @@ namespace SBL
 	template<class ParticleDataStructure>
 	void build(const ParticleDataStructure& pb)
 	{
-	  ParticleTraitsBase::Particle_base::build(pb);
-
-	  std::pair<bool, Partner_label> p_pair = Primitive_partner_classifier()(*this);
-	  if(p_pair.first)
-	    this->set_system_label(p_pair.second);
-	  else
-	    {
-	      std::pair<bool, Mediator_label> m_pair = Primitive_mediator_classifier()(*this);
-	      if(m_pair.first)
-		this->set_system_label(m_pair.second);
-	      else
-		{
-		  std::pair<bool, Extra_label> e_pair = Primitive_extra_classifier()(*this);
-		  assert(e_pair.first);
-		  this->set_system_label(e_pair.second);
-		}
-	    }
-      
+	  ParticleTraitsBase::Particle_base::build(pb);      
 	}
+
 
       public:
       

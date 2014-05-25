@@ -857,7 +857,7 @@ namespace SBL
 
       for(unsigned i = 0; i < this->get_number_of_data(); i++)
 	{
-	  out << "-- file " << (i+1) << ":";
+	  out << "-- file " << (i+1) << ":" << std::endl;
       
 	  for(unsigned j = 0; j < this->get_data(i).size(); j++)
 	    {
@@ -871,10 +871,10 @@ namespace SBL
 	    }
 
 	  //stats on discarded atoms / hetatoms / hydrogens
-	  out << "-- Number of discarded atoms: " << this->m_atm_discarded[i] << std::endl;
-	  out << "-- Number of discarded waters: " << this->m_hoh_discarded[i] << std::endl;
-	  out << "-- Number of discarded hydrogens: " << this->m_h_discarded[i] << std::endl;
-	  out << "-- Number of other discarded hetatoms: " << this->m_htm_discarded[i] << std::endl;
+	  out << "-- -- Number of discarded atoms: " << this->m_atm_discarded[i] << std::endl;
+	  out << "-- -- Number of discarded waters: " << this->m_hoh_discarded[i] << std::endl;
+	  out << "-- -- Number of discarded hydrogens: " << this->m_h_discarded[i] << std::endl;
+	  out << "-- -- Number of other discarded hetatoms: " << this->m_htm_discarded[i] << std::endl;
 	}
 
     }

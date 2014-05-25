@@ -110,6 +110,7 @@ struct Manager : public SBL::Models::Default_application
     Base::step_begin("Building Alpha-complex");
     alpha_complex_module->run(file_loader_module->get_input_data().begin(),
 			      file_loader_module->get_input_data().end(),
+			      partner_labels_module->get_classifier(),
 			      file_loader_module->get_file_loader().get_radius_of_water_probe());
     Base::step_end();
 

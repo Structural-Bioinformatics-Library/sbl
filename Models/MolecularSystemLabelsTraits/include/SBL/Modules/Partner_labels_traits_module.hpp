@@ -166,6 +166,17 @@ namespace SBL
     T_Partner_labels_traits_module<PartnerLabelsTraitsModuleTraits>::
     statistics(std::ostream& out)
     {
+      out << "Statistics on the partners' labels..."<< std::endl;
+
+      out << "-- chains in partner A:";
+      for(unsigned i = 0; i < this->m_classifier.get_partners()[0].size(); i++)
+	out << " " << this->m_classifier.get_partners()[0].at(i);
+      out << std::endl;
+      
+      out << "-- chains in partner B:";
+      for(unsigned i = 0; i < this->m_classifier.get_partners()[1].size(); i++)
+	out << " " << this->m_classifier.get_partners()[1].at(i);
+      out << std::endl;
       //TODO
     }
 

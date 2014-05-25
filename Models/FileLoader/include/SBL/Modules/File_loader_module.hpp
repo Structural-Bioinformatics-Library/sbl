@@ -207,6 +207,7 @@ namespace SBL
     T_File_loader_module<FileLoaderModuleTraits>::
     statistics(std::ostream& out)
     {
+      out << "Statistics on the loaded file(s)..." << std::endl;
       this->m_file_loader.statistics(out);
     }
 

@@ -165,7 +165,43 @@ namespace SBL
     T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
     statistics(std::ostream& out)
     {
-      //TODO
+      out << "Statistics on the molecular structure classifier..."<< std::endl;
+
+      for(typename Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
+	    it = this->m_structure_classifier->get_partners_forest().labels_begin();
+	  it != this->m_structure_classifier->get_partners_forest().labels_end();
+	  it++)
+	for(typename Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
+	      jt = it;
+	    jt != this->m_structure_classifier->get_partners_forest().labels_end();
+	    jt++)
+	  if(it != jt)
+	    for(typename Molecular_structure_classifier::Mediator_labels_forest::Labels_iterator
+		  kt = this->m_structure_classifier->get_mediators_forest().labels_begin();
+		kt != this->m_structure_classifier->get_mediators_forest().labels_end();
+		kt++)
+	      {
+		unsigned nb_contacts = 
+		  this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt) + 
+		  this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt, *kt);
+		unsigned nb_partner_1 = 
+		  this->m_structure_classifier->get_number_of_particles_at_interface(*it, *jt, *kt) + 
+		  this->m_structure_classifier->get_number_of_particles_at_interface(*it, *jt);
+		unsigned nb_partner_2 = 
+		  this->m_structure_classifier->get_number_of_particles_at_interface(*jt, *it, *kt) + 
+		  this->m_structure_classifier->get_number_of_particles_at_interface(*jt, *it);
+		unsigned nb_mediators = 
+		  this->m_structure_classifier->get_number_of_particles_at_interface(*kt, *it, *jt);
+
+		out << "-- " << nb_contacts << " contacts between the particles at the interface "
+		    << Molecular_structure_classifier::Partner_labels_traits::to_string(*it)
+		    << Molecular_structure_classifier::Partner_labels_traits::to_string(*jt)
+		    << Molecular_structure_classifier::Mediator_labels_traits::to_string(*kt) << " (";
+		out << nb_partner_1 << " / " << this->m_structure_classifier->get_number_of_particles(*it) << ", "
+		    << nb_partner_2 << " / " << this->m_structure_classifier->get_number_of_particles(*jt) << ", " 
+		    << nb_mediators << " / " << this->m_structure_classifier->get_number_of_particles(*kt) << ")" << std::endl; 
+	      }
+      
     }
 
     template <class MolecularStructureClassifierModuleTraits>

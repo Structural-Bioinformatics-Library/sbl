@@ -196,6 +196,19 @@ namespace SBL
 				Mediator_label mediator)const;
 
       //! @}
+      //! \name System's Labels
+      //! @{
+
+    public:
+
+
+      //! Return the forest representation of the partners' labels.
+      inline const Partner_labels_forest& get_partners_forest(void)const;
+
+      //! Return the forest representation of the mediators' labels.
+      inline const Mediator_labels_forest& get_mediators_forest(void)const;
+
+      //! @}
       //! \name Particles Accessors
       //! @{
 
@@ -590,6 +603,22 @@ namespace SBL
 		  }
 	    }
       return out;
+    }
+
+    template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
+    const typename T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Partner_labels_forest& 
+    T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    get_partners_forest(void)const
+    {
+      return this->m_partner_labels_forest;
+    }
+
+    template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
+    const typename T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Mediator_labels_forest& 
+    T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    get_mediators_forest(void)const
+    {
+      return this->m_mediator_labels_forest;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
