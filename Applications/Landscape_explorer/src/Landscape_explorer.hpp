@@ -65,12 +65,12 @@ public:
       EL_sample& p_new = m_select();
       m_landscape.set_energy(p_new);  
 
-      std::cout<<"point "<<m_stop.get_nb_of_samples()<<"of energy : "<<p_new.get_energy()<<std::endl;
+      std::cout<<"point "<<m_stop.get_nb_samples()<<"of energy : "<<ELSAmpleConcept::get_sample(p_new).get_energy()<<std::endl;
 
       //p_ext : extension of p_new 
       EL_sample p_ext = m_extend(p_new);
       m_landscape.set_energy(p_ext);
-      std::cout<<"extended to energy: "<<p_ext.get_energy()<<std::endl;
+      std::cout<<"extended to energy: "<<ELSampleConcept::get_sample(p_ext).get_energy()<<std::endl;
       //if the extended point is accepted than record it into the ds
     if(m_accept(p_new, p_ext))
       { 
