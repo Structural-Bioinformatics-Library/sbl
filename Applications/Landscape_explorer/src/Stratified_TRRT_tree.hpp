@@ -40,7 +40,9 @@ public:
   
   Quencher quench;
 
-  unsigned m_nb_quench_fails;
+  unsigned m_failed_quenches;
+
+  unsigned m_redundant_quenches;
 
 
   std::map<double, unsigned int> m_energy_thresholds; 
@@ -52,7 +54,9 @@ public:
 
   inline T_Stratified_TRRT_tree(void)
   {
-    m_nb_quench_fails = 0;
+    m_failed_quenches = 0;
+    m_redundant_quenches = 0 ;
+
     m_current_layer = 1;
     m_nb_layers = 2;
     m_trees.reserve(m_nb_layers);
@@ -71,7 +75,9 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("trees", m_trees);
-    ar & boost::serialization::make_nvp("nb_quench_fails", m_nb_quench_fails);
+    ar & boost::serialization::make_nvp("failed_quenches", m_failed_quenches);
+    ar & boost::serialization::make_nvp("redundant_quenches", m_redundant_quenches);
+
 
   }
 
@@ -179,14 +185,21 @@ public:
 
     std::pair<bool, EL_sample> p_quenched = quench(p);
     
-    if (p_quenched.first && !select.is_existing(p_quenched.second, get_layer(p_quenched.second))){
+    if (p_quenched.first ){
 
-      this->set_energy(p_quenched.second);
+      if (!select.is_existing(p_quenched.second, get_layer(p_quenched.second))){
 
-      layer = record_sample(p_quenched.second);
+	this->set_energy(p_quenched.second);
+	
+	layer = record_sample(p_quenched.second);
+      
+      }
+      else m_redundant_quenches++;
     }
-    else
+    else{
       p_quenched.first = false;
+      m_failed_quenches++;
+    }
 
     return std::make_pair(layer, p_quenched);
   }
