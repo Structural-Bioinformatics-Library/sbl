@@ -53,9 +53,6 @@ namespace SBL
       //! Report high-level statistics on the module.
       virtual void statistics(std::ostream& out);
 
-      //! Report the output of the module in an output file.
-      virtual void report(std::ostream& out);
-
       //! @}
 
     };//end class Application_module_base
@@ -90,12 +87,6 @@ namespace SBL
     Application_module_base::statistics(std::ostream& out)
     {
     }
-
-    void 
-    Application_module_base::report(std::ostream& out)
-    {
-    }
-
     
   
   }//end namespace Modules
