@@ -17,9 +17,10 @@ def getenv_or_die(name):
 
 #configuration options
 class Config_options:
+
     random_starts = []
 
-    def __init__(self, machine, model, delta, start, itemp, lambda_temp, rgas, nb_samples, fails_min, fails_trans):
+    def __init__(self, machine, model, delta, start, lambda_temp, nb_samples):
         # load the random starts
         if len(Config_options.random_starts) == 0:
             f = open("random_quenched_BLN_100.txt")
@@ -29,13 +30,9 @@ class Config_options:
         self.machine = machine
         self.model = model
         self.delta = delta
-        self.itemp = itemp
+        self.itemp = 1
         self.lambda_temp = lambda_temp
-        self.rgas = rgas
-        self.nb_samples = nb_samples
-        self.fails_min = fails_min
-        self.fails_trans = fails_trans
-
+        self.nb_samples = nb_sample
         self.str_lambda_temp = "%s" % self.lambda_temp
         self.str_lambda_temp = re.sub("\.",'_', self.str_lambda_temp)
         if int(start) == 0:
@@ -49,13 +46,25 @@ class Config_options:
 
         self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
 
+        self.config_file = "config_%s_%s_%ssamples_delta_%s_lamdba_%s_start_%s.txt" (self.machine,self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
+
+        self.fails_delta = 100
+        self.tau_delta = 1.0001
+
     def dump_config_file(self):
 
-        ofname = "config_%s_%s_%ssamples_delta_%s_lamdba_%s_start_%s.txt" % (self.machine,self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
+        ofname = "config_%s_%s_%s.txt" % (self.machine,self.model,self.app)
         fp = open(ofname, "w")
         fp.write("nb_samples %s\n" % self.nb_samples)
         fp.write("prefix %s\n" % self.prefix)
-        fp.write("Rgas %s\n" % self.rgas)
+        fp.write("Delta %s\n" % self.delta)
+        fp.write("Boltzk 1 \n")
+        fp.write("TempInit %s\n" % self.itemp)
+        if int(self.start) == 0:
+            fp.write("InitPoint %s\n" % Config_options.random_starts[0])
+        else :
+            fp.write("InitPoint %s\n" % Config_options.random_starts[int(self.start)])    
+
         fp.write("FailsMin %s\n" % self.fails_min)
         fp.write("FailsTrans %s\n" % self.fails_trans)
         fp.write("LambdaTmf %s\n" % self.lambda_temp)
@@ -67,8 +76,16 @@ class Config_options:
             fp.write("InitPoint %s\n" % Config_options.random_starts[int(self.start)])    
         
         fp.close()
+        
+    
+        if self.app == "hybrid-bh-trrt-BLN.exe" or "bh-BLN.exe":     
+            fp.write("FailsDelta %s\n" % self.fails_delta)
+            fp.write("TauDmf %s\n" % self.tau_delta)
+            
+
         return ofname
 
+  
 # list of target machines
 #machines = ["ascot"]
 #machines = ["cabestan""prussik""didgeridoo"]
@@ -82,17 +99,16 @@ machines = ["prussik", "ascot", "cabestan", "windsor", "pecheur","machard", "did
 # 2. run job
 # 3. move back files
 
-deltas = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
-
-#deltas = [0.05, 0.5, 1]
+#deltas = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
+applications = ["trrt-BLN.exe", "hybrid-bh-trrt-BLN.exe", "bh-BLN.exe", "stratified-trrt-BLN.exe" ]
+deltas = [0.8]
 model = ["bln69"]
 lambda_temps =  [1.001]
 itemp = [1]
 rgas = [1]
 #nb_samples = [10000, 20000, 50000, 100000]1.001, 
-nb_samples = [50000]
-fails_min = [10]
-fails_trans = [100]
+nb_samples = [20000]
+
 
 # NB: for each run.
 #0. we copy the executable on the target machine
@@ -103,27 +119,44 @@ fails_trans = [100]
 
 # todo: change cmd_on_remote
 # todo: copy the correct config file on the target machine
-def run_on_machine(machine, delta, start, lambda_temp, nb_samples):
+def run_on_machine(machine, delta, start, lambda_temp, nb_samples, app):
     # copy static exe onto the target machine
-    cmd = "scp %s/trrt-sampler-BLN.exe  %s:/tmp" % (getenv_or_die("HOME"), machine)
+    cmd = "scp %s/%s %s:/tmp" % (getenv_or_die("HOME"), app , machine)
     os.system(cmd)
 
     fp_fab = open("fabfile.py", "a")
             
     # prepare the config file on one target machine
-    config_opt = Config_options(machine, model[0], delta, start, itemp[0], lambda_temp, rgas[0], nb_samples, fails_min[0], fails_trans[0])
-    machine_run_spec_fname = config_opt.dump_config_file()
+    config_opt = Config_options(machine, model[0], start, delta, lambda_temp, nb_samples)
+    machine_run_spec_fnames.append(config_opt.dump_config_file())
+
+    if (app == "stratified-trrt-BLN.exe"):
+        config_opt2 = Config_options(machine, "bln69_down", 0 , delta_mins, lambda_temp, nb_samples)
+        machine_run_spec_fnames.append(config_opt2.dump_config_file())
+
+
     print machine_run_spec_fname
 
     # copy config file onto the target machin
-    cmd = "scp %s %s:/tmp" % (machine_run_spec_fname,machine)
+
+    cmd = "scp %s %s:/tmp" % (machine_run_spec_fname[0], machine)
+    os.system(cmd)
+
+    if (app == "stratified-trrt-BLN.exe"):
+
+        cmd = "scp %s %s:/tmp" % (machine_run_spec_fname[1], machine)
+
     os.system(cmd)
 
    # retval = os.getcwd()
    # print "Current working directory %s" % retval
 
     # prepare a specific fabfile for that machine: function name is 
-    cmd_on_remote = "./trrt-sampler-BLN.exe -f %s -n nnq_l -e g -q all " %(machine_run_spec_fname)
+    if (app != "stratified-trrt-BLN.exe"):
+        cmd_on_remote = "%s -f %s -f %s" %(app, machine_run_spec_fname[0],  machine_run_spec_fname[1])
+    else:
+        cmd_on_remote = "%s -f %s "%(app, machine_run_spec_fname[0])
+
     print cmd_on_remote
 
     func_name = "run_%s" % machine
@@ -136,40 +169,17 @@ def run_on_machine(machine, delta, start, lambda_temp, nb_samples):
     # generate prefix/{raw-data,stats-trrt,stats-tomato}
     # the dirs
   #  cmd ="mkdir -p /tmp/%s/raw-data" % config_opt.prefix
-    cmd ="mkdir -p %s/raw-data" % config_opt.prefix
+    cmd ="mkdir -p %s" % config_opt.prefix
     cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (cmd)
     print cmd
 
-   # cmd ="mkdir -p /tmp/%s/stats-trrt" % config_opt.prefix
-    cmd ="mkdir -p %s/stats-trrt" % config_opt.prefix
-
+    cmd = "mv %s_* %s/" % (config_opt.prefix, config_opt.prefix)
     cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (cmd)
 
-    #cmd ="mkdir -p /tmp/%s/stats-tomato" % config_opt.prefix
-    cmd ="mkdir -p %s/stats-tomato" % config_opt.prefix
-
-    cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (cmd)
-    # move the generated files into the dirs
-    cmd ="mkdir -p %s/stats-tomato" % config_opt.prefix
-
-   # cmd = "mv %s* /tmp/%s/raw-data/" % (config_opt.prefix, config_opt.prefix)
-    
-    cmd = "mv %s_* %s/raw-data/" % (config_opt.prefix, config_opt.prefix)
-    cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (cmd)
-
-   # cmd = "mv stats* /tmp/%s/stats-trrt/" % config_opt.prefix
-    cmd = "mv stats* %s/stats-trrt/" % config_opt.prefix
-
-    cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (cmd)
-    
-   # cmd = "mv tomato* /tmp/%s/stats-tomato/" % config_opt.prefix
-    cmd = "mv tomato* %s/stats-tomato/" % config_opt.prefix
-
-    cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (cmd)
-    # move the results into mols_archives
-    
+     
     cmd ="mv %s ~/mols_archives/landscapes/bln_sampler/" % config_opt.prefix
     cmd_fabric +="\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (cmd)
+
     fp_fab.write(cmd_fabric)
     fp_fab.close()
 
@@ -206,6 +216,30 @@ def run_on_targets(options):
     os.system(cmd)
     return
 
+def run_on_targets_different_applications(options):
+
+    #pdb.set_trace()
+
+    os.system("rm -rf fabfile.py")
+    cmd = ""
+    ctr = 0
+  
+    starts = [options.start]
+
+    for app in applications:
+        
+        run_on_machine(machines[ctr], deltas[0], starts[0], lambda_temps[0], nb_samples[0], app)
+        
+        cmd += "fab -H %s  run_%s &\n" % (machines[ctr], machines[ctr])
+
+        # next machine    
+        ctr = ctr + 1
+        if ctr >= len(machines):
+                        # run the calculation on the remote machine + generate prefix/{raw-data,stats-trrt,stats-tomato}
+                        print "Machine list exhausted. exiting...\n"
+    print cmd
+    os.system(cmd)
+    return
 
 #     # list of targets
 #     targets = "%s" % machines[0]
@@ -227,4 +261,5 @@ parser.add_option("-s", "--start", dest="start", help="Initial point for the sam
 #i################################################################################
 (options, args) = parser.parse_args()
 
-run_on_targets(options)
+#run_on_targets(options)
+run_on_targets_different_applications(options)
