@@ -71,12 +71,14 @@ public:
 
       //if the extended point is accepted than record it into the ds
     if(m_accept(p_new, p_ext))
-      return
-	m_landscape.record_samples_and_update_params(p_new, p_ext, 
-						     m_select,
-						     m_accept,
-						     m_extend, 
-						     m_stop);
+      { 
+	  return
+	  m_landscape.record_samples_and_update_params(p_new, p_ext, 
+						       m_select,
+						       m_accept,
+						       m_extend, 
+						       m_stop);
+      }
     else
       {
 	ELSampleConcept::delete_sample(p_ext);
