@@ -20,7 +20,7 @@ class Config_options:
 
     random_starts = []
 
-    def __init__(self, machine, model, delta, start, lambda_temp, nb_samples):
+    def __init__(self, machine,app, model, delta, start, lambda_temp, nb_samples):
         # load the random starts
         if len(Config_options.random_starts) == 0:
             f = open("random_quenched_BLN_100.txt")
@@ -32,7 +32,7 @@ class Config_options:
         self.delta = delta
         self.itemp = 1
         self.lambda_temp = lambda_temp
-        self.nb_samples = nb_sample
+        self.nb_samples = nb_samples
         self.str_lambda_temp = "%s" % self.lambda_temp
         self.str_lambda_temp = re.sub("\.",'_', self.str_lambda_temp)
         if int(start) == 0:
@@ -45,12 +45,10 @@ class Config_options:
         self.str_delta = re.sub("\.",'_', self.str_delta)
 
         self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
-
-        self.config_file = "config_%s_%s_%ssamples_delta_%s_lamdba_%s_start_%s.txt" (self.machine,self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
-
-        self.fails_delta = 100
+        self.fails_temp = 10
+        self.fails_delta = 10
         self.tau_delta = 1.0001
-
+        self.app = app
     def dump_config_file(self):
 
         ofname = "config_%s_%s_%s.txt" % (self.machine,self.model,self.app)
@@ -65,23 +63,19 @@ class Config_options:
         else :
             fp.write("InitPoint %s\n" % Config_options.random_starts[int(self.start)])    
 
-        fp.write("FailsMin %s\n" % self.fails_min)
-        fp.write("FailsTrans %s\n" % self.fails_trans)
+        fp.write("FailsTemp %s\n" % self.fails_temp)
         fp.write("LambdaTmf %s\n" % self.lambda_temp)
-        fp.write("Delta %s\n" % self.delta)
-        fp.write("TempInit %s\n" % self.itemp)
         if int(self.start) == 0:
             fp.write("InitPoint %s\n" % Config_options.random_starts[0])
         else :
             fp.write("InitPoint %s\n" % Config_options.random_starts[int(self.start)])    
-        
-        fp.close()
-        
+                
     
         if self.app == "hybrid-bh-trrt-BLN.exe" or "bh-BLN.exe":     
             fp.write("FailsDelta %s\n" % self.fails_delta)
             fp.write("TauDmf %s\n" % self.tau_delta)
             
+        fp.close()
 
         return ofname
 
@@ -101,7 +95,7 @@ machines = ["prussik", "ascot", "cabestan", "windsor", "pecheur","machard", "did
 
 #deltas = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
 applications = ["trrt-BLN.exe", "hybrid-bh-trrt-BLN.exe", "bh-BLN.exe", "stratified-trrt-BLN.exe" ]
-deltas = [0.8]
+deltas = [0.8,0.2]
 model = ["bln69"]
 lambda_temps =  [1.001]
 itemp = [1]
@@ -125,26 +119,26 @@ def run_on_machine(machine, delta, start, lambda_temp, nb_samples, app):
     os.system(cmd)
 
     fp_fab = open("fabfile.py", "a")
-            
+    machine_run_spec_fnames =[]
     # prepare the config file on one target machine
-    config_opt = Config_options(machine, model[0], start, delta, lambda_temp, nb_samples)
+    config_opt = Config_options(machine,app, model[0], start, delta, lambda_temp, nb_samples)
     machine_run_spec_fnames.append(config_opt.dump_config_file())
 
     if (app == "stratified-trrt-BLN.exe"):
-        config_opt2 = Config_options(machine, "bln69_down", 0 , delta_mins, lambda_temp, nb_samples)
+        config_opt2 = Config_options(machine,app, "bln69_down", 0 , delta_mins, lambda_temp, nb_samples)
         machine_run_spec_fnames.append(config_opt2.dump_config_file())
 
 
-    print machine_run_spec_fname
+    print machine_run_spec_fnames
 
     # copy config file onto the target machin
 
-    cmd = "scp %s %s:/tmp" % (machine_run_spec_fname[0], machine)
+    cmd = "scp %s %s:/tmp" % (machine_run_spec_fnames[0], machine)
     os.system(cmd)
 
     if (app == "stratified-trrt-BLN.exe"):
-
-        cmd = "scp %s %s:/tmp" % (machine_run_spec_fname[1], machine)
+        print "stratified"
+        cmd = "scp %s %s:/tmp" % (machine_run_spec_fnames[1], machine)
 
     os.system(cmd)
 
@@ -152,10 +146,10 @@ def run_on_machine(machine, delta, start, lambda_temp, nb_samples, app):
    # print "Current working directory %s" % retval
 
     # prepare a specific fabfile for that machine: function name is 
-    if (app != "stratified-trrt-BLN.exe"):
-        cmd_on_remote = "%s -f %s -f %s" %(app, machine_run_spec_fname[0],  machine_run_spec_fname[1])
+    if (app == "stratified-trrt-BLN.exe"):
+        cmd_on_remote = "%s -f %s -f %s" %(app, machine_run_spec_fnames[0],  machine_run_spec_fnames[1])
     else:
-        cmd_on_remote = "%s -f %s "%(app, machine_run_spec_fname[0])
+        cmd_on_remote = "%s -f %s "%(app, machine_run_spec_fnames[0])
 
     print cmd_on_remote
 
@@ -204,7 +198,7 @@ def run_on_targets(options):
             for start in starts:
                 for lambda_temp in lambda_temps:
 
-                    run_on_machine(machines[ctr], d, start, lambda_temp, nb)
+                    run_on_machine(machines[ctr], d, start, lambda_temp, nb, applications[0])
                     cmd += "fab -H %s  run_%s &\n" % (machines[ctr], machines[ctr])
 
                     # next machine    

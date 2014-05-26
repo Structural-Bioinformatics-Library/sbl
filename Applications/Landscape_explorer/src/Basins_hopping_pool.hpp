@@ -1,3 +1,4 @@
+
 #ifndef _BASIN_HOPPING_POOL_HPP_
 #define _BASIN_HOPPING_POOL_HPP_
 
@@ -106,6 +107,7 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("minima_graph", m_minima_graph);
+
   }
   inline unsigned nb_of_samples()const
   {
