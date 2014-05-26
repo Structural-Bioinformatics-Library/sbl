@@ -277,12 +277,14 @@ namespace SBL
 
       Triangulation T;
       for(InputIterator it = begin; it != end; it++)
-	T.insert(*it, added_radius);
+	{
+	  typename Triangulation::Vertex_handle v = T.insert(*it, added_radius);
+	  bool b = v->set_system_label(partner_classifier);
+	  if(!b)
+	    T.remove(v);
+	}
       this->m_alpha_complex = new Alpha_complex(T, this->m_alpha);
 
-      for(typename Alpha_complex::Finite_vertices_iterator it = this->m_alpha_complex->finite_vertices_begin();
-	  it != this->m_alpha_complex->finite_vertices_end(); it++)
-	(*it).set_system_label(partner_classifier);
     }
 
 

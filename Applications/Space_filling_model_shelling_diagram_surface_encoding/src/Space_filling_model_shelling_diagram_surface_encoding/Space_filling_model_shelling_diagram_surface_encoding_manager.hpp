@@ -1146,7 +1146,8 @@ template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
 build_atom_shelling_tree(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Face_shelling_forest& face_shelling,
 			 typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Atom_shelling_forest& atom_shelling)const
-{  //copy the forest structure from s (largest c.c. of face shelling)
+{  
+//copy the forest structure from s (largest c.c. of face shelling)
   //into the atom shelling forest.
   typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Face_shelling_forest::Shell s = this->get_root_of_largest_cc_of_shelling_forest(face_shelling);
   if(this->m_atom_shelling_forest)

@@ -1,0 +1,15 @@
+/**
+\newGTPackage{Union_of_balls_boundary_patch_shelling_3, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Union_of_balls_boundary_patch_shelling_3}
+
+\addLogoLegend{Union_of_balls_boundary_patch_shelling_3}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Union_of_balls_boundary_patch_shelling_3}
+*/

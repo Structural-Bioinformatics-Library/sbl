@@ -174,7 +174,7 @@ namespace SBL
 	  this->m_label.extra = label;
 	}
 
-	void set_system_label(const  Primitive_partner_classifier& partner_classifier = Primitive_partner_classifier(),
+	bool set_system_label(const  Primitive_partner_classifier& partner_classifier = Primitive_partner_classifier(),
 			      const  Primitive_mediator_classifier& mediator_classifier = Primitive_mediator_classifier(),
 			      const  Primitive_extra_classifier& extra_classifier = Primitive_extra_classifier())
 	{
@@ -190,11 +190,13 @@ namespace SBL
 	      else
 		{
 		  std::pair<bool, Extra_label> e_pair = extra_classifier(*this);
-		  assert(e_pair.first);
+		  if(!e_pair.first)
+		    return false;
 		  this->set_system_label(e_pair.second);
 		}
 	    }
-      
+
+	  return true;      
 	}
 
 	void build(void)
