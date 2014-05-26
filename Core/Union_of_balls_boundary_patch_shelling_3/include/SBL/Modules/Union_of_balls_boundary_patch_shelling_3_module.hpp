@@ -359,7 +359,7 @@ namespace SBL
     report(const std::string& prefix)
     {
 
-      for(unsigned i = 0; i < this->get_number_of_shelling_forests.size(); i++)
+      for(unsigned i = 0; i < this->get_number_of_shelling_forests(); i++)
 	{
   
 	  std::ostringstream f_name_balls_dot;
