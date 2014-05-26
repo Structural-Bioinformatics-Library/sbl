@@ -376,8 +376,6 @@ namespace SBL
 
 	}
 
-      //nothing to report for the moment
-      assert(false);
     }
 
   }//end namespace Modules
