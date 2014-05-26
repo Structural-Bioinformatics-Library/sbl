@@ -363,14 +363,14 @@ namespace SBL
 	{
   
 	  std::ostringstream f_name_balls_dot;
-	  f_name_balls_dot << prefix << "_ball_shelling_forest_" << i << ".dot";
-	  std::ofstream out_balls_dot(f_name_balls_dot.c_str());
+	  f_name_balls_dot << prefix << "_ball_ shelling_forest_" << i << ".dot";
+	  std::ofstream out_balls_dot(f_name_balls_dot.str().c_str());
 	  this->m_ball_shelling_forests[i].print(out_balls_dot);
 	  out_balls_dot.close();
   
 	  std::ostringstream f_name_faces_dot;
 	  f_name_faces_dot << prefix << "_face_shelling_forest_" << i << ".dot";
-	  std::ofstream out_faces_dot(f_name_faces_dot.c_str());
+	  std::ofstream out_faces_dot(f_name_faces_dot.str()..c_str());
 	  this->m_face_shelling_forests[i].print(out_faces_dot);
 	  out_faces_dot.close();
 
