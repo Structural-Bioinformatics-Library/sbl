@@ -358,6 +358,24 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
     report(const std::string& prefix)
     {
+
+      for(unsigned i = 0; i < this->get_number_of_shelling_forests.size(); i++)
+	{
+  
+	  std::ostringstream f_name_balls_dot;
+	  f_name_balls_dot << prefix << "_ball_shelling_forest_" << i << ".dot";
+	  std::ofstream out_balls_dot(f_name_balls_dot.c_str());
+	  this->m_ball_shelling_forests[i].print(out_balls_dot);
+	  out_balls_dot.close();
+  
+	  std::ostringstream f_name_faces_dot;
+	  f_name_faces_dot << prefix << "_face_shelling_forest_" << i << ".dot";
+	  std::ofstream out_faces_dot(f_name_faces_dot.c_str());
+	  this->m_face_shelling_forests[i].print(out_faces_dot);
+	  out_faces_dot.close();
+
+	}
+
       //nothing to report for the moment
       assert(false);
     }

@@ -209,6 +209,12 @@ struct Manager : public SBL::Models::Default_application
 							      SBL::Models::AB_label_traits::A_LABEL));
     Base::step_end();
 
+    if(Base::verbose())
+      Base::log() << "Reporting the shelling forests..." << std::endl;
+    patch_sheller_module->report(Base::get_output_prefix());
+
+    if(Base::verbose())
+      Base::log() << "Doing the statistics..." << std::endl;
     Base::statistics();
   }
 
