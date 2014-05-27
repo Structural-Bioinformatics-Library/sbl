@@ -370,7 +370,8 @@ namespace SBL
 	std::cout << distances[i] << " ";
       std::cout << std::endl;
       this->m_median = distances[distances.size() / 2];
-      assert(*distances.begin() != *distances.rbegin());
+      assert(distances.size() < 2 || *++distances.begin() > 0);
+      assert(*distances.begin() != *distances.rbegin());;
       assert(this->m_median > 0);
     }
 
