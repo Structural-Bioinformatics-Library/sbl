@@ -216,24 +216,8 @@ public:
       return it->second;      
   }
   inline unsigned record_sample(EL_sample& p){
-    unsigned layer;
-    std::map<double, unsigned int>::iterator it = m_energy_thresholds.lower_bound(get_energy(p));
-
-
-    // std::cout<<"Recording in layer  "<<it->second<<std::endl;
-
-    // std::cout<<"Energy "<<p.get_energy()<<" " <<it->second<<std::endl;
-    if (it == m_energy_thresholds.begin()){
-      //std::cout<<"Recording in layer 0 "<<m_trees[0].nb_of_samples()<<std::endl;
-      layer = 0;
-      m_trees[0].record_sample(p);
-    }
-    else{
-	layer =  it->second;
-	//	std::cout<<"Recording in layer 1 "<<m_trees[1].nb_of_samples()<<std::endl;
-
-	m_trees[it->second].record_sample(p);
-    }  
+      unsigned layer = get_layer(p);
+      m_trees[layer].record_sample(p);
       return layer;
       
   }
