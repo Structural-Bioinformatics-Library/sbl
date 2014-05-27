@@ -1,0 +1,444 @@
+#ifndef _SBL_CADS_NN_NAIVE_HPP_
+#define _SBL_CADS_NN_NAIVE_HPP_
+
+/**
+   \file NN_naive.hpp
+   \brief Nearest neighbor engine.
+   \author Tom Dreyfus
+   \details
+   <b>Namespace</b>: CADS\n
+
+   <b>Dependency level</b>: 0\n
+ 
+   <b>Dependency list</b> : None\n
+ 
+   <b>External Dependency list</b> : None
+*/
+
+#ifndef _STL_LIST_
+#define _STL_LIST_
+#include <list>
+#endif
+
+#ifndef _STL_SET_
+#define _STL_SET_
+#include <set>
+#endif
+
+#ifndef _STL_QUEUE_
+#define _STL_QUEUE_
+#include <queue>
+#endif
+
+#ifndef _STL_ASSERT_H_
+#define _STL_ASSERT_H_
+#include <assert.h>
+#endif
+
+#ifndef _STL_ALGORITHM_
+#define _STL_ALGORITHM_
+#include <algorithm>
+#endif
+
+namespace SBL
+{
+
+  namespace CADS
+  {
+
+    //List of classes
+    template<class DistanceFunction> class T_NN_naive;
+
+    /**
+       \addPackageComponent{Spatial_search,
+       \class T_NN_naive
+     
+       \brief Nearest neighbor engine designed for metric spaces.
+       }
+    */
+    template<class DistanceFunction>
+    class T_NN_naive
+    {
+      //for nearest neighbor, do I keep all nodes in a leaf, or I take the nearest one ?
+
+      //for k nearest neighbors, do I do a recursive search for
+      //obtaining exactly k, or do I stop at a leaf ?
+
+      //for range, I just take all the nodes in a leaf at range, but
+      //this does not give any waranty. Note that for the forest, this
+      //means just returning all points 
+
+      //I have to incorporate the balancing criterion
+
+    public:
+
+      typedef T_NN_naive<DistanceFunction> Self;
+
+      typedef DistanceFunction                       Distance;
+
+      typedef typename DistanceFunction::FT          FT;
+
+      typedef typename DistanceFunction::Point       Point;
+
+      typedef std::list<Point>                       Point_container;
+
+      enum NN_query_type
+	{ 
+	  NN_BY_K,
+	  NN_BY_RANGE
+	};
+
+    private:
+
+      typedef typename Point_container::const_iterator Point_container_const_iterator;
+
+      typedef std::pair<Point_container_const_iterator, FT> Priority_queue_element;
+
+      struct Is_larger_distance
+      {
+	inline bool operator()(const Priority_queue_element& x, const Priority_queue_element& y)const
+	{
+	  return y.second < x.second;
+	}
+      };
+
+      typedef std::priority_queue
+      <Priority_queue_element,
+       std::vector<Priority_queue_element>,
+       Is_larger_distance>                                   Priority_queue;
+    
+
+    private:
+
+      Point_container  m_database;
+
+      unsigned         m_number_of_points;
+
+      Distance*        m_distance;
+
+      bool             m_is_internal_distance;
+
+      NN_query_type    m_query_type;
+
+      FT               m_range;
+
+      unsigned         m_number_of_neighbors;
+
+    public:
+
+      inline T_NN_naive(void);
+
+      inline T_NN_naive(Distance& distance);
+
+      //create an empty copy of the other algo
+      inline T_NN_naive(const Self& other);
+
+      inline ~T_NN_naive(void);
+
+      //Building 
+
+    public:
+
+      //insert a point in the tree (bucket or sons) and split the bucket if necessary.
+      inline void insert(const Point& p);
+
+      //insert a range of points in the tree (bucket or sons) and split the bucket if necessary.
+      template <class InputIterator>
+      inline void insert(InputIterator begin, InputIterator end);
+
+      //totally clear the data structure
+      inline void clear(void);
+
+      //reset the data structure by collecting all the points and recreating the tree
+      inline void reset(void);
+
+      inline void set_query_type(NN_query_type query_type);
+
+      inline void set_number_of_neighbors(unsigned k);
+
+      inline void set_range(const FT& range);
+
+      //Queries 
+
+    public:
+
+      inline unsigned get_number_of_points(void)const;
+
+      inline unsigned get_number_of_neighbors(void);
+    
+      inline const FT& get_range(void);
+
+      inline FT get_distance(const Point& p, const Point& q)const;
+
+    private:
+
+      template <class OutputIterator>
+      inline std::pair<OutputIterator, unsigned> k_nearest_neighbors(unsigned k, const Point& p, OutputIterator out)const;
+
+      template <class OutputIterator>
+      inline OutputIterator range_nearest_neighbors(const Point& p, OutputIterator out)const;
+
+    public:
+
+      inline const Point& operator()(const Point& p)const;
+
+      //Note that their operator for k NN cannot return more than tau neighbors (they return only the lead containing the query)
+      template <class OutputIterator>
+      inline OutputIterator operator()(const Point& p, OutputIterator out)const;
+
+    };//end class T_NN_naive
+
+    //Implementation
+
+    template<class DistanceFunction>
+    T_NN_naive<DistanceFunction>::
+    T_NN_naive(void) 
+      : m_number_of_points(0),
+	m_distance(new Distance()),
+	m_query_type(NN_BY_K),
+	m_number_of_neighbors(1),
+	m_range(1)
+    {
+    }
+
+    template<class DistanceFunction>
+    T_NN_naive<DistanceFunction>::
+    T_NN_naive(Distance& distance) 
+      :	m_number_of_points(0),
+	m_distance(&distance),
+	m_query_type(NN_BY_K),
+	m_number_of_neighbors(1),
+	m_range(1)
+    {
+    }
+
+    template<class DistanceFunction>
+    T_NN_naive<DistanceFunction>::
+    T_NN_naive(const Self& other) 
+      :	m_number_of_points(0),
+	m_distance(new Distance(*other.m_distance)),
+	m_query_type(NN_BY_K),
+	m_number_of_neighbors(1),
+	m_range(1)
+    {
+    }
+
+    template<class DistanceFunction>
+    T_NN_naive<DistanceFunction>::
+    ~T_NN_naive(void) 
+    {
+      if(this->m_is_internal_distance)
+	delete this->m_distance;
+      this->m_distance = NULL;
+      this->clear();
+    }
+  
+    template<class DistanceFunction>
+    void
+    T_NN_naive<DistanceFunction>::
+    insert(const Point& p)
+    {
+      //there is no point, or p is not already in the database.
+      if(this->m_number_of_points > 0 && this->get_distance(p, (*this)(p)) == 0)
+	return;
+
+      assert(this->m_number_of_points == 0 || this->get_distance(p, (*this)(p)) > 0);
+      this->m_database.push_back(p);
+    }
+  
+    //Constructing incrementally gives much more stable results than the
+    //next variante. However, the precision is lower in general. For
+    //stability reasons, we prefer this one for the moment
+    //note: the random part seems to get more trouble. I found the same results without shuffling
+    template<class DistanceFunction>
+    template <class InputIterator>
+    void
+    T_NN_naive<DistanceFunction>::
+    insert(InputIterator begin, InputIterator end)
+    {
+      std::vector<Point> points;
+      std::copy(begin, end, std::back_inserter(points));
+      //std::srand(time(NULL));
+      //std::random_shuffle(points.begin(), points.end());
+      for(unsigned i = 0; i < points.size(); i++)
+	this->insert(points[i]);
+    }
+  
+    template<class DistanceFunction>
+    void
+    T_NN_naive<DistanceFunction>::
+    clear(void)
+    {
+      this->m_database.clear();
+    }
+  
+    template<class DistanceFunction>
+    void
+    T_NN_naive<DistanceFunction>::
+    reset(void)
+    {
+    }
+  
+    template<class DistanceFunction>
+    void
+    T_NN_naive<DistanceFunction>::
+    set_query_type(NN_query_type query_type)
+    {
+      this->m_query_type = query_type;
+    }  
+  
+    template<class DistanceFunction>
+    void
+    T_NN_naive<DistanceFunction>::
+    set_number_of_neighbors(unsigned k)
+    {
+      assert(k > 0);
+      this->m_number_of_neighbors = k;
+    }
+  
+    template<class DistanceFunction>
+    void
+    T_NN_naive<DistanceFunction>::
+    set_range(const FT& range)
+    {
+      assert(range > 0);
+      this->m_range = range;
+    }
+  
+    template<class DistanceFunction>
+    unsigned
+    T_NN_naive<DistanceFunction>::
+    get_number_of_points(void)const
+    {
+      return this->m_number_of_points;
+    }
+  
+    template<class DistanceFunction>
+    unsigned
+    T_NN_naive<DistanceFunction>::
+    get_number_of_neighbors(void)
+    {
+      return this->m_number_of_neighbors;
+    }
+  
+    template<class DistanceFunction>
+    const typename DistanceFunction::FT&
+    T_NN_naive<DistanceFunction>::
+    get_range(void)
+    {
+      return this->m_range;
+    }
+    
+    template<class DistanceFunction>
+    typename DistanceFunction::FT
+    T_NN_naive<DistanceFunction>::
+    get_distance(const Point& p, const Point& q)const
+    {
+      assert(this->m_distance != NULL);
+      return (*this->m_distance)(p, q);
+    } 
+  
+    template<class DistanceFunction>
+    template <class OutputIterator>
+    std::pair<OutputIterator, unsigned>
+    T_NN_naive<DistanceFunction>::
+    k_nearest_neighbors(unsigned k, const Point& p, OutputIterator out)const
+    {
+      if(this->get_number_of_points() <= k)
+	return  std::make_pair(std::copy(this->m_database.begin(), this->m_database.end(), out),
+			       k - this->get_number_of_points());
+
+      Priority_queue pq;
+      for(typename Point_container::const_iterator 
+	    it = this->m_database.begin(); it != this->m_database.end(); it++)
+	pq.push(std::make_pair(it, this->get_distance(*it, p)));
+      
+      unsigned i = 0;
+      while(i < k)
+	{
+	  if(pq.top().second == 0)
+	    {
+	      pq.pop();
+	      continue;
+	    }
+	  *out = *pq.top().first;
+	  out++;
+	  pq.pop();
+	  i++;
+	}
+
+      return std::make_pair(out, 0);
+    }
+
+    template<class DistanceFunction>
+    template <class OutputIterator>
+    OutputIterator
+    T_NN_naive<DistanceFunction>::
+    range_nearest_neighbors(const Point& p, OutputIterator out)const
+    {
+      for(typename Point_container::const_iterator 
+	    it = this->m_database.begin(); it != this->m_database.end(); it++)
+	{
+	  FT d = this->get_distance(p, *it);
+	  if(d == 0)
+	    continue;
+	  if(d <= this->m_range)
+	    {
+	      *out = *it;
+	      out++;
+	    }
+	  
+	}
+      return out;
+    }
+
+    template<class DistanceFunction>
+    const typename DistanceFunction::Point&
+    T_NN_naive<DistanceFunction>::
+    operator()(const Point& p)const
+    {
+      typename Point_container::const_iterator it = this->m_database.begin();
+      typename Point_container::const_iterator min_it = it;
+      FT min = this->get_distance(p, *min_it);
+      it++;
+      //do not take the point itself, if possible
+      if(min == 0 && it != this->m_database.end())
+	{
+	  min_it = it;
+	  min = this->get_distance(p, *min_it);
+	  it++;
+	}
+      for(; it != this->m_database.end(); it++)
+	{
+	  FT dist = this->get_distance(p, *it);
+	  if(dist == 0)
+	    continue;
+	  if(dist < min)
+	    {
+	      min = dist;
+	      min_it = it;
+	    }
+	}
+
+      return *min_it;
+    }
+  
+    template<class DistanceFunction>
+    template <class OutputIterator>
+    OutputIterator
+    T_NN_naive<DistanceFunction>::
+    operator()(const Point& p, OutputIterator out)const
+    {
+      switch(this->m_query_type)
+	{
+	case NN_BY_K    : out = this->k_nearest_neighbors(Self::get_number_of_neighbors(), p, out).first; break;
+	case NN_BY_RANGE: out = this->range_nearest_neighbors(p, out); break;
+	}
+      return out;
+    }
+
+  }//end namespace CADS
+
+}//end namespace SBL
+
+#endif

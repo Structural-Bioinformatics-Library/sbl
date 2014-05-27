@@ -1,5 +1,6 @@
 #include <SBL/Models/BLN_conformation.hpp>
 #include "BLN_cfortran/BLN_toolbox.hpp"
+#include <SBL/CADS/NN_naive.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
@@ -89,6 +90,7 @@ public:
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN_proximity_tree;
 
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
+//typedef SBL::CADS::T_NN_naive<Euclidean_distance>                            NNG_query;
 
 typedef Parameters_loader_for_TRRT                                Parameters_loader;
 
