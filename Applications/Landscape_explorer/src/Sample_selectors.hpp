@@ -58,10 +58,10 @@ public:
 
 
   inline bool is_existing(EL_sample& p)const{
-    CGAL::Uncertain<bool> b(m_nn_query->get_distance(p, (*m_nn_query)(p)) == 0);
+    CGAL::Uncertain<bool> b(m_nn_query->get_distance(p, (*m_nn_query)(p)) > 0);
     if(!b.is_certain())
       std::cout << "is not certain !!" << std::endl;
-    return !b.is_certain() || b;
+    return !b.is_certain() || !b;
   }
     
   inline void update_query(EL_sample& p){
