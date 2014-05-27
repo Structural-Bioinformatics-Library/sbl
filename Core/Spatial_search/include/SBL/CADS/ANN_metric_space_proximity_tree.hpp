@@ -341,6 +341,7 @@ namespace SBL
 	  }
 
 	assert(this->m_number_of_points == 0 || this->get_distance(p, (*this)(p)) > 0);
+	return this->m_number_of_points == 0 || this->get_distance(p, (*this)(p)) > 0;
 	
       }
     };//end class T_ANN_metric_space_proximity_tree
