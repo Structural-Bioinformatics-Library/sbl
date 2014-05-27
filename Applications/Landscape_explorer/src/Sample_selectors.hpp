@@ -84,6 +84,7 @@ public:
   inline void set_init_point(const std::vector<NT>& coords){
     std::cout<<"InitPoint dimension: " <<coords.size()<<std::endl;
     ELSampleConcept::make_sample(coords.size(), coords.begin(), coords.end(), m_init_point);
+    assert(m_nn_query != NULL);
     if(!coords.empty())
       m_nn_query->insert(m_init_point);
   } 
