@@ -883,6 +883,7 @@ namespace SBL
     get_distance(const Point& p, const Point& q)const
     {
       assert(this->m_distance != NULL);
+      assert((*this->m_distance)(p, q) > 0);
       return (*this->m_distance)(p, q);
     } 
   
