@@ -13,7 +13,7 @@ public:
   typedef typename LandscapeExplorerTraits::EL_sample                  EL_sample;
 
   typedef typename LandscapeExplorerTraits::Landscape_rep            Landscape_rep;
-  typedef typename Landscape_rep::NT                                       NT;
+  typedef typename Landscape_rep::FT                                       FT;
   typedef typename LandscapeExplorerTraits::Sample_selector                Sample_selector;
   typedef typename LandscapeExplorerTraits::Sample_extender                Sample_extender;
   typedef typename LandscapeExplorerTraits::Acceptance_test                Acceptance_test;

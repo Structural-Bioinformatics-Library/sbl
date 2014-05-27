@@ -26,7 +26,7 @@ public:
   typedef typename RRTGraphTraits::Edge                            Edge;
   typedef HeightEvaluator                                 Height_evaluator;
 
-  typedef double                                             NT;
+  typedef typename HeightEvaluator::FT                    FT;
 
 public:
 
@@ -45,7 +45,7 @@ public:
   unsigned m_redundant_quenches;
 
 
-  std::map<double, unsigned int> m_energy_thresholds; 
+  std::map<FT, unsigned int> m_energy_thresholds; 
 
 protected:
   
@@ -61,7 +61,7 @@ public:
     m_nb_layers = 2;
     m_trees.reserve(m_nb_layers);
     m_trees.resize(m_nb_layers);
-    double thresh_mins = -90.0;
+    FT thresh_mins = -90.0;
     m_energy_thresholds.insert(std::make_pair(thresh_mins, 0)) ;
     m_energy_thresholds.insert(std::make_pair(std::numeric_limits<double>::max( ), 1)) ;
 
@@ -94,7 +94,7 @@ public:
       ELSampleConcept::get_sample(p).set_energy(m_eval_h(p));
     assert(ELSampleConcept::get_sample(p).has_energy());
   }
-  inline const NT& get_energy(EL_sample& p){
+  inline const FT& get_energy(EL_sample& p){
     this->set_energy(p);
     return ELSampleConcept::get_sample(p).get_energy();
   }
@@ -208,7 +208,7 @@ public:
     return std::make_pair(layer, p_quenched);
   }
   inline unsigned get_layer(EL_sample& p){
-    typename std::map<double, unsigned int>::iterator 
+    typename std::map<FT, unsigned int>::iterator 
       it = m_energy_thresholds.lower_bound(get_energy(p));
     if (it == m_energy_thresholds.end())
       return m_energy_thresholds.rbegin()->second;

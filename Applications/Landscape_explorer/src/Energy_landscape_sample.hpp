@@ -93,12 +93,12 @@ public:
   typedef T_EL_sample<SampleRep>                        Self;
   typedef SampleRep                                     Base;
   typedef SampleRep                                     Sample_rep;
-  typedef double                                        NT;
+  typedef typename SampleRep::FT                        FT;
 
 protected:
 
   //!Function value associated with the sample
-  NT m_energy;
+  FT m_energy;
   bool m_has_energy;
 
 public:
@@ -106,14 +106,14 @@ public:
 public:
   // Construction
   T_EL_sample(const Self& sample): Base(sample), m_energy(sample.m_energy),m_has_energy(sample.m_has_energy){}
-  T_EL_sample(const Base& sample, double energy): Base(sample), m_energy(energy), m_has_energy(true){}
+  T_EL_sample(const Base& sample, const FT& energy): Base(sample), m_energy(energy), m_has_energy(true){}
   T_EL_sample(const Base& sample): Base(sample), m_has_energy(false){}
   template<class InputIterator>
   T_EL_sample(unsigned dim, InputIterator begin, InputIterator end): Base(dim, begin, end), m_has_energy(false){}
-  double& get_energy() {return m_energy;}
-  double get_energy() const {return m_energy;}
+  FT& get_energy() {return m_energy;}
+  const FT& get_energy() const {return m_energy;}
 
-  void set_energy(double energy){ 
+  void set_energy(const FT& energy){ 
     m_has_energy = true;
     m_energy = energy;
   }
@@ -138,11 +138,15 @@ public:
     if(!SBL::IO::is_hierarchical_archive(ar))
       {
 	ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Sample_rep>(*this));
-	ar & boost::serialization::make_nvp("energy", get_energy());
+	double d = CGAL::to_double(get_energy());
+	ar & boost::serialization::make_nvp("energy", d);
+	set_energy(d);
       }
     else{
       ar & boost::serialization::make_nvp("sample_index", Base::get_index());
-      ar & boost::serialization::make_nvp("energy", get_energy());
+      double d = CGAL::to_double(get_energy());
+      ar & boost::serialization::make_nvp("energy", d);
+      set_energy(d);
     }
 
   }
