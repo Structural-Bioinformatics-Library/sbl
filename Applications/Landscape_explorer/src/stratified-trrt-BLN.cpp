@@ -33,7 +33,7 @@ using namespace ::CADS;
 typedef CGAL::Cartesian_d<double>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
-typedef T_EL_sample<Sample_rep>*          EL_sample;
+typedef T_EL_sample<Sample_rep>           EL_sample;
 
 typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<T_EL_sample<Sample_rep>, boost::archive::binary_oarchive> Output_archive;
 
