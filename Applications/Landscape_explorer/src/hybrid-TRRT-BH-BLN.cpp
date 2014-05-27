@@ -28,9 +28,9 @@ using namespace SBL::CADS;
 using namespace ::CADS;
 
 
-
-
-typedef CGAL::Cartesian_d<double>          Kernel_d; 
+typedef double NT;
+//typedef CGAL::Interval_nt<> NT;
+typedef CGAL::Cartesian_d<NT>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
 typedef T_EL_sample<Sample_rep>*          EL_sample;
@@ -55,7 +55,7 @@ private:
 
   
 public:
-  inline double operator()(const EL_sample& p, const EL_sample& q)const
+  inline FT operator()(const EL_sample& p, const EL_sample& q)const
   {
     return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(),
 					       ELSampleConcept::get_sample(q).get_point()));
@@ -66,7 +66,6 @@ public:
 struct Lrmsd_distance{
 public:
 
-  typedef Kernel_d::FT                                             NT;
   typedef Kernel_d::FT                                             FT;
   typedef EL_sample                                                Point;
   typedef typename CGAL::Cartesian<NT>                             Kernel_3;
@@ -79,7 +78,7 @@ public:
   
   L_rmsd lrmsd;
   //computes the lrmsd distance btw to samples
-  NT operator()(const EL_sample& p1, const EL_sample& p2)const{
+  FT operator()(const EL_sample& p1, const EL_sample& p2)const{
     return lrmsd(ELSampleConcept::get_sample(p1).get_point(),
 		 ELSampleConcept::get_sample(p2).get_point());
   }
@@ -87,20 +86,20 @@ public:
 
 
 
-typedef Parameters_loader_for_BH                                Parameters_loader;
+typedef Parameters_loader_for_BH<NT>                                Parameters_loader;
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN_proximity_tree;
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NN_query;
 
-typedef T_BLN_energy_evaluator<EL_sample>                                   Height_evaluator;
-typedef T_BLN_quencher<EL_sample>                                             Quencher;
+typedef T_BLN_energy_evaluator<EL_sample, NT>                                   Height_evaluator;
+typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
 
-typedef T_BLN_sample_with_energy_generator<EL_sample>                         Sample_generator;
+typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_RRT_BH<Sample_generator, NN_query>                            Sample_selector;
 typedef T_BH_sample_extender<EL_sample, Lrmsd_distance, Quencher>                 Sample_extender;
-typedef Metropolis_test_with_temperature_tuning                                          Acceptance_test;   
+typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
 
-typedef T_BHGraphTraits<EL_sample>                                         BH_representation_graph_traits;
+typedef T_BHGraphTraits<EL_sample, NT>                                         BH_representation_graph_traits;
 typedef T_Basin_hopping_pool< BH_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;                
 class Stop_criterion{
 
