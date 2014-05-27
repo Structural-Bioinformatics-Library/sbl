@@ -35,9 +35,14 @@
 #include <assert.h>
 #endif
 
+
 #ifndef _STL_ALGORITHM_
 #define _STL_ALGORITHM_
 #include <algorithm>
+#endif
+#ifndef _CGAL_UTILITY_H_
+#define _CGAL_UTILITY_H_
+#include <CGAL/utility.h>
 #endif
 
 namespace SBL
@@ -98,7 +103,8 @@ namespace SBL
       {
 	inline bool operator()(const Priority_queue_element& x, const Priority_queue_element& y)const
 	{
-	  return y.second < x.second;
+	  CGAL::Uncertain<bool> b(y.second < x.second);
+	  return b.is_certain() && b;
 	}
       };
 
@@ -239,10 +245,16 @@ namespace SBL
     insert(const Point& p)
     {
       //there is no point, or p is not already in the database.
-      if(this->m_number_of_points > 0 && this->get_distance(p, (*this)(p)) == 0)
-	return;
+      if(this->m_number_of_points > 0)
+	{
+	  CGAL::Uncertain<bool> b1(this->get_distance(p, (*this)(p)) == 0);
+	  if(b1.is_certain() && b1)
+	    return;
+	}
 
-      assert(this->m_number_of_points == 0 || this->get_distance(p, (*this)(p)) > 0);
+      assert(this->m_number_of_points == 0 || 
+	     (CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0) &&
+	      CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0)));
       this->m_database.push_back(p);
     }
   
@@ -301,7 +313,7 @@ namespace SBL
     T_NN_naive<DistanceFunction>::
     set_range(const FT& range)
     {
-      assert(range > 0);
+      assert(CGAL::Uncertain<bool>(range > 0).is_certain() && CGAL::Uncertain<bool>(range > 0));
       this->m_range = range;
     }
   
@@ -380,9 +392,11 @@ namespace SBL
 	    it = this->m_database.begin(); it != this->m_database.end(); it++)
 	{
 	  FT d = this->get_distance(p, *it);
-	  if(d == 0)
+	  CGAL::Uncertain<bool> b1(d == 0);
+	  if(b1.is_certain()  && b1)
 	    continue;
-	  if(d <= this->m_range)
+	  CGAL::Uncertain<bool> b2(d <= this->m_range);
+	  if(b2.is_certain()  && b2)
 	    {
 	      *out = *it;
 	      out++;
@@ -402,7 +416,8 @@ namespace SBL
       FT min = this->get_distance(p, *min_it);
       it++;
       //do not take the point itself, if possible
-      if(min == 0 && it != this->m_database.end())
+      CGAL::Uncertain<bool> b(min == 0);
+      if(b.is_certain() && b && it != this->m_database.end())
 	{
 	  min_it = it;
 	  min = this->get_distance(p, *min_it);
@@ -411,9 +426,11 @@ namespace SBL
       for(; it != this->m_database.end(); it++)
 	{
 	  FT dist = this->get_distance(p, *it);
-	  if(dist == 0)
+	  CGAL::Uncertain<bool> b1(dist == 0);
+	  if(b1.is_certain() && b1)
 	    continue;
-	  if(dist < min)
+	  CGAL::Uncertain<bool> b2(dist < min);
+	  if(b2.is_certain() && b2)
 	    {
 	      min = dist;
 	      min_it = it;
