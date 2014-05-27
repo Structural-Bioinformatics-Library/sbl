@@ -65,7 +65,7 @@ public:
       EL_sample& p_new = m_select();
       m_landscape.set_energy(p_new);  
 
-      std::cout<<"point "<<m_stop.get_nb_samples()<<"of energy : "<<ELSAmpleConcept::get_sample(p_new).get_energy()<<std::endl;
+      std::cout<<"point of energy : "<<ELSampleConcept::get_sample(p_new).get_energy()<<std::endl;
 
       //p_ext : extension of p_new 
       EL_sample p_ext = m_extend(p_new);
@@ -76,7 +76,7 @@ public:
       { 
 	std::cout<<"accepted"<<std::endl;
 
-	  return
+	return
 	  m_landscape.record_samples_and_update_params(p_new, p_ext, 
 						       m_select,
 						       m_accept,

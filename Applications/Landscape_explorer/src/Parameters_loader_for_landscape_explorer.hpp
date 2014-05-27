@@ -195,7 +195,6 @@ template<class Acceptance_test>
 void 
 Parameters_loader_for_TRRT::
 set_params_for_the_accept_test(Acceptance_test& accept){
-
   accept.set_kB(m_Boltz_K);
   accept.set_nb_fails_max(m_nb_fails_mode_min);
   accept.set_T_init(m_T);

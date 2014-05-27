@@ -192,9 +192,13 @@ public:
 	this->set_energy(p_quenched.second);
 	
 	layer = record_sample(p_quenched.second);
-      
+	assert(layer == get_layer(p_quenched.second));
       }
-      else m_redundant_quenches++;
+      else 
+	{
+	  p_quenched.first = false;
+	  m_redundant_quenches++;
+	}
     }
     else{
       p_quenched.first = false;
@@ -204,9 +208,10 @@ public:
     return std::make_pair(layer, p_quenched);
   }
   inline unsigned get_layer(EL_sample& p){
-    typename std::map<double, unsigned int>::iterator it = m_energy_thresholds.lower_bound(get_energy(p));
-    if (it == m_energy_thresholds.begin())
-      return 0;
+    typename std::map<double, unsigned int>::iterator 
+      it = m_energy_thresholds.lower_bound(get_energy(p));
+    if (it == m_energy_thresholds.end())
+      return m_energy_thresholds.rbegin()->second;
     else
       return it->second;      
   }

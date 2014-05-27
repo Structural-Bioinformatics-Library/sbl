@@ -246,7 +246,7 @@ public:
     : m_nb_fails_delta(0),
       m_nb_fails_delta_max(10),
       m_nb_quench_fails(0), 
-      m_epsilon(1e-2),
+      m_epsilon(1e-4),
       m_tau_Dmf(1.01)
   {
   }
@@ -274,13 +274,13 @@ public:
 	//	std::cout<< (*Base::m_dist)(p, quenched_q.second) <<std::endl;
 	if(!quenched_q.first)
 	  {
-	    //    std::cout << "bad quench" << std::endl;
+	    //std::cout << "bad quench" << std::endl;
 	    m_nb_quench_fails++;
 	  }
-	else if((*Base::m_dist)(p, quenched_q.second) < m_epsilon)
+	else if ((*Base::m_dist)(p,quenched_q.second)< m_epsilon)
 	  {
 	    m_nb_fails_delta++;
-	    // std::cout << "same point: " << m_tau_Dmf << std::endl;
+	    //std::cout << "same point: " << Base::m_displace_delta << std::endl;
 	    if(m_nb_fails_delta >= m_nb_fails_delta_max)
 	      {
 		m_nb_fails_delta = 0;
@@ -289,7 +289,7 @@ public:
 	    quenched_q.first = false;
 	  }
       }
-    
+    Base::m_displace_delta /= m_tau_Dmf;
     return quenched_q.second;
   }
   //Serialization

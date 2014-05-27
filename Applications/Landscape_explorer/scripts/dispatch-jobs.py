@@ -65,11 +65,7 @@ class Config_options:
 
         fp.write("FailsTemp %s\n" % self.fails_temp)
         fp.write("LambdaTmf %s\n" % self.lambda_temp)
-        if int(self.start) == 0:
-            fp.write("InitPoint %s\n" % Config_options.random_starts[0])
-        else :
-            fp.write("InitPoint %s\n" % Config_options.random_starts[int(self.start)])    
-                
+                  
     
         if self.app == "hybrid-bh-trrt-BLN.exe" or "bh-BLN.exe":     
             fp.write("FailsDelta %s\n" % self.fails_delta)
@@ -83,8 +79,8 @@ class Config_options:
 # list of target machines
 #machines = ["ascot"]
 #machines = ["cabestan""prussik""didgeridoo"]
-machines = ["prussik", "ascot", "cabestan", "windsor", "pecheur","machard", "didgeridoo"]
-
+#machines = ["prussik", "ascot", "cabestan", "windsor", "pecheur","machard", "didgeridoo"]
+machines = ["prussik", "windsor", "pecheur","machard", "didgeridoo"]
 # this function creates a command-line such as <fab -H prussik.inria.fr tree_into_tmp>
 # NB the function tree_into_tmp is a python function contained within fabfile.py,
 # a file which must be contained in the calling directory
@@ -94,14 +90,16 @@ machines = ["prussik", "ascot", "cabestan", "windsor", "pecheur","machard", "did
 # 3. move back files
 
 #deltas = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
-applications = ["trrt-BLN.exe", "hybrid-bh-trrt-BLN.exe", "bh-BLN.exe", "stratified-trrt-BLN.exe" ]
+applications = ["trrt-BLN.exe", "hybrid-trrt-bh-BLN.exe", "bh-BLN.exe", "stratified-trrt-BLN.exe" ]
 deltas = [0.8,0.2]
+delta_mins = [0.1, 0.05]
+
 model = ["bln69"]
 lambda_temps =  [1.001]
 itemp = [1]
 rgas = [1]
 #nb_samples = [10000, 20000, 50000, 100000]1.001, 
-nb_samples = [20000]
+nb_samples = [10000]
 
 
 # NB: for each run.
@@ -121,11 +119,11 @@ def run_on_machine(machine, delta, start, lambda_temp, nb_samples, app):
     fp_fab = open("fabfile.py", "a")
     machine_run_spec_fnames =[]
     # prepare the config file on one target machine
-    config_opt = Config_options(machine,app, model[0], start, delta, lambda_temp, nb_samples)
+    config_opt = Config_options(machine,app, model[0], delta, start, lambda_temp, nb_samples)
     machine_run_spec_fnames.append(config_opt.dump_config_file())
 
     if (app == "stratified-trrt-BLN.exe"):
-        config_opt2 = Config_options(machine,app, "bln69_down", 0 , delta_mins, lambda_temp, nb_samples)
+        config_opt2 = Config_options(machine,app, "bln69_down", delta_mins[0] ,0, lambda_temp, nb_samples)
         machine_run_spec_fnames.append(config_opt2.dump_config_file())
 
 
@@ -147,9 +145,9 @@ def run_on_machine(machine, delta, start, lambda_temp, nb_samples, app):
 
     # prepare a specific fabfile for that machine: function name is 
     if (app == "stratified-trrt-BLN.exe"):
-        cmd_on_remote = "%s -f %s -f %s" %(app, machine_run_spec_fnames[0],  machine_run_spec_fnames[1])
+        cmd_on_remote = "./%s -f %s -f %s" %(app, machine_run_spec_fnames[1],  machine_run_spec_fnames[0])
     else:
-        cmd_on_remote = "%s -f %s "%(app, machine_run_spec_fnames[0])
+        cmd_on_remote = "./%s -f %s "%(app, machine_run_spec_fnames[0])
 
     print cmd_on_remote
 
