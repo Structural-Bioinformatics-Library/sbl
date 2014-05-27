@@ -364,7 +364,11 @@ namespace SBL
       std::vector<FT> distances;
       for(InputIterator it = begin; it != end; it++)
 	distances.push_back(this->m_pt->get_distance(this->m_pivot, *it));
+
       std::sort(distances.begin(), distances.end());
+      for(unsigned i = 0; i < distances.size(); i++)
+	std::cout << distances[i] << " ";
+      std::cout << std::endl;
       this->m_median = distances[distances.size() / 2];
       assert(*distances.begin() != *distances.rbegin());
       assert(this->m_median > 0);

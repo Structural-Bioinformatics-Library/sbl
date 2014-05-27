@@ -5,10 +5,14 @@
 #include <boost/serialization/nvp.hpp>
 #include "Energy_landscape_sample.hpp"
 
+#include "boost/random.hpp"
+#include "boost/generator_iterator.hpp"
+
 class Metropolis_test_with_temperature_tuning{
 
 public:
   typedef double                                                       NT;
+typedef boost::mt19937 RNGType;
   
 protected:
   
@@ -32,10 +36,29 @@ protected:
   long int m_nb_rejected;
 
   long m_decrease_energy;
+
+  RNGType* rng;
+  boost::uniform_real<>* distribution;
+  boost::variate_generator< RNGType, boost::uniform_real<> >*
+  dice;
     
 public:
 
-  Metropolis_test_with_temperature_tuning(): m_nb_fails(0), m_nb_rejected(0), m_decrease_energy(0),  Tmf_multiplications(0), Tmf_divisions(0) {}
+
+  Metropolis_test_with_temperature_tuning(): m_nb_fails(0), m_nb_rejected(0), m_decrease_energy(0),  Tmf_multiplications(0), Tmf_divisions(0) 
+  {
+    rng = new RNGType(time(NULL));
+
+    distribution = new boost::uniform_real<>(0,1);
+    dice = new boost::variate_generator< RNGType, boost::uniform_real<> >(*rng, *distribution);
+  }
+
+  ~Metropolis_test_with_temperature_tuning()
+  {
+    delete rng;
+    delete distribution;
+    delete dice;
+  }
 
   inline std::string  get_params_string(void){
     boost::format ft("Temp:  %s;  Lambda :%s ; kB : %s; ");
@@ -73,8 +96,7 @@ public:
     NT metro = exp ( -expo );
 
     assert(metro >= 0 && metro <= 1);
-
-    NT random = ((NT)rand()/(NT)RAND_MAX);
+    NT random  = (*dice)();
     
     bool accept_metro = metro > random;
 
