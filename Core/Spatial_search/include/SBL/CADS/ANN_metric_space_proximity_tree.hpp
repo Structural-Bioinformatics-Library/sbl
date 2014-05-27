@@ -657,6 +657,9 @@ namespace SBL
 	  std::cout << *p << std::endl;
 	  std::cout << *(*this)(p) << std::endl;
 	  std::cout << this->get_distance(p, (*this)(p)) << std::endl;
+	  std::cout << this->get_distance(p, (*this)(p)) << std::endl;
+	  std::cout << this->get_distance(p, (*this)(p)) << std::endl;
+	  std::cout << this->get_distance(p, (*this)(p)) << std::endl;
 	}
       assert(this->m_number_of_points == 0 || 
 	     this->get_distance(p, (*this)(p)) > 0);
