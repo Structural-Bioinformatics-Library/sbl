@@ -24,8 +24,9 @@
 using namespace SBL;
 using namespace Models;
 
-
-typedef CGAL::Cartesian_d<double>          Kernel_d; 
+typedef double NT;
+//typedef CGAL::Interval_nt<> NT;
+typedef CGAL::Cartesian_d<NT>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
 typedef T_EL_sample<Sample_rep>*          EL_sample;
@@ -47,7 +48,7 @@ private:
 
   
 public:
-  inline double operator()(const EL_sample& p, const EL_sample& q)const
+  inline FT operator()(const EL_sample& p, const EL_sample& q)const
   {
      return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
 						ELSampleConcept::get_sample(q).get_point()));
@@ -58,7 +59,7 @@ struct Lrmsd_distance{
 public:
 
   typedef EL_sample                                            Point;
-  typedef double                                               FT;
+  typedef Kernel_d::FT                                         FT;
   typedef SBL::CSB::T_Least_RMSD_cartesian<Kernel_d::Point_d>  L_rmsd;
  
 
@@ -71,8 +72,8 @@ public:
   }
 };    
 
-typedef T_BLN_energy_evaluator<EL_sample>              BLN_energy_evaluator;
-typedef T_BLN_sample_with_energy_generator<EL_sample>  BLN_sample_generator;
+typedef T_BLN_energy_evaluator<EL_sample, NT>              BLN_energy_evaluator;
+typedef T_BLN_sample_with_energy_generator<EL_sample, NT>  BLN_sample_generator;
 
 
 // typedef CADS::T_K_nearest_neighbour_query_with_LAESA<Sample_rep,Lrmsd_distance>   NNG_query;

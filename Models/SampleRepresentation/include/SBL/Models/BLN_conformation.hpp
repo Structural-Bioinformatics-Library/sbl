@@ -16,6 +16,8 @@
 #include <iostream>
 #include <map>
 
+#include <CGAL/utility.h>
+
 
 /*****************************************************************************//**
 \file BLN_conformation.hpp
@@ -181,9 +183,9 @@ public:
   {
     int dim = get_point().dimension();
     ar & boost::serialization::make_nvp("dimension", dim);
-    std::list<FT> coordinates;
+    std::list<double> coordinates;
     for(unsigned i = 0; i < get_point().dimension(); i++)
-      coordinates.push_back(get_point()[i]);
+      coordinates.push_back(CGAL::to_double(get_point()[i]));
     if(coordinates.empty())
       {
 	ar & boost::serialization::make_nvp("coordinates", coordinates);

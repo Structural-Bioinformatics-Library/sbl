@@ -7,12 +7,17 @@
 #include <vector>
 
 
-
+template <class NumberType>
 class Parameters_loader_for_TRRT;
+template <class NumberType>
 class Parameters_loader_for_stratified_TRRT;
+template <class NumberType>
 class Parameters_loader_for_BH;
 
+template <class NumberType = double>
 class Parameters_loader_for_TRRT{
+
+  typedef NumberType FT;
 
   //! \name Attributes
   //! @{
@@ -47,7 +52,7 @@ public:
 
   double m_delta;
 
-  std::vector<double> m_coords;
+  std::vector<FT> m_coords;
 
   //goes to SampleExtender
   std::string m_extend_mode;
@@ -62,7 +67,7 @@ public:
     
 public:
 
-  inline Parameters_loader_for_TRRT(void);
+  inline Parameters_loader_for_TRRT<NumberType>(void);
 
   //! @}
   //! \name Accessors
@@ -139,7 +144,7 @@ public:
   
   void load_boltzmann_constant(const std::string& str);
 
-  void load_init_point(std::vector<double>& coords);
+  void load_init_point(std::vector<FT>& coords);
 
   void load_prefix(const std::string& str);
 
@@ -149,7 +154,8 @@ public:
 
 
   //Implementation
-  Parameters_loader_for_TRRT::
+template <class NumberType>
+Parameters_loader_for_TRRT<NumberType>::
   Parameters_loader_for_TRRT(void)
     : m_description("Parameters loader for TRRT"),
       m_nb_samples(1000),
@@ -168,32 +174,37 @@ public:
        "Input text file containing the parameters for the Landscape explorer");
   }
 
+template <class NumberType>
   boost::program_options::options_description&
-  Parameters_loader_for_TRRT::get_options_description(){
+  Parameters_loader_for_TRRT<NumberType>::get_options_description(){
     return m_description;
   }
 
+template <class NumberType>
   template<class Sample_selector>
   void 
-  Parameters_loader_for_TRRT::
+  Parameters_loader_for_TRRT<NumberType>::
   set_params_for_the_selector(Sample_selector& selector){
     selector.init_query();
     selector.set_init_point(m_coords);
     selector.set_delta(m_delta);
   }
 
+template <class NumberType>
   template<class Sample_extender>
   void 
-  Parameters_loader_for_TRRT::
+  Parameters_loader_for_TRRT<NumberType>::
   set_params_for_the_extender(Sample_extender& extender){
     //set the delta of the layer of the initial point; the delta parameter will be updated at each iteration when changing the layer
     extender.set_delta(m_delta);
     extender.set_extend_mode(m_extend_mode);
 
   }
+
+template <class NumberType>
 template<class Acceptance_test>
 void 
-Parameters_loader_for_TRRT::
+Parameters_loader_for_TRRT<NumberType>::
 set_params_for_the_accept_test(Acceptance_test& accept){
   accept.set_kB(m_Boltz_K);
   accept.set_nb_fails_max(m_nb_fails_mode_min);
@@ -201,16 +212,19 @@ set_params_for_the_accept_test(Acceptance_test& accept){
   accept.set_lambda(m_lambda_Tmf);
   
 }
+
+template <class NumberType>
 template<class Stop_criterion>
 void 
-Parameters_loader_for_TRRT::
+Parameters_loader_for_TRRT<NumberType>::
 set_params_for_the_stop_criterion(Stop_criterion& stop){
   stop.set_nb_samples(m_nb_samples);
 }
 
 
+template <class NumberType>
 template<class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
-bool  Parameters_loader_for_TRRT:: build(
+bool  Parameters_loader_for_TRRT<NumberType>:: build(
 					   Sample_selector& selector, 
 					   Sample_extender& extender, 
 					   Acceptance_test& accept, 
@@ -222,8 +236,9 @@ bool  Parameters_loader_for_TRRT:: build(
   set_params_for_the_stop_criterion(stop);
 
   }
+template <class NumberType>
 std::string 
-Parameters_loader_for_TRRT::
+Parameters_loader_for_TRRT<NumberType>::
 get_output_prefix(void)const
 {
   return m_output_prefix + "__TRRT";
@@ -231,14 +246,16 @@ get_output_prefix(void)const
   
 }
 
+template <class NumberType>
 unsigned 
-Parameters_loader_for_TRRT::get_nb_samples(void)const
+Parameters_loader_for_TRRT<NumberType>::get_nb_samples(void)const
 {
   return m_nb_samples;
 }
 
 
-bool Parameters_loader_for_TRRT::is_valid_options(std::string& message)const
+template <class NumberType>
+bool Parameters_loader_for_TRRT<NumberType>::is_valid_options(std::string& message)const
 {
   std::ostringstream oss;
   oss << "Error: ";
@@ -255,56 +272,65 @@ bool Parameters_loader_for_TRRT::is_valid_options(std::string& message)const
   return true;
 }
 
-void Parameters_loader_for_TRRT::load_nb_samples(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_TRRT<NumberType>::load_nb_samples(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_nb_samples;
 }
 
-void Parameters_loader_for_TRRT::load_lambda_tmf(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_TRRT<NumberType>::load_lambda_tmf(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_lambda_Tmf;
 }
 
-void Parameters_loader_for_TRRT::load_delta(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_TRRT<NumberType>::load_delta(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_delta;
 }
 
-void Parameters_loader_for_TRRT::load_temperature(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_TRRT<NumberType>::load_temperature(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_T;
 }
 
-void Parameters_loader_for_TRRT::load_nb_fails_mode_min(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_TRRT<NumberType>::load_nb_fails_mode_min(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_nb_fails_mode_min;
 }
 
-void Parameters_loader_for_TRRT::load_nb_fails_mode_trans(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_TRRT<NumberType>::load_nb_fails_mode_trans(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_nb_fails_mode_trans;
 }
 
-void Parameters_loader_for_TRRT::load_boltzmann_constant(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_TRRT<NumberType>::load_boltzmann_constant(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_Boltz_K;
 }
 
-void Parameters_loader_for_TRRT::load_prefix(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_TRRT<NumberType>::load_prefix(const std::string& str)
 {
 
   std::istringstream iss(str);
   iss >> m_output_prefix;
 }
 
-void Parameters_loader_for_TRRT::load_config_file()
+template <class NumberType>
+void Parameters_loader_for_TRRT<NumberType>::load_config_file()
 {
   std::ifstream in(this->m_config_file_name.c_str());
 
@@ -353,8 +379,8 @@ void Parameters_loader_for_TRRT::load_config_file()
       if(str1.compare("InitPoint") == 0){
 	unsigned dimension;
 	in >> dimension;
-	double coord;
-	std::vector<double> coords;
+	FT coord;
+	std::vector<FT> coords;
 	for (unsigned i = 0; i < dimension; i++){
 	  in >> coord;
 	  m_coords.push_back(coord);
@@ -367,7 +393,11 @@ void Parameters_loader_for_TRRT::load_config_file()
   in.close();
 }
 
+template <class NumberType = double>
 class Parameters_loader_for_stratified_TRRT{
+
+  typedef NumberType FT;
+
   //! \name Attributes
   //! @{
   
@@ -379,7 +409,7 @@ public:
 
   std::vector<std::string>                    m_config_file_names;
 
-  std::list<Parameters_loader_for_TRRT*>      m_parameters_loaders;
+  std::list<Parameters_loader_for_TRRT<FT>*>      m_parameters_loaders;
 
   //! @}
 
@@ -440,7 +470,8 @@ public:
 
 //Implementation
 
-Parameters_loader_for_stratified_TRRT::
+template <class NumberType>
+Parameters_loader_for_stratified_TRRT<NumberType>::
 Parameters_loader_for_stratified_TRRT(void)
   : m_description("Parameters loader for stratified TRRT")
 {
@@ -450,42 +481,48 @@ Parameters_loader_for_stratified_TRRT(void)
      "Input text files containing the parameters for the Landscape explorer");
 }
 
-Parameters_loader_for_stratified_TRRT::
+template <class NumberType>
+Parameters_loader_for_stratified_TRRT<NumberType>::
 ~Parameters_loader_for_stratified_TRRT(void)
 {
-  for(typename std::list<Parameters_loader_for_TRRT*>::iterator
+  for(typename std::list<Parameters_loader_for_TRRT<NumberType>*>::iterator
 	it = m_parameters_loaders.begin(); it != m_parameters_loaders.end(); it++)
     delete *it;
   m_parameters_loaders.clear();
 }
 
+template <class NumberType>
 std::string 
-Parameters_loader_for_stratified_TRRT::
+Parameters_loader_for_stratified_TRRT<NumberType>::
 get_output_prefix(void)const
 {
   std::string prefix = "";
-  for(typename std::list<Parameters_loader_for_TRRT*>::const_iterator
+  for(typename std::list<Parameters_loader_for_TRRT<NumberType>*>::const_iterator
 	it = m_parameters_loaders.begin(); it != m_parameters_loaders.end(); it++)
     prefix += (*it)->m_output_prefix + "__";
   return prefix + "stratified_TRRT";
   // to do :reimplement
 }
 
+template <class NumberType>
 unsigned 
-Parameters_loader_for_stratified_TRRT::get_nb_samples(void)const
+Parameters_loader_for_stratified_TRRT<NumberType>::get_nb_samples(void)const
 {
   return m_parameters_loaders.back()->get_nb_samples();
 }
 
+template <class NumberType>
  boost::program_options::options_description& 
- Parameters_loader_for_stratified_TRRT::
+ Parameters_loader_for_stratified_TRRT<NumberType>::
  get_options_description(void){
    return m_description;
  }
+
+template <class NumberType>
 template <class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
 
 
-bool  Parameters_loader_for_stratified_TRRT::
+bool  Parameters_loader_for_stratified_TRRT<NumberType>::
 build(Sample_selector& selector, 
       Sample_extender& extender, 
       Acceptance_test& accept, 
@@ -495,15 +532,17 @@ build(Sample_selector& selector,
   assert(this->m_config_file_names.size() == 2);
   for(unsigned i = 0; i < this->m_config_file_names.size(); i++)
     {
-      m_parameters_loaders.push_back(new Parameters_loader_for_TRRT());
+      m_parameters_loaders.push_back(new Parameters_loader_for_TRRT<NumberType>());
       m_parameters_loaders.back()->set_file_name(this->m_config_file_names[i]);
       m_parameters_loaders.back()->build(selector[i], extender, accept[i], stop);
     }
   return true;
 }
 
+template <class NumberType = double>
 class Parameters_loader_for_BH {
 
+  typedef NumberType FT;
   //! \name Attributes
   //! @{
 
@@ -529,7 +568,7 @@ public:
 
   double m_Boltz_K;
 
-  std::vector<double> m_coords;
+  std::vector<FT> m_coords;
 
   //goes to SampleSelector
 
@@ -631,7 +670,7 @@ public:
   
   void load_boltzmann_constant(const std::string& str);
 
-  void load_init_point(std::vector<double>& coords);
+  void load_init_point(std::vector<FT>& coords);
 
   void load_prefix(const std::string& str);
 
@@ -640,7 +679,8 @@ public:
 
 //Implementation
 
-  Parameters_loader_for_BH::
+template <class NumberType>
+  Parameters_loader_for_BH<NumberType>::
   Parameters_loader_for_BH(void)
     : m_description("Parameters loader for Basin Hopping"),
       m_nb_samples(1000),
@@ -660,30 +700,34 @@ public:
        "Input text file containing the parameters for the Landscape explorer");
   }
 
+template <class NumberType>
   boost::program_options::options_description&
-  Parameters_loader_for_BH::get_options_description(){
+  Parameters_loader_for_BH<NumberType>::get_options_description(){
     return m_description;
   }
 
+template <class NumberType>
   template<class Sample_selector>
   void 
-  Parameters_loader_for_BH::
+  Parameters_loader_for_BH<NumberType>::
   set_params_for_the_selector(Sample_selector& selector){
     selector.set_init_point(m_coords);
   }
 
+template <class NumberType>
   template<class Sample_extender>
   void 
-  Parameters_loader_for_BH::
+  Parameters_loader_for_BH<NumberType>::
   set_params_for_the_extender(Sample_extender& extender){
     extender.set_tau_Dmf(m_tau_Dmf);
     extender.set_nb_fails_delta_max(m_nb_fails_delta_max);
     extender.set_delta(m_delta);
 
   }
+template <class NumberType>
 template<class Acceptance_test>
 void 
-Parameters_loader_for_BH::
+Parameters_loader_for_BH<NumberType>::
 set_params_for_the_accept_test(Acceptance_test& accept){
 
   accept.set_kB(m_Boltz_K);
@@ -692,16 +736,18 @@ set_params_for_the_accept_test(Acceptance_test& accept){
   accept.set_lambda(m_lambda_Tmf);
   
 }
+template <class NumberType>
 template<class Stop_criterion>
 void 
-Parameters_loader_for_BH::
+Parameters_loader_for_BH<NumberType>::
 set_params_for_the_stop_criterion(Stop_criterion& stop){
   stop.set_nb_samples(m_nb_samples);
 }
 
 
+template <class NumberType>
 template<class Sample_selector, class Sample_extender, class Acceptance_test, class Stop_criterion>
-bool  Parameters_loader_for_BH:: build(
+bool  Parameters_loader_for_BH<NumberType>:: build(
 					   Sample_selector& selector, 
 					   Sample_extender& extender, 
 					   Acceptance_test& accept, 
@@ -713,22 +759,25 @@ bool  Parameters_loader_for_BH:: build(
   set_params_for_the_stop_criterion(stop);
 
   }
+template <class NumberType>
 std::string 
-Parameters_loader_for_BH::
+Parameters_loader_for_BH<NumberType>::
 get_output_prefix(void)const
 {
   return m_output_prefix + "__basin_hopping";
   // to do :reimplement
 }
 
+template <class NumberType>
 unsigned 
-Parameters_loader_for_BH::get_nb_samples(void)const
+Parameters_loader_for_BH<NumberType>::get_nb_samples(void)const
 {
   return m_nb_samples;
 }
  
 
-bool Parameters_loader_for_BH::is_valid_options(std::string& message)const
+template <class NumberType>
+bool Parameters_loader_for_BH<NumberType>::is_valid_options(std::string& message)const
 {
   std::ostringstream oss;
   oss << "Error: ";
@@ -745,62 +794,72 @@ bool Parameters_loader_for_BH::is_valid_options(std::string& message)const
   return true;
 }
 
-void Parameters_loader_for_BH::load_nb_samples(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_BH<NumberType>::load_nb_samples(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_nb_samples;
 }
 
-void Parameters_loader_for_BH::load_lambda_tmf(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_BH<NumberType>::load_lambda_tmf(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_lambda_Tmf;
 }
 
-void Parameters_loader_for_BH::load_delta(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_BH<NumberType>::load_delta(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_delta;
 }
 
-void Parameters_loader_for_BH::load_tau_dmf(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_BH<NumberType>::load_tau_dmf(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_tau_Dmf;
 }
 
-void Parameters_loader_for_BH::load_temperature(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_BH<NumberType>::load_temperature(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_T;
 }
 
-void Parameters_loader_for_BH::load_nb_fails_temp_max(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_BH<NumberType>::load_nb_fails_temp_max(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_nb_fails_temp_max;
 }
 
-void Parameters_loader_for_BH::load_nb_fails_delta_max(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_BH<NumberType>::load_nb_fails_delta_max(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_nb_fails_delta_max;
 }
 
-void Parameters_loader_for_BH::load_boltzmann_constant(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_BH<NumberType>::load_boltzmann_constant(const std::string& str)
 {
   std::istringstream iss(str);
   iss >> m_Boltz_K;
 }
 
-void Parameters_loader_for_BH::load_prefix(const std::string& str)
+template <class NumberType>
+void Parameters_loader_for_BH<NumberType>::load_prefix(const std::string& str)
 {
 
   std::istringstream iss(str);
   iss >> m_output_prefix;
 }
 
-void Parameters_loader_for_BH::load_config_file()
+template <class NumberType>
+void Parameters_loader_for_BH<NumberType>::load_config_file()
 {
   std::ifstream in(this->m_config_file_name.c_str());
 
@@ -853,8 +912,8 @@ void Parameters_loader_for_BH::load_config_file()
       if(str1.compare("InitPoint") == 0){
 	unsigned dimension;
 	in >> dimension;
-	double coord;
-	std::vector<double> coords;
+	FT coord;
+	std::vector<FT> coords;
 	for (unsigned i = 0; i < dimension; i++){
 	  in >> coord;
 	  m_coords.push_back(coord);

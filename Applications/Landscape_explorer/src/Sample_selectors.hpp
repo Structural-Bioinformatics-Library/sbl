@@ -20,7 +20,7 @@ public:
   typedef NNQuery                                           NN_query;
   typedef SampleGenerator                                   Sample_generator;
   typedef typename Sample_generator::EL_sample        EL_sample;
-  typedef double                                            NT;
+  typedef typename NN_query::Distance::FT             FT;
 
              
 
@@ -30,7 +30,7 @@ protected:
   //the query for nearest neighbour
   NN_query*  m_nn_query;
   //delta displace parameter
-  NT m_displace_delta;
+  FT m_displace_delta;
   EL_sample m_init_point;
 
 public:
@@ -77,17 +77,17 @@ public:
       delete m_nn_query;
     m_nn_query = new NN_query();
   }
-  inline void set_delta(const NT& delta){
+  inline void set_delta(const FT& delta){
     m_displace_delta = delta;
   }  
-  inline void set_init_point(const std::vector<NT>& coords){
+  inline void set_init_point(const std::vector<FT>& coords){
     std::cout<<"InitPoint dimension: " <<coords.size()<<std::endl;
     ELSampleConcept::make_sample(coords.size(), coords.begin(), coords.end(), m_init_point);
     assert(m_nn_query != NULL);
     if(!coords.empty())
       m_nn_query->insert(m_init_point);
   } 
-  inline const NT& get_delta()const{
+  inline const FT& get_delta()const{
     // std::cout<<"get delta: " <<m_displace_delta<<std::endl;
     return m_displace_delta;
   }
@@ -136,8 +136,10 @@ inline EL_sample& operator()(){
   template <class Archive>
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
-	ar & boost::serialization::make_nvp("delta", m_displace_delta);
-	ar & boost::serialization::make_nvp("init_point", m_init_point);
+    double d = CGAL::to_double(m_displace_delta); 
+    ar & boost::serialization::make_nvp("delta", d);
+    m_displace_delta = d;
+    ar & boost::serialization::make_nvp("init_point", m_init_point);
       
   }
 
@@ -151,7 +153,7 @@ public:
   typedef typename Sample_generator::EL_sample          EL_sample;
   typedef T_Sample_selector_for_RRT<Sample_generator, NN_query>            Sample_selector_for_RRT;
              
-  typedef double                                             NT;
+  typedef typename NNQuery::Distance::FT                 FT;
 
 protected: 
 
@@ -181,7 +183,7 @@ public:
     m_sample_selectors.clear();
   }
 
-  inline NT get_delta(){
+  inline FT get_delta(){
     assert(m_current_layer < m_sample_selectors.size());
     return m_sample_selectors[m_current_layer]->get_delta();
   }
@@ -255,7 +257,7 @@ class T_Sample_selector_for_BH{
   typedef SampleGenerator                                   Sample_generator;
   typedef typename SampleGenerator::EL_sample               EL_sample; 
              
-  typedef double                                            NT;
+  typedef typename SampleGenerator::FT                      FT;
 
 protected: 
 
@@ -282,7 +284,7 @@ public:
     m_sample_gen = &sample_gen;
   }
 
-  inline void set_init_point(const std::vector<NT>& coords){
+  inline void set_init_point(const std::vector<FT>& coords){
     ELSampleConcept::make_sample(coords.size(), coords.begin(), coords.end(), m_last_sample);
     initialized = true;
   } 
@@ -327,7 +329,7 @@ public:
   typedef NNQuery                                           NN_query;
   typedef SampleGenerator                                   Sample_generator;
   typedef typename Sample_generator::EL_sample        EL_sample;
-  typedef double                                            NT;
+  typedef typename NNQuery::Distance::FT              FT;
 
   enum Mode {RRT, BH};
   
@@ -363,7 +365,7 @@ public:
 
   }
 
-  inline void set_init_point(const std::vector<NT>& coords){
+  inline void set_init_point(const std::vector<FT>& coords){
 
     Base_BH::set_init_point(coords);
     Base_RRT::set_init_point(coords);
