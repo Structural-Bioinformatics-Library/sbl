@@ -15,14 +15,16 @@
 #include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
-#include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 
 #include <SBL/Modules/File_loader_module.hpp>
 #include <SBL/Modules/Partner_labels_traits_module.hpp>
 #include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
 #include <SBL/Modules/Molecular_structure_classifier_module.hpp>
+#include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
 #include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
 
+#include <boost/archive/xml_oarchive.hpp>
+#include <boost/iterator/indirect_iterator.hpp>
 
 struct Traits
 {
@@ -101,6 +103,8 @@ struct Traits
 
   };//end struct Is_in_patch
 
+
+  //Patch serialization
 };
 
 struct Manager : public SBL::Models::Default_application
@@ -111,7 +115,10 @@ struct Manager : public SBL::Models::Default_application
   SBL::Modules::T_File_loader_module<Traits>*                              file_loader_module;
   SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>*         alpha_complex_module;
   SBL::Modules::T_Molecular_structure_classifier_module<Traits>*           structure_classifier_module;
-  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>* patch_sheller_module;
+  SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>*                boundary_A_module;
+  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>* patch_sheller_A_module;
+  SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>*                boundary_B_module;
+  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>* patch_sheller_B_module;
 
   inline Manager(const std::string& application_name): 
     Base(application_name),
@@ -119,32 +126,33 @@ struct Manager : public SBL::Models::Default_application
     file_loader_module(new SBL::Modules::T_File_loader_module<Traits>()),
     alpha_complex_module(new SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>()),
     structure_classifier_module(new SBL::Modules::T_Molecular_structure_classifier_module<Traits>()),
-    patch_sheller_module(new SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>())
+    boundary_A_module(new SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>()),
+    patch_sheller_A_module(new SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>()),
+    boundary_B_module(new SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>()),
+    patch_sheller_B_module(new SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>())
   {
+    this->boundary_B_module = new SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>(*this->boundary_A_module);
+    this->patch_sheller_B_module = new SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>(*this->patch_sheller_A_module);
     Base::add_module(partner_labels_module);
     Base::add_module(file_loader_module);
     Base::add_module(alpha_complex_module);
     Base::add_module(structure_classifier_module);
-    Base::add_module(patch_sheller_module);
+    Base::add_module(boundary_A_module);
+    Base::add_module(patch_sheller_A_module);
+    Base::add_module(boundary_B_module);
+    Base::add_module(patch_sheller_B_module);
   }
 
   inline ~Manager() 
   {
-    if(partner_labels_module != NULL)
-      delete partner_labels_module;
-    partner_labels_module = NULL;
-    if(file_loader_module != NULL)
-      delete file_loader_module;
-    file_loader_module = NULL;
-    if(alpha_complex_module != NULL)
-      delete alpha_complex_module;
-    alpha_complex_module = NULL;
-    if(structure_classifier_module != NULL)
-      delete structure_classifier_module;
-    structure_classifier_module = NULL;
-    if(patch_sheller_module != NULL)
-      delete patch_sheller_module;
-    patch_sheller_module = NULL;
+    delete partner_labels_module;
+    delete file_loader_module;
+    delete alpha_complex_module;
+    delete structure_classifier_module;
+    delete boundary_A_module;
+    delete patch_sheller_A_module;
+    delete boundary_B_module;
+    delete patch_sheller_B_module;
   }
   
   inline void run_application(void)
@@ -156,7 +164,6 @@ struct Manager : public SBL::Models::Default_application
     file_loader_module->run();
     Base::step_end();
 
-    //todo: the alpha complex should take as argument the primitive label classifier
     Base::step_begin("Building Alpha-complex");
     alpha_complex_module->run(file_loader_module->get_input_data().begin(),
 			      file_loader_module->get_input_data().end(),
@@ -168,54 +175,53 @@ struct Manager : public SBL::Models::Default_application
     structure_classifier_module->run(alpha_complex_module->get_alpha_complex());
     Base::step_end();
 
-      
-    SBL::GT::T_Union_of_balls_boundary_3_builder<Traits::Union_of_balls_boundary_3> builder;
-
-    Base::step_begin("Shelling Boundary Patches");
+    Base::step_begin("Building the boundaries of A");
+    SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>
+      alpha_complex_partner_A_module(*alpha_complex_module);
+    
     std::vector<Traits::Alpha_complex::Vertex_handle> vertices_A;
     structure_classifier_module->get_classifier().get_particles(SBL::Models::AB_label_traits::A_LABEL, std::back_inserter(vertices_A));
+    alpha_complex_partner_A_module.run(boost::make_indirect_iterator(vertices_A.begin()),
+					boost::make_indirect_iterator(vertices_A.end()),
+					partner_labels_module->get_classifier(),
+					file_loader_module->get_file_loader().get_radius_of_water_probe());
+    boundary_A_module->run(alpha_complex_partner_A_module.get_alpha_complex());
+    Base::step_end();
 
-    Traits::Alpha_complex::Triangulation T_A;
-    for(unsigned i = 0; i < vertices_A.size(); i++)
-      {
-	Traits::Alpha_complex::Triangulation::Vertex_handle 
-	  v = T_A.insert(*vertices_A[i], file_loader_module->get_file_loader().get_radius_of_water_probe());
-	v->set_system_label(partner_labels_module->get_classifier());
-      }
-    Traits::Alpha_complex alpha_complex_A(T_A, alpha_complex_module->get_alpha_complex().get_alpha());
-    Traits::Union_of_balls_boundary_3 boundary_A(alpha_complex_A);
-    builder(boundary_A);
+    Base::step_begin("Shelling Boundary Patches of A");
+    patch_sheller_A_module->run(boundary_A_module->get_boundary(), Traits::Is_in_patch(&structure_classifier_module->get_classifier(), 
+										       SBL::Models::AB_label_traits::A_LABEL, 
+										       SBL::Models::AB_label_traits::B_LABEL));
+    Base::step_end();
 
-    patch_sheller_module->run(boundary_A, Traits::Is_in_patch(&structure_classifier_module->get_classifier(), 
-							      SBL::Models::AB_label_traits::A_LABEL, 
-							      SBL::Models::AB_label_traits::B_LABEL));
+    Base::step_begin("Building the boundaries of B");
+    SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>
+      alpha_complex_partner_B_module(*alpha_complex_module);
 
     std::vector<Traits::Alpha_complex::Vertex_handle> vertices_B;
     structure_classifier_module->get_classifier().get_particles(SBL::Models::AB_label_traits::B_LABEL, std::back_inserter(vertices_B));
+    alpha_complex_partner_B_module.run(boost::make_indirect_iterator(vertices_B.begin()),
+				       boost::make_indirect_iterator(vertices_B.end()),
+				       partner_labels_module->get_classifier(),
+				       file_loader_module->get_file_loader().get_radius_of_water_probe());
+    boundary_B_module->run(alpha_complex_partner_B_module.get_alpha_complex());
+    Base::step_end();
 
-    Traits::Alpha_complex::Triangulation T_B;
-    for(unsigned i = 0; i < vertices_B.size(); i++)
-      {
-	Traits::Alpha_complex::Triangulation::Vertex_handle 
-	  v = T_B.insert(*vertices_B[i], file_loader_module->get_file_loader().get_radius_of_water_probe());
-	v->set_system_label(partner_labels_module->get_classifier());
-      }
-    Traits::Alpha_complex alpha_complex_B(T_B, alpha_complex_module->get_alpha_complex().get_alpha());
-    Traits::Union_of_balls_boundary_3 boundary_B(alpha_complex_B);
-    builder(boundary_B);
-
-    patch_sheller_module->run(boundary_B, Traits::Is_in_patch(&structure_classifier_module->get_classifier(), 
-							      SBL::Models::AB_label_traits::B_LABEL, 
-							      SBL::Models::AB_label_traits::A_LABEL));
+    Base::step_begin("Shelling Boundary Patches of B");
+    patch_sheller_B_module->run(boundary_B_module->get_boundary(), Traits::Is_in_patch(&structure_classifier_module->get_classifier(), 
+										       SBL::Models::AB_label_traits::B_LABEL, 
+										       SBL::Models::AB_label_traits::A_LABEL));
     Base::step_end();
 
     if(Base::verbose())
       Base::log() << "Reporting the shelling forests..." << std::endl;
-    patch_sheller_module->report(Base::get_output_prefix());
+    patch_sheller_A_module->report<boost::archive::xml_oarchive>(Base::get_output_prefix() + "_partner_A_");
+    patch_sheller_B_module->report<boost::archive::xml_oarchive>(Base::get_output_prefix() + "_partner_B_");
 
     if(Base::verbose())
       Base::log() << "Doing the statistics..." << std::endl;
     Base::statistics();
+
   }
 
 };

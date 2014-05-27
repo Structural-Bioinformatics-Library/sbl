@@ -91,6 +91,9 @@ namespace SBL
   
       //! Constructs the module.
       inline T_Alpha_complex_of_molecular_model_module(void);
+  
+      //! Constructs the module.
+      inline T_Alpha_complex_of_molecular_model_module(const Self& other);
 
       //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
       inline ~T_Alpha_complex_of_molecular_model_module(void);
@@ -128,7 +131,7 @@ namespace SBL
       //! Report the alpha-complex in an output file.
       inline void report(std::ostream& out);
 
-      //! \brief Run the module by building the alpha-complex of the input particles, the radius of each particle being increased with added_radius.
+      //! \brief Run the module by building the alpha-complex of the input particles.
       //! \pre There is at least one particle.
       template <class InputIterator>
       inline void run(InputIterator begin, InputIterator end);
@@ -161,6 +164,15 @@ namespace SBL
       this->m_description->add_options()
 	("a,alpha",
 	 boost::program_options::value<double>(&this->m_alpha)->default_value(0.), "alpha value for the alpha-complex");
+    }
+
+    template <class AlphaComplexOfMolecularModelModuleTraits>
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    T_Alpha_complex_of_molecular_model_module(const Self& other)
+      : m_description(NULL),
+	m_alpha_complex(NULL),
+	m_alpha(other.m_alpha)
+    {
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
@@ -216,13 +228,18 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     get_output_prefix(void)const
     {
-      std::ostringstream oss;
-      oss << this->m_alpha;
-      std::string alpha = oss.str();
-      int i = alpha.find_first_of('.');
-      if(i != std::string::npos)
-	alpha = alpha.replace(i, 1, "_dot_");
-      return "_alpha_"  + alpha + "_";
+      if(this->m_description == NULL)
+	return "";
+      else
+	{
+	  std::ostringstream oss;
+	  oss << this->m_alpha;
+	  std::string alpha = oss.str();
+	  int i = alpha.find_first_of('.');
+	  if(i != std::string::npos)
+	    alpha = alpha.replace(i, 1, "_dot_");
+	  return "_alpha_"  + alpha + "_";
+	}
     }
 
     template <class AlphaComplexOfMolecularModelModuleTraits>

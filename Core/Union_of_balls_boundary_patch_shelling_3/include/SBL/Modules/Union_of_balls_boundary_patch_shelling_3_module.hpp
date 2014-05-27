@@ -14,6 +14,11 @@
 #include <boost/program_options.hpp>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
 #ifndef  _UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
@@ -84,11 +89,9 @@ namespace SBL
 
       unsigned                                     m_treshold_remove_shells;
 
-      std::vector<Union_of_balls_boundary_3*>      m_boundaries;
+      Face_shelling_forest*                        m_face_shelling_forest;
 
-      std::vector<Face_shelling_forest*>           m_face_shelling_forests;
-
-      std::vector<Ball_shelling_forest*>           m_ball_shelling_forests;
+      Ball_shelling_forest*                        m_ball_shelling_forest;
 
       boost::program_options::options_description* m_description;
 
@@ -100,6 +103,9 @@ namespace SBL
   
       //! Constructs the module.
       inline T_Union_of_balls_boundary_patch_shelling_3_module(void);
+  
+      //! Constructs the module.
+      inline T_Union_of_balls_boundary_patch_shelling_3_module(const Self& other);
 
       //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
       inline ~T_Union_of_balls_boundary_patch_shelling_3_module(void);
@@ -111,26 +117,17 @@ namespace SBL
     
     public:
 
-      //! Access to the number of shelling forests.
-      inline unsigned get_number_of_shelling_forests(void)const;
-
-      //! Const access to the boundary.
-      inline const Union_of_balls_boundary_3& get_boundary(unsigned i = 0)const;
-
-      //! Access to the boundary.
-      inline Union_of_balls_boundary_3& get_boundary(unsigned i = 0);
-
       //! Const access to the shelling forest.
-      inline const Face_shelling_forest& get_face_shelling_forest(unsigned i = 0)const;
+      inline const Face_shelling_forest& get_face_shelling_forest(void)const;
 
       //! Access to the shelling forest.
-      inline Face_shelling_forest& get_face_shelling_forest(unsigned i = 0);
+      inline Face_shelling_forest& get_face_shelling_forest(void);
 
       //! Const access to the shelling forest.
-      inline const Ball_shelling_forest& get_ball_shelling_forest(unsigned i = 0)const;
+      inline const Ball_shelling_forest& get_ball_shelling_forest(void)const;
 
       //! Access to the shelling forest.
-      inline Ball_shelling_forest& get_ball_shelling_forest(unsigned i = 0);
+      inline Ball_shelling_forest& get_ball_shelling_forest(void);
 
       //! @}
       //! \name Requirements
@@ -150,6 +147,7 @@ namespace SBL
       inline void statistics(std::ostream& out);
 
       //! Report the shelling forest in an output file.
+      template <class OutputArchive>
       inline void report(const std::string& prefix);
 
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
@@ -178,19 +176,28 @@ namespace SBL
 	 boost::program_options::value<unsigned>(&this->m_treshold_remove_shells)->default_value(0), 
 	 "Treshold on the minimal size of a shell to be included in the ball shelling forest");
     }
+
+    template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
+    T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
+    T_Union_of_balls_boundary_patch_shelling_3_module(const Self& other)
+      : m_description(NULL),
+	m_no_boundary_shell(other.m_no_boundary_shell),
+	m_is_tree(other.m_is_tree),
+	m_treshold_remove_shells(other.m_treshold_remove_shells)
+    {
+    }
   
     //! \cond INTERNAL_PUBLIC_METHODS
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
     ~T_Union_of_balls_boundary_patch_shelling_3_module(void)
     {
-      this->m_boundaries.clear();
-      for(unsigned i = 0; i < this->m_face_shelling_forests.size(); i++)
-	delete this->m_face_shelling_forests[i];
-      this->m_face_shelling_forests.clear();
-      for(unsigned i = 0; i < this->m_ball_shelling_forests.size(); i++)
-	delete this->m_ball_shelling_forests[i];
-      this->m_ball_shelling_forests.clear();
+      if(this->m_face_shelling_forest != NULL)
+	delete this->m_face_shelling_forest;
+      this->m_face_shelling_forest = NULL;
+      if(this->m_ball_shelling_forest != NULL)
+	delete this->m_ball_shelling_forest;
+      this->m_ball_shelling_forest = NULL;
       if(this->m_description != NULL) 
 	delete this->m_description;
       this->m_description = NULL;
@@ -198,66 +205,39 @@ namespace SBL
     //! \endcond
 
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
-    unsigned
-    T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    get_number_of_shelling_forests(void)const
-    {
-      return this->m_face_shelling_forests.size();
-    }
-
-    template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
-    const typename T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::Union_of_balls_boundary_3&
-    T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    get_boundary(unsigned i)const
-    {
-      assert(i < this->m_boundaries.size());
-      return *this->m_boundaries[i];
-    }
-
-
-    template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
-    typename T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::Union_of_balls_boundary_3&
-    T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    get_boundary(unsigned i)
-    {
-      assert(i < this->m_boundaries.size());
-      return *this->m_boundaries[i];
-    }
-
-    template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     const typename T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::Face_shelling_forest&
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    get_face_shelling_forest(unsigned i)const
+    get_face_shelling_forest(void)const
     {
-      assert(i < this->m_face_shelling_forests.size());
-      return *this->m_face_shelling_forests[i];
+      assert(this->m_face_shelling_forest != NULL);
+      return *this->m_face_shelling_forest;
     }
 
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     typename T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::Ball_shelling_forest&
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    get_ball_shelling_forest(unsigned i)
+    get_ball_shelling_forest(void)
     {
-      assert(i < this->m_ball_shelling_forests.size());
-      return *this->m_ball_shelling_forests[i];
+      assert(this->m_face_shelling_forest != NULL);
+      return *this->m_face_shelling_forest;
     }
 
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     const typename T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::Ball_shelling_forest&
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    get_ball_shelling_forest(unsigned i)const
+    get_ball_shelling_forest(void)const
     {
-      assert(i < this->m_ball_shelling_forests.size());
-      return *this->m_ball_shelling_forests[i];
+      assert(this->ball_face_shelling_forest != NULL);
+      return *this->m_ball_shelling_forest;
     }
 
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     typename T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::Face_shelling_forest&
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    get_face_shelling_forest(unsigned i)
+    get_face_shelling_forest(void)
     {
-      assert(i < this->m_face_shelling_forests.size());
-      return *this->m_face_shelling_forests[i];
+      assert(this->ball_face_shelling_forest != NULL);
+      return *this->m_ball_shelling_forest;
     }
 
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
@@ -282,15 +262,18 @@ namespace SBL
     get_output_prefix(void)const
     {
       std::string prefix = "";
-      if(this->m_no_boundary_shell)
-	prefix += "_no_boundary_shell_";
-      if(this->m_is_tree)
-	prefix += "_is_tree_";
-      if(this->m_treshold_remove_shells)
+      if(this->m_description != NULL)
 	{
-	  std::ostringstream treshold;
-	  treshold << this->m_treshold_remove_shells;
-	  prefix += "_minimal_shell_size_" + treshold.str() + "_";
+	  if(this->m_no_boundary_shell)
+	    prefix += "_no_boundary_shell_";
+	  if(this->m_is_tree)
+	    prefix += "_is_tree_";
+	  if(this->m_treshold_remove_shells > 0)
+	    {
+	      std::ostringstream treshold;
+	      treshold << this->m_treshold_remove_shells;
+	      prefix += "_minimal_shell_size_" + treshold.str() + "_";
+	    }
 	}
       return prefix;
     }
@@ -300,14 +283,13 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
     run(Union_of_balls_boundary_3& boundary, const Is_in_patch& is_in_patch)
     {
-      this->m_boundaries.push_back(&boundary);
-      this->m_face_shelling_forests.push_back(new Face_shelling_forest());
-      this->m_ball_shelling_forests.push_back(new Ball_shelling_forest());
-      Union_of_balls_boundary_patch_shelling_3()(*this->m_boundaries.back(), 
-						 *this->m_face_shelling_forests.back(), 
+      this->m_face_shelling_forest = new Face_shelling_forest();
+      this->m_ball_shelling_forest = new Ball_shelling_forest();
+      Union_of_balls_boundary_patch_shelling_3()(boundary, 
+						 *this->m_face_shelling_forest, 
 						 this->m_no_boundary_shell, is_in_patch);
-      Union_of_balls_boundary_patch_shelling_3()(*this->m_face_shelling_forests.back(), 
-						 *this->m_ball_shelling_forests.back(), 
+      Union_of_balls_boundary_patch_shelling_3()(*this->m_face_shelling_forest, 
+						 *this->m_ball_shelling_forest, 
 						 this->m_is_tree, this->m_treshold_remove_shells);
     }
 
@@ -317,64 +299,67 @@ namespace SBL
     statistics(std::ostream& out)
     {
       out << "Statistics on the shelling forests..."<< std::endl;
-      for(unsigned i = 0; i < this->get_number_of_shelling_forests(); i++)
+      out << "-- Face Shelling Forest:" << std::endl;
+      out << "-- -- maximal shelling order: " << this->m_face_shelling_forest->get_maximal_shelling_order() << std::endl;
+      out << "-- -- number of connected components per shelling order:";
+      for(unsigned i = 1; i <= this->m_face_shelling_forest->get_maximal_shelling_order(); i++)
+	out << " " << this->m_face_shelling_forest->get_number_of_shells_of_same_order(i);
+      out << std::endl;
+      out << "-- -- number of cells per shelling order:";
+      unsigned n = 0;
+      for(unsigned i = 1; i <= this->m_face_shelling_forest->get_maximal_shelling_order(); i++)
 	{
-	  out << "-- Patch " << i << ":" << std::endl;
-	  out << "-- Face Shelling Forest:" << std::endl;
-	  out << "-- -- maximal shelling order: " << this->m_face_shelling_forests[i]->get_maximal_shelling_order() << std::endl;
-	  out << "-- -- number of connected components per shelling order:";
-	  for(unsigned j = 1; j <= this->m_face_shelling_forests[i]->get_maximal_shelling_order(); j++)
-	    out << " " << this->m_face_shelling_forests[i]->get_number_of_shells_of_same_order(j);
-	  out << std::endl;
-	  out << "-- -- number of cells per shelling order:";
-	  unsigned n = 0;
-	  for(unsigned j = 1; j <= this->m_face_shelling_forests[i]->get_maximal_shelling_order(); j++)
-	    {
-	      n += this->m_face_shelling_forests[i]->get_number_of_cells_of_shelling_order(j);
-	      out << " " << this->m_face_shelling_forests[i]->get_number_of_cells_of_shelling_order(j);
-	    }
-	  out << std::endl;
-	  out << "-- -- total number of cells: " << n << std::endl << std::endl;
-	  out << "-- Ball Shelling Forest:" << std::endl;
-	  out << "-- -- maximal shelling order: " << this->m_ball_shelling_forests[i]->get_maximal_shelling_order() << std::endl;
-	  out << "-- -- number of connected components per shelling order:";
-	  for(unsigned j = 1; j <= this->m_ball_shelling_forests[i]->get_maximal_shelling_order(); j++)
-	    out << " " << this->m_ball_shelling_forests[i]->get_number_of_shells_of_same_order(j);
-	  out << std::endl;
-	  out << "-- -- number of cells per shelling order:";
-	  n = 0;
-	  for(unsigned j = 1; j <= this->m_ball_shelling_forests[i]->get_maximal_shelling_order(); j++)
-	    {
-	      n += this->m_ball_shelling_forests[i]->get_number_of_cells_of_shelling_order(j);
-	      out << " " << this->m_ball_shelling_forests[i]->get_number_of_cells_of_shelling_order(j);
-	    }
-	  out << std::endl;
-	  out << "-- -- total number of cells: " << n << std::endl << std::endl;
+	  n += this->m_face_shelling_forest->get_number_of_cells_of_shelling_order(i);
+	  out << " " << this->m_face_shelling_forest->get_number_of_cells_of_shelling_order(i);
 	}
+      out << std::endl;
+      out << "-- -- total number of cells: " << n << std::endl << std::endl;
+      out << "-- Ball Shelling Forest:" << std::endl;
+      out << "-- -- maximal shelling order: " << this->m_ball_shelling_forest->get_maximal_shelling_order() << std::endl;
+      out << "-- -- number of connected components per shelling order:";
+      for(unsigned i = 1; i <= this->m_ball_shelling_forest->get_maximal_shelling_order(); i++)
+	out << " " << this->m_ball_shelling_forest->get_number_of_shells_of_same_order(i);
+      out << std::endl;
+      out << "-- -- number of cells per shelling order:";
+      n = 0;
+      for(unsigned i = 1; i <= this->m_ball_shelling_forest->get_maximal_shelling_order(); i++)
+	{
+	  n += this->m_ball_shelling_forest->get_number_of_cells_of_shelling_order(i);
+	  out << " " << this->m_ball_shelling_forest->get_number_of_cells_of_shelling_order(i);
+	}
+      out << std::endl;
+      out << "-- -- total number of cells: " << n << std::endl << std::endl;
     }
 
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
+    template <class OutputArchive>
     void
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
     report(const std::string& prefix)
     {
-
-      for(unsigned i = 0; i < this->get_number_of_shelling_forests(); i++)
-	{
   
-	  std::ostringstream f_name_balls_dot;
-	  f_name_balls_dot << prefix << "_ball_shelling_forest_" << i << ".dot";
-	  std::ofstream out_balls_dot(f_name_balls_dot.str().c_str());
-	  this->m_ball_shelling_forests[i]->print(out_balls_dot);
-	  out_balls_dot.close();
+      std::ostringstream f_name_balls_dot;
+      f_name_balls_dot << prefix << "_ball_shelling_forest.dot";
+      std::ofstream out_balls_dot(f_name_balls_dot.str().c_str());
+      this->m_ball_shelling_forest->print(out_balls_dot);
+      out_balls_dot.close();
   
-	  std::ostringstream f_name_faces_dot;
-	  f_name_faces_dot << prefix << "_face_shelling_forest_" << i << ".dot";
-	  std::ofstream out_faces_dot(f_name_faces_dot.str().c_str());
-	  this->m_face_shelling_forests[i]->print(out_faces_dot);
-	  out_faces_dot.close();
+      std::ostringstream f_name_faces_dot;
+      f_name_faces_dot << prefix << "_face_shelling_forest.dot";
+      std::ofstream out_faces_dot(f_name_faces_dot.str().c_str());
+      this->m_face_shelling_forest->print(out_faces_dot);
+      out_faces_dot.close();
+  
+      std::ostringstream f_name_xml;
+      f_name_xml << prefix << "_shelling_forest.xml";
+      std::ofstream out_xml(f_name_xml.str().c_str());
+      OutputArchive* xml = new OutputArchive(out_xml);
+      // *xml << boost::serialization::make_nvp("face_shelling_forest", *this->m_face_shelling_forest);
+      // *xml << boost::serialization::make_nvp("ball_shelling_forest", *this->m_ball_shelling_forest);
+      // assert(false);
+      delete xml;
+      out_xml.close();
 
-	}
 
     }
 

@@ -1,0 +1,199 @@
+#ifndef _UNION_OF_BALLS_BOUNDARY_3_MODULE_HPP_
+#define _UNION_OF_BALLS_BOUNDARY_3_MODULE_HPP_
+
+/**
+   \file Union_of_balls_boundary_3_module.hpp
+
+   \brief Application's module for building the alpha-complex of a molecular model
+
+   \author Tom Dreyfus
+ */
+
+#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
+#define _BOOST_PROGRAM_OPTIONS_HPP_
+#include <boost/program_options.hpp>
+#endif
+
+#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
+#include <SBL/Modules/Application_module_base.hpp>
+#endif
+
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_BUILDER_HPP_
+#include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
+#endif
+
+namespace SBL
+{
+
+  namespace Modules
+  {
+
+    //List of classes
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT> class T_Union_of_balls_boundary_3_module;
+
+    /**
+       \addPackageComponent{Union_of_balls_boundary_3, T_Union_of_balls_boundary_3_module,
+       Application's module for building the alpha-complex of a molecular model.,
+
+
+       \tparam UnionOfBallsBoundary3ModuleTraits Traits class for the module (see \refUserManual{Union_of_balls_boundary_3} user's manual).
+
+       \tparam ExactNT Optional parameter for the exact number type used with the filtered algebraic kernel.
+       }
+    */
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT = CGAL::Gmpq>
+    class T_Union_of_balls_boundary_3_module : public SBL::Modules::Application_module_base
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits> Self;
+
+      //! \name Traits Requirements
+      //! @{
+
+    public:
+
+      //! Model of the boundary of an union of 3D balls.
+      typedef typename UnionOfBallsBoundary3ModuleTraits::Union_of_balls_boundary_3     Union_of_balls_boundary_3;
+
+      //! Model of the alpha-complex of a molecular model.
+      typedef typename UnionOfBallsBoundary3ModuleTraits::Alpha_complex                 Alpha_complex;
+
+      //! @}
+      //! \name Internal Types
+      //! @{
+
+      private:
+
+      typedef SBL::GT::T_Union_of_balls_boundary_3_builder 
+      <Union_of_balls_boundary_3, ExactNT>                                              Union_of_balls_boundary_3_builder;
+
+      //! @}
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      //! Output boundaries
+      Union_of_balls_boundary_3*    m_boundary;
+
+      //! @}
+      //! \name Constructors
+      //! @{
+    
+    public:
+  
+      //! Constructs the module.
+      inline T_Union_of_balls_boundary_3_module(void);
+  
+      //! Constructs the module.
+      inline T_Union_of_balls_boundary_3_module(const Self& other);
+
+      //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
+      inline ~T_Union_of_balls_boundary_3_module(void);
+      //! \endcond
+
+      //! @}
+      //! \name Accessors
+      //! @{
+    
+    public:
+
+      //! Const access to the alpha-complex.
+      inline const Union_of_balls_boundary_3& get_boundary()const;
+
+      //! Access to the alpha-complex.
+      inline Union_of_balls_boundary_3& get_boundary();
+
+      //! @}
+      //! \name Requirements
+      //! @{
+    
+    public:
+
+      //! Report high-level statistics on the built alpha-complex.
+      inline void statistics(std::ostream& out);
+
+      //! \brief Run the module by building the boundary of balls represented by the input alpha-complex.
+      inline void run(Alpha_complex& alpha_complex);
+
+      //! @}
+
+    };//end class T_Union_of_balls_boundary_3_module
+  
+    //Implementation
+
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
+    T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
+    T_Union_of_balls_boundary_3_module(void)
+    {
+    }
+
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
+    T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
+    T_Union_of_balls_boundary_3_module(const Self& other)
+    {
+    }
+  
+    //! \cond INTERNAL_PUBLIC_METHODS
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
+    T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
+    ~T_Union_of_balls_boundary_3_module(void)
+    {
+      if(this->m_boundary != NULL)
+	delete this->m_boundary;
+      this->m_boundary = NULL;
+    }
+    //! \endcond
+
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
+    const typename T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::Union_of_balls_boundary_3&
+    T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
+    get_boundary(void)const
+    {
+      assert(this->m_boundary != NULL);
+      return *this->m_boundary;
+    }
+
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
+    typename T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::Union_of_balls_boundary_3&
+    T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
+    get_boundary(void)
+    {
+      assert(this->m_boundary != NULL);
+      return *this->m_boundary;
+    }
+
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
+    void
+    T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
+    run(Alpha_complex& alpha_complex)
+    {
+      if(this->m_boundary != NULL)
+	delete this->m_boundary;
+      this->m_boundary = new Union_of_balls_boundary_3(alpha_complex);
+      Union_of_balls_boundary_3_builder()(*this->m_boundary);
+    }
+
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
+    void
+    T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
+    statistics(std::ostream& out)
+    {
+      out << "Statistics on the boundary..."<< std::endl;
+
+      out << "-- (vertices / halfedges / faces): ";
+      out << this->get_boundary().size_of_vertices() << " ";
+      out << this->get_boundary().size_of_halfedges() << " " ;
+      out << this->get_boundary().size_of_faces() << std::endl; 
+
+    }
+
+  }//end namespace Modules
+
+}//end namespace SBL
+
+#endif

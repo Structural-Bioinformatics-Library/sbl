@@ -122,7 +122,7 @@ namespace SBL
 	{
 	  std::string prefix;
 	  for(unsigned i = 0; i < this->m_partners.size(); i++)
-	    prefix += "_P_" + this->m_partners[i];
+	    prefix += "_P_" + this->m_partners[i] + "_";
 	  prefix += "_";
 	  return prefix;
 	}
