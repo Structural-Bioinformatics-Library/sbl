@@ -536,13 +536,7 @@ namespace SBL
     insert_in_bucket(const Point& p)
     {
       assert(!this->is_split_bucket());
-      if(Self::s_is_unique_point)
-	{
-	  for(typename Point_container::const_iterator it = this->m_bucket.begin(); 
-	      it != this->m_bucket.begin(); it++)
-	    if(this->get_distance(p, *it) == 0)
-	      return;
-	}
+      assert(this->m_number_of_points == 0 || !this->m_bucket.empty());
       this->m_bucket.push_back(p);
       if(this->is_overfull_bucket())
 	this->split_bucket();
