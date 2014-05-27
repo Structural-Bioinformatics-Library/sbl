@@ -163,7 +163,7 @@ public:
     Context cont(size);
     assert(pos < seq.size());
     assert(pos-size >= 0);
-    for(int i = 0; i< size; i++) 
+    for(int i = 0; i < size; i++) 
       cont[i] = seq[pos-size+i];
     return cont;
   }
@@ -172,7 +172,8 @@ public:
   Context get_width_k_context(unsigned pos, const Mask& mask) const;
 
   friend std::ostream& operator<< (std::ostream &out, const Sequence& s){
-    for(int i = 0;  i< s.seq.size(); i++) out<< s.seq[i];
+    for(int i = 0;  i < s.seq.size(); i++) 
+      out << s.seq[i];
     return out;
   }
 
@@ -237,7 +238,8 @@ T_Sequence_context_based_analyzer<Alphabet>::get_counter(const Context& c)
 {
   typename std::map<Context, Symbol_counter*>::iterator itf = context_to_counter.find(c);
 
-  if (itf != context_to_counter.end()) return (*itf).second;
+  if (itf != context_to_counter.end()) 
+    return (*itf).second;
   
   Symbol_counter* counter = new Symbol_counter;
   context_to_counter.insert( std::make_pair(c, counter) );
@@ -256,7 +258,7 @@ void T_Sequence_context_based_analyzer<Alphabet>::process_one_sequence(unsigned 
     std::cout << c;
   }
   
-  this->dump_statistics();
+  //this->dump_statistics();
 }
 
 template<class Alphabet>

@@ -6,7 +6,7 @@
 #include <cctype>
 #include <cstdlib>
 #include <ctime>
-#include "Parsing.h"
+#include "Parsing.hpp"
 
 int Aa_to_number(char c);
 int Aa_to_class(char c);
