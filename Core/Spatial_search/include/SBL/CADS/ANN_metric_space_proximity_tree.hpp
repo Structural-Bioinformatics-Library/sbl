@@ -652,6 +652,12 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     insert(const Point& p)
     {
+      if(this->m_number_of_points > 0 && this->get_distance(p, (*this)(p)))
+	{
+	  std::cout << *p << std::endl;
+	  std::cout << *(*this)(p) << std::endl;
+	  std::cout << this->get_distance(p, (*this)(p)) << std::endl;
+	}
       assert(this->m_number_of_points == 0 || 
 	     this->get_distance(p, (*this)(p)) > 0);
 
