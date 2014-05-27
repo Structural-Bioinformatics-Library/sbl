@@ -667,7 +667,7 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     insert(const Point& p)
     {
-      assert(test(p, (*this)(p)));
+      assert(this->m_number_of_points == 0 || test(p, (*this)(p)));
       assert(this->m_number_of_points == 0 || this->get_distance(p, (*this)(p)) > 0);
 
       if(!this->is_split_bucket())
