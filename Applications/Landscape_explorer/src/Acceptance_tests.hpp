@@ -8,26 +8,27 @@
 #include "boost/random.hpp"
 #include "boost/generator_iterator.hpp"
 
+template <class NumberType = double>
 class Metropolis_test_with_temperature_tuning{
 
 public:
-  typedef double                                                       NT;
+  typedef NumberType FT;
 typedef boost::mt19937 RNGType;
   
 protected:
   
   // Boltzmann constant
-  NT m_Boltz_K;
+  FT m_Boltz_K;
 
   //Parameters for temperature manipulation scheme//
 
   // number of consecutive failures
-  NT m_T;
+  FT m_T;
   long int m_nb_fails;    
   // num of consecutive failures to increase T
   long int m_nb_fails_max; 
   // temp. multiplicative factor
-  NT m_lambda_Tmf;    
+  FT m_lambda_Tmf;    
   
   // counters
   long int Tmf_multiplications, Tmf_divisions;
@@ -65,16 +66,16 @@ public:
     ft % m_T % m_lambda_Tmf %  m_Boltz_K;
     return ft.str();
   }
-  inline void set_kB(NT kB){
+  inline void set_kB(const FT& kB){
     m_Boltz_K = kB;
   }
-  inline void set_nb_fails_max(NT nb_fails_max){
+  inline void set_nb_fails_max(long int nb_fails_max){
     m_nb_fails_max =  nb_fails_max;
   }
-  inline void set_T_init(NT T){
+  inline void set_T_init(const FT& T){
     m_T = T;
   }
-  inline void set_lambda(NT lambda){
+  inline void set_lambda(const FT& lambda){
     m_lambda_Tmf = lambda;
   }
   template<class ELSample>
@@ -84,19 +85,19 @@ public:
     
     bool res = false; // result
 
-    NT h_p = ELSampleConcept::get_sample(p).get_energy();
-    NT h_q = ELSampleConcept::get_sample(q).get_energy();
+    FT h_p = ELSampleConcept::get_sample(p).get_energy();
+    FT h_q = ELSampleConcept::get_sample(q).get_energy();
   
 
   if (h_q > h_p){
-    //NT expo = (h_new - h_near) / (m_Boltz_K*m_T);
+    //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
 
-    NT delta_h = h_q - h_p;
-    NT expo = delta_h / (m_Boltz_K*m_T);
-    NT metro = exp ( -expo );
+    FT delta_h = h_q - h_p;
+    FT expo = delta_h / (m_Boltz_K*m_T);
+    FT metro = exp ( -CGAL::to_double(expo) );
 
     assert(metro >= 0 && metro <= 1);
-    NT random  = (*dice)();
+    FT random  = (*dice)();
     
     bool accept_metro = metro > random;
 
@@ -143,8 +144,12 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("nb_rejected", m_nb_rejected);
-    ar & boost::serialization::make_nvp("T", m_T);
-    ar & boost::serialization::make_nvp("LambdaTmf", m_lambda_Tmf);
+    double d = CGAL::to_double(m_T);
+    ar & boost::serialization::make_nvp("T", d);
+    m_T = d;
+    d = CGAL::to_double(m_lambda_Tmf);
+    ar & boost::serialization::make_nvp("LambdaTmf", d);
+    m_lambda_Tmf = d;
     ar & boost::serialization::make_nvp("Tmf_multiplications",Tmf_multiplications);
     ar & boost::serialization::make_nvp("Tmf_divisions",Tmf_divisions);
     ar & boost::serialization::make_nvp("nb_fails_max", m_nb_fails_max);
@@ -154,12 +159,14 @@ public:
   }
   
 };
+
+template <class NumberType = double>
 class Stratified_metropolis_test_with_temperature_tuning{
 
 public:
-  typedef double                                                       NT;
+  typedef NumberType                                 FT;
 
-  typedef Metropolis_test_with_temperature_tuning                      Metropolis_T;
+  typedef Metropolis_test_with_temperature_tuning<FT>                      Metropolis_T;
   
 protected:
   std::vector<Metropolis_T*>         m_metropolis_tests;

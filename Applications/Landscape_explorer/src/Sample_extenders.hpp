@@ -9,7 +9,7 @@ public:
   typedef DistanceFunction                              Distance;
 
   typedef  ELSample                                    EL_sample;                                   
-  typedef double                                       NT;
+  typedef typename Distance::FT                        FT;
 
   const static int n = NATOMS;
 
@@ -21,7 +21,7 @@ protected:
   std::string m_extend_mode;
   //to do initialize
 
-  NT m_displace_delta;
+  FT m_displace_delta;
 
   DistanceFunction* m_dist;
 
@@ -39,11 +39,11 @@ public:
     m_extend_mode = extend_mode;
   }
 
-  inline void set_delta(NT delta){
+  inline void set_delta(const FT& delta){
     m_displace_delta = delta;
 
   }
-  inline void update(NT delta){
+  inline void update(const FT& delta){
     set_delta(delta);
   }
 
@@ -55,7 +55,7 @@ public:
       assert(false);
   }
 
-    inline EL_sample get_next_sample_moveset_i(const EL_sample& qnear, EL_sample&  qrand, double delta){
+    inline EL_sample get_next_sample_moveset_i(const EL_sample& qnear, EL_sample&  qrand, const FT& delta){
   //   assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
   //   double distance = dist(qnear, qrand);
   //   assert(distance > 0);
@@ -69,7 +69,7 @@ public:
     }
   
   // returns the extended sample of qnear: qext; 
-    inline EL_sample get_next_sample_moveset_a(const EL_sample& p, double delta)
+    inline EL_sample get_next_sample_moveset_a(const EL_sample& p, const FT& delta)
     {
 
   
@@ -77,11 +77,11 @@ public:
     double p_arr[3*nb_atoms];
 
     //the sample and its coordinates
-    std::vector<double> coords;
+    std::vector<FT> coords;
    
     //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = ELSampleConcept::get_sample(p).cartesian(i);
-    m_mc_toolbox.uniform_displace(delta, p_arr, nb_atoms);
+    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = CGAL::to_double(ELSampleConcept::get_sample(p).cartesian(i));
+    m_mc_toolbox.uniform_displace(CGAL::to_double(delta), p_arr, nb_atoms);
 
     //reconvert to match constructor of point_d
     for ( unsigned i = 0; i < 3*nb_atoms;i++ ) coords.push_back(p_arr[i]) ;
@@ -93,19 +93,19 @@ public:
     return p_ext;
     }
 
-    inline  EL_sample get_next_sample_moveset_g(const EL_sample& p, double delta)
+    inline  EL_sample get_next_sample_moveset_g(const EL_sample& p, const FT& delta)
   {
   
     unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
     double p_arr[3*nb_atoms];
 
     //the  coordinates of the p_ext
-    std::vector<double> coords;
+    std::vector<FT> coords;
    
     //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = ELSampleConcept::get_sample(p).cartesian(i); 
+    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = CGAL::to_double(ELSampleConcept::get_sample(p).cartesian(i)); 
 
-    m_mc_toolbox.uniform_displace_on_sphere(delta, p_arr, nb_atoms);
+    m_mc_toolbox.uniform_displace_on_sphere(CGAL::to_double(delta), p_arr, nb_atoms);
     //reconvert to match constructor of point_d
     for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(p_arr[i]) ;// std::cout<<coords[i]<<" "<<qnear->cartesian(i) <<"&";
     }

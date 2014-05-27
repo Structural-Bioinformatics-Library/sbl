@@ -6,12 +6,12 @@
 #include "optimization/Unconstrained_optimization_algo.hpp"
 #include "Energy_landscape_sample.hpp"
 
-template <class ELSample>
+template <class ELSample, class NumberType = double>
 
 class T_BLN_sample_with_energy_generator{
 public:
   typedef ELSample          EL_sample;  
-
+  typedef NumberType        FT;
   bool m_initialize;
   const static int n = NATOMS;
 
@@ -43,7 +43,7 @@ public:
   
   m_bln_toolbox.get_randombln(myga_ic, q);
 
-  std::vector<double> coords;
+  std::vector<FT> coords;
 
   for(unsigned i = 0; i < 3*n; i++ ) { 
     coords.push_back(q[i]);
@@ -56,20 +56,22 @@ public:
   }
 
 };
-  template <class EL_sample>
+  template <class EL_sample, class NumberType = double>
 
   class T_BLN_quencher{
+
+    typedef NumberType FT;
 
   public:
    inline std::pair<bool, EL_sample> operator()(const EL_sample& p)
   {
     double p_arr[ELSampleConcept::get_sample(p).get_point().dimension()];
 
-    std::vector<double> coords;
+    std::vector<FT> coords;
     
     //transform coords in appropriate format in order to perform uniform displace
     for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).get_point().dimension();i++ ) {
-      p_arr[i] = ELSampleConcept::get_sample(p).get_point().cartesian(i); 
+      p_arr[i] = CGAL::to_double(ELSampleConcept::get_sample(p).get_point().cartesian(i)); 
     }
         
     Unconstrained_optimization_algo quench;
@@ -91,9 +93,12 @@ public:
 
 };
 
-template <class ELSample>
+template <class ELSample, class NumberType = double>
 class T_BLN_energy_evaluator{
 
+public:
+  typedef NumberType FT;
+private:
   static BLN_toolbox bln_toolbox;
   
   // Chain conformation variables
@@ -109,11 +114,11 @@ class T_BLN_energy_evaluator{
   static const double rk_theta = 20.0;
 
 public:
-  double operator()(const ELSample& p){
+  FT operator()(const ELSample& p){
 
 
     //fill in the array of coordinates (internal)
-    for(unsigned i = 0; i < 3*n; i++ ) q[i] = ELSampleConcept::get_sample(p).cartesian(i);
+    for(unsigned i = 0; i < 3*n; i++ ) q[i] = CGAL::to_double(ELSampleConcept::get_sample(p).cartesian(i));
 
     //get the internal coordinates
     bln_toolbox.get_int_coords(q, dist_prev, bond_angle, tor_angle, radii, costor);
@@ -122,10 +127,10 @@ public:
     //retrieve the energy: internal coords needed
     bln_toolbox.get_energy(bond_angle, tor_angle, radii, costor, rk_r, rk_theta, energy);
     // std::cout << "Energy is " << energy << "\n";
-    return energy;
+    return FT(energy);
   }
 };
-template <class ELSample> 
-BLN_toolbox T_BLN_energy_evaluator<ELSample>::bln_toolbox;
+template <class ELSample, class NumberType> 
+BLN_toolbox T_BLN_energy_evaluator<ELSample, NumberType>::bln_toolbox;
 
 #endif

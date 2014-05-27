@@ -2,6 +2,7 @@
 #include "BLN_cfortran/BLN_toolbox.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/CADS/NN_naive.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include "BLN_cfortran/MC_toolbox.hpp"
 
@@ -29,8 +30,9 @@ using namespace ::CADS;
 
 
 
-
-typedef CGAL::Cartesian_d<double>          Kernel_d; 
+//typedef double NT;
+typedef CGAL::Interval_nt<> NT;
+typedef CGAL::Cartesian_d<NT>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
 typedef T_EL_sample<Sample_rep>*          EL_sample;
@@ -55,7 +57,7 @@ private:
 
   
 public:
-  inline double operator()(const EL_sample& p, const EL_sample& q)const
+  inline FT operator()(const EL_sample& p, const EL_sample& q)const
   {
     return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
 					       ELSampleConcept::get_sample(q).get_point()));
@@ -63,44 +65,45 @@ public:
 
 };                          
 
-struct Lrmsd_distance{
-public:
+// struct Lrmsd_distance{
+// public:
 
-  typedef Kernel_d::FT                                             NT;
-  typedef Kernel_d::FT                                             FT;
-  typedef EL_sample                                                Point;
-  typedef typename CGAL::Cartesian<NT>                             Kernel_3;
-  typedef typename Kernel_3::Point_3                               Point_3;
-  typedef std::list<Point_3>                                       Point_3_list;
-  typedef Kernel_d::Point_d                                        Point_d;
-  typedef SBL::CSB::T_Least_RMSD_cartesian<Point_d>            L_rmsd;
+//   typedef Kernel_d::FT                                             NT;
+//   typedef Kernel_d::FT                                             FT;
+//   typedef EL_sample                                                Point;
+//   typedef typename CGAL::Cartesian<NT>                             Kernel_3;
+//   typedef typename Kernel_3::Point_3                               Point_3;
+//   typedef std::list<Point_3>                                       Point_3_list;
+//   typedef Kernel_d::Point_d                                        Point_d;
+//   typedef SBL::CSB::T_Least_RMSD_cartesian<Point_d>            L_rmsd;
  
 
   
-  L_rmsd lrmsd;
-  //computes the lrmsd distance btw to samples
-  NT operator()(const EL_sample& p1,const  EL_sample& p2)const{
-    return lrmsd(ELSampleConcept::get_sample(p1).get_point(),
-		 ELSampleConcept::get_sample(p2).get_point());
-  }
-};
+//   L_rmsd lrmsd;
+//   //computes the lrmsd distance btw to samples
+//   NT operator()(const EL_sample& p1,const  EL_sample& p2)const{
+//     return lrmsd(ELSampleConcept::get_sample(p1).get_point(),
+// 		 ELSampleConcept::get_sample(p2).get_point());
+//   }
+// };
 
 
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN_proximity_tree;
-typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
+// typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
+typedef SBL::CADS::T_NN_naive<Euclidean_distance>                            NNG_query;
 
-typedef Parameters_loader_for_stratified_TRRT                                Parameters_loader;
+typedef Parameters_loader_for_stratified_TRRT<NT>                                Parameters_loader;
 
-typedef T_BLN_energy_evaluator<EL_sample>                                   Height_evaluator;
-typedef T_BLN_quencher<EL_sample>                                             Quencher;
+typedef T_BLN_energy_evaluator<EL_sample, NT>                                   Height_evaluator;
+typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
 
-typedef T_BLN_sample_with_energy_generator<EL_sample>                         Sample_generator;
+typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_stratified_RRT<Sample_generator, NNG_query>     Sample_selector;
 typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
-typedef Stratified_metropolis_test_with_temperature_tuning                                          Acceptance_test;   
+typedef Stratified_metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
 
-typedef T_RRTGraphTraits<EL_sample>                                         RRT_representation_graph_traits;
+typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
 typedef T_Stratified_TRRT_tree< RRT_representation_graph_traits, Height_evaluator, Quencher>                                                Landscape_rep;                
 class Stop_criterion{
 

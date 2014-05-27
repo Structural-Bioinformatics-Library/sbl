@@ -9,11 +9,11 @@
 #include <boost/graph/adj_list_serialize.hpp>
 #include "Energy_landscape_sample.hpp"
 
-template <class ELSample>
+template <class ELSample, class NumberType = double>
 class T_RRTGraphTraits{
 public:
   typedef ELSample                      EL_sample;
- 
+  typedef NumberType                    FT;
 
   struct VertexProperties{                                
     EL_sample sample;
@@ -35,7 +35,7 @@ public:
 
     // Adding a supplemental index for graph boost library
   struct Edge_property{
-    double delta_energy;
+    FT delta_energy;
     inline Edge_property():delta_energy(0){}
     inline Edge_property(const Edge_property& ep):
 					   delta_energy(ep.delta_energy)
@@ -45,7 +45,9 @@ public:
     template<class Archive> 
     inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
-      ar & boost::serialization::make_nvp("delta_energy", delta_energy);
+      double d = CGAL::to_double(delta_energy);
+      ar & boost::serialization::make_nvp("delta_energy", d);
+      delta_energy = d;
     }
   };
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, VertexProperties, Edge_property>   Tree;
@@ -72,7 +74,7 @@ public:
   typedef typename RRTGraphTraits::Edge                            Edge;
   typedef typename RRTGraphTraits::Tree                            Tree;
   typedef HeightEvaluator                                 Height_evaluator;
-  typedef double                                             NT;
+  typedef typename RRTGraphTraits::FT                         FT;
 
 public:
 
@@ -115,7 +117,7 @@ public:
       ELSampleConcept::get_sample(p).set_energy(m_eval_h(p));
     assert(ELSampleConcept::get_sample(p).has_energy());
   }
-  inline const NT& get_energy(EL_sample& p){
+  inline const FT& get_energy(EL_sample& p){
     this->set_energy(p);
     return ELSampleConcept::get_sample(p).get_energy();
   }
