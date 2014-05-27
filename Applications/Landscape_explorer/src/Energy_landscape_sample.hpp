@@ -117,7 +117,7 @@ public:
     m_has_energy = true;
     m_energy = energy;
   }
-  bool has_energy(){
+  bool has_energy()const{
     return m_has_energy;
   }
 
