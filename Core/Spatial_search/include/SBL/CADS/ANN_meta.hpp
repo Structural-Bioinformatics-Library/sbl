@@ -99,9 +99,9 @@ namespace SBL
 
     private:
 
-      ANN_query_type             m_query_type;
+      ANN_query_type              m_query_type;
 
-      std::vector<RandomizedANN> m_anns;
+      std::vector<RandomizedANN*> m_anns;
 
       //Constructors
 
@@ -110,6 +110,8 @@ namespace SBL
       inline T_ANN_meta(unsigned n = 15, const RandomizedANN& ann = RandomizedANN());
 
       inline T_ANN_meta(Distance& distance, unsigned n = 15);
+
+      inline ~T_ANN_meta(void);
 
     public:
 
@@ -158,15 +160,28 @@ namespace SBL
     template<class RandomizedANN, class IsLowerPoint>
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     T_ANN_meta(unsigned n, const RandomizedANN& ann)
-      : m_anns(n, ann)
+      : m_anns(n, NULL)
     {
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	this->m_anns[i] = new RandomizedANN(ann);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     T_ANN_meta(Distance& distance, unsigned n)
-      : m_anns(n, RandomizedANN(distance))
+      : m_anns(n, NULL)
     {
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	this->m_anns[i] = new RandomizedANN(distance);
+    }
+
+    template<class RandomizedANN, class IsLowerPoint>
+    T_ANN_meta<RandomizedANN, IsLowerPoint>::
+    ~T_ANN_meta(void)
+    {
+      for(unsigned i = 0; i < this->m_anns.size(); i++)
+	delete this->m_anns[i];
+      this->m_anns.clear();
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -182,7 +197,7 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     get_ith_database(unsigned i)const
     {
-      return this->m_anns[i];
+      return *this->m_anns[i];
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -190,7 +205,7 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     get_ith_database(unsigned i)
     {
-      return this->m_anns[i];
+      return *this->m_anns[i];
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -199,7 +214,7 @@ namespace SBL
     insert(const Point& p)
     {
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i].insert(p);
+	this->m_anns[i]->insert(p);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -209,7 +224,7 @@ namespace SBL
     insert(InputIterator begin, InputIterator end)
     {
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i].insert(begin, end);
+	this->m_anns[i]->insert(begin, end);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -218,7 +233,7 @@ namespace SBL
     clear(void)
     {
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i].clear();
+	this->m_anns[i]->clear();
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -227,7 +242,7 @@ namespace SBL
     reset(void)
     {
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i].reset();
+	this->m_anns[i]->reset();
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -244,7 +259,7 @@ namespace SBL
 	default          : assert(false);
 	}
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i].set_query_type(rquery_type);
+	this->m_anns[i]->set_query_type(rquery_type);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -253,7 +268,7 @@ namespace SBL
     set_number_of_neighbors(unsigned k)
     {
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i].set_number_of_neighbors(k);
+	this->m_anns[i]->set_number_of_neighbors(k);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -262,7 +277,7 @@ namespace SBL
     set_range(const FT& range)
     {
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i].set_range(range);
+	this->m_anns[i]->set_range(range);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -270,7 +285,7 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     get_number_of_neighbors(void)const
     {
-      return this->m_anns[0].get_number_of_neighbors();
+      return this->m_anns[0]->get_number_of_neighbors();
     }
     
     template<class RandomizedANN, class IsLowerPoint>
@@ -278,7 +293,7 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     get_range(void)const
     {
-      return this->m_anns[0].get_range();
+      return this->m_anns[0]->get_range();
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -286,7 +301,7 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     get_distance(const Point& p, const Point& q)const
     {
-      return this->m_anns[0].get_distance(p, q);
+      return this->m_anns[0]->get_distance(p, q);
     }
 
     template<class RandomizedANN, class IsLowerPoint>
@@ -294,11 +309,11 @@ namespace SBL
     T_ANN_meta<RandomizedANN, IsLowerPoint>::
     operator()(const Point& p)const
     {
-      const Point* min = &this->m_anns[0](p);
+      const Point* min = &(*this->m_anns[0])(p);
       FT min_d = this->get_distance(p, *min);
       for(unsigned i = 1; i < this->m_anns.size(); i++)
 	{
-	  const Point& q = this->m_anns[i](p);
+	  const Point& q = (*this->m_anns[i])(p);
 	  FT d = this->get_distance(p, q);
 	  //do not take the point itself
 	  if(d == 0)
@@ -322,7 +337,7 @@ namespace SBL
       //a set for eliminating redudancy. Note that the Point type needs a less comparator
       std::set<Point, IsLowerPoint> results;
       for(unsigned i = 0; i < this->m_anns.size(); i++)
-	this->m_anns[i](p, std::inserter(results, results.begin()));
+	(*this->m_anns[i])(p, std::inserter(results, results.begin()));
 
       Priority_queue sorted_results; 
       for(typename std::set<Point, IsLowerPoint>::const_iterator it = results.begin(); it != results.end(); it++)
