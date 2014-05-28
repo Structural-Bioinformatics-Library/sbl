@@ -8,6 +8,7 @@
 #include "BLN_cfortran/BLN_toolbox.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/CADS/NN_naive.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 #include "BLN_cfortran/MC_toolbox.hpp"
@@ -33,11 +34,14 @@ namespace boost
     template <class Archive, bool PROTECTED>
     void serialize(Archive& ar, CGAL::Interval_nt<PROTECTED>& x, const unsigned BOOST_PFTO int version)
     {
-      double lx = x.inf();
-      double ux = x.sup();
-      ar & boost::serialization::make_nvp("lower", lx);
-      ar & boost::serialization::make_nvp("upper", ux);
-      x = CGAL::Interval_nt<PROTECTED>(lx, ux);
+      double y = CGAL::to_double(x);
+      ar &  boost::serialization::make_nvp("value", y);;
+      x = y;
+      // double lx = x.inf();
+      // double ux = x.sup();
+      // ar & boost::serialization::make_nvp("lower", lx);
+      // ar & boost::serialization::make_nvp("upper", ux);
+      // x = CGAL::Interval_nt<PROTECTED>(lx, ux);
     }
   }
 }
@@ -97,11 +101,13 @@ typedef T_BLN_sample_with_energy_generator<EL_sample, NT>  BLN_sample_generator;
 
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN;
-typedef SBL::CADS::T_ANN_meta<ANN>                                           NNG_query;
+//typedef SBL::CADS::T_ANN_meta<ANN>                                           NNG_query;
+typedef SBL::CADS::T_NN_naive<Euclidean_distance>                            NNG_query;
 
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Lrmsd_distance>     ANN_lrmsd;
-typedef SBL::CADS::T_ANN_meta<ANN_lrmsd>                                 NNG_query_lrmsd;
+//typedef SBL::CADS::T_ANN_meta<ANN_lrmsd>                                 NNG_query_lrmsd;
+typedef SBL::CADS::T_NN_naive<Lrmsd_distance>                            NNG_query_lrmsd;
 
 
 //typedef T_File_loader_for_points_d<BLN_conformation>                         File_loader;
@@ -364,13 +370,16 @@ int main(int argc, char *argv[])
 
     //construct the database
     //NNG_query_lrmsd nng(dist);
-    NNG_query_lrmsd nng(dist, 5);
+    NNG_query_lrmsd nng(dist);
     boost::progress_display show_progress_database(sample2energy_map_probes.size());
     for(typename std::multiset<EL_sample>::iterator 
 	  it = sample2energy_map_probes.begin(); it != sample2energy_map_probes.end(); it++)
       {
 	++show_progress_database;
-	nng.insert(*it);
+	if(nng.get_number_of_points() == 0 || 
+	   (CGAL::Uncertain<bool>(nng.get_distance(*it, nng(*it)) > 0).is_certain() && 
+	    CGAL::Uncertain<bool>(nng.get_distance(*it, nng(*it)) > 0)))
+	  nng.insert(*it);
       }
 
     //queries
@@ -410,8 +419,6 @@ int main(int argc, char *argv[])
     }
   else if(options.filename_random.compare("") != 0)
     load_probes(options, std::inserter(sample2energy_map_probes, sample2energy_map_probes.begin()));
-    
-  NNG_query query;
 
   //samples to compare work
   if(options.filename_sample.compare("") != 0)
@@ -457,7 +464,11 @@ int main(int argc, char *argv[])
   }
   
   // knn.build(sample2energy_map_samples.begin(), sample2energy_map_samples.end(), nb_pivots);
-  knn.insert(sample2energy_map_samples.begin(), sample2energy_map_samples.end());
+    for(typename std::multiset<EL_sample>::iterator it = sample2energy_map_samples.begin(); it != sample2energy_map_samples.end(); it++)
+      if(knn.get_number_of_points() == 0 || 
+	 (CGAL::Uncertain<bool>(knn.get_distance(*it, knn(*it)) > 0).is_certain() && 
+	  CGAL::Uncertain<bool>(knn.get_distance(*it, knn(*it)) > 0)))
+	knn.insert(*it);
 
   double average = 0;
   std::cout<<"Distances :"<<std::endl;

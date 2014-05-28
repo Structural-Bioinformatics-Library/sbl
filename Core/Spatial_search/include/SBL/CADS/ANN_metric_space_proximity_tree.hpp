@@ -664,8 +664,8 @@ namespace SBL
     insert(const Point& p)
     {
       assert(this->m_number_of_points == 0 ||
-	     !CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0).is_certain() ||
-	     !CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0));
+	     (CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0).is_certain() &&
+	      CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0)));
 
       if(!this->is_split_bucket())
 	this->insert_in_bucket(p);
