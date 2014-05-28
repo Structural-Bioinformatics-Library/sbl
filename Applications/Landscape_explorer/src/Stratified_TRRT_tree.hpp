@@ -44,6 +44,8 @@ public:
 
   unsigned m_redundant_quenches;
 
+  unsigned m_change_layer_after_n_samples;
+
 
   std::map<FT, unsigned int> m_energy_thresholds; 
 
@@ -54,6 +56,7 @@ public:
 
   inline T_Stratified_TRRT_tree(void)
   {
+    m_change_layer_after_n_samples = 100;
     m_failed_quenches = 0;
     m_redundant_quenches = 0 ;
 
@@ -100,18 +103,15 @@ public:
   }
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
   inline void update_params(SampleSelector& select, SampleExtender& extend, AcceptTest& accept, StopCriterion& stop){
-    if(m_current_layer + 1 == m_nb_layers)
-      m_current_layer = 0;
-    else
-      m_current_layer++;
+    unsigned l = change_layer();
     
-    select.update_layer(m_current_layer);
-    accept.update(m_current_layer);
+    select.update_layer(l);
+    accept.update(l);
     
 
     // std::cout << "update extend" << std::endl;
 
-    extend.update(select[m_current_layer].get_delta());
+    extend.update(select[l].get_delta());
 
     // std::cout << "update stop" << std::endl;
     
@@ -121,6 +121,15 @@ public:
 
   inline bool init(){
     return (m_trees[1].nb_of_samples() == 0);
+  }
+
+  inline unsigned change_layer(void){
+    if(number_of_samples() > m_change_layer_after_n_samples)
+      if(m_current_layer + 1 == m_nb_layers)
+	m_current_layer = 0;
+      else
+	m_current_layer++;
+    return m_current_layer;
   }
 
   template<class SampleSelector, class SampleExtender, class AcceptTest, class StopCriterion>
@@ -157,19 +166,16 @@ public:
     if (quench_ok) 
       select.update_query(q_quenched_with_info.second.second, q_quenched_with_info.first);
 
-    if (m_current_layer + 1 == m_nb_layers)
-      m_current_layer = 0;
-    else 
-      m_current_layer++;
+    unsigned l = change_layer();
     
-    select.update_layer(m_current_layer);
-    accept.update(m_current_layer);
+    select.update_layer(l);
+    accept.update(l);
     
     // std::cout<<" current delta: " << select[m_current_layer].get_delta();
     // std::cout<<" current delta: " <<m_current_layer<<" " << select[m_current_layer].get_delta();
 
     // std::cout << "update extend" << std::endl;
-    extend.update(select[m_current_layer].get_delta());
+    extend.update(select[l].get_delta());
 
     // std::cout << "update stop" << std::endl;
     
