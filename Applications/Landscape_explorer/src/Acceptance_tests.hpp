@@ -8,6 +8,12 @@
 #include "boost/random.hpp"
 #include "boost/generator_iterator.hpp"
 
+template <bool PROTECTED>
+CGAL::Interval_nt<PROTECTED> exp(const CGAL::Interval_nt<PROTECTED>& x)
+{
+  return CGAL::Interval_nt<PROTECTED>(exp(x.inf()), exp(x.sup()));
+}
+
 template <class NumberType = double>
 class Metropolis_test_with_temperature_tuning{
 
@@ -94,7 +100,7 @@ public:
 
     FT delta_h = h_q - h_p;
     FT expo = delta_h / (m_Boltz_K*m_T);
-    FT metro = exp ( -CGAL::to_double(expo) );
+    FT metro = exp ( -expo );
 
     assert(metro >= 0 && metro <= 1);
     FT random  = (*dice)();
@@ -144,12 +150,8 @@ public:
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("nb_rejected", m_nb_rejected);
-    double d = CGAL::to_double(m_T);
-    ar & boost::serialization::make_nvp("T", d);
-    m_T = d;
-    d = CGAL::to_double(m_lambda_Tmf);
-    ar & boost::serialization::make_nvp("LambdaTmf", d);
-    m_lambda_Tmf = d;
+    ar & boost::serialization::make_nvp("T", m_T);
+    ar & boost::serialization::make_nvp("LambdaTmf", m_lambda_Tmf);
     ar & boost::serialization::make_nvp("Tmf_multiplications",Tmf_multiplications);
     ar & boost::serialization::make_nvp("Tmf_divisions",Tmf_divisions);
     ar & boost::serialization::make_nvp("nb_fails_max", m_nb_fails_max);
