@@ -43,24 +43,55 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[]){
 #include "Context_counters.hpp"
 #include "Parsing.hpp"
 
-typedef T_Alphabet_as_set<char>                          Alphabet_char;
-typedef T_Sequence_context_based_analyzer<Alphabet_char> Sequence_analyzer;
+
+
+typedef T_Alphabet_as_set<char>              Alphabet_char;
+typedef T_Completion_functor<Alphabet_char>   Completion_functor;
+
+typedef T_Sequence_context_based_analyzer<Alphabet_char, Completion_functor> Sequence_analyzer;
 
 typedef typename Sequence_analyzer::Sequence             Sequence;
 typedef typename Sequence_analyzer::Context              Context;
 typedef typename Sequence_analyzer::Symbol_counter       Symbol_counter;
 
 void Application_manager_blind::run_application(){
+  unsigned int max_context_len = 5;
   std::string fn = "test.txt";
   Line_parser lp(fn);
   std::string line;
+  std::string alphabet_fname;
+  bool special_out_of_sequence_symbol = true;
+  alphabet_fname = "amino_acid_alphabet_symbols.xml";
   Sequence_analyzer sana;
+  Alphabet_char alphabet;
+
+  /*
+  // Create the alphabet archive. Just for a one time use, should not 
+  // be part of the actual code
+  char amino[] = {'a','c','d','e','f','g','h','i','k','l','m','n','p','q','r','s','t','v','w','y'};
+  char special = 'X';
+  std::string alpha_fname("amino_acid_alphabet_symbols.xml");
+  std::set<typename Alphabet_char::Symbol> a (amino, amino+20);
+  alphabet = Alphabet_char(a, special);
+  std::cerr << "HI" <<std::endl;
+  alphabet.save_to_xml(alpha_fname);
+  std::cerr << "there" <<std::endl;
+  alphabet = Alphabet_char(alpha_fname);
+  std::cerr << "you" <<std::endl;
+  Sequence::m_a = alphabet;
+  */
+  Sequence::m_a = Alphabet_char(alphabet_fname);
+    
   while (lp.get_next_entry(line)){
     Sequence seq(line.length());
+    seq.set_completion_flag(Sequence::RCF_fixed_symbol);
     for (int unsigned i = 0; i < line.length(); i++)
       seq[i] = line[i];
-    std::cout << "Sequence:" << seq << std::endl;
-    sana.process_one_sequence(3, seq);
+    // DEBUG
+    // std::cout << "Sequence:" << seq << std::endl;
+    if (! sana.process_one_sequence(max_context_len, seq))
+      // INFO
+      std::cerr << "Discarded: " << seq << std::endl;
   }
   sana.dump_statistics();
 }

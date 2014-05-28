@@ -5,12 +5,20 @@
 #include <ostream>
 #include <fstream> 
 
+#include <cstdlib>
+#include <ctime>
+
 #include <string>
 #include <set>
+#include <map>
 
 #include <algorithm>    // std::lexicographical_compare
 
 #include <boost/format.hpp>
+#include <boost/archive/xml_oarchive.hpp>
+#include <boost/archive/xml_iarchive.hpp>
+//#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#include <boost/serialization/set.hpp>
 
 //i===============================================================================
 // Alphabet
@@ -24,17 +32,65 @@ public:
   
 protected:
   std::set<Symbol> symbols;
-
+  Symbol special_symbol;
+  
 public:
-
-  // construction from a serialized file
   T_Alphabet_as_set() {}
-  T_Alphabet_as_set(std::string fname){}
- 
+  // construction from a symbol set
+  T_Alphabet_as_set(std::set<Symbol> s, Symbol special) {
+    this->symbols = s;
+    this->special_symbol = special;
+    srand(time(NULL));
+  }
+  T_Alphabet_as_set(std::string& fname){
+    std::ifstream ifs(fname.c_str());
+    /*
+    // DEBUG
+    std::cerr << fname << std::endl;
+    std::string line;
+    while (!ifs.eof()){
+      getline(ifs, line);
+      std::cout << line << std::endl;
+    }
+    */
+    boost::archive::xml_iarchive ia(ifs);
+    assert(ifs.good());
+    ia >> boost::serialization::make_nvp("symbols", this->symbols);
+    ia >> boost::serialization::make_nvp("special_symbol", this->special_symbol);
+    // DEBUG
+    //std::cerr << "s: " << this->symbols.size() << std::endl;
+    srand(time(NULL));
+  }
+  
+  void save_to_xml(std::string fname){
+    std::ofstream ofs(fname.c_str());
+    boost::archive::xml_oarchive oa(ofs);
+    assert(ofs.good());
+    oa << boost::serialization::make_nvp("symbols", this->symbols);
+    oa << boost::serialization::make_nvp("special_symbol", this->special_symbol);
+  }
+
   unsigned get_card() const {return symbols.size();}
   bool is_valid(Symbol s) const {return symbols.find(s) != symbols.end();}
+  Symbol get_random_symbol() const {
+    typename std::set<Symbol>::const_iterator it(this->symbols.begin());
+    unsigned pos = rand() % this->symbols.size();   
+    advance(it, pos); 
+    return *it;
+  }
+  Symbol get_special_symbol() const {return this->special_symbol;}
 };
 
+//i===============================================================================
+// Mask: bit-string?
+//i===============================================================================
+template <class Alphabet>
+class T_Completion_functor{
+public:
+
+  typename Alphabet::Symbol operator()(const Alphabet& a, bool random_tf)
+  {return random_tf ? a.get_random_symbol() : a.get_special_symbol(); }
+};
 
 
 //i===============================================================================
@@ -76,7 +132,7 @@ public:
 
   friend std::ostream& operator<< (std::ostream &out, const Context& c){
     for(int i = 0;  i< c.context.size(); i++) out<< c.context[i];
-    out << "\n";
+    //out << "\n";
     return out;
   }
   
@@ -106,19 +162,21 @@ public:
   typedef std::map<Symbol, unsigned>         Symbol_counter_map;
 
 protected:
-  Alphabet alphabet; // provides a is_valid() method
+  // Alphabet alphabet; // provides a is_valid() method
   Symbol_counter_map counter;
 
 public:
-  // run is_valid() on the symbol and increment its counter
-  void increment(Symbol s) {counter[s]++;}
+  // increment the symbols counter
+  void increment(Symbol s) {
+      counter[s]++;
+  }
   
   friend std::ostream& operator<< (std::ostream &out, const Symbol_counter& c){
     typename Symbol_counter_map::const_iterator itb = c.counter.begin(), ite = c.counter.end();
     for(; itb != ite; itb++){
       out  << "[" << (*itb).first << "," << (*itb).second << "] ";
     }
-    out << "\n";
+    // out << "\n";
     return out;
   }
   
@@ -129,21 +187,31 @@ public:
 // 
 // Option: template by a rep, which provides random access seq[i]
 //i===============================================================================
-template<class Alphabet>
+
+template<class Alphabet, class CompletionFunctor>
 class T_Sequence_on_alphabet{
 public:
   typedef typename Alphabet::Symbol        Symbol;
+  typedef CompletionFunctor                Completion_functor;
 
-  typedef T_Sequence_on_alphabet<Alphabet> Sequence;
+  typedef T_Sequence_on_alphabet<Alphabet, Completion_functor> Sequence;
   typedef T_Context_on_alphabet<Alphabet>  Context;
   
-protected:
-  std::vector<Symbol> seq;
-  
 public:
-  T_Sequence_on_alphabet(unsigned size) {
+  static Alphabet m_a;
+  enum Symbol_completion_flag {RCF_undef, RCF_random_symbol, RCF_fixed_symbol};
+  static Symbol_completion_flag scf;
+
+protected:  
+  std::vector<Symbol> seq;
+  Symbol_completion_flag symbol_completion_flag;
+
+public:
+  T_Sequence_on_alphabet(unsigned size) : symbol_completion_flag(RCF_undef) {
     seq.resize(size);
   }
+
+  void set_completion_flag(Symbol_completion_flag f) {symbol_completion_flag = f;}
   
   Symbol& operator[](unsigned pos) {
     assert(pos <= seq.size());
@@ -160,11 +228,19 @@ public:
   
  // the previous k symbols
   Context get_width_k_context(unsigned size, unsigned pos) const{
-    Context cont(size);
     assert(pos < seq.size());
-    assert(pos-size >= 0);
-    for(int i = 0; i < size; i++) 
-      cont[i] = seq[pos-size+i];
+    assert(symbol_completion_flag != RCF_undef);
+    
+    Context cont(size);
+
+    //assert(pos-size >= 0);
+    for(int i = 0; i < size; i++) {
+      int indx = pos - size + i;
+      if (indx < 0)
+	cont[i] = Completion_functor()(m_a, symbol_completion_flag);
+      else
+	cont[i] = seq[indx];
+    }
     return cont;
   }
 
@@ -178,6 +254,9 @@ public:
   }
 
 };
+
+template<class Alphabet, class CompletionFunctor> 
+Alphabet T_Sequence_on_alphabet<Alphabet,CompletionFunctor>::m_a;
 
 //i===============================================================================
 // A functor to convert a seq on one alphabet into a seq with a second alphabet
@@ -203,11 +282,11 @@ public:
 //i===============================================================================
 // Context: statistics
 //i===============================================================================
-template<class Alphabet>
+template<class Alphabet, class CompletionFunctor>
 class T_Sequence_context_based_analyzer{
 
 public:
-  typedef T_Sequence_on_alphabet<Alphabet>        Sequence;
+  typedef T_Sequence_on_alphabet<Alphabet, CompletionFunctor>        Sequence;
   typedef T_Context_on_alphabet<Alphabet>         Context;
   typedef T_Symbol_counter<Alphabet>              Symbol_counter;
   
@@ -226,15 +305,15 @@ public:
   }
 
   Symbol_counter* get_counter(const Context& c);
-  void process_one_sequence(unsigned size, Sequence& seq);
+  bool process_one_sequence(unsigned size, Sequence& seq);
   
   void dump_statistics() const;
 };
 
-template<class Alphabet>
+template<class Alphabet, class CompletionFunctor>
 
 T_Symbol_counter<Alphabet>*
-T_Sequence_context_based_analyzer<Alphabet>::get_counter(const Context& c)
+T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::get_counter(const Context& c)
 {
   typename std::map<Context, Symbol_counter*>::iterator itf = context_to_counter.find(c);
 
@@ -246,23 +325,30 @@ T_Sequence_context_based_analyzer<Alphabet>::get_counter(const Context& c)
   return counter;
 }
 
-template<class Alphabet>
-void T_Sequence_context_based_analyzer<Alphabet>::process_one_sequence(unsigned size, Sequence& seq){
-
-  std::cout << "The contexts of size " << size << " are \n";
-
-  for(int i = size; i < seq.size(); i++){
+template<class Alphabet, class CompletionFunctor>
+bool T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
+process_one_sequence(unsigned size, Sequence& seq){
+  //std::cerr << "Discarded sequences:" << std::endl;
+  for (unsigned int i = 0; i < seq.size(); i++)
+    if (! Sequence::m_a.is_valid(seq[i])){
+      return false;
+    }
+    
+  // DEBUG
+  // std::cout << "The contexts of size " << size << " are \n";
+  //for(int i = size; i < seq.size(); i++){
+  for(int i = 0; i < seq.size(); i++){
     Context c = seq.get_width_k_context(size, i);
     Symbol_counter* counter = get_counter(c);
     counter->increment(seq[i]);
-    std::cout << c;
   }
-  
+  // DEBUG
   //this->dump_statistics();
+  return true;
 }
 
-template<class Alphabet>
-void T_Sequence_context_based_analyzer<Alphabet>::dump_statistics() const
+template<class Alphabet, class CompletionFunctor>
+void T_Sequence_context_based_analyzer<Alphabet, CompletionFunctor>::dump_statistics() const
 {
 
   typename Context_to_counter::const_iterator itb =  context_to_counter.begin(), ite =  context_to_counter.end();
@@ -272,11 +358,9 @@ void T_Sequence_context_based_analyzer<Alphabet>::dump_statistics() const
     Context context = (*itb).first;
     Symbol_counter* counter = (*itb).second;
     
-    std::cout << context << *counter << "\n\n";
+    std::cout << context << " : " << *counter << "\n";
   }
-
 }
-
 
 #endif
 
