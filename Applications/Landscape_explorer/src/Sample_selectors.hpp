@@ -69,8 +69,14 @@ public:
     FT delta = ELSampleConcept::get_sample(p).get_energy() - ELSampleConcept::get_sample(q).get_energy();
     if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
       delta *= -1;
-    // std::cout << std::setprecision(10) << delta << " vs " << 1e-3 << std::endl;
     CGAL::Uncertain<bool> b2(delta <= 1e-3);
+    // if(!((b1.is_certain() && b1) || (b2.is_certain() && b2)))
+    //   {
+    // 	std::cout << "compare energies: " << std::setprecision(10) << ELSampleConcept::get_sample(p).get_energy() << " vs " << ELSampleConcept::get_sample(q).get_energy() << std::endl;
+    // 	std::cout << "delta: " << delta << " vs " << 1e-3 << std::endl;
+    // 	std::cout << "is existing related to energy ? " << (b2.is_certain() && b2) << std::endl;
+    // 	std::cout << "is existing ? " << ((b1.is_certain() && b1) || (b2.is_certain() && b2)) << std::endl;
+    //   }
     
    
     return (b1.is_certain() && b1) || (b2.is_certain() && b2);
