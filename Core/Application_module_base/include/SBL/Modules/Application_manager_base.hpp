@@ -1,0 +1,606 @@
+#ifndef _SBL_MODULES_APPLICATION_MANAGER_BASE_HPP_
+#define _SBL_MODULES_APPLICATION_MANAGER_BASE_HPP_
+
+/** \file Application_manager_base.hpp
+   \brief Introduce basic command line options and variables for a default application.
+   \author Tom Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> : 
+
+   \li CGAL/Timer
+
+   \li boost/program_options
+
+*/
+
+#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
+#include <SBL/Modules/Application_module_base.hpp>
+#endif
+
+#ifndef _CGAL_TIMER_H_
+#define _CGAL_TIMER_H_
+#include <CGAL/Timer.h>
+#endif
+
+#ifndef _STL_TIME_H_
+#define _STL_TIME_H_
+#include <time.h> 
+#endif
+
+#ifndef _STL_STRING_
+#define _STL_STRING_
+#include <string>
+#endif
+
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+
+#ifndef _STL_SSTREAM_
+#define _STL_SSTREAM_
+#include <sstream>
+#endif
+
+namespace SBL
+{
+
+  namespace Modules
+  {
+
+    /**
+       \addPackageComponent{Application_module_base, Application_manager_base
+       ,
+       Application class with basic command line options and variables for a default application,
+
+       It provides the follozing functionnality:
+
+       \li a prefix for the output files (that can be imposed or deduced automatically from the options)\,
+
+       \li a directory where to create the output files\,
+       
+       \li a log system allowing to put the log on the standard output or in a log file\,
+       
+       \li a help system allowing to interrupt the application by providing the list of options\,
+       
+       \li a verbose system allowing to switch between two modes of verbosity levels\,
+       
+       \li a timer system allowing to compute the time spent in a routine and to deduce the total spent time.
+
+       }
+    */
+    class Application_manager_base
+    {
+      //Types
+
+    public:
+
+      typedef Application_manager_base Self;
+
+      //! \name Attributes
+      //! @{
+
+    private: 
+
+      //! Description of the command line options.
+      boost::program_options::options_description m_description;
+
+      //! Name of the application.
+      std::string                                 m_application_name;
+
+      //! Tag checking that the current application does not run and shows only the help.
+      bool                                        m_is_help;  
+
+      //! Helper of the application
+      std::string                                 m_helper;  
+
+      //! Switch between different verbosity levels.
+      unsigned                                    m_verbose;
+
+      //! Tag checking that the standard output is print instead in a file.
+      bool                                        m_is_log;
+
+      //! If any, pointer to the log file containing the standard output.
+      std::ostream*                               m_log_file; 
+
+      //! Default output prefix, that is a base for an output prefix.
+      std::string                                 m_default_output_prefix;
+
+      //! Output prefix, that is the output prefix to be added to all the files.
+      std::string                                 m_output_prefix;
+
+      //! Directory that will contain all the output files.
+      std::string                                 m_output_directory;
+
+      //! Timer computing the time spent by a process.
+      CGAL::Timer                                 m_timer;
+
+      //! List of names of the different steps of the application.
+      std::vector<std::string>                    m_step_names;
+
+      //! Each time the timer is started and stopped, the time is added to this list.
+      std::vector<double>                         m_times;
+
+      std::vector<SBL::Modules::Application_module_base*> m_modules;
+
+      //! @}
+      //! \name Constructors
+      //! @{
+
+    public:
+
+      //! Initialize this application with a name.
+      inline Application_manager_base(const std::string& application_name);
+
+      //! Clear this application and close the log.
+      inline ~Application_manager_base(void);
+
+      //! @}
+      //! \name Options Description
+      //! @{
+
+    public:
+
+      //! Return the description of the command line options (const).
+      inline const boost::program_options::options_description& get_options_description(void)const;
+
+      //! Return the description of the command line options.
+      inline boost::program_options::options_description& get_options_description(void);
+
+      //! Check that the parsed options are valid for this application.
+      inline bool is_valid_options(std::string& message)const;
+
+      //! @}
+      //! \name Output Prefix
+      //! @{
+
+    public:
+
+      //! Check that the output prefix is implicit and is automatically deduced from the input options.
+      inline bool is_implicit_output_prefix(void)const;
+
+      //! Access to the output prefix of this application.
+      inline std::string get_output_prefix(void)const;
+
+      //! Set this output prefix to the prefix passed as argument.
+      inline void set_output_prefix(const std::string& prefix);
+
+      //! Add to the end of this output prefix the prefix passed as argument.
+      inline void add_output_prefix(const std::string& prefix);
+
+      //! @}
+      //! \name Output Directory
+      //! @{
+
+    public:
+
+      //! Access to the directory that contains all the output files.
+      inline const std::string& get_output_directory(void)const;
+
+      //! @}
+      //! \name Help
+      //! @{
+
+    public:
+
+      //! Check that the current application does not run and shows only the help.
+      inline bool is_help(void)const;
+
+      //! Set the helper of the application.
+      inline void add_helper(const std::string& helper);
+
+      //! Get the helper of the application.
+      inline std::string get_helper(void)const;
+
+      //! @}
+      //! \name Verbosity
+      //! @{
+
+    public:
+
+      //! Return the verbosity level.
+      inline unsigned verbose(void)const;
+
+      //! @}
+      //! \name Log
+      //! @{
+
+    public:
+
+      //! Check that the standard output is print in a file.
+      inline bool is_log(void)const;
+
+      //! Stream for the standard output, that can be either the shell or a file.
+      inline std::ostream& log(void);
+
+      //! Open the file that will contain the standard output.
+      inline void open_log(void);
+
+      //! Close the file that will contain the standard output.
+      inline void close_log(void);
+
+      //! @}
+      //! \name Step Names
+      //! @{
+
+    public:
+
+      //! Add the name of the last step recorded.
+      inline void add_step_name(const std::string& name);
+
+      //! Get the name of the ith step (starting at 1).
+      inline const std::string& get_step_name(unsigned i)const;
+
+      //! Starts a new step with the given name by starting the timer.
+      inline void step_begin(const std::string& name);
+
+      //! Terminates the last step by stopping and reseting the timer.
+      inline void step_end(void);
+
+      //! @}
+      //! \name Timers
+      //! @{
+
+    public:
+
+      //! Start the timer and return the time from which it was started.
+      inline double start_timer(void);
+
+      //! Stop the timer and return the time from which it was stopped.
+      inline double stop_timer(void);
+
+      //! Reset the timer and store the time passed from the last time it was reset, and return this time.
+      inline double reset_timer(void);
+
+      //! Return the number of times the reset operation was done on the timer.
+      inline unsigned get_number_of_time_steps(void)const;
+
+      //! Access to the time of the ith reset (starting at 1).
+      inline const double& get_time(unsigned i)const;
+
+      //! Return the sum of all times recorded at each reset.
+      inline double get_total_time(void)const;
+
+      //! Print the summary of the time spent in each step.
+      inline void print_time_summary(void);
+
+      //! @}
+      //! \name Modules
+      //! @{
+
+    public:
+
+      inline void add_module(SBL::Modules::Application_module_base* module);
+
+      inline void parse_command_line(int argc, char *argv[]);
+
+      inline void statistics(void);
+
+      //! @}
+  
+    };//end class Application_manager_base
+
+    //Implementation
+
+    Application_manager_base::Application_manager_base(const std::string& application_name)
+      : m_description("General Options"),
+	m_application_name(application_name),
+	m_log_file(NULL),
+	m_is_help(false)
+    {
+      this->m_description.add_options()
+	("help,h",
+	 boost::program_options::value<bool>(&this->m_is_help)->implicit_value(true)->default_value(false), 
+	 "Print this help message")
+	("log,l",
+	 boost::program_options::value<bool>(&this->m_is_log)->implicit_value(true)->default_value(false), 
+	 "Put the log in a file")
+	("verbose,v", 
+	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(1)->default_value(0), 
+	 "The application speaks a lot")
+	("directory-output,d",
+	 boost::program_options::value<std::string>(&this->m_output_directory)->default_value("."),
+	 "Output directory containing the output files (default is current)")
+	("output-prefix,o",
+	 boost::program_options::value<std::string>(&this->m_default_output_prefix)->default_value("")->implicit_value("IMPLICIT"), 
+	 "Prefix to add to all output file names");
+    }
+
+    Application_manager_base::~Application_manager_base(void)
+    {
+      if(this->is_log())
+	this->close_log();
+    }
+
+    bool Application_manager_base::is_help(void)const
+    {
+      return this->m_is_help;
+    }
+
+    void Application_manager_base::add_helper(const std::string& helper)
+    {
+      this->m_helper += helper;
+    }
+
+    std::string Application_manager_base::get_helper(void)const
+    {
+      std::time_t rawtime;
+      std::time(&rawtime);
+      std::ostringstream oss;
+      oss << this->m_helper << std::endl << std::endl
+	  << "Copyright Inria / Algorithms - Biology - Structure, "
+	  << (std::gmtime(&rawtime)->tm_year+1900) << "." << std::endl;
+      return oss.str();
+    }
+
+    unsigned Application_manager_base::verbose(void)const
+    {
+      return this->m_verbose;
+    }
+
+    bool Application_manager_base::is_log(void)const
+    {
+      return this->m_is_log;
+    }
+
+    std::ostream& Application_manager_base::log(void)
+    {
+      if(this->m_log_file == NULL)
+	return std::cout;
+      else
+	return *this->m_log_file;
+    }
+
+    void Application_manager_base::open_log(void)
+    {
+      if(this->is_log())
+	{
+	  if(this->m_log_file != NULL)
+	    delete this->m_log_file;
+	  this->m_log_file = NULL;
+	  this->m_log_file = new std::ofstream((this->get_output_prefix() + "_log.txt").c_str());
+	}
+  
+    }
+
+    void Application_manager_base::close_log(void)
+    {
+      if(this->is_log())
+	{
+	  if(this->m_log_file != NULL)
+	    delete this->m_log_file;
+	  this->m_log_file = NULL;
+	}
+    }
+
+    bool Application_manager_base::is_implicit_output_prefix(void)const
+    {
+      return this->m_default_output_prefix.compare("IMPLICIT") == 0;
+    }
+
+    std::string Application_manager_base::get_output_prefix(void)const
+    {
+      if(!this->is_implicit_output_prefix())
+	{
+	  if(this->m_default_output_prefix.compare("") == 0)
+	    return this->get_output_directory() + "/" + this->m_application_name + "_";
+	  else
+	    return this->get_output_directory() + "/" + this->m_default_output_prefix  + "_";
+	}
+      else  
+	{
+	  std::string prefix = this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
+	  for(unsigned i = 0; i < this->m_modules.size(); i++)
+	    prefix += this->m_modules[i]->get_output_prefix();
+	  return prefix;
+	}
+    }
+
+    const std::string& Application_manager_base::get_output_directory(void)const
+    {
+      return this->m_output_directory;
+    }
+
+    double Application_manager_base::start_timer(void)
+    {
+      double t = this->m_timer.time();
+      this->m_timer.start();
+      return t;
+    }
+
+    double Application_manager_base::stop_timer(void)
+    {
+      this->m_timer.stop();
+      return this->m_timer.time();
+    }
+
+    double Application_manager_base::reset_timer(void)
+    {
+      double t = this->m_timer.time();
+      this->m_times.push_back(t);
+      this->m_timer.reset();
+      return t;
+    }
+
+    unsigned Application_manager_base::get_number_of_time_steps(void)const
+    {
+      return this->m_times.size();
+    }
+
+
+    const double& Application_manager_base::get_time(unsigned i)const
+    {
+      assert(i > 0 && i <= this->m_times.size());
+      return this->m_times[i - 1];
+    }
+
+    double Application_manager_base::get_total_time(void)const
+    {
+      double t = 0;
+      for(unsigned i  = 1; i <= this->get_number_of_time_steps(); i++)
+	t += this->get_time(i);
+      return t;
+    }
+    void Application_manager_base::print_time_summary(void)
+    {
+      this->log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
+      for(unsigned i = 1; i <= this->m_step_names.size(); i++)
+	this->log() << "-- " << this->get_step_name(i) << ": " << this->get_time(i) << std::endl;
+      this->log() << "Total: " <<  this->get_total_time() << std::endl;
+      
+      
+    }
+
+    void Application_manager_base::add_step_name(const std::string& name)
+    {
+      this->m_step_names.push_back(name);
+    }
+
+    const std::string& Application_manager_base::get_step_name(unsigned i)const
+    {
+      assert(i > 0 && i <= this->m_step_names.size());
+      return this->m_step_names[i - 1];
+    }
+
+    void Application_manager_base::step_begin(const std::string& name)
+    {
+      this->add_step_name(name);
+      this->start_timer();
+    }
+
+    void Application_manager_base::step_end(void)
+    {
+      this->stop_timer();
+      this->reset_timer();
+    }
+    
+    const boost::program_options::options_description&
+    Application_manager_base::get_options_description(void)const
+    {
+      return this->m_description;
+    }
+    
+    boost::program_options::options_description&
+    Application_manager_base::get_options_description(void)
+    {
+      return this->m_description;
+    }
+
+    bool Application_manager_base::is_valid_options(std::string& message)const
+    {
+      return true;
+    }
+
+    void Application_manager_base::set_output_prefix(const std::string& prefix)
+    {
+      std::string p = prefix;
+      int i = p.find_first_of('.');
+      while(i != std::string::npos)
+	{
+	  p.replace(i, 1, "_dot_");
+	  i = p.find_first_of('.');
+	}
+      this->m_output_prefix = p;
+    }
+
+    void Application_manager_base::add_output_prefix(const std::string& prefix)
+    {
+      std::string p = prefix;
+      int i = p.find_first_of('.');
+      while(i != std::string::npos)
+	{
+	  p.replace(i, 1, "_dot_");
+	  i = p.find_first_of('.');
+	}
+
+      this->m_output_prefix += prefix;
+    }
+
+    void Application_manager_base::add_module(SBL::Modules::Application_module_base* module)
+    {
+      this->m_modules.push_back(module);
+      if(module->get_options() != NULL)
+	this->get_options_description().add(*module->get_options());
+    }
+
+    void  Application_manager_base::parse_command_line(int argc, char *argv[])
+    {   
+      boost::program_options::command_line_parser parser(argc,argv);
+      parser.allow_unregistered().options(this->get_options_description());
+      boost::program_options::parsed_options parsed = parser.run();
+      boost::program_options::variables_map vm;   
+      boost::program_options::store(parsed, vm);
+      boost::program_options::notify(vm); // recognized options
+      std::vector<std::string> unknown_options = boost::program_options::collect_unrecognized(parsed.options, boost::program_options::include_positional);
+
+      if (!unknown_options.empty())
+	{
+	  std::cerr << "Fatal error: unrecognized option(s): ";
+	  std::copy(unknown_options.begin(),unknown_options.end(),std::ostream_iterator<std::string>(std::cerr," "));
+	  std::cerr << "\n";
+	  exit(EXIT_FAILURE);
+	}
+
+      std::string message;
+      if(!this->is_valid_options(message))
+	{
+	  std::cerr  << message << std::endl;
+	  exit(EXIT_FAILURE);
+	}
+
+    
+      if(this->is_help())
+	{ 
+	  std::cout << this->get_helper() << std::endl;
+	  std::cout << this->get_options_description() << std::endl;
+	  exit(EXIT_SUCCESS);
+	}
+
+      for(unsigned i = 0; i < this->m_modules.size(); i++)
+	if(!this->m_modules[i]->check_options(message))
+	  {
+	    std::cerr  << message << std::endl;
+	    exit(EXIT_FAILURE);
+	  }
+
+      this->open_log();  
+      if(this->verbose())
+	{
+	  this->log() << "Running: ";
+	  for(unsigned i = 0; i < argc; i++)
+	    this->log() << " " << argv[i];
+	  this->log() << std::endl << std::endl;
+	}
+    }
+
+    void  Application_manager_base::statistics(void)
+    {   
+      if(this->verbose())
+	{
+	  for(unsigned i = 0; i < this->m_modules.size(); i++)
+	    {
+	      this->log() << "Step " << (i+1) << ": " << this->m_step_names[i] << std::endl;
+	      this->m_modules[i]->statistics(this->log());
+	      this->log() << std::endl;
+	    }
+	  this->print_time_summary();
+	}
+    }
+
+  }//end namespace Modules
+
+}//end namespace SBL
+
+
+#endif
