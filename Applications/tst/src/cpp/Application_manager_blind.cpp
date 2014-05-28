@@ -427,10 +427,10 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
 //                           boost::filesystem::path( ss.str()+".a_posteriori_probs.csv" )).string();
     
   string prefix;
-  if(nonseq)
-    prefix="output_MUTINFO_";
-  else 
-    prefix="output_MDL_";
+//   if(nonseq)
+//     prefix="output_MUTINFO_";
+//   else 
+//     prefix="output_MDL_";
   
   std::string ofilename1 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path(  prefix + fname_base+".expec_gains.csv" )).string();
