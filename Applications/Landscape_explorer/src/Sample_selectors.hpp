@@ -58,15 +58,28 @@ public:
 
 
   inline bool is_existing(EL_sample& p)const{
-    CGAL::Uncertain<bool> b(m_nn_query->get_distance(p, (*m_nn_query)(p)) <= 0);
-    return b.is_certain() && b;
+
+    if(m_nn_query->get_number_of_points() == 0)
+      return false;
+
+    EL_sample q = (*m_nn_query)(p);
+    assert(ELSampleConcept::get_sample(p).has_energy());
+    assert(ELSampleConcept::get_sample(q).has_energy());
+    CGAL::Uncertain<bool> b1(m_nn_query->get_distance(p, (*m_nn_query)(p)) <= 0);
+    FT delta = ELSampleConcept::get_sample(p).get_energy() - ELSampleConcept::get_sample(q).get_energy();
+    if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
+      delta *= -1;
+    // std::cout << std::setprecision(10) << delta << " vs " << 1e-3 << std::endl;
+    CGAL::Uncertain<bool> b2(delta <= 1e-3);
+    
+   
+    return (b1.is_certain() && b1) || (b2.is_certain() && b2);
   }
     
   inline void update_query(EL_sample& p){
     assert(m_nn_query != NULL);
     assert(!this->is_existing(p));
-    if(!this->is_existing(p))
-      m_nn_query->insert(p);
+    m_nn_query->insert(p);
   }
     // inline void set_query(NN_query& nn_query){
   //   m_nn_query = &nn_query;}
@@ -83,7 +96,9 @@ public:
     ELSampleConcept::make_sample(coords.size(), coords.begin(), coords.end(), m_init_point);
     assert(m_nn_query != NULL);
     if(!coords.empty())
-      m_nn_query->insert(m_init_point);
+      {
+	m_nn_query->insert(m_init_point);
+      }
   } 
   inline const FT& get_delta()const{
     // std::cout<<"get delta: " <<m_displace_delta<<std::endl;
@@ -94,35 +109,32 @@ public:
     m_sample_gen = &sample_gen;
   }
 
-  inline EL_sample& get_nearest_neighbour(EL_sample& p_rand, bool& dist_ok){
+  inline EL_sample get_nearest_neighbour(EL_sample& p_rand, bool& dist_ok){
     assert(m_nn_query != NULL);
-    const EL_sample& nn = (*m_nn_query)(p_rand);
+    EL_sample nn = (*m_nn_query)(p_rand);
 
     dist_ok = (m_nn_query->get_distance(p_rand, nn) > m_displace_delta); 
     
-    return const_cast<EL_sample&>(nn);
+    return nn;
 
   }
  
 
-inline EL_sample& operator()(){
+inline EL_sample operator()(){
     assert(m_sample_gen != NULL);
    
     
     bool dist_ok = false;
-    EL_sample* p_select = NULL;
     
     //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
     while (!dist_ok){
       
       EL_sample p_rand = (*m_sample_gen)();
-      p_select = &get_nearest_neighbour(p_rand, dist_ok);
-      if(!dist_ok)
-	ELSampleConcept::delete_sample(p_rand);
+      EL_sample p_select = get_nearest_neighbour(p_rand, dist_ok);
+      ELSampleConcept::delete_sample(p_rand);
+      if(dist_ok)
+	return p_select;
     }
-    
-    assert(p_select != NULL);
-    return *p_select;
 }
 
     //Serialization
@@ -204,11 +216,13 @@ public:
   // }
 
   inline bool is_existing(EL_sample& p)const{
+    // std::cout << "LAYER: " << m_current_layer << std::endl;
     return m_sample_selectors[m_current_layer]->is_existing(p);
   }
 
   inline bool is_existing(EL_sample& p, unsigned layer)const{
     assert(layer < m_sample_selectors.size());
+    // std::cout << "LAYER: " << layer << std::endl;
     return m_sample_selectors[layer]->is_existing(p);
   }
 
@@ -228,7 +242,7 @@ public:
     return *m_sample_selectors[i];
   }
 
-  inline EL_sample& operator()(){
+  inline EL_sample operator()(){
     assert(m_current_layer < m_sample_selectors.size());
     return (*m_sample_selectors[m_current_layer])();
   }
@@ -292,7 +306,7 @@ public:
   inline bool is_existing(EL_sample& p)const{
     return false;
   }
-  inline EL_sample& operator()(void){
+  inline EL_sample operator()(void){
     assert(m_sample_gen != NULL);
     if (!initialized){
       m_last_sample = (*m_sample_gen)();
@@ -375,7 +389,7 @@ public:
       return Base_BH::is_existing(p);
   }
 
-  inline EL_sample& operator()(void){
+  inline EL_sample operator()(void){
 
     if (m_current_mode == RRT){
 

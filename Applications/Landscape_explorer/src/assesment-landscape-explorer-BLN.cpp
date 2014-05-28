@@ -21,6 +21,7 @@
 #include <boost/progress.hpp>
 #include "Sample_generators.hpp"
 #include "Energy_landscape_sample.hpp"
+#include <boost/filesystem/path.hpp> 
 
 using namespace SBL;
 using namespace Models;
@@ -348,18 +349,12 @@ int main(int argc, char *argv[])
 
     Lrmsd_distance dist;
 
-    unsigned pos = options.filename_sample.find(".bin"); 
-    unsigned pos2 = options.wales_filename_sample.find("/"); 
-    std::string wales_fn = options.wales_filename_sample;
-    std::cout<<"pos2"<<pos2<<std::endl;
-    wales_fn.replace(wales_fn.begin(),wales_fn.begin()+ pos2+1, "");
-
-    std::string  comp_fn = options.filename_sample ;
-    comp_fn.resize(pos);
-    comp_fn =  comp_fn +"_vs_"+ wales_fn;
+    boost::filesystem::path wales_path(options.wales_filename_sample);
+    boost::filesystem::path sample_path(options.filename_sample);
+    std::string comp_fn = sample_path.stem().string() + "_vs_" + wales_path.stem().string() + ".txt";
     std::ofstream out_comp(comp_fn.c_str());
 
-    std::cout<<"Comparison to wales minima in file: "<<comp_fn<<" "<<options.wales_filename_sample<<std::endl;
+    std::cout<<"Comparison to wales minima in file: "<<comp_fn<<std::endl;
 
     load_from_samples(options, std::inserter(sample2energy_map_probes, sample2energy_map_probes.begin()));
     std::cout<<"Loaded the wales minima under threshold: "<<options.emax<<" "<< 

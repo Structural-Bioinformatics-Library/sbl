@@ -150,8 +150,10 @@ public:
      
       
       std::pair<unsigned, std::pair<bool, EL_sample> > q_quenched_with_info = record_quenched_sample(p, select);
-
+      
     bool quench_ok =  q_quenched_with_info.second.first;
+    // if(quench_ok)
+    //   std::cout<<"quenched extended : "<< ELSampleConcept::get_sample(q_quenched_with_info.second.second) <<std::endl;
     if (quench_ok) 
       select.update_query(q_quenched_with_info.second.second, q_quenched_with_info.first);
 
@@ -187,9 +189,10 @@ public:
     
     if (p_quenched.first ){
 
+      this->set_energy(p_quenched.second);
+
       if (!select.is_existing(p_quenched.second, get_layer(p_quenched.second))){
 
-	this->set_energy(p_quenched.second);
 	
 	layer = record_sample(p_quenched.second);
 	assert(layer == get_layer(p_quenched.second));
