@@ -33,6 +33,10 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 #endif
 
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#endif
+
 //Classifier
  
 #ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
@@ -41,10 +45,6 @@
 
 #ifndef _SBL_CSB_MOLECULAR_STRUCTURE_CLASSIFIER_HPP_
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
-#endif
- 
-#ifndef _SBL_CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
-#include <SBL/CSB/Molecular_interface_builder.hpp>
 #endif
 
 //Shelling order
@@ -60,14 +60,18 @@
 #include <CGAL/Simple_cartesian.h>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include <SBL/GT/Union_of_balls_volume_3.hpp>
+#ifndef  _CGAL_SPHERICAL_KERNEL_3_H_
+#define  _CGAL_SPHERICAL_KERNEL_3_H_
+#include <CGAL/Spherical_kernel_3.h>
 #endif
 
-//Statistics
+#ifndef  _CGAL_EXACT_SPHERICAL_KERNEL_3_H_
+#define  _CGAL_EXACT_SPHERICAL_KERNEL_3_H_
+#include <CGAL/Exact_spherical_kernel_3.h>
+#endif
 
-#ifndef _SBL_GT_BETTI_NUMBERS_3_HPP_
-#include <SBL/GT/Betti_numbers_3.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
+#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #endif
 
 //Output
@@ -87,7 +91,7 @@
 #endif
 
 //List of classes
-template <class PartnerLabelTraits, class PartnersOptionsDescription>
+template <class PartnerLabelsTraits>
 struct T_Space_filling_model_packing_traits;
 
 
@@ -96,13 +100,10 @@ struct T_Space_filling_model_packing_traits;
    ,
    Traits class defining the types used in the package,
 
-   \tparam PartnerLabelTraits Traits class defining the partners' labels (see \refPackage{MolecularSystemLabelsTraits}).
-
-   \tparam PartnersOptionsDescription Specific options depending on the application\, in particular for specifying the partners' labels.
+   \tparam PartnerLabelsTraits Traits class defining the partners' labels (see \refPackage{MolecularSystemLabelsTraits}).
  }
 */
-template <class PartnerLabelTraits, 
-	  class PartnersOptionsDescription>
+template <class PartnerLabelsTraits>
 struct T_Space_filling_model_packing_traits
 {
 
@@ -110,12 +111,9 @@ struct T_Space_filling_model_packing_traits
 
 public:
 
-  typedef T_Space_filling_model_packing_traits<PartnerLabelTraits,
-			   PartnersOptionsDescription>   Self;
+  typedef T_Space_filling_model_packing_traits<PartnerLabelsTraits>   Self;
 
-  typedef PartnerLabelTraits                                                   Partner_label_traits;
-
-  typedef PartnersOptionsDescription                                           Partners_options_description;
+  typedef PartnerLabelsTraits                                         Partner_labels_traits;
     
   //! \name Systems' Labels
   //! @{
@@ -134,7 +132,7 @@ public:
   //! Traits class for particles enriched with a system's label (see \refPackage{ParticleTraits}).
   typedef SBL::Models::T_Particle_with_system_label_traits
   <Particle_traits_base, 
-   Partner_label_traits, Mediator_label_traits, 
+   Partner_labels_traits, Mediator_label_traits, 
    SBL::Models::Extra_label_traits>                                           Particle_traits;
     
   //! @}
@@ -147,7 +145,10 @@ public:
   typedef typename Particle_traits::Molecular_system                         Molecular_system;
 
   //! File loader for PDB files (see \refPackage{FileLoader}).
-  typedef SBL::Models::T_PDB_file_loader<Molecular_system>                   PDB_file_loader;
+  typedef SBL::Models::T_PDB_file_loader<Molecular_system>                   File_loader;
+
+  struct Input_data_builder;
+
     
   //! @}
   //! \name Geometric Model of Molecular Model
@@ -158,9 +159,6 @@ public:
   //! 3D weighted alpha-complex where vertices are the particles of a molecular structure (see \refPackage{Alpha_complex_of_molecular_model}).
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model
   <Particle_traits>                                                         Alpha_complex;
-
-  //! Underlaying triangulation of the alpha-complex of the molecular structure.
-  typedef typename Alpha_complex::Triangulation_of_molecular_model          Triangulation;
     
   //! @}
   //! \name Molecular Structure Classifier
@@ -170,75 +168,29 @@ public:
 
   //! alpha-complex based data structure classifying particles and contacts (see \refPackage{Molecular_model_classifier}).
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
-  <Alpha_complex>                                                           Model_classifier;
+  <Alpha_complex>                                                           Molecular_model_classifier;
 
   //! Data structure classifying the particles and contacts w.r.t their systems' labels (see \refPackage{Molecular_structure_classifier}).
   typedef SBL::CSB::T_Molecular_structure_classifier
-  <Particle_traits, Model_classifier>                                       Structure_classifier;
-    
-  //! @}
-  //! \name Molecular Interfaces
-  //! @{
+  <Particle_traits, Molecular_model_classifier>                             Molecular_structure_classifier;
 
-public:
+//In debug mode, the use of the exact spherical kernel is mandatory for checking all the assertions.
+#ifndef NDEBUG
+  typedef CGAL::Exact_spherical_kernel_3                                                            Spherical_kernel;
+#else
+  typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<CGAL::Interval_nt<false> >  ,
+				   CGAL::Algebraic_kernel_for_spheres_2_3
+				   <typename CGAL::Simple_cartesian<CGAL::Interval_nt<false> >::FT
+				    > 
+				   >                                                                Spherical_kernel;
+#endif
 
-  //! Builder of Voronoi interfaces of a given molecular structure (see \refPackage{Molecular_interface_builder}).
-  typedef SBL::CSB::T_Molecular_interface_builder
-  <Particle_traits, Model_classifier>                            Interface_builder;
+  //! Representation of the boundary of an union of 3D balls.
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
+  <Alpha_complex>                                                           Union_of_balls_boundary_3;
 
-  //! Data structure joining the connected bicolor and mediated interfaces (see \refPackage{Molecular_interface_data_structures}).
-  typedef typename Interface_builder::Tricolor_interface         Tricolor_interface;
-    
-  //! @}
-  //! \name Molecular Interfaces Shelling Diagram
-  //! @{
+  struct Is_in_patch;
 
-public:
-
-  struct Cell_complex_2_traits;
-
-  //! Directed acyclic graph representing the shelling diagram of an interface (see \refPackage{Cell_complex_shelling_diagram}).
-  typedef SBL::CADS::T_Cell_complex_shelling_diagram<typename Cell_complex_2_traits::Cell> Shelling_forest;
-    
-  //! \name Volume Computation
-  //! @{
-
-public:
-
-  //! Data structure representing the boundary of the union of 3D balls. (see \refPackage{Union_of_balls_boundary_3}).
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>   Boundary;
-
-  //! Algorithm filling an input boundary data structure using the alpha-complex of a set of 3D balls. (see \refPackage{Union_of_balls_boundary_3}).
-  typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>               Boundary_builder;
-
-  //! 3D geometric kernel dealing with interval arithmetic (see \refPackage{CGAL 2D and 3D Linear Geometry Kernel, http://doc.cgal.org/latest/Kernel_23/index.html#Chapter_2D_and_3D_Geometry_Kernel}).
-  typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> >                    Interval_kernel;
-
-  //! Algebraic kernel for a 3D spherical kernel dealing with interval arithmetic (see \refPackage{CGAL 3D Spherical Geometry Kernel, http://doc.cgal.org/latest/Circular_kernel_3/index.html#Chapter_3D_Spherical_Geometry_Kernel}).
-  typedef CGAL::Algebraic_kernel_for_spheres_2_3<typename Interval_kernel::FT> Interval_algebraic_kernel;
-
-  //! 3D spherical kernelAlgebraic kernel for a 3D spherical kernel dealing with interval arithmetic (see \refPackage{CGAL 3D Spherical Geometry Kernel, http://doc.cgal.org/latest/Circular_kernel_3/index.html#Chapter_3D_Spherical_Geometry_Kernel}).
-  typedef CGAL::Spherical_kernel_3<Interval_kernel, Interval_algebraic_kernel> Interval_spherical_kernel;
-
-  //! Algorithm implementing the computation of the surface and volume of a collection of balls, using the interval arithmetic kernel (see \refPackage{Union_of_balls_surface_volume_3}).
-  typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, 
-					     Interval_spherical_kernel>        Union_of_balls_volume_3;
-    
-  //! @}
-  //! \name Statistics
-  //! @{
-
-public:
-
-  //! Computation of the Betti numbers of the alpha-complex representing a molecular structure (see \refPackage{Betti_numbers_3}).
-  typedef SBL::GT::T_Betti_numbers_3<Alpha_complex>                            Get_Betti_numbers;
-    
-  //! @}
-  //! \name Output
-  //! @{
-
-public:
-    
   struct Serialized_output;
   
   typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename Alpha_complex::Particle> Output_archive;
@@ -250,281 +202,73 @@ public:
 
 //Implementation
 
-//! Traits class defining base types and static methods on a 2D cell complex representing a molecular interface (see \refPackage{Cell_complex_shelling_diagram}).
-template <class PartnerLabelTraits, 
-	  class PartnersOptionsDescription>
-struct T_Space_filling_model_packing_traits<PartnerLabelTraits, 
-			PartnersOptionsDescription>::
-Cell_complex_2_traits
+template <class PartnerLabelsTraits>
+struct T_Space_filling_model_packing_traits<PartnerLabelsTraits>::
+  Input_data_builder
 {
 
-  //Types
+public:
+
+  typedef std::vector<typename Particle_traits::Atom> result_type;
 
 public:
 
-  typedef Cell_complex_2_traits                       Self;
-
-  //! \name Cell Complex Objects
-  //! @{
-
-public:
-
-  //! The cell complex is a tricolor molecular interface.
-  typedef Tricolor_interface                          Cell_complex;
-
-  //! Wrapper for a contact, that is the cell of the cell complex, allowing to compare two contacts, and to serialize a contact.
-  struct Cell
+  void operator()(File_loader& file_loader, result_type& data)const
   {
-
-    //Types
-
-  public:
-
-    typedef Cell  Self;
-
-  //! \name Attributes
-  //! @{
-
-  public:
-
-    //! Contact of the wrapper.
-    typename Structure_classifier::Contact contact;
-    
-  //! @}
-  //! \name Constructors
-  //! @{
-
-  public:
-
-    //! Initialize with the input contact.
-    inline Cell(const typename Structure_classifier::Contact& c):contact(c){}
-
-    //! Copy constructor.
-    inline Cell(const Cell& cell):contact(cell.contact){}
-
-    //! Default constructor (contact not initialized).
-    inline Cell(void):contact(){}
-    
-  //! @}
-  //! \name Ordering
-  //! @{
-
-  public:
-
-    //! Compare two contacts lexicographically using the natural order over the particles.
-    inline friend bool operator<(const Cell& c, const Cell& d)
-    {
-      return
-	(*c.contact.get<0>() < *d.contact.get<0>()) or  
-	(*c.contact.get<0>() == *d.contact.get<0>() && 
-	 *c.contact.get<1>() < *d.contact.get<1>());
-    }
-    
-  //! @}
-  //! \name Serialization
-  //! @{
-
-  public:
-
-    //! Serialize the contact by saving the two incident particles.
-    template<class Archive> 
-    inline void save(Archive& ar, const unsigned version)const
-    {
-      ar & boost::serialization::make_nvp("particle_1", *contact.get<0>());
-      ar & boost::serialization::make_nvp("particle_2", *contact.get<1>());
-    }
-
-    //! Load a contact (not implemented).
-    template<class Archive> 
-    inline void load(Archive& ar, const unsigned version)
-    {
-      assert(false);
-    }
-
-    BOOST_SERIALIZATION_SPLIT_MEMBER();
-    
-  //! @}
-
-  };//end struct Cell
-    
-  //! @}
-  //! \name Iterators
-  //! @{
-
-public:
-
-  //! Functor creating a cell from a contact.
-  struct Get_cell_from_contact
-  {
-
-    //Types
-
-  public:
-
-    typedef Get_cell_from_contact Self;
-
-    //! Result of the functor, that is a cell.
-    typedef Cell result_type;
-    
-  //! @}
-  //! \name Functors
-  //! @{
-
-  public:
-
-    //! Simple functor returning the cell wrapper  of the input contact.
-    inline result_type operator()(const typename Structure_classifier::Contact& contact)const
-    {
-      return Cell(contact);
-    }
-    
-  //! @}
-
-  };//end struct Get_cell_from_contact
-
-  //! Iterator over the cells of the complex, i.e the contacts, or Voronoi faces, of the interface.
-  typedef boost::transform_iterator<Get_cell_from_contact,
-				    typename Cell_complex::Contacts_iterator>     Cells_iterator;
-
-  //! Iterator over the boundaries of all cells in a complex, i.e the Voronoi edges bounding the Voronoi faces (or contacts) in the interface.
-  struct Cell_boundaries_iterator : public std::iterator<std::input_iterator_tag,
-							 std::pair<Cell, Cell> >
-  {
-
-    //Types
-
-  public:
-
-    typedef Cell_boundaries_iterator                                       Self;
-
-    typedef std::iterator<std::input_iterator_tag, std::pair<Cell, Cell> > Base;
-
-  //! \name Attributes
-  //! @{
-
-  private:
-
-    //! Current iterator over the boundaries of cells that are not at the boundary of the interface.
-    typename Cell_complex::Not_frontier_iterator m_it;
-
-    //! End iterator over the boundaries of cells that are not at the boundary of the interface.
-    typename Cell_complex::Not_frontier_iterator m_end;
-    
-  //! @}
-  //! \name Constructors
-  //! @{
-
-  public:
-
-    //! Initialize the start and the end of the traversal over the boundaries of cells that are not at the boundary of the interface.
-    inline Cell_boundaries_iterator(typename Cell_complex::Not_frontier_iterator it,
-				    typename Cell_complex::Not_frontier_iterator end)
-      : m_it(it),
-	m_end(end)
-    {
-    }
-
-    //! Copy constructor.
-    inline Cell_boundaries_iterator(const Cell_boundaries_iterator& other)
-      : m_it(other.m_it),
-	m_end(other.m_end)
-    {
-    }
-    
-  //! @}
-  //! \name Iterator Operators
-  //! @{
+    typename Particle_traits::Default_atoms_builder particles_builder;
+    for(unsigned i = 0; i < file_loader.get_data().size(); i++)
+      particles_builder(file_loader.get_data()[i].
+			get_or_create_model(file_loader.get_model_number()),
+			std::back_inserter(data));
       
-    //! Return a pair of cells from the triple of particles defining the boundary of two cells pointed by the current iterator.
-    inline std::pair<Cell, Cell> operator*(void)const
-    {
-      assert(this->m_it != this->m_end);
-      assert(this->m_it->second > 1);
-      std::pair<Cell, Cell> p(Cell(boost::make_tuple(this->m_it->first.get<0>(),
-						     this->m_it->first.get<1>())),
-			      Cell(boost::make_tuple(this->m_it->first.get<1>(), 
-						     this->m_it->first.get<2>())));
-      return p;
-    }
-      
-    //! Increment the current iterator to the next boundary.
-    inline Cell_boundaries_iterator& operator++(void)
-    {
-      assert(this->m_it != this->m_end);
-      this->m_it++;
-      return *this;
-    }
-      
-    //! Increment the current iterator to the next boundary.
-    inline Cell_boundaries_iterator operator++(int)
-    {
-      Cell_boundaries_iterator tmp(*this); 
-      operator++() ;
-      return tmp;
-    }
+  }
+};//end struct Input_data_builder
 
-    //! Equality test comparing the current and end iterators stored on two iterators.
-    inline bool operator==(const Cell_boundaries_iterator& other)
-    {
-      return this->m_it == other.m_it && this->m_end == other.m_end;
-    }
+template <class PartnerLabelsTraits>
+struct T_Space_filling_model_packing_traits<PartnerLabelsTraits>::
+  Is_in_patch
+{
+private:
 
-    //! Inequality test comparing the current and end iterators stored on two iterators.
-    inline bool operator!=(const Cell_boundaries_iterator& other)
+  //compare the particles rather than the handles
+  struct Is_less_vertex
+  {
+    inline bool operator()(typename Alpha_complex::Vertex_handle u, typename Alpha_complex::Vertex_handle v)const
     {
-      return this->m_it != other.m_it || this->m_end != other.m_end;
+      return *u < *v;
     }
-    
-  //! @}
-
-  };//end struct Cell_boundaries_iterator
-    
-  //! @}
-  //! \name Static Methods
-  //! @{
+  };
+  
+  typename Partner_labels_traits::Label    m_label;
+  
+  typename Partner_labels_traits::Label    m_label_other;
+  
+  std::set<typename Alpha_complex::Vertex_handle, Is_less_vertex> m_interface;
 
 public:
 
-  //! Check that a cell is at the boundary of the input cell complex.
-  static inline bool is_at_boundary(Cell_complex& complex, const Cell& cell)
+  inline Is_in_patch(Molecular_structure_classifier* classifier = NULL,
+		     typename Partner_labels_traits::Label label = Partner_labels_traits::A_LABEL, 
+		     typename Partner_labels_traits::Label label_other = Partner_labels_traits::B_LABEL)
+    : m_label(label),
+      m_label_other(label_other)
   {
-    return complex.is_at_frontier(cell.contact);
+    classifier->get_particles_at_interface(label, label_other,
+					   std::inserter(this->m_interface, this->m_interface.begin()));
+    classifier->get_particles_at_interface(label, label_other, SBL::Models::Water_label_traits::W_LABEL,
+					   std::inserter(this->m_interface, this->m_interface.begin()));
   }
-
-  //! Iterator starting the set of cells in the input cell complex.
-  static inline Cells_iterator cells_begin(Cell_complex& complex)
+  
+  inline bool operator()(typename Union_of_balls_boundary_3::Face_handle face)const
   {
-    return Cells_iterator(complex.contacts_begin(), Get_cell_from_contact());
+    return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();
   }
-
-  //! Iterator ending the set of cells in the input cell complex.
-  static inline Cells_iterator cells_end(Cell_complex& complex)
-  {
-    return Cells_iterator(complex.contacts_end(), Get_cell_from_contact());
-  }
-
-  //! Iterator starting the set of boundaries in the input cell complex.
-  static inline Cell_boundaries_iterator cell_boundaries_begin(Cell_complex& complex)
-  {
-    return Cell_boundaries_iterator(complex.not_frontier_begin(), complex.not_frontier_end());
-  }
-
-  //! Iterator ending the set of boundaries in the input cell complex.
-  static inline Cell_boundaries_iterator cell_boundaries_end(Cell_complex& complex)
-  {
-    return Cell_boundaries_iterator(complex.not_frontier_end(), complex.not_frontier_end());
-  }
-    
-  //! @}
-
-};//end struct Cell_complex_traits
-
+  
+  };//end struct Is_in_patch
 
 //! Serialization of the output of the package, i.e atoms with a shelling order and a volume ratio.
-template <class PartnerLabelTraits, 
-	  class PartnersOptionsDescription>
-struct T_Space_filling_model_packing_traits<PartnerLabelTraits, 
-			PartnersOptionsDescription>::
+template <class PartnerLabelsTraits>
+struct T_Space_filling_model_packing_traits<PartnerLabelsTraits>::
 Serialized_output
 {
 
@@ -538,56 +282,56 @@ public:
 
 private:
 
-  typename Alpha_complex::Particle_handle     m_particle;
+  // typename Alpha_complex::Particle_handle     m_particle;
 
-  unsigned                                    m_shelling_order;
+  // unsigned                                    m_shelling_order;
 
-  typename Union_of_balls_volume_3::FT_output m_restricted_volume;
+  // typename Union_of_balls_volume_3::FT_output m_restricted_volume;
 
-  //! @}
-  //! \name Constructors
-  //! @{
+  // //! @}
+  // //! \name Constructors
+  // //! @{
 
-  public:
+  // public:
 
-  inline Serialized_output(typename Alpha_complex::Particle_handle particle,
-			   unsigned shelling_order,
-			   const typename Union_of_balls_volume_3::FT_output& restricted_volume)
-    : m_particle(particle),
-      m_shelling_order(shelling_order),
-      m_restricted_volume(restricted_volume)
-  {
-  }
+  // inline Serialized_output(typename Alpha_complex::Particle_handle particle,
+  // 			   unsigned shelling_order,
+  // 			   const typename Union_of_balls_volume_3::FT_output& restricted_volume)
+  //   : m_particle(particle),
+  //     m_shelling_order(shelling_order),
+  //     m_restricted_volume(restricted_volume)
+  // {
+  // }
 
-  //! @}
-  //! \name Serialization
-  //! @{
+  // //! @}
+  // //! \name Serialization
+  // //! @{
 
-  public:
+  // public:
 
-    //! Serialize the contact by saving the two incident particles.
-    template<class Archive> 
-    inline void save(Archive& ar, const unsigned version)const
-    {
-      ar & boost::serialization::make_nvp("particle", boost::serialization::base_object<typename Particle_traits_base::Particle_base>(*this->m_particle));
-      ar & boost::serialization::make_nvp("shelling_order", this->m_shelling_order);
-      double radius =  CGAL::sqrt(CGAL::to_double(this->m_particle->point().weight()));
-      double vol = 4./3.*CGAL_PI*radius*radius*radius;
-      ar & boost::serialization::make_nvp("volume", vol);
-      double rvol = CGAL::to_double(this->m_restricted_volume);
-      ar & boost::serialization::make_nvp("restricted_volume", rvol);
-      double r = rvol / vol;
-      ar & boost::serialization::make_nvp("volume_ratio", r);
-    }
+  //   //! Serialize the contact by saving the two incident particles.
+  //   template<class Archive> 
+  //   inline void save(Archive& ar, const unsigned version)const
+  //   {
+  //     ar & boost::serialization::make_nvp("particle", boost::serialization::base_object<typename Particle_traits_base::Particle_base>(*this->m_particle));
+  //     ar & boost::serialization::make_nvp("shelling_order", this->m_shelling_order);
+  //     double radius =  CGAL::sqrt(CGAL::to_double(this->m_particle->point().weight()));
+  //     double vol = 4./3.*CGAL_PI*radius*radius*radius;
+  //     ar & boost::serialization::make_nvp("volume", vol);
+  //     double rvol = CGAL::to_double(this->m_restricted_volume);
+  //     ar & boost::serialization::make_nvp("restricted_volume", rvol);
+  //     double r = rvol / vol;
+  //     ar & boost::serialization::make_nvp("volume_ratio", r);
+  //   }
 
-    //! Load a contact (not implemented).
-    template<class Archive> 
-    inline void load(Archive& ar, const unsigned version)
-    {
-      assert(false);
-    }
+  //   //! Load a contact (not implemented).
+  //   template<class Archive> 
+  //   inline void load(Archive& ar, const unsigned version)
+  //   {
+  //     assert(false);
+  //   }
 
-    BOOST_SERIALIZATION_SPLIT_MEMBER();
+  //   BOOST_SERIALIZATION_SPLIT_MEMBER();
     
   //! @}
 

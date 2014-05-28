@@ -14,9 +14,19 @@
    <b>External Dependency list</b> :  None\n
 */
 
+#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
+#define _BOOST_PROGRAM_OPTIONS_HPP_
+#include <boost/program_options.hpp>
+#endif
+
 #ifndef _STL_STRING_
 #define _STL_STRING_
 #include <string>
+#endif
+
+#ifndef _STL_VECTOR_
+#define _STL_VECTOR_
+#include <vector>
 #endif
 
 #ifndef _STL_ASSERT_H_

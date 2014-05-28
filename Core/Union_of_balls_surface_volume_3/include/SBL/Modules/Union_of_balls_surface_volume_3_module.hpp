@@ -19,6 +19,11 @@
 #include <boost/serialization/nvp.hpp>
 #endif
 
+#ifndef  _CGAL_SPHERICAL_KERNEL_3_H_
+#define  _CGAL_SPHERICAL_KERNEL_3_H_
+#include <CGAL/Spherical_kernel_3.hpp>
+#endif
+
 #ifndef  _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
 #include <SBL/GT/Union_of_balls_volume_3.hpp>
 #endif
@@ -47,12 +52,12 @@ namespace SBL
        }
     */
     template <class UnionOfBallsSurfaceVolume3ModuleTraits, 
-	      class SphericalKernel = CGAL::Spherical_kernel_3<typename UnionOfBallsSurfaceVolume3ModuleTraits::Union_of_balls_boundary_3::Weighted_alpha_complex_3::Geom_traits::Kernel,
-							       CGAL::Algebraic_kernel_for_spheres_2_3<typename UnionOfBallsSurfaceVolume3ModuleTraits::Union_of_balls_boundary_3::Weighted_alpha_complex_3::FT> >
+	      class SphericalKernel = CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<CGAL::Interval_nt<false> >  ,
+							       CGAL::Algebraic_kernel_for_spheres_2_3<typename CGAL::Simple_cartesian<CGAL::Interval_nt<false> >::FT> >
 	      >
     class T_Union_of_balls_surface_volume_3_module : public SBL::Modules::Application_module_base
     {
-
+      
       //Types
 
     public:
