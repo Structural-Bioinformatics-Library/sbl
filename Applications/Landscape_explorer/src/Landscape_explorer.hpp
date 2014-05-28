@@ -62,19 +62,23 @@ public:
 
 
 
-      EL_sample& p_new = m_select();
+      EL_sample p_new = m_select();
       m_landscape.set_energy(p_new);  
 
-      // std::cout<<"point of energy : "<<ELSampleConcept::get_sample(p_new).get_energy()<<std::endl;
+      // if(CGAL::Uncertain<bool>(ELSampleConcept::get_sample(p_new).get_energy() < -100).is_certain() &&
+      // 	 ELSampleConcept::get_sample(p_new).get_energy() < -100)
+      // 	std::cout<<"point of energy : "<<ELSampleConcept::get_sample(p_new).get_energy()<<std::endl;
 
       //p_ext : extension of p_new 
       EL_sample p_ext = m_extend(p_new);
       m_landscape.set_energy(p_ext);
-      //  std::cout<<"extended to energy: "<<ELSampleConcept::get_sample(p_ext).get_energy()<<std::endl;
+      // if(CGAL::Uncertain<bool>(ELSampleConcept::get_sample(p_ext).get_energy() < -100).is_certain() &&
+      // 	 ELSampleConcept::get_sample(p_ext).get_energy() < -100)
+      // std::cout<<"extended to energy: "<<ELSampleConcept::get_sample(p_ext).get_energy()<<std::endl;
       //if the extended point is accepted than record it into the ds
     if(m_accept(p_new, p_ext))
       { 
-	//	std::cout<<"accepted"<<std::endl;
+	// std::cout<<"accepted"<<std::endl;
 
 	return
 	  m_landscape.record_samples_and_update_params(p_new, p_ext, 
@@ -85,7 +89,7 @@ public:
       }
     else
       {
-	//	std::cout<<"rejected"<<std::endl;
+	// std::cout<<"rejected"<<std::endl;
 	ELSampleConcept::delete_sample(p_ext);
 	// else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
 	return false;

@@ -119,8 +119,6 @@ namespace SBL
 
       Point_container  m_database;
 
-      unsigned         m_number_of_points;
-
       Distance*        m_distance;
 
       bool             m_is_internal_distance;
@@ -200,8 +198,7 @@ namespace SBL
     template<class DistanceFunction>
     T_NN_naive<DistanceFunction>::
     T_NN_naive(void) 
-      : m_number_of_points(0),
-	m_distance(new Distance()),
+      : m_distance(new Distance()),
 	m_query_type(NN_BY_K),
 	m_number_of_neighbors(1),
 	m_range(1)
@@ -211,8 +208,7 @@ namespace SBL
     template<class DistanceFunction>
     T_NN_naive<DistanceFunction>::
     T_NN_naive(Distance& distance) 
-      :	m_number_of_points(0),
-	m_distance(&distance),
+      : m_distance(&distance),
 	m_query_type(NN_BY_K),
 	m_number_of_neighbors(1),
 	m_range(1)
@@ -222,8 +218,7 @@ namespace SBL
     template<class DistanceFunction>
     T_NN_naive<DistanceFunction>::
     T_NN_naive(const Self& other) 
-      :	m_number_of_points(0),
-	m_distance(new Distance(*other.m_distance)),
+      : m_distance(new Distance(*other.m_distance)),
 	m_query_type(NN_BY_K),
 	m_number_of_neighbors(1),
 	m_range(1)
@@ -246,14 +241,14 @@ namespace SBL
     insert(const Point& p)
     {
       //there is no point, or p is not already in the database.
-      if(this->m_number_of_points > 0)
+      if(this->m_database.size() > 0)
 	{
 	  CGAL::Uncertain<bool> b1(this->get_distance(p, (*this)(p)) == 0);
 	  if(b1.is_certain() && b1)
 	    return;
 	}
 
-      assert(this->m_number_of_points == 0 || 
+      assert(this->get_number_of_points() == 0 || 
 	     (CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0) &&
 	      CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0)));
       this->m_database.push_back(p);
@@ -323,7 +318,7 @@ namespace SBL
     T_NN_naive<DistanceFunction>::
     get_number_of_points(void)const
     {
-      return this->m_number_of_points;
+      return this->m_database.size();
     }
   
     template<class DistanceFunction>

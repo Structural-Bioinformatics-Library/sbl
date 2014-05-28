@@ -144,8 +144,7 @@ public:
 	// ar & boost::serialization::make_nvp("energy", get_energy());
       }
     else{
-      ar & boost::serialization::make_nvp("base", boost::serialization::base_object<Sample_rep>(*this));
-      // ar & boost::serialization::make_nvp("sample_index", Base::get_index());
+      ar & boost::serialization::make_nvp("sample_index", Base::get_index());
       double d = CGAL::to_double(get_energy());
       ar & boost::serialization::make_nvp("energy", d);
       set_energy(d);
