@@ -1377,13 +1377,13 @@ void Application_manager_blind::run_application()
     }
 
 
-    if(1)
+    if(0)
       nonSeqMutInfo_application();
 
     if(0)
       switching_application();
     
-    if(0)       
+    if(1)       
       CTW_regressor_application();
     
     //switching_application2(oss.str());

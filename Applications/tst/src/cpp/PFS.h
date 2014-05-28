@@ -358,7 +358,7 @@ protected:
               out_it++;
             }
             if(output_pcond){
-              *pcond_out_it=pcond0.getWeightProb();//just the expected gain=KL divergence
+              *pcond_out_it=pcond0.getWeightProb();
               pcond_out_it++;
             }
             expec_expec_gain += expec_gain;

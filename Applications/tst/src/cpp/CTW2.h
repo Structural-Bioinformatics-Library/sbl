@@ -772,6 +772,9 @@ protected:
 
             double expec_gain=0;
 
+            //conditional prob of symbol 0
+            WP pcond0;
+            
             //compute prob for each symbol in each context given by given point clouds
             for(unsigned int sym=0; sym<alphabet_size; sym++) {
 
@@ -783,7 +786,8 @@ protected:
                     // posterior has been updated to be consistent with this option
                     WP sym_prob=mixture_model[i].tree.CT_prob_symbol(do_switch,false, it->template get<0>(),sym);
                     sym_prob_trees_mixture+=sym_prob*mixture_model[i].posterior_weight[do_switch];
-
+                    if(sym==0)
+                      pcond0 = sym_prob_trees_mixture;
 
                 }
 
@@ -794,7 +798,7 @@ protected:
 
             }
             it->template get<6>().resize(1,expec_gain);//just the expected gain=KL divergence
-
+            it->template get<8>()=pcond0.getWeightProb();
         }
 
     }
