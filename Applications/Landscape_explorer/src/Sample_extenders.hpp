@@ -236,11 +236,17 @@ protected:
 
   unsigned m_nb_quench_fails; 
 
+  FT m_target_proba_min;
+
   Quencher m_quench;
 
   FT  m_epsilon;
 
   FT  m_tau_Dmf;
+
+  unsigned m_nb_attempts;
+
+  unsigned m_interval_check_stepsize;
 
 public:
 
@@ -249,7 +255,10 @@ public:
       m_nb_fails_delta_max(10),
       m_nb_quench_fails(0), 
       m_epsilon(1e-4),
-      m_tau_Dmf(1.01)
+      m_tau_Dmf(0.95),
+      m_target_proba_min(0.8),
+      m_nb_attempts(0),
+      m_interval_check_stepsize(30)
   {
   }
 
@@ -271,6 +280,8 @@ public:
     while(!quenched_q.first)
       {
 	ELSample q = Base::get_next_sample_moveset_g(p, Base::m_displace_delta);
+	m_nb_attempts++;
+
 	//	std::cout << "try to quench with: " << Base::m_displace_delta  << std::endl;
 	quenched_q = m_quench(q);
 	//	std::cout<< (*Base::m_dist)(p, quenched_q.second) <<std::endl;
@@ -283,19 +294,23 @@ public:
 	  {
 	    m_nb_fails_delta++;
 	    //std::cout << "same point: " << Base::m_displace_delta << std::endl;
-	    if(m_nb_fails_delta >= m_nb_fails_delta_max)
-	      {
-		m_nb_fails_delta = 0;
-		Base::m_displace_delta *= m_tau_Dmf;
-	      }
+	    if (m_nb_attempts % m_interval_check_stepsize == 0)
+	      adjust_delta();
 	    quenched_q.first = false;
 	  }
       }
-    Base::m_displace_delta /= m_tau_Dmf;
+
+      //Base::m_displace_delta /= m_tau_Dmf;
     return quenched_q.second;
   }
   //Serialization
-      
+  inline void adjust_delta(){
+    FT proba = 1. -  m_nb_fails_delta / m_nb_attempts;
+    if (proba < m_target_proba_min)
+      Base::m_displace_delta /= m_tau_Dmf;
+    else Base::m_displace_delta *= m_tau_Dmf;
+
+  }
   public:
 
   friend class access;

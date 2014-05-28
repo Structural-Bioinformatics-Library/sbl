@@ -234,5 +234,158 @@ public:
   }
 };
 
+template <class NumberType = double>
+class BH_Metropolis_test_with_temperature_tuning{
+
+public:
+  typedef NumberType FT;
+typedef boost::mt19937 RNGType;
+  
+protected:
+  
+  // Boltzmann constant
+  FT m_Boltz_K;
+
+  //Parameters for temperature manipulation scheme//
+
+  // number of consecutive failures
+  FT m_T;
+  long int m_nb_fails;    
+  // num of consecutive failures to increase T
+
+  unsigned m_nb_fails_max;
+  FT m_proba_accept;
+  unsigned m_interval_check_temp;
+
+  // temp. multiplicative factor
+  FT m_lambda_Tmf;    
+  
+  // counters
+  long int Tmf_multiplications, Tmf_divisions;
+
+  // nb of rejected points during a run
+  long int m_nb_rejected;
+  long int m_nb_accepted;
+
+  long m_decrease_energy;
+
+  RNGType* rng;
+  boost::uniform_real<>* distribution;
+  boost::variate_generator< RNGType, boost::uniform_real<> >*
+  dice;
+    
+public:
+
+
+  BH_Metropolis_test_with_temperature_tuning(): m_nb_fails(0), m_nb_rejected(0), m_nb_accepted(0), m_decrease_energy(0),  Tmf_multiplications(0), Tmf_divisions(0), m_interval_check_temp(30), m_proba_accept(0.3) 
+  {
+    rng = new RNGType(time(NULL));
+
+    distribution = new boost::uniform_real<>(0,1);
+    dice = new boost::variate_generator< RNGType, boost::uniform_real<> >(*rng, *distribution);
+  }
+
+  ~BH_Metropolis_test_with_temperature_tuning()
+  {
+    delete rng;
+    delete distribution;
+    delete dice;
+  }
+
+  inline std::string  get_params_string(void){
+    boost::format ft("Temp:  %s;  Lambda :%s ; kB : %s; ");
+    ft % m_T % m_lambda_Tmf %  m_Boltz_K;
+    return ft.str();
+  }
+  inline void set_kB(const FT& kB){
+    m_Boltz_K = kB;
+  }
+  inline void set_nb_fails_max(long int nb_fails_max){
+    m_nb_fails_max =  nb_fails_max;
+  }
+  inline void set_T_init(const FT& T){
+    m_T = T;
+  }
+  inline void set_lambda(const FT& lambda){
+    m_lambda_Tmf = lambda;
+  }
+  template<class ELSample>
+  inline bool operator()(const ELSample& p, const ELSample& q){
+    assert(ELSampleConcept::get_sample(p).has_energy());
+    assert(ELSampleConcept::get_sample(q).has_energy());
+    
+    bool res = false; // result
+
+    FT h_p = ELSampleConcept::get_sample(p).get_energy();
+    FT h_q = ELSampleConcept::get_sample(q).get_energy();
+  
+
+  if (h_q > h_p){
+    //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
+
+    FT delta_h = h_q - h_p;
+    FT expo = delta_h / (m_Boltz_K*m_T);
+    FT metro = exp ( -expo );
+
+    assert(metro >= 0 && metro <= 1);
+    FT random  = (*dice)();
+    
+    bool accept_metro = metro > random;
+
+    // energy increases, but moderate climb accepted
+    if (accept_metro)   res = true;
+
+    // climb faile: increase the temperature
+    else{
+      // increment the failure counter and the overall rejection counter
+      m_nb_rejected++;
+
+    }
+  }
+  // energy decreases: always accept
+  else 
+    {
+      res = true;
+      m_decrease_energy++;
+    }
+  
+  if (res) m_nb_accepted++;
+  
+  if ((m_nb_rejected + m_nb_accepted) % m_interval_check_temp == 0)
+    adjust_temperature();
+  
+  return res;
+
+  }
+  inline void adjust_temperature(){
+    FT proba = m_nb_accepted/(m_nb_rejected + m_nb_accepted);
+    if (proba > m_proba_accept)
+      m_T *=  m_lambda_Tmf;
+    else m_T /=  m_lambda_Tmf;
+
+  }
+
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("nb_rejected", m_nb_rejected);
+    ar & boost::serialization::make_nvp("T", m_T);
+    ar & boost::serialization::make_nvp("LambdaTmf", m_lambda_Tmf);
+    ar & boost::serialization::make_nvp("Tmf_multiplications",Tmf_multiplications);
+    ar & boost::serialization::make_nvp("Tmf_divisions",Tmf_divisions);
+    ar & boost::serialization::make_nvp("nb_fails_max", m_nb_fails_max);
+    ar & boost::serialization::make_nvp("nb_decrease", m_decrease_energy);
+
+      
+  }
+  
+};
+
 
 #endif
