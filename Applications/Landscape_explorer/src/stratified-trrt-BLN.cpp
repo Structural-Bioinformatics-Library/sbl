@@ -40,11 +40,14 @@ namespace boost
     template <class Archive, bool PROTECTED>
     void serialize(Archive& ar, CGAL::Interval_nt<PROTECTED>& x, const unsigned BOOST_PFTO int version)
     {
-      double lx = x.inf();
-      double ux = x.sup();
-      ar & boost::serialization::make_nvp("lower", lx);
-      ar & boost::serialization::make_nvp("upper", ux);
-      x = CGAL::Interval_nt<PROTECTED>(lx, ux);
+      double y = CGAL::to_double(x);
+      ar &  boost::serialization::make_nvp("value", y);;
+      x = y;
+      // double lx = x.inf();
+      // double ux = x.sup();
+      // ar & boost::serialization::make_nvp("lower", lx);
+      // ar & boost::serialization::make_nvp("upper", ux);
+      // x = CGAL::Interval_nt<PROTECTED>(lx, ux);
     }
   }
 }

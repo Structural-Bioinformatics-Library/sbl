@@ -1,3 +1,4 @@
+
 #ifndef _ACCEPTANCE_TESTS_HPP_
 #define _ACCEPTANCE_TESTS_HPP_
 

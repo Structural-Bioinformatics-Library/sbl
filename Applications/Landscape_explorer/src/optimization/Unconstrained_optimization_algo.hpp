@@ -38,10 +38,12 @@ public:
   SmartPtr<IpoptApplication> app = IpoptApplicationFactory();
   app->RethrowNonIpoptException(true);
   //  app->Options()->SetNumericValue("bound_relax_factor",0);
-  app->Options()->SetNumericValue("tol", 1e-8);
+  app->Options()->SetNumericValue("tol", 1e-3);
   app->Options()->SetStringValue("hessian_approximation" , "limited-memory");
   app->Options()->SetStringValue("output_file", "ipopt.out");
   app->Options()->SetIntegerValue("print_level",0);
+  app->Options()->SetIntegerValue("max_iter",1000);
+
   // app->Options()->SetIntegerValue("print_frequency_iter",0);
 
   // app->Options()->SetStringValue("derivative_test","first-order");
