@@ -50,6 +50,8 @@ namespace SBL
 
       typedef T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits> Self;
 
+      typedef SBL::Modules::Application_module_base                                               Base;
+
       //! @}
       //! \name Traits Requirements
       //! @{
@@ -80,8 +82,6 @@ namespace SBL
       Alpha_complex*                               m_alpha_complex;
 
       typename Alpha_complex::FT                   m_alpha;
-
-      boost::program_options::options_description* m_description;
 
       //! @}
       //! \name Constructors
@@ -117,12 +117,6 @@ namespace SBL
     
     public:
 
-      //! Const access to the options' description of the module.
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! Access to the options' description of the module.
-      inline boost::program_options::options_description* get_options(void);
-
       inline std::string get_output_prefix(void)const;
 
       //! Report high-level statistics on the built alpha-complex.
@@ -157,11 +151,11 @@ namespace SBL
     template <class AlphaComplexOfMolecularModelModuleTraits>
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     T_Alpha_complex_of_molecular_model_module(void)
-      : m_description(new boost::program_options::options_description("Alpha-complex")),
+      : Base("Alpha-complex"),
 	m_alpha_complex(NULL),
 	m_alpha(0)
     {
-      this->m_description->add_options()
+      this->get_options()->add_options()
 	("alpha",
 	 boost::program_options::value<double>(&this->m_alpha)->default_value(0.), "alpha value for the alpha-complex");
     }
@@ -169,7 +163,7 @@ namespace SBL
     template <class AlphaComplexOfMolecularModelModuleTraits>
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     T_Alpha_complex_of_molecular_model_module(const Self& other)
-      : m_description(NULL),
+      : Base(),
 	m_alpha_complex(NULL),
 	m_alpha(other.m_alpha)
     {
@@ -183,9 +177,6 @@ namespace SBL
       if(this->m_alpha_complex != NULL) 
 	delete this->m_alpha_complex;
       this->m_alpha_complex = NULL;
-      if(this->m_description != NULL) 
-	delete this->m_description;
-      this->m_description = NULL;
     }
     //! \endcond
 
@@ -205,22 +196,6 @@ namespace SBL
     {
       assert(this->m_alpha_complex != NULL);
       return *this->m_alpha_complex;
-    }
-
-    template <class AlphaComplexOfMolecularModelModuleTraits>
-    const boost::program_options::options_description*
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    get_options(void)const
-    {
-      return this->m_description;
-    }
-
-    template <class AlphaComplexOfMolecularModelModuleTraits>
-    boost::program_options::options_description*
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    get_options(void)
-    {
-      return this->m_description;
     }
 
     template <class AlphaComplexOfMolecularModelModuleTraits>

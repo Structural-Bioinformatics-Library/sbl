@@ -55,6 +55,8 @@ namespace SBL
 
       typedef T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits> Self;
 
+      typedef SBL::Modules::Application_module_base                                                             Base;
+
       //! @}
       //! \name Traits Requirements
       //! @{
@@ -92,8 +94,6 @@ namespace SBL
       Face_shelling_forest*                        m_face_shelling_forest;
 
       Ball_shelling_forest*                        m_ball_shelling_forest;
-
-      boost::program_options::options_description* m_description;
 
       //! @}
       //! \name Constructors
@@ -135,12 +135,6 @@ namespace SBL
     
     public:
 
-      //! Const access to the options' description of the module.
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! Access to the options' description of the module.
-      inline boost::program_options::options_description* get_options(void);
-
       inline std::string get_output_prefix(void)const;
 
       //! Report high-level statistics on the built shelling forest.
@@ -162,10 +156,10 @@ namespace SBL
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
     T_Union_of_balls_boundary_patch_shelling_3_module(void)
-      : m_description(new boost::program_options::options_description("Boundary Patch Shelling")),
+      : Base("Boundary Patch Shelling"),
 	m_no_boundary_shell(false)
     {
-      this->m_description->add_options()
+      this->get_options()->add_options()
 	("no-boundary-shell",
 	 boost::program_options::value<bool>(&this->m_no_boundary_shell)->default_value(false)->implicit_value(true), 
 	 "Includes patches with no boundary")
@@ -180,7 +174,7 @@ namespace SBL
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
     T_Union_of_balls_boundary_patch_shelling_3_module(const Self& other)
-      : m_description(NULL),
+      : Base(),
 	m_no_boundary_shell(other.m_no_boundary_shell),
 	m_is_tree(other.m_is_tree),
 	m_treshold_remove_shells(other.m_treshold_remove_shells)
@@ -198,9 +192,6 @@ namespace SBL
       if(this->m_ball_shelling_forest != NULL)
 	delete this->m_ball_shelling_forest;
       this->m_ball_shelling_forest = NULL;
-      if(this->m_description != NULL) 
-	delete this->m_description;
-      this->m_description = NULL;
     }
     //! \endcond
 
@@ -238,22 +229,6 @@ namespace SBL
     {
       assert(this->ball_face_shelling_forest != NULL);
       return *this->m_ball_shelling_forest;
-    }
-
-    template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
-    const boost::program_options::options_description*
-    T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    get_options(void)const
-    {
-      return this->m_description;
-    }
-
-    template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
-    boost::program_options::options_description*
-    T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    get_options(void)
-    {
-      return this->m_description;
     }
 
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>

@@ -14,6 +14,11 @@
 #include <boost/program_options.hpp>
 #endif
 
+#ifndef _STL_STRING_
+#define _STL_STRING_
+#include <string>
+#endif
+
 namespace SBL
 {
 
@@ -39,16 +44,28 @@ namespace SBL
 
       typedef Application_module_base Self;
 
+      //Attributes
+
+    protected:
+
+      boost::program_options::options_description* m_description;
+
+    public:
+
+      inline Application_module_base(const std::string& module_display_name = "");
+
+      inline ~Application_module_base(void);
+
       //! Const access to the options' description of the module.
       virtual const boost::program_options::options_description* get_options(void)const;
 
       //! Access to the options' description of the module.
       virtual boost::program_options::options_description* get_options(void);
 
-      virtual std::string get_output_prefix(void)const;
-
       //! Check that the input options' values are coherent.
       virtual bool check_options(std::string& message)const;
+
+      virtual std::string get_output_prefix(void)const;
 
       //! Report high-level statistics on the module.
       virtual void statistics(std::ostream& out);
@@ -59,28 +76,44 @@ namespace SBL
 
     //Implementation
 
+    Application_module_base::
+    Application_module_base(const std::string& module_display_name)
+      : m_description(NULL)
+    {
+      if(module_display_name.compare("") != 0)
+	m_description = new boost::program_options::options_description(module_display_name);
+    }
+
+    Application_module_base::
+    ~Application_module_base(void)
+    {
+      if(m_description != NULL)
+	delete m_description;
+      m_description = NULL;
+    }
+
     const boost::program_options::options_description* 
     Application_module_base::get_options(void)const
     {
-      return NULL;
+      return this->m_description;
     }
 
     boost::program_options::options_description* 
     Application_module_base::get_options(void)
     {
-      return NULL;
-    }
-
-    std::string 
-    Application_module_base::get_output_prefix(void)const
-    {
-      return "";
+      return this->m_description;
     }
 
     bool 
     Application_module_base::check_options(std::string& message)const
     {
       return true;
+    }
+
+    std::string 
+    Application_module_base::get_output_prefix(void)const
+    {
+      return "";
     }
 
     void 

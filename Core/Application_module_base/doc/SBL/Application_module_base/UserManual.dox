@@ -9,6 +9,8 @@
 
 \tableofcontents
 
+\section sec-application-module-base-intro Introduction
+
 In \SBLA, several applications use the same components of \SBLC in the
 same context. For example, all the applications in \sfm require to
 compute the alpha-complex of a family of ball defined either from a
@@ -28,6 +30,119 @@ application is called a module. In the following, we first describe
 the requirements of a module by giving the example of the
 alpha-complex. Then, we describe how to write an application using
 this module framework.
+
+\section sec-application-module-base-modules Applications' Modules
+
+\subsection sec-application-module-base-modules-base Module Base Class
+
+All modules should inherits from the class
+SBL::Modules::Application_module_base . This class is virtual and
+defines the four following virtual methods:
+
+\li SBL::Modules::Application_module_base::get_options : it returns
+the options of the module as a
+boost::program_options::options_description object. This object
+describes what are the command line options of an application using
+this module. Note that the method returns a pointer rather than a
+reference: when it returns NULL, there is no option associated to the
+module. See <a
+href="http://www.boost.org/doc/libs/1_55_0/doc/html/program_options.html">
+Program Options User's Manual </a> for a complete description.
+
+\li SBL::Modules::Application_module_base::check_options : it checks
+that the option values read from the command line are coherent. The
+argument is a message to return when one of the options is not
+coherent. Since there is no option by default, this method returns
+always true by default.
+
+\li SBL::Modules::Application_module_base::get_output_prefix : it
+returns a prefix to add to the name of output files that is specific
+to the input option values. Since there is no option by default, this
+method returns the empty string by default.
+
+\li SBL::Modules::Application_module_base::statistics : it dumps into
+the output stream some high level statistics on the computations
+performed in the module. By default, there is no computation and no
+statistics.
+
+Note that two methods are missing:
+
+\li one for running the computations: this is dependent on the input
+data and cannot be a common method to the modules. However, the
+modules in \SBL have usually a method <b> run </b> with variable input
+data.
+
+\li one for reporting the results: this is dependent on the output
+data format and cannot be a common method to the modules. However, the
+modules in \SBL have usually a method <b> report </b> with an input
+string serving as a prefix to add to all the output file names of the
+module.
+
+We now describe the module through the example of the computation of
+the alpha-complex of a molecular structure, namely
+SBL::Modules::T_Alpha_complex_of_molecular_model_module\<\TParam{ModuleTraits}\>.
+
+\subsection sec-application-module-base-modules-traits Module Traits
+
+The template parameter \TParam{ModuleTraits} is a traits class defining the
+main types used in the module. In the documentation of a module, these
+types are generally grouped into a field named
+<b>Requirements</b>. For example, the module
+SBL::Modules::T_Alpha_complex_of_molecular_model_module requires only
+one type that is
+SBL::Modules::T_Alpha_complex_of_molecular_model_module::Alpha_complex
+.
+
+Note that usually, a module has one template parameter, that is a
+traits class. However, when a required type is specific to the module,
+this type may be decoupled from the traits class and added as a new
+template parameter. It the case for the module
+SBL::Modules::T_Union_of_balls_boundary_3_module\<\TParam{ModuleTraits},
+\TParam{ExactNT}\> that builds the boundary of the union of input 3D
+balls: the parameter \TParam{ExactNT} is an exact representation of a
+number used for building the boundary. Generally, these template
+parameters have a default type (in the latter case, the default type
+of \TParam{ExactNT} is CGAL::Gmpq, an exact representation of rational
+numbers.)
+
+\subsection sec-application-module-base-modules-options Module Options
+
+The module SBL::Modules::T_Alpha_complex_of_molecular_model_module has
+a unique option, namely the alpha value of the alpha-complex. This
+means that the module has an attribute storing the alpha value, and a
+system for allocating the value to the attribute from a
+command-line. As discussed in the section \ref
+sec-application-module-base-modules-base, the class
+boost::program_options::options_description is used in that purpose:
+an attribute boost::program_options::options_description of the module
+is constructed with the module by adding all the options. This is done
+using the functor
+boost::program_options::options_description::add_options(). This
+functor takes three arguments:
+
+\li a string corresponding to the command-line option to display: it
+is either a single word, or one letter and a word separated by a
+comma.
+
+\li the type <b> Type </b> of the value to be read from the
+command-line using the class boost::program_options::value<Type> :
+this class takes as argument a reference to the attribute that will
+store the input value. Note also that the class provides a
+default_value method, and an implicit_value method. 
+
+\li a string corresponding to a help message to display commenting the
+option.
+
+As mentioned in section \ref sec-application-module-base-modules-base,
+these options are accessible and modifiable through the method
+SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options. Note
+also that it is possible to re-implement the method SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options
+
+\subsection sec-application-module-base-modules-run Module Run
+
+
+\section sec-application-module-base-applications Writing an Application using Modules
+
 
 \endPackageUserManual{Application_module_base}
 */
