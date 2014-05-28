@@ -129,12 +129,14 @@ namespace SBL
     template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
     T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
     T_Union_of_balls_boundary_3_module(void)
+      : m_boundary(NULL)
     {
     }
 
     template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
     T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
     T_Union_of_balls_boundary_3_module(const Self& other)
+      : m_boundary(NULL)
     {
     }
   
@@ -183,6 +185,9 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
     statistics(std::ostream& out)
     {
+      if(this->m_boundary == NULL)
+	return;
+
       out << "Statistics on the boundary..."<< std::endl;
 
       out << "-- (vertices / halfedges / faces): ";

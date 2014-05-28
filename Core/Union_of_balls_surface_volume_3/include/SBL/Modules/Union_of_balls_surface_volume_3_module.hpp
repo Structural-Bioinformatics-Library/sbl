@@ -19,8 +19,8 @@
 #include <boost/serialization/nvp.hpp>
 #endif
 
-#ifndef  _UNION_OF_BALLS_SURFACE_VOLUME_3_HPP_
-#include <SBL/GT/Union_of_balls_surface_volume_3.hpp>
+#ifndef  _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
+#include <SBL/GT/Union_of_balls_volume_3.hpp>
 #endif
 
 #ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
@@ -47,8 +47,9 @@ namespace SBL
        }
     */
     template <class UnionOfBallsSurfaceVolume3ModuleTraits, 
-	      class SphericalKernel = typename UnionOfBallsSurfaceVolume3ModuleTraits::Union_of_balls_boundary_3::Weighted_alpha_complex_3::Geom_traits::Kernel,
-	      CGAL::Algebraic_kernel_for_spheres_2_3<typename UnionOfBallsSurfaceVolume3ModuleTraits::Union_of_balls_boundary_3::Weighted_alpha_complex_3::FT> >
+	      class SphericalKernel = CGAL::Spherical_kernel_3<typename UnionOfBallsSurfaceVolume3ModuleTraits::Union_of_balls_boundary_3::Weighted_alpha_complex_3::Geom_traits::Kernel,
+							       CGAL::Algebraic_kernel_for_spheres_2_3<typename UnionOfBallsSurfaceVolume3ModuleTraits::Union_of_balls_boundary_3::Weighted_alpha_complex_3::FT> >
+	      >
     class T_Union_of_balls_surface_volume_3_module : public SBL::Modules::Application_module_base
     {
 
@@ -56,7 +57,7 @@ namespace SBL
 
     public:
 
-      typedef T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits> Self;
+      typedef T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel> Self;
 
       //! @}
       //! \name Traits Requirements
@@ -75,7 +76,7 @@ namespace SBL
 
       typedef typename  Union_of_balls_boundary_3::Weighted_alpha_complex_3     Alpha_complex;
 
-      typedef SBL::GT::T_Union_of_balls_surface_volume_3
+      typedef SBL::GT::T_Union_of_balls_volume_3
       <Alpha_complex, SphericalKernel, Union_of_balls_boundary_3>               Union_of_balls_surface_volume_3;
 
       //! @}
@@ -142,6 +143,9 @@ namespace SBL
       inline void report(const std::string& prefix);
 
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
+      inline void run(Alpha_complex& alpha_complex);
+
+      //! \brief Run the module by building the shelling forest of the input boundary and patch.
       inline void run(Union_of_balls_boundary_3& boundary);
 
       //! @}
@@ -150,10 +154,10 @@ namespace SBL
   
     //Implementation
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     T_Union_of_balls_surface_volume_3_module(void)
-      : m_description(new boost::program_options::options_description("Boundary Patch Shelling")),
+      : m_description(new boost::program_options::options_description("Surface Area and Volume")),
 	m_is_interval(false),
 	m_precision(5)
     {
@@ -166,8 +170,8 @@ namespace SBL
 	 "Number of decimals for the output areas and volumes");
     }
     
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     T_Union_of_balls_surface_volume_3_module(const Self& other)
       : m_description(NULL),
 	m_is_interval(other.m_is_interval),
@@ -176,8 +180,8 @@ namespace SBL
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     ~T_Union_of_balls_surface_volume_3_module(void)
     {
       if(this->m_surface_volume != NULL)
@@ -189,43 +193,43 @@ namespace SBL
     }
     //! \endcond
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    const typename T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::Union_of_balls_surface_volume_3&
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
+    const typename T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::Union_of_balls_surface_volume_3&
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     get_surface_volume(void)const
     {
       assert(this->m_surface_volume != NULL);
       return *this->m_surface_volume;
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    typename T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::Union_of_balls_surface_volume_3&
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
+    typename T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::Union_of_balls_surface_volume_3&
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     get_surface_volume(void)
     {
       assert(this->m_surface_volume != NULL);
       return *this->m_surface_volume;
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
     const boost::program_options::options_description*
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     get_options(void)const
     {
       return this->m_description;
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
     boost::program_options::options_description*
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     get_options(void)
     {
       return this->m_description;
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
     std::string
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     get_output_prefix(void)const
     {
       std::string prefix = "";
@@ -243,35 +247,58 @@ namespace SBL
       return prefix;
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
     void
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
+    run(Alpha_complex& alpha_complex)
+    {
+      this->m_surface_volume = new Union_of_balls_surface_volume_3(alpha_complex);
+    }
+
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
+    void
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     run(Union_of_balls_boundary_3& boundary)
     {
       this->m_surface_volume = new Union_of_balls_surface_volume_3(boundary);
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
     void
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     statistics(std::ostream& out)
     {
+      if(this->m_surface_volume == NULL)
+	return;
+
       out << "Statistics on the areas and volumes..."<< std::endl;
+      int i = out.precision();
+      out << std::setprecision(this->m_precision);
+      if(this->m_is_interval)
+	{
+	  out << "-- Total volume: " << this->m_surface_volume->volume() << std::endl;
+	  out << "-- Total surface area: " << this->m_surface_volume->area() << std::endl;
+	}
+      else
+	{
+	  out << "-- Total volume: " << CGAL::to_double(this->m_surface_volume->volume()) << std::endl;
+							out << "-- Total surface area: " << CGAL::to_double(this->m_surface_volume->area())<< std::endl;
+	}
+      out << std::setprecision(i);
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class SphericalKernel>
     template <class OutputArchive>
     void
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, SphericalKernel>::
     report(const std::string& prefix)
     {  
       std::ostringstream f_name_xml;
-      f_name_xml << prefix << "_shelling_forest.xml";
+      f_name_xml << prefix << "_surface_volumes.xml";
       std::ofstream out_xml(f_name_xml.str().c_str());
       OutputArchive* xml = new OutputArchive(out_xml);
-      // *xml << boost::serialization::make_nvp("face_shelling_forest", *this->m_face_shelling_forest);
-      // *xml << boost::serialization::make_nvp("ball_shelling_forest", *this->m_ball_shelling_forest);
-      // assert(false);
+      assert(false);
+      //TODO: report for each vertex the list of areas and its volume)
       delete xml;
       out_xml.close();
     }

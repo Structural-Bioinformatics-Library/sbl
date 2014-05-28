@@ -298,6 +298,8 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
     statistics(std::ostream& out)
     {
+      if(this->m_face_shelling_forest == NULL)
+	return;
       out << "Statistics on the shelling forests..."<< std::endl;
       out << "-- Face Shelling Forest:" << std::endl;
       out << "-- -- maximal shelling order: " << this->m_face_shelling_forest->get_maximal_shelling_order() << std::endl;

@@ -162,7 +162,7 @@ namespace SBL
 	m_alpha(0)
     {
       this->m_description->add_options()
-	("a,alpha",
+	("alpha",
 	 boost::program_options::value<double>(&this->m_alpha)->default_value(0.), "alpha value for the alpha-complex");
     }
 
@@ -310,6 +310,9 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     statistics(std::ostream& out)
     {
+      if(this->m_alpha_complex == NULL)
+	return;
+
       out << "Statistics on the alpha-complex..."<< std::endl;
       std::vector<typename Alpha_complex::Vertex_handle> vertices;
       this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex::SINGULAR);

@@ -165,6 +165,8 @@ namespace SBL
     T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
     statistics(std::ostream& out)
     {
+      if(this->m_structure_classifier == NULL)
+	return;
       out << "Statistics on the molecular structure classifier..."<< std::endl;
 
       for(typename Molecular_structure_classifier::Partner_labels_forest::Labels_iterator

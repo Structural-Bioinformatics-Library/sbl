@@ -15,12 +15,14 @@
 #include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
+#include <SBL/GT/Union_of_balls_volume_3.hpp>
 
 #include <SBL/Modules/File_loader_module.hpp>
 #include <SBL/Modules/Partner_labels_traits_module.hpp>
 #include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
 #include <SBL/Modules/Molecular_structure_classifier_module.hpp>
 #include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
+#include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
 #include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
 
 #include <boost/archive/xml_oarchive.hpp>
@@ -115,6 +117,7 @@ struct Manager : public SBL::Models::Default_application
   SBL::Modules::T_File_loader_module<Traits>*                              file_loader_module;
   SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>*         alpha_complex_module;
   SBL::Modules::T_Molecular_structure_classifier_module<Traits>*           structure_classifier_module;
+  SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>*          surface_volume_module;
   SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>*                boundary_A_module;
   SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>* patch_sheller_A_module;
   SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>*                boundary_B_module;
@@ -126,6 +129,7 @@ struct Manager : public SBL::Models::Default_application
     file_loader_module(new SBL::Modules::T_File_loader_module<Traits>()),
     alpha_complex_module(new SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>()),
     structure_classifier_module(new SBL::Modules::T_Molecular_structure_classifier_module<Traits>()),
+    surface_volume_module(new SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>()),
     boundary_A_module(new SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>()),
     patch_sheller_A_module(new SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>()),
     boundary_B_module(new SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>()),
@@ -137,6 +141,7 @@ struct Manager : public SBL::Models::Default_application
     Base::add_module(file_loader_module);
     Base::add_module(alpha_complex_module);
     Base::add_module(structure_classifier_module);
+    Base::add_module(surface_volume_module);
     Base::add_module(boundary_A_module);
     Base::add_module(patch_sheller_A_module);
     Base::add_module(boundary_B_module);
@@ -149,6 +154,7 @@ struct Manager : public SBL::Models::Default_application
     delete file_loader_module;
     delete alpha_complex_module;
     delete structure_classifier_module;
+    delete surface_volume_module;
     delete boundary_A_module;
     delete patch_sheller_A_module;
     delete boundary_B_module;
@@ -173,6 +179,10 @@ struct Manager : public SBL::Models::Default_application
 
     Base::step_begin("Classifying the Molecular Structure");
     structure_classifier_module->run(alpha_complex_module->get_alpha_complex());
+    Base::step_end();
+
+    Base::step_begin("Computing Volumes");
+    surface_volume_module->run(alpha_complex_module->get_alpha_complex());
     Base::step_end();
 
     Base::step_begin("Building the boundaries of A");
