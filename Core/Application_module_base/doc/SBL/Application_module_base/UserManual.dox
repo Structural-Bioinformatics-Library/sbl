@@ -9,7 +9,25 @@
 
 \tableofcontents
 
-Here, you should provide the User Manual of your package.
+In \SBLA, several applications use the same components of \SBLC in the
+same context. For example, all the applications in \sfm require to
+compute the alpha-complex of a family of ball defined either from a
+plain text file listing the balls, or from a PDB file listing atoms
+represented by balls. In all cases, the alpha-complex depends from one
+parameter alpha, the output is always the alpha-complex, and high
+level statistics (number of simplices and Betti numbers) over the
+alpha-complex are always required. However, the input of the
+alpha-complex depends on the context : it may be a list of balls, or
+the particles of a molecular structure, or of a partner in the
+molecular structure.
+
+This package defines a framework for writing and using pieces of
+applications that will be sufficiently generic to be used in several
+application of \SBLA. A generic and independent piece of an
+application is called a module. In the following, we first describe
+the requirements of a module by giving the example of the
+alpha-complex. Then, we describe how to write an application using
+this module framework.
 
 \endPackageUserManual{Application_module_base}
 */

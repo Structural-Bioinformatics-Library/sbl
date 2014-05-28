@@ -12,8 +12,8 @@
 #define VERSION "0.1047-3.6-Ic-107"
 
 
-#ifndef _SBL_MODELS_DEFAULT_APPLICATION_HPP_
-#include <SBL/Models/Default_application.hpp>
+#ifndef _SBL_MODULES_APPLICATION_MANAGER_BASE_HPP_
+#include <SBL/Modules/Application_manager_base.hpp>
 #endif
 
 #ifndef _SBL_MODULES_FILE_LOADER_MODULE_HPP_
@@ -65,7 +65,7 @@ class T_Space_filling_model_packing_manager;
    } 
 */
 template <class SpaceFillingModelPackingTraits>
-class T_Space_filling_model_packing_manager : public SBL::Models::Default_application
+class T_Space_filling_model_packing_manager : public SBL::Modules::Application_manager_base
 {
 
   //Types
@@ -74,7 +74,7 @@ public:
 
   typedef T_Space_filling_model_packing_manager<SpaceFillingModelPackingTraits> Self;
 
-  typedef SBL::Models::Default_application                                      Base;
+  typedef SBL::Modules::Application_manager_base                                Base;
 
   //! \name Attributes
   //! @{
