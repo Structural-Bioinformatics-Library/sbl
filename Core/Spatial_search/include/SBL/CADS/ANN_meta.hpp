@@ -40,6 +40,11 @@
 #include <algorithm>
 #endif
 
+#ifndef _CGAL_UTILITY_H_
+#define _CGAL_UTILITY_H_
+#include <CGAL/utility.h>
+#endif
+
 namespace SBL
 {
 
@@ -86,7 +91,8 @@ namespace SBL
       {
 	inline bool operator()(const Priority_queue_element& x, const Priority_queue_element& y)const
 	{
-	  return y.second < x.second;
+	  CGAL::Uncertain<bool> b(y.second < x.second);
+	  return b.is_certain() && b;
 	}
       };
 
@@ -316,8 +322,11 @@ namespace SBL
 	  const Point& q = (*this->m_anns[i])(p);
 	  FT d = this->get_distance(p, q);
 	  //do not take the point itself
-	  if(d == 0)
+	  CGAL::Uncertain<bool> b1(d == 0);
+	  if(b1.is_certain() && b1)
 	    continue;
+	  CGAL::Uncertain<bool> b2(d < min_d);
+	  if(b2.is_certain() && b2)
 	  if(d < min_d)
 	    {
 	      min_d = d;

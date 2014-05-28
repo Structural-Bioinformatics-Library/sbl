@@ -101,7 +101,8 @@ double *random_vecn(int n)
   return p;
 }
 
-void uniform_displace(double stepsize, double q[], int n)
+  template <class FT>
+  void uniform_displace(const FT& stepsize, FT q[], int n)
 {
   double *dr;
   int i, j;
@@ -114,7 +115,8 @@ void uniform_displace(double stepsize, double q[], int n)
   }
 }
 
-void uniform_displace_on_sphere(double stepsize, double q[], int n)
+  template <class FT>
+  void uniform_displace_on_sphere(const FT& stepsize, FT q[], int n)
 {
   double *dr;
   int i, j;
