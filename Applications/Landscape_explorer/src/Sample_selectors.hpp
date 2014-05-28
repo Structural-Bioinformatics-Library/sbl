@@ -136,9 +136,7 @@ inline EL_sample& operator()(){
   template <class Archive>
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
-    double d = CGAL::to_double(m_displace_delta); 
-    ar & boost::serialization::make_nvp("delta", d);
-    m_displace_delta = d;
+    ar & boost::serialization::make_nvp("delta", m_displace_delta);
     ar & boost::serialization::make_nvp("init_point", m_init_point);
       
   }

@@ -40,6 +40,7 @@
 #define _STL_ALGORITHM_
 #include <algorithm>
 #endif
+
 #ifndef _CGAL_UTILITY_H_
 #define _CGAL_UTILITY_H_
 #include <CGAL/utility.h>
