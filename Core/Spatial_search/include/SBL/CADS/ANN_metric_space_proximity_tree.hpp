@@ -40,6 +40,11 @@
 #include <algorithm>
 #endif
 
+#ifndef _CGAL_UTILITY_H_
+#define _CGAL_UTILITY_H_
+#include <CGAL/utility.h>
+#endif
+
 namespace SBL
 {
 
@@ -81,6 +86,16 @@ namespace SBL
 
       typedef T_ANN_metric_space_proximity_tree<DistanceFunction,
 						Self>                ANN_metric_space_proximity_tree;
+
+      struct Is_less_number
+      {
+
+	inline bool operator()(const FT& x, const FT& y)const
+	{
+	  return CGAL::Uncertain<bool>(x < y).is_certain() && CGAL::Uncertain<bool>(x < y);
+	}
+   
+      };//end struct Is_less_number
 
       //Attributes
 
@@ -163,7 +178,8 @@ namespace SBL
       {
 	inline bool operator()(const Priority_queue_element& x, const Priority_queue_element& y)const
 	{
-	  return y.second < x.second;
+	  CGAL::Uncertain<bool> b(y.second < x.second);
+	  return b.is_certain() && b;
 	}
       };
 
@@ -201,8 +217,6 @@ namespace SBL
       static unsigned  s_number_of_neighbors;
 
       static double    s_unbalanced_ratio;
-
-      static bool      s_is_unique_point;
 
     public:
 
@@ -286,8 +300,6 @@ namespace SBL
 
       static inline void set_unbalanced_ratio(double d);
 
-      static inline void set_is_unique_point(bool b);
-
       //Queries 
 
     public:
@@ -365,11 +377,12 @@ namespace SBL
       for(InputIterator it = begin; it != end; it++)
 	distances.push_back(this->m_pt->get_distance(this->m_pivot, *it));
 
-      std::sort(distances.begin(), distances.end());
+      std::sort(distances.begin(), distances.end(), Is_less_number());
       this->m_median = distances[distances.size() / 2];
 
       assert(*distances.begin() != *distances.rbegin());;
-      assert(this->m_median > 0);
+      assert(CGAL::Uncertain<bool>(this->m_median > 0).is_certain() &&
+	     CGAL::Uncertain<bool>(this->m_median > 0));
     }
 
     // template<class DistanceFunction>
@@ -397,9 +410,11 @@ namespace SBL
     T_ANN_splitter_default<DistanceFunction>::
     operator()(const Point& p) const
     {
-      assert(this->m_median > 0);
+      assert(CGAL::Uncertain<bool>(this->m_median > 0).is_certain() &&
+	     CGAL::Uncertain<bool>(this->m_median > 0));
       FT distance = this->m_pt->get_distance(p, this->m_pivot);
-      if(distance < this->m_median)
+      CGAL::Uncertain<bool> b(distance < this->m_median);
+      if(b.is_certain() && b)
 	return LEFT;
       else
 	return RIGHT;
@@ -416,10 +431,6 @@ namespace SBL
     template<class DistanceFunction, class SplitterFunction>
     typename T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::FT
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::s_range = 1;
-
-    template<class DistanceFunction, class SplitterFunction>
-    bool
-    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::s_is_unique_point = false;
 
     template<class DistanceFunction, class SplitterFunction>
     unsigned
@@ -652,7 +663,9 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     insert(const Point& p)
     {
-      assert(this->m_number_of_points == 0 || this->get_distance(p, (*this)(p)) > 0);
+      assert(this->m_number_of_points == 0 ||
+	     !CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0).is_certain() ||
+	     !CGAL::Uncertain<bool>(this->get_distance(p, (*this)(p)) > 0));
 
       if(!this->is_split_bucket())
 	this->insert_in_bucket(p);
@@ -799,7 +812,9 @@ namespace SBL
     T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
     set_range(const FT& range)
     {
-      assert(range > 0);
+      assert(CGAL::Uncertain<bool>(range > 0).is_certain() &&
+	     CGAL::Uncertain<bool>(range > 0));
+
       Self::s_range = range;
     }
   
@@ -809,14 +824,6 @@ namespace SBL
     set_unbalanced_ratio(double d)
     {
       Self::s_unbalanced_ratio = d;
-    }
-  
-    template<class DistanceFunction, class SplitterFunction>
-    void
-    T_ANN_metric_space_proximity_tree<DistanceFunction, SplitterFunction>::
-    set_is_unique_point(bool b)
-    {
-      Self::s_is_unique_point = b;
     }
   
     template<class DistanceFunction, class SplitterFunction>
@@ -967,9 +974,11 @@ namespace SBL
 	      it = this->m_bucket.begin(); it != this->m_bucket.end(); it++)
 	  {
 	    FT d = this->get_distance(p, *it);
-	    if(d == 0)
+	    CGAL::Uncertain<bool> b1(d == 0);
+	    if(b1.is_certain() && b1)
 	      continue;
-	    if(d <= Self::s_range)
+	    CGAL::Uncertain<bool> b2(d <= Self::s_range);
+	    if(b2.is_certain() && b2)
 	      {
 		*out = *it;
 		out++;
@@ -998,7 +1007,8 @@ namespace SBL
 	  FT min = this->get_distance(p, *min_it);
 	  it++;
 	  //do not take the point itself, if possible
-	  if(min == 0 && it != this->m_bucket.end())
+	  CGAL::Uncertain<bool> b1(min == 0);
+	  if(b1.is_certain() && b1 && it != this->m_bucket.end())
 	    {
 	      min_it = it;
 	      min = this->get_distance(p, *min_it);
@@ -1007,9 +1017,11 @@ namespace SBL
 	  for(; it != this->m_bucket.end(); it++)
 	    {
 	      FT dist = this->get_distance(p, *it);
-	      if(dist == 0)
+	      CGAL::Uncertain<bool> b2(dist == 0);
+	      if(b2.is_certain() && b2)
 		continue;
-	      if(dist < min)
+	      CGAL::Uncertain<bool> b3(dist < min);
+	      if(b3.is_certain() && b3)
 		{
 		  min = dist;
 		  min_it = it;

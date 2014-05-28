@@ -48,9 +48,7 @@ public:
     template<class Archive> 
     inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
     {
-      double d = CGAL::to_double(delta_energy);
-      ar & boost::serialization::make_nvp("delta_energy", d);
-      delta_energy = d;
+      ar & boost::serialization::make_nvp("delta_energy", delta_energy);
     }
   };
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, VertexProperties, Edge_property>   Graph;

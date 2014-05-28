@@ -38,19 +38,19 @@ public:
 
   //goes to AcceptanceTest
 
-  double m_lambda_Tmf;
+  FT m_lambda_Tmf;
 
-  double m_T;
+  FT m_T;
 
   unsigned m_nb_fails_mode_min;
 
   unsigned m_nb_fails_mode_trans;
 
-  double m_Boltz_K;
+  FT m_Boltz_K;
 
   //goes to SampleSelector
 
-  double m_delta;
+  FT m_delta;
 
   std::vector<FT> m_coords;
 
@@ -562,21 +562,21 @@ public:
 
   //goes to AcceptanceTest
 
-  double m_lambda_Tmf;
+  FT m_lambda_Tmf;
 
-  double m_T;
+  FT m_T;
 
-  double m_Boltz_K;
+  FT m_Boltz_K;
 
   std::vector<FT> m_coords;
 
   //goes to SampleSelector
 
-  double m_delta;
+  FT m_delta;
 
   std::string m_extend_mode;
 
-  double m_tau_Dmf;
+  FT m_tau_Dmf;
 
   unsigned m_nb_fails_temp_max;
 

@@ -30,6 +30,21 @@ using namespace ::CADS;
 
 typedef double NT;
 //typedef CGAL::Interval_nt<> NT;
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive, bool PROTECTED>
+    void serialize(Archive& ar, CGAL::Interval_nt<PROTECTED>& x, const unsigned BOOST_PFTO int version)
+    {
+      double lx = x.inf();
+      double ux = x.sup();
+      ar & boost::serialization::make_nvp("lower", lx);
+      ar & boost::serialization::make_nvp("upper", ux);
+      x = CGAL::Interval_nt<PROTECTED>(lx, ux);
+    }
+  }
+}
 typedef CGAL::Cartesian_d<NT>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 

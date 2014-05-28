@@ -74,14 +74,14 @@ public:
 
   
       unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
-    double p_arr[3*nb_atoms];
+    FT p_arr[3*nb_atoms];
 
     //the sample and its coordinates
     std::vector<FT> coords;
    
     //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = CGAL::to_double(ELSampleConcept::get_sample(p).cartesian(i));
-    m_mc_toolbox.uniform_displace(CGAL::to_double(delta), p_arr, nb_atoms);
+    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = ELSampleConcept::get_sample(p).cartesian(i);
+    m_mc_toolbox.uniform_displace(delta, p_arr, nb_atoms);
 
     //reconvert to match constructor of point_d
     for ( unsigned i = 0; i < 3*nb_atoms;i++ ) coords.push_back(p_arr[i]) ;
@@ -97,15 +97,15 @@ public:
   {
   
     unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
-    double p_arr[3*nb_atoms];
+    FT p_arr[3*nb_atoms];
 
     //the  coordinates of the p_ext
     std::vector<FT> coords;
    
     //transform coords in appropriate format in order to perform uniform displace
-    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = CGAL::to_double(ELSampleConcept::get_sample(p).cartesian(i)); 
+    for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).dimension();i++ ) p_arr[i] = ELSampleConcept::get_sample(p).cartesian(i); 
 
-    m_mc_toolbox.uniform_displace_on_sphere(CGAL::to_double(delta), p_arr, nb_atoms);
+    m_mc_toolbox.uniform_displace_on_sphere(delta, p_arr, nb_atoms);
     //reconvert to match constructor of point_d
     for ( unsigned i = 0; i < 3*nb_atoms;i++ ){ coords.push_back(p_arr[i]) ;// std::cout<<coords[i]<<" "<<qnear->cartesian(i) <<"&";
     }
@@ -225,6 +225,8 @@ public:
   typedef T_BLN_sample_extender<ELSample, DistanceFunction> Base;
   
   typedef DistanceFunction Distance;
+
+  typedef typename Distance::FT  FT;
   
 protected:
 
@@ -236,9 +238,9 @@ protected:
 
   Quencher m_quench;
 
-  double  m_epsilon;
+  FT  m_epsilon;
 
-  double  m_tau_Dmf;
+  FT  m_tau_Dmf;
 
 public:
 
@@ -251,7 +253,7 @@ public:
   {
   }
 
-  inline void set_tau_Dmf(double d)
+  inline void set_tau_Dmf(const FT& d)
   {
     m_tau_Dmf = d; 
   }
