@@ -1,8 +1,10 @@
+
 #ifndef _TRRT_TREE_HPP_
 #define _TRRT_TREE_HPP_
 
 #include<boost/graph/adjacency_list.hpp>
 #include<boost/graph/subgraph.hpp>
+#include <boost/graph/connected_components.hpp>
 #include <boost/progress.hpp>
 #include <boost/format.hpp>
 #include <boost/serialization/nvp.hpp>
@@ -81,14 +83,15 @@ public:
   unsigned m_nb_quench_fails;
 
   Height_evaluator m_eval_h;
-
+  
+  bool m_multi_tree;
 
 
 protected:
   
 
 public:
-  inline T_TRRT_tree(void):m_nb_quench_fails(0)
+  inline T_TRRT_tree(void):m_nb_quench_fails(0), m_multi_tree(true)
   {
     
   }
@@ -104,6 +107,12 @@ public:
   {
     ar & boost::serialization::make_nvp("tree", tree);
  
+  }
+
+  inline int nb_cc(){
+    std::vector<int> component(num_vertices(tree));
+    int num = connected_components(tree, &component[0]);
+    return num;
   }
 
   inline bool init(){
@@ -186,11 +195,31 @@ public:
 
     //add the q node in the tree
     v = record_sample(q);
-    select.update_query(q);
 	
     //add the edge
     u = ELSampleConcept::get_sample(p).get_secondary_index();
     Edge e = boost::add_edge(v,u, tree).first;
+
+
+    //check if p might connect two trees
+    bool dist_ok = true;
+    EL_sample nn = select.get_nearest_neighbour(q, dist_ok);
+    Vertex t =  ELSampleConcept::get_sample(nn).get_secondary_index();
+    std::cout<<"Index t: "<<t<<" and u"<<u<<std::endl;
+    if (t != u){
+      Edge e = boost::add_edge(v,t, tree).first;
+      std::cout<<"Merging trees"<<std::endl;
+      if (m_multi_tree){
+	int nb_ccs = nb_cc();
+	std::cout<<"Merging trees; nb cc: "<<nb_ccs<<std::endl;
+	if (nb_ccs == 1 && m_multi_tree) stop.force_stop();
+
+
+      }
+      select.update_query(q);
+
+
+    }
 
     // add the delta energy weight to the edge
     if(get_energy(tree[v].sample) > get_energy(tree[u].sample))

@@ -24,7 +24,7 @@ public:
   typedef StopCriterion                                             Stop_criterion;
   typedef OutputArchive                                             Output_archive;
 
-  typedef typename Sample_generator::EL_sample                      El_sample;
+  typedef typename Sample_generator::EL_sample                      EL_sample;
 
   typedef typename Sample_extender::Distance          Distance_function;
   struct Explorer_traits{

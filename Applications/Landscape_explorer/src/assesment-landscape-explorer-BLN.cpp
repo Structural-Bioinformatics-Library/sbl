@@ -61,6 +61,7 @@ typedef Kernel_d::Squared_distance_d      Squared_distance;
 struct Euclidean_distance
 {
 
+  typedef Kernel_d             Kernel;
   typedef Squared_distance::FT    FT;
   typedef EL_sample               Point;
 
@@ -79,6 +80,7 @@ public:
 struct Lrmsd_distance{
 public:
 
+  typedef Kernel_d             Kernel;
   typedef EL_sample                                            Point;
   typedef Kernel_d::FT                                         FT;
   typedef SBL::CSB::T_Least_RMSD_cartesian<Kernel_d::Point_d>  L_rmsd;
@@ -125,6 +127,7 @@ struct Options
   double      delta_displace;
   unsigned    nb_neighbours;
   std::string extend_mode;
+  bool mirror_test;
 };
 
 void parse_command_line(int argc, char *argv[], Options& options)
@@ -141,6 +144,7 @@ void parse_command_line(int argc, char *argv[], Options& options)
     ("delta-displace,d", boost::program_options::value<double>(&options.delta_displace)->default_value(-1), "Delta distance for generating energetic profile ")
     ("histograms-of-energies,h", boost::program_options::value<unsigned>(&options.nb_neighbours)->default_value(0), "Plots the histograms of energies around the samples; Precise the number of random points around a sample")
     ("extend-mode,m", boost::program_options::value<std::string>(&options.extend_mode)->default_value("a"), "Plots the histograms of energies around the samples; Precise the number of random points around a sample");
+    ("mirror-mode,M", boost::program_options::value<bool>(&options.mirror_test)->default_value(true), "Consider the mirror point also when comparing with wales minima, default true");
 
   boost::program_options::variables_map vm; 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
@@ -386,17 +390,28 @@ int main(int argc, char *argv[])
       {
 	++show_progress;
 	EL_sample p =  nng(*it);
-	// out_comp << dist(*it, p) << " " << it->get_energy() << " " << p.get_energy() <<std::endl;
-	out_comp << nng.get_distance(*it, p) << " " << ELSampleConcept::get_sample(*it).get_energy() << " " << ELSampleConcept::get_sample(p).get_energy() <<std::endl;
 
+	EL_sample mirror;
+	ELSampleConcept::default_sample(mirror);
+	ELSampleConcept::make_sample(ELSampleConcept::get_sample(*it).get_mirror_point(), mirror);
+	EL_sample p_mirror =  nng(mirror);
+	// out_comp << dist(*it, p) << " " << it->get_energy() << " " << p.get_energy() <<std::endl;
 	typename std::set<EL_sample>::iterator found = matched_minima.find(p);
-	
-	if (nng.get_distance(*it, p) <= 1e-3 && found == matched_minima.end()){
+	double dista = nng.get_distance(*it, p);
+	double dist_mirror = nng.get_distance(mirror, p_mirror);
+	std::cout<< ELSampleConcept::get_sample(*it)<<std::endl<< ELSampleConcept::get_sample(mirror)<< std::endl<< "dist : "<< nng.get_distance(mirror, *it)<<" " << dist(mirror, *it)<<std::endl;
+	out_comp << dista << " " << dist_mirror<<" "<< ELSampleConcept::get_sample(*it).get_energy() << " " << ELSampleConcept::get_sample(p).get_energy() <<std::endl;
+
+	if ((dista <= 1e-3 || dist_mirror <= 1e-3) && found == matched_minima.end()){
 	  cont_common++;
 	  matched_minima.insert(p);
 	  
 	}
-      }
+	std::cout<< dista << " " << dist(*it, p)<<" "<< dist_mirror<<" "<<dist(mirror, p_mirror)<<std::endl;
+
+	ELSampleConcept::delete_sample(mirror);
+      }   
+
     out_comp << cont_common<<" "<<  sample2energy_map_samples.size() - cont_common << " " << sample2energy_map_probes.size() - cont_common ;
 
       return 0; 

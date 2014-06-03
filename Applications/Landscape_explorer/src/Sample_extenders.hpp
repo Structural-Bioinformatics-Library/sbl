@@ -307,9 +307,10 @@ public:
   inline void adjust_delta(){
     FT proba = 1. -  m_nb_fails_delta / m_nb_attempts;
     if (proba < m_target_proba_min)
-      Base::m_displace_delta /= m_tau_Dmf;
-    else Base::m_displace_delta *= m_tau_Dmf;
-
+      Base::m_displace_delta *= m_tau_Dmf;
+    else Base::m_displace_delta /= m_tau_Dmf;
+	std::cout << "proba vs target_proba_min: " << proba << " " << m_target_proba_min << std::endl; 
+	std::cout << "adjust delta: " << Base::m_displace_delta << std::endl;
   }
   public:
 

@@ -60,6 +60,7 @@ typedef Kernel_d::Squared_distance_d      Squared_distance;
 struct Euclidean_distance
 {
 
+  typedef Kernel_d             Kernel;
   typedef Squared_distance::FT FT;
   typedef EL_sample          Point;
   typedef FT                   ElementType;
@@ -81,6 +82,7 @@ public:
 
 struct Lrmsd_distance{
 public:
+  typedef Kernel_d             Kernel;
 
   typedef Kernel_d::FT                                             FT;
   typedef EL_sample                                                Point;

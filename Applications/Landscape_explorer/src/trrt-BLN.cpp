@@ -63,6 +63,7 @@ typedef Kernel_d::Squared_distance_d      Squared_distance;
 struct Euclidean_distance
 {
 
+  typedef Kernel_d             Kernel;
   typedef Squared_distance::FT FT;
   typedef EL_sample          Point;
   typedef FT                   ElementType;
@@ -141,7 +142,10 @@ public:
   inline void update(unsigned nb_samples){
     m_current_nb_samples = nb_samples;
   }
-  
+  inline void force_stop(){
+    m_nb_samples = m_current_nb_samples;
+  }
+
 
     //Serialization
       
@@ -158,7 +162,47 @@ public:
 
 };
 
-typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
+class Stop_connected_tree_criterion{
+  
+  protected:
+  
+  bool m_connected;
+  unsigned int m_current_nb_samples;
+public:
+    
+  inline Stop_connected_tree_criterion(void): m_current_nb_samples(0), m_connected(false){}
+    inline ~Stop_connected_tree_criterion(void){}
+
+    inline bool operator ()(){
+      return m_connected;
+    
+    }
+  inline void set_nb_samples(unsigned int nb_samples){
+    m_current_nb_samples = nb_samples;
+  }
+  inline void update(unsigned nb_samples){
+    m_current_nb_samples = nb_samples;
+  }
+  inline void force_stop(){
+    m_connected = true;
+    std::cout<<"Number of samples for which the tree is connected:"<< m_current_nb_samples<< std::endl;
+  }
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("nb_samples", m_current_nb_samples);
+
+  }
+
+};
+
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_connected_tree_criterion, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;
 
 typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager;

@@ -319,7 +319,7 @@ public:
     FT h_p = ELSampleConcept::get_sample(p).get_energy();
     FT h_q = ELSampleConcept::get_sample(q).get_energy();
   
-
+std::cout << "energies: " << h_q << " " << h_p << std::endl;
   if (h_q > h_p){
     //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
 
@@ -331,7 +331,7 @@ public:
     FT random  = (*dice)();
     
     bool accept_metro = metro > random;
-
+std::cout << "metro vs random: " << metro << " " << random << std::endl;
     // energy increases, but moderate climb accepted
     if (accept_metro)   res = true;
 
@@ -350,7 +350,7 @@ public:
     }
   
   if (res) m_nb_accepted++;
-  
+ std::cout << "accepted ? " << res << std::endl;
   if ((m_nb_rejected + m_nb_accepted) % m_interval_check_temp == 0)
     adjust_temperature();
   
@@ -363,6 +363,8 @@ public:
       m_T *=  m_lambda_Tmf;
     else m_T /=  m_lambda_Tmf;
 
+    std::cout << "proba vs proba_accept: " << proba << " " << m_proba_accept << std::endl;	
+    std::cout << "adjusting temperature: " << m_T << std::endl;
   }
 
     //Serialization
