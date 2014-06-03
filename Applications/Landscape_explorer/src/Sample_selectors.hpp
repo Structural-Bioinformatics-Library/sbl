@@ -106,6 +106,12 @@ public:
 	m_nn_query->insert(m_init_point);
       }
   } 
+  template<class InputIterator>
+  inline void set_init_points(InputIterator begin, InputIterator end){
+    for (InputIterator it = begin; it != end; it++ ){
+      	m_nn_query->insert(*it);
+    } 
+  }
   inline const FT& get_delta()const{
     // std::cout<<"get delta: " <<m_displace_delta<<std::endl;
     return m_displace_delta;
@@ -118,8 +124,8 @@ public:
   inline EL_sample get_nearest_neighbour(EL_sample& p_rand, bool& dist_ok){
     assert(m_nn_query != NULL);
     EL_sample nn = (*m_nn_query)(p_rand);
-
-    dist_ok = (m_nn_query->get_distance(p_rand, nn) > m_displace_delta); 
+    CGAL::Uncertain<bool> b(m_nn_query->get_distance(p_rand, nn) > m_displace_delta);
+    dist_ok = b.is_certain() && b;
     
     return nn;
 
@@ -209,7 +215,10 @@ public:
     m_sample_gen = &sample_gen;
     for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i]->set_sample_gen(*m_sample_gen);
   }
-
+  template<class InputIterator>
+  inline void set_init_points(InputIterator begin, InputIterator end){
+    m_sample_selectors[0]->set_init_points(begin, end);
+  }
   // inline void update(EL_sample& p_quenched, unsigned layer  EL_sample& p){
   //   assert(m_current_layer < m_sample_selectors.size());
   //   m_sample_selectors[m_current_layer].update(p);
@@ -305,13 +314,26 @@ public:
     initialized = true;
   } 
 
+  template<class InputIterator>
+  inline void set_init_points(InputIterator begin, InputIterator end){
+    
+  }
+
   inline void update(EL_sample& p){
     m_last_sample = p;
   }
 
-  inline bool is_existing(EL_sample& p)const{
-    return false;
-  }
+  inline bool is_existing(EL_sample& p){
+  //  EL_sample q = (*this)();
+ //   assert(ELSampleConcept::get_sample(p).has_energy());
+ //   assert(ELSampleConcept::get_sample(q).has_energy());
+ //   FT delta = ELSampleConcept::get_sample(p).get_energy() - ELSampleConcept::get_sample(q).get_energy();
+ //   if(CGAL::Uncertain<bool>(delta < 0).is_certain() && CGAL::Uncertain<bool>(delta < 0))
+ //     delta *= -1;
+ //   CGAL::Uncertain<bool> b2(delta <= 1e-3);
+ //  return b2.is_certain() && b2;
+return false; 
+ }
   inline EL_sample operator()(void){
     assert(m_sample_gen != NULL);
     if (!initialized){
@@ -387,8 +409,12 @@ public:
     Base_RRT::set_init_point(coords);
 
   }
+  template<class InputIterator>
+  inline void set_init_points(InputIterator begin, InputIterator end){
+    Base_RRT::set_init_points(begin, end);
+  }
 
-  inline bool is_existing(EL_sample& p)const{
+  inline bool is_existing(EL_sample& p){
     if(m_current_mode == RRT)
       return Base_RRT::is_existing(p);
     else

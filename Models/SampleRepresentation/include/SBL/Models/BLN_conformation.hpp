@@ -91,6 +91,12 @@ public:
   inline Point_d& get_point(){return m_point;}  
   inline const Point_d& get_point()const{return m_point;}  
 
+  inline Point_d get_mirror_point()const
+  {
+    typename LinearKernelD::Vector_d V(get_point().dimension(), get_point().cartesian_begin(), get_point().cartesian_end());
+    return get_point() - 2*V;
+  }  
+
   inline FT cartesian(unsigned i)const
   {
     return (*this)[i];

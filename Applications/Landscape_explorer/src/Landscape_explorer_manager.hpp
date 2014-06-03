@@ -1,4 +1,6 @@
 #include <SBL/Models/Default_application.hpp>
+#include <SBL/Models/Points_d_file_loader.hpp>
+
 #include <boost/archive/xml_oarchive.hpp>
 #include<boost/progress.hpp>
 #include<boost/serialization/utility.hpp>
@@ -19,6 +21,9 @@ template <class LandscapeExplorerTraits>
 class T_Landscape_explorer_manager : public Default_application
 {
 
+  typedef T_Points_d_file_loader<typename LandscapeExplorerTraits::Distance_function::Kernel::Point_d>                             File_loader; 
+
+
 private:
 
  
@@ -28,6 +33,7 @@ private:
 
   std::string m_landscape_sampler_file_name;
 
+  std::string m_multi_init_point_file_name;
 
   typename LandscapeExplorerTraits::Parameters_loader* m_params_loader;
 
@@ -40,6 +46,7 @@ private:
   typename LandscapeExplorerTraits::Acceptance_test* m_accept;
 
   typename LandscapeExplorerTraits::Stop_criterion* m_stop;
+
   typename LandscapeExplorerTraits::Landscape_explorer* m_landscape_explorer;
 
 
@@ -61,7 +68,8 @@ public:
 				   m_stop(NULL),
 				   m_landscape_explore_time(0),
 				   m_quench("mins"),
-				   m_landscape_sampler_file_name("")
+				   m_landscape_sampler_file_name(""),
+				   m_multi_init_point_file_name("")
   {
 
   }
@@ -81,6 +89,7 @@ public:
  
   template <class Distance>
   void dump_histograms();
+  void load_init_points();
   
 };
 
@@ -94,6 +103,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
   description.add_options()
     ("landscape-filename,L", boost::program_options::value<std::string>(&this->m_landscape_sampler_file_name), "Load a landscape rep from file to perform analysis")
     ("quench,q", boost::program_options::value<std::string>(&this->m_quench), "Quench all points issued from a sampling")
+    ("multi-init,m", boost::program_options::value<std::string>(&this->m_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file")
 
 ;
 
@@ -133,7 +143,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   m_stop = new typename LandscapeExplorerTraits::Stop_criterion();
 
   m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);
-   
+  if (m_multi_init_point_file_name != "") load_init_points();
   std::cout << "parameters built"<< std::endl;
   m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_stop, *m_landscape);
   std::cout << "explorer created"<< std::endl;
@@ -208,4 +218,25 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::make_compare_distanc
   // 						    m_landscape->get_tree()[boost::target(*it, m_landscape->get_tree())].sample);
   
 
+}
+template <class LandscapeExplorerTraits>
+void T_Landscape_explorer_manager<LandscapeExplorerTraits>::load_init_points()
+{
+
+  File_loader file_loader;
+  file_loader.m_file_names.push_back(m_multi_init_point_file_name.c_str());
+  file_loader.build();
+
+  std::vector<typename LandscapeExplorerTraits::EL_sample> samples;
+  
+  for(unsigned i = 0; i < file_loader.get_data().size(); i++)
+    {
+      typename LandscapeExplorerTraits::EL_sample p;
+      ELSampleConcept::default_sample(p);
+      ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+      samples.push_back(p);
+    }
+
+
+  m_select->set_init_points(samples.begin(), samples.end());
 }

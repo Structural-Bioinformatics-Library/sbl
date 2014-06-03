@@ -56,7 +56,7 @@ class Config_options:
         fp.write("nb_samples %s\n" % self.nb_samples)
         fp.write("prefix %s\n" % self.prefix)
         fp.write("Delta %s\n" % self.delta)
-        fp.write("Boltzk 1 \n")
+        fp.write("BoltzK 1 \n")
         fp.write("TempInit %s\n" % self.itemp)
         if int(self.start) == 0:
             fp.write("InitPoint %s\n" % Config_options.random_starts[0])
@@ -79,8 +79,8 @@ class Config_options:
 # list of target machines
 #machines = ["ascot"]
 #machines = ["cabestan""prussik""didgeridoo"]
-#machines = ["prussik", "ascot", "cabestan", "windsor", "pecheur","machard", "didgeridoo"]
-machines = ["prussik", "windsor", "pecheur","machard", "didgeridoo"]
+machines = [ "ascot", "cabestan", "pecheur","machard", "didgeridoo"]
+#machines = ["prussik", "windsor", "pecheur","machard", "didgeridoo"]
 # this function creates a command-line such as <fab -H prussik.inria.fr tree_into_tmp>
 # NB the function tree_into_tmp is a python function contained within fabfile.py,
 # a file which must be contained in the calling directory
@@ -90,12 +90,13 @@ machines = ["prussik", "windsor", "pecheur","machard", "didgeridoo"]
 # 3. move back files
 
 #deltas = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
-applications = ["trrt-BLN.exe", "hybrid-trrt-bh-BLN.exe", "bh-BLN.exe", "stratified-trrt-BLN.exe" ]
-deltas = [0.8,0.2]
-delta_mins = [0.1, 0.05]
+applications = ["stratified-trrt-BLN.exe" ]
+#applications = ["trrt-BLN.exe", "hybrid-trrt-bh-BLN.exe", "bh-BLN.exe", "stratified-trrt-BLN.exe" ]
+deltas = [1.5, 1.2, 0.8, 0.5]
+delta_mins = [0.1]
 
 model = ["bln69"]
-lambda_temps =  [1.001]
+lambda_temps =  [1.01]
 itemp = [1]
 rgas = [1]
 #nb_samples = [10000, 20000, 50000, 100000]1.001, 
@@ -122,8 +123,10 @@ def run_on_machine(machine, delta, start, lambda_temp, nb_samples, app):
     config_opt = Config_options(machine,app, model[0], delta, start, lambda_temp, nb_samples)
     machine_run_spec_fnames.append(config_opt.dump_config_file())
 
-    if (app == "stratified-trrt-BLN.exe"):
-        config_opt2 = Config_options(machine,app, "bln69_down", delta_mins[0] ,0, lambda_temp, nb_samples)
+    if (app == "stratified-trrt-BLN.exe"):     
+
+   	#config_opt2 = Config_options(machine,app, "bln69_down", delta_mins[0] ,0, lambda_temp, nb_samples)
+        config_opt2 = Config_options(machine,app, "bln69_down", delta_mins[0] ,0, 1.1, nb_samples)
         machine_run_spec_fnames.append(config_opt2.dump_config_file())
 
 
@@ -253,5 +256,5 @@ parser.add_option("-s", "--start", dest="start", help="Initial point for the sam
 #i################################################################################
 (options, args) = parser.parse_args()
 
-#run_on_targets(options)
-run_on_targets_different_applications(options)
+run_on_targets(options)
+#run_on_targets_different_applications(options)
