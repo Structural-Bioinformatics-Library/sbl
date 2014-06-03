@@ -104,6 +104,8 @@ namespace SBL
 
       struct Is_lower_vertex;
 
+      typedef std::map<Vertex*, Vertex*, Is_lower_vertex>                              Leader_to_anchor_map;
+
       typedef std::multiset<Vertex*, Is_lower_vertex>                                  Vertices_set;
 
       //the tree representation
@@ -141,6 +143,8 @@ namespace SBL
       Is_lower_vertex*               m_is_lower_vertex;
 
       Vertices_set*                  m_sorted_vertices;
+
+      Leader_to_anchor_map*          m_leaders_to_anchors;
 
       //Output Tree
       Coalescence_tree               m_coalescence_tree;
@@ -423,7 +427,8 @@ namespace SBL
 	m_birth_date(new GetBirthDate()),
 	m_is_internal_birth_date(true),
 	m_is_lower_vertex(NULL),
-	m_sorted_vertices(NULL)
+	m_sorted_vertices(NULL),
+	m_leaders_to_anchors(NULL)
     {
     }
 
@@ -434,7 +439,8 @@ namespace SBL
 	m_birth_date(&birth_date),
 	m_is_internal_birth_date(false),
 	m_is_lower_vertex(NULL),
-	m_sorted_vertices(NULL)
+	m_sorted_vertices(NULL),
+	m_leaders_to_anchors(NULL)
     {
     }
 
@@ -753,6 +759,9 @@ namespace SBL
       if(this->m_sorted_vertices != NULL)
 	delete this->m_sorted_vertices;
       this->m_sorted_vertices = NULL;
+      if(this->m_leaders_to_anchors != NULL)
+	delete this->m_leaders_to_anchors;
+      this->m_leaders_to_anchors = NULL;
 
       this->m_persistence_threshold = 0;
     
@@ -772,6 +781,10 @@ namespace SBL
       if(this->m_sorted_vertices != NULL)
 	delete this->m_sorted_vertices;
       this->m_sorted_vertices = new Vertices_set(*this->m_is_lower_vertex);
+      if(this->m_leaders_to_anchors != NULL)
+	delete this->m_leaders_to_anchors;
+      this->m_leaders_to_anchors = new Leader_to_anchor_map(*this->m_is_lower_vertex);
+
       this->m_persistence_threshold = 0;
     
       this->m_union_find.clear();
@@ -787,8 +800,21 @@ namespace SBL
     {
       this->m_union_find.make_set(u);
       this->m_sorted_vertices->insert(u);
+      this->m_leaders_to_anchors.insert(std::make_pair(u, u));
+    }
 
-      std::pair<FT, FT> birth
+    template <class UnionFind, class GetBirthDate>
+    typename T_Persistence_diagram_for_connected_components<UnionFind, GetBirthDate>::Vertex*
+    T_Persistence_diagram_for_connected_components<UnionFind, GetBirthDate>::
+    get_anchor_of_connected_component(Vertex* u)
+    {
+      Vertex* v = u;
+      if(!u->is_valid_union_find_index())
+	this->make_new_connected_component(u);
+      else
+	u = this->m_leaders_to_anchors[this->m_union_find.find_set(u)];
+
+      return u;
     }
 
     template <class UnionFind, class GetBirthDate>
@@ -796,25 +822,20 @@ namespace SBL
     T_Persistence_diagram_for_connected_components<UnionFind, GetBirthDate>::
     merge_connected_components(Vertex* u, Vertex* v)
     {
-      if(!u->is_valid_union_find_index())
-	this->m_union_find.make_set(u);
-      else
-	u = this->get_anchor_of_connected_component(u);
-      if(!v->is_valid_union_find_index())
-	this->m_union_find.make_set(v);
-      else
-	v = this->get_anchor_of_connected_component(v);
-	
+      if(this->m_union_find.find_set(u) == this->m_union_find.find_set(v))
+	continue;
+
+      u = this->get_anchor_of_connected_component(u);
+      v = this->get_anchor_of_connected_component(v);
+
+      this->m_leaders_to_anchors.erase(this->m_union_find.find_set(u));
+      this->m_leaders_to_anchors.erase(this->m_union_find.find_set(v));
+      Vertex* w = this->m_union_find.union_sets(u, v);
+
       if((*this->m_is_lower_vertex)(u, v))
-	std::swap(u, v);
-
-      this->m_coalescence_tree[this->m_coalescence_tree_vertices[saddle].second].merged_minima.insert(minimum_2);
-
-      this->add_edge_to_tree(saddle,  this->get_highest_critical_point_in_basin_of_but_not(minimum_1, saddle));
-      this->add_edge_to_tree(saddle,  this->get_highest_critical_point_in_basin_of_but_not(minimum_2, saddle));
-      std::pair<FT, FT> p = this->get_persistence_interval_of_highest_incident_minimum_of(saddle);
-      this->m_sorted_saddles.insert(std::make_pair(p.second - p.first, saddle));
-      this->m_union_find.union_sets(this->m_union_find[u], this->m_union_find[v]);
+	this->m_leaders_to_anchors.insert(std::make_pair(w, u));
+      else
+	this->m_leaders_to_anchors.insert(std::make_pair(w, v));
     }
     
     template <class UnionFind, class GetBirthDate>
