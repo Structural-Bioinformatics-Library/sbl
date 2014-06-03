@@ -99,7 +99,7 @@ lambda_temps =  [1.001]
 itemp = [1]
 rgas = [1]
 #nb_samples = [10000, 20000, 50000, 100000]1.001, 
-nb_samples = [10000]
+nb_samples = [50000]
 
 
 # NB: for each run.
