@@ -24,7 +24,7 @@ class IMGT_application_manager:
 
     """
 
-    I. PRE-REQUISITES AND EXPECTED DIRECTORIES FROM ammad-papers/python
+    I. PRE-REQUISITES AND EXPECTED DIRECTORIES FROM 
     #i################################################################################
 
     1. The env variables must be defined:
@@ -36,20 +36,20 @@ class IMGT_application_manager:
     2. Expected files
        data/txt/IMGT_Ig_proteolytic_fragments_labels.txt in the current directory,
        
-    II. USING strim.py
+    II. USING IGAg_data_manager.py
     #i################################################################################
     -- This class runs the main application. run with -h to get the options. 
     Example calls:
     
     -> processing a single file:
-    ./strim.py -f $IMGT_DIR/IMGT3DFlatFiles/IMGT-1VFB.pdb
+    ./IGAg_data_manager.py -f $IMGT_DIR/IMGT3DFlatFiles/IMGT-1VFB.pdb
     
     -> processing a collection of files listed in the filename passed as argument:
-    ./cdr.py -l data/IG_Ag_IMGT_all_IDs.txt
-    ./cdr.py -l data/IG_Ag_IMGT_all_IDs.txt -e -i intervor-IGAgW-fine-grained-atomic.exe
+    ./IGAg_data_manager.py -l data/IG_Ag_IMGT_all_IDs.txt
+    ./IGAg_data_manager.py -l data/IG_Ag_IMGT_all_IDs.txt -e -i sbl-intervor-IGAgW-fine-grained-atomic.exe
     
     -> selecting the files a some IMGT version matching the criteria specified in txt/filter.txt
-    ./cdr.py -l data/IG_Ag_IMGT_all_IDs.txt -x data/txt/filter.txt
+    ./IGAg_data_manager.py -l data/IG_Ag_IMGT_all_IDs.txt -x data/txt/filter.txt
     
     """
 
@@ -74,11 +74,11 @@ class IMGT_application_manager:
         parser.add_option("-e", action="store_true", dest="execute_intervor", default=False, help="Execute Intervor")
 
         # choose the flavour of intervor that will be used among (currently):
-        # intervor-IGAgW-atomic.exe
-        # intervor-IGAgW-coarse-grain-one-per-residue.exe
-        # intervor-IGAgW-coarse-grain-two-per-residue.exe
-        # intervor-IGAgW-fine-grained-atomic.exe=
-        parser.add_option("-i", dest="intervor_exec", metavar="EXEC", help="Name of the Intervor executable file to be used. Current choices: intervor-IGAgW-atomic.exe intervor-IGAgW-coarse-grain-one-per-residue.exe intervor-IGAgW-coarse-grain-two-per-residue.exe intervor-IGAgW-fine-grained-atomic.exe")
+        # sbl-intervor-IGAgW-atomic.exe
+        # sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe
+        # sbl-intervor-IGAgW-coarse-grain-two-per-residue.exe
+        # sbl-intervor-IGAgW-fine-grained-atomic.exe=
+        parser.add_option("-i", dest="intervor_exec", metavar="EXEC", help="Name of the Intervor executable file to be used. Current choices: sbl-intervor-IGAgW-atomic.exe sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe sbl-intervor-IGAgW-coarse-grain-two-per-residue.exe sbl-intervor-IGAgW-fine-grained-atomic.exe")
 
         (options, args) = parser.parse_args()
 
