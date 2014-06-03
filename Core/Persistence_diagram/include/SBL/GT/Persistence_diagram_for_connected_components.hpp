@@ -64,6 +64,8 @@ namespace SBL
 
       inline const result_type& operator()(const Vertex& u)const;
 
+      inline const result_type& operator()(const Vertex& u, const Vertex& v)const;
+
       //! @}
       
 
@@ -102,11 +104,11 @@ namespace SBL
 
     public:
 
-      //! Fill the output container with the ordered set of triples defining the persistence diagram (anchor_1, anchor_2, saddle).
+      //! Fill the output container with the ordered set of pairs defining the persistence diagram (birth, death).
       template <class OutputIterator>
       inline OutputIterator operator()(OutputIterator out);
 
-      //! Construct the persistence diagram from the input range of pairs of vertices, and fill the output container with the ordered set of triples defining the persistence diagram (anchor_1, anchor_2, saddle).
+      //! Construct the persistence diagram from the input range of pairs of vertices, and fill the output container with the ordered set of pairs defining the persistence diagram (birth, death).
       template <class InputIterator, class OutputIterator>
       inline OutputIterator operator()(InputIterator begin, InputIterator end, OutputIterator out);
 
@@ -123,6 +125,14 @@ namespace SBL
       return u.get_union_find_index();
     }
     
+    template <class UnionFind>
+    const typename T_Get_birth_date_default<UnionFind>::result_type&
+    T_Get_birth_date_default<UnionFind>::
+    operator()(const Vertex& u, const Vertex& v)
+    {
+      return u.get_union_find_index();
+    }
+    
     
     template <class UnionFind, class GetBirthDate>
     template <class OutputIterator>
@@ -130,6 +140,8 @@ namespace SBL
     T_Persistence_diagram_for_connected_components<UnionFind, GetBirthDate>::
     operator()(OutputIterator out)
     {
+      //A chaque union effective, je dois noter quelle ancre disparait, et lui donner une date
+
       //A chaque operation d'union, je dois enregistré qui j'unis, qui etaient les plus bas, et qui sont les plus bas a nouveau.
     }
     
