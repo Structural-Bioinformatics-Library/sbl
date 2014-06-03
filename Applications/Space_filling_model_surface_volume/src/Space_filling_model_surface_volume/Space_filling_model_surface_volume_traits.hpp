@@ -17,17 +17,30 @@
 #include <CGAL/Simple_cartesian.h>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
-#include <SBL/GT/Union_of_balls_volume_3.hpp>
+#ifndef  _CGAL_SPHERICAL_KERNEL_3_H_
+#define  _CGAL_SPHERICAL_KERNEL_3_H_
+#include <CGAL/Spherical_kernel_3.h>
 #endif
 
-//Statistics
+#ifndef  _CGAL_EXACT_SPHERICAL_KERNEL_3_H_
+#define  _CGAL_EXACT_SPHERICAL_KERNEL_3_H_
+#include <CGAL/Exact_spherical_kernel_3.h>
+#endif
 
-#ifndef _SBL_GT_BETTI_NUMBERS_3_HPP_
-#include <SBL/GT/Betti_numbers_3.hpp>
+#ifndef _CGAL_SIMPLE_CARTESIAN_H_
+#define _CGAL_SIMPLE_CARTESIAN_H_
+#include <CGAL/Simple_cartesian.h>
+#endif
+
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
+#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #endif
 
 //Output
+
+#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#endif
 
 #ifndef _STL_IOSTREAM_
 #define _STL_IOSTREAM_
@@ -39,21 +52,12 @@
 #include <fstream>
 #endif
 
-#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
-#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
-#include <boost/archive/xml_oarchive.hpp>
-#endif
-
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
-#endif
-
 #ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_OUTPUT_SERIALIZATION_HPP_
 #include "Space_filling_model_surface_volume_output_serialization.hpp"
 #endif
 
 //List of classes
-template <class AlphaComplex, class FileLoader, class TriangulationBuilder> 
+template <class AlphaComplex, class FileLoader, class InputDataBuilder> 
 struct T_Space_filling_model_surface_volume_traits;
 
 /**
@@ -75,14 +79,14 @@ struct T_Space_filling_model_surface_volume_traits;
    balls (see \refPackage{FileLoader}). THe two models that are
    proposed are SBL::Models::T_PDB_file_loader and SBL::Models::T_Spheres_3_file_loader.
 
-   \tparam TriangulationBuilder Algorithm building a triangulation
+   \tparam InputDataBuilder Algorithm building a triangulation
    with the 3D balls / particles loaded by the file loader. It
    requires a functor with two arguments: the file loader containing
    the loaded data\, and the output triangulation to fill.
 
  }
 */
-template <class AlphaComplex, class FileLoader, class TriangulationBuilder> 
+template <class AlphaComplex, class FileLoader, class InputDataBuilder> 
 struct T_Space_filling_model_surface_volume_traits
 {
 
@@ -91,13 +95,13 @@ struct T_Space_filling_model_surface_volume_traits
 public:
 
   typedef T_Space_filling_model_surface_volume_traits
-  <AlphaComplex, FileLoader, TriangulationBuilder>                                                  Self;
+  <AlphaComplex, FileLoader, InputDataBuilder>                                                      Self;
 
   typedef AlphaComplex                                                                              Alpha_complex;
 
   typedef FileLoader                                                                                File_loader;
 
-  typedef TriangulationBuilder                                                                      Triangulation_builder;
+  typedef InputDataBuilder                                                                          Input_data_builder;
     
   //! \name Volume Computation
   //! @{
