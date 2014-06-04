@@ -871,6 +871,28 @@ public:
 template <class SizeType>
 double K_power_of_N<SizeType>::power;   
 
+template <class SizeType>
+class K_power_of_log_of_N{
+  static double power;
+public:
+  static void setPower(double _power){power=_power;}
+  
+  SizeType operator()(SizeType n){
+    return ceil(pow(log(n),power));
+  }
+  
+  static std::string toString(){
+    std::ostringstream s;
+    s << power;
+    return std::string("ceil_log_n^")+s.str();
+  }
+  
+};
+
+template <class SizeType>
+double K_power_of_log_of_N<SizeType>::power;   
+
+
 double no_hypercompression_pvalue(Point_cloud::WP p0_prob,Point_cloud::WP cond_prob ){
   return std::min((p0_prob/cond_prob).getWeightProb(),1.0);
 }
@@ -892,7 +914,7 @@ void Application_manager_blind::switching_application() {
 //    int nTrees=20;
 //    ANN_proximity_tree::set_bucket_maximal_size(20);
     int nTrees=100;
-    ANN_proximity_tree::set_bucket_maximal_size(20);
+    ANN_proximity_tree::set_bucket_maximal_size(200);
     stringstream ss2;
     ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
     res.knn_parameters =  ss2.str();
@@ -907,8 +929,11 @@ void Application_manager_blind::switching_application() {
 
     LKNN lknn(knn);
 
-    typedef K_power_of_N<size_type> Kofn; 
-    Kofn::setPower(2.0/3.0);
+    //typedef K_power_of_N<size_type> Kofn; 
+    //Kofn::setPower(2.0/3.0);
+    typedef K_power_of_log_of_N<size_type> Kofn; 
+    Kofn::setPower(2.0);
+    
     res.knn_k_of_n = Kofn::toString();
 
     //Kofn k_of_n;   
@@ -1377,13 +1402,13 @@ void Application_manager_blind::run_application()
     }
 
 
-    if(0)
+    if(1)
       nonSeqMutInfo_application();
 
     if(0)
       switching_application();
     
-    if(1)       
+    if(0)       
       CTW_regressor_application();
     
     //switching_application2(oss.str());
