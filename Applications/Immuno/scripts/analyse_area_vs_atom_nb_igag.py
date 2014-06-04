@@ -11,6 +11,8 @@ import scipy.stats as stat
 import numpy as np
 from operator import add
 from math import isinf, isnan, log
+from mpl_toolkits.mplot3d import Axes3D
+
 
 font = {'size': 20}
 mpl.rc('font', **font)
@@ -88,18 +90,17 @@ for entry in col_IG.dataset.entries:
         colors.append("k")
 
 # paranoid check
+print("Paranoid checks")
 print(len(area_IG))
 print(len(atoms_IG))
 print(len(area_Ag))
 print(len(atoms_Ag))
 print(len(curvature_Ag))
 print(len(curvature_IG))
-
+print("End paranoid checks")
 # area per atom
 ratio_IG = map(safediv, area_IG, atoms_IG)
 ratio_Ag = map(safediv, area_Ag, atoms_Ag)
-
-
 
 print("Average BSA per atom for IG vs Ag:")
 print("Pearson: " + str(stat.pearsonr(ratio_IG, ratio_Ag)))
@@ -108,6 +109,7 @@ print("Spearman: " + str(stat.spearmanr(ratio_IG, ratio_Ag)))
 # print(max(ratio_Ag), np.median(ratio_Ag), min(ratio_Ag))
 
 # identify the outlier
+print("Outlier (having the highest average area per atom on the Ag side)")
 print(col_Ag.dataset.entries[ratio_Ag.index(max(ratio_Ag))].pdb_id)
 
 # ouput for MIC correlation
@@ -135,10 +137,16 @@ ax.set_xlabel("BSA per atom, IG binding patch")
 ax.set_ylabel("BSA per atom, Ag binding patch")
 fig.savefig("all__area_per_atom_IGside_vs_Agside_heatmap.pdf", type="pdf")
 
+fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+ax = fig.add_subplot("111", projection="3d")
+ax.scatter(ratio_IG, ratio_Ag, ag_size, alpha=1, lw=0)
+ax.set_xlabel("BSA per atom, IG binding patch")
+ax.set_ylabel("BSA per atom, Ag binding patch")
+ax.set_zlabel("Antigene size (umber of atoms)")
+fig.savefig("all__area_per_atom_IGside_vs_Agside_3D.pdf", type="pdf")
 
 # scatterplots of BSA vs atom_number 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
 ax.scatter(area_IG, atoms_IG, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA (Angstrom^2)")
 ax.set_ylabel("number of atoms")

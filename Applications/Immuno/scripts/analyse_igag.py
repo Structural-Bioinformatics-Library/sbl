@@ -197,7 +197,6 @@ print (time.clock() - start)
 start = time.clock()
 
 for entry in col.dataset.entries:
-    """
     # meta data
     key = (entry.categories["species"], entry.categories["ag_type"])
     if key not in meta:
@@ -275,7 +274,7 @@ for entry in col.dataset.entries:
     if key not in sidechain_props:
         sidechain_props[key] = []
     sidechain_props[key].append(entry.global_data["sidechain_proportion"])
-    """
+
     # ligand names cout and overlap between Mouse and Human
     key1 = entry.categories["ag_type"]
     key2 = entry.categories["species"]
@@ -309,8 +308,6 @@ for key in lname_count:
         print("")
     except KeyError:
         print("")
-    
-sys.exit()
 
 # output
 #i################################################################################
@@ -435,7 +432,7 @@ for key in hcdr1_size: # or other cdrs same stuff
         ax.plot(elt[0], elt[1], elt[2], color="black", alpha=0.5)
     #
     hcdr12 = map(add, hcdr1_size[key], hcdr2_size[key] )
-    prepare_scatterplot(hcdr12, hcdr3_size[key],
+    ax = prepare_scatterplot(hcdr12, hcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_size[key])),
                         "HCDR1 + HCDR2 sizes in Aa", "HCDR3 size in Aa", 
                         fig, 3, 2, 5)
@@ -489,7 +486,7 @@ for key in hcdr1_size: # or other cdrs same stuff
 for key in hcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
     hcdr12 = map(add, hcdr1_size[key], hcdr2_size[key] )
-    prepare_scatterplot(hcdr12, hcdr3_size[key],
+    ax = prepare_scatterplot(hcdr12, hcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_size[key])),
                         "HCDR1 + HCDR2 sizes in Aa", "HCDR3 size in Aa", 
                         fig)
@@ -608,10 +605,13 @@ for key in hcdr1_area: # or other cdrs same stuff
                         "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
                         fig, 3, 2, 4)
     hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key] )
-    prepare_scatterplot(hcdr12, hcdr3_area[key],
+    top = min(max(hcdr12), max(hcdr3_area[key]))
+    ax = prepare_scatterplot(hcdr12, hcdr3_area[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
                         "HCDR1 + HCDR2 areas in Aa", "HCDR3 area in Angstrom^2", 
                         fig, 3, 2, 5)
+    ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
+    ax.legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
     fig.tight_layout()
     fig.savefig("%s_%s__hcdr1_vs_hcdr2_vs_hcdr3_area_scatterplot.pdf" % key,
                 type="pdf")
@@ -663,12 +663,14 @@ for key in hcdr1_area: # or other cdrs same stuff
 # HCDR1 + HCDR2 vs HCDR3
 for key in hcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
-    hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key] )
-    prepare_scatterplot(hcdr12, hcdr3_area[key],
+    hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key])
+    top = min(max(hcdr12), max(hcdr2_area[key]))
+    ax = prepare_scatterplot(hcdr12, hcdr3_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(hcdr1_area[key])),
                         "HCDR1 + HCDR2 areas in Aa", "HCDR3 area in Angstrom^2", 
                         fig)
+    ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
     fig.savefig("%s_%s__hcdr1+hcdr2_vs_hcdr3_area_scatterplot.pdf" % key,
                 type="pdf")
 """
@@ -692,11 +694,14 @@ for key in lcdr1_area: # or other cdrs same stuff
                         "Species: %s (%s structures)" % (key, len(lcdr1_area[key])),
                         "LCDR1 area in Angstrom^2", "LCDR2 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
                         fig, 3, 2, 4)
-    lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key] )
-    prepare_scatterplot(lcdr12, lcdr3_area[key],
+    lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key])
+    top = min(max(lcdr12), max(lcdr3_area[key]))
+    ax = prepare_scatterplot(lcdr12, lcdr3_area[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_area[key])),
                         "LCDR1 + LCDR2 areas in Aa", "LCDR3 area in Angstrom^2", 
                         fig, 3, 2, 5)
+    ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
+    ax.legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
     fig.tight_layout()
     fig.savefig("%s_%s__lcdr1_vs_lcdr2_vs_lcdr3_area_scatterplot.pdf" % key,
                 type="pdf")
@@ -748,16 +753,22 @@ for key in lcdr1_area: # or other cdrs same stuff
 for key in lcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
     lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key] )
+    top = min(max(lcdr12), max(lcdr3_area[key]))
     prepare_scatterplot(lcdr12, lcdr3_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(lcdr1_area[key])),
                         "LCDR1 + LCDR2 areas in Aa", "LCDR3 area in Angstrom^2", 
                         fig)
+    ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
+    ax.legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+    fig.tight_layout()
     fig.savefig("%s_%s__lcdr1+lcdr2_vs_lcdr3_area_scatterplot.pdf" % key,
                 type="pdf")
 
 print(time.clock() - start)
 """
+
+#i################################################################################
 # all plots in one figure
 
 markers = {"Mouse":"o", "Human":"s", "Other":"^"}
@@ -769,7 +780,13 @@ axs = [None]*5
 # used for the correlation coef
 all_hcdr12 = []
 all_hcdr3 = []
-print("BA" + str(hcdr1_area))
+# used to draw the x = y line until the right limit
+topx = 0
+topy = 0
+# to count the number of complexes for which
+#  hcdr1 + hcdr2 > hcdr3 area-wise
+hcdr12_gt_hcdr3 = 0
+tot = 0
 for key in hcdr1_area: # or other cdrs same stuff
     try:
         marker = markers[key[0]]
@@ -791,18 +808,27 @@ for key in hcdr1_area: # or other cdrs same stuff
                                     "HCDR3 area in Angstrom^2", 
                                     fig, 3, 2, 4, axs[3], marker, color, plot_label)
     hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key])
+    topx = max(topx, max(hcdr12))
+    topy = max(topy, max(hcdr3_area[key]))
     all_hcdr12.extend(hcdr12)
     all_hcdr3.extend(hcdr3_area[key])
     axs[4] = prepare_scatterplot(hcdr12, hcdr3_area[key],
                                  "", "HCDR1 + HCDR2 areas in Angstrom^2", "HCDR3 area in Angstrom^2", 
                                  fig, 3, 2, 5, axs[4], marker, color, plot_label)
-print(axs)
+    for i in range(len(hcdr12)):
+        if hcdr12[i] > hcdr3_area[key][i]:
+            hcdr12_gt_hcdr3 += 1
+        tot += 1
+top = min(topx, topy)
+axs[4].plot((0, top), (0, top), alpha=0.6, label="x = y")
 axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
 fig.tight_layout()
 fig.savefig("all__hcdr1_vs_hcdr2_vs_hcdr3_area_scatterplot.pdf",
             type="pdf")
-print("Pearson coefficient for HCDR1 + HCDR2 vs HCDR3 areas: %s (p = %s)" % stat.pearsonr(all_hcdr12, all_hcdr3))
-
+print("Pearson coefficient for HCDR1 + HCDR2 vs HCDR3 areas: %s (p = %s)" % \
+      stat.pearsonr(all_hcdr12, all_hcdr3))
+print("Number of complexes for which HCDR1 + HCDR2 > HCDR3 area-wise: %d out of %d (%f%%)" % \
+      (hcdr12_gt_hcdr3, tot, 100 * hcdr12_gt_hcdr3 / tot))
 
 # LCDR1 vs LCDR2 vs LCDR3 
 fig = plt.figure(figsize=(3*10, 2*8))
@@ -810,6 +836,13 @@ axs = [None]*5
 # used for the correlation coef
 all_lcdr12 = []
 all_lcdr3 = []
+# used to draw the x = y line until the right limit
+topx = 0
+topy = 0
+# to count the number of complexes for which
+#  hcdr1 + hcdr2 > hcdr3 area-wise
+lcdr12_gt_lcdr3 = 0
+tot = 0
 for key in lcdr1_area: # or other cdrs same stuff
     try:
         marker = markers[key[0]]
@@ -831,17 +864,27 @@ for key in lcdr1_area: # or other cdrs same stuff
                                     "LCDR3 area in Angstrom^2", 
                                     fig, 3, 2, 4, axs[3], marker, color, plot_label)
     lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key])
+    topx = max(topx, max(lcdr12))
+    topy = max(topy, max(lcdr3_area[key]))
     all_lcdr12.extend(lcdr12)
     all_lcdr3.extend(lcdr3_area[key])
     axs[4] = prepare_scatterplot(lcdr12, lcdr3_area[key],
                                  "", "LCDR1 + LCDR2 areas in Angstrom^2", "LCDR3 area in Angstrom^2", 
                                  fig, 3, 2, 5, axs[4], marker, color, plot_label)
+    for i in range(len(lcdr12)):
+        if lcdr12[i] > lcdr3_area[key][i]:
+            lcdr12_gt_lcdr3 += 1
+        tot += 1
+top = min(topx, topy)
+axs[4].plot((0, top), (0, top), alpha=0.6, label="x = y")
 axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
 fig.tight_layout()
 fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_area_scatterplot.pdf",
             type="pdf")
-print("Pearson coefficient for LCDR1 + LCDR2 vs LCDR3 areas: %s (p = %s)" % stat.pearsonr(all_lcdr12, all_lcdr3))
-
+print("Pearson coefficient for LCDR1 + LCDR2 vs LCDR3 areas: %s (p = %s)" % \
+      stat.pearsonr(all_lcdr12, all_lcdr3))
+print("Number of complexes for which LCDR1 + LCDR2 > LCDR3 area-wise: %d out of %d (%f%%)" % \
+      (lcdr12_gt_lcdr3, tot, 100 * lcdr12_gt_lcdr3 / tot))
 
 # HCDR1 vs HCDR2 vs HCDR3 
 fig = plt.figure(figsize=(3*10, 2*8))
@@ -998,15 +1041,22 @@ print("Pearson coefficient for interface area vs atom number: %s (p = %s)" % sta
 bxp_lab = []
 sc_data = []
 fig = plt.figure(figsize=(10, 8))
+# order by label's aphabetical order
+# b[0]: original key, b[1]: as string, b[2]: value
+b = []
 for key in sidechain_props:
-    if key[1] not in ["Protein", "Peptide", "Chemical"]:
+    b.append((key, ", ".join(key), sidechain_props[key]))
+b.sort(key=lambda x: x[1])
+for elt in b:
+    if elt[0][1] not in ["Protein", "Peptide", "Chemical"]:
         continue
-    bxp_lab.append(key)
-    sc_data.append(sidechain_props[key])
+    bxp_lab.append(elt[1])
+    sc_data.append(elt[2])
 prepare_boxplots(sc_data, bxp_lab, "Relative number of side chain atoms at interface", fig)
 fig.tight_layout()
 fig.savefig("all__side_chain_proportion.pdf", type="pdf")
 
+sys.exit()
 
 # For Alix
 # data for 2 sample test between the histograms of type data 
