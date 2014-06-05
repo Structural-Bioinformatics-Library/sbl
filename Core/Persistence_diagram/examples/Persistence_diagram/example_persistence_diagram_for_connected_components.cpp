@@ -34,6 +34,7 @@ int main(int argc, char *argv[])
   std::cout << "                              \\_/ " << std::endl;
 
   std::cout << "  P0    P1     P2    P3       P4" << std::endl;
+  std::cout << "NB: saddle ordinates are, from left to right: 6 5 4 5-epsilon\n" << std::endl;
 
   Persistence_diagram pd;
 
