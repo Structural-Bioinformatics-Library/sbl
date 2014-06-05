@@ -750,9 +750,6 @@ namespace SBL
 
       //! Forbids the creation of a set with data.
       inline Vertex* make_set(bool data);
-
-      //! Forbids the creation of a set with an existing vertex.
-      inline Vertex* make_set(Vertex* v);
     
     public:
 
@@ -761,6 +758,9 @@ namespace SBL
 
       //! \copydoc CADS::T_Union_find_base::make_set(void) 
       inline Vertex* make_set(void);
+
+      //! Creation of a set with a vertex created outside.
+      inline Vertex* make_set(Vertex* v);
 
       //! \copydoc CADS::T_Union_find_base::find_set(Vertex* u) 
       inline Vertex* find_set(Vertex* u);
@@ -2078,6 +2078,12 @@ namespace SBL
     Union_find_default::make_set(void)
     {
       return Base::make_set();
+    }
+
+    Union_find_default::Vertex*
+    Union_find_default::make_set(Vertex* v)
+    {
+      return Base::make_set(v);
     }
 
     Union_find_default::Vertex*

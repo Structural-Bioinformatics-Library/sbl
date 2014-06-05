@@ -9,13 +9,14 @@
 //Point_1 structure 
 struct Point_1
 {
-  unsigned    m_x;
-  friend bool operator<(const Point_1& P, const Point_1& Q)
-  {return P.m_x < Q.m_x;}
+  unsigned    x;
+  friend bool operator<(const Point_1& p, const Point_1& q){return p.x < q.x;}
 };
 
-typedef SBL::CADS::T_Union_find_specializes<Point_1>       Union_find;
+typedef SBL::CADS::Union_find_default                      Union_find;
 typedef Union_find::Vertex                                 Vertex;
+//typedef SBL::CADS::T_Union_find_specializes<Point_1>       Union_find;
+//typedef Union_find::Vertex                                 Vertex;
 
 //A UF vertex specializes a Point_1 a const reference to a protein.
 typedef SBL::GT::T_Persistence_diagram_for_connected_components<unsigned, Union_find> Persistence_diagram;
@@ -38,10 +39,11 @@ int main(int argc, char *argv[])
 
   //Create the proteins.
   std::vector<Vertex*> minima;
-  for(unsigned i = 0; i < 5; i++){
+  for(unsigned x = 0; x < 5; x++){
+    //Note: the vertices are deleted in the Union-Find engine.
     minima.push_back(new Vertex());
-    minima.back()->m_x = i;
-    switch(i)
+    // minima.back()->x = x;
+    switch(x)
       {
       case 0: pd.make_new_connected_component(minima.back(), 4); break;
       case 1: pd.make_new_connected_component(minima.back(), 4); break;
