@@ -33,7 +33,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     class T_Persistence_diagram_for_connected_components;
 
     /**
@@ -42,11 +42,9 @@ namespace SBL
        Persistence diagram based on Union-Find operations.,
 
        \tparam UnionFind Union-Find engine that could be any of the engines defined in the package \refPackage{Union_find}
-
-       \tparam GetBirthDate Access to the birth date of a singleton (default is the order of insertion)
        }
     */
-    template <class GetBirthDate, class UnionFind = SBL::CADS::Union_find_default>
+    template <class DateType, class UnionFind = SBL::CADS::Union_find_default>
     class T_Persistence_diagram_for_connected_components
     {
 
@@ -54,11 +52,13 @@ namespace SBL
 
     public:
 
-      typedef T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>  Self;
-
-      typedef typename GetBirthDate::FT                                                FT;
+      typedef T_Persistence_diagram_for_connected_components<DateType, UnionFind>      Self;
 
       typedef typename UnionFind::Vertex                                               Vertex;
+
+      typedef DateType                                                                 Date_type;
+
+      typedef DateType                                                                 FT;
 
     private:
 
@@ -70,7 +70,9 @@ namespace SBL
 
       typedef std::map<UF_index_type, UF_index_type>                                   Leader_to_anchor_map;
 
-      typedef typename std::map<UF_index_type, std::pair<FT, UF_index_type> >          Vertices_to_date_map;
+      typedef std::vector<DateType>                                                    Vertices_to_birth_date_map; 
+
+      typedef typename std::map<UF_index_type, std::pair<DateType, UF_index_type> >    Vertices_to_death_date_map;
     
       //! \name Attributes
       //! @{  
@@ -79,13 +81,11 @@ namespace SBL
 
       UnionFind                      m_union_find; 
 
-      const GetBirthDate*            m_birth_date;
-
-      bool                           m_is_internal_birth_date;
-
       Leader_to_anchor_map           m_leaders_to_anchors;
 
-      Vertices_to_date_map           m_vertices_to_death;
+      Vertices_to_birth_date_map     m_vertices_to_birth;
+
+      Vertices_to_death_date_map     m_vertices_to_death;
     
       //! @}
       //! \name Constructors
@@ -94,10 +94,6 @@ namespace SBL
     public:  
   
       inline T_Persistence_diagram_for_connected_components(void);
-  
-      inline T_Persistence_diagram_for_connected_components(const GetBirthDate& birth_date);
-  
-      inline ~T_Persistence_diagram_for_connected_components(void);
         
       //! @}
       //! \name Modifying the Union-Find Structure.
@@ -108,11 +104,11 @@ namespace SBL
       inline void clear(void);
 
       template <class T>
-      inline Vertex* make_new_connected_component(T& u);
+      inline Vertex* make_new_connected_component(T& u, const DateType& birth_date);
 
       //merge the c.cs of u and v in the Union-Find structure.
       template <class T>
-      inline void merge_connected_components(T& u, T& v, const FT& merge_date);
+      inline void merge_connected_components(T& u, T& v, const DateType& merge_date);
     
       //! @}
       //! \name Queries
@@ -143,10 +139,10 @@ namespace SBL
 
       //return the persistence of the minimum where u flows
       template <class T>
-      inline std::pair<FT, FT> get_persistence_interval(T& u);
+      inline std::pair<DateType, DateType> get_persistence_interval(T& u);
 
       template <class T>
-      inline FT get_persistence(T& u);
+      inline DateType get_persistence(T& u);
         
       //! @}
       //! \name Accessors on data
@@ -169,73 +165,49 @@ namespace SBL
 
     };//end class T_Persistence_diagram_for_connected_components
 
-    template <class GetBirthDate, class UnionFind>
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    template <class DateType, class UnionFind>
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     T_Persistence_diagram_for_connected_components(void)
-      : m_birth_date(new GetBirthDate()),
-	m_is_internal_birth_date(true),
-	m_leaders_to_anchors(),
-	m_vertices_to_death()
+      :	m_leaders_to_anchors(),
+	m_vertices_to_death(),
+	m_vertices_to_birth()
     {
       
     }
 
-    template <class GetBirthDate, class UnionFind>
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
-    T_Persistence_diagram_for_connected_components(const GetBirthDate& birth_date)
-      : m_birth_date(&birth_date),
-	m_is_internal_birth_date(false),
-	m_leaders_to_anchors(),
-	m_vertices_to_death()
-    {
-    }
-
-    template <class GetBirthDate, class UnionFind>
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
-    ~T_Persistence_diagram_for_connected_components(void)
-    {
-      this->clear();
-      if(this->m_is_internal_birth_date)
-	delete this->m_birth_date;
-      this->m_birth_date = NULL;
-    }
-
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     void
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     clear(void)
     { 
       this->m_leaders_to_anchors.clear();
       this->m_union_find.clear();
       this->m_vertices_to_death.clear();
+      this->m_vertices_to_birth.clear();
     }
 
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class T>
-    typename T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::Vertex*
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
-    make_new_connected_component(T& u)
+    typename T_Persistence_diagram_for_connected_components<DateType, UnionFind>::Vertex*
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
+    make_new_connected_component(T& u, const DateType& birth_date)
     {
       Vertex* v_u = this->m_union_find.make_set(u);
       this->m_leaders_to_anchors.insert(std::make_pair(v_u->get_union_find_index(), v_u->get_union_find_index()));
+      this->m_vertices_to_birth.push_back(birth_date);
       return v_u;
     }
 
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class T>
     void
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
-    merge_connected_components(T& u, T& v, const FT& merge_date)
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
+    merge_connected_components(T& u, T& v, const DateType& merge_date)
     {
-      Vertex* v_u = this->m_union_find.find_vertex(u);
-      if(v_u == NULL)
-	v_u = this->make_new_connected_component(u);
-	
-      Vertex* v_v = this->m_union_find.find_vertex(v);
-      if(v_v == NULL)
-	v_v = this->make_new_connected_component(v);
+      assert(this->m_union_find.find_vertex(u) != NULL && this->m_union_find.find_vertex(v) != NULL);
 
-      assert(v_u != NULL && v_v != NULL);
+      Vertex* v_u = this->m_union_find.find_vertex(u);	
+      Vertex* v_v = this->m_union_find.find_vertex(v);
 
       if(this->m_union_find.find_set(v_u) == this->m_union_find.find_set(v_v))
 	return;
@@ -244,7 +216,7 @@ namespace SBL
       Vertex* v_anchor = this->get_anchor_of_connected_component(v_v);
       assert(u_anchor != NULL && v_anchor != NULL);
 
-      if((*this->m_birth_date)(v_anchor) < (*this->m_birth_date)(u_anchor))
+      if(this->m_vertices_to_birth[v_anchor->get_union_find_index()] < this->m_vertices_to_birth[u_anchor->get_union_find_index()])
 	{
 	  std::swap(v_u, v_v);
 	  std::swap(u_anchor, v_anchor);
@@ -258,37 +230,37 @@ namespace SBL
       this->m_vertices_to_death.insert(std::make_pair(v_anchor->get_union_find_index(), std::make_pair(merge_date, u_anchor->get_union_find_index())));
     }
     
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class T>
     bool
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     is_anchor(T& u)
     {
       Vertex* v_u = this->m_union_find.find_vertex(u);
       return this->get_anchor_of_connected_component(v_u) == v_u;
     }
     
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class T>
     bool
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     are_in_same_connected_component(T& u, T& v)
     {
       return this->m_union_find.find_set(u) == this->m_union_find.find_set(v);
     }
 
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     unsigned
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     get_number_of_anchors(void)const
     {
       return this->m_union_find.get_number_of_independent_sets();
     }
 
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class T>
-    typename T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::Vertex*
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    typename T_Persistence_diagram_for_connected_components<DateType, UnionFind>::Vertex*
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     get_anchor_of_connected_component(T& u)
     {
       Vertex* v_u = this->m_union_find.find_set(u); 
@@ -301,50 +273,50 @@ namespace SBL
 
     }
 
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class T>
     unsigned
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     get_connected_component_size(T& u)
     {
       Vertex* v_u = this->m_union_find.find_set(u);
       return this->m_union_find.get_size_of_independent_set(v_u);
     }
 
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class T>
-    std::pair<typename T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::FT, typename T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::FT>
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    std::pair<DateType, DateType>
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     get_persistence_interval(T& u)
     {
       Vertex* v_u = this->m_union_find.find_vertex(u);
-      typename Vertices_to_date_map::iterator find = this->m_vertices_to_death.find(v_u->get_union_find_index());
+      typename Vertices_to_death_date_map::iterator find = this->m_vertices_to_death.find(v_u->get_union_find_index());
       assert(v_u != NULL);
       if(find != this->m_vertices_to_death.end())
-	return std::make_pair((*this->m_birth_date)(v_u), find->second.first);
-      else if(std::numeric_limits<FT>::has_infinity)
-	return  std::make_pair((*this->m_birth_date)(v_u), std::numeric_limits<FT>::infinity());
+	return std::make_pair(this->m_vertices_to_birth[v_u->get_union_find_index()], find->second.first);
+      else if(std::numeric_limits<DateType>::has_infinity)
+	return  std::make_pair(this->m_vertices_to_birth[v_u->get_union_find_index()], std::numeric_limits<DateType>::infinity());
       else
-	return  std::make_pair((*this->m_birth_date)(v_u), std::numeric_limits<FT>::max());
+	return  std::make_pair(this->m_vertices_to_birth[v_u->get_union_find_index()], std::numeric_limits<DateType>::max());
     }
 
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class T>
-    typename T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::FT
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    DateType
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     get_persistence(T& u)
     {
-      std::pair<FT, FT> p = this->get_persistence_interval(u);
-      if(!std::numeric_limits<FT>::has_infinity && p.second == std::numeric_limits<FT>::max())
+      std::pair<DateType, DateType> p = this->get_persistence_interval(u);
+      if(!std::numeric_limits<DateType>::has_infinity && p.second == std::numeric_limits<DateType>::max())
 	return p.second;
       else
 	return p.second - p.first;
     }
     
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class OutputIterator>
     OutputIterator
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     get_persistent_anchors(OutputIterator out)
     {
       for(Leaders_iterator it = this->m_union_find.leaders_begin(); it != this->m_union_find.leaders_end(); it++)
@@ -355,10 +327,10 @@ namespace SBL
       return out;
     }
 
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class T, class OutputIterator>
     OutputIterator
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     get_connected_component(T& u, OutputIterator out)
     {
       Vertex* v_u = this->m_union_find.find_set(u);
@@ -371,14 +343,14 @@ namespace SBL
       return out;
     }
 
-    template <class GetBirthDate, class UnionFind>
+    template <class DateType, class UnionFind>
     template <class OutputIterator>
     OutputIterator
-    T_Persistence_diagram_for_connected_components<GetBirthDate, UnionFind>::
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     get_finite_persistence_intervals(OutputIterator out)
     {
-      std::multimap<FT, FT> persistence_intervals;
-      for(typename Vertices_to_date_map::iterator it = this->m_vertices_to_death.begin();
+      std::multimap<DateType, DateType> persistence_intervals;
+      for(typename Vertices_to_death_date_map::iterator it = this->m_vertices_to_death.begin();
 	  it != this->m_vertices_to_death.end(); it++)
 	{
 	  Vertex* v_u = this->m_union_find[(*it).first];

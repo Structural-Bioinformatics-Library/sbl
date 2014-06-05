@@ -10,23 +10,15 @@
 struct Point_2
 {
   unsigned    m_x;
-  unsigned    m_y;
   friend bool operator<(const Point_2& P, const Point_2& Q)
-  {return P.m_x < Q.m_y;}
+  {return P.m_x < Q.m_x;}
 };
 
 typedef SBL::CADS::T_Union_find_specializes<Point_2>       Union_find;
 typedef Union_find::Vertex                                 Vertex;
 
-struct Get_birth_date
-{
-  typedef unsigned FT;
-  FT operator()(const Point_2* u)const
-  {return u->m_y;}
-};
-
 //A UF vertex specializes a Point_2 a const reference to a protein.
-typedef SBL::GT::T_Persistence_diagram_for_connected_components<Get_birth_date, Union_find> Persistence_diagram;
+typedef SBL::GT::T_Persistence_diagram_for_connected_components<unsigned, Union_find> Persistence_diagram;
 
 int main(int argc, char *argv[])
 {
@@ -51,13 +43,12 @@ int main(int argc, char *argv[])
     minima.back()->m_x = i;
     switch(i)
       {
-      case 0: minima.back()->m_y = 4; break;
-      case 1: minima.back()->m_y = 4; break;
-      case 2: minima.back()->m_y = 1; break;
-      case 3: minima.back()->m_y = 3; break;
-      case 4: minima.back()->m_y = 0; break;
+      case 0: pd.make_new_connected_component(minima.back(), 4); break;
+      case 1: pd.make_new_connected_component(minima.back(), 4); break;
+      case 2: pd.make_new_connected_component(minima.back(), 1); break;
+      case 3: pd.make_new_connected_component(minima.back(), 3); break;
+      case 4: pd.make_new_connected_component(minima.back(), 0); break;
       }
-    pd.make_new_connected_component(minima.back());
   }
 
   pd.merge_connected_components(minima[2], minima[3], 4);
