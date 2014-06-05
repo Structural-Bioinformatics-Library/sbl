@@ -125,6 +125,9 @@ namespace SBL
       //! Report the alpha-complex in an output file.
       inline void report(std::ostream& out);
 
+      //! \brief Run the module by building the alpha-complex from an existing triangulation.
+      inline void run(Triangulation& T);
+
       //! \brief Run the module by building the alpha-complex of the input particles.
       //! \pre There is at least one particle.
       template <class InputIterator>
@@ -215,6 +218,18 @@ namespace SBL
 	    alpha = alpha.replace(i, 1, "_dot_");
 	  return "_alpha_"  + alpha + "_";
 	}
+    }
+
+    template <class AlphaComplexOfMolecularModelModuleTraits>
+    void
+    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    run(Triangulation& T)
+    {
+      if(this->m_alpha_complex != NULL)
+	delete this->m_alpha_complex;
+      this->m_alpha_complex = NULL;
+
+      this->m_alpha_complex = new Alpha_complex(T, this->m_alpha);
     }
 
     template <class AlphaComplexOfMolecularModelModuleTraits>

@@ -57,7 +57,7 @@ namespace SBL
 
       typedef typename FileLoaderModuleTraits::Input_data_builder              Input_data_builder;
 
-      typedef typename Input_data_builder::result_type                   Input_data;
+      typedef typename Input_data_builder::result_type                         Input_data;
 
       //! \name Attributes
       //! @{

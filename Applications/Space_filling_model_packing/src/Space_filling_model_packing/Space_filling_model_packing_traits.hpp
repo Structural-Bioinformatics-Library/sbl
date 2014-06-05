@@ -174,17 +174,6 @@ public:
   typedef SBL::CSB::T_Molecular_structure_classifier
   <Particle_traits, Molecular_model_classifier>                             Molecular_structure_classifier;
 
-//In debug mode, the use of the exact spherical kernel is mandatory for checking all the assertions.
-#ifndef NDEBUG
-  typedef CGAL::Exact_spherical_kernel_3                                                            Spherical_kernel;
-#else
-  typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<CGAL::Interval_nt<false> >  ,
-				   CGAL::Algebraic_kernel_for_spheres_2_3
-				   <typename CGAL::Simple_cartesian<CGAL::Interval_nt<false> >::FT
-				    > 
-				   >                                                                Spherical_kernel;
-#endif
-
   //! Representation of the boundary of an union of 3D balls.
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
   <Alpha_complex>                                                           Union_of_balls_boundary_3;

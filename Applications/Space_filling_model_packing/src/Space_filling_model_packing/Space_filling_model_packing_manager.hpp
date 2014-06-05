@@ -89,10 +89,9 @@ private:
 
   SBL::Modules::T_Molecular_structure_classifier_module<SpaceFillingModelPackingTraits>*           m_structure_classifier_module;
 
-  SBL::Modules::T_Union_of_balls_surface_volume_3_module<SpaceFillingModelPackingTraits, 
-							 typename SpaceFillingModelPackingTraits::Spherical_kernel>* m_surface_volume_module;
+  SBL::Modules::T_Union_of_balls_surface_volume_3_module<SpaceFillingModelPackingTraits>*          m_surface_volume_module;
 
-  SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelPackingTraits>*   m_boundary_module;
+  SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelPackingTraits>*                m_boundary_module;
 
   SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelPackingTraits>* m_patch_sheller_module;
     
@@ -120,31 +119,30 @@ T_Space_filling_model_packing_manager(const std::string& application_name, const
     m_file_loader_module(new SBL::Modules::T_File_loader_module<SpaceFillingModelPackingTraits>()),
     m_alpha_complex_module(new SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelPackingTraits>()),
     m_structure_classifier_module(new SBL::Modules::T_Molecular_structure_classifier_module<SpaceFillingModelPackingTraits>()),
-  m_surface_volume_module(new SBL::Modules::T_Union_of_balls_surface_volume_3_module<SpaceFillingModelPackingTraits, 
-			  typename SpaceFillingModelPackingTraits::Spherical_kernel>()),
-    m_boundary_module(new SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelPackingTraits>()),
+  m_surface_volume_module(new SBL::Modules::T_Union_of_balls_surface_volume_3_module<SpaceFillingModelPackingTraits>()),
+  m_boundary_module(new SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelPackingTraits>()),
   m_patch_sheller_module(new SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelPackingTraits>())
 {
-    Base::add_module(this->m_partner_labels_module);
-    Base::add_module(this->m_file_loader_module);
-    Base::add_module(this->m_alpha_complex_module);
-    Base::add_module(this->m_structure_classifier_module);
-    Base::add_module(this->m_surface_volume_module);
-    Base::add_module(this->m_boundary_module);
-    Base::add_module(this->m_patch_sheller_module);
+  Base::add_module(this->m_partner_labels_module);
+  Base::add_module(this->m_file_loader_module);
+  Base::add_module(this->m_alpha_complex_module);
+  Base::add_module(this->m_structure_classifier_module);
+  Base::add_module(this->m_surface_volume_module);
+  Base::add_module(this->m_boundary_module);
+  Base::add_module(this->m_patch_sheller_module);
 }
   
 template <class SpaceFillingModelPackingTraits>
 T_Space_filling_model_packing_manager<SpaceFillingModelPackingTraits>::
 ~T_Space_filling_model_packing_manager(void)
 {
-    delete this->m_partner_labels_module;
-    delete this->m_file_loader_module;
-    delete this->m_alpha_complex_module;
-    delete this->m_structure_classifier_module;
-    delete this->m_surface_volume_module;
-    delete this->m_boundary_module;
-    delete this->m_patch_sheller_module;
+  delete this->m_partner_labels_module;
+  delete this->m_file_loader_module;
+  delete this->m_alpha_complex_module;
+  delete this->m_structure_classifier_module;
+  delete this->m_surface_volume_module;
+  delete this->m_boundary_module;
+  delete this->m_patch_sheller_module;
 }
 
 
