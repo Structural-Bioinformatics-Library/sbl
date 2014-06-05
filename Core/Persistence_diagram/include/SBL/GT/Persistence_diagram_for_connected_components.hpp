@@ -209,6 +209,7 @@ namespace SBL
       Vertex* v_u = this->m_union_find.find_vertex(u);	
       Vertex* v_v = this->m_union_find.find_vertex(v);
 
+
       if(this->m_union_find.find_set(v_u) == this->m_union_find.find_set(v_v))
 	return;
 	
