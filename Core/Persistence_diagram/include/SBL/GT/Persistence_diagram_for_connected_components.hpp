@@ -211,7 +211,11 @@ namespace SBL
 
 
       if(this->m_union_find.find_set(v_u) == this->m_union_find.find_set(v_v))
-	return;
+	{
+	  UF_index_type i_anchor = this->get_anchor_of_connected_component(v_u)->get_union_find_index();
+	  assert(this->m_vertices_to_death[i_anchor].first <= merge_date);
+	  return;
+	}
 	
       Vertex* u_anchor = this->get_anchor_of_connected_component(v_u);
       Vertex* v_anchor = this->get_anchor_of_connected_component(v_v);
