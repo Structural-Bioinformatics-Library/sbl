@@ -159,6 +159,9 @@ meta = {}
 # for the scatterplot of H area vs L area by species and Ag type
 h_area = {}
 l_area = {}
+# outliers for the H vs L area
+outliers_l_gt_h = []
+outliers_h_gt_l = []
 
 # distribution of Ag sizes by type
 ag_size_distrib = {}
@@ -183,12 +186,21 @@ lcdr1_area = {}
 lcdr2_area = {}
 lcdr3_area = {}
 
+# outliers for the CDR1+2 vs CDR3 area
+outliers_h_12_gt_3 = []
+outliers_h_3_gt_12 = []
+outliers_l_12_gt_3 = []
+outliers_l_3_gt_12 = []
+
 # correlation area vs atom number
 total_area = []
 total_atom_nb = []
 
 # side chain proportions
 sidechain_props = {}
+
+# outliers for sidechain props
+sp_outliers_bb = [] # many backbone contacts
 
 # ligand names cout and overlap between Mouse and Human
 lname_count = {}
@@ -211,6 +223,10 @@ for entry in col.dataset.entries:
         l_area[key] = []
     h_area[key].append(entry.hierarchical_data_area["AgH"])
     l_area[key].append(entry.hierarchical_data_area["AgL"])
+    if l_area[key][-1] > 1.5 * h_area[key][-1]:
+        outliers_l_gt_h.append(entry.pdb_id)
+    elif h_area[key][-1] > 10 * l_area[key][-1]:
+        outliers_h_gt_l.append(entry.pdb_id)
 
     # Ag size
     key = entry.categories["ag_type"]
@@ -264,6 +280,15 @@ for entry in col.dataset.entries:
     lcdr1_area[key].append(entry.hierarchical_data_area["AgL_CDR1"])
     lcdr2_area[key].append(entry.hierarchical_data_area["AgL_CDR2"])
     lcdr3_area[key].append(entry.hierarchical_data_area["AgL_CDR3"])
+    
+    if hcdr1_area[key][-1] + hcdr2_area[key][-1] > 4 * hcdr3_area[key][-1]:
+        outliers_h_12_gt_3.append(entry.pdb_id)
+    elif hcdr3_area[key][-1] >  4 * hcdr1_area[key][-1] + hcdr2_area[key][-1]:
+        outliers_h_3_gt_12.append(entry.pdb_id)
+    if lcdr1_area[key][-1] + lcdr2_area[key][-1] > 4 * lcdr3_area[key][-1]:
+        outliers_l_12_gt_3.append(entry.pdb_id)
+    elif lcdr3_area[key][-1] > 4 * lcdr1_area[key][-1] + lcdr2_area[key][-1]:
+        outliers_l_3_gt_12.append(entry.pdb_id)    
 
     # area vs atom number correlation
     total_area.append(entry.hierarchical_data_area["AgIG"])
@@ -274,6 +299,9 @@ for entry in col.dataset.entries:
     if key not in sidechain_props:
         sidechain_props[key] = []
     sidechain_props[key].append(entry.global_data["sidechain_proportion"])
+
+    if sidechain_props[key][-1] < 0.5:
+        sp_outliers_bb.append(entry.pdb_id)
 
     # ligand names cout and overlap between Mouse and Human
     key1 = entry.categories["ag_type"]
@@ -829,6 +857,8 @@ print("Pearson coefficient for HCDR1 + HCDR2 vs HCDR3 areas: %s (p = %s)" % \
       stat.pearsonr(all_hcdr12, all_hcdr3))
 print("Number of complexes for which HCDR1 + HCDR2 > HCDR3 area-wise: %d out of %d (%f%%)" % \
       (hcdr12_gt_hcdr3, tot, 100 * hcdr12_gt_hcdr3 / tot))
+print("Outliers with HCDR1+2 > 4 * HCDR3: %s" % outliers_h_12_gt_3)
+print("Outliers with HCDR3 > 4 * HCDR1+2: %s" % outliers_h_3_gt_12)
 
 # LCDR1 vs LCDR2 vs LCDR3 
 fig = plt.figure(figsize=(3*10, 2*8))
@@ -885,6 +915,8 @@ print("Pearson coefficient for LCDR1 + LCDR2 vs LCDR3 areas: %s (p = %s)" % \
       stat.pearsonr(all_lcdr12, all_lcdr3))
 print("Number of complexes for which LCDR1 + LCDR2 > LCDR3 area-wise: %d out of %d (%f%%)" % \
       (lcdr12_gt_lcdr3, tot, 100 * lcdr12_gt_lcdr3 / tot))
+print("Outliers with LCDR1+2 > 4 * LCDR3: %s" % outliers_l_12_gt_3)
+print("Outliers with LCDR3 > 4 * LCDR1+2: %s" % outliers_l_3_gt_12)
 
 # HCDR1 vs HCDR2 vs HCDR3 
 fig = plt.figure(figsize=(3*10, 2*8))
@@ -990,7 +1022,7 @@ for key in h_area: # or l_area, same stuff
     total_cpx += len(h_area[key])
     ax = prepare_scatterplot(h_area[key], l_area[key], "",                                 
                              "area of H chain", "area of L chain", 
-                             fig, 1, 1, 1, ax, marker, color, plot_label)
+                             fig, 1, 1, 1, ax, marker, color, plot_label)            
 top = min(topx, topy)
 ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
 box = ax.get_position()
@@ -1001,6 +1033,8 @@ fig.tight_layout()
 fig.savefig("all__area_h_vs_l_scatterplot.pdf", type="pdf")#, 
 #            bbox_extra_artists=(lgd,), bbox_inches='tight')
 print("Number of complexes with H area strictly greater than L area: %d / %d (%f%%)" % (h_gt_l, total_cpx, 100 * h_gt_l / total_cpx))
+print("Outliers with BSA(L) > 1.5 * BSA(H): %s" % outliers_l_gt_h)
+print("Outliers with BSA(H) > 10 * BSA(L): %s" % outliers_h_gt_l)
 
 
 # relative and absolute contributions of labels
@@ -1037,6 +1071,7 @@ print("\\end{tabular}")
 # area vs atom number
 print("Pearson coefficient for interface area vs atom number: %s (p = %s)" % stat.pearsonr(total_area, total_atom_nb))
 
+
 # side chain proportions
 bxp_lab = []
 sc_data = []
@@ -1055,6 +1090,11 @@ for elt in b:
 prepare_boxplots(sc_data, bxp_lab, "Relative number of side chain atoms at interface", fig)
 fig.tight_layout()
 fig.savefig("all__side_chain_proportion.pdf", type="pdf")
+
+print("Outliers with less than 50%%  side-chain atoms at interface: %s" % sp_outliers_bb)
+
+
+#i################################################################################
 
 sys.exit()
 
