@@ -5,13 +5,13 @@
 #include "Space_filling_model_packing_traits.hpp"
 #include "Space_filling_model_packing_manager.hpp"
 
-typedef T_Space_filling_model_packing_traits<SBL::Models::AB_label_traits>                 Space_filling_model_packing_traits;
-typedef T_Space_filling_model_packing_manager<Space_filling_model_packing_traits>          Space_filling_model_packing_manager;
+typedef T_Space_filling_model_packing_traits<SBL::Models::AB_label_traits> Traits;
+typedef T_Space_filling_model_packing_manager<Traits>                      Manager;
 
 int main(int argc, char *argv[])
 {
   std::string helper = "Not done.";
-  Space_filling_model_packing_manager app("sbl-vorpack", helper);
+  Manager app("sbl-vorpack", helper);
   app.parse_command_line(argc, argv);
   app.run_application();
 

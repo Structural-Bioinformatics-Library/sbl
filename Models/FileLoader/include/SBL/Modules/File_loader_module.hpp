@@ -34,6 +34,18 @@ namespace SBL
        \addPackageComponent{FileLoader, T_File_loader_module,
        Application's module for loading input files.,
 
+       Loads the data (3D balls or particles) from the input file.
+  
+       Loading a text file does not call for any comment. On the other
+       hand, loading a PDB file is accomplished by the <a
+       HREF="http://esbtl.sourceforge.net/"> ESBTL library</a>, see
+       also \cite lcb-estbl-10 . Note that this library allows
+       defining highly parameterized PDB parsers, more or less
+       stringent on the PDB format.  In particular, it is possible to
+       load all the atoms into C++ container(s), with selection
+       mechanisms. This step is taken care of by the class
+       SBL::Models::T_PDB_file_loader.
+
        \tparam FileLoaderModuleTraits Traits class defining types for loading a file.
        }
     */

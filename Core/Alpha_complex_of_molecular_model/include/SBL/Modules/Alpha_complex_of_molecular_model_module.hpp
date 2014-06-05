@@ -35,6 +35,16 @@ namespace SBL
        \addPackageComponent{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model_module,
        Application's module for building the alpha-complex of a molecular model.,
 
+       Builds the alpha-complex of the input 3D balls.
+
+       When using \vorlumeET, the \eql{\alpha}-complex of these
+       spheres is computed, as described in the CGAL
+       documentation. When using \vorlumeEP, the class
+       SBL::CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>
+       is used instead, allowing to represent each particle with a
+       vertex of the \eql{\alpha}-complex. The
+       \refPackage{ParticleTraits} concept defines the base data
+       structure for representing a particle.
 
        \tparam AlphaComplexOfMolecularModelModuleTraits Traits class for the module (see \refUserManual{Alpha_complex_of_molecular_model} user's manual).
 

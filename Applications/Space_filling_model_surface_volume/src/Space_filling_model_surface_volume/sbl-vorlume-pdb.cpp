@@ -33,14 +33,13 @@ struct Input_data_builder
   
 };//end struct Input_data_builder
 
-typedef T_Space_filling_model_surface_volume_traits
-<Alpha_complex, File_loader, Input_data_builder>                                               Space_filling_model_surface_volume_traits;
-typedef T_Space_filling_model_surface_volume_manager<Space_filling_model_surface_volume_traits> Space_filling_model_surface_volume_manager;
+typedef T_Space_filling_model_surface_volume_traits<Alpha_complex, File_loader, Input_data_builder>  Traits;
+typedef T_Space_filling_model_surface_volume_manager<Traits>                                         Manager;
 
 int main(int argc, char *argv[])
 {
   std::string helper = "This executable takes as input a PDB file.";
-  Space_filling_model_surface_volume_manager app("sbl-vorlume-pdb", helper);
+  Manager app("sbl-vorlume-pdb", helper);
   app.parse_command_line(argc, argv);
   app.run_application();
 

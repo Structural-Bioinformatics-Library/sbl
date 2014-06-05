@@ -21,12 +21,12 @@
 
 #ifndef  _CGAL_EXACT_SPHERICAL_KERNEL_3_H_
 #define  _CGAL_EXACT_SPHERICAL_KERNEL_3_H_
-#include <CGAL/Exact_spherical_kernel_3.hpp>
+#include <CGAL/Exact_spherical_kernel_3.h>
 #endif
 
 #ifndef  _CGAL_SPHERICAL_KERNEL_3_H_
 #define  _CGAL_SPHERICAL_KERNEL_3_H_
-#include <CGAL/Spherical_kernel_3.hpp>
+#include <CGAL/Spherical_kernel_3.h>
 #endif
 
 #ifndef  _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
@@ -52,8 +52,43 @@ namespace SBL
        Application's module for building the alpha-complex of a molecular model.,
 
 
-       \tparam UnionOfBallsSurfaceVolume3ModuleTraits Traits class for the module (see \refUserManual{Union_of_balls_surface_volume_3} user's manual).
+       Computes the volumes and surface areas from an \eql{\alpha}-complex.
 
+       As mentioned in section \ref sec-vorlume-using-output,
+       two computations are required for determining the volume of a
+       restriction \eql{R}:
+
+       \li computing the volume of a pyramid whose base is a spherical
+       cap, and whose apex is the center of the ball of \eql{R},
+       
+       \li computing the volume of a pyramid whose base is the
+       restriction of a Voronoi face bounding \eql{R}, and whose apex is the
+       center of the ball of \eql{R}.
+
+       Adding up the volumes of all pyramids partitioning \eql{R}
+       yields the volume of \eql{R}. Note that the computation of the
+       volume of pyramids whose base is a spherical cap requires
+       computing the surface area of this cap. In particular, the sum
+       of all surface areas from a restriction defines the surface area
+       of this restriction.
+       
+       The package \refPackage{Union_of_balls_surface_volume_3}
+       provides the class
+       SBL::GT::T_Union_of_balls_volume_3<\TParam{AlphaComplex3},
+       \TParam{SphericalKernel3}, \TParam{UnionOfBallsBoundary3}>
+       computing the volume of all the restrictions of an input set of
+       balls. The first parameter is a model of the
+       \eql{\alpha}-complex of the input balls. Note that the number
+       type used for representing the input data is derived from
+       \TParam{AlphaComplex3}. The second parameter is a kernel used to
+       define objects and constructions related the computation over a
+       sphere. It defines also the number type used for representing
+       the intersection points between the spheres. The last template
+       parameter is a representation of the boundary of the union of
+       balls, as defined in T_Space_filling_model_surface_volume_manager::step_3_build_boundary.
+       
+       \tparam UnionOfBallsSurfaceVolume3ModuleTraits Traits class for the module (see \refUserManual{Union_of_balls_surface_volume_3} user's manual).
+       
        }
     */
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
@@ -406,3 +441,108 @@ namespace SBL
 }//end namespace SBL
 
 #endif
+
+//SERIALIZATION TO DO
+
+//private:
+
+  // //! Output serialization for the restrictions' volume when using the most accurate calculation.
+  // typedef T_Space_filling_model_surface_volume_restriction_output_serialization
+  // <SpaceFillingModelSurfaceVolumeTraits,
+  //  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact>   Space_filling_model_surface_volume_restriction_output_serialization_exact;
+
+  // //! Output serialization for the restrictions' volume when using the fastest calculation.
+  // typedef T_Space_filling_model_surface_volume_restriction_output_serialization
+  // <SpaceFillingModelSurfaceVolumeTraits,
+  //  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact> Space_filling_model_surface_volume_restriction_output_serialization_inexact;
+
+  // //! Output serialization for the cavities' volume when using the most accurate calculation.
+  // typedef T_Space_filling_model_surface_volume_cavity_output_serialization
+  // <SpaceFillingModelSurfaceVolumeTraits,
+  //  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact>      Space_filling_model_surface_volume_cavity_output_serialization_exact;
+
+  // //! Output serialization for the cavities' volume when using the fastest calculation.
+  // typedef T_Space_filling_model_surface_volume_cavity_output_serialization
+  // <SpaceFillingModelSurfaceVolumeTraits,
+  //  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact>    Space_filling_model_surface_volume_cavity_output_serialization_inexact;
+
+// template <class SpaceFillingModelSurfaceVolumeTraits>
+// template <class UnionOfBallsVolume3, class RestrictionOutput, class CavityOutput>
+// void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
+// write_xml_file(UnionOfBallsVolume3& volume)const
+// {
+//   std::string f_name = this->m_dapp.get_output_prefix() + "_volumes.xml";
+//   std::ofstream xml_out(f_name.c_str());
+//   typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Vertex>
+//     Output_archive;
+//   Output_archive* xml = new Output_archive(xml_out);
+
+//   unsigned nb = 0;
+//   unsigned ne = 0;
+//   for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
+//     if(volume.is_buried(i))
+//       nb++;
+//     else
+//       ne++;
+
+//   unsigned n = nb + ne;
+//   *xml <<  boost::serialization::make_nvp("total_particles", n);
+//   *xml <<  boost::serialization::make_nvp("buried_particles", nb);
+//   *xml <<  boost::serialization::make_nvp("exposed_particles", ne);
+  
+//   if(this->m_is_interval)
+//     {
+//       double inf = volume.volume().inf();
+//       double sup = volume.volume().sup();
+//       *xml <<  boost::serialization::make_nvp("total_volume_inf", inf);
+//       *xml <<  boost::serialization::make_nvp("total_volume_sup", sup);
+//       inf = volume.area().inf();
+//       sup = volume.area().sup();
+//       *xml <<  boost::serialization::make_nvp("total_area_inf", inf);
+//       *xml <<  boost::serialization::make_nvp("total_area_sup", sup);
+//     }
+//   else
+//     {
+//       double d = CGAL::to_double(volume.volume());
+//       *xml <<  boost::serialization::make_nvp("total_volume", d);
+//       d = CGAL::to_double(volume.area());
+//       *xml <<  boost::serialization::make_nvp("total_area", d);
+//     }
+
+//   std::list<RestrictionOutput> restrictions;
+//   for(typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Finite_vertices_iterator 
+// 	it = volume.get_alpha_complex().finite_vertices_begin(); 
+//       it != volume.get_alpha_complex().finite_vertices_end(); it++)
+//     {
+//       xml->store_data(&*it);
+//       restrictions.push_back(RestrictionOutput(&volume, it, this->m_is_interval, this->m_digits));
+//     }
+
+//   *xml << boost::serialization::make_nvp("restrictions", restrictions);
+
+//   std::list<CavityOutput> cavities;
+//    typename UnionOfBallsVolume3::FT_output area = 0;
+//   for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
+//     {
+//       cavities.push_back(CavityOutput(&volume, i, this->m_is_interval, this->m_digits));
+//       area += volume.get_area_of_cavity(i);
+//     }
+//   if(this->m_is_interval)
+//     {
+//       double inf = area.inf();
+//       double sup = area.sup();
+//       *xml <<  boost::serialization::make_nvp("total_cavity_area_inf", inf);
+//       *xml <<  boost::serialization::make_nvp("total_cavity_area_sup", sup);
+//     }
+//   else
+//     {
+//       double d = CGAL::to_double(area);
+//       *xml <<  boost::serialization::make_nvp("total_cavity_volume", d);
+//     }
+
+//   *xml << boost::serialization::make_nvp("cavities", cavities);
+  
+//   delete xml;
+//   xml_out.close();
+// }
+// //! \endcond
