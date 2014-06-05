@@ -6,18 +6,18 @@
 #include <SBL/GT/Persistence_diagram_for_connected_components.hpp>
 #include <SBL/IO/Persistence_diagram_drawer_eps.hpp>
 
-//Point_2 structure 
-struct Point_2
+//Point_1 structure 
+struct Point_1
 {
   unsigned    m_x;
-  friend bool operator<(const Point_2& P, const Point_2& Q)
+  friend bool operator<(const Point_1& P, const Point_1& Q)
   {return P.m_x < Q.m_x;}
 };
 
-typedef SBL::CADS::T_Union_find_specializes<Point_2>       Union_find;
+typedef SBL::CADS::T_Union_find_specializes<Point_1>       Union_find;
 typedef Union_find::Vertex                                 Vertex;
 
-//A UF vertex specializes a Point_2 a const reference to a protein.
+//A UF vertex specializes a Point_1 a const reference to a protein.
 typedef SBL::GT::T_Persistence_diagram_for_connected_components<unsigned, Union_find> Persistence_diagram;
 
 int main(int argc, char *argv[])
