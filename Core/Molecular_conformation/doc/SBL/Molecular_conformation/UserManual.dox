@@ -1,0 +1,15 @@
+/**
+\newCSBPackage{Molecular_conformation, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Molecular_conformation}
+
+\addLogoLegend{Molecular_conformation}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Molecular_conformation}
+*/
