@@ -111,7 +111,7 @@ typedef T_BLN_quencher<EL_sample, NT>                                           
 
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_BH<Sample_generator>                            Sample_selector;
-typedef T_BH_sample_extender<EL_sample, Lrmsd_distance, Quencher>                 Sample_extender;
+typedef T_BH_sample_extender<EL_sample, Lrmsd_distance, Quencher, Height_evaluator>                 Sample_extender;
 typedef BH_Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
 
 typedef T_BHGraphTraits<EL_sample, NT>                                         BH_representation_graph_traits;

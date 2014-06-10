@@ -1,5 +1,5 @@
-nb_samples 10000
-prefix bln69_down_10000samples_delta_0_1_lambda_1_1_start_gmin
+nb_samples 50000
+prefix bln69_down_50000samples_delta_0_1_lambda_1_1_start_gmin
 Delta 0.1
 BoltzK 1 
 TempInit 1

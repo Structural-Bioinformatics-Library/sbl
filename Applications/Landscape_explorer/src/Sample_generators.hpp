@@ -77,11 +77,11 @@ public:
     Unconstrained_optimization_algo quench;
     double* psol_arr = quench(p_arr);
     EL_sample p_quenched;
+    ELSampleConcept::default_sample(p_quenched);
     if (psol_arr != NULL) {
 
       //reconvert to match constructor of point_d
       for ( unsigned i = 0; i < ELSampleConcept::get_sample(p).get_point().dimension();i++ ){ coords.push_back(psol_arr[i]); }
-      ELSampleConcept::default_sample(p_quenched);
       ELSampleConcept::make_sample(ELSampleConcept::get_sample(p).get_point().dimension(), coords.begin(), coords.end(), p_quenched);
       return std::make_pair(true, p_quenched);
     }

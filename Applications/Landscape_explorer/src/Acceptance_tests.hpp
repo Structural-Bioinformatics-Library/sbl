@@ -105,7 +105,7 @@ public:
 
     assert(metro >= 0 && metro <= 1);
     FT random  = (*dice)();
-    
+    // std::cout<< "Random accept: "<<random<<std::endl;
     bool accept_metro = metro > random;
 
     // energy increases, but moderate climb accepted
@@ -358,7 +358,7 @@ std::cout << "metro vs random: " << metro << " " << random << std::endl;
 
   }
   inline void adjust_temperature(){
-    FT proba = m_nb_accepted/(m_nb_rejected + m_nb_accepted);
+    FT proba =(double) m_nb_accepted/(double)(m_nb_rejected + m_nb_accepted);
     if (proba > m_proba_accept)
       m_T *=  m_lambda_Tmf;
     else m_T /=  m_lambda_Tmf;

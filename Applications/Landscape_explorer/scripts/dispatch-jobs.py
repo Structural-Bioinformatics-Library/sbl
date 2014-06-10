@@ -90,7 +90,8 @@ machines = [ "ascot", "cabestan", "pecheur","machard", "didgeridoo"]
 # 3. move back files
 
 #deltas = [0.1, 0.2, 0.3, 0.4, 0.5, 0.6]
-applications = ["stratified-trrt-BLN.exe" ]
+applications = ["trrt-BLN.exe"]
+#applications = ["stratified-trrt-BLN.exe" ]
 #applications = ["trrt-BLN.exe", "hybrid-trrt-bh-BLN.exe", "bh-BLN.exe", "stratified-trrt-BLN.exe" ]
 deltas = [1.5, 1.2, 0.8, 0.5]
 delta_mins = [0.1]
@@ -112,7 +113,7 @@ nb_samples = [50000]
 
 # todo: change cmd_on_remote
 # todo: copy the correct config file on the target machine
-def run_on_machine(machine, delta, start, lambda_temp, nb_samples, app):
+def run_on_machine(password, machine, delta, start, lambda_temp, nb_samples, app):
     # copy static exe onto the target machine
     cmd = "scp %s/%s %s:/tmp" % (getenv_or_die("HOME"), app , machine)
     os.system(cmd)
@@ -149,7 +150,9 @@ def run_on_machine(machine, delta, start, lambda_temp, nb_samples, app):
     # prepare a specific fabfile for that machine: function name is 
     if (app == "stratified-trrt-BLN.exe"):
         cmd_on_remote = "./%s -f %s -f %s" %(app, machine_run_spec_fnames[1],  machine_run_spec_fnames[0])
-    else:
+    elif app == "trrt-BLN.exe":
+	cmd_on_remote = "./%s -f %s -m ~/mols_archives/landscapes/bln_sampler/wales_10_ss.txt" %(app, machine_run_spec_fnames[0])
+    else:	
         cmd_on_remote = "./%s -f %s "%(app, machine_run_spec_fnames[0])
 
     print cmd_on_remote
@@ -199,8 +202,8 @@ def run_on_targets(options):
             for start in starts:
                 for lambda_temp in lambda_temps:
 
-                    run_on_machine(machines[ctr], d, start, lambda_temp, nb, applications[0])
-                    cmd += "fab -H %s  run_%s &\n" % (machines[ctr], machines[ctr])
+                    run_on_machine(options.password, machines[ctr], d, start, lambda_temp, nb, applications[0])
+                    cmd += "fab -p %s -H %s  run_%s &\n" % (options.password, machines[ctr], machines[ctr])
 
                     # next machine    
                     ctr = ctr + 1
@@ -223,9 +226,9 @@ def run_on_targets_different_applications(options):
 
     for app in applications:
         
-        run_on_machine(machines[ctr], deltas[0], starts[0], lambda_temps[0], nb_samples[0], app)
+        run_on_machine(options.password, machines[ctr], deltas[0], starts[0], lambda_temps[0], nb_samples[0], app)
         
-        cmd += "fab -H %s  run_%s &\n" % (machines[ctr], machines[ctr])
+        cmd += "fab -p %s -H %s  run_%s &\n" % (options.password, machines[ctr], machines[ctr])
 
         # next machine    
         ctr = ctr + 1
@@ -251,6 +254,7 @@ def run_on_targets_different_applications(options):
 parser = OptionParser()
 
 parser.add_option("-s", "--start", dest="start", help="Initial point for the sampler")
+parser.add_option("-p", "--password", dest="password", default = "", help="ssh password of the user")
 
 ## Main
 #i################################################################################

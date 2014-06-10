@@ -86,7 +86,8 @@ namespace SBL
 
       typedef typename DistanceFunction::Point       Point;
 
-      typedef std::list<Point>                       Point_container;
+      //Here is a vector instead of a list: not the case in ANN_proximity_tree !!!!
+      typedef std::vector<Point>                     Point_container;
 
       enum NN_query_type
 	{ 
@@ -167,9 +168,16 @@ namespace SBL
 
     public:
 
+      template <class OutputIterator>
+      inline OutputIterator get_database(OutputIterator out)const;
+
+      inline const Point& get_point(unsigned int i)const;
+
+      inline Point& get_point(unsigned int i);
+
       inline unsigned get_number_of_points(void)const;
 
-      inline unsigned get_number_of_neighbors(void);
+      inline unsigned get_number_of_neighbors(void)const;
     
       inline const FT& get_range(void);
 
@@ -314,6 +322,38 @@ namespace SBL
     }
   
     template<class DistanceFunction>
+    template <class OutputIterator>
+    OutputIterator
+    T_NN_naive<DistanceFunction>::
+    get_database(OutputIterator out)const
+    {
+      for(unsigned i = 0; i < this->m_database.size(); i++)
+	{
+	  *out = this->m_database[i];
+	  out++;
+	}
+      return out;
+    }
+  
+    template<class DistanceFunction>
+    const typename T_NN_naive<DistanceFunction>::Point&
+    T_NN_naive<DistanceFunction>::
+    get_point(unsigned int i)const
+    {
+      assert(i < this->get_number_of_points());
+      return this->m_database[i];
+    }
+  
+    template<class DistanceFunction>
+    typename T_NN_naive<DistanceFunction>::Point&
+    T_NN_naive<DistanceFunction>::
+    get_point(unsigned int i)
+    {
+      assert(i < this->get_number_of_points());
+      return this->m_database[i];
+    }
+
+    template<class DistanceFunction>
     unsigned
     T_NN_naive<DistanceFunction>::
     get_number_of_points(void)const
@@ -324,7 +364,7 @@ namespace SBL
     template<class DistanceFunction>
     unsigned
     T_NN_naive<DistanceFunction>::
-    get_number_of_neighbors(void)
+    get_number_of_neighbors(void)const
     {
       return this->m_number_of_neighbors;
     }

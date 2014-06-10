@@ -65,18 +65,18 @@ protected:
 
   static unsigned bln_mins, bln_saddles;
 public:
-  inline T_BLN_conformation() : m_point(), m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_index(s_counter++),m_secondary_index(0){}
+  inline T_BLN_conformation() : m_point(), m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_index(s_counter++),m_secondary_index(-1){}
   template<class InputIterator>
   inline T_BLN_conformation(unsigned size, InputIterator begin, InputIterator end)
-    : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_point(size, begin, end), m_index(s_counter++),m_secondary_index(0){}                  
+    : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)), m_cpt_tag(NOT_DEF), m_point(size, begin, end), m_index(s_counter++),m_secondary_index(-1){}                  
   inline T_BLN_conformation(const BLN_conformation& p) : m_ii_wales(p.m_ii_wales), m_ii_wales_of_minima(p.m_ii_wales_of_minima),m_cpt_tag(p.m_cpt_tag), m_point(p.m_point), m_index(p.m_index),m_secondary_index(p.m_secondary_index){}
-  inline T_BLN_conformation(const Point_d& p) : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p), m_index(s_counter++),m_secondary_index(0){}
-  inline T_BLN_conformation(const Point_d& p, int ii_wales) : m_ii_wales(ii_wales), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p), m_index(s_counter++),m_secondary_index(0){}
-  inline T_BLN_conformation(const Point_d& p, int ii_wales, CPT_tag cpt_tag) : m_ii_wales(ii_wales),  m_cpt_tag(cpt_tag), m_ii_wales_of_minima(std::make_pair(0,0)), m_point(p), m_index(s_counter++),m_secondary_index(0){}
-  inline T_BLN_conformation(const Point_d& p, int ii_wales, const std::pair<int, int>& ii_wales_of_minima) : m_ii_wales(ii_wales), m_ii_wales_of_minima(ii_wales_of_minima), m_point(p), m_index(s_counter++),m_secondary_index(0){}
+  inline T_BLN_conformation(const Point_d& p) : m_ii_wales(0), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p), m_index(s_counter++),m_secondary_index(-1){}
+  inline T_BLN_conformation(const Point_d& p, int ii_wales) : m_ii_wales(ii_wales), m_ii_wales_of_minima(std::make_pair(0,0)),m_cpt_tag(NOT_DEF), m_point(p), m_index(s_counter++),m_secondary_index(-1){}
+  inline T_BLN_conformation(const Point_d& p, int ii_wales, CPT_tag cpt_tag) : m_ii_wales(ii_wales),  m_cpt_tag(cpt_tag), m_ii_wales_of_minima(std::make_pair(0,0)), m_point(p), m_index(s_counter++),m_secondary_index(-1){}
+  inline T_BLN_conformation(const Point_d& p, int ii_wales, const std::pair<int, int>& ii_wales_of_minima) : m_ii_wales(ii_wales), m_ii_wales_of_minima(ii_wales_of_minima), m_point(p), m_index(s_counter++),m_secondary_index(-1){}
   inline T_BLN_conformation(const Point_d& p, int ii_wales, const std::pair<int, int>& ii_wales_of_minima, CPT_tag cpt_tag) : m_ii_wales(ii_wales), 
 														     m_ii_wales_of_minima(ii_wales_of_minima),
-															      m_cpt_tag(cpt_tag), m_point(p), m_index(s_counter++),m_secondary_index(0){}
+															      m_cpt_tag(cpt_tag), m_point(p), m_index(s_counter++),m_secondary_index(-1){}
     
   inline FT operator[](unsigned i)const
   {
@@ -86,6 +86,8 @@ public:
   inline int& get_index(){return m_index;}
   inline int get_index()const{return m_index;}
   inline void set_secondary_index(int i){m_secondary_index = i;}
+  inline bool has_secondary_index(){ return m_secondary_index != -1;}
+
   inline int get_secondary_index(void)const{return m_secondary_index;}
   inline void set_point(const Point_d& p){m_point = p;}  
   inline Point_d& get_point(){return m_point;}  

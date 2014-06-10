@@ -150,12 +150,15 @@ OutputIterator collect_common_conformations(InputIterator begin1, InputIterator 
   std::vector<std::vector<FT> > lrmsd_map;
   std::cout << "Computing all lrmsd..." << std::endl;
   boost::progress_display show_progress_1(std::distance(begin1, end1)*std::distance(begin2, end2));
-  for(InputIterator it = begin1; it != end1; it++)
+  unsigned i = 0;
+  for(InputIterator it = begin1; it != end1; it++, i++)
     {
+      unsigned j = 0;
       lrmsd_map.push_back(std::vector<FT>());
-      for(InputIterator jt = begin2; jt != end2; jt++)
+      for(InputIterator jt = begin2; jt != end2; jt++, j++)
 	{
 	  lrmsd_map.back().push_back(lrmsd(*it, *jt));
+	  std::cerr << i << " vs " << j << ": " << lrmsd_map.back().back() << std::endl;
 	  ++show_progress_1;
 	}
     }
