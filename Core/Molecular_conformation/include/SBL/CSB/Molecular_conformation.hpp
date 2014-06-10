@@ -78,7 +78,7 @@ namespace SBL
       std::vector<FT>     m_cos2_bonds;
 
       //! Store the exact squared cosine of dihedral angles (three first values are 1).
-      std::vector<FT>     m_cos2_dihedrals;
+      std::vector<FT>     m_signed_cos2_dihedrals;
 
       //! @}
       //! \name Constructors
@@ -109,7 +109,9 @@ namespace SBL
 
       inline const FT& squared_bond_cosine(unsigned i)const;
 
-      inline const FT& squared_dihedral_cosine(unsigned i)const;
+      inline FT squared_dihedral_cosine(unsigned i)const;
+
+      inline const FT& signed_squared_dihedral_cosine(unsigned i)const;
 
       inline Inexact_ft distance(unsigned i)const;
 
@@ -153,20 +155,14 @@ namespace SBL
 
     public:
 
-      friend inline std::ostream& operator<<(std::ostream& out, const Self& conformation)
-      {
-	out << conformation.dimension();
-	for(unsigned i = 0; i < conformation.dimension(); i++)
-	  out << " " << conformation[i]; 
-	return out;
-      }
-
       friend inline std::istream& operator>>(std::istream& in, Self& conformation)
       {
 	in >> (Base&)conformation;
 	conformation.build_internal_coordinates();
 	return in;
       }
+
+      inline void print_internal_coordinates(std::ostream& out)const;
 
       //! @}
       
@@ -187,7 +183,7 @@ namespace SBL
 	m_coordinates_mode(other.m_coordinates_mode),
 	m_squared_distances(other.m_squared_distances),
 	m_cos2_bonds(other.m_cos2_bonds),
-	m_cos2_dihedrals(other.m_cos2_dihedrals)
+	m_signed_cos2_dihedrals(other.m_signed_cos2_dihedrals)
     {
       assert(Base::dimension() % 3 == 0);
     }
@@ -199,6 +195,7 @@ namespace SBL
       : Base(dim, begin, end),
 	m_coordinates_mode(CARTESIAN_MODE)
     {
+      
       //CHECK THE SIGNS OF ANGLES
       assert(Base::dimension() % 3 == 0);
       this->build_internal_coordinates();
@@ -249,13 +246,21 @@ namespace SBL
     }
 
     template <class KernelD, class InexactFT>
-    const typename T_Molecular_conformation<KernelD, InexactFT>::FT& 
+    typename T_Molecular_conformation<KernelD, InexactFT>::FT 
     T_Molecular_conformation<KernelD, InexactFT>::
     squared_dihedral_cosine(unsigned i)const
     {
       assert(i < this->number_of_particles());
-      return this->m_cos2_dihedrals[i];
-	
+      return CGAL::abs(this->m_signed_cos2_dihedrals[i]);
+    }
+
+    template <class KernelD, class InexactFT>
+    const typename T_Molecular_conformation<KernelD, InexactFT>::FT& 
+    T_Molecular_conformation<KernelD, InexactFT>::
+    signed_squared_dihedral_cosine(unsigned i)const
+    {
+      assert(i < this->number_of_particles());
+      return this->m_signed_cos2_dihedrals[i];
     }
 
     template <class KernelD, class InexactFT>
@@ -353,7 +358,7 @@ namespace SBL
       if(i < 3)
 	coordinate = 0;
       else
-	coordinate = std::acos(this->m_converter(2*this->m_cos2_dihedrals[i] - 1)) / 2;
+	coordinate = CGAL::sign(this->m_signed_cos2_dihedrals[i])*std::acos(this->m_converter(2*this->squared_dihedral_cosine(i) - 1)) / 2;
     }
 
     template <class KernelD, class InexactFT>
@@ -366,7 +371,7 @@ namespace SBL
       if(i < 3)
 	coordinate = 0;
       else    
-      coordinate = this->m_acos(this->m_converter(2*this->m_cos2_dihedrals[i] - 1)) / 2;
+	coordinate = CGAL::sign(this->m_signed_cos2_dihedrals[i])*this->m_acos(this->m_converter(2*this->squared_dihedral_cosine(i) - 1)) / 2;
     }
 
     template <class KernelD, class InexactFT>
@@ -374,8 +379,6 @@ namespace SBL
     T_Molecular_conformation<KernelD, InexactFT>::
     build_distance_coordinates(void)
     {
-      assert(this->number_of_particles() > 1);
-
       this->m_squared_distances.reserve(this->number_of_particles());
       this->m_squared_distances.resize(this->number_of_particles(), 0);
 
@@ -393,16 +396,14 @@ namespace SBL
     T_Molecular_conformation<KernelD, InexactFT>::
     build_bond_coordinates(void)
     {
-      assert(this->number_of_particles() > 2);
-
       this->m_cos2_bonds.reserve(this->number_of_particles());
       this->m_cos2_bonds.resize(this->number_of_particles(), 1);
 
       for(unsigned i = 2; i < this->number_of_particles(); i++)
 	{
-	  FT xu = Base::operator[](3*i-6) - Base::operator[](3*i-3);
-	  FT yu = Base::operator[](3*i-5) - Base::operator[](3*i-2);
-	  FT zu = Base::operator[](3*i-4) - Base::operator[](3*i-1);
+	  FT xu = Base::operator[](3*i-3) - Base::operator[](3*i-6);
+	  FT yu = Base::operator[](3*i-2) - Base::operator[](3*i-5);
+	  FT zu = Base::operator[](3*i-1) - Base::operator[](3*i-4);
 	  FT xv = Base::operator[](3*i)   - Base::operator[](3*i-3);
 	  FT yv = Base::operator[](3*i+1) - Base::operator[](3*i-2);
 	  FT zv = Base::operator[](3*i+2) - Base::operator[](3*i-1);
@@ -417,11 +418,8 @@ namespace SBL
     T_Molecular_conformation<KernelD, InexactFT>::
     build_dihedral_coordinates(void)
     {
-      assert(this->number_of_particles() > 3);
-
-
-      this->m_cos2_dihedrals.reserve(this->number_of_particles());
-      this->m_cos2_dihedrals.resize(this->number_of_particles(), 1);
+      this->m_signed_cos2_dihedrals.reserve(this->number_of_particles());
+      this->m_signed_cos2_dihedrals.resize(this->number_of_particles(), 1);
 
       for(unsigned i = 3; i < this->number_of_particles(); i++)
 	{
@@ -439,14 +437,11 @@ namespace SBL
 	  FT y_cross_product = zu*xv - xu*zv;
 	  FT z_cross_product = xu*yv - yu*xv;
 
-	  FT dot_product = x_cross_product*xw + y_cross_product*yw + z_cross_product*zw;
+	  CGAL::Sign sign = CGAL::sign(x_cross_product*xw + y_cross_product*yw + z_cross_product*zw);
 
-	  FT cross_product_squared_norm = 
-	    x_cross_product*x_cross_product + 
-	    y_cross_product*y_cross_product + 
-	    z_cross_product*z_cross_product;
+	  FT dot_product = xv*xw + yv*yw + zv*zw;
 
-	  this->m_cos2_dihedrals[i] = dot_product*dot_product / (cross_product_squared_norm*this->squared_distance(i));
+	  this->m_signed_cos2_dihedrals[i] = sign * (dot_product*dot_product / (this->squared_distance(i-1)*this->squared_distance(i)));
 	}
     }
 
@@ -455,12 +450,19 @@ namespace SBL
     T_Molecular_conformation<KernelD, InexactFT>::
     build_internal_coordinates(void)
     {
-      if(this->number_of_particles() > 1)
-	this->build_distance_coordinates();
-      if(this->number_of_particles() > 2)
-	this->build_bond_coordinates();
-      if(this->number_of_particles() > 3)
-	this->build_dihedral_coordinates();
+      this->build_distance_coordinates();
+      this->build_bond_coordinates();
+      this->build_dihedral_coordinates();
+    }
+
+    template <class KernelD, class InexactFT>
+    void
+    T_Molecular_conformation<KernelD, InexactFT>::
+    print_internal_coordinates(std::ostream& out)const
+    {
+      out << this->number_of_particles() << std::endl;
+      for(unsigned i = 0; i < this->number_of_particles(); i++)
+	out << this->distance(i) << " " << this->bond_angle(i) << " " << this->dihedral_angle(i) << std::endl;
     }
     
   }//end namespace CSB

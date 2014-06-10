@@ -93,17 +93,11 @@ one type that is
 SBL::Modules::T_Alpha_complex_of_molecular_model_module::Alpha_complex
 .
 
-Note that usually, a module has one template parameter, that is a
-traits class. However, when a required type is specific to the module,
-this type may be decoupled from the traits class and added as a new
-template parameter. It the case for the module
-SBL::Modules::T_Union_of_balls_boundary_3_module\<\TParam{ModuleTraits},
-\TParam{ExactNT}\> that builds the boundary of the union of input 3D
-balls: the parameter \TParam{ExactNT} is an exact representation of a
-number used for building the boundary. Generally, these template
-parameters have a default type (in the latter case, the default type
-of \TParam{ExactNT} is CGAL::Gmpq, an exact representation of rational
-numbers.)
+Note that usually, a module has one template parameter, that is
+\TParam{ModuleTraits}. However, when a required type is specific to
+the module, this type may be decoupled from the traits class and added
+as a new template parameter. Generally, these supplemental template
+parameters have a default type.
 
 \subsection sec-application-module-base-modules-options Module Options
 
@@ -138,10 +132,51 @@ these options are accessible and modifiable through the method
 SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options. Note
 also that it is possible to re-implement the method SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options
 
-\subsection sec-application-module-base-modules-run Module Run
-
-
 \section sec-application-module-base-applications Writing an Application using Modules
+
+All applications should inherit from the class
+SBL::Modules::Application_manager_base : this class provides the base
+functionality that will be shared by every applications that are the
+manipulation of :
+
+\li log files
+
+\li verbose mode
+
+\li helper
+
+\li output directory
+
+\li output prefix
+
+\li timer
+
+\li statistics
+
+In addition, it offers a system for storing the modules and running
+the statistics that are specific to each module. This is done through
+the following methods:
+
+\li SBL::Modules::Application_manager_base::add_module : adds an
+existing module to the application (note that the order of insertion
+of modules is important),
+
+\li SBL::Modules::Application_manager_base::step_begin : initializes
+the run of a module by starting a timer,
+
+\li SBL::Modules::Application_manager_base::step_end : finalizes
+the run of a module by stoping a timer,
+
+\li SBL::Modules::Application_manager_base::statistics : print the
+statistics for each added module in the order they were inserted,
+
+\li SBL::Modules::Application_manager_base::print_time_summary : print
+the time took by each run in the order the modules were inserted.
+
+The following code shows how to write an application computing the
+alpha-complex of a given molecule using this framework:
+
+\include Application_module_base/example_alpha_complex_module.cpp
 
 
 \endPackageUserManual{Application_module_base}

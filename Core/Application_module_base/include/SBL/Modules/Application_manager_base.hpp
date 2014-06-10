@@ -281,7 +281,7 @@ namespace SBL
 
     public:
 
-      inline void add_module(SBL::Modules::Application_module_base* module);
+      inline void add_module(SBL::Modules::Application_module_base& module);
 
       inline void parse_command_line(int argc, char *argv[]);
 
@@ -527,11 +527,11 @@ namespace SBL
       this->m_output_prefix += prefix;
     }
 
-    void Application_manager_base::add_module(SBL::Modules::Application_module_base* module)
+    void Application_manager_base::add_module(SBL::Modules::Application_module_base& module)
     {
-      this->m_modules.push_back(module);
-      if(module->get_options() != NULL)
-	this->get_options_description().add(*module->get_options());
+      this->m_modules.push_back(&module);
+      if(module.get_options() != NULL)
+	this->get_options_description().add(*module.get_options());
     }
 
     void  Application_manager_base::parse_command_line(int argc, char *argv[])

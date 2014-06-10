@@ -9,8 +9,8 @@
 #include <CGAL/Gmpq.h>
 typedef CGAL::Cartesian_d<CGAL::Gmpq>             K;
 //typedef CGAL::Cartesian_d<double>             K;
-// typedef SBL::CSB::T_Molecular_conformation<K> Conformation;
-typedef SBL::CSB::T_Molecular_conformation<K, CGAL::Interval_nt<> > Conformation;
+typedef SBL::CSB::T_Molecular_conformation<K> Conformation;
+//typedef SBL::CSB::T_Molecular_conformation<K, CGAL::Interval_nt<> > Conformation;
 
 int main(int argc, char *argv[])
 {
@@ -23,7 +23,6 @@ int main(int argc, char *argv[])
       in.close();
     }
 
-  conf.set_internal_mode();
-  std::cout << "Internal coordinates:" << conf << std::endl;
+  conf.print_internal_coordinates(std::cout);
   return 0;
 }
