@@ -20,20 +20,6 @@ struct Traits
   
   //File loader for PDB files
   typedef SBL::Models::T_PDB_file_loader<Molecular_system> File_loader;
-  
-  //Builds a vector of atoms from the molecular systems loaded from the input PDB file.
-  struct Input_data_builder
-  {
-    typedef std::vector<Particle_traits::Atom> result_type;
-
-    void operator()(File_loader& file_loader, result_type& data)const
-    {
-      Particle_traits::Default_atoms_builder particles_builder;
-      particles_builder(file_loader.get_data().
-			get_or_create_model(file_loader.get_model_number()),
-			std::back_inserter(data));
-    }
-  };//end struct Input_data_builder
 
   //Alpha complex for molecular models.
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model
@@ -68,13 +54,10 @@ struct Manager : public SBL::Modules::Application_manager_base
     if(!file_loader.load(Base::verbose(), Base::log()))
       return;
 
-    //constructs the input data
-    Traits::Input_data_builder::result_type particles;
-    Traits::Input_data_builder()(file_loader, particles);
-
     //builds the alpha-complex
     Base::step_begin("Building the alpha-complex");
-    alpha_complex_module.run(particles.begin(), particles.end(),
+    alpha_complex_module.run(file_loader.get_data().get_model(file_loader.get_model_number()).atoms_begin(),
+			     file_loader.get_data().get_model(file_loader.get_model_number()).atoms_end(),
 			     file_loader.get_radius_of_water_probe());
     Base::step_end();
     

@@ -268,16 +268,8 @@ namespace SBL
       //! Build two ESBTL systems, the first one containing all not water atoms, the second containing all water atoms.
       inline bool build(const std::string& pdb_filename, std::vector<ESBTLMolecularSystem>& systems);
 
-      //! Build the ESBTL systems where each system is specified by labels in the range [begin, end).
-      template <class InputIterator>
-      inline bool build(const std::string& pdb_filename, InputIterator begin, InputIterator end, std::vector<ESBTLMolecularSystem>& systems);
-
       //! Build two ESBTL systems per file, the first one containing all not water atoms, the second containing all water atoms.
       inline bool build(void);
-
-      //! fore each PDB file, build the ESBTL systems where each system is specified by labels in the range [begin, end).
-      template <class InputIterator>
-      inline bool build(InputIterator begin, InputIterator end);
     
     public:
 
