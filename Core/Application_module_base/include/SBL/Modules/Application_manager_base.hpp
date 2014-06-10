@@ -80,13 +80,15 @@ namespace SBL
 
        }
     */
-    class Application_manager_base
+    class Application_manager_base : public SBL::Modules::Application_module_base
     {
       //Types
 
     public:
 
       typedef Application_manager_base Self;
+
+      typedef Application_module_base  Base;
 
       //! \name Attributes
       //! @{
@@ -153,13 +155,13 @@ namespace SBL
     public:
 
       //! Return the description of the command line options (const).
-      inline const boost::program_options::options_description& get_options_description(void)const;
+      inline const boost::program_options::options_description* get_options(void)const;
 
       //! Return the description of the command line options.
-      inline boost::program_options::options_description& get_options_description(void);
+      inline boost::program_options::options_description* get_options(void);
 
       //! Check that the parsed options are valid for this application.
-      inline bool is_valid_options(std::string& message)const;
+      inline bool check_options(std::string& message)const;
 
       //! @}
       //! \name Output Prefix
@@ -280,6 +282,9 @@ namespace SBL
       //! @{
 
     public:
+
+      template <class FileLoader>
+      inline void add_file_loader(FileLoader& file_loader);
 
       inline void add_module(SBL::Modules::Application_module_base& module);
 
@@ -476,6 +481,8 @@ namespace SBL
     void Application_manager_base::step_begin(const std::string& name)
     {
       this->add_step_name(name);
+      if(this->verbose())
+	this->log() << "Begin step " << this->m_step_names.size() << ": " << name << std::endl;
       this->start_timer();
     }
 
@@ -483,21 +490,23 @@ namespace SBL
     {
       this->stop_timer();
       this->reset_timer();
+      if(this->verbose())
+	this->log() << "End step " << this->m_step_names.size() << std::endl << std::endl;
     }
     
-    const boost::program_options::options_description&
-    Application_manager_base::get_options_description(void)const
+    const boost::program_options::options_description*
+    Application_manager_base::get_options(void)const
     {
-      return this->m_description;
+      return &this->m_description;
     }
     
-    boost::program_options::options_description&
-    Application_manager_base::get_options_description(void)
+    boost::program_options::options_description*
+    Application_manager_base::get_options(void)
     {
-      return this->m_description;
+      return &this->m_description;
     }
 
-    bool Application_manager_base::is_valid_options(std::string& message)const
+    bool Application_manager_base::check_options(std::string& message)const
     {
       return true;
     }
@@ -527,17 +536,25 @@ namespace SBL
       this->m_output_prefix += prefix;
     }
 
+    template <class FileLoader>
+    void Application_manager_base::add_file_loader(FileLoader& file_loader)
+    {
+      if(file_loader.get_options() != NULL)
+	this->get_options()->add(*file_loader.get_options());
+      this->m_output_prefix  += file_loader.get_output_prefix();
+    }
+
     void Application_manager_base::add_module(SBL::Modules::Application_module_base& module)
     {
       this->m_modules.push_back(&module);
       if(module.get_options() != NULL)
-	this->get_options_description().add(*module.get_options());
+	this->get_options()->add(*module.get_options());
     }
 
     void  Application_manager_base::parse_command_line(int argc, char *argv[])
     {   
       boost::program_options::command_line_parser parser(argc,argv);
-      parser.allow_unregistered().options(this->get_options_description());
+      parser.allow_unregistered().options(*this->get_options());
       boost::program_options::parsed_options parsed = parser.run();
       boost::program_options::variables_map vm;   
       boost::program_options::store(parsed, vm);
@@ -553,7 +570,7 @@ namespace SBL
 	}
 
       std::string message;
-      if(!this->is_valid_options(message))
+      if(!this->check_options(message))
 	{
 	  std::cerr  << message << std::endl;
 	  exit(EXIT_FAILURE);
@@ -563,7 +580,7 @@ namespace SBL
       if(this->is_help())
 	{ 
 	  std::cout << this->get_helper() << std::endl;
-	  std::cout << this->get_options_description() << std::endl;
+	  std::cout << *this->get_options() << std::endl;
 	  exit(EXIT_SUCCESS);
 	}
 
@@ -588,6 +605,7 @@ namespace SBL
     {   
       if(this->verbose())
 	{
+	  this->log() << "Statistics: " << std::endl;
 	  for(unsigned i = 0; i < this->m_modules.size(); i++)
 	    {
 	      this->log() << "Step " << (i+1) << ": " << this->m_step_names[i] << std::endl;

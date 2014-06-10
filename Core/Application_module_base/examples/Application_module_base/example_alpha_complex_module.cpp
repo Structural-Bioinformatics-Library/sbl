@@ -1,12 +1,9 @@
-//TODO: add a file loader inserter in the Application_manager_base class (we decoupled the file loader from the modules)
-
 //TODO: the particles should inherit from the ESBTL ones for a more canonical form
 
 #include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 
-#include <SBL/Modules/File_loader_module.hpp>
 #include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
 
 #include <SBL/Modules/Application_manager_base.hpp>
@@ -32,10 +29,9 @@ struct Traits
     void operator()(File_loader& file_loader, result_type& data)const
     {
       Particle_traits::Default_atoms_builder particles_builder;
-      for(unsigned i = 0; i < file_loader.get_data().size(); i++)
-	particles_builder(file_loader.get_data()[i].
-			  get_or_create_model(file_loader.get_model_number()),
-			  std::back_inserter(data));
+      particles_builder(file_loader.get_data().
+			get_or_create_model(file_loader.get_model_number()),
+			std::back_inserter(data));
     }
   };//end struct Input_data_builder
 
@@ -48,10 +44,10 @@ struct Traits
 //Manager of the application
 struct Manager : public SBL::Modules::Application_manager_base
 {
-  typedef SBL::Modules::Application_manager_base                  Base;
+  typedef SBL::Modules::Application_manager_base           Base;
 
   //Module for loading a file
-  SBL::Modules::T_File_loader_module<Traits>              file_loader_module;
+  Traits::File_loader                                     file_loader;
 
   //Module for building the alpha-complex
   SBL::Modules::T_Alpha_complex_of_molecular_model_module
@@ -61,7 +57,7 @@ struct Manager : public SBL::Modules::Application_manager_base
   inline Manager(const std::string& application_name): 
     Base(application_name)
   {
-    Base::add_module(file_loader_module);
+    Base::add_file_loader(file_loader);
     Base::add_module(alpha_complex_module);
   }
   
@@ -69,15 +65,17 @@ struct Manager : public SBL::Modules::Application_manager_base
   inline void run_application(void)
   {   
     //loads the PDB file
-    Base::step_begin("Loading File");
-    file_loader_module.run();
-    Base::step_end();
+    if(!file_loader.load(Base::verbose(), Base::log()))
+      return;
+
+    //constructs the input data
+    Traits::Input_data_builder::result_type particles;
+    Traits::Input_data_builder()(file_loader, particles);
 
     //builds the alpha-complex
-    Base::step_begin("Building Alpha-complex");
-    alpha_complex_module.run(file_loader_module.get_input_data().begin(),
-			     file_loader_module.get_input_data().end(),
-			     file_loader_module.get_file_loader().get_radius_of_water_probe());
+    Base::step_begin("Building the alpha-complex");
+    alpha_complex_module.run(particles.begin(), particles.end(),
+			     file_loader.get_radius_of_water_probe());
     Base::step_end();
     
     //show the statistics
