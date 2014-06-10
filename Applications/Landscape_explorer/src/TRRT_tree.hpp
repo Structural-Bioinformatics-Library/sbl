@@ -118,6 +118,7 @@ public:
   inline bool init(){
     return boost::num_vertices(tree) == 0;
   }
+  
 
   inline void set_energy(EL_sample& p){
     if(!ELSampleConcept::get_sample(p).has_energy())
@@ -181,14 +182,20 @@ public:
   }
   template < class SampleSelector, class SampleExtender,class AcceptTest, class StopCriterion>
   inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
-      
-    if(select.is_existing(q))
+    //if already added sample then return 
+    if(select.is_existing(q)){
+      std::cout<<"exists already "<<std::endl;
       return false;
-   
+
+      
+    }
+    //if the point p hasnt been added to the tree than add it now
+    if (!ELSampleConcept::get_sample(p).has_secondary_index())  record_sample(p);
+
     Vertex u,v;
     //if first node add p to the tree as well
     if (init() && !select.is_existing(p)){
-      u = record_sample(p);
+      // u = record_sample(p);
       select.update_query(p);
 
     }
@@ -204,8 +211,13 @@ public:
     //check if p might connect two trees
     bool dist_ok = true;
     EL_sample nn = select.get_nearest_neighbour(q, dist_ok);
+
     Vertex t =  ELSampleConcept::get_sample(nn).get_secondary_index();
     std::cout<<"Index t: "<<t<<" and u"<<u<<std::endl;
+
+    // std::cout<<"Number of ccs: "<<nb_cc()<<std::endl;
+
+
     if (t != u){
       Edge e = boost::add_edge(v,t, tree).first;
       std::cout<<"Merging trees"<<std::endl;
@@ -216,10 +228,11 @@ public:
 
 
       }
-      select.update_query(q);
-
 
     }
+
+    //update the selector
+    select.update_query(q);
 
     // add the delta energy weight to the edge
     if(get_energy(tree[v].sample) > get_energy(tree[u].sample))

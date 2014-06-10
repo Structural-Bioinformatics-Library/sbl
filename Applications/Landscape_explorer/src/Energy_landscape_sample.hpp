@@ -22,12 +22,14 @@ namespace ELSampleConcept
   template <class SampleRep>
   static T_EL_sample<SampleRep>& get_sample(T_EL_sample<SampleRep>* sample)
   {
+    assert(sample != NULL);
     return *sample;
   }
 
   template <class SampleRep>
   static const T_EL_sample<SampleRep>& get_sample(const T_EL_sample<SampleRep>* sample)
   {
+    assert(sample != NULL);
     return *sample;
   }
 

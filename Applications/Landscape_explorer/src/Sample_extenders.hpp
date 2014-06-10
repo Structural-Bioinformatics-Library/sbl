@@ -217,7 +217,7 @@ public:
 
 
 
-template <class ELSample, class DistanceFunction, class Quencher>
+template <class ELSample, class DistanceFunction, class Quencher, class EnergyEvaluator>
 class T_BH_sample_extender: public T_BLN_sample_extender<ELSample, DistanceFunction>{
 
 public:
@@ -254,7 +254,7 @@ public:
     : m_nb_fails_delta(0),
       m_nb_fails_delta_max(10),
       m_nb_quench_fails(0), 
-      m_epsilon(1e-4),
+      m_epsilon(1e-3),
       m_tau_Dmf(0.95),
       m_target_proba_min(0.8),
       m_nb_attempts(0),
@@ -280,24 +280,33 @@ public:
     while(!quenched_q.first)
       {
 	ELSample q = Base::get_next_sample_moveset_g(p, Base::m_displace_delta);
+	EnergyEvaluator eval_energy;
+	//	FT energy_q = eval_energy(q.second);
+
 	m_nb_attempts++;
 
 	//	std::cout << "try to quench with: " << Base::m_displace_delta  << std::endl;
 	quenched_q = m_quench(q);
+
 	//	std::cout<< (*Base::m_dist)(p, quenched_q.second) <<std::endl;
 	if(!quenched_q.first)
 	  {
 	    //std::cout << "bad quench" << std::endl;
 	    m_nb_quench_fails++;
 	  }
-	else if ((*Base::m_dist)(p,quenched_q.second)< m_epsilon)
+	//	else if ((*Base::m_dist)(p,quenched_q.second)< m_epsilon)
+	else{
+	  FT energy_q = eval_energy(quenched_q.second);
+
+	  if (std::abs(ELSampleConcept::get_sample(p).get_energy()- energy_q) < m_epsilon)
 	  {
 	    m_nb_fails_delta++;
-	    //std::cout << "same point: " << Base::m_displace_delta << std::endl;
+	    std::cout << "same point: " << Base::m_displace_delta << std::endl;
 	    if (m_nb_attempts % m_interval_check_stepsize == 0)
 	      adjust_delta();
 	    quenched_q.first = false;
 	  }
+	}
       }
 
       //Base::m_displace_delta /= m_tau_Dmf;
@@ -305,10 +314,12 @@ public:
   }
   //Serialization
   inline void adjust_delta(){
-    FT proba = 1. -  m_nb_fails_delta / m_nb_attempts;
+    std::cout<<"nb fails /attempts"<< (double) m_nb_fails_delta/ (double) m_nb_attempts<<std::endl;
+    
+    FT proba = 1. - (double) m_nb_fails_delta / (double) m_nb_attempts;
     if (proba < m_target_proba_min)
-      Base::m_displace_delta *= m_tau_Dmf;
-    else Base::m_displace_delta /= m_tau_Dmf;
+      Base::m_displace_delta /= m_tau_Dmf;
+    else Base::m_displace_delta *= m_tau_Dmf;
 	std::cout << "proba vs target_proba_min: " << proba << " " << m_target_proba_min << std::endl; 
 	std::cout << "adjust delta: " << Base::m_displace_delta << std::endl;
   }

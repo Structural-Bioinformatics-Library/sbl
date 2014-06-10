@@ -5,6 +5,11 @@
 #include <SBL/CADS/ANN_meta.hpp>
 //#include <BLN_sample_generator.hpp>
 
+
+#include <CGAL/Random.h>
+
+#include "boost/date_time/posix_time/posix_time.hpp" //include all types plus i/o
+
 //List of classes
 
 template <class Sample_generator, class NN_query> class T_Sample_selector_for_RRT;
@@ -21,7 +26,7 @@ public:
   typedef SampleGenerator                                   Sample_generator;
   typedef typename Sample_generator::EL_sample        EL_sample;
   typedef typename NN_query::Distance::FT             FT;
-
+  typedef boost::mt19937 RNGType;
              
 
 protected: 
@@ -33,6 +38,7 @@ protected:
   FT m_displace_delta;
   EL_sample m_init_point;
 
+  boost::posix_time::ptime ref_time;
 public:
 
   unsigned debug_index;
@@ -46,6 +52,7 @@ public:
       m_displace_delta(0)
   {
     ELSampleConcept::default_sample(m_init_point);
+
   }
 
   ~T_Sample_selector_for_RRT()
@@ -110,7 +117,9 @@ public:
   inline void set_init_points(InputIterator begin, InputIterator end){
     for (InputIterator it = begin; it != end; it++ ){
       	m_nn_query->insert(*it);
+
     } 
+    
   }
   inline const FT& get_delta()const{
     // std::cout<<"get delta: " <<m_displace_delta<<std::endl;
@@ -124,7 +133,20 @@ public:
   inline EL_sample get_nearest_neighbour(EL_sample& p_rand, bool& dist_ok){
     assert(m_nn_query != NULL);
     EL_sample nn = (*m_nn_query)(p_rand);
-    CGAL::Uncertain<bool> b(m_nn_query->get_distance(p_rand, nn) > m_displace_delta);
+
+    std::vector<EL_sample> neighbours;
+
+    // m_nn_query->set_number_of_neighbors(5);
+    // (*m_nn_query)(p_rand, std::back_inserter(neighbours));
+
+    // for (unsigned i = 0; i< neighbours.size(); i++){
+    //   FT distance = m_nn_query->get_distance(p_rand, neighbours[i]);
+    //   std::cout<<"Distance from rand to selected point"<<distance<<std::endl;
+
+    // }
+    FT distance = m_nn_query->get_distance(p_rand, nn);
+    // std::cout<<"Distance from rand to selected point"<<distance<<std::endl;
+    CGAL::Uncertain<bool> b(distance > m_displace_delta);
     dist_ok = b.is_certain() && b;
     
     return nn;
@@ -132,22 +154,50 @@ public:
   }
  
 
-inline EL_sample operator()(){
-    assert(m_sample_gen != NULL);
+// inline EL_sample operator()(){
+//     assert(m_sample_gen != NULL);
    
     
-    bool dist_ok = false;
+//     bool dist_ok = false;
     
-    //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
-    while (!dist_ok){
+//     //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
+//     while (!dist_ok){
       
-      EL_sample p_rand = (*m_sample_gen)();
-      EL_sample p_select = get_nearest_neighbour(p_rand, dist_ok);
-      ELSampleConcept::delete_sample(p_rand);
-      if(dist_ok)
-	return p_select;
-    }
+//       EL_sample p_rand = (*m_sample_gen)();
+//       EL_sample p_select = get_nearest_neighbour(p_rand, dist_ok);
+//       ELSampleConcept::delete_sample(p_rand);
+//       if(dist_ok)
+// 	return p_select;
+//     }
+// }
+
+//Warning: temporary random selection of point in the query
+inline EL_sample operator()(){
+
+  unsigned nb_points = m_nn_query->get_number_of_points();
+  std::cout<<"Nb of points in the selector : " << nb_points ;
+
+  boost::posix_time::time_duration diff = boost::posix_time::microsec_clock::local_time().time_of_day();
+
+  RNGType* rng =  new RNGType(diff.total_microseconds());
+
+  boost::uniform_int<>* distribution = new  boost::uniform_int<>(0,nb_points - 1);;
+
+  boost::variate_generator< RNGType, boost::uniform_int<> >* dice = new boost::variate_generator< RNGType, boost::uniform_int<> >(*rng, *distribution);
+
+  unsigned int rand =  (*dice)();  
+
+  std::cout << " selected point :"  << rand <<std::endl;
+
+  delete distribution;
+  delete dice;
+  delete rng;
+
+  return m_nn_query->get_point(rand);
+  
+  
 }
+
 
     //Serialization
       

@@ -23,6 +23,8 @@
 #include "Energy_landscape_sample.hpp"
 #include <boost/filesystem/path.hpp> 
 
+#include "lrmsd.h"
+
 using namespace SBL;
 using namespace Models;
 
@@ -76,24 +78,52 @@ public:
 						ELSampleConcept::get_sample(q).get_point()));
   }
 };
-
 struct Lrmsd_distance{
 public:
 
-  typedef Kernel_d             Kernel;
+  typedef Kernel_d::FT                                             FT;
+  typedef typename CGAL::Cartesian<FT>                             Kernel_3;
+  typedef typename Kernel_3::Point_3                               Point_3;
+  typedef std::list<Point_3>                                       Point_3_list;
+  typedef T_lRMSD<Kernel_d,Point_3_list,Kernel_3>                  L_rmsd;
   typedef EL_sample                                            Point;
-  typedef Kernel_d::FT                                         FT;
-  typedef SBL::CSB::T_Least_RMSD_cartesian<Kernel_d::Point_d>  L_rmsd;
- 
 
   
   L_rmsd lrmsd;
   //computes the lrmsd distance btw to samples
   FT operator()(const EL_sample& p1, const EL_sample& p2)const{
-    return lrmsd(ELSampleConcept::get_sample(p1).get_point(),
-		 ELSampleConcept::get_sample(p2).get_point());
+
+    Point_3_list struct_3n1, struct_3n2;
+    for( unsigned int i=0; i < ELSampleConcept::get_sample(p1).dimension(); i+=3)
+      struct_3n1.push_back(Point_3(ELSampleConcept::get_sample(p1).cartesian(i),
+				   ELSampleConcept::get_sample(p1).cartesian(i+1),
+				   ELSampleConcept::get_sample(p1).cartesian(i+2)));
+
+    for( unsigned int i=0; i < ELSampleConcept::get_sample(p2).dimension(); i+=3)
+      struct_3n2.push_back(Point_3(ELSampleConcept::get_sample(p2).cartesian(i),
+				   ELSampleConcept::get_sample(p2).cartesian(i+1),
+				   ELSampleConcept::get_sample(p2).cartesian(i+2))); 
+
+    return lrmsd(struct_3n1,struct_3n2);
   }
-};    
+};
+// struct Lrmsd_distance{
+// public:
+
+//   typedef Kernel_d             Kernel;
+//   typedef EL_sample                                            Point;
+//   typedef Kernel_d::FT                                         FT;
+//   typedef SBL::CSB::T_Least_RMSD_cartesian<Kernel_d::Point_d>  L_rmsd;
+ 
+
+  
+//   L_rmsd lrmsd;
+//   //computes the lrmsd distance btw to samples
+//   FT operator()(const EL_sample& p1, const EL_sample& p2)const{
+//     return lrmsd(ELSampleConcept::get_sample(p1).get_point(),
+// 		 ELSampleConcept::get_sample(p2).get_point());
+//   }
+// };    
 
 typedef T_BLN_energy_evaluator<EL_sample, NT>              BLN_energy_evaluator;
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>  BLN_sample_generator;
@@ -399,7 +429,7 @@ int main(int argc, char *argv[])
 	typename std::set<EL_sample>::iterator found = matched_minima.find(p);
 	double dista = nng.get_distance(*it, p);
 	double dist_mirror = nng.get_distance(mirror, p_mirror);
-	std::cout<< ELSampleConcept::get_sample(*it)<<std::endl<< ELSampleConcept::get_sample(mirror)<< std::endl<< "dist : "<< nng.get_distance(mirror, *it)<<" " << dist(mirror, *it)<<std::endl;
+	std::cout<< ELSampleConcept::get_sample(*it)<<std::endl<< ELSampleConcept::get_sample(mirror)<< std::endl<< "dist : "<< nng.get_distance(mirror, *it)<<" " << dist(p_mirror, p)<<std::endl;
 	out_comp << dista << " " << dist_mirror<<" "<< ELSampleConcept::get_sample(*it).get_energy() << " " << ELSampleConcept::get_sample(p).get_energy() <<std::endl;
 
 	if ((dista <= 1e-3 || dist_mirror <= 1e-3) && found == matched_minima.end()){

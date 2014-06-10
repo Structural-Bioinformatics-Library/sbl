@@ -17,6 +17,7 @@
 #include "boost/generator_iterator.hpp"
 #include <boost/math/distributions/normal.hpp>
 
+#include "boost/date_time/posix_time/posix_time.hpp"
 class MC_toolbox{
 
 typedef boost::mt19937 RNGType;
@@ -33,14 +34,15 @@ boost::variate_generator< RNGType, boost::normal_distribution<> >*
     dice_normal;
 
 MC_toolbox(){
+  boost::posix_time::time_duration diff = boost::posix_time::microsec_clock::local_time().time_of_day();
 
-rng = new RNGType(time(NULL));
-
-distribution = new boost::uniform_real<>(0,1);
-normal_distribution = new boost::normal_distribution<>(0.0, 1.0);
-
-dice = new boost::variate_generator< RNGType, boost::uniform_real<> >(*rng, *distribution);
-dice_normal =  new boost::variate_generator< RNGType, boost::normal_distribution<> >(*rng, *normal_distribution);
+  rng = new RNGType(diff.total_microseconds());
+  
+  distribution = new boost::uniform_real<>(0,1);
+  normal_distribution = new boost::normal_distribution<>(0.0, 1.0);
+  
+  dice = new boost::variate_generator< RNGType, boost::uniform_real<> >(*rng, *distribution);
+  dice_normal =  new boost::variate_generator< RNGType, boost::normal_distribution<> >(*rng, *normal_distribution);
 }
 ~MC_toolbox(){
 delete(distribution);
