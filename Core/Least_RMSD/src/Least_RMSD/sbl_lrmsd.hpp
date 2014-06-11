@@ -239,7 +239,7 @@ void compute_bounding_box(InputIterator begin, InputIterator end)
     std::cout << "min length in bounding box normlized by sqrt(num_atoms): " << lengths.begin()->first/sqrt(1.*n_atoms) << std::endl;
     std::cout << "median length in bounding box normlized by sqrt(num_atoms): " << median->first/sqrt(1.*n_atoms) << std::endl;
     std::cout << "max length in bounding box normlized by sqrt(num_atoms): " << lengths.rbegin()->first/sqrt(1.*n_atoms) << std::endl;
-    std::cout << "mean length in bounding box normlized by sqrt(num_atoms): " << mean << std::endl;
+    std::cout << "mean length in bounding box normlized by sqrt(num_atoms): " << mean/sqrt(1.*n_atoms) << std::endl;
   }
 
   //todo: compute the bounding box using CGAL
@@ -250,6 +250,8 @@ void run_first_against_others(InputIterator begin, InputIterator end, bool list_
 {
   LRMSD lrmsd;
   if(begin == end)    return;
+
+  boost::progress_display show_progress(std::distance(begin, end));
   
   // first structure is the reference one
   InputIterator it = begin; it++;
@@ -260,12 +262,13 @@ void run_first_against_others(InputIterator begin, InputIterator end, bool list_
     double d = lrmsd(*begin, *it); sum += d;
     if (list_values)
       std::cout << "LRMSD between first and " << (i+1) << "th conformations: " << d << std::endl;
+    else ++show_progress;
     distances.insert(d);
   }
   typename std::multiset<double>::const_iterator median = distances.begin();
   std::advance(median, distances.size() / 2);
 
-  std::cout << "min lrmsd:    " << *distances.begin() << std::endl;
+  std::cout << "\nmin lrmsd:    " << *distances.begin() << std::endl;
   std::cout << "median lrmsd: " << *median << std::endl;
   std::cout << "max lrmsd:    " << *distances.rbegin() << std::endl;
   std::cout << "mean   lrmsd: " << (sum / std::distance(distances.begin(), distances.end())) << std::endl;
