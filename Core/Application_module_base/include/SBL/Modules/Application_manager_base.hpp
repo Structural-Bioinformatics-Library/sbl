@@ -247,7 +247,7 @@ namespace SBL
       inline const std::string& get_step_name(unsigned i)const;
 
       //! Starts a new step with the given name by starting the timer.
-      inline void step_begin(const std::string& name);
+      inline void step_begin(unsigned i);
 
       //! Terminates the last step by stopping and reseting the timer.
       inline void step_end(void);
@@ -288,10 +288,11 @@ namespace SBL
       template <class FileLoader>
       inline void add_file_loader(FileLoader& file_loader);
 
-      template <class Module>
-      inline void add_module(Module& module);
+      inline void add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input& input);
 
       inline void parse_command_line(int argc, char *argv[]);
+
+      inline void run(void);
 
       inline void statistics(void);
 
@@ -481,11 +482,10 @@ namespace SBL
       return this->m_step_names[i - 1];
     }
 
-    void Application_manager_base::step_begin(const std::string& name)
+    void Application_manager_base::step_begin(unsigned i)
     {
-      this->add_step_name(name);
       if(this->verbose())
-	this->log() << "Begin step " << this->m_step_names.size() << ": " << name << std::endl;
+	this->log() << "Begin step " << i << ": " << this->get_step_name(i) << std::endl;
       this->start_timer();
     }
 
@@ -547,31 +547,24 @@ namespace SBL
       this->m_output_prefix  += file_loader.get_output_prefix();
     }
 
-    template <class Module>
-    void Application_manager_base::add_module(Module& module, typename Module::Module_input& input)
+    void Application_manager_base::add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input& input)
     {
       this->m_modules.push_back(&module);
       this->m_inputs.push_back(&input);
+      this->m_step_names.push_back(step_name);
       if(module.get_options() != NULL)
 	this->get_options()->add(*module.get_options());
     }
 
-    template <class Module>
     void Application_manager_base::run(void)
     {
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	{
-	  this->step_begin("Building the alpha-complex");
-    alpha_complex_module.run(file_loader.get_data().get_model(file_loader.get_model_number()).atoms_begin(),
-			     file_loader.get_data().get_model(file_loader.get_model_number()).atoms_end(),
-			     file_loader.get_radius_of_water_probe());
-    Base::step_end();
-	  
+	  this->step_begin(i + 1);
+	  this->m_inputs[i]->build();
+	  this->m_modules[i]->run(this->m_inputs[i]);
+	  this->step_end();	  
 	}
-      this->m_modules.push_back(&module);
-      this->m_inputs.push_back(&input);
-      if(module.get_options() != NULL)
-	this->get_options()->add(*module.get_options());
     }
 
     void  Application_manager_base::parse_command_line(int argc, char *argv[])

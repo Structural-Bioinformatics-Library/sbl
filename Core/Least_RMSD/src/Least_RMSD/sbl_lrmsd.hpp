@@ -142,9 +142,10 @@ void compute_rotated_matrix(int dimension, const Matrix& ref, const Matrix& M, M
   Matrix C  = ref * M.transpose();
 
   // Computes / recomputes the SVD decomposition C = V S W^*
-  Eigen::SVD<Matrix> svd(C);
+  Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);
   Matrix V = svd.matrixU();
   Matrix W = svd.matrixV();
+  assert(CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
 
   Matrix E(dimension, dimension);
   for(unsigned i = 0; i < dimension; i++)
@@ -159,7 +160,7 @@ void compute_rotated_matrix(int dimension, const Matrix& ref, const Matrix& M, M
   // Finally, the optimation rigid motion
   Matrix U = W * E * V.transpose();
 
-  res = U*M;
+  res = U.transpose()*M;
 }
 
 template <class InputIterator>
@@ -227,7 +228,9 @@ void run_first_against_others(InputIterator begin, InputIterator end)
   if(begin == end)
     return;
   InputIterator it = begin;
-  it++;
+  // it++;
+  // for(unsigned i = 1; it != end; i++, it++)
+  //   std::cout << "LRMSD between first and " << (i+1) << "th conformations: " << lrmsd(*begin, *it) << std::endl;
   for(unsigned i = 1; it != end; i++, it++)
     std::cout << "LRMSD between first and " << (i+1) << "th conformations: " << lrmsd(*begin, *it) << std::endl;
 }

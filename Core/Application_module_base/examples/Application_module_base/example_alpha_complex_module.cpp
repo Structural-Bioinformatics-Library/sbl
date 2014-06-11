@@ -23,18 +23,27 @@ struct Traits
 
   struct Alpha_complex_of_molecular_model_module_input : public SBL::Modules::Application_module_base::Module_input
   {
-    Molecular_system::Atoms_const_iterator begin;
-    Molecular_system::Atoms_const_iterator end;
-    Particle_traits::FT                    added_radius;
-    File_loader*                           file_loader_ptr;
+    Molecular_system::Model::Atoms_iterator* particles_begin;
+    Molecular_system::Model::Atoms_iterator* particles_end;
+    Particle_traits::FT                     added_radius;
+    File_loader*                            file_loader_ptr;
     Alpha_complex_of_molecular_model_module_input(File_loader& file_loader)
-      : file_loader_ptr(&file_loader)
+      : file_loader_ptr(&file_loader),
+	particles_begin(NULL),
+	particles_end(NULL)
     {
+    }
+    ~Alpha_complex_of_molecular_model_module_input(void)
+    {
+      if(particles_begin != NULL)
+	delete particles_begin;
+      if(particles_end != NULL)
+	delete particles_end;
     }
     void build(void)
     {
-      begin = file_loader_ptr->get_data().get_model(file_loader.get_model_number()).atoms_begin();
-      end   = file_loader_ptr->get_data().get_model(file_loader.get_model_number()).atoms_end();
+      particles_begin = new Molecular_system::Model::Atoms_iterator(file_loader_ptr->get_data().get_or_create_model(file_loader_ptr->get_model_number()).atoms_begin());
+      particles_end   = new Molecular_system::Model::Atoms_iterator(file_loader_ptr->get_data().get_or_create_model(file_loader_ptr->get_model_number()).atoms_end());
       added_radius = file_loader_ptr->get_radius_of_water_probe();
     }
   };//end struct Alpha_complex_of_molecular_model_module_input
@@ -57,35 +66,19 @@ struct Manager : public SBL::Modules::Application_manager_base
   //Module for loading a file
   File_loader                                             file_loader;
 
+  Traits::Alpha_complex_of_molecular_model_module_input   alpha_complex_input;
+
   //Module for building the alpha-complex
   SBL::Modules::T_Alpha_complex_of_molecular_model_module
   <Traits>                                                alpha_complex_module;
 
   //Initializes the manager by adding the modules
   inline Manager(const std::string& application_name): 
-    Base(application_name)
+    Base(application_name),
+    alpha_complex_input(file_loader)
   {
     Base::add_file_loader(file_loader);
-    Base::add_module(alpha_complex_module, "Building the alpha-complex", Alpha_complex_of_molecular_model_module_input(file_loader));
-  }
-  
-  //main function ofthe manager
-  inline void run_application(void)
-  {   
-    //loads the PDB file
-    if(!file_loader.load(Base::verbose(), Base::log()))
-      return;
-
-    //builds the alpha-complex
-    Base::step_begin("Building the alpha-complex");
-    alpha_complex_module.run(Input_of_module(file_loader));
-    // alpha_complex_module.run(file_loader.get_data().get_model(file_loader.get_model_number()).atoms_begin(),
-    // 			     file_loader.get_data().get_model(file_loader.get_model_number()).atoms_end(),
-    // 			     file_loader.get_radius_of_water_probe());
-    Base::step_end();
-    
-    //show the statistics
-    Base::statistics();
+    Base::add_module(alpha_complex_module, "Building the alpha-complex", alpha_complex_input);
   }
 
 };//end struct Manager
@@ -94,7 +87,11 @@ int main(int argc, char *argv[])
 {
   Manager app("sbl-alpha-complex-pdb");
   app.parse_command_line(argc, argv);
-  app.run_application();
+  if(!app.file_loader.load(app.verbose(), app.log()))
+    return 1;
+
+  app.run();
+  app.statistics();
 
   return 0;
 }

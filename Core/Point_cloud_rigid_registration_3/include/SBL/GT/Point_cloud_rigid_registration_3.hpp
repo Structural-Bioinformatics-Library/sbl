@@ -19,10 +19,6 @@
 #define EIGEN_NO_DEBUG
 #endif
 
-//for eigen3 include
-#ifndef EIGEN3_SUPPORT
-#define EIGEN2_SUPPORT
-#endif
 
 /*
 ==
@@ -120,46 +116,53 @@ namespace SBL
     template <class FT>
     template <class PointContainer1, class PointContainer2>
     FT
-    T_Point_cloud_rigid_registration_3<FT>::operator()(const PointContainer1& points_1,const PointContainer2& points_2)const
+    T_Point_cloud_rigid_registration_3<FT>::operator()(const PointContainer1& x,const PointContainer2& y)const
     {
       CGAL::NT_converter<typename PointContainer1::value_type::R::FT, FT> converter_1;
       CGAL::NT_converter<typename PointContainer2::value_type::R::FT, FT> converter_2;
       
-      assert(!points_1.empty());
-      assert(!points_2.empty());
-      assert(points_1.size() == points_2.size());
-      assert(points_1.front().dimension() == points_2.front().dimension());
-      assert(points_1.front().dimension() == 3);
+      assert(!x.empty());
+      assert(!y.empty());
+      assert(x.front().dimension() == y.front().dimension());
+      assert(x.front().dimension() == 3);
+      assert(x.size() == y.size());
 
-      int n = points_1.size();
-      int dimension = points_1.front().dimension();
+      int dimension = x.front().dimension();
 
-      Matrix M1(dimension, n);
-      Matrix M2(dimension, n);
+      Matrix X(dimension, x.size());
+      Matrix Y(dimension, y.size());
     
       // 1a. compute the centroids, and use them to fill the matrices
       // 1b. fill the two 3xn matrices, and translate wrt to respective centroids    
-      typename PointContainer1::value_type centroid_1 = CGAL::centroid(points_1.begin(), points_1.end());
-      typename PointContainer2::value_type centroid_2 = CGAL::centroid(points_2.begin(), points_2.end());
-      unsigned i = 0;
-      typename PointContainer1::const_iterator it_1 = points_1.begin(); 
-      typename PointContainer2::const_iterator it_2 = points_2.begin(); 
-      for(; it_1 != points_1.end() && it_2 != points_2.end() && i < n; it_1++, it_2++, i++)
+      typename PointContainer1::value_type centroid_x = CGAL::centroid(x.begin(), x.end());
+      typename PointContainer1::const_iterator it_x = x.begin(); 
+      for(unsigned i = 0; it_x != x.end() && i < x.size(); it_x++, i++)
 	for(unsigned j = 0; j < dimension; j++)
-	  {
-	    M1(j, i) = converter_1((*it_1)[j] - centroid_1[j]); 
-	    M2(j, i) = converter_2((*it_2)[j] - centroid_2[j]); 
-	  }   
+	  X(j, i) = converter_1((*it_x)[j] - centroid_x[j]); 
+
+      typename PointContainer2::value_type centroid_y = CGAL::centroid(y.begin(), y.end());
+      typename PointContainer2::const_iterator it_y = y.begin(); 
+      for(unsigned i = 0; it_y != y.end() && i < y.size(); it_y++, i++)
+	for(unsigned j = 0; j < dimension; j++)
+	  Y(j, i) = converter_1((*it_y)[j] - centroid_y[j]); 
     
       // 2. opt translation
-      // 2a. Covariance matrix C = M1 * M2^t; then, decompose C as C = V S W^t
-      Matrix C  = M1 * M2.transpose();
+      // 2a. Computes covariance matrix C = X * Y^t; then, decompose C as C = V S W^t
+      Matrix C  = X * Y.transpose();
 
-      // Computes / recomputes the SVD decomposition C = V S W^*
-      Eigen::SVD<Matrix> svd(C);
+      // 3 Computes SVD decomposition C = V S W^t
+      Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);
       Matrix V = svd.matrixU();
       Matrix W = svd.matrixV();
 
+      //4 Computes sign of determinant of covariance matrix
+      //assert failed : not exact calculations...
+      // assert(V.determinant() == 1);
+      // assert(W.determinant() == 1);
+      assert(CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
+
+
+      //5 Computes the optimal rotation as U = W * E * V^t
       Matrix E(dimension,dimension);
       for(unsigned i = 0; i < dimension; i++)
 	for(unsigned j = 0; j < dimension; j++)
@@ -169,22 +172,19 @@ namespace SBL
 	    E(i, j) = CGAL::sign(C.determinant());
 	  else
 	    E(i, j) = 0;
-    
-      // Finally, the optimation rigid motion
       Matrix U = W * E * V.transpose();
-    
-      //3. the l-rmsd
-      Matrix U_M2 = U*M2; // 2nd struct transformed 
+
+      //6. the l-rmsd by rotating X to Y
+      Matrix U_X = U*X; // 2nd struct transformed 
       FT distance = 0.;
-      for(unsigned i = 0; i < n; i++)
+      for(unsigned i = 0; i < x.size(); i++)
 	for(unsigned j = 0; j < dimension; j++)
 	  {
-	    // FT xij = M1(j, i) - T_M2(j, i);
-	    FT xij = M1(j, i) - U_M2(j, i);
+	    FT xij = U_X(j, i) - Y(j, i);
 	    distance += xij*xij;
 	  }
 
-      return CGAL::sqrt(distance / n);
+      return CGAL::sqrt(distance / x.size());
     }
   
     template <class FT>

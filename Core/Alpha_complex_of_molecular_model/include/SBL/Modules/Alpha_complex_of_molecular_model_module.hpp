@@ -141,7 +141,7 @@ namespace SBL
       //! \brief Run the module by building the alpha-complex from an existing triangulation.
       inline void run(Triangulation& T);
 
-      inline void run(Module_input& input);
+      inline void run(typename Base::Module_input* input);
 
       //! \brief Run the module by building the alpha-complex of the input particles, the radius of each particle being increased with added_radius.
       //! \pre There is at least one particle.
@@ -247,16 +247,11 @@ namespace SBL
     template <class AlphaComplexOfMolecularModelModuleTraits>
     void
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    run(Module_input& input)
+    run(typename Base::Module_input* input)
     {
-      if(this->m_alpha_complex != NULL)
-	delete this->m_alpha_complex;
-      this->m_alpha_complex = NULL;
-
-      Triangulation T;
-      for(InputIterator it = input.particles_begin(); it != input.particles_end(); it++)
-	T.insert(*it, input.added_radius);
-      this->m_alpha_complex = new Alpha_complex_of_molecular_model(T, this->m_alpha);
+      Module_input* input_ptr(input);
+      std::cout << std::distance(*input_ptr->particles_begin, *input_ptr->particles_end) << std::endl;
+      this->run(*input_ptr->particles_begin, *input_ptr->particles_end, input_ptr->added_radius);
     }
 
     template <class AlphaComplexOfMolecularModelModuleTraits>

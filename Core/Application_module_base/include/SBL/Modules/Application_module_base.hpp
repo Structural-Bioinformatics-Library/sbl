@@ -73,6 +73,9 @@ namespace SBL
       //! Check that the input options' values are coherent.
       virtual bool check_options(std::string& message)const;
 
+      //! run the model following the input options.
+      virtual void run(Module_input* input);
+
       virtual std::string get_output_prefix(void)const;
 
       //! Report high-level statistics on the module.
@@ -116,6 +119,12 @@ namespace SBL
     Application_module_base::check_options(std::string& message)const
     {
       return true;
+    }
+
+    void 
+    Application_module_base::run(Module_input* input)
+    {
+      std::cout << "testing" << std::endl;
     }
 
     std::string 
