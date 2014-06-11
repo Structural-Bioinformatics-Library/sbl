@@ -1402,10 +1402,10 @@ void Application_manager_blind::run_application()
     }
 
 
-    if(1)
+    if(0)
       nonSeqMutInfo_application();
 
-    if(0)
+    if(1)
       switching_application();
     
     if(0)       
