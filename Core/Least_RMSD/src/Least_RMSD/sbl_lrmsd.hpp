@@ -115,6 +115,24 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
 }
 
 template <class InputIterator>
+void compute_bounding_box(InputIterator begin, InputIterator end)
+{
+  assert(std::distance(begin, end) > 0);
+  assert(begin->dimension() % 3 == 0);
+
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>         Matrix;
+  std::vector<Matrix> matrices;
+  unsigned n = std::distance(begin, end);
+  unsigned dim = begin->dimension();
+
+  //todo: compute the mqtrix centered with the centroid
+  for(InputIterator it = begin; it != end; it++)
+    compute_centered_matrix(*it, std::back_inserter(matrices));
+    
+  //todo: compute the bounding box using CGAL
+}
+
+template <class InputIterator>
 void run_first_against_others(InputIterator begin, InputIterator end)
 {
   LRMSD lrmsd;
