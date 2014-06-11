@@ -45,8 +45,6 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader)
       desc.add_options()
 	("help,h","Print this help message.");
       desc.add(loader.get_options_description());
-      desc.add_options()
-	("bounding-box,b","Compute statistics on the bounding box of the conformations.");
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -122,27 +120,22 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
 
 }
 
-template <class PointD, class OutputIterator>
-OutputIterator compute_centered_matrix(const PointD& p, OutputIterator out)
+template <class PointD>
+void compute_centered_matrix(const PointD& p, Matrix& M)
 {
   assert(p.dimension() % 3 == 0);
 
   std::list<Point_3> points;
   for(unsigned i = 0; i < p.dimension(); i += 3)
     points.push_back(Point_3(p[i], p[i+1], p[i+2]));
-  Point_3 centroid = CGAL::centroid(points.begin(), points.end());
 
-  Matrix M(3, p.dimension() / 3);
+  Point_3 centroid = CGAL::centroid(points.begin(), points.end());
   for(unsigned i = 0; i < p.dimension(); i++)
-    M(p.dimension() % 3, p.dimension() / 3) = p[i] - centroid[p.dimension() % 3]; 
-    
-  *out = M;
-  out++;
-  return out;
+    M(i % 3, i / 3) = p[i] - centroid[p.dimension() % 3]; 
+
 }
 
-template <class OutputIterator>
-OutputIterator compute_rotated_matrix(int dimension, const Matrix& ref, const Matrix& M, OutputIterator out)
+void compute_rotated_matrix(int dimension, const Matrix& ref, const Matrix& M, Matrix& res)
 {
   // 2. opt translation
   // 2a. Covariance matrix C = M1 * M2^t; then, decompose C as C = V S W^t
@@ -166,9 +159,7 @@ OutputIterator compute_rotated_matrix(int dimension, const Matrix& ref, const Ma
   // Finally, the optimation rigid motion
   Matrix U = W * E * V.transpose();
 
-  *out = U*M;
-  out++;
-  return out;
+  res = U*M;
 }
 
 template <class InputIterator>
@@ -177,29 +168,37 @@ void compute_bounding_box(InputIterator begin, InputIterator end)
   assert(std::distance(begin, end) > 0);
   assert(begin->dimension() % 3 == 0);
 
-  std::vector<Matrix> matrices;
   unsigned n = std::distance(begin, end);
   unsigned dim = begin->dimension();
 
-  //todo: compute the matrix centered with the centroid
+  std::list<Matrix> matrices;
   for(InputIterator it = begin; it != end; it++)
-    compute_centered_matrix(*it, std::back_inserter(matrices));
-
-  std::vector<Matrix> rotated_matrices;
-  rotated_matrices.push_back(matrices[0]);
-  for(unsigned i = 1; i < matrices.size(); i++)
-    compute_rotated_matrix(3, matrices[0], matrices[i], std::back_inserter(rotated_matrices));
+    {
+      Matrix M(3, (begin->dimension() / 3));
+      compute_centered_matrix(*it, M);
+      matrices.push_back(M);
+    }
     
-
-  std::vector<double> min(dim, 0);
-  std::vector<double> max(dim, 0);
-  for(unsigned i = 0; i < rotated_matrices.size(); i++)
+  std::list<Matrix> rotated_matrices;
+  for(std::list<Matrix>::const_iterator it = matrices.begin(); it != matrices.end(); it++)
+    if(it == matrices.begin())
+      rotated_matrices.push_back(*it);
+    else
+      {
+	Matrix M(3, (begin->dimension() / 3));
+	compute_rotated_matrix(3, *matrices.begin(), *it, M);
+	rotated_matrices.push_back(M);
+      }
+    
+  std::vector<double> min(dim, 0.);
+  std::vector<double> max(dim, 0.);
+  for(typename std::list<Matrix>::const_iterator it = rotated_matrices.begin(); it != rotated_matrices.end(); it++)
     for(unsigned j = 0; j < dim; j++)
       {
-	if(i == 0 || rotated_matrices[i](j % 3, j / 3) < min[j])
-	  min[j] = rotated_matrices[i](j % 3, j / 3);
-	if(i == 0 || rotated_matrices[i](j % 3, j / 3) > max[j])
-	  max[j] = rotated_matrices[i](j % 3, j / 3);
+	if(it == matrices.begin() || (*it)(j % 3, j / 3) < min[j])
+	  min[j] = (*it)(j % 3, j / 3);
+	if(it == matrices.begin() || (*it)(j % 3, j / 3) > max[j])
+	  max[j] = (*it)(j % 3, j / 3);
       }
 
   std::multimap<double, unsigned> lengths;
