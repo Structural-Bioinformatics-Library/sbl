@@ -136,6 +136,8 @@ namespace SBL
 
       std::vector<SBL::Modules::Application_module_base*> m_modules;
 
+      std::vector<SBL::Modules::Application_module_base::Module_input*> m_inputs;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -286,7 +288,8 @@ namespace SBL
       template <class FileLoader>
       inline void add_file_loader(FileLoader& file_loader);
 
-      inline void add_module(SBL::Modules::Application_module_base& module);
+      template <class Module>
+      inline void add_module(Module& module);
 
       inline void parse_command_line(int argc, char *argv[]);
 
@@ -544,9 +547,29 @@ namespace SBL
       this->m_output_prefix  += file_loader.get_output_prefix();
     }
 
-    void Application_manager_base::add_module(SBL::Modules::Application_module_base& module)
+    template <class Module>
+    void Application_manager_base::add_module(Module& module, typename Module::Module_input& input)
     {
       this->m_modules.push_back(&module);
+      this->m_inputs.push_back(&input);
+      if(module.get_options() != NULL)
+	this->get_options()->add(*module.get_options());
+    }
+
+    template <class Module>
+    void Application_manager_base::run(void)
+    {
+      for(unsigned i = 0; i < this->m_modules.size(); i++)
+	{
+	  this->step_begin("Building the alpha-complex");
+    alpha_complex_module.run(file_loader.get_data().get_model(file_loader.get_model_number()).atoms_begin(),
+			     file_loader.get_data().get_model(file_loader.get_model_number()).atoms_end(),
+			     file_loader.get_radius_of_water_probe());
+    Base::step_end();
+	  
+	}
+      this->m_modules.push_back(&module);
+      this->m_inputs.push_back(&input);
       if(module.get_options() != NULL)
 	this->get_options()->add(*module.get_options());
     }

@@ -121,19 +121,19 @@ public:
 public:
 
   //! Particles are necessary atoms
-  typedef SBL::Models::Default_atom_with_epick_traits                         Particle_traits_base;
+  typedef SBL::Models::Default_atom_with_epick_traits                  Particle_traits_base;
 
   //! Defautl construction of atoms
-  typedef typename Particle_traits_base::Default_atoms_builder                ESBTL_particles_builder;
+  typedef typename Particle_traits_base::Default_atoms_builder         ESBTL_particles_builder;
 
   //! Mediators are reduced to the water molecules.
-  typedef SBL::Models::Water_label_traits                                     Mediator_label_traits;
+  typedef SBL::Models::Water_label_traits                              Mediator_label_traits;
 
   //! Traits class for particles enriched with a system's label (see \refPackage{ParticleTraits}).
   typedef SBL::Models::T_Particle_with_system_label_traits
   <Particle_traits_base, 
    Partner_labels_traits, Mediator_label_traits, 
-   SBL::Models::Extra_label_traits>                                           Particle_traits;
+   SBL::Models::Extra_label_traits>                                    Particle_traits;
     
   //! @}
   //! \name Load a PDB file
@@ -142,12 +142,10 @@ public:
 public:
 
   //! Representation of a molecular system in ESBTL.
-  typedef typename Particle_traits::Molecular_system                         Molecular_system;
+  typedef typename Particle_traits::Molecular_system                    Molecular_system;
 
   //! File loader for PDB files (see \refPackage{FileLoader}).
-  typedef SBL::Models::T_PDB_file_loader<Molecular_system>                   File_loader;
-
-  struct Input_data_builder;
+  typedef SBL::Models::T_PDB_file_loader<Molecular_system>              File_loader;
 
     
   //! @}
@@ -190,28 +188,6 @@ public:
 };//end struct T_Space_filling_model_packing_traits
 
 //Implementation
-
-template <class PartnerLabelsTraits>
-struct T_Space_filling_model_packing_traits<PartnerLabelsTraits>::
-  Input_data_builder
-{
-
-public:
-
-  typedef std::vector<typename Particle_traits::Atom> result_type;
-
-public:
-
-  void operator()(File_loader& file_loader, result_type& data)const
-  {
-    typename Particle_traits::Default_atoms_builder particles_builder;
-    for(unsigned i = 0; i < file_loader.get_data().size(); i++)
-      particles_builder(file_loader.get_data()[i].
-			get_or_create_model(file_loader.get_model_number()),
-			std::back_inserter(data));
-      
-  }
-};//end struct Input_data_builder
 
 template <class PartnerLabelsTraits>
 struct T_Space_filling_model_packing_traits<PartnerLabelsTraits>::

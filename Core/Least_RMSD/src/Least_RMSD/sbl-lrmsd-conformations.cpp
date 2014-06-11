@@ -13,6 +13,6 @@ int main(int argc, char *argv[])
   loader.build();
   loader.statistics(std::cout);
   run_first_against_others(loader.get_data().begin(), loader.get_data().end());
-
+  compute_bounding_box(loader.get_data().begin(), loader.get_data().end());
   return 0;
 }

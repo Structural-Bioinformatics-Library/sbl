@@ -159,31 +159,28 @@ namespace SBL
       Eigen::SVD<Matrix> svd(C);
       Matrix V = svd.matrixU();
       Matrix W = svd.matrixV();
-    
-      // 2b. make sure we have a proper rotation: determinant positive:  T = V * W^t
-      Matrix T = V * W.transpose();
-      FT d = T.determinant();
 
-      Matrix pos_neg(dimension,dimension);
+      Matrix E(dimension,dimension);
       for(unsigned i = 0; i < dimension; i++)
 	for(unsigned j = 0; j < dimension; j++)
 	  if(i == j && i + 1 < dimension)
-	    pos_neg[i, j] = 1;
+	    E(i, j) = 1;
 	  else if(i == j && i + 1 == dimension)
-	    pos_neg[i, j] = d;
+	    E(i, j) = CGAL::sign(C.determinant());
 	  else
-	    pos_neg[i, j] = 0;
+	    E(i, j) = 0;
     
       // Finally, the optimation rigid motion
-      Matrix T_pos_neg = W * pos_neg * V.transpose();
+      Matrix U = W * E * V.transpose();
     
       //3. the l-rmsd
-      Matrix T_M2 = T*M2; // 2nd struct transformed 
+      Matrix U_M2 = U*M2; // 2nd struct transformed 
       FT distance = 0.;
       for(unsigned i = 0; i < n; i++)
 	for(unsigned j = 0; j < dimension; j++)
 	  {
-	    FT xij = M1(j, i) - T_M2(j, i);
+	    // FT xij = M1(j, i) - T_M2(j, i);
+	    FT xij = M1(j, i) - U_M2(j, i);
 	    distance += xij*xij;
 	  }
 

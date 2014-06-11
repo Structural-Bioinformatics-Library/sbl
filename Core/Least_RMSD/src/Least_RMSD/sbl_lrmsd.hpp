@@ -20,6 +20,12 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
 
+typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
+
+typedef CGAL::Cartesian<double>                              K3;
+
+typedef K3::Point_3                                          Point_3;
+
 typedef CGAL::Cartesian_d<double>                            K;
 
 typedef K::FT                                                FT;
@@ -39,6 +45,8 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader)
       desc.add_options()
 	("help,h","Print this help message.");
       desc.add(loader.get_options_description());
+      desc.add_options()
+	("bounding-box,b","Compute statistics on the bounding box of the conformations.");
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -114,21 +122,102 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
 
 }
 
+template <class PointD, class OutputIterator>
+OutputIterator compute_centered_matrix(const PointD& p, OutputIterator out)
+{
+  assert(p.dimension() % 3 == 0);
+
+  std::list<Point_3> points;
+  for(unsigned i = 0; i < p.dimension(); i += 3)
+    points.push_back(Point_3(p[i], p[i+1], p[i+2]));
+  Point_3 centroid = CGAL::centroid(points.begin(), points.end());
+
+  Matrix M(3, p.dimension() / 3);
+  for(unsigned i = 0; i < p.dimension(); i++)
+    M(p.dimension() % 3, p.dimension() / 3) = p[i] - centroid[p.dimension() % 3]; 
+    
+  *out = M;
+  out++;
+  return out;
+}
+
+template <class OutputIterator>
+OutputIterator compute_rotated_matrix(int dimension, const Matrix& ref, const Matrix& M, OutputIterator out)
+{
+  // 2. opt translation
+  // 2a. Covariance matrix C = M1 * M2^t; then, decompose C as C = V S W^t
+  Matrix C  = ref * M.transpose();
+
+  // Computes / recomputes the SVD decomposition C = V S W^*
+  Eigen::SVD<Matrix> svd(C);
+  Matrix V = svd.matrixU();
+  Matrix W = svd.matrixV();
+
+  Matrix E(dimension, dimension);
+  for(unsigned i = 0; i < dimension; i++)
+    for(unsigned j = 0; j < dimension; j++)
+      if(i == j && i + 1 < dimension)
+	E(i, j) = 1;
+      else if(i == j && i + 1 == dimension)
+	E(i, j) = CGAL::sign(C.determinant());
+      else
+	E(i, j) = 0;
+    
+  // Finally, the optimation rigid motion
+  Matrix U = W * E * V.transpose();
+
+  *out = U*M;
+  out++;
+  return out;
+}
+
 template <class InputIterator>
 void compute_bounding_box(InputIterator begin, InputIterator end)
 {
   assert(std::distance(begin, end) > 0);
   assert(begin->dimension() % 3 == 0);
 
-  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>         Matrix;
   std::vector<Matrix> matrices;
   unsigned n = std::distance(begin, end);
   unsigned dim = begin->dimension();
 
-  //todo: compute the mqtrix centered with the centroid
+  //todo: compute the matrix centered with the centroid
   for(InputIterator it = begin; it != end; it++)
     compute_centered_matrix(*it, std::back_inserter(matrices));
+
+  std::vector<Matrix> rotated_matrices;
+  rotated_matrices.push_back(matrices[0]);
+  for(unsigned i = 1; i < matrices.size(); i++)
+    compute_rotated_matrix(3, matrices[0], matrices[i], std::back_inserter(rotated_matrices));
     
+
+  std::vector<double> min(dim, 0);
+  std::vector<double> max(dim, 0);
+  for(unsigned i = 0; i < rotated_matrices.size(); i++)
+    for(unsigned j = 0; j < dim; j++)
+      {
+	if(i == 0 || rotated_matrices[i](j % 3, j / 3) < min[j])
+	  min[j] = rotated_matrices[i](j % 3, j / 3);
+	if(i == 0 || rotated_matrices[i](j % 3, j / 3) > max[j])
+	  max[j] = rotated_matrices[i](j % 3, j / 3);
+      }
+
+  std::multimap<double, unsigned> lengths;
+  for(unsigned i = 0; i < min.size(); i++)
+    lengths.insert(std::make_pair(max[i] - min[i], i));
+
+  typename std::multimap<double, unsigned>::const_iterator median = lengths.begin();
+  std::advance(median, lengths.size() / 2);
+
+  double mean = 0;
+  for(typename std::multimap<double, unsigned>::const_iterator it = lengths.begin(); it != lengths.end(); it++)
+    mean += it->first / lengths.size();
+
+  std::cout << "min length in bounding box: " << lengths.begin()->first << std::endl;
+  std::cout << "max length in bounding box: " << lengths.rbegin()->first << std::endl;
+  std::cout << "median length in bounding box: " << median->first << std::endl;
+  std::cout << "mean length in bounding box: " << mean << std::endl;
+
   //todo: compute the bounding box using CGAL
 }
 

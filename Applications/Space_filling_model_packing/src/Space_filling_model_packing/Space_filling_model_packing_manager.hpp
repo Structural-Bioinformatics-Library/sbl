@@ -16,10 +16,6 @@
 #include <SBL/Modules/Application_manager_base.hpp>
 #endif
 
-#ifndef _SBL_MODULES_FILE_LOADER_MODULE_HPP_
-#include <SBL/Modules/File_loader_module.hpp>
-#endif
-
 #ifndef _SBL_MODULES_PARTNER_LABELS_TRAITS_MODULE_HPP_
 #include <SBL/Modules/Partner_labels_traits_module.hpp>
 #endif
@@ -81,29 +77,24 @@ public:
 
 private:
 
-  SBL::Modules::T_Partner_labels_traits_module<SpaceFillingModelPackingTraits>*                    m_partner_labels_module;
+  typename SpaceFillingModelPackingTraits::File_loader                                             m_file_loader;
 
-  SBL::Modules::T_File_loader_module<SpaceFillingModelPackingTraits>*                              m_file_loader_module;
+  SBL::Modules::T_Partner_labels_traits_module<SpaceFillingModelPackingTraits>                     m_partner_labels_module;
 
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelPackingTraits>*         m_alpha_complex_module;
+  SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelPackingTraits>          m_alpha_complex_module;
 
-  SBL::Modules::T_Molecular_structure_classifier_module<SpaceFillingModelPackingTraits>*           m_structure_classifier_module;
+  SBL::Modules::T_Molecular_structure_classifier_module<SpaceFillingModelPackingTraits>            m_structure_classifier_module;
 
-  SBL::Modules::T_Union_of_balls_surface_volume_3_module<SpaceFillingModelPackingTraits>*          m_surface_volume_module;
+  SBL::Modules::T_Union_of_balls_surface_volume_3_module<SpaceFillingModelPackingTraits>           m_surface_volume_module;
 
-  SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelPackingTraits>*                m_boundary_module;
+  SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelPackingTraits>                 m_boundary_module;
 
-  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelPackingTraits>* m_patch_sheller_module;
+  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelPackingTraits>  m_patch_sheller_module;
     
 public:
   
   //! Construct the manager by initializing the name of the application, and the specific helper to use.
   inline T_Space_filling_model_packing_manager(const std::string& application_name, const std::string& specific_help);
-
-public:
-
-  //! Destruct the labels' hierarchy, the alpha-complex, the classifiers, the itnerface builder, and the bsa builder..
-  inline ~T_Space_filling_model_packing_manager(void);
 
   inline void run_application(void); 
   
@@ -114,37 +105,16 @@ public:
 template <class SpaceFillingModelPackingTraits>
 T_Space_filling_model_packing_manager<SpaceFillingModelPackingTraits>::
 T_Space_filling_model_packing_manager(const std::string& application_name, const std::string& specific_help)
-  : Base(application_name),
-    m_partner_labels_module(new SBL::Modules::T_Partner_labels_traits_module<SpaceFillingModelPackingTraits>()),
-    m_file_loader_module(new SBL::Modules::T_File_loader_module<SpaceFillingModelPackingTraits>()),
-    m_alpha_complex_module(new SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelPackingTraits>()),
-    m_structure_classifier_module(new SBL::Modules::T_Molecular_structure_classifier_module<SpaceFillingModelPackingTraits>()),
-  m_surface_volume_module(new SBL::Modules::T_Union_of_balls_surface_volume_3_module<SpaceFillingModelPackingTraits>()),
-  m_boundary_module(new SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelPackingTraits>()),
-  m_patch_sheller_module(new SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelPackingTraits>())
+  : Base(application_name)
 {
+  Base::add_file_loader(this->m_file_loader);
   Base::add_module(this->m_partner_labels_module);
-  Base::add_module(this->m_file_loader_module);
   Base::add_module(this->m_alpha_complex_module);
   Base::add_module(this->m_structure_classifier_module);
   Base::add_module(this->m_surface_volume_module);
   Base::add_module(this->m_boundary_module);
   Base::add_module(this->m_patch_sheller_module);
 }
-  
-template <class SpaceFillingModelPackingTraits>
-T_Space_filling_model_packing_manager<SpaceFillingModelPackingTraits>::
-~T_Space_filling_model_packing_manager(void)
-{
-  delete this->m_partner_labels_module;
-  delete this->m_file_loader_module;
-  delete this->m_alpha_complex_module;
-  delete this->m_structure_classifier_module;
-  delete this->m_surface_volume_module;
-  delete this->m_boundary_module;
-  delete this->m_patch_sheller_module;
-}
-
 
 // template <class SpaceFillingModelPackingTraits>
 // void T_Space_filling_model_packing_manager<SpaceFillingModelPackingTraits>::
@@ -197,26 +167,26 @@ T_Space_filling_model_packing_manager<SpaceFillingModelPackingTraits>::
 template <class SpaceFillingModelPackingTraits>
 void T_Space_filling_model_packing_manager<SpaceFillingModelPackingTraits>::run_application(void)
 {
-    Base::step_begin("Loading Partners");
+    //loads the PDB file
+    if(!this->m_file_loader.load(Base::verbose(), Base::log()))
+      return;
+
+    Base::step_begin("Building Partners' Hierarchy");
     Base::step_end();
 
-    Base::step_begin("Loading File");
-    this->m_file_loader_module->run();
-    Base::step_end();
-
-    Base::step_begin("Building Alpha-complex");
-    this->m_alpha_complex_module->run(this->m_file_loader_module->get_input_data().begin(),
-				      this->m_file_loader_module->get_input_data().end(),
-				      this->m_partner_labels_module->get_classifier(),
-				      this->m_file_loader_module->get_file_loader().get_radius_of_water_probe());
+    Base::step_begin("Building alpha-complex");
+    this->m_alpha_complex_module.run(this->m_file_loader.get_data().get_model(this->m_file_loader.get_model_number()).atoms_begin(),
+				     this->m_file_loader.get_data().get_model(this->m_file_loader.get_model_number()).atoms_end(),
+				     this->m_partner_labels_module.get_classifier(),
+				     this->m_file_loader.get_radius_of_water_probe());
     Base::step_end();
 
     Base::step_begin("Classifying the Molecular Structure");
-    this->m_structure_classifier_module->run(this->m_alpha_complex_module->get_alpha_complex());
+    this->m_structure_classifier_module.run(this->m_alpha_complex_module.get_alpha_complex());
     Base::step_end();
 
     Base::step_begin("Computing Volumes");
-    this->m_surface_volume_module->run(this->m_alpha_complex_module->get_alpha_complex());
+    this->m_surface_volume_module.run(this->m_alpha_complex_module.get_alpha_complex());
     Base::step_end();
 
     Base::step_begin("Building the boundaries of all labels");
@@ -228,24 +198,24 @@ void T_Space_filling_model_packing_manager<SpaceFillingModelPackingTraits>::run_
 	     SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelPackingTraits> >
       boundary_modules;
     for(typename SpaceFillingModelPackingTraits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
-	  it =  this->m_structure_classifier_module->get_classifier().get_partners_forest().labels_begin();
-	it != this->m_structure_classifier_module->get_classifier().get_partners_forest().labels_end(); it++)
+	  it =  this->m_structure_classifier_module.get_classifier().get_partners_forest().labels_begin();
+	it != this->m_structure_classifier_module.get_classifier().get_partners_forest().labels_end(); it++)
 	  {
 	    if(Base::verbose())
 	      Base::log() << "-- building boundary of " << SpaceFillingModelPackingTraits::Partner_labels_traits::to_string(*it) << "..." << std::endl;
 	    std::vector<typename SpaceFillingModelPackingTraits::Alpha_complex::Vertex_handle> vertices_A;
-	    this->m_structure_classifier_module->get_classifier().get_particles(*it, std::back_inserter(vertices_A));
+	    this->m_structure_classifier_module.get_classifier().get_particles(*it, std::back_inserter(vertices_A));
 
 	    SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelPackingTraits>&
 	      alpha_complex_partner_module = 
-	      alpha_complex_partner_modules.insert(std::make_pair(*it, SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelPackingTraits>(*this->m_alpha_complex_module))).first->second;
+	      alpha_complex_partner_modules.insert(std::make_pair(*it, SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelPackingTraits>(this->m_alpha_complex_module))).first->second;
 
 	    alpha_complex_partner_module.run(boost::make_indirect_iterator(vertices_A.begin()),
 					     boost::make_indirect_iterator(vertices_A.end()),
-					     this->m_partner_labels_module->get_classifier(),
-					     this->m_file_loader_module->get_file_loader().get_radius_of_water_probe());
+					     this->m_partner_labels_module.get_classifier(),
+					     this->m_file_loader.get_radius_of_water_probe());
 	    
-	    boundary_modules.insert(std::make_pair(*it, SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelPackingTraits>(*this->m_boundary_module))).first->second.
+	    boundary_modules.insert(std::make_pair(*it, SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelPackingTraits>(this->m_boundary_module))).first->second.
 	      run(alpha_complex_partner_module.get_alpha_complex());
 	  }
     Base::step_end();
@@ -254,29 +224,29 @@ void T_Space_filling_model_packing_manager<SpaceFillingModelPackingTraits>::run_
     std::vector<SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelPackingTraits> >
       patch_sheller_modules;
     for(typename SpaceFillingModelPackingTraits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
-	  it =  this->m_structure_classifier_module->get_classifier().get_partners_forest().labels_begin();
-	it != this->m_structure_classifier_module->get_classifier().get_partners_forest().labels_end(); it++)
+	  it =  this->m_structure_classifier_module.get_classifier().get_partners_forest().labels_begin();
+	it != this->m_structure_classifier_module.get_classifier().get_partners_forest().labels_end(); it++)
       for(typename SpaceFillingModelPackingTraits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
-	    jt = it; jt != this->m_structure_classifier_module->get_classifier().get_partners_forest().labels_end(); jt++)
+	    jt = it; jt != this->m_structure_classifier_module.get_classifier().get_partners_forest().labels_end(); jt++)
 	if(it != jt)
 	  {
 	    if(Base::verbose())
 	      Base::log() << "-- building shelling patches of "
 			  << SpaceFillingModelPackingTraits::Partner_labels_traits::to_string(*it) << " and " 
 			  << SpaceFillingModelPackingTraits::Partner_labels_traits::to_string(*jt) << " ..." << std::endl;
-	    patch_sheller_modules.push_back(SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelPackingTraits>(*this->m_patch_sheller_module));
+	    patch_sheller_modules.push_back(SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelPackingTraits>(this->m_patch_sheller_module));
 	    patch_sheller_modules.back().run(boundary_modules[*it].get_boundary(), 
 					     typename SpaceFillingModelPackingTraits::Is_in_patch
-					     (&this->m_structure_classifier_module->get_classifier(), *it, *jt));
-	    patch_sheller_modules.push_back(SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelPackingTraits>(*this->m_patch_sheller_module));
+					     (&this->m_structure_classifier_module.get_classifier(), *it, *jt));
+	    patch_sheller_modules.push_back(SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelPackingTraits>(this->m_patch_sheller_module));
 	    patch_sheller_modules.back().run(boundary_modules[*jt].get_boundary(), 
 					     typename SpaceFillingModelPackingTraits::Is_in_patch
-					     (&this->m_structure_classifier_module->get_classifier(), *jt, *it));
+					     (&this->m_structure_classifier_module.get_classifier(), *jt, *it));
 	  }
     Base::step_end();
 
     // if(Base::verbose())
-    //   Base::log() << "Reporting the shelling forests..." << std::endl;
+    //   Base::log() << "Reporting the packing for each interface..." << std::endl;
     // this->m_patch_sheller_A_module->template report<boost::archive::xml_oarchive>(Base::get_output_prefix() + "_partner_A_");
     // this->m_patch_sheller_B_module->template report<boost::archive::xml_oarchive>(Base::get_output_prefix() + "_partner_B_");
 

@@ -23,6 +23,8 @@ if (SBL_FOUND AND CGAL_FOUND AND EIGEN_FOUND)
   add_executable(example_nearest_neighbors_graph_builder_with_edge_weight.exe example_nearest_neighbors_graph_builder_with_edge_weight.cpp)
   add_executable(compute_mst_from_nng.exe compute_mst_from_nng.cpp)
 
+  target_link_libraries(compute_mst_from_nng.exe ${SBL_COMMON_LIBS})
+
 else()
 
   message(STATUS "This program requires the ABS Software Suite libraries, and will not be compiled.")

@@ -5,40 +5,17 @@
 #include <fstream>
 #include <iostream>
 #include <CGAL/Cartesian_d.h> 
-
+#include <boost/graph/connected_components.hpp>
+#include <boost/graph/kruskal_min_spanning_tree.hpp>
+#include <boost/progress.hpp>
 
 typedef CGAL::Cartesian_d<double> K;
 typedef K::Point_d                Point_d;
 
-struct Conformation : public Point_d
-{
-  typedef Point_d Base;
-  int index;
-  static unsigned count;
-  inline Conformation(void)
-    : Base(),
-      index(-1)
-  {
-  }
-  template <class InputIterator>
-  inline Conformation(unsigned dim, InputIterator begin, InputIterator end)
-    : Base(dim, begin, end),
-      index(count++)
-  {
-  }
-
-  friend inline bool operator<(const Conformation& p, const Conformation& q)
-  {
-    assert(p.index >= 0 && q.index >= 0);
-    return p.index < q.index;
-  }
-};
-
-unsigned Conformation::count = 0;
-
-typedef boost::property<boost::edge_weight_t, double>                                                            Edge_property;
+typedef boost::property<boost::edge_weight_t, double>                                                           Edge_property;
 typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Point_d, Edge_property> Graph;
 typedef boost::graph_traits<Graph>::vertex_descriptor                                                           Vertex;
+typedef boost::graph_traits<Graph>::edge_descriptor                                                             Edge;
 
 typedef SBL::CSB::T_Least_RMSD_cartesian<Point_d> Distance_base;
 
@@ -46,7 +23,7 @@ struct Distance : Distance_base
 {
   typedef Vertex Point;
   Graph* graph_ptr;
-  Distance(Graph* graph = NULL)
+  inline Distance(Graph* graph = NULL)
     : graph_ptr(graph)
   {
     assert(graph != NULL);
@@ -57,11 +34,27 @@ struct Distance : Distance_base
   }
 };
 
+struct Is_less_edge
+{
+  Graph* graph_ptr;
+  inline Is_less_edge(Graph* graph = NULL)
+    : graph_ptr(graph)
+  {
+    assert(graph != NULL);
+  }
+  inline bool operator()(const Edge& e, const Edge& f)const
+  {
+    return boost::get(boost::edge_weight, *this->graph_ptr, e) < boost::get(boost::edge_weight, *this->graph_ptr, f);
+  } 
+
+};
+
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance>      ANN_proximity_tree;
 typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                   ANN;
 typedef SBL::CADS::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
 
-int main(int argv, char** argc){
+int main(int argv, char** argc)
+{
 
   if(argv < 3)
     return 1;
@@ -71,8 +64,10 @@ int main(int argv, char** argc){
 
   do
     {
-      Conformation p;
+      Point_d p;
       in >> p;
+      if(in.eof())
+	 continue;
       conformations.push_back(p);
     }
   while(!in.eof());
@@ -92,22 +87,28 @@ int main(int argv, char** argc){
 
   bool is_connected = false;
   unsigned knn = 1;
-  while(is_connected)
     do
       {
+	std::cout << "Computing NNG with k = " << knn << std::endl;
+	boost::progress_display progress(boost::num_vertices(G));
+	//use this syntax for keeping the existing edges when recomputing the nearest neighbors.
 	query.set_number_of_neighbors(knn);
-	builder(query, G);
+	for(boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	  {
+	    builder(*it, query, G);
+	    ++progress;
+	  }
 
-	//check number of ccs: should be one:
-	// boost::connected_components(G, p, d);
+	std::vector<Vertex> component(boost::num_vertices(G));
+	is_connected = (boost::connected_components(G, &component[0]) == 1);
 
 	if(!is_connected)
 	  {
 	    knn++;
-	    std::cerr << "Connecting NNG failed: try with knn = " << knn << std::endl;
+	    std::cerr << "Connecting NNG failed: try with knn = " << knn << std::endl << std::endl;
 	  }
       }
-    while(!is_connected || knn <= nb_nn_max);
+    while(!is_connected && knn <= nb_nn_max);
 
   if(!is_connected)
     {
@@ -116,11 +117,10 @@ int main(int argv, char** argc){
     }
 
 
-  //Here: compute the MST of NNG (kurskall algorithm with boost), then
-  //look for the edge with the largest weight.
+  std::multiset<Edge, Is_less_edge> spanning_tree(&G);
+  boost::kruskal_minimum_spanning_tree(G, std::inserter(spanning_tree, spanning_tree.begin()));
 
+  std::cout << "Largest LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, G, *spanning_tree.rbegin()) << std::endl;
 
-  std::cout << "G has " << boost::num_vertices(G) << " vertices and " 
-	    << boost::num_edges(G) << " edges." << std::endl;
   return 0;
 }

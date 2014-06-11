@@ -44,6 +44,14 @@ namespace SBL
 
       typedef Application_module_base Self;
 
+      //!Structure collecting the input data of a module (empty by default)
+      struct Module_input
+      {
+	virtual void build(void)
+	{
+	}
+      };
+
       //Attributes
 
     protected:

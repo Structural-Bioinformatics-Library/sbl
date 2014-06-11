@@ -26,7 +26,17 @@ molecular structure.
 This package defines a framework for writing and using pieces of
 applications that will be sufficiently generic to be used in several
 application of \SBLA. A generic and independent piece of an
-application is called a module. In the following, we first describe
+application is called a module. 
+
+\toblue{More precisely, a module is defined by an input, an output and
+a process that computes the output from the input.}
+
+\toblue{Question: do we do one module per couples of (input, output) ???}
+
+\toblue{Question: we can do a preprocess engine , or a set_input engine ???}
+
+
+In the following, we first describe
 the requirements of a module by giving the example of the
 alpha-complex. Then, we describe how to write an application using
 this module framework.
