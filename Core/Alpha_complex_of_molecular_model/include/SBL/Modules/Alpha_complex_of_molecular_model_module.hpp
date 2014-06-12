@@ -308,6 +308,8 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     run(typename Base::Module_input* input)
     {
+      assert(input != NULL);
+
       Module_input* input_spe = (Module_input*)input;
       if(input_spe->triangulation != NULL)
 	this->run(*input_spe->triangulation);

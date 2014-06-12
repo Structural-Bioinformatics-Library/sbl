@@ -80,6 +80,26 @@ namespace SBL
       //! \details The first member is false since there is no label, the second member is a fake value.
       struct Primitive_label_classifier
       {
+
+	inline void set_options(boost::program_options::options_description& options)
+	{
+	}
+
+	inline bool check_options(std::string& message)const
+	{
+	  return true;
+	}
+
+	inline std::string get_output_prefix(void)const
+	{
+	  return "";
+	}
+
+	inline bool load(bool verbose, std::ostream& out)
+	{
+	  return true;
+	}
+
 	template <class Particle>
 	std::pair<bool, Label> operator()(const Particle& p)const
 	{

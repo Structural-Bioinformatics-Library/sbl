@@ -31,6 +31,14 @@
 #include <boost/serialization/base_object.hpp>
 #endif
 
+#ifndef _SBL_MODELS_NO_LABEL_TRAITS_HPP_
+#include <SBL/Models/No_label_traits.hpp>
+#endif
+
+#ifndef _SBL_MODELS_EXTRA_LABEL_TRAITS_HPP_
+#include <SBL/Models/Extra_label_traits.hpp>
+#endif
+
 //! \cond
 using namespace boost::serialization;
 //! \endcond 
@@ -59,8 +67,8 @@ namespace SBL
     */
     template <class ParticleTraitsBase,
 	      class PartnerLabelsTraits,
-	      class MediatorLabelsTraits, 
-	      class ExtraLabelsTraits>
+	      class MediatorLabelsTraits = SBL::Models::No_label_traits, 
+	      class ExtraLabelsTraits = SBL::Models::Extra_label_traits>
     struct T_Particle_with_system_label_traits : public ParticleTraitsBase
     {
 

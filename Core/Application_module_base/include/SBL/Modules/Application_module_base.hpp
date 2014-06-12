@@ -52,7 +52,7 @@ namespace SBL
 
       //Attributes
 
-    protected:
+    private:
 
       boost::program_options::options_description* m_description;
 
@@ -125,7 +125,6 @@ namespace SBL
     void 
     Application_module_base::run(Module_input* input)
     {
-      std::cout << "testing" << std::endl;
     }
 
     std::string 

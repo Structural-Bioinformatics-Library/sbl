@@ -16,9 +16,9 @@
    \li ESBTL
 */
 
-#ifndef _SBL_MODULE_APPLICATION_FILE_LOADER_BASE_HPP_
-#define _SBL_MODULE_APPLICATION_FILE_LOADER_BASE_HPP_
-#include <SBL/Modules/Application_file_loader_base.hpp>
+#ifndef _SBL_MODULE_APPLICATION_LOADER_BASE_HPP_
+#define _SBL_MODULE_APPLICATION_LOADER_BASE_HPP_
+#include <SBL/Modules/Application_loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -83,7 +83,7 @@ namespace SBL
     template <class ESBTLMolecularSystem = ESBTL::Default_system, 
 	      class PDBLineSelector = ESBTL::PDB_line_selector_chain, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
-    class T_PDB_file_loader : public SBL::Modules::Application_file_loader_base
+    class T_PDB_file_loader : public SBL::Modules::Application_loader_base
     {
 
       //Types
@@ -94,7 +94,7 @@ namespace SBL
 				 PDBLineSelector,
 				 PDBLineFormat>                           Self;
 
-      typedef SBL::Modules::Application_file_loader_base                  Base;
+      typedef SBL::Modules::Application_loader_base                       Base;
 
     private:
   
@@ -746,7 +746,7 @@ namespace SBL
 	}
       if(verbose)
 	{
-	  out << "Statistics on loading: " << std::endl;
+	  out << "PDB File Loader statistics: " << std::endl;
 	  this->statistics(out);
 	}
       return true;

@@ -102,30 +102,24 @@ namespace SBL
 
 	std::vector<std::string>                    m_partners;
 
-	boost::program_options::options_description m_description;
-
       public:
 
-	inline Primitive_label_classifier(void)
-	  : m_description("AB Partners")
+	inline void set_options(boost::program_options::options_description& options)
 	{
-	  this->m_description.add_options()
-	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying a partner: regexp  [A-Z]+");
+	  options.add_options()
+	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+");
 	}
 
-	inline const std::vector<std::string>& get_partners(void)const
+	inline bool check_options(std::string& message)const
 	{
-	  return this->m_partners;
-	}
-
-	inline boost::program_options::options_description* get_options_description(void)
-	{
-	  return &this->m_description;
-	}
-
-	inline const boost::program_options::options_description* get_options_description(void)const
-	{
-	  return &this->m_description;
+	  if(this->m_partners.size() != 2)
+	    {
+	      std::ostringstream oss;
+	      oss << "Invalid number of partners: should be 2 but is " << this->m_partners.size();
+	      message = oss.str();
+	      return false;
+	    }
+	  return true;
 	}
 
 	inline std::string get_output_prefix(void)const
@@ -135,6 +129,23 @@ namespace SBL
 	    prefix += "_P_" + this->m_partners[i] + "_";
 	  prefix += "_";
 	  return prefix;
+	}
+
+	inline bool load(bool verbose, std::ostream& out)
+	{
+	  if(verbose)
+	    {
+	      out << "-- chains in partner A:";
+	      for(unsigned i = 0; i < this->m_partners[0].size(); i++)
+		out << " " << this->m_partners[0].at(i);
+	      out << std::endl;
+	      
+	      out << "-- chains in partner B:";
+	      for(unsigned i = 0; i < this->m_partners[1].size(); i++)
+		out << " " << this->m_partners[1].at(i);
+	      out << std::endl;
+	    }
+	  return true;
 	}
 
 	template <class Particle>

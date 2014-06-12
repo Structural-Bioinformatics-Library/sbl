@@ -1,6 +1,7 @@
 #include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+
 #include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
 #include <SBL/Modules/Application_manager_base.hpp>
 
@@ -89,7 +90,7 @@ public:
     alpha_complex_input(file_loader)
   {
     Base::add_file_loader(file_loader);
-    Base::add_module(alpha_complex_module, "Building the alpha-complex", alpha_complex_input, false);
+    Base::add_module(alpha_complex_module, "Building the alpha-complex", &alpha_complex_input, false);
   }
 
 };//end struct Manager

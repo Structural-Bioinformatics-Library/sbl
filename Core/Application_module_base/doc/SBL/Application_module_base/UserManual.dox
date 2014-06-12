@@ -25,69 +25,205 @@ molecular structure.
 
 This package defines a framework for writing and using pieces of
 applications that will be sufficiently generic to be used in several
-application of \SBLA. A generic and independent piece of an
-application is called a module. 
+application of \SBLA. \toblue{There are two types of pieces :
 
-\toblue{More precisely, a module is defined by an input, an output and
-a process that computes the output from the input.}
+\li a generic and independent piece of an application that loads a file is called a
+<b> file loader </b>
+
+\li a generic and independent piece of an application that has an
+input, an output and a process that compute the output from the input
+is called a <b> module </b>}
+
+In the following, we first describe intuitively the file loaders, the
+modules and the applications by giving an example of application
+computing the alpha-complex of a molecular model. Then, we describe
+formally these three ingredients.
+
+\section sec-application-module-base-using Using Applications' Modules
 
 
 
-In the following, we first describe
-the requirements of a module by giving the example of the
-alpha-complex. Then, we describe how to write an application using
-this module framework.
+
+\subsection sec-application-module-base-using-file-loaders Using File Loaders
+
+A file loader aims to load a file from the disk into data
+structures. The basic functionality that are expected from a file
+loader are:
+
+\li the description of the options for loading a file and storing it
+in a data structure (e.g, the path to the file to load),
+
+\li the possibility to check that the input options are valid,
+meaning that they will be usable during the calculations (e.g, a given
+path to a file to load is correct),
+
+\li the load itself of the input files,
+
+\li the creation of a string called the <b> output prefix </b> that
+characterizes a run by the values of the input options (this is in
+particular useful when reporting the output on files from the run of the
+same application but with variable input options).
+
+
+A number of models of file loaders are available from the package
+\refPackage{FileLoader}. The one used in the example of section \ref
+sec-application-module-base-using-example is
+SBL::Models::T_PDB_file_loader , that loads one or more files in PDB
+format and store the loaded molecular structures using data structures
+of the ESBTL library.
+
+
+\subsection sec-application-module-base-using-modules Using Modules
+
+A module aims to construct an output from a given input. Three kind of
+objects are manipulated:
+
+\li the input : it is represented by the class Module_input 
+
+\li the output 
+
+\li the engine processing the input and building the output 
+
+
+The basic
+functionality that are expected from a module are:
+
+\li the description of the options for loading a file and storing it
+in a data structure (e.g, the path to the file to load),
+
+\li the possibility to check that the input options are valid,
+meaning that they will be usable during the calculations (e.g, a given
+path to a file to load is correct),
+
+\li the run of the module, i.e the computation of the output from a given input,
+
+\li the creation of the <b> output prefix </b> of the module,
+
+\li the high level statistics of the computation of the output,
+
+\li the possibility to report the output on files.
+
+
+
+
+
+The different packages in SBL::Core, SBL::Models and SBL::Applications
+provide modules. The one used in the example of section \ref
+sec-application-module-base-using-example is
+SBL::Modules::T_Alpha_complex_of_molecular_model_module , from the
+package \refPackge{Alpha_complex_of_molecular_model}: it computes the
+alpha-complex of a set of particles and store this alpha-complex using
+data structures from the CGAL library.
+
+
+
+
+\subsection sec-application-module-base-using-applications Using Applications
+
+\subsection sec-application-module-base-using-example Example of the alpha-complex of a Molecular Model
+
+
+The following code shows how to write an application computing the
+alpha-complex of a given molecule using this framework:
+
+\include Application_module_base/example_alpha_complex_module.cpp
+
+Three important parts are represented in this 
+
+
+
+
+
+
+
+\section sec-application-module-base-file-loaders Applications' File Loaders
+
+
+
+
+
+\subsection sec-application-module-base-file-loaders-base File Loader Base Class
+
+In order to provide all the mentioned functionality, all file loaders
+should inherits from the class
+SBL::Modules::Application_file_loader_base . This class is virtual and
+defines the four following (not pure) virtual methods:
+
+\li Application_file_loader_base::get_options : for managing the input
+options on the command line,
+
+\li Application_file_loader_base::check_options : for checking the
+validity of the options after the user set them,
+
+\li Application_file_loader_base::load : for loading the input files
+w.r.t the option values passed by the user,
+
+\li Application_file_loader_base::get_output_prefix : for creating the
+output prefix.
+
+
+
 
 \section sec-application-module-base-modules Applications' Modules
 
+
+
+
+
 \subsection sec-application-module-base-modules-base Module Base Class
 
-All modules should inherits from the class
-SBL::Modules::Application_module_base . This class is virtual and
-defines the four following virtual methods:
+In order to provide all the mentioned functionality, all modules
+should inherits from the class SBL::Modules::Application_module_base
+. This class is virtual and defines the six following (not pure)
+virtual methods:
 
-\li SBL::Modules::Application_module_base::get_options : it returns
-the options of the module as a
-boost::program_options::options_description object. This object
-describes what are the command line options of an application using
-this module. Note that the method returns a pointer rather than a
-reference: when it returns NULL, there is no option associated to the
-module. See <a
-href="http://www.boost.org/doc/libs/1_55_0/doc/html/program_options.html">
-Program Options User's Manual </a> for a complete description.
+\li Application_module_base::get_options : for managing the input
+options on the command line,
 
-\li SBL::Modules::Application_module_base::check_options : it checks
-that the option values read from the command line are coherent. The
-argument is a message to return when one of the options is not
-coherent. Since there is no option by default, this method returns
-always true by default.
+\li Application_module_base::check_options : for checking the validity
+of the options after the user set them,
 
-\li SBL::Modules::Application_module_base::get_output_prefix : it
-returns a prefix to add to the name of output files that is specific
-to the input option values. Since there is no option by default, this
-method returns the empty string by default.
+\li Application_module_base::run : for running the calculations from a given input,
 
-\li SBL::Modules::Application_module_base::statistics : it dumps into
-the output stream some high level statistics on the computations
-performed in the module. By default, there is no computation and no
-statistics.
+\li Application_module_base::get_output_prefix : for creating the
+output prefix,
 
-Note that two methods are missing:
+\li Application_module_base::statistics : for computing the high level statistics,
 
-\li one for running the computations: this is dependent on the input
-data and cannot be a common method to the modules. However, the
-modules in \SBL have usually a method <b> run </b> with variable input
-data.
+\li Application_module_base::report : for reporting the output on files.
 
-\li one for reporting the results: this is dependent on the output
-data format and cannot be a common method to the modules. However, the
-modules in \SBL have usually a method <b> report </b> with an input
-string serving as a prefix to add to all the output file names of the
-module.
 
-We now describe the module through the example of the computation of
-the alpha-complex of a molecular structure, namely
-SBL::Modules::T_Alpha_complex_of_molecular_model_module\<\TParam{ModuleTraits}\>.
+
+
+\subsection sec-application-module-base-modules-base Module Input Class
+
+When running the computations of a module, the input format may vary
+following the context the module is instantiated. For example, the
+alpha-complex of a molecular model could be constructed from a set of
+particles, or from an existing triangulation. In order to have an
+homogeneous input format for all modules in any context, we use the
+class Application_module_base::Module_input. The class
+Application_module_base::Module_input is defined at three levels: 
+
+
+\li in Application_module_base, for using the same structure for all
+the modules,
+
+\li in the specification of a module, for specifying what are the
+required input by declaring them as attributes of Module_input,
+
+\li in the application, for specifying how the input is constructed by
+defining the method Application_module_base::Module_input::build .
+
+
+
+
+
+\subsection sec-application-module-base-modules-example Example: the alpha-complex of Molecular Models Module
+
+
+
+
 
 \subsection sec-application-module-base-modules-traits Module Traits
 

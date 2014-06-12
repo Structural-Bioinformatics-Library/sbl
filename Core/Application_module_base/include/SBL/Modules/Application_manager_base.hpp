@@ -23,8 +23,8 @@
 #include <SBL/Modules/Application_module_base.hpp>
 #endif
 
-#ifndef _SBL_MODULES_APPLICATION_FILE_LOADER_BASE_HPP_
-#include <SBL/Modules/Application_file_loader_base.hpp>
+#ifndef _SBL_MODULES_APPLICATION_LOADER_BASE_HPP_
+#include <SBL/Modules/Application_loader_base.hpp>
 #endif
 
 #ifndef _CGAL_TIMER_H_
@@ -136,7 +136,7 @@ namespace SBL
       //! Each time the timer is started and stopped, the time is added to this list.
       std::vector<double>                                               m_times;
 
-      std::vector<SBL::Modules::Application_file_loader_base*>          m_file_loaders;
+      std::vector<SBL::Modules::Application_loader_base*>          m_loaders;
 
       std::vector<SBL::Modules::Application_module_base*>               m_modules;
 
@@ -250,7 +250,7 @@ namespace SBL
       inline void step_begin(unsigned i);
 
       //! Terminates the last step by stopping and reseting the timer.
-      inline void step_end(void);
+      inline void step_end(unsigned i);
 
       //! @}
       //! \name Timers
@@ -285,9 +285,9 @@ namespace SBL
 
     public:
 
-      inline void add_file_loader(Application_file_loader_base& file_loader);
+      inline void add_loader(Application_loader_base& loader);
 
-      inline void add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input& input,
+      inline void add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input* input,
 			     bool is_reporting = false);
 
       inline void parse_command_line(int argc, char *argv[]);
@@ -312,7 +312,7 @@ namespace SBL
 	m_log_file(NULL),
 	m_is_help(false)
     {
-      Base::m_description->add_options()
+      Base::get_options()->add_options()
 	("help,h",
 	 boost::program_options::value<bool>(&this->m_is_help)->implicit_value(true)->default_value(false), 
 	 "Print this help message")
@@ -414,8 +414,8 @@ namespace SBL
       else  
 	{
 	  std::string prefix = this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
-	  for(unsigned i = 0; i < this->m_file_loaders.size(); i++)
-	    prefix += this->m_file_loaders[i]->get_output_prefix();
+	  for(unsigned i = 0; i < this->m_loaders.size(); i++)
+	    prefix += this->m_loaders[i]->get_output_prefix();
 	  for(unsigned i = 0; i < this->m_modules.size(); i++)
 	    prefix += this->m_modules[i]->get_output_prefix();
 	  return prefix;
@@ -495,18 +495,18 @@ namespace SBL
       this->start_timer();
     }
 
-    void Application_manager_base::step_end(void)
+    void Application_manager_base::step_end(unsigned i)
     {
       this->stop_timer();
       this->reset_timer();
       if(this->verbose())
-	this->log() << "End step " << this->m_step_names.size() << std::endl << std::endl;
+	this->log() << "End step " << i << std::endl << std::endl;
     }
 
     bool Application_manager_base::check_options(std::string& message)const
     {
-      for(unsigned i = 0; i < this->m_file_loaders.size(); i++)
-	if(!this->m_file_loaders[i]->check_options(message))
+      for(unsigned i = 0; i < this->m_loaders.size(); i++)
+	if(!this->m_loaders[i]->check_options(message))
 	  return false;
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	if(!this->m_modules[i]->check_options(message))
@@ -539,18 +539,18 @@ namespace SBL
       this->m_output_prefix += prefix;
     }
 
-    void Application_manager_base::add_file_loader(Application_file_loader_base& file_loader)
+    void Application_manager_base::add_loader(Application_loader_base& loader)
     {
-      this->m_file_loaders.push_back(&file_loader);
-      if(file_loader.get_options() != NULL)
-	Base::get_options()->add(*file_loader.get_options());
+      this->m_loaders.push_back(&loader);
+      if(loader.get_options() != NULL)
+	Base::get_options()->add(*loader.get_options());
     }
 
-    void Application_manager_base::add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input& input,
+    void Application_manager_base::add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input* input,
 					      bool is_reporting)
     {
       this->m_modules.push_back(&module);
-      this->m_inputs.push_back(&input);
+      this->m_inputs.push_back(input);
       this->m_step_names.push_back(step_name);
       if(module.get_options() != NULL)
 	Base::get_options()->add(*module.get_options());
@@ -562,9 +562,10 @@ namespace SBL
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	{
 	  this->step_begin(i + 1);
-	  this->m_inputs[i]->build();
+	  if(this->m_inputs[i] != NULL)
+	    this->m_inputs[i]->build();
 	  this->m_modules[i]->run(this->m_inputs[i]);
-	  this->step_end();	  
+	  this->step_end(i + 1);	  
 	}
     }
 
@@ -585,19 +586,19 @@ namespace SBL
 	  std::cerr << "\n";
 	  exit(EXIT_FAILURE);
 	}
-
-      std::string message;
-      if(!this->check_options(message))
-	{
-	  std::cerr  << message << std::endl;
-	  exit(EXIT_FAILURE);
-	}
     
       if(this->is_help())
 	{ 
 	  std::cout << this->get_helper() << std::endl;
 	  std::cout << *Base::get_options() << std::endl;
 	  exit(EXIT_SUCCESS);
+	}
+
+      std::string message;
+      if(!this->check_options(message))
+	{
+	  std::cerr  << message << std::endl;
+	  exit(EXIT_FAILURE);
 	}
 
       this->open_log();  
@@ -639,12 +640,14 @@ namespace SBL
 
     void Application_manager_base::run_application(void)
     {
-      for(unsigned i = 0; i < this->m_file_loaders.size(); i++)
-	if(!this->m_file_loaders[i]->load(this->verbose(), this->log()))
+      for(unsigned i = 0; i < this->m_loaders.size(); i++)
+	if(!this->m_loaders[i]->load(this->verbose(), this->log()))
 	  {
 	    std::cerr << "Problem while loading files: exiting" << std::endl;
 	    exit(EXIT_FAILURE);	    
 	  }
+      if(this->verbose())
+	this->log() << std::endl;
       this->run();
       this->statistics(this->log());
       this->report(this->get_output_prefix());

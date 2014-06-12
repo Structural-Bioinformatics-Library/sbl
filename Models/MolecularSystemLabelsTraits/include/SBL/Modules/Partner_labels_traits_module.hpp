@@ -46,6 +46,8 @@ namespace SBL
     public:
   
       typedef T_Partner_labels_traits_module<PartnerLabelsTraitsModuleTraits>   Self;
+  
+      typedef SBL::Modules::Application_module_base                             Base;
 
       //! @}
       //! \name Traits Requirements
@@ -54,6 +56,8 @@ namespace SBL
     public:
 
       typedef typename PartnerLabelsTraitsModuleTraits::Partner_labels_traits  Partner_labels_traits;
+
+      typedef typename Base::Module_input                                      Module_input;
 
       //! @}
       //! \name Other Types
@@ -89,9 +93,6 @@ namespace SBL
     
     public:
 
-      //! Report high-level statistics on the module.
-      inline void statistics(std::ostream& out);
-
       inline boost::program_options::options_description* get_options(void);
 
       inline const boost::program_options::options_description* get_options(void)const;
@@ -99,6 +100,9 @@ namespace SBL
       inline bool check_options(std::string& message)const;
 
       inline std::string get_output_prefix(void)const;
+
+      //! Report high-level statistics on the module.
+      inline void statistics(std::ostream& out);
 
       //! @}
       
@@ -127,7 +131,7 @@ namespace SBL
     T_Partner_labels_traits_module<PartnerLabelsTraitsModuleTraits>::
     get_options(void)
     {
-      return this->m_classifier.get_options_description();
+      return this->m_classifier.get_options();
     }
 
     template <class PartnerLabelsTraitsModuleTraits>
@@ -135,7 +139,7 @@ namespace SBL
     T_Partner_labels_traits_module<PartnerLabelsTraitsModuleTraits>::
     get_options(void)const
     {
-      return this->m_classifier.get_options_description();
+      return this->m_classifier.get_options();
     }
 
     template <class PartnerLabelsTraitsModuleTraits>
@@ -143,14 +147,7 @@ namespace SBL
     T_Partner_labels_traits_module<PartnerLabelsTraitsModuleTraits>::
     check_options(std::string& message)const
     {
-      if(this->m_classifier.get_partners().size() != 2)
-	{
-	  std::ostringstream oss;
-	  oss << "Invalid number of partners: should be 2 but is " << this->m_classifier.get_partners().size();
-	  message = oss.str();
-	  return false;
-	}
-      return true;
+      return this->m_classifier.check_options(message);
     }
   
     template <class PartnerLabelsTraitsModuleTraits>
@@ -167,17 +164,7 @@ namespace SBL
     statistics(std::ostream& out)
     {
       out << "Statistics on the partners' labels..."<< std::endl;
-
-      out << "-- chains in partner A:";
-      for(unsigned i = 0; i < this->m_classifier.get_partners()[0].size(); i++)
-	out << " " << this->m_classifier.get_partners()[0].at(i);
-      out << std::endl;
-      
-      out << "-- chains in partner B:";
-      for(unsigned i = 0; i < this->m_classifier.get_partners()[1].size(); i++)
-	out << " " << this->m_classifier.get_partners()[1].at(i);
-      out << std::endl;
-      //TODO
+      this->m_classifier.statistics(out);
     }
 
   }//end namespace Modules
