@@ -62,6 +62,8 @@ namespace SBL
 
       typedef SBL::Modules::Application_module_base                                               Base;
 
+      struct Module_input_base;
+
       //! @}
       //! \name Traits Requirements
       //! @{
@@ -71,8 +73,8 @@ namespace SBL
       //! Model of the alpha-complpex of a molecular model.
       typedef typename AlphaComplexOfMolecularModelModuleTraits::Alpha_complex_of_molecular_model              Alpha_complex_of_molecular_model;
 
-
-      typedef typename AlphaComplexOfMolecularModelModuleTraits::Alpha_complex_of_molecular_model_module_input Module_input;
+      typedef typename AlphaComplexOfMolecularModelModuleTraits:: template
+      Alpha_complex_of_molecular_model_module_input<Module_input_base>                                         Module_input;
 
       //! @}
       //! \name Internal Types
@@ -136,12 +138,10 @@ namespace SBL
       inline void statistics(std::ostream& out);
 
       //! Report the alpha-complex in an output file.
-      inline void report(std::ostream& out);
+      inline void report(const std::string& prefix);
 
       //! \brief Run the module by building the alpha-complex from an existing triangulation.
       inline void run(Triangulation& T);
-
-      inline void run(typename Base::Module_input* input);
 
       //! \brief Run the module by building the alpha-complex of the input particles, the radius of each particle being increased with added_radius.
       //! \pre There is at least one particle.
@@ -150,18 +150,39 @@ namespace SBL
       inline void run(InputIterator begin, InputIterator end,
 		      const typename Alpha_complex_of_molecular_model::FT& added_radius);
 
-      //! \brief Run the module by building the alpha-complex of the input particles, the radius of each particle being increased with added_radius.
-      //! \pre There is at least one particle.
-      //! \pre added_radius >= 0.
-      template <class InputIterator, class PartnerClassifier>
-      inline void run(InputIterator begin, InputIterator end, const PartnerClassifier& partner_classifier, 
-		      const typename Alpha_complex_of_molecular_model::FT& added_radius = 0.);
+      //THIS AS TO MOVE IN THE BUILD
+      // //! \brief Run the module by building the alpha-complex of the input particles, the radius of each particle being increased with added_radius.
+      // //! \pre There is at least one particle.
+      // //! \pre added_radius >= 0.
+      // template <class InputIterator, class PartnerClassifier>
+      // inline void run(InputIterator begin, InputIterator end, const PartnerClassifier& partner_classifier, 
+      // 		      const typename Alpha_complex_of_molecular_model::FT& added_radius = 0.);
+
+      inline void run(typename Base::Module_input* input);
 
       //! @}
 
     };//end class T_Alpha_complex_of_molecular_model_module
   
     //Implementation
+
+    template <class AlphaComplexOfMolecularModelModuleTraits>
+    struct T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+      Module_input_base : public T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Base::Module_input
+    {
+
+      Triangulation*    triangulation;   
+
+      std::vector<typename Alpha_complex_of_molecular_model::Alpha_complex_of_molecular_model_traits::Particle_traits::Atom> particles;
+
+      typename Alpha_complex_of_molecular_model::FT                added_radius;
+
+      Module_input_base(void)
+	: triangulation(NULL)
+      {
+      }
+
+    };//end struct Module_input_base
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
@@ -218,7 +239,7 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     get_output_prefix(void)const
     {
-      if(this->m_description == NULL)
+      if(Base::get_options() == NULL)
 	return "";
       else
 	{
@@ -245,16 +266,6 @@ namespace SBL
     }
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
-    void
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    run(typename Base::Module_input* input)
-    {
-      Module_input* input_ptr(input);
-      std::cout << std::distance(*input_ptr->particles_begin, *input_ptr->particles_end) << std::endl;
-      this->run(*input_ptr->particles_begin, *input_ptr->particles_end, input_ptr->added_radius);
-    }
-
-    template <class AlphaComplexOfMolecularModelModuleTraits>
     template <class InputIterator>
     void
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
@@ -264,40 +275,44 @@ namespace SBL
       assert(std::distance(begin, end) > 0);
       assert(added_radius >= 0);
 
-      if(this->m_alpha_complex != NULL)
-	delete this->m_alpha_complex;
-      this->m_alpha_complex = NULL;
-
       Triangulation T;
       for(InputIterator it = begin; it != end; it++)
 	T.insert(*it, added_radius);
-      this->m_alpha_complex = new Alpha_complex_of_molecular_model(T, this->m_alpha);
+      this->run(T);
     }
 
+    // template <class AlphaComplexOfMolecularModelModuleTraits>
+    // template <class InputIterator, class PartnerClassifier>
+    // void
+    // T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    // run(InputIterator begin, InputIterator end, const PartnerClassifier& partner_classifier,
+    // 	const typename Alpha_complex_of_molecular_model::FT& added_radius)
+    // {
+    //   assert(std::distance(begin, end) > 0);
+    //   assert(added_radius >= 0);
+
+    //   Triangulation T;
+    //   for(InputIterator it = begin; it != end; it++)
+    // 	{
+    // 	  typename Triangulation::Vertex_handle v = T.insert(*it, added_radius);
+    // 	  bool b = v->set_system_label(partner_classifier);
+    // 	  if(!b)
+    // 	    T.remove(v);
+    // 	}
+    //   this->run(T);
+
+    // }
+
     template <class AlphaComplexOfMolecularModelModuleTraits>
-    template <class InputIterator, class PartnerClassifier>
     void
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    run(InputIterator begin, InputIterator end, const PartnerClassifier& partner_classifier,
-	const typename Alpha_complex_of_molecular_model::FT& added_radius)
+    run(typename Base::Module_input* input)
     {
-      assert(std::distance(begin, end) > 0);
-      assert(added_radius >= 0);
-
-      if(this->m_alpha_complex != NULL)
-	delete this->m_alpha_complex;
-      this->m_alpha_complex = NULL;
-
-      Triangulation T;
-      for(InputIterator it = begin; it != end; it++)
-	{
-	  typename Triangulation::Vertex_handle v = T.insert(*it, added_radius);
-	  bool b = v->set_system_label(partner_classifier);
-	  if(!b)
-	    T.remove(v);
-	}
-      this->m_alpha_complex = new Alpha_complex_of_molecular_model(T, this->m_alpha);
-
+      Module_input* input_spe = (Module_input*)input;
+      if(input_spe->triangulation != NULL)
+	this->run(*input_spe->triangulation);
+      else
+	this->run(input_spe->particles.begin(), input_spe->particles.end(), input_spe->added_radius);
     }
 
 
@@ -349,7 +364,7 @@ namespace SBL
     template <class AlphaComplexOfMolecularModelModuleTraits>
     void
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    report(std::ostream& out)
+    report(const std::string& prefix)
     {
       //nothing to report for the moment
       assert(false);

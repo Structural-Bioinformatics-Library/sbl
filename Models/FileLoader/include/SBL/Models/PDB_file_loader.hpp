@@ -16,9 +16,9 @@
    \li ESBTL
 */
 
-#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
-#define _BOOST_PROGRAM_OPTIONS_HPP_
-#include <boost/program_options.hpp>
+#ifndef _SBL_MODULE_APPLICATION_FILE_LOADER_BASE_HPP_
+#define _SBL_MODULE_APPLICATION_FILE_LOADER_BASE_HPP_
+#include <SBL/Modules/Application_file_loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -83,7 +83,7 @@ namespace SBL
     template <class ESBTLMolecularSystem = ESBTL::Default_system, 
 	      class PDBLineSelector = ESBTL::PDB_line_selector_chain, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
-    class T_PDB_file_loader
+    class T_PDB_file_loader : public SBL::Modules::Application_file_loader_base
     {
 
       //Types
@@ -93,6 +93,8 @@ namespace SBL
       typedef T_PDB_file_loader<ESBTLMolecularSystem, 
 				 PDBLineSelector,
 				 PDBLineFormat>                           Self;
+
+      typedef SBL::Modules::Application_file_loader_base                  Base;
 
     private:
   
@@ -134,9 +136,6 @@ namespace SBL
       //! @{
 
     private:
-
-      //! Description of the command line options.
-      boost::program_options::options_description m_description;
 
       //! List of PDB file names.
       std::vector<std::string>                    m_file_names;
@@ -209,15 +208,6 @@ namespace SBL
     
     public:
 
-      //! Return the description of the command line options (const).
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! Return the description of the command line options.
-      inline boost::program_options::options_description* get_options(void);
-
-      //! Check that the parsed options are valid for this loader.
-      inline bool check_options(std::string& message)const;
-
       //! @}
       //! \name Output Prefix
       //! @{
@@ -228,9 +218,6 @@ namespace SBL
       inline std::string get_output_prefix(const std::string& file_name)const;
     
     public:
-
-      //! Access to the output prefix of this loader.
-      inline std::string get_output_prefix(void)const;
 
       //! @}
       //! \name Parameters
@@ -270,6 +257,9 @@ namespace SBL
 
       //! Build two ESBTL systems per file, the first one containing all not water atoms, the second containing all water atoms.
       inline bool build(void);
+
+      //! Print high level statistics on the loaded PDB files.
+      inline void statistics(std::ostream& out);
     
     public:
 
@@ -291,12 +281,11 @@ namespace SBL
       //! Build two ESBTL systems per file, the first one containing all not water atoms, the second containing all water atoms.
       inline bool load(bool verbose = false, std::ostream& out = std::cout);
 
-      //! fore each PDB file, build the ESBTL systems where each system is specified by labels in the range [begin, end).
-      template <class InputIterator>
-      inline bool load(InputIterator begin, InputIterator end, bool verbose = false, std::ostream& out = std::cout);
+      //! Access to the output prefix of this loader.
+      inline std::string get_output_prefix(void)const;
 
-      //! Print high level statistics on the loaded PDB files.
-      inline void statistics(std::ostream& out);
+      //! Check that the parsed options are valid for this loader.
+      inline bool check_options(std::string& message)const;
 
       //! @}
 
@@ -338,9 +327,9 @@ namespace SBL
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     T_PDB_file_loader(void)
-      : m_description("PDB loader")
+      : Base("PDB loader")
     {
-      this->m_description.add_options()
+      Base::get_options()->add_options()
 	("filename,f",
 	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
 	 "PDB file name")
@@ -501,22 +490,6 @@ namespace SBL
     {
       assert(this->get_number_of_data() == 1);
       return (*this->m_systems.front())[0];
-    }
-    
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    const boost::program_options::options_description*
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_options(void)const
-    {
-      return &this->m_description;
-    }
-    
-    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
-    boost::program_options::options_description*
-    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
-    get_options(void)
-    {
-      return &this->m_description;
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>

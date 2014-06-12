@@ -13,7 +13,7 @@
 
 In \SBLA, several applications use the same components of \SBLC in the
 same context. For example, all the applications in \sfm require to
-compute the alpha-complex of a family of ball defined either from a
+compute the alpha-complex of a family of balls defined either from a
 plain text file listing the balls, or from a PDB file listing atoms
 represented by balls. In all cases, the alpha-complex depends from one
 parameter alpha, the output is always the alpha-complex, and high
@@ -31,9 +31,6 @@ application is called a module.
 \toblue{More precisely, a module is defined by an input, an output and
 a process that computes the output from the input.}
 
-\toblue{Question: do we do one module per couples of (input, output) ???}
-
-\toblue{Question: we can do a preprocess engine , or a set_input engine ???}
 
 
 In the following, we first describe
