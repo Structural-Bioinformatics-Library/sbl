@@ -6,3 +6,4 @@ IGKV3-5*01 IGKJ5*01
 10 3 9
 67
 Envelope glycoprotein gp120 
+FAB-GAMMA-2A_KAPPA

@@ -1,16 +1,23 @@
 #! /usr/bin/python
 
 from __future__ import division
-import matplotlib as mpl
-import matplotlib.pyplot as plt
-from mpl_toolkits.mplot3d import Axes3D
-import igag_analysis as igag
+import sys
 import time
 import math
-import numpy as np
+
 from operator import mul, add, div
-import sys
+
+import matplotlib as mpl
+from mpl_toolkits.mplot3d import Axes3D
+from mpl_toolkits.axes_grid1 import make_axes_locatable
+import matplotlib.pyplot as plt
+
+import numpy as np
+
 import scipy.stats as stat
+
+import igag_analysis as igag
+
 
 """
 mpl.rcParams["axes.labelsize"] = 20
@@ -169,13 +176,13 @@ def make_heatmap_counts(a, b, c, fig, chain_str):
     tuples = [(a[i], b[i], c[i]) for i in range(len(a))]
     #DEBUG
     # print(tuples)
-    # range of values
+    # range of the values
     li = max(a) - min(a) + 1
     lj = max(b) - min(b) + 1
     lk = max(c) - min(c) + 1
     # initialize the heatmap
     l = np.zeros((li * lj, lk), dtype=np.int)
-    # labels
+    # prepare the labels
     ylab = []
     for v1 in range(min(a), max(a) + 1):
         for v2 in range(min(b), max(b) + 1):
@@ -184,38 +191,50 @@ def make_heatmap_counts(a, b, c, fig, chain_str):
     # update/filling of the heatmap
     for elt in tuples:
         l[((elt[0] - min(a) ) * lj + elt[1] - min(b))][elt[2] - min(c)] += 1
-    #DEBUG
-    #print("##############################")
-    #print("##############################")
-    #print(l)
-    #print("##############################")
-    #print("##############################")
+    # 
     # actual plotting
-    dims = (min(lk + 9, 15), li*lj if li*lj > 8 else 8)
-    # override
+    # override figure size to fit the data
+    dims = (0.75 * 9 if lk < 9 else 0.75 * lk, 0.75 * li*lj if li*lj > 8 else 0.75 * 8)
     fig.set_size_inches(dims)
-    ax = fig.add_subplot("111", aspect = 0.5)
+    ax = fig.add_subplot("111")
     nbcol = np.max(l) - np.min(l) + 1
     colmap = cmap_discretize(plt.cm.binary, nbcol)
-    vals = np.arange(np.min(l), np.max(l) + 1, 1)
     handle = ax.pcolorfast(l, cmap=colmap)
+    # fit the color bar to the plot
+    divider = make_axes_locatable(ax)
+    cax = divider.append_axes("right", size="5%", pad=0.15)
+    mappable = plt.cm.ScalarMappable(cmap = colmap)
+    mappable.set_array([])
+    mappable.set_clim(-0.5, nbcol + 0.5)
+    cb = fig.colorbar(mappable, cax=cax)
+    # display a maximum of 10 ticks
+    if nbcol > 11:
+        ticksa = list(np.linspace(0, nbcol, nbcol))
+        indxs = list(np.arange(0, nbcol, int(math.ceil(nbcol/10))))
+        ticks = [ticksa[x] for x in indxs]
+        # add largest value if needed
+        if ticksa[-1] not in ticks:
+            ticks.append(ticksa[-1])
+        cb.set_ticks(ticks)
+        ticksla = list(np.arange(np.min(l), np.max(l) + 1, 1))
+        ticksl = [ticksla[x] for x in indxs]
+        # add largest value if needed
+        if ticksla[-1] not in ticksl:
+            ticksl.append(ticksla[-1])
+        cb.set_ticklabels(ticksl)
+    else:
+        cb.set_ticks(np.linspace(0, nbcol, nbcol))
+        cb.set_ticklabels(range(np.min(l), np.max(l) + 1, 1))
+    cb.set_label("Number of occurences")
     ax.set_xticks(np.arange(l.shape[1]) + 0.5, minor=False)
     ax.set_yticks(np.arange(l.shape[0]) + 0.5, minor=False)
     ax.set_xticklabels(xlab, rotation="horizontal")
     ax.set_yticklabels(ylab)
-    mappable = plt.cm.ScalarMappable(cmap = colmap)
-    mappable.set_array([])
-    mappable.set_clim(-0.5, nbcol + 0.5)
-    cb = fig.colorbar(mappable)
-    cb.set_ticks(np.linspace(0, nbcol, nbcol))
-    cb.set_ticklabels(range(nbcol))
-    cb.set_label("Number of occurences")
     ax.set_ylabel("Lengths in amino acid: [CDR1.CDR2]")
     ax.set_xlabel("Length in amino acid of CDR3")
     ax.set_title("Counts of the various combinations \nof CDR1/CDR2 against CDR3 for %s" % chain_str)
     ax.invert_yaxis()
-
-
+        
 def safediv(x, y):
     if y == 0:
         return 0
@@ -224,7 +243,6 @@ def safediv(x, y):
 # Gathering data
 #i################################################################################
 col = igag.Igag_data_collector()#rsp="results_IMGT-1A")
-#col = igag.Igag_data_collector(rdn="IGAg_data_manager_results")
 col.fill_dataset()
 
 # infos about the data
@@ -291,6 +309,9 @@ sp_outliers_bb = [] # many backbone contacts
 
 # ligand names cout and overlap between Mouse and Human
 lname_count = {}
+
+# hirerachical labels
+labels = []
 
 for entry in col.dataset.entries:
     # meta data
@@ -402,7 +423,8 @@ for entry in col.dataset.entries:
         lname_count[key1][key2] = set()
     lname_count[key1][key2].add(entry.global_data["ag_names"])
 
-labels = entry.hierarchical_labels
+    if not labels:
+        labels = entry.hierarchical_labels
 
 # output
 #i################################################################################
@@ -786,7 +808,7 @@ for key in hcdr1_area: # or other cdrs same stuff
                         "HCDR1 + HCDR2 areas in Aa", "HCDR3 area in Angstrom^2", 
                         fig, 3, 2, 5)
     ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
-    ax.legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+    ax.legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
     fig.tight_layout()
     fig.savefig("%s_%s__hcdr1_vs_hcdr2_vs_hcdr3_area_scatterplot.pdf" % key,
                 type="pdf")
@@ -876,7 +898,7 @@ for key in lcdr1_area: # or other cdrs same stuff
                         "LCDR1 + LCDR2 areas in Aa", "LCDR3 area in Angstrom^2", 
                         fig, 3, 2, 5)
     ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
-    ax.legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+    ax.legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
     fig.tight_layout()
     fig.savefig("%s_%s__lcdr1_vs_lcdr2_vs_lcdr3_area_scatterplot.pdf" % key,
                 type="pdf")
@@ -935,7 +957,7 @@ for key in lcdr1_area: # or other cdrs same stuff
                         "LCDR1 + LCDR2 areas in Aa", "LCDR3 area in Angstrom^2", 
                         fig)
     ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
-    ax.legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+    ax.legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
     fig.tight_layout()
     fig.savefig("%s_%s__lcdr1+lcdr2_vs_lcdr3_area_scatterplot.pdf" % key,
                 type="pdf")
@@ -962,12 +984,13 @@ topy = [0, 0, 0, 0, 0]
 hcdr12_gt_hcdr3 = 0
 tot = 0
 for key in hcdr1_area: # or other cdrs same stuff
+    marker = markers[key[0]]
     try:
-        marker = markers[key[0]]
         color = colors[key[1]]
+        plot_label = "%s + %s" % key
     except KeyError:
-        continue
-    plot_label = "%s + %s" % key
+        color = "k"
+        plot_label = "%s + %s" % (key[0], "Other")
     axs[0] = prepare_scatterplot(hcdr1_area[key], hcdr2_area[key],
                                  "VH", "CDR1 area in Angstrom^2", "CDR2 area in Angstrom^2", 
                                  fig, 3, 2, 1, axs[0], marker, color, plot_label)
@@ -1002,7 +1025,7 @@ for key in hcdr1_area: # or other cdrs same stuff
 for i in (0,1,2,4):
     top = min(topx[i], topy[i])
     axs[i].plot((0, top), (0, top), alpha=0.6, label="x = y")
-axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+axs[4].legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
 fig.tight_layout()
 fig.savefig("all__hcdr1_vs_hcdr2_vs_hcdr3_area_scatterplot.pdf",
             type="pdf")
@@ -1027,12 +1050,13 @@ topy = [0, 0, 0, 0, 0]
 lcdr12_gt_lcdr3 = 0
 tot = 0
 for key in lcdr1_area: # or other cdrs same stuff
+    marker = markers[key[0]]
     try:
-        marker = markers[key[0]]
         color = colors[key[1]]
+        plot_label = "%s + %s" % key
     except KeyError:
-        continue
-    plot_label = "%s + %s" % key
+        color = "k"
+        plot_label = "%s + %s" % (key[0], "Other")
     axs[0] = prepare_scatterplot(lcdr1_area[key], lcdr2_area[key],
                                  "VL", "CDR1 area in Angstrom^2", "CDR2 area in Angstrom^2", 
                                  fig, 3, 2, 1, axs[0], marker, color, plot_label)
@@ -1058,18 +1082,18 @@ for key in lcdr1_area: # or other cdrs same stuff
         if lcdr12[i] > lcdr3_area[key][i]:
             lcdr12_gt_lcdr3 += 1
         tot += 1
-    topx[0] = max(topx[0], max(hcdr1_area[key]))
-    topy[0] = max(topy[0], max(hcdr2_area[key]))
-    topx[1] = max(topx[1], max(hcdr1_area[key]))
-    topy[1] = max(topy[1], max(hcdr3_area[key]))
-    topx[2] = max(topx[2], max(hcdr2_area[key]))
-    topy[2] = max(topy[2], max(hcdr3_area[key]))
-    topx[4] = max(topx[4], max(hcdr12))
-    topy[4] = max(topy[4], max(hcdr3_area[key]))
+    topx[0] = max(topx[0], max(lcdr1_area[key]))
+    topy[0] = max(topy[0], max(lcdr2_area[key]))
+    topx[1] = max(topx[1], max(lcdr1_area[key]))
+    topy[1] = max(topy[1], max(lcdr3_area[key]))
+    topx[2] = max(topx[2], max(lcdr2_area[key]))
+    topy[2] = max(topy[2], max(lcdr3_area[key]))
+    topx[4] = max(topx[4], max(lcdr12))
+    topy[4] = max(topy[4], max(lcdr3_area[key]))
 for i in (0,1,2,4):
     top = min(topx[i], topy[i])
     axs[i].plot((0, top), (0, top), alpha=0.6, label="x = y")
-axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+axs[4].legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
 fig.tight_layout()
 fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_area_scatterplot.pdf",
             type="pdf")
@@ -1115,7 +1139,7 @@ for key in hcdr1_size: # or other cdrs same stuff
     axs[4] = prepare_scatterplot(hcdr12, hcdr3_size[key],
                                  "", "HCDR1 + HCDR2 sizes in Aa", "HCDR3 size in Aa", 
                                  fig, 3, 2, 5, axs[4], marker, color, plot_label)
-axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+axs[4].legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
 fig.tight_layout()
 fig.savefig("all__hcdr1_vs_hcdr2_vs_hcdr3_size_scatterplot.pdf",
             type="pdf")
@@ -1156,7 +1180,7 @@ for key in lcdr1_size: # or other cdrs same stuff
     axs[4] = prepare_scatterplot(lcdr12, lcdr3_size[key],
                                  "", "LCDR1 + LCDR2 sizes in Aa", "LCDR3 size in Aa", 
                                  fig, 3, 2, 5, axs[4], marker, color, plot_label)
-axs[4].legend(bbox_to_anchor=(1.5, 0.5), loc=2, borderaxespad=0, numpoints=1)
+axs[4].legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
 fig.tight_layout()
 fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_size_scatterplot.pdf",
             type="pdf")
@@ -1203,13 +1227,14 @@ total_cpx = 0
 topx = 0
 topy = 0
 for key in h_area: # or l_area, same stuff
+    marker = markers[key[0]]
     try:
-        marker = markers[key[0]]
         color = colors[key[1]]
-    # we don't consider this species/ligand type
+        plot_label = "%s + %s" % key
+    # we don't consider this ligand type
     except KeyError:
-        continue
-    plot_label = "%s + %s" % key
+        color = "k"
+        plot_label = "%s + %s" % (key[0], "Other")
     topx = max(topx, max(h_area[key]))
     topy = max(topy, max(l_area[key]))
     h_gt_l += sum(map(lambda x,y: (1 if x > y else 0), h_area[key], l_area[key]))
@@ -1221,7 +1246,7 @@ top = min(topx, topy)
 ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
 box = ax.get_position()
 ax.set_position([box.x0, box.y0, box.width * 0.9, box.height])
-lgd = ax.legend(loc='best', fancybox=True,  numpoints=1)
+lgd = ax.legend(loc='best', fancybox=True,  numpoints=1, prop={'size':15})
 lgd.get_frame().set_alpha(0.5)
 fig.tight_layout()
 fig.savefig("all__area_h_vs_l_scatterplot.pdf", type="pdf")#, 
@@ -1245,24 +1270,18 @@ i = 1
 
 spec_list = ["Human", "Mouse", "Other"]
 ltype_list = ["Protein", "Peptide", "Chemical"]
-#for key in area_bxp:
-    #if key[1] not in ["Protein", "Peptide", "Chemical"]:
-        #continue
 for spec in spec_list:
     for ltype in ltype_list:
-        try:
-            for j in range(1, len(labels) + 1):
-                median = np.median(area_bxp[key][j - 1])
-                relative = map(safediv, area_bxp[key][j - 1], area_bxp[key][0])
-                percent = np.median(map(lambda x: 100*x, relative))
-                table[0].append("%s - %s" % (spec, ltype))
-                key = (spec, ltype)
-                table[j].append(str(round(median, RND_CONST)) + " (" + \
-                                str(round(percent, RND_PRCT_CONST)) + "\\%)" )
-        except KeyError:
-            pass
-                
-    #i += 1
+        key = (spec, ltype)
+        if not key in area_bxp:
+            continue
+        table[0].append("%s - %s" % (spec, ltype))
+        for j in range(1, len(labels) + 1):
+            median = np.median(area_bxp[key][j - 1])
+            relative = map(safediv, area_bxp[key][j - 1], area_bxp[key][0])
+            percent = np.median(map(lambda x: 100*x, relative))
+            table[j].append(str(round(median, RND_CONST)) + " (" + \
+                            str(round(percent, RND_PRCT_CONST)) + "\\%)" )
 for row in table:
     line = []
     for cell in row:

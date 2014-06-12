@@ -98,24 +98,14 @@ print(len(atoms_Ag))
 print(len(curvature_Ag))
 print(len(curvature_IG))
 print("End paranoid checks")
+
 # area per atom
 ratio_IG = map(safediv, area_IG, atoms_IG)
 ratio_Ag = map(safediv, area_Ag, atoms_Ag)
 
-print("Average BSA per atom for IG vs Ag:")
-print("Pearson: " + str(stat.pearsonr(ratio_IG, ratio_Ag)))
-print("Spearman: " + str(stat.spearmanr(ratio_IG, ratio_Ag)))
-# print(max(ratio_IG), np.median(ratio_IG), min(ratio_IG))
-# print(max(ratio_Ag), np.median(ratio_Ag), min(ratio_Ag))
-
 # identify the outlier
 print("Outlier (having the highest average area per atom on the Ag side)")
 print(col_Ag.dataset.entries[ratio_Ag.index(max(ratio_Ag))].pdb_id)
-
-# ouput for MIC correlation
-#print("IG, Ag")
-#for i in range(len(ratio_IG)):
-#    print("%s, %s" % (ratio_IG[i], ratio_Ag[i]))
 
 # scatterplot of average BSA per atom on each side, colored by ag type
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
@@ -124,7 +114,16 @@ ax.scatter(ratio_IG, ratio_Ag, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA per atom, IG binding patch")
 ax.set_ylabel("BSA per atom, Ag binding patch")
 fig.savefig("all__area_per_atom_IGside_vs_Agside.pdf", type="pdf")
+print("Average BSA per atom for IG vs Ag:")
+print("Pearson: " + str(stat.pearsonr(ratio_IG, ratio_Ag)))
+print("Spearman: " + str(stat.spearmanr(ratio_IG, ratio_Ag)))
+# print(max(ratio_IG), np.median(ratio_IG), min(ratio_IG))
+# print(max(ratio_Ag), np.median(ratio_Ag), min(ratio_Ag))
 
+# ouput for MIC correlation
+#print("IG, Ag")
+#for i in range(len(ratio_IG)):
+#    print("%s, %s" % (ratio_IG[i], ratio_Ag[i]))
 
 # scatterplot of average BSA per atom on each side, colored by ag size
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
@@ -147,11 +146,14 @@ fig.savefig("all__area_per_atom_IGside_vs_Agside_3D.pdf", type="pdf")
 
 # scatterplots of BSA vs atom_number 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+ax = fig.add_subplot("111")
 ax.scatter(area_IG, atoms_IG, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA (Angstrom^2)")
 ax.set_ylabel("number of atoms")
 fig.savefig("all__area_vs_atoms_IG_side.pdf", type="pdf")
-
+print("BSA vs atom number. IG side:")
+print("Pearson: " + str(stat.pearsonr(area_IG, atoms_IG)))
+print("Spearman: " + str(stat.spearmanr(area_IG, atoms_IG)))
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
@@ -159,16 +161,22 @@ ax.scatter(area_Ag, atoms_Ag, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA (Angstrom^2)" )
 ax.set_ylabel("number of atoms")
 fig.savefig("all__area_vs_atoms_Ag_side.pdf", type="pdf")
+print("BSA vs atom number. Ag side:")
+print("Pearson: " + str(stat.pearsonr(area_Ag, atoms_Ag)))
+print("Spearman: " + str(stat.spearmanr(area_Ag, atoms_Ag)))
 
 area_both = map(add, area_IG, area_Ag)
 atoms_both = map(add, atoms_IG, atoms_Ag)
-
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
 ax.scatter(area_both, atoms_both, marker='o', c=colors, alpha=0.4, lw=0)
 ax.set_xlabel("BSA (Angstrom^2)")
 ax.set_ylabel("number of atoms")
 fig.savefig("all__area_vs_atoms_both_sides.pdf", type="pdf")
+print("BSA vs atom number. Both sides:")
+print("Pearson: " + str(stat.pearsonr(area_both, atoms_both)))
+print("Spearman: " + str(stat.spearmanr(area_both, atoms_both)))
+
 
 # scatterplot of BSA per atoms vs curvature
 
@@ -196,4 +204,3 @@ print("Spearman: " + str(stat.spearmanr(ratio_IG, curvature_IG)))
 
 # print curvature_IG
 # print curvature_Ag
-

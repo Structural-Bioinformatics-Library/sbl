@@ -308,7 +308,7 @@ corresponding to the i-th complex found in the file.
 
 <ul> <li> A file <tt>complex_info.txt</tt> listing various information about that complex:
 Ligand type, Species, gemline VH gene, germline JH gene, gemline VL gene, germline JL gene, 
-CDRH lengths, CDRL lengths, number of atoms of the ligand, name of the ligand.
+CDRH lengths, CDRL lengths, number of atoms of the ligand, name of the ligand, label of the IG/Fab (information about the isotype and finer classification, see the <a href="http://www.imgt.org/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf"> IMGT scientific chart </a>).
 </li>
 
 <li> If Intervor was called, all the output files
