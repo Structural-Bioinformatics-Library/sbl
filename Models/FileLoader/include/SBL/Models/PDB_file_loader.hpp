@@ -17,8 +17,12 @@
 */
 
 #ifndef _SBL_MODULE_APPLICATION_LOADER_BASE_HPP_
-#define _SBL_MODULE_APPLICATION_LOADER_BASE_HPP_
 #include <SBL/Modules/Application_loader_base.hpp>
+#endif
+
+#ifndef _BOOST_FILESYSTEM_HPP_
+#define _BOOST_FILESYSTEM_HPP_
+#include <boost/filesystem.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -497,15 +501,9 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_output_prefix(const std::string& file_name)const
     {
+      boost::filesystem::path path(file_name);
       std::ostringstream prefix_oss;
-      int i = file_name.find_last_of('/');
-      if(i == std::string::npos) i = 0;
-      else i+=1;
-      int j = file_name.find_last_of('.');
-      if(j == std::string::npos)  j = file_name.size();
-      std::string sub_file_name = file_name.substr(i, j - i);
-      prefix_oss << "_f_" << sub_file_name << "_";
-
+      prefix_oss << "_f_"  << path.stem().string() << "_";
       return prefix_oss.str();
     }
 
