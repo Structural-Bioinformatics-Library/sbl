@@ -227,8 +227,8 @@ void compute_bounding_box(InputIterator begin, InputIterator end)
     mean += it->first / lengths.size();
 
   std::cout << "min length in bounding box: " << lengths.begin()->first << std::endl;
-  std::cout << "max length in bounding box: " << lengths.rbegin()->first << std::endl;
   std::cout << "median length in bounding box: " << median->first << std::endl;
+  std::cout << "max length in bounding box: " << lengths.rbegin()->first << std::endl;
   std::cout << "mean length in bounding box: " << mean << std::endl;
 
   // make sure that 
