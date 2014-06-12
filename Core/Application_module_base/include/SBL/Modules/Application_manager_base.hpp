@@ -96,47 +96,49 @@ namespace SBL
     private: 
 
       //! Description of the command line options.
-      boost::program_options::options_description m_description;
+      boost::program_options::options_description                       m_description;
 
       //! Name of the application.
-      std::string                                 m_application_name;
+      std::string                                                       m_application_name;
 
       //! Tag checking that the current application does not run and shows only the help.
-      bool                                        m_is_help;  
+      bool                                                              m_is_help;  
 
       //! Helper of the application
-      std::string                                 m_helper;  
+      std::string                                                       m_helper;  
 
       //! Switch between different verbosity levels.
-      unsigned                                    m_verbose;
+      unsigned                                                          m_verbose;
 
       //! Tag checking that the standard output is print instead in a file.
-      bool                                        m_is_log;
+      bool                                                              m_is_log;
 
       //! If any, pointer to the log file containing the standard output.
-      std::ostream*                               m_log_file; 
+      std::ostream*                                                     m_log_file; 
 
       //! Default output prefix, that is a base for an output prefix.
-      std::string                                 m_default_output_prefix;
+      std::string                                                       m_default_output_prefix;
 
       //! Output prefix, that is the output prefix to be added to all the files.
-      std::string                                 m_output_prefix;
+      std::string                                                       m_output_prefix;
 
       //! Directory that will contain all the output files.
-      std::string                                 m_output_directory;
+      std::string                                                       m_output_directory;
 
       //! Timer computing the time spent by a process.
-      CGAL::Timer                                 m_timer;
+      CGAL::Timer                                                       m_timer;
 
       //! List of names of the different steps of the application.
-      std::vector<std::string>                    m_step_names;
+      std::vector<std::string>                                          m_step_names;
 
       //! Each time the timer is started and stopped, the time is added to this list.
-      std::vector<double>                         m_times;
+      std::vector<double>                                               m_times;
 
-      std::vector<SBL::Modules::Application_module_base*> m_modules;
+      std::vector<SBL::Modules::Application_module_base*>               m_modules;
 
       std::vector<SBL::Modules::Application_module_base::Module_input*> m_inputs;
+
+      std::vector<bool>                                                 m_is_reportings;
 
       //! @}
       //! \name Constructors
@@ -288,13 +290,18 @@ namespace SBL
       template <class FileLoader>
       inline void add_file_loader(FileLoader& file_loader);
 
-      inline void add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input& input);
+      inline void add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input& input,
+			     bool is_reporting = false);
 
       inline void parse_command_line(int argc, char *argv[]);
 
-      inline void run(void);
+      inline void run(typename Base::Module_input* input = NULL);
 
-      inline void statistics(void);
+      inline void statistics(std::ostream& out);
+
+      inline void report(const std::string& prefix);
+
+      inline void run_application(void);
 
       //! @}
   
@@ -547,16 +554,18 @@ namespace SBL
       this->m_output_prefix  += file_loader.get_output_prefix();
     }
 
-    void Application_manager_base::add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input& input)
+    void Application_manager_base::add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input& input,
+					      bool is_reporting)
     {
       this->m_modules.push_back(&module);
       this->m_inputs.push_back(&input);
       this->m_step_names.push_back(step_name);
       if(module.get_options() != NULL)
 	this->get_options()->add(*module.get_options());
+      this->m_is_reportings.push_back(is_reporting);
     }
 
-    void Application_manager_base::run(void)
+    void Application_manager_base::run(typename Base::Module_input* input)
     {
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	{
@@ -617,19 +626,38 @@ namespace SBL
 	}
     }
 
-    void  Application_manager_base::statistics(void)
+    void  Application_manager_base::statistics(std::ostream& out)
     {   
       if(this->verbose())
 	{
-	  this->log() << "Statistics: " << std::endl;
+	  out << "Statistics: " << std::endl;
 	  for(unsigned i = 0; i < this->m_modules.size(); i++)
 	    {
-	      this->log() << "Step " << (i+1) << ": " << this->m_step_names[i] << std::endl;
-	      this->m_modules[i]->statistics(this->log());
-	      this->log() << std::endl;
+	      out << "Step " << (i+1) << ": " << this->m_step_names[i] << std::endl;
+	      this->m_modules[i]->statistics(out);
+	      out << std::endl;
 	    }
 	  this->print_time_summary();
+	  out << std::endl;
 	}
+    }
+
+    void Application_manager_base::report(const std::string& prefix)
+    {
+      for(unsigned i = 0; i < this->m_modules.size(); i++)
+	if(this->m_is_reportings[i])
+	  {
+	    if(this->verbose())
+	      this->log() << "Reporting output for step " << (i+1) << ": " << this->m_step_names[i] << std::endl;
+	    this->m_modules[i]->report(prefix);
+	  }
+    }
+
+    void Application_manager_base::run_application(void)
+    {
+      this->run();
+      this->statistics(this->log());
+      this->report(this->get_output_prefix());
     }
 
   }//end namespace Modules

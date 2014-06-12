@@ -47,9 +47,7 @@ namespace SBL
       //!Structure collecting the input data of a module (empty by default)
       struct Module_input
       {
-	virtual void build(void)
-	{
-	}
+	virtual void build(void) = 0;
       };
 
       //Attributes
@@ -80,6 +78,9 @@ namespace SBL
 
       //! Report high-level statistics on the module.
       virtual void statistics(std::ostream& out);
+
+      //! Report the output and statistics in output files.
+      virtual void report(const std::string& prefix);
 
       //! @}
 
@@ -136,6 +137,12 @@ namespace SBL
     void 
     Application_module_base::statistics(std::ostream& out)
     {
+    }
+
+    void 
+    Application_module_base::report(const std::string& report)
+    {
+
     }
     
   
