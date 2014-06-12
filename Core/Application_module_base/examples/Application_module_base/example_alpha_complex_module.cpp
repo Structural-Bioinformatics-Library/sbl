@@ -61,21 +61,27 @@ struct Traits::Alpha_complex_of_molecular_model_module_input :
 //Manager of the application
 struct Manager : public SBL::Modules::Application_manager_base
 {
+
+public:
+
   //All managers should inherit from this base.
   typedef SBL::Modules::Application_manager_base                          Base;
 
   //Module type for computing the alpha-complex of a molecular model.
   typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits> Alpha_complex_module;
 
+private:
 
   //Module for loading a file
-  File_loader                                              file_loader;
+  File_loader                         file_loader;
 
   //Input of the alpha-complex module.
-  Alpha_complex_module::Module_input alpha_complex_input;
+  Alpha_complex_module::Module_input  alpha_complex_input;
 
   //Module for building the alpha-complex
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>  alpha_complex_module;
+  Alpha_complex_module                alpha_complex_module;
+
+public:
 
   //Initializes the manager by adding the file loader and the  module
   inline Manager(const std::string& application_name): 
@@ -83,12 +89,10 @@ struct Manager : public SBL::Modules::Application_manager_base
     alpha_complex_input(file_loader)
   {
     Base::add_file_loader(file_loader);
-    Base::add_module(alpha_complex_module, "Building the alpha-complex", alpha_complex_input);
+    Base::add_module(alpha_complex_module, "Building the alpha-complex", alpha_complex_input, false);
   }
 
 };//end struct Manager
-
-
 
 
 int main(int argc, char *argv[])
@@ -97,11 +101,6 @@ int main(int argc, char *argv[])
 
   //Parses the command line options and set the values of attributes of file loaders and modules.
   app.parse_command_line(argc, argv);
-
-  //Loads the input files.
-  if(!app.file_loader.load(app.verbose(), app.log()))
-    return 1;
-
   //Runs the modules sequentially, make the stats and report.
   app.run_application();
 

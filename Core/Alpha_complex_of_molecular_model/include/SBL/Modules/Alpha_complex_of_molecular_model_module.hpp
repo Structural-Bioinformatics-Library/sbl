@@ -239,7 +239,7 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     get_output_prefix(void)const
     {
-      if(this->m_description == NULL)
+      if(Base::get_options() == NULL)
 	return "";
       else
 	{
