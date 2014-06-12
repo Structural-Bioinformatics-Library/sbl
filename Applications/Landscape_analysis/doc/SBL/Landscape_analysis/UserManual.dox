@@ -1,0 +1,17 @@
+/**
+\newConformationalPackage{Landscape_analysis, F. Cazals and T. Dreyfus and A. Roth, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Landscape_analysis}
+
+\addAuthors{F. Cazals and T. Dreyfus and A. Roth}
+
+\addLogoLegend{Landscape_analysis}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Landscape_analysis}
+*/
