@@ -86,6 +86,7 @@ protected:
   cpu_timer timerMDL;
   cpu_timer timerKS;
   cpu_timer timerMutInfoPerm;
+  cpu_timer timerKNNSWS;
   
   RP_MDL_result res;
   MutInfo_result mutinfo_res;
@@ -129,7 +130,7 @@ public:
 /*  template <class TreeTraits>
   void mutinfo_application2(string typestr);*/
 
-  void generate_output(std::string fname_base);//, std::string typestr);
+  void generate_output(std::string fname_base,bool rp=true);//, std::string typestr);
   void generate_mutinfo_output(std::string fname_base);//, std::string typestr);
   void generate_output_expec_gain(std::string fname_base, bool rp, std::string header="", bool nonseq=false);
 

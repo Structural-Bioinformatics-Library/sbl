@@ -466,7 +466,7 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
 }
 
 //get some info in res and add the rest
-void Application_manager_blind::generate_output(string fname_base){//, string typestr){
+void Application_manager_blind::generate_output(string fname_base, bool rp){//, string typestr){
     
     boost::filesystem::path file0 = (!if_name_mixed.empty()? if_name_mixed:if_name0);
     boost::filesystem::path file1 = if_name1; 
@@ -486,9 +486,11 @@ void Application_manager_blind::generate_output(string fname_base){//, string ty
     
     res.size_0 =  pc.getCounts()[0];
     res.size_1 =  pc.getCounts()[1];
-    res.constant_c = constant_c;
-    res.proj_dir = proj_dir;
-    res.proportional_weights = proportional_weights;
+    if(rp){
+      res.constant_c = constant_c;
+      res.proj_dir = proj_dir;
+      res.proportional_weights = proportional_weights;
+    }
     res.rand_seed = rand_seed;
     res.rand_seed2 = rand_seed2;
     //resolution in linux for user/system times is 10000000ns=0.01s
@@ -907,18 +909,34 @@ void Application_manager_blind::switching_application() {
         
     //typedef std::pair<const Point_d*,Sym_type> Pair;
     typedef T_Pair<Point_d,Sym_type> Pair;
+
+    timerKNNSWS.start();
+
+
+    //typedef K_power_of_N<size_type> Kofn; 
+    //Kofn::setPower(2.0/3.0);
+    typedef K_power_of_log_of_N<size_type> Kofn; 
+    Kofn::setPower(2.0);
+    Kofn k_of_n;
+    
+    res.knn_k_of_n = Kofn::toString();
+
+    cout<<k_of_n.toString()<<endl;
+    //exit(0);
+
     
     typedef CADS::T_ANN_metric_space_proximity_tree<Distance<Kernel_d, Pair> >    ANN_proximity_tree;
     //typedef CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
     typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
-//    int nTrees=20;
-//    ANN_proximity_tree::set_bucket_maximal_size(20);
-    int nTrees=100;
-    ANN_proximity_tree::set_bucket_maximal_size(200);
+    int nTrees=iter_max;
+    ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
+    //int nTrees=100;
+    //ANN_proximity_tree::set_bucket_maximal_size(200);
     stringstream ss2;
     ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
     res.knn_parameters =  ss2.str();
     
+    cout<<"ANN parameters (proximity trees): "<<res.knn_parameters<<endl;
 
     KNN knn(nTrees);
     //KNN knn;
@@ -929,16 +947,6 @@ void Application_manager_blind::switching_application() {
 
     LKNN lknn(knn);
 
-    //typedef K_power_of_N<size_type> Kofn; 
-    //Kofn::setPower(2.0/3.0);
-    typedef K_power_of_log_of_N<size_type> Kofn; 
-    Kofn::setPower(2.0);
-    
-    res.knn_k_of_n = Kofn::toString();
-
-    //Kofn k_of_n;   
-    //cout<<k_of_n.toString()<<" "<<k_of_n(100)<<endl;
-    //exit(0);
     
     
     Sym_type alphaCard = pc.get_number_of_pops();
@@ -971,7 +979,8 @@ void Application_manager_blind::switching_application() {
     cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
     ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
     WP sws_prob = sws_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-    
+
+/*    
     cout<<"random seed for bma_pfs proximity trees: "<<rand_seed2<<endl;
     ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
     WP bma_prob = bma_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
@@ -979,13 +988,14 @@ void Application_manager_blind::switching_application() {
     cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
     ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
     WP knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-    
+*/
+
     WP p0_prob = const_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
 
     //USE CACHE: knn_pfs trained it 
     LKNN::use_cache = true;
     
-    double knn_perm_pvalue=999;
+/*    double knn_perm_pvalue=999;
     if(nperm>0){
       //permutation test
       //cout<<"SEED: "<<rand_seed2<<endl;
@@ -1024,30 +1034,36 @@ void Application_manager_blind::switching_application() {
       
       pc.restore_ids_state();
     }      
-    
+*/
+
+    res.unconditional_cost = -log2(p0_prob);
     res.knn_switch_conditional_cost = -log2(sws_prob);
     res.knn_switch_pvalue_bound = no_hypercompression_pvalue(p0_prob,sws_prob);
+ 
+    res.max_iter=iter_max;//NUMBER OF TREES USED FOR PROXIMITY TREES
 
+/*    
     res.knn_bma_conditional_cost = -log2(bma_prob);
     res.knn_bma_pvalue_bound = no_hypercompression_pvalue(p0_prob,bma_prob);
 
 
     res.knn_conditional_cost = -log2(knn_prob);
     res.knn_pvalue_bound = no_hypercompression_pvalue(p0_prob,knn_prob);
-    
-    res.knn_perm_pvalue = knn_perm_pvalue;
-    
-    double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
-    double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
-    double cum_gain_knn=log2(knn_prob)-log2(p0_prob);
 
+    res.knn_perm_pvalue = knn_perm_pvalue;
+*/  
+
+    double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
+/*    double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
+    double cum_gain_knn=log2(knn_prob)-log2(p0_prob);
+*/
    
-    cout<<"cum_gain_knn: "<<cum_gain_knn<<endl;
+/*    cout<<"cum_gain_knn: "<<cum_gain_knn<<endl;
     cout<<"cum_gain_bma: "<<cum_gain_bma<<endl;
+*/
     cout<<"cum_gain_sws: "<<cum_gain_sws<<endl;
     
-    
-    
+
     std::string fname0,fname1;
     if(!if_name_mixed.empty()){
       fname0 = boost::filesystem::path(if_name_mixed).filename().string();
@@ -1057,10 +1073,23 @@ void Application_manager_blind::switching_application() {
     }
 
     
+    stringstream ss;//create a stringstream for the base name
+    ss<< fname0+"_"+fname1+ "_SEQ_SWITCH_KNN_proximityTree" ;
+ 
+    timerKNNSWS.stop();
+    
+    res.cpu_time = timerKNNSWS.format(2, "%t");
+
+    
+    generate_output(ss.str(), false);
+    
+
+    
     //vector<WP::FT_Type> out_expec_gain(pc.get_size());
 
     
 //////////////////////// THIS IS NOT COMPATIBLE WITH CACHED STRUCTURE SINCE here we are querying each point twice (once per symbol)
+// 
 //     if(compute_expectedGain){
 //       sws_pfs.compute_expectedGain(const_pfs,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(),
 //                                  pc.get_end_point_d(), pc.get_begin_gain(), pc.get_end_gain());
@@ -1105,8 +1134,21 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     
     timerMutInfoPerm.start();
     
-    int nTrees=100;
-    ANN_proximity_tree::set_bucket_maximal_size(20);
+    //typedef K_power_of_N<size_type> Kofn; 
+    //Kofn::setPower(2.0/3.0);
+    typedef K_power_of_log_of_N<size_type> Kofn; 
+    Kofn::setPower(2.0);
+    Kofn k_of_n;
+    
+    mutinfo_res.knn_k_of_n = Kofn::toString();
+
+    cout<<k_of_n.toString()<<endl;
+    //exit(0);
+
+    
+    int nTrees=iter_max;
+//    ANN_proximity_tree::set_bucket_maximal_size(20);
+    ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
     stringstream ss2;
     ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
     mutinfo_res.knn_parameters =  ss2.str();
@@ -1122,9 +1164,9 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     
     LKNN lknn(knn);
 
-    typedef K_power_of_N<size_type> Kofn; 
-    Kofn::setPower(2.0/3.0);
-    mutinfo_res.knn_k_of_n = Kofn::toString();
+//     typedef K_power_of_N<size_type> Kofn; 
+//     Kofn::setPower(2.0/3.0);
+//     mutinfo_res.knn_k_of_n = Kofn::toString();
 
     //Kofn k_of_n;   
     //cout<<k_of_n.toString()<<" "<<k_of_n(100)<<endl;
@@ -1405,9 +1447,12 @@ void Application_manager_blind::run_application()
     if(0)
       nonSeqMutInfo_application();
 
-    if(1)
+    if(1){
+      cout<<"shuffling point cloud (required for switching)..." <<endl;
+      pc.full_shuffle(gen);
       switching_application();
-    
+    }
+      
     if(0)       
       CTW_regressor_application();
     
