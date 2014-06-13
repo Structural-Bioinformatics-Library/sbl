@@ -321,7 +321,7 @@ void T_Landscape_analysis_manager<LandscapeAnalysisTraits>::analyse_transition_g
     {
       this->m_dapp.log() << "Statistics: "<< std::endl;
       this->m_dapp.log() << "Betti numbers 0, 1: " << union_find.get_number_of_independent_sets() << " " << nb_cycles << std::endl;
-      this->m_dapp.log() << "min / max / median of distances: " << distances.front() << " " << distances.back() << " " << distances[distances.size() / 2] << std::endl;
+      this->m_dapp.log() << "min / median / max of distances: " << distances.front() << " " << distances[distances.size() / 2] << " " << distances.back() << std::endl;
       
     }
 
