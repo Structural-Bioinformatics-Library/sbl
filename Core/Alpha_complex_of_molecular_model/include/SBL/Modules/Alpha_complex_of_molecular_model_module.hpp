@@ -75,10 +75,10 @@ namespace SBL
     public:
 
       //! Model of the alpha-complpex of a molecular model.
-      typedef typename AlphaComplexOfMolecularModelModuleTraits::Alpha_complex_of_molecular_model              Alpha_complex_of_molecular_model;
+      typedef typename AlphaComplexOfMolecularModelModuleTraits::Alpha_complex              Alpha_complex;
 
       typedef typename AlphaComplexOfMolecularModelModuleTraits:: template
-      Alpha_complex_of_molecular_model_module_input<Module_input_base>                                         Module_input;
+      Alpha_complex_of_molecular_model_module_input<Module_input_base>                      Module_input;
 
       //! @}
       //! \name Internal Types
@@ -87,10 +87,10 @@ namespace SBL
     private:
 
       //! Underlaying triangulation of the alpha-complex.
-      typedef typename Alpha_complex_of_molecular_model::Triangulation                             Triangulation;
+      typedef typename Alpha_complex::Triangulation                             Triangulation;
 
       //! Functor computing the Betti numbers of the union of 3D balls.
-      typedef SBL::GT::T_Betti_numbers_3<Alpha_complex_of_molecular_model>                         Betti_numbers_3;
+      typedef SBL::GT::T_Betti_numbers_3<Alpha_complex>                         Betti_numbers_3;
 
       //! \name Attributes
       //! @{
@@ -98,9 +98,9 @@ namespace SBL
     private:
 
       //! Output alpha-complex
-      Alpha_complex_of_molecular_model*                               m_alpha_complex;
+      Alpha_complex*                               m_alpha_complex;
 
-      typename Alpha_complex_of_molecular_model::FT                   m_alpha;
+      typename Alpha_complex::FT                   m_alpha;
 
       //! @}
       //! \name Constructors
@@ -125,10 +125,10 @@ namespace SBL
     public:
 
       //! Const access to the alpha-complex.
-      inline const Alpha_complex_of_molecular_model& get_alpha_complex(void)const;
+      inline const Alpha_complex& get_alpha_complex(void)const;
 
       //! Access to the alpha-complex.
-      inline Alpha_complex_of_molecular_model& get_alpha_complex(void);
+      inline Alpha_complex& get_alpha_complex(void);
 
       //! @}
       //! \name Requirements
@@ -152,7 +152,7 @@ namespace SBL
       //! \pre added_radius >= 0.
       template <class InputIterator>
       inline void run(InputIterator begin, InputIterator end,
-		      const typename Alpha_complex_of_molecular_model::FT& added_radius);
+		      const typename Alpha_complex::FT& added_radius);
 
       inline void run(typename Base::Module_input* input);
 
@@ -169,9 +169,9 @@ namespace SBL
 
       Triangulation*    triangulation;   
 
-      std::vector<typename Alpha_complex_of_molecular_model::Alpha_complex_of_molecular_model_traits::Particle_traits::Atom> particles;
+      std::vector<typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_traits::Atom> particles;
 
-      typename Alpha_complex_of_molecular_model::FT                added_radius;
+      typename Alpha_complex::FT                added_radius;
 
     private:
 
@@ -195,7 +195,7 @@ namespace SBL
       //!Build the triangulation for labeled particles in the range [begin ,end).
       template <class InputIterator, class PartnerClassifier, class MediatorClassifier, class ExtraClassifier>
       inline void build_triangulation_for_labeled_particles(InputIterator begin, InputIterator end, 
-							    const typename Alpha_complex_of_molecular_model::FT& radius,
+							    const typename Alpha_complex::FT& radius,
 							    PartnerClassifier& partner_classifier, 
 							    MediatorClassifier& mediator_classifier, 
 							    ExtraClassifier& extra_classifier)
@@ -247,7 +247,7 @@ namespace SBL
     //! \endcond
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
-    const typename T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Alpha_complex_of_molecular_model&
+    const typename T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Alpha_complex&
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     get_alpha_complex(void)const
     {
@@ -256,7 +256,7 @@ namespace SBL
     }
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
-    typename T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Alpha_complex_of_molecular_model&
+    typename T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Alpha_complex&
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     get_alpha_complex(void)
     {
@@ -292,7 +292,7 @@ namespace SBL
 	delete this->m_alpha_complex;
       this->m_alpha_complex = NULL;
 
-      this->m_alpha_complex = new Alpha_complex_of_molecular_model(T, this->m_alpha);
+      this->m_alpha_complex = new Alpha_complex(T, this->m_alpha);
     }
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
@@ -300,7 +300,7 @@ namespace SBL
     void
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
     run(InputIterator begin, InputIterator end, 
-	const typename Alpha_complex_of_molecular_model::FT& added_radius)
+	const typename Alpha_complex::FT& added_radius)
     {
       assert(std::distance(begin, end) > 0);
       assert(added_radius >= 0);
@@ -335,20 +335,20 @@ namespace SBL
 	return;
 
       out << "Statistics on the alpha-complex..."<< std::endl;
-      std::vector<typename Alpha_complex_of_molecular_model::Vertex_handle> vertices;
-      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex_of_molecular_model::SINGULAR);
-      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex_of_molecular_model::REGULAR);
-      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex_of_molecular_model::INTERIOR);
-      std::vector<typename Alpha_complex_of_molecular_model::Edge> edges;
-      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), Alpha_complex_of_molecular_model::SINGULAR);
-      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), Alpha_complex_of_molecular_model::REGULAR);
-      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), Alpha_complex_of_molecular_model::INTERIOR);
-      std::vector<typename Alpha_complex_of_molecular_model::Facet> facets;
-      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), Alpha_complex_of_molecular_model::SINGULAR);
-      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), Alpha_complex_of_molecular_model::REGULAR);
-      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), Alpha_complex_of_molecular_model::INTERIOR);
-      std::vector<typename Alpha_complex_of_molecular_model::Cell_handle> cells;
-      this->m_alpha_complex->get_alpha_shape_cells(std::back_inserter(cells), Alpha_complex_of_molecular_model::INTERIOR);
+      std::vector<typename Alpha_complex::Vertex_handle> vertices;
+      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex::SINGULAR);
+      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex::REGULAR);
+      this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex::INTERIOR);
+      std::vector<typename Alpha_complex::Edge> edges;
+      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), Alpha_complex::SINGULAR);
+      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), Alpha_complex::REGULAR);
+      this->m_alpha_complex->get_alpha_shape_edges(std::back_inserter(edges), Alpha_complex::INTERIOR);
+      std::vector<typename Alpha_complex::Facet> facets;
+      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), Alpha_complex::SINGULAR);
+      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), Alpha_complex::REGULAR);
+      this->m_alpha_complex->get_alpha_shape_facets(std::back_inserter(facets), Alpha_complex::INTERIOR);
+      std::vector<typename Alpha_complex::Cell_handle> cells;
+      this->m_alpha_complex->get_alpha_shape_cells(std::back_inserter(cells), Alpha_complex::INTERIOR);
 
       out << "-- number of finite simplices in the triangulation (from vertices to tetrahedra): "
 	  << this->m_alpha_complex->number_of_vertices() << " "

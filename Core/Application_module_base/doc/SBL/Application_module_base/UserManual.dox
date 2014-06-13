@@ -227,6 +227,17 @@ defining the method Application_module_base::Module_input::build .
 
 \subsection sec-application-module-base-modules-traits Module Traits
 
+
+Specifying a moduel requires define two categories of types: 
+
+\li types for input data (Module_input)
+
+\li types required to isntantiate the algorithmic classes used by the module
+
+N.B: the output types can be inferred directly from the algorithmic classes and the module classes
+
+
+
 The template parameter \TParam{ModuleTraits} is a traits class defining the
 main types used in the module. In the documentation of a module, these
 types are generally grouped into a field named

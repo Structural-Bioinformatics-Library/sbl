@@ -113,7 +113,7 @@ namespace SBL
 
       //! Representation of the boundary of the union of 3D balls.
       typedef typename UnionOfBallsSurfaceVolume3ModuleTraits::
-      Union_of_balls_boundary_3                                                 Union_of_balls_boundary_3;
+      Alpha_complex                                                             Alpha_complex;
 
       typedef typename UnionOfBallsSurfaceVolume3ModuleTraits:: template
       Union_of_balls_surface_volume_3_module_input<Module_input_base>           Module_input;
@@ -122,8 +122,6 @@ namespace SBL
       //! @{
 
     public:
-
-      typedef typename  Union_of_balls_boundary_3::Weighted_alpha_complex_3     Alpha_complex;
 
       typedef CGAL::Exact_spherical_kernel_3                                    Spherical_kernel_3_exact;
 
@@ -136,10 +134,13 @@ namespace SBL
 				       Algebraic_kernel_interval>               Spherical_kernel_3_interval;
 
       typedef SBL::GT::T_Union_of_balls_volume_3
-      <Alpha_complex, Spherical_kernel_3_exact, Union_of_balls_boundary_3>      Union_of_balls_surface_volume_3_SK_exact;
+      <Alpha_complex, Spherical_kernel_3_exact>                                 Union_of_balls_surface_volume_3_SK_exact;
 
       typedef SBL::GT::T_Union_of_balls_volume_3
-      <Alpha_complex, Spherical_kernel_3_interval, Union_of_balls_boundary_3>   Union_of_balls_surface_volume_3_SK_interval;
+      <Alpha_complex, Spherical_kernel_3_interval>                              Union_of_balls_surface_volume_3_SK_interval;
+
+      typedef typename Union_of_balls_surface_volume_3_SK_exact::
+      Union_of_balls_boundary_3                                                 Union_of_balls_boundary_3;
 
       struct Union_of_balls_surface_volume_3;
 

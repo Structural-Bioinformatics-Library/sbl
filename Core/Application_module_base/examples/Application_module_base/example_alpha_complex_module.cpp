@@ -1,6 +1,5 @@
 #include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/PDB_file_loader.hpp>
-#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 
 #include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
 #include <SBL/Modules/Application_manager_base.hpp>
@@ -24,7 +23,7 @@ struct Traits
   template <class ModuleInputBase> struct Alpha_complex_of_molecular_model_module_input;
 
   //Output of Alpha_complex_of_molecular_model module
-  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits> Alpha_complex_of_molecular_model;
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits> Alpha_complex;
 
 };//end struct Traits
 

@@ -74,6 +74,10 @@ namespace SBL
 
       typedef T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits> Self;
 
+      typedef SBL::Modules::Application_module_base                                 Base;
+
+      struct Module_input_base;
+
       //! \name Traits Requirements
       //! @{
 
@@ -82,8 +86,11 @@ namespace SBL
       //! Model of the boundary of an union of 3D balls.
       typedef typename UnionOfBallsBoundary3ModuleTraits::Union_of_balls_boundary_3     Union_of_balls_boundary_3;
 
-      //! Model of the alpha-complex of a molecular model.
-      typedef typename UnionOfBallsBoundary3ModuleTraits::Alpha_complex                 Alpha_complex;
+      typedef typename UnionOfBallsBoundary3ModuleTraits:: template
+      Union_of_balls_boundary_3_module_input<Module_input_base>                         Module_input;
+
+      //! Model of the alpha-complex.
+      typedef typename Union_of_balls_boundary_3::Weighted_alpha_complex_3              Alpha_complex;
 
       //! @}
       //! \name Internal Types
@@ -140,14 +147,34 @@ namespace SBL
       //! Report high-level statistics on the built alpha-complex.
       inline void statistics(std::ostream& out);
 
+      //! Report the alpha-complex in an output file.
+      inline void report(const std::string& prefix);
+
       //! \brief Run the module by building the boundary of balls represented by the input alpha-complex.
       inline void run(Alpha_complex& alpha_complex);
+
+      inline void run(typename Base::Module_input* input);
 
       //! @}
 
     };//end class T_Union_of_balls_boundary_3_module
   
     //Implementation
+
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
+    struct T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
+      Module_input_base : public T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::Base::Module_input
+    {
+
+      Alpha_complex*    alpha_complex;   
+
+      inline Module_input_base(void)
+	: alpha_complex(NULL)
+      {
+      }
+
+    };//end class Module_input_base
+
 
     template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
     T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
@@ -206,6 +233,17 @@ namespace SBL
     template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
     void
     T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
+    run(typename Base::Module_input* input)
+    {
+      assert(input != NULL);
+      Module_input* input_spe = (Module_input*)input;
+      assert(input_spe->alpha_complex != NULL);
+      this->run(*input_spe->alpha_complex);
+    }
+
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
+    void
+    T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
     statistics(std::ostream& out)
     {
       if(this->m_boundary == NULL)
@@ -218,6 +256,15 @@ namespace SBL
       out << this->get_boundary().size_of_halfedges() << " " ;
       out << this->get_boundary().size_of_faces() << std::endl; 
 
+    }
+
+    template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
+    void
+    T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
+    report(const std::string& prefix)
+    {
+      //nothing to report for the moment
+      assert(false);
     }
 
   }//end namespace Modules
