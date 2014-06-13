@@ -17,8 +17,8 @@ from mpl_toolkits.mplot3d import Axes3D
 font = {'size': 20}
 mpl.rc('font', **font)
 
-UNIT_FIG_WIDTH = 10
-UNIT_FIG_HEIGHT = 8
+UNIT_FIG_WIDTH = 11
+UNIT_FIG_HEIGHT = 9
 
 
 def safediv(x, y):
