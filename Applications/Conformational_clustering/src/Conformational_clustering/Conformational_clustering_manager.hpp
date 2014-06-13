@@ -308,7 +308,17 @@ build_nn_graph(void)
   typename ConformationalClusteringTraits::Nearest_neighbors_query nn_query(distance);
 
   nn_query.set_number_of_neighbors(this->m_number_of_neighbors);
-  nn_query.insert(boost::vertices(this->m_graph).first, boost::vertices(this->m_graph).second);
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << "Constructing the NN Query engine..."<< std::endl;
+      boost::progress_display show_progress(boost::num_vertices(this->m_graph), this->m_dapp.log());
+      for(typename boost::graph_traits<typename ConformationalClusteringTraits::Nearest_neighbors_graph>::vertex_iterator 
+	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
+	{
+	  nn_query.insert(*it);
+	  ++show_progress;
+	}
+    }
 
   if(this->m_dapp.verbose())
     {
@@ -362,6 +372,7 @@ run_watershed_transform(void)
 		this->m_persistence_threshold = threshold;
 		this->m_watershed_transform_max.update_persistence_threshold(this->m_persistence_threshold);
 		this->m_dapp.log() << "Number of clusters: " << this->m_watershed_transform_max.get_number_of_maxima() << std::endl;
+		this->print_persistence_diagram();
 	      }
 	  }
 	catch(std::exception e)
@@ -436,11 +447,18 @@ print_persistence_diagram(void)
 {
   if(this->m_dapp.verbose())
     this->m_dapp.log() << "Print persistence diagram..." << std::endl;
-
+    
   this->set_prefix(false);
 
   std::vector<std::pair<double, double> > intervals;
   this->m_watershed_transform_max.get_finite_persistence_intervals(std::back_inserter(intervals));
+
+  if(intervals.empty())
+    {
+      if(this->m_dapp.verbose())
+	this->m_dapp.log() << "No interval..." << std::endl;
+      return;
+    }
 
   std::string out_filename = this->m_dapp.get_output_prefix() + "_persistence_diagram.txt";
   std::ofstream out(out_filename.c_str());
