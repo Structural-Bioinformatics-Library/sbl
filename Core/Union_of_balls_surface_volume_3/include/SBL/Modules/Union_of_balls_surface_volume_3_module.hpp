@@ -101,15 +101,22 @@ namespace SBL
 
       typedef T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits> Self;
 
+      typedef SBL::Modules::Application_module_base                                            Base;
+
+      struct Module_input_base;
+
       //! @}
       //! \name Traits Requirements
       //! @{
 
     public:
 
-      //! Representation of the bounadry of the union of 3D balls.
+      //! Representation of the boundary of the union of 3D balls.
       typedef typename UnionOfBallsSurfaceVolume3ModuleTraits::
       Union_of_balls_boundary_3                                                 Union_of_balls_boundary_3;
+
+      typedef typename UnionOfBallsSurfaceVolume3ModuleTraits:: template
+      Union_of_balls_surface_volume_3_module_input<Module_input_base>           Module_input;
 
       //! \name Types
       //! @{
@@ -152,8 +159,6 @@ namespace SBL
 
       Union_of_balls_surface_volume_3              m_surface_volume;
 
-      boost::program_options::options_description* m_description;
-
       //! @}
       //! \name Constructors
       //! @{
@@ -188,19 +193,12 @@ namespace SBL
     
     public:
 
-      //! Const access to the options' description of the module.
-      inline const boost::program_options::options_description* get_options(void)const;
-
-      //! Access to the options' description of the module.
-      inline boost::program_options::options_description* get_options(void);
-
       inline std::string get_output_prefix(void)const;
 
       //! Report high-level statistics on the built shelling forest.
       inline void statistics(std::ostream& out);
 
       //! Report the shelling forest in an output file.
-      template <class OutputArchive>
       inline void report(const std::string& prefix);
 
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
@@ -209,11 +207,31 @@ namespace SBL
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
       inline void run(Union_of_balls_boundary_3& boundary);
 
+      //! \brief Run the module by building the shelling forest of the input boundary and patch.
+      inline void run(typename Base::Module_input* input);
+
       //! @}
 
     };//end class T_Union_of_balls_surface_volume_3_module
   
     //Implementation
+
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    struct T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+      Module_input_base : public T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::Base::Module_input
+    {
+
+      Alpha_complex* alpha_complex;
+
+      Union_of_balls_boundary_3* boundary;
+
+      inline Module_input_base(void)
+	: alpha_complex(NULL),
+	  boundary(NULL)
+      {
+      }
+      
+    };//end struct Module_input_base
 
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
     struct T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
@@ -245,7 +263,7 @@ namespace SBL
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
     T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
     T_Union_of_balls_surface_volume_3_module(void)
-      : m_description(new boost::program_options::options_description("Surface Area and Volume")),
+      : Base("Surface Area and Volume"),
 	m_is_exact(false),
 	m_is_interval(false),
 	m_precision(5)
@@ -254,7 +272,7 @@ namespace SBL
       //In debug mode, the use of the exact spherical kernel is mandatory for checking all the assertions.
 #ifndef NDEBUG
       this->m_is_exact = true;  
-      this->m_description->add_options()
+      Base::get_options()->add_options()
 	("interval",
 	 boost::program_options::value<bool>(&this->m_is_interval)->default_value(false)->implicit_value(true), 
 	 "Areas and Volumes are reported as intervals")
@@ -262,7 +280,7 @@ namespace SBL
 	 boost::program_options::value<unsigned>(&this->m_precision)->default_value(5), 
 	 "Number of decimals for the output areas and volumes");
 #else    
-      this->m_description->add_options()
+      Base::get_options()->add_options()
 	("exact",
 	 boost::program_options::value<bool>(&this->m_is_exact)->default_value(false)->implicit_value(true), 
 	 "Areas and Volumes are computed with an exact representation of the objects over a 3D sphere")
@@ -278,7 +296,7 @@ namespace SBL
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
     T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
     T_Union_of_balls_surface_volume_3_module(const Self& other)
-      : m_description(NULL),
+      : Base(),
 	m_is_exact(other.m_is_exact),
 	m_is_interval(other.m_is_interval),
 	m_precision(other.m_precision)
@@ -290,9 +308,6 @@ namespace SBL
     T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
     ~T_Union_of_balls_surface_volume_3_module(void)
     {
-      if(this->m_description != NULL) 
-	delete this->m_description;
-      this->m_description = NULL;
     }
     //! \endcond
 
@@ -313,28 +328,12 @@ namespace SBL
     }
 
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    const boost::program_options::options_description*
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
-    get_options(void)const
-    {
-      return this->m_description;
-    }
-
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    boost::program_options::options_description*
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
-    get_options(void)
-    {
-      return this->m_description;
-    }
-
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
     std::string
     T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
     get_output_prefix(void)const
     {
       std::string prefix = "";
-      if(this->m_description != NULL)
+      if(this->get_options() != NULL)
 	{
 	  if(this->m_is_exact)
 	    prefix += "_is_exact_";
@@ -383,6 +382,20 @@ namespace SBL
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
     void
     T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    run(typename Base::Module_input* input)
+    {
+      assert(input != NULL);
+
+      Module_input* input_spe = (Module_input*)input;
+      if(input_spe->boundary != NULL)
+	this->run(*input_spe->boundary);
+      else if(input_spe->alpha_complex != NULL)
+	this->run(*input_spe->alpha_complex);
+    }
+
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    void
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
     statistics(std::ostream& out)
     {
       if(this->m_surface_volume.exact == NULL && this->m_surface_volume.inexact == NULL)
@@ -421,19 +434,18 @@ namespace SBL
     }
 
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    template <class OutputArchive>
     void
     T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
     report(const std::string& prefix)
     {  
-      std::ostringstream f_name_xml;
-      f_name_xml << prefix << "_surface_volumes.xml";
-      std::ofstream out_xml(f_name_xml.str().c_str());
-      OutputArchive* xml = new OutputArchive(out_xml);
+      // std::ostringstream f_name_xml;
+      // f_name_xml << prefix << "_surface_volumes.xml";
+      // std::ofstream out_xml(f_name_xml.str().c_str());
+      // OutputArchive* xml = new OutputArchive(out_xml);
       assert(false);
       //TODO: report for each vertex the list of areas and its volume)
-      delete xml;
-      out_xml.close();
+      // delete xml;
+      // out_xml.close();
     }
 
   }//end namespace Modules

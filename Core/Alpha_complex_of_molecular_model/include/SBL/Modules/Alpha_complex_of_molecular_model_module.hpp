@@ -14,6 +14,10 @@
 #include <boost/program_options.hpp>
 #endif
 
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#endif
+
 #ifndef _SBL_GT_BETTI_NUMBERS_3_HPP_
 #include <SBL/GT/Betti_numbers_3.hpp>
 #endif
@@ -150,14 +154,6 @@ namespace SBL
       inline void run(InputIterator begin, InputIterator end,
 		      const typename Alpha_complex_of_molecular_model::FT& added_radius);
 
-      //THIS AS TO MOVE IN THE BUILD
-      // //! \brief Run the module by building the alpha-complex of the input particles, the radius of each particle being increased with added_radius.
-      // //! \pre There is at least one particle.
-      // //! \pre added_radius >= 0.
-      // template <class InputIterator, class PartnerClassifier>
-      // inline void run(InputIterator begin, InputIterator end, const PartnerClassifier& partner_classifier, 
-      // 		      const typename Alpha_complex_of_molecular_model::FT& added_radius = 0.);
-
       inline void run(typename Base::Module_input* input);
 
       //! @}
@@ -177,10 +173,44 @@ namespace SBL
 
       typename Alpha_complex_of_molecular_model::FT                added_radius;
 
-      Module_input_base(void)
-	: triangulation(NULL)
+    private:
+
+      bool m_is_internal_triangulation;
+
+    public:
+
+      inline Module_input_base(void)
+	: triangulation(NULL),
+	  m_is_internal_triangulation(false)
       {
       }
+
+      inline ~Module_input_base(void)
+      {
+	if(this->m_is_internal_triangulation)
+	  delete this->triangulation;
+	this->triangulation = NULL;
+      }
+
+      //!Build the triangulation for labeled particles in the range [begin ,end).
+      template <class InputIterator, class PartnerClassifier, class MediatorClassifier, class ExtraClassifier>
+      inline void build_triangulation_for_labeled_particles(InputIterator begin, InputIterator end, 
+							    const typename Alpha_complex_of_molecular_model::FT& radius,
+							    PartnerClassifier& partner_classifier, 
+							    MediatorClassifier& mediator_classifier, 
+							    ExtraClassifier& extra_classifier)
+      {
+	this->triangulation = new Triangulation(); 
+	this->m_is_internal_triangulation = true;
+	for(InputIterator it = begin; it != end; it++)
+	  {
+	    typename Triangulation::Vertex_handle v = this->triangulation->insert(*it, radius);
+	    if(this->triangulation->is_vertex(v))
+	      if(!v->set_system_label(partner_classifier, mediator_classifier, extra_classifier))
+		this->triangulation->remove(v);
+	  }
+      }
+      
 
     };//end struct Module_input_base
 
@@ -280,28 +310,6 @@ namespace SBL
 	T.insert(*it, added_radius);
       this->run(T);
     }
-
-    // template <class AlphaComplexOfMolecularModelModuleTraits>
-    // template <class InputIterator, class PartnerClassifier>
-    // void
-    // T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    // run(InputIterator begin, InputIterator end, const PartnerClassifier& partner_classifier,
-    // 	const typename Alpha_complex_of_molecular_model::FT& added_radius)
-    // {
-    //   assert(std::distance(begin, end) > 0);
-    //   assert(added_radius >= 0);
-
-    //   Triangulation T;
-    //   for(InputIterator it = begin; it != end; it++)
-    // 	{
-    // 	  typename Triangulation::Vertex_handle v = T.insert(*it, added_radius);
-    // 	  bool b = v->set_system_label(partner_classifier);
-    // 	  if(!b)
-    // 	    T.remove(v);
-    // 	}
-    //   this->run(T);
-
-    // }
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
     void

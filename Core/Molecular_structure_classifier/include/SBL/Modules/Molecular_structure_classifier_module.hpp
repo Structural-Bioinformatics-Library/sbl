@@ -16,6 +16,10 @@
    \li ESBTL
 */
 
+#ifndef _SBL_CSB_MOLECULAR_STRUCTURE_CLASSIFIER_HPP_
+#include <SBL/CSB/Molecular_structure_classifier.hpp>
+#endif
+
 #ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
 #include <SBL/Modules/Application_module_base.hpp>
 #endif
@@ -67,6 +71,10 @@ namespace SBL
     public:
   
       typedef T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>              Self;
+  
+      typedef SBL::Modules::Application_module_base                                                          Base;
+
+      struct Module_input_base;
 
       //! @}
       //! \name Traits Requirements
@@ -75,6 +83,9 @@ namespace SBL
     public:
 
       typedef typename MolecularStructureClassifierModuleTraits::Molecular_structure_classifier  Molecular_structure_classifier;
+
+      typedef typename MolecularStructureClassifierModuleTraits:: template
+      Molecular_structure_classifier_module_input<Module_input_base>                             Module_input;
 
       //! @}
       //! \name Other Types
@@ -85,6 +96,8 @@ namespace SBL
       typedef typename Molecular_structure_classifier::Molecular_model_classifier          Molecular_model_classifier;
 
       typedef typename Molecular_model_classifier::Molecular_model                         Molecular_model;
+
+      
 
       //! \name Attributes
       //! @{
@@ -131,16 +144,33 @@ namespace SBL
       inline void statistics(std::ostream& out);
 
       //! Report the output of the module in an output file.
-      inline void report(std::ostream& out);
+      inline void report(const std::string& prefix);
 
       //! Construct the classifier.
       inline void run(Molecular_model& model);
+
+      //! Construct the classifier.
+      inline void run(typename Base::Module_input* input);
 
       //! @}
       
     };//end class T_Molecular_structure_classifier_module
 
     //Implementation
+
+    template <class MolecularStructureClassifierModuleTraits>
+    struct T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+      Module_input_base : public T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::Base::Module_input
+    {
+
+      Molecular_model* model;
+
+      inline Module_input_base(void)
+	: model(NULL)
+      {
+      }
+
+    };//end class Module_input_base
 
     template <class MolecularStructureClassifierModuleTraits>
     T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
@@ -230,9 +260,10 @@ namespace SBL
     template <class MolecularStructureClassifierModuleTraits>
     void
     T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
-    report(std::ostream& out)
+    report(const std::string& prefix)
     {
       //TODO
+      assert(false);
     }
 
     template <class MolecularStructureClassifierModuleTraits>
@@ -248,6 +279,17 @@ namespace SBL
 	delete this->m_structure_classifier;
       this->m_structure_classifier = NULL;
       this->m_structure_classifier = new Molecular_structure_classifier(*this->m_model_classifier);
+    }
+
+    template <class MolecularStructureClassifierModuleTraits>
+    void
+    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    run(typename Base::Module_input* input)
+    {
+      assert(input != NULL);
+
+      Module_input* input_spe = (Module_input*)input;
+      this->run(*input_spe->model);
     }
 
   }//end namespace Modules

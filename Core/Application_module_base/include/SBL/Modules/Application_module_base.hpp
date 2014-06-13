@@ -47,7 +47,9 @@ namespace SBL
       //!Structure collecting the input data of a module (empty by default)
       struct Module_input
       {
-	virtual void build(void) = 0;
+	virtual void build(void)
+	{
+	}
       };
 
       //Attributes
