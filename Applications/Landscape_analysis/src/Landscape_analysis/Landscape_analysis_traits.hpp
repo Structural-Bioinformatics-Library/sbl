@@ -11,8 +11,6 @@
 
  */
 
-//Biological models
-
 #ifndef _SBL_MODELS_POINTS_D_FILE_LOADER_HPP_
 #include <SBL/Models/Points_d_file_loader.hpp>
 #endif
@@ -22,7 +20,16 @@
 #endif
 
 #ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #include <boost/graph/adjacency_list.hpp>
+#endif
+
+#ifndef _SBL_CSB_LEAST_RMSD_CARTESIAN_HPP_
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#endif
+
+#ifndef _SBL_CADS_UNION_FIND_HPP__
+#include <SBL/CADS/Union_find.hpp>
 #endif
 
 //List of classes
@@ -46,9 +53,11 @@ struct T_Landscape_analysis_traits
 
 public:
 
-  typedef T_Landscape_analysis_traits<MolecularConformation>   Self;
+  typedef T_Landscape_analysis_traits<MolecularConformation>                   Self;
 
   typedef MolecularConformation                                                Conformation;
+
+  typedef typename Conformation::R::FT                                         FT;
     
   typedef SBL::Models::T_Points_d_file_loader<Conformation>                    Conformations_file_loader;
 
@@ -59,13 +68,21 @@ public:
       MORSE_SADDLE_1= 1
     };
 
+  typedef std::pair<Morse_index, Conformation>                                 Vertex_property;
+
+  typedef boost::property<boost::edge_weight_t, FT>                            Edge_property;
+
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
-				std::pair<Morse_index, Conformation> >         Transition_graph;
+				Vertex_property, Edge_property>                Transition_graph;
 
   typedef boost::graph_traits<Transition_graph>                                Transition_graph_traits;
     
   typedef SBL::Models::T_Transition_paths_file_loader
   <typename Transition_graph_traits::vertex_descriptor>                        Transition_paths_file_loader;
+
+  typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                       Lrmsd;
+
+  typedef SBL::CADS::Union_find_default                                        Union_find;
 
 };//end struct T_Landscape_analysis_traits
 
