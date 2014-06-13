@@ -453,10 +453,10 @@ print_persistence_diagram(void)
   std::vector<std::pair<double, double> > intervals;
   this->m_watershed_transform_max.get_finite_persistence_intervals(std::back_inserter(intervals));
 
-  if(intervals.empty())
+  if(intervals.size() < 2)
     {
       if(this->m_dapp.verbose())
-	this->m_dapp.log() << "No interval..." << std::endl;
+	this->m_dapp.log() << "Less than 2 finite intervals..." << std::endl;
       return;
     }
 
