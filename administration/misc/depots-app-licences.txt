@@ -1,0 +1,18 @@
+
+REUNION DU 13/06 avec Jeremy et Fanny Gaude
+
+--Depots app:
+
+* 1 per group for the core
+* one for all models
+* one per application
+
+nb: the small executables are covered by their respective pacakges
+(from Core or Appli)
+
+-- Timeline for APP:
+
+* filling the doc documents: week June 16
+
+* preparing the CDs (3 copies of each): week august the 11th
+depot dans la foulee!
