@@ -86,8 +86,11 @@ public:
 
   //load the transition paths and fill the edges of the transition graph.
   inline void load_transition_paths(void);
+
+  //copute the number of cycles in the transition graph.
+  inline void analyse_transition_graph(void);
     
-  //! Run all the algorithms from Step 1 to Step 2.
+  //! Run all the algorithms from Step 1 to Step 3.
   inline void run_application(void); 
 
   //! @}
@@ -212,7 +215,7 @@ void T_Landscape_analysis_manager<LandscapeAnalysisTraits>::load_conformations(v
 
 
   for(unsigned i = 0; i < this->m_conformations_loader.get_data().size(); i++)
-    boost::add_vertex(std::make_pair(LandscapeAnalysisTraits::MORSE_UNDEFINED, this->m_conformations_loader.get_data()[i]),
+    boost::add_vertex(typename LandscapeAnalysisTraits::Vertex_property(LandscapeAnalysisTraits::MORSE_UNDEFINED, this->m_conformations_loader.get_data()[i]),
 		      this->m_transition_graph);
 
   if(this->m_dapp.verbose())
@@ -229,7 +232,7 @@ template <class LandscapeAnalysisTraits>
 void T_Landscape_analysis_manager<LandscapeAnalysisTraits>::load_transition_paths(void)
 {
   if(this->m_dapp.verbose())
-    this->m_dapp.log() << std::endl << "Step 1: Loading the transition_paths..."<< std::endl;
+    this->m_dapp.log() << std::endl << "Step 2: Loading the transition_paths..."<< std::endl;
   this->m_dapp.start_timer();
 
   bool ok = this->m_transition_paths_loader.build();
@@ -240,6 +243,7 @@ void T_Landscape_analysis_manager<LandscapeAnalysisTraits>::load_transition_path
       exit (EXIT_FAILURE);
     }
 
+  typename LandscapeAnalysisTraits::Lrmsd lrmsd;
   for(unsigned i = 0; i < this->m_transition_paths_loader.get_data().size(); i++)
     {
       typename LandscapeAnalysisTraits::Transition_graph_traits::vertex_descriptor min1, min2, saddle;
@@ -255,15 +259,70 @@ void T_Landscape_analysis_manager<LandscapeAnalysisTraits>::load_transition_path
       this->m_transition_graph[saddle].first = LandscapeAnalysisTraits::MORSE_SADDLE_1;
 
       if(!boost::edge(min1, saddle, this->m_transition_graph).second)
-	boost::add_edge(min1, saddle, this->m_transition_graph);
+	{
+	  typename LandscapeAnalysisTraits::Transition_graph_traits::edge_descriptor e =
+	    boost::add_edge(min1, saddle, this->m_transition_graph).first;
+	  boost::put(boost::edge_weight, this->m_transition_graph, e, lrmsd(this->m_transition_graph[min1].second, this->m_transition_graph[saddle].second));
+	}
       if(!boost::edge(min2, saddle, this->m_transition_graph).second)
-	boost::add_edge(min2, saddle, this->m_transition_graph);
+	{
+	  typename LandscapeAnalysisTraits::Transition_graph_traits::edge_descriptor e =
+	    boost::add_edge(min2, saddle, this->m_transition_graph).first;
+	  boost::put(boost::edge_weight, this->m_transition_graph, e, lrmsd(this->m_transition_graph[min2].second, this->m_transition_graph[saddle].second));
+	}
     }
 
   if(this->m_dapp.verbose())
     {
       this->m_transition_paths_loader.statistics(this->m_dapp.log());
       this->m_dapp.log() << std::endl;  
+    }
+
+  this->m_dapp.stop_timer();
+  this->m_dapp.reset_timer();
+}
+
+template <class LandscapeAnalysisTraits>
+void T_Landscape_analysis_manager<LandscapeAnalysisTraits>::analyse_transition_graph(void)
+{
+  if(this->m_dapp.verbose())
+    this->m_dapp.log() << std::endl << "Step 3: Analysing the Transition Graph..."<< std::endl;
+  this->m_dapp.start_timer();
+
+  typename LandscapeAnalysisTraits::Union_find union_find;
+  for(unsigned i = 0; i < boost::num_vertices(this->m_transition_graph); i++)
+    union_find.make_set();
+
+  unsigned nb_cycles = 0;
+
+  for(unsigned i = 0; i < this->m_transition_paths_loader.get_data().size(); i++)
+    {
+      typename LandscapeAnalysisTraits::Transition_graph_traits::vertex_descriptor min1, min2, saddle;
+      min1 = this->m_transition_paths_loader.get_data()[i].get<0>();
+      min2 = this->m_transition_paths_loader.get_data()[i].get<1>();
+      saddle = this->m_transition_paths_loader.get_data()[i].get<2>();
+      
+      if(union_find.find_set(union_find[min1]) == union_find.find_set(union_find[min2]))
+	nb_cycles++;
+      else
+	{
+	  union_find.union_sets(union_find[min1], union_find[min2]);
+	  union_find.union_sets(union_find[min1], union_find[saddle]);
+	}
+    }
+
+  std::vector<typename LandscapeAnalysisTraits::FT> distances;
+  for(typename LandscapeAnalysisTraits::Transition_graph_traits::edge_iterator 
+	it = boost::edges(this->m_transition_graph).first; it != boost::edges(this->m_transition_graph).second; it++)
+    distances.push_back(boost::get(boost::edge_weight, this->m_transition_graph, *it));
+  std::sort(distances.begin(), distances.end());
+
+  if(this->m_dapp.verbose())
+    {
+      this->m_dapp.log() << "Statistics: "<< std::endl;
+      this->m_dapp.log() << "Betti numbers 0, 1: " << union_find.get_number_of_independent_sets() << " " << nb_cycles << std::endl;
+      this->m_dapp.log() << "min / max / median of distances: " << distances.front() << " " << distances.back() << " " << distances[distances.size() / 2] << std::endl;
+      
     }
 
   this->m_dapp.stop_timer();
@@ -279,12 +338,14 @@ void T_Landscape_analysis_manager<LandscapeAnalysisTraits>::run_application(void
 {
   this->load_conformations();
   this->load_transition_paths();
+  this->analyse_transition_graph();
 
   if(this->m_dapp.verbose())
     {
       this->m_dapp.log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
       this->m_dapp.log() << "-- loading the conformations: " <<  this->m_dapp.get_time(1) << std::endl;
       this->m_dapp.log() << "-- loading the transition paths: " <<  this->m_dapp.get_time(2) << std::endl;
+      this->m_dapp.log() << "-- analysing the transition graph: " <<  this->m_dapp.get_time(3) << std::endl;
       
       this->m_dapp.log() << "Total: " <<  this->m_dapp.get_total_time() << std::endl;
       
