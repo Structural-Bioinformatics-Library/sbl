@@ -1,11 +1,11 @@
 /**
-\newModulesPackage{Application_module_base, Here you should put an abstract of your package}
+\newModulesPackage{Module_base, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Application_module_base}
+\startPackageUserManual{Module_base}
 
-\addLogoLegend{Application_module_base}
+\addLogoLegend{Module_base}
 
 \tableofcontents
 
