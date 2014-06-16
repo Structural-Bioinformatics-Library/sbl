@@ -15,7 +15,7 @@ if ( CGAL_FOUND AND SBL_FOUND )
   include(${CGAL_USE_FILE}) 
 
   add_executable(example_alpha_complex_module.exe
-		 example_alpha_complex_module.cpp)
+		 example_alpha_complex_module_bis.cpp)
 
   target_link_libraries(example_alpha_complex_module.exe ${SBL_COMMON_LIBS})
 

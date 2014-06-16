@@ -372,6 +372,7 @@ class Packing_particle_output
 
   Traits::Alpha_complex::Vertex_handle m_vertex;
   double                               m_volume; 
+  double                               m_radius;
   unsigned                             m_shelling;
 
 public:
@@ -379,7 +380,8 @@ public:
   inline Packing_particle_output(Traits::Alpha_complex::Vertex_handle vertex, double volume, unsigned shelling)
     : m_vertex(vertex),
       m_volume(volume),
-      m_shelling(shelling)
+      m_shelling(shelling),
+      m_radius(CGAL::sqrt(CGAL::to_double(vertex->point().weight())))
   {
   }
 
@@ -390,6 +392,8 @@ public:
   {
     ar & boost::serialization::make_nvp("particle", *this->m_vertex);
     ar & boost::serialization::make_nvp("volume", this->m_volume);
+    double d = 4./3.*CGAL_PI*this->m_radius*this->m_radius*this->m_radius / this->m_volume;
+    ar & boost::serialization::make_nvp("volume_ratio", d);
     ar & boost::serialization::make_nvp("shelling_order", this->m_shelling);
   }
 

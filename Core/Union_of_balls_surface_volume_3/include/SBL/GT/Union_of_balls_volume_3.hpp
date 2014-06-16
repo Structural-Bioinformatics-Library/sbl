@@ -250,17 +250,17 @@ namespace SBL
       Is_less_vertex
     {
       
-      //select the natural less operator between pointers if it not defined between references.
+      //select the natural less operator between pointers if it is not defined between references.
       template <class VertexHandle>
       inline bool operator()(VertexHandle u, VertexHandle v)const
       {
 	return *u < *v;
       }
       
-      inline bool operator()(Vertex_handle u, Vertex_handle v)const
-      {
-	return u < v;
-      }
+      // inline bool operator()(Vertex_handle u, Vertex_handle v)const
+      // {
+      // 	return u < v;
+      // }
 
     };
 
