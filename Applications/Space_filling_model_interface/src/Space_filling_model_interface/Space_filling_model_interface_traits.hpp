@@ -337,10 +337,16 @@ public:
     //! Compare two contacts lexicographically using the natural order over the particles.
     inline friend bool operator<(const Cell& c, const Cell& d)
     {
+      typename Structure_classifier::Particle_handle c1 = c.contact.get<0>();
+      typename Structure_classifier::Particle_handle c2 = c.contact.get<1>();
+      if(*c2 < *c1)
+	std::swap(c1, c2);
+      typename Structure_classifier::Particle_handle d1 = d.contact.get<0>();
+      typename Structure_classifier::Particle_handle d2 = d.contact.get<1>();
+      if(*d2 < *d1)
+	std::swap(d1, d2);
       return
-	(*c.contact.get<0>() < *d.contact.get<0>()) or  
-	(*c.contact.get<0>() == *d.contact.get<0>() && 
-	 *c.contact.get<1>() < *d.contact.get<1>());
+	(*c1 < *d1) || (*c1 == *d1 && *c2 < *d2);
     }
     
   //! @}
