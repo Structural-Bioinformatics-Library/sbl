@@ -1,7 +1,10 @@
 #include <SBL/Modules/Application_manager_base.hpp>
 #include "Factorial_module.hpp"
 
-//Second, define the manager of this application
+
+
+// First, define the manager of this application, which uses 
+// a simplistic module called Factorial_module
 class My_manager : public SBL::Modules::Application_manager_base
 {
 
@@ -9,20 +12,17 @@ public:
 
   typedef SBL::Modules::Application_manager_base Base;
 
+  // The module used
   Factorial_module  factorial;
 
-  My_manager(void)
-    : Base("example_simple")
+  My_manager(void)   : Base("example_simple")
   {
     Base::add_module(factorial, "Computing the factorial...");
   }
-
 };//end My_manager
 
 
-
-
-//Third, run the application
+//Second, run the application
 int main(int argc, char *argv[])
 {
 
