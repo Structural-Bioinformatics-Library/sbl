@@ -484,6 +484,8 @@ namespace SBL
     insert(const typename Base::Point& p, typename Base::Cell_handle c)
     {
       Particle_handle v = Base::insert(p, c);
+      if(Base::is_vertex(v))
+	v->build();
       return v;
     }
 

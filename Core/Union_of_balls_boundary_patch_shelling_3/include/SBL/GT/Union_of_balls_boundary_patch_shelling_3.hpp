@@ -321,7 +321,7 @@ namespace SBL
 	ball_shelling.copy(face_shelling);
       else
 	ball_shelling.copy(face_shelling, s);
-
+	
       //create a map between the shells
       std::map<typename Face_shelling_forest::Shell, typename Ball_shelling_forest::Shell> face_to_ball_shell_map;
       typename Face_shelling_forest::Shells_iterator face_it = face_shelling.shells_begin();
@@ -596,6 +596,7 @@ namespace SBL
     {
       typename Face_shelling_forest::Shell max_s;
       int max_n = -1;
+      
       for(typename Face_shelling_forest::Shells_of_same_order_iterator 
 	    it = shelling.shells_of_same_order_begin(1); it != shelling.shells_of_same_order_end(1); it++)
 	{

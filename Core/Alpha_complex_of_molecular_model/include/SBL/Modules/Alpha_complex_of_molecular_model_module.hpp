@@ -185,6 +185,14 @@ namespace SBL
       {
       }
 
+      inline Module_input_base(const Module_input_base& other)
+	: triangulation(other.triangulation),
+	  m_is_internal_triangulation(false),
+	  added_radius(other.added_radius),
+	  particles(other.particles.begin(), other.particles.end())
+      {
+      }
+
       inline ~Module_input_base(void)
       {
 	if(this->m_is_internal_triangulation)
@@ -320,7 +328,9 @@ namespace SBL
 
       Module_input* input_spe = (Module_input*)input;
       if(input_spe->triangulation != NULL)
-	this->run(*input_spe->triangulation);
+	{
+	  this->run(*input_spe->triangulation);
+	}
       else
 	this->run(input_spe->particles.begin(), input_spe->particles.end(), input_spe->added_radius);
     }
