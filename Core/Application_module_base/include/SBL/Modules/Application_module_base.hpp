@@ -19,6 +19,11 @@
 #include <string>
 #endif
 
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+
 namespace SBL
 {
 
@@ -74,7 +79,7 @@ namespace SBL
       virtual bool check_options(std::string& message)const;
 
       //! run the model following the input options.
-      virtual void run(Module_input* input, bool verbose, std::ostream& out);
+      virtual void run(Module_input* input = NULL, bool verbose = true, std::ostream& out = std::cout);
 
       virtual std::string get_output_prefix(void)const;
 

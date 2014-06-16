@@ -287,7 +287,9 @@ namespace SBL
 
       inline void add_loader(Application_loader_base& loader);
 
-      inline void add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input* input,
+      inline void add_module(Application_module_base& module, 
+			     const std::string& step_name = "", 
+			     Application_module_base::Module_input* input = NULL,
 			     bool is_reporting = false);
 
       inline void parse_command_line(int argc, char *argv[]);

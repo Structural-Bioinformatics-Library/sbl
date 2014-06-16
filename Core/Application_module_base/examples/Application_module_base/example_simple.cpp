@@ -1,0 +1,33 @@
+#include <SBL/Modules/Application_manager_base.hpp>
+#include "Factorial_module.hpp"
+
+//Second, define the manager of this application
+class My_manager : public SBL::Modules::Application_manager_base
+{
+
+public:
+
+  typedef SBL::Modules::Application_manager_base Base;
+
+  Factorial_module  factorial;
+
+  My_manager(void)
+    : Base("example_simple")
+  {
+    Base::add_module(factorial, "Computing the factorial...");
+  }
+
+};//end My_manager
+
+
+
+
+//Third, run the application
+int main(int argc, char *argv[])
+{
+
+  My_manager manager;
+  manager.parse_command_line(argc, argv);
+  manager.run_application();
+  return 0;
+}
