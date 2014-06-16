@@ -25,6 +25,8 @@ struct Traits
   //Output of Alpha_complex_of_molecular_model module
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits> Alpha_complex;
 
+  typedef Particle_traits::Atom                                         Alpha_complex_point;
+
 };//end struct Traits
 
 
@@ -51,7 +53,7 @@ struct Traits::Alpha_complex_of_molecular_model_module_input :
     std::copy(this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_begin(),
 	      this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_end(),
 	      std::back_inserter(ModuleInputBase::particles));
-    ModuleInputBase::added_radius = this->file_loader_ptr->get_radius_of_water_probe();
+    ModuleInputBase::triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
   }
 };//end struct Alpha_complex_of_molecular_model_module_input
 
@@ -88,7 +90,7 @@ public:
     Base(application_name),
     alpha_complex_input(file_loader)
   {
-    Base::add_file_loader(file_loader);
+    Base::add_loader(file_loader);
     Base::add_module(alpha_complex_module, "Building the alpha-complex", &alpha_complex_input, false);
   }
 

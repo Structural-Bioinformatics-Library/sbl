@@ -209,7 +209,7 @@ namespace SBL
       inline void run(Union_of_balls_boundary_3& boundary);
 
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
-      inline void run(typename Base::Module_input* input);
+      inline void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
 
       //! @}
 
@@ -383,7 +383,7 @@ namespace SBL
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
     void
     T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
-    run(typename Base::Module_input* input)
+    run(typename Base::Module_input* input, bool verbose, std::ostream& out)
     {
       assert(input != NULL);
 
@@ -392,6 +392,7 @@ namespace SBL
 	this->run(*input_spe->boundary);
       else if(input_spe->alpha_complex != NULL)
 	this->run(*input_spe->alpha_complex);
+	
     }
 
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>

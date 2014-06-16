@@ -97,6 +97,12 @@ namespace SBL
 
       typedef typename Molecular_model_classifier::Molecular_model                         Molecular_model;
 
+      typedef typename Molecular_structure_classifier::Partner_label_classifier            Partner_label_classifier;
+
+      typedef typename Molecular_structure_classifier::Mediator_label_classifier           Mediator_label_classifier;
+
+      typedef typename Molecular_structure_classifier::Extra_label_classifier              Extra_label_classifier;
+
       
 
       //! \name Attributes
@@ -147,10 +153,11 @@ namespace SBL
       inline void report(const std::string& prefix);
 
       //! Construct the classifier.
-      inline void run(Molecular_model& model);
+      inline void run(Molecular_model& model, Partner_label_classifier* partner_classifier, Mediator_label_classifier* mediator_classifier,
+		      Extra_label_classifier* extra_classifier);
 
       //! Construct the classifier.
-      inline void run(typename Base::Module_input* input);
+      inline void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
 
       //! @}
       
@@ -165,8 +172,17 @@ namespace SBL
 
       Molecular_model* model;
 
+      Partner_label_classifier* partner_classifier;
+
+      Mediator_label_classifier* mediator_classifier;
+
+      Extra_label_classifier* extra_classifier;
+
       inline Module_input_base(void)
-	: model(NULL)
+	: model(NULL),
+	  partner_classifier(NULL),
+	  mediator_classifier(NULL),
+	  extra_classifier(NULL)
       {
       }
 
@@ -269,7 +285,8 @@ namespace SBL
     template <class MolecularStructureClassifierModuleTraits>
     void
     T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
-    run(Molecular_model& model)
+    run(Molecular_model& model, Partner_label_classifier* partner_classifier, Mediator_label_classifier* mediator_classifier,
+	Extra_label_classifier* extra_classifier)
     {
       if(this->m_model_classifier != NULL)
 	delete this->m_model_classifier;
@@ -278,18 +295,38 @@ namespace SBL
       if(this->m_structure_classifier != NULL)
 	delete this->m_structure_classifier;
       this->m_structure_classifier = NULL;
-      this->m_structure_classifier = new Molecular_structure_classifier(*this->m_model_classifier);
+
+      bool new_p = (partner_classifier == NULL);
+      if(new_p)
+	partner_classifier = new Partner_label_classifier();
+      bool new_m = (mediator_classifier == NULL);
+      if(new_m)
+	mediator_classifier = new Mediator_label_classifier();
+      bool new_e = (extra_classifier == NULL);
+      if(new_e)
+	extra_classifier = new Extra_label_classifier();
+      this->m_structure_classifier = new Molecular_structure_classifier(*this->m_model_classifier, 
+									*partner_classifier, *mediator_classifier, *extra_classifier);
+
+      if(new_p)
+	delete partner_classifier;
+      if(new_m)
+	delete mediator_classifier;
+      if(new_e)
+	delete extra_classifier;
     }
 
     template <class MolecularStructureClassifierModuleTraits>
     void
     T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
-    run(typename Base::Module_input* input)
+    run(typename Base::Module_input* input, bool verbose, std::ostream& out)
     {
       assert(input != NULL);
 
       Module_input* input_spe = (Module_input*)input;
-      this->run(*input_spe->model);
+
+      assert(input_spe->model != NULL);
+      this->run(*input_spe->model, input_spe->partner_classifier, input_spe->mediator_classifier, input_spe->extra_classifier);
     }
 
   }//end namespace Modules

@@ -256,7 +256,7 @@ namespace SBL
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
       inline void run(Union_of_balls_boundary_3& boundary, const Is_in_patch& is_in_patch = Is_in_patch());
 
-      inline void run(typename Base::Module_input* input);
+      inline void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
 
       //! @}
 
@@ -380,7 +380,7 @@ namespace SBL
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     void
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    run(typename Base::Module_input* input)
+    run(typename Base::Module_input* input, bool verbose, std::ostream& out)
     {
       assert(input != NULL);
 

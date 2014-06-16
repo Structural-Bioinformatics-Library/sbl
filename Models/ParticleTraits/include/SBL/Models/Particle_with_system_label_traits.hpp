@@ -39,6 +39,10 @@
 #include <SBL/Models/Extra_label_traits.hpp>
 #endif
 
+#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#endif
+
 //! \cond
 using namespace boost::serialization;
 //! \endcond 
@@ -126,6 +130,13 @@ namespace SBL
 
       public:
 
+	inline Particle_base(void)
+	  : ParticleTraitsBase::Particle_base(),
+	    m_is_partner(false),
+	    m_is_mediator(false)
+	{
+	}
+
 	inline bool is_partner(void)const
 	{
 	  return this->m_is_partner;
@@ -161,21 +172,21 @@ namespace SBL
 
       public:
 
-	void set_system_label(Partner_label label)
+	void set_partner_label(Partner_label label)
 	{
 	  this->m_is_partner = true;
 	  this->m_is_mediator = false;
 	  this->m_label.partner = label;
 	}
 
-	void set_system_label(Mediator_label label)
+	void set_mediator_label(Mediator_label label)
 	{
 	  this->m_is_partner = false;
 	  this->m_is_mediator = true;
 	  this->m_label.mediator = label;
 	}
 
-	void set_system_label(Extra_label label)
+	void set_extra_label(Extra_label label)
 	{
 	  this->m_is_partner = false;
 	  this->m_is_mediator = false;
@@ -189,33 +200,22 @@ namespace SBL
 
 	  std::pair<bool, Partner_label> p_pair = partner_classifier(*this);
 	  if(p_pair.first)
-	    this->set_system_label(p_pair.second);
+	    this->set_partner_label(p_pair.second);
 	  else
 	    {
 	      std::pair<bool, Mediator_label> m_pair = mediator_classifier(*this);
 	      if(m_pair.first)
-		this->set_system_label(m_pair.second);
+		this->set_mediator_label(m_pair.second);
 	      else
 		{
 		  std::pair<bool, Extra_label> e_pair = extra_classifier(*this);
 		  if(!e_pair.first)
 		    return false;
-		  this->set_system_label(e_pair.second);
+		  this->set_extra_label(e_pair.second);
 		}
 	    }
 
 	  return true;      
-	}
-
-	void build(void)
-	{
-	  ParticleTraitsBase::Particle_base::build();
-	}
-
-	template<class ParticleDataStructure>
-	void build(const ParticleDataStructure& pb)
-	{
-	  ParticleTraitsBase::Particle_base::build(pb);      
 	}
 
 
@@ -256,18 +256,24 @@ namespace SBL
 	      label_str = 
 		ExtraLabelsTraits::to_string(this->get_extra_label());
 	    }
-	  ar & boost::serialization::make_nvp("is_partner", is_partner);
-	  this->m_is_partner = is_partner;
-	  ar & boost::serialization::make_nvp("is_mediator", is_mediator);
-	  this->m_is_mediator = is_mediator;
-	  ar & boost::serialization::make_nvp("label_str", label_str);
-	  ar & boost::serialization::make_nvp("label_num", label_num);
-	  if(this->m_is_partner)
-	    this->set_system_label((Partner_label)label_num);
-	  else if(this->m_is_mediator)
-	    this->set_system_label((Mediator_label)label_num);
+	  if(!SBL::IO::is_hierarchical_archive(ar))
+	    {
+	      ar & boost::serialization::make_nvp("is_partner", is_partner);
+	      this->m_is_partner = is_partner;
+	      ar & boost::serialization::make_nvp("is_mediator", is_mediator);
+	      this->m_is_mediator = is_mediator;
+	      ar & boost::serialization::make_nvp("label_str", label_str);
+	      ar & boost::serialization::make_nvp("label_num", label_num);
+	      if(this->m_is_partner)
+		this->set_partner_label((Partner_label)label_num);
+	      else if(this->m_is_mediator)
+		this->set_mediator_label((Mediator_label)label_num);
+	      else
+		this->set_extra_label((Extra_label)label_num);
+	    }
 	  else
-	    this->set_system_label((Extra_label)label_num);
+	    ar & boost::serialization::make_nvp("label_str", label_str);
+	    
 	}
 
       };//end struct Particle_base

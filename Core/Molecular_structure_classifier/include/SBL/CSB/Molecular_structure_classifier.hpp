@@ -99,6 +99,22 @@ namespace SBL
       typedef typename Molecular_structure_traits::Mediator_labels_traits    Mediator_labels_traits;
 
       //! \internal
+      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} extra. 
+      typedef typename Molecular_structure_traits::Extra_labels_traits       Extra_labels_traits;
+    
+      //! \internal
+      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} partners. 
+      typedef typename Partner_labels_traits::Primitive_label_classifier     Partner_label_classifier;
+
+      //! \internal
+      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} mediators. 
+      typedef typename Mediator_labels_traits::Primitive_label_classifier    Mediator_label_classifier;
+
+      //! \internal
+      //! \brief Model of \refPackage{MolecularSystemLabelsTraits} extra. 
+      typedef typename Extra_labels_traits::Primitive_label_classifier       Extra_label_classifier;
+
+      //! \internal
       //! \brief  Forest representing the hierarchy of partners.
       typedef typename Molecular_structure_traits::Partner_labels_forest     Partner_labels_forest;
 
@@ -171,7 +187,10 @@ namespace SBL
 
     public:
 
-      inline T_Molecular_structure_classifier(MolecularModelClassifier& model_classifier);
+      inline T_Molecular_structure_classifier(MolecularModelClassifier& model_classifier,
+					      Partner_label_classifier& partners_classifier,
+					      Mediator_label_classifier& mediators_classifier,
+					      Extra_label_classifier& extras_classifier);
 
       //! @}
       //! \name Accessors
@@ -344,7 +363,9 @@ namespace SBL
       inline void initialize_contacts_counter_map(void);
 
       //! \brief Build the maps from interface vertices to interface contacts, and from primitive interface labels to the number of interface contacts.
-      inline void initialize(void);
+      inline void initialize(Partner_label_classifier& partners_classifier,
+			     Mediator_label_classifier& mediators_classifier,
+			     Extra_label_classifier& extras_classifier);
 
       //! @}
 
@@ -371,7 +392,10 @@ namespace SBL
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
-    T_Molecular_structure_classifier(MolecularModelClassifier& model_classifier)
+    T_Molecular_structure_classifier(MolecularModelClassifier& model_classifier,
+				     Partner_label_classifier& partners_classifier,
+				     Mediator_label_classifier& mediators_classifier,
+				     Extra_label_classifier& extras_classifier)
       : m_model_classifier(model_classifier),
 	m_particles_to_contacts_map(Partner_labels_traits::get_number_of_primitive_labels() + 
 				    Mediator_labels_traits::get_number_of_primitive_labels()),
@@ -379,7 +403,7 @@ namespace SBL
 			       Partner_labels_traits::get_number_of_primitive_labels() * 
 			       (Mediator_labels_traits::get_number_of_primitive_labels()+1))
     {
-      this->initialize();
+      this->initialize(partners_classifier, mediators_classifier, extras_classifier);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -1016,14 +1040,19 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     void
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
-    initialize(void)
+    initialize(Partner_label_classifier& partners_classifier,
+	       Mediator_label_classifier& mediators_classifier,
+	       Extra_label_classifier& extras_classifier)
     {
       //initialize the set of particles sorted by labels
       Particle_vector particles;
       this->m_model_classifier.get_particles(std::back_inserter(particles));
 
       for(unsigned i = 0; i < particles.size(); i++)
-	this->add_particle(particles[i]);
+	{
+	  particles[i]->set_system_label(partners_classifier, mediators_classifier, extras_classifier);
+	  this->add_particle(particles[i]);
+	}
       
       Contact_vector contacts;
       this->m_model_classifier.get_contacts_order_2(std::back_inserter(contacts));

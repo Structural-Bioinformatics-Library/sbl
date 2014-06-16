@@ -153,7 +153,7 @@ namespace SBL
       //! \brief Run the module by building the boundary of balls represented by the input alpha-complex.
       inline void run(Alpha_complex& alpha_complex);
 
-      inline void run(typename Base::Module_input* input);
+      inline void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
 
       //! @}
 
@@ -233,7 +233,7 @@ namespace SBL
     template <class UnionOfBallsBoundary3ModuleTraits, class ExactNT>
     void
     T_Union_of_balls_boundary_3_module<UnionOfBallsBoundary3ModuleTraits, ExactNT>::
-    run(typename Base::Module_input* input)
+    run(typename Base::Module_input* input, bool verbose, std::ostream& out)
     {
       assert(input != NULL);
       Module_input* input_spe = (Module_input*)input;

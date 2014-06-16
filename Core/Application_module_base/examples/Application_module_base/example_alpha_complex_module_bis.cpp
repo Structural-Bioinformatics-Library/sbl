@@ -15,16 +15,13 @@
 #include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
 #include <SBL/Modules/Application_module_base_multiple.hpp>
 #include <SBL/Modules/Application_manager_base.hpp>
+#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 
 #include <boost/iterator/indirect_iterator.hpp>
 
 //TODOLIST:
 
-//add a possibility for log and verbose in the run, for adding the time computation (boost time displayer)
-
 //the settings should be done via references, not pointers... also, check the new operator where it is not mandatory
-
-//for the alpha-complex, may be the set of labels should be done in the structure classifier ? This simplifies the way to attribute the labels to the particles...
 
 
 
@@ -58,6 +55,9 @@ struct Traits
 {  
   //Input of Alpha_complex_of_molecular_model module
   template <class ModuleInputBase> struct Alpha_complex_of_molecular_model_module_input;
+
+  //Requirements of Alpha_complex_of_molecular_model module
+  typedef Particle_traits::Atom                           Alpha_complex_point;
 
   //Requirements of Alpha_complex_of_molecular_model module
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits> Alpha_complex;
@@ -97,8 +97,6 @@ struct Traits::Alpha_complex_of_molecular_model_module_input :
   //The input of the module is deduced from the file loader
   File_loader*                             file_loader_ptr;
 
-  Labels_loader*                           labels_loader_ptr;
-
   SBL::Modules::T_Molecular_structure_classifier_module<Traits>* structure_classifier_module_ptr;
   
   std::list<Self> inputs;
@@ -106,38 +104,36 @@ struct Traits::Alpha_complex_of_molecular_model_module_input :
   inline Alpha_complex_of_molecular_model_module_input(void)
     : ModuleInputBase(),
       file_loader_ptr(NULL),
-      labels_loader_ptr(NULL),
       structure_classifier_module_ptr(NULL)
   {
   }
   
-  inline Alpha_complex_of_molecular_model_module_input(File_loader& file_loader, Labels_loader& labels_loader)
+  inline Alpha_complex_of_molecular_model_module_input(File_loader& file_loader)
     : ModuleInputBase(),
       file_loader_ptr(&file_loader),
-      labels_loader_ptr(&labels_loader),
       structure_classifier_module_ptr(NULL)
   {
   }
   
-  inline Alpha_complex_of_molecular_model_module_input(File_loader& file_loader, Labels_loader& labels_loader,
+  inline Alpha_complex_of_molecular_model_module_input(File_loader& file_loader,
    SBL::Modules::T_Molecular_structure_classifier_module<Traits>& structure_classifier_module)
     : ModuleInputBase(),
       file_loader_ptr(&file_loader),
-      labels_loader_ptr(&labels_loader),
       structure_classifier_module_ptr(&structure_classifier_module)
+  {
+  }
+  
+  inline ~Alpha_complex_of_molecular_model_module_input(void)
   {
   }
   
   //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
   inline void build(void)
   {
-    ModuleInputBase::build_triangulation_for_labeled_particles
-      (this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_begin(),
-       this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_end(),
-       this->file_loader_ptr->get_radius_of_water_probe(),
-       this->labels_loader_ptr->get_partner_classifier(),
-       this->labels_loader_ptr->get_mediator_classifier(),
-       this->labels_loader_ptr->get_extra_classifier());
+    std::copy(this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_begin(),
+	      this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_end(),
+	      std::back_inserter(ModuleInputBase::particles));
+    ModuleInputBase::triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
   }
 
   template <class OutputIterator>
@@ -151,13 +147,14 @@ struct Traits::Alpha_complex_of_molecular_model_module_input :
 	inputs.push_back(Self());
 	std::vector<Traits::Alpha_complex::Vertex_handle> particles;
 	this->structure_classifier_module_ptr->get_classifier().get_particles(*it, std::back_inserter(particles));
-	inputs.back().build_triangulation_for_labeled_particles
-	  (boost::make_indirect_iterator(particles.begin()),
-	   boost::make_indirect_iterator(particles.end()),
-	   this->file_loader_ptr->get_radius_of_water_probe(),
-	   this->labels_loader_ptr->get_partner_classifier(),
-	   this->labels_loader_ptr->get_mediator_classifier(),
-	   this->labels_loader_ptr->get_extra_classifier());
+	inputs.back().triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
+	for(unsigned i = 0; i < particles.size(); i++)
+	  {
+	    Traits::Alpha_complex::Vertex_handle 
+	      v = inputs.back().triangulation.insert(*particles[i]);
+	    if(inputs.back().triangulation.is_vertex(v))
+	      v->set_partner_label(*it);
+	  }
 	*out = std::make_pair(Partner_labels_traits::to_string(*it), &inputs.back());
 	out++;
       }
@@ -172,13 +169,19 @@ struct Traits::Molecular_structure_classifier_module_input :
   public ModuleInputBase
 {
   SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>* alpha_complex_module_ptr;
-  inline Molecular_structure_classifier_module_input(SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>& alpha_complex_module)
+  Labels_loader*                                                   labels_loader_ptr;
+  inline Molecular_structure_classifier_module_input(Labels_loader& labels_loader,
+						     SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>& alpha_complex_module)
     : ModuleInputBase(),
-      alpha_complex_module_ptr(&alpha_complex_module)
+      alpha_complex_module_ptr(&alpha_complex_module),
+      labels_loader_ptr(&labels_loader)
   {
   }
   inline void build(void)
   {
+    ModuleInputBase::partner_classifier = &this->labels_loader_ptr->get_partner_classifier();
+    ModuleInputBase::mediator_classifier = &this->labels_loader_ptr->get_mediator_classifier();
+    ModuleInputBase::extra_classifier = &this->labels_loader_ptr->get_extra_classifier();
     ModuleInputBase::model = &this->alpha_complex_module_ptr->get_alpha_complex();
   }
 };//end struct Molecular_structure_classifier module_input
@@ -246,7 +249,6 @@ struct Traits::Union_of_balls_boundary_3_module_input :
 };//end struct Union_of_balls_boundary_3_module_input
 
 
-//Input of  nion_of_balls_surface_volume_3_module
 template <class ModuleInputBase>
 struct Traits::Union_of_balls_boundary_patch_shelling_3_module_input : 
   public ModuleInputBase
@@ -303,16 +305,16 @@ struct Traits::Union_of_balls_boundary_patch_shelling_3_module_input :
 	      this->inputs.back()->is_in_patch = this->is_in_patches.back() ;
 	      assert(boundaries.find(*it) != boundaries.end());
 	      this->inputs.back()->boundary = boundaries[*it];
-	      *out = std::make_pair(Partner_labels_traits::to_string(*it) + Partner_labels_traits::to_string(*jt),
-				    this->inputs.back());
+	      std::string name_A = Partner_labels_traits::to_string(*it) + "_at_interface_with_" + Partner_labels_traits::to_string(*jt);
+	      *out = std::make_pair(name_A, this->inputs.back());
 	      out++;
 	      this->inputs.push_back(new Self());
 	      this->is_in_patches.push_back(new Traits::Is_in_patch(&this->structure_classifier_module_ptr->get_classifier(), *jt, *it));
 	      this->inputs.back()->is_in_patch = this->is_in_patches.back() ;
 	      assert(boundaries.find(*jt) != boundaries.end());
 	      this->inputs.back()->boundary = boundaries[*jt];
-	      *out = std::make_pair(Partner_labels_traits::to_string(*jt) + Partner_labels_traits::to_string(*it),
-				    this->inputs.back());
+	      std::string name_B = Partner_labels_traits::to_string(*jt) + "_at_interface_with_" + Partner_labels_traits::to_string(*it);
+	      *out = std::make_pair(name_B, this->inputs.back());
 	      out++;
 	    }
       }
@@ -363,7 +365,93 @@ public:
   
 };//end struct Is_in_patch
 
+class Packing_particle_output
+{
+  typedef SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits> Packing_module;
+  typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>          Volume_module;
 
+  Traits::Alpha_complex::Vertex_handle m_vertex;
+  double                               m_volume; 
+  unsigned                             m_shelling;
+
+public:
+
+  inline Packing_particle_output(Traits::Alpha_complex::Vertex_handle vertex, double volume, unsigned shelling)
+    : m_vertex(vertex),
+      m_volume(volume),
+      m_shelling(shelling)
+  {
+  }
+
+  friend class boost::serialization::access;
+
+  template <class Archive>
+  void save(Archive& ar, const unsigned BOOST_PFTO int version)const
+  {
+    ar & boost::serialization::make_nvp("particle", *this->m_vertex);
+    ar & boost::serialization::make_nvp("volume", this->m_volume);
+    ar & boost::serialization::make_nvp("shelling_order", this->m_shelling);
+  }
+
+  template <class Archive>
+  void load(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    assert(false);
+  }
+
+  BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+};//end class Packing_particle_output
+
+
+class Packing_output
+{
+  typedef SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits> Packing_module;
+  typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>          Volume_module;
+
+  Packing_module* m_packing;
+
+  Volume_module*  m_volume;
+
+public:
+
+  inline Packing_output(Packing_module& packing, Volume_module& volume)
+    : m_packing(&packing),
+      m_volume(&volume)
+  {
+
+  }
+
+  friend class boost::serialization::access;
+
+  template <class Archive>
+  void save(Archive& ar, const unsigned BOOST_PFTO int version)const
+  {
+    for(Packing_module::Ball_shelling_forest::Shells_iterator it = this->m_packing->get_ball_shelling_forest().shells_begin(); 
+	it != this->m_packing->get_ball_shelling_forest().shells_end(); it++)
+      for(Packing_module::Ball_shelling_forest::Cells_of_shell_iterator jt = this->m_packing->get_ball_shelling_forest().cells_begin(*it); 
+	  jt != this->m_packing->get_ball_shelling_forest().cells_end(*it); jt++)
+      {
+	double d;
+	if(this->m_volume->get_surface_volume().inexact == NULL)
+	  d = CGAL::to_double(this->m_volume->get_surface_volume().exact->volume(*jt));
+	else
+	  d = CGAL::to_double(this->m_volume->get_surface_volume().inexact->volume(*jt));
+	unsigned i = this->m_packing->get_ball_shelling_forest().get_shelling_order_of_shell(*it);
+	Packing_particle_output ppo(*jt, d, i);
+	ar << boost::serialization::make_nvp("particle_packing", ppo);
+      }
+  }
+
+  template <class Archive>
+  void load(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    assert(false);
+  }
+
+  BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+};//end class Packing_output
 
 //Manager of the application
 struct Manager : public SBL::Modules::Application_manager_base
@@ -414,6 +502,12 @@ private:
   //Module for building the structure classifier.
   Structure_classifier_module                structure_classifier_module;
 
+  //Input of the structure classifier module.
+  Volume_module::Module_input                volume_input;
+
+  //Module for building the structure classifier.
+  Volume_module                              volume_module;
+
   //Module for building the alpha-complex
   Alpha_complexes_module                       alpha_complexes_module;
 
@@ -428,32 +522,45 @@ private:
 
   Patches_module                              patches_module;
 
-  //Input of the structure classifier module.
-  Volume_module::Module_input                volume_input;
-
-  //Module for building the structure classifier.
-  Volume_module                              volume_module;
-
 public:
 
   //Initializes the manager by adding the file loader and the  module
   inline Manager(const std::string& application_name): 
     Base(application_name),
-    alpha_complex_input(file_loader, labels_loader),
-    structure_classifier_input(alpha_complex_module),
-    volume_input(alpha_complex_module),
-    alpha_complexes_input(Alpha_complex_module::Module_input(file_loader, labels_loader, structure_classifier_module)),
+    alpha_complex_input(file_loader),
+    structure_classifier_input(labels_loader, alpha_complex_module),
+    alpha_complexes_input(Alpha_complex_module::Module_input(file_loader, structure_classifier_module)),
+    alpha_complexes_module(alpha_complex_module),
     boundaries_input(Boundary_module::Module_input(alpha_complexes_module)),
-    patches_input(Patch_module::Module_input(structure_classifier_module, boundaries_module))
+    patches_input(Patch_module::Module_input(structure_classifier_module, boundaries_module)),
+    volume_input(alpha_complex_module)
   {
     Base::add_loader(file_loader);
     Base::add_loader(labels_loader);
     Base::add_module(alpha_complex_module, "Building the alpha-complex", &alpha_complex_input, false);
     Base::add_module(structure_classifier_module, "Classifying the molecular structure", &structure_classifier_input, false);
-    //    Base::add_module(volume_module, "Computing Surface Areas and Volumes", &volume_input, false);
+    Base::add_module(volume_module, "Computing Surface Areas and Volumes", &volume_input, false);
     Base::add_module(alpha_complexes_module, "Building the partners' alpha-complexes", &alpha_complexes_input, false);
     Base::add_module(boundaries_module, "Building the partners' boundaries", &boundaries_input, false);
     Base::add_module(patches_module, "Shelling boundary patches at interfaces", &patches_input, false);
+  }
+
+  inline void report_packing(void)
+  {
+    std::string file_name = Base::get_output_prefix() + "_packing.xml";
+    std::ofstream out(file_name.c_str());
+    SBL::IO::T_Hierarchical_serialization_xml_oarchive<Particle_traits::Particle_base>* xml = 
+      new SBL::IO::T_Hierarchical_serialization_xml_oarchive<Particle_traits::Particle_base>(out);
+
+    for(unsigned i = 0; i < patches_module.get_number_of_modules(); i++)
+      {
+	Packing_output packing(patches_module.get_ith_module(i), volume_module);
+	std::string name = patches_module.get_ith_name(i) + "_packing";
+	*xml << boost::serialization::make_nvp(name.c_str(), packing);
+      }
+
+    delete xml;
+    out.close();
   }
 
 };//end struct Manager
@@ -467,6 +574,8 @@ int main(int argc, char *argv[])
   app.parse_command_line(argc, argv);
   //Runs the modules sequentially, make the stats and report.
   app.run_application();
+
+  app.report_packing();
 
   return 0;
 }

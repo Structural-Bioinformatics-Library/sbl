@@ -292,7 +292,7 @@ namespace SBL
 
       inline void parse_command_line(int argc, char *argv[]);
 
-      inline void run(typename Base::Module_input* input = NULL);
+      inline void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
 
       inline void statistics(std::ostream& out);
 
@@ -557,14 +557,14 @@ namespace SBL
       this->m_is_reportings.push_back(is_reporting);
     }
 
-    void Application_manager_base::run(typename Base::Module_input* input)
+    void Application_manager_base::run(typename Base::Module_input* input, bool verbose, std::ostream& out)
     {
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	{
 	  this->step_begin(i + 1);
 	  if(this->m_inputs[i] != NULL)
 	    this->m_inputs[i]->build();
-	  this->m_modules[i]->run(this->m_inputs[i]);
+	  this->m_modules[i]->run(this->m_inputs[i], verbose, out);
 	  this->step_end(i + 1);	  
 	}
     }
@@ -648,7 +648,7 @@ namespace SBL
 	  }
       if(this->verbose())
 	this->log() << std::endl;
-      this->run();
+      this->run(NULL, this->verbose(), this->log());
       this->statistics(this->log());
       this->report(this->get_output_prefix());
     }

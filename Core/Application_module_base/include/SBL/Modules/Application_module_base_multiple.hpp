@@ -59,7 +59,7 @@ namespace SBL
 
     public:
 
-      inline T_Application_module_base_multiple(void);
+      inline T_Application_module_base_multiple(const ModuleSingle& module = ModuleSingle());
 
       inline ~T_Application_module_base_multiple(void);
 
@@ -73,7 +73,7 @@ namespace SBL
       virtual bool check_options(std::string& message)const;
 
       //! run the model following the input options.
-      virtual void run(typename Base::Module_input* input);
+      virtual void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
 
       virtual std::string get_output_prefix(void)const;
 
@@ -124,10 +124,10 @@ namespace SBL
 	return this->m_inputs[i].first;
       }
 
-      inline Module_input_base& get_input(unsigned i)
+      inline Module_input_base* get_input(unsigned i)
       {
 	assert(i < this->m_inputs.size());
-	return *this->m_inputs[i].second;
+	return this->m_inputs[i].second;
       }
 
       virtual void build(void)
@@ -138,9 +138,9 @@ namespace SBL
 
     template <class ModuleSingle>
     T_Application_module_base_multiple<ModuleSingle>::
-    T_Application_module_base_multiple(void)
+    T_Application_module_base_multiple(const ModuleSingle& module)
       : Base(),
-	m_module_base()
+	m_module_base(module)
     {
     }
 
@@ -176,14 +176,14 @@ namespace SBL
 
     template <class ModuleSingle>
     void 
-    T_Application_module_base_multiple<ModuleSingle>::run(typename Base::Module_input* input)
+    T_Application_module_base_multiple<ModuleSingle>::run(typename Base::Module_input* input, bool verbose, std::ostream& out)
     {
       Module_input* input_spe = (Module_input*)input;
       for(unsigned i = 0; i < input_spe->get_number_of_inputs(); i++)
 	{
 	  this->m_names.push_back(input_spe->get_name(i));
 	  this->m_modules.push_back(new ModuleSingle(this->m_module_base));
-	  this->m_modules[i]->run(&input_spe->get_input(i));
+	  this->m_modules[i]->run(input_spe->get_input(i), verbose, out);
 	}
     }
 

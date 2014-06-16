@@ -330,28 +330,32 @@ namespace SBL
 
       Get_weighted_point_from_particle m_get_weighted_point;
 
+      FT                               m_added_radius;
+
     public:
 
       T_Triangulation_of_molecular_model(void);
 
       template <class InputIterator>
-      T_Triangulation_of_molecular_model(InputIterator begin, InputIterator end, const FT& added_weight = 0.);
+      T_Triangulation_of_molecular_model(InputIterator begin, InputIterator end, const FT& added_radius = 0.);
 
     public:
 
+      inline const FT& get_added_radius(void)const;
+
+      inline void set_added_radius(const FT& r);
+
       //! Insert a point in the triangulation. Note that the method build of the particle is not called (conflicts with the alpha-complex).
-      Particle_handle insert(const typename Base::Point& p, 
-			     typename Base::Cell_handle c = typename Base::Cell_handle());
+      inline Particle_handle insert(const typename Base::Point& p, 
+				    typename Base::Cell_handle c = typename Base::Cell_handle());
 
       //! Insert a particle in the triangulation and builds the particle.
       template <class ParticleBase>
-      Particle_handle
-      insert(const ParticleBase& p, const FT& added_weight = 0.);
+      inline Particle_handle insert(const ParticleBase& p);
     
       //! Insert a range of particles in the triangulation and builds the particles.
       template <class InputIterator>
-      void
-      insert(InputIterator begin, InputIterator end,  const FT& added_weight = 0.);
+      inline void insert(InputIterator begin, InputIterator end);
 
     };//end class T_Triangulation_of_molecular_model
         
@@ -450,7 +454,7 @@ namespace SBL
       inline Particle_handle insert(const typename Base::Point& p);
 
       template <class ParticleBase>
-      inline Particle_handle insert(const ParticleBase& p, const FT& added_weight = 0.);
+      inline Particle_handle insert(const ParticleBase& p);
 
     };//end class T_Alpha_complex_of_molecular_model
 
@@ -461,7 +465,8 @@ namespace SBL
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
     T_Triangulation_of_molecular_model(void)
-      : Base()
+      : Base(),
+	m_added_radius(0)
     {
     }
 
@@ -470,10 +475,31 @@ namespace SBL
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
     template <class InputIterator>
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
-    T_Triangulation_of_molecular_model(InputIterator begin, InputIterator end, const FT& added_weight)
-      : Base()
+    T_Triangulation_of_molecular_model(InputIterator begin, InputIterator end, const FT& added_radius)
+      : Base(),
+	m_added_radius(added_radius)
     {
-      this->insert(begin, end, added_weight);
+      this->insert(begin, end);
+    }
+
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
+    const typename T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::FT&
+    T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
+    get_added_radius(void)const
+    {
+      return this->m_added_radius;
+    }
+
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
+    void
+    T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
+    set_added_radius(const FT& r)
+    {
+      this->m_added_radius = r;
     }
 
     template <class ParticleTraits, 
@@ -495,9 +521,9 @@ namespace SBL
     template <class ParticleBase>
     typename T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::Particle_handle
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
-    insert(const ParticleBase& p, const FT& added_weight)
+    insert(const ParticleBase& p)
     {
-      Particle_handle v = Base::insert(this->m_get_weighted_point(p, added_weight));
+      Particle_handle v = Base::insert(this->m_get_weighted_point(p, this->m_added_radius));
       if(Base::is_vertex(v))
 	v->build(p);
       return v;
@@ -509,10 +535,10 @@ namespace SBL
     template <class InputIterator>
     void
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
-    insert(InputIterator begin, InputIterator end, const FT& added_weight)
+    insert(InputIterator begin, InputIterator end)
     {
       for(InputIterator it = begin; it != end; it++)
-	this->insert(*it, added_weight);
+	this->insert(*it);
     }
   
     template <class ParticleTraits, 
@@ -546,9 +572,9 @@ namespace SBL
     template <class ParticleBase>
     typename T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Particle_handle
     T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::
-    insert(const ParticleBase& p, const FT& added_weight)
+    insert(const ParticleBase& p)
     {
-      Particle_handle v = Base::insert(this->m_get_weighted_point(p, added_weight));
+      Particle_handle v = Base::insert(this->m_get_weighted_point(p, Base::get_added_radius()));
       if(Base::is_vertex(v))
 	v->build(p);
       return v;

@@ -77,6 +77,9 @@ namespace SBL
       //! Model of the alpha-complpex of a molecular model.
       typedef typename AlphaComplexOfMolecularModelModuleTraits::Alpha_complex              Alpha_complex;
 
+      //! Model for a point in the alpha-complex: for example, a weighted point or a particle
+      typedef typename AlphaComplexOfMolecularModelModuleTraits::Alpha_complex_point        Alpha_complex_point;
+
       typedef typename AlphaComplexOfMolecularModelModuleTraits:: template
       Alpha_complex_of_molecular_model_module_input<Module_input_base>                      Module_input;
 
@@ -147,14 +150,12 @@ namespace SBL
       //! \brief Run the module by building the alpha-complex from an existing triangulation.
       inline void run(Triangulation& T);
 
-      //! \brief Run the module by building the alpha-complex of the input particles, the radius of each particle being increased with added_radius.
+      //! \brief Run the module by building the alpha-complex of the input particles.
       //! \pre There is at least one particle.
-      //! \pre added_radius >= 0.
       template <class InputIterator>
-      inline void run(InputIterator begin, InputIterator end,
-		      const typename Alpha_complex::FT& added_radius);
+      inline void run(InputIterator begin, InputIterator end, Triangulation& T);
 
-      inline void run(typename Base::Module_input* input);
+      inline void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
 
       //! @}
 
@@ -167,58 +168,21 @@ namespace SBL
       Module_input_base : public T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Base::Module_input
     {
 
-      Triangulation*    triangulation;   
+      Triangulation    triangulation;   
 
-      std::vector<typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_traits::Atom> particles;
-
-      typename Alpha_complex::FT                added_radius;
-
-    private:
-
-      bool m_is_internal_triangulation;
+      std::vector<Alpha_complex_point> particles;
 
     public:
 
       inline Module_input_base(void)
-	: triangulation(NULL),
-	  m_is_internal_triangulation(false)
       {
       }
 
       inline Module_input_base(const Module_input_base& other)
 	: triangulation(other.triangulation),
-	  m_is_internal_triangulation(false),
-	  added_radius(other.added_radius),
 	  particles(other.particles.begin(), other.particles.end())
       {
-      }
-
-      inline ~Module_input_base(void)
-      {
-	if(this->m_is_internal_triangulation)
-	  delete this->triangulation;
-	this->triangulation = NULL;
-      }
-
-      //!Build the triangulation for labeled particles in the range [begin ,end).
-      template <class InputIterator, class PartnerClassifier, class MediatorClassifier, class ExtraClassifier>
-      inline void build_triangulation_for_labeled_particles(InputIterator begin, InputIterator end, 
-							    const typename Alpha_complex::FT& radius,
-							    PartnerClassifier& partner_classifier, 
-							    MediatorClassifier& mediator_classifier, 
-							    ExtraClassifier& extra_classifier)
-      {
-	this->triangulation = new Triangulation(); 
-	this->m_is_internal_triangulation = true;
-	for(InputIterator it = begin; it != end; it++)
-	  {
-	    typename Triangulation::Vertex_handle v = this->triangulation->insert(*it, radius);
-	    if(this->triangulation->is_vertex(v))
-	      if(!v->set_system_label(partner_classifier, mediator_classifier, extra_classifier))
-		this->triangulation->remove(v);
-	  }
-      }
-      
+      }  
 
     };//end struct Module_input_base
 
@@ -307,32 +271,24 @@ namespace SBL
     template <class InputIterator>
     void
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    run(InputIterator begin, InputIterator end, 
-	const typename Alpha_complex::FT& added_radius)
+      run(InputIterator begin, InputIterator end, Triangulation& T)
     {
-      assert(std::distance(begin, end) > 0);
-      assert(added_radius >= 0);
-
-      Triangulation T;
-      for(InputIterator it = begin; it != end; it++)
-	T.insert(*it, added_radius);
+      T.insert(begin, end);
       this->run(T);
     }
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
     void
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    run(typename Base::Module_input* input)
+    run(typename Base::Module_input* input, bool verbose, std::ostream& out)
     {
       assert(input != NULL);
 
       Module_input* input_spe = (Module_input*)input;
-      if(input_spe->triangulation != NULL)
-	{
-	  this->run(*input_spe->triangulation);
-	}
+      if(input_spe->triangulation.number_of_vertices() > 0)
+	this->run(input_spe->triangulation);
       else
-	this->run(input_spe->particles.begin(), input_spe->particles.end(), input_spe->added_radius);
+	this->run(input_spe->particles.begin(), input_spe->particles.end(), input_spe->triangulation);
     }
 
 
