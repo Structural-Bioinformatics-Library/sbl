@@ -11,11 +11,12 @@ typedef SBL::Models::Default_atom_with_epick_traits Particle_traits;
 typedef Particle_traits::Molecular_system           Molecular_system;
   
 //File loader for PDB files
-typedef SBL::Models::T_PDB_file_loader<Molecular_system> File_loader;
+typedef SBL::Models::T_PDB_file_loader<Molecular_system> PDB_file_loader;
 
 
 
 
+// First, we declare the types used in the Traits class of the module
 //Traits class used as parameter of all modules
 struct Traits
 {
@@ -26,26 +27,22 @@ struct Traits
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits> Alpha_complex;
 
   typedef Particle_traits::Atom                                         Alpha_complex_point;
-
 };//end struct Traits
 
 
 
-
+// Second, we define the input classes of the different modules
 //Input of Alpha_complex_of_molecular_model module
 template <class ModuleInputBase>
-struct Traits::Alpha_complex_of_molecular_model_module_input : 
-  public ModuleInputBase
+struct Traits::Alpha_complex_of_molecular_model_module_input :   public ModuleInputBase
 {
-  //The input of the module is deduced from the file loader
+  //The input of the module is infered from the file loader
   File_loader*                             file_loader_ptr;
 
   
   Alpha_complex_of_molecular_model_module_input(File_loader& file_loader)
-    : ModuleInputBase(),
-      file_loader_ptr(&file_loader)
-  {
-  }
+    : ModuleInputBase(), file_loader_ptr(&file_loader)
+  {}
 
   //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
   void build(void)
@@ -58,8 +55,7 @@ struct Traits::Alpha_complex_of_molecular_model_module_input :
 };//end struct Alpha_complex_of_molecular_model_module_input
 
 
-
-
+// Third, we create the manager for this application
 //Manager of the application
 struct Manager : public SBL::Modules::Application_manager_base
 {
@@ -75,7 +71,7 @@ public:
 private:
 
   //Module for loading a file
-  File_loader                         file_loader;
+  PDB_file_loader                         file_loader;
 
   //Input of the alpha-complex module.
   Alpha_complex_module::Module_input  alpha_complex_input;
@@ -97,6 +93,7 @@ public:
 };//end struct Manager
 
 
+// Four, we assemble the application
 int main(int argc, char *argv[])
 {
   Manager app("sbl-alpha-complex-pdb");

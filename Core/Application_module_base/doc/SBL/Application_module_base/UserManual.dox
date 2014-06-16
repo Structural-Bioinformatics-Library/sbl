@@ -11,6 +11,26 @@
 
 \section sec-application-module-base-intro Introduction
 
+
+Module = a class implementing a transformation between inputs and outputs.
+
+The input data are created outside the module, and are transformed
+within the module -- passed by pointer.
+
+The output data are stored as attributes belonging to the module.
+
+
+
+
+Each module specializes the class Module_input, defined Application_module_base.
+
+The Module_input class defines the types for the resources needed to
+build the DS / internal representation used in the module.
+
+This class also has attributes 
+
+
+
 In \SBLA, several applications use the same components of \SBLC in the
 same context. For example, all the applications in \sfm require to
 compute the alpha-complex of a family of balls defined either from a
