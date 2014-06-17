@@ -1,7 +1,7 @@
-#ifndef _SBL_MODULES_APPLICATION_MANAGER_BASE_HPP_
-#define _SBL_MODULES_APPLICATION_MANAGER_BASE_HPP_
+#ifndef _SBL_MODULES_MODULE_MANAGER_BASE_HPP_
+#define _SBL_MODULES_MODULE_MANAGER_BASE_HPP_
 
-/** \file Application_manager_base.hpp
+/** \file Module_manager_base.hpp
    \brief Introduce basic command line options and variables for a default application.
    \author Tom Dreyfus
    \details 
@@ -19,12 +19,12 @@
 
 */
 
-#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
-#include <SBL/Modules/Application_module_base.hpp>
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_MODULES_APPLICATION_LOADER_BASE_HPP_
-#include <SBL/Modules/Application_loader_base.hpp>
+#ifndef _SBL_MODULES_LOADER_BASE_HPP_
+#include <SBL/Modules/Loader_base.hpp>
 #endif
 
 #ifndef _CGAL_TIMER_H_
@@ -64,7 +64,7 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{Application_module_base, Application_manager_base
+       \addPackageComponent{Module_base, Module_manager_base
        ,
        Application class with basic command line options and variables for a default application,
 
@@ -84,15 +84,15 @@ namespace SBL
 
        }
     */
-    class Application_manager_base : public SBL::Modules::Application_module_base
+    class Module_manager_base : public SBL::Modules::Module_base
     {
       //Types
 
     public:
 
-      typedef Application_manager_base Self;
+      typedef Module_manager_base Self;
 
-      typedef Application_module_base  Base;
+      typedef Module_base         Base;
 
       //! \name Attributes
       //! @{
@@ -136,11 +136,11 @@ namespace SBL
       //! Each time the timer is started and stopped, the time is added to this list.
       std::vector<double>                                               m_times;
 
-      std::vector<SBL::Modules::Application_loader_base*>          m_loaders;
+      std::vector<SBL::Modules::Loader_base*>                           m_loaders;
 
-      std::vector<SBL::Modules::Application_module_base*>               m_modules;
+      std::vector<SBL::Modules::Module_base*>                           m_modules;
 
-      std::vector<SBL::Modules::Application_module_base::Module_input*> m_inputs;
+      std::vector<SBL::Modules::Module_base::Module_input*>             m_inputs;
 
       std::vector<bool>                                                 m_is_reportings;
 
@@ -151,10 +151,10 @@ namespace SBL
     public:
 
       //! Initialize this application with a name.
-      inline Application_manager_base(const std::string& application_name);
+      inline Module_manager_base(const std::string& application_name);
 
       //! Clear this application and close the log.
-      inline ~Application_manager_base(void);
+      inline ~Module_manager_base(void);
 
       //! @}
       //! \name Options Description
@@ -285,13 +285,13 @@ namespace SBL
 
     public:
 
-      inline void add_loader(Application_loader_base& loader);
+      inline void add_loader(Loader_base& loader);
 
       template <class ModuleType>
       inline void add_module(ModuleType& module, const typename ModuleType::Module_input& input, 
 			     const std::string& step_name = "", bool is_reporting = false);
 
-      inline void add_module(Application_module_base& module, const std::string& step_name = "", bool is_reporting = false);
+      inline void add_module(Module_base& module, const std::string& step_name = "", bool is_reporting = false);
 
       inline void parse_command_line(int argc, char *argv[]);
 
@@ -305,11 +305,11 @@ namespace SBL
 
       //! @}
   
-    };//end class Application_manager_base
+    };//end class Module_manager_base
 
     //Implementation
 
-    Application_manager_base::Application_manager_base(const std::string& application_name)
+    Module_manager_base::Module_manager_base(const std::string& application_name)
       : Base("General Options"),
 	m_application_name(application_name),
 	m_log_file(NULL),
@@ -333,7 +333,7 @@ namespace SBL
 	 "Prefix to add to all output file names");
     }
 
-    Application_manager_base::~Application_manager_base(void)
+    Module_manager_base::~Module_manager_base(void)
     {
       if(this->is_log())
 	this->close_log();
@@ -343,17 +343,17 @@ namespace SBL
       this->m_inputs.clear();
     }
 
-    bool Application_manager_base::is_help(void)const
+    bool Module_manager_base::is_help(void)const
     {
       return this->m_is_help;
     }
 
-    void Application_manager_base::add_helper(const std::string& helper)
+    void Module_manager_base::add_helper(const std::string& helper)
     {
       this->m_helper += helper;
     }
 
-    std::string Application_manager_base::get_helper(void)const
+    std::string Module_manager_base::get_helper(void)const
     {
       std::time_t rawtime;
       std::time(&rawtime);
@@ -364,17 +364,17 @@ namespace SBL
       return oss.str();
     }
 
-    unsigned Application_manager_base::verbose(void)const
+    unsigned Module_manager_base::verbose(void)const
     {
       return this->m_verbose;
     }
 
-    bool Application_manager_base::is_log(void)const
+    bool Module_manager_base::is_log(void)const
     {
       return this->m_is_log;
     }
 
-    std::ostream& Application_manager_base::log(void)
+    std::ostream& Module_manager_base::log(void)
     {
       if(this->m_log_file == NULL)
 	return std::cout;
@@ -382,7 +382,7 @@ namespace SBL
 	return *this->m_log_file;
     }
 
-    void Application_manager_base::open_log(void)
+    void Module_manager_base::open_log(void)
     {
       if(this->is_log())
 	{
@@ -394,7 +394,7 @@ namespace SBL
   
     }
 
-    void Application_manager_base::close_log(void)
+    void Module_manager_base::close_log(void)
     {
       if(this->is_log())
 	{
@@ -404,12 +404,12 @@ namespace SBL
 	}
     }
 
-    bool Application_manager_base::is_implicit_output_prefix(void)const
+    bool Module_manager_base::is_implicit_output_prefix(void)const
     {
       return this->m_default_output_prefix.compare("IMPLICIT") == 0;
     }
 
-    std::string Application_manager_base::get_output_prefix(void)const
+    std::string Module_manager_base::get_output_prefix(void)const
     {
       if(!this->is_implicit_output_prefix())
 	{
@@ -429,25 +429,25 @@ namespace SBL
 	}
     }
 
-    const std::string& Application_manager_base::get_output_directory(void)const
+    const std::string& Module_manager_base::get_output_directory(void)const
     {
       return this->m_output_directory;
     }
 
-    double Application_manager_base::start_timer(void)
+    double Module_manager_base::start_timer(void)
     {
       double t = this->m_timer.time();
       this->m_timer.start();
       return t;
     }
 
-    double Application_manager_base::stop_timer(void)
+    double Module_manager_base::stop_timer(void)
     {
       this->m_timer.stop();
       return this->m_timer.time();
     }
 
-    double Application_manager_base::reset_timer(void)
+    double Module_manager_base::reset_timer(void)
     {
       double t = this->m_timer.time();
       this->m_times.push_back(t);
@@ -455,26 +455,26 @@ namespace SBL
       return t;
     }
 
-    unsigned Application_manager_base::get_number_of_time_steps(void)const
+    unsigned Module_manager_base::get_number_of_time_steps(void)const
     {
       return this->m_times.size();
     }
 
 
-    const double& Application_manager_base::get_time(unsigned i)const
+    const double& Module_manager_base::get_time(unsigned i)const
     {
       assert(i > 0 && i <= this->m_times.size());
       return this->m_times[i - 1];
     }
 
-    double Application_manager_base::get_total_time(void)const
+    double Module_manager_base::get_total_time(void)const
     {
       double t = 0;
       for(unsigned i  = 1; i <= this->get_number_of_time_steps(); i++)
 	t += this->get_time(i);
       return t;
     }
-    void Application_manager_base::print_time_summary(void)
+    void Module_manager_base::print_time_summary(void)
     {
       this->log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
       for(unsigned i = 1; i <= this->m_step_names.size(); i++)
@@ -484,25 +484,25 @@ namespace SBL
       
     }
 
-    void Application_manager_base::add_step_name(const std::string& name)
+    void Module_manager_base::add_step_name(const std::string& name)
     {
       this->m_step_names.push_back(name);
     }
 
-    const std::string& Application_manager_base::get_step_name(unsigned i)const
+    const std::string& Module_manager_base::get_step_name(unsigned i)const
     {
       assert(i > 0 && i <= this->m_step_names.size());
       return this->m_step_names[i - 1];
     }
 
-    void Application_manager_base::step_begin(unsigned i)
+    void Module_manager_base::step_begin(unsigned i)
     {
       if(this->verbose())
 	this->log() << "Begin step " << i << ": " << this->get_step_name(i) << std::endl;
       this->start_timer();
     }
 
-    void Application_manager_base::step_end(unsigned i)
+    void Module_manager_base::step_end(unsigned i)
     {
       this->stop_timer();
       this->reset_timer();
@@ -510,7 +510,7 @@ namespace SBL
 	this->log() << "End step " << i << std::endl << std::endl;
     }
 
-    bool Application_manager_base::check_options(std::string& message)const
+    bool Module_manager_base::check_options(std::string& message)const
     {
       for(unsigned i = 0; i < this->m_loaders.size(); i++)
 	if(!this->m_loaders[i]->check_options(message))
@@ -521,7 +521,7 @@ namespace SBL
       return true;
     }
 
-    void Application_manager_base::set_output_prefix(const std::string& prefix)
+    void Module_manager_base::set_output_prefix(const std::string& prefix)
     {
       std::string p = prefix;
       int i = p.find_first_of('.');
@@ -533,7 +533,7 @@ namespace SBL
       this->m_output_prefix = p;
     }
 
-    void Application_manager_base::add_output_prefix(const std::string& prefix)
+    void Module_manager_base::add_output_prefix(const std::string& prefix)
     {
       std::string p = prefix;
       int i = p.find_first_of('.');
@@ -546,7 +546,7 @@ namespace SBL
       this->m_output_prefix += prefix;
     }
 
-    void Application_manager_base::add_loader(Application_loader_base& loader)
+    void Module_manager_base::add_loader(Loader_base& loader)
     {
       this->m_loaders.push_back(&loader);
       if(loader.get_options() != NULL)
@@ -554,7 +554,7 @@ namespace SBL
     }
 
     template <class ModuleType>
-    void Application_manager_base::add_module(ModuleType& module, const typename ModuleType::Module_input& input, 
+    void Module_manager_base::add_module(ModuleType& module, const typename ModuleType::Module_input& input, 
 					      const std::string& step_name, bool is_reporting)
     {
       this->m_modules.push_back(&module);
@@ -565,7 +565,7 @@ namespace SBL
       this->m_is_reportings.push_back(is_reporting);
     }
 
-    void Application_manager_base::add_module(Application_module_base& module, const std::string& step_name, bool is_reporting)
+    void Module_manager_base::add_module(Module_base& module, const std::string& step_name, bool is_reporting)
     {
       this->m_modules.push_back(&module);
       this->m_inputs.push_back(NULL);
@@ -575,7 +575,7 @@ namespace SBL
       this->m_is_reportings.push_back(is_reporting);
     }
 
-    void Application_manager_base::run(typename Base::Module_input* input, bool verbose, std::ostream& out)
+    void Module_manager_base::run(typename Base::Module_input* input, bool verbose, std::ostream& out)
     {
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	{
@@ -587,7 +587,7 @@ namespace SBL
 	}
     }
 
-    void  Application_manager_base::parse_command_line(int argc, char *argv[])
+    void  Module_manager_base::parse_command_line(int argc, char *argv[])
     {   
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(*Base::get_options());
@@ -629,7 +629,7 @@ namespace SBL
 	}
     }
 
-    void  Application_manager_base::statistics(std::ostream& out)
+    void  Module_manager_base::statistics(std::ostream& out)
     {   
       if(this->verbose())
 	{
@@ -645,7 +645,7 @@ namespace SBL
 	}
     }
 
-    void Application_manager_base::report(const std::string& prefix)
+    void Module_manager_base::report(const std::string& prefix)
     {
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	if(this->m_is_reportings[i])
@@ -656,7 +656,7 @@ namespace SBL
 	  }
     }
 
-    void Application_manager_base::run_application(void)
+    void Module_manager_base::run_application(void)
     {
       for(unsigned i = 0; i < this->m_loaders.size(); i++)
 	if(!this->m_loaders[i]->load(this->verbose(), this->log()))

@@ -1,17 +1,17 @@
-#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_MULTIPLE_HPP_
-#define _SBL_MODULES_APPLICATION_MODULE_BASE_MULTIPLE_HPP_
+#ifndef _SBL_MODULES_MODULE_MULTIPLE_BASE_HPP_
+#define _SBL_MODULES_MODULE_MULTIPLE_BASE_HPP_
 
 /**
-   \file Application_module_base_multiple.hpp
+   \file Module_multiple_base.hpp
 
    \brief Application's module base declaring requirements for modules.
 
    \author Tom Dreyfus
  */
 
-#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
-#define _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
-#include <SBL/Modules/Application_module_base.hpp>
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#define _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
 #endif
 
 namespace SBL
@@ -22,28 +22,28 @@ namespace SBL
 
     //List of classes
     template <class ModuleSingle>
-    class T_Application_module_base_multiple;
+    class T_Module_multiple_base;
 
     /**
-       \addPackageComponent{Application_module_base, Application_module_base_multiple,
+       \addPackageComponent{Module_base, Module_multiple_base,
        Application's module base declaring requirements for modules.,
        
        Requirements are...
        }
     */
     template <class ModuleSingle>
-    class T_Application_module_base_multiple : public SBL::Modules::Application_module_base
+    class T_Module_multiple_base : public SBL::Modules::Module_base
     {
 
       //Types
 
     public:
 
-      typedef T_Application_module_base_multiple<ModuleSingle> Self;
+      typedef T_Module_multiple_base<ModuleSingle> Self;
 
-      typedef SBL::Modules::Application_module_base            Base;
+      typedef SBL::Modules::Module_base            Base;
 
-      typedef typename ModuleSingle::Module_input              Module_input_base;
+      typedef typename ModuleSingle::Module_input  Module_input_base;
 
       struct Module_input;
 
@@ -59,9 +59,9 @@ namespace SBL
 
     public:
 
-      inline T_Application_module_base_multiple(const ModuleSingle& module = ModuleSingle());
+      inline T_Module_multiple_base(const ModuleSingle& module = ModuleSingle());
 
-      inline ~T_Application_module_base_multiple(void);
+      inline ~T_Module_multiple_base(void);
 
       //! Const access to the options' description of the module.
       virtual const boost::program_options::options_description* get_options(void)const;
@@ -91,12 +91,12 @@ namespace SBL
 
       //! @}
 
-    };//end class T_Application_module_base_multiple
+    };//end class T_Module_multiple_base
 
     //Implementation
 
     template <class ModuleSingle>
-    struct T_Application_module_base_multiple<ModuleSingle>::
+    struct T_Module_multiple_base<ModuleSingle>::
       Module_input : public Base::Module_input
     {
 
@@ -137,16 +137,16 @@ namespace SBL
     };//end struct Module_input
 
     template <class ModuleSingle>
-    T_Application_module_base_multiple<ModuleSingle>::
-    T_Application_module_base_multiple(const ModuleSingle& module)
+    T_Module_multiple_base<ModuleSingle>::
+    T_Module_multiple_base(const ModuleSingle& module)
       : Base(),
 	m_module_base(module)
     {
     }
 
     template <class ModuleSingle>
-    T_Application_module_base_multiple<ModuleSingle>::
-    ~T_Application_module_base_multiple(void)
+    T_Module_multiple_base<ModuleSingle>::
+    ~T_Module_multiple_base(void)
     {
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	delete this->m_modules[i];
@@ -155,28 +155,28 @@ namespace SBL
 
     template <class ModuleSingle>
     const boost::program_options::options_description* 
-    T_Application_module_base_multiple<ModuleSingle>::get_options(void)const
+    T_Module_multiple_base<ModuleSingle>::get_options(void)const
     {
       return this->m_module_base.get_options();
     }
 
     template <class ModuleSingle>
     boost::program_options::options_description* 
-    T_Application_module_base_multiple<ModuleSingle>::get_options(void)
+    T_Module_multiple_base<ModuleSingle>::get_options(void)
     {
       return this->m_module_base.get_options();
     }
 
     template <class ModuleSingle>
     bool 
-    T_Application_module_base_multiple<ModuleSingle>::check_options(std::string& message)const
+    T_Module_multiple_base<ModuleSingle>::check_options(std::string& message)const
     {
       return this->m_module_base.check_options(message);
     }
 
     template <class ModuleSingle>
     void 
-    T_Application_module_base_multiple<ModuleSingle>::run(typename Base::Module_input* input, bool verbose, std::ostream& out)
+    T_Module_multiple_base<ModuleSingle>::run(typename Base::Module_input* input, bool verbose, std::ostream& out)
     {
       Module_input* input_spe = (Module_input*)input;
       for(unsigned i = 0; i < input_spe->get_number_of_inputs(); i++)
@@ -189,14 +189,14 @@ namespace SBL
 
     template <class ModuleSingle>
     std::string 
-    T_Application_module_base_multiple<ModuleSingle>::get_output_prefix(void)const
+    T_Module_multiple_base<ModuleSingle>::get_output_prefix(void)const
     {
       return this->m_module_base.get_output_prefix();
     }
 
     template <class ModuleSingle>
     void 
-    T_Application_module_base_multiple<ModuleSingle>::statistics(std::ostream& out)
+    T_Module_multiple_base<ModuleSingle>::statistics(std::ostream& out)
     {
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	{
@@ -207,7 +207,7 @@ namespace SBL
 
     template <class ModuleSingle>
     void 
-    T_Application_module_base_multiple<ModuleSingle>::report(const std::string& prefix)
+    T_Module_multiple_base<ModuleSingle>::report(const std::string& prefix)
     {
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	this->m_modules[i]->report(prefix + "_" + this->m_names[i] + "_");
@@ -215,14 +215,14 @@ namespace SBL
 
     template <class ModuleSingle>
     unsigned
-    T_Application_module_base_multiple<ModuleSingle>::get_number_of_modules(void)const
+    T_Module_multiple_base<ModuleSingle>::get_number_of_modules(void)const
     {
       return this->m_modules.size();
     }
 
     template <class ModuleSingle>
     ModuleSingle&
-    T_Application_module_base_multiple<ModuleSingle>::get_ith_module(unsigned i)
+    T_Module_multiple_base<ModuleSingle>::get_ith_module(unsigned i)
     {
       assert(i < this->m_modules.size());
       return *this->m_modules[i];
@@ -230,7 +230,7 @@ namespace SBL
 
     template <class ModuleSingle>
     const std::string&
-    T_Application_module_base_multiple<ModuleSingle>::get_ith_name(unsigned i)
+    T_Module_multiple_base<ModuleSingle>::get_ith_name(unsigned i)
     {
       assert(i < this->m_modules.size());
       return this->m_names[i];

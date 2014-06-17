@@ -1,8 +1,8 @@
-#ifndef _APPLICATION_LOADER_BASE_HPP_
-#define _APPLICATION_LOADER_BASE_HPP_
+#ifndef _LOADER_BASE_HPP_
+#define _LOADER_BASE_HPP_
 
 /**
-   \file Application_loader_base.hpp
+   \file Loader_base.hpp
 
    \brief Application's module base declaring requirements for modules.
 
@@ -26,23 +26,23 @@ namespace SBL
   {
 
     //List of classes
-    class Application_loader_base;
+    class Loader_base;
 
     /**
-       \addPackageComponent{Application_module_base, Application_loader_base,
+       \addPackageComponent{Module_base, Loader_base,
        Application's module base declaring requirements for modules.,
        
        Requirements are...
        }
     */
-    class  Application_loader_base
+    class  Loader_base
     {
 
       //Types
 
     public:
 
-      typedef Application_loader_base Self;
+      typedef Loader_base Self;
 
       //!Structure collecting the input data of a module (empty by default)
       struct Module_input
@@ -58,9 +58,9 @@ namespace SBL
 
     public:
 
-      inline Application_loader_base(const std::string& module_display_name = "");
+      inline Loader_base(const std::string& module_display_name = "");
 
-      inline ~Application_loader_base(void);
+      inline ~Loader_base(void);
 
       //! Const access to the options' description of the module.
       virtual const boost::program_options::options_description* get_options(void)const;
@@ -78,20 +78,20 @@ namespace SBL
 
       //! @}
 
-    };//end class Application_loader_base
+    };//end class Loader_base
 
     //Implementation
 
-    Application_loader_base::
-    Application_loader_base(const std::string& module_display_name)
+    Loader_base::
+    Loader_base(const std::string& module_display_name)
       : m_description(NULL)
     {
       if(module_display_name.compare("") != 0)
 	m_description = new boost::program_options::options_description(module_display_name);
     }
 
-    Application_loader_base::
-    ~Application_loader_base(void)
+    Loader_base::
+    ~Loader_base(void)
     {
       if(m_description != NULL)
 	delete m_description;
@@ -99,31 +99,31 @@ namespace SBL
     }
 
     const boost::program_options::options_description* 
-    Application_loader_base::get_options(void)const
+    Loader_base::get_options(void)const
     {
       return this->m_description;
     }
 
     boost::program_options::options_description* 
-    Application_loader_base::get_options(void)
+    Loader_base::get_options(void)
     {
       return this->m_description;
     }
 
     bool 
-    Application_loader_base::check_options(std::string& message)const
+    Loader_base::check_options(std::string& message)const
     {
       return true;
     }
 
     bool
-    Application_loader_base::load(bool verbose, std::ostream& out)
+    Loader_base::load(bool verbose, std::ostream& out)
     {
       return true;
     }
 
     std::string 
-    Application_loader_base::get_output_prefix(void)const
+    Loader_base::get_output_prefix(void)const
     {
       return "";
     }

@@ -27,17 +27,24 @@ and outputs.
 NB: if an application does not match this sequential requirement,
 then, its development should be based on C++ classes from the Core.
 
-\li A module uses a module_input class, which contains the data used in
+\li A module uses a Module_base::Module_input class, which contains the data used in
 the computation, and files / archives names to build these data.
 These data will be attributes of a class named Module_input, and can
 be objects (i.e. instances) or pointers.
 
-\li The main function to be implemented to create a module are:
+The main functions to be implemented to create a module are:
 
-run(). This function takes an argument of type Module_input, so as to
-     access the input data.  It then runs the algorithm.
+\li Module_base::run : This function takes an argument of type
+     Module_input, so as to access the input data.  It then runs the
+     algorithm.
 
-statistics(): reports the stats
+\li Module_base::statistics : reports the stats.
+
+
+
+
+
+
 
 
 
