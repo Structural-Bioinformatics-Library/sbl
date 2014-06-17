@@ -94,7 +94,7 @@ public:
 // Four, we assemble the application
 int main(int argc, char *argv[])
 {
-  Manager app("sbl-alpha-complex-pdb");
+  Manager app("example_module_alpha_complex");
 
   //Parses the command line options and set the values of attributes of file loaders and modules.
   app.parse_command_line(argc, argv);

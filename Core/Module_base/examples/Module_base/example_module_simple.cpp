@@ -15,7 +15,7 @@ public:
   // The module used
   Factorial_module  factorial;
 
-  My_manager(void)   : Base("example_simple")
+  My_manager(void)   : Base("example_module_simple")
   {
     Base::add_module(factorial, "Computing the factorial...");
   }

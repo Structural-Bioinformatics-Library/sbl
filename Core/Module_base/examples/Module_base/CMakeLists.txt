@@ -14,15 +14,15 @@ if ( CGAL_FOUND AND SBL_FOUND )
   include(${SBL_USE_FILE}) 
   include(${CGAL_USE_FILE}) 
 
-  add_executable(example_simple.exe example_simple.cpp)
-  add_executable(example_with_loader.exe example_with_loader.cpp)
-  add_executable(example_with_multiple_modules.exe example_with_multiple_modules.cpp)
-  add_executable(example_alpha_complex_module.exe example_alpha_complex_module.cpp)
+  add_executable(example_module_simple.exe example_module_simple.cpp)
+  add_executable(example_module_with_file_loader.exe example_module_with_file_loader.cpp)
+  add_executable(example_module_with_multiples.exe example_module_with_multiples.cpp)
+  add_executable(example_module_alpha_complex.exe example_module_alpha_complex.cpp)
 
-  target_link_libraries(example_simple.exe ${SBL_COMMON_LIBS})
-  target_link_libraries(example_with_loader.exe ${SBL_COMMON_LIBS})
-  target_link_libraries(example_with_multiple_modules.exe ${SBL_COMMON_LIBS})
-  target_link_libraries(example_alpha_complex_module.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(example_module_simple.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(example_module_with_file_loader.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(example_module_with_multiples.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(example_module_alpha_complex.exe ${SBL_COMMON_LIBS})
 
 else()
 

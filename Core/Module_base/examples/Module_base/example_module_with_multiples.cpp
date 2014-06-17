@@ -1,4 +1,5 @@
 #include <SBL/Modules/Application_manager_base.hpp>
+#include <SBL/Modules/Application_module_base_multiple.hpp>
 #include "Numbers_file_loader.hpp"
 #include "Factorial_with_input_module.hpp"
 
@@ -17,6 +18,8 @@ public:
   template <class ModuleInputBase> class Factorial_with_input_module_input : public ModuleInputBase
   {
 
+    typedef Factorial_with_input_module_input<ModuleInputBase> Self;
+
     //First declare from which data structures the input of this
     //module will be infered,
 
@@ -30,17 +33,30 @@ public:
     Factorial_with_input_module_input(Numbers_file_loader& numbers_loader)
       : ModuleInputBase(), m_numbers_loader(&numbers_loader){}
 
+    Factorial_with_input_module_input(unsigned n)
+      : ModuleInputBase(), m_numbers_loader(NULL){ModuleInputBase::number = n;}
+
     //Third reimplement the build() method that set the input of the
     //module from these data structures.
 
-    void build(void){ModuleInputBase::number = this->m_numbers_loader->get_numbers()[0];}
+    template <class OutputIterator> 
+    OutputIterator build(OutputIterator out)
+    {
+      for(unsigned i = 0; i < this->m_numbers_loader->get_numbers().size(); i++)
+	{
+	  std::ostringstream oss; oss << "Number " << this->m_numbers_loader->get_numbers()[i];
+	  *out = std::make_pair(oss.str(), Self(this->m_numbers_loader->get_numbers()[i]));
+	}
+      return out;
+    }
     
   };
 
 };
 
 
-typedef T_Factorial_with_input_module<My_traits>  Factorial_module;
+typedef T_Factorial_with_input_module<My_traits>                            Factorial_module;
+typedef SBL::Modules::T_Application_module_base_multiple<Factorial_module>  Factorial_modules;
 
 
 
@@ -57,17 +73,17 @@ public:
   Numbers_file_loader numbers_loader;
 
   // The Factorial_module itself
-  Factorial_module    factorial;
+  Factorial_modules    factorials;
 
   // Initialize the manager by initializing the input of the Factorial_module class
   My_manager(void)   
-    : Base("example_with_loader")
+    : Base("example_module_with_multiples")
   {
     //add the file loader to the manager
     Base::add_loader(numbers_loader);
 
     //add the module to the manager
-    Base::add_module(factorial, Factorial_module::Module_input(numbers_loader), "Computing the factorial...", false);
+    Base::add_module(factorials, Factorial_module::Module_input(numbers_loader), "Computing the factorials...", false);
   }
 };//end My_manager
 
