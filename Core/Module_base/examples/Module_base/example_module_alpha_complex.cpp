@@ -78,8 +78,8 @@ private:
 public:
 
   //Initializes the manager by adding the file loader and the  module
-  inline Manager(const std::string& application_name): 
-    Base(application_name)
+  inline Manager(void): 
+    Base("example_module_alpha_complex")
   {
     Base::add_loader(file_loader);
     //Note that if only one argument is required for the construction
@@ -94,7 +94,7 @@ public:
 // Four, we assemble the application
 int main(int argc, char *argv[])
 {
-  Manager app("example_module_alpha_complex");
+  Manager app();
 
   //Parses the command line options and set the values of attributes of file loaders and modules.
   app.parse_command_line(argc, argv);
