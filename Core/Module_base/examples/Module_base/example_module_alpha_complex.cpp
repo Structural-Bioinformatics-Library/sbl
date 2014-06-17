@@ -13,16 +13,10 @@ typedef Particle_traits::Molecular_system           Molecular_system;
 //File loader for PDB files
 typedef SBL::Models::T_PDB_file_loader<Molecular_system> PDB_file_loader;
 
-
-
-
 // First, we declare the types used in the Traits class of the module
 //Traits class used as parameter of all modules
 struct Traits
 {
-  //Input of Alpha_complex_of_molecular_model module
-  template <class ModuleInputBase> struct Alpha_complex_of_molecular_model_module_input;
-
   //Output of Alpha_complex_of_molecular_model module
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits> Alpha_complex;
 
@@ -33,28 +27,30 @@ struct Traits
 
 // Second, we define the input classes of the different modules
 //Input of Alpha_complex_of_molecular_model module
-template <class ModuleInputBase>
-struct Traits::Alpha_complex_of_molecular_model_module_input :   public ModuleInputBase
+class Alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>
 {
-  //The input of the module is infered from the file loader
-  PDB_file_loader*                             file_loader_ptr;
-
-  
-  Alpha_complex_of_molecular_model_module_input(PDB_file_loader& file_loader)
-    : ModuleInputBase(), file_loader_ptr(&file_loader){}
-
-  //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
-  void build(void)
+public:
+  class Module_input: public SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input
   {
-    std::copy(this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_begin(),
-	      this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_end(),
-	      std::back_inserter(ModuleInputBase::particles));
-    ModuleInputBase::triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
-  }
-};//end struct Alpha_complex_of_molecular_model_module_input
+  public:
+    typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input Base;
+    //The input of the module is infered from the file loader
+    PDB_file_loader*                             file_loader_ptr;
+  
+    Module_input(PDB_file_loader& file_loader)
+      : Base(), file_loader_ptr(&file_loader){}
 
+    //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
+    void build(void)
+    {
+      std::copy(this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_begin(),
+		this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_end(),
+		std::back_inserter(Base::particles));
+      Base::triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
+    }
+  };//end struct Alpha_complex_of_molecular_model_module_input
 
-typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits> Alpha_complex_module;
+};
 
 
 // Third, we create the manager for this application
@@ -85,7 +81,7 @@ public:
     //Note that if only one argument is required for the construction
     //of Alpha_complex_module::Module_input, you can directly put this
     //argument.
-    Base::add_module(alpha_complex_module, file_loader, "Building the alpha-complex");
+    Base::add_module(alpha_complex_module, Alpha_complex_module::Module_input(file_loader), "Building the alpha-complex");
   }
 
 };//end struct Manager
@@ -94,8 +90,7 @@ public:
 // Four, we assemble the application
 int main(int argc, char *argv[])
 {
-  Manager app();
-
+  Manager app;
   //Parses the command line options and set the values of attributes of file loaders and modules.
   app.parse_command_line(argc, argv);
   //Runs the modules sequentially, make the stats and report.

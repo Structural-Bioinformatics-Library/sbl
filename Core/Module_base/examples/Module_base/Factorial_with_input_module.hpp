@@ -7,8 +7,7 @@
 // -- Third, re-implement the required functions, which are virtual in the base class
 
 // In the sequel, we provide a module computing the factorial of an integer
-template <class Traits>
-class T_Factorial_with_input_module : public SBL::Modules::Application_module_base
+class Factorial_with_input_module : public SBL::Modules::Application_module_base
 {
 public:
 
@@ -16,16 +15,11 @@ public:
   typedef SBL::Modules::Application_module_base Base;
 
   //Input base for this module: declares the inputs 
-  class Module_input_base : public Base::Module_input
+  class Module_input : public Base::Module_input
   {
   public:
     unsigned number;
   };
-
-  //Input for this module: it specializes the input base class and defines the method build for building the input. 
-  typedef typename Traits::template Factorial_with_input_module_input<Module_input_base> Module_input;
-
-
 
   // Second, define the internal and output types
 
@@ -36,7 +30,7 @@ public:
 
   //Construction by initializing the Base class: there is no argument given to
   //the constructor of the base class, meaning that there is no command line option associated to this module
-  T_Factorial_with_input_module(void)
+  Factorial_with_input_module(void)
     : Base(), m_factorial(1)
   {
   }
@@ -56,4 +50,4 @@ public:
     out << "Factorial is " << this->m_factorial << std::endl;
   }
 
-};//end T_Factorial_with_input_module
+};//end Factorial_with_input_module

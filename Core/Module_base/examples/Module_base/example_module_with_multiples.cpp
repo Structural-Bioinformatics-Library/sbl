@@ -3,41 +3,21 @@
 #include "Numbers_file_loader.hpp"
 #include "Factorial_with_input_module.hpp"
 
-// First, define the traits of this application, which defines the
-// build of the input of the module called Factorial_with_input_module
-class My_traits
+class Factorial_module : public Factorial_with_input_module
 {
-
 public:
-
-  //An input is templated by a base module's input class that it
-  //inherits from. Three steps are required:
-  //-- First declare from which data structures the input of this module will be infered,
-  //-- Second define the constructor that will initialize these data structures,
-  //-- Third reimplement the build method that set the input of the module from these data structures.
-  template <class ModuleInputBase> class Factorial_with_input_module_input : public ModuleInputBase
+  class Module_input : public Factorial_with_input_module::Module_input
   {
-
-    typedef Factorial_with_input_module_input<ModuleInputBase> Self;
-
-    //First declare from which data structures the input of this
-    //module will be infered,
-
+    typedef Factorial_with_input_module::Module_input Base;
     Numbers_file_loader* m_numbers_loader;
-
   public:
 
     //Second define the constructor that will initialize these data
     //structures,
-
-    Factorial_with_input_module_input(Numbers_file_loader& numbers_loader)
-      : ModuleInputBase(), m_numbers_loader(&numbers_loader){}
-
-    Factorial_with_input_module_input(unsigned n)
-      : ModuleInputBase(), m_numbers_loader(NULL){ModuleInputBase::number = n;}
-
-    //Third reimplement the build() method that set the input of the
-    //module from these data structures.
+    Module_input(Numbers_file_loader& numbers_loader)
+      : Base(), m_numbers_loader(&numbers_loader){}
+    Module_input(unsigned i)
+      : Base(), m_numbers_loader(NULL){Base::number = i;}
 
     template <class OutputIterator> 
     OutputIterator build(OutputIterator out)
@@ -45,17 +25,13 @@ public:
       for(unsigned i = 0; i < this->m_numbers_loader->get_numbers().size(); i++)
 	{
 	  std::ostringstream oss; oss << "Number " << this->m_numbers_loader->get_numbers()[i];
-	  *out = std::make_pair(oss.str(), Self(this->m_numbers_loader->get_numbers()[i]));
+	  *out = std::make_pair(oss.str(),  Module_input(this->m_numbers_loader->get_numbers()[i]));
 	}
       return out;
     }
-    
   };
-
 };
 
-
-typedef T_Factorial_with_input_module<My_traits>                            Factorial_module;
 typedef SBL::Modules::T_Application_module_base_multiple<Factorial_module>  Factorial_modules;
 
 

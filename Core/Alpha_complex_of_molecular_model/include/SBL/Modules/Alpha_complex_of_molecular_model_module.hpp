@@ -66,7 +66,7 @@ namespace SBL
 
       typedef SBL::Modules::Application_module_base                                               Base;
 
-      struct Module_input_base;
+      struct Module_input;
 
       //! @}
       //! \name Traits Requirements
@@ -79,9 +79,6 @@ namespace SBL
 
       //! Model for a point in the alpha-complex: for example, a weighted point or a particle
       typedef typename AlphaComplexOfMolecularModelModuleTraits::Alpha_complex_point        Alpha_complex_point;
-
-      typedef typename AlphaComplexOfMolecularModelModuleTraits:: template
-      Alpha_complex_of_molecular_model_module_input<Module_input_base>                      Module_input;
 
       //! @}
       //! \name Internal Types
@@ -165,7 +162,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
     struct T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-      Module_input_base : public T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Base::Module_input
+      Module_input : public Base::Module_input
     {
 
       Triangulation    triangulation;   
@@ -174,17 +171,17 @@ namespace SBL
 
     public:
 
-      inline Module_input_base(void)
+      inline Module_input(void)
       {
       }
 
-      inline Module_input_base(const Module_input_base& other)
+      inline Module_input(const Module_input& other)
 	: triangulation(other.triangulation),
 	  particles(other.particles.begin(), other.particles.end())
       {
       }  
 
-    };//end struct Module_input_base
+    };//end struct Module_input
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
