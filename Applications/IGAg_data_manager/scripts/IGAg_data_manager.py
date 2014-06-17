@@ -2,6 +2,7 @@
 
 import sys
 import optparse
+import time
 
 # my debuging functions
 import user
@@ -84,7 +85,11 @@ class IMGT_application_manager:
 
         analyzer = IMGT_analyzer(options)
 
+        start = time.clock()
         analyzer.run_application()
+        end = time.clock()
+        print("Execution terminated. Time elapsed (s): %s" start - end)
+        
 
 man = IMGT_application_manager()
 

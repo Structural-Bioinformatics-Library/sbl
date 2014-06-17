@@ -271,26 +271,14 @@ labels = []
 
 # H/LCDR1 vs H/LCDR2 vs H/LCDR3 length by species
 hcdr1_size = {}
-max_hcdr1_size = 0
-min_hcdr1_size = sys.maxsize
 hcdr2_size = {}
-max_hcdr2_size = 0
-min_hcdr2_size = sys.maxsize
 hcdr3_size = {}
-max_hcdr3_size = 0
-min_hcdr3_size = sys.maxsize
 #
 lcdr1_size = {}
-max_lcdr1_size = 0
-min_lcdr1_size = sys.maxsize
 lcdr2_size = {}
-max_lcdr2_size = 0
-min_lcdr2_size = sys.maxsize
 lcdr3_size = {}
-max_lcdr3_size = 0
-min_lcdr3_size = sys.maxsize
 
-# H/LCDR1 vs H/LCDR2 vs H/LCDR3 area by species
+# H/LCDR1 vs H/LCDR2 vs H/LCDR3 area by species and ligand type
 hcdr1_area = {}
 hcdr2_area = {}
 hcdr3_area = {}
@@ -316,6 +304,10 @@ sp_outliers_bb = [] # many backbone contacts
 
 # ligand names cout and overlap between Mouse and Human
 lname_count = {}
+
+# for the correlation between CDR length and BSA
+all_cdr_bsa = []
+all_cdr_len = []
 
 # hirerachical labels
 labels = []
@@ -369,17 +361,11 @@ for entry in col.dataset.entries:
         lcdr2_size[key] = []
         lcdr3_size[key] = []
     hcdr1_size[key].append(entry.global_data["hcdr1_length"])
-    max_hcdr1_size = hcdr1_size[key][-1] if hcdr1_size[key][-1] > max_hcdr1_size else max_hcdr1_size
     hcdr2_size[key].append(entry.global_data["hcdr2_length"])
-    max_hcdr2_size = hcdr2_size[key][-1] if hcdr2_size[key][-1] > max_hcdr2_size else max_hcdr2_size
     hcdr3_size[key].append(entry.global_data["hcdr3_length"])
-    max_hcdr3_size = hcdr3_size[key][-1] if hcdr3_size[key][-1] > max_hcdr3_size else max_hcdr3_size
     lcdr1_size[key].append(entry.global_data["lcdr1_length"])
-    max_lcdr1_size = lcdr1_size[key][-1] if lcdr1_size[key][-1] > max_lcdr1_size else max_lcdr1_size
     lcdr2_size[key].append(entry.global_data["lcdr2_length"])
-    max_lcdr2_size = lcdr2_size[key][-1] if lcdr2_size[key][-1] > max_lcdr2_size else max_lcdr2_size
     lcdr3_size[key].append(entry.global_data["lcdr3_length"])
-    max_lcdr3_size = lcdr3_size[key][-1] if lcdr3_size[key][-1] > max_lcdr3_size else max_lcdr3_size
 
     # H/LCDR{1,2,3} vs each other. areas
     key = (entry.categories["species"], entry.categories["ag_type"])
@@ -428,6 +414,21 @@ for entry in col.dataset.entries:
     if key2 not in  lname_count[key1]:
         lname_count[key1][key2] = set()
     lname_count[key1][key2].add(entry.global_data["ag_names"])
+
+    # correlation between cdr length and BSA (beware of the ordering)
+    all_cdr_bsa.append(entry.hierarchical_data_area["AgH_CDR1"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["AgH_CDR2"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["AgH_CDR3"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["AgL_CDR1"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["AgL_CDR2"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["AgL_CDR3"])
+    #
+    all_cdr_len.append(entry.global_data["hcdr1_length"])
+    all_cdr_len.append(entry.global_data["hcdr2_length"])
+    all_cdr_len.append(entry.global_data["hcdr3_length"])
+    all_cdr_len.append(entry.global_data["lcdr1_length"])
+    all_cdr_len.append(entry.global_data["lcdr2_length"])
+    all_cdr_len.append(entry.global_data["lcdr3_length"])
 
     if not labels:
         labels = entry.hierarchical_labels
@@ -1066,6 +1067,16 @@ prepare_boxplots(sc_data, bxp_lab, "Relative number of side chain atoms at inter
 fig.tight_layout()
 fig.savefig("all__side_chain_proportion.pdf", type="pdf")
 print("Outliers with less than 50%%  side-chain atoms at interface: %s" % sp_outliers_bb)
+
+# correlation between CDR length and BSA
+fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+prepare_scatterplot(all_cdr_bsa, all_cdr_len, "CDR lengths versus BSA", "BSA in Angstrom^2", "Length in residues", fig)
+fig.tight_layout()
+fig.savefig("all__cdr_length_vs_bsa.pdf", type="pdf")
+print("Correlation coefficients for CDR length vs BSA:")
+print("    Pearson: " + str(stat.pearsonr(all_cdr_bsa, all_cdr_len)))
+print("    Spearman: " + str(stat.spearmanr(all_cdr_bsa, all_cdr_len)))
+
 
 
 # Tables and other stats
