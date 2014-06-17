@@ -2,7 +2,7 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 
 #include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
-#include <SBL/Modules/Application_manager_base.hpp>
+#include <SBL/Modules/Module_manager_base.hpp>
 
 //Traits class defining types about atoms
 typedef SBL::Models::Default_atom_with_epick_traits Particle_traits;
@@ -30,14 +30,14 @@ struct Traits
 class Alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>
 {
 public:
-  class Module_input: public SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input
+  class Alpha_complex_input: public SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Alpha_complex_input
   {
   public:
-    typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input Base;
+    typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Alpha_complex_input Base;
     //The input of the module is infered from the file loader
     PDB_file_loader*                             file_loader_ptr;
   
-    Module_input(PDB_file_loader& file_loader)
+    Alpha_complex_input(PDB_file_loader& file_loader)
       : Base(), file_loader_ptr(&file_loader){}
 
     //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
@@ -49,19 +49,19 @@ public:
       Base::triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
     }
   };//end struct Alpha_complex_of_molecular_model_module_input
-
+  typedef Alpha_complex_input Module_input;
 };
 
 
 // Third, we create the manager for this application
 //Manager of the application
-struct Manager : public SBL::Modules::Application_manager_base
+struct Manager : public SBL::Modules::Module_manager_base
 {
 
 public:
 
   //All managers should inherit from this base.
-  typedef SBL::Modules::Application_manager_base                          Base;
+  typedef SBL::Modules::Module_manager_base  Base;
 
 private:
 
@@ -77,11 +77,11 @@ public:
   inline Manager(void): 
     Base("example_module_alpha_complex")
   {
-    Base::add_loader(file_loader);
+    Base::register_loader(file_loader);
     //Note that if only one argument is required for the construction
     //of Alpha_complex_module::Module_input, you can directly put this
     //argument.
-    Base::add_module(alpha_complex_module, Alpha_complex_module::Module_input(file_loader), "Building the alpha-complex");
+    Base::register_module(alpha_complex_module, Alpha_complex_module::Alpha_complex_input(file_loader), "Building the alpha-complex");
   }
 
 };//end struct Manager

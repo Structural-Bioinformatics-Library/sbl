@@ -22,8 +22,8 @@
 #include <SBL/GT/Betti_numbers_3.hpp>
 #endif
 
-#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
-#include <SBL/Modules/Application_module_base.hpp>
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
 #endif
 
 namespace SBL
@@ -55,7 +55,7 @@ namespace SBL
        }
     */
     template <class AlphaComplexOfMolecularModelModuleTraits>
-    class T_Alpha_complex_of_molecular_model_module : public SBL::Modules::Application_module_base
+    class T_Alpha_complex_of_molecular_model_module : public SBL::Modules::Module_base
     {
 
       //Types
@@ -64,9 +64,11 @@ namespace SBL
 
       typedef T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits> Self;
 
-      typedef SBL::Modules::Application_module_base                                               Base;
+      typedef SBL::Modules::Module_base                                                           Base;
 
-      struct Module_input;
+      struct Alpha_complex_input;
+
+      typedef Alpha_complex_input Module_input;
 
       //! @}
       //! \name Traits Requirements
@@ -152,7 +154,7 @@ namespace SBL
       template <class InputIterator>
       inline void run(InputIterator begin, InputIterator end, Triangulation& T);
 
-      inline void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
+      inline void run(typename Base::Module_input& input, bool verbose, std::ostream& out);
 
       //! @}
 
@@ -162,7 +164,7 @@ namespace SBL
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
     struct T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-      Module_input : public Base::Module_input
+      Alpha_complex_input : public Base::Module_input
     {
 
       Triangulation    triangulation;   
@@ -171,17 +173,17 @@ namespace SBL
 
     public:
 
-      inline Module_input(void)
+      inline Alpha_complex_input(void)
       {
       }
 
-      inline Module_input(const Module_input& other)
+      inline Alpha_complex_input(const Alpha_complex_input& other)
 	: triangulation(other.triangulation),
 	  particles(other.particles.begin(), other.particles.end())
       {
       }  
 
-    };//end struct Module_input
+    };//end struct Alpha_complex_input
 
     template <class AlphaComplexOfMolecularModelModuleTraits>
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
@@ -277,15 +279,13 @@ namespace SBL
     template <class AlphaComplexOfMolecularModelModuleTraits>
     void
     T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    run(typename Base::Module_input* input, bool verbose, std::ostream& out)
+    run(typename Base::Module_input& input, bool verbose, std::ostream& out)
     {
-      assert(input != NULL);
-
-      Module_input* input_spe = (Module_input*)input;
-      if(input_spe->triangulation.number_of_vertices() > 0)
-	this->run(input_spe->triangulation);
+      Module_input& input_spe = (Module_input&)input;
+      if(input_spe.triangulation.number_of_vertices() > 0)
+	this->run(input_spe.triangulation);
       else
-	this->run(input_spe->particles.begin(), input_spe->particles.end(), input_spe->triangulation);
+	this->run(input_spe.particles.begin(), input_spe.particles.end(), input_spe.triangulation);
     }
 
 

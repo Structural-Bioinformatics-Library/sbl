@@ -16,8 +16,8 @@
    \li ESBTL
 */
 
-#ifndef _SBL_MODULE_APPLICATION_LOADER_BASE_HPP_
-#include <SBL/Modules/Application_loader_base.hpp>
+#ifndef _SBL_MODULE_LOADER_BASE_HPP_
+#include <SBL/Modules/Loader_base.hpp>
 #endif
 
 #ifndef _BOOST_FILESYSTEM_HPP_
@@ -87,7 +87,7 @@ namespace SBL
     template <class ESBTLMolecularSystem = ESBTL::Default_system, 
 	      class PDBLineSelector = ESBTL::PDB_line_selector_chain, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
-    class T_PDB_file_loader : public SBL::Modules::Application_loader_base
+    class T_PDB_file_loader : public SBL::Modules::Loader_base
     {
 
       //Types
@@ -98,7 +98,7 @@ namespace SBL
 				 PDBLineSelector,
 				 PDBLineFormat>                           Self;
 
-      typedef SBL::Modules::Application_loader_base                       Base;
+      typedef SBL::Modules::Loader_base                                   Base;
 
     private:
   

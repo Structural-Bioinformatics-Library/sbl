@@ -1,15 +1,14 @@
-#include <SBL/Modules/Application_manager_base.hpp>
-#include "Numbers_file_loader.hpp"
+#include <SBL/Modules/Module_manager_base.hpp>
 #include "Factorial_module_with_input.hpp"
 
 
 // Loadind the data used by the module
 //i===============================================================================
-struct Numbers_file_loader : public SBL::Modules::Application_loader_base
+struct Numbers_file_loader : public SBL::Modules::Loader_base
 {
-  typedef SBL::Modules::Application_loader_base Base;  // First, define required types
+  typedef SBL::Modules::Loader_base Base;  // First, define required types
   std::string       m_file_name;                       // Name of the file to load
-  std::vector<unsigned>  m_numbers;                    // Output type: vector of natural numbers
+  std::vector<unsigned> m_numbers;                    // Output type: vector of natural numbers
 
   Numbers_file_loader(void) : Base("Numbers Loader Options"), m_file_name("")  {
     Base::get_options()->add_options()
@@ -37,20 +36,19 @@ class Factorial_module : public Factorial_module_with_input
 public:
 
   // Input for this module
-  class Factorial_input : public Factorial_module_with_input::Module_input
+  class Factorial_input : public Factorial_module_with_input::Factorial_input
   {
-    typedef Factorial_module_with_input::Module_input Base;
+    typedef Factorial_module_with_input::Factorial_input Base;
     Numbers_file_loader* m_numbers_loader;
   public:
 
     //Second define the constructor that will initialize these data
     //structures,
-    Module_input(Numbers_file_loader& numbers_loader)
+    Factorial_input(Numbers_file_loader& numbers_loader)
       : Base(), m_numbers_loader(&numbers_loader){}
     
     void build(void){Base::number = this->m_numbers_loader->get_numbers()[0];}
   };
-  // Reference name used by the registration mechanism
   typedef Factorial_input Module_input;
 };
 
@@ -59,12 +57,12 @@ public:
 //i===============================================================================
 // First, define the manager of this application, which uses a file
 // loader for numbers listed in a file, and  a simplistic module called Factorial_module
-class My_manager : public SBL::Modules::Application_manager_base
+class My_manager : public SBL::Modules::Module_manager_base
 {
 
 public:
 
-  typedef SBL::Modules::Application_manager_base Base;
+  typedef SBL::Modules::Module_manager_base Base;
 
   // The file loader used for loading integers
   Numbers_file_loader numbers_loader;
@@ -73,14 +71,13 @@ public:
   Factorial_module    factorial;
 
   // Initialize the manager by initializing the input of the Factorial_module class
-  My_manager(void)   
-    : Base("example_module_with_file_loader")
+  My_manager()   
   {
     //add the file loader to the manager
-    Base::add_loader(numbers_loader);
+    Base::register_loader(numbers_loader);
 
     //add the module to the manager
-    Base::add_module(factorial, Factorial_module::Module_input(numbers_loader), "Computing the factorial...", false);
+    Base::register_module(factorial, Factorial_module::Module_input(numbers_loader), "Computing the factorial...", false);
   }
 };//end My_manager
 

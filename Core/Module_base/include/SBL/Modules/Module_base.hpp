@@ -79,7 +79,10 @@ namespace SBL
       virtual bool check_options(std::string& message)const;
 
       //! run the model following the input options.
-      virtual void run(Module_input* input = NULL, bool verbose = true, std::ostream& out = std::cout);
+      virtual void run(Module_input& input, bool verbose = true, std::ostream& out = std::cout);
+
+      //! run the model following the input options.
+      virtual void run(bool verbose = true, std::ostream& out = std::cout);
 
       virtual std::string get_output_prefix(void)const;
 
@@ -130,7 +133,12 @@ namespace SBL
     }
 
     void 
-    Module_base::run(Module_input* input, bool verbose, std::ostream& out)
+    Module_base::run(Module_input& input, bool verbose, std::ostream& out)
+    {
+    }
+
+    void 
+    Module_base::run(bool verbose, std::ostream& out)
     {
     }
 

@@ -1,30 +1,25 @@
-#include <SBL/Modules/Application_manager_base.hpp>
+#include <SBL/Modules/Module_manager_base.hpp>
 
 // Code for the module
 #include "Factorial_module.hpp"
 
 
-// First, define the manager of this application, which uses 
-// a simplistic module called Factorial_module
-class My_manager : public SBL::Modules::Application_manager_base
+// Define the manager of this application, which uses a simplistic
+//module called Factorial_module
+struct My_manager : public SBL::Modules::Module_manager_base
 {
-
-public:
-  // A type
-  typedef SBL::Modules::Application_manager_base Base;
-
   // The module used
   Factorial_module  factorial;
 
-  // NB: registered modules are executed in a FIFO fasion
-  My_manager(void)   : Base("example_module_simple")
+  // NB: registered modules are executed in a FIFO fashion
+  My_manager()
   {
-    Base::add_module(factorial, "Computing the factorial...");
+    SBL::Modules::Module_manager_base::register_module(factorial, "Computing the factorial...");
   }
 };//end My_manager
 
 
-//Second, run the application
+//Run the application
 int main(int argc, char *argv[])
 {
 

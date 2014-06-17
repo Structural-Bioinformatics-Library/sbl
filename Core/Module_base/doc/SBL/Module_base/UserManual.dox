@@ -27,211 +27,200 @@ and outputs.
 NB: if an application does not match this sequential requirement,
 then, its development should be based on C++ classes from the Core.
 
-\li A module uses a Module_base::Module_input class, which contains the data used in
+\li A module uses a SBL::Modules::Module_base::Module_input class, which contains the data used in
 the computation, and files / archives names to build these data.
 These data will be attributes of a class named Module_input, and can
 be objects (i.e. instances) or pointers.
 
 The main functions to be implemented to create a module are:
 
-\li Module_base::run : This function takes an argument of type
+\li SBL::Modules::Module_base::run : This function takes an argument of type
      Module_input, so as to access the input data.  It then runs the
      algorithm.
 
-\li Module_base::statistics : reports the stats.
+\li SBL::Modules::Module_base::statistics : reports the stats.
+
+
+In the following, we first give examples illustrating how to make a
+module and run it through a sequential application in section \ref
+sec-application-module-base-using. Then we describe more formally the
+modules framework by describing the different involved classes in section \ref 
+sec-application-module-base-code
 
 
 
 
-
-
-
-
-
-Defining a simple module requires four steps:
-\li  First, define required types
-\li Second, define the input file name and output types
-\li Third, re-implement the required functions, which are virtual in the base class
-\li Fourth, give access to the loaded data
-
-
-Each module specializes the class Module_input, defined Application_module_base.
-
-The Module_input class defines the types for the resources needed to
-build the DS / internal representation used in the module.
-
-This class also has attributes 
-
-
-
-In \SBLA, several applications use the same components of \SBLC in the
-same context. For example, all the applications in \sfm require to
-compute the alpha-complex of a family of balls defined either from a
-plain text file listing the balls, or from a PDB file listing atoms
-represented by balls. In all cases, the alpha-complex depends from one
-parameter alpha, the output is always the alpha-complex, and high
-level statistics (number of simplices and Betti numbers) over the
-alpha-complex are always required. However, the input of the
-alpha-complex depends on the context : it may be a list of balls, or
-the particles of a molecular structure, or of a partner in the
-molecular structure.
-
-This package defines a framework for writing and using pieces of
-applications that will be sufficiently generic to be used in several
-application of \SBLA. \toblue{There are two types of pieces :
-
-\li a generic and independent piece of an application that loads a file is called a
-<b> file loader </b>
-
-\li a generic and independent piece of an application that has an
-input, an output and a process that compute the output from the input
-is called a <b> module </b>}
-
-In the following, we first describe intuitively the file loaders, the
-modules and the applications by giving an example of application
-computing the alpha-complex of a molecular model. Then, we describe
-formally these three ingredients.
 
 \section sec-application-module-base-using Using Modules
 
-We describe how to create and use the modules through examples. We
-first show how to create a simple application with one basic
-module. Then, we show how to add a file loader to an application, and
-how to link the loaded data to the input of a module. In a third time,
-we show how to repeat the same module with different inputs. Finally,
-we show a concrete example that computes the alpha-complex of the
-space filling model of a molecule.
+In this section, we provide four examples: the three first ones aims
+to compute the factorial of an input number, and the last one is a
+practical example computing the alpha-complex of a molecular model
+defined by a collection of balls. While the first example shows the
+simplest way to use the modules, the last example shows a more
+elaborated way to use them.
 
+\subsection sec-application-module-base-using-simple Simple Example
 
+Let say that we want to create an executable taking as input (in the
+command line option) a natural number, and returning its factorial.
+The simplest way to do that is done with the following code:
 
+\include example_without_module.cpp
 
-\subsection sec-application-module-base-using-file-loaders Using File Loaders
+However, this code does not offer the classical options that one would
+want for a rather complicated application, such as a description of
+the input options, a summary of the statistics on the computation,
+etc..  We use the module's framework for implementing all these
+functionality. To do so, two ingredients are required:
 
-A file loader aims to load a file from the disk into data
-structures. The basic functionality that are expected from a file
-loader are:
+\li the creation of a module computing the factorial of an input number
 
-\li the description of the options for loading a file and storing it
-in a data structure (e.g, the path to the file to load),
+\li the creation of a module's manager assembling sequentially the
+different modules in a FIFO manner (even if there is only one) and
+running them.
 
-\li the possibility to check that the input options are valid,
-meaning that they will be usable during the calculations (e.g, a given
-path to a file to load is correct),
+For creating the factorial module, one should create a class
+Factorial_module that specializes a base class
+SBL::Modules::Module_base that implements all the base functionality
+required by a module. Then, there are three steps:
 
-\li the load itself of the input files,
+\li defining the input and output types,
 
-\li the creation of a string called the <b> output prefix </b> that
-characterizes a run by the values of the input options (this is in
-particular useful when reporting the output on files from the run of the
-same application but with variable input options).
+\li defining the command line options, if any,
 
+\li re-implementing the virtual methods of SBL::Modules::Module_base.
 
-A number of models of file loaders are available from the package
-\refPackage{FileLoader}. The one used in the example of section \ref
-sec-application-module-base-using-example is
-SBL::Models::T_PDB_file_loader , that loads one or more files in PDB
-format and store the loaded molecular structures using data structures
-of the ESBTL library.
+\include Factorial_module.hpp
 
+For creating the module manager, one should create a class My_manager
+that specializes a base class SBL::Modules::Module_manager_base that
+implements all the base functionality required by an application. The
+only requirement is to define a constructor that will register
+sequentially the different modules of the application: this is done
+with the method SBL::Modules::Module_manager_base::register_module
+. Note that this method takes as argument a reference to a module, so
+the module needs to be declared outside of the constructor. 
 
-\subsection sec-application-module-base-using-modules Using Modules
+Then running the application consists on three steps in the main method:
 
-A module aims to construct an output from a given input. Three kind of
-objects are manipulated:
+\li creating the application by instantiating the manager,
 
-\li the input : it is represented by the class Module_input 
+\li reading the command line options with the method SBL::Modules::Module_manager_base::parse_command_line,
 
-\li the output 
+\li running sequentially the registered modules with the method SBL::Modules::Module_manager_base::run_application .
 
-\li the engine processing the input and building the output 
 
+\include example_module_simple.cpp
 
-The basic
-functionality that are expected from a module are:
 
-\li the description of the options for loading a file and storing it
-in a data structure (e.g, the path to the file to load),
+\subsection sec-application-module-base-using-loader Example with a File Loader
 
-\li the possibility to check that the input options are valid,
-meaning that they will be usable during the calculations (e.g, a given
-path to a file to load is correct),
+Assume now that one wants to load the input of a module from a file, a
+commonly encountered situation (e.g, loading the atoms of a molecule
+from a file, and use them as input of a module computing the
+alpha-complex of molecular model). There are two important remarks:
 
-\li the run of the module, i.e the computation of the output from a given input,
+\li first, the fact that the input data is loaded from a file is not
+related to the fact that a module needs this data type for computing
+its output: the load of the input data should be separated from the
+module.
 
-\li the creation of the <b> output prefix </b> of the module,
+\li second, in general, there is no way to anticipate all the ways
+somebody would like to set the input of a module (from a file, from a
+command line option, from another module, etc...).
 
-\li the high level statistics of the computation of the output,
+For these two reasons, the module's framework offers the possibility
+to:
 
-\li the possibility to report the output on files.
+\li gather all the input data in a class specializing
+SBL::Modules::Module_base::Module_input .
 
+\li define how these input data are built depending on the context the module is used.
 
+To do so, let see the module computing the factorial modified with
+this new feature:
 
+\include Factorial_module_with_input.hpp
 
+Three differences should be denoted:
 
-The different packages in SBL::Core, SBL::Models and SBL::Applications
-provide modules. The one used in the example of section \ref
-sec-application-module-base-using-example is
-SBL::Modules::T_Alpha_complex_of_molecular_model_module , from the
-package \refPackge{Alpha_complex_of_molecular_model}: it computes the
-alpha-complex of a set of particles and store this alpha-complex using
-data structures from the CGAL library.
+\li the attribute <b> m_number </b> is not anymore a member of the
+module class, but an attribute of the class Factorial_input that
+gather all the input data of the module.
 
+\li the constructor does not declare options anymore since the input
+data is set outside of the class.
 
+\li the run method now takes as argument an object of type
+SBL::Modules::Module_base::Module_input : this argument will be cast
+onto the type Factorial_input and its attributes will be used as input
+for the calculations.
 
+Now that we redefined our factorial module, we can rewrite our main
+source file such that we load the input number from a file. This is
+done on three steps:
 
-\subsection sec-application-module-base-using-applications Using Applications
+\li define the number loader: the module's framework provides a base
+class SBL::Modules::Loader_base that implements base functionality for
+loader classes.
 
-\subsection sec-application-module-base-using-example Example of the alpha-complex of a Molecular Model
+\li redefine the factorial module: we just specializes the module's
+input such that we can infer the value of the input number from the
+loader. Note that the value of the input number is not known at the
+construction of the module's input, but only after the input number
+was loaded from a file: the use of the virtual method build allows to
+set the input data just before the module is run. 
 
+\li define the module's manager: the two differences are that (i) we
+also register the file loader and (ii) we give the input of the
+factorial module when we register it.
 
-The following code shows how to write an application computing the
-alpha-complex of a given molecule using this framework:
+\include example_module_with_file_loader.cpp
 
-\include Application_module_base/example_alpha_complex_module.cpp
 
-Three important parts are represented in this 
+\subsection sec-application-module-base-using-repeated Example with a Repeated Module
 
+We will see now how to repeat the calculations of one module with
+different input data. A first idea to do so is to register different
+copies of a module into the module's manager. However, two remarks are important:
 
+\li if the module have some command line options, these command line
+options will be duplicated: even if the program compiles, it will not
+work properly.
 
+\li if the module has a module's input, implementing the module's
+input build such that each registered module has a different input may
+be heavy and not clear.
 
+For these two reasons, the module's framework provides the class
+SBL::Modules::T_Module_multiple_base\<\TParam{ModuleSingle}\> allowing
+to create one module that runs the calculations and statistics of a
+number of modules of type \TParam{ModuleSingle} equal to the number of
+different inputs.
 
+The only difference with the last example is the re-implementation of
+the module's input class : instead of re-implementing the method
+SBL::Modules::Module_base::Module_input::build, a method template
+\<class OutputIterator\> build(OutputIterator out) is used: this
+method just fill a container of pairs (string, module's input) that
+associates a name to a module's input. Then, when running the module
+SBL::Modules::T_Module_multiple_base, one instance of
+\TParam{ModuleSingle} is created for each module's input and
+associated to the given name.
 
+\include example_module_with_multiples.cpp
 
-\section sec-application-module-base-file-loaders Applications' File Loaders
 
 
 
 
 
-\subsection sec-application-module-base-file-loaders-base File Loader Base Class
 
-In order to provide all the mentioned functionality, all file loaders
-should inherits from the class
-SBL::Modules::Application_file_loader_base . This class is virtual and
-defines the four following (not pure) virtual methods:
 
-\li Application_file_loader_base::get_options : for managing the input
-options on the command line,
+\section sec-application-module-base-impl Implementation
 
-\li Application_file_loader_base::check_options : for checking the
-validity of the options after the user set them,
-
-\li Application_file_loader_base::load : for loading the input files
-w.r.t the option values passed by the user,
-
-\li Application_file_loader_base::get_output_prefix : for creating the
-output prefix.
-
-
-
-
-\section sec-application-module-base-modules Applications' Modules
-
-
-
-
-
-\subsection sec-application-module-base-modules-base Module Base Class
+\subsection sec-application-module-base-impl-modules-base Module Base Class
 
 In order to provide all the mentioned functionality, all modules
 should inherits from the class SBL::Modules::Application_module_base
@@ -252,31 +241,6 @@ output prefix,
 \li Application_module_base::statistics : for computing the high level statistics,
 
 \li Application_module_base::report : for reporting the output on files.
-
-
-
-
-\subsection sec-application-module-base-modules-base Module Input Class
-
-When running the computations of a module, the input format may vary
-following the context the module is instantiated. For example, the
-alpha-complex of a molecular model could be constructed from a set of
-particles, or from an existing triangulation. In order to have an
-homogeneous input format for all modules in any context, we use the
-class Application_module_base::Module_input. The class
-Application_module_base::Module_input is defined at three levels: 
-
-
-\li in Application_module_base, for using the same structure for all
-the modules,
-
-\li in the specification of a module, for specifying what are the
-required input by declaring them as attributes of Module_input,
-
-\li in the application, for specifying how the input is constructed by
-defining the method Application_module_base::Module_input::build .
-
-
 
 
 

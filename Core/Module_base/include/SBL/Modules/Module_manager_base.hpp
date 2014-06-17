@@ -151,7 +151,7 @@ namespace SBL
     public:
 
       //! Initialize this application with a name.
-      inline Module_manager_base(const std::string& application_name);
+      inline Module_manager_base(const std::string& application_name = "no-application-name");
 
       //! Clear this application and close the log.
       inline ~Module_manager_base(void);
@@ -285,22 +285,30 @@ namespace SBL
 
     public:
 
-      inline void add_loader(Loader_base& loader);
+      //! Registers a loader into the manager: note that loaders are executed before the modules.
+      inline void register_loader(Loader_base& loader);
 
+
+      //! Registers a module with an input: note that modules are executed in a FIFO manner.
       template <class ModuleType>
-      inline void add_module(ModuleType& module, const typename ModuleType::Module_input& input, 
+      inline void register_module(ModuleType& module, const typename ModuleType::Module_input& input, 
 			     const std::string& step_name = "", bool is_reporting = false);
 
-      inline void add_module(Module_base& module, const std::string& step_name = "", bool is_reporting = false);
+      //! Registers a module without any input: note that modules are executed in a FIFO manner.
+      inline void register_module(Module_base& module, const std::string& step_name = "", bool is_reporting = false);
 
+      //! Parses the command line options and store the values of the options: the check_options method is called for all loaders and all modules.
       inline void parse_command_line(int argc, char *argv[]);
 
-      inline void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
+      inline void run(typename Base::Module_input& input, bool verbose, std::ostream& out);
+
+      inline void run(bool verbose, std::ostream& out);
 
       inline void statistics(std::ostream& out);
 
       inline void report(const std::string& prefix);
 
+      //! Runs the application by first running the laoders, then running the modules.
       inline void run_application(void);
 
       //! @}
@@ -546,7 +554,7 @@ namespace SBL
       this->m_output_prefix += prefix;
     }
 
-    void Module_manager_base::add_loader(Loader_base& loader)
+    void Module_manager_base::register_loader(Loader_base& loader)
     {
       this->m_loaders.push_back(&loader);
       if(loader.get_options() != NULL)
@@ -554,7 +562,7 @@ namespace SBL
     }
 
     template <class ModuleType>
-    void Module_manager_base::add_module(ModuleType& module, const typename ModuleType::Module_input& input, 
+    void Module_manager_base::register_module(ModuleType& module, const typename ModuleType::Module_input& input, 
 					      const std::string& step_name, bool is_reporting)
     {
       this->m_modules.push_back(&module);
@@ -565,7 +573,7 @@ namespace SBL
       this->m_is_reportings.push_back(is_reporting);
     }
 
-    void Module_manager_base::add_module(Module_base& module, const std::string& step_name, bool is_reporting)
+    void Module_manager_base::register_module(Module_base& module, const std::string& step_name, bool is_reporting)
     {
       this->m_modules.push_back(&module);
       this->m_inputs.push_back(NULL);
@@ -575,16 +583,26 @@ namespace SBL
       this->m_is_reportings.push_back(is_reporting);
     }
 
-    void Module_manager_base::run(typename Base::Module_input* input, bool verbose, std::ostream& out)
+    void Module_manager_base::run(bool verbose, std::ostream& out)
     {
       for(unsigned i = 0; i < this->m_modules.size(); i++)
 	{
 	  this->step_begin(i + 1);
 	  if(this->m_inputs[i] != NULL)
-	    this->m_inputs[i]->build();
-	  this->m_modules[i]->run(this->m_inputs[i], verbose, out);
+	    {
+	      this->m_inputs[i]->build();
+	      this->m_modules[i]->run(*this->m_inputs[i], verbose, out);
+	    }
+	  else
+	    this->m_modules[i]->run(verbose, out);
+	    
 	  this->step_end(i + 1);	  
 	}
+    }
+
+    void Module_manager_base::run(typename Base::Module_input& input, bool verbose, std::ostream& out)
+    {
+      this->run(verbose, out);
     }
 
     void  Module_manager_base::parse_command_line(int argc, char *argv[])
@@ -666,7 +684,7 @@ namespace SBL
 	  }
       if(this->verbose())
 	this->log() << std::endl;
-      this->run(NULL, this->verbose(), this->log());
+      this->run(this->verbose(), this->log());
       this->statistics(this->log());
       this->report(this->get_output_prefix());
     }
