@@ -14,7 +14,7 @@ public:
   // First, define required types
   typedef SBL::Modules::Application_module_base Base;
 
-  // Second, defint the input and output types
+  // Second, define the input and output types
 
   //Input type: natural number  
   unsigned    m_number;
@@ -27,7 +27,7 @@ public:
   //the constructor of the base class is the title of the options
   //description. If none is given, there is no option at all.
   Factorial_module(void)
-    : Base("Factorial Options"),  m_number(0), m_factorial(1)
+    : Base("Factorial Options"), m_number(0), m_factorial(1)
   {
     //Add the options specific to this module.
     Base::get_options()->add_options()

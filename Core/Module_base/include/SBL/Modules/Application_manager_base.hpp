@@ -287,10 +287,11 @@ namespace SBL
 
       inline void add_loader(Application_loader_base& loader);
 
-      inline void add_module(Application_module_base& module, 
-			     const std::string& step_name = "", 
-			     Application_module_base::Module_input* input = NULL,
-			     bool is_reporting = false);
+      template <class ModuleType>
+      inline void add_module(ModuleType& module, const typename ModuleType::Module_input& input, 
+			     const std::string& step_name = "", bool is_reporting = false);
+
+      inline void add_module(Application_module_base& module, const std::string& step_name = "", bool is_reporting = false);
 
       inline void parse_command_line(int argc, char *argv[]);
 
@@ -336,6 +337,10 @@ namespace SBL
     {
       if(this->is_log())
 	this->close_log();
+      for(unsigned i = 0; i < this->m_inputs.size(); i++)
+	if(this->m_inputs[i] != NULL)
+	  delete this->m_inputs[i];
+      this->m_inputs.clear();
     }
 
     bool Application_manager_base::is_help(void)const
@@ -548,11 +553,22 @@ namespace SBL
 	Base::get_options()->add(*loader.get_options());
     }
 
-    void Application_manager_base::add_module(Application_module_base& module, const std::string& step_name, Application_module_base::Module_input* input,
-					      bool is_reporting)
+    template <class ModuleType>
+    void Application_manager_base::add_module(ModuleType& module, const typename ModuleType::Module_input& input, 
+					      const std::string& step_name, bool is_reporting)
     {
       this->m_modules.push_back(&module);
-      this->m_inputs.push_back(input);
+      this->m_inputs.push_back(new typename ModuleType::Module_input(input));
+      this->m_step_names.push_back(step_name);
+      if(module.get_options() != NULL)
+	Base::get_options()->add(*module.get_options());
+      this->m_is_reportings.push_back(is_reporting);
+    }
+
+    void Application_manager_base::add_module(Application_module_base& module, const std::string& step_name, bool is_reporting)
+    {
+      this->m_modules.push_back(&module);
+      this->m_inputs.push_back(NULL);
       this->m_step_names.push_back(step_name);
       if(module.get_options() != NULL)
 	Base::get_options()->add(*module.get_options());

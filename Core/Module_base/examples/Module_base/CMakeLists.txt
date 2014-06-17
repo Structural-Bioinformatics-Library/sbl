@@ -15,8 +15,14 @@ if ( CGAL_FOUND AND SBL_FOUND )
   include(${CGAL_USE_FILE}) 
 
   add_executable(example_simple.exe example_simple.cpp)
+  add_executable(example_with_loader.exe example_with_loader.cpp)
+  add_executable(example_with_multiple_modules.exe example_with_multiple_modules.cpp)
+  add_executable(example_alpha_complex_module.exe example_alpha_complex_module.cpp)
 
   target_link_libraries(example_simple.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(example_with_loader.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(example_with_multiple_modules.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(example_alpha_complex_module.exe ${SBL_COMMON_LIBS})
 
 else()
 

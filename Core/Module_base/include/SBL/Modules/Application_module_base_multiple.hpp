@@ -104,7 +104,7 @@ namespace SBL
 
       Module_input_base               m_input_base;
 
-      std::vector<std::pair<std::string, Module_input_base*> >  m_inputs;
+      std::vector<std::pair<std::string, Module_input_base> >  m_inputs;
 
     public:
 
@@ -127,7 +127,7 @@ namespace SBL
       inline Module_input_base* get_input(unsigned i)
       {
 	assert(i < this->m_inputs.size());
-	return this->m_inputs[i].second;
+	return &this->m_inputs[i].second;
       }
 
       virtual void build(void)

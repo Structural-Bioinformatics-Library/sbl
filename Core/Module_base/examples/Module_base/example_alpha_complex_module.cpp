@@ -37,12 +37,11 @@ template <class ModuleInputBase>
 struct Traits::Alpha_complex_of_molecular_model_module_input :   public ModuleInputBase
 {
   //The input of the module is infered from the file loader
-  File_loader*                             file_loader_ptr;
+  PDB_file_loader*                             file_loader_ptr;
 
   
-  Alpha_complex_of_molecular_model_module_input(File_loader& file_loader)
-    : ModuleInputBase(), file_loader_ptr(&file_loader)
-  {}
+  Alpha_complex_of_molecular_model_module_input(PDB_file_loader& file_loader)
+    : ModuleInputBase(), file_loader_ptr(&file_loader){}
 
   //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
   void build(void)
@@ -55,6 +54,9 @@ struct Traits::Alpha_complex_of_molecular_model_module_input :   public ModuleIn
 };//end struct Alpha_complex_of_molecular_model_module_input
 
 
+typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits> Alpha_complex_module;
+
+
 // Third, we create the manager for this application
 //Manager of the application
 struct Manager : public SBL::Modules::Application_manager_base
@@ -65,16 +67,10 @@ public:
   //All managers should inherit from this base.
   typedef SBL::Modules::Application_manager_base                          Base;
 
-  //Module type for computing the alpha-complex of a molecular model.
-  typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits> Alpha_complex_module;
-
 private:
 
   //Module for loading a file
   PDB_file_loader                         file_loader;
-
-  //Input of the alpha-complex module.
-  Alpha_complex_module::Module_input  alpha_complex_input;
 
   //Module for building the alpha-complex
   Alpha_complex_module                alpha_complex_module;
@@ -83,11 +79,13 @@ public:
 
   //Initializes the manager by adding the file loader and the  module
   inline Manager(const std::string& application_name): 
-    Base(application_name),
-    alpha_complex_input(file_loader)
+    Base(application_name)
   {
     Base::add_loader(file_loader);
-    Base::add_module(alpha_complex_module, "Building the alpha-complex", &alpha_complex_input, false);
+    //Note that if only one argument is required for the construction
+    //of Alpha_complex_module::Module_input, you can directly put this
+    //argument.
+    Base::add_module(alpha_complex_module, file_loader, "Building the alpha-complex");
   }
 
 };//end struct Manager
