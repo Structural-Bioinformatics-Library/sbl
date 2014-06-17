@@ -1,14 +1,14 @@
 #include <SBL/Modules/Application_manager_base.hpp>
 #include <SBL/Modules/Application_module_base_multiple.hpp>
 #include "Numbers_file_loader.hpp"
-#include "Factorial_with_input_module.hpp"
+#include "Factorial_module_with_input.hpp"
 
-class Factorial_module : public Factorial_with_input_module
+class Factorial_module : public Factorial_module_with_input
 {
 public:
-  class Module_input : public Factorial_with_input_module::Module_input
+  class Module_input : public Factorial_module_with_input::Module_input
   {
-    typedef Factorial_with_input_module::Module_input Base;
+    typedef Factorial_module_with_input::Module_input Base;
     Numbers_file_loader* m_numbers_loader;
   public:
 

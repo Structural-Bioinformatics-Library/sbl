@@ -7,19 +7,21 @@
 // -- Third, re-implement the required functions, which are virtual in the base class
 
 // In the sequel, we provide a module computing the factorial of an integer
-class Factorial_with_input_module : public SBL::Modules::Application_module_base
+class Factorial_module_with_input : public SBL::Modules::Application_module_base
 {
 public:
 
   // First, define required types
   typedef SBL::Modules::Application_module_base Base;
-
+  
   //Input base for this module: declares the inputs 
+  // NB: the number whose factorial will be computed is an attribute
   class Module_input : public Base::Module_input
   {
   public:
     unsigned number;
   };
+
 
   // Second, define the internal and output types
 
@@ -30,8 +32,7 @@ public:
 
   //Construction by initializing the Base class: there is no argument given to
   //the constructor of the base class, meaning that there is no command line option associated to this module
-  Factorial_with_input_module(void)
-    : Base(), m_factorial(1)
+  Factorial_module_with_input(void)  : Base(), m_factorial(1)
   {
   }
 
@@ -50,4 +51,4 @@ public:
     out << "Factorial is " << this->m_factorial << std::endl;
   }
 
-};//end Factorial_with_input_module
+};//end Factorial_module_with_input
