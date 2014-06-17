@@ -1444,10 +1444,10 @@ void Application_manager_blind::run_application()
     }
 
 
-    if(0)
+    if(1)
       nonSeqMutInfo_application();
 
-    if(1){
+    if(0){
       cout<<"shuffling point cloud (required for switching)..." <<endl;
       pc.full_shuffle(gen);
       switching_application();
