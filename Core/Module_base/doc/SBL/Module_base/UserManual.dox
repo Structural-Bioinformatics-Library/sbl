@@ -11,17 +11,41 @@
 
 \section sec-application-module-base-intro Introduction
 
+Numerous applications processing say a PDB file perform identical
+constructions such as building an alpha-complex for this model,
+computing the solvent accessible surface, etc. Modules are small
+pieces of C++ code making these routine operations available on the
+shelf. A module is characterized by three main features:
 
-Module = a class implementing a transformation between inputs and outputs.
+\li A module is a class implementing a transformation between inputs
+and outputs.
 
-The input data are created outside the module, and are transformed
-within the module -- passed by pointer.
+\li A module is a generic independent block of instructions, occurring
+  in a sequential application. Within such an application, modules are
+  sequentially registered, and are then executed in a FIFO fashion.
+
+NB: if an application does not match this sequential requirement,
+then, its development should be based on C++ classes from the Core.
+
+\li A module uses a module_input class, which contains the data used in
+the computation, and files / archives names to build these data.
+These data will be attributes of a class named Module_input, and can
+be objects (i.e. instances) or pointers.
+
+\li The main function to be implemented to create a module are:
+
+run(). This function takes an argument of type Module_input, so as to
+     access the input data.  It then runs the algorithm.
+
+statistics(): reports the stats
 
 
 
-The output data are stored as attributes belonging to the module.
-
-
+Defining a simple module requires four steps:
+\li  First, define required types
+\li Second, define the input file name and output types
+\li Third, re-implement the required functions, which are virtual in the base class
+\li Fourth, give access to the loaded data
 
 
 Each module specializes the class Module_input, defined Application_module_base.
