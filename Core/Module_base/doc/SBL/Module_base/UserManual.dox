@@ -61,7 +61,15 @@ modules and the applications by giving an example of application
 computing the alpha-complex of a molecular model. Then, we describe
 formally these three ingredients.
 
-\section sec-application-module-base-using Using Applications' Modules
+\section sec-application-module-base-using Using Modules
+
+We describe how to create and use the modules through examples. We
+first show how to create a simple application with one basic
+module. Then, we show how to add a file loader to an application, and
+how to link the loaded data to the input of a module. In a third time,
+we show how to repeat the same module with different inputs. Finally,
+we show a concrete example that computes the alpha-complex of the
+space filling model of a molecule.
 
 
 
