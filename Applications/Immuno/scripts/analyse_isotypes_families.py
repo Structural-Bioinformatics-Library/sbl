@@ -27,11 +27,22 @@ def to_list_sorted_by_key(d):
 isotypes = []
 vh_family = []
 vl_family = []
+print("hcdr1, hcdr2, hcdr3, lcdr1, lcdr2, lcdr3, ligand")
 for entry in col.dataset.entries:
     isotypes.append(get_isotype(entry.categories["class"]))
     vh_family.append(get_family(entry.categories["vh_gene"]))
     vl_family.append(get_family(entry.categories["vl_gene"]))
 
+    print("%s %s %s %s %s %s %s" % \
+          (entry.global_data["hcdr1_length"],
+           entry.global_data["hcdr2_length"],
+           entry.global_data["hcdr3_length"],
+           entry.global_data["lcdr1_length"],
+           entry.global_data["lcdr2_length"],
+           entry.global_data["lcdr3_length"],
+           entry.categories["ag_type"]))
+
+print("")
 print("Isotypes:")
 isotypes_counts = dict(zip(isotypes, map(isotypes.count, isotypes)))
 for elt in to_list_sorted_by_key(isotypes_counts):
@@ -46,5 +57,4 @@ print("LH families:")
 vl_family_counts = dict(zip(vl_family, map(vl_family.count, vl_family)))
 for elt in to_list_sorted_by_key(vl_family_counts):
     print("    %s: %s" % elt)
-
 
