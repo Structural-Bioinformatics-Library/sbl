@@ -9,11 +9,6 @@
    \author Tom Dreyfus
  */
 
-#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
-#define _BOOST_PROGRAM_OPTIONS_HPP_
-#include <boost/program_options.hpp>
-#endif
-
 #ifndef _BOOST_SERIALIZATION_NVP_HPP_
 #define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
@@ -23,8 +18,8 @@
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
 
-#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
-#include <SBL/Modules/Application_module_base.hpp>
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
 #endif
 
 namespace SBL
@@ -153,7 +148,7 @@ namespace SBL
        }
     */
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
-    class T_Union_of_balls_boundary_patch_shelling_3_module : public SBL::Modules::Application_module_base
+    class T_Union_of_balls_boundary_patch_shelling_3_module : public SBL::Modules::Module_base
     {
 
       //Types
@@ -162,9 +157,9 @@ namespace SBL
 
       typedef T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits> Self;
 
-      typedef SBL::Modules::Application_module_base                                                             Base;
+      typedef SBL::Modules::Module_base                                                                         Base;
 
-      struct Module_input_base;
+      struct Module_input;
 
       //! @}
       //! \name Traits Requirements
@@ -178,9 +173,6 @@ namespace SBL
 
       //! Check that a face of the boundary is in a patch.
       typedef typename UnionOfBallsBoundaryPatchShelling3ModuleTraits::Is_in_patch       Is_in_patch;
-
-      typedef typename UnionOfBallsBoundaryPatchShelling3ModuleTraits:: template
-      Union_of_balls_boundary_patch_shelling_3_module_input<Module_input_base>           Module_input;
 
     public:
 
@@ -256,7 +248,7 @@ namespace SBL
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
       inline void run(Union_of_balls_boundary_3& boundary, const Is_in_patch& is_in_patch = Is_in_patch());
 
-      inline void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
+      inline void run(typename Base::Module_input& input, bool verbose, std::ostream& out);
 
       //! @}
 
@@ -266,20 +258,20 @@ namespace SBL
 
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     struct T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-      Module_input_base : public T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::Base::Module_input
+      Module_input : public T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::Base::Module_input
     {
 
       Union_of_balls_boundary_3* boundary;
 
       Is_in_patch*               is_in_patch;
 
-      inline Module_input_base(void)
+      inline Module_input(void)
 	: boundary(NULL),
 	  is_in_patch(NULL)
       {
       }
       
-    };//end struct Module_input_base
+    };//end struct Module_input
 
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
@@ -380,14 +372,12 @@ namespace SBL
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>
     void
     T_Union_of_balls_boundary_patch_shelling_3_module<UnionOfBallsBoundaryPatchShelling3ModuleTraits>::
-    run(typename Base::Module_input* input, bool verbose, std::ostream& out)
+    run(typename Base::Module_input& input, bool verbose, std::ostream& out)
     {
-      assert(input != NULL);
+      Module_input& input_spe = (Module_input&)input;
 
-      Module_input* input_spe = (Module_input*)input;
-
-      assert(input_spe->boundary != NULL && input_spe->is_in_patch != NULL);
-      this->run(*input_spe->boundary, *input_spe->is_in_patch);
+      assert(input_spe.boundary != NULL && input_spe.is_in_patch != NULL);
+      this->run(*input_spe.boundary, *input_spe.is_in_patch);
     }
 
     template <class UnionOfBallsBoundaryPatchShelling3ModuleTraits>

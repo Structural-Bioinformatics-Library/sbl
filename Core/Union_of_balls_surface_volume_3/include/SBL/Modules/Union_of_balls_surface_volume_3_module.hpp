@@ -9,11 +9,6 @@
    \author Tom Dreyfus
  */
 
-#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
-#define _BOOST_PROGRAM_OPTIONS_HPP_
-#include <boost/program_options.hpp>
-#endif
-
 #ifndef _BOOST_SERIALIZATION_NVP_HPP_
 #define _BOOST_SERIALIZATION_NVP_HPP_
 #include <boost/serialization/nvp.hpp>
@@ -33,8 +28,8 @@
 #include <SBL/GT/Union_of_balls_volume_3.hpp>
 #endif
 
-#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
-#include <SBL/Modules/Application_module_base.hpp>
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
 #endif
 
 namespace SBL
@@ -92,7 +87,7 @@ namespace SBL
        }
     */
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    class T_Union_of_balls_surface_volume_3_module : public SBL::Modules::Application_module_base
+    class T_Union_of_balls_surface_volume_3_module : public SBL::Modules::Module_base
     {
       
       //Types
@@ -101,9 +96,9 @@ namespace SBL
 
       typedef T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits> Self;
 
-      typedef SBL::Modules::Application_module_base                                            Base;
+      typedef SBL::Modules::Module_base                                                        Base;
 
-      struct Module_input_base;
+      struct Module_input;
 
       //! @}
       //! \name Traits Requirements
@@ -114,9 +109,6 @@ namespace SBL
       //! Representation of the boundary of the union of 3D balls.
       typedef typename UnionOfBallsSurfaceVolume3ModuleTraits::
       Alpha_complex                                                             Alpha_complex;
-
-      typedef typename UnionOfBallsSurfaceVolume3ModuleTraits:: template
-      Union_of_balls_surface_volume_3_module_input<Module_input_base>           Module_input;
 
       //! \name Types
       //! @{
@@ -209,7 +201,7 @@ namespace SBL
       inline void run(Union_of_balls_boundary_3& boundary);
 
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
-      inline void run(typename Base::Module_input* input, bool verbose, std::ostream& out);
+      inline void run(typename Base::Module_input& input, bool verbose, std::ostream& out);
 
       //! @}
 
@@ -219,20 +211,20 @@ namespace SBL
 
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
     struct T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
-      Module_input_base : public T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::Base::Module_input
+      Module_input : public T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::Base::Module_input
     {
 
       Alpha_complex* alpha_complex;
 
       Union_of_balls_boundary_3* boundary;
 
-      inline Module_input_base(void)
+      inline Module_input(void)
 	: alpha_complex(NULL),
 	  boundary(NULL)
       {
       }
       
-    };//end struct Module_input_base
+    };//end struct Module_input
 
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
     struct T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
@@ -383,15 +375,13 @@ namespace SBL
     template <class UnionOfBallsSurfaceVolume3ModuleTraits>
     void
     T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
-    run(typename Base::Module_input* input, bool verbose, std::ostream& out)
+    run(typename Base::Module_input& input, bool verbose, std::ostream& out)
     {
-      assert(input != NULL);
-
-      Module_input* input_spe = (Module_input*)input;
-      if(input_spe->boundary != NULL)
-	this->run(*input_spe->boundary);
-      else if(input_spe->alpha_complex != NULL)
-	this->run(*input_spe->alpha_complex);
+      Module_input& input_spe = (Module_input&)input;
+      if(input_spe.boundary != NULL)
+	this->run(*input_spe.boundary);
+      else if(input_spe.alpha_complex != NULL)
+	this->run(*input_spe.alpha_complex);
 	
     }
 
