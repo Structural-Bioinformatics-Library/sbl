@@ -214,7 +214,7 @@ struct Alpha_complex_of_partner_module : public SBL::Modules::T_Alpha_complex_of
 	{
 	  Traits::Alpha_complex::Vertex_handle 
 	    v = Base::triangulation.insert(*it);
-	  if(input.triangulation.is_vertex(v))
+	  if(Base::triangulation.is_vertex(v))
 	    v->set_partner_label(label);
 	}
     }
@@ -340,11 +340,11 @@ struct Patch_shelling_module : public SBL::Modules::T_Union_of_balls_boundary_pa
 	      {
 		std::string name_A = Partner_labels_traits::to_string(*it) + "_at_interface_with_" + Partner_labels_traits::to_string(*jt);
 		*out = std::make_pair(name_A, 
-				      Module_input(*it, *jt, this->structure_classifier_module_ptr->get_classifier(), boundaries[*it]));
+				      Module_input(*it, *jt, this->structure_classifier_module_ptr->get_classifier(), *boundaries[*it]));
 	      
 		std::string name_B = Partner_labels_traits::to_string(*jt) + "_at_interface_with_" + Partner_labels_traits::to_string(*it);
 		*out = std::make_pair(name_B, 
-				      Module_input(*jt, *it, this->structure_classifier_module_ptr->get_classifier(), boundaries[*jt]));
+				      Module_input(*jt, *it, this->structure_classifier_module_ptr->get_classifier(), *boundaries[*jt]));
 	      }
 	}
     

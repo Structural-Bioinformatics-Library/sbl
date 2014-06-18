@@ -46,7 +46,7 @@ namespace SBL
     template <class AlphaComplex3, template <class T> class UnionFind>  class T_Betti_numbers_3;
     
     /**
-       \addPackageComponent{Betti_numbers_3,
+       \addPackageComponent{Betti_numbers,
      
        \class T_Betti_numbers_3
      

@@ -213,6 +213,15 @@ associated to the given name.
 
 
 
+\subsection sec-application-module-base-using-alpha-complex Example with the alpha-complex
+
+The following example is a more practical case where the alpha-complex
+of a molecular model is constructed. It first uses the
+SBL::Models::T_PDB_file_loader class for loading a PDB file, then
+
+\include example_module_alpha_complex.cpp
+
+
 
 
 
@@ -223,24 +232,24 @@ associated to the given name.
 \subsection sec-application-module-base-impl-modules-base Module Base Class
 
 In order to provide all the mentioned functionality, all modules
-should inherits from the class SBL::Modules::Application_module_base
+should inherits from the class SBL::Modules::Module_base
 . This class is virtual and defines the six following (not pure)
 virtual methods:
 
-\li Application_module_base::get_options : for managing the input
+\li Module_base::get_options : for managing the input
 options on the command line,
 
-\li Application_module_base::check_options : for checking the validity
+\li Module_base::check_options : for checking the validity
 of the options after the user set them,
 
-\li Application_module_base::run : for running the calculations from a given input,
+\li Module_base::run : for running the calculations from a given input,
 
-\li Application_module_base::get_output_prefix : for creating the
+\li Module_base::get_output_prefix : for creating the
 output prefix,
 
-\li Application_module_base::statistics : for computing the high level statistics,
+\li Module_base::statistics : for computing the high level statistics,
 
-\li Application_module_base::report : for reporting the output on files.
+\li Module_base::report : for reporting the output on files.
 
 
 
@@ -314,7 +323,7 @@ also that it is possible to re-implement the method SBL::Modules::T_Alpha_comple
 \section sec-application-module-base-applications Writing an Application using Modules
 
 All applications should inherit from the class
-SBL::Modules::Application_manager_base : this class provides the base
+SBL::Modules::Module_manager_base : this class provides the base
 functionality that will be shared by every applications that are the
 manipulation of :
 
@@ -336,27 +345,27 @@ In addition, it offers a system for storing the modules and running
 the statistics that are specific to each module. This is done through
 the following methods:
 
-\li SBL::Modules::Application_manager_base::add_module : adds an
+\li SBL::Modules::Module_manager_base::add_module : adds an
 existing module to the application (note that the order of insertion
 of modules is important),
 
-\li SBL::Modules::Application_manager_base::step_begin : initializes
+\li SBL::Modules::Module_manager_base::step_begin : initializes
 the run of a module by starting a timer,
 
-\li SBL::Modules::Application_manager_base::step_end : finalizes
+\li SBL::Modules::Module_manager_base::step_end : finalizes
 the run of a module by stoping a timer,
 
-\li SBL::Modules::Application_manager_base::statistics : print the
+\li SBL::Modules::Module_manager_base::statistics : print the
 statistics for each added module in the order they were inserted,
 
-\li SBL::Modules::Application_manager_base::print_time_summary : print
+\li SBL::Modules::Module_manager_base::print_time_summary : print
 the time took by each run in the order the modules were inserted.
 
 The following code shows how to write an application computing the
 alpha-complex of a given molecule using this framework:
 
-\include Application_module_base/example_alpha_complex_module.cpp
+\include Module_base/example_alpha_complex_module.cpp
 
 
-\endPackageUserManual{Application_module_base}
+\endPackageUserManual{Module_base}
 */
