@@ -16,8 +16,8 @@
    \li ESBTL
 */
 
-#ifndef _SBL_MODULES_APPLICATION_LOADER_BASE_HPP_
-#include <SBL/Modules/Application_loader_base.hpp>
+#ifndef _SBL_MODULES_LOADER_BASE_HPP_
+#include <SBL/Modules/Loader_base.hpp>
 #endif
 
 #ifndef _SBL_MODELS_NO_LABEL_TRAITS_HPP_
@@ -48,7 +48,7 @@ namespace SBL
     template <class PartnerLabelsTraits,
 	      class MediatorLabelsTraits = SBL::Models::No_label_traits,
 	      class ExtraLabelsTraits = SBL::Models::Extra_label_traits>
-    class T_Primitive_labels_loader : public SBL::Modules::Application_loader_base
+    class T_Primitive_labels_loader : public SBL::Modules::Loader_base
     {
 
       //Types
@@ -57,7 +57,7 @@ namespace SBL
   
       typedef T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>   Self;
   
-      typedef SBL::Modules::Application_loader_base                                                     Base;
+      typedef SBL::Modules::Loader_base                                                                 Base;
 
       //! @}
       //! \name Other Types

@@ -160,11 +160,12 @@ struct Structure_classifier_module : public SBL::Modules::T_Molecular_structure_
     typedef SBL::Modules::T_Molecular_structure_classifier_module<Traits>::Module_input Base;
     Alpha_complex_module* alpha_complex_module_ptr;
     Labels_loader*        labels_loader_ptr;
-    inline Module_input(std::pair<Labels_loader&, Alpha_complex_module&>& entry)
+    inline Module_input(std::pair<Labels_loader*, Alpha_complex_module*> entry)
       : Base(),
-	alpha_complex_module_ptr(&entry.second),
-	labels_loader_ptr(&entry.first)
+	alpha_complex_module_ptr(entry.second),
+	labels_loader_ptr(entry.first)
     {
+      assert(entry.first != NULL && entry.second != NULL);
     }
     inline void build(void)
     {
@@ -185,10 +186,17 @@ struct Alpha_complex_of_partner_module : public SBL::Modules::T_Alpha_complex_of
     File_loader*                 file_loader_ptr;    
     Structure_classifier_module* structure_classifier_module_ptr;
     
-    inline Module_input(std::pair<File_loader&, Structure_classifier_module&>& entry)
+    inline Module_input()
       : Base(),
-	file_loader_ptr(&entry.first),
-	structure_classifier_module_ptr(&entry.second)
+	file_loader_ptr(NULL),
+	structure_classifier_module_ptr(NULL)
+    {
+    }
+    
+    inline Module_input(std::pair<File_loader*, Structure_classifier_module*> entry)
+      : Base(),
+	file_loader_ptr(entry.first),
+	structure_classifier_module_ptr(entry.second)
     {
     }
         
@@ -221,7 +229,7 @@ struct Alpha_complex_of_partner_module : public SBL::Modules::T_Alpha_complex_of
 
 };
 
-typedef SBL::Modules::Module_multiple_base<Alpha_complex_of_partner_module> Alpha_complex_of_partner_modules;
+typedef SBL::Modules::T_Module_multiple_base<Alpha_complex_of_partner_module> Alpha_complex_of_partner_modules;
 
 //Input of  Union_of_balls_boundary_3_module
 struct Boundary_module : public SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>
@@ -236,7 +244,7 @@ struct Boundary_module : public SBL::Modules::T_Union_of_balls_boundary_3_module
     {
     }
     
-    inline Module_input(alpha_complex_modules& alpha_complex_modules)
+    inline Module_input(Alpha_complex_of_partner_modules& alpha_complex_modules)
       : Base(),
 	alpha_complex_modules_ptr(&alpha_complex_modules)
     {
@@ -259,29 +267,29 @@ struct Boundary_module : public SBL::Modules::T_Union_of_balls_boundary_3_module
   };//end struct Module_input
 };
 
-typedef SBL::Modules::Module_multiple_base<Boundary_module> Boundary_modules;
+typedef SBL::Modules::T_Module_multiple_base<Boundary_module> Boundary_modules;
 
-struct Patch_shelling_module : public SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3<Traits>
+struct Patch_shelling_module : public SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>
 {
-  struct Module_input : public  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3<Traits>::Module_input
+  struct Module_input : public  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>::Module_input
   {
-    typedef SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3<Traits>::Module_input Base;
+    typedef SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>::Module_input Base;
     Boundary_modules* boundary_modules_ptr;
     Structure_classifier_module* structure_classifier_module_ptr;
     std::vector<Traits::Is_in_patch> is_in_patches;
     
-    inline Union_of_balls_boundary_patch_shelling_3_module_input(void)
+    inline Module_input()
       : Base(),
 	boundary_modules_ptr(NULL),
 	structure_classifier_module_ptr(NULL)
     {
     }
     
-    inline Union_of_balls_boundary_patch_shelling_3_module_input
-    (std::pair<Structure_classifier_module&, Boundary_modules&>& entry)
+    inline Module_input
+    (std::pair<Structure_classifier_module*, Boundary_modules*> entry)
       : Base(),
-	boundary_modules_ptr(&entry.second),
-	structure_classifier_module_ptr(&entry.first)
+	boundary_modules_ptr(entry.second),
+	structure_classifier_module_ptr(entry.first)
     {
     }
     
@@ -308,7 +316,7 @@ struct Patch_shelling_module : public SBL::Modules::T_Union_of_balls_boundary_pa
 	      {
 		Module_input input_A;
 		this->is_in_patches.push_back(Traits::Is_in_patch(&this->structure_classifier_module_ptr->get_classifier(), *it, *jt));
-		input_A.is_in_patch = this->is_in_patches.back() ;
+		input_A.is_in_patch = &this->is_in_patches.back() ;
 		assert(boundaries.find(*it) != boundaries.end());
 		input_A.boundary = boundaries[*it];
 		std::string name_A = Partner_labels_traits::to_string(*it) + "_at_interface_with_" + Partner_labels_traits::to_string(*jt);
@@ -316,7 +324,7 @@ struct Patch_shelling_module : public SBL::Modules::T_Union_of_balls_boundary_pa
 	      
 		Module_input input_B;
 		this->is_in_patches.push_back(Traits::Is_in_patch(&this->structure_classifier_module_ptr->get_classifier(), *jt, *it));
-		input_B.is_in_patch = this->is_in_patches.back() ;
+		input_B.is_in_patch = &this->is_in_patches.back() ;
 		assert(boundaries.find(*jt) != boundaries.end());
 		input_B.boundary = boundaries[*jt];
 		std::string name_B = Partner_labels_traits::to_string(*jt) + "_at_interface_with_" + Partner_labels_traits::to_string(*it);
@@ -330,7 +338,7 @@ struct Patch_shelling_module : public SBL::Modules::T_Union_of_balls_boundary_pa
   };//end struct Module_input
 };
 
-typedef SBL::Modules::Module_multiple_base<Patch_shelling_module> Patch_shelling_modules;
+typedef SBL::Modules::T_Module_multiple_base<Patch_shelling_module> Patch_shelling_modules;
 
 
 class Packing_particle_output
@@ -449,10 +457,10 @@ public:
     Base::register_loader(labels_loader);
     Base::register_module(alpha_complex_module, file_loader, "Building the alpha-complex");
     Base::register_module(volume_module, alpha_complex_module, "Computing Surface Areas and Volumes");
-    Base::register_module(structure_classifier_module, std::make_pair(alpha_complex_module, labels_loader), "Classifying the molecular structure");
-    Base::register_module(alpha_complex_modules, std::make_pair(file_loader, structure_classifier_module), "Building the partners' alpha-complexes");
-    Base::register_module(boundary_modules, alpha_complex_modules, "Building the partners' boundaries");
-    Base::register_module(patch_modules, std::make_pair(structure_classifier_module, boundary_modules), "Shelling boundary patches at interfaces");
+    Base::register_module(structure_classifier_module, std::make_pair(&labels_loader, &alpha_complex_module), "Classifying the molecular structure");
+    Base::register_module(alpha_complex_modules, Alpha_complex_of_partner_module::Module_input(std::make_pair(&file_loader, &structure_classifier_module)), "Building the partners' alpha-complexes");
+    Base::register_module(boundary_modules, Boundary_module::Module_input(alpha_complex_modules), "Building the partners' boundaries");
+    Base::register_module(patch_modules, Patch_shelling_module::Module_input(std::make_pair(&structure_classifier_module, &boundary_modules)), "Shelling boundary patches at interfaces");
   }
 
   inline void report_packing(void)
@@ -462,10 +470,10 @@ public:
     SBL::IO::T_Hierarchical_serialization_xml_oarchive<Particle_traits::Particle_base>* xml = 
       new SBL::IO::T_Hierarchical_serialization_xml_oarchive<Particle_traits::Particle_base>(out);
 
-    for(unsigned i = 0; i < patches_module.get_number_of_modules(); i++)
+    for(unsigned i = 0; i < patch_modules.get_number_of_modules(); i++)
       {
-	Packing_output packing(patches_module.get_ith_module(i), volume_module);
-	std::string name = patches_module.get_ith_name(i) + "_packing";
+	Packing_output packing(patch_modules.get_ith_module(i), volume_module);
+	std::string name = patch_modules.get_ith_name(i) + "_packing";
 	*xml << boost::serialization::make_nvp(name.c_str(), packing);
       }
 
@@ -478,7 +486,7 @@ public:
 
 int main(int argc, char *argv[])
 {
-  Manager app("sbl-vorpack-ABW-pdb");
+  Manager app("sbl-vorpack-pdb");
 
   app.parse_command_line(argc, argv);
   app.run_application();

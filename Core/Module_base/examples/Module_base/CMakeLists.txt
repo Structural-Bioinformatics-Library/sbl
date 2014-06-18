@@ -18,11 +18,14 @@ if ( CGAL_FOUND AND SBL_FOUND )
   add_executable(example_module_with_file_loader.exe example_module_with_file_loader.cpp)
   add_executable(example_module_with_multiples.exe example_module_with_multiples.cpp)
   add_executable(example_module_alpha_complex.exe example_module_alpha_complex.cpp)
+  add_executable(sbl-vorpack-ABW.exe sbl-vorpack-ABW.cpp)
+
 
   target_link_libraries(example_module_simple.exe ${SBL_COMMON_LIBS})
   target_link_libraries(example_module_with_file_loader.exe ${SBL_COMMON_LIBS})
   target_link_libraries(example_module_with_multiples.exe ${SBL_COMMON_LIBS})
   target_link_libraries(example_module_alpha_complex.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(sbl-vorpack-ABW.exe ${SBL_COMMON_LIBS})
 
 else()
 
