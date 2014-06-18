@@ -281,7 +281,25 @@ void get_int_coords(
 	  {tor_angle[i] = - (2.0 * M_PI - tor_angle0[i-2]);}
   }
 }
+void get_int_coords(
+  // Returns arrays containing ICs from coords q. Does NOT return the 3*N array myga_ic.
+  // Input : cartesian coords
+  double q[3*NATOMS],
+  //ouput
+  double int_coords[3*NATOMS])
+{
+  
+  double dist_prev[NATOMS];
+  double bond_angle[NATOMS];
+  double tor_angle[NATOMS];
+  double radii[NATOMS][NATOMS]; 
+  double costor[NATOMS];
+
+  get_int_coords(q, dist_prev, bond_angle, tor_angle, radii, costor);
  
+  combine_ic_arrays(dist_prev,bond_angle,tor_angle,int_coords);
+  
+} 
 
 void combine_ic_arrays(
   // Convert the three arrays dist_prev, bond_angle and tor_angle

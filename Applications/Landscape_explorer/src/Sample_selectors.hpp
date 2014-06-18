@@ -175,7 +175,7 @@ public:
 inline EL_sample operator()(){
 
   unsigned nb_points = m_nn_query->get_number_of_points();
-  std::cout<<"Nb of points in the selector : " << nb_points ;
+  // std::cout<<"Nb of points in the selector : " << nb_points ;
 
   boost::posix_time::time_duration diff = boost::posix_time::microsec_clock::local_time().time_of_day();
 
@@ -187,7 +187,7 @@ inline EL_sample operator()(){
 
   unsigned int rand =  (*dice)();  
 
-  std::cout << " selected point :"  << rand <<std::endl;
+  //  std::cout << " selected point :"  << rand <<std::endl;
 
   delete distribution;
   delete dice;
