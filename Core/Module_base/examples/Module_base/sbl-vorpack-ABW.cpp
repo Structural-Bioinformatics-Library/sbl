@@ -10,6 +10,8 @@
 
 #include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
 #include <SBL/Modules/Molecular_structure_classifier_module.hpp>
+#include <SBL/Modules/Buried_surface_area_with_labels_module.hpp>
+#include <SBL/Modules/Molecular_interface_builder_module.hpp>
 #include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
 #include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
 #include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
@@ -34,21 +36,25 @@ typedef SBL::Models::T_Primitive_labels_loader
 <Partner_labels_traits,
  SBL::Models::Water_label_traits>                         Labels_loader;
 
-//Output of Partner_label_traits_module
-typedef SBL::Models::T_Particle_with_system_label_traits
-<Particle_traits_base, Partner_labels_traits,
- SBL::Models::Water_label_traits>                         Particle_traits;
-
 
 
 //Traits class used as parameter of all modules
 struct Traits
 {  
+
+  //Output of Partner_label_traits_module
+  typedef SBL::Models::T_Particle_with_system_label_traits
+  <Particle_traits_base, Partner_labels_traits,
+   SBL::Models::Water_label_traits>                         Particle_traits;
+
   //Requirements of Alpha_complex_of_molecular_model module
   typedef Particle_traits::Atom                           Alpha_complex_point;
 
   //Requirements of Alpha_complex_of_molecular_model module
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits> Alpha_complex;
+
+  //Requirements of Molecular_structure_classifier module
+  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
   //Requirements of Molecular_structure_classifier module
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits> Molecular_structure_classifier;
@@ -89,8 +95,8 @@ public:
     : m_label(label),
       m_label_other(label_other)
   {
-    assert(classifier != NULL);
-    this->build(*classifier, label, label_other);
+    if(classifier != NULL)
+       this->build(*classifier, label, label_other);
   }
 
   inline void build(Traits::Molecular_structure_classifier& classifier,
@@ -140,6 +146,7 @@ struct Alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecular_
   };//end struct Module_input
 };
 
+
 //Input of Union_of_balls_surface_volume_3_module
 struct Volume_module : public SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>
 {
@@ -158,6 +165,7 @@ struct Volume_module : public SBL::Modules::T_Union_of_balls_surface_volume_3_mo
     }
   };//end struct Module_input
 };
+
 
 //Input of  Molecular_structure_classifier module
 struct Structure_classifier_module : public SBL::Modules::T_Molecular_structure_classifier_module<Traits>
@@ -180,6 +188,56 @@ struct Structure_classifier_module : public SBL::Modules::T_Molecular_structure_
       Base::mediator_classifier = &this->labels_loader_ptr->get_mediator_classifier();
       Base::extra_classifier = &this->labels_loader_ptr->get_extra_classifier();
       Base::model = &this->alpha_complex_module_ptr->get_alpha_complex();
+    }
+  };//end struct Module_input
+};
+
+
+
+//Input of BSA_module
+struct BSA_module : public SBL::Modules::T_Buried_surface_area_with_labels_module<Traits>
+{ 
+  struct Module_input : public  SBL::Modules::T_Buried_surface_area_with_labels_module<Traits>::Module_input
+  {
+    typedef SBL::Modules::T_Buried_surface_area_with_labels_module<Traits>::Module_input Base;
+
+    Alpha_complex_module* alpha_complex_module_ptr;
+    inline Module_input(Alpha_complex_module& alpha_complex_module)
+      : Base(),
+	alpha_complex_module_ptr(&alpha_complex_module)
+    {
+    }
+    
+    //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
+    inline void build(void)
+    {
+      assert(alpha_complex_module_ptr != NULL);
+      Base::alpha_complex = &alpha_complex_module_ptr->get_alpha_complex();
+    }
+  };//end struct Module_input
+};
+
+
+
+//Input of the interface builder module
+struct Interface_builder_module : public SBL::Modules::T_Molecular_interface_builder_module<Traits>
+{ 
+  struct Module_input : public  SBL::Modules::T_Molecular_interface_builder_module<Traits>::Module_input
+  {
+    typedef SBL::Modules::T_Molecular_interface_builder_module<Traits>::Module_input Base;
+
+    Structure_classifier_module* structure_classifier_module_ptr;
+    inline Module_input(Structure_classifier_module& structure_classifier_module)
+      : Base(),
+	structure_classifier_module_ptr(&structure_classifier_module)
+    {
+    }
+    
+    //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
+    inline void build(void)
+    {
+      assert(structure_classifier_module_ptr != NULL);
+      Base::structure_classifier = &structure_classifier_module_ptr->get_classifier();
     }
   };//end struct Module_input
 };
@@ -232,7 +290,8 @@ struct Alpha_complex_of_partner_module : public SBL::Modules::T_Alpha_complex_of
 	  std::vector<Traits::Alpha_complex::Vertex_handle> particles;
 	  this->structure_classifier_module_ptr->get_classifier().get_particles(*it, std::back_inserter(particles));
 	  *out = std::make_pair(Partner_labels_traits::to_string(*it),
-				Module_input(*it, particles.begin(), particles.end(), 
+				Module_input(*it, boost::make_indirect_iterator(particles.begin()),
+					     boost::make_indirect_iterator(particles.end()), 
 					     this->file_loader_ptr->get_radius_of_water_probe()));
 	}
       return out;
@@ -243,6 +302,8 @@ struct Alpha_complex_of_partner_module : public SBL::Modules::T_Alpha_complex_of
 };
 
 typedef SBL::Modules::T_Module_multiple_base<Alpha_complex_of_partner_module> Alpha_complex_of_partner_modules;
+
+
 
 //Input of  Union_of_balls_boundary_3_module
 struct Boundary_module : public SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>
@@ -286,6 +347,8 @@ struct Boundary_module : public SBL::Modules::T_Union_of_balls_boundary_3_module
 
 typedef SBL::Modules::T_Module_multiple_base<Boundary_module> Boundary_modules;
 
+
+
 struct Patch_shelling_module : public SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>
 {
   struct Module_input : public  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>::Module_input
@@ -311,7 +374,7 @@ struct Patch_shelling_module : public SBL::Modules::T_Union_of_balls_boundary_pa
 	boundary_modules_ptr(NULL),
 	structure_classifier_module_ptr(NULL)
     {
-      Base::is_in_patch.build(*classifier, label_1, label_2);
+      Base::is_in_patch.build(classifier, label_1, label_2);
       Base::boundary = &boundary;
     }
 
@@ -357,6 +420,8 @@ struct Patch_shelling_module : public SBL::Modules::T_Union_of_balls_boundary_pa
 typedef SBL::Modules::T_Module_multiple_base<Patch_shelling_module> Patch_shelling_modules;
 
 
+
+
 class Packing_particle_output
 {
   Traits::Alpha_complex::Vertex_handle m_vertex;
@@ -381,7 +446,7 @@ public:
   {
     ar & boost::serialization::make_nvp("particle", *this->m_vertex);
     ar & boost::serialization::make_nvp("volume", this->m_volume);
-    double d = 4./3.*CGAL_PI*this->m_radius*this->m_radius*this->m_radius / this->m_volume;
+    double d = this->m_volume / (4./3.*CGAL_PI*this->m_radius*this->m_radius*this->m_radius);
     ar & boost::serialization::make_nvp("volume_ratio", d);
     ar & boost::serialization::make_nvp("shelling_order", this->m_shelling);
   }
@@ -423,11 +488,11 @@ public:
 	{
 	  double d;
 	  if(this->m_volume->get_surface_volume().inexact == NULL)
-	    d = CGAL::to_double(this->m_volume->get_surface_volume().exact->volume(*jt));
+	    d = CGAL::to_double(this->m_volume->get_surface_volume().exact->volume(**jt));
 	  else
-	    d = CGAL::to_double(this->m_volume->get_surface_volume().inexact->volume(*jt));
+	    d = CGAL::to_double(this->m_volume->get_surface_volume().inexact->volume(**jt));
 	  unsigned i = this->m_packing->get_ball_shelling_forest().get_shelling_order_of_shell(*it);
-	  Packing_particle_output ppo(*jt, d, i);
+	  Packing_particle_output ppo(**jt, d, i);
 	  ar << boost::serialization::make_nvp("particle_packing", ppo);
 	}
   }
@@ -441,6 +506,9 @@ public:
   BOOST_SERIALIZATION_SPLIT_MEMBER();
   
 };//end class Packing_output
+
+
+
 
 //Manager of the application
 struct Manager : public SBL::Modules::Module_manager_base
@@ -459,6 +527,8 @@ private:
   Alpha_complex_module                       alpha_complex_module;
   Volume_module                              volume_module;
   Structure_classifier_module                structure_classifier_module;
+  BSA_module                                 bsa_module;
+  Interface_builder_module                   interface_builder_module;
   Alpha_complex_of_partner_modules           alpha_complex_modules;
   Boundary_modules                           boundary_modules;
   Patch_shelling_modules                     patch_modules;
@@ -474,6 +544,8 @@ public:
     Base::register_module(alpha_complex_module, file_loader, "Building the alpha-complex");
     Base::register_module(volume_module, alpha_complex_module, "Computing Surface Areas and Volumes");
     Base::register_module(structure_classifier_module, std::make_pair(&labels_loader, &alpha_complex_module), "Classifying the molecular structure");
+    Base::register_module(bsa_module, alpha_complex_module, "Computing the BSA of partners");
+    Base::register_module(interface_builder_module, structure_classifier_module, "Constructing all the interfaces");
     Base::register_module(alpha_complex_modules, Alpha_complex_of_partner_module::Module_input(std::make_pair(&file_loader, &structure_classifier_module)), "Building the partners' alpha-complexes");
     Base::register_module(boundary_modules, Boundary_module::Module_input(alpha_complex_modules), "Building the partners' boundaries");
     Base::register_module(patch_modules, Patch_shelling_module::Module_input(std::make_pair(&structure_classifier_module, &boundary_modules)), "Shelling boundary patches at interfaces");
@@ -483,8 +555,8 @@ public:
   {
     std::string file_name = Base::get_output_prefix() + "_packing.xml";
     std::ofstream out(file_name.c_str());
-    SBL::IO::T_Hierarchical_serialization_xml_oarchive<Particle_traits::Particle_base>* xml = 
-      new SBL::IO::T_Hierarchical_serialization_xml_oarchive<Particle_traits::Particle_base>(out);
+    SBL::IO::T_Hierarchical_serialization_xml_oarchive<Traits::Particle_traits::Particle_base>* xml = 
+      new SBL::IO::T_Hierarchical_serialization_xml_oarchive<Traits::Particle_traits::Particle_base>(out);
 
     for(unsigned i = 0; i < patch_modules.get_number_of_modules(); i++)
       {

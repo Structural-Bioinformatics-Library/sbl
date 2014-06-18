@@ -213,7 +213,7 @@ namespace SBL
       //! The m+1 2D matrices representing the primitive interfaces.
       Primitive_interface_matrix              m_primitive_interfaces;
     
-      Molecular_structure_classifier&              m_classifier;
+      Molecular_structure_classifier&         m_classifier;
 
       Partner_labels_forest                   m_partner_forest;
 

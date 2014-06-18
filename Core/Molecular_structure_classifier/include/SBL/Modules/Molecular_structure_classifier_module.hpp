@@ -20,6 +20,10 @@
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #endif
 
+#ifndef _SBL_CSB_BURIED_SURFACE_AREA_HPP_
+#include <SBL/CSB/Buried_surface_area.hpp>
+#endif
+
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
@@ -99,7 +103,6 @@ namespace SBL
       typedef typename Molecular_structure_classifier::Mediator_label_classifier           Mediator_label_classifier;
 
       typedef typename Molecular_structure_classifier::Extra_label_classifier              Extra_label_classifier;
-
       
 
       //! \name Attributes

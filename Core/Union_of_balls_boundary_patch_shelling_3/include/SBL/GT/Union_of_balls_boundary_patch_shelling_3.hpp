@@ -56,10 +56,10 @@ namespace SBL
       struct Face_complex_traits;
 
       //! Shelling forest of the faces (i.e. spherical caps) of the spheres involved in a patch (see \refPackage{Cell_complex_shelling_diagram}).
-      typedef SBL::CADS::T_Cell_complex_shelling_diagram<Face_handle>    Face_shelling_forest;
+      typedef SBL::CADS::T_Cell_complex_shelling_diagram
+      <typename Face_complex_traits::Cell_handle>                        Face_shelling_forest;
 
-      typedef typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::
-      Vertex_handle                                                      Ball_representation;
+      struct Ball_representation;
 
       //! Shelling forest of the vertices of the alpha-complex involved in a patch (see \refPackage{Cell_complex_shelling_diagram}).
       typedef SBL::CADS::T_Cell_complex_shelling_diagram
@@ -80,8 +80,7 @@ namespace SBL
 		       Is_less_vertex>                                   Face_to_halfedge_map;
 
       typedef std::multimap<Ball_representation, 
-			    typename Ball_shelling_forest::Shell, 
-			    Is_less_vertex>                              Balls_to_shell_map;
+			    typename Ball_shelling_forest::Shell>        Balls_to_shell_map;
 
       //! \name Functors      
       //! @{
@@ -141,8 +140,44 @@ namespace SBL
       //! The cell complex as the same structure as the boundary.
       typedef UnionOfBallsBoundary3                                Cell_complex;
 
-      //! Pointer over a cell, i.e a face of the boundary.
-      typedef typename UnionOfBallsBoundary3::Face_handle          Cell_handle;
+      //! Wrapper for the faces of the boundary in the cell complex shelling diagram.
+      struct Cell_handle
+      {
+
+      private:
+
+	typename UnionOfBallsBoundary3::Face_handle m_face;
+
+      public:
+
+	inline Cell_handle(typename UnionOfBallsBoundary3::Face_handle face)
+	  : m_face(face)
+	{
+	}
+
+	inline typename UnionOfBallsBoundary3::Face_handle operator*(void)
+	{
+	  return this->m_face;
+	}
+
+	inline const typename UnionOfBallsBoundary3::Face_handle operator*(void)const
+	{
+	  return this->m_face;
+	}
+
+	friend inline bool operator<(const Cell_handle& c1, const Cell_handle& c2)
+	{
+	  return c1.m_face < c2.m_face;
+	}
+
+	friend class boost::serialization::access;
+	template <class Archive>
+	inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+	{
+	  ar & boost::serialization::make_nvp("face_representation", *this->m_face->get_dual_simplex());
+	}
+
+      };//end struct Cell_handle
 
       //! Boundary of a cell, that is a pair of adjacent faces.
       typedef typename std::pair<Cell_handle, Cell_handle>         Cell_boundary;
@@ -166,11 +201,11 @@ namespace SBL
 
 	inline bool operator()(const Cell_handle cell)const 
 	{
-	  return (*this->m_is_in_patch)(cell);
+	  return (*this->m_is_in_patch)(*cell);
 	} 
 	inline bool operator()(const Cell_boundary& cell)const 
 	{
-	  return (*this->m_is_in_patch)(cell.first) && (*this->m_is_in_patch)(cell.second);
+	  return (*this->m_is_in_patch)(*cell.first) && (*this->m_is_in_patch)(*cell.second);
 	} 
       };//end struct Is_at_interface
 
@@ -210,7 +245,7 @@ namespace SBL
 
       const IsInPatch* m_is_in_patch;
 
-      const std::set<Face_handle>* m_boundary_faces;
+      const std::set<Cell_handle>* m_boundary_faces;
 
       //! @}
       //! \name Constructors
@@ -219,7 +254,7 @@ namespace SBL
     public:
 
       inline Face_complex_traits(const IsInPatch* is_in_patch = NULL, 
-				 const std::set<Face_handle>* boundary_faces = NULL)
+				 const std::set<Cell_handle>* boundary_faces = NULL)
 	: m_is_in_patch(is_in_patch),
 	  m_boundary_faces(boundary_faces)
       {
@@ -273,6 +308,48 @@ namespace SBL
 
     };//end struct Face_complex_traits
 
+    //! Wrapper for the vertices of the alpha-complex in the cell complex shelling diagram.
+    template <class UnionOfBallsBoundary3, class IsInPatch>
+    struct 
+    T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
+    Ball_representation
+    {
+
+    private:
+
+      typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle m_vertex;
+
+    public:
+
+      inline Ball_representation(typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle vertex)
+	: m_vertex(vertex)
+      {
+      }
+
+      inline typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle operator*(void)
+      {
+	return this->m_vertex;
+      }
+
+      inline const typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle operator*(void)const
+      {
+	return this->m_vertex;
+      }
+
+      friend inline bool operator<(const Ball_representation& B1, const Ball_representation& B2)
+      {
+	return *B1.m_vertex < *B2.m_vertex;
+      }
+
+      friend class boost::serialization::access;
+      template <class Archive>
+      inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+      {
+	ar & boost::serialization::make_nvp("ball_representation", *this->m_vertex);
+      }
+
+    };//end struct Ball_representation
+
     template <class UnionOfBallsBoundary3, class IsInPatch>
     struct 
     T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
@@ -299,7 +376,7 @@ namespace SBL
       Union_find_faces uf_faces;
       this->compute_CC_of_patches(boundary, uf_faces, is_in_patch);
 
-      std::set<Face_handle> boundary_faces;
+      std::set<typename Face_complex_traits::Cell_handle> boundary_faces;
       this->mark_largest_CCB_per_CC(uf_halfedges, uf_faces, is_in_patch, 
 				    std::inserter(boundary_faces, boundary_faces.begin()));
 
@@ -358,7 +435,7 @@ namespace SBL
 	      typename Ball_shelling_forest::Shell ball_shell = face_to_ball_shell_map[t];
 	      for(typename Face_shelling_forest::Cells_of_shell_iterator
 		    jt = face_shelling.cells_begin(t); jt != face_shelling.cells_end(t); jt++)
-		balls_to_shell.insert(std::make_pair((*jt)->get_dual_simplex(), ball_shell));
+		balls_to_shell.insert(std::make_pair((**jt)->get_dual_simplex(), ball_shell));
 
 	      for(typename Face_shelling_forest::Next_shells_iterator
 		    jt = face_shelling.next_shells_begin(t); jt != face_shelling.next_shells_end(t); jt++)

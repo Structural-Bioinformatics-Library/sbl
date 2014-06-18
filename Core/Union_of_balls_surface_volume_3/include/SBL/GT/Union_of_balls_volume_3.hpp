@@ -254,6 +254,7 @@ namespace SBL
       template <class VertexHandle>
       inline bool operator()(VertexHandle u, VertexHandle v)const
       {
+	//WARNING: THIS IS NOT WORKING WITH A SIMPLE ALPHA COMPLEX
 	return *u < *v;
       }
       
