@@ -1,0 +1,15 @@
+/**
+\newGTPackage{Betti_numbers, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Betti_numbers}
+
+\addLogoLegend{Betti_numbers}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Betti_numbers}
+*/

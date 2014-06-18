@@ -129,7 +129,7 @@ class SBL_package_doc_manager:
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)
         else:
-            print "Main page in: %s/share/doc/html/index.html" % (self.output_directory)
+            print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
 
 #i################################################################################
                 
