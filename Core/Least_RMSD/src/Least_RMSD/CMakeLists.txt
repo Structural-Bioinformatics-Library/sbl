@@ -7,7 +7,7 @@ if ( COMMAND cmake_policy )
 endif()
 
 include(${CMAKE_ROOT}/Modules/FindPkgConfig.cmake)
-pkg_search_module(EIGEN eigen2 eigen3)
+pkg_search_module(EIGEN eigen3)
 
 find_package(CGAL)
 find_package(SBL)
