@@ -20,12 +20,8 @@ if ( CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
   include_directories(${EIGEN_INCLUDE_DIRS})
   include_directories(.)
 
-
-#  add_executable(test test.cpp)
- # target_link_libraries(test pthread)
-
-  add_executable(test.exe test.cpp)
-  target_link_libraries(test.exe tinyxml2)
+  add_executable(sbl-transition-graph-generator.exe sbl-transition-graph-generator.cpp)
+  target_link_libraries(sbl-transition-graph-generator.exe ${SBL_COMMON_LIBS} eigen3)
 
 
 else()
