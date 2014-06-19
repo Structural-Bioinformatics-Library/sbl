@@ -6,6 +6,11 @@
 #include <boost/graph/adjacency_list.hpp>
 #endif
 
+#ifndef _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
+#define _BOOST_ITERATOR_FILTER_ITERATOR_HPP_
+#include <boost/iterator/filter_iterator.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -36,6 +41,8 @@ namespace SBL
 
       typedef boost::graph_traits<Graph>                                                             Graph_traits;
 
+      typedef typename Graph_traits::vertex_descriptor                                               Vertex;
+
       typedef typename Graph_traits::vertex_descriptor                                               Minimum;
 
       typedef typename Graph_traits::vertex_descriptor                                               Transition_state;
@@ -46,11 +53,11 @@ namespace SBL
 
       typedef typename Graph_traits::vertex_iterator                                                 Minima_iterator_base;
 
-      typedef boost::iterator::filter_iterator<Is_minimum, Minima_iterator_base>                     Minima_iterator;
+      typedef boost::filter_iterator<Is_minimum, Minima_iterator_base>                               Minima_iterator;
 
       typedef typename Graph_traits::vertex_iterator                                                 Transition_states_iterator_base;
 
-      typedef boost::iterator::filter_iterator<Is_transition_state, Transition_states_iterator_base> Transition_states_iterator;
+      typedef boost::filter_iterator<Is_transition_state, Transition_states_iterator_base>           Transition_states_iterator;
 
       typedef typename Graph_traits::adjacency_iterator                                              Incident_transition_states_iterator;
 
@@ -70,9 +77,7 @@ namespace SBL
 
       static inline void set_weight(Graph& G, Minimum u, const SampleWeight& w);
 
-      static inline SampleRep& get_sample(Graph& G, Minimum u);
-
-      static inline SampleRep& get_sample(Graph& G, Transition_state t);
+      static inline SampleRep& get_sample(Graph& G, Vertex u);
 
       static inline std::pair<Minimum, Minimum> minima(Transition_state t, Graph& G);
 
@@ -85,13 +90,50 @@ namespace SBL
     };//end class T_Transition_graph_traits_with_vertex_transitions
 
     //Implementation
+
+    template <class SampleRep, class SampleWeight>
+    struct T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+      Is_minimum
+    {
+
+    private:
+      
+      Graph* m_G;
+
+    public:
+
+      inline Is_minimum(Graph& G) : m_G(&G) {}
+
+      inline bool operator()(Minimum u)const {return (*this->m_G)[u].first == MINIMUM_TYPE;}
+      
+    };//end struct Is_minimum
+
+    template <class SampleRep, class SampleWeight>
+    struct T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+      Is_transition_state
+    {
+
+    private:
+      
+      Graph* m_G;
+
+    public:
+
+      inline Is_transition_state(Graph& G) : m_G(&G) {}
+
+      inline bool operator()(Minimum u)const {return (*this->m_G)[u].first == TRANSITION_TYPE;}
+      
+    };//end struct Is_transition_state
     
     template <class SampleRep, class SampleWeight>
     typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Minimum
     T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
     add_minimum(SampleRep& sample, Graph& G)
     {
-      return boost::add_vertex(std::make_pair(MINIMUM_TYPE, sample), G);
+      Minimum u = boost::add_vertex(G);
+      G[u].first = MINIMUM_TYPE;
+      G[u].second = sample;
+      return u;
     }
     
     template <class SampleRep, class SampleWeight>
@@ -103,7 +145,9 @@ namespace SBL
       if(G[u].first != MINIMUM_TYPE || G[v].first != MINIMUM_TYPE)
 	return std::make_pair(Transition_state(), false);
 
-      Transition_state t = boost::add_vertex(std::make_pair(TRANSITION_TYPE, sample), G);
+      Transition_state t = boost::add_vertex(G);
+      G[t].first = TRANSITION_TYPE;
+      G[t].second = sample;
       bool b1 = boost::add_edge(u, t, G).second;
       bool b2 = boost::add_edge(v, t, G).second;
       return std::make_pair(t, b1 && b2);
@@ -153,7 +197,7 @@ namespace SBL
       assert(G[t].first == TRANSITION_TYPE);
       if(G[t].first != TRANSITION_TYPE)
 	return false;
-      boost::clear_vertex(u, G);
+      boost::clear_vertex(t, G);
       boost::remove_vertex(t, G);
       return true;
     }
@@ -161,19 +205,9 @@ namespace SBL
     template <class SampleRep, class SampleWeight>
     SampleRep&
     T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
-    get_sample(Graph& G, Minimum u)
-    {
-      assert(G[u].first == MINIMUM_TYPE);      
+    get_sample(Graph& G, Vertex u)
+    {     
       return G[u];
-    }
-
-    template <class SampleRep, class SampleWeight>
-    SampleRep&
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
-    get_sample(Graph& G, Transition_state t)
-    {
-      assert(G[t].first == TRANSITION_TYPE);
-      return G[t];
     }
         
     template <class SampleRep, class SampleWeight>
@@ -214,7 +248,7 @@ namespace SBL
     minima(Graph& G)
     {
       return std::make_pair(Minima_iterator(Is_minimum(G), boost::vertices(G).first, boost::vertices(G).second),
-			    Minima_iterator(Is_minimum(G), boost::vertices(G).second, boost::vertices(G).second);
+			    Minima_iterator(Is_minimum(G), boost::vertices(G).second, boost::vertices(G).second));
     }
         
     template <class SampleRep, class SampleWeight>
@@ -224,7 +258,7 @@ namespace SBL
     transition_states(Graph& G)
     {
       return std::make_pair(Transition_states_iterator(Is_transition_state(G), boost::vertices(G).first, boost::vertices(G).second),
-			    Transition_states_iterator(Is_transition_state(G), boost::vertices(G).second, boost::vertices(G).second);
+			    Transition_states_iterator(Is_transition_state(G), boost::vertices(G).second, boost::vertices(G).second));
     }
         
     template <class SampleRep, class SampleWeight>

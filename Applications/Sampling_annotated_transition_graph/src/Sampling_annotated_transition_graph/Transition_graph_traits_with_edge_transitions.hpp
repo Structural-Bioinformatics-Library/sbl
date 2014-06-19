@@ -22,7 +22,7 @@ namespace SBL
 
     public:
 
-      typedef T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>            Self;
+      typedef T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight>            Self;
 
       typedef boost::property<boost::vertex_name_t, SampleWeight, SampleRep> Vertex_property;
 
