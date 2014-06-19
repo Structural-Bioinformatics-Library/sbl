@@ -1,3 +1,4 @@
+#! /usr/bin/python
 
 import os
 import sys
@@ -30,21 +31,21 @@ class XML_to_txt:
     def __get_mins__(self):
         data_base = PALSE_xml_DB()
         data_base.load_from_directory(".")
-        return data_base.get_all_data_values_from_database("mindata/min/E", float)[0]
+        return data_base.get_all_data_values_from_database("min/E", float)[0]
 
     def __report_mins__(self, mins, stem):
 
-        fp = open("../%s.txt" % stem, "w")
+        fp = open("../%s_energies.txt" % stem, "w")
         for i in range(len(mins)):
-            fp.write("%d %.10f" % (i, mins[i]))
+            fp.write("%.10f\n" % (mins[i]))
         fp.close()
 
     def __get_ts__(self):
         data_base = PALSE_xml_DB()
         data_base.load_from_directory(".")
-        energies = data_base.get_all_data_values_from_database("tsdata/ts/E", float)[0]
-        mins1 = data_base.get_all_data_values_from_database("tsdata/ts/m0", int)[0]
-        mins2 = data_base.get_all_data_values_from_database("tsdata/ts/m1", int)[0]
+        energies = data_base.get_all_data_values_from_database("ts/E", float)[0]
+        mins1 = data_base.get_all_data_values_from_database("ts/m0", int)[0]
+        mins2 = data_base.get_all_data_values_from_database("ts/m1", int)[0]
 
         ts = []
         for i in range(len(energies)):
@@ -54,9 +55,9 @@ class XML_to_txt:
 
     def __report_ts__(self, ts, stem):
 
-        fp = open("../%s.txt" % stem, "w")
+        fp = open("../%s_energies.txt" % stem, "w")
         for i in range(len(ts)):
-            fp.write("%d %d %d %.10f" % (i, ts[i][0], ts[i][1], ts [i][2]))
+            fp.write("%d %d %.10f\n" % (ts[i][0], ts[i][1], ts [i][2]))
         fp.close()
 
     def convert_mins(self, filename):
