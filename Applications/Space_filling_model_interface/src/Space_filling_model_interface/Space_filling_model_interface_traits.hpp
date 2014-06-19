@@ -120,6 +120,11 @@ struct T_Alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecula
 { 
   struct Module_input : public  SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input
   {
+
+    //Attributes of the module input: 
+    //-- Base::particles
+    //-- Base::triangulation
+
     typedef typename SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input Base;
     typename Traits::File_loader*                             file_loader_ptr;    
 
@@ -149,6 +154,13 @@ struct T_Structure_classifier_module : public SBL::Modules::T_Molecular_structur
 {
   struct Module_input : public SBL::Modules::T_Molecular_structure_classifier_module<Traits>::Module_input
   {
+
+    //Attributes of the module input: 
+    //-- Base::partner_classifier
+    //-- Base::mediator_classifier
+    //-- Base::extra_classifier
+    //-- Base::model
+
     typedef typename SBL::Modules::T_Molecular_structure_classifier_module<Traits>::Module_input Base;
     T_Alpha_complex_module<Traits>* alpha_complex_module_ptr;
     typename Traits::Labels_loader*        labels_loader_ptr;
@@ -178,6 +190,10 @@ struct T_BSA_module : public SBL::Modules::T_Buried_surface_area_with_labels_mod
 { 
   struct Module_input : public  SBL::Modules::T_Buried_surface_area_with_labels_module<Traits>::Module_input
   {
+
+    //Attributes of the module input: 
+    //-- Base::alpha_complex
+
     typedef typename SBL::Modules::T_Buried_surface_area_with_labels_module<Traits>::Module_input Base;
 
     T_Alpha_complex_module<Traits>* alpha_complex_module_ptr;
@@ -205,6 +221,10 @@ struct T_Interface_builder_module : public SBL::Modules::T_Molecular_interface_b
 { 
   struct Module_input : public  SBL::Modules::T_Molecular_interface_builder_module<Traits>::Module_input
   {
+
+    //Attributes of the module input: 
+    //-- Base::structure_classifier
+
     typedef typename SBL::Modules::T_Molecular_interface_builder_module<Traits>::Module_input Base;
 
     T_Structure_classifier_module<Traits>* structure_classifier_module_ptr;
