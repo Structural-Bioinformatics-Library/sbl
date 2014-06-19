@@ -133,7 +133,8 @@ struct T_Alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecula
     inline void build(void)
     {
       assert(file_loader_ptr != NULL);
-      typename Traits::Particles_builder()(this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()),
+      assert(this->file_loader_ptr->get_data().has_model(this->file_loader_ptr->get_model_number()));
+      typename Traits::Particles_builder()(this->file_loader_ptr->get_data().get_model(this->file_loader_ptr->get_model_number()),
 					   std::back_inserter(Base::particles));
       Base::triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
     }
