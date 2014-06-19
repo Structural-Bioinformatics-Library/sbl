@@ -45,7 +45,7 @@ namespace SBL
 
       typedef SBL::GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>                  Alpha_complex_extension;
 
-      typedef typename Alpha_complex_extension::Get_area_of_dual_edge                       Get_area;
+      typedef typename Alpha_complex_extension::Get_area_of_dual_of_edge                    Get_area;
 
       typedef typename Alpha_complex_extension::Get_squared_length_of_dual_of_facet         Get_squared_length;
 
@@ -53,7 +53,7 @@ namespace SBL
 
       typedef typename Molecular_structure_traits::Particle_traits                          Particle_traits;
 
-      typedef typename Molecular_structure_traits::Partner_label_traits                     Partner_label_traits;
+      typedef typename Molecular_structure_traits::Partner_labels_traits                    Partner_labels_traits;
 
       typedef typename Molecular_structure_traits::Partner_labels_forest                    Partner_labels_forest;
 
@@ -71,7 +71,7 @@ namespace SBL
       template <class InputIterator>
       inline double compute_area(const Alpha_complex& A,
 				 InputIterator begin, InputIterator end,
-				 typename Partner_label_traits::Label label)const;
+				 typename Partner_labels_traits::Label label)const;
       
       //! Compute the perimeter of the Voronoi interface defined by the interface boundaries in [begin, end).
       template <class InputIterator>
@@ -85,14 +85,14 @@ namespace SBL
       //! determined such that the source is the particle having the input
       //! label.
       template <class Contact3>
-      inline double compute_curvature(const typename Partner_label_traits::Label label,	
+      inline double compute_curvature(const typename Partner_labels_traits::Label label,	
 				      const Contact3& v_edge,
 				      const Alpha_complex& A,
 				      const Partner_labels_forest& partners_forest)const;
       
       //! \brief Compute the curvatures of the interface define by the input range of Voronoi edges, seen from the input label side.
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator compute_curvatures(const typename Partner_label_traits::Label label,
+      inline OutputIterator compute_curvatures(const typename Partner_labels_traits::Label label,
 					       InputIterator begin, InputIterator end,
 					       const Alpha_complex& A,
 					       bool is_signed,
@@ -100,13 +100,13 @@ namespace SBL
       
       //! \brief Compute the mean curvature of the interface define by the input range of Voronoi edges, seen from the input label side.
       template <class InputIterator>
-      inline double compute_mean_signed_curvature(const typename Partner_label_traits::Label label,
+      inline double compute_mean_signed_curvature(const typename Partner_labels_traits::Label label,
 						  InputIterator begin, InputIterator end,
 						  const Alpha_complex& A)const;
       
       //! \brief Compute the mean curvature of the interface define by the input range of Voronoi edges, seen from the input label side.
       template <class InputIterator>
-      inline double compute_mean_unsigned_curvature(const typename Partner_label_traits::Label label,
+      inline double compute_mean_unsigned_curvature(const typename Partner_labels_traits::Label label,
 						    InputIterator begin, InputIterator end,
 						    const Alpha_complex& A)const;
       //! @}
@@ -130,7 +130,7 @@ namespace SBL
       template <class InputIterator, class Archive>
       inline void dump_areas(const Alpha_complex& A,
 			     InputIterator begin, InputIterator end,
-			     typename Partner_label_traits::Label label,
+			     typename Partner_labels_traits::Label label,
 			     Archive& ar)const;
       
       //! Serialize in an archive the perimeter of the Voronoi interface defined by the interface boundaries in [begin, end).
@@ -165,30 +165,30 @@ namespace SBL
     T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
     compute_area(const Alpha_complex& A,
 		 InputIterator begin, InputIterator end,
-		 typename Partner_label_traits::Label label)const
+		 typename Partner_labels_traits::Label label)const
     {
       Get_area get_area(A);
-      Alpha_complex::FT area = 0;
+      typename Alpha_complex::FT area = 0;
       for(InputIterator it = begin; it != end; it++)
 	{
 	  bool compute_area = false;
-	  typename Partner_label_traits::Label label_1;
-	  typename Partner_label_traits::Label label_2;
+	  typename Partner_labels_traits::Label label_1;
+	  typename Partner_labels_traits::Label label_2;
 	  if((*it).get<0>()->is_partner())
 	    {
-	      typename Partner_label_traits::Label label_1 = (*it).get<0>()->get_partner_label();
+	      typename Partner_labels_traits::Label label_1 = (*it).get<0>()->get_partner_label();
 	      while(label_1 != label &&
-		    label_1 != Partner_label_traits::get_parent_of(label_1))
-		label_1 = Partner_label_traits::get_parent_of(label_1);
+		    label_1 != Partner_labels_traits::get_parent_of(label_1))
+		label_1 = Partner_labels_traits::get_parent_of(label_1);
 	      if(label_1 == label)
 		compute_area = true;
 	    }
 	  if(!compute_area && (*it).get<1>()->is_partner())
 	    {
-	      typename Partner_label_traits::Label label_2 = (*it).get<1>()->get_partner_label();
+	      typename Partner_labels_traits::Label label_2 = (*it).get<1>()->get_partner_label();
 	      while(label_2 != label &&
-		    label_2 != Partner_label_traits::get_parent_of(label_2))
-		label_2 = Partner_label_traits::get_parent_of(label_2);
+		    label_2 != Partner_labels_traits::get_parent_of(label_2))
+		label_2 = Partner_labels_traits::get_parent_of(label_2);
 	      if(label_2 == label)
 		compute_area = true;
 	    }
@@ -231,7 +231,7 @@ namespace SBL
     template <class Contact3>
     double
     T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
-    compute_curvature(const typename Partner_label_traits::Label label,	
+    compute_curvature(const typename Partner_labels_traits::Label label,	
 		      const Contact3& v_edge,
 		      const Alpha_complex& A,
 		      const Partner_labels_forest& partners_forest)const
@@ -286,7 +286,7 @@ namespace SBL
     template <class InputIterator, class OutputIterator>
     OutputIterator
     T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
-    compute_curvatures(const typename Partner_label_traits::Label label,
+    compute_curvatures(const typename Partner_labels_traits::Label label,
 		       InputIterator begin, InputIterator end,
 		       const Alpha_complex& A,
 		       bool is_signed,
@@ -322,7 +322,7 @@ namespace SBL
     template <class InputIterator>
     double
     T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
-    compute_mean_signed_curvature(const typename Partner_label_traits::Label label,
+    compute_mean_signed_curvature(const typename Partner_labels_traits::Label label,
 				  InputIterator begin, InputIterator end,
 				  const Alpha_complex& A)const
     {
@@ -335,7 +335,7 @@ namespace SBL
     template <class InputIterator>
     double
     T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
-    compute_mean_unsigned_curvature(const typename Partner_label_traits::Label label,
+    compute_mean_unsigned_curvature(const typename Partner_labels_traits::Label label,
 				    InputIterator begin, InputIterator end,
 				    const Alpha_complex& A)const
     {
@@ -358,13 +358,13 @@ namespace SBL
       double mean_unsigned_curvature_cc_1 = this->compute_mean_unsigned_curvature(interface.get_first_partner(), begin, end, A);
       double mean_unsigned_curvature_cc_2 = this->compute_mean_unsigned_curvature(interface.get_second_partner(), begin, end, A);
       std::string 
-	signed_1_label =  "mean_signed_curvature_of_" + Partner_label_traits::to_string(interface.get_first_partner()) + tag;
+	signed_1_label =  "mean_signed_curvature_of_" + Partner_labels_traits::to_string(interface.get_first_partner()) + tag;
       std::string
-	signed_2_label = "mean_signed_curvature_of_" + Partner_label_traits::to_string(interface.get_second_partner()) + tag;
+	signed_2_label = "mean_signed_curvature_of_" + Partner_labels_traits::to_string(interface.get_second_partner()) + tag;
       std::string
-	unsigned_1_label = "mean_unsigned_curvature_of_" + Partner_label_traits::to_string(interface.get_first_partner()) + tag;
+	unsigned_1_label = "mean_unsigned_curvature_of_" + Partner_labels_traits::to_string(interface.get_first_partner()) + tag;
       std::string
-	unsigned_2_label = "mean_unsigned_curvature_of_" + Partner_label_traits::to_string(interface.get_second_partner()) + tag;
+	unsigned_2_label = "mean_unsigned_curvature_of_" + Partner_labels_traits::to_string(interface.get_second_partner()) + tag;
       ar << boost::serialization::make_nvp(signed_1_label.c_str(), mean_signed_curvature_cc_1);
       ar << boost::serialization::make_nvp(signed_2_label.c_str(), mean_signed_curvature_cc_2);
       ar << boost::serialization::make_nvp(unsigned_1_label.c_str(), mean_unsigned_curvature_cc_1);
@@ -395,7 +395,7 @@ namespace SBL
     T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
     dump_areas(const Alpha_complex& A,
 	       InputIterator begin, InputIterator end,
-	       typename Partner_label_traits::Label label,
+	       typename Partner_labels_traits::Label label,
 	       Archive& ar)const
     {
       std::list<double> areas;
@@ -416,7 +416,7 @@ namespace SBL
 	}
       if(is_infinite)
 	total_area = -1;
-      std::string lstr = "_with_" + Partner_label_traits::to_string(label);
+      std::string lstr = "_with_" + Partner_labels_traits::to_string(label);
       std::string tot_area_str = "total_area" + lstr;
       std::string area_cc_str = "area_per_connected_component" + lstr;
       ar << boost::serialization::make_nvp(tot_area_str.c_str(), total_area);

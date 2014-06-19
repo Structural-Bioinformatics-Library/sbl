@@ -53,6 +53,8 @@ namespace SBL
 
       typedef typename MolecularInterfaceBuilder::Molecular_structure_classifier Molecular_structure_classifier;
 
+      typedef typename Molecular_structure_classifier::Partner_labels_traits     Partner_labels_traits;
+
       typedef SBL::Modules::T_Molecular_interface_builder_module_statistics
       <Molecular_structure_classifier>                                           Interface_statistics;
 
@@ -69,10 +71,12 @@ namespace SBL
       //! \name Attributes
       //! @{
 
-    private:
+    public:
 
       //! Bicolor interface to be serialized.
-      const Bicolor_interface& m_bi;
+      Bicolor_interface& interface;
+
+    private:
 
       //! alpha-complex of the molecular structure containing the molecular interface.
       const Alpha_complex&     m_A;
@@ -86,7 +90,7 @@ namespace SBL
     public:
 
       //! Initialize the bicolor interface and the alpha-complex where it is embedded.
-      inline T_Bicolor_interface_oserialization(const Bicolor_interface& bi, const Alpha_complex& A);
+      inline T_Bicolor_interface_oserialization(Bicolor_interface& bi, const Alpha_complex& A);
 
       //! @}
       //! \name Serialization
@@ -132,6 +136,10 @@ namespace SBL
 
       typedef typename MolecularInterfaceBuilder::Molecular_structure_classifier Molecular_structure_classifier;
 
+      typedef typename Molecular_structure_classifier::Partner_labels_traits         Partner_labels_traits;
+
+      typedef typename Molecular_structure_classifier::Mediator_labels_traits        Mediator_labels_traits;
+
       typedef SBL::Modules::T_Molecular_interface_builder_module_statistics
       <Molecular_structure_classifier>                                           Interface_statistics;
 
@@ -139,19 +147,21 @@ namespace SBL
 
       //! Serialize in a file high level information on a mediated interface (see \refPackage{Molecular_interface_data_structures}).
       typedef SBL::CSB::T_Mediated_interface_serialization_output
-      <Mediated_interface>                                                 Mediated_interface_statistics_serialization;
+      <Mediated_interface>                                                       Mediated_interface_statistics_serialization;
       
       //! Serialize in a file the particles and contacts involved in a mediated interface (see \refPackage{Molecular_interface_data_structures}).
       typedef SBL::CSB::T_Molecular_interface_serialization_output
-      <Mediated_interface>                                                 Mediated_interface_details_serialization;
+      <Mediated_interface>                                                       Mediated_interface_details_serialization;
       
       //! \name Attributes
       //! @{
 
-    private:
+    public:
 
       //! Mediated interface to be serialized.
-      const Mediated_interface& m_mi;
+      Mediated_interface& interface;
+
+    private:
 
       //! alpha-complex of the molecular structure containing the molecular interface.
       const Alpha_complex&      m_A;
@@ -165,7 +175,7 @@ namespace SBL
     public:
       
       //! Initialize the mediated interface and the alpha-complex where it is embedded.
-      inline T_Mediated_interface_oserialization(const Mediated_interface& mi, const Alpha_complex& A);
+      inline T_Mediated_interface_oserialization(Mediated_interface& mi, const Alpha_complex& A);
 
       //! @}
       //! \name Serialization
@@ -216,11 +226,9 @@ namespace SBL
 
       typedef typename Interface_statistics::Alpha_complex                       Alpha_complex;
 
-      typedef typename MolecularStructureClassifier::Molecular_structure_traits  Molecular_structure_traits;
+      typedef typename Molecular_structure_classifier::Partner_labels_traits          Partner_labels_traits; 
 
-      typedef typename Molecular_structure_traits::Partner_label_traits          Partner_label_traits; 
-
-      typedef typename Molecular_structure_traits::Mediator_label_traits         Mediator_label_traits; 
+      typedef typename Molecular_structure_classifier::Mediator_labels_traits         Mediator_labels_traits; 
       
       //! Serialize in a file high level information on a tricolor interface (see \refPackage{Molecular_interface_data_structures}).
       typedef SBL::CSB::T_Tricolor_interface_serialization_output
@@ -234,10 +242,12 @@ namespace SBL
       //! \name Attributes
       //! @{
 
-    private:
+    public:
 
       //! Tricolor interface to be serialized.
-      const Tricolor_interface& m_ti;
+      Tricolor_interface& interface;
+
+    private:
 
       //! alpha-complex of the molecular structure containing the molecular interface.
       const Alpha_complex&      m_A;
@@ -251,7 +261,7 @@ namespace SBL
     public:
 
       //! Initialize the mediated interface and the alpha-complex where it is embedded.
-      inline T_Tricolor_interface_oserialization(const Tricolor_interface& ti, const Alpha_complex& A);
+      inline T_Tricolor_interface_oserialization(Tricolor_interface& ti, const Alpha_complex& A);
 
       //! @}
       //! \name Serialization
@@ -277,8 +287,8 @@ namespace SBL
 
     template <class MolecularInterfaceBuilder>
     T_Bicolor_interface_oserialization<MolecularInterfaceBuilder>::
-    T_Bicolor_interface_oserialization(const Bicolor_interface& bi, const Alpha_complex& A)
-      : m_bi(bi),
+    T_Bicolor_interface_oserialization(Bicolor_interface& bi, const Alpha_complex& A)
+      : interface(bi),
 	m_A(A)
     {
     }
@@ -289,40 +299,40 @@ namespace SBL
     T_Bicolor_interface_oserialization<MolecularInterfaceBuilder>::
     save(Archive& ar, const unsigned version)const
     {
-      std::string first_partner_str = Partner_label_traits::to_string(this->m_bi.get_first_partner()).c_str();
-      std::string second_partner_str = Partner_label_traits::to_string(this->m_bi.get_second_partner()).c_str();
+      std::string first_partner_str = Partner_labels_traits::to_string(this->interface.get_first_partner()).c_str();
+      std::string second_partner_str = Partner_labels_traits::to_string(this->interface.get_second_partner()).c_str();
     
       std::string interface_str = first_partner_str + second_partner_str + "_interface";
       std::string stats_str = interface_str + "_statistics";
-      Bicolor_interface_statistics_serialization bis(this->m_bi);
+      Bicolor_interface_statistics_serialization bis(this->interface);
       ar << boost::serialization::make_nvp(stats_str.c_str(), bis);
       unsigned k = this->m_statistics.get_number_of_buried_particles
-	(this->m_A, this->m_bi.particles_begin(this->m_bi.get_first_partner()), this->m_bi.particles_end(this->m_bi.get_first_partner()));
+	(this->m_A, this->interface.particles_begin(this->interface.get_first_partner()), this->interface.particles_end(this->interface.get_first_partner()));
       std::string nb_buried_1 = "number_of_buried_particles_" + first_partner_str;
       ar << boost::serialization::make_nvp(nb_buried_1.c_str(), k);
       
-      k = this->m_bi.get_number_of_particles(this->m_bi.get_first_partner()) - k;
+      k = this->interface.get_number_of_particles(this->interface.get_first_partner()) - k;
       std::string nb_exposed_1 = "number_of_exposed_particles_" + first_partner_str;
       ar << boost::serialization::make_nvp(nb_exposed_1.c_str(), k);
   
       k = this->m_statistics.get_number_of_buried_particles
-	(this->m_A, this->m_bi.particles_begin(this->m_bi.get_second_partner()), this->m_bi.particles_end(this->m_bi.get_second_partner()));
+	(this->m_A, this->interface.particles_begin(this->interface.get_second_partner()), this->interface.particles_end(this->interface.get_second_partner()));
       std::string nb_buried_2 = "number_of_buried_particles_" + second_partner_str;
       ar << boost::serialization::make_nvp(nb_buried_2.c_str(), k);
 
-      k = this->m_bi.get_number_of_particles(this->m_bi.get_second_partner()) - k;
+      k = this->interface.get_number_of_particles(this->interface.get_second_partner()) - k;
       std::string nb_exposed_2 = "number_of_exposed_particles_" + second_partner_str;
       ar << boost::serialization::make_nvp(nb_exposed_2.c_str(), k);
 
       this->m_statistics.dump_perimeters
-	(this->m_A, this->m_bi.connected_components_begin(), this->m_bi.connected_components_end(), ar);
+	(this->m_A, this->interface.connected_components_begin(), this->interface.connected_components_end(), ar);
       this->m_statistics.dump_areas
-	(this->m_A, this->m_bi.connected_components_begin(), this->m_bi.connected_components_end(), this->m_bi.get_first_partner(), ar);
+	(this->m_A, this->interface.connected_components_begin(), this->interface.connected_components_end(), this->interface.get_first_partner(), ar);
       this->m_statistics.dump_areas
-	(this->m_A, this->m_bi.connected_components_begin(), this->m_bi.connected_components_end(), this->m_bi.get_second_partner(), ar);
-      this->m_statistics.dump_mean_curvatures(this->m_bi, this->m_A, ar);
+	(this->m_A, this->interface.connected_components_begin(), this->interface.connected_components_end(), this->interface.get_second_partner(), ar);
+      this->m_statistics.dump_mean_curvatures(this->interface, this->m_A, ar);
   
-      Bicolor_interface_details_serialization bid(this->m_bi);
+      Bicolor_interface_details_serialization bid(this->interface);
       std::string details_str = interface_str + "_details";
       ar << boost::serialization::make_nvp(details_str.c_str(), bid);
 
@@ -338,8 +348,8 @@ namespace SBL
 
     template <class MolecularInterfaceBuilder>
     T_Mediated_interface_oserialization<MolecularInterfaceBuilder>::
-    T_Mediated_interface_oserialization(const Mediated_interface& mi, const Alpha_complex& A)
-      : m_mi(mi),
+    T_Mediated_interface_oserialization(Mediated_interface& mi, const Alpha_complex& A)
+      : interface(mi),
 	m_A(A)
     {
     }
@@ -350,52 +360,52 @@ namespace SBL
     T_Mediated_interface_oserialization<MolecularInterfaceBuilder>::
     save(Archive& ar, const unsigned version)const
     {
-      std::string first_partner_str = Partner_label_traits::to_string(this->m_mi.get_first_partner()).c_str();
-      std::string second_partner_str = Partner_label_traits::to_string(this->m_mi.get_second_partner()).c_str();
-      std::string mediator_str = Mediator_label_traits::to_string(this->m_mi.get_mediator()).c_str();
+      std::string first_partner_str = Partner_labels_traits::to_string(this->interface.get_first_partner()).c_str();
+      std::string second_partner_str = Partner_labels_traits::to_string(this->interface.get_second_partner()).c_str();
+      std::string mediator_str = Mediator_labels_traits::to_string(this->interface.get_mediator()).c_str();
 
       std::string interface_str = 
 	first_partner_str + mediator_str + "-" + second_partner_str + mediator_str  + "_interface";
 
       std::string stats_str = interface_str + "_statistics";
-      Mediated_interface_statistics_serialization mis(this->m_mi);
+      Mediated_interface_statistics_serialization mis(this->interface);
       ar << boost::serialization::make_nvp(stats_str.c_str(), mis);
       unsigned k = this->m_statistics.get_number_of_buried_particles
-	(this->m_A, this->m_mi.particles_begin(this->m_mi.get_first_partner()), this->m_mi.particles_end(this->m_mi.get_first_partner()));
+	(this->m_A, this->interface.particles_begin(this->interface.get_first_partner()), this->interface.particles_end(this->interface.get_first_partner()));
       std::string nb_buried_1 = "number_of_buried_particles_" + first_partner_str;
       ar << boost::serialization::make_nvp(nb_buried_1.c_str(), k);
 
-      k = this->m_mi.get_number_of_particles(this->m_mi.get_first_partner()) - k;
+      k = this->interface.get_number_of_particles(this->interface.get_first_partner()) - k;
       std::string nb_exposed_1 = "number_of_exposed_particles_" + first_partner_str;
       ar << boost::serialization::make_nvp(nb_exposed_1.c_str(), k);
 
       k = this->m_statistics.get_number_of_buried_particles
-	(this->m_A, this->m_mi.particles_begin(this->m_mi.get_second_partner()), this->m_mi.particles_end(this->m_mi.get_second_partner()));
+	(this->m_A, this->interface.particles_begin(this->interface.get_second_partner()), this->interface.particles_end(this->interface.get_second_partner()));
       std::string nb_buried_2 = "number_of_buried_particles_" + second_partner_str;
       ar << boost::serialization::make_nvp(nb_buried_2.c_str(), k);
 
-      k = this->m_mi.get_number_of_particles(this->m_mi.get_second_partner()) - k;
+      k = this->interface.get_number_of_particles(this->interface.get_second_partner()) - k;
       std::string nb_exposed_2 = "number_of_exposed_particles_" + second_partner_str;
       ar << boost::serialization::make_nvp(nb_exposed_2.c_str(), k);
 
       k = this->m_statistics.get_number_of_buried_particles
-	(this->m_A, this->m_mi.particles_begin(this->m_mi.get_mediator()), this->m_mi.particles_end(this->m_mi.get_second_partner()));
+	(this->m_A, this->interface.particles_begin(this->interface.get_mediator()), this->interface.particles_end(this->interface.get_second_partner()));
       std::string nb_buried_m = "number_of_buried_particles_" + second_partner_str;
       ar << boost::serialization::make_nvp(nb_buried_2.c_str(), k);
 
-      k = this->m_mi.get_number_of_particles(this->m_mi.get_mediator()) - k;
+      k = this->interface.get_number_of_particles(this->interface.get_mediator()) - k;
       std::string nb_exposed_m = "number_of_exposed_particles_" + second_partner_str;
       ar << boost::serialization::make_nvp(nb_exposed_2.c_str(), k);
 
       this->m_statistics.dump_perimeters
-	(this->m_A, this->m_mi.connected_components_begin(), this->m_mi.connected_components_end(), ar);
+	(this->m_A, this->interface.connected_components_begin(), this->interface.connected_components_end(), ar);
       this->m_statistics.dump_areas
-	(this->m_A, this->m_mi.connected_components_begin(), this->m_mi.connected_components_end(), this->m_mi.get_first_partner(), ar);
+	(this->m_A, this->interface.connected_components_begin(), this->interface.connected_components_end(), this->interface.get_first_partner(), ar);
       this->m_statistics.dump_areas
-	(this->m_A, this->m_mi.connected_components_begin(), this->m_mi.connected_components_end(), this->m_mi.get_second_partner(), ar);
-      this->m_statistics.dump_mean_curvatures(this->m_mi, this->m_A, ar);
+	(this->m_A, this->interface.connected_components_begin(), this->interface.connected_components_end(), this->interface.get_second_partner(), ar);
+      this->m_statistics.dump_mean_curvatures(this->interface, this->m_A, ar);
 
-      Mediated_interface_details_serialization mid(this->m_mi);
+      Mediated_interface_details_serialization mid(this->interface);
       std::string details_str = interface_str + "_details";
       ar << boost::serialization::make_nvp(details_str.c_str(), mid);
 
@@ -411,8 +421,8 @@ namespace SBL
 
     template <class MolecularInterfaceBuilder>
     T_Tricolor_interface_oserialization<MolecularInterfaceBuilder>::
-    T_Tricolor_interface_oserialization(const Tricolor_interface& ti, const Alpha_complex& A)
-      : m_ti(ti),
+    T_Tricolor_interface_oserialization(Tricolor_interface& ti, const Alpha_complex& A)
+      : interface(ti),
 	m_A(A)
     {
     }
@@ -423,52 +433,52 @@ namespace SBL
     T_Tricolor_interface_oserialization<MolecularInterfaceBuilder>::
     save(Archive& ar, const unsigned version)const
     {
-      std::string first_partner_str = Partner_label_traits::to_string(this->m_ti.get_first_partner()).c_str();
-      std::string second_partner_str = Partner_label_traits::to_string(this->m_ti.get_second_partner()).c_str();
-      std::string mediator_str = Mediator_label_traits::to_string(this->m_ti.get_mediator()).c_str();
+      std::string first_partner_str = Partner_labels_traits::to_string(this->interface.get_first_partner()).c_str();
+      std::string second_partner_str = Partner_labels_traits::to_string(this->interface.get_second_partner()).c_str();
+      std::string mediator_str = Mediator_labels_traits::to_string(this->interface.get_mediator()).c_str();
 
       std::string interface_str = 
 	first_partner_str + second_partner_str + mediator_str  + "_interface";
 
       std::string stats_str = interface_str + "_statistics";
-      Tricolor_interface_statistics_serialization tis(this->m_ti);
+      Tricolor_interface_statistics_serialization tis(this->interface);
       ar << boost::serialization::make_nvp(stats_str.c_str(), tis);
       unsigned k = this->m_statistics.get_number_of_buried_particles
-	(this->m_A, this->m_ti.particles_begin(this->m_ti.get_first_partner()), this->m_ti.particles_end(this->m_ti.get_first_partner()));
+	(this->m_A, this->interface.particles_begin(this->interface.get_first_partner()), this->interface.particles_end(this->interface.get_first_partner()));
       std::string nb_buried_1 = "number_of_buried_particles_" + first_partner_str;
       ar << boost::serialization::make_nvp(nb_buried_1.c_str(), k);
 
-      k = this->m_ti.get_number_of_particles(this->m_ti.get_first_partner()) - k;
+      k = this->interface.get_number_of_particles(this->interface.get_first_partner()) - k;
       std::string nb_exposed_1 = "number_of_exposed_particles_" + first_partner_str;
       ar << boost::serialization::make_nvp(nb_exposed_1.c_str(), k);
 
       k = this->m_statistics.get_number_of_buried_particles
-	(this->m_A, this->m_ti.particles_begin(this->m_ti.get_second_partner()), this->m_ti.particles_end(this->m_ti.get_second_partner()));
+	(this->m_A, this->interface.particles_begin(this->interface.get_second_partner()), this->interface.particles_end(this->interface.get_second_partner()));
       std::string nb_buried_2 = "number_of_buried_particles_" + second_partner_str;
       ar << boost::serialization::make_nvp(nb_buried_2.c_str(), k);
 
-      k = this->m_ti.get_number_of_particles(this->m_ti.get_second_partner()) - k;
+      k = this->interface.get_number_of_particles(this->interface.get_second_partner()) - k;
       std::string nb_exposed_2 = "number_of_exposed_particles_" + second_partner_str;
       ar << boost::serialization::make_nvp(nb_exposed_2.c_str(), k);
 
       k = this->m_statistics.get_number_of_buried_particles
-	(this->m_A, this->m_ti.particles_begin(this->m_ti.get_mediator()), this->m_ti.particles_end(this->m_ti.get_second_partner()));
+	(this->m_A, this->interface.particles_begin(this->interface.get_mediator()), this->interface.particles_end(this->interface.get_second_partner()));
       std::string nb_buried_m = "number_of_buried_particles_" + second_partner_str;
       ar << boost::serialization::make_nvp(nb_buried_2.c_str(), k);
 
-      k = this->m_ti.get_number_of_particles(this->m_ti.get_mediator()) - k;
+      k = this->interface.get_number_of_particles(this->interface.get_mediator()) - k;
       std::string nb_exposed_m = "number_of_exposed_particles_" + second_partner_str;
       ar << boost::serialization::make_nvp(nb_exposed_2.c_str(), k);
 
       this->m_statistics.dump_perimeters
-	(this->m_A, this->m_ti.connected_components_begin(), this->m_ti.connected_components_end(), ar);
+	(this->m_A, this->interface.connected_components_begin(), this->interface.connected_components_end(), ar);
       this->m_statistics.dump_areas
-	(this->m_A, this->m_ti.connected_components_begin(), this->m_ti.connected_components_end(), this->m_ti.get_first_partner(), ar);
+	(this->m_A, this->interface.connected_components_begin(), this->interface.connected_components_end(), this->interface.get_first_partner(), ar);
       this->m_statistics.dump_areas
-	(this->m_A, this->m_ti.connected_components_begin(), this->m_ti.connected_components_end(), this->m_ti.get_second_partner(), ar);
-      this->m_statistics.dump_mean_curvatures(this->m_ti, this->m_A, ar);
+	(this->m_A, this->interface.connected_components_begin(), this->interface.connected_components_end(), this->interface.get_second_partner(), ar);
+      this->m_statistics.dump_mean_curvatures(this->interface, this->m_A, ar);
 
-      Tricolor_interface_details_serialization tid(this->m_ti);
+      Tricolor_interface_details_serialization tid(this->interface);
       std::string details_str = interface_str + "_details";
       ar << boost::serialization::make_nvp(details_str.c_str(), tid);
 

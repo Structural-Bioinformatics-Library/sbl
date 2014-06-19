@@ -545,7 +545,7 @@ public:
     Base::register_module(volume_module, alpha_complex_module, "Computing Surface Areas and Volumes");
     Base::register_module(structure_classifier_module, std::make_pair(&labels_loader, &alpha_complex_module), "Classifying the molecular structure");
     Base::register_module(bsa_module, alpha_complex_module, "Computing the BSA of partners");
-    Base::register_module(interface_builder_module, structure_classifier_module, "Constructing all the interfaces");
+    Base::register_module(interface_builder_module, structure_classifier_module, "Constructing all the interfaces", true);
     Base::register_module(alpha_complex_modules, Alpha_complex_of_partner_module::Module_input(std::make_pair(&file_loader, &structure_classifier_module)), "Building the partners' alpha-complexes");
     Base::register_module(boundary_modules, Boundary_module::Module_input(alpha_complex_modules), "Building the partners' boundaries");
     Base::register_module(patch_modules, Patch_shelling_module::Module_input(std::make_pair(&structure_classifier_module, &boundary_modules)), "Shelling boundary patches at interfaces");
