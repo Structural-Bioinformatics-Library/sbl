@@ -1,3 +1,7 @@
+#include <CGAL/Cartesian_d.h>
+#include <CGAL/Cartesian.h>
+#include <SBL/Models/BLN_conformation.hpp>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 #include <boost/tuple/tuple.hpp>
 #include <Transition_graph_traits_with_edge_transitions.hpp>
@@ -5,33 +9,40 @@
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
-#include <SBL/Applications/Landscape_explorer/Sample_generators.hpp>
+#include <Sample_generators.hpp>
+#include "Energy_landscape_sample.hpp"
+using namespace SBL;
+
 
 //Types
 typedef double NT;
 typedef CGAL::Cartesian_d<NT>           Kernel_d;
 typedef Kernel_d::Point_d               Sample;
-typedef std::pair<Sample, double>       EL_sample; 
+//typedef std::pair<Sample, double>       EL_sample; 
+typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
+
+typedef T_EL_sample<Sample_rep>*          EL_sample;
+
 struct Energy_comparator{
 
   bool operator()(const EL_sample& s1, const EL_sample& s2){
-    return (s1.second > s2.second);
+    return (s1->get_energy() > s2->get_energy());
   }
 
-}
-  std::map<EL_sample, int ,Energy_comparator>  Energy_order_set;
+};
+
+typedef std::map<EL_sample, int ,Energy_comparator>  Energy_order_samples_to_mass_map;
 
 typedef T_BLN_quencher<EL_sample, NT>    Quencher;           
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<Sample_with_energy, double> Transition_graph_traits;
+typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample, double> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
-typedef SBL::IO::T_Hierarchial_serialization_xml_iarchive<EL_sample>                  EL_sample_archive;
+typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<EL_sample>                  EL_sample_archive;
 
 struct Options
 {
 
-  std::bool quench;
   std::string samples_fn;
   std::string quenched_samples_fn;
   std::string reference_minima_fn;
@@ -44,24 +55,18 @@ struct Distance{
 public:
 
   typedef Kernel_d::FT                                             FT;
-  typedef Transition_graph_traits::Minimum                         Point;
+  typedef EL_sample                                                Point;
   typedef SBL::CSB::T_Least_RMSD_cartesian<Sample, FT>             L_rmsd;
   
 private:
   L_rmsd lrmsd;
-  Transition_graph* graph;
   
 public:
 
-  inline Lrmsd_distance(Transition_graph* G = NULL)
-    : graph(G)
-  {
-    assert(graph != NULL);
-  }
   //computes the lrmsd distance btw to samples
   FT operator()(const Point& p1, const Point& p2)const{
-    assert(graph != NULL);
-    return lrmsd((*graph)[p1].first, (*graph)[p2].first);
+    return lrmsd(ELSampleConcept::get_sample(p1).get_point(), 
+		 ELSampleConcept::get_sample(p2).get_point());
   }
 };
 
@@ -75,8 +80,8 @@ void parse_command_line(int argc, char *argv[], Options& options)
 
   description.add_options()
     ("samples-filename,s", boost::program_options::value<std::string>(&options.samples_fn), "Input xml file containing the samples")
-    ("reference_minima, m", boost::program_options::value<std::string>(&reference_minima_fn), "Input xml file containing the reference minima")
-    ("reference_ts, t", boost::program_options::value<std::string>(&reference_ts_fn), "Input xml file containing the reference transition states")
+    ("reference_minima, m", boost::program_options::value<std::string>(&options.reference_minima_fn), "Input xml file containing the reference minima")
+    ("reference_ts, t", boost::program_options::value<std::string>(&options.reference_ts_fn), "Input xml file containing the reference transition states")
     ;
 
   boost::program_options::variables_map vm; 
@@ -87,25 +92,16 @@ void parse_command_line(int argc, char *argv[], Options& options)
 
 } 
 
-struct Options
-{
-
-  std::string samples_fn;
-  std::string quenched_samples_fn;
-  std::string reference_minima_fn;
-  std::string reference_ts_fn;
-
-  
-};
-
 template <class OutputIterator>
 OutputIterator load_quenched_samples(const std::string& file_name, OutputIterator out){
   
-  std::ifstream in(file_name.c_str());
-  EL_sample_archive* archive = new EL_sample_archive(in);
-  std::copy(archive->get_data().begin(), archive->get_data().end(), out);
+  std::ifstream sec_in(file_name.c_str());
+  std::ifstream in("fake.xml");
+  EL_sample_archive* archive = new EL_sample_archive(in, sec_in);
+  archive->get_data(out);
   delete archive;
   in.close();
+  sec_in.close();
   
   return out;
 }
@@ -116,18 +112,24 @@ OutputIterator compute_quenched_samples(std::vector<EL_sample>& samples, OutputI
   Quencher quench;
   for (unsigned i = 0; i < samples.size() ; i++){
 
-    EL_sample quench_q = quench(samples[i]);
+    std::pair<bool, EL_sample> quench_q = quench(samples[i]);
 
-    typename Energy_order_samples_to_mass_set it = quenches_samples.find(quench_q);
+    //just for compiling
+    assert(false);
+    Energy_order_samples_to_mass_map quenches_samples;
 
-    if (it != quenches_samples.end()){
-      (it->second)++;
-    }
+    typename Energy_order_samples_to_mass_map::iterator it = quenches_samples.find(quench_q.second);
 
-    else{
-      unsigned mass = 0; 
-      out = std::make_pair(quench_q, mass)
-	}
+    if (it != quenches_samples.end())
+      {
+	(it->second)++;
+      }
+
+    else
+      {
+	unsigned mass = 0; 
+	out = std::make_pair(quench_q.second, mass);
+      }
   }
   
   return out;
@@ -163,8 +165,14 @@ OutputIterator load_reference_minima(const std::string& mins_file_name, OutputIt
 
   assert(samples.size() == energies.size());
   for(unsigned i = 0; i < samples.size(); i++)
-    *out = EL_sample(samples[i], energies[i].get<1>());
- 
+    {
+      EL_sample p;
+      ELSampleConcept::default_sample(p);
+      ELSampleConcept::make_sample(samples[i], p);
+      ELSampleConcept::get_sample(p).set_energy(energies[i]);
+      *out = p;
+    }
+  
   return out;
 }
 
@@ -172,14 +180,14 @@ template <class OutputIterator>
 OutputIterator load_reference_transitions(const std::string& ts_file_name, OutputIterator out){
 
   std::vector<Sample> samples;
-  std::vector<std::tuple<unsigned, unsigned, double> > energies;
+  std::vector<boost::tuple<unsigned, unsigned, double> > energies;
 
   std::ifstream in(ts_file_name.c_str());
 
   std::string filename;
   in >> filename;
   std::copy(std::istream_iterator<boost::tuple<unsigned, unsigned, double> >(in), 
-	    std::istream_iterator<boost::tuple<unsigned, unsigned, double>(), 
+	    std::istream_iterator<boost::tuple<unsigned, unsigned, double> >(), 
 	    std::back_inserter(energies));
   in.close();
 
@@ -187,7 +195,13 @@ OutputIterator load_reference_transitions(const std::string& ts_file_name, Outpu
 
   assert(samples.size() == energies.size());
   for(unsigned i = 0; i < samples.size(); i++)
-    *out = boost::make_tuple(EL_sample(samples[i], energies.get<2>()), energies[i].get<1>(), energies[i].get<2>());
+    {
+      EL_sample p;
+      ELSampleConcept::default_sample(p);
+      ELSampleConcept::make_sample(samples[i], p);
+      ELSampleConcept::get_sample(p).set_energy(energies[i].get<2>());
+      *out = boost::make_tuple(p, energies[i].get<0>(), energies[i].get<1>());
+    }
 
   return out;
  
@@ -206,7 +220,7 @@ void make_transition_graph(MinContainer& mins, TSContainer& ts, Transition_graph
 void save_transition_graph(const std::string& filename, const Transition_graph& G){
 
   std::ofstream out(filename.c_str());
-  boost::archive::xml_oarchive* archive = new boost::xml_oarchive(out);
+  boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
   *archive << boost::serialization::make_nvp("transition_graph", G);
   delete archive;
   out.close();
@@ -214,23 +228,32 @@ void save_transition_graph(const std::string& filename, const Transition_graph& 
 }
 
 
-template <class MassContainer>
-void calculate_mass_of_ref_minima(MassContainer& masses, Transition_graph& G){
+template <class MassContainer, class MinimaContainer>
+void calculate_mass_of_minima(MassContainer& masses, MinimaContainer& minima){
 
-  Distance dist(&G);
+  Distance dist;
   ANN ann(dist);
-  ann.insert(Transition_graph_traits::minima(G).first, Transition_graph_traits::minima(G).second);
+  ann.insert(minima.begin(), minima.end());
 
-  std::map<Transition_graph_traits::Minimum, unsigned> vertex_to_index_quenched_samples;
+  std::map<EL_sample, unsigned> minimum_to_index_quenched_samples;
 
+  assert(0);
+  Energy_order_samples_to_mass_map quenched_samples;
+  typename Energy_order_samples_to_mass_map::iterator it =  quenched_samples.begin();
 
-  for(unsigned i = 0; i < quenched_samples.size(); i++){
+    for(; it != quenched_samples.end(); it++){
 
-    Transition_graph_traits::Minimum ref_min = ann(quenched_samples[i]);
-    masses[ref_min]+ = masses_quenched_samples[i];
-
-  }
-
+      EL_sample ref_min = ann(it->first);
+      unsigned i = 0;
+      while(i < minima.size() &&
+	    (ELSampleConcept::get_sample(minima[i]) < ELSampleConcept::get_sample(ref_min) || 
+	     ELSampleConcept::get_sample(ref_min) < ELSampleConcept::get_sample(minima[i])))
+	i++;
+      // assert(ELSampleConcept::get_sample(minima[i]) == ELSampleConcept::get_sample(ref_min));
+      masses[i]+= it->second;
+      
+    }
+}
 
 template <class MassContainer>
 void compute_subgraph_transition_graph(MassContainer& masses, Transition_graph& G){
@@ -246,6 +269,10 @@ void compute_subgraph_transition_graph(MassContainer& masses, Transition_graph& 
 
 int main(int argv, char** argc)
 {
+  //TODO: options
+  assert(false);
+  Options options;
+
   std::vector<EL_sample> minima;
   load_reference_minima(options.reference_minima_fn, std::back_inserter(minima));
 
@@ -257,12 +284,15 @@ int main(int argv, char** argc)
 
   Energy_order_samples_to_mass_map quenched_samples;
 
-  compute_quenched_samples(std::back_inserter(quenched_samples));
+  //samples to load here
+  assert(false);
+  std::vector<EL_sample> loaded_samples;
+  compute_quenched_samples(loaded_samples, std::inserter(quenched_samples, quenched_samples.begin()));
 
-  std::vector<unsigned> vertex_weights(Transition_graph_traits::num_minima(G), 0);
-  calculate_mass_of_minima(masses, G);
+  std::vector<unsigned> minima_weights(minima.size(), 0);
+  calculate_mass_of_minima(minima_weights, minima);
   
-  compute_subgraph_transition_graph(masses, G);
+  compute_subgraph_transition_graph(minima_weights, G);
 
   save_transition_graph("new_transition_graph.xml", G);
  

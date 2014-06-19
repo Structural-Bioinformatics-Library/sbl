@@ -71,7 +71,9 @@ namespace SBL
     T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight>::
     add_minimum(SampleRep& sample, Graph& G)
     {
-      return boost::add_vertex(sample, G);
+      Minimum u = boost::add_vertex(G);
+      G[u] = sample;
+      return u;
     }
     
     template <class SampleRep, class SampleWeight>
