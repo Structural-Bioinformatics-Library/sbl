@@ -22,6 +22,8 @@ namespace SBL
 
     public:
 
+      typedef T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>            Self;
+
       typedef boost::property<boost::vertex_name_t, SampleWeight, SampleRep> Vertex_property;
 
       typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Vertex_property, SampleRep>  Graph;
@@ -53,6 +55,10 @@ namespace SBL
       static inline const SampleWeight& get_weight(Graph& G, Minimum u);
 
       static inline void set_weight(Graph& G, Minimum u, const SampleWeight& w);
+
+      static inline SampleRep& get_sample(Graph& G, Minimum u);
+
+      static inline SampleRep& get_sample(Graph& G, Transition_state t);
 
       static inline std::pair<Minimum, Minimum> minima(Transition_state t, Graph& G);
 
@@ -114,6 +120,22 @@ namespace SBL
     {
       boost::remove_edge(t, G);
     }
+
+    template <class SampleRep, class SampleWeight>
+    SampleRep&
+    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight>::
+    get_sample(Graph& G, Minimum u)
+    {
+      return G[u];
+    }
+
+    template <class SampleRep, class SampleWeight>
+    SampleRep&
+    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight>::
+    get_sample(Graph& G, Transition_state t)
+    {
+      return G[t];
+    }
         
     template <class SampleRep, class SampleWeight>
     const SampleWeight&
@@ -164,7 +186,7 @@ namespace SBL
     T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight>::
     transition_states(Minimum u, Graph& G)
     {
-      return boost::edges(G);
+      return boost::out_edges(u, G);
     }
     
   }
