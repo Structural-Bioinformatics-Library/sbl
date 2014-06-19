@@ -62,7 +62,7 @@
 #endif
 
 //List of classes
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
 struct T_Space_filling_model_interface_traits;
 
 
@@ -76,12 +76,14 @@ struct T_Space_filling_model_interface_traits;
    \tparam PartnerLabelsTraits Traits class defining the partners' labels (see \refPackage{MolecularSystemLabelsTraits}).
 
    \tparam MediatorLabelsTraits Traits class defining the mediators' labels (see \refPackage{MolecularSystemLabelsTraits}).
+
+   \tparam ParticlesBuilder Functor creating the particles (atoms or pseudo-atoms) from a range of atoms (see \refPackage{ParticleTraits}).
  }
 */
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
 struct T_Space_filling_model_interface_traits
 {
-  
+     
   //File loader for PDB files.
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
@@ -89,6 +91,8 @@ struct T_Space_filling_model_interface_traits
   //Loader for primitive labels.
   typedef SBL::Models::T_Primitive_labels_loader
   <PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
+
+  typedef ParticlesBuilder                                                        Particles_builder;
 
   //Output of Partner_label_traits_module
   typedef SBL::Models::T_Particle_with_system_label_traits
@@ -129,9 +133,8 @@ struct T_Alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecula
     inline void build(void)
     {
       assert(file_loader_ptr != NULL);
-      std::copy(this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_begin(),
-		this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()).atoms_end(),
-		std::back_inserter(Base::particles));
+      typename Traits::Particles_builder()(this->file_loader_ptr->get_data().get_or_create_model(this->file_loader_ptr->get_model_number()),
+					   std::back_inserter(Base::particles));
       Base::triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
     }
   };//end struct Module_input
