@@ -1,79 +1,26 @@
-//! \addExecutableToApplications{sbl-intervor-ABW-atomic.exe, Provide statistics on a water mediated binary molecular interface, Space_filling_model_interface}
-
+#include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
-#include <SBL/Models/Default_atom_traits.hpp>
 
-#include "Space_filling_model_interface_traits.hpp"
 #include "Space_filling_model_interface_manager.hpp"
 
-struct Partners_options_description
-{
-  std::vector<std::string> partners;
-  boost::program_options::options_description get_description(void)const
-  {
-    boost::program_options::options_description description("Interfaces");
-    description.add_options()
-      ("partners,P",boost::program_options::value<std::vector<std::string> >(),"Specifying a partner: regexp  [A-Z]+");
-    return description;
-  }
-  
-  template <class VariablesMap>
-  bool set_partners(const VariablesMap& vm)
-  {
-    if(vm.count("partners"))
-      this->partners = vm["partners"].template as<std::vector<std::string> >();
-  return true;
-  }
-  
-  std::vector<std::string>::const_iterator partners_begin(void)const
-  {
-    return partners.begin();
-  }
-  
-  std::vector<std::string>::const_iterator partners_end(void)const
-  {
-    return partners.end();
-  }
-  
-  bool is_valid_options(std::string& message)const
-  {
-    if(partners.size() != 2)
-      {
-	message = "Error: should be 2 partners";
-	return false;
-      }
-    return true;
-  }
-  
-  std::string get_output_prefix(void)const
-  {
-    std::string prefix;
-    for(unsigned i = 0; i < this->partners.size(); i++)
-      prefix += "_P_" + this->partners[i];
-    return prefix;
-  }
+//Traits class defining types about atoms
+typedef SBL::Models::Default_atom_with_epick_traits       Particle_traits_base;
+typedef SBL::Models::AB_label_traits                      Partner_labels_traits;
+typedef SBL::Models::Water_label_traits                   Mediator_labels_traits;
 
-};
+typedef T_Space_filling_model_interface_traits<Particle_traits_base,
+					       Partner_labels_traits,
+					       Mediator_labels_traits> Traits;
 
-typedef SBL::Models::Default_atom_with_epick_traits::
-Default_atoms_builder                     ESBTL_particles_builder;
 
-typedef T_Space_filling_model_interface_traits<SBL::Models::AB_label_traits, SBL::Models::Water_label_traits, 
-			  SBL::Models::Default_atom_with_epick_traits, 
-			  ESBTL_particles_builder,
-			  Partners_options_description>         Space_filling_model_interface_traits;
-typedef T_Space_filling_model_interface_manager<Space_filling_model_interface_traits>                    Space_filling_model_interface_manager;
+typedef T_Space_filling_model_interface_manager<Traits>                Manager;
 
 int main(int argc, char *argv[])
 {
-  std::string specific_help;
-  Space_filling_model_interface_manager app("sbl-intervor-ABW-atomic", specific_help);
-  app.parse_command_line(argc, argv);
-  // //set the group radii if needed
-  if(app.get_file_loader().get_atomic_group_radii_filename().compare("") != 0)
-    Space_filling_model_interface_traits::Particle_traits::set_atomic_group_radii(app.get_file_loader().get_atomic_group_radii_filename());
-  app.run_application();
+  Manager manager("sbl-intervor-ABW-atomic", "");
+  manager.parse_command_line(argc, argv);
+  manager.run_application();
 
   return 0;
 }
