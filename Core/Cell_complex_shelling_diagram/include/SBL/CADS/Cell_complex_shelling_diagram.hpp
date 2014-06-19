@@ -447,10 +447,10 @@ namespace SBL
       friend class access;
       
       //! \brief Serialize in an archive this data structure.
-      template<class Archive> inline void save(Archive& ar, const unsigned version)const;
+      template<class Archive> inline void save(Archive& ar, const unsigned BOOST_PFTO int version)const;
       
       //! \brief Load an archive in this data structure.
-      template<class Archive> inline void load(Archive& ar, const unsigned version);
+      template<class Archive> inline void load(Archive& ar, const unsigned BOOST_PFTO int version);
             
       //! \brief Allow to save a data structure without requirement for loading it.
       BOOST_SERIALIZATION_SPLIT_MEMBER();
@@ -1221,7 +1221,7 @@ namespace SBL
     template<class Archive>
     void
     T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
-    save(Archive& ar, const unsigned version)const
+    save(Archive& ar, const unsigned BOOST_PFTO int version)const
     {
       ar << boost::serialization::make_nvp("shelling_diagram", *(const Base*)(this));
       for(Shells_iterator it = this->shells_begin(); it != this->shells_end(); it++)
@@ -1239,7 +1239,7 @@ namespace SBL
     template<class Archive>
     void
     T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
-    load(Archive& ar, const unsigned version)
+    load(Archive& ar, const unsigned BOOST_PFTO int version)
     {
       this->clear();
       ar >> boost::serialization::make_nvp("shelling_diagram", *(Base*)(this));

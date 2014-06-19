@@ -110,6 +110,8 @@ namespace SBL
 
     public:
 
+      const Alpha_complex& get_geometric_model(void)const;
+
       template <class OutputIterator>
       inline OutputIterator get_particles(OutputIterator out)const;
 
@@ -160,6 +162,14 @@ namespace SBL
     T_Molecular_model_classifier_for_alpha_complex(Alpha_complex& Ac)
       : m_Ac(Ac)
     {
+    }
+
+    template <class AlphaComplexOfMolecularModel>  
+    const AlphaComplexOfMolecularModel&
+    T_Molecular_model_classifier_for_alpha_complex<AlphaComplexOfMolecularModel>::
+    get_geometric_model(void)const
+    {
+      return this->m_Ac;
     }
 
     template <class AlphaComplexOfMolecularModel>  

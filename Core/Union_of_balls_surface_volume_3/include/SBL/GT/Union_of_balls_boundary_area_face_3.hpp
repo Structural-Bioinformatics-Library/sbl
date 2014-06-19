@@ -115,6 +115,11 @@ namespace SBL
       typedef typename Spherical_kernel_extension_3::
       Construct_tangent_vector_3                              Construct_tangent_vector_3;
 
+      typedef T_Spherical_kernel_extension_3<CGAL::Exact_spherical_kernel_3> Spherical_kernel_extension_3_exact;
+
+      typedef typename Spherical_kernel_extension_3_exact::
+      Construct_tangent_vector_3                              Construct_tangent_vector_3_exact;
+
       //Union Of Balls Boundary objects
 
     private:
@@ -139,6 +144,8 @@ namespace SBL
     private:
 
       Construct_tangent_vector_3 m_construct_tangent_vector_3;
+
+      Construct_tangent_vector_3_exact m_construct_tangent_vector_3_exact;
 
       Multiply_by_pi             m_multiply_by_pi;
 

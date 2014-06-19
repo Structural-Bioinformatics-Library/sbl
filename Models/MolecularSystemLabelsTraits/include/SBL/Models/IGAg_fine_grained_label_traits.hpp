@@ -3,7 +3,7 @@
 
 /** \file IGAg_FINE_GRAINED_label_traits.hpp
     \brief Model of MolecularSystemLabelTraits for immunoglobulin (IG) hierarchical partners' labels with its antigen (Ag).
-    \author Tom Dreyfus
+    \author Simon Marillet
     \details 
     <b>Namespace</b>: None\n
 

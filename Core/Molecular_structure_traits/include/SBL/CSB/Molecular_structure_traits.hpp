@@ -67,6 +67,8 @@ namespace SBL
 
     public:
 
+      typedef ParticleWithSystemLabelTraits                       Particle_traits;
+
       typedef typename ParticleWithSystemLabelTraits::
       Partner_labels_traits                                       Partner_labels_traits;
 

@@ -1167,7 +1167,7 @@ PAPER_TYPE             = a4
 # packages that should be included in the LaTeX output.
 
 #"formulas" 
-EXTRA_PACKAGES         = comment amssymb amsmath xspace "../macros-code" "../macros-symbols"  "../volume-macros" "../ballcovor-macros" "../binding-patches-macros" "../npc-macros"
+EXTRA_PACKAGES         = comment amssymb amsmath xspace "../macros-sfm" "../macros-code" "../macros-symbols"  "../volume-macros" "../ballcovor-macros" "../binding-patches-macros" "../npc-macros"
 
 # The LATEX_HEADER tag can be used to specify a personal LaTeX header for
 # the generated latex document. The header should contain everything until
@@ -1841,6 +1841,8 @@ ALIASES                += newIOPackage{2}="\defReferenceManual{\1} \n \addtogrou
 
 ALIASES                += newModelsPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-models\n @{ \n \defPackage{\1, \2} \n @}"
 
+ALIASES                += newModulesPackage{2}="\defReferenceManual{\1} \n \addtogroup sbl-modules\n @{\n \defPackage{\1, \2} \n @}"
+
 ALIASES                += newSFMPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-sfm \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newConformationalPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-conf \n @{ \n \defPackage{\1, \3, \2} \n @}"
 ALIASES                += newDataPackage{3}="\defReferenceManual{\1} \n \addtogroup sbl-applications-data \n @{ \n \defPackage{\1, \3, \2} \n @}"
@@ -1911,8 +1913,8 @@ ALIASES                += TParam{1}="<b><em> \1 </em></b>"
 
 # Latex maths
 ########################################
-ALIASES                += eql{1}="\f$ \1 \f$"
-ALIASES                += eqlc{1}="<center> \f$ \1 \f$ </center>"
+ALIASES                += "eql{1}=\f$ \1 \f$"
+ALIASES                += "eqlc{1}=<center> \f$ \1 \f$ </center>"
 
 ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 

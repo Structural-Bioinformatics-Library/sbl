@@ -15,6 +15,11 @@
    <b>External Dependency list</b> : None
 */
 
+#ifndef _STDLIB_H_
+#define _STDLIB_H_
+#include <stdlib.h> 
+#endif
+
 #ifndef _STL_STACK_
 #define _STL_STACK_
 #include <stack>
@@ -76,10 +81,8 @@ namespace SBL
 
       typedef Union_find_vertex_data_structure_base Self;
 
-    private:
-
       //! Index type representing a vertex in the Union-Find data structure.
-      typedef int                                   Index_type;
+      typedef int                                   UF_index_type;
     
       //! @}
       //! \name Attributes
@@ -88,7 +91,7 @@ namespace SBL
     private:
 
       //! Union-Find index.
-      Index_type        m_uf_index;
+      UF_index_type        m_uf_index;
 
       //! The Union-Find data structure needs to access the index.
       template <class T, class Vertex, bool InternalVertexTag> 
@@ -113,7 +116,7 @@ namespace SBL
 
       //! \brief Access to the Union-Find index.
       //! \pre The index is non-negative.
-      inline Index_type get_union_find_index(void)const;
+      inline UF_index_type get_union_find_index(void)const;
     
       //! @}
       //! \name Modifiers
@@ -125,7 +128,7 @@ namespace SBL
       //! \details This method should be called only by the Union-Find
       //! data structure when inserting a new vertex.
       //! \pre index is non-negative.
-      inline void set_union_find_index(Index_type index);
+      inline void set_union_find_index(UF_index_type index);
     
       //! @}
       //! \name Comparators
@@ -516,6 +519,8 @@ namespace SBL
 
     public:
 
+      inline Vertex* find_vertex(Vertex* v)const;
+
       //! \brief Create a new independent set with one default Vertex.
       //! \pre The InternalVertexTag tag is set to true.
       //! \return The new Vertex.
@@ -745,14 +750,17 @@ namespace SBL
 
       //! Forbids the creation of a set with data.
       inline Vertex* make_set(bool data);
-
-      //! Forbids the creation of a set with an existing vertex.
-      inline Vertex* make_set(Vertex* v);
     
     public:
 
+      //! Return the vertex itself
+      using Base::find_vertex;
+
       //! \copydoc CADS::T_Union_find_base::make_set(void) 
       inline Vertex* make_set(void);
+
+      //! Creation of a set with a vertex created outside.
+      inline Vertex* make_set(Vertex* v);
 
       //! \copydoc CADS::T_Union_find_base::find_set(Vertex* u) 
       inline Vertex* find_set(Vertex* u);
@@ -794,6 +802,9 @@ namespace SBL
       inline Vertex* make_set(Vertex* v);
 
     public:
+
+      //! Return the vertex itself
+      using Base::find_vertex;
 
       //! \copydoc CADS::T_Union_find_base::make_set(T data)
       inline Vertex* make_set(T data);
@@ -873,6 +884,9 @@ namespace SBL
 
       //! \copydoc CADS::T_Union_find_base::is_empty
       inline bool is_empty(void)const;
+
+      //! Return the vertex itself
+      using Base::find_vertex;
 
       //! Return the vertex associated to the given data, or return 0 if not found.
       inline Vertex* find_vertex(T data)const;
@@ -1029,6 +1043,9 @@ namespace SBL
 
     public:
 
+      //! Return the vertex itself
+      using Base::find_vertex;
+
       //! \copydoc CADS::T_Union_find_base::make_set(T data)
       inline Vertex* make_set(Vertex* v);
 
@@ -1057,7 +1074,7 @@ namespace SBL
     }
 
 
-    Union_find_vertex_data_structure_base::Index_type
+    Union_find_vertex_data_structure_base::UF_index_type
     Union_find_vertex_data_structure_base::get_union_find_index(void)const
     {
       assert(this->is_valid_union_find_index());
@@ -1065,7 +1082,7 @@ namespace SBL
     }
 
     void
-    Union_find_vertex_data_structure_base::set_union_find_index(Index_type index)
+    Union_find_vertex_data_structure_base::set_union_find_index(UF_index_type index)
     {
       assert(index >= 0);
       this->m_uf_index = index;
@@ -1633,6 +1650,13 @@ namespace SBL
       
     template <class T, class VertexDS, bool InternalVertexTag>
     typename T_Union_find_base<T, VertexDS, InternalVertexTag>::Vertex*
+    T_Union_find_base<T, VertexDS, InternalVertexTag>::find_vertex(Vertex* v)const
+    {
+      return v;
+    }
+      
+    template <class T, class VertexDS, bool InternalVertexTag>
+    typename T_Union_find_base<T, VertexDS, InternalVertexTag>::Vertex*
     T_Union_find_base<T, VertexDS, InternalVertexTag>::find_set(Vertex* v)
     {
       Vertex* u = this->get_father(v);
@@ -2057,6 +2081,12 @@ namespace SBL
     }
 
     Union_find_default::Vertex*
+    Union_find_default::make_set(Vertex* v)
+    {
+      return Base::make_set(v);
+    }
+
+    Union_find_default::Vertex*
     Union_find_default::find_set(Vertex* u)
     {
       return Base::find_set(u);
@@ -2196,7 +2226,7 @@ namespace SBL
     make_set(T data)
     {
       Vertex* v = this->find_vertex(data);
-      if(v == 0)
+      if(v == NULL)
 	{
 	  v = Base::make_set(data);
 	  this->m_data_to_vertices.insert(std::make_pair(data, v));
@@ -2361,7 +2391,7 @@ namespace SBL
     rewind_before_make_set(T data)
     {
       Vertex* v = this->find_vertex(data);
-      if(v == 0)
+      if(v == NULL)
 	return;
       this->rewind_before_make_set(v);
     }
@@ -2413,7 +2443,7 @@ namespace SBL
     {
       Vertex* u = this->find_vertex(data_1);
       Vertex* v = this->find_vertex(data_2);
-      if(u == 0 || v == 0)
+      if(u == NULL || v == NULL)
 	return;
 
       this->rewind_before_union_sets(u, v);

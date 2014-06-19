@@ -3,6 +3,8 @@
 
 \defgroup sbl-models Models
 
+\defgroup sbl-modules Modules
+
 \defgroup sbl-applications Applications
 
 \brief Applications of the SBL libary.
@@ -45,6 +47,38 @@
 \defgroup sbl-applications-sfm Space Filling Model
 
 \brief Applications dealing with molecular models defined by union of balls.
+
+\details 
+
+\section sec-sbl-applications-sfm-motivations Motivations
+
+Some talk about the representation of an atom with a ball, the
+different models, etc... May be, take the existing stuff on the main page ?
+
+\section sec-sbl-applications-sfm-notations Notations 
+
+A finite family of balls is denoted \eql{\balls}, the \eql{i}-th ball
+is denoted \eql{\balli}, and its bounding sphere \eql{\spherei}. The
+union of the balls in \eql{\balls} is the space filling model of
+\eql{\balls} and is denoted \eql{\sfmballs =
+\bigcup_\balls\balli}. The boundary operator is denoted
+\eql{\boundary{}}. For example, \eql{\boundary{\balli}} is exactly the
+sphere \eql{\spherei}. Also, the boundary of the space filling model
+of \eql{\balls} is denoted \eql{\boundary{\sfmballs}}.
+
+The Voronoi (power) diagram of \eql{\balls} is denoted
+\eql{\vorballs}. The Voronoi cell of a ball \eql{\balli \in \balls} is
+denoted \eql{\vorballscelli}. The intersection between a ball
+\eql{\balli \in \balls} and its Voronoi region \eql{\vorballscelli} is
+called its restriction to its Voronoi cell and is denoted
+\eql{\vorrestballs{\balli}}. Note that \eql{\sfmballs =
+\bigcup_\balls\vorrestballs{\balli}}.
+
+The volume of a 3D object \eql{O} is denoted \eql{\volume{O}} while
+its surface area is denoted \eql{\area{O}}. The volume of the space filling
+model of \eql{\balls} is \eql{\volume{\sfmballs} = \Sigma_\balls
+\volume{\vorrestballs{\balli}}} and the surface area is...
+
 
 \defgroup sbl-applications-conf Conformational Analysis
 

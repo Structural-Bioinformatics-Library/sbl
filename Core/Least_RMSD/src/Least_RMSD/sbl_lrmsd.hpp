@@ -20,6 +20,12 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #endif
 
+typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
+
+typedef CGAL::Cartesian<double>                              K3;
+
+typedef K3::Point_3                                          Point_3;
+
 typedef CGAL::Cartesian_d<double>                            K;
 
 typedef K::FT                                                FT;
@@ -31,13 +37,17 @@ typedef Point_d                                              Conformation;
 typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
 
 template <class FileLoader>
-void parse_command_line(int argc, char*argv[], FileLoader& loader)
+void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_values)
 {
   try
     {
       boost::program_options::options_description desc("Options");
       desc.add_options()
-	("help,h","Print this help message.");
+	("help,h","Print this help message.")
+	("list,l", 
+	 boost::program_options::value<bool>(&list_values)->default_value(true),
+	 "List individual lrmsd values");
+
       desc.add(loader.get_options_description());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
@@ -79,6 +89,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
 	("epsilon,e", 
 	 boost::program_options::value<double>(&threshold)->default_value(0.00001),
 	 "Set a threshold for the lrmsd when comparing conformations.");
+
       desc.add(loader.get_options_description());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
@@ -89,7 +100,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
       
       if(vm.count("help"))
 	{
-	  std::cerr << "Compute the least-RMSD between the first given conformation and all other ones." << std::endl;
+	  std::cerr << "Compute the symmetric difference between two sets of conformations (load each with -f)" << std::endl;
 	  std::cerr << desc << std::endl;
 	  exit(EXIT_SUCCESS);
 	}  
@@ -114,16 +125,155 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
 
 }
 
+// translates p from the centroid and stores the result into M
+template <class PointD>
+void compute_centered_matrix(const PointD& p, Matrix& M)
+{
+  assert(p.dimension() % 3 == 0);
+
+  std::list<Point_3> points;
+  for(unsigned i = 0; i < p.dimension(); i += 3)
+    points.push_back(Point_3(p[i], p[i+1], p[i+2]));
+
+  Point_3 centroid = CGAL::centroid(points.begin(), points.end());
+  for(unsigned i = 0; i < p.dimension(); i++)
+    M(i % 3, i / 3) = p[i] - centroid[p.dimension() % 3]; 
+
+}
+
+// Optimal rotation matrix to superimpose M onto ref; store the result into res
+void compute_rotated_matrix(int dimension, const Matrix& ref, const Matrix& M, Matrix& res)
+{
+  // 2. opt translation
+  // 2a. Covariance matrix C = M1 * M2^t; then, decompose C as C = V S W^t
+  Matrix C  = ref * M.transpose();
+
+  // Computes / recomputes the SVD decomposition C = V S W^*
+  Eigen::JacobiSVD<Matrix> svd(C, Eigen::ComputeFullU | Eigen::ComputeFullV);
+  Matrix V = svd.matrixU();
+  Matrix W = svd.matrixV();
+  assert(CGAL::sign((W*V.transpose()).determinant()) == CGAL::sign(C.determinant()));
+
+  Matrix E(dimension, dimension);
+  for(unsigned i = 0; i < dimension; i++)
+    for(unsigned j = 0; j < dimension; j++)
+      if(i == j && i + 1 < dimension)
+	E(i, j) = 1;
+      else if(i == j && i + 1 == dimension)
+	E(i, j) = CGAL::sign(C.determinant());
+      else
+	E(i, j) = 0;
+    
+  // Finally, the optimation rigid motion
+  Matrix U = W * E * V.transpose();
+
+  res = U.transpose()*M;
+}
+
+// Conformations are Point_d; align all (but the first) onto the first, and compute
+// the bounding box of the aligned conformations
 template <class InputIterator>
-void run_first_against_others(InputIterator begin, InputIterator end)
+void compute_bounding_box(InputIterator begin, InputIterator end)
+{
+  assert(std::distance(begin, end) > 0);
+  assert(begin->dimension() % 3 == 0);
+
+  unsigned n = std::distance(begin, end); // number of conformations
+  unsigned dim = begin->dimension();      // dimension of the space of conformations
+
+  // one matrix per conformation
+  std::list<Matrix> centered_matrices;
+  for(InputIterator it = begin; it != end; it++)
+    {
+      Matrix M(3, (begin->dimension() / 3));
+      compute_centered_matrix(*it, M);
+      centered_matrices.push_back(M);
+    }
+    
+  // one matrix per conformation
+  std::list<Matrix> rotated_matrices;
+  for(std::list<Matrix>::const_iterator it = centered_matrices.begin(); it != centered_matrices.end(); it++)
+    if(it == centered_matrices.begin())
+      rotated_matrices.push_back(*it);
+    else
+      {
+	Matrix M(3, (begin->dimension() / 3));
+	compute_rotated_matrix(3, *centered_matrices.begin(), *it, M);
+	rotated_matrices.push_back(M);
+      }
+    
+  // corners of the bounding box
+  std::vector<double> min(dim, 0.);
+  std::vector<double> max(dim, 0.);
+  for(typename std::list<Matrix>::const_iterator it = rotated_matrices.begin(); it != rotated_matrices.end(); it++)
+    for(unsigned j = 0; j < dim; j++)
+      {
+	if(it == centered_matrices.begin() || (*it)(j % 3, j / 3) < min[j])
+	  min[j] = (*it)(j % 3, j / 3);
+	if(it == centered_matrices.begin() || (*it)(j % 3, j / 3) > max[j])
+	  max[j] = (*it)(j % 3, j / 3);
+      }
+
+  // we also store the index, to know which direction yields the min/max/median value
+  std::multimap<double, unsigned> lengths;
+  for(unsigned i = 0; i < min.size(); i++)
+    lengths.insert(std::make_pair(max[i] - min[i], i));
+
+  typename std::multimap<double, unsigned>::const_iterator median = lengths.begin();
+  std::advance(median, lengths.size() / 2);
+
+  double mean = 0;
+  for(typename std::multimap<double, unsigned>::const_iterator it = lengths.begin(); it != lengths.end(); it++)
+    mean += it->first / lengths.size();
+
+  std::cout << "min length in bounding box: " << lengths.begin()->first << std::endl;
+  std::cout << "median length in bounding box: " << median->first << std::endl;
+  std::cout << "max length in bounding box: " << lengths.rbegin()->first << std::endl;
+  std::cout << "mean length in bounding box: " << mean << std::endl;
+
+  // make sure that 
+  if(dim %3 == 0){
+    int n_atoms = dim/3;
+    std::cout << "\nAssuming that the number of particles is the dimensin / 3 i.e. " << n_atoms << std::endl;
+    
+    std::cout << "min length in bounding box normlized by sqrt(num_atoms): " << lengths.begin()->first/sqrt(1.*n_atoms) << std::endl;
+    std::cout << "median length in bounding box normlized by sqrt(num_atoms): " << median->first/sqrt(1.*n_atoms) << std::endl;
+    std::cout << "max length in bounding box normlized by sqrt(num_atoms): " << lengths.rbegin()->first/sqrt(1.*n_atoms) << std::endl;
+    std::cout << "mean length in bounding box normlized by sqrt(num_atoms): " << mean/sqrt(1.*n_atoms) << std::endl;
+  }
+
+  //todo: compute the bounding box using CGAL
+}
+
+template <class InputIterator>
+void run_first_against_others(InputIterator begin, InputIterator end, bool list_values)
 {
   LRMSD lrmsd;
-  if(begin == end)
-    return;
-  InputIterator it = begin;
-  it++;
-  for(unsigned i = 1; it != end; i++, it++)
-    std::cout << "LRMSD between first and " << (i+1) << "th conformations: " << lrmsd(*begin, *it) << std::endl;
+  if(begin == end)    return;
+
+  boost::progress_display show_progress(std::distance(begin, end));
+  
+  // first structure is the reference one
+  InputIterator it = begin; it++;
+  
+  std::multiset<double> distances;
+  double sum = 0.;
+  for(unsigned i = 1; it != end; i++, it++){
+    double d = lrmsd(*begin, *it); sum += d;
+    if (list_values)
+      std::cout << "LRMSD between first and " << (i+1) << "th conformations: " << d << std::endl;
+    else ++show_progress;
+    distances.insert(d);
+  }
+  typename std::multiset<double>::const_iterator median = distances.begin();
+  std::advance(median, distances.size() / 2);
+
+  std::cout << "\nmin lrmsd:    " << *distances.begin() << std::endl;
+  std::cout << "median lrmsd: " << *median << std::endl;
+  std::cout << "max lrmsd:    " << *distances.rbegin() << std::endl;
+  std::cout << "mean   lrmsd: " << (sum / std::distance(distances.begin(), distances.end())) << std::endl;
+ 
+  std::cout << std::endl;
 }
 
 template <class InputIterator, class OutputIterator>

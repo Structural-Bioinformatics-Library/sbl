@@ -33,6 +33,7 @@ for entry in col.dataset.entries:
     vh_family.append(get_family(entry.categories["vh_gene"]))
     vl_family.append(get_family(entry.categories["vl_gene"]))
 
+    """
     print("%s %s %s %s %s %s %s" % \
           (entry.global_data["hcdr1_length"],
            entry.global_data["hcdr2_length"],
@@ -41,6 +42,16 @@ for entry in col.dataset.entries:
            entry.global_data["lcdr2_length"],
            entry.global_data["lcdr3_length"],
            entry.categories["ag_type"]))
+    
+    print("%s %s %s %s %s %s %s" % \
+          (entry.hierarchical_data_area["AgH_CDR1"],
+           entry.hierarchical_data_area["AgH_CDR2"],
+           entry.hierarchical_data_area["AgH_CDR3"],
+           entry.hierarchical_data_area["AgL_CDR1"],
+           entry.hierarchical_data_area["AgL_CDR2"],
+           entry.hierarchical_data_area["AgL_CDR3"],
+           entry.categories["ag_type"]))
+    """
 
 print("")
 print("Isotypes:")

@@ -50,10 +50,10 @@ namespace SBL
   {
 
     //List of classes 
-    template <class ParticleTraits, class FT>
-    struct T_Buried_surface_area_without_label;
     template <class ParticleWithSystemLabelTraits, class FT>
     struct T_Buried_surface_area_with_labels;
+    template <class ParticleTraits, class FT>
+    struct T_Buried_surface_area_without_label;
 
     /**
        \addPackageComponent{Buried_surface_area,
@@ -91,12 +91,16 @@ namespace SBL
 
       typedef typename Alpha_complex::Triangulation_of_molecular_model          Triangulation;
 
+#ifndef NDEBUG
+      typedef CGAL::Exact_spherical_kernel_3                                    Spherical_kernel_3;
+#else
       typedef CGAL::Algebraic_kernel_for_spheres_2_3<FT>                        Algebraic_kernel_for_spheres_2_3;
 
       typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<FT>,
-				       Algebraic_kernel_for_spheres_2_3>        SphericalKernel3;
+				       Algebraic_kernel_for_spheres_2_3>        Spherical_kernel_3;
+#endif
 
-      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, SphericalKernel3>    Union_of_balls_volume_3;
+      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_volume_3;
 
       struct Is_less_particle
       {
@@ -120,16 +124,11 @@ namespace SBL
 
       Union_of_balls_volume_3*   m_volume;
 
-      bool                       m_is_internal_alpha_complex;
-
       Partner_surfaces_map       m_partner_surfaces;
 
     public:
 
       inline T_Buried_surface_area_with_labels(Alpha_complex& alpha_complex);
-
-      template<class InputIterator>
-      inline T_Buried_surface_area_with_labels(InputIterator begin, InputIterator end, const typename Alpha_complex::FT& added_weight = 0, const typename Alpha_complex::FT& alpha = 0);
 
       inline ~T_Buried_surface_area_with_labels(void);
 
@@ -175,12 +174,16 @@ namespace SBL
 
       typedef typename Alpha_complex::Triangulation_of_molecular_model          Triangulation;
 
+#ifndef NDEBUG
+      typedef CGAL::Exact_spherical_kernel_3                                    Spherical_kernel_3;
+#else
       typedef CGAL::Algebraic_kernel_for_spheres_2_3<FT>                        Algebraic_kernel_for_spheres_2_3;
 
       typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<FT>,
-				       Algebraic_kernel_for_spheres_2_3>        SphericalKernel3;
+				       Algebraic_kernel_for_spheres_2_3>        Spherical_kernel_3;
+#endif
 
-      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, SphericalKernel3>    Union_of_balls_volume_3;
+      typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_volume_3;
 
       struct Is_less_particle
       {
@@ -229,28 +232,8 @@ namespace SBL
     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
     T_Buried_surface_area_with_labels(Alpha_complex& alpha_complex)
       : m_alpha_complex(&alpha_complex),
-	m_volume(alpha_complex),
-	m_is_internal_alpha_complex(false)
+	m_volume(new Union_of_balls_volume_3(alpha_complex))
     {
-      this->build();
-    }
-
-    template <class ParticleWithSystemLabelTraits, class FT>
-    template<class InputIterator>
-    T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
-    T_Buried_surface_area_with_labels(InputIterator begin, InputIterator end, 
-				      const typename Alpha_complex::FT& added_weight, 
-				      const typename Alpha_complex::FT& alpha)
-      : m_alpha_complex(NULL),
-	m_volume(NULL),
-	m_is_internal_alpha_complex(true),
-	m_added_weight(added_weight)
-    {
-      Triangulation T;
-      for(InputIterator it = begin; it != end; it++)
-	T.insert(*it, added_weight);
-      this->m_alpha_complex = new Alpha_complex(T, alpha);
-      this->m_volume = new Union_of_balls_volume_3(*this->m_alpha_complex);
       this->build();
     }
 
@@ -258,12 +241,7 @@ namespace SBL
     T_Buried_surface_area_with_labels<ParticleWithSystemLabelTraits, FT>::
     ~T_Buried_surface_area_with_labels(void)
     {
-      if(this->m_is_internal_alpha_complex)
-	{
-	  delete this->m_alpha_complex;
-	  delete this->m_volume;
-	}
-      this->m_alpha_complex = NULL;
+      delete this->m_volume;
       this->m_volume = NULL;
     }  
   
@@ -322,13 +300,15 @@ namespace SBL
 
       //Compute the alpha complex of all particles labeled partner.
       Triangulation T_partner;
+      T_partner.set_added_radius(this->m_added_weight);
       Particles_map particles_map_partner;
       for(typename Alpha_complex::Finite_vertices_iterator it = this->m_alpha_complex->finite_vertices_begin();
 	  it != this->m_alpha_complex->finite_vertices_end(); it++)
 	if((*it).is_partner() &&  ((*it).get_partner_label() == partner or
 				   this->m_partner_forest.is_ancestor(partner, (*it).get_partner_label())))
 	  {
-	    Particle_handle v = T_partner.insert(*it, this->m_added_weight);
+	    Particle_handle v = T_partner.insert(*it);
+	    v->set_partner_label((*it).get_partner_label());
 	    particles_map_partner.insert(std::make_pair(v, it));
 	  }
       //case of a mediator that is not interfacial: we add these
@@ -354,13 +334,19 @@ namespace SBL
 					 !this->m_partner_forest.is_ancestor(partner, v->get_partner_label())))
 		    is_adjacent_other_partner = true;
 		}
-	    if(!is_adjacent_partner || !is_adjacent_other_partner)
-	      T_partner.insert(*it, this->m_added_weight);
+	    if(is_adjacent_partner && !is_adjacent_other_partner)
+	      {
+		Particle_handle v = T_partner.insert(*it);
+		v->set_mediator_label((*it).get_mediator_label());
+	      }
 	  }
       //case of extra particle: we add these particles to the partner
       //since it does not count for the bsa
 	else if((*it).is_extra())
-	  T_partner.insert(*it, this->m_added_weight);
+	  {
+	    Particle_handle v = T_partner.insert(*it);
+	    v->set_extra_label((*it).get_extra_label());
+	  }
 
       Alpha_complex alpha_complex_partner(T_partner, this->m_alpha_complex->get_alpha());
       Union_of_balls_volume_3 volume_partner(alpha_complex_partner);
@@ -406,8 +392,9 @@ namespace SBL
 	m_added_weight(added_weight)
     {
       Triangulation T;
+      T.set_added_radius(added_weight);
       for(InputIterator it = begin; it != end; it++)
-	T.insert(*it, added_weight);
+	T.insert(*it);
       this->m_alpha_complex = new Alpha_complex(T, alpha);
       this->m_volume = new Union_of_balls_volume_3(*this->m_alpha_complex);
     }
@@ -441,13 +428,14 @@ namespace SBL
     compute_buried_surface_area(const IsInPartner& is_in_partner)const
     {
       Triangulation T_partner;
+      T_partner.set_added_radius(this->m_added_weight);
       Particles_map particles_map_partner;
 
       for(typename Alpha_complex::Finite_vertices_iterator it = this->m_alpha_complex->finite_vertices_begin();
 	  it != this->m_alpha_complex->finite_vertices_end(); it++)
 	if(is_in_partner(it))
 	  {
-	    Particle_handle v = T_partner.insert(*it, this->m_added_weight);
+	    Particle_handle v = T_partner.insert(*it);
 	    particles_map_partner.insert(std::make_pair(v, it));
 	  }
 

@@ -362,7 +362,9 @@ namespace SBL
 	distances.push_back(this->m_pt->get_distance(this->m_pivot, *it));
       std::sort(distances.begin(), distances.end());
       this->m_median = distances[distances.size() / 2];
+
       assert(*distances.begin() != *distances.rbegin());
+      assert(this->m_median > 0);
     }
 
     // template<class DistanceFunction>
