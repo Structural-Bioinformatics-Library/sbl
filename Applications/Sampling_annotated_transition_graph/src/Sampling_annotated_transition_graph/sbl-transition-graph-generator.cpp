@@ -23,8 +23,8 @@ struct Energy_comparator{
 
 typedef T_BLN_quencher<EL_sample, NT>    Quencher;           
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<Sample_with_energy> Transition_graph_traits;
-typedef Transition_graph_traits::Graph                                                Transition_graph;
+typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<Sample_with_energy, double> Transition_graph_traits;
+typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
 typedef SBL::IO::T_Hierarchial_serialization_xml_iarchive<EL_sample>                  EL_sample_archive;
 
