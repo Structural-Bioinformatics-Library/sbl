@@ -25,6 +25,8 @@ flexibility.</li>
 
 <li> \ref sbl-applications-data for applications used to handle input data and
 results.</li>
+
+<li> \ref sbl-applications-assemblies for applications dealing with macro-molecular assemblies.</li>
 </ul>
 
 <li> \SBLM This section defines a number of biological
