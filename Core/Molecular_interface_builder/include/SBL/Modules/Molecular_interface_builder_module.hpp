@@ -17,9 +17,15 @@
 #include <SBL/CSB/Molecular_interface_builder.hpp>
 #endif
 
+#ifndef _SBL_CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
+#include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
+#endif
+
 #ifndef _SBL_MODULES_MOLECULAR_INTERFACE_BUILDER_MODULE_STATISTICS_HPP_
 #include <SBL/Modules/Molecular_interface_builder_module_statistics.hpp>
 #endif
+
+//TODO: visualisation files for VMD and output for shelling, but almost everything is already done for shelling.
 
 namespace SBL
 {
@@ -110,6 +116,13 @@ namespace SBL
       typedef SBL::Modules::T_Molecular_interface_builder_module_statistics
       <Molecular_structure_classifier>                                                Interface_statistics;
 
+      struct Cell_complex_2_traits;
+
+      //! Directed acyclic graph representing the shelling diagram of an interface (see \refPackage{Cell_complex_shelling_diagram}).
+      typedef SBL::CADS::T_Cell_complex_shelling_diagram
+      <typename Cell_complex_2_traits::Cell>                                          Interface_shelling_forest;
+    
+
       //! \name Attributes
       //! @{
 
@@ -123,6 +136,10 @@ namespace SBL
       Mediator_labels_forest       m_mediators_forest;
       
       Interface_statistics         m_statistics;
+
+      bool                         m_extra_interfaces;
+
+      bool                         m_interface_shelling;
       
       //! @}
       //! \name Constructors
@@ -224,22 +241,300 @@ namespace SBL
 
     };//end struct Molecular_interface_builder_input
 
+    //! Traits class defining base types and static methods on a 2D cell complex representing a molecular interface (see \refPackage{Cell_complex_shelling_diagram}).
+    template <class MolecularInterfaceBuilderModuleTraits>
+    struct T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
+      Cell_complex_2_traits
+    {
+
+      //Types
+
+    public:
+
+      typedef Cell_complex_2_traits                       Self;
+
+      //! \name Cell Complex Objects
+      //! @{
+
+    public:
+
+      //! The cell complex is a tricolor molecular interface.
+      typedef Tricolor_interface                          Cell_complex;
+
+      //! Wrapper for a contact, that is the cell of the cell complex, allowing to compare two contacts, and to serialize a contact.
+      struct Cell
+      {
+
+	//Types
+
+      public:
+
+	typedef Cell  Self;
+
+	//! \name Attributes
+	//! @{
+
+      public:
+
+	//! Contact of the wrapper.
+	typename Molecular_structure_classifier::Contact contact;
+    
+	//! @}
+	//! \name Constructors
+	//! @{
+
+      public:
+
+	//! Initialize with the input contact.
+	inline Cell(const typename Molecular_structure_classifier::Contact& c):contact(c){}
+
+	//! Copy constructor.
+	inline Cell(const Cell& cell):contact(cell.contact){}
+
+	//! Default constructor (contact not initialized).
+	inline Cell(void):contact(){}
+    
+	//! @}
+	//! \name Ordering
+	//! @{
+
+      public:
+
+	//! Compare two contacts lexicographically using the natural order over the particles.
+	inline friend bool operator<(const Cell& c, const Cell& d)
+	{
+	  typename Molecular_structure_classifier::Particle_handle c1 = c.contact.get<0>();
+	  typename Molecular_structure_classifier::Particle_handle c2 = c.contact.get<1>();
+	  if(*c2 < *c1)
+	    std::swap(c1, c2);
+	  typename Molecular_structure_classifier::Particle_handle d1 = d.contact.get<0>();
+	  typename Molecular_structure_classifier::Particle_handle d2 = d.contact.get<1>();
+	  if(*d2 < *d1)
+	    std::swap(d1, d2);
+	  return
+	    (*c1 < *d1) || (*c1 == *d1 && *c2 < *d2);
+	}
+    
+	//! @}
+	//! \name Serialization
+	//! @{
+
+      public:
+
+	//! Serialize the contact by saving the two incident particles.
+	template<class Archive> 
+	inline void save(Archive& ar, const unsigned version)const
+	{
+	  ar & boost::serialization::make_nvp("particle_1", *contact.get<0>());
+	  ar & boost::serialization::make_nvp("particle_2", *contact.get<1>());
+	}
+
+	//! Load a contact (not implemented).
+	template<class Archive> 
+	inline void load(Archive& ar, const unsigned version)
+	{
+	  assert(false);
+	}
+
+	BOOST_SERIALIZATION_SPLIT_MEMBER();
+    
+	//! @}
+
+      };//end struct Cell
+    
+      //! @}
+      //! \name Iterators
+      //! @{
+
+    public:
+
+      //! Functor creating a cell from a contact.
+      struct Get_cell_from_contact
+      {
+
+	//Types
+
+      public:
+
+	typedef Get_cell_from_contact Self;
+
+	//! Result of the functor, that is a cell.
+	typedef Cell result_type;
+    
+	//! @}
+	//! \name Functors
+	//! @{
+
+      public:
+
+	//! Simple functor returning the cell wrapper  of the input contact.
+	inline result_type operator()(const typename Molecular_structure_classifier::Contact& contact)const
+	{
+	  return Cell(contact);
+	}
+    
+	//! @}
+
+      };//end struct Get_cell_from_contact
+
+      //! Iterator over the cells of the complex, i.e the contacts, or Voronoi faces, of the interface.
+      typedef boost::transform_iterator<Get_cell_from_contact,
+					typename Cell_complex::Contacts_iterator>     Cells_iterator;
+
+      //! Iterator over the boundaries of all cells in a complex, i.e the Voronoi edges bounding the Voronoi faces (or contacts) in the interface.
+      struct Cell_boundaries_iterator : public std::iterator<std::input_iterator_tag,
+							     std::pair<Cell, Cell> >
+      {
+
+	//Types
+
+      public:
+
+	typedef Cell_boundaries_iterator                                       Self;
+
+	typedef std::iterator<std::input_iterator_tag, std::pair<Cell, Cell> > Base;
+
+	//! \name Attributes
+	//! @{
+
+      private:
+
+	//! Current iterator over the boundaries of cells that are not at the boundary of the interface.
+	typename Cell_complex::Not_frontier_iterator m_it;
+
+	//! End iterator over the boundaries of cells that are not at the boundary of the interface.
+	typename Cell_complex::Not_frontier_iterator m_end;
+    
+	//! @}
+	//! \name Constructors
+	//! @{
+
+      public:
+
+	//! Initialize the start and the end of the traversal over the boundaries of cells that are not at the boundary of the interface.
+	inline Cell_boundaries_iterator(typename Cell_complex::Not_frontier_iterator it,
+					typename Cell_complex::Not_frontier_iterator end)
+	  : m_it(it),
+	    m_end(end)
+	{
+	}
+
+	//! Copy constructor.
+	inline Cell_boundaries_iterator(const Cell_boundaries_iterator& other)
+	  : m_it(other.m_it),
+	    m_end(other.m_end)
+	{
+	}
+    
+	//! @}
+	//! \name Iterator Operators
+	//! @{
+      
+	//! Return a pair of cells from the triple of particles defining the boundary of two cells pointed by the current iterator.
+	inline std::pair<Cell, Cell> operator*(void)const
+	{
+	  assert(this->m_it != this->m_end);
+	  assert(this->m_it->second > 1);
+	  std::pair<Cell, Cell> p(Cell(boost::make_tuple(this->m_it->first.get<0>(),
+							 this->m_it->first.get<1>())),
+				  Cell(boost::make_tuple(this->m_it->first.get<1>(), 
+							 this->m_it->first.get<2>())));
+	  return p;
+	}
+      
+	//! Increment the current iterator to the next boundary.
+	inline Cell_boundaries_iterator& operator++(void)
+	{
+	  assert(this->m_it != this->m_end);
+	  this->m_it++;
+	  return *this;
+	}
+      
+	//! Increment the current iterator to the next boundary.
+	inline Cell_boundaries_iterator operator++(int)
+	{
+	  Cell_boundaries_iterator tmp(*this); 
+	  operator++() ;
+	  return tmp;
+	}
+
+	//! Equality test comparing the current and end iterators stored on two iterators.
+	inline bool operator==(const Cell_boundaries_iterator& other)
+	{
+	  return this->m_it == other.m_it && this->m_end == other.m_end;
+	}
+
+	//! Inequality test comparing the current and end iterators stored on two iterators.
+	inline bool operator!=(const Cell_boundaries_iterator& other)
+	{
+	  return this->m_it != other.m_it || this->m_end != other.m_end;
+	}
+    
+	//! @}
+
+      };//end struct Cell_boundaries_iterator
+    
+      //! @}
+      //! \name Static Methods
+      //! @{
+
+    public:
+
+      //! Check that a cell is at the boundary of the input cell complex.
+      static inline bool is_at_boundary(Cell_complex& complex, const Cell& cell)
+      {
+	return complex.is_at_frontier(cell.contact);
+      }
+
+      //! Iterator starting the set of cells in the input cell complex.
+      static inline Cells_iterator cells_begin(Cell_complex& complex)
+      {
+	return Cells_iterator(complex.contacts_begin(), Get_cell_from_contact());
+      }
+
+      //! Iterator ending the set of cells in the input cell complex.
+      static inline Cells_iterator cells_end(Cell_complex& complex)
+      {
+	return Cells_iterator(complex.contacts_end(), Get_cell_from_contact());
+      }
+
+      //! Iterator starting the set of boundaries in the input cell complex.
+      static inline Cell_boundaries_iterator cell_boundaries_begin(Cell_complex& complex)
+      {
+	return Cell_boundaries_iterator(complex.not_frontier_begin(), complex.not_frontier_end());
+      }
+
+      //! Iterator ending the set of boundaries in the input cell complex.
+      static inline Cell_boundaries_iterator cell_boundaries_end(Cell_complex& complex)
+      {
+	return Cell_boundaries_iterator(complex.not_frontier_end(), complex.not_frontier_end());
+      }
+    
+      //! @}
+
+
+    };//end struct Cell_complex_2_traits
+
     template <class MolecularInterfaceBuilderModuleTraits>
     T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
     T_Molecular_interface_builder_module(void)
       : Base("Molecular Interface Builder"),
 	m_interface_builder(NULL)
     {
-      // this->get_options()->add_options()
-      //  	("bsa-intervals",
-      //  	 boost::program_options::value<bool>(&this->m_alpha)->default_value(0.), "alpha value for the alpha-complex");
+      this->get_options()->add_options()
+	("extra-interfaces",
+	 boost::program_options::value<bool>(&this->m_extra_interfaces)->default_value(false)->implicit_value(true), "Report only interfaces between labels having no common ancestors")
+	("interface-shelling",
+	 boost::program_options::value<bool>(&this->m_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface");
     }
 
     template <class MolecularInterfaceBuilderModuleTraits>
     T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
     T_Molecular_interface_builder_module(const Self& other)
       : Base(),
-	m_interface_builder(NULL)
+	m_interface_builder(NULL),
+	m_extra_interfaces(other.m_extra_interfaces),
+	m_interface_shelling(other.m_interface_shelling)
     {
     }
   
