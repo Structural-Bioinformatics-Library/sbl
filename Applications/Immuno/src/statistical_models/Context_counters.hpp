@@ -82,7 +82,7 @@ public:
 };
 
 //i===============================================================================
-// Mask: bit-string?
+// When the current position is outside of the sequence
 //i===============================================================================
 template <class Alphabet>
 class T_Completion_functor{
@@ -131,7 +131,8 @@ public:
   }
 
   friend std::ostream& operator<< (std::ostream &out, const Context& c){
-    for(int i = 0;  i< c.context.size(); i++) out<< c.context[i];
+    for(int i = 0;  i< c.context.size(); i++) 
+      out << c.context[i];
     //out << "\n";
     return out;
   }
@@ -200,7 +201,7 @@ public:
 public:
   static Alphabet m_a;
   enum Symbol_completion_flag {RCF_undef, RCF_random_symbol, RCF_fixed_symbol};
-  static Symbol_completion_flag scf;
+  //static Symbol_completion_flag scf;
 
 protected:  
   std::vector<Symbol> seq;
@@ -237,9 +238,13 @@ public:
     for(int i = 0; i < size; i++) {
       int indx = pos - size + i;
       if (indx < 0)
-	cont[i] = Completion_functor()(m_a, symbol_completion_flag);
+	cont[i] = Completion_functor()(m_a, symbol_completion_flag == RCF_random_symbol);
+
       else
 	cont[i] = seq[indx];
+      std::cerr << "indx: " << indx << std::endl;
+      std::cerr << "cont[i]: " << cont[i] << std::endl;
+
     }
     return cont;
   }
@@ -252,7 +257,6 @@ public:
       out << s.seq[i];
     return out;
   }
-
 };
 
 template<class Alphabet, class CompletionFunctor> 

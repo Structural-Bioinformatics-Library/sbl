@@ -64,7 +64,7 @@ public:
     Base::register_loader(labels_loader);
     Base::register_module(alpha_complex_module, file_loader, "Building the alpha-complex");
     Base::register_module(structure_classifier_module, std::make_pair(&labels_loader, &alpha_complex_module), "Classifying the molecular structure");
-    Base::register_module(bsa_module, alpha_complex_module, "Computing the BSA of partners");
+    Base::register_module(bsa_module, alpha_complex_module, "Computing the BSA of partners", true);
     Base::register_module(interface_builder_module, structure_classifier_module, "Constructing all the interfaces", true);
   }
 

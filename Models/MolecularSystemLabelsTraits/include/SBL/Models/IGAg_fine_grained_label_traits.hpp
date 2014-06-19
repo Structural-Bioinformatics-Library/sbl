@@ -1,7 +1,7 @@
 #ifndef _SBL_MODELS_IGAg_FINE_GRAINED_LABEL_TRAITS_HPP_
 #define _SBL_MODELS_IGAg_FINE_GRAINED_LABEL_TRAITS_HPP_
 
-/** \file IGAg_FINE_GRAINED_label_traits.hpp
+/** \file IGAg_fine_grained_label_traits.hpp
     \brief Model of MolecularSystemLabelTraits for immunoglobulin (IG) hierarchical partners' labels with its antigen (Ag).
     \author Simon Marillet
     \details 
@@ -13,6 +13,11 @@
  
     <b>External Dependency list</b> :  None\n
 */
+
+#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
+#define _BOOST_PROGRAM_OPTIONS_HPP_
+#include <boost/program_options.hpp>
+#endif
 
 #ifndef _STL_STRING_
 #define _STL_STRING_
@@ -172,73 +177,133 @@ namespace SBL
       //! The second member is the corresponding primitive label.
       struct Primitive_label_classifier
       {
+
+      private:
+	  
+	std::string                                 m_igL;
+	  
+	std::string                                 m_igH;
+	  
+	std::string                                 m_ag;
+	  
+      public:
+	  
+	inline void set_options(boost::program_options::options_description& options)
+	{
+	  options.add_options()
+	    ("igL",boost::program_options::value<std::string>(&this->m_igL),"Specifying the light chain of IG: regexp  [A-Z]+")
+	    ("igH",boost::program_options::value<std::string>(&this->m_igH),"Specifying the heavy chain of IG: regexp  [A-Z]+")
+	    ("ag",boost::program_options::value<std::string>(&this->m_ag),"Specifying Ag: regexp  [A-Z]+");
+	}
+
+	inline bool check_options(std::string& message)const
+	{
+	  if(this->m_igL.compare("") == 0)
+	    {
+	      message = "Error: you have to specify the light chains of IG.";
+	      return false;
+	    }
+	  else if(this->m_igH.compare("") == 0)
+	    {
+	      message = "Error: you have to specify the heavy chains of IG.";
+	      return false;
+	    }
+	  else if(this->m_ag.compare("") == 0)
+	    {
+	      message = "Error: you have to specify Ag.";
+	      return false;
+	    }
+	  return true;
+	}
+
+	inline std::string get_output_prefix(void)const
+	{
+	  std::string prefix;
+	  prefix += "_igL_" + this->m_igL + "_";
+	  prefix += "_igH_" + this->m_igH + "_";
+	  prefix += "_ag_" + this->m_ag + "_";
+	  return prefix;
+	}
+
+	inline bool load(bool verbose, std::ostream& out)
+	{
+	  if(verbose)
+	    {
+	      out << "-- chains in light chains of IG:";
+	      for(unsigned i = 0; i < this->m_igL.size(); i++)
+		out << " " << this->m_igL.at(i);
+	      out << std::endl;
+	      out << "-- chains in heavy chains of IG:";
+	      for(unsigned i = 0; i < this->m_igH.size(); i++)
+		out << " " << this->m_igH.at(i);
+	      out << std::endl;
+	      out << "-- chains in AG:";
+	      for(unsigned i = 0; i < this->m_ag.size(); i++)
+		out << " " << this->m_ag.at(i);
+	      out << std::endl;
+	    }
+	  return true;
+	}
+
 	template <class Particle>
 	std::pair<bool, Label> operator()(const Particle& p)const
 	{
 	  std::pair <bool, Label> type_and_label;
-	  // Will probably be modified because of the way IMGT annotates the PDB files.
-	  // Maybe not actually, the cast to int seems to ignore letters at the end of 
-	  // the numbers. It is not so nice and probably not standard behaviour though
+	  // ATT: IMGT files can have a single letters as the last character of the 
+	  // residue sequence number, e.g. 122A. Since the cast to int seems to remove
+	  // the letter, it is safe to use here.
 	  int residue_number = p.residue_sequence_number();
-   
-	  //std::cerr << residue_number << std::endl;
 
-
-	  // is in the light chain ,assumes L is the first system to be built
-	  //if (p.residue().chain().model().system().index() == 1)
-	  if (p.system_index() == 1)
+	  // is in the light chain
+	  if (this->m_igL.find_first_of(p.chain_identifier()) != std::string::npos)
 	    {
 	      // is a partner
 	      type_and_label.first = true;
 
 	      // tests for CDR and FR according to IMGT numbering
-	      if (residue_number >=1 && residue_number <= 26)
+	      if (residue_number >= 1 && residue_number <= 26)
 		type_and_label.second = L_FR1_LABEL;
-	      else if (residue_number >26 && residue_number <= 38)
+	      else if (residue_number > 26 && residue_number <= 38)
 		type_and_label.second = L_CDR1_LABEL;
-	      else if (residue_number >38 && residue_number <= 55)
+	      else if (residue_number > 38 && residue_number <= 55)
 		type_and_label.second = L_FR2_LABEL;
-	      else if (residue_number >55 && residue_number <= 65)
+	      else if (residue_number > 55 && residue_number <= 65)
 		type_and_label.second = L_CDR2_LABEL;
-	      else if (residue_number >65 && residue_number <= 104)
+	      else if (residue_number > 65 && residue_number <= 104)
 		type_and_label.second = L_FR3_LABEL;
-	      else if (residue_number >104 && residue_number <= 117)
+	      else if (residue_number > 104 && residue_number <= 117)
 		type_and_label.second = L_CDR3_LABEL;
-	      else if (residue_number >117 && residue_number <= 129)
+	      else if (residue_number > 117 && residue_number <= 129)
 		type_and_label.second = L_FR4_LABEL;
 	      else 
 		type_and_label.second = L_OTHER_LABEL;
 	    }
-	
-	  // is in the heavy chain, assumes H is the second system to be built
-	  //else if (p.residue().chain().model().system().index() == 2) 
-	  else if (p.system_index() == 2) 
+	  // is in the heavy chain
+	  else if (this->m_igH.find_first_of(p.chain_identifier()) != std::string::npos) 
 	    {
 	      // is a partner
 	      type_and_label.first = true;
 
 	      // tests for CDR and FR according to IMGT numbering
-	      if (residue_number >=1 && residue_number <= 26)
+	      if (residue_number >= 1 && residue_number <= 26)
 		type_and_label.second = H_FR1_LABEL;
-	      else if (residue_number >26 && residue_number <= 38)
+	      else if (residue_number > 26 && residue_number <= 38)
 		type_and_label.second = H_CDR1_LABEL;
-	      else if (residue_number >38 && residue_number <= 55)
+	      else if (residue_number > 38 && residue_number <= 55)
 		type_and_label.second = H_FR2_LABEL;
-	      else if (residue_number >55 && residue_number <= 65)
+	      else if (residue_number > 55 && residue_number <= 65)
 		type_and_label.second = H_CDR2_LABEL;
-	      else if (residue_number >65 && residue_number <= 104)
+	      else if (residue_number > 65 && residue_number <= 104)
 		type_and_label.second = H_FR3_LABEL;
-	      else if (residue_number >104 && residue_number <= 117)
+	      else if (residue_number > 104 && residue_number <= 117)
 		type_and_label.second = H_CDR3_LABEL;
-	      else if (residue_number >117 && residue_number <= 129)
+	      else if (residue_number > 117 && residue_number <= 129)
 		type_and_label.second = H_FR4_LABEL;
 	      else 
 		type_and_label.second = H_OTHER_LABEL;
 	    }
-
-	  // is in the Ag, assumes Ag is the third system to be built
-	  //else if (p.residue().chain().model().system().index() == 3)
-	  else if (p.system_index() == 3)
+	  // is in the Ag
+	  else if (this->m_ag.find_first_of(p.chain_identifier()) != std::string::npos)
 	    {
 	      // is a partner
 	      type_and_label.first = true;
@@ -250,7 +315,6 @@ namespace SBL
 	    // dummy
 	    type_and_label.second = IG_LABEL;
 	  }
-
 	  return type_and_label;
 	}
 

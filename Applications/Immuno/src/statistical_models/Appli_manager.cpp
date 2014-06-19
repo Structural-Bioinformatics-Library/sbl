@@ -35,9 +35,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[]){
   catch(std::exception& e) {
     std::cerr << "Error: " << e.what() << "\n";
     std::exit(1);
-  }
-  
-  
+  }  
 }
 
 #include "Context_counters.hpp"
@@ -85,6 +83,7 @@ void Application_manager_blind::run_application(){
   while (lp.get_next_entry(line)){
     Sequence seq(line.length());
     seq.set_completion_flag(Sequence::RCF_fixed_symbol);
+    // seq.set_completion_flag(Sequence::RCF_random_symbol);
     for (int unsigned i = 0; i < line.length(); i++)
       seq[i] = line[i];
     // DEBUG
