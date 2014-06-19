@@ -215,6 +215,14 @@ namespace SBL
 				Mediator_label mediator)const;
 
       //! @}
+      //! \name Molecular Model
+      //! @{
+
+    public:
+
+      inline const MolecularModelClassifier& get_model_classifier(void)const;
+
+      //! @}
       //! \name System's Labels
       //! @{
 
@@ -627,6 +635,15 @@ namespace SBL
 		  }
 	    }
       return out;
+    }
+
+
+    template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
+    const MolecularModelClassifier& 
+    T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    get_model_classifier(void)const
+    {
+      return this->m_model_classifier;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>

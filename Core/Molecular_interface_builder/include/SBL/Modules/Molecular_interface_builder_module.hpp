@@ -1,5 +1,5 @@
-#ifndef _MOLECULAR_INTERFACE_BUILDER_MODULE_HPP_
-#define _MOLECULAR_INTERFACE_BUILDER_MODULE_HPP_
+#ifndef _SBL_MODULES_MOLECULAR_INTERFACE_BUILDER_MODULE_HPP_
+#define _SBL_MODULES_MOLECULAR_INTERFACE_BUILDER_MODULE_HPP_
 
 /**
    \file Molecular_interface_builder_module.hpp
@@ -15,6 +15,10 @@
 
 #ifndef _SBL_CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
 #include <SBL/CSB/Molecular_interface_builder.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MOLECULAR_INTERFACE_BUILDER_MODULE_STATISTICS_HPP_
+#include <SBL/Modules/Molecular_interface_builder_module_statistics.hpp>
 #endif
 
 namespace SBL
@@ -101,6 +105,11 @@ namespace SBL
 
       typedef typename Molecular_structure_traits::Mediator_labels_traits             Mediator_labels_traits;
 
+      typedef typename Molecular_model_classifier::Alpha_complex                      Alpha_complex;
+
+      typedef SBL::Modules::T_Molecular_interface_builder_module_statistics
+      <Molecular_structure_classifier>                                                Interface_statistics;
+
       //! \name Attributes
       //! @{
 
@@ -112,7 +121,9 @@ namespace SBL
       Partner_labels_forest        m_partners_forest;
 
       Mediator_labels_forest       m_mediators_forest;
-
+      
+      Interface_statistics         m_statistics;
+      
       //! @}
       //! \name Constructors
       //! @{
@@ -282,7 +293,7 @@ namespace SBL
     T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
     print_interface_area_statistics(const Interface& interface, std::ostream& out)const
     {
-      T_Space_filling_model_interface_toolbox<SpaceFillingModelInterfaceTraits> toolbox;
+      const Alpha_complex& alpha_complex = this->m_interface_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
 
       double total_area = 0;
       out << "-- number of contacts per connected component with interface area (in squared Angstrom): " << std::endl;
@@ -291,8 +302,8 @@ namespace SBL
 	    it = interface.connected_components_begin();
 	  it !=  interface.connected_components_end(); it++)
 	{
-	  double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
-					     it->contacts_end(), interface.get_first_partner());
+	  double area = this->m_statistics.compute_area(alpha_complex, it->contacts_begin(), 
+							it->contacts_end(), interface.get_first_partner());
 	  total_area += area;
 	  out << " (" << it->get_number_of_contacts()
 	      << ", " << area << ")";
@@ -306,29 +317,28 @@ namespace SBL
     template <class Interface>
     void
     T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
-    print_interface_area_statistics(const Interface& interface, Partner_label partner, Mediator_label mediator, std::ostream& out)const
+    print_interface_area_statistics(const Interface& interface, Partner_label partner_1, Partner_label partner_2, Mediator_label mediator, std::ostream& out)const
     {
-      T_Space_filling_model_interface_toolbox<SpaceFillingModelInterfaceTraits> toolbox;
-
+      const Alpha_complex& alpha_complex = this->m_interface_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
       double total_area = 0;
       out << "-- number of contacts (" 
-	  << Partner_label_traits::to_string(partner) 
+	  << Partner_label_traits::to_string(partner_1) 
 	  << " side) per connected component with interface area (in squared Angstrom): " << std::endl;
       out << "-- --";
       for(typename Interface::Connected_components_iterator
 	    it = interface.connected_components_begin();
 	  it !=  interface.connected_components_end(); it++)
-	if(it->get_number_of_contacts(partner, mediator) > 0) 
+	if(it->get_number_of_contacts(partner_1, mediator) > 0 || it->get_number_of_contacts(partner_1, partner_2) > 0) 
 	  {
-	    double area = toolbox.compute_area(*this->m_alpha_complex, it->contacts_begin(), 
-					       it->contacts_end(), partner);
+	    double area = this->m_statistics.compute_area(alpha_complex, it->contacts_begin(), 
+							  it->contacts_end(), partner_1);
 	    total_area += area;
-	    out << " (" << it->get_number_of_contacts(partner, mediator)
+	    out << " (" << (it->get_number_of_contacts(partner_1, mediator) + it->get_number_of_contacts(partner_1, partner_2))
 		<< ", " << area
 		<< ")";
 	  }
       out << std::endl << "-- -- Total: (" 
-	  << interface.get_number_of_contacts(partner, mediator)
+	  << (interface.get_number_of_contacts(partner_1, mediator) + interface.get_number_of_contacts(partner_1, partner_2)) 
 	  << ", " << total_area << ")" << std::endl;      
     }
       
@@ -338,8 +348,8 @@ namespace SBL
     T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
     print_interface_area_statistics(const Interface& interface, Mediator_label mediator, std::ostream& out)const
     {
-      this->print_interface_area_statistics(interface, interface.get_first_partner(), mediator, out);
-      this->print_interface_area_statistics(interface, interface.get_second_partner(), mediator, out);    
+      this->print_interface_area_statistics(interface, interface.get_first_partner(), interface.get_second_partner(), mediator, out);
+      this->print_interface_area_statistics(interface, interface.get_second_partner(), interface.get_first_partner(), mediator, out);    
     }
       
     template <class MolecularInterfaceBuilderModuleTraits>
@@ -348,17 +358,15 @@ namespace SBL
     T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
     print_interface_perimeter_statistics(const Interface& interface, std::ostream& out)const
     {
-      T_Space_filling_model_interface_toolbox<SpaceFillingModelInterfaceTraits> toolbox;
-
-
+      const Alpha_complex& alpha_complex = this->m_interface_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
       double total_perimeter = 0;
       out << "-- size of frontier per connected component with perimeter (in Angstrom): " << std::endl;
       out << "-- --";
       for(typename Interface::Connected_components_iterator
 	    it = interface.connected_components_begin(); it !=  interface.connected_components_end(); it++)
 	{
-	  double perimeter = toolbox.compute_perimeter(*this->m_alpha_complex, it->frontier_begin(), 
-						       it->frontier_end());
+	  double perimeter = this->m_statistics.compute_perimeter(alpha_complex, it->frontier_begin(), 
+								  it->frontier_end());
 	  total_perimeter += perimeter;
 	  out << " (" << it->get_size_of_frontier()
 	      << ", " << perimeter << ")";
@@ -372,29 +380,63 @@ namespace SBL
     template <class Interface>
     void
     T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
-    print_interface_curvature_statistics(const Interface& interface, std::ostream& out)const
+    print_interface_curvature_statistics(const Interface& interface, std::ostream& out, bool is_signed)const
     {    
-      T_Space_filling_model_interface_toolbox<SpaceFillingModelInterfaceTraits> toolbox;
-
-      double mean_signed_curvatures_1 = 0;
-      double mean_signed_curvatures_2 = 0;
-      out << "-- mean signed curvature per connected component (both sides): " << std::endl;
+      const Alpha_complex& alpha_complex = this->m_interface_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
+      double mean_curvatures_1 = 0;
+      double mean_curvatures_2 = 0;
+      if(is_signed)
+	out << "-- mean signed curvature per connected component (both sides): " << std::endl;
+      else
+	out << "-- mean unsigned curvature per connected component (both sides): " << std::endl;
       out << "-- -- ";
+      
       for(typename SpaceFillingModelInterfaceTraits::Interface::Connected_components_iterator
 	    it = interface.connected_components_begin(); it !=  interface.connected_components_end(); it++)
 	{
-	  double mean_signed_curvature_cc_1 = toolbox.compute_mean_signed_curvature(interface.get_first_partner(), 
-										    (*it).not_frontier_begin(), (*it).not_frontier_end(), 
-										    *this->m_alpha_complex);
-	  double mean_signed_curvature_cc_2 = toolbox.compute_mean_signed_curvature(interface.get_second_partner(), 
-										    (*it).not_frontier_begin(), (*it).not_frontier_end(), 
-										    *this->m_alpha_complex);
-	  mean_signed_curvatures_1 += mean_signed_curvature_cc_1;
-	  mean_signed_curvatures_2 += mean_signed_curvature_cc_2;
-	  out << " (" << mean_signed_curvature_cc_1 << ", " << mean_signed_curvature_cc_2 << ")";
+	  double mean_curvature_cc_1, mean_curvature_cc_1;
+	  if(is_signed)
+	    {
+	      mean_curvature_cc_1 = this->m_statistics_.compute_mean_signed_curvature(interface.get_first_partner(), 
+										      (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										      alpha_complex);
+	      mean_curvature_cc_2 = this->m_statistics.compute_mean_signed_curvature(interface.get_second_partner(), 
+										     (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										     alpha_complex);
+	    }
+	  else
+	    {
+	      mean_curvature_cc_1 = this->m_statistics.compute_mean_unsigned_curvature(interface.get_first_partner(), 
+										       (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										       alpha_complex);
+	      mean_curvature_cc_2 = this->m_statistics.compute_mean_unsigned_curvature(interface.get_second_partner(), 
+										       (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										       alpha_complex);
+	    }
+	  mean_curvatures_1 += mean_curvature_cc_1;
+	  mean_curvatures_2 += mean_curvature_cc_2;
+	  out << " (" << mean_curvature_cc_1 << ", " << mean_curvature_cc_2 << ")";
 	}
       out << std::endl << "-- -- Total: (" 
-	  << mean_signed_curvatures_1 << ", " << mean_signed_curvatures_2 << ")" << std::endl;    
+	  << mean_curvatures_1 << ", " << mean_curvatures_2 << ")" << std::endl;    
+    }
+
+    template <class MolecularInterfaceBuilderModuleTraits>
+    template <class Interface>
+    void
+    T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
+    print_interface_signed_curvature_statistics(const Interface& interface, std::ostream& out)const
+    {    
+      this->print_interface_curvature_statistics(interface, out, true);
+    }
+
+    template <class MolecularInterfaceBuilderModuleTraits>
+    template <class Interface>
+    void
+    T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
+    print_interface_unsigned_curvature_statistics(const Interface& interface, std::ostream& out)const
+    {    
+      this->print_interface_curvature_statistics(interface, out, false);
     }
       
     template <class MolecularInterfaceBuilderModuleTraits>
@@ -412,7 +454,8 @@ namespace SBL
       this->print_interface_particles_statistics(bi, out);
       this->print_interface_area_statistics(bi, out);
       this->print_interface_perimeter_statistics(bi, out);
-      this->print_interface_curvature_statistics(bi, out);
+      this->print_interface_signed_curvature_statistics(bi, out);
+      this->print_interface_unsigned_curvature_statistics(bi, out);
     
 
   }
@@ -432,78 +475,11 @@ namespace SBL
       out << "-- number of connected components: "
 			 << mi.get_number_of_connected_components() << std::endl;
 
-      mi.print_interface_particles_statistics(mi, out);
-      mi.print_interface_area_statistics(mi, mi.get_mediator(), out);
-	      
-	  double total_perimeter = 0;
-	  out << "-- size of frontier per connected component with perimeter (in Angstrom): " << std::endl;
-	  out << "-- --";
-	  for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
-		it = mi.connected_components_begin();
-	      it !=  mi.connected_components_end(); it++)
-	    {
-	      double perimeter = toolbox.compute_perimeter(*this->m_alpha_complex, it->frontier_begin(), 
-							   it->frontier_end());
-	      total_perimeter += perimeter;
-	      out << " (" << it->get_size_of_frontier()
-				 << ", " << perimeter << ")";
-	    }
-	  out << std::endl << "-- -- Total: ("
-			     << mi.get_size_of_frontier() 
-			     << ", " << total_perimeter << ")" << std::endl;
-	      
-	  double mean_signed_curvatures_1 = 0;
-	  double mean_signed_curvatures_2 = 0;
-	  out << "-- mean signed curvature per connected component (both sides): " << std::endl;
-	  out << "-- -- ";
-	  for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
-		it = mi.connected_components_begin(); it !=  mi.connected_components_end(); it++)
-	    {
-	      double mean_signed_curvature_cc_1 = toolbox.compute_mean_signed_curvature(mi.get_first_partner(), 
-											(*it).not_frontier_begin(), (*it).not_frontier_end(), 
-											*this->m_alpha_complex);
-	      double mean_signed_curvature_cc_2 = toolbox.compute_mean_signed_curvature(mi.get_second_partner(), 
-											(*it).not_frontier_begin(), (*it).not_frontier_end(), 
-											*this->m_alpha_complex);
-	      mean_signed_curvatures_1 += mean_signed_curvature_cc_1;
-	      mean_signed_curvatures_2 += mean_signed_curvature_cc_2;
-	      out << " (" << mean_signed_curvature_cc_1 << ", " << mean_signed_curvature_cc_2 << ")";
-	    }
-	  out << std::endl << "-- -- Total: (" 
-			     << mean_signed_curvatures_1 << ", " << mean_signed_curvatures_2 << ")" << std::endl;
-	      
-	  double mean_unsigned_curvatures_1 = 0;
-	  double mean_unsigned_curvatures_2 = 0;
-	  out << "-- mean unsigned curvature per connected component (both sides): " << std::endl;
-	  out << "-- -- ";
-	  for(typename SpaceFillingModelInterfaceTraits::Mediated_interface::Connected_components_iterator
-		it = mi.connected_components_begin(); it !=  mi.connected_components_end(); it++)
-	    {
-	      double mean_unsigned_curvature_cc_1 = toolbox.compute_mean_unsigned_curvature(mi.get_first_partner(), 
-											    (*it).not_frontier_begin(), (*it).not_frontier_end(), 
-											    *this->m_alpha_complex);
-	      double mean_unsigned_curvature_cc_2 = toolbox.compute_mean_unsigned_curvature(mi.get_second_partner(), 
-											    (*it).not_frontier_begin(), (*it).not_frontier_end(), 
-											    *this->m_alpha_complex);
-	      mean_unsigned_curvatures_1 += mean_unsigned_curvature_cc_1;
-	      mean_unsigned_curvatures_2 += mean_unsigned_curvature_cc_2;
-	      out << " (" << mean_unsigned_curvature_cc_1 << ", " << mean_unsigned_curvature_cc_2 << ")";
-	    }
-	  out << std::endl << "-- -- Total: (" 
-			     << mean_unsigned_curvatures_1 << ", " << mean_unsigned_curvatures_2 << ")" << std::endl;
-	}
-      else
-	{
-	  out  << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_first_partner())
-			      << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator())
-			      << "-"
-			      << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(mi.get_second_partner())
-			      << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(mi.get_mediator()) 
-			      << " #cc / #particles: ";
-	  out << mi.get_number_of_connected_components() << " ";
-
-	  this->print_interface_particles_statistics(mi);
-	}
+      this->print_interface_particles_statistics(mi, out);
+      this->print_interface_area_statistics(mi, mi.get_mediator(), out);
+      this->print_interface_perimeter_statistics(mi, out);
+      this->print_interface_signed_curvature_statistics(mi, out);
+      this->print_interface_unsigned_curvature_statistics(mi, out);
 
     }
       
@@ -512,7 +488,19 @@ namespace SBL
     T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
     print_tricolor_interface_statistics(const Tricolor_interface& ti, std::ostream& out)const
     {
+      out  << std::endl << "Tricolor interface "
+	   << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_first_partner())
+	   << SpaceFillingModelInterfaceTraits::Partner_label_traits::to_string(ti.get_second_partner())
+	   << SpaceFillingModelInterfaceTraits::Mediator_label_traits::to_string(ti.get_mediator())
+	   << " statistics:" << std::endl;
+      out << "-- number of connected components: "
+			 << ti.get_number_of_connected_components() << std::endl;
 
+      this->print_interface_particles_statistics(ti, out);
+      this->print_interface_area_statistics(ti, ti.get_mediator(), out);
+      this->print_interface_perimeter_statistics(ti, out);
+      this->print_interface_signed_curvature_statistics(ti, out);
+      this->print_interface_unsigned_curvature_statistics(ti, out);
     }
 
     template <class MolecularInterfaceBuilderModuleTraits>
