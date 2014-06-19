@@ -99,17 +99,21 @@ namespace SBL
 
       typedef typename Molecular_interface_builder::Tricolor_interface                             Tricolor_interface;
 
-    private:
+      typedef typename Molecular_interface_builder::Molecular_structure_traits                     Molecular_structure_traits;
 
-      typedef typename Molecular_interface_builder::Molecular_structure_traits        Molecular_structure_traits;
+      typedef typename Molecular_structure_traits::Partner_labels_traits                           Partner_labels_traits;
+
+      typedef typename Molecular_structure_traits::Mediator_labels_traits                          Mediator_labels_traits;
+
+      typedef typename Partner_labels_traits::Label                                                Partner_label;
+
+      typedef typename Mediator_labels_traits::Label                                               Mediator_label;
+
+    private:
 
       typedef typename Molecular_structure_traits::Partner_labels_forest              Partner_labels_forest;
 
-      typedef typename Molecular_structure_traits::Partner_labels_traits              Partner_labels_traits;
-
       typedef typename Molecular_structure_traits::Mediator_labels_forest             Mediator_labels_forest;
-
-      typedef typename Molecular_structure_traits::Mediator_labels_traits             Mediator_labels_traits;
 
       typedef typename Molecular_model_classifier::Alpha_complex                      Alpha_complex;
 
@@ -122,7 +126,15 @@ namespace SBL
       typedef SBL::CADS::T_Cell_complex_shelling_diagram
       <typename Cell_complex_2_traits::Cell>                                          Interface_shelling_forest;
     
-
+      typedef std::map<boost::tuple<Partner_Label, Partner_Label>,
+		       Bicolor_interface>                                             Bicolor_interfaces_map;
+    
+      typedef std::map<boost::tuple<Partner_label, Partner_label, Mediator_label>,
+		       Mediated_interface>                                            Mediated_interfaces_map;
+    
+      typedef std::map<boost::tuple<Partner_label, Partner_label, Mediator_label>,
+		       Tricolor_interface>                                            Tricolor_interfaces_map;
+    
       //! \name Attributes
       //! @{
 
@@ -130,6 +142,12 @@ namespace SBL
 
       //! Output builder
       Molecular_interface_builder* m_interface_builder;
+
+      Bicolor_interfaces_map       m_bicolor_interfaces;
+
+      Mediated_interfaces_map      m_mediated_interfaces;
+
+      Tricolor_interfaces_map      m_tricolor_interfaces;
 
       Partner_labels_forest        m_partners_forest;
 
@@ -168,6 +186,17 @@ namespace SBL
 
       //! Access to the alpha-complex.
       inline Molecular_interface_builder& get_interface_builder(void);
+
+      //! Const access to a bicolor interface.
+      inline const Bicolor_interface& get_bicolor_interface(Partner_label partner_1, Partner_label partner_2)const;
+
+      //! Const access to a mediated interface.
+      inline const Mediated_interface& get_mediated_interface(Partner_label partner_1, Partner_label partner_2, 
+							      Mediator_label mediator)const;
+
+      //! Const access to a tricolor interface.
+      inline const Tricolor_interface& get_tricolor_interface(Partner_label partner_1, Partner_label partner_2, 
+							      Mediator_label mediator)const;
 
       //! @}
       //! \name Computing Statistics
@@ -566,6 +595,39 @@ namespace SBL
       assert(this->m_interface_builder != NULL);
       return *this->m_interface_builder;
     }
+
+    template <class MolecularInterfaceBuilderModuleTraits>
+    const typename T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::Bicolor_interface&
+    T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
+    get_bicolor_interface(Partner_label partner_1, Partner_label partner_2)const
+    {
+      if(partner_2 < partner_1)
+	std::swap(partner_1, partner_2);
+      assert(this->m_bicolor_interfaces.find(boost::make_tuple(partner_1, partner_2)) != this->m_bicolor_interfaces.end());
+      return this->m_bicolor_interfaces.find(boost::make_tuple(partner_1, partner_2))->second;
+    }
+
+    template <class MolecularInterfaceBuilderModuleTraits>
+    const typename T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::Mediated_interface&
+    T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
+    get_mediated_interface(Partner_label partner_1, Partner_label partner_2,  Mediator_label mediator)const
+    {
+      if(partner_2 < partner_1)
+	std::swap(partner_1, partner_2);
+      assert(this->m_mediated_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator)) != this->m_mediated_interfaces.end());
+      return this->m_mediated_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator))->second;
+    }
+
+    template <class MolecularInterfaceBuilderModuleTraits>
+    const typename T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::Tricolor_interface&
+    T_Molecular_interface_builder_module<MolecularInterfaceBuilderModuleTraits>::
+    get_tricolor_interface(Partner_label partner_1, Partner_label partner_2, Mediator_label mediator)const
+    {
+      if(partner_2 < partner_1)
+	std::swap(partner_1, partner_2);
+      assert(this->m_tricolor_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator)) != this->m_tricolor_interfaces.end());
+      return this->m_tricolor_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator))->second;
+    }
       
     template <class MolecularInterfaceBuilderModuleTraits>
     template <class Interface>
@@ -814,9 +876,42 @@ namespace SBL
       Module_input& input_spe = (Module_input&)input;
       assert(input_spe.structure_classifier != NULL);
 
+      this->m_bicolor_interfaces.clear();
+      this->m_mediated_interfaces.clear();
+      this->m_tricolor_interfaces.clear();
+
       if(this->m_interface_builder != NULL)
 	delete this->m_interface_builder;
       this->m_interface_builder = new Molecular_interface_builder(*input_spe.structure_classifier);
+
+      for(typename Partner_labels_forest::Labels_iterator it = this->m_forest_partners.labels_begin(); it != this->m_forest_partners.labels_end(); it++)
+	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_forest_partners.labels_end(); jt++)
+	  if(it != jt)
+	    {
+	      Partner_label partner_1 = *it;
+	      Partner_label partner_2 = *jt;
+	      if(partner_2 < partner_1)
+		std::swap(partner_1, partner_2);
+	      
+	      if(this->m_forest_partners.is_ancestor(partner_1, partner_2) || this->m_forest_partners.is_ancestor(partner_2, partner_1))
+		continue;
+	      
+	      this->m_bicolor_interfaces.insert(boost::make_tuple(partner_1, partner_2), 
+						this->m_interface_builder->get_bicolor_interface(partner_1, partner_2));
+	  
+	      for(typename Mediator_labels_forest::Labels_iterator
+		    kt = this->m_forest_mediators.labels_begin(); kt != this->m_forest_mediators->labels_end(); kt++)
+		{
+		  Mediator_label mediator = *kt;
+
+		  this->m_mediated_interfaces.insert(boost::make_tuple(partner_1, partner_2, mediator), 
+						     this->m_interface_builder->get_mediated_interface(partner_1, partner_2, mediator));
+
+		  this->m_tricolor_interfaces.insert(boost::make_tuple(partner_1, partner_2, mediator), 
+						     this->m_interface_builder->get_tricolor_interface(partner_1, partner_2, mediator));
+		}
+	    }
+    
     }
 
 
@@ -828,6 +923,30 @@ namespace SBL
       if(this->m_interface_builder == NULL)
 	return;
 
+      for(typename Partner_labels_forest::Labels_iterator it = this->m_forest_partners.labels_begin(); it != this->m_forest_partners.labels_end(); it++)
+	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_forest_partners.labels_end(); jt++)
+	  if(it != jt)
+	    {
+	  
+	      // if(this->m_extra_interfaces)
+	      // 	{
+	      // 	  Partner_label it_root = partner_1;
+	      // 	  while(Partner_label_traits::get_parent_of(it_root) != it_root)
+	      // 	    it_root = Partner_label_traits::get_parent_of(it_root);
+	      // 	  Partner_label jt_root = partner_2;
+	      // 	  while(Partner_label_traits::get_parent_of(jt_root) != jt_root)
+	      // 	    jt_root = Partner_label_traits::get_parent_of(jt_root);
+	      // 	  if(it_root == jt_root)
+	      // 	    continue;
+	      // 	} 
+
+	      for(typename Mediator_labels_forest::Labels_iterator
+		    kt = this->m_forest_mediators.labels_begin(); kt != this->m_forest_mediators->labels_end(); kt++)
+		{
+
+		}
+
+	    }
 
     }
 
