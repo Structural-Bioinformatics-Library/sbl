@@ -1,0 +1,17 @@
+/**
+\newConformationalPackage{Energy_landscape_comparison, F. Cazals and T. Dreyfus and D. Mazauric and C. Roth, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Energy_landscape_comparison}
+
+\addAuthors{F. Cazals and T. Dreyfus and D. Mazauric and C. Roth}
+
+\addLogoLegend{Energy_landscape_comparison}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Energy_landscape_comparison}
+*/
