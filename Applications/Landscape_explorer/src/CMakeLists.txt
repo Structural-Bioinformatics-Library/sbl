@@ -34,6 +34,7 @@ endif()
   enable_language(Fortran)
   add_library (BLN STATIC BLN_cfortran/intcoords.f90 BLN_cfortran/BLN0.f90 BLN_cfortran/dprand.f) 
   add_library (Optimizer STATIC optimization/Spherical_optimizer.cpp optimization/Unconstrained_optimizer.cpp) 
+  target_link_libraries(Optimizer BLN) 
 
  # include_directories($ENV{FLANN_ROOT}/include)
 
