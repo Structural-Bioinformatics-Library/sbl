@@ -321,6 +321,10 @@ namespace SBL
 
     public:
 
+      //! Gets all the data read from the secondary archive without instantiation of any xml archive.
+      template <class OutputIterator>
+      static inline OutputIterator get_data(std::istream& in, OutputIterator out);
+
       //! Gets all the data read from the secondary archive.
       template <class OutputIterator>
       inline OutputIterator get_data(OutputIterator out);
@@ -624,21 +628,7 @@ namespace SBL
     T_Hierarchical_serialization_xml_iarchive(std::istream& in, std::istream& sec_in, const unsigned BOOST_PFTO int flags)
       : Base(in, flags)
     {
-      InputArchive* sec_ar = new InputArchive(sec_in);
-
-      int i = 0;
-      do
-	{
-	  *sec_ar & i;
-	  if(i < 0)
-	    continue;
-	  assert(this->m_data.size() == i);
-	  this->m_data.push_back(NULL);
-	  *sec_ar & this->m_data.back();
-	}
-      while(i >= 0);
-
-      delete sec_ar;
+      Self::get_data(sec_in, std::back_inserter(this->m_data));
     }
 
     template <class DataType, class InputArchive>
@@ -647,6 +637,31 @@ namespace SBL
       : Base(in, flags),
 	m_data(other.m_data.begin(), other.m_data.end())
     {
+    }
+
+    template <class DataType, class InputArchive>
+    template <class OutputIterator>
+    OutputIterator
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    get_data(std::istream& in, OutputIterator out)
+    {
+      InputArchive* sec_ar = new InputArchive(sec_in);
+
+      int i = 0;
+      do
+	{
+	  *sec_ar & i;
+	  if(i < 0)
+	    continue;
+	  DataType* data;
+	  *sec_ar & data;
+	  *out = data;
+	}
+      while(i >= 0);
+      
+      delete sec_ar;
+
+      return out;
     }
 
     template <class DataType, class InputArchive>
