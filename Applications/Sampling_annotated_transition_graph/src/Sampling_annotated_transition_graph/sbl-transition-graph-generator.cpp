@@ -9,7 +9,7 @@
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
-#include <Sample_generators.hpp>
+#include "optimization/Unconstrained_optimization_algo.hpp"
 #include "Energy_landscape_sample.hpp"
 using namespace SBL;
 
@@ -31,8 +31,6 @@ struct Energy_comparator{
 };
 
 typedef std::map<EL_sample, int ,Energy_comparator>  Energy_order_samples_to_mass_map;
-
-typedef T_BLN_quencher<EL_sample, NT>    Quencher;  
 
 
 typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample, double> Transition_graph_traits;
@@ -108,27 +106,34 @@ OutputIterator load_samples_from_xml(const std::string& file_name, OutputIterato
 
 void compute_quenched_samples(std::vector<EL_sample>& samples, Energy_order_samples_to_mass_map& quenched_samples){
   
-  Quencher quench;
+  Unconstrained_optimization_algo quench;
   for (unsigned i = 0; i < samples.size() ; i++){
 
-    std::pair<bool, EL_sample> quench_q  = quench(samples[i])
-      ;
-
-    //just for compiling
-    // assert(false);
-    // Energy_order_samples_to_mass_map quenches_samples;
-
-    typename Energy_order_samples_to_mass_map::iterator it = quenched_samples.find(quench_q.second);
-
-    if (it != quenched_samples.end())
+    std::pair<bool, Sample> quench_q = quench(ELSampleConcept::get_sample(samples[i]).get_point());
+    
+    if(quench_q.first)
       {
-	(it->second)++;
-      }
 
-    else
-      {
-	unsigned mass = 0; 
-	quenched_samples.insert(std::make_pair(quench_q.second, mass));
+	EL_sample q;
+	ELSampleConcept::default_sample(q);
+	ELSampleConcept::make_sample(quench_q.second.dimension(), quench_q.second.cartesian_begin(), quench_q.second.cartesian_end(), q);
+	//just for compiling
+	// assert(false);
+	// Energy_order_samples_to_mass_map quenches_samples;
+
+	typename Energy_order_samples_to_mass_map::iterator it = quenched_samples.find(q);
+
+	if (it != quenched_samples.end())
+	  {
+	    (it->second)++;
+	  }
+
+	else
+	  {
+	    unsigned mass = 0; 
+	    quenched_samples.insert(std::make_pair(q, mass));
+	  }
+
       }
   }
   
