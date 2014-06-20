@@ -1,0 +1,15 @@
+/**
+\newCSBPackage{Transition_graph_traits, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Transition_graph_traits}
+
+\addLogoLegend{Transition_graph_traits}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Transition_graph_traits}
+*/
