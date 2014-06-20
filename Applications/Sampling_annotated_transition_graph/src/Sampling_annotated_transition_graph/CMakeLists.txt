@@ -17,6 +17,9 @@ if ( CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
   include( ${CGAL_USE_FILE} )
   include( ${SBL_USE_FILE} )
 
+  include_directories(${SBL_DIR}/Applications/Landscape_explorer/src)
+  link_directories(${SBL_DIR}/Applications/Landscape_explorer/src/BLN_cfortran)
+
   include_directories(.)
   include_directories(/usr/include/eigen3)
 
