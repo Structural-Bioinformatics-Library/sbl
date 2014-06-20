@@ -1,6 +1,8 @@
 #ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
 #define _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
 
+#define CAVITY_DONE 0
+
 /** \file Union_of_balls_volume_3.hpp
     \brief Volume for the boundary of the union of 3D balls with a half-edge data structure for CGAL.
     \author Tom Dreyfus
@@ -100,10 +102,7 @@ namespace SBL
 
       typedef typename std::multimap<Face_handle, FT_output>       Face_to_FT_output_map;
 
-      struct Is_less_vertex;
-
-      typedef typename std::multimap<Vertex_handle, FT_output, 
-				     Is_less_vertex>               Vertex_to_FT_output_map;
+      typedef typename std::multimap<Vertex_handle, FT_output>     Vertex_to_FT_output_map;
 
       typedef T_Union_of_balls_boundary_3_builder
       <UnionOfBallsBoundary3>                                      Boundary_builder;
@@ -244,26 +243,6 @@ namespace SBL
       //! @}
 
     };//end class T_Union_of_balls_volume_3
-
-    template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
-    struct T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-      Is_less_vertex
-    {
-      
-      //select the natural less operator between pointers if it is not defined between references.
-      template <class VertexHandle>
-      inline bool operator()(VertexHandle u, VertexHandle v)const
-      {
-	//WARNING: THIS IS NOT WORKING WITH A SIMPLE ALPHA COMPLEX
-	return *u < *v;
-      }
-      
-      // inline bool operator()(Vertex_handle u, Vertex_handle v)const
-      // {
-      // 	return u < v;
-      // }
-
-    };
 
     //Implementation
 
@@ -451,7 +430,7 @@ namespace SBL
     T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_number_of_cavities(void)const
     {
-      assert(false);
+      assert(CAVITY_DONE);
       //This is not the number of cavity: I have to use union_find algorithm
       return this->m_boundary->get_number_of_interior_connected_components_of_faces();
     }
@@ -462,6 +441,7 @@ namespace SBL
     T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_area_of_cavity(unsigned i)const
     {
+      assert(CAVITY_DONE);
       CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
       assert(i < this->get_number_of_cavities());
       FT_output area = 0;

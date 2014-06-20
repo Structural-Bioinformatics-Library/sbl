@@ -598,4 +598,18 @@ namespace SBL
   
 }//end namespace SBL
 
+// //comparing the handles with the pointed objects rather than the objects them selves
+// namespace std
+// {
+
+//   template <class ParticleTraits>
+//   bool operator<(const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits>::Particle_handle& u, 
+// 		 const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits>::Particle_handle& v)
+//   {
+//     std::cout << "testing" << std::endl;
+//     return *u < *v;
+//   }
+
+// }
+
 #endif

@@ -64,7 +64,7 @@ public:
     Base::register_loader(file_loader);
     Base::register_module(alpha_complex_module, file_loader, "Building the alpha-complex");
     Base::register_module(boundary_module, alpha_complex_module, "Building the boundary of the union of balls");
-    Base::register_module(surface_volume_module, boundary_module, "Computing surface areas and volumes of the union of balls");
+    Base::register_module(surface_volume_module, boundary_module, "Computing surface areas and volumes of the union of balls", true);
   }
 
 };

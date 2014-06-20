@@ -101,10 +101,10 @@ namespace SBL
       friend class access;
       
       //! \brief Serialize in an archive this data structure.
-      template<class Archive> inline void save(Archive& ar, const unsigned version)const;
+      template<class Archive> inline void save(Archive& ar, typename boost::serialization::version_type version)const;
       
       //! \brief Load an archive in this data structure.
-      template<class Archive> inline void load(Archive& ar, const unsigned version);
+      template<class Archive> inline void load(Archive& ar, typename boost::serialization::version_type version);
             
       //! \brief Allow to save a data structure without requirement for loading it.
       BOOST_SERIALIZATION_SPLIT_MEMBER();
@@ -178,10 +178,10 @@ namespace SBL
       friend class access;
       
       //! \brief Serialize in an archive this data structure.
-      template<class Archive> inline void save(Archive& ar, const unsigned version)const;
+      template<class Archive> inline void save(Archive& ar, typename boost::serialization::version_type version)const;
       
       //! \brief Load an archive in this data structure.
-      template<class Archive> inline void load(Archive& ar, const unsigned version);
+      template<class Archive> inline void load(Archive& ar, typename boost::serialization::version_type version);
             
       //! \brief Allow to save a data structure without requirement for loading it.
       BOOST_SERIALIZATION_SPLIT_MEMBER();
@@ -250,10 +250,10 @@ namespace SBL
       friend class access;
       
       //! \brief Serialize in an archive this data structure.
-      template<class Archive> void save(Archive& ar, const unsigned version)const;
+      template<class Archive> void save(Archive& ar, typename boost::serialization::version_type version)const;
       
       //! \brief Load an archive in this data structure.
-      template<class Archive> void load(Archive& ar, const unsigned version);
+      template<class Archive> void load(Archive& ar, typename boost::serialization::version_type version);
             
       //! \brief Allow to save a data structure without requirement for loading it.
       BOOST_SERIALIZATION_SPLIT_MEMBER();
@@ -298,7 +298,7 @@ namespace SBL
     template<class Archive>
     void
     T_Weighted_alpha_complex_3_serialized_vertex<WeightedAlphaComplex3>::
-    save(Archive& ar, const unsigned version)const
+    save(Archive& ar, typename boost::serialization::version_type version)const
     {
       std::string status;
       switch(Self::get_alpha_complex().classify(Base::get_vertex()))
@@ -316,7 +316,7 @@ namespace SBL
     template<class Archive>
     void
     T_Weighted_alpha_complex_3_serialized_vertex<WeightedAlphaComplex3>::
-    load(Archive& ar, const unsigned version)
+    load(Archive& ar, typename boost::serialization::version_type version)
     {
       std::string status;
       ar >> boost::serialization::make_nvp("classification", status);
@@ -352,7 +352,7 @@ namespace SBL
     template<class Archive>
     void
     T_Weighted_alpha_complex_3_serialized_cell<WeightedAlphaComplex3, WeightedAlphaComplex3SerializedVertex>::
-    save(Archive& ar, const unsigned version)const
+    save(Archive& ar, typename boost::serialization::version_type version)const
     {
       if(Self::s_T->classify(this->m_c) == WeightedAlphaComplex3::EXTERIOR)
 	return;
@@ -374,7 +374,7 @@ namespace SBL
     void
     T_Weighted_alpha_complex_3_serialized_cell<WeightedAlphaComplex3, 
 					       WeightedAlphaComplex3SerializedVertex>::
-    load(Archive& ar, const unsigned version)
+    load(Archive& ar, typename boost::serialization::version_type version)
     {
       std::string status;
       ar >> boost::serialization::make_nvp("classification", status);
@@ -435,7 +435,7 @@ namespace SBL
       friend class access;
       
       //! \brief Serialize in an archive this data structure.
-      template<class Archive> void save(Archive& ar, const unsigned version)const
+      template<class Archive> void save(Archive& ar, typename boost::serialization::version_type version)const
       {
 	if(s_T->classify(this->m_e) == WeightedAlphaComplex3::EXTERIOR)
 	  return;
@@ -454,7 +454,7 @@ namespace SBL
       }
       
       //! \brief Load an archive in this data structure.
-      template<class Archive> void load(Archive& ar, const unsigned version)
+      template<class Archive> void load(Archive& ar, typename boost::serialization::version_type version)
       {
 	std::string status;
 	ar >> boost::serialization::make_nvp("classification", status);
@@ -531,7 +531,7 @@ namespace SBL
       friend class access;
       
       //! \brief Serialize in an archive this data structure.
-      template<class Archive> void save(Archive& ar, const unsigned version)const
+      template<class Archive> void save(Archive& ar, typename boost::serialization::version_type version)const
       {
 	if(s_T->classify(this->m_f) == WeightedAlphaComplex3::EXTERIOR)
 	  return;
@@ -551,7 +551,7 @@ namespace SBL
       }
       
       //! \brief Load an archive in this data structure.
-      template<class Archive> void load(Archive& ar, const unsigned version)
+      template<class Archive> void load(Archive& ar, typename boost::serialization::version_type version)
       {
 	std::string status;
 	ar >> boost::serialization::make_nvp("classification", status);
@@ -599,7 +599,7 @@ namespace SBL
     template<class Archive>
     void
     T_Weighted_alpha_complex_3_serialized<WeightedAlphaComplex3, WeightedAlphaComplex3SerializedVertex, WeightedAlphaComplex3SerializedCell>::
-    save(Archive& ar, const unsigned version)const
+    save(Archive& ar, typename boost::serialization::version_type version)const
     {
       WeightedAlphaComplex3SerializedVertex::set_alpha_complex(const_cast<Self*>(this));
       WeightedAlphaComplex3SerializedCell::set_alpha_complex(this);
@@ -631,7 +631,7 @@ namespace SBL
     template<class Archive>
     void
     T_Weighted_alpha_complex_3_serialized<WeightedAlphaComplex3, WeightedAlphaComplex3SerializedVertex, WeightedAlphaComplex3SerializedCell>::
-    load(Archive& ar, const unsigned version)
+    load(Archive& ar, typename boost::serialization::version_type version)
     {
       WeightedAlphaComplex3SerializedVertex::set_alpha_complex(this);
       std::list<WeightedAlphaComplex3SerializedVertex> vertices;

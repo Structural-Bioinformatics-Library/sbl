@@ -95,7 +95,7 @@ namespace SBL
        }
     */
     template <class UnionOfBallsSurfaceVolume3ModuleTraits, 
-	      class OutputArchive = SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename UnionOfBallsSurfaceVolume3ModuleTraits::Alpha_complex::Vertex> 
+	      class OutputArchive = SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename UnionOfBallsSurfaceVolume3ModuleTraits::Alpha_complex::Vertex_handle> 
 	      >
     class T_Union_of_balls_surface_volume_3_module : public SBL::Modules::Module_base
     {

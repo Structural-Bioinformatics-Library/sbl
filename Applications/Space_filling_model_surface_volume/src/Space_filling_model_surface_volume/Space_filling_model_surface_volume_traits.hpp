@@ -65,6 +65,10 @@
 #include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
 #endif
 
+#ifndef _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
+#include <SBL/IO/Weighted_alpha_complex_3_serialized.hpp>
+#endif
+
 //List of classes
 template <class ParticleTraits, class ParticlesBuilder>
 struct T_Space_filling_model_surface_volume_traits_for_particles;
@@ -112,6 +116,7 @@ struct T_Space_filling_model_surface_volume_traits_for_particles
     template <class ModuleInput>
     inline void operator()(ModuleInput& input)
     {
+      assert(input.file_loader_ptr->get_data().has_model(input.file_loader_ptr->get_model_number()));
       ParticlesBuilder()(input.file_loader_ptr->get_data().get_model(input.file_loader_ptr->get_model_number()),
 			 std::back_inserter(input.particles));
       input.triangulation.set_added_radius(input.file_loader_ptr->get_radius_of_water_probe());
@@ -148,7 +153,45 @@ struct T_Space_filling_model_surface_volume_traits_for_spheres
 
   typedef CGAL::Regular_triangulation_euclidean_traits_3<GeometricKernel>    Traits;
 
-  typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>                      Vb;
+  template < class Vb = CGAL::Fixed_alpha_shape_vertex_base_3<Traits> >
+  class Vb_base : public Vb
+  {
+  public:
+    template < class TDS2 >
+    struct Rebind_TDS {
+      typedef typename Vb::template Rebind_TDS<TDS2>::Other  Vb2;
+      typedef Vb_base<Vb>                                    Other;
+    };
+
+    friend class access;
+
+    template <class Archive>
+    void serialize(Archive& ar, typename boost::serialization::version_type)
+    {
+    }
+    // friend class access;
+
+    // template <class Archive>
+    // void save(Archive& ar, typename boost::serialization::version_type)const
+    // {
+    //   double x = CGAL::to_double(this->point().point().x());
+    //   double y = CGAL::to_double(this->point().point().y());
+    //   double z = CGAL::to_double(this->point().point().z());
+    //   double w = CGAL::to_double(this->point().weight());
+    //   ar & boost::serialization::make_nvp("x", x);
+    //   ar & boost::serialization::make_nvp("y", y);
+    //   ar & boost::serialization::make_nvp("z", z);
+    //   ar & boost::serialization::make_nvp("w", w);
+    // }
+    // template <class Archive>
+    // void load(Archive& ar, typename boost::serialization::version_type)
+    // {
+    //   assert(false);
+    // }
+    // BOOST_SERIALIZATION_SPLIT_MEMBER();
+  };
+
+  typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb_base<> >          Vb; 
 
   typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>                        Cb;
 
@@ -201,7 +244,6 @@ struct T_Alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecula
     inline void build(void)
     {
       assert(file_loader_ptr != NULL);
-      assert(this->file_loader_ptr->get_data().has_model(this->file_loader_ptr->get_model_number()));
       typename Traits::Alpha_complex_input_builder()(*this);
     }
   };//end struct Module_input
