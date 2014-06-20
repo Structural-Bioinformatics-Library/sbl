@@ -7,12 +7,14 @@
 #include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
+#include <boost/archive/binary_iarchive.hpp>
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 #include "optimization/Unconstrained_optimization_algo.hpp"
 #include "Energy_landscape_sample.hpp"
 using namespace SBL;
 
+//TODO: check the format of generated binary or txt files...
 
 //Types
 typedef double NT;
@@ -36,7 +38,8 @@ typedef std::map<EL_sample, int ,Energy_comparator>  Energy_order_samples_to_mas
 typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample, double> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
-typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<T_EL_sample<Sample_rep> >                  EL_sample_archive;
+typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<T_EL_sample<Sample_rep>,
+							   boost::archive::binary_iarchive>                  EL_sample_archive;
 
 struct Options
 {
@@ -78,8 +81,8 @@ void parse_command_line(int argc, char *argv[], Options& options)
 
   description.add_options()
     ("samples-filename,s", boost::program_options::value<std::string>(&options.samples_fn), "Input xml file containing the samples")
-    ("reference_minima, m", boost::program_options::value<std::string>(&options.reference_minima_fn), "Input xml file containing the reference minima")
-    ("reference_ts, t", boost::program_options::value<std::string>(&options.reference_ts_fn), "Input xml file containing the reference transition states")
+    ("reference_minima,m", boost::program_options::value<std::string>(&options.reference_minima_fn), "Input xml file containing the reference minima")
+    ("reference_ts,t", boost::program_options::value<std::string>(&options.reference_ts_fn), "Input xml file containing the reference transition states")
     ;
 
   boost::program_options::variables_map vm; 
@@ -93,26 +96,36 @@ void parse_command_line(int argc, char *argv[], Options& options)
 template <class OutputIterator>
 OutputIterator load_samples_from_xml(const std::string& file_name, OutputIterator out){
   
-  std::ifstream sec_in(file_name.c_str());
-  std::ifstream in("fake.xml");
-  EL_sample_archive* archive = new EL_sample_archive(in, sec_in);
-  archive->get_data(out);
-  delete archive;
-  in.close();
+  std::ifstream sec_in(file_name.c_str(), std::ios::binary);
+  EL_sample_archive::get_data(sec_in, out);
   sec_in.close();
-  
   return out;
 }
 
+// template <class OutputIterator>
+// OutputIterator load_samples_from_bin(const std::string& file_name, OutputIterator out){
+  
+//   std::ifstream sec_in(file_name.c_str());
+//   std::ifstream in("fake.xml");
+//   boost::iarchiveEL_sample_archive* archive = new EL_sample_archive(in, sec_in);
+//   archive->get_data(out);
+//   delete archive;
+//   in.close();
+//   sec_in.close();
+  
+//   return out;
+// }
 void compute_quenched_samples(std::vector<EL_sample>& samples, Energy_order_samples_to_mass_map& quenched_samples){
   
   Unconstrained_optimization_algo quench;
-  for (unsigned i = 0; i < samples.size() ; i++){
+  
+  for (unsigned i = 0; i < 100 ; i++){
 
     std::pair<bool, Sample> quench_q = quench(ELSampleConcept::get_sample(samples[i]).get_point());
     
     if(quench_q.first)
       {
+	std::cout<<"quenched sample: "<<i<<std::endl;
 
 	EL_sample q;
 	ELSampleConcept::default_sample(q);
@@ -144,6 +157,8 @@ template <class OutputIterator>
 OutputIterator load_sample_coordinates(const std::string& file_name, OutputIterator out){
   
   std::ifstream in(file_name.c_str());
+  std::cout << file_name << std::endl;
+  assert(in.is_open());
   std::copy(std::istream_iterator<Sample>(in), std::istream_iterator<Sample>(), out);
   in.close();
 
@@ -166,7 +181,7 @@ OutputIterator load_reference_minima(const std::string& mins_file_name, OutputIt
   in.close();
 
   load_sample_coordinates(filename, std::back_inserter(samples));
-
+  std::cout << samples.size() << " " << energies.size() << std::endl;
   assert(samples.size() == energies.size());
   for(unsigned i = 0; i < samples.size(); i++)
     {
@@ -284,10 +299,12 @@ int main(int argv, char** argc){
   parse_command_line(argv, argc, options);
 
   std::vector<EL_sample> minima;
-  load_reference_minima(options.reference_minima_fn, std::back_inserter(minima));
+  if(options.reference_minima_fn.size() > 0)
+    load_reference_minima(options.reference_minima_fn, std::back_inserter(minima));
 
   std::vector<boost::tuple<EL_sample, Transition_graph_traits::Minimum, Transition_graph_traits::Minimum> > transitions;
-  load_reference_transitions(options.reference_ts_fn, std::back_inserter(transitions));
+  if(options.reference_ts_fn.size() > 0)
+    load_reference_transitions(options.reference_ts_fn, std::back_inserter(transitions));
   
   Transition_graph G;
   make_transition_graph(minima, transitions, G);
@@ -295,7 +312,6 @@ int main(int argv, char** argc){
   Energy_order_samples_to_mass_map quenched_samples;
 
   //samples to load here
-
   std::vector<EL_sample> loaded_samples;
   load_samples_from_xml(options.samples_fn, std::back_inserter(loaded_samples));
 
