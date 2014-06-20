@@ -4,7 +4,7 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <boost/tuple/tuple.hpp>
 #include <boost/program_options.hpp>
-#include <Transition_graph_traits_with_edge_transitions.hpp>
+#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
