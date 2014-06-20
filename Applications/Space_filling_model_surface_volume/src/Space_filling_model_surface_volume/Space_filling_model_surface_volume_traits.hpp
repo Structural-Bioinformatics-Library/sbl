@@ -181,42 +181,6 @@ struct T_Space_filling_model_surface_volume_traits_for_spheres
 
 };//end traits class 
 
-//serializing vertices of the alpha-complex
-namespace boost
-{
-  namespace serialization
-  {
-    template <class Archive, class Traits, class Vb>
-    void save(Archive& ar, 
-	      const typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
-	      typename boost::serialization::version_type version)
-    {
-      double x = CGAL::to_double(v.point().point().x());
-      double y = CGAL::to_double(v.point().point().y());
-      double z = CGAL::to_double(v.point().point().z());
-      double w = CGAL::to_double(v.point().weight());
-      ar & make_nvp("x", x);
-      ar & make_nvp("y", y);
-      ar & make_nvp("z", z);
-      ar & make_nvp("w", w);
-    }
-    template <class Archive, class Traits, class Vb>
-    void load(Archive& ar, 
-	      typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
-	      typename boost::serialization::version_type version)
-    {
-      assert(false);
-    }
-    template <class Archive, class Traits, class Vb>
-    void serialize(Archive& ar, 
-		   typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
-		   typename boost::serialization::version_type version)
-    {
-      split_free(ar, v, version);
-    }
-  }
-}
-
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
 //Input of Alpha_complex_of_molecular_model module
 template <class Traits>
