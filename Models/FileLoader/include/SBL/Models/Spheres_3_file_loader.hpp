@@ -17,8 +17,8 @@
 
 */
 
-#ifndef _SBL_MODULE_APPLICATION_LOADER_BASE_HPP_
-#include <SBL/Modules/Application_loader_base.hpp>
+#ifndef _SBL_MODULE_LOADER_BASE_HPP_
+#include <SBL/Modules/Loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -60,7 +60,7 @@ namespace SBL
        }
     */
     template <class Sphere3, class Point3>
-    class T_Spheres_3_file_loader : public SBL::Modules::Application_loader_base
+    class T_Spheres_3_file_loader : public SBL::Modules::Loader_base
     {
 
       //Types
@@ -69,7 +69,7 @@ namespace SBL
   
       typedef T_Spheres_3_file_loader<Sphere3, Point3>                Self;
 
-      typedef SBL::Modules::Application_loader_base                   Base;
+      typedef SBL::Modules::Loader_base                   Base;
 
       //! List of 3D spheres in a file.
       typedef std::vector<Sphere3>                                    Sphere_3_vector;

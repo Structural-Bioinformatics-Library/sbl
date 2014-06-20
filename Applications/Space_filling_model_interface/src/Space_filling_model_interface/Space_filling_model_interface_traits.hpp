@@ -65,6 +65,10 @@
 template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
 struct T_Space_filling_model_interface_traits;
 
+template <class Traits> struct T_Alpha_complex_module;
+template <class Traits> struct T_Structure_classifier_module;
+template <class Traits> struct T_BSA_module;
+template <class Traits> struct T_Interface_builder_module;
 
 /**
    \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_traits

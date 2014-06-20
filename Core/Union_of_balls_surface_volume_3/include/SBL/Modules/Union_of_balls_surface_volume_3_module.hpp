@@ -32,6 +32,14 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
+#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#endif
+
+#ifndef _SBL_IO_UNION_OF_BALLS_SURFACE_VOLUME_3_OSERIALIZATION_HPP_
+#include <SBL/IO/Union_of_balls_surface_volume_3_oserialization.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -39,7 +47,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits> 
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive> 
     class T_Union_of_balls_surface_volume_3_module;
 
     /**
@@ -86,7 +94,9 @@ namespace SBL
        
        }
     */
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, 
+	      class OutputArchive = SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename UnionOfBallsSurfaceVolume3ModuleTraits::Alpha_complex::Vertex> 
+	      >
     class T_Union_of_balls_surface_volume_3_module : public SBL::Modules::Module_base
     {
       
@@ -94,7 +104,8 @@ namespace SBL
 
     public:
 
-      typedef T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits> Self;
+      typedef T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, 
+						       OutputArchive>                          Self;
 
       typedef SBL::Modules::Module_base                                                        Base;
 
@@ -137,6 +148,18 @@ namespace SBL
       struct Union_of_balls_surface_volume_3;
 
     private:
+
+      typedef SBL::IO::T_Union_of_balls_surface_volume_3_restriction_oserialization
+      <Union_of_balls_surface_volume_3_SK_exact>                                Volume_restriction_oserialization_exact;
+
+      typedef SBL::IO::T_Union_of_balls_surface_volume_3_restriction_oserialization
+      <Union_of_balls_surface_volume_3_SK_interval>                             Volume_restriction_oserialization_interval;
+
+      typedef SBL::IO::T_Union_of_balls_surface_volume_3_cavity_oserialization
+      <Union_of_balls_surface_volume_3_SK_exact>                                Volume_cavity_oserialization_exact;
+
+      typedef SBL::IO::T_Union_of_balls_surface_volume_3_cavity_oserialization
+      <Union_of_balls_surface_volume_3_SK_interval>                             Volume_cavity_oserialization_interval;
 
       //! @}
       //! \name Attributes
@@ -183,6 +206,11 @@ namespace SBL
       //! @}
       //! \name Requirements
       //! @{
+
+    private:
+
+      template <class RestrictionSerialization, class CavitySerialization, class Volume>
+      inline void report(Volume& volume, OutputArchive& ar);
     
     public:
 
@@ -209,9 +237,9 @@ namespace SBL
   
     //Implementation
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    struct T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
-      Module_input : public T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::Base::Module_input
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
+    struct T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
+      Module_input : public T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::Base::Module_input
     {
 
       Alpha_complex* alpha_complex;
@@ -226,8 +254,8 @@ namespace SBL
       
     };//end struct Module_input
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    struct T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
+    struct T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
       Union_of_balls_surface_volume_3
     {
 
@@ -253,8 +281,8 @@ namespace SBL
 
     };//end struct Union_of_balls_surface_volume_3
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     T_Union_of_balls_surface_volume_3_module(void)
       : Base("Surface Area and Volume"),
 	m_is_exact(false),
@@ -286,8 +314,8 @@ namespace SBL
 #endif
     }
     
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     T_Union_of_balls_surface_volume_3_module(const Self& other)
       : Base(),
 	m_is_exact(other.m_is_exact),
@@ -297,32 +325,32 @@ namespace SBL
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     ~T_Union_of_balls_surface_volume_3_module(void)
     {
     }
     //! \endcond
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    const typename T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::Union_of_balls_surface_volume_3&
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
+    const typename T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::Union_of_balls_surface_volume_3&
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     get_surface_volume(void)const
     {
       return this->m_surface_volume;
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
-    typename T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::Union_of_balls_surface_volume_3&
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
+    typename T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::Union_of_balls_surface_volume_3&
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     get_surface_volume(void)
     {
       return this->m_surface_volume;
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
     std::string
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     get_output_prefix(void)const
     {
       std::string prefix = "";
@@ -342,9 +370,9 @@ namespace SBL
       return prefix;
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
     void
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     run(Alpha_complex& alpha_complex)
     {
       if(this->m_surface_volume.exact != NULL)
@@ -357,9 +385,9 @@ namespace SBL
 	  this->m_surface_volume.inexact = new Union_of_balls_surface_volume_3_SK_interval(alpha_complex);
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
     void
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     run(Union_of_balls_boundary_3& boundary)
     {
       if(this->m_surface_volume.exact != NULL)
@@ -372,9 +400,9 @@ namespace SBL
 	  this->m_surface_volume.inexact = new Union_of_balls_surface_volume_3_SK_interval(boundary);
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
     void
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     run(typename Base::Module_input& input, bool verbose, std::ostream& out)
     {
       Module_input& input_spe = (Module_input&)input;
@@ -385,9 +413,9 @@ namespace SBL
 	
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
     void
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     statistics(std::ostream& out)
     {
       if(this->m_surface_volume.exact == NULL && this->m_surface_volume.inexact == NULL)
@@ -425,19 +453,96 @@ namespace SBL
       out << std::setprecision(i);
     }
 
-    template <class UnionOfBallsSurfaceVolume3ModuleTraits>
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
+    template <class RestrictionSerialization, class CavitySerialization, class Volume>
     void
-    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits>::
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
+    report(Volume& volume, OutputArchive& ar)
+    {  
+
+      unsigned nb = 0;
+      unsigned ne = 0;
+      for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
+	if(volume.is_buried(i))
+	  nb++;
+	else
+	  ne++;
+
+      unsigned n = nb + ne;
+      ar <<  boost::serialization::make_nvp("total_particles", n);
+      ar <<  boost::serialization::make_nvp("buried_particles", nb);
+      ar <<  boost::serialization::make_nvp("exposed_particles", ne);
+  
+      if(this->m_is_interval)
+	{
+	  double inf = volume.volume().inf();
+	  double sup = volume.volume().sup();
+	  ar <<  boost::serialization::make_nvp("total_volume_inf", inf);
+	  ar <<  boost::serialization::make_nvp("total_volume_sup", sup);
+	  inf = volume.area().inf();
+	  sup = volume.area().sup();
+	  ar <<  boost::serialization::make_nvp("total_area_inf", inf);
+	  ar <<  boost::serialization::make_nvp("total_area_sup", sup);
+	}
+      else
+	{
+	  double d = CGAL::to_double(volume.volume());
+	  ar <<  boost::serialization::make_nvp("total_volume", d);
+	  d = CGAL::to_double(volume.area());
+	  ar <<  boost::serialization::make_nvp("total_area", d);
+	}
+
+      std::list<RestrictionSerialization> restrictions;
+      for(typename Alpha_complex::Finite_vertices_iterator 
+	    it = volume.get_alpha_complex().finite_vertices_begin(); 
+	  it != volume.get_alpha_complex().finite_vertices_end(); it++)
+	restrictions.push_back(RestrictionSerialization(&volume, it, this->m_is_interval, this->m_precision));
+
+      ar << boost::serialization::make_nvp("restrictions", restrictions);
+
+      std::list<CavitySerialization> cavities;
+      typename Volume::FT_output area = 0;
+      for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
+	{
+	  cavities.push_back(CavitySerialization(&volume, i, this->m_is_interval, this->m_precision));
+	  area += volume.get_area_of_cavity(i);
+	}
+      if(this->m_is_interval)
+	{
+	  double inf = area.inf();
+	  double sup = area.sup();
+	  ar <<  boost::serialization::make_nvp("total_cavity_area_inf", inf);
+	  ar <<  boost::serialization::make_nvp("total_cavity_area_sup", sup);
+	}
+      else
+	{
+	  double d = CGAL::to_double(area);
+	  ar <<  boost::serialization::make_nvp("total_cavity_volume", d);
+	}
+
+      ar << boost::serialization::make_nvp("cavities", cavities);
+
+    }
+
+    template <class UnionOfBallsSurfaceVolume3ModuleTraits, class OutputArchive>
+    void
+    T_Union_of_balls_surface_volume_3_module<UnionOfBallsSurfaceVolume3ModuleTraits, OutputArchive>::
     report(const std::string& prefix)
     {  
-      // std::ostringstream f_name_xml;
-      // f_name_xml << prefix << "_surface_volumes.xml";
-      // std::ofstream out_xml(f_name_xml.str().c_str());
-      // OutputArchive* xml = new OutputArchive(out_xml);
-      assert(false);
-      //TODO: report for each vertex the list of areas and its volume)
-      // delete xml;
-      // out_xml.close();
+      std::string f_name = prefix + "_surface_volumes.xml";
+      std::ofstream out_xml(f_name.c_str());
+      OutputArchive* xml = new OutputArchive(out_xml);
+      if(this->m_is_exact)
+	this->template report<Volume_restriction_oserialization_exact, 
+			      Volume_cavity_oserialization_exact>(*this->m_surface_volume.exact, *xml);
+      else
+	this->template report<Volume_restriction_oserialization_interval, 
+			      Volume_cavity_oserialization_interval>(*this->m_surface_volume.inexact, *xml);
+      delete xml;
+      out_xml.close();
+
+      
+
     }
 
   }//end namespace Modules
@@ -445,108 +550,3 @@ namespace SBL
 }//end namespace SBL
 
 #endif
-
-//SERIALIZATION TO DO
-
-//private:
-
-  // //! Output serialization for the restrictions' volume when using the most accurate calculation.
-  // typedef T_Space_filling_model_surface_volume_restriction_output_serialization
-  // <SpaceFillingModelSurfaceVolumeTraits,
-  //  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact>   Space_filling_model_surface_volume_restriction_output_serialization_exact;
-
-  // //! Output serialization for the restrictions' volume when using the fastest calculation.
-  // typedef T_Space_filling_model_surface_volume_restriction_output_serialization
-  // <SpaceFillingModelSurfaceVolumeTraits,
-  //  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact> Space_filling_model_surface_volume_restriction_output_serialization_inexact;
-
-  // //! Output serialization for the cavities' volume when using the most accurate calculation.
-  // typedef T_Space_filling_model_surface_volume_cavity_output_serialization
-  // <SpaceFillingModelSurfaceVolumeTraits,
-  //  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_exact>      Space_filling_model_surface_volume_cavity_output_serialization_exact;
-
-  // //! Output serialization for the cavities' volume when using the fastest calculation.
-  // typedef T_Space_filling_model_surface_volume_cavity_output_serialization
-  // <SpaceFillingModelSurfaceVolumeTraits,
-  //  typename SpaceFillingModelSurfaceVolumeTraits::Union_of_balls_volume_3_SK_inexact>    Space_filling_model_surface_volume_cavity_output_serialization_inexact;
-
-// template <class SpaceFillingModelSurfaceVolumeTraits>
-// template <class UnionOfBallsVolume3, class RestrictionOutput, class CavityOutput>
-// void T_Space_filling_model_surface_volume_manager<SpaceFillingModelSurfaceVolumeTraits>::
-// write_xml_file(UnionOfBallsVolume3& volume)const
-// {
-//   std::string f_name = this->m_dapp.get_output_prefix() + "_volumes.xml";
-//   std::ofstream xml_out(f_name.c_str());
-//   typedef SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Vertex>
-//     Output_archive;
-//   Output_archive* xml = new Output_archive(xml_out);
-
-//   unsigned nb = 0;
-//   unsigned ne = 0;
-//   for(unsigned i = 0; i < volume.get_number_of_finite_vertices(); i++)
-//     if(volume.is_buried(i))
-//       nb++;
-//     else
-//       ne++;
-
-//   unsigned n = nb + ne;
-//   *xml <<  boost::serialization::make_nvp("total_particles", n);
-//   *xml <<  boost::serialization::make_nvp("buried_particles", nb);
-//   *xml <<  boost::serialization::make_nvp("exposed_particles", ne);
-  
-//   if(this->m_is_interval)
-//     {
-//       double inf = volume.volume().inf();
-//       double sup = volume.volume().sup();
-//       *xml <<  boost::serialization::make_nvp("total_volume_inf", inf);
-//       *xml <<  boost::serialization::make_nvp("total_volume_sup", sup);
-//       inf = volume.area().inf();
-//       sup = volume.area().sup();
-//       *xml <<  boost::serialization::make_nvp("total_area_inf", inf);
-//       *xml <<  boost::serialization::make_nvp("total_area_sup", sup);
-//     }
-//   else
-//     {
-//       double d = CGAL::to_double(volume.volume());
-//       *xml <<  boost::serialization::make_nvp("total_volume", d);
-//       d = CGAL::to_double(volume.area());
-//       *xml <<  boost::serialization::make_nvp("total_area", d);
-//     }
-
-//   std::list<RestrictionOutput> restrictions;
-//   for(typename SpaceFillingModelSurfaceVolumeTraits::Alpha_complex::Finite_vertices_iterator 
-// 	it = volume.get_alpha_complex().finite_vertices_begin(); 
-//       it != volume.get_alpha_complex().finite_vertices_end(); it++)
-//     {
-//       xml->store_data(&*it);
-//       restrictions.push_back(RestrictionOutput(&volume, it, this->m_is_interval, this->m_digits));
-//     }
-
-//   *xml << boost::serialization::make_nvp("restrictions", restrictions);
-
-//   std::list<CavityOutput> cavities;
-//    typename UnionOfBallsVolume3::FT_output area = 0;
-//   for(unsigned i = 0; i < volume.get_number_of_cavities(); i++)
-//     {
-//       cavities.push_back(CavityOutput(&volume, i, this->m_is_interval, this->m_digits));
-//       area += volume.get_area_of_cavity(i);
-//     }
-//   if(this->m_is_interval)
-//     {
-//       double inf = area.inf();
-//       double sup = area.sup();
-//       *xml <<  boost::serialization::make_nvp("total_cavity_area_inf", inf);
-//       *xml <<  boost::serialization::make_nvp("total_cavity_area_sup", sup);
-//     }
-//   else
-//     {
-//       double d = CGAL::to_double(area);
-//       *xml <<  boost::serialization::make_nvp("total_cavity_volume", d);
-//     }
-
-//   *xml << boost::serialization::make_nvp("cavities", cavities);
-  
-//   delete xml;
-//   xml_out.close();
-// }
-// //! \endcond
