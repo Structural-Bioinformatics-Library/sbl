@@ -316,7 +316,7 @@ namespace SBL
 	  this->m_element = particle.element();
 	  this->m_charge = particle.charge();
 	  this->m_system_index = particle.system_index();
-	  this->m_radius = Self::s_atom_classifier.get_properties(particle).radius;;
+	  this->m_radius = Self::s_atom_classifier.get_properties(particle).radius;
 	  this->m_is_built = true;
 	}
 

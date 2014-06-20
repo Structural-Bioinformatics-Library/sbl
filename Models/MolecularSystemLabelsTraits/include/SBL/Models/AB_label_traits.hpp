@@ -14,9 +14,19 @@
    <b>External Dependency list</b> :  None\n
 */
 
+#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
+#define _BOOST_PROGRAM_OPTIONS_HPP_
+#include <boost/program_options.hpp>
+#endif
+
 #ifndef _STL_STRING_
 #define _STL_STRING_
 #include <string>
+#endif
+
+#ifndef _STL_VECTOR_
+#define _STL_VECTOR_
+#include <vector>
 #endif
 
 #ifndef _STL_ASSERT_H_
@@ -87,12 +97,67 @@ namespace SBL
       //! The second member is the corresponding primitive label.
       struct Primitive_label_classifier
       {
-	template <class Particle>
-	std::pair<bool, Label> operator()(const Particle& p)const
+
+      private:
+
+	std::vector<std::string>                    m_partners;
+
+      public:
+
+	inline void set_options(boost::program_options::options_description& options)
 	{
-	  if(p.system_index() == 1)
+	  options.add_options()
+	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+");
+	}
+
+	inline bool check_options(std::string& message)const
+	{
+	  if(this->m_partners.size() != 2)
+	    {
+	      std::ostringstream oss;
+	      oss << "Invalid number of partners: should be 2 but is " << this->m_partners.size();
+	      message = oss.str();
+	      return false;
+	    }
+	  return true;
+	}
+
+	inline std::string get_output_prefix(void)const
+	{
+	  std::string prefix;
+	  for(unsigned i = 0; i < this->m_partners.size(); i++)
+	    prefix += "_P_" + this->m_partners[i] + "_";
+	  prefix += "_";
+	  return prefix;
+	}
+
+	inline bool load(bool verbose, std::ostream& out)
+	{
+	  if(verbose)
+	    {
+	      out << "-- chains in partner A:";
+	      for(unsigned i = 0; i < this->m_partners[0].size(); i++)
+		out << " " << this->m_partners[0].at(i);
+	      out << std::endl;
+	      
+	      out << "-- chains in partner B:";
+	      for(unsigned i = 0; i < this->m_partners[1].size(); i++)
+		out << " " << this->m_partners[1].at(i);
+	      out << std::endl;
+	    }
+	  return true;
+	}
+
+	template <class Particle>
+	inline std::pair<bool, Label> operator()(const Particle& p)const
+	{
+	  assert(this->m_partners.size() == 2);
+	  if(p.is_hetatm())
+	    return std::make_pair(false, A_LABEL);
+	    
+	  if(this->m_partners[0].find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, A_LABEL);
-	  else if(p.system_index() == 2)
+	  else if(this->m_partners[1].find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, B_LABEL);
 	  else
 	    return std::make_pair(false, A_LABEL);

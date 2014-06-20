@@ -124,8 +124,8 @@ class SBL_package_creator:
         new_package_dir = self.get_package_directory(self.package_rename, self.package_type)
         os.system("mv %s %s\n" % (package_dir, new_package_dir))
 
-        doc_dir = "%s/doc/%s" % (new_package_dir, self.package_name)
-        new_doc_dir = "%s/doc/%s" % (new_package_dir, self.package_rename)
+        doc_dir = "%s/doc/SBL/%s" % (new_package_dir, self.package_name)
+        new_doc_dir = "%s/doc/SBL/%s" % (new_package_dir, self.package_rename)
         os.system("mv %s %s\n" % (doc_dir, new_doc_dir))
 
         examples_dir = "%s/examples/%s" % (new_package_dir, self.package_name)
@@ -145,8 +145,8 @@ class SBL_package_creator:
         new_package_dir = self.get_package_directory(self.package_rename, self.package_type)
         os.system("mv %s %s\n" % (package_dir, new_package_dir))
 
-        doc_dir = "%s/doc/%s" % (new_package_dir, self.package_name)
-        new_doc_dir = "%s/doc/%s" % (new_package_dir, self.package_rename)
+        doc_dir = "%s/doc/SBL/%s" % (new_package_dir, self.package_name)
+        new_doc_dir = "%s/doc/SBL/%s" % (new_package_dir, self.package_rename)
         os.system("mv %s %s\n" % (doc_dir, new_doc_dir))
 
 
@@ -159,8 +159,8 @@ class SBL_package_creator:
         new_package_dir = self.get_package_directory(self.package_rename, self.package_type)
         os.system("mv %s %s\n" % (package_dir, new_package_dir))
 
-        doc_dir = "%s/doc/%s" % (new_package_dir, self.package_name)
-        new_doc_dir = "%s/doc/%s" % (new_package_dir, self.package_rename)
+        doc_dir = "%s/doc/SBL/%s" % (new_package_dir, self.package_name)
+        new_doc_dir = "%s/doc/SBL/%s" % (new_package_dir, self.package_rename)
         os.system("mv %s %s\n" % (doc_dir, new_doc_dir))
 
 
@@ -301,6 +301,11 @@ class SBL_package_creator:
                 f.write("\\newSFMPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             elif self.application_group in "Conformational Analysis":
                 f.write("\\newConformationalPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+            elif self.application_group in "Assemblies":
+                f.write("\\newAssembliesPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+            else:
+                print "Not an existing group !"
+                exit(1)
         else:
             f.write("\\new%sPackage{%s, Here you should put an abstract of your package}\n" % (typeP, self.package_name))
             

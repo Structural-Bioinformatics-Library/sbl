@@ -8,17 +8,9 @@
 
    \author Tom Dreyfus
 
- */
+*/
 
-//Systems' Labels
-
-#ifndef _SBL_MODELS_AB_LABEL_TRAITS_HPP_
-#include <SBL/Models/AB_label_traits.hpp>
-#endif
-
-#ifndef _SBL_MODELS_WATER_LABEL_TRAITS_HPP_
-#include <SBL/Models/Water_label_traits.hpp>
-#endif
+//Biological models
 
 #ifndef _SBL_MODELS_EXTRA_LABEL_TRAITS_HPP_
 #include <SBL/Models/Extra_label_traits.hpp>
@@ -32,14 +24,16 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 #endif
 
-//Geometric model
+#ifndef _SBL_MODELS_PRIMITIVE_LABELS_LOADER_HPP_
+#include <SBL/Models/Primitive_labels_loader.hpp>
+#endif
 
-#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+//Requirements for modules
+
+#ifndef _SBL_CSB_ALPHA_COMPLEX8OF_MOLECULAR_MODEL_HPP_
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
-//Classifier
- 
 #ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
 #include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
 #endif
@@ -47,55 +41,38 @@
 #ifndef _SBL_CSB_MOLECULAR_STRUCTURE_CLASSIFIER_HPP_
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #endif
- 
-#ifndef _SBL_CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
-#include <SBL/CSB/Molecular_interface_builder.hpp>
+
+#ifndef _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
+#define _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
+#include <boost/iterator/indirect_iterator.hpp>
 #endif
 
-//Boundary of Union Of Balls
+//Modules
 
-#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
-#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
+#ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
+#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
 #endif
 
-#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_BUILDER_HPP_
-#include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
+#ifndef _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
+#include <SBL/Modules/Molecular_structure_classifier_module.hpp>
 #endif
 
-#ifndef _CGAL_ALGEBRAIC_KERNEL_FOR_SPHERES_2_3_H_
-#define _CGAL_ALGEBRAIC_KERNEL_FOR_SPHERES_2_3_H_
-#include <CGAL/Algebraic_kernel_for_spheres_2_3.h>
+#ifndef _SBL_MODULES_UNION_OF_BALLS_BOUNDARY_3_MODULE_HPP_
+#include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
 #endif
 
-#ifndef _CGAL_SPHERICAL_KERNEL_3_H_
-#define _CGAL_SPHERICAL_KERNEL_3_H_
-#include <CGAL/Spherical_kernel_3.h>
+#ifndef _SBL_MODULES_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_MODULE_HPP_
+#include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
 #endif
 
-//Shelling Diagram
-
-#ifndef _SBL_CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
-#include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
-#endif
-
-//Statistics
-
-#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
+#ifndef _SBL_MODULES_MODULE_MULTIPLE_BASE_HPP_
+#include <SBL/Modules/Module_multiple_base.hpp>
 #endif
 
 //Output
 
 #ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
-#endif
-
-#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_WRITER_VMD_HPP_
-#include "Space_filling_model_shelling_diagram_surface_encoding_writer_vmd.hpp"
-#endif
-
-#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_WRITER_PYMOL_HPP_
-#include "Space_filling_model_shelling_diagram_surface_encoding_writer_pymol.hpp"
 #endif
 
 #ifndef _STL_IOSTREAM_
@@ -109,510 +86,390 @@
 #endif
 
 //List of classes
-template <class ParticleTraitsBase,
-	  class ESBTLParticlesBuilder> struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
+
+template <class Traits> struct T_Alpha_complex_module;
+template <class Traits> struct T_Structure_classifier_module;
+template <class Traits> struct T_Partner_alpha_complex_module;
+template <class Traits> struct T_Partner_alpha_complexes_module;
+template <class Traits> struct T_Partner_boundary_module;
+template <class Traits> struct T_Partner_boundaries_module;
+template <class Traits> struct T_Partner_sheller_module;
+template <class Traits> struct T_Partner_shellers_module;
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits,
-   Traits class defining the types for encoding the shelling diagram of the binding patches at the interface between two partners.,
+   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits
+   ,
+   Traits class defining the types used in the package,
 
-   \details The particles in the molecular structure may be atoms or
-   pseudo-atoms\, as defined in \refPackage{ParticleTraits}. The
-   dependency to the input format is reduced to two template
-   parameters.
+   \tparam ParticleTraitsBase Traits class defining a particle (see \refPackage{ParticleTraits}).
 
-   \tparam ParticleTraitsBase Traits class defining the base
-   representation of a particle (see
-   \refPackage{ParticleTraits}). Since we enforce the systems' labels
-   (two partners A and B and water as mediator)\, a particle in
-   ParticleTraitsBase has no attached system's label: the class
-   Particle_traits specializing ParticleTraitsBase actually attaches a
-   label to each particle.
-
-   \tparam ESBTLParticlesBuilder Builder for particles\, which can be
-   atoms or pseudo-atoms. In the latter case\, the builder builds a
-   coarse-grain representation from the PDB file loaded\, (see
-   \refPackage{ParticleTraits}).  }
+   \tparam PartnerLabelsTraits Traits class defining the partners' labels (see \refPackage{MolecularSystemLabelsTraits}).
+   }
 */
-template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 {
+     
+  //File loader for PDB files.
+  typedef SBL::Models::T_PDB_file_loader
+  <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
 
-  //Types
+  //Loader for primitive labels.
+  typedef SBL::Models::T_Primitive_labels_loader
+  <PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
 
-public:
+  typedef ParticlesBuilder                                                        Particles_builder;
 
-  typedef T_Space_filling_model_shelling_diagram_surface_encoding_traits
-  <ParticleTraitsBase, ESBTLParticlesBuilder>                            Self;
+  typedef PartnerLabelsTraits                                                     Partner_labels_traits;
 
-  typedef ESBTLParticlesBuilder                                          ESBTL_particles_builder;
-
-  //! \name Loading the PDB File
-  //! @{
-
-public:
-
-  //! Representation of a molecular system (see \refPackage{ParticleTraits}).
-  typedef typename ParticleTraitsBase::Molecular_system                  Molecular_system;
-
-  //! Loader for PDB files (see \refPackage{FileLoader}).
-  typedef SBL::Models::T_PDB_file_loader<Molecular_system>               PDB_file_loader;
-    
-  //! @}
-  //! \name Alpha Complex
-  //! @{
-
-public:
-
-  //! Traits class defining particles with an attached system label (see \refPackage{ParticleTraits}).
+  //Output of Partner_label_traits_module
   typedef SBL::Models::T_Particle_with_system_label_traits
-  <ParticleTraitsBase, 
-   SBL::Models::AB_label_traits, 
-   SBL::Models::Water_label_traits, 
-   SBL::Models::Extra_label_traits>                                 Particle_traits;
+  <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
 
-  struct Particle_traits_with_interface_tag;
+  //Requirements of Alpha_complex_of_molecular_model module
+  typedef typename Particle_traits::Atom                                          Alpha_complex_point;
 
-  //! 3D alpha-complex of the molecular structure (see \refPackage{Alpha_complex_of_molecular_model}).
-  typedef SBL::CSB::T_Alpha_complex_of_molecular_model
-  <Particle_traits_with_interface_tag>                              Alpha_complex;
+  //Requirements of Alpha_complex_of_molecular_model module
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
 
-  //! \cond INTERNAL_PUBLIC_METHODS
-  struct Is_less_particle;
-  //! \endcond
-    
-  //! @}
-  //! \name Classifiers
-  //! @{
+  //Requirements of Molecular_structure_classifier module
+  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
-public:
+  //Requirements of Molecular_structure_classifier module
+  typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
+						     Molecular_model_classifier>  Molecular_structure_classifier;
 
-  //! Algorithm classifying the particles and their contacts when the geometric model is the alpha-complex (see \refPackage{Molecular_model_classifier}).
-  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
-  <Alpha_complex>                                                   Model_classifier;
+  //Requirements for Partner_boundaries_module
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>     Union_of_balls_boundary_3;
 
-  //! Algorithm classifying the particles and contacts following their systems' labels (see \refPackage{Molecular_structure_classifier}).
-  typedef SBL::CSB::T_Molecular_structure_classifier
-  <Particle_traits, Model_classifier>                               Structure_classifier;
-    
-  //! @}
-  //! \name Boundary Data Structures
-  //! @{
+  //Requirements of Partner_shellers_module
+  struct Is_in_patch;
 
-private:
-
-  //! \cond INTERNAL_PUBLIC_METHODS
-  template <class Refs>
-  struct T_My_boundary_face;
-
-  struct My_boundary_items;
-  //! \endcond
-
-  //! Base Halfedge data structure for the boundary representation.
-  typedef CGAL::HalfedgeDS_vector<typename ParticleTraitsBase::Geometric_kernel,
-				  My_boundary_items>                                 Halfedge_DS_for_boundary;
-public:
-
-  //! Data structure for the molecular boundary i.e. the boundary of the union of balls.
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure
-  <Alpha_complex, true, Halfedge_DS_for_boundary>                                    Boundary;
-
-  //! Algorithm building the boundary of a molecular structure (see \refPackage{Union_of_balls_boundary_3}).
-  typedef SBL::GT::T_Union_of_balls_boundary_3_builder<Boundary>                     Boundary_builder;
-
-  //! Union-Find data structure whose vertices specialize the halfedges of the boundary of a molecular structure (see \refPackage{Union_find}).
-  typedef SBL::CADS::T_Union_find_specializes<typename Boundary::Halfedge::Base_1>   Union_find_boundary_halfedges;
-
-  //! Union-Find data structure whose vertices specialize the faces of the boundary of a molecular structure (see \refPackage{Union_find}).
-  typedef SBL::CADS::T_Union_find_specializes<typename Boundary::Face::Base_1>       Union_find_boundary_faces;
-
-  //! @}
-  //! \name Shelling Diagram Data Structures
-  //! @{
-
-public:
-
-  //! \cond INTERNAL_PUBLIC_METHODS
-  struct Particle_for_shelling;
-  //! \endcond
-
-  //! Shelling forest of the faces (i.e. spherical caps) of the atoms involved in a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
-  typedef SBL::CADS::T_Cell_complex_shelling_diagram<typename Boundary::Face_handle>                 Face_shelling_forest;
-
-  //! Shelling forest of the atoms inovolved in a binding patch (see \refPackage{Cell_complex_shelling_diagram}).
-  typedef SBL::CADS::T_Cell_complex_shelling_diagram<Particle_for_shelling>                          Atom_shelling_forest;
-
-  //! \cond INTERNAL_PUBLIC_METHODS
-  struct Face_complex_traits;
-  //! \endcond
-    
-  //! @}
-  //! \name Output
-  //! @{
-
-public:
-
-  //! \cond INTERNAL_PUBLIC_METHODS
-
-  //! Writer for VMD visualization states for shelling diagrams.
-  typedef T_Space_filling_model_shelling_diagram_surface_encoding_writer_vmd<Particle_traits>    VMD_writer;
-
-  //! Writer for Pymol scripts for shelling diagrams.
-  typedef T_Space_filling_model_shelling_diagram_surface_encoding_writer_pymol<Particle_traits>  Pymol_writer;
-
-  //! \endcond
-    
   //! @}
   
 };//end struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 
-//Implementation
 
-//! \brief Traits class for particles with a tag indicating if a particle is at an interface.
-template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>::
-  Particle_traits_with_interface_tag :
-  public T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>::Particle_traits
+template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, ParticlesBuilder>::
+  Is_in_patch
 {
-  //! Add an interface tag to the base particle data structure.
-  struct Particle_base : public Particle_traits::Particle_base
-  {
+private:
 
-  //Types
+  //compare the particles rather than the handles
+  struct Is_less_vertex
+  {
+    inline bool operator()(typename Alpha_complex::Vertex_handle u, typename Alpha_complex::Vertex_handle v)const
+    {
+      return *u < *v;
+    }
+  };
+  
+  typename PartnerLabelsTraits::Label    m_label;
+  
+  typename PartnerLabelsTraits::Label    m_label_other;
+  
+  std::set<typename Alpha_complex::Vertex_handle, Is_less_vertex> m_interface;
 
 public:
 
-    typedef Particle_base                           Self;
+  inline Is_in_patch(Molecular_structure_classifier* classifier = NULL,
+		     typename PartnerLabelsTraits::Label label = typename PartnerLabelsTraits::Label(), 
+		     typename PartnerLabelsTraits::Label label_other = typename PartnerLabelsTraits::Label())
+    : m_label(label),
+      m_label_other(label_other)
+  {
+    if(classifier != NULL)
+      this->build(*classifier, label, label_other);
+  }
 
-    typedef typename Particle_traits::Particle_base Base;
+  inline void build(Molecular_structure_classifier& classifier,
+		    typename PartnerLabelsTraits::Label label,
+		    typename PartnerLabelsTraits::Label label_other)
+  {
+    classifier.get_particles_at_interface(label, label_other,
+					  std::inserter(this->m_interface, this->m_interface.begin()));
+    for(unsigned i = 1; i < MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
+      classifier.get_particles_at_interface(label, label_other, typename MediatorLabelsTraits::Label(i),
+					    std::inserter(this->m_interface, this->m_interface.begin()));
+  }
+  
+  inline bool operator()(typename Union_of_balls_boundary_3::Face_handle face)const
+  {
+    return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();
+  }
+  
+};//end struct Is_in_patch
 
-  //! \name Attributes
-  //! @{
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////:::
+//Input of Alpha_complex_of_molecular_model module
+template <class Traits>
+struct T_Alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>
+{ 
+  struct Module_input : public SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input
+  {
+
+    //Attributes of the module input: 
+    //-- Base::particles
+    //-- Base::triangulation
+
+    typedef typename SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input Base;
+    typename Traits::File_loader*                             file_loader_ptr;    
+
+    inline Module_input(typename Traits::File_loader& file_loader)
+      : Base(),
+	file_loader_ptr(&file_loader)
+    {
+    }
+    
+    //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
+    inline void build(void)
+    {
+      assert(file_loader_ptr != NULL);
+      assert(this->file_loader_ptr->get_data().has_model(this->file_loader_ptr->get_model_number()));
+      typename Traits::Particles_builder()(this->file_loader_ptr->get_data().get_model(this->file_loader_ptr->get_model_number()),
+					   std::back_inserter(Base::particles));
+      Base::triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
+    }
+  };//end struct Module_input
+};
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////:::
+//Input of  Molecular_structure_classifier module
+template <class Traits>
+struct T_Structure_classifier_module : public SBL::Modules::T_Molecular_structure_classifier_module<Traits>
+{
+  struct Module_input : public SBL::Modules::T_Molecular_structure_classifier_module<Traits>::Module_input
+  {
+
+    //Attributes of the module input: 
+    //-- Base::partner_classifier
+    //-- Base::mediator_classifier
+    //-- Base::extra_classifier
+    //-- Base::model
+
+    typedef typename SBL::Modules::T_Molecular_structure_classifier_module<Traits>::Module_input Base;
+    T_Alpha_complex_module<Traits>* alpha_complex_module_ptr;
+    typename Traits::Labels_loader*        labels_loader_ptr;
+    inline Module_input(std::pair<typename Traits::Labels_loader*, T_Alpha_complex_module<Traits>*> entry)
+      : Base(),
+	alpha_complex_module_ptr(entry.second),
+	labels_loader_ptr(entry.first)
+    {
+      assert(entry.first != NULL && entry.second != NULL);
+    }
+    inline void build(void)
+    {
+      Base::partner_classifier = &this->labels_loader_ptr->get_partner_classifier();
+      Base::mediator_classifier = &this->labels_loader_ptr->get_mediator_classifier();
+      Base::extra_classifier = &this->labels_loader_ptr->get_extra_classifier();
+      Base::model = &this->alpha_complex_module_ptr->get_alpha_complex();
+    }
+  };//end struct Module_input
+};
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////
+//Input of Alpha_complex_of_molecular_model module for each partner
+template <class Traits>
+struct T_Partner_alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>
+{ 
+  struct Module_input : public  SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input
+  {
+    typedef typename SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input Base;
+    typename Traits::File_loader*                   file_loader_ptr;    
+    T_Structure_classifier_module<Traits>* structure_classifier_module_ptr;
+    
+    inline Module_input(std::pair<typename Traits::File_loader*, T_Structure_classifier_module<Traits>*> entry)
+      : Base(),
+	file_loader_ptr(entry.first),
+	structure_classifier_module_ptr(entry.second)
+    {
+    }
+    
+  private:
+
+    //for individual inputs
+    template <class Label, class InputIterator, class FT>
+    inline Module_input(Label label, InputIterator begin, InputIterator end, const FT& radius)
+      : Base(),
+	file_loader_ptr(NULL),
+	structure_classifier_module_ptr(NULL)
+    {
+      Base::triangulation.set_added_radius(radius);
+      for(InputIterator it = begin; it != end; it++)
+	{
+	  typename Traits::Alpha_complex::Vertex_handle 
+	    v = Base::triangulation.insert(*it);
+	  if(Base::triangulation.is_vertex(v))
+	    v->set_partner_label(label);
+	}
+    }
+        
+  public:
+
+    template <class OutputIterator>
+    inline OutputIterator build(OutputIterator out)
+    {
+      //build the alpha-complex of each partner's label
+      for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
+	    it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_begin();
+	  it != this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_end(); it++)
+	{
+	  std::vector<typename Traits::Alpha_complex::Vertex_handle> particles;
+	  this->structure_classifier_module_ptr->get_classifier().get_particles(*it, std::back_inserter(particles));
+	  *out = std::make_pair(Traits::Partner_labels_traits::to_string(*it),
+				Module_input(*it, boost::make_indirect_iterator(particles.begin()),
+					     boost::make_indirect_iterator(particles.end()), 
+					     this->file_loader_ptr->get_radius_of_water_probe()));
+	}
+      return out;
+    }
+    
+  };//end struct Module_input
+
+};
+
+///////////////////////////////////////////////////////////////////////////////////////////////////:::
+//Input of  Union_of_balls_boundary_3_module for each partner
+template <class Traits>
+struct T_Partner_boundary_module : public SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>
+{
+  struct Module_input : public SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>::Module_input
+  {
+    typedef typename SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>::Module_input Base;
+    T_Partner_alpha_complexes_module<Traits>* alpha_complex_modules_ptr;
+    
+    inline Module_input(T_Partner_alpha_complexes_module<Traits>& alpha_complex_modules)
+      : Base(),
+	alpha_complex_modules_ptr(&alpha_complex_modules)
+    {
+    }
 
   private:
 
-    //! Inteface tag.
-    bool m_is_at_interface;
-
-  //! @}
-  //! \name Constructors
-  //! @{
-
-  public:
-
-    //! Default constructor initializing to false the interface tag.
-    inline Particle_base(void) 
+    //for individual inputs
+    template <class AlphaComplex>
+    inline Module_input(AlphaComplex& alpha_complex)
       : Base(),
-	m_is_at_interface(false)
+	alpha_complex_modules_ptr(NULL)
     {
+      Base::alpha_complex = &alpha_complex;
     }
-
-  //! @}
-  //! \name Interface tag
-  //! @{
 
   public:
-
-    //! Check that the particle is at an interface.
-    inline bool is_at_interface(void)const
+    
+    template <class OutputIterator>
+    inline OutputIterator build(OutputIterator out)
     {
-      return this->m_is_at_interface;
+      //build the boundaries for each partner's label
+      for(unsigned i = 0; i < this->alpha_complex_modules_ptr->get_number_of_modules(); i++)
+	*out = std::make_pair(this->alpha_complex_modules_ptr->get_ith_name(i), 
+			      Module_input(this->alpha_complex_modules_ptr->get_ith_module(i).get_alpha_complex()));
+      
+      return out;
+    }
+  };//end struct Module_input
+};
+
+
+
+///////////////////////////////////////////////////////////////////////////////////////////////////:::
+//Input of Union_of_balls_boundary_patch_shelling_3 module  for each partner
+template <class Traits>
+struct T_Partner_sheller_module : public SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>
+{
+  struct Module_input : public  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>::Module_input
+  {
+    typedef typename SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>::Module_input Base;
+    T_Structure_classifier_module<Traits>* structure_classifier_module_ptr;
+    T_Partner_boundaries_module<Traits>* boundary_modules_ptr;
+    
+    inline Module_input
+    (std::pair<T_Structure_classifier_module<Traits>*, T_Partner_boundaries_module<Traits>*> entry)
+      : Base(),
+	boundary_modules_ptr(entry.second),
+	structure_classifier_module_ptr(entry.first)
+    {
+    }
+    
+  private:
+
+    //for individual inputs
+    template <class Label, class StructureClassifier, class Boundary>
+    inline Module_input(Label label_1, Label label_2, StructureClassifier& classifier, Boundary& boundary)
+      : Base(),
+	boundary_modules_ptr(NULL),
+	structure_classifier_module_ptr(NULL)
+    {
+      Base::is_in_patch.build(classifier, label_1, label_2);
+      Base::boundary = &boundary;
     }
 
-    //! Set to true the interface tag.
-    inline void set_at_interface(void)
+  public:
+    
+    template <class OutputIterator>
+    inline OutputIterator build(OutputIterator out)
     {
-      this->m_is_at_interface = true;
+      std::map<typename Traits::Partner_labels_traits::Label, typename Traits::Union_of_balls_boundary_3*> boundaries;
+      for(unsigned i = 0; i < this->boundary_modules_ptr->get_number_of_modules(); i++)
+	boundaries.insert(std::make_pair(this->boundary_modules_ptr->get_ith_module(i).get_boundary().faces_begin()->get_dual_simplex()->get_partner_label(),
+					 &this->boundary_modules_ptr->get_ith_module(i).get_boundary()));
+      
+      
+      //Build the predicates for each possible interface, and associates a name
+      for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
+	    it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_begin();
+	  it != this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_end(); it++)
+	{
+	  for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
+		jt = it;
+	      jt != this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_end(); jt++)
+	    if(jt != it && 
+	       !this->structure_classifier_module_ptr->get_classifier().get_partners_forest().is_ancestor(*it, *jt) &&
+	       !this->structure_classifier_module_ptr->get_classifier().get_partners_forest().is_ancestor(*jt, *it))
+	      {
+		std::string name_A = Traits::Partner_labels_traits::to_string(*it) + "_at_interface_with_" + Traits::Partner_labels_traits::to_string(*jt);
+		*out = std::make_pair(name_A, 
+				      Module_input(*it, *jt, this->structure_classifier_module_ptr->get_classifier(), *boundaries[*it]));
+	      
+		std::string name_B = Traits::Partner_labels_traits::to_string(*jt) + "_at_interface_with_" + Traits::Partner_labels_traits::to_string(*it);
+		*out = std::make_pair(name_B, 
+				      Module_input(*jt, *it, this->structure_classifier_module_ptr->get_classifier(), *boundaries[*jt]));
+	      }
+	}
+    
+      return out;
+      
     }
+  };//end struct Module_input
+};
 
-  //! @}
-    
-  };//end struct Particle_base
 
-};//end struct Particle_traits_with_interface_tag
-
-  //! \cond INTERNAL_PUBLIC_METHODS
-//! \brief Less comparator for pointers over particles.
-template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>::
-  Is_less_particle 
+///////////////////////////////////////////////////////////////////////////////////////////////////:::
+//Duplicating the modules for each partner
+template <class Traits>
+struct T_Partner_alpha_complexes_module : public SBL::Modules::T_Module_multiple_base<T_Partner_alpha_complex_module<Traits> >
 {
-  //! Functor checking that a particle p is less than a particle q.
-  inline bool operator()(typename Structure_classifier::Particle_handle p, typename Structure_classifier::Particle_handle q)const
+  inline T_Partner_alpha_complexes_module(void) :
+    SBL::Modules::T_Module_multiple_base<T_Partner_alpha_complex_module<Traits> >(T_Partner_alpha_complex_module<Traits>()) 
   {
-    return *p < *q;
   }
-};//end struct Is_less_particle
-
-//! \brief Representation of a face of the boundary of a molecule.
-template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
-template <class Refs>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>::
-  T_My_boundary_face : public SBL::GT::T_Union_of_balls_boundary_3_face<Refs, Alpha_complex>
+};
+template <class Traits>
+struct T_Partner_boundaries_module : public SBL::Modules::T_Module_multiple_base<T_Partner_boundary_module<Traits> >
 {
+};
 
-  //Types
-
-public:
-
-  typedef T_My_boundary_face<Refs>                                       Self;
-
-  typedef SBL::GT::T_Union_of_balls_boundary_3_face<Refs, Alpha_complex> Base;
-
-  //! \name Attributes
-  //! @{
-
-private:
-
-  //! Tag checking that this face is at the boundary of a binding patch.
-  bool m_is_at_patch_boundary;
-    
-  //! @}
-  //! \name Constructors
-  //! @{
-
-public:
-
-  //! Default constructor initializing to false all the tags.
-  inline T_My_boundary_face(void) 
-    : Base(),
-      m_is_at_patch_boundary(false)
-  {
-  }
-    
-  //! @}
-  //! \name Interface Tags
-  //! @{
-
-public:
-
-  //! Check that the particle associated to this face is at an interface.
-  inline bool is_at_interface(void)const
-  {
-    return Base::get_dual_simplex()->is_at_interface();
-  }
-
-  //! Set the boundary tag.
-  inline void set_patch_boundary(void)
-  {
-    this->m_is_at_patch_boundary = true;
-  }
-
-  //! Check that this face is at the boundary of a binding patch.
-  inline bool is_at_patch_boundary(void)const
-  {
-    return this->m_is_at_patch_boundary;
-  }
-    
-  //! @}
-
-};//end struct T_My_boundary_face
-
-//! \brief Traits class defining all the items required by the data structure representing the boundary of the union.
-template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>:: 
-  My_boundary_items
+template <class Traits>
+struct T_Partner_shellers_module : public SBL::Modules::T_Module_multiple_base<T_Partner_sheller_module<Traits> >
 {
-
-  //! \brief Wrapper for a vertex of the boundary.
-  template <class Refs, class Traits>
-  struct Vertex_wrapper 
-  {
-    typedef SBL::GT::T_Union_of_balls_boundary_3_vertex<Refs, Alpha_complex>       Vertex;
-  };
-
-  //! \brief Wrapper for a halfedge of the boundary enriched with a Union-Find data structure.
-  template <class Refs, class Traits>
-  struct Halfedge_wrapper 
-  {
-    typedef typename SBL::CADS::T_Union_find_specializes
-    <SBL::GT::T_Union_of_balls_boundary_3_half_edge<Refs, Alpha_complex> >::Vertex                        Halfedge;
-  };
-
-  //! \brief Wrapper for a face of the boundary enriched with a Union-Find data structure.
-  template <class Refs, class Traits>
-  struct Face_wrapper 
-  {
-    typedef typename SBL::CADS::T_Union_find_specializes<T_My_boundary_face<Refs> >::Vertex              Face;
-  };
-
-};//end struct My_boundary_items
-
-//! \brief Wrapper for a pointer over a particle for using directly its serialization and its less comparator.
-template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>:: 
-  Particle_for_shelling
-{ 
-
-  //! \name Attributes
-  //! @{
-
-public:
-
-  //! The wrapped particle's pointer.
-  typename Structure_classifier::Particle_handle particle;
-    
-  //! @}
-  //! \name Constructors
-  //! @{
-
-public:
-
-  //! Default constructor: should not be used !
-  inline Particle_for_shelling(void)
-    : particle()
-  {
-  }
-
-  //! Copy constructor
-  inline Particle_for_shelling(const Particle_for_shelling& p)
-    : particle(p.particle)
-  {
-  }
-
-  //! Constructor for a pointer over a particle.
-  inline Particle_for_shelling(typename Structure_classifier::Particle_handle p)
-    : particle(p)
-  {
-  }
-    
-  //! @}
-  //! \name Ordering
-  //! @{
-
-public:
-
-  //! Less operator wrapper.
-  friend inline bool operator<(const Particle_for_shelling& p, const Particle_for_shelling& q)
-  {
-    return *p.particle < *q.particle;
-  }
-    
-  //! @}
-  //! \name Serialization
-  //! @{
-
-public:
-
-  //! Serialization wrapper.
-  template<class Archive> 
-  inline void serialize(Archive& ar, const unsigned version)
-  {
-    typename ParticleTraitsBase::Particle_base* p = &*particle; 
-    p->serialize(ar, version);
-  }
-    
-  //! @}
-
-};//end struct Particle_for_shelling
-
-//! Traits class for a cell complex made of faces of the boundary of a molecule .
-template <class ParticleTraitsBase, class ESBTLParticlesBuilder>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ESBTLParticlesBuilder>:: 
-  Face_complex_traits
-{
- 
-  //Types
-    
-public:
-
-  //! The cell complex as the same structure as the boundary.
-  typedef Boundary                                             Cell_complex;
-
-  //! A cell is a face of the boundary.
-  typedef typename Boundary::Face                              Cell;
-
-  //! Pointer over a cell, i.e a face of the boundary.
-  typedef typename Boundary::Face_handle                       Cell_handle;
-
-  //! Boundary of a cell, that is a pair of adjacent faces.
-  typedef typename std::pair<Cell_handle, Cell_handle>         Cell_boundary;
-
-  //! Predicate checking that a cell or the boundary of a cell is at an interface, i.e in a binding patch.
-  struct Is_at_interface
-  {
-    inline bool operator()(const Cell_handle cell)const 
-    {
-      return cell->is_at_interface();
-    } 
-    inline bool operator()(const Cell_boundary& cell)const 
-    {
-      return cell.first->is_at_interface() && cell.second->is_at_interface();
-    } 
-  };//end struct Is_at_interface
-
-  //! Functor casting a face of the boundary to a cell of the cell complex.
-  struct Get_cell_from_face
-  {
-    typedef Cell_handle result_type;
-    inline result_type operator()(typename Boundary::Face& f)const {return Boundary::face_handle(&f);} 
-  };
-
-  //! Functor casting a halfedge of the boundary to a cell's boundary of the cell complex.
-  struct Get_cell_boundary_from_halfedge
-  {
-    typedef Cell_boundary result_type;
-    inline result_type operator()(typename Boundary::Halfedge& h)const {return std::make_pair(h.face(), h.opposite()->face());} 
-  };
-
-  //! Base iterator over all the faces of the boundary cast into cells of the cell complex.
-  typedef boost::transform_iterator<Get_cell_from_face,
-				    typename Boundary::Face_iterator>     Cells_iterator_base;
-
-  //! Iterator over all the cells of the cell complex.
-  typedef boost::filter_iterator<Is_at_interface, 
-				 Cells_iterator_base>                     Cells_iterator;
-
-  //! Base iterator over all the halfedges of the boundary cast into cells' boundaries of the cell complex.
-  typedef boost::transform_iterator<Get_cell_boundary_from_halfedge,
-				    typename Boundary::Halfedge_iterator> Cell_boundaries_iterator_base;
-
-  //! Iterator over all the cells' boundaries of the cell complex.
-  typedef boost::filter_iterator<Is_at_interface, Cell_boundaries_iterator_base>  Cell_boundaries_iterator;
-    
-  //! \name Requirements
-  //! @{
-    
-public:
-
-  //! Check that a cell is at the boundary of the cell complex, i.e of the binding patch..
-  static inline bool is_at_boundary(Cell_complex& complex, Cell_handle cell)
-  {
-    return cell->is_at_patch_boundary();
-  }
-
-  //! Starts the set of cells of the cell complex.
-  static inline Cells_iterator cells_begin(Cell_complex& complex)
-  {
-    return Cells_iterator(Cells_iterator_base(complex.faces_begin(), Get_cell_from_face()),
-			  Cells_iterator_base(complex.faces_end(), Get_cell_from_face()));
-  }
-
-  //! Ends the set of cells of the cell complex.
-  static inline Cells_iterator cells_end(Cell_complex& complex)
-  {
-    return Cells_iterator(Cells_iterator_base(complex.faces_end(), Get_cell_from_face()),
-			  Cells_iterator_base(complex.faces_end(), Get_cell_from_face()));
-  }
-
-  //! Starts the set of cells' boundaries of the cell complex.
-  static inline Cell_boundaries_iterator cell_boundaries_begin(Cell_complex& complex)
-  {
-    return Cell_boundaries_iterator(Cell_boundaries_iterator_base(complex.halfedges_begin(), Get_cell_boundary_from_halfedge()),
-				    Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()));
-  }
-
-  //! Ends the set of cells' boundaries of the cell complex.
-  static inline Cell_boundaries_iterator cell_boundaries_end(Cell_complex& complex)
-  {
-    return Cell_boundaries_iterator(Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()),
-				    Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()));
-  }
-
-  //! @}
-
-};//end struct Face_complex_traits
-  //! \endcond
+};
 
 #endif

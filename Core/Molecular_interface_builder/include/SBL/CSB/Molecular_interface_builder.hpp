@@ -213,7 +213,7 @@ namespace SBL
       //! The m+1 2D matrices representing the primitive interfaces.
       Primitive_interface_matrix              m_primitive_interfaces;
     
-      Molecular_structure_classifier&              m_classifier;
+      Molecular_structure_classifier&         m_classifier;
 
       Partner_labels_forest                   m_partner_forest;
 
@@ -247,6 +247,8 @@ namespace SBL
 	
     public:
       
+      inline const Molecular_structure_classifier& get_structure_classifier(void)const;
+      
       //! \brief Access to the bicolor interface with labels (partner_1, partner_2).
       //! \details The cost of accessing this interface is the cost of constructing its connected components.
       inline Bicolor_interface get_bicolor_interface(Partner_label partner_1, Partner_label partner_2);
@@ -258,7 +260,7 @@ namespace SBL
       //! \brief Access to the tricolor interface with labels (partner_1, partner_2, mediator).
       //! \details The cost of accessing this interface is the cost of constructing its connected components.
       inline Tricolor_interface get_tricolor_interface(Partner_label partner_1, Partner_label partner_2, Mediator_label mediator);
-      
+
       //! @}
       //! \name Private Accessors
       //! @{
@@ -429,6 +431,14 @@ namespace SBL
     ~T_Molecular_interface_builder(void)
     {   
       this->clear();
+    }
+      
+    template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
+    const typename T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Molecular_structure_classifier&
+    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    get_structure_classifier(void)const
+    {
+      return this->m_classifier;
     }
       
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>

@@ -631,6 +631,17 @@ quick overview of the features provided by the class.
 
 \subsection subsec-developing-conventions-applis Applications
 
+The applications in \SBLA are developed using the module principle: a
+module is an independent piece of the application having its own
+parameters, input and output data. Two important data structures are
+generally used:
+
+\li SBL::Modules::Application_module_base : it is the base class from
+which all modules are inherited. 
+
+\li SBL::Models::Application_manager_base : it is the base class from
+which all managers are inherited.
+
 In developing the applications of packages in \SBLA, the following principles have been used:
 
 \li <em> traits and manager classes </em>: each application has a

@@ -43,11 +43,6 @@ public:
 
   typedef T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits> Self;
 
-  //to move in a separate class
-  struct Cover_ball_serialized;
-
-  struct Cover_serialized;
-
   //! \name Attributes
   //! @{
 
@@ -221,14 +216,14 @@ public:
       at the boundary of their union,
 
       \li for computing the volume of the union using the package
-      \refPackage{Union_of_balls_volume_3}.
+      \refPackage{Union_of_balls_surface_volume_3}.
    */
   inline void step_3_build_boundaries(void);
 
   /** \brief Step 4: Builds the medial axis of each union of input 3D balls / particles.
 
       \details The medial-axis is computed by restricting the Voronoi
-      diagram \eql{\dtvs} of the boundary points located within
+      diagram \eql{\dtv} of the boundary points located within
       regular components of the \eql{\alpha}-shape \cite amenta2001pcu
       . This algorithm is implemented in the package
       \refPackage{Union_of_balls_medial_axis_3}. It defines two classes:
@@ -261,7 +256,7 @@ public:
   /** \brief Step 5: Uses the greedy selection algorithm for selecting balls for the inner cover.
 
       \details There are two versions ofthe greedy selection algorithm
-      defined in the package \refPackage{Greedy_selection}:
+      defined in the package \refPackage{Greedy_selection} :
 
       \li SBL::CADS::T_Greedy_selection\< \TParam{Arrangement},
       \TParam{GetWeightOfArrangement},
@@ -301,20 +296,19 @@ public:
       \eql{\domainOP} the corresponding point cloud.  We assume that
       for some \eql{\eps_M > 0}, the one-sided Hausdorff distance
       between the boundary and the samples satisfies
-      \eql{\HDist{\domainOB}{\domainOP} \leq \eps_M}.  \comment{%%}
-      Let \eql{C_p\subset \domainOP} be a point set initially
-      consisting of the points from the sampled boundary not covered
-      by \eql{\domainS}.  \comment{%%} Let \eql{C_B} be the set of
-      balls to be expanded, initialized as the subset of balls from
-      the selection contributing to \eql{\domainSB}.  \comment{%%} For
-      a given ball \eql{B_i\in C_B}, we proceed in two stages. First,
-      the point in \eql{C_p \cap \vorCellApo{B_i}} maximizing
-      \eql{\delta_i(p)} is computed.  \comment{%%} To account for the
-      discretization, the corresponding additive distance is increased
-      by \eql{\eps_M}.  \comment{%%} Second, the ball \eql{B_i} is
-      removed from \eql{C_B}, and all points in \eql{C_p\cap
-      \vorCellApo{B_i}} are removed from \eql{C_p}. The process is
-      iterated until exhaustion of \eql{C_p}.
+      \eql{\HDist{\domainOB}{\domainOP} \leq \eps_M}.  Let
+      \eql{C_p\subset \domainOP} be a point set initially consisting
+      of the points from the sampled boundary not covered by
+      \eql{\domainS}.  Let \eql{C_B} be the set of balls to be
+      expanded, initialized as the subset of balls from the selection
+      contributing to \eql{\domainSB}.  For a given ball \eql{B_i\in
+      C_B}, we proceed in two stages. First, the point in \eql{C_p
+      \cap \vorCellApo{B_i}} maximizing \eql{\delta_i(p)} is
+      computed. To account for the discretization, the corresponding
+      additive distance is increased by \eql{\eps_M}. Second, the ball
+      \eql{B_i} is removed from \eql{C_B}, and all points in
+      \eql{C_p\cap \vorCellApo{B_i}} are removed from \eql{C_p}. The
+      process is iterated until exhaustion of \eql{C_p}.
       
       Note that the previous algorithm does not require computing
       \eql{\vorCellApo{B_i}}, since the assignment of a point to its
@@ -326,7 +320,7 @@ public:
 
   /** Step 7 (optional): Makes a linear interpolation in between the inner and the outer covers such that the volume of the input domain is preserved.
 
-      \details todo
+      \details A simple dichotomic search is performed for approaching the volume of the input domain with an error epsilon. 
    */
   inline void step_7_build_interpolated_covers(void);
     
@@ -354,10 +348,7 @@ private:
 
   //! When several lists of particles are downloaded, write into a VMD file the ith set of covers.
   inline void write_VMD_file(unsigned i, std::ostream& out)const;
-    
-public:
 
-  //! \cond INTERNAL_PUBLIC_METHODS
   //! Print statistics on the alpha-complex of the input 3D balls.
   inline void print_geometric_model_statistics(void);
 
@@ -375,178 +366,12 @@ public:
 
   //! Serialize in a XML file the inner (outer and interpolate if any) cover of the input domain.
   inline void write_xml_file(void)const;
-  //!\endcond
 
   //! @}
 
 };//end class T_Space_filling_model_coarse_graining_manager
   
 //Implementation
-
-//! Serialization of a ball with an inner, outer and interpolated radius.
-template <class SpaceFillingModelCoarseGrainingTraits>
-struct  T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
-Cover_ball_serialized
-{
-
-  //! \name Attributes
-  //! @{
-
-private:
-
-  //! x coordinate of the input 3D ball.
-  double m_x;
-
-  //! y coordinate of the input 3D ball.
-  double m_y;
-
-  //! z coordinate of the input 3D ball.
-  double m_z;
-
-  //! Inner radius of the input 3D ball.
-  double m_inner;
-
-  //! Outer radius of the input 3D ball.
-  double m_outer;
-
-  //! Interpolated radius of the input 3D ball.
-  double m_interpolated;
-
-
-  //! Tag checking that the input 3D ball has only an inner radius.
-  bool   m_is_simple_ball;
-
-  //! @}
-  //! \name Constructors
-  //! @{
-
-public:
-  
-  //! Constructor initializing the coordinates, the inner, outer and interpolated radii.
-  Cover_ball_serialized(double x, double y, double z, 
-			double inner, double outer, double interpolated)
-    : m_x(x), m_y(y), m_z(z),
-      m_inner(inner),
-      m_outer(outer),
-      m_interpolated(interpolated),
-      m_is_simple_ball(false)
-  {
-  }
-  
-  //! Constructor initializing the coordinates and the inner radius only.
-  Cover_ball_serialized(double x, double y, double z, double inner)
-    : m_x(x), m_y(y), m_z(z),
-      m_inner(inner),
-      m_is_simple_ball(true)
-  {
-  }
-
-  //! @}
-  //! \name Serialization
-  //! @{
-
-  friend class access;
-      
-  //! Serialize into an archive the ball with its possibly 3 radii.
-  template<class Archive> inline void save(Archive& ar, const unsigned version)const
-  {
-    ar << boost::serialization::make_nvp("simple_ball", this->m_is_simple_ball);
-    ar << boost::serialization::make_nvp("x", this->m_x);
-    ar << boost::serialization::make_nvp("y", this->m_y);
-    ar << boost::serialization::make_nvp("z", this->m_z);
-    ar << boost::serialization::make_nvp("inner_radius", this->m_inner);
-    if(!this->m_is_simple_ball)
-      {
-	ar << boost::serialization::make_nvp("outer_radius", this->m_outer);
-	ar << boost::serialization::make_nvp("interpolated_radius", this->m_interpolated);
-      }
-  }
-
-  //! Load from an archive the ball with its possibly 3 radii. (Not implemented.)
-  template<class Archive> inline void load(Archive& ar, const unsigned version)
-  {
-    assert(false);
-  }
-            
-  BOOST_SERIALIZATION_SPLIT_MEMBER();
-
-  //! @}
-
-};//end struct Cover_ball_serialized
-
-  //! Serialization of three set of concentric balls representing the inner, outer and interpolated covers.
-template <class SpaceFillingModelCoarseGrainingTraits>
-struct  T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
-Cover_serialized
-{
-
-  //! \name Attributes
-  //! @{
-
-private:
-
-  //! List of serialized balls with their possibly three radii.
-  std::list<Cover_ball_serialized> m_balls;
-
-  //! @}
-  //! \name Constructors
-  //! @{
-
-public:
-  
-  //! Constructor initializing the serialized balls with the inner, outer and interpolated covers.
-  template <class SelectionContainer, class OuterContainer, class InterpolatedContainer>
-  Cover_serialized(const SelectionContainer& selection,
-		   const OuterContainer& outer,
-		   const InterpolatedContainer& interpolated)
-  {
-    for(unsigned i = 0; i < selection.size(); i++)
-      this->m_balls.push_back(Cover_ball_serialized
-			      (CGAL::to_double(outer[i].center().x()),
-			       CGAL::to_double(outer[i].center().y()),
-			       CGAL::to_double(outer[i].center().z()),
-			       CGAL::to_double(selection[i]->get_maximal_sphere().squared_radius()),
-			       CGAL::to_double(outer[i].squared_radius()),
-			       CGAL::to_double(interpolated[i].squared_radius())));
-  }
-  
-  //! Constructor initializing the serialized balls with onyl the inner cover.
-  template <class SelectionContainer>
-  Cover_serialized(const SelectionContainer& selection)
-  {
-    for(unsigned i = 0; i < selection.size(); i++)
-      this->m_balls.push_back(Cover_ball_serialized
-			      (CGAL::to_double(selection[i]->get_maximal_sphere().center().x()),
-			       CGAL::to_double(selection[i]->get_maximal_sphere().center().y()),
-			       CGAL::to_double(selection[i]->get_maximal_sphere().center().z()),
-			       CGAL::to_double(selection[i]->get_maximal_sphere().squared_radius())));
-  }
-
-  //! @}
-  //! \name Serialization
-  //! @{
-
-public:
-
-  friend class access;
-      
-  //! Serialize into an archive the list of serialized balls.
-  template<class Archive> inline void save(Archive& ar, const unsigned version)const
-  {
-    ar << boost::serialization::make_nvp("balls", this->m_balls);
-  }
-
-  //! Load from an archive a list of serialized balls. (Not implemented.)
-  template<class Archive> inline void load(Archive& ar, const unsigned version)
-  {
-    assert(false);
-  }
-            
-  BOOST_SERIALIZATION_SPLIT_MEMBER();
-
-  //! @}
-
-};//end struct Cover_serialized
 
 template <class SpaceFillingModelCoarseGrainingTraits>
 T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::
@@ -1065,7 +890,6 @@ void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGraini
 
 }
 
-//! \cond INTERNAL_PUBLIC_METHODS
 template <class SpaceFillingModelCoarseGrainingTraits>
 void T_Space_filling_model_coarse_graining_manager<SpaceFillingModelCoarseGrainingTraits>::print_geometric_model_statistics(unsigned i)
 {
@@ -1334,23 +1158,36 @@ write_xml_file(void)const
     {
       for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
 	{
-	  Cover_serialized cs(this->m_selection[i], this->m_outer_cover[i], this->m_interpolated_cover[i]);
-	  *xml <<  boost::serialization::make_nvp(this->m_file_loader.get_ith_name(i).c_str(), cs);
+	  std::list<Space_filling_model_coarse_graining_nested_balls> nested_balls;
+	  for(unsigned j = 0; j < this->m_selection[i].size(); j++)
+	    nested_balls.push_back(Space_filling_model_coarse_graining_nested_balls
+				   (CGAL::to_double(this->m_selection[i][j]->get_maximal_sphere().center().x()),
+				    CGAL::to_double(this->m_selection[i][j]->get_maximal_sphere().center().y()),
+				    CGAL::to_double(this->m_selection[i][j]->get_maximal_sphere().center().z()),
+				    CGAL::to_double(this->m_selection[i][j]->get_maximal_sphere().squared_radius()),
+				    CGAL::to_double(this->m_outer_cover[i][j].squared_radius()),
+				    CGAL::to_double(this->m_interpolated_cover[i][j].squared_radius())));
+	  *xml <<  boost::serialization::make_nvp(this->m_file_loader.get_ith_name(i).c_str(), nested_balls);
 	}
     }
   else
     {
       for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
 	{
-	  Cover_serialized cs(this->m_selection[i]);
-	  *xml <<  boost::serialization::make_nvp(this->m_file_loader.get_ith_name(i).c_str(), cs);
+	  std::list<Space_filling_model_coarse_graining_nested_balls> nested_balls;
+	  for(unsigned j = 0; j < this->m_selection[i].size(); j++)
+	    nested_balls.push_back(Space_filling_model_coarse_graining_nested_balls
+				   (CGAL::to_double(this->m_selection[i][j]->get_maximal_sphere().center().x()),
+				    CGAL::to_double(this->m_selection[i][j]->get_maximal_sphere().center().y()),
+				    CGAL::to_double(this->m_selection[i][j]->get_maximal_sphere().center().z()),
+				    CGAL::to_double(this->m_selection[i][j]->get_maximal_sphere().squared_radius())));
+	  *xml <<  boost::serialization::make_nvp(this->m_file_loader.get_ith_name(i).c_str(), nested_balls);
 	}
     }
 
   delete xml;
   xml_out.close();
 }
-//! \endcond
 
 //-------------------------------------------------------------------
 //-- Main switch
