@@ -17,9 +17,6 @@ if ( CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
   include( ${CGAL_USE_FILE} )
   include( ${SBL_USE_FILE} )
 
-  include_directories(${SBL_DIR}/Applications/Landscape_explorer/src)
-  link_directories(${SBL_DIR}/Applications/Landscape_explorer/src/BLN_cfortran)
-
   include_directories(.)
   include_directories(/usr/include/eigen3)
 
@@ -27,8 +24,6 @@ if ( CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
   add_definitions(-DBLN_DIMENSION=207)
   enable_language(Fortran)
   add_library(BLN STATIC BLN_cfortran/intcoords.f90 BLN_cfortran/BLN0.f90 BLN_cfortran/dprand.f) 
-  add_library (Optimizer STATIC optimization/Unconstrained_optimizer.cpp) 
-  target_link_libraries(Optimizer BLN) 
 
 #IPOPT
   include_directories($ENV{IPOPT_ROOT}/include)
@@ -36,7 +31,7 @@ if ( CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
   link_directories(/usr/local/lib)
 
   add_executable(sbl-transition-graph-generator.exe sbl-transition-graph-generator.cpp)
-  target_link_libraries(sbl-transition-graph-generator.exe ${SBL_COMMON_LIBS} BLN Optimizer ipopt dl coinhsl lapack blas m boost_system boost_filesystem)
+  target_link_libraries(sbl-transition-graph-generator.exe ${SBL_COMMON_LIBS} BLN ipopt dl coinhsl lapack blas m boost_system boost_filesystem)
 
 
 else()
