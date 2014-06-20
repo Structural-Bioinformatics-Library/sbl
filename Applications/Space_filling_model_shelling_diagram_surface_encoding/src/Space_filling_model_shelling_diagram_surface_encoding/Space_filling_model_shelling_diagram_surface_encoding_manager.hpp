@@ -57,6 +57,7 @@ private:
 
   T_Alpha_complex_module<Traits>                     alpha_complex_module;
   T_Structure_classifier_module<Traits>              structure_classifier_module;
+  //warning here: alpha value is not set with this method... I have to think another stuff to do that properly
   T_Partner_alpha_complexes_module<Traits>           partner_alpha_complexes_module;
   T_Partner_boundaries_module<Traits>                partner_boundaries_module;
   T_Partner_shellers_module<Traits>                  partner_shellers_module;
@@ -65,8 +66,7 @@ public:
 
   //Initializes the manager by adding the file loader and the  module
   inline T_Space_filling_model_shelling_diagram_surface_encoding_manager(const std::string& application_name, const std::string& helper): 
-    Base(application_name),
-    partner_alpha_complexes_module(alpha_complex_module)
+    Base(application_name)
   {
     Base::add_helper(helper);
     Base::register_loader(file_loader);

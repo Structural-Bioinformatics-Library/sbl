@@ -457,7 +457,10 @@ struct T_Partner_sheller_module : public SBL::Modules::T_Union_of_balls_boundary
 template <class Traits>
 struct T_Partner_alpha_complexes_module : public SBL::Modules::T_Module_multiple_base<T_Partner_alpha_complex_module<Traits> >
 {
-  inline T_Partner_alpha_complexes_module(const T_Partner_alpha_complex_module<Traits>& module) : SBL::Modules::T_Module_multiple_base<T_Partner_alpha_complex_module<Traits> >(module) {}
+  inline T_Partner_alpha_complexes_module(void) :
+    SBL::Modules::T_Module_multiple_base<T_Partner_alpha_complex_module<Traits> >(T_Partner_alpha_complex_module<Traits>()) 
+  {
+  }
 };
 template <class Traits>
 struct T_Partner_boundaries_module : public SBL::Modules::T_Module_multiple_base<T_Partner_boundary_module<Traits> >
