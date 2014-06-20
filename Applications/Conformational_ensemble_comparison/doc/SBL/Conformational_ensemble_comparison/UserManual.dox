@@ -1,0 +1,17 @@
+/**
+\newConformationalPackage{Conformational_ensemble_comparison, F. Cazals and T. Dreyfus and C. Roth, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Conformational_ensemble_comparison}
+
+\addAuthors{F. Cazals and T. Dreyfus and C. Roth}
+
+\addLogoLegend{Conformational_ensemble_comparison}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Conformational_ensemble_comparison}
+*/
