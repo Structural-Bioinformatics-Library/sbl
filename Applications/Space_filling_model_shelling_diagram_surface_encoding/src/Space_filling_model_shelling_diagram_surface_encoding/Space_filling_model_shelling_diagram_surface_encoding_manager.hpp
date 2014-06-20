@@ -8,51 +8,22 @@
 
    \author Tom Dreyfus
 
- */
+*/
 
 
 #define VERSION "0.1047-3.6-Ic-107"
 
 
-#ifndef _SBL_MODULES_APPLICATION_MANAGER_BASE_HPP_
-#include <SBL/Modules/Application_manager_base.hpp>
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_TRAITS_HPP_
+#include "Space_filling_model_shelling_diagram_surface_encoding_traits.hpp"
 #endif
 
-#ifndef _SBL_MODULES_FILE_LOADER_MODULE_HPP_
-#include <SBL/Modules/File_loader_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_PARTNER_LABELS_TRAITS_MODULE_HPP_
-#include <SBL/Modules/Partner_labels_traits_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
-#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
-#include <SBL/Modules/Molecular_structure_classifier_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_UNION_OF_BALLS_BOUNDARY_3_MODULE_HPP_
-#include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
-#include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_MODULE_HPP_
-#include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
-#endif
-
-#ifndef _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
-#define _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
-#include <boost/iterator/indirect_iterator.hpp>
+#ifndef _SBL_MODULES_MODULE_MANAGER_BASE_HPP_
+#include <SBL/Modules/Module_manager_base.hpp>
 #endif
 
 //List of classes
-template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits> 
+template <class Traits> 
 class T_Space_filling_model_shelling_diagram_surface_encoding_manager;
 
 
@@ -60,7 +31,7 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_manager;
    \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_manager,
    Manager for running the construction of the atom shelling trees of the binding patches of two input partners,
 
-    \details The class is designed such that all the defined
+   \details The class is designed such that all the defined
    operations are independent from the particle model (atom or
    pseudo-atom)\, allowing to construct the binding patches of two
    partners in a molecular structure made of atoms or pseudo-atoms.
@@ -71,168 +42,45 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_manager;
    T_Space_filling_model_shelling_diagram_surface_encoding_traits).
    } 
 */
-template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-class T_Space_filling_model_shelling_diagram_surface_encoding_manager : public SBL::Modules::Application_manager_base
+template <class Traits>
+class T_Space_filling_model_shelling_diagram_surface_encoding_manager : public SBL::Modules::Module_manager_base
 {
-
-  //Types
-
 public:
 
-  typedef T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits> Self;
-
-  typedef SBL::Modules::Application_manager_base                                Base;
-
-  //! \name Attributes
-  //! @{
+  //All managers should inherit from this base.
+  typedef typename SBL::Modules::Module_manager_base Base;
 
 private:
 
-  SBL::Modules::T_Partner_labels_traits_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>*                    m_partner_labels_module;
+  typename Traits::File_loader                       file_loader;
+  typename Traits::Labels_loader                     labels_loader;
 
-  SBL::Modules::T_File_loader_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>*                              m_file_loader_module;
-
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>*         m_alpha_complex_module;
-
-  SBL::Modules::T_Molecular_structure_classifier_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>*           m_structure_classifier_module;
-
-  SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>*                m_boundary_module;
-
-  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>* m_patch_sheller_module;
-    
-public:
-  
-  //! Construct the manager by initializing the name of the application, and the specific helper to use.
-  inline T_Space_filling_model_shelling_diagram_surface_encoding_manager(const std::string& application_name, const std::string& specific_help);
+  T_Alpha_complex_module<Traits>                     alpha_complex_module;
+  T_Structure_classifier_module<Traits>              structure_classifier_module;
+  //warning here: alpha value is not set with this method... I have to think another stuff to do that properly
+  T_Partner_alpha_complexes_module<Traits>           partner_alpha_complexes_module;
+  T_Partner_boundaries_module<Traits>                partner_boundaries_module;
+  T_Partner_shellers_module<Traits>                  partner_shellers_module;
 
 public:
 
-  //! Destruct the labels' hierarchy, the alpha-complex, the classifiers, the itnerface builder, and the bsa builder..
-  inline ~T_Space_filling_model_shelling_diagram_surface_encoding_manager(void);
+  //Initializes the manager by adding the file loader and the  module
+  inline T_Space_filling_model_shelling_diagram_surface_encoding_manager(const std::string& application_name, const std::string& helper): 
+    Base(application_name)
+  {
+    Base::add_helper(helper);
+    Base::register_loader(file_loader);
+    Base::register_loader(labels_loader);
+    Base::register_module(alpha_complex_module, file_loader, "Building the alpha-complex");
+    Base::register_module(structure_classifier_module, std::make_pair(&labels_loader, &alpha_complex_module), "Classifying the molecular structure");
+    Base::register_module(partner_alpha_complexes_module, typename T_Partner_alpha_complex_module<Traits>::Module_input(std::make_pair(&file_loader, &structure_classifier_module)), "Building the partners' alpha-complexes");
+    Base::register_module(partner_boundaries_module, typename T_Partner_boundary_module<Traits>::Module_input(partner_alpha_complexes_module), "Building the partners' boundaries");
+    Base::register_module(partner_shellers_module, typename T_Partner_sheller_module<Traits>::Module_input(std::make_pair(&structure_classifier_module, &partner_boundaries_module)), "Shelling boundary patches at interfaces", true);
+  }
 
-  inline void run_application(void); 
-  
-};//end class T_Space_filling_model_shelling_diagram_surface_encoding_manager
-  
-//Implementation
-  
-template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-T_Space_filling_model_shelling_diagram_surface_encoding_manager(const std::string& application_name, const std::string& specific_help)
-  : Base(application_name),
-    m_partner_labels_module(new SBL::Modules::T_Partner_labels_traits_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>()),
-    m_file_loader_module(new SBL::Modules::T_File_loader_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>()),
-    m_alpha_complex_module(new SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>()),
-    m_structure_classifier_module(new SBL::Modules::T_Molecular_structure_classifier_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>()),
-  m_boundary_module(new SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>()),
-  m_patch_sheller_module(new SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>())
-{
-  Base::add_module(this->m_partner_labels_module);
-  Base::add_module(this->m_file_loader_module);
-  Base::add_module(this->m_alpha_complex_module);
-  Base::add_module(this->m_structure_classifier_module);
-  Base::add_module(this->m_boundary_module);
-  Base::add_module(this->m_patch_sheller_module);
-}
-  
-template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
-~T_Space_filling_model_shelling_diagram_surface_encoding_manager(void)
-{
-  delete this->m_partner_labels_module;
-  delete this->m_file_loader_module;
-  delete this->m_alpha_complex_module;
-  delete this->m_structure_classifier_module;
-  delete this->m_boundary_module;
-  delete this->m_patch_sheller_module;
-}
+};//end struct Manager
 
-template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
-void T_Space_filling_model_shelling_diagram_surface_encoding_manager<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::run_application(void)
-{
-    Base::step_begin("Loading Partners");
-    Base::step_end();
-
-    Base::step_begin("Loading File");
-    this->m_file_loader_module->run();
-    Base::step_end();
-
-    Base::step_begin("Building Alpha-complex");
-    this->m_alpha_complex_module->run(this->m_file_loader_module->get_input_data().begin(),
-				      this->m_file_loader_module->get_input_data().end(),
-				      this->m_partner_labels_module->get_classifier(),
-				      this->m_file_loader_module->get_file_loader().get_radius_of_water_probe());
-    Base::step_end();
-
-    Base::step_begin("Classifying the Molecular Structure");
-    this->m_structure_classifier_module->run(this->m_alpha_complex_module->get_alpha_complex());
-    Base::step_end();
-
-    Base::step_begin("Building the boundaries of all labels");
-
-    std::map<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Partner_labels_traits::Label, 
-	     SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits> >
-      alpha_complex_partner_modules;
-    std::map<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Partner_labels_traits::Label, 
-	     SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits> >
-      boundary_modules;
-    for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
-	  it =  this->m_structure_classifier_module->get_classifier().get_partners_forest().labels_begin();
-	it != this->m_structure_classifier_module->get_classifier().get_partners_forest().labels_end(); it++)
-	  {
-	    if(Base::verbose())
-	      Base::log() << "-- building boundary of " << SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Partner_labels_traits::to_string(*it) << "..." << std::endl;
-	    std::vector<typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex::Vertex_handle> vertices_A;
-	    this->m_structure_classifier_module->get_classifier().get_particles(*it, std::back_inserter(vertices_A));
-
-	    SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>&
-	      alpha_complex_partner_module = 
-	      alpha_complex_partner_modules.insert(std::make_pair(*it, SBL::Modules::T_Alpha_complex_of_molecular_model_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>(*this->m_alpha_complex_module))).first->second;
-
-	    alpha_complex_partner_module.run(boost::make_indirect_iterator(vertices_A.begin()),
-					     boost::make_indirect_iterator(vertices_A.end()),
-					     this->m_partner_labels_module->get_classifier(),
-					     this->m_file_loader_module->get_file_loader().get_radius_of_water_probe());
-	    
-	    boundary_modules.insert(std::make_pair(*it, SBL::Modules::T_Union_of_balls_boundary_3_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>(*this->m_boundary_module))).first->second.
-	      run(alpha_complex_partner_module.get_alpha_complex());
-	  }
-    Base::step_end();
-
-    Base::step_begin("Building the shelling of binding patches of all interfaces");
-    std::vector<SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits> >
-      patch_sheller_modules;
-    for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
-	  it =  this->m_structure_classifier_module->get_classifier().get_partners_forest().labels_begin();
-	it != this->m_structure_classifier_module->get_classifier().get_partners_forest().labels_end(); it++)
-      for(typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
-	    jt = it; jt != this->m_structure_classifier_module->get_classifier().get_partners_forest().labels_end(); jt++)
-	if(it != jt)
-	  {
-	    if(Base::verbose())
-	      Base::log() << "-- building shelling patches of "
-			  << SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Partner_labels_traits::to_string(*it) << " and " 
-			  << SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Partner_labels_traits::to_string(*jt) << " ..." << std::endl;
-	    patch_sheller_modules.push_back(SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>(*this->m_patch_sheller_module));
-	    patch_sheller_modules.back().run(boundary_modules[*it].get_boundary(), 
-					     typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Is_in_patch
-					     (&this->m_structure_classifier_module->get_classifier(), *it, *jt));
-	    patch_sheller_modules.push_back(SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>(*this->m_patch_sheller_module));
-	    patch_sheller_modules.back().run(boundary_modules[*jt].get_boundary(), 
-					     typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Is_in_patch
-					     (&this->m_structure_classifier_module->get_classifier(), *jt, *it));
-	  }
-    Base::step_end();
-
-    // if(Base::verbose())
-    //   Base::log() << "Reporting the shelling forests..." << std::endl;
-    // this->m_patch_sheller_A_module->template report<boost::archive::xml_oarchive>(Base::get_output_prefix() + "_partner_A_");
-    // this->m_patch_sheller_B_module->template report<boost::archive::xml_oarchive>(Base::get_output_prefix() + "_partner_B_");
-
-    if(Base::verbose())
-      Base::log() << "Doing the statistics..." << std::endl;
-    Base::statistics();
-}
+//TODO INCORPORATE VISU
 
 
   // //! Write in a VMD visualization state file the info for visualizing the partners.

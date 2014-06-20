@@ -84,6 +84,17 @@ public:
     Base::register_module(alpha_complex_module, Alpha_complex_module::Alpha_complex_input(file_loader), "Building the alpha-complex");
   }
 
+  void print_number_of_alpha_carbons(void)
+  {
+
+    int n = 0;
+    for(Traits::Alpha_complex::Finite_vertices_iterator it = alpha_complex_module.get_alpha_complex().finite_vertices_begin(); 
+	it != alpha_complex_module.get_alpha_complex().finite_vertices_end(); it++)
+      if(it->atom_name().compare("CA") == 0)
+	n++;
+    std::cout << "number of alpha carbons: " << n << std::endl;
+  }
+
 };//end struct Manager
 
 
@@ -95,6 +106,7 @@ int main(int argc, char *argv[])
   app.parse_command_line(argc, argv);
   //Runs the modules sequentially, make the stats and report.
   app.run_application();
+  app.print_number_of_alpha_carbons();
 
   return 0;
 }

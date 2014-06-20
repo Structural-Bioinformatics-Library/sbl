@@ -301,6 +301,8 @@ class SBL_package_creator:
                 f.write("\\newSFMPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             elif self.application_group in "Conformational Analysis":
                 f.write("\\newConformationalPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
+            elif self.application_group in "Assemblies":
+                f.write("\\newAssembliesPackage{%s, %s, Here you should put an abstract of your package}\n" % (self.package_name, self.authors))
             else:
                 print "Not an existing group !"
                 exit(1)

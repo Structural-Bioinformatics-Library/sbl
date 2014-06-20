@@ -88,6 +88,10 @@ model of \eql{\balls} is \eql{\volume{\sfmballs} = \Sigma_\balls
 
 \brief Applications used to handle input data and results.
 
+\defgroup sbl-applications-assemblies Assemblies
+
+\brief Applications dealing with macro-molecular assemblies.
+
 @}
 
 */

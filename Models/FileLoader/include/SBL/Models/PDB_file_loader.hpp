@@ -150,7 +150,7 @@ namespace SBL
       //! Tag checking that water molecules are loaded.
       bool                                        m_load_water;
 
-      //! Tag checking that atoms not specified for any system are laoded in a supplemental system.
+      //! Tag checking that atoms not specified for any system are loaded in a supplemental system.
       bool                                        m_load_hetatms;
 
       //! Tag checking that hydrogen is loaded.
@@ -188,6 +188,8 @@ namespace SBL
 
       //! List of discarded hydrogens for each loaded PDB file.
       std::vector<int>                                m_h_discarded;
+
+      std::string                                     m_loaded_chains;
 
       //! @}
       //! \name Constructors
@@ -307,10 +309,13 @@ namespace SBL
 
       bool m_load_heteroatom;
 
-      inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom)
+      std::string m_loaded_chains;
+
+      inline Is_loaded_atom(bool load_water, bool load_hydrogen, bool load_heteroatom, const std::string& loaded_chains = "")
 	: m_load_water(load_water),
 	  m_load_hydrogen(load_hydrogen),
-	  m_load_heteroatom(load_heteroatom)
+	  m_load_heteroatom(load_heteroatom),
+	  m_loaded_chains(loaded_chains)
       {
       }
 
@@ -323,6 +328,8 @@ namespace SBL
 	  return this->m_load_water;
 	else if(atom.first.is_hetatm())
 	  return this->m_load_heteroatom;
+	else if(!this->m_loaded_chains.empty())
+	  return this->m_loaded_chains.find_first_of(ESBTL::get_chain_identifier(atom)) != std::string::npos;
 
 	return true;
       }
@@ -344,39 +351,43 @@ namespace SBL
 
 	("water,w", 
 	 boost::program_options::value<bool>(&this->m_load_water)->implicit_value(true)->default_value(false), 
-	 "Loading water molecules")
+	 "Load water molecules (default is false)")
 
 	("hetatoms",
 	 boost::program_options::value<bool>(&this->m_load_hetatms)->implicit_value(true)->default_value(false),
-	 "Loading hetero-atoms")
+	 "Load hetero-atoms (default is false)")
 
 	("hydrogens", 
 	 boost::program_options::value<bool>(&this->m_load_hydrogens)->implicit_value(true)->default_value(false),
-	 "Loading the hydrogens (default is false)")
+	 "Load hydrogens (default is false)")
 
 	("alternate,a",
 	 boost::program_options::value<char>(&this->m_alternate_selected)->default_value(' '),
-	 "Alternate coordinates: alternative  to be used.")
+	 "Alternate coordinates: alternative to be used (char).")
 
-	("occupancy_policy,p", 
+	("occupancy-policy,p", 
 	 boost::program_options::value<unsigned>(&this->m_occupancy_mode)->default_value(1), 
-	 "Selecting policy to select atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all, default) \n -p 2 (forbbiden)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
+	 "Selection policy for atoms with occupancy not equal to 1.\nAllowed values are:\n -p 1 (all, default) \n -p 2 (forbbiden)\n -p 3 (none)\n -p 4 (max)\n -p 5 (min)\n")
 
 	("B-factor-limit,B",
 	 boost::program_options::value<double>(&this->m_water_B_factor_limit)->default_value(80),
-	 "Filtering on temperature factors; default max value is 80.")
+	 "Threshold for temperature factors (default max value is 80).")
 
 	("radius-water,r", 
 	 boost::program_options::value<double>(&this->m_radius_water)->default_value(1.4), 
-	 "Radius of the water probe in SAS model")
+	 "Radius of the water probe for SAS model (default is 1.4)")
 
 	("model-number,m", 
 	 boost::program_options::value<unsigned>(&this->m_model_number)->default_value(1), 
-	 "Number of the model to consider in the PDB");
+	 "ID of the model to be loaded from the PDB file (default is 1)")
 
       ("atomic-group-radii", 
        boost::program_options::value<std::string>(&this->m_atomic_group_radii_filename)->default_value(""), 
-       "Filename defining the atomic group radii to use");
+       "Filename defining the atomic group radii")
+
+      ("load-chains", 
+       boost::program_options::value<std::string>(&this->m_loaded_chains)->default_value(""), 
+       "Subset of chains to be loaded");
   
     }
 
@@ -645,7 +656,7 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     build(const std::string& pdb_filename, std::vector<ESBTLMolecularSystem>& systems)
     {
-      PDB_line_selector_one_system selector(Is_loaded_atom(this->m_load_water, this->m_load_hydrogens, this->m_load_hetatms));
+      PDB_line_selector_one_system selector(Is_loaded_atom(this->m_load_water, this->m_load_hydrogens, this->m_load_hetatms, this->m_loaded_chains));
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
       bool reading_ok;

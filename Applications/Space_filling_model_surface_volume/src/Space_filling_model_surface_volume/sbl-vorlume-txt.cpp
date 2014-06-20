@@ -2,49 +2,58 @@
 
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
-#include <CGAL/Regular_triangulation_3.h>
-#include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
-#include <CGAL/Fixed_alpha_shape_cell_base_3.h>
-#include <CGAL/Fixed_alpha_shape_3.h>
-#include <SBL/Models/Spheres_3_file_loader.hpp>
 
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_manager.hpp"
 
+//TODO: move it to alpha complex extensions
+//serializing vertices of the alpha-complex
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive, class Traits, class Vb>
+    void save(Archive& ar, 
+	      const typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
+	      typename boost::serialization::version_type version)
+    {
+      double x = CGAL::to_double(v.point().point().x());
+      double y = CGAL::to_double(v.point().point().y());
+      double z = CGAL::to_double(v.point().point().z());
+      double w = CGAL::to_double(v.point().weight());
+      ar & make_nvp("x", x);
+      ar & make_nvp("y", y);
+      ar & make_nvp("z", z);
+      ar & make_nvp("w", w);
+    }
+    template <class Archive, class Traits, class Vb>
+    void load(Archive& ar, 
+	      typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
+	      typename boost::serialization::version_type version)
+    {
+      assert(false);
+    }
+    template <class Archive, class Traits, class Vb>
+    void serialize(Archive& ar, 
+		   typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
+		   typename boost::serialization::version_type version)
+    {
+      split_free(ar, v, version);
+    }
+  }
+}
+
 //Alpha complex definition
 typedef CGAL::Exact_predicates_inexact_constructions_kernel   K;
-typedef CGAL::Regular_triangulation_euclidean_traits_3<K>     Traits;
-typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>         Vb;
-typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>           Cb;
-typedef CGAL::Triangulation_data_structure_3<Vb, Cb>          Tds;
-typedef CGAL::Regular_triangulation_3<Traits, Tds>            Rt;
-typedef CGAL::Fixed_alpha_shape_3<Rt>                         Alpha_complex;
 
-typedef SBL::Models::T_Spheres_3_file_loader<Rt::Weighted_point, K::Point_3> File_loader;
-
-//Construct the input data set: note that the input data set is a triangulation.
-struct Input_data_builder
-{
-  typedef Alpha_complex::Triangulation result_type;
-  
-  void operator()(File_loader& file_loader, result_type& T)const
-  { 
-    for(unsigned i = 0; i < file_loader.get_data().size(); i++)
-      T.insert(file_loader.get_data()[i]);
-  }
-  
-};//end struct Input_data_builder
-
-typedef T_Space_filling_model_surface_volume_traits<Alpha_complex, File_loader, Input_data_builder> Traits;
-typedef T_Space_filling_model_surface_volume_manager<Traits>                                        Manager;
+typedef T_Space_filling_model_surface_volume_traits_for_spheres<K> Traits;
+typedef T_Space_filling_model_surface_volume_manager<Traits>       Manager;
 
 int main(int argc, char *argv[])
 {
-  std::string helper = "This executable takes as input a txt file listing 3D spheres.";
-  Manager app("sbl-vorlume-txt", helper);
-  app.parse_command_line(argc, argv);
-  app.run_application();
+  Manager manager("sbl-vorlume-txt", "This executable takes as input a txt file listing 3D spheres.");
+  manager.parse_command_line(argc, argv);
+  manager.run_application();
 
   return 0;
 }
