@@ -51,6 +51,11 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
+#define _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
+#include <boost/serialization/split_free.hpp>
+#endif
+
 //Modules
 
 #ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
@@ -63,10 +68,6 @@
 
 #ifndef _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
 #include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
-#endif
-
-#ifndef _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
-#include <SBL/IO/Weighted_alpha_complex_3_serialized.hpp>
 #endif
 
 //List of classes
@@ -153,45 +154,7 @@ struct T_Space_filling_model_surface_volume_traits_for_spheres
 
   typedef CGAL::Regular_triangulation_euclidean_traits_3<GeometricKernel>    Traits;
 
-  template < class Vb = CGAL::Fixed_alpha_shape_vertex_base_3<Traits> >
-  class Vb_base : public Vb
-  {
-  public:
-    template < class TDS2 >
-    struct Rebind_TDS {
-      typedef typename Vb::template Rebind_TDS<TDS2>::Other  Vb2;
-      typedef Vb_base<Vb>                                    Other;
-    };
-
-    friend class access;
-
-    template <class Archive>
-    void serialize(Archive& ar, typename boost::serialization::version_type)
-    {
-    }
-    // friend class access;
-
-    // template <class Archive>
-    // void save(Archive& ar, typename boost::serialization::version_type)const
-    // {
-    //   double x = CGAL::to_double(this->point().point().x());
-    //   double y = CGAL::to_double(this->point().point().y());
-    //   double z = CGAL::to_double(this->point().point().z());
-    //   double w = CGAL::to_double(this->point().weight());
-    //   ar & boost::serialization::make_nvp("x", x);
-    //   ar & boost::serialization::make_nvp("y", y);
-    //   ar & boost::serialization::make_nvp("z", z);
-    //   ar & boost::serialization::make_nvp("w", w);
-    // }
-    // template <class Archive>
-    // void load(Archive& ar, typename boost::serialization::version_type)
-    // {
-    //   assert(false);
-    // }
-    // BOOST_SERIALIZATION_SPLIT_MEMBER();
-  };
-
-  typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb_base<> >          Vb; 
+  typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>                      Vb; 
 
   typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>                        Cb;
 
@@ -218,6 +181,41 @@ struct T_Space_filling_model_surface_volume_traits_for_spheres
 
 };//end traits class 
 
+//serializing vertices of the alpha-complex
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive, class Traits, class Vb>
+    void save(Archive& ar, 
+	      const typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
+	      typename boost::serialization::version_type version)
+    {
+      double x = CGAL::to_double(v.point().point().x());
+      double y = CGAL::to_double(v.point().point().y());
+      double z = CGAL::to_double(v.point().point().z());
+      double w = CGAL::to_double(v.point().weight());
+      ar & make_nvp("x", x);
+      ar & make_nvp("y", y);
+      ar & make_nvp("z", z);
+      ar & make_nvp("w", w);
+    }
+    template <class Archive, class Traits, class Vb>
+    void load(Archive& ar, 
+	      typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
+	      typename boost::serialization::version_type version)
+    {
+      assert(false);
+    }
+    template <class Archive, class Traits, class Vb>
+    void serialize(Archive& ar, 
+		   typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
+		   typename boost::serialization::version_type version)
+    {
+      split_free(ar, v, version);
+    }
+  }
+}
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
 //Input of Alpha_complex_of_molecular_model module
