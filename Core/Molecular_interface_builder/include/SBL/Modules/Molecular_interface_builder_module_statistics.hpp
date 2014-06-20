@@ -326,9 +326,9 @@ namespace SBL
 				  InputIterator begin, InputIterator end,
 				  const Alpha_complex& A)const
     {
-      std::vector<double> unsigned_curvatures;
-      this->compute_curvatures(label, begin, end, A, false, std::back_inserter(unsigned_curvatures));
-      return std::accumulate(unsigned_curvatures.begin(), unsigned_curvatures.end(), 0.);
+      std::vector<double> signed_curvatures;
+      this->compute_curvatures(label, begin, end, A, true, std::back_inserter(signed_curvatures));
+      return std::accumulate(signed_curvatures.begin(), signed_curvatures.end(), 0.);
     }
       
     template<class MolecularStructureClassifier>
@@ -339,9 +339,9 @@ namespace SBL
 				    InputIterator begin, InputIterator end,
 				    const Alpha_complex& A)const
     {
-      std::vector<double> signed_curvatures;
-      this->compute_curvatures(label, begin, end, A, true, std::back_inserter(signed_curvatures));
-      return std::accumulate(signed_curvatures.begin(), signed_curvatures.end(), 0.);
+      std::vector<double> unsigned_curvatures;
+      this->compute_curvatures(label, begin, end, A, false, std::back_inserter(unsigned_curvatures));
+      return std::accumulate(unsigned_curvatures.begin(), unsigned_curvatures.end(), 0.);
     }
 
     template<class MolecularStructureClassifier>

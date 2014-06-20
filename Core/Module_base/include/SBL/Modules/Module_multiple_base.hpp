@@ -59,7 +59,9 @@ namespace SBL
 
     public:
 
-      inline T_Module_multiple_base(const ModuleSingle& module = ModuleSingle());
+      inline T_Module_multiple_base(void);
+
+      inline T_Module_multiple_base(const ModuleSingle& module);
 
       inline ~T_Module_multiple_base(void);
 
@@ -135,6 +137,14 @@ namespace SBL
 	this->m_input_base.build(std::back_inserter(this->m_inputs));
       }
     };//end struct Module_input
+
+    template <class ModuleSingle>
+    T_Module_multiple_base<ModuleSingle>::
+    T_Module_multiple_base(void)
+      : Base(),
+	m_module_base()
+    {
+    }
 
     template <class ModuleSingle>
     T_Module_multiple_base<ModuleSingle>::
