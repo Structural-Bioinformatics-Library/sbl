@@ -9,6 +9,7 @@
 #include <ctime>
 
 #include <string>
+#include <vector>
 #include <set>
 #include <map>
 
@@ -94,11 +95,114 @@ public:
 
 
 //i===============================================================================
-// Mask: bit-string?
+// Mask
 //i===============================================================================
 class Mask{
 
+  friend class Masks_generator;
+
+protected:
+  std::vector<unsigned char> mask;
+
+private:
+  unsigned char& operator[] (unsigned pos){
+    assert(pos < this->mask.size());
+    return this->mask[pos];
+  }
+
+public:
+
+  Mask():mask(std::vector<unsigned char>()){}
+  
+  Mask(std::vector<unsigned char> m){
+    this->mask.resize(m.size());
+    for (unsigned int i = 0; i < m.size(); i++){
+      assert(m[i] >= 0);
+      assert(m[i] <= 1);
+      this->mask[i] = m[i];
+    }
+  }
+  
+  unsigned int size() const{
+    return this->mask.size();
+  }
+  
+  // number of positions set to 1
+  unsigned int order() const{
+    unsigned int count = 0;
+    for (unsigned int i = 0; i < this->mask.size(); i++)
+      count += this->mask[i];
+    return count;
+  }
+
+  unsigned char operator[] (unsigned pos) const{
+    assert(pos < this->mask.size());
+    return this->mask[pos];
+  }
+
+  friend std::ostream& operator<< (std::ostream &out, const Mask& m){
+    for (unsigned int i = 0; i < m.size(); i++)
+      out << (int)m[i];
+    return out;
+  }
+
 };
+
+//i===============================================================================
+// Lexicographic generation of masks
+//i===============================================================================
+
+class Masks_generator{
+
+private:
+  Mask curr_mask;
+  unsigned int size;
+  int order;
+  unsigned long mask_index;
+  unsigned long max_index;
+public:
+  
+  Masks_generator(unsigned int s, int ord = -1):
+    size(size), order(ord), mask_index(0), max_index((1UL << s) - 1){
+    if (s >= 64){
+      std::cerr << "Mask_generator::Mask_generator(): "
+		<<" context size >= 64 will result in overflow" 
+		<< std::endl;
+      exit(EXIT_FAILURE);
+    }
+    curr_mask.mask.resize(s, 0);
+  }
+
+  // Next mask following the lexicographic order
+  void next(){
+    if (order != -1){
+      std::cerr << "Masks_generator::next(): "
+		<< "Masks generation of specific order not implemented" 
+		<< std::endl;
+      exit(EXIT_FAILURE);
+    }
+    for (unsigned int i = this->curr_mask.size(); i > 0; i--){
+      unsigned int indx = i - 1;
+      if (this->curr_mask[indx] == 0){
+	this->curr_mask[indx] = 1;
+	break;
+      }      
+      else
+	this->curr_mask[indx] = 0;
+    }
+    this->mask_index++;
+  }
+  
+  Mask mask(){
+    return this->curr_mask;
+  }
+
+  bool done(){
+    return this->mask_index > max_index;
+  }
+};
+
+
 
 
 //i===============================================================================
@@ -119,6 +223,22 @@ public:
   T_Context_on_alphabet(unsigned size) {
     context.resize(size);
   }
+
+  // upon applying a mask
+  // note: positions not in the mask are removed
+  Context apply_mask(const Mask& mask) const{
+    assert(mask.size() == this->context.size());
+    Context cont (mask.order());
+    unsigned int curr_indx = 0;
+    for (unsigned int i = 0; i < this->context.size(); i++){
+      if (mask[i] == 1){
+	cont[curr_indx] = this->context[i];
+	curr_indx++;
+      }	
+    }
+    return cont;
+  }
+
 
   Symbol& operator[](unsigned pos) {
     assert(pos <= context.size());
@@ -171,6 +291,13 @@ public:
   void increment(Symbol s) {
       counter[s]++;
   }
+
+  // adds all the counts from another counter
+  void add(const Symbol_counter* const c){
+    for (typename Symbol_counter_map::const_iterator i = c->iter_begin();
+	 i != c->iter_end(); ++i)
+      this->counter[i->first] += i->second;
+  }
   
   friend std::ostream& operator<< (std::ostream &out, const Symbol_counter& c){
     typename Symbol_counter_map::const_iterator itb = c.counter.begin(), ite = c.counter.end();
@@ -180,6 +307,9 @@ public:
     // out << "\n";
     return out;
   }
+
+  typename Symbol_counter_map::const_iterator iter_begin() const {return this->counter.begin();}
+  typename Symbol_counter_map::const_iterator iter_end() const {return this->counter.end();}
   
 };
 
@@ -215,12 +345,12 @@ public:
   void set_completion_flag(Symbol_completion_flag f) {symbol_completion_flag = f;}
   
   Symbol& operator[](unsigned pos) {
-    assert(pos <= seq.size());
+    assert(pos < seq.size());
     return seq[pos];
   }
   
   Symbol operator[](unsigned pos) const {
-    assert(pos <= seq.size());
+    assert(pos < seq.size());
     return seq[pos];
   }
 
@@ -239,20 +369,31 @@ public:
       int indx = pos - size + i;
       if (indx < 0)
 	cont[i] = Completion_functor()(m_a, symbol_completion_flag == RCF_random_symbol);
-
       else
 	cont[i] = seq[indx];
-      std::cerr << "indx: " << indx << std::endl;
-      std::cerr << "cont[i]: " << cont[i] << std::endl;
-
     }
     return cont;
   }
 
+  /*
   // upon applying the mask
-  Context get_width_k_context(unsigned pos, const Mask& mask) const;
+  // xsm moved to context instead.
+  // note: positiosn not in the mask are removed
+  Context get_width_k_context(unsigned pos, const Mask& mask) const{
+    assert(mask.size() == this->seq.size());
+    Context cont (mask.order());
+    unsigned int curr_indx = 0;
+    for (unsigned int i = 0; i < this->seq.size(); i++){
+      if (mask[i] == 1){
+	cont[curr_indx] = this->seq[i];
+	curr_indx++;
+      }	
+    }
+    return cont;
+  }
+  */
 
-  friend std::ostream& operator<< (std::ostream &out, const Sequence& s){
+  friend std::ostream& operator << (std::ostream &out, const Sequence& s){
     for(int i = 0;  i < s.seq.size(); i++) 
       out << s.seq[i];
     return out;
@@ -283,6 +424,7 @@ public:
 };
 
 
+
 //i===============================================================================
 // Context: statistics
 //i===============================================================================
@@ -298,57 +440,97 @@ public:
   
   typedef std::map<Context, Symbol_counter*, Context_cmp> Context_to_counter;
 
+private:
+  unsigned int max_context_size;
+
 protected:
   Context_to_counter context_to_counter;
 
 public:
-  T_Sequence_context_based_analyzer(){}
+  T_Sequence_context_based_analyzer():max_context_size(0){}
+  T_Sequence_context_based_analyzer(unsigned int mcs):max_context_size(mcs){}
+  
   ~T_Sequence_context_based_analyzer(){
     typename std::map<Context, Symbol_counter*>::iterator itb=context_to_counter.begin(), ite=context_to_counter.end();
     for(; itb != ite; itb++) delete (*itb).second;
   }
 
-  Symbol_counter* get_counter(const Context& c);
-  bool process_one_sequence(unsigned size, Sequence& seq);
+  void set_max_context_size(unsigned int s){this->max_contact_size = s;}
+  Symbol_counter* get_counter(Context_to_counter& c2c, const Context& c);
+  bool process_one_sequence(Sequence& seq);
   
+  void run_exhaustive_evaluation();
   void dump_statistics() const;
 };
 
 template<class Alphabet, class CompletionFunctor>
-
 T_Symbol_counter<Alphabet>*
-T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::get_counter(const Context& c)
+T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
+get_counter(Context_to_counter& c2c, const Context& c)
 {
-  typename std::map<Context, Symbol_counter*>::iterator itf = context_to_counter.find(c);
+  typename std::map<Context, Symbol_counter*, Context_cmp>::const_iterator itf = c2c.find(c);
 
-  if (itf != context_to_counter.end()) 
+  if (itf != c2c.end()) 
     return (*itf).second;
   
   Symbol_counter* counter = new Symbol_counter;
-  context_to_counter.insert( std::make_pair(c, counter) );
+  c2c.insert( std::make_pair(c, counter) );
   return counter;
 }
 
 template<class Alphabet, class CompletionFunctor>
 bool T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
-process_one_sequence(unsigned size, Sequence& seq){
-  //std::cerr << "Discarded sequences:" << std::endl;
+process_one_sequence(Sequence& seq){
+  
   for (unsigned int i = 0; i < seq.size(); i++)
     if (! Sequence::m_a.is_valid(seq[i])){
       return false;
     }
     
-  // DEBUG
-  // std::cout << "The contexts of size " << size << " are \n";
-  //for(int i = size; i < seq.size(); i++){
-  for(int i = 0; i < seq.size(); i++){
-    Context c = seq.get_width_k_context(size, i);
-    Symbol_counter* counter = get_counter(c);
+  for(unsigned int i = 0; i < seq.size(); i++){
+    Context c = seq.get_width_k_context(this->max_context_size, i);
+    Symbol_counter* counter = get_counter(this->context_to_counter, c);
     counter->increment(seq[i]);
   }
-  // DEBUG
-  //this->dump_statistics();
   return true;
+}
+
+template<class Alphabet, class CompletionFunctor>
+void T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
+run_exhaustive_evaluation(){
+  // masks generated by lexicographic order
+  Masks_generator mg(this->max_context_size);
+
+  while(!mg.done()){
+    Context_to_counter masked_context_to_counter;
+    Mask mask = mg.mask();
+    std::cerr << "Maks: " << mask << std::endl;
+    // all the encountered contexts
+    for (typename Context_to_counter::iterator i = context_to_counter.begin(); 
+	 i != context_to_counter.end(); ++i){
+      Context c = i->first;
+      Symbol_counter* sc = i->second;
+      // take only the positions allowed by the mask
+      Context key = c.apply_mask(mask);
+      // std::cerr << key << std::endl;
+      Symbol_counter* counter = get_counter(masked_context_to_counter, key);
+      counter->add(sc);      
+    }
+
+    typename Context_to_counter::const_iterator mitb =  masked_context_to_counter.begin(), 
+      mite =  masked_context_to_counter.end();
+
+    std::cout << "Statistics for all masked contexts: " << std::endl;
+  for(; mitb != mite; mitb++){
+    Context context = mitb->first;
+    Symbol_counter* counter = mitb->second;
+    
+    std::cout << context << " : " << *counter << std::endl;
+  }
+  std::cout << std::endl;
+  
+  mg.next();
+  }
 }
 
 template<class Alphabet, class CompletionFunctor>

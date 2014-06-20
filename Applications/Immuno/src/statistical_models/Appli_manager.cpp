@@ -53,14 +53,14 @@ typedef typename Sequence_analyzer::Context              Context;
 typedef typename Sequence_analyzer::Symbol_counter       Symbol_counter;
 
 void Application_manager_blind::run_application(){
-  unsigned int max_context_len = 5;
+  unsigned int max_context_len = 3;
   std::string fn = "test.txt";
   Line_parser lp(fn);
   std::string line;
   std::string alphabet_fname;
   bool special_out_of_sequence_symbol = true;
   alphabet_fname = "amino_acid_alphabet_symbols.xml";
-  Sequence_analyzer sana;
+  Sequence_analyzer sana(max_context_len);
   Alphabet_char alphabet;
 
   /*
@@ -88,9 +88,10 @@ void Application_manager_blind::run_application(){
       seq[i] = line[i];
     // DEBUG
     // std::cout << "Sequence:" << seq << std::endl;
-    if (! sana.process_one_sequence(max_context_len, seq))
+    if (! sana.process_one_sequence(seq))
       // INFO
       std::cerr << "Discarded: " << seq << std::endl;
   }
+  sana.run_exhaustive_evaluation();
   sana.dump_statistics();
 }
