@@ -312,8 +312,13 @@ namespace SBL
       //! Initializes with a file for the xml archive, and a file for the secondary archive.
       inline T_Hierarchical_serialization_xml_iarchive(std::istream& in, std::istream& sec_in, const unsigned BOOST_PFTO int flags = 0);
 
+
       //! Initializes with a file for the xml archive, and fill the data map with an existing one.
-      inline T_Hierarchical_serialization_xml_iarchive(std::istream& out, Self& other, const unsigned BOOST_PFTO int flags = 0);
+      inline T_Hierarchical_serialization_xml_iarchive(std::istream& in, Self& other, const unsigned BOOST_PFTO int flags = 0);
+
+      //! Initializes with a file for the xml archive, and fill the data map with an existing one.
+      template <class InputIterator>
+      inline T_Hierarchical_serialization_xml_iarchive(std::istream& in, InputIterator begin, InputIterator end, const unsigned BOOST_PFTO int flags = 0);
 
       //! @}
       //! \name Access Data
@@ -636,6 +641,15 @@ namespace SBL
     T_Hierarchical_serialization_xml_iarchive(std::istream& in, Self& other, const unsigned BOOST_PFTO int flags)
       : Base(in, flags),
 	m_data(other.m_data.begin(), other.m_data.end())
+    {
+    }
+
+    template <class DataType, class InputArchive>
+    template <class InputIterator>
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Hierarchical_serialization_xml_iarchive(std::istream& in, InputIterator begin, InputIterator end, const unsigned BOOST_PFTO int flags)
+      : Base(in, flags),
+	m_data(begin, end)
     {
     }
 
