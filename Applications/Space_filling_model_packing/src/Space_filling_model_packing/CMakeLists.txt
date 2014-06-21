@@ -16,11 +16,11 @@ if ( CGAL_FOUND AND SBL_FOUND )
   include(${CGAL_USE_FILE}) 
   include(${SBL_USE_FILE}) 
 
-  add_executable(sbl-vorpack.exe sbl-vorpack.cpp)
+  add_executable(sbl-vorpack-ABW.exe sbl-vorpack-ABW.cpp)
 
-  target_link_libraries(sbl-vorpack.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(sbl-vorpack-ABW.exe ${SBL_COMMON_LIBS})
 
-  install(TARGETS sbl-vorpack.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS sbl-vorpack-ABW.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
 
 else()
 

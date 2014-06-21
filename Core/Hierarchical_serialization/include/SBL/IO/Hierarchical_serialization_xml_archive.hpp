@@ -645,21 +645,21 @@ namespace SBL
     T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
     get_data(std::istream& in, OutputIterator out)
     {
-      InputArchive* sec_ar = new InputArchive(sec_in);
+      InputArchive* ar = new InputArchive(in);
 
       int i = 0;
       do
 	{
-	  *sec_ar & i;
+	  *ar & i;
 	  if(i < 0)
 	    continue;
 	  DataType* data;
-	  *sec_ar & data;
+	  *ar & data;
 	  *out = data;
 	}
       while(i >= 0);
       
-      delete sec_ar;
+      delete ar;
 
       return out;
     }
