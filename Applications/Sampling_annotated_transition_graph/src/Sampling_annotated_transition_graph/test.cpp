@@ -48,6 +48,10 @@ int main(int argv, char** argc)
 
   SBL::Models::BLN_quencher_with_unconstrained_optimization quencher;
   std::pair<bool, Sample_rep*> res = quencher(q);
+  if(res.first)
+    std::cout << SBL::Models::get_sample(res.second) << std::endl;
+  else
+    std::cout << "Quench failed" << std::endl;
   
   SBL::Models::delete_sample(p);
   SBL::Models::delete_sample(q);
