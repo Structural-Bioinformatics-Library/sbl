@@ -327,7 +327,7 @@ namespace SBL
       // Create a new instance of your nlp
       //  (use a SmartPtr, not raw)
       // Set the starting point
-      Ipopt::SmartPtr<Ipopt::TNLP> nlp = new BLN_quencher_with_unconstrained_optimization_parameters(q_init);
+      Ipopt::SmartPtr<Ipopt::TNLP> nlp = new T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>(q_init);
 
       // Create a new instance of IpoptApplication
       Ipopt::SmartPtr<Ipopt::IpoptApplication> app = Ipopt::IpoptApplicationFactory();
@@ -354,7 +354,7 @@ namespace SBL
       
 
       return std::make_pair(status == Ipopt::Solve_Succeeded || status == Ipopt::Solved_To_Acceptable_Level,
-			    ((BLN_quencher_with_unconstrained_optimization_parameters*) &*nlp)->get_quenched_sample());
+			    ((T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>*) &*nlp)->get_quenched_sample());
     }
 
   }//end namespace Models
