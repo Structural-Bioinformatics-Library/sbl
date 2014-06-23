@@ -193,6 +193,7 @@ namespace SBL
       return this->m_quenched_sample;
     }
 
+    template <class SampleRep>
     bool 
     T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     get_nlp_info(Ipopt::Index& n, Ipopt::Index& m, Ipopt::Index& nnz_jac_g,
@@ -217,6 +218,7 @@ namespace SBL
       return true;
     }
 
+    template <class SampleRep>
     bool 
     T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     get_bounds_info(Ipopt::Index n, Ipopt::Number* x_l, Ipopt::Number* x_u,
@@ -231,6 +233,7 @@ namespace SBL
       return true;
     }
     
+    template <class SampleRep>
     bool 
     T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     get_starting_point(Ipopt::Index n, bool init_x, Ipopt::Number* x,
@@ -252,6 +255,7 @@ namespace SBL
       return true;
     }
   
+    template <class SampleRep>
     bool
     T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     eval_f(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Number& obj_value)
@@ -262,6 +266,7 @@ namespace SBL
       return true;
     }
 
+    template <class SampleRep>
     bool
     T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     eval_grad_f(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Number* grad_f)
@@ -273,6 +278,7 @@ namespace SBL
       return true;
     }
 
+    template <class SampleRep>
     bool 
     T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     eval_g(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Index m, Ipopt::Number* g)
@@ -280,6 +286,7 @@ namespace SBL
       return true;
     }
     
+    template <class SampleRep>
     bool 
     T_BLN_quencher_with_unconstrained_optimization_parameters::
     eval_jac_g(Ipopt::Index n, const Ipopt::Number* x, bool new_x,
@@ -289,6 +296,7 @@ namespace SBL
       return true;
     }
     
+    template <class SampleRep>
     void 
     T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     finalize_solution(Ipopt::SolverReturn status,
