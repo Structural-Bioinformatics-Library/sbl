@@ -199,7 +199,7 @@ public:
   template <class InputIterator>
   inline void operator()(InputIterator begin, InputIterator end, Interfaces_graph& graph, unsigned threshold = 0)const;
 
-  //! Pritn the graph on dot format into an output stream.
+  //! Print the graph on dot format into an output stream.
   inline void print(const Interfaces_graph& graph, std::ostream& out)const;
 
   //! @}

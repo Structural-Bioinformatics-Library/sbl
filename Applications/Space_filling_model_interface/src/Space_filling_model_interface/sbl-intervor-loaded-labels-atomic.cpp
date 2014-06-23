@@ -1,6 +1,7 @@
 //! \addExecutableToApplications{sbl-intervor-loaded-labels-atomic.exe, Provide statistics on molecular interfaces with loaded labels from a file, Space_filling_model_interface}
+
+#include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/Loaded_label_traits.hpp>
-#include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
 #include "Space_filling_model_interface_manager.hpp"
