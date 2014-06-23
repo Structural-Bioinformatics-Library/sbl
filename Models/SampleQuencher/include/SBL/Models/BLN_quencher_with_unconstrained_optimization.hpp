@@ -179,7 +179,7 @@ namespace SBL
     }
 
     template <class SampleRep>
-    T_BLN_quencher_with_unconstrained_optimization_parameters::
+    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     ~T_BLN_quencher_with_unconstrained_optimization_parameters(void)
     {
       SBL::Models::delete_sample(this->m_quenched_sample);
@@ -194,7 +194,7 @@ namespace SBL
     }
 
     bool 
-    BLN_quencher_with_unconstrained_optimization_parameters::
+    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     get_nlp_info(Ipopt::Index& n, Ipopt::Index& m, Ipopt::Index& nnz_jac_g,
 		 Ipopt::Index& nnz_h_lag, Ipopt::IndexStyleEnum& index_style)
     {
@@ -218,7 +218,7 @@ namespace SBL
     }
 
     bool 
-    BLN_quencher_with_unconstrained_optimization_parameters::
+    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     get_bounds_info(Ipopt::Index n, Ipopt::Number* x_l, Ipopt::Number* x_u,
 		    Ipopt::Index m, Ipopt::Number* g_l, Ipopt::Number* g_u)
     {
@@ -232,7 +232,7 @@ namespace SBL
     }
     
     bool 
-    BLN_quencher_with_unconstrained_optimization_parameters::
+    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     get_starting_point(Ipopt::Index n, bool init_x, Ipopt::Number* x,
 		       bool init_z, Ipopt::Number* z_L, Ipopt::Number* z_U,
 		       Ipopt::Index m, bool init_lambda,
@@ -253,7 +253,7 @@ namespace SBL
     }
   
     bool
-    BLN_quencher_with_unconstrained_optimization_parameters::
+    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     eval_f(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Number& obj_value)
     {
       //attention x represents a vector internal coordinates that will be processed in bln toolbox in order to get the energy
@@ -263,7 +263,7 @@ namespace SBL
     }
 
     bool
-    BLN_quencher_with_unconstrained_optimization_parameters::
+    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     eval_grad_f(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Number* grad_f)
     {
       // return the gradient of the objective function grad_{x} f(x)
@@ -274,14 +274,14 @@ namespace SBL
     }
 
     bool 
-    BLN_quencher_with_unconstrained_optimization_parameters::
+    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     eval_g(Ipopt::Index n, const Ipopt::Number* x, bool new_x, Ipopt::Index m, Ipopt::Number* g)
     {
       return true;
     }
     
     bool 
-    BLN_quencher_with_unconstrained_optimization_parameters::
+    T_BLN_quencher_with_unconstrained_optimization_parameters::
     eval_jac_g(Ipopt::Index n, const Ipopt::Number* x, bool new_x,
 	       Ipopt::Index m, Ipopt::Index nele_jac, Ipopt::Index* iRow, Ipopt::Index *jCol,
 	       Ipopt::Number* values)
@@ -290,7 +290,7 @@ namespace SBL
     }
     
     void 
-    BLN_quencher_with_unconstrained_optimization_parameters::
+    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     finalize_solution(Ipopt::SolverReturn status,
 		      Ipopt::Index n, const Ipopt::Number* x, const Ipopt::Number* z_L, const Ipopt::Number* z_U,
 		      Ipopt::Index m, const Ipopt::Number* g, const Ipopt::Number* lambda,
