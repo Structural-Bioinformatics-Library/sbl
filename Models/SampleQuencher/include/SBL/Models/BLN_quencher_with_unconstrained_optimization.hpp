@@ -320,6 +320,7 @@ namespace SBL
 	// we currently do nothing here.
       }
     
+    template <class SampleRep>
     std::pair<bool, SampleRep> 
     BLN_quencher_with_unconstrained_optimization::operator()(const SampleRep& q_init)const
     {
