@@ -25,11 +25,12 @@ if ( CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
 
   include_directories(${EIGEN_INCLUDE_DIRS})
   include_directories(.)
-  include_directories($ENV{IPOPT_ROOT}/include)
-  link_directories($ENV{IPOPT_ROOT}/lib)
+#  include_directories($ENV{IPOPT_ROOT}/include)
+#  link_directories($ENV{IPOPT_ROOT}/lib)
 
   add_executable(test.exe test.cpp)
-  target_link_libraries(test.exe ${SBL_COMMON_LIBS} ipopt dl coinhsl lapack blas m)
+   target_link_libraries(test.exe ${SBL_COMMON_LIBS})
+#  target_link_libraries(test.exe ${SBL_COMMON_LIBS} ipopt dl coinhsl lapack blas m)
 
 #  add_executable(sbl-transition-graph-generator.exe sbl-transition-graph-generator.cpp)
 #  target_link_libraries(sbl-transition-graph-generator.exe
