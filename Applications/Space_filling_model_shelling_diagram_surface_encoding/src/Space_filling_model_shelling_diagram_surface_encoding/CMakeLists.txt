@@ -17,10 +17,13 @@ if ( CGAL_FOUND AND SBL_FOUND )
   include(${SBL_USE_FILE}) 
 
   add_executable(sbl-vorshell-bp-ABW-atomic.exe sbl-vorshell-bp-ABW-atomic.cpp)
+  add_executable(sbl-vorshell-bp-ABW-atomic_by_label.exe sbl-vorshell-bp-ABW-atomic_by_label.cpp)
 
   target_link_libraries(sbl-vorshell-bp-ABW-atomic.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(sbl-vorshell-bp-ABW-atomic_by_label.exe ${SBL_COMMON_LIBS})
 
   install(TARGETS sbl-vorshell-bp-ABW-atomic.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  install(TARGETS sbl-vorshell-bp-ABW-atomic_by_label.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
 
 else()
 

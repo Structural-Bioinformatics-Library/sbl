@@ -92,6 +92,6 @@ void Application_manager_blind::run_application(){
       // INFO
       std::cerr << "Discarded: " << seq << std::endl;
   }
-  sana.run_exhaustive_evaluation();
+  sana.run_exhaustive_evaluation(alphabet.get_card());
   sana.dump_statistics();
 }

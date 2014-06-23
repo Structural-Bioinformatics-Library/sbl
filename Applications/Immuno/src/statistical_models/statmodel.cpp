@@ -243,9 +243,9 @@ FLOAT_TYPE statmodel_hashed::KTcodelength(bool doprint, int verb)
 	cerr<<"CATASTROPHIC"<<endl;
       }
 #endif
-
+      
       clen += st_clen;
-
+      
       if ( verb > STAT_NONVERBOSE ) {
 	//cout<<i<<"\t";
 	for(int j=0;j<alphabet::getCard();j++){
