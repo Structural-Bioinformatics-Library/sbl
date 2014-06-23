@@ -12,6 +12,7 @@ find_package(SBL)
 
 
 set(SBL_WITH_BLN ON)
+set(SBL_WITH_IPOPT ON)
 
 
 
