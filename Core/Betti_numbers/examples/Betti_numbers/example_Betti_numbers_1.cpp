@@ -15,7 +15,8 @@ int main(int argc, char *argv[])
   Vertex u = boost::add_vertex(G);
   Vertex v = boost::add_vertex(G);
   Vertex w = boost::add_vertex(G);
-  boost::add_vertex(G);
+  Vertex x = boost::add_vertex(G);
+  //boost::add_vertex(G);
 
   Betti_numbers_1 betti;
   Betti_numbers_1::result_type res = betti(G);
@@ -29,6 +30,15 @@ int main(int argc, char *argv[])
   boost::add_edge(v, w, G);
   res = betti(G);
   std::cout << "four vertices, three edges, one cycle, Betti numbers: "  << res.get<0>() << " " << res.get<1>() << std::endl;
+  
+
+  boost::add_edge(u, x, G);
+  boost::add_edge(v, x, G);
+  boost::add_edge(w, x, G);
+  res = betti(G);
+
+  std::cout << "four vertices, six edges, three cycle, Betti numbers: "  << res.get<0>() << " " << res.get<1>() << std::endl;
+
 
   return 0;
 }
