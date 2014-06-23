@@ -83,7 +83,7 @@ namespace SBL
 
       /** Method to return some info about the nlp */
       inline bool get_nlp_info(Ipopt::Index& n, Ipopt::Index& m, Ipopt::Index& nnz_jac_g,
-			       Ipopt::Index& nnz_h_lag, Ipopt::IndexStyleEnum& index_style);
+			       Ipopt::Index& nnz_h_lag, IndexStyleEnum& index_style);
 
       /** Method to return the bounds for my problem */
       inline bool get_bounds_info(Ipopt::Index n, Ipopt::Number* x_l, Ipopt::Number* x_u,
@@ -197,7 +197,7 @@ namespace SBL
     bool 
     T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     get_nlp_info(Ipopt::Index& n, Ipopt::Index& m, Ipopt::Index& nnz_jac_g,
-		 Ipopt::Index& nnz_h_lag, Ipopt::IndexStyleEnum& index_style)
+		 Ipopt::Index& nnz_h_lag, IndexStyleEnum& index_style)
     {
       // The problem described in BLN_quencher_with_unconstrained_optimization.hpp has 3*m variables corresponding to the internal coordinates of a BLN protein model
       n = SBL::Models::get_sample(this->m_init_sample).dimension();
@@ -288,7 +288,7 @@ namespace SBL
     
     template <class SampleRep>
     bool 
-    T_BLN_quencher_with_unconstrained_optimization_parameters::
+    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     eval_jac_g(Ipopt::Index n, const Ipopt::Number* x, bool new_x,
 	       Ipopt::Index m, Ipopt::Index nele_jac, Ipopt::Index* iRow, Ipopt::Index *jCol,
 	       Ipopt::Number* values)
@@ -311,7 +311,7 @@ namespace SBL
 	{
 	  std::vector<Ipopt::Number> coords;
 	  for (unsigned i =0 ; i < SBL::Models::get_sample(this->m_init_sample).dimension(); i++)
-	    coords.push_back(x[i])this->m_quenched_sample[i] = x[i];
+	    coords.push_back(x[i]);
 	  SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), this->m_quenched_sample);
 	}
 
