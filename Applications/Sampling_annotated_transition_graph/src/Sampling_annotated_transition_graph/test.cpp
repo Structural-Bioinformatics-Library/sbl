@@ -19,7 +19,7 @@ typedef CGAL::Cartesian_d<double>::Point_d Sample_rep;
 
 int main(int argv, char** argc)
 {
-  BLN_quencher_with_unconstrained_optimization quencher;
+  SBL::Models::BLN_quencher_with_unconstrained_optimization quencher;
 
   Transition_graph G;
   int i = 0; TGT::Minimum u = TGT::add_minimum(i, G);
