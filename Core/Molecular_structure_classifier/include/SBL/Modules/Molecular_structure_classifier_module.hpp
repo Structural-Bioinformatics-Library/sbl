@@ -245,8 +245,8 @@ namespace SBL
 	    jt != this->m_structure_classifier->get_partners_forest().labels_end();
 	    jt++)
 	  if(it != jt && 
-	     !this->m_structure_classifier->is_ancestor(*it, *jt) &&
-	     !this->m_structure_classifier->is_ancestor(*jt, *it))
+	     !this->m_structure_classifier->get_partners_forest()->is_ancestor(*it, *jt) &&
+	     !this->m_structure_classifier->get_partners_forest()->is_ancestor(*jt, *it))
 	    for(typename Molecular_structure_classifier::Mediator_labels_forest::Labels_iterator
 		  kt = this->m_structure_classifier->get_mediators_forest().labels_begin();
 		kt != this->m_structure_classifier->get_mediators_forest().labels_end();
