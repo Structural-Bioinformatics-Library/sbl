@@ -51,7 +51,7 @@ int main(int argv, char** argc)
 
 
   SBL::Models::BLN_quencher_with_unconstrained_optimization quencher;
-  std::pair<bool, Sample_rep*> res = quencher(&p);
+  std::pair<bool, Sample_rep> res = quencher(p);
   if(res.first)
     std::cout << SBL::Models::get_sample(res.second) << std::endl;
   else
