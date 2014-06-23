@@ -179,13 +179,6 @@ namespace SBL
     }
 
     template <class SampleRep>
-    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
-    ~T_BLN_quencher_with_unconstrained_optimization_parameters(void)
-    {
-      SBL::Models::delete_sample(this->m_quenched_sample);
-    }
-
-    template <class SampleRep>
     SampleRep 
     T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
     get_quenched_sample(void)
