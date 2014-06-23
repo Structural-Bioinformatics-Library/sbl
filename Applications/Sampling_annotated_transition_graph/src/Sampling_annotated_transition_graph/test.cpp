@@ -33,13 +33,17 @@ int main(int argv, char** argc)
 
   std::cout << TGT::num_minima(G) << " " << TGT::num_transition_states(G) << std::endl;
 
+
+  std::ifstream in("point.txt");
   Sample_rep p;
   SBL::Models::default_sample(p);
+  in >> p;
+  in.close();
+
+
   Sample_rep* q;
   SBL::Models::default_sample(q);
   std::vector<double> coords(207, 0.);
-  
-  SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), p);
   SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), q);
  
   std::cout << SBL::Models::get_sample(p) << std::endl;
@@ -47,7 +51,7 @@ int main(int argv, char** argc)
 
 
   SBL::Models::BLN_quencher_with_unconstrained_optimization quencher;
-  std::pair<bool, Sample_rep*> res = quencher(q);
+  std::pair<bool, Sample_rep*> res = quencher(&p);
   if(res.first)
     std::cout << SBL::Models::get_sample(res.second) << std::endl;
   else
@@ -55,6 +59,7 @@ int main(int argv, char** argc)
   
   SBL::Models::delete_sample(p);
   SBL::Models::delete_sample(q);
+  SBL::Models::delete_sample(res.second);
   
   return 0;
 }
