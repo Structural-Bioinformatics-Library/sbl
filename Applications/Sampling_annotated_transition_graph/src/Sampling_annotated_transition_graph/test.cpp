@@ -21,11 +21,11 @@ int main(int argv, char** argc)
 {
 
   Transition_graph G;
-  int i = 0; TGT::Minimum u = TGT::add_minimum(i, G);
-  i = 1; TGT::Minimum v = TGT::add_minimum(i, G);
-  i = 2; TGT::Minimum w = TGT::add_minimum(i, G);
-  i = 3; TGT::Transition_state t = TGT::add_transition_state(i, u, v, G).first;
-  i = 4; TGT::Transition_state s = TGT::add_transition_state(i, v, w, G).first;
+  TGT::Minimum u = TGT::add_minimum(G);
+  TGT::Minimum v = TGT::add_minimum(G);
+  TGT::Minimum w = TGT::add_minimum(G);
+  TGT::Transition_state t = TGT::add_transition_state(u, v, G).first;
+  TGT::Transition_state s = TGT::add_transition_state(v, w, G).first;
 
   std::cout << TGT::num_minima(G) << " " << TGT::num_transition_states(G) << std::endl;
 
