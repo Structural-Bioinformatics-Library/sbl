@@ -3,7 +3,7 @@
 #include <CGAL/Cartesian_d.h>
 #include <iostream>
 #include <SBL/Models/Sample_manipulators.hpp>
-#include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
+// #include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
 
 //Types
 typedef int Sample;
@@ -34,32 +34,31 @@ int main(int argv, char** argc)
   std::cout << TGT::num_minima(G) << " " << TGT::num_transition_states(G) << std::endl;
 
 
-  std::ifstream in("point.txt");
-  Sample_rep p;
-  SBL::Models::default_sample(p);
-  in >> p;
-  in.close();
+  // std::ifstream in("point.txt");
+  // Sample_rep p;
+  // SBL::Models::default_sample(p);
+  // in >> p;
+  // in.close();
 
-
-  Sample_rep* q;
-  SBL::Models::default_sample(q);
-  std::vector<double> coords(207, 0.);
-  SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), q);
+  // Sample_rep* q;
+  // SBL::Models::default_sample(q);
+  // std::vector<double> coords(207, 0.);
+  // SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), q);
  
-  std::cout << SBL::Models::get_sample(p) << std::endl;
-  std::cout << SBL::Models::get_sample(q) << std::endl;
+  // std::cout << SBL::Models::get_sample(p) << std::endl;
+  // std::cout << SBL::Models::get_sample(q) << std::endl;
 
 
-  SBL::Models::BLN_quencher_with_unconstrained_optimization quencher;
-  std::pair<bool, Sample_rep> res = quencher(p);
-  if(res.first)
-    std::cout << SBL::Models::get_sample(res.second) << std::endl;
-  else
-    std::cout << "Quench failed" << std::endl;
+  // SBL::Models::BLN_quencher_with_unconstrained_optimization quencher;
+  // std::pair<bool, Sample_rep> res = quencher(p);
+  // if(res.first)
+  //   std::cout << SBL::Models::get_sample(res.second) << std::endl;
+  // else
+  //   std::cout << "Quench failed" << std::endl;
   
-  SBL::Models::delete_sample(p);
-  SBL::Models::delete_sample(q);
-  SBL::Models::delete_sample(res.second);
+  // SBL::Models::delete_sample(p);
+  // SBL::Models::delete_sample(q);
+  // SBL::Models::delete_sample(res.second);
   
   return 0;
 }
