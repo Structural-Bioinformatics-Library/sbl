@@ -71,9 +71,6 @@ namespace SBL
       /** constructor initializing the init point */
       inline T_BLN_quencher_with_unconstrained_optimization_parameters(const SampleRep& init_sample);
 
-      /** default destructor */
-      inline ~T_BLN_quencher_with_unconstrained_optimization_parameters(void);
-
       inline SampleRep get_quenched_sample(void);
 
       /**@name Overloaded from TNLP */
