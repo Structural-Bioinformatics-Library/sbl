@@ -40,6 +40,9 @@ if(SBL_INTERNAL_ARCHITECTURE)
 
   #BLN
   if(SBL_WITH_BLN)
+    if(NOT EXISTS ${BLN_DIR})
+       set(BLN_DIR ${SBL_DIR}/Third_party_libraries/BLN)
+    endif()
     find_package(BLN)
     if(BLN_FOUND)
       include( ${BLN_USE_FILE} )
