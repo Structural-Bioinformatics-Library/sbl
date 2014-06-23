@@ -337,7 +337,11 @@ namespace SBL
       app->Options()->SetNumericValue("tol", 1e-3);
       app->Options()->SetStringValue("hessian_approximation" , "limited-memory");
       app->Options()->SetStringValue("output_file", "ipopt.out");
+#ifndef NDEBUG
+      app->Options()->SetIntegerValue("print_level",5);
+#else
       app->Options()->SetIntegerValue("print_level",0);
+#endif
       app->Options()->SetIntegerValue("max_iter",1000);
 
       Ipopt::ApplicationReturnStatus status;
