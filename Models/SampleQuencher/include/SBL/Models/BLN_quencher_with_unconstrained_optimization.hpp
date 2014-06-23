@@ -330,7 +330,7 @@ namespace SBL
       Ipopt::SmartPtr<Ipopt::TNLP> nlp = new T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>(q_init);
 
       // Create a new instance of IpoptApplication
-      Ipopt::SmartPtr<Ipopt::IpoptApplication> app = Ipopt::IpoptApplicationFactory();
+      Ipopt::SmartPtr<Ipopt::IpoptApplication> app = IpoptApplicationFactory();
 
       app->RethrowNonIpoptException(true);
 
@@ -349,7 +349,7 @@ namespace SBL
       // Ask Ipopt to solve the problem
       status = app->OptimizeTNLP(nlp);
       
-      if (status != Solve_Succeeded && status != Ipopt::Solved_To_Acceptable_Level)
+      if (status != Ipopt::Solve_Succeeded && status != Ipopt::Solved_To_Acceptable_Level)
 	status = app->ReOptimizeTNLP(nlp);
       
 
