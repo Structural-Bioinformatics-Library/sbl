@@ -30,12 +30,26 @@ if(SBL_INTERNAL_ARCHITECTURE)
   endforeach()
 
   # Third party libraries to be used
+  #ESBTL
   file(GLOB ESBTL_PACKAGE RELATIVE "${SBL_DIR}/Third_party_libraries/ESBTL" "${SBL_DIR}/Third_party_libraries/ESBTL/*")
   foreach(dir ${ESBTL_PACKAGE})
   if (EXISTS ${SBL_DIR}/Third_party_libraries/ESBTL/${dir}/include) 
     include_directories(${SBL_DIR}/Third_party_libraries/ESBTL/${dir}/include)
   endif()
   endforeach()
+
+  #BLN
+  if(SBL_WITH_BLN)
+    find_package(BLN)
+    if(BLN_FOUND)
+      include( ${BLN_USE_FILE} )
+      message(STATUS "Building BLN within SBL")
+      set(SBL_COMMON_LIBS BLN)
+    else()
+      message(STATUS "This program requires the BLN library, and will not be compiled.")
+      set(SBL_WITH_BLN OFF)
+    endif()
+  endif()
 
 #if not, two cases: SBL is installed or not
 else()
@@ -52,8 +66,8 @@ endif()
 if(BUILD_STATIC_SBL)
   message(STATUS "Building static applications in SBL")
   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
-  set(SBL_COMMON_LIBS boost_program_options boost_serialization pthread)
+  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} boost_program_options boost_serialization pthread)
 else()
-  message(STATUS "Building dynamic applications in SBL")
-  set(SBL_COMMON_LIBS boost_program_options boost_serialization)
+  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} boost_program_options boost_serialization)
+
 endif()
