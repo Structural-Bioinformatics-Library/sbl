@@ -9,9 +9,10 @@
 #include <SBL/CADS/ANN_meta.hpp>
 #include <boost/archive/binary_iarchive.hpp>
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
+#include <boost/graph/subgraph.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 #include "Energy_landscape_sample.hpp"
-#include "SBL/GT/Betti_numbers_1.hpp"
+#include "SBL/GT/Betti_numbers_1_tmp.hpp"
 using namespace SBL;
 
 //TODO: check the format of generated binary or txt files...
@@ -37,6 +38,13 @@ struct Energy_comparator{
 typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample, double> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 typedef SBL::GT::T_Betti_numbers_1<Transition_graph>                        Betti_numbers_1;
+
+
+typedef SBL::CADS::Union_find_default            Union_find;
+typedef boost::graph_traits<Transition_graph>    Graph_traits;
+typedef Graph_traits::vertex_descriptor Vertex;
+typedef Graph_traits::vertex_iterator   Vertices_iterator;
+typedef Graph_traits::edge_iterator     Edges_iterator;
 
 
 typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<T_EL_sample<Sample_rep>,
@@ -192,6 +200,8 @@ void save_transition_graph(const std::string& filename, const Transition_graph& 
 
 }
 
+
+
 int main(int argv, char** argc){
 
   Options options;
@@ -208,8 +218,37 @@ int main(int argv, char** argc){
   Transition_graph G;
   make_transition_graph(minima, transitions, G);
   Betti_numbers_1 betti;
-  Betti_numbers_1::result_type res = betti(G);
+  // Betti_numbers_1::result_type res = betti(G);
+  std::vector<unsigned> ccs;
+  Betti_numbers_1::result_type res = betti(G,std::back_inserter(ccs));
 
   std::cout << "Nb of connected components "  << res.get<0>() << " and number of cycles:  " << res.get<1>() << std::endl;
+
+  for (unsigned i = 0; i < ccs.size(); i++)
+    std::cout<<ccs[i] <<" ";
+  std::cout<<std::endl;
+
+  Union_find union_find;
+  for(Vertices_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+    union_find.make_set();
+  for(Edges_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+    union_find.union_sets(union_find[boost::source(*it, G)], union_find[boost::target(*it, G)]);
+  
+  
+  for(Union_find::Leaders_iterator it = union_find.leaders_begin(); it != union_find.leaders_end(); it++)
+    {
+      Transition_graph subgraph;
+      std::map<Vertex, Vertex> vertices;
+      for(Union_find::Independent_set_iterator jt = union_find.independent_set_begin(*it); jt != union_find.independent_set_end(*it); jt++)
+	vertices.insert(std::make_pair((*jt)->get_union_find_index(), boost::add_vertex(subgraph)));
+      
+      for(Edges_iterator jt = boost::edges(G).first; jt != boost::edges(G).second; jt++)
+	if(vertices.find(boost::source(*jt, G)) != vertices.end() &&
+	   vertices.find(boost::target(*jt, G)) != vertices.end())
+	  boost::add_edge(vertices.find(boost::source(*jt, G))->second, vertices.find(boost::target(*jt, G))->second, subgraph);
+      
+      std::cout << betti(subgraph).get<1>() << " cycles for cc of size " << union_find.get_size_of_independent_set(*it) << std::endl;
+    }
+  
 
 }
