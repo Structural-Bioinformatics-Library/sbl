@@ -8,18 +8,14 @@ if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )  
 endif()
 
-include(${CMAKE_ROOT}/Modules/FindPkgConfig.cmake)
-pkg_search_module(EIGEN eigen2 eigen3)
- 
-find_package(CGAL)
+set(SBL_WITH_EIGEN ON)
+set(SBL_WITH_CGAL  ON)
+
 find_package(SBL)
 
-if ( CGAL_FOUND AND SBL_FOUND)
+if (SBL_FOUND)
 
-  include( ${CGAL_USE_FILE} )
   include( ${SBL_USE_FILE} )
-
-  include_directories(${EIGEN_INCLUDE_DIRS})
 
 #  add_executable(sbl-modeclust-lrmsd.exe sbl-modeclust-lrmsd.cpp) 
   add_executable(sbl-modeclust-euclid.exe sbl-modeclust-euclid.cpp) 

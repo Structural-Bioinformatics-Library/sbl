@@ -5,6 +5,25 @@
 #  SBL_USE_FILE - CMake file to use SBL.
 #
 
+if(SBL_WITH_CGAL)
+ include(UseSBLWithCGAL.cmake)
+endif()
+
+ include(UseSBLWithBoost.cmake)
+ include(UseSBLWithESBTL.cmake)
+
+if(SBL_WITH_EIGEN)
+ include(UseSBLWithEigen.cmake)
+endif()
+
+if(SBL_WITH_IPOPT)
+ include(UseSBLWithIpopt.cmake)
+endif()
+
+if(SBL_WITH_BLN)
+ include(UseSBLWithBLN.cmake)
+endif()
+
 #if it is the internal architecture, we add all includes
 if(SBL_INTERNAL_ARCHITECTURE)
   #add includes of all packages in Core
@@ -29,29 +48,4 @@ if(SBL_INTERNAL_ARCHITECTURE)
   endif()
   endforeach()
 
-  # Third party libraries to be used
-  file(GLOB ESBTL_PACKAGE RELATIVE "${SBL_DIR}/Third_party_libraries/ESBTL" "${SBL_DIR}/Third_party_libraries/ESBTL/*")
-  foreach(dir ${ESBTL_PACKAGE})
-  if (EXISTS ${SBL_DIR}/Third_party_libraries/ESBTL/${dir}/include) 
-    include_directories(${SBL_DIR}/Third_party_libraries/ESBTL/${dir}/include)
-  endif()
-  endforeach()
-
-#if not, two cases: SBL is installed or not
-else()
-  if(EXISTS ${SBL_DIR}/cmake/modules/UseSBL.cmake)
-    include_directories(${SBL_DIR}/include)
-  else()
-   if(EXISTS $ENV{SBL_DIR})
-    include_directories($ENV{SBL_DIR}/include)
-   endif()
-  endif()
-endif()
-
-# set common libs of executables that may be static
-if(BUILD_STATIC_SBL)
-  set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static")
-  set(SBL_COMMON_LIBS boost_filesystem boost_program_options boost_serialization pthread)
-else()
-  set(SBL_COMMON_LIBS boost_filesystem boost_program_options boost_serialization)
 endif()
