@@ -52,6 +52,10 @@
 #include <boost/filesystem.hpp>
 #endif
 
+//TODO: simplify the way to use the NN query engine
+
+//TODO: the nn query engine should be initializible
+
 namespace SBL
 {
 
@@ -60,7 +64,7 @@ namespace SBL
 
 
     //List of classes
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery> class T_Nearest_neighbors_graph_builder_module;
+    template <class Traits> class T_Nearest_neighbors_graph_builder_module;
 
 
     /**
@@ -73,7 +77,7 @@ namespace SBL
        T_Conformational_clustering_traits).   
        }
     */
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
+    template <class Traits>
     class T_Nearest_neighbors_graph_builder_module : public SBL::Modules::Module_base
     {
 
@@ -81,7 +85,7 @@ namespace SBL
 
     public:
 
-      typedef T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>  Self;
+      typedef T_Nearest_neighbors_graph_builder_module<Traits>  Self;
 
       typedef SBL::Modules::Module_base                         Base;
 
@@ -89,15 +93,15 @@ namespace SBL
 
       typedef typename Traits::Nearest_neighbors_graph          Nearest_neighbors_graph;
 
-      typedef typename Traits::Distance_base                    Distance_base;
+      typedef typename Traits::Nearest_neighbors_distance       Nearest_neighbors_distance;
 
-      typedef typename Distance_base::Point                     Point;
-
-    private:
+      typedef typename Nearest_neighbors_distance::Point        Point;
 
       struct Distance;
 
-      typedef NearestNeighborsQuery<Distance>                   Nearest_neighbors_query;
+      typedef typename Traits::Nearest_neighbors_query<Distance> Nearest_neighbors_query;
+
+    private:
 
       typedef typename SBL::CADS::Nearest_neighbors_graph_builder_with_edge_weight NNG_builder;
 
@@ -109,7 +113,7 @@ namespace SBL
       //! Number of nearest neighbors to search for building the neaerst neighbors graph.
       unsigned                       m_number_of_neighbors;
 
-      typename Distance_base::FT     m_range_of_neighbors;
+      typename Nearest_neighbors_distance::FT     m_range_of_neighbors;
 
       unsigned                       m_is_connected;
 
@@ -152,6 +156,21 @@ namespace SBL
 
       //! Report the output and statistics in output files.
       inline void report(const std::string& prefix);
+
+      //! @}
+      //! \name Access
+      //! @{
+    
+    
+    public:
+
+      inline Nearest_neighbors_graph& get_nearest_neighbors_graph(void);
+
+      inline const Nearest_neighbors_graph& get_nearest_neighbors_graph(void)const;
+
+      inline Nearest_neighbors_query& get_nearest_neighbors_query(void);
+
+      inline const Nearest_neighbors_query& get_nearest_neighbors_query(void)const;
     
     private:
 
@@ -168,8 +187,8 @@ namespace SBL
 
     //Implementation
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
-    class T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
+    template <class Traits>
+    class T_Nearest_neighbors_graph_builder_module<Traits>::
       Module_input : public SBL::Modules::Module_base::Module_input
     {
 
@@ -179,16 +198,16 @@ namespace SBL
 
     };//end class Module_input
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
-    struct T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
-      Distance : public Distance_base
+    template <class Traits>
+    struct T_Nearest_neighbors_graph_builder_module<Traits>::
+      Distance : public Nearest_neighbors_distance
     {
 
     public:
 
       typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor Point;
 
-      typedef typename Distance_base::FT                                               FT;
+      typedef typename Nearest_neighbors_distance::FT                                               FT;
 
     private:
 
@@ -197,7 +216,7 @@ namespace SBL
     public:
 
       inline Distance(Nearest_neighbors_graph* graph = NULL)
-	: Distance_base(),
+	: Nearest_neighbors_distance(),
 	  m_graph(graph)
       {
 	assert(this->m_graph != NULL);
@@ -205,13 +224,13 @@ namespace SBL
       
       FT operator()(Point u, Point v)
       {
-	return Distance_base::operator()((*this->m_graph)[u], (*this->m_graph)[v]);
+	return Nearest_neighbors_distance::operator()((*this->m_graph)[u], (*this->m_graph)[v]);
       }
 
     };//end class Distance
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
-    T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
+    template <class Traits>
+    T_Nearest_neighbors_graph_builder_module<Traits>::
     T_Nearest_neighbors_graph_builder_module(void)
       : Base("Nearest Neighbors Graph"),
 	m_graph(),
@@ -225,13 +244,13 @@ namespace SBL
     {
       Base::get_options()->add_options()
 	("number-neighbors", boost::program_options::value<unsigned>(&this->m_number_of_neighbors),"Number of neighbors in the Nearest Neighbor Graph")
-	("range-neighbors", boost::program_options::value<typename Distance_base::FT>(&this->m_range_of_neighbors),"Range for neighbors in the Nearest Neighbor Graph")
+	("range-neighbors", boost::program_options::value<typename Nearest_neighbors_distance::FT>(&this->m_range_of_neighbors),"Range for neighbors in the Nearest Neighbor Graph")
 	("nng-connected", boost::program_options::value<unsigned>(&this->m_is_connected),"Tag forcing the Nearest Neighbor Graph to be connected: stop after the input minimal number of nearest neighbors is obtained for each vertex")
 	("nng-file", boost::program_options::value<std::string>(&this->m_graph_file_name),"Skip calculations by loading the Nearest Neighbor Graph from a file.");
     }
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
-    bool T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
+    template <class Traits>
+    bool T_Nearest_neighbors_graph_builder_module<Traits>::
     check_options(std::string& message)const
     {
       if(this->m_number_of_neighbors > 0 && this->m_range_of_neighbors > 0)
@@ -264,8 +283,8 @@ namespace SBL
       return true;
     }
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
-    std::string T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
+    template <class Traits>
+    std::string T_Nearest_neighbors_graph_builder_module<Traits>::
     get_output_prefix(void)const
     {
       std::string prefix;
@@ -300,8 +319,8 @@ namespace SBL
       return prefix;
     }
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
-    void T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
+    template <class Traits>
+    void T_Nearest_neighbors_graph_builder_module<Traits>::
     run(typename Base::Module_input& input, bool verbose, std::ostream& out)
     {
       this->m_graph.clear();
@@ -362,15 +381,15 @@ namespace SBL
 	}
     }
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
-    void T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
+    template <class Traits>
+    void T_Nearest_neighbors_graph_builder_module<Traits>::
     statistics(std::ostream& out)
     {
 
     }
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
-    void T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
+    template <class Traits>
+    void T_Nearest_neighbors_graph_builder_module<Traits>::
     report(const std::string& prefix)
     {
       std::string file_name = prefix + "_nng.xml";
@@ -382,8 +401,40 @@ namespace SBL
 
     }    
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
-    void T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
+    template <class Traits>
+    typename T_Nearest_neighbors_graph_builder_module<Traits>::Nearest_neighbors_graph&
+    T_Nearest_neighbors_graph_builder_module<Traits>::
+    get_nearest_neighbors_graph(void)
+    {
+      return this->m_graph;
+    }
+
+    template <class Traits>
+    const typename T_Nearest_neighbors_graph_builder_module<Traits>::Nearest_neighbors_graph&
+    T_Nearest_neighbors_graph_builder_module<Traits>::
+    get_nearest_neighbors_graph(void)const
+    {
+      return this->m_graph;
+    }
+
+    template <class Traits>
+    typename T_Nearest_neighbors_graph_builder_module<Traits>::Nearest_neighbors_query&
+    T_Nearest_neighbors_graph_builder_module<Traits>::
+    get_nearest_neighbors_query(void)
+    {
+      return this->m_nn_query;
+    }
+
+    template <class Traits>
+    const typename T_Nearest_neighbors_graph_builder_module<Traits>::Nearest_neighbors_query&
+    T_Nearest_neighbors_graph_builder_module<Traits>::
+    get_nearest_neighbors_query(void)const
+    {
+      return this->m_nn_query;
+    }
+
+    template <class Traits>
+    void T_Nearest_neighbors_graph_builder_module<Traits>::
     load_nng(void)
     {
       std::ifstream in(this->m_graph_file_name.c_str());
@@ -393,9 +444,9 @@ namespace SBL
       in.close();
     }
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
+    template <class Traits>
     template <class InputIterator>
-    void T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
+    void T_Nearest_neighbors_graph_builder_module<Traits>::
     build_nng(InputIterator begin, InputIterator end, bool verbose, std::ostream& out)
     {
       if(verbose)
@@ -447,8 +498,8 @@ namespace SBL
 
     }
 
-    template <class Traits, template <class DistanceType> class NearestNeighborsQuery>
-    bool T_Nearest_neighbors_graph_builder_module<Traits, NearestNeighborsQuery>::
+    template <class Traits>
+    bool T_Nearest_neighbors_graph_builder_module<Traits>::
     is_nng_connected(void)const
     {
       std::vector<int> component(boost::num_vertices(this->m_graph));
