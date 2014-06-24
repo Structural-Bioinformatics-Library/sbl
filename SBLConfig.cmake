@@ -9,6 +9,7 @@
 set(SBL_INTERNAL_ARCHITECTURE ON)
 
 set(CMAKE_MODULE_PATH ${CMAKE_MODULE_PATH} "${SBL_DIR}/cmake/Modules" )
+set(SBL_CMAKE_DIR "${SBL_DIR}/cmake/Modules")
 
 set(SBL_FOUND TRUE)
 set(SBL_USE_FILE "UseSBL")
