@@ -30,20 +30,7 @@ struct Distance : Distance_base
   }
   inline Distance_base::FT operator()(Vertex p, Vertex q)const
   {
-    std::vector<Distance_base::FT> coords;
-
-    for(unsigned i = 0; i < (*this->graph_ptr)[p].dimension(); i++)
-      coords.push_back(-(*this->graph_ptr)[p][i]);
-
-    Point_d mp(coords.size(), coords.begin(), coords.end());
-
-    Distance_base::FT dist_pq =  Distance_base::operator()((*this->graph_ptr)[p], (*this->graph_ptr)[q]);
-    Distance_base::FT dist_mpq = Distance_base::operator()(mp, (*this->graph_ptr)[q]);
-    std::cout <<"Distances p_q mirrorp_q: "<<dist_pq<<" "<<dist_mpq<<std::endl;
-ls 
-    Distance_base::FT dist = std::min(dist_pq, dist_mpq);
-
-    return dist;
+    return Distance_base::operator()((*this->graph_ptr)[p], (*this->graph_ptr)[q]);
   }
 };
 
@@ -86,15 +73,7 @@ int main(int argv, char** argc)
   while(!in.eof());
   in.close();
 
-  unsigned knn = 1;
-  unsigned nb_nn_max = 1;
-  if(argv == 3)
-    nb_nn_max = atoi(argc[2]);
-  else
-    {
-      knn = atoi(argc[2]);
-      nb_nn_max = atoi(argc[3]);
-    }
+  unsigned nb_nn_max = atoi(argc[2]);
 
   Graph G;
   NNG_builder builder;
@@ -104,15 +83,10 @@ int main(int argv, char** argc)
   ANN query(dist);
 
   query.set_query_type(ANN::ANN_BY_K);
-  std::cout << "Inserting vertices in NNG query engine" << std::endl;
-  boost::progress_display progress_insertion(boost::num_vertices(G));
-  for(boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-    {
-      ++progress_insertion;
-      query.insert(*it);
-    }
+  query.insert(boost::vertices(G).first, boost::vertices(G).second);
 
   bool is_connected = false;
+  unsigned knn = 1;
     do
       {
 	std::cout << "Computing NNG with k = " << knn << std::endl;
@@ -145,13 +119,8 @@ int main(int argv, char** argc)
 
   std::multiset<Edge, Is_less_edge> spanning_tree(&G);
   boost::kruskal_minimum_spanning_tree(G, std::inserter(spanning_tree, spanning_tree.begin()));
-  std::multiset<Edge, Is_less_edge>::const_iterator  it = spanning_tree.begin();
-  std::advance(it, spanning_tree.size()/2);
-  std::cout << "Largest LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, G, *spanning_tree.rbegin()) << std::endl;
-  std::cout << "Smallest LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, G, *spanning_tree.begin()) << std::endl;
-  std::cout << "Median LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, G, *it) << std::endl;
-  
 
+  std::cout << "Largest LRMSD over edges of the MST is: " << boost::get(boost::edge_weight, G, *spanning_tree.rbegin()) << std::endl;
 
   return 0;
 }
