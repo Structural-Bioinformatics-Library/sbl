@@ -19,11 +19,9 @@ if (SBL_FOUND AND CGAL_FOUND AND EIGEN_FOUND)
 
   include_directories(${EIGEN_INCLUDE_DIRS})
   
-  add_executable(example_nearest_neighbors_graph_builder.exe example_nearest_neighbors_graph_builder.cpp)
-  add_executable(example_nearest_neighbors_graph_builder_with_edge_weight.exe example_nearest_neighbors_graph_builder_with_edge_weight.cpp)
-  add_executable(compute_mst_from_nng.exe compute_mst_from_nng.cpp)
+  add_executable(analyse_conformational_ensemble.exe analyse_conformational_ensemble.cpp)
 
-  target_link_libraries(compute_mst_from_nng.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(analyse_conformational_ensemble.exe ${SBL_COMMON_LIBS})
 
 else()
 
