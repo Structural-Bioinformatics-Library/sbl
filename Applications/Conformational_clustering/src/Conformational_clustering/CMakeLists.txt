@@ -16,20 +16,9 @@ find_package(SBL)
 if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
-
-#  add_executable(sbl-modeclust-lrmsd.exe sbl-modeclust-lrmsd.cpp) 
-  add_executable(sbl-modeclust-euclid.exe sbl-modeclust-euclid.cpp) 
-#  add_executable(sbl-modeclust-internal-coordinates.exe sbl-modeclust-internal-coordinates.cpp) 
-
- # target_link_libraries(sbl-modeclust-lrmsd.exe ${SBL_COMMON_LIBS}) 
-  target_link_libraries(sbl-modeclust-euclid.exe ${SBL_COMMON_LIBS}) 
- # target_link_libraries(sbl-modeclust-internal-coordinates.exe ${SBL_COMMON_LIBS}) 
-
- # install(TARGETS sbl-modeclust-lrmsd.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
-  install(TARGETS sbl-modeclust-euclid.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
- # install(TARGETS sbl-modeclust-internal-coordinates.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
+  sbl_single_source_program(sbl-modeclust-euclid) 
   
 else()
-  message(STATUS "This program requires the EIGEN, CGAL and SBL libraries, and will not be compiled.")
+  message(STATUS "This program requires the SBL library, and will not be compiled.")
 endif()
 
