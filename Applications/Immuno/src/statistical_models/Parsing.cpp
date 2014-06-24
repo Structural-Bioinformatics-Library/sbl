@@ -113,7 +113,7 @@ unsigned long int Line_parser::get_all_entries(std::vector<std::string>& seqs){
   unsigned long int total_len = 0;
   while(this->get_next_entry(line)){
     seqs.push_back(line);
-    total_len++;
+    total_len += line.size();
   }
   return total_len;
 }

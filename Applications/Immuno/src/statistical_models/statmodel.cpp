@@ -321,6 +321,9 @@ FLOAT_TYPE statmodel_hashed::KTcodelength(bool doprint, int verb)
   ITERATOR iter = hashtab.begin();
   unsigned long i=0;//for printing
   for (; iter != hashtab.end(); ++iter) {
+    // DEBUG
+    // std::cerr << iter.first().to_string() << " " << iter.second()->to_string() << std::endl;
+    // std::cerr << alphabet::getCard() << std::endl;
     unsigned long  ntot;
     if ( verb > STAT_NONVERBOSE ) {
       cout<<endl;

@@ -17,8 +17,9 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[]){
       ("help,h", "Produce this help message")
       ("input-file,i", boost_po::value<std::string>(), "Fasta file to be treated")
       ("context-length,k", boost_po::value<unsigned int>(), "Length of the context (maximum sequence length - 1)")
-      ("output-file,o", boost_po::value<std::string>()->default_value("out.txt"), "Name of the output file")
+      // ("output-file,o", boost_po::value<std::string>()->default_value("out.txt"), "Name of the output file")
       ("positional-info,p", "Uses a special symbol when the context is out of the sequence")
+      ("verbose,v", boost_po::value<unsigned int>()->default_value(0), "Verbosity level in {0,1,2}")
       ;
       
     //transfer command line to variable this->vm
@@ -53,17 +54,26 @@ typedef typename Sequence_analyzer::Context              Context;
 typedef typename Sequence_analyzer::Symbol_counter       Symbol_counter;
 
 void Application_manager_blind::run_application(){
-  unsigned int max_context_len = 3;
-  std::string fn = "test.txt";
+  // parameters
+  std::string fn(this->vm["input-file"].as<std::string>());
+  unsigned int max_context_len = this->vm["context-length"].as<unsigned int>();
+  bool special_out_of_sequence_symbol = (bool) this->vm.count("positional-info");
+  unsigned int verbosity = this->vm["verbose"].as<unsigned int>();
+  
+  std::cout << "Parameters:" << std::endl
+	    << "    Processed file: " << fn << std::endl
+	    << "    Maximum context length: " << max_context_len << std::endl
+	    << "    Use a special symbol if out of the sequence: "
+	    << (special_out_of_sequence_symbol ? "yes" : "no") << std::endl
+	    << "    Verbosity level: " << verbosity << std::endl;
+  
   Line_parser lp(fn);
   std::string line;
-  std::string alphabet_fname;
-  bool special_out_of_sequence_symbol = true;
-  alphabet_fname = "amino_acid_alphabet_symbols.xml";
+  std::string alphabet_fname("amino_acid_alphabet_symbols.xml");
   Sequence_analyzer sana(max_context_len);
-  Alphabet_char alphabet;
 
   /*
+    Alphabet_char alphabet;
   // Create the alphabet archive. Just for a one time use, should not 
   // be part of the actual code
   char amino[] = {'a','c','d','e','f','g','h','i','k','l','m','n','p','q','r','s','t','v','w','y'};
@@ -78,12 +88,18 @@ void Application_manager_blind::run_application(){
   std::cerr << "you" <<std::endl;
   Sequence::m_a = alphabet;
   */
+
+  std::cout << "Building alphabet from file " << alphabet_fname << " ..." << std::endl;
   Sequence::m_a = Alphabet_char(alphabet_fname);
-    
+  std::cout << "    Alphabet size: " << Sequence::m_a.get_card() << std::endl;
+
+  std::cout << "Computing sequence statistics ..." << std::endl;
   while (lp.get_next_entry(line)){
     Sequence seq(line.length());
-    seq.set_completion_flag(Sequence::RCF_fixed_symbol);
-    // seq.set_completion_flag(Sequence::RCF_random_symbol);
+    if (special_out_of_sequence_symbol)
+      seq.set_completion_flag(Sequence::RCF_fixed_symbol);
+    else
+      seq.set_completion_flag(Sequence::RCF_random_symbol);
     for (int unsigned i = 0; i < line.length(); i++)
       seq[i] = line[i];
     // DEBUG
@@ -92,6 +108,12 @@ void Application_manager_blind::run_application(){
       // INFO
       std::cerr << "Discarded: " << seq << std::endl;
   }
-  sana.run_exhaustive_evaluation(alphabet.get_card());
-  sana.dump_statistics();
+  
+  std::cout << "Evaluating masks ..." << std::endl << std::endl;
+  sana.run_exhaustive_evaluation(Sequence::m_a.get_card(), verbosity);
+
+  if (verbosity > 0)
+    sana.dump_statistics();
+
+  std::cout << "Run Successfull" << std::endl;
 }

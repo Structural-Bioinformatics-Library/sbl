@@ -9,6 +9,7 @@
 #include <iostream>
 #include <stdlib.h>
 #include "Alphabet.h"
+#include <sstream>
 
 using namespace std;
 
@@ -97,6 +98,12 @@ public:
   }
   void set(int i,unsigned count){
     ct[i]=count;
+  }
+  std::string to_string(){
+    ostringstream ss;
+    for (unsigned int i = 0; i < alpha; i++)
+      ss << ct[i];
+    return ss.str();
   }
 
 };

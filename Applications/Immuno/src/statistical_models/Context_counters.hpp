@@ -1,9 +1,9 @@
 #ifndef _CONTEXT_COUNTERS_HPP_
 #define _CONTEXT_COUNTERS_HPP_
 
-#define C_PI       3.14159265358979323846
-#define C_LNPI log(M_PI)
-// #define C_LN2 
+// #define M_PI       3.14159265358979323846
+#define M_LNPI log(M_PI)
+// #define M_LN2 
 
 #include <iostream>
 #include <ostream>
@@ -26,6 +26,36 @@
 #include <boost/archive/xml_iarchive.hpp>
 //#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <boost/serialization/set.hpp>
+
+// List of classes
+template <class SymbolType> 
+class T_Alphabet_as_set;
+
+template <class Alphabet>
+class T_Completion_functor;
+
+class Mask;
+
+class Masks_generator;
+
+template<class Alphabet>
+class T_Context_on_alphabet;
+
+template<class Context>
+class T_Context_lexico_less;
+
+template<class Alphabet>
+class T_Symbol_counter;
+
+template<class Alphabet, class CompletionFunctor>
+class T_Sequence_on_alphabet;
+
+template<class SequenceOne, class SequenceTwo, class MapSymbolOneToSymbolTwo>
+class T_Sequence_converter;
+
+template<class Alphabet, class CompletionFunctor>
+class T_Sequence_context_based_analyzer;
+
 
 //i===============================================================================
 // Alphabet
@@ -51,16 +81,7 @@ public:
   }
   T_Alphabet_as_set(std::string& fname){
     std::ifstream ifs(fname.c_str());
-    /*
-    // DEBUG
-    std::cerr << fname << std::endl;
-    std::string line;
-    while (!ifs.eof()){
-      getline(ifs, line);
-      std::cout << line << std::endl;
-    }
-    */
-    boost::archive::xml_iarchive ia(ifs);
+       boost::archive::xml_iarchive ia(ifs);
     assert(ifs.good());
     ia >> boost::serialization::make_nvp("symbols", this->symbols);
     ia >> boost::serialization::make_nvp("special_symbol", this->special_symbol);
@@ -76,8 +97,8 @@ public:
     oa << boost::serialization::make_nvp("symbols", this->symbols);
     oa << boost::serialization::make_nvp("special_symbol", this->special_symbol);
   }
-  unsigned get_card() const {return symbols.size();}
-  bool is_valid(Symbol s) const {return symbols.find(s) != symbols.end();}
+  unsigned get_card() const {return this->symbols.size();}
+  bool is_valid(Symbol s) const {return this->symbols.find(s) != this->symbols.end();}
   Symbol get_random_symbol() const {
     typename std::set<Symbol>::const_iterator it(this->symbols.begin());
     unsigned pos = rand() % this->symbols.size();   
@@ -411,7 +432,7 @@ Alphabet T_Sequence_on_alphabet<Alphabet,CompletionFunctor>::m_a;
 //i===============================================================================
 // A functor to convert a seq on one alphabet into a seq with a second alphabet
 //i===============================================================================
-
+ 
 template<class SequenceOne, class SequenceTwo, class MapSymbolOneToSymbolTwo>
 class T_Sequence_converter{
 
@@ -429,6 +450,47 @@ public:
 };
 
 
+//i===============================================================================
+// Krichevsky–Trofimov estimation
+//i===============================================================================
+ 
+ template<class Alphabet>
+class KT_estimator{
+
+private:
+  typedef T_Context_on_alphabet<Alphabet>         Context;
+  typedef T_Symbol_counter<Alphabet>              Symbol_counter;
+  typedef T_Context_lexico_less<Context>          Context_cmp;
+  typedef std::map<Context, Symbol_counter*, Context_cmp> Context_to_counter;
+
+public:
+  KT_estimator(){};
+
+  double code_length_estimate(Context_to_counter &masked_context_counters, 
+				 unsigned int alphabet_size){
+    unsigned int total_counts = 0, nb_occurring_symbols = 0;
+    double halpha = ((double)alphabet_size) / 2, acc_total = 0, acc = 0;
+     
+    for (typename Context_to_counter::const_iterator it = masked_context_counters.begin();
+	 it != masked_context_counters.end(); ++it){
+      acc = 0;
+      nb_occurring_symbols = 0;
+      total_counts = 0;
+      Symbol_counter* sc = it->second;
+      for (typename Symbol_counter::Symbol_counter_map::const_iterator jt = sc->iter_begin(); 
+	   jt != sc->iter_end(); ++jt){
+	total_counts += jt->second;
+	nb_occurring_symbols++;;
+	acc -= lgamma(jt->second + 0.5);
+      }
+      acc -= (alphabet_size - nb_occurring_symbols) * 0.5 * M_LNPI
+	+ lgamma(halpha) - lgamma(total_counts + halpha) - halpha * M_LNPI;
+      // convert from base e to base 2
+      acc_total += acc / M_LN2;
+    }
+    return acc_total;
+  }
+};
 
 //i===============================================================================
 // Context: statistics
@@ -457,15 +519,16 @@ public:
   
   ~T_Sequence_context_based_analyzer(){
     typename std::map<Context, Symbol_counter*>::iterator itb=context_to_counter.begin(), ite=context_to_counter.end();
-    for(; itb != ite; itb++) delete (*itb).second;
+    for(; itb != ite; itb++) 
+      delete (*itb).second;
   }
 
   void set_max_context_size(unsigned int s){this->max_contact_size = s;}
   Symbol_counter* get_counter(Context_to_counter& c2c, const Context& c);
   bool process_one_sequence(Sequence& seq);
   
-  void run_exhaustive_evaluation();
-  void dump_statistics() const;
+  void run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity);
+  void dump_statistics(void) const;
 };
 
 template<class Alphabet, class CompletionFunctor>
@@ -481,25 +544,6 @@ get_counter(Context_to_counter& c2c, const Context& c)
   Symbol_counter* counter = new Symbol_counter;
   c2c.insert( std::make_pair(c, counter) );
   return counter;
-}
-
-double kt_code_length_estimate(Context_to_counter &masked_context_counters, unsigned int alphabet_size){
-  unsigned int total_counts = 0, nb_occuring_symbols = 0;
-  double alpha = ((double)alphabet_size) / 2, acc_total = 0, acc = 0;
-
-  for (Context_to_counter::const_iterator it = masked_context_to_counters.begin();
-       it != masked_context_to_counters.end(); ++it){
-    acc = 0;
-    for (Symbol_counter_map::const_iterator jt = it->iter_begin(); jt != it->iter_end(); ++jt){
-      total  += jt->second;
-      nb_occuring_symbols++;;
-      acc -= lgamma(jt->second + 0.5);
-    }
-    acc -= (alpha - occuring) * 0.5 * C_LNPI 
-      - lgamma(alpha)
-      - lgamma(total_counts +  alpha) + alpha * C_LNPI
-      acc_total += acc / C_LN2;
-  }
 }
 
 template<class Alphabet, class CompletionFunctor>
@@ -521,14 +565,14 @@ process_one_sequence(Sequence& seq){
 
 template<class Alphabet, class CompletionFunctor>
 void T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
-run_exhaustive_evaluation(unsigned int alphabet_size){
+  run_exhaustive_evaluation(unsigned int alphabet_size, unsigned int verbosity){
   // masks generated by lexicographic order
   Masks_generator mg(this->max_context_size);
-
+  KT_estimator<Alphabet> estimator;
+  
   while(!mg.done()){
     Context_to_counter masked_context_to_counter;
     Mask mask = mg.mask();
-    std::cerr << "Maks: " << mask << std::endl;
     // all the encountered contexts
     for (typename Context_to_counter::iterator i = context_to_counter.begin(); 
 	 i != context_to_counter.end(); ++i){
@@ -543,24 +587,29 @@ run_exhaustive_evaluation(unsigned int alphabet_size){
 
     typename Context_to_counter::const_iterator mitb =  masked_context_to_counter.begin(), 
       mite =  masked_context_to_counter.end();
-    std::cout << "Statistics for all masked contexts: " << std::endl;
-    for(; mitb != mite; mitb++){
-      Context context = mitb->first;
-      Symbol_counter* counter = mitb->second;
-      std::cout << context << " : " << *counter << std::endl;
+    
+    if (verbosity > 1){
+      std::cout << "Statistics for all masked contexts: " << std::endl;
+      for(; mitb != mite; mitb++){
+	Context context = mitb->first;
+	Symbol_counter* counter = mitb->second;
+	std::cout << context << " : " << *counter << std::endl;
+      }
     }
-    std::cout << std::endl;
 
-    double code_length = kt_code_length_estimate(masked_context_to_counter, alphabet_size);
-    std::cout << c << " : " << code_length << std::endl;
+    double code_length = estimator.code_length_estimate(masked_context_to_counter, alphabet_size);
+    std::cout << mask << " " << code_length << std::endl;
     mg.next();
+
+    for (typename std::map<Context, Symbol_counter*>::iterator it = masked_context_to_counter.begin(); 
+	 it != masked_context_to_counter.end(); ++ it)
+      delete it->second;
   }
 }
 
 template<class Alphabet, class CompletionFunctor>
 void T_Sequence_context_based_analyzer<Alphabet, CompletionFunctor>::dump_statistics() const
 {
-
   typename Context_to_counter::const_iterator itb =  context_to_counter.begin(), ite =  context_to_counter.end();
 
   std::cout << "\nStatistics for all contexts found:\n";

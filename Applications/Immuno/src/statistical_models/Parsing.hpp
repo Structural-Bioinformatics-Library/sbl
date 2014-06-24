@@ -24,7 +24,7 @@ public:
   */
   bool get_next_entry(std::pair<std::string, std::string> &result, bool sra_header = false);
   /* Fills the data structure in argument with the content of the whole file
-     and returns the number of lines read
+     and returns the number of characters read
   */
   unsigned long int get_all_entries(std::vector< std::pair<std::string, std::string> > &result, bool sra_header = false);
   /* Get the sequence ID from a SRA header.  Headers are formatted as
@@ -50,7 +50,7 @@ public:
    */
   bool get_next_entry(std::string& seq);
   /* Fills the data structure in argument with the content of the whole file
-     and returns the number of lines read
+     and returns the number of characters read
   */
   unsigned long int get_all_entries(std::vector<std::string>& seqs);
 };

@@ -3,6 +3,7 @@
 
 #include "random48.h"
 #include <set>
+#include <cstdlib>
 using namespace std;
 #include "cxtbitstring.h"
 //#include "binImgStats.h"

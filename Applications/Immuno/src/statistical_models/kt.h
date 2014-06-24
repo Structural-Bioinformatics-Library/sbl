@@ -54,6 +54,9 @@ FLOAT_TYPE KTEstimator(VectorType &v, int alpha)
 			//value -= gsl_sf_lngamma(v[symbolIter] + 0.5);
                         //value -= lgaml(v[symbolIter] + 0.5);
                         //value -= qlgam(v[symbolIter] + 0.5);
+			// DEBUG
+			// std::cerr << symbolIter << " " << v[symbolIter] << " " 
+			//	  << value << " " << total << std::endl;
 		}
 		
 
@@ -61,6 +64,8 @@ FLOAT_TYPE KTEstimator(VectorType &v, int alpha)
 	}
 	//Add Log[ Gamma(1/2)] for non occuring symbols
 	value -= (alpha-occuring) * 0.5 * M_LNPI;
+	//std::cerr << alpha << " " << occuring << " "
+	//	  << M_LNPI << std::endl;
 
         value -=  lgamma(alpha_2);  
 //	value -=  gsl_sf_lngamma(alpha_2);

@@ -18,26 +18,22 @@ bool sequence_ok(std::string seq);
 
 template <class Stats>
 unsigned int readAndCollect(std::string filename, Stats & sts, unsigned k, bool positional_info){
-  if (AA_ALPHABET){    
-    if ((positional_info && ALPHABET_CARD != 21) ||
-	(!positional_info && ALPHABET_CARD != 20)){
-      std::cerr << "Error: ALPHABET_CARD does not agree with complete Aa alphabet size."  
-		<< std::endl;
-      exit(EXIT_FAILURE);
-    }
+  if ( AA_ALPHABET && (ALPHABET_CARD != 20) ){
+    std::cerr << "Error: ALPHABET_CARD does not agree with complete Aa alphabet size."  
+	      << std::endl;
+    exit(EXIT_FAILURE);
   }
-  else{    
-    if ((positional_info && ALPHABET_CARD != 7) ||
-	(!positional_info && ALPHABET_CARD != 6)){
-      std::cerr << "Error: ALPHABET_CARD does not agree with class Aa alphabet size."  
-		<< std::endl;
-      exit(EXIT_FAILURE);
-    }
+  else if ( ! AA_ALPHABET && ALPHABET_CARD != 6){
+    std::cerr << "Error: ALPHABET_CARD does not agree with class Aa alphabet size."  
+	      << std::endl;
+	      exit(EXIT_FAILURE);
   }
-
-  Fasta_parser fp(filename);
+  
+  Line_parser fp(filename);
+  // Fasta_parser fp(filename);
   // header of the seq + seq itself
-  std::vector< std::pair<std::string, std::string> > sequences;
+  std::vector<std::string > sequences;
+  // std::vector< std::pair<std::string, std::string> > sequences;
   unsigned long n = fp.get_all_entries(sequences);
   unsigned int discarded_sequences = 0;
   set<cxtstring, ltstr> auxSet;
@@ -50,9 +46,12 @@ unsigned int readAndCollect(std::string filename, Stats & sts, unsigned k, bool 
   sts.init(nkeys);//let's create a hash table of this exact size
   
   std::cout << std::endl << "Counting symbols..." << std::endl;
-  for (std::vector< std::pair<std::string, std::string> >::iterator it = sequences.begin();
+  for (std::vector<std::string>::iterator it = sequences.begin();
        it != sequences.end(); ++it){
-    std::string cur_seq = (*it).second;
+  // for (std::vector< std::pair<std::string, std::string> >::iterator it = sequences.begin();
+  //     it != sequences.end(); ++it){
+    std::string cur_seq = *it;
+    // std::string cur_seq = (*it).second;
     if (! sequence_ok(cur_seq)){
       discarded_sequences++;
       std::cout << "Discarded: " + cur_seq << std::endl;
@@ -87,9 +86,10 @@ unsigned int readAndCollect(std::string filename, Stats & sts, unsigned k, bool 
 	    s = Aa_to_class(cur_seq[abs_pos]);
 	  if (!positional_info)
 	    s -= 1;
-	}//if
+	}// else
 	c.set(j - 1, s);
       }
+      
       sts.incr(c, current);
     }
   }
