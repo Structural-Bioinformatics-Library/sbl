@@ -99,7 +99,7 @@ namespace SBL
 
       struct Distance;
 
-      typedef typename Traits::Nearest_neighbors_query<Distance> Nearest_neighbors_query;
+      typedef typename Traits::template Nearest_neighbors_query<Distance> Nearest_neighbors_query;
 
     private:
 

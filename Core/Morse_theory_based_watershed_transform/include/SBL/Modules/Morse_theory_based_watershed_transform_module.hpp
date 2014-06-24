@@ -56,7 +56,15 @@ namespace SBL
 
       typedef typename Traits::Watershed_transform                     Watershed_transform;
 
+      typedef typename Watershed_transform::Graph                      Graph;
+
       struct Module_input;
+
+    private:
+
+      typedef boost::graph_traits<Graph>                               Graph_traits;
+
+      typedef typename Graph_traits::vertex_descriptor                 Vertex;
 
       //! \name Attributes
       //! @{
@@ -93,7 +101,7 @@ namespace SBL
       virtual bool check_options(std::string& message)const;
 
       //! run the model following the input options.
-      virtual void run(Module_input& input, bool verbose = true, std::ostream& out = std::cout);
+      virtual void run(typename Base::Module_input& input, bool verbose = true, std::ostream& out = std::cout);
 
       virtual std::string get_output_prefix(void)const;
 
@@ -110,7 +118,7 @@ namespace SBL
     private:
 
       //! Print the persistence diagram into a txt file, and run gnuplot for drawing it.
-      inline void show_persistence_diagram(void);
+      inline void show_persistence_diagram(const std::string& prefix);
 
       //! @}
 
@@ -122,8 +130,12 @@ namespace SBL
     class T_Morse_theory_based_watershed_transform_module<Traits>::
       Module_input : public SBL::Modules::Module_base::Module_input
     {
-      Elevating_function* elevating_function;
-      Graph*              graph;
+    public:
+      Graph* graph;
+      Module_input(void) 
+	: graph(NULL)
+      {
+      }
     };//end class Module_input;
 
 
@@ -147,7 +159,7 @@ namespace SBL
 
       if(this->m_persistence_threshold < 0)
 	{
-	  message << "Error: persistence cannot be a negative value: " << this->m_persistence_threshold;
+	  message = "Error: persistence cannot be a negative value";
 	  return false;
 	}
 
@@ -182,8 +194,9 @@ namespace SBL
     {
       Module_input& input_spe = (Module_input&)input;
 
-      input_spe.elevating_function->set_is_normalized(this->m_normalized_gradient);
-      this->m_watershed_transform.build(*input_spe.graph, *input_spe.elevating_function);
+      // input_spe.elevating_function->set_is_normalized(this->m_normalized_gradient);
+      // this->m_watershed_transform.build(*input_spe.graph, *input_spe.elevating_function);
+      this->m_watershed_transform.build(*input_spe.graph);
 
       this->show_persistence_diagram("tmp");
 
@@ -248,7 +261,7 @@ namespace SBL
 
     template <class Traits>
     void T_Morse_theory_based_watershed_transform_module<Traits>::
-    statistics(const std::ostream& out)
+    statistics(std::ostream& out)
     {
       out << "Number of maxima: " << this->m_watershed_transform.get_number_of_maxima() << std::endl;
     }
@@ -259,7 +272,7 @@ namespace SBL
     {
       this->show_persistence_diagram(prefix);
 
-      std::vector<typename Traits::NNG_vertex> maxima;
+      std::vector<Vertex> maxima;
       this->m_watershed_transform.get_maxima(std::back_inserter(maxima));
 
       std::string filename = prefix + "_clusters.xml";
@@ -270,9 +283,9 @@ namespace SBL
       *xml << boost::serialization::make_nvp("number_of_clusters", n);
       for(unsigned i = 0; i < maxima.size(); i++)
 	{
-	  std::list<typename Traits::NNG_vertex> cluster;
+	  std::list<Vertex> cluster;
 	  cluster.push_back(maxima[i]);
-	  std::vector<typename Traits::NNG_vertex> cluster_vector;
+	  std::vector<Vertex> cluster_vector;
 	  this->m_watershed_transform.get_basin_of(maxima[i], std::back_inserter(cluster_vector));
 	  for(unsigned j = 0; j < cluster_vector.size(); j++)
 	    if(cluster_vector[j] != maxima[i])
