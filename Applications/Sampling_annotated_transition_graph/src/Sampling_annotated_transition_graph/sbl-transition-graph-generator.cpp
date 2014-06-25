@@ -167,7 +167,10 @@ OutputIterator load_sample_coordinates(const std::string& file_name, OutputItera
       EL_sample_rep s;
       SBL::Models::make_sample(s);
       in >> (Sample&)SBL::Models::get_sample(s);
-      *out = s;
+      if(in.eof())
+	SBL::Models::delete_sample(s);
+      else
+	*out = s;
     }
   in.close();
 
