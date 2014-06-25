@@ -1,10 +1,12 @@
-#include <SBL/Modules/Module_manager_base.hpp>
-#include "MST_for_NNG_module.hpp"
+#include "Conformational_clustering_density_functions.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
+#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
+
+#include <SBL/Modules/Module_manager_base.hpp>
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
-//#include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
+#include "Conformational_ensemble_analysis_module.hpp"
 //#include "NNG_builder_module.hpp"
 
 struct Traits
@@ -35,7 +37,20 @@ struct Traits
     inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
   };
 
-};
+  struct Elevated_graph_traits
+  {
+    typedef Nearest_neighbors_graph Graph;
+    
+    //  typedef T_Conformational_clustering_density_function_from_neighbors<K>      Elevated_graph_function;
+
+    typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<CGAL::Cartesian_d<double> >  Elevated_graph_function;
+
+    //  typedef T_Conformational_clustering_density_function_from_gaussian<K>               Elevated_graph_function;
+  };
+
+  typedef SBL::GT::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits>   Watershed_transform;
+
+};//end Traits
 
 namespace boost { namespace serialization {
     template <class Archive>
@@ -51,33 +66,6 @@ namespace boost { namespace serialization {
 //i===============================================================================
 
 typedef SBL::Models::T_Points_d_file_loader<Traits::Conformation> Conformations_file_loader;
-
-// template<class Conformation>
-// struct Conformations_file_loader : public SBL::Modules::Loader_base
-// {
-//   typedef SBL::Modules::Loader_base Base;  // First, define required types
-//   std::string       m_file_name;                       // Name of the file to load
-//   std::list<Conformation> m_conformational_ensemble;
-
-//   Numbers_file_loader(void) : Base("Numbers Loader Options"), m_file_name("")  {
-//     Base::get_options()->add_options()
-//       ("points-file,f", boost::program_options::value<std::string>(&this->m_file_name), 
-//        "Input file containing the conformations");
-//   }
-
-//   //Reimplement the load method of the base class
-//   bool load(bool verbose, std::ostream& out){
-//     std::ifstream in(this->m_file_name.c_str());
-//     std::copy(std::istream_iterator<Conformation>(in), std::istream_iterator<Conformation>(), 
-// 	      std::back_inserter(this->m_conformational_ensemble));
-//     in.close();
-//     return true;
-//   }
-
-//   const std::vector<unsigned>& get_conformational_ensemble(void)const { return this->m_conformational_ensemble;  }
-
-// };
-
 
 // The module input and the module itself
 //i===============================================================================
@@ -109,14 +97,14 @@ public:
 
 // The module input and the module itself
 //i===============================================================================
-class MST_for_NNG_module : public T_MST_for_NNG_module<Traits>
+class CEA_module : public T_Conformational_ensemble_analysis_module<Traits>
 {
 public:
 
   // Input for this module
-  class Module_input : public T_MST_for_NNG_module<Traits>::Module_input
+  class Module_input : public T_Conformational_ensemble_analysis_module<Traits>::Module_input
   {
-    typedef T_MST_for_NNG_module<Traits>::Module_input Base;
+    typedef T_Conformational_ensemble_analysis_module<Traits>::Module_input Base;
     NNG_builder_module* nng_builder_module_ptr;
   public:
 
@@ -148,9 +136,9 @@ public:
   // The file loader used for loading integers
   Conformations_file_loader conformational_ensemble_loader;
 
-  NNG_builder_module         build_nng;
+  NNG_builder_module build_nng;
   // The Factorial_module itself
-  MST_for_NNG_module    compute_mst;
+  CEA_module         cea;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
   My_manager()   
@@ -158,8 +146,8 @@ public:
     //add the file loader to the manager
     Base::register_loader(conformational_ensemble_loader);
 
-    Base::register_module(build_nng, conformational_ensemble_loader, "Building the nng...", false);
-    Base::register_module(compute_mst, MST_for_NNG_module::Module_input(build_nng), "Computing the minimum spanning tree of the nng...", false);
+    Base::register_module(build_nng, conformational_ensemble_loader, "Building the Nearest Neighbor Graph of the Conformation Ensemble...", false);
+    Base::register_module(cea, build_nng, "Analyzing the input Nearest Neighbor Graph...", false);
     //    Base::register_module(watershed-transform, MST_for_NNG_module::Module_input(build_nng), "Computing the minimum spanning tree of the nng...", false);
 
 
