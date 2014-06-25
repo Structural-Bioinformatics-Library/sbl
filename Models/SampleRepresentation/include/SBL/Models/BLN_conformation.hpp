@@ -46,6 +46,7 @@ public:
   
   //! geometric types
   typedef LinearKernelD                            Linear_kernel_d;
+  typedef LinearKernelD                            Kernel;
   typedef typename LinearKernelD::FT               FT;
   typedef typename LinearKernelD::Point_d          Point_d;
   typedef typename LinearKernelD::Vector_d         Vector_d; 

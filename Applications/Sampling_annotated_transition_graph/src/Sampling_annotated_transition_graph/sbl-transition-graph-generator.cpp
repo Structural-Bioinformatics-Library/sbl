@@ -21,6 +21,7 @@ using namespace SBL;
 typedef double NT;
 typedef CGAL::Cartesian_d<NT>           Kernel_d;
 
+typedef //SBL::Models::T_Sample_as_point_d<NT>       Sample;
 typedef T_BLN_conformation<Kernel_d>                 Sample;
 typedef Sample*                                      Sample_rep;
 typedef SBL::Models::T_Elevated_sample<Sample>       EL_sample;
