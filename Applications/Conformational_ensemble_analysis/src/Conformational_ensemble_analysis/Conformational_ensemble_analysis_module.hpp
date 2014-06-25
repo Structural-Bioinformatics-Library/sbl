@@ -1,4 +1,6 @@
 #include "MST_for_NNG_module.hpp"
+#include "Sampling_diversity_assessment_module.hpp"
+
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
 
 template<class Traits>
@@ -17,10 +19,14 @@ public:
   struct MST_for_NNG_module;
 
   struct Clustering_module;
+  
+  struct Sampling_diversity_assessment_module;
 
   MST_for_NNG_module m_mst_for_nng_module;
 
   Clustering_module  m_clustering_module;
+  
+  Sampling_diversity_assessment_module m_sampling_diversity_module;
 
   std::vector<char>  m_mode;
 
@@ -98,8 +104,8 @@ run(typename Base::Module_input& input, bool verbose, std::ostream& out)
 	{
 	  if(verbose)
 	    out << "lRMSD Analysis" << std::endl;
-	  typename MST_for_NNG_module::Module_input mst_input(input_spe);
-	  this->m_mst_for_nng_module.run(mst_input, verbose, out);
+	  typename MST_for_NNG_module::Module_input sampling_diversity_input(input_spe);
+	  this->m_sampling_diversity_module.run(sampling_diversity_input, verbose, out);
 	  break;
 	}
       case 'c' :
@@ -130,7 +136,7 @@ statistics(std::ostream& out)
       case 'l' :
 	{
 	  out << "lRMSD Analysis Statistics" << std::endl;
-	  this->m_mst_for_nng_module.statistics(out);
+	  this->m_sampling_diversity_module.statistics(out);
 	  break;
 	}
       case 'c' :

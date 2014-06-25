@@ -84,6 +84,30 @@ public:
     }
   };
 };
+class Sampling_diversity_assessment_module : public Sampling_diversity_assessment_module<Traits>
+{
+public:
+
+  // Input for this module
+  class Module_input : public Sampling_diversity_assessment_module<Traits>::Module_input
+  {
+    typedef typename SBL::Modules::Sampling_diversity_assessment_module<Traits>::Module_input Base;
+    Conformations_file_loader* file_loader_ptr;
+  public:
+
+    //Second define the constructor that will initialize these data
+    //structures,
+    Module_input(Conformations_file_loader& file_loader)
+      : Base(), file_loader_ptr(&file_loader)
+    {}
+    
+    void build(void){
+      if(this->file_loader_ptr->get_number_of_data() > 0)
+	std::copy(this->file_loader_ptr->get_data().begin(), this->file_loader_ptr->get_data().end(),
+		  std::back_inserter(Base::points));
+    }
+  };
+};
 
 
 // The module input and the module itself
@@ -128,7 +152,6 @@ public:
   Conformations_file_loader conformational_ensemble_loader;
 
   NNG_builder_module build_nng;
-  // The Factorial_module itself
   CEA_module         cea;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
