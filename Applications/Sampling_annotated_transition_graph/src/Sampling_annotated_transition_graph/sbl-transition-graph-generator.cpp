@@ -10,8 +10,9 @@
 #include <boost/archive/binary_iarchive.hpp>
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
-#include "optimization/Unconstrained_optimization_algo.hpp"
+#include <SBL/Modules/BLN_quencher_with_unconstrained_optimization.hpp>
 #include "Energy_landscape_sample.hpp"
+#include <boost/progress.hpp>
 using namespace SBL;
 
 //TODO: check the format of generated binary or txt files...
@@ -117,11 +118,11 @@ OutputIterator load_samples_from_xml(const std::string& file_name, OutputIterato
 // }
 void compute_quenched_samples(std::vector<EL_sample>& samples, Energy_order_samples_to_mass_map& quenched_samples){
   
-  Unconstrained_optimization_algo quench;
+  SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
   
   for (unsigned i = 0; i < 100 ; i++){
 
-    std::pair<bool, Sample> quench_q = quench(ELSampleConcept::get_sample(samples[i]).get_point());
+    std::pair<bool, Sample> quench_q = quench(samples[i]);
     
     if(quench_q.first)
       {
@@ -257,9 +258,15 @@ void save_transition_graph(const std::string& filename, const Transition_graph& 
 template <class MassContainer, class MinimaContainer>
 void calculate_mass_of_minima(MassContainer& masses, MinimaContainer& minima, Energy_order_samples_to_mass_map& quenched_samples){
 
+  std::cout << "Making database for ann" << std::endl;
   Distance dist;
   ANN ann(dist);
-  ann.insert(minima.begin(), minima.end());
+  boost::progress_display show_progress(minima.size());
+  for(typename MinimaContainer::iterator it = minima.begin(); it != minima.end(); it++)
+    {
+      ann.insert(*it);
+      ++show_progress;
+    }
 
   // std::map<EL_sample, unsigned> minimum_to_index_quenched_samples;
 
@@ -267,6 +274,7 @@ void calculate_mass_of_minima(MassContainer& masses, MinimaContainer& minima, En
   // Energy_order_samples_to_mass_map quenched_samples;
   typename Energy_order_samples_to_mass_map::iterator it =  quenched_samples.begin();
 
+  std::cout << "Attributing the masses" << std::endl;
     for(; it != quenched_samples.end(); it++){
 
       EL_sample ref_min = ann(it->first);
@@ -307,23 +315,31 @@ int main(int argv, char** argc){
   parse_command_line(argv, argc, options);
 
   Energy_order_samples_to_mass_map quenched_samples;
-
+  std::cout << "Loading the samples" << std::endl;
   //samples to load here
   std::vector<EL_sample> loaded_samples;
   load_samples_from_xml(options.samples_fn, std::back_inserter(loaded_samples));
 
+  std::cout << "Quenching the samples" << std::endl;
 
   compute_quenched_samples(loaded_samples, quenched_samples);
   std::cout<<"Loaded "<<loaded_samples.size()<<" samples"<<std::endl;
 
   std::vector<EL_sample> minima;
   if(options.reference_minima_fn.size() > 0)
-    load_reference_minima(options.reference_minima_fn, std::back_inserter(minima));
+    {
+      std::cout << "Loading the reference minima" << std::endl;
+      load_reference_minima(options.reference_minima_fn, std::back_inserter(minima));
+    }
 
   std::vector<boost::tuple<EL_sample, Transition_graph_traits::Minimum, Transition_graph_traits::Minimum> > transitions;
   if(options.reference_ts_fn.size() > 0)
-    load_reference_transitions(options.reference_ts_fn, std::back_inserter(transitions));
-  
+    {
+      std::cout << "Loading the reference transitions" << std::endl;
+      load_reference_transitions(options.reference_ts_fn, std::back_inserter(transitions));
+    }
+
+  std::cout << "Making the Transition Graph" << std::endl;
   Transition_graph G;
   make_transition_graph(minima, transitions, G);
 
@@ -336,11 +352,14 @@ int main(int argv, char** argc){
 
   // compute_quenched_samples(loaded_samples, quenched_samples);
 
+  std::cout << "Computing the mass of minima" << std::endl;
    std::vector<unsigned> minima_weights(minima.size(), 0);
   calculate_mass_of_minima(minima_weights, minima, quenched_samples);
   
+  std::cout << "Computing the Transition subgraph" << std::endl;
   compute_subgraph_transition_graph(minima_weights, G);
 
+  std::cout << "Saving the Transition subgraph" << std::endl;
   save_transition_graph("new_transition_graph.xml", G);
  
 }
