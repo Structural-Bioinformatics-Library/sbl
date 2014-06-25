@@ -1,5 +1,5 @@
-#include <SBL/CADS/Morse_theory_based_watershed_transform.hpp>
-#include <SBL/CADS/Elevated_graph_traits.hpp>
+#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
+#include <SBL/GT/Elevated_graph_traits.hpp>
 #include <boost/graph/adjacency_list.hpp>
 
 struct Sample
@@ -19,13 +19,13 @@ struct Function
   }
 };
 
-typedef CADS::T_Elevated_graph_traits<Sample*, Function>  Elevated_graph_traits;
+typedef GT::T_Elevated_graph_traits<Sample*, Function>  Elevated_graph_traits;
 typedef Elevated_graph_traits::Graph                      Graph;
 typedef boost::graph_traits<Graph>::vertex_descriptor     Vertex;
 typedef boost::graph_traits<Graph>::edge_descriptor       Edge;
 
-typedef CADS::T_Morse_theory_based_watershed_transform_for_minima<Elevated_graph_traits> Morse_theory_based_watershed_transform_for_minima;
-typedef CADS::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits> Morse_theory_based_watershed_transform_for_maxima;
+typedef GT::T_Morse_theory_based_watershed_transform_for_minima<Elevated_graph_traits> Morse_theory_based_watershed_transform_for_minima;
+typedef GT::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits> Morse_theory_based_watershed_transform_for_maxima;
 
 int main(int argc, char *argv[]){
 
