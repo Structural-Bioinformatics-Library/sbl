@@ -13,6 +13,8 @@
 #include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
 #include <SBL/Models/Elevated_sample.hpp>
 #include <boost/progress.hpp>
+#include "Energy_landscape_sample.hpp"
+
 using namespace SBL;
 
 //TODO: check the format of generated binary or txt files...
@@ -22,9 +24,10 @@ typedef double NT;
 typedef CGAL::Cartesian_d<NT>           Kernel_d;
 
 //typedef SBL::Models::T_Sample_as_point_d<NT>       Sample;
+// typedef SBL::Models::T_Elevated_sample<Sample>       EL_sample;
 typedef T_BLN_conformation<Kernel_d>                 Sample;
+typedef T_EL_sample<Sample>                          EL_sample;
 typedef Sample*                                      Sample_rep;
-typedef SBL::Models::T_Elevated_sample<Sample>       EL_sample;
 typedef EL_sample*                                   EL_sample_rep;
 
 struct Energy_comparator{
