@@ -284,16 +284,16 @@ namespace SBL
       inline bool is_at_boundary(Cell_complex& complex, Cell_handle cell)const
       {
 	if(this->m_boundary_faces != NULL)
-	  return this->m_boundary_faces.find(cell) != this->m_boundary_faces.end();
+	  return this->m_boundary_faces->find(cell) != this->m_boundary_faces->end();
 
-	Cell_complex::Halfedge_handle begin = cell->halfedge();
-	Cell_complex::Halfedge_handle h = begin;
-	if(!(*this->m_is_in_patch)(cell))
+	typename Cell_complex::Halfedge_handle begin = (*cell)->halfedge();
+	typename Cell_complex::Halfedge_handle h = begin;
+	if(!(*this->m_is_in_patch)(*cell))
 	  return false;
-
-	if(cell->is_full_sphere())
+	
+	if((*cell)->is_full_sphere())
 	  return true;
-
+	
 	do
 	  {
 	    if(!(*this->m_is_in_patch)(h->opposite()->face()))
@@ -301,10 +301,10 @@ namespace SBL
 	    h = h->next();
 	  }
 	while(h != begin);
-
+	
 	return false;
       }
-
+      
       //! Starts the set of cells of the cell complex.
       inline Cells_iterator cells_begin(Cell_complex& complex)const
       {

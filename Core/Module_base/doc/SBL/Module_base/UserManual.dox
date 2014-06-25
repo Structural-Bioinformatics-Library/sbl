@@ -9,6 +9,19 @@
 
 \tableofcontents
 
+TODO:
+
+The applications are defined by a traits class and a manager. While
+the traits class defines the types used in the application, the
+manager registers the loaders and modules that defines the
+application. The traits class has two kind of types: 
+
+\li Requirements: these are the types required by the modules for
+their instantiation.
+
+\li Derived from requirements: these are the types that could be used
+in the application but not necessary for the modules.
+
 \section sec-application-module-base-intro Introduction
 
 Numerous applications processing say a PDB file perform identical
