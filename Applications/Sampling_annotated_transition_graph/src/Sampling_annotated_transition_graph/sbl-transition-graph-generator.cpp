@@ -27,7 +27,7 @@ typedef SBL::Models::T_Elevated_sample<>::Base*      Sample;
 struct Energy_comparator{
 
   bool operator()(const EL_sample& s1, const EL_sample& s2){
-    return (s1->get_energy() > s2->get_energy());
+    return (SBL::Models::get_sample(s1).get_height() > SBL::Models::get_sample(s2).get_energy());
   }
 
 };
