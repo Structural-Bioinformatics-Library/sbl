@@ -1226,13 +1226,15 @@ namespace SBL
       ar << boost::serialization::make_nvp("shelling_diagram", *(const Base*)(this));
       for(Shells_iterator it = this->shells_begin(); it != this->shells_end(); it++)
 	{
+	  unsigned order = this->get_shelling_order_of_shell(*it)
 	  std::list<Cell> cells;
 	  for(Cells_of_shell_iterator 
 		jt = this->cells_begin(*it); jt != this->cells_end(*it); jt++)
 	    cells.push_back(*jt);
+	  ar << boost::serialization::make_nvp("shelling_order_of_shell", order);
 	  ar << boost::serialization::make_nvp("cells_of_shell", cells);
 	}
-    
+      
     }
 
     template <class Cell, class IsLowerCell>
@@ -1248,6 +1250,8 @@ namespace SBL
 	  (*this)[*it].set_shelling_order(this->get_shelling_order_of_shell(*it));
 	  (*this)[*it].set_union_find(this->m_union_find);
 	  std::list<Cell> cells;
+	  unsigned order;
+	  ar >> boost::serialization::make_nvp("shelling_order_of_shell", order);
 	  ar >> boost::serialization::make_nvp("cells_of_shell", cells);
 
 	  Union_find_vertex* u = this->m_union_find.make_set(cells.front());
