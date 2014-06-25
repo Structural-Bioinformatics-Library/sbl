@@ -199,13 +199,24 @@ public:
       classifier.get_particles_at_interface(label, label_other, typename MediatorLabelsTraits::Label(i),
 					    std::inserter(particles_at_interface, particles_at_interface.begin()));
     classifier.get_particles(label, std::inserter(particles_with_label, particles_with_label.begin()));
+     
     std::set_intersection(particles_at_interface.begin(), particles_at_interface.end(),
 			  particles_with_label.begin(), particles_with_label.end(),
-			  this->m_interface.begin())
+			  std::inserter(this->m_interface, this->m_interface.begin()));
+
+    // DEBUG
+    /*
+    for (typename std::set<typename Alpha_complex::Vertex_handle, Is_less_vertex>::iterator it = this->m_interface.begin();
+	 it != this->m_interface.end(); ++it)
+      std::cerr << (*it)->atom_serial_number()  << ", ";
+    std::cerr << std::endl;
+    */
   }
   
+    
   inline bool operator()(typename Union_of_balls_boundary_3::Face_handle face)const
   {
+    std::cerr << face->get_dual_simplex()->atom_serial_number() << std::endl;
     return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();
   }
   
@@ -326,22 +337,21 @@ struct T_Partner_alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_
     inline OutputIterator build(OutputIterator out)
     { 
       std::vector<typename Traits::Alpha_complex::Vertex_handle> particles;
-      this->structure_classifier_module_ptr->get_classifier().get_particles(Traits::Partner_labels_traits::H_CDR_LABEL,
-									    , std::back_inserter(particles));
-      *out = std::make_pair(Traits::Partner_labels_traits::to_string(Traits::Partner_labels_traits::H_CDR_LABEL),
-			    Module_input(Traits::Partner_labels_traits::H_CDR_LABEL, 
+      this->structure_classifier_module_ptr->get_classifier().get_particles(Traits::Partner_labels_traits::IG_LABEL,
+									    std::back_inserter(particles));
+      *out = std::make_pair(Traits::Partner_labels_traits::to_string(Traits::Partner_labels_traits::IG_LABEL),
+			    Module_input(Traits::Partner_labels_traits::IG_LABEL, 
 					 boost::make_indirect_iterator(particles.begin()),
 					 boost::make_indirect_iterator(particles.end()), 
 					 this->file_loader_ptr->get_radius_of_water_probe()));
       particles.clear();
       this->structure_classifier_module_ptr->get_classifier().get_particles(Traits::Partner_labels_traits::AG_LABEL,
-									    , std::back_inserter(particles));
+									    std::back_inserter(particles));
       *out = std::make_pair(Traits::Partner_labels_traits::to_string(Traits::Partner_labels_traits::AG_LABEL),
 			    Module_input(Traits::Partner_labels_traits::AG_LABEL, 
 					 boost::make_indirect_iterator(particles.begin()),
 					 boost::make_indirect_iterator(particles.end()), 
 					 this->file_loader_ptr->get_radius_of_water_probe()));      
-    }
     return out;
   }
     
@@ -453,12 +463,11 @@ struct T_Partner_sheller_module : public SBL::Modules::T_Union_of_balls_boundary
       for(unsigned i = 0; i < this->boundary_modules_ptr->get_number_of_modules(); i++)
 	boundaries.insert(std::make_pair(this->boundary_modules_ptr->get_ith_module(i).get_boundary().faces_begin()->get_dual_simplex()->get_partner_label(),
 					 &this->boundary_modules_ptr->get_ith_module(i).get_boundary()));
-      
-      
+            
       *out = std::make_pair("AgH_CDR", Module_input(Traits::Partner_labels_traits::H_CDR_LABEL, 
 						    Traits::Partner_labels_traits::AG_LABEL,
 						   this->structure_classifier_module_ptr->get_classifier(),
-						    *boundary_module[Traits::Partner_labels_traits::H_CDR_LABEL]));	
+						    *boundaries[Traits::Partner_labels_traits::IG_LABEL]));	
       /*
       *out = std::make_pair("L_CDR", Module_input(Traits::Partner_labels_traits::L_CDR_LABEL, 
 						  this->structure_classifier_module_ptr->get_classifier(),

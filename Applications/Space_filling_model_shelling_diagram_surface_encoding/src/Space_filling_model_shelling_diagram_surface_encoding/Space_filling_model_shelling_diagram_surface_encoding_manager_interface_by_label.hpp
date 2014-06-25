@@ -79,3 +79,5 @@ public:
   }
 
 };//end struct Manager
+
+#endif

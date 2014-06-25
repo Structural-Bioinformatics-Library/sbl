@@ -192,6 +192,7 @@ public:
   {
     classifier.get_particles_at_interface(label, label_other,
 					  std::inserter(this->m_interface, this->m_interface.begin()));
+    // DEBUG
     for(unsigned i = 1; i < MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
       classifier.get_particles_at_interface(label, label_other, typename MediatorLabelsTraits::Label(i),
 					    std::inserter(this->m_interface, this->m_interface.begin()));
@@ -199,6 +200,7 @@ public:
   
   inline bool operator()(typename Union_of_balls_boundary_3::Face_handle face)const
   {
+    std::cerr << face->get_dual_simplex()->atom_serial_number() << std::endl;
     return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();
   }
   

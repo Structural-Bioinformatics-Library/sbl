@@ -184,6 +184,13 @@ public:
   {
     classifier.get_particles(label,
 			     std::inserter(this->m_patch, this->m_patch.begin()));
+    // DEBUG
+    /*
+    for (typename std::set<typename Alpha_complex::Vertex_handle, Is_less_vertex>::iterator it = this->m_patch.begin();
+	 it != this->m_patch.end(); ++it)
+      std::cerr << (*it)->atom_serial_number()  << ", ";
+    std::cerr << std::endl;
+    */
   }
   
   // check whether the vertex (always a particle here) is in the patch
