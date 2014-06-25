@@ -21,12 +21,14 @@ using namespace SBL;
 typedef double NT;
 typedef CGAL::Cartesian_d<NT>           Kernel_d;
 
-typedef SBL::Models::T_Elevated_sample<>*            EL_sample;
-typedef SBL::Models::T_Elevated_sample<>::Base*      Sample;
+typedef SBL::Models::T_Elevated_sample<>             EL_sample;
+typedef EL_sample*                                   EL_sample_rep;
+typedef SBL::Models::T_Elevated_sample<>::Base       Sample;
+typedef Sample*                                      Sample_rep;
 
 struct Energy_comparator{
 
-  bool operator()(const EL_sample& s1, const EL_sample& s2){
+  bool operator()(const EL_sample_rep& s1, const EL_sample_rep& s2){
     return (SBL::Models::get_sample(s1).get_height() > SBL::Models::get_sample(s2).get_height());
   }
 
@@ -35,10 +37,10 @@ struct Energy_comparator{
 typedef std::map<EL_sample, int ,Energy_comparator>  Energy_order_samples_to_mass_map;
 
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample, double> Transition_graph_traits;
+typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
-typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<SBL::Models::T_Elevated_sample<>,
+typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<EL_sample,
 							   boost::archive::binary_iarchive>                  EL_sample_archive;
 
 struct Options
@@ -56,8 +58,8 @@ struct Distance{
 public:
 
   typedef Kernel_d::FT                                             FT;
-  typedef EL_sample                                                Point;
-  typedef SBL::CSB::T_Least_RMSD_cartesian<SBL::Models::T_Elevated_sample<>, FT>          L_rmsd;
+  typedef EL_sample_rep                                            Point;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample, FT>          L_rmsd;
   
 private:
   L_rmsd lrmsd;
@@ -114,19 +116,19 @@ OutputIterator load_samples_from_xml(const std::string& file_name, OutputIterato
   
 //   return out;
 // }
-void compute_quenched_samples(std::vector<EL_sample>& samples, Energy_order_samples_to_mass_map& quenched_samples){
+void compute_quenched_samples(std::vector<EL_sample_rep>& samples, Energy_order_samples_to_mass_map& quenched_samples){
   
   SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
   
   for (unsigned i = 0; i < 100 ; i++){
 
-    std::pair<bool, EL_sample> quench_q = quench((EL_sample)samples[i]);
+    std::pair<bool, EL_sample_rep> quench_q = quench((EL_sample_rep)samples[i]);
     
     if(quench_q.first)
       {
 	std::cout<<"quenched sample: "<<i<<std::endl;
 
-	EL_sample q = quench_q.second;
+	EL_sample_rep q = quench_q.second;
 	//just for compiling
 	// assert(false);
 	// Energy_order_samples_to_mass_map quenches_samples;
@@ -182,9 +184,9 @@ OutputIterator load_reference_minima(const std::string& mins_file_name, OutputIt
   assert(samples.size() == energies.size());
   for(unsigned i = 0; i < samples.size(); i++)
     {
-      EL_sample p;
+      EL_sample_rep p;
       SBL::Models::default_sample(p);
-      SBL::Models::make_sample(samples[i], p);
+      SBL::Models::make_sample(samples[i].dimension(), samples[i].cartesian_begin(), samples[i].cartesian_end(), p);
       SBL::Models::get_sample(p).set_height(energies[i]);
       *out = p;
     }
@@ -219,11 +221,9 @@ OutputIterator load_reference_transitions(const std::string& ts_file_name, Outpu
   assert(samples.size() == energies.size());
   for(unsigned i = 0; i < samples.size(); i++)
     {
-      EL_sample p;
+      EL_sample_rep p;
       SBL::Models::default_sample(p);
-      SBL::Models::make_sample(SBL::Models::get_sample(samples[i]).dimension(),
-			       SBL::Models::get_sample(samples[i]).cartesian_begin(),
-			       SBL::Models::get_sample(samples[i]).cartesian_end(),
+      SBL::Models::make_sample(samples[i].dimension(), samples[i].cartesian_begin(), samples[i].cartesian_end(),
 			       p);
       SBL::Models::get_sample(p).set_height(energies[i].e);
       *out = boost::make_tuple(p, energies[i].i1, energies[i].i2);
@@ -276,7 +276,7 @@ void calculate_mass_of_minima(MassContainer& masses, MinimaContainer& minima, En
   std::cout << "Attributing the masses" << std::endl;
     for(; it != quenched_samples.end(); it++){
 
-      EL_sample ref_min = ann(it->first);
+      EL_sample_rep ref_min = ann(it->first);
       unsigned i = 0;
       while(i < minima.size() &&
 	    (SBL::Models::get_sample(minima[i]) < SBL::Models::get_sample(ref_min) || 
@@ -316,7 +316,7 @@ int main(int argv, char** argc){
   Energy_order_samples_to_mass_map quenched_samples;
   std::cout << "Loading the samples" << std::endl;
   //samples to load here
-  std::vector<EL_sample> loaded_samples;
+  std::vector<EL_sample_rep> loaded_samples;
   load_samples_from_xml(options.samples_fn, std::back_inserter(loaded_samples));
 
   std::cout << "Quenching the samples" << std::endl;
@@ -324,14 +324,14 @@ int main(int argv, char** argc){
   compute_quenched_samples(loaded_samples, quenched_samples);
   std::cout<<"Loaded "<<loaded_samples.size()<<" samples"<<std::endl;
 
-  std::vector<EL_sample> minima;
+  std::vector<EL_sample_rep> minima;
   if(options.reference_minima_fn.size() > 0)
     {
       std::cout << "Loading the reference minima" << std::endl;
       load_reference_minima(options.reference_minima_fn, std::back_inserter(minima));
     }
 
-  std::vector<boost::tuple<EL_sample, Transition_graph_traits::Minimum, Transition_graph_traits::Minimum> > transitions;
+  std::vector<boost::tuple<EL_sample_rep, Transition_graph_traits::Minimum, Transition_graph_traits::Minimum> > transitions;
   if(options.reference_ts_fn.size() > 0)
     {
       std::cout << "Loading the reference transitions" << std::endl;
