@@ -44,7 +44,7 @@ struct Traits
     
     //  typedef T_Conformational_clustering_density_function_from_neighbors<K>      Elevated_graph_function;
 
-    typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<Conformlation::Kernel>  Elevated_graph_function;
+    typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<Conformation::Kernel>  Elevated_graph_function;
 
     //  typedef T_Conformational_clustering_density_function_from_gaussian<K>               Elevated_graph_function;
   };
