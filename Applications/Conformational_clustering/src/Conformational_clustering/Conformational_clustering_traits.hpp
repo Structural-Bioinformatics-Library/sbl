@@ -10,12 +10,16 @@
 
  */
 
+#ifndef _SBL_MODELS_POINTS_D_FILE_LOADER_HPP_
+#include <SBL/Models/Points_d_file_loader.hpp>
+#endif
+
 #ifndef _SBL_CADS_ELEVATED_GRAPH_TRAITS_HPP_
 #include "SBL/CADS/Elevated_graph_traits.hpp"
 #endif
 
-#ifndef _SBL_CADS_MORSE_THEORY_BASED_WATERSHED_TRANSFORM_HPP_
-#include <SBL/CADS/Morse_theory_based_watershed_transform.hpp>
+#ifndef _SBL_GT_MORSE_THEORY_BASED_WATERSHED_TRANSFORM_HPP_
+#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
 #endif
 
 #ifndef _SBL_CADS_ANN_METRIC_SPACE_PROXIMITY_TREE_HPP_
@@ -26,13 +30,19 @@
 #include "SBL/CADS/ANN_meta.hpp"
 #endif
 
-#ifndef _SBL_CADS_NEAREST_NEIGHBORS_GRAPH_BUILDER_HPP_
-#include "SBL/CADS/Nearest_neighbors_graph_builder.hpp"
+#ifndef _SBL_MODULES_MORSE_THEORY_BASED_WATERSHED_TRANSFORM_MODULE_HPP_
+#include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_NEAREST_NEIGHBORS_GRAPH_BUILDER_MODULE_HPP_
+#include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 #endif
 
 //List of classes
-template <class SampleRep, class FileLoader, class DistanceFunction, class ElevatedGraphTraits>
+template <class SampleRep, class DistanceBase, class ElevatingFunction>
 class T_Conformational_clustering_traits;
+template <class Traits> struct T_NNG_builder_module;
+template <class Traits> struct T_Watershed_transform_module;
 
 
 /**
@@ -76,7 +86,7 @@ class T_Conformational_clustering_traits;
    
  }
 */
-template <class SampleRep, class FileLoader, class DistanceFunction, class ElevatedGraphTraits>
+template <class SampleRep, class DistanceBase, class ElevatingFunction>
 class T_Conformational_clustering_traits
 {
 
@@ -84,112 +94,88 @@ class T_Conformational_clustering_traits
 
 public:
 
-  typedef SampleRep                                              Sample;
+  typedef SampleRep                                                              Sample;
 
-  typedef FileLoader                                             File_loader;
+  typedef SBL::Models::T_Points_d_file_loader<Sample>                            File_loader;
 
-  typedef DistanceFunction                                       Distance_function;
+  typedef DistanceBase                                                           Nearest_neighbors_distance;
 
-  typedef ElevatedGraphTraits                                    Elevated_graph_traits;
+  typedef boost::adjacency_list<boost::vecS, boost::vecS, 
+				boost::undirectedS,
+				Sample, 
+				boost::property<boost::edge_weight_t, typename DistanceBase::FT> >    Nearest_neighbors_graph;
+  
+  template <class DistanceType>
+  struct Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
+  {
+    inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
+  };
 
-  typedef T_Conformational_clustering_traits<SampleRep, 
-					     FileLoader,
-					     DistanceFunction,
-					     ElevatedGraphTraits>Self;
+  struct Elevated_graph_traits
+  {
+    typedef Nearest_neighbors_graph Graph;
 
-  //! \name Nearest Neighbors Graph Types
-  //! @{
-
-public:
-
-  //! The elevating function type (see \refPackage{Elevated_graph_traits}).
-  typedef typename Elevated_graph_traits::Elevated_graph_function                       Elevated_graph_function;
-
-  //! The elevated graph, used as a nearest neighbors graph over the samples (see \refPackage{Elevated_graph_traits}).
-  typedef typename Elevated_graph_traits::Graph                                         Nearest_neighbors_graph;
-
-  //! Representation of a vertex in the nearest neighbors graph.
-  typedef typename boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor      NNG_vertex;
-    
-  //! @}
-  //! \name Nearest Neighbors Graph Build
-  //! @{
-
-public:
-
-  struct Distance_function_for_NNG_vertices;
-
-  //! Randomized proximity tree algorithm for searching the nearest neighbors of a point (see \refPackage{Spatial_search}).
-  typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Distance_function_for_NNG_vertices>    ANN_proximity_tree;
-
-  //! Nearest Neighbors Query engine using the proximity forest algorithm (see \refPackage{Spatial_search}).
-  typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>          Nearest_neighbors_query;
-
-  //! Builder of a nearest neighbors graph (see \refPackage{Nearest_neighbors_graph_builder}).
-  typedef SBL::CADS::Nearest_neighbors_graph_builder_with_edge_weight                       NNG_builder;
-
-    
-  //! @}
-  //! \name Morse Theory Based Watershed Transform Engine
-  //! @{
-
-public:
+    typedef ElevatingFunction Elevated_graph_function;
+  };
 
   //! Maxima version of the engine used for building the clusters of samples (see \refPackage{Morse_theory_based_watershed_transform}).
-  typedef SBL::CADS::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits>                            Watershed_transform_for_maxima;
+  typedef SBL::GT::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits> Watershed_transform;
 
   //! @}
 
 };//end class T_Conformational_clustering_traits
 
-//Implementation
-
-//! \brief Distance function between the vertices of Nearest_neighbors_graph, deduced from DistanceFunction.
-template <class SampleRep, class FileLoader, class DistanceFunction, class ElevatedGraphTraits>
-struct T_Conformational_clustering_traits<SampleRep, FileLoader, DistanceFunction, ElevatedGraphTraits>::
-Distance_function_for_NNG_vertices
+///////////////////////////////////////////////////////////////////////////////////////////////////:::
+//Input of  NNG Builder module
+template <class Traits>
+struct T_NNG_builder_module : public SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>
 {
-
-  //Types
-
-public:
-
-  //! Distance type.
-  typedef typename DistanceFunction::FT       FT;
-
-  //! Point type, that is a vertex.
-  typedef NNG_vertex                          Point;
-
-private:
-
-  //! Base function between the samples.
-  DistanceFunction                      m_function;
-
-  //! Nearest neighbors graph whose vertices are the samples.
-  const Nearest_neighbors_graph*        m_G;
-
-public:
-
-  //! Default constructor (has to be defined, but not used).
-  inline Distance_function_for_NNG_vertices(void)
-    : m_G(NULL)
+  struct Module_input : public SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>::Module_input
   {
-    assert(false);
-  }
 
-  //! Constructor with the nearest neighbors graph.
-  inline Distance_function_for_NNG_vertices(const Nearest_neighbors_graph& G)
-    : m_G(&G)
+    //Attributes of the module input: 
+    //-- Base::points
+
+    typedef typename SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>::Module_input Base;
+    typename Traits::File_loader* file_loader_ptr;
+    inline Module_input(typename Traits::File_loader& file_loader)
+      : Base(),
+	file_loader_ptr(&file_loader)
+    {
+    }
+    inline void build(void)
+    {
+      if(this->file_loader_ptr->get_number_of_data() == 1)
+	std::copy(this->file_loader_ptr->get_data().begin(), this->file_loader_ptr->get_data().end(),
+		  std::back_inserter(Base::points));
+    }
+  };//end struct Module_input
+};
+
+///////////////////////////////////////////////////////////////////////////////////////////////////:::
+//Input of  NNG Builder module
+template <class Traits>
+struct T_Watershed_transform_module : public SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>
+{
+  struct Module_input : public SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>::Module_input
   {
-  }
 
-  //! The functor returning the distance between two vertices.
-  inline FT operator()(NNG_vertex u, NNG_vertex v)const
-  {
-    assert(this->m_G != NULL);
-    return this->m_function((*this->m_G)[u], (*this->m_G)[v]);
-  }
+    //Attributes of the module input: 
+    //-- Base::graph
 
-};//end struct Distance_function_for_NNG_vertices
+    typedef typename SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>::Module_input Base;
+    T_NNG_builder_module<Traits>* nng_builder_module_ptr;
+    inline Module_input(T_NNG_builder_module<Traits>& nng_builder_module)
+      : Base(),
+	nng_builder_module_ptr(&nng_builder_module)
+    {
+    }
+    inline void build(void)
+    {
+      Base::graph = &this->nng_builder_module_ptr->get_nearest_neighbors_graph();
+    }
+  };//end struct Module_input
+};
+
 
 #endif

@@ -17,9 +17,8 @@
    
 */
 
-#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
-#define _BOOST_PROGRAM_OPTIONS_HPP_
-#include <boost/program_options.hpp>
+#ifndef _SBL_MODULE_LOADER_BASE_HPP_
+#include <SBL/Modules/Loader_base.hpp>
 #endif
 
 #ifndef _STL_ASSERT_
@@ -60,7 +59,7 @@ namespace SBL
        }
     */
     template <class PointD>
-    class T_Points_d_file_loader
+    class T_Points_d_file_loader : public SBL::Modules::Loader_base
     {
 
       //Types
@@ -68,6 +67,8 @@ namespace SBL
     public:
   
       typedef T_Points_d_file_loader<PointD>            Self;
+
+      typedef SBL::Modules::Loader_base                   Base;
 
       //! Representation of a point.
       typedef PointD                                    Point;
@@ -79,9 +80,6 @@ namespace SBL
       //! @{
 
     private:
-
-      //! Description of the command line options.
-      boost::program_options::options_description m_description;
 
       //! File names listing the points.
       std::vector<std::string>                    m_file_names;
@@ -104,14 +102,8 @@ namespace SBL
     
     public:
 
-      //! Return the description of the command line options (const).
-      inline const boost::program_options::options_description& get_options_description(void)const;
-
-      //! Return the description of the command line options.
-      inline boost::program_options::options_description& get_options_description(void);
-
       //! Check that the parsed options are valid for this loader.
-      inline bool is_valid_options(std::string& message)const;
+      inline bool check_options(std::string& message)const;
 
       //! @}
       //! \name Output Prefix
@@ -150,10 +142,10 @@ namespace SBL
       inline Point_d_vector& get_data(void);
 
       //! Once the command line options were parsed, build the containers of points from the input files.
-      inline bool build(void);
+      inline bool load(bool verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded points.
-      inline void statistics(std::ostream& out, bool verbose = true)const;
+      inline void statistics(std::ostream& out)const;
 
       //! @}
 
@@ -164,10 +156,10 @@ namespace SBL
     template <class PointD>
     T_Points_d_file_loader<PointD>::
     T_Points_d_file_loader(void)
-      : m_description("Points loader")
+      : Base("D-dimensional Points loader")
     {
-      this->m_description.add_options()
-	("filename,f",
+      Base::get_options()->add_options()
+	("points-file",
 	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
 	 "Input text file of d-dimensional points ");
     }
@@ -231,22 +223,6 @@ namespace SBL
       assert(this->get_number_of_data() == 1);
       return this->m_points[0];
     }
-    
-    template <class PointD>
-    const boost::program_options::options_description&
-    T_Points_d_file_loader<PointD>::
-    get_options_description(void)const
-    {
-      return this->m_description;
-    }
-
-    template <class PointD>
-    boost::program_options::options_description&
-    T_Points_d_file_loader<PointD>::
-    get_options_description(void)
-    {
-      return this->m_description;
-    }
 
     template <class PointD>
     std::string
@@ -272,7 +248,7 @@ namespace SBL
     template <class PointD>
     bool
     T_Points_d_file_loader<PointD>::
-    is_valid_options(std::string& message)const
+    check_options(std::string& message)const
     {
       std::ostringstream oss;
       oss << "Error: ";
@@ -294,7 +270,7 @@ namespace SBL
     template <class PointD>
     bool
     T_Points_d_file_loader<PointD>::
-    build(void)
+    load(bool verbose, std::ostream& out)
     {
       this->m_points.clear();
       for(unsigned i = 0; i < this->m_file_names.size(); i++)
@@ -324,13 +300,17 @@ namespace SBL
   
 	  in.close();
 	}
+
+      if(verbose)
+	this->statistics(out);
+
       return true;
     }
 
     template <class PointD>
     void
     T_Points_d_file_loader<PointD>::
-    statistics(std::ostream& out, bool verbose)const
+    statistics(std::ostream& out)const
     {
       out << "Number of loaded data: " << this->m_points.size() << std::endl;
       for(unsigned i = 0; i < this->m_points.size(); i++)

@@ -21,8 +21,17 @@ struct Traits
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits> Alpha_complex;
 
   typedef Particle_traits::Atom                                         Alpha_complex_point;
+
 };//end struct Traits
 
+
+namespace boost{
+  namespace serialization{
+    template <class Archive>
+    void serialize(Archive& ar, Traits::Alpha_complex::Weighted_point& wp, boost::serialization::version_type flags)
+    {
+    }
+  }}
 
 
 // Second, we define the input classes of the different modules
@@ -51,7 +60,6 @@ public:
   };//end struct Alpha_complex_of_molecular_model_module_input
   typedef Alpha_complex_input Module_input;
 };
-
 
 // Third, we create the manager for this application
 //Manager of the application
