@@ -1226,7 +1226,7 @@ namespace SBL
       ar << boost::serialization::make_nvp("shelling_diagram", *(const Base*)(this));
       for(Shells_iterator it = this->shells_begin(); it != this->shells_end(); it++)
 	{
-	  unsigned order = this->get_shelling_order_of_shell(*it)
+	  unsigned order = this->get_shelling_order_of_shell(*it);
 	  std::list<Cell> cells;
 	  for(Cells_of_shell_iterator 
 		jt = this->cells_begin(*it); jt != this->cells_end(*it); jt++)
