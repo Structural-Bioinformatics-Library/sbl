@@ -171,6 +171,11 @@ public:
     out << s.get_cpt_tag_wales() <<" "<<s.get_ii_wales();
     return out;
   }
+  
+  friend inline std::istream& operator >>(std::istream& in, BLN_conformation& s){
+    in >> s.m_point;
+    return in;
+  }
 
   static inline unsigned get_nb_bln_mins(){
     return bln_mins;
