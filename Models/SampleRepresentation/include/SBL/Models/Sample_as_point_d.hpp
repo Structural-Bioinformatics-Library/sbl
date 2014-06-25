@@ -36,6 +36,12 @@ namespace SBL
 
       typedef CGAL::Cartesian_d<FT>                         Kernel;
 
+    private:
+
+      unsigned        m_index;
+
+      static unsigned s_count;
+
     public:
 
       inline T_Sample_as_point_d(void);
@@ -45,9 +51,24 @@ namespace SBL
       template <class InputIterator>
       inline T_Sample_as_point_d(unsigned dim, InputIterator begin, InputIterator end);
 
+    public:
+
+      bool operator<(const Self& other)const
+      {
+	return this->m_index < other.m_index;
+      }
+
+      bool operator!=(const Self& other)const
+      {
+	return this->m_index != other.m_index;
+      }
+
     };//end class T_Sample_as_point_d
 
     //Implementation
+
+    template <class FT>
+    unsigned T_Sample_as_point_d<FT>::s_count = 0;
 
     template <class FT>
     T_Sample_as_point_d<FT>::
@@ -67,7 +88,8 @@ namespace SBL
     template <class InputIterator>
     T_Sample_as_point_d<FT>::
     T_Sample_as_point_d(unsigned dim, InputIterator begin, InputIterator end)
-      : Base(dim, begin, end)
+      : Base(dim, begin, end),
+	m_index(s_count++)
     {
     }
 
