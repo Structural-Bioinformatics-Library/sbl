@@ -162,7 +162,7 @@ OutputIterator load_sample_coordinates(const std::string& file_name, OutputItera
   std::ifstream in(file_name.c_str());
   std::cout << file_name << std::endl;
   assert(in.is_open());
-  std::copy(std::istream_iterator<Sample>(in), std::istream_iterator<Sample>(), out);
+  std::copy(std::istream_iterator<Sample_rep>(in), std::istream_iterator<Sample_rep>(), out);
   in.close();
 
   return out;
@@ -171,7 +171,7 @@ OutputIterator load_sample_coordinates(const std::string& file_name, OutputItera
 template <class OutputIterator>
 OutputIterator load_reference_minima(const std::string& mins_file_name, OutputIterator out){
 
-  std::vector<Sample> samples;
+  std::vector<Sample_rep> samples;
   std::vector<double> energies;
 
   std::ifstream in(mins_file_name.c_str());
@@ -190,7 +190,7 @@ OutputIterator load_reference_minima(const std::string& mins_file_name, OutputIt
     {
       EL_sample_rep p;
       SBL::Models::default_sample(p);
-      SBL::Models::make_sample(samples[i].dimension(), samples[i].cartesian_begin(), samples[i].cartesian_end(), p);
+      SBL::Models::make_sample(samples[i]->dimension(), samples[i]->cartesian_begin(), samples[i]->cartesian_end(), p);
       SBL::Models::get_sample(p).set_height(energies[i]);
       *out = p;
     }
@@ -207,7 +207,7 @@ struct Transition_path_entry
 template <class OutputIterator>
 OutputIterator load_reference_transitions(const std::string& ts_file_name, OutputIterator out){
 
-  std::vector<Sample> samples;
+  std::vector<Sample_rep> samples;
 
   std::vector<Transition_path_entry> energies;
 
@@ -227,7 +227,7 @@ OutputIterator load_reference_transitions(const std::string& ts_file_name, Outpu
     {
       EL_sample_rep p;
       SBL::Models::default_sample(p);
-      SBL::Models::make_sample(samples[i].dimension(), samples[i].cartesian_begin(), samples[i].cartesian_end(),
+      SBL::Models::make_sample(samples[i]->dimension(), samples[i]->cartesian_begin(), samples[i]->cartesian_end(),
 			       p);
       SBL::Models::get_sample(p).set_height(energies[i].e);
       *out = boost::make_tuple(p, energies[i].i1, energies[i].i2);
