@@ -10,7 +10,7 @@
 #include <boost/archive/binary_iarchive.hpp>
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
-#include <SBL/Modules/BLN_quencher_with_unconstrained_optimization.hpp>
+#include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
 #include "Energy_landscape_sample.hpp"
 #include <boost/progress.hpp>
 using namespace SBL;
