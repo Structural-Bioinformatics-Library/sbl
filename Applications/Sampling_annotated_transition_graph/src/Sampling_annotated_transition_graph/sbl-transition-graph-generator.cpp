@@ -162,7 +162,14 @@ OutputIterator load_sample_coordinates(const std::string& file_name, OutputItera
   std::ifstream in(file_name.c_str());
   std::cout << file_name << std::endl;
   assert(in.is_open());
-  std::copy(std::istream_iterator<Sample_rep>(in), std::istream_iterator<Sample_rep>(), out);
+  while(!in.eof())
+    {
+      EL_sample_rep s;
+      SBL::Models::default_sample(s);
+      SBL::Models::make_sample(s);
+      in >> SBL::Models::get_sample(s);
+      *out = s;
+    }
   in.close();
 
   return out;

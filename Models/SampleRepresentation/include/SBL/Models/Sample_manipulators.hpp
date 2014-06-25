@@ -36,6 +36,11 @@ namespace SBL
     template <class SampleRep> static inline void default_sample(SampleRep& sample);
     template <class SampleRep> static inline void default_sample(SampleRep*& sample);
 
+    template <class SampleRep> 
+    static inline void make_sample(SampleRep& sample);
+    template <class SampleRep> 
+    static inline void make_sample(SampleRep*& sample);
+
     //Initalizing a sample with the input coordinates.
     template <class InputIterator, class SampleRep> 
     static inline void make_sample(unsigned dimension, InputIterator begin, InputIterator end, SampleRep& sample);
@@ -85,6 +90,18 @@ namespace SBL
     static inline void default_sample(SampleRep*& sample)
     {
       sample = NULL;
+    }
+
+    template <class SampleRep>
+    static inline void make_sample(SampleRep& sample)
+    {
+      sample = SampleRep();
+    }
+
+    template <class SampleRep>
+    static inline void make_sample(SampleRep*& sample)
+    {
+      sample = new SampleRep();
     }
 
     template <class InputIterator, class SampleRep>
