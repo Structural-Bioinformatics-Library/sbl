@@ -34,7 +34,7 @@ struct Energy_comparator{
 
 };
 
-typedef std::map<EL_sample, int ,Energy_comparator>  Energy_order_samples_to_mass_map;
+typedef std::map<EL_sample_rep, int ,Energy_comparator>  Energy_order_samples_to_mass_map;
 
 
 typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double> Transition_graph_traits;
