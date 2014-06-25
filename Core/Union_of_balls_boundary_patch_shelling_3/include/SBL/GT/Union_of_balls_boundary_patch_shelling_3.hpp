@@ -82,6 +82,7 @@ namespace SBL
       typedef std::multimap<Ball_representation, 
 			    typename Ball_shelling_forest::Shell>        Balls_to_shell_map;
 
+      //! @}
       //! \name Functors      
       //! @{
 
@@ -183,7 +184,7 @@ namespace SBL
       typedef typename std::pair<Cell_handle, Cell_handle>         Cell_boundary;
 
       //! Predicate checking that a cell or the boundary of a cell is at an interface, i.e in a binding patch.
-      struct Is_at_interface
+      struct Is_in_cell_complex
       {
 
       private:
@@ -192,7 +193,7 @@ namespace SBL
 
       public:
 
-	inline Is_at_interface(const IsInPatch* is_in_patch = NULL)
+	inline Is_in_cell_complex(const IsInPatch* is_in_patch = NULL)
 	  : m_is_in_patch(is_in_patch)
 	{
 	}
@@ -207,7 +208,7 @@ namespace SBL
 	{
 	  return (*this->m_is_in_patch)(*cell.first) && (*this->m_is_in_patch)(*cell.second);
 	} 
-      };//end struct Is_at_interface
+      };//end struct Is_in_cell_complex
 
       //! Functor casting a face of the boundary to a cell of the cell complex.
       struct Get_cell_from_face
@@ -228,7 +229,7 @@ namespace SBL
 					typename Cell_complex::Face_iterator>     Cells_iterator_base;
 
       //! Iterator over all the cells of the cell complex.
-      typedef boost::filter_iterator<Is_at_interface, 
+      typedef boost::filter_iterator<Is_in_cell_complex, 
 				     Cells_iterator_base>                     Cells_iterator;
 
       //! Base iterator over all the halfedges of the boundary cast into cells' boundaries of the cell complex.
@@ -236,16 +237,16 @@ namespace SBL
 					typename Cell_complex::Halfedge_iterator> Cell_boundaries_iterator_base;
 
       //! Iterator over all the cells' boundaries of the cell complex.
-      typedef boost::filter_iterator<Is_at_interface, Cell_boundaries_iterator_base>  Cell_boundaries_iterator;
+      typedef boost::filter_iterator<Is_in_cell_complex, Cell_boundaries_iterator_base>  Cell_boundaries_iterator;
     
       //! Attributes
       //! @{
     
     private:
 
-      const IsInPatch* m_is_in_patch;
+      const IsInPatch*       m_is_in_patch;
 
-      const std::set<Cell_handle>* m_boundary_faces;
+      std::set<Cell_handle>* m_boundary_faces;
 
       //! @}
       //! \name Constructors
@@ -253,10 +254,23 @@ namespace SBL
     
     public:
 
-      inline Face_complex_traits(const IsInPatch* is_in_patch = NULL, 
-				 const std::set<Cell_handle>* boundary_faces = NULL)
-	: m_is_in_patch(is_in_patch),
-	  m_boundary_faces(boundary_faces)
+      inline Face_complex_traits(void)
+	: m_is_in_patch(NULL), 
+	  m_boundary_faces(NULL)
+      {
+	assert(false);
+      }
+
+      inline Face_complex_traits(const IsInPatch& is_in_patch)
+	: m_is_in_patch(&is_in_patch), 
+	  m_boundary_faces(NULL)
+      {
+      }
+      
+      
+      inline Face_complex_traits(const IsInPatch& is_in_patch, std::set<Cell_handle>& boundary_faces)
+	: m_is_in_patch(&is_in_patch), 
+	  m_boundary_faces(&boundary_faces)
       {
       }
 
@@ -269,13 +283,32 @@ namespace SBL
       //! Check that a cell is at the boundary of the cell complex, i.e of the binding patch..
       inline bool is_at_boundary(Cell_complex& complex, Cell_handle cell)const
       {
-	return this->m_boundary_faces->find(cell) != this->m_boundary_faces->end();
-      }
+	if(this->m_boundary_faces != NULL)
+	  return this->m_boundary_faces->find(cell) != this->m_boundary_faces->end();
 
+	typename Cell_complex::Halfedge_handle begin = (*cell)->halfedge();
+	typename Cell_complex::Halfedge_handle h = begin;
+	if(!(*this->m_is_in_patch)(*cell))
+	  return false;
+	
+	if((*cell)->is_full_sphere())
+	  return true;
+	
+	do
+	  {
+	    if(!(*this->m_is_in_patch)(h->opposite()->face()))
+	      return true;
+	    h = h->next();
+	  }
+	while(h != begin);
+	
+	return false;
+      }
+      
       //! Starts the set of cells of the cell complex.
       inline Cells_iterator cells_begin(Cell_complex& complex)const
       {
-	return Cells_iterator(Is_at_interface(this->m_is_in_patch),
+	return Cells_iterator(Is_in_cell_complex(this->m_is_in_patch),
 			      Cells_iterator_base(complex.faces_begin(), Get_cell_from_face()),
 			      Cells_iterator_base(complex.faces_end(), Get_cell_from_face()));
       }
@@ -283,7 +316,7 @@ namespace SBL
       //! Ends the set of cells of the cell complex.
       inline Cells_iterator cells_end(Cell_complex& complex)const
       {
-	return Cells_iterator(Is_at_interface(this->m_is_in_patch),
+	return Cells_iterator(Is_in_cell_complex(this->m_is_in_patch),
 			      Cells_iterator_base(complex.faces_end(), Get_cell_from_face()),
 			      Cells_iterator_base(complex.faces_end(), Get_cell_from_face()));
       }
@@ -291,7 +324,7 @@ namespace SBL
       //! Starts the set of cells' boundaries of the cell complex.
       inline Cell_boundaries_iterator cell_boundaries_begin(Cell_complex& complex)const
       {
-	return Cell_boundaries_iterator(Is_at_interface(this->m_is_in_patch),
+	return Cell_boundaries_iterator(Is_in_cell_complex(this->m_is_in_patch),
 					Cell_boundaries_iterator_base(complex.halfedges_begin(), Get_cell_boundary_from_halfedge()),
 					Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()));
       }
@@ -299,7 +332,7 @@ namespace SBL
       //! Ends the set of cells' boundaries of the cell complex.
       inline Cell_boundaries_iterator cell_boundaries_end(Cell_complex& complex)const
       {
-	return Cell_boundaries_iterator(Is_at_interface(this->m_is_in_patch),
+	return Cell_boundaries_iterator(Is_in_cell_complex(this->m_is_in_patch),
 					Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()),
 					Cell_boundaries_iterator_base(complex.halfedges_end(), Get_cell_boundary_from_halfedge()));
       }
@@ -380,7 +413,7 @@ namespace SBL
       this->mark_largest_CCB_per_CC(uf_halfedges, uf_faces, is_in_patch, 
 				    std::inserter(boundary_faces, boundary_faces.begin()));
 
-      Face_complex_traits traits(&is_in_patch, &boundary_faces);
+      Face_complex_traits traits(is_in_patch, boundary_faces);
       shelling.build(boundary, no_boundary_shell, traits);
     }
 

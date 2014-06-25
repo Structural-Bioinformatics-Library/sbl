@@ -1,12 +1,12 @@
-#ifndef _SBL_CADS_MORSE_THEORY_BASED_WATERSHED_TRANSFORM_HPP_
-#define _SBL_CADS_MORSE_THEORY_BASED_WATERSHED_TRANSFORM_HPP_
+#ifndef _SBL_GT_MORSE_THEORY_BASED_WATERSHED_TRANSFORM_HPP_
+#define _SBL_GT_MORSE_THEORY_BASED_WATERSHED_TRANSFORM_HPP_
 
 /**
    \file Morse_theory_based_watershed_transform.hpp
    \brief Persistence Algorithm for Morse Function Graphs.
    \author F. Cazals and C. Roth
    \details
-   <b>Namespace</b>: CADS\n
+   <b>Namespace</b>: GT\n
 
    <b>Dependency level</b>: 0\n
  
@@ -30,7 +30,7 @@
 namespace SBL
 { 
 
-  namespace CADS
+  namespace GT
   { 
 
     //List of classes
@@ -102,7 +102,7 @@ namespace SBL
 
     private:
 
-      typedef Union_find_default                                                                 Union_find; 
+      typedef SBL::CADS::Union_find_default                                                                 Union_find; 
 
       typedef typename Union_find::Vertex                                                        Union_find_vertex;
 
@@ -136,7 +136,7 @@ namespace SBL
       typedef std::multiset<Vertex, Is_lower_vertex>                                             Vertices_set;
 
       //the tree representation
-      struct Morse_coalescence_tree_vertex_property : public Directed_acyclic_graph_default_property
+      struct Morse_coalescence_tree_vertex_property : public SBL::CADS::Directed_acyclic_graph_default_property
       {
 	Vertex vertex;   
 	bool   is_minimum;
@@ -152,7 +152,7 @@ namespace SBL
 	}
       };
 
-      typedef T_Directed_acyclic_graph<Morse_coalescence_tree_vertex_property>                   Morse_coalescence_tree; 
+      typedef SBL::CADS::T_Directed_acyclic_graph<Morse_coalescence_tree_vertex_property>                   Morse_coalescence_tree; 
   
       typedef typename Morse_coalescence_tree::Vertex                                            Morse_coalescence_tree_vertex;
 
@@ -1818,7 +1818,7 @@ namespace SBL
     }
 
 
-  }//end namespace CADS
+  }//end namespace GT
 
 }//end namespace SBL
 
