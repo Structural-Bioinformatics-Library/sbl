@@ -3,28 +3,23 @@
 #
 #  SBL_FOUND - Set to true when SBL is found.
 #  SBL_USE_FILE - CMake file to use SBL.
-#
-
-set(CURRENT_DIR )
-
-if(SBL_WITH_CGAL)
- include(${SBL_CMAKE_DIR}/UseSBLWithCGAL.cmake)
+# 
+ 
+if(SBL_USE_LIBS)
+  foreach(comp ${SBL_USE_LIBS})
+    if(EXISTS ${SBL_CMAKE_DIR}/UseSBLWith${comp}.cmake)
+      include(${SBL_CMAKE_DIR}/UseSBLWith${comp}.cmake)
+    else()
+      message(STATUS "No SBL configuration file for library ${comp}")
+    endif()
+  endforeach()
 endif()
 
- include(${SBL_CMAKE_DIR}/UseSBLWithBoost.cmake)
- include(${SBL_CMAKE_DIR}/UseSBLWithESBTL.cmake)
+include(${SBL_CMAKE_DIR}/UseSBLWithBoost.cmake)
+include(${SBL_CMAKE_DIR}/UseSBLWithESBTL.cmake)
 
-if(SBL_WITH_EIGEN)
- include(${SBL_CMAKE_DIR}/UseSBLWithEigen.cmake)
-endif()
+include(${SBL_CMAKE_DIR}/SBL_CreateSingleSourceSBLProgram.cmake)
 
-if(SBL_WITH_IPOPT)
- include(${SBL_CMAKE_DIR}/UseSBLWithIpopt.cmake)
-endif()
-
-if(SBL_WITH_BLN)
- include(${SBL_CMAKE_DIR}/UseSBLWithBLN.cmake)
-endif()
 
 #if it is the internal architecture, we add all includes
 if(SBL_INTERNAL_ARCHITECTURE)
@@ -49,11 +44,5 @@ if(SBL_INTERNAL_ARCHITECTURE)
     include_directories(${SBL_DIR}/Models/${dir}/include)
   endif()
   endforeach()
+
 endif()
-
-
-function(sbl_single_source_program arg)
-    add_executable(${arg}.exe ${arg}.cpp) 
-    target_link_libraries(${arg}.exe ${SBL_COMMON_LIBS}) 
-    install(TARGETS ${arg}.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin") 
-endfunction()

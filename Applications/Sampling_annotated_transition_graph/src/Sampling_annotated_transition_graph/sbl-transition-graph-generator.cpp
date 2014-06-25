@@ -293,10 +293,28 @@ void compute_subgraph_transition_graph(MassContainer& masses, Transition_graph& 
       Transition_graph_traits::remove_minimum(*it, G);
 }
 
+// void dump_subgraph_to_xml(){
+//   std::string filename_ts_graph ="ts_graph.xml";
+//   std::ofstream out_bin(filename_bin.c_str());
+
+//   boost::archive::xml_oarchive* ar_ts = new boost::archive::binary_oarchive(out_ts);
+
+// }
+
 int main(int argv, char** argc){
 
   Options options;
   parse_command_line(argv, argc, options);
+
+  Energy_order_samples_to_mass_map quenched_samples;
+
+  //samples to load here
+  std::vector<EL_sample> loaded_samples;
+  load_samples_from_xml(options.samples_fn, std::back_inserter(loaded_samples));
+
+
+  compute_quenched_samples(loaded_samples, quenched_samples);
+  std::cout<<"Loaded "<<loaded_samples.size()<<" samples"<<std::endl;
 
   std::vector<EL_sample> minima;
   if(options.reference_minima_fn.size() > 0)
@@ -309,16 +327,16 @@ int main(int argv, char** argc){
   Transition_graph G;
   make_transition_graph(minima, transitions, G);
 
-  Energy_order_samples_to_mass_map quenched_samples;
+  // Energy_order_samples_to_mass_map quenched_samples;
 
-  //samples to load here
-  std::vector<EL_sample> loaded_samples;
-  load_samples_from_xml(options.samples_fn, std::back_inserter(loaded_samples));
+  // //samples to load here
+  // std::vector<EL_sample> loaded_samples;
+  // load_samples_from_xml(options.samples_fn, std::back_inserter(loaded_samples));
 
 
-  compute_quenched_samples(loaded_samples, quenched_samples);
+  // compute_quenched_samples(loaded_samples, quenched_samples);
 
-  std::vector<unsigned> minima_weights(minima.size(), 0);
+   std::vector<unsigned> minima_weights(minima.size(), 0);
   calculate_mass_of_minima(minima_weights, minima, quenched_samples);
   
   compute_subgraph_transition_graph(minima_weights, G);
