@@ -44,7 +44,7 @@ public:
   }
 
   const FT& get_height()const {return get_energy();}
-  set_height(const FT& h) {set_energy(h);}
+  void set_height(const FT& h) {set_energy(h);}
 
   friend inline std::ostream& operator <<(std::ostream& out, const Self& s){
     out<<" "<< (Base)s<<" "<<s.get_energy();
