@@ -129,6 +129,8 @@ namespace SBL
 
       Nearest_neighbors_query        m_nn_query;
 
+      bool                           m_is_full_nn_query;
+
       //! @}
       //! \name Constructors / Destructors
       //! @{
@@ -175,6 +177,9 @@ namespace SBL
     private:
 
       inline void load_nng(void);
+
+      template <class InputIterator>
+      inline void build_nn_query(InputIterator begin, InputIterator end, bool verbose, std::ostream& out);
 
       template <class InputIterator>
       inline void build_nng(InputIterator begin, InputIterator end, bool verbose, std::ostream& out);
@@ -240,7 +245,8 @@ namespace SBL
 	m_is_connected(0),
 	m_graph_file_name(""),
 	m_distance(&this->m_graph),
-	m_nn_query(this->m_distance)
+	m_nn_query(this->m_distance),
+	m_is_full_nn_query(false)
     {
       Base::get_options()->add_options()
 	("number-neighbors", boost::program_options::value<unsigned>(&this->m_number_of_neighbors),"Number of neighbors in the Nearest Neighbor Graph")
@@ -325,6 +331,7 @@ namespace SBL
     {
       this->m_graph.clear();
       this->m_nn_query.clear();
+      this->m_is_full_nn_query = false;
 
       if(this->m_graph_file_name.compare("") != 0)
 	this->load_nng();
@@ -335,7 +342,7 @@ namespace SBL
 	}
 
       if(this->m_is_connected > 0)
-	{
+	{	  
 	  unsigned start = this->m_number_of_neighbors;
 	  if(start == 0)
 	    {
@@ -349,6 +356,10 @@ namespace SBL
 	  unsigned i = start + 1;
 	  while(!this->is_nng_connected() && i <= this->m_is_connected)
 	    {
+	      this->build_nn_query(boost::vertices(this->m_graph).first,
+				   boost::vertices(this->m_graph).second,
+				   verbose, out);
+
 	      this->m_nn_query.set_number_of_neighbors(i);
 	      
 	      if(verbose)
@@ -447,6 +458,30 @@ namespace SBL
     template <class Traits>
     template <class InputIterator>
     void T_Nearest_neighbors_graph_builder_module<Traits>::
+    build_nn_query(InputIterator begin, InputIterator end, bool verbose, std::ostream& out)
+    {
+      if(this->m_is_full_nn_query)
+	return;
+      else
+	this->m_is_full_nn_query = true;
+
+      if(verbose)
+	{
+	  out << "Constructing the NN Query engine..."<< std::endl;
+	  boost::progress_display show_progress(boost::num_vertices(this->m_graph), out);
+	  for(InputIterator it = begin; it != end; it++)
+	    {
+	      this->m_nn_query.insert(*it);
+	      ++show_progress;
+	    }
+	}
+      else
+	this->m_nn_query.insert(begin, end);
+    }
+
+    template <class Traits>
+    template <class InputIterator>
+    void T_Nearest_neighbors_graph_builder_module<Traits>::
     build_nng(InputIterator begin, InputIterator end, bool verbose, std::ostream& out)
     {
       if(verbose)
@@ -464,20 +499,9 @@ namespace SBL
 	  this->m_nn_query.set_range(this->m_range_of_neighbors);
 	}
 
-      if(verbose)
-	{
-	  out << "Constructing the NN Query engine..."<< std::endl;
-	  boost::progress_display show_progress(boost::num_vertices(this->m_graph), out);
-	  for(typename boost::graph_traits<Nearest_neighbors_graph>::vertex_iterator 
-		it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
-	    {
-	      this->m_nn_query.insert(*it);
-	      ++show_progress;
-	    }
-	}
-      else
-	this->m_nn_query.insert(boost::vertices(this->m_graph).first, boost::vertices(this->m_graph).second);
-
+      this->build_nn_query(boost::vertices(this->m_graph).first,
+			   boost::vertices(this->m_graph).second,
+			   verbose, out);
       if(verbose)
 	{
 	  out << "Constructing the edges..."<< std::endl; 

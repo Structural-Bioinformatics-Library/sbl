@@ -141,12 +141,12 @@ public:
   CEA_module         cea;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager()   
+  My_manager() : Base("analyse_conformational_ensemble")
   {
     //add the file loader to the manager
     Base::register_loader(conformational_ensemble_loader);
 
-    Base::register_module(build_nng, conformational_ensemble_loader, "Building the Nearest Neighbor Graph of the Conformation Ensemble...", false);
+    Base::register_module(build_nng, conformational_ensemble_loader, "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
     Base::register_module(cea, build_nng, "Analyzing the input Nearest Neighbor Graph...", false);
     //    Base::register_module(watershed-transform, MST_for_NNG_module::Module_input(build_nng), "Computing the minimum spanning tree of the nng...", false);
 
