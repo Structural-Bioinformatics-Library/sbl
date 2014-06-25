@@ -27,7 +27,7 @@ typedef SBL::Models::T_Elevated_sample<>::Base*      Sample;
 struct Energy_comparator{
 
   bool operator()(const EL_sample& s1, const EL_sample& s2){
-    return (SBL::Models::get_sample(s1).get_height() > SBL::Models::get_sample(s2).get_energy());
+    return (SBL::Models::get_sample(s1).get_height() > SBL::Models::get_sample(s2).get_height());
   }
 
 };
@@ -223,7 +223,7 @@ OutputIterator load_reference_transitions(const std::string& ts_file_name, Outpu
       EL_sample p;
       ELSampleConcept::default_sample(p);
       ELSampleConcept::make_sample(samples[i], p);
-      ELSampleConcept::get_sample(p).set_energy(energies[i].e);
+      ELSampleConcept::get_sample(p).set_height(energies[i].e);
       *out = boost::make_tuple(p, energies[i].i1, energies[i].i2);
     }
 
