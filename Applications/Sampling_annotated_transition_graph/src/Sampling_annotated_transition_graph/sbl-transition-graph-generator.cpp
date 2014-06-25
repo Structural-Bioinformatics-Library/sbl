@@ -33,7 +33,7 @@ typedef EL_sample*                                   EL_sample_rep;
 struct Energy_comparator{
 
   bool operator()(const EL_sample_rep& s1, const EL_sample_rep& s2){
-    return (SBL::Models::get_sample(s1).get_height() > SBL::Models::get_sample(s2).get_height());
+    return (SBL::Models::get_sample(s1).get_energy() > SBL::Models::get_sample(s2).get_energy());
   }
 
 };
@@ -191,7 +191,7 @@ OutputIterator load_reference_minima(const std::string& mins_file_name, OutputIt
       EL_sample_rep p;
       SBL::Models::default_sample(p);
       SBL::Models::make_sample(samples[i].dimension(), samples[i].cartesian_begin(), samples[i].cartesian_end(), p);
-      SBL::Models::get_sample(p).set_height(energies[i]);
+      SBL::Models::get_sample(p).set_energy(energies[i]);
       *out = p;
     }
   
@@ -229,7 +229,7 @@ OutputIterator load_reference_transitions(const std::string& ts_file_name, Outpu
       SBL::Models::default_sample(p);
       SBL::Models::make_sample(samples[i].dimension(), samples[i].cartesian_begin(), samples[i].cartesian_end(),
 			       p);
-      SBL::Models::get_sample(p).set_height(energies[i].e);
+      SBL::Models::get_sample(p).set_energy(energies[i].e);
       *out = boost::make_tuple(p, energies[i].i1, energies[i].i2);
     }
 
