@@ -48,7 +48,7 @@ if(SBL_INTERNAL_ARCHITECTURE)
   if (EXISTS ${SBL_DIR}/Models/${dir}/include) 
     include_directories(${SBL_DIR}/Models/${dir}/include)
   endif()
-  endforeac
+  endforeach()
 endif()
 
 
