@@ -1,6 +1,7 @@
 #include "Conformational_clustering_density_functions.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
+#include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
 
@@ -12,9 +13,9 @@
 struct Traits
 {
 
-  typedef CGAL::Cartesian_d<double>::Point_d Conformation;
+  typedef SBL::Models::T_Elevated_sample<> Conformation;
 
-  typedef boost::property<boost::edge_weight_t, double>                                                      Edge_property;
+  typedef boost::property<boost::edge_weight_t, Conformation::Kernel::FT>                                    Edge_property;
 
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Conformation, Edge_property>   Graph;
 
@@ -22,11 +23,11 @@ struct Traits
 
   struct Nearest_neighbors_distance
   {
-    typedef double       FT;
+    typedef Conformation::Kernel::FT       FT;
     typedef Conformation Point;
     inline FT operator()(const Conformation& p, const Conformation& q)const
     {
-      return CGAL::to_double((p - q).squared_length());
+      return CGAL::sqrt((p - q).squared_length());
     }
 
   };
@@ -43,7 +44,7 @@ struct Traits
     
     //  typedef T_Conformational_clustering_density_function_from_neighbors<K>      Elevated_graph_function;
 
-    typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<CGAL::Cartesian_d<double> >  Elevated_graph_function;
+    typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<Conformlation::Kernel>  Elevated_graph_function;
 
     //  typedef T_Conformational_clustering_density_function_from_gaussian<K>               Elevated_graph_function;
   };
@@ -51,16 +52,6 @@ struct Traits
   typedef SBL::GT::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits>   Watershed_transform;
 
 };//end Traits
-
-namespace boost { namespace serialization {
-    template <class Archive>
-    void serialize(Archive& ar, Traits::Conformation& conf, boost::serialization::version_type flags)
-    {
-      std::list<double> coords(conf.cartesian_begin(), conf.cartesian_end());
-      ar & boost::serialization::make_nvp("coordinates", coords);
-      conf = Traits::Conformation(coords.size(), coords.begin(), coords.end());
-    }
-  }}
 
 // Loadind the data used by the module
 //i===============================================================================
