@@ -66,8 +66,7 @@ public:
 
   //computes the lrmsd distance btw to samples
   FT operator()(const Point& p1, const Point& p2)const{
-    return lrmsd(SBL::Models::get_sample(p1).get_point(), 
-		 SBL::Models::get_sample(p2).get_point());
+    return lrmsd(SBL::Models::get_sample(p1), SBL::Models::get_sample(p2));
   }
 };
 
@@ -221,9 +220,12 @@ OutputIterator load_reference_transitions(const std::string& ts_file_name, Outpu
   for(unsigned i = 0; i < samples.size(); i++)
     {
       EL_sample p;
-      ELSampleConcept::default_sample(p);
-      ELSampleConcept::make_sample(samples[i], p);
-      ELSampleConcept::get_sample(p).set_height(energies[i].e);
+      SBL::Models::default_sample(p);
+      SBL::Models::make_sample(SBL::Models::get_sample(samples[i]).dimension(),
+			       SBL::Models::get_sample(samples[i]).cartesian_begin(),
+			       SBL::Models::get_sample(samples[i]).cartesian_end(),
+			       p);
+      SBL::Models::get_sample(p).set_height(energies[i].e);
       *out = boost::make_tuple(p, energies[i].i1, energies[i].i2);
     }
 
