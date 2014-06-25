@@ -11,7 +11,7 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 #include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
-#include "Energy_landscape_sample.hpp"
+#include <SBL/Models/Elevated_sample.hpp>
 #include <boost/progress.hpp>
 using namespace SBL;
 
@@ -20,10 +20,9 @@ using namespace SBL;
 //Types
 typedef double NT;
 typedef CGAL::Cartesian_d<NT>           Kernel_d;
-typedef Kernel_d::Point_d               Sample;
-typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
 
-typedef T_EL_sample<Sample_rep>*          EL_sample;
+typedef T_Elevated_sample<>*            EL_sample;
+typedef T_Elevated_sample<>::Base*      Sample;
 
 struct Energy_comparator{
 
@@ -39,7 +38,7 @@ typedef std::map<EL_sample, int ,Energy_comparator>  Energy_order_samples_to_mas
 typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample, double> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
-typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<T_EL_sample<Sample_rep>,
+typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<T_Elevated_sample<>,
 							   boost::archive::binary_iarchive>                  EL_sample_archive;
 
 struct Options
@@ -67,8 +66,8 @@ public:
 
   //computes the lrmsd distance btw to samples
   FT operator()(const Point& p1, const Point& p2)const{
-    return lrmsd(ELSampleConcept::get_sample(p1).get_point(), 
-		 ELSampleConcept::get_sample(p2).get_point());
+    return lrmsd(SBL::Models::get_sample(p1).get_point(), 
+		 SBL::Models::get_sample(p2).get_point());
   }
 };
 
@@ -122,15 +121,13 @@ void compute_quenched_samples(std::vector<EL_sample>& samples, Energy_order_samp
   
   for (unsigned i = 0; i < 100 ; i++){
 
-    std::pair<bool, Sample> quench_q = quench(samples[i]);
+    std::pair<bool, EL_sample> quench_q = quench((EL_sample)samples[i]);
     
     if(quench_q.first)
       {
 	std::cout<<"quenched sample: "<<i<<std::endl;
 
-	EL_sample q;
-	ELSampleConcept::default_sample(q);
-	ELSampleConcept::make_sample(quench_q.second.dimension(), quench_q.second.cartesian_begin(), quench_q.second.cartesian_end(), q);
+	EL_sample q = quench_q.second;
 	//just for compiling
 	// assert(false);
 	// Energy_order_samples_to_mass_map quenches_samples;
@@ -187,9 +184,9 @@ OutputIterator load_reference_minima(const std::string& mins_file_name, OutputIt
   for(unsigned i = 0; i < samples.size(); i++)
     {
       EL_sample p;
-      ELSampleConcept::default_sample(p);
-      ELSampleConcept::make_sample(samples[i], p);
-      ELSampleConcept::get_sample(p).set_energy(energies[i]);
+      SBL::Models::default_sample(p);
+      SBL::Models::make_sample(samples[i], p);
+      SBL::Models::get_sample(p).set_height(energies[i]);
       *out = p;
     }
   
