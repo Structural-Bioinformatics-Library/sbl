@@ -110,12 +110,12 @@ public:
     return (this->m_point).dimension();
   }
   
-  inline typename Point_d::Cartesian_iterator cartesian_begin(void)const
+  inline typename Point_d::Cartesian_const_iterator cartesian_begin(void)const
   {
     return (this->m_point).cartesian_begin();
   }
   
-  inline typename Point_d::Cartesian_iterator cartesian_end(void)const
+  inline typename Point_d::Cartesian_const_iterator cartesian_end(void)const
   {
     return (this->m_point).cartesian_end();
   }
