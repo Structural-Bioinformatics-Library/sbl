@@ -68,6 +68,8 @@ private:
 
   SBL::Modules::T_Module_multiple_base<T_Patch_sheller_module<Traits> >  partner_shellers;
 
+  typename T_Boundary_module<Traits>::Union_of_balls_boundary_3 boundary;
+
 public:
 
   //Initializes the manager by adding the file loader and the  module
@@ -80,10 +82,44 @@ public:
     Base::register_module(alpha_complex_module, file_loader, "Building the alpha-complex");
     Base::register_module(structure_classifier_module, std::make_pair(&labels_loader, &alpha_complex_module), "Classifying the molecular structure");
     Base::register_module(boundary_module, typename T_Boundary_module<Traits>::Module_input(alpha_complex_module), "Building the patch boundary");
-    Base::register_module(partner_shellers, typename T_Patch_sheller_module<Traits>::Module_input(Traits::Partner_labels_traits::IG_LABEL, &structure_classifier_module, &boundary_module), "Shelling boundary patch of a given label", true);
+    Base::register_module(partner_shellers, typename T_Patch_sheller_module<Traits>::Module_input(Traits::Partner_labels_traits::IG_LABEL, &structure_classifier_module, &boundary_module), 
+			  "Shelling boundary patch of a given label", true);
     // Base::register_module(partner_sheller_module, typename T_Patch_sheller_module<Traits>::Module_input(Traits::Partner_labels_traits::IG_LABEL, &structure_classifier_module, &boundary_module), "Shelling boundary patch of a given label");
-
   }
+
+  /*
+  void get_boundary_patch_between_cdr(boundary b){
+    
+    
+    // to iterate over the patch (defined by labels here) 
+    typename T_Patch_sheller_module<Traits>::Union_of_balls_boundary_patch_shelling_3::Face_complex_traits face_complex_traits(is_in_patch);
+    typename T_Patch_sheller_module<Traits>::Union_of_balls_boundary_patch_shelling_3::Face_complex_traits::Cells_iterator face_complex_traits.cells_begin(b);
+    face_complex_traits.cells_end(b);
+    typename T_Patch_sheller_module<Traits>::Union_of_balls_boundary_patch_shelling_3::Face_complex_traits::Cell_boundaries_iterator face_complex_traits.cell_boundaries_begin(b);
+    face_complex_traits.cell_boundaries_end(b);
+    
+    
+    // to iterate over the whole boundary 
+    boundary::Faces_iterator fit = b.faces_begin();
+    boundary::Halfedges_iterator hit = b.halfedges_begin();
+
+    // get the handle from the iterator
+    boundary::Union_of_balls_boundary_3::Face_handle fh = *fit;
+    boundary::Union_of_balls_boundary_3::Halfedge_handle heh = fh->halfedge();
+    //iterate
+    heh->next();
+    // opposite halfedge (other face)
+    heh->opposite();
+    // face bordered by this halfedge
+    h->face();
+    // get the corrresponding vertex of the alpha-complex (a particle here)
+    face->get_dual_simplex();
+
+    for
+    
+    
+  }
+  */
 
 };//end struct Manager
 

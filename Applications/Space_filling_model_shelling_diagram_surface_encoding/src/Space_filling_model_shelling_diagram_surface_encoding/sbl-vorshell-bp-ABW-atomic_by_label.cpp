@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-vorshell-bp-ABW-atomic.exe, Compute the Atom Shelling Trees of atoms having som specific labels, Space_filling_model_shelling_diagram_surface_encoding}
+//! \addExecutableToApplications{sbl-vorshell-bp-ABW-atomic_by_label.exe, Compute the Atom Shelling Trees of atoms having som specific labels, Space_filling_model_shelling_diagram_surface_encoding}
 
 #include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/IGAg_fine_grained_label_traits.hpp>
