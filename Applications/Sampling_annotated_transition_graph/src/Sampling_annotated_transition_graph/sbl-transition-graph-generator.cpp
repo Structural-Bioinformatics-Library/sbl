@@ -57,7 +57,7 @@ public:
 
   typedef Kernel_d::FT                                             FT;
   typedef EL_sample                                                Point;
-  typedef SBL::CSB::T_Least_RMSD_cartesian<Sample, FT>             L_rmsd;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<SBL::Models::T_Elevated_sample<>, FT>          L_rmsd;
   
 private:
   L_rmsd lrmsd;
@@ -279,8 +279,8 @@ void calculate_mass_of_minima(MassContainer& masses, MinimaContainer& minima, En
       EL_sample ref_min = ann(it->first);
       unsigned i = 0;
       while(i < minima.size() &&
-	    (ELSampleConcept::get_sample(minima[i]) < ELSampleConcept::get_sample(ref_min) || 
-	     ELSampleConcept::get_sample(ref_min) < ELSampleConcept::get_sample(minima[i])))
+	    (SBL::Models::get_sample(minima[i]) < SBL::Models::get_sample(ref_min) || 
+	     SBL::Models::get_sample(ref_min) < SBL::Models::get_sample(minima[i])))
 	i++;
       // assert(ELSampleConcept::get_sample(minima[i]) == ELSampleConcept::get_sample(ref_min));
       masses[i]+= it->second;
