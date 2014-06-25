@@ -155,26 +155,14 @@ struct T_NNG_builder_module : public SBL::Modules::T_Nearest_neighbors_graph_bui
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
 //Input of  NNG Builder module
 template <class Traits>
-struct T_Watershed_transform_module : public SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>
+struct T_Watershed_transform_input : public SBL::Modules::Module_base::Module_input
 {
-  struct Module_input : public SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>::Module_input
-  {
-
-    //Attributes of the module input: 
-    //-- Base::graph
-
-    typedef typename SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>::Module_input Base;
-    T_NNG_builder_module<Traits>* nng_builder_module_ptr;
-    inline Module_input(T_NNG_builder_module<Traits>& nng_builder_module)
-      : Base(),
-	nng_builder_module_ptr(&nng_builder_module)
-    {
-    }
-    inline void build(void)
-    {
-      Base::graph = &this->nng_builder_module_ptr->get_nearest_neighbors_graph();
-    }
-  };//end struct Module_input
+  T_NNG_builder_module<Traits>* nng_builder_module_ptr;
+  inline Module_input(T_NNG_builder_module<Traits>& nng_builder_module)
+    : nng_builder_module_ptr(&nng_builder_module){}
+    
+  typename Traits::Nearest_neighbors_graph& get_graph(void)
+  {return this->nng_builder_module_ptr->get_nearest_neighbors_graph();}
 };
 
 

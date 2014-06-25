@@ -9,6 +9,13 @@
 
 \tableofcontents
 
+
+Hierarchical vorshell: means that we explore all the possible
+interfaces between the roots of the partners' labels forest and report
+the different binding patches. For each binding patch, we then
+decompose the binding patch following the primitive labels and do the
+stats related to the primitive labels.
+
 Here, you should provide the User Manual of your package.
 
 \endPackageUserManual{Union_of_balls_boundary_patch_shelling_3}
