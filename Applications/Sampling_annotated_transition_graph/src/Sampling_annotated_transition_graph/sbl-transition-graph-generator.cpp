@@ -21,8 +21,8 @@ using namespace SBL;
 typedef double NT;
 typedef CGAL::Cartesian_d<NT>           Kernel_d;
 
-typedef T_Elevated_sample<>*            EL_sample;
-typedef T_Elevated_sample<>::Base*      Sample;
+typedef SBL::Models::T_Elevated_sample<>*            EL_sample;
+typedef SBL::Models::T_Elevated_sample<>::Base*      Sample;
 
 struct Energy_comparator{
 
@@ -38,7 +38,7 @@ typedef std::map<EL_sample, int ,Energy_comparator>  Energy_order_samples_to_mas
 typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample, double> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
-typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<T_Elevated_sample<>,
+typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<SBL::Models::T_Elevated_sample<>,
 							   boost::archive::binary_iarchive>                  EL_sample_archive;
 
 struct Options
