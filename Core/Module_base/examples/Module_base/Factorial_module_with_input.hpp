@@ -29,7 +29,7 @@ public:
   }
 
   //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
-  void run(Module_input& input, bool verbose, std::ostream& out)
+  void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
   {
     ModuleInput& input_spe = (ModuleInput&)input;
     this->m_factorial = 1;

@@ -35,12 +35,8 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 
 
 
-class Factorial_module : public Factorial_module_with_input
-{
-public:
-  class Factorial_input : public Factorial_module_with_input::Factorial_input
+class Factorial_input : public SBL::Modules::Module_input
   {
-    typedef Factorial_module_with_input::Factorial_input Base;
     Numbers_file_loader* m_numbers_loader;
   public:
 
@@ -63,10 +59,7 @@ public:
     }
   };
 
-  typedef Factorial_input Module_input;
-};
-
-typedef SBL::Modules::T_Module_multiple_base<Factorial_module>  Factorial_modules;
+typedef SBL::Modules::T_Module_multiple_base<T_Factorial_module_with_input<Factorial_input> >  Factorial_modules;
 
 
 
@@ -92,7 +85,7 @@ public:
     Base::register_loader(numbers_loader);
 
     //add the module to the manager
-    Base::register_module(factorials, Factorial_module::Factorial_input(numbers_loader), "Computing the factorials...", false);
+    Base::register_module(factorials, Factorial_input(numbers_loader), "Computing the factorials...", false);
   }
 };//end My_manager
 
