@@ -267,7 +267,7 @@ void calculate_mass_of_minima(MassContainer& masses, MinimaContainer& minima, En
 
   std::cout << "Making database for ann" << std::endl;
   Distance dist;
-  ANN ann(dist);
+  ANN ann(dist, 5);
   boost::progress_display show_progress(minima.size());
   for(typename MinimaContainer::iterator it = minima.begin(); it != minima.end(); it++)
     {
@@ -315,58 +315,6 @@ void compute_subgraph_transition_graph(MassContainer& masses, Transition_graph& 
 //   boost::archive::xml_oarchive* ar_ts = new boost::archive::binary_oarchive(out_ts);
 
 // }
-
-template <class InputIterator>
-void experimental_compute_transition_graph_from_samples(InputIterator begin, InputIterator end, Transition_graph& G)
-{
-  std::cout << "Making database for ann" << std::endl;
-  Distance dist;
-  ANN query(dist);
-  Nearest_neighbors_graph nng;
-  Nearest_neighbors_graph_builder nng_builder;
-  boost::progress_display show_progress(std::distance(begin, end));
-  for(typename MinimaContainer::iterator it = minima.begin(); it != minima.end(); it++)
-    {
-      ann.insert(*it);
-      ++show_progress;
-    }
-
-
-
-  SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
-  
-  for (unsigned i = 0; i < 100 ; i++){
-
-    std::pair<bool, EL_sample_rep> quench_q = quench((EL_sample_rep)samples[i]);
-    
-    if(quench_q.first)
-      {
-	std::cout<<"quenched sample: "<<i<<std::endl;
-
-	EL_sample_rep q = quench_q.second;
-	//just for compiling
-	// assert(false);
-	// Energy_order_samples_to_mass_map quenches_samples;
-
-	typename Energy_order_samples_to_mass_map::iterator it = quenched_samples.find(q);
-
-	if (it != quenched_samples.end())
-	  {
-	    (it->second)++;
-	  }
-
-	else
-	  {
-	    unsigned mass = 0; 
-	    quenched_samples.insert(std::make_pair(q, mass));
-	  }
-
-      }
-  }
-
-}
-
-
 
 int main(int argv, char** argc){
 
