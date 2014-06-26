@@ -121,6 +121,11 @@ namespace SBL
       Minimal_elements_iterator                                      Minimal_elements_iterator;
 
       //! \internal
+      //! \brief Iterator over the leaves of the forest.
+      typedef typename Directed_acyclic_graph::
+      Maximal_elements_iterator                                      Maximal_elements_iterator;
+
+      //! \internal
       //! \brief Iterator over the leaves of a given vertex, even if the vertex is a leaf. 
       typedef boost::filter_iterator
       <Is_child_or_equal_label, Minimal_elements_iterator>           Descendant_minimal_elements_iterator;
@@ -144,6 +149,10 @@ namespace SBL
       //! Iterator over the primitive labels of the forest.
       typedef boost::transform_iterator
       <Get_label_of_vertex, Minimal_elements_iterator>               Primitive_labels_iterator;
+
+      //! Iterator over the primitive labels of the forest.
+      typedef boost::transform_iterator
+      <Get_label_of_vertex, Maximal_elements_iterator>               Root_labels_iterator;
 
       //! Iterator over all primitive labels descendant of a given label.
       typedef boost::transform_iterator
@@ -189,6 +198,8 @@ namespace SBL
 	  \pre n is less than the number of primitive labels.*/
       inline Label get_primitive_label_from_num(unsigned n)const;
 
+      inline unsigned get_number_of_roots(void)const;
+
       //! @}
       //! \name Queries
       //! @{
@@ -230,6 +241,12 @@ namespace SBL
 
       //! Terminates the set of hierarchical labels.
       inline Hierarchical_labels_iterator hierarchical_labels_end(void)const;
+
+      //! Starts the set of hierarchical labels.
+      inline Root_labels_iterator root_labels_begin(void)const;
+
+      //! Terminates the set of hierarchical labels.
+      inline Root_labels_iterator root_labels_end(void)const;
 
       //! @}
       //! \name I/O
@@ -432,6 +449,14 @@ namespace SBL
     }
 
     template<typename HierarchicalLabelsTraits> 
+    unsigned
+    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    get_number_of_roots(void)const
+    {
+      return std::distance(this->root_labels_begin(), this->root_labels_end());
+    }
+
+    template<typename HierarchicalLabelsTraits> 
     const typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Directed_acyclic_graph& 
     T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
     get_directed_acyclic_graph(void)const
@@ -567,6 +592,24 @@ namespace SBL
 					this->m_dag.vertices_end(), 
 					this->m_dag.vertices_end()),
 	 Get_label_of_vertex(this->m_dag));
+    }
+
+    template<typename HierarchicalLabelsTraits> 
+    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Root_labels_iterator
+    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    root_labels_begin(void)const
+    {
+      return Root_labels_iterator(this->m_dag.maximal_elements_begin(),
+				  Get_label_of_vertex(this->m_dag));
+    }
+
+    template<typename HierarchicalLabelsTraits> 
+    typename T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::Root_labels_iterator
+    T_Hierarchical_labels_forest<HierarchicalLabelsTraits>::
+    root_labels_end(void)const
+    {
+      return Root_labels_iterator(this->m_dag.maximal_elements_end(),
+				  Get_label_of_vertex(this->m_dag));
     }
 
     template<typename HierarchicalLabelsTraits> 

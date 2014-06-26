@@ -271,6 +271,9 @@ struct T_Partner_alpha_complex_input : public SBL::Modules::Module_input
   T_Structure_classifier_module<Traits>*          structure_classifier_module_ptr;
 
   typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator label_it;
+
+  typename Traits::Alpha_complex::Triangulation             triangulation;
+  std::list<typename Traits::Particle_traits::Atom>         particles;
     
   inline T_Partner_alpha_complex_input(std::pair<typename Traits::File_loader*, T_Structure_classifier_module<Traits>*> entry)
     : file_loader_ptr(entry.first),
@@ -278,77 +281,46 @@ struct T_Partner_alpha_complex_input : public SBL::Modules::Module_input
       label_it()
   {
   }
-    
-  private:
 
-    //for individual inputs
-    template <class Label, class InputIterator, class FT>
-    inline Module_input(Label label, InputIterator begin, InputIterator end, const FT& radius)
-      : Base(),
-	file_loader_ptr(NULL),
-	structure_classifier_module_ptr(NULL)
-    {
-      Base::triangulation.set_added_radius(radius);
-      for(InputIterator it = begin; it != end; it++)
-	{
-	  typename Traits::Alpha_complex::Vertex_handle 
-	    v = Base::triangulation.insert(*it);
-	  if(Base::triangulation.is_vertex(v))
-	    v->set_partner_label(label);
-	}
-    }
-        
-  public:
+  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_begin(void){return this->particles.begin();}
+
+  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_end(void){return this->particles.end();}
+
+  inline typename Traits::alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
+
+  inline unsigned get_number_of_inputs(void)const{this->structure_classifier_module_ptr->get_classifier().get_partners_forest().get_number_of_roots();}
+
+  inline std::string get_name(void)const{return Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_it);}
+   
 
   inline void build(void)
-    {
-      while(label_it == typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator() )
-      //build the alpha-complex of each partner's label
-      for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
-	    it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_begin();
-	  it != this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_end(); it++)
-	{
-	  std::vector<typename Traits::Alpha_complex::Vertex_handle> particles;
-	  this->structure_classifier_module_ptr->get_classifier().get_particles(*it, std::back_inserter(particles));
-	  *out = std::make_pair(Traits::Partner_labels_traits::to_string(*it),
-				Module_input(*it, boost::make_indirect_iterator(particles.begin()),
-					     boost::make_indirect_iterator(particles.end()), 
-					     this->file_loader_ptr->get_radius_of_water_probe()));
-	}
-      return out;
-    }
-
-    template <class OutputIterator>
-    inline OutputIterator build(OutputIterator out)
-    {
-      //build the alpha-complex of each partner's label
-      for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
-	    it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_begin();
-	  it != this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_end(); it++)
-	{
-	  std::vector<typename Traits::Alpha_complex::Vertex_handle> particles;
-	  this->structure_classifier_module_ptr->get_classifier().get_particles(*it, std::back_inserter(particles));
-	  *out = std::make_pair(Traits::Partner_labels_traits::to_string(*it),
-				Module_input(*it, boost::make_indirect_iterator(particles.begin()),
-					     boost::make_indirect_iterator(particles.end()), 
-					     this->file_loader_ptr->get_radius_of_water_probe()));
-	}
-      return out;
-    }
+  {
+    if(label_it == typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator())
+      label_it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_begin();
+    else
+      label_it++;
+      
+    this->triangulation.clear();
+    this->triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
+      
+    std::vector<typename Traits::Molecular_structure_classifier::Particle_handle> vertices;
+    this->structure_classifier_module_ptr->get_classifier().get_particles(*label_it, std::back_inserter(vertices));
+    for(unsigned i = 0; i < vertices.size(); i++)
+      {
+	typename Traits::Alpha_complex::Vertex_handle v = this->triangulation.insert(*it);
+	if(this->triangulation.is_vertex(v))
+	  v->set_partner_label(*label_it);
+      }
+  }
     
-  };//end struct Module_input
-
-};
+};//end struct Module_input
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
 //Input of  Union_of_balls_boundary_3_module for each partner
 template <class Traits>
-struct T_Partner_boundary_module : public SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>
+struct T_Partner_boundary_input : public SBL::Modules::Module_input
 {
-  struct Module_input : public SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>::Module_input
-  {
-    typedef typename SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>::Module_input Base;
-    T_Partner_alpha_complexes_module<Traits>* alpha_complex_modules_ptr;
+  T_Partner_alpha_complexes_module<Traits>* alpha_complex_modules_ptr;
     
     inline Module_input(T_Partner_alpha_complexes_module<Traits>& alpha_complex_modules)
       : Base(),
