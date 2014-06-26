@@ -9,17 +9,23 @@ class T_NNG_quencher_module : public SBL::Modules::Module_base
 {
 public:
 
-  typedef T_NNG_quencher_module<Traits> Self;
+  typedef T_NNG_quencher_module<ModuleInput, Traits> Self;
 
   typedef SBL::Modules::Module_base                         Base;
   
   typedef typename Traits::EL_sample_rep                    EL_sample_rep;
+
+  typedef typename Traits::Nearest_neighbors_graph          Graph;
+
+  typedef typename boost::graph_traits<Graph>::vertex_descriptor Vertex;
 
   struct Is_less_sample;
 
   typedef std::map<EL_sample_rep, Vertex, Is_less_sample>           Sample_set;
 
   Sample_set* m_sorted_minima;
+
+  Graph*      m_graph;
 
   double     m_epsilon;
 
@@ -31,7 +37,7 @@ public:
 
   inline void report(const std::string& prefix);
 
-  template <class InputIterator, class Graph>
+  template <class InputIterator>
   inline void enrich_nng(InputIterator begin, InputIterator end, Graph& G);
 
 };//end T_NNG_quencher_module
@@ -43,7 +49,7 @@ struct T_NNG_quencher_module<ModuleInput, Traits>::
   Is_less_sample
 {
   
-  double m_epsilon
+  double m_epsilon;
   inline Is_less_sample(double eps) : m_epsilon(eps) {}
   inline bool operator()(EL_sample_rep u, EL_sample_rep v)const
   {
@@ -58,7 +64,7 @@ T_NNG_quencher_module(void)
     m_sorted_minima(NULL)
 {
   Base::get_options()->add_options()
-    ("nng-quencher-epsilon", boost::program_options::value<std::vector<double> >(&this->m_epsilon), "Delta Energy Threshold for statuing equality between two minima");
+    ("nng-quencher-epsilon", boost::program_options::value<double>(&this->m_epsilon)->default_value(0.01), "Delta Energy Threshold for statuing equality between two minima");
 }
 
 template <class ModuleInput, class Traits>
@@ -79,7 +85,7 @@ run(typename Base::Module_input& input, bool verbose, std::ostream& out)
   if(m_sorted_minima != NULL)
     delete m_sorted_minima;
   m_sorted_minima = new Sample_set(m_epsilon);
-
+  this->m_graph = &input_spe.get_nearest_neighbors_graph();
   enrich_nng(boost::vertices(input_spe.get_nearest_neighbors_graph()).first,
 	       boost::vertices(input_spe.get_nearest_neighbors_graph()).second,
 	       input_spe.get_nearest_neighbors_graph());
@@ -101,7 +107,7 @@ report(const std::string& prefix)
 }
 
 template <class ModuleInput, class Traits>
-template <class InputIterator, class Graph>
+template <class InputIterator>
 void 
 T_NNG_quencher_module<ModuleInput, Traits>::
 enrich_nng(InputIterator begin, InputIterator end, Graph& G)
@@ -115,7 +121,7 @@ enrich_nng(InputIterator begin, InputIterator end, Graph& G)
 	{
 	  typename Sample_set::iterator find = m_sorted_minima->find(q.second);
 	  if(find == m_sorted_minima->end()) 
-	    find = m_sorted_minima->insert(std::make_pair(q.second, boost::add_vertex(q.second, G))).second;
+	    find = m_sorted_minima->insert(std::make_pair(q.second, boost::add_vertex(q.second, G))).first;
 	  boost::add_edge(*it, find->second, G);
 	  
 	}

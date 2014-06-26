@@ -30,19 +30,21 @@ namespace SBL
   {
     
     //List of classes
-    template <class Traits> class T_Morse_theory_based_watershed_transform_module;
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag> class T_Morse_theory_based_watershed_transform_module;
 
 
     /**
        \addPackageComponent{Morse_theory_based_watershed_transform, T_Morse_theory_based_watershed_transform_module,    
        Generic manager for reading arguments of the program and run the calculations,
 
-       \tparam Traits Model of a traits class
+       \tparam ModuleTraits Model of a traits class
        defining the types used in the manager (see
-       T_Conformational_clustering_traits).   
+       T_Conformational_clustering_traits).
+
+       \tparam ModuleInput should define get_graph
        }
     */
-    template <class Traits>
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag = false>
     class T_Morse_theory_based_watershed_transform_module : public SBL::Modules::Module_base
     {
 
@@ -50,15 +52,19 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_theory_based_watershed_transform_module<Traits>  Self;
+      typedef T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>  Self;
 
       typedef SBL::Modules::Module_base                                Base;
 
-      typedef typename Traits::Watershed_transform                     Watershed_transform;
+      typedef typename ModuleTraits::Elevated_graph_traits             Elevated_graph_traits;
 
-      typedef typename Watershed_transform::Graph                      Graph;
+      typedef typename Elevated_graph_traits::Graph                    Graph;
 
-      struct Module_input;
+      typedef SBL::GT::T_Morse_theory_based_watershed_transform_for_minima
+      <Elevated_graph_traits>                                          Watershed_transform_minima;
+
+      typedef SBL::GT::T_Morse_theory_based_watershed_transform_for_maxima
+      <Elevated_graph_traits>                                          Watershed_transform_maxima;
 
     private:
 
@@ -80,8 +86,11 @@ namespace SBL
       //! Tag to know if the program has to be interactive, i.e the user can interactively set the persistence threshold.
       bool                                            m_interactive;
   
+      //! The watershed transform engine for persistence.
+      Watershed_transform_minima                             m_watershed_transform_minima;
+  
       //! The watershed transform engine for clustering.
-      Watershed_transform                             m_watershed_transform;
+      Watershed_transform_maxima                             m_watershed_transform_maxima;
   
       //! @}
       //! \name Constructors / Destructors
@@ -90,6 +99,10 @@ namespace SBL
     public:
 
       inline T_Morse_theory_based_watershed_transform_module(void);
+
+      inline Watershed_transform_minima& get_watershed_transform_for_minima(void);
+
+      inline Watershed_transform_maxima& get_watershed_transform_for_maxima(void);
 
       //! @}
       //! \name Requirements
@@ -101,7 +114,7 @@ namespace SBL
       virtual bool check_options(std::string& message)const;
 
       //! run the model following the input options.
-      virtual void run(typename Base::Module_input& input, bool verbose = true, std::ostream& out = std::cout);
+      virtual void run(Module_input& input, bool verbose = true, std::ostream& out = std::cout);
 
       virtual std::string get_output_prefix(void)const;
 
@@ -126,25 +139,13 @@ namespace SBL
 
     //Implementation
 
-    template <class Traits>
-    class T_Morse_theory_based_watershed_transform_module<Traits>::
-      Module_input : public SBL::Modules::Module_base::Module_input
-    {
-    public:
-      Graph* graph;
-      Module_input(void) 
-	: graph(NULL)
-      {
-      }
-    };//end class Module_input;
-
-
-    template <class Traits>
-    T_Morse_theory_based_watershed_transform_module<Traits>::
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     T_Morse_theory_based_watershed_transform_module(void)
-      : Base("Watershed Transform"),
+      : Base(MaximumTag ? "Watershed Transform Maxima" : "Watershed Transform Minima"),
 	m_persistence_threshold(0),
-	m_watershed_transform()
+	m_watershed_transform_minima(),
+	m_watershed_transform_maxima()
     {
       Base::get_options()->add_options()
 	("persistence-threshold,p", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
@@ -152,8 +153,24 @@ namespace SBL
 	("interactive,i", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.");
     }
 
-    template <class Traits>
-    bool T_Morse_theory_based_watershed_transform_module<Traits>::
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    typename T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::Watershed_transform_minima& 
+    T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
+    get_watershed_transform_for_minima(void)
+    {
+      return this->m_watershed_transform_minima;
+    }
+
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    typename T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::Watershed_transform_maxima& 
+    T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
+    get_watershed_transform_for_maxima(void)
+    {
+      return this->m_watershed_transform_maxima;
+    }
+
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    bool T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     check_options(std::string& message)const
     {
 
@@ -166,8 +183,8 @@ namespace SBL
       return true;
     }
 
-    template <class Traits>
-    std::string T_Morse_theory_based_watershed_transform_module<Traits>::
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    std::string T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     get_output_prefix(void)const
     {
       std::string prefix = "";
@@ -188,15 +205,18 @@ namespace SBL
       return prefix;
     }
 
-    template <class Traits>
-    void T_Morse_theory_based_watershed_transform_module<Traits>::
-    run(typename Base::Module_input& input, bool verbose, std::ostream& out)
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
+    run(Module_input& input, bool verbose, std::ostream& out)
     {
-      Module_input& input_spe = (Module_input&)input;
+      ModuleInput& input_spe = (ModuleInput&)input;
 
       // input_spe.elevating_function->set_is_normalized(this->m_normalized_gradient);
       // this->m_watershed_transform.build(*input_spe.graph, *input_spe.elevating_function);
-      this->m_watershed_transform.build(*input_spe.graph);
+      if(MaximumTag)
+	this->m_watershed_transform_maxima.build(input_spe.get_graph());
+      else
+	this->m_watershed_transform_minima.build(input_spe.get_graph());
 
       this->show_persistence_diagram("tmp");
 
@@ -207,15 +227,25 @@ namespace SBL
 	    out << "Please, give a persistence threshold (< 0 for exiting): ";
 	    try
 	      {
-		std::string input;
-		std::cin >> input;
-		std::istringstream iss(input);	    
+		std::string input_str;
+		std::cin >> input_str;
+		std::istringstream iss(input_str);	    
 		iss >> threshold;
 		if(threshold >= 0)
 		  {
 		    this->m_persistence_threshold = threshold;
-		    this->m_watershed_transform.update_persistence_threshold(this->m_persistence_threshold);
-		    out << "Number of clusters: " << this->m_watershed_transform.get_number_of_maxima() << std::endl;
+		    if(MaximumTag)
+		      {
+			this->m_watershed_transform_maxima.update_persistence_threshold(this->m_persistence_threshold);
+			out << "Number of maxima: " << this->m_watershed_transform_maxima.get_number_of_maxima() << std::endl;
+			this->m_watershed_transform_maxima.update_persistence_threshold(this->m_persistence_threshold);
+		      }
+		    else
+		      {
+			this->m_watershed_transform_minima.update_persistence_threshold(this->m_persistence_threshold);
+			out << "Number of minima: " << this->m_watershed_transform_minima.get_number_of_minima() << std::endl;
+			this->m_watershed_transform_minima.update_persistence_threshold(this->m_persistence_threshold);
+		      }
 		    this->show_persistence_diagram("tmp");
 		  }
 	      }
@@ -226,16 +256,22 @@ namespace SBL
 	  }
 	while(threshold >= 0);
       else
-	this->m_watershed_transform.update_persistence_threshold(this->m_persistence_threshold);
+	if(MaximumTag)
+	  this->m_watershed_transform_maxima.update_persistence_threshold(this->m_persistence_threshold);
+	else
+	  this->m_watershed_transform_minima.update_persistence_threshold(this->m_persistence_threshold);
 
     }
 
-    template <class Traits>
-    void T_Morse_theory_based_watershed_transform_module<Traits>::
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     show_persistence_diagram(const std::string& prefix)
     {
       std::vector<std::pair<double, double> > intervals;
-      this->m_watershed_transform.get_finite_persistence_intervals(std::back_inserter(intervals));
+      if(MaximumTag)
+	this->m_watershed_transform_maxima.get_finite_persistence_intervals(std::back_inserter(intervals));
+      else
+	this->m_watershed_transform_minima.get_finite_persistence_intervals(std::back_inserter(intervals));
 
       if(intervals.size() < 2)
 	return;
@@ -259,40 +295,54 @@ namespace SBL
     }
 
 
-    template <class Traits>
-    void T_Morse_theory_based_watershed_transform_module<Traits>::
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     statistics(std::ostream& out)
     {
-      out << "Number of maxima: " << this->m_watershed_transform.get_number_of_maxima() << std::endl;
+      if(MaximumTag)
+	out << "Number of maxima: " << this->m_watershed_transform_maxima.get_number_of_maxima() << std::endl;
+      else
+	out << "Number of minima: " << this->m_watershed_transform_minima.get_number_of_minima() << std::endl;
     }
 
-    template <class Traits>
-    void T_Morse_theory_based_watershed_transform_module<Traits>::
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     report(const std::string& prefix)
     {
       this->show_persistence_diagram(prefix);
 
-      std::vector<Vertex> maxima;
-      this->m_watershed_transform.get_maxima(std::back_inserter(maxima));
+      std::vector<Vertex> extrema;
+      if(MaximumTag)
+	this->m_watershed_transform_maxima.get_maxima(std::back_inserter(extrema));
+      else
+	this->m_watershed_transform_minima.get_minima(std::back_inserter(extrema));
 
-      std::string filename = prefix + "_clusters.xml";
+      std::string filename = prefix + "_basins.xml";
       std::ofstream out(filename.c_str());
       boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-      unsigned n = this->m_watershed_transform.get_number_of_maxima();
-      *xml << boost::serialization::make_nvp("persistence_threshold", this->m_persistence_threshold);
-      *xml << boost::serialization::make_nvp("number_of_clusters", n);
-      for(unsigned i = 0; i < maxima.size(); i++)
-	{
-	  std::list<Vertex> cluster;
-	  cluster.push_back(maxima[i]);
-	  std::vector<Vertex> cluster_vector;
-	  this->m_watershed_transform.get_basin_of(maxima[i], std::back_inserter(cluster_vector));
-	  for(unsigned j = 0; j < cluster_vector.size(); j++)
-	    if(cluster_vector[j] != maxima[i])
-	      cluster.push_back(cluster_vector[j]);
-	  *xml << boost::serialization::make_nvp("cluster", cluster);
-	}
+      unsigned n;
+      if(MaximumTag)
+	n = this->m_watershed_transform_maxima.get_number_of_maxima();
+      else
+	n = this->m_watershed_transform_minima.get_number_of_minima();
 
+      *xml << boost::serialization::make_nvp("persistence_threshold", this->m_persistence_threshold);
+      *xml << boost::serialization::make_nvp("number_of_basins", n);
+      for(unsigned i = 0; i < extrema.size(); i++)
+	{
+	  std::list<Vertex> basin;
+	  basin.push_back(extrema[i]);
+	  std::vector<Vertex> basin_vector;
+	  if(MaximumTag)
+	    this->m_watershed_transform_maxima.get_basin_of(extrema[i], std::back_inserter(basin_vector));
+	  else
+	    this->m_watershed_transform_minima.get_basin_of(extrema[i], std::back_inserter(basin_vector));
+	  for(unsigned j = 0; j < basin_vector.size(); j++)
+	    if(basin_vector[j] != extrema[i])
+	      basin.push_back(basin_vector[j]);
+	  *xml << boost::serialization::make_nvp("basin", basin);
+	}
+      
       delete xml;
       out.close();
 

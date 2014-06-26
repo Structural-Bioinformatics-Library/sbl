@@ -222,7 +222,7 @@ int main(int argv, char** argc){
   std::vector<unsigned> ccs;
   Betti_numbers_1::result_type res = betti(G,std::back_inserter(ccs));
 
-  std::cout << "Nb of connected components "  << res.get<0>() << " and number of cycles:  " << res.get<1>() << std::endl;
+  //std::cout << "Nb of connected components "  << res.get<0>() << " and number of cycles:  " << res.get<1>() << std::endl;
 
   for (unsigned i = 0; i < ccs.size(); i++)
     std::cout<<ccs[i] <<" ";
@@ -241,13 +241,16 @@ int main(int argv, char** argc){
       std::map<Vertex, Vertex> vertices;
       for(Union_find::Independent_set_iterator jt = union_find.independent_set_begin(*it); jt != union_find.independent_set_end(*it); jt++)
 	vertices.insert(std::make_pair((*jt)->get_union_find_index(), boost::add_vertex(subgraph)));
-      
+      unsigned nb_edges =  0 ;
       for(Edges_iterator jt = boost::edges(G).first; jt != boost::edges(G).second; jt++)
 	if(vertices.find(boost::source(*jt, G)) != vertices.end() &&
-	   vertices.find(boost::target(*jt, G)) != vertices.end())
+	   vertices.find(boost::target(*jt, G)) != vertices.end()){
 	  boost::add_edge(vertices.find(boost::source(*jt, G))->second, vertices.find(boost::target(*jt, G))->second, subgraph);
+	  nb_edges++;
+	}
       
-      std::cout << betti(subgraph).get<1>() << " cycles for cc of size " << union_find.get_size_of_independent_set(*it) << std::endl;
+      //std::cout << betti(subgraph).get<1>() << " cycles for cc of size " <<
+      std::cout<<union_find.get_size_of_independent_set(*it) <<"nb of edges: "<<nb_edges<< std::endl;
     }
   
 

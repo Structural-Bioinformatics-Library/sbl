@@ -10,6 +10,8 @@
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
 #include "NNG_quencher_module.hpp"
+#include <CGAL/Cartesian_d.h>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 struct Traits
 { 
@@ -36,7 +38,7 @@ struct Traits
     typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample, FT>          lRMSD;
     inline FT operator()(const Point& p, const Point& q)const
     {    
-      return lRMSD()(SBL::Models::get_sample(p), SBL::Models::get_sample(pq));
+      return lRMSD()(SBL::Models::get_sample(p), SBL::Models::get_sample(q));
     }
 
   };
@@ -88,8 +90,15 @@ public:
     
     void build(void){
       if(this->file_loader_ptr->get_number_of_data() > 0)
-	std::copy(this->file_loader_ptr->get_data().begin(), this->file_loader_ptr->get_data().end(),
-		  std::back_inserter(Base::points));
+	for(unsigned i = 0; i < this->file_loader_ptr->get_data().size(); i++)
+	  {
+	    Traits::EL_sample_rep p;
+	    SBL::Models::make_sample(this->file_loader_ptr->get_data()[i].dimension(),
+				     this->file_loader_ptr->get_data()[i].cartesian_begin(),
+				     this->file_loader_ptr->get_data()[i].cartesian_end(),
+				     p);
+	    Base::points.push_back(p);
+	  }
     }
   };
 };
@@ -117,7 +126,7 @@ struct NNG_quencher_input : public SBL::Modules::Module_base::Module_input
     : nng_ptr(&nng)
   {}
   
-  Traits::Nearest_neighbors_graph& get_nearest_neighbors_graph
+  Traits::Nearest_neighbors_graph& get_nearest_neighbors_graph()
   { return nng_ptr->get_nearest_neighbors_graph();}
 };
 
@@ -149,7 +158,7 @@ public:
     Base::register_loader(file_loader);
 
     Base::register_module(build_nng, file_loader, "Building the Nearest Neighbor Graph of the Conformation Ensemble...", false);
-    Base::register_module(quencher, build_nng, "Quenching vertices of NNG and inserting them...", true);
+    Base::register_module(quencher, NNG_quencher_input(build_nng), "Quenching vertices of NNG and inserting them...", true);
     Base::register_module(watershed, build_nng, "Making the transition graph from watershed transform...", true);
   }
 
