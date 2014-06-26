@@ -297,7 +297,7 @@ void calculate_mass_of_minima(Transition_graph& G, Energy_order_samples_to_mass_
     }
 }
 
-void compute_subgraph_transition_graph(ransition_graph& G){
+void compute_subgraph_transition_graph(Transition_graph& G){
 
   Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first;
   while(it != Transition_graph_traits::minima(G).second)
