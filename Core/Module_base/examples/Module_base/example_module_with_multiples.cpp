@@ -35,38 +35,29 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 
 
 
-class Factorial_module : public Factorial_module_with_input
-{
-public:
-  class Factorial_input : public Factorial_module_with_input::Factorial_input
+class Factorial_input : public SBL::Modules::Module_input
   {
-    typedef Factorial_module_with_input::Factorial_input Base;
     Numbers_file_loader* m_numbers_loader;
+    unsigned             n;
   public:
 
     //Second define the constructor that will initialize these data
     //structures,
     Factorial_input(Numbers_file_loader& numbers_loader)
-      : Base(), m_numbers_loader(&numbers_loader){}
-    Factorial_input(unsigned i)
-      : Base(), m_numbers_loader(NULL){Base::number = i;}
+      : m_numbers_loader(&numbers_loader), n(0){}
 
-    template <class OutputIterator> 
-    OutputIterator build(OutputIterator out)
-    {
-      for(unsigned i = 0; i < this->m_numbers_loader->get_numbers().size(); i++)
-	{
-	  std::ostringstream oss; oss << "Number " << this->m_numbers_loader->get_numbers()[i];
-	  *out = std::make_pair(oss.str(),  Factorial_input(this->m_numbers_loader->get_numbers()[i]));
-	}
-      return out;
-    }
+    unsigned get_number_of_inputs(void)const {return this->m_numbers_loader->get_numbers().size();}
+
+    std::string get_name(void)const {return "name";}
+
+    unsigned get_number(void) const{return this->m_numbers_loader->get_numbers()[n];}
+
+    void build(void) {n++;}
+
   };
 
-  typedef Factorial_input Module_input;
-};
-
-typedef SBL::Modules::T_Module_multiple_base<Factorial_module>  Factorial_modules;
+typedef SBL::Modules::T_Module_multiple_base<Factorial_input, 
+					     T_Factorial_module_with_input<Factorial_input> >  Factorial_modules;
 
 
 
@@ -92,7 +83,7 @@ public:
     Base::register_loader(numbers_loader);
 
     //add the module to the manager
-    Base::register_module(factorials, Factorial_module::Factorial_input(numbers_loader), "Computing the factorials...", false);
+    Base::register_module(factorials, Factorial_input(numbers_loader), "Computing the factorials...", false);
   }
 };//end My_manager
 

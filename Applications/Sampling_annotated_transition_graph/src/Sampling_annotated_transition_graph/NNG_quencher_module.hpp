@@ -33,7 +33,7 @@ public:
 
   inline ~T_NNG_quencher_module(void);
 
-  inline void run(typename Base::Module_input& input, bool verbose, std::ostream& out);
+  inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
 
   inline void report(const std::string& prefix);
 
@@ -78,7 +78,7 @@ T_NNG_quencher_module<ModuleInput, Traits>::
 template <class ModuleInput, class Traits>
 void 
 T_NNG_quencher_module<ModuleInput, Traits>::
-run(typename Base::Module_input& input, bool verbose, std::ostream& out)
+run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
 {
   ModuleInput& input_spe = (ModuleInput&)input;
 

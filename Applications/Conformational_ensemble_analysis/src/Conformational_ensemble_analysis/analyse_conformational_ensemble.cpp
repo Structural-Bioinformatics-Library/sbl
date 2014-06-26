@@ -7,6 +7,7 @@
 
 #include <SBL/Modules/Module_manager_base.hpp>
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
+#include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
 #include "Conformational_ensemble_analysis_module.hpp"
 //#include "NNG_builder_module.hpp"
 
@@ -49,8 +50,6 @@ struct Traits
     //  typedef T_Conformational_clustering_density_function_from_gaussian<K>               Elevated_graph_function;
   };
 
-  typedef SBL::GT::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits>   Watershed_transform;
-
 };//end Traits
 
 // Loadind the data used by the module
@@ -60,29 +59,31 @@ typedef SBL::Models::T_Points_d_file_loader<Traits::Conformation> Conformations_
 
 // The module input and the module itself
 //i===============================================================================
-class NNG_builder_module : public SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>
+class NNG_builder_input : public SBL::Modules::Module_input
 {
+  Conformations_file_loader* file_loader_ptr;
+  struct Iterator_to_pointer
+  {typedef Traits::EL_sample_rep result_type;
+    template <class Iterator> inline Traits::EL_sample_rep operator()(Iterator it)const{return &*it;}};
+
 public:
 
-  // Input for this module
-  class Module_input : public SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>::Module_input
-  {
-    typedef typename SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>::Module_input Base;
-    Conformations_file_loader* file_loader_ptr;
-  public:
+  //Second define the constructor that will initialize these data
+  //structures,
+  NNG_builder_input(Conformations_file_loader& file_loader)
+    : file_loader_ptr(&file_loader)
+  {}
 
-    //Second define the constructor that will initialize these data
-    //structures,
-    Module_input(Conformations_file_loader& file_loader)
-      : Base(), file_loader_ptr(&file_loader)
-    {}
+  boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
+  points_begin()
+  {boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().begin()), 
+				  Iterator_to_pointer());}
+
+  boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
+  points_end()
+  {boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().end()), 
+				  Iterator_to_pointer());}
     
-    void build(void){
-      if(this->file_loader_ptr->get_number_of_data() > 0)
-	std::copy(this->file_loader_ptr->get_data().begin(), this->file_loader_ptr->get_data().end(),
-		  std::back_inserter(Base::points));
-    }
-  };
 };
 
 // The module input and the module itself
@@ -95,14 +96,15 @@ public:
   class Module_input : public T_Conformational_ensemble_analysis_module<Traits>::Module_input
   {
     typedef T_Conformational_ensemble_analysis_module<Traits>::Module_input Base;
-    NNG_builder_module* nng_builder_module_ptr;
+    SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_builder_module_ptr;
     Conformations_file_loader* file_loader_ptr;
 
   public:
 
     //Second define the constructor that will initialize these data
     //structures,
-    Module_input(Conformations_file_loader& file_loader, NNG_builder_module& nng_builder_module)
+    Module_input(Conformations_file_loader& file_loader, 
+		 SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng_builder_module)
       : Base(), file_loader_ptr(&file_loader), nng_builder_module_ptr(&nng_builder_module)
     {
 
@@ -129,7 +131,7 @@ public:
   // The file loader used for loading integers
   Conformations_file_loader conformational_ensemble_loader;
 
-  NNG_builder_module build_nng;
+  SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits> build_nng;
   CEA_module         cea;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
@@ -138,7 +140,7 @@ public:
     //add the file loader to the manager
     Base::register_loader(conformational_ensemble_loader);
 
-    Base::register_module(build_nng, conformational_ensemble_loader, "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
+    Base::register_module(build_nng, NNG_builder_input(conformational_ensemble_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
     Base::register_module(cea, CEA_module::Module_input(conformational_ensemble_loader, build_nng), "Analyzing the input Nearest Neighbor Graph...", false);
     //    Base::register_module(watershed-transform, MST_for_NNG_module::Module_input(build_nng), "Computing the minimum spanning tree of the nng...", false);
 

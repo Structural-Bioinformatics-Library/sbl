@@ -7,7 +7,6 @@ template<class Traits>
 class T_Conformational_ensemble_analysis_module : public SBL::Modules::Module_base
 {
 public:
-
   typedef T_Conformational_ensemble_analysis_module<Traits> Self;
 
   typedef SBL::Modules::Module_base                         Base;
@@ -18,7 +17,11 @@ public:
 
   struct MST_for_NNG_module;
 
-  struct Clustering_module;
+  struct Clustering_input;
+
+  typedef SBL::Modules::T_Morse_theory_based_watershed_transform_module<Clustering_input, 
+									Traits,
+									false>  Clustering_module;
   
   struct Sampling_diversity_assessment_module;
 
@@ -42,7 +45,7 @@ public:
 
 template <class Traits>
 struct T_Conformational_ensemble_analysis_module<Traits>::
-  Module_input : public Base::Module_input
+  Module_input : public SBL::Modules::Module_input
 {
   Graph* G;
   std::vector<typename Traits::Conformation>* points;
@@ -53,7 +56,7 @@ template <class Traits>
 struct T_Conformational_ensemble_analysis_module<Traits>::
   MST_for_NNG_module : public T_MST_for_NNG_module<Traits>
 {
-  struct Module_input : public T_MST_for_NNG_module<Traits>::Module_input
+  struct Module_input : public SBL::Modules::Module_input
   {
     inline Module_input(Self::Module_input& cea_input)
     {T_MST_for_NNG_module<Traits>::Module_input::G = cea_input.G;}
@@ -62,20 +65,20 @@ struct T_Conformational_ensemble_analysis_module<Traits>::
 
 template <class Traits>
 struct T_Conformational_ensemble_analysis_module<Traits>::
-  Clustering_module : public SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>
+  Clustering_input : public SBL::Modules::Module_input
 {
-  struct Module_input : public SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>::Module_input
-  {
-    inline Module_input(Self::Module_input& cea_input)
-    {SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>::Module_input::graph = cea_input.G;}
-  };
-}; 
+  Graph* graph;
+  inline Clustering_input(Self::Module_input& cea_input)
+  {graph = cea_input.G;}
+
+  Graph& get_graph(){return *graph;}
+};
 
 template <class Traits>
 struct T_Conformational_ensemble_analysis_module<Traits>::
   Sampling_diversity_assessment_module : public T_Sampling_diversity_assessment_module<Traits>
 {
-  struct Module_input : public T_Sampling_diversity_assessment_module<Traits>::Module_input
+  struct Module_input : public SBL::Modules::Module_input
   {
     inline Module_input(Self::Module_input& cea_input)
     {T_Sampling_diversity_assessment_module<Traits>::Module_input::points = cea_input.points;}

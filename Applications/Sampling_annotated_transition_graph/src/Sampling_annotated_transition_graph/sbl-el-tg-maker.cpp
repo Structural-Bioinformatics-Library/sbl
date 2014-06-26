@@ -12,6 +12,8 @@
 #include "NNG_quencher_module.hpp"
 #include <CGAL/Cartesian_d.h>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#include <boost/iterator/counting_iterator.hpp>
+#include <boost/iterator/transform_iterator.hpp>
 
 struct Traits
 { 
@@ -60,74 +62,62 @@ struct Traits
     //  typedef T_Conformational_clustering_density_function_from_gaussian<K>               Elevated_graph_function;
   };
 
-  typedef SBL::GT::T_Morse_theory_based_watershed_transform_for_minima<Elevated_graph_traits>   Watershed_transform;
-
 };//end Traits
 
 // Loadind the data used by the module
 //i===============================================================================
 
-typedef SBL::Models::T_Points_d_file_loader<Traits::Sample> File_loader;
+typedef SBL::Models::T_Points_d_file_loader<Traits::EL_sample> File_loader;
 
 // The module input and the module itself
 //i===============================================================================
-class NNG_builder_module : public SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>
+class NNG_builder_input : public SBL::Modules::Module_input
 {
+  File_loader* file_loader_ptr;
+  struct Iterator_to_pointer
+  {typedef Traits::EL_sample_rep result_type;
+    template <class Iterator> inline Traits::EL_sample_rep operator()(Iterator it)const{return &*it;}};
+
 public:
 
-  // Input for this module
-  class Module_input : public SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>::Module_input
-  {
-    typedef typename SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>::Module_input Base;
-    File_loader* file_loader_ptr;
-  public:
+  //Second define the constructor that will initialize these data
+  //structures,
+  NNG_builder_input(File_loader& file_loader)
+    : file_loader_ptr(&file_loader)
+  {}
 
-    //Second define the constructor that will initialize these data
-    //structures,
-    Module_input(File_loader& file_loader)
-      : Base(), file_loader_ptr(&file_loader)
-    {}
+  boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
+  points_begin()
+  {boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().begin()), 
+				  Iterator_to_pointer());}
+
+  boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
+  points_end()
+  {boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().end()), 
+				  Iterator_to_pointer());}
     
-    void build(void){
-      if(this->file_loader_ptr->get_number_of_data() > 0)
-	for(unsigned i = 0; i < this->file_loader_ptr->get_data().size(); i++)
-	  {
-	    Traits::EL_sample_rep p;
-	    SBL::Models::make_sample(this->file_loader_ptr->get_data()[i].dimension(),
-				     this->file_loader_ptr->get_data()[i].cartesian_begin(),
-				     this->file_loader_ptr->get_data()[i].cartesian_end(),
-				     p);
-	    Base::points.push_back(p);
-	  }
-    }
-  };
 };
 
-
-struct Watershed_module : public SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>
+struct NNG_quencher_input : public SBL::Modules::Module_input
 {
-  struct Module_input : public SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>::Module_input
-  {
-    NNG_builder_module* nng_ptr;
-    inline Module_input(NNG_builder_module& nng)
-      : nng_ptr(&nng)
-    {}
-    void build(void)
-    {
-      SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>::Module_input::graph = &nng_ptr->get_nearest_neighbors_graph();
-    }
-  };
-}; 
-
-struct NNG_quencher_input : public SBL::Modules::Module_base::Module_input
-{
-  NNG_builder_module* nng_ptr;
-  inline NNG_quencher_input(NNG_builder_module& nng)
+  SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_ptr;
+  inline NNG_quencher_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng)
     : nng_ptr(&nng)
   {}
   
-  Traits::Nearest_neighbors_graph& get_nearest_neighbors_graph()
+  inline Traits::Nearest_neighbors_graph& get_nearest_neighbors_graph()
   { return nng_ptr->get_nearest_neighbors_graph();}
+};
+
+
+struct Watershed_input : public SBL::Modules::Module_input
+{
+  SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_ptr;
+  inline Watershed_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng)
+    : nng_ptr(&nng)
+  {}
+  inline Traits::Nearest_neighbors_graph& get_graph()
+  {return nng_ptr->get_nearest_neighbors_graph();}
 };
 
 
@@ -147,9 +137,9 @@ public:
   // The file loader used for loading integers
   File_loader file_loader;
 
-  NNG_builder_module build_nng;
+  SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits> build_nng;
   T_NNG_quencher_module<NNG_quencher_input, Traits>  quencher;
-  Watershed_module   watershed;
+  SBL::Modules::T_Morse_theory_based_watershed_transform_module<Watershed_input, Traits, false>   watershed;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
   My_manager() : Base("experimental-tg-builder")
@@ -157,9 +147,9 @@ public:
     //add the file loader to the manager
     Base::register_loader(file_loader);
 
-    Base::register_module(build_nng, file_loader, "Building the Nearest Neighbor Graph of the Conformation Ensemble...", false);
+    Base::register_module(build_nng, NNG_builder_input(file_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", false);
     Base::register_module(quencher, NNG_quencher_input(build_nng), "Quenching vertices of NNG and inserting them...", true);
-    Base::register_module(watershed, build_nng, "Making the transition graph from watershed transform...", true);
+    Base::register_module(watershed, Watershed_input(build_nng), "Making the transition graph from watershed transform...", true);
   }
 
 };//end My_manager

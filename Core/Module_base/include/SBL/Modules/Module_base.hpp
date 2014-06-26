@@ -31,7 +31,24 @@ namespace SBL
   {
 
     //List of classes
+    class Module_input;
     class Module_base;
+
+    /**
+       \addPackageComponent{Module_base, Module_input,
+       An empty class from each any input should be inherited,
+       
+       The input data should be defined in the inherited classes and accessible via accessors.
+       A virtual biuld method allows to build the input if necessary before a run
+       }
+    */
+    class Module_input
+    {
+    public:
+      virtual void build(void)
+      {
+      }
+    };
 
     /**
        \addPackageComponent{Module_base, Module_base,
@@ -48,14 +65,6 @@ namespace SBL
     public:
 
       typedef Module_base Self;
-
-      //!Structure collecting the input data of a module (empty by default)
-      struct Module_input
-      {
-	virtual void build(void)
-	{
-	}
-      };
 
       //Attributes
 
