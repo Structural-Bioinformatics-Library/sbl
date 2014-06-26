@@ -14,6 +14,7 @@
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <boost/iterator/counting_iterator.hpp>
 #include <boost/iterator/transform_iterator.hpp>
+#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
 
 struct Traits
 { 
@@ -29,9 +30,15 @@ struct Traits
 
   typedef EL_sample*                                   EL_sample_rep;
 
+  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double, boost::listS> Transition_graph_traits;
+  typedef Transition_graph_traits::Graph                                                        Transition_graph;
+
+
   typedef boost::property<boost::edge_weight_t, Sample::Kernel::FT>                                                       Edge_property;
 
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, EL_sample_rep, Edge_property>                                                                                  Nearest_neighbors_graph;
+
+  typedef boost::graph_traits<Nearest_neighbors_graph>::vertex_descriptor           Nearest_neighbors_graph_vertex;
 
   struct Nearest_neighbors_distance
   {
@@ -152,6 +159,43 @@ public:
     Base::register_module(watershed, Watershed_input(build_nng), "Making the transition graph from watershed transform...", true);
   }
 
+  void dump_transition_graph(const std::string& filename, const Traits::Transition_graph& G){
+
+  std::ofstream out(filename.c_str());
+  boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
+  *archive << boost::serialization::make_nvp("transition_graph", G);
+  delete archive;
+  out.close();
+
+}
+  void save_transition_graph(){
+    Traits::Transition_graph G;
+    std::vector<Traits::Nearest_neighbors_graph_vertex> mins;
+    watershed.get_watershed_transform_for_minima().get_minima(std::back_inserter(mins));
+    std::map<Traits::Nearest_neighbors_graph_vertex, Traits::Transition_graph_traits::Minimum> minima_map;
+    for (unsigned i = 0 ; i < mins.size(); i++){
+
+      Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum( build_nng.get_nearest_neighbors_graph()[ mins[i] ],G);
+
+      minima_map.insert(std::make_pair(mins[i],m));
+      
+      Traits::Transition_graph_traits::set_weight(G, m, watershed.get_watershed_transform_for_minima().get_basin_size_of(mins[i]));
+      
+    }
+    std::vector<Traits::Nearest_neighbors_graph_vertex> saddles;
+    watershed.get_watershed_transform_for_minima().get_saddles(std::back_inserter(saddles));
+
+    
+    for (unsigned j = 0 ; j < saddles.size(); j++) {
+      std::vector<Traits::Nearest_neighbors_graph_vertex> mins_of_saddle;
+      watershed.get_watershed_transform_for_minima().get_incident_minima_of(saddles[j], std::back_inserter(mins_of_saddle));
+      assert(mins_of_saddle.size() == 2 );
+      Traits::Transition_graph_traits::add_transition_state(minima_map[ mins_of_saddle.front() ], minima_map[ mins_of_saddle.back() ], G);
+    }
+    dump_transition_graph("transition_graph.xml", G);
+    
+  }
+
 };//end My_manager
 
 
@@ -163,5 +207,6 @@ int main(int argc, char *argv[])
   My_manager manager;
   manager.parse_command_line(argc, argv);
   manager.run_application();
+  manager.save_transition_graph();
   return 0;
 }
