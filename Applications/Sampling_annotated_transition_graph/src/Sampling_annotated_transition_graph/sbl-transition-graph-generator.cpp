@@ -266,7 +266,7 @@ void calculate_mass_of_minima(Transition_graph& G, Energy_order_samples_to_mass_
   std::cout << "Making database for ann" << std::endl;
   Distance dist;
   ANN ann(dist, 1);
-  boost::progress_display show_progress(ransition_graph_traits::num_minima(G));
+  boost::progress_display show_progress(Transition_graph_traits::num_minima(G));
   for(Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first; 
       it != Transition_graph_traits::minima(G).second; it++)
     {
