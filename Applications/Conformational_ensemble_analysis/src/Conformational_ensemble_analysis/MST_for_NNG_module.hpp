@@ -17,7 +17,7 @@
 // In the sequel, we provide a module computing the factorial of an integer
 
 
-template<class Traits>
+template<class ModuleInput, class ModuleTraits>
 class T_MST_for_NNG_module: public SBL::Modules::Module_base
 {
 public:
@@ -25,26 +25,10 @@ public:
   // First, define required types
   typedef SBL::Modules::Module_base Base;
 
-  
-  
-  //Input base for this module: declares the inputs 
-  // NB: the number whose factorial will be computed is an attribute
-  class MST_for_NNG_input : public Base::Module_input
-  {
-  public:
-
-    typename Traits::Graph* G;
-
-    MST_for_NNG_input(void) : G(NULL){}
-
-
-  };
-  typedef MST_for_NNG_input  Module_input;
-
 
   // Second, define the internal and output types
-  typedef typename Traits::Conformation         Point_d;
-  typedef typename Traits::Graph                Graph;
+  typedef typename ModuleTraits::Conformation         Point_d;
+  typedef typename ModuleTraits::Graph                Graph;
   
   typedef typename boost::graph_traits<Graph>::vertex_descriptor                                                           Vertex;
   typedef typename boost::graph_traits<Graph>::edge_descriptor                                                             Edge;
@@ -86,9 +70,9 @@ public:
   }
 
   //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
-  void run(typename Base::Module_input& input, bool verbose, std::ostream& out)
+  void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
   {
-    this->m_G = ((Module_input&)input).G;
+    this->m_G = &((ModuleInput&)input).get_graph();
     if(this->m_spanning_tree != NULL)
       delete this->m_spanning_tree;
     this->m_spanning_tree = new std::multiset<Edge, Is_less_edge>(this->m_G);

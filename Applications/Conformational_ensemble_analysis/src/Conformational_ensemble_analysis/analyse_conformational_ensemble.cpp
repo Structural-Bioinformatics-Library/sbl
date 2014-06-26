@@ -62,10 +62,6 @@ typedef SBL::Models::T_Points_d_file_loader<Traits::Conformation> Conformations_
 class NNG_builder_input : public SBL::Modules::Module_input
 {
   Conformations_file_loader* file_loader_ptr;
-  struct Iterator_to_pointer
-  {typedef Traits::EL_sample_rep result_type;
-    template <class Iterator> inline Traits::EL_sample_rep operator()(Iterator it)const{return &*it;}};
-
 public:
 
   //Second define the constructor that will initialize these data
@@ -74,47 +70,33 @@ public:
     : file_loader_ptr(&file_loader)
   {}
 
-  boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
-  points_begin()
-  {boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().begin()), 
-				  Iterator_to_pointer());}
-
-  boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
-  points_end()
-  {boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().end()), 
-				  Iterator_to_pointer());}
+  std::vector<Traits::Conformation>::iterator points_begin() {file_loader_ptr->get_data().begin();}
+  std::vector<Traits::Conformation>::iterator points_end() {file_loader_ptr->get_data().end();}
     
 };
 
 // The module input and the module itself
 //i===============================================================================
-class CEA_module : public T_Conformational_ensemble_analysis_module<Traits>
+class CEA_input : public SBL::Modules::Module_input
 {
 public:
 
-  // Input for this module
-  class Module_input : public T_Conformational_ensemble_analysis_module<Traits>::Module_input
-  {
-    typedef T_Conformational_ensemble_analysis_module<Traits>::Module_input Base;
-    SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_builder_module_ptr;
-    Conformations_file_loader* file_loader_ptr;
+  typedef std::vector<Traits::Conformation>::iterator                                Points_iterator;
+  SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_builder_module_ptr;
+  Conformations_file_loader* file_loader_ptr;
 
   public:
 
     //Second define the constructor that will initialize these data
     //structures,
-    Module_input(Conformations_file_loader& file_loader, 
-		 SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng_builder_module)
-      : Base(), file_loader_ptr(&file_loader), nng_builder_module_ptr(&nng_builder_module)
-    {
+  CEA_input(Conformations_file_loader& file_loader, 
+	    SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng_builder_module)
+    : file_loader_ptr(&file_loader), nng_builder_module_ptr(&nng_builder_module)
+  {}
 
-    }
-
-    void build(void){
-      Base::G = &this->nng_builder_module_ptr->get_nearest_neighbors_graph();
-      Base::points = &this->file_loader_ptr->get_data();
-    }
-  };
+  Points_iterator points_begin(){return this->file_loader_ptr->get_data().begin();}
+  Points_iterator points_end(){return this->file_loader_ptr->get_data().end();}
+  Traits::Graph& get_graph(){return this->nng_builder_module_ptr->get_nearest_neighbors_graph();}
 };
 
 // The manager
@@ -132,7 +114,7 @@ public:
   Conformations_file_loader conformational_ensemble_loader;
 
   SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits> build_nng;
-  CEA_module         cea;
+  T_Conformational_ensemble_analysis_module<CEA_input, Traits>                      cea;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
   My_manager() : Base("analyse_conformational_ensemble")
@@ -141,11 +123,9 @@ public:
     Base::register_loader(conformational_ensemble_loader);
 
     Base::register_module(build_nng, NNG_builder_input(conformational_ensemble_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
-    Base::register_module(cea, CEA_module::Module_input(conformational_ensemble_loader, build_nng), "Analyzing the input Nearest Neighbor Graph...", false);
-    //    Base::register_module(watershed-transform, MST_for_NNG_module::Module_input(build_nng), "Computing the minimum spanning tree of the nng...", false);
+    Base::register_module(cea, CEA_input(conformational_ensemble_loader, build_nng), "Analyzing the input Nearest Neighbor Graph...", false);
+    // Base::register_module(watershed_transform, Watershed_transform_input(build_nng), "Clustering Analysis of the NNG...", false);
 
-
-    
   }
 };//end My_manager
 
