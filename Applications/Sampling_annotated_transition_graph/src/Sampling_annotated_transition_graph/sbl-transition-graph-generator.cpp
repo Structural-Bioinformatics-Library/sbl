@@ -261,17 +261,16 @@ void save_transition_graph(const std::string& filename, const Transition_graph& 
 
 }
 
-
-template <class MassContainer, class MinimaContainer>
-void calculate_mass_of_minima(MassContainer& masses, MinimaContainer& minima, Energy_order_samples_to_mass_map& quenched_samples){
+void calculate_mass_of_minima(Transition_graph& G, Energy_order_samples_to_mass_map& quenched_samples){
 
   std::cout << "Making database for ann" << std::endl;
   Distance dist;
   ANN ann(dist, 1);
   boost::progress_display show_progress(minima.size());
-  for(typename MinimaContainer::iterator it = minima.begin(); it != minima.end(); it++)
+  for(Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first; 
+      it != Transition_graph_traits::minima(G).second; it++)
     {
-      ann.insert(*it);
+      ann.insert(Transition_graph_traits::get_sample(G, *it));
       ++show_progress;
     }
 
@@ -282,38 +281,34 @@ void calculate_mass_of_minima(MassContainer& masses, MinimaContainer& minima, En
   typename Energy_order_samples_to_mass_map::iterator it =  quenched_samples.begin();
 
   std::cout << "Attributing the masses" << std::endl;
-    for(; it != quenched_samples.end(); it++){
-
+  for(; it != quenched_samples.end(); it++)
+    {
+      
       EL_sample_rep ref_min = ann(it->first);
-      unsigned i = 0;
-      while(i < minima.size() &&
-	    (SBL::Models::get_sample(minima[i]) < SBL::Models::get_sample(ref_min) || 
-	     SBL::Models::get_sample(ref_min) < SBL::Models::get_sample(minima[i])))
-	i++;
-      // assert(ELSampleConcept::get_sample(minima[i]) == ELSampleConcept::get_sample(ref_min));
-      masses[i]+= it->second;
+      for(Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first; 
+	  it != Transition_graph_traits::minima(G).second; it++)
+	if(SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *it)) < SBL::Models::get_sample(ref_min) || 
+	   SBL::Models::get_sample(ref_min) < SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *it)))
+	  {
+	    Transition_graph_traits::set_weight(G, *it, Transition_graph_traits::get_weight(G, *it)+1);
+	    break;
+	  }
       
     }
 }
 
-template <class MassContainer>
-void compute_subgraph_transition_graph(MassContainer& masses, Transition_graph& G){
+void compute_subgraph_transition_graph(ransition_graph& G){
 
   Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first;
   while(it != Transition_graph_traits::minima(G).second)
-    {
-      if(masses[*it] == 0)
-	{
-	  Transition_graph_traits::Minima_iterator last = it;
-	  it++;
-	  Transition_graph_traits::remove_minimum(*last, G);
-	}
-      else
-	{
-	  Transition_graph_traits::set_weight(G, *it, masses[*it]);
-	  it++;
-	}
-    }
+    if(Transition_graph_traits::get_weight(G, *it) == 0)
+      {
+	Transition_graph_traits::Minima_iterator last = it;
+	it++;
+	Transition_graph_traits::remove_minimum(*last, G);
+      }
+    else
+      it++;
 }
 
 // void dump_subgraph_to_xml(){
@@ -368,11 +363,13 @@ int main(int argv, char** argc){
   // compute_quenched_samples(loaded_samples, quenched_samples);
 
   std::cout << "Computing the mass of minima" << std::endl;
-   std::vector<unsigned> minima_weights(minima.size(), 0);
-  calculate_mass_of_minima(minima_weights, minima, quenched_samples);
+  for(Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first;
+      it = Transition_graph_traits::minima(G).second; it++)
+    Transition_graph_traits::set_weight(G, *it, 0);
+  calculate_mass_of_minima(G, quenched_samples);
   
   std::cout << "Computing the Transition subgraph" << std::endl;
-  compute_subgraph_transition_graph(minima_weights, G);
+  compute_subgraph_transition_graph(G);
 
   std::cout << "Saving the Transition subgraph" << std::endl;
   save_transition_graph("new_transition_graph.xml", G);
