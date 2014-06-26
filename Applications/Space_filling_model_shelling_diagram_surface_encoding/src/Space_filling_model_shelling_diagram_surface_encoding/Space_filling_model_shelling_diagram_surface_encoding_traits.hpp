@@ -92,11 +92,8 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
 template <class Traits> struct T_Alpha_complex_input;
 template <class Traits> struct T_Structure_classifier_input;
 template <class Traits> struct T_Partner_alpha_complex_input;
-template <class Traits> struct T_Partner_alpha_complexes_input;
 template <class Traits> struct T_Partner_boundary_input;
-template <class Traits> struct T_Partner_boundaries_input;
 template <class Traits> struct T_Partner_sheller_input;
-template <class Traits> struct T_Partner_shellers_input;
 
 
 /**
@@ -320,39 +317,27 @@ struct T_Partner_alpha_complex_input : public SBL::Modules::Module_input
 template <class Traits>
 struct T_Partner_boundary_input : public SBL::Modules::Module_input
 {
-  T_Partner_alpha_complexes_module<Traits>* alpha_complex_modules_ptr;
+  typedef T_Module_multiple_base<T_Partner_alpha_complex_input<Traits>, T_Alpha_complex_of_molecular_model_module<T_Partner_alpha_complex_input<Traits>, Traits> >  Partners_acomplexes_module;
+  Partners_acomplexes_module* alpha_complex_modules_ptr;
+  int i;
+  
+  inline Module_input(Partners_acomplexes_module& alpha_complex_modules)
+    : alpha_complex_modules_ptr(&alpha_complex_modules), i(-1)
+  {
+  }
+
+public:
+
+  inline unsigned get_number_of_inputs(void)const{this->alpha_complex_modules_ptr->get_number_of_modules();}
+
+  inline std::string get_name(void)const{return this->alpha_complex_modules_ptr->get_ith_name(i);}
     
-    inline Module_input(T_Partner_alpha_complexes_module<Traits>& alpha_complex_modules)
-      : Base(),
-	alpha_complex_modules_ptr(&alpha_complex_modules)
-    {
-    }
+  inline void build(void)
+  {
+    i++;
+  }
+};//end struct Module_input
 
-  private:
-
-    //for individual inputs
-    template <class AlphaComplex>
-    inline Module_input(AlphaComplex& alpha_complex)
-      : Base(),
-	alpha_complex_modules_ptr(NULL)
-    {
-      Base::alpha_complex = &alpha_complex;
-    }
-
-  public:
-    
-    template <class OutputIterator>
-    inline OutputIterator build(OutputIterator out)
-    {
-      //build the boundaries for each partner's label
-      for(unsigned i = 0; i < this->alpha_complex_modules_ptr->get_number_of_modules(); i++)
-	*out = std::make_pair(this->alpha_complex_modules_ptr->get_ith_name(i), 
-			      Module_input(this->alpha_complex_modules_ptr->get_ith_module(i).get_alpha_complex()));
-      
-      return out;
-    }
-  };//end struct Module_input
-};
 
 
 
