@@ -247,7 +247,7 @@ namespace SBL
     get_weight(Graph& G, Minimum u)
     {
       assert(boost::get(boost::vertex_name, G, u).get<1>() == MINIMUM_TYPE);
-      boost::get(boost::vertex_name, G, u).get<2>();
+      return boost::get(boost::vertex_name, G, u).get<2>();
     }
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
