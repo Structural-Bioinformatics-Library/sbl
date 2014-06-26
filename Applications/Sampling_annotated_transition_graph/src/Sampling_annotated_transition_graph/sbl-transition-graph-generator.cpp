@@ -299,13 +299,22 @@ void calculate_mass_of_minima(MassContainer& masses, MinimaContainer& minima, En
 template <class MassContainer>
 void compute_subgraph_transition_graph(MassContainer& masses, Transition_graph& G){
 
-  for(Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first;
-      it != Transition_graph_traits::minima(G).second; it++)
-    if(masses[*it] > 0)
-      Transition_graph_traits::set_weight(G, *it, masses[*it]);
-    else
-      //removing a minimum consists on removing all incident transition states, then the minimum itself.
-      Transition_graph_traits::remove_minimum(*it, G);
+  Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first;
+  do
+    {
+      while(it != Transition_graph_traits::minima(G).second && masses[*it] > 0)
+	{
+	  Transition_graph_traits::set_weight(G, *it, masses[*it]);
+	  it++;
+	}
+      
+      if(it != Transition_graph_traits::minima(G).second)
+	{
+	  Transition_graph_traits::remove_minimum(*it, G);
+	  it = Transition_graph_traits::minima(G).first;
+	}
+    }
+  while(it != Transition_graph_traits::minima(G).second);
 }
 
 // void dump_subgraph_to_xml(){
