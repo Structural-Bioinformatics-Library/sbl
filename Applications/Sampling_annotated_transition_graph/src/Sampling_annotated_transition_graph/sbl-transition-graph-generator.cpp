@@ -278,13 +278,14 @@ void calculate_mass_of_minima(Transition_graph& G, Energy_order_samples_to_mass_
 
   // assert(0);
   // Energy_order_samples_to_mass_map quenched_samples;
-  typename Energy_order_samples_to_mass_map::iterator it =  quenched_samples.begin();
 
   std::cout << "Attributing the masses" << std::endl;
+  typename Energy_order_samples_to_mass_map::iterator it =  quenched_samples.begin();
   for(; it != quenched_samples.end(); it++)
     {
       
       EL_sample_rep ref_min = ann(it->first);
+      std::cout << "Found ?" << std::endl;
       Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first;
       while(it != Transition_graph_traits::minima(G).second &&
 	    (SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *it)) < SBL::Models::get_sample(ref_min) || 
