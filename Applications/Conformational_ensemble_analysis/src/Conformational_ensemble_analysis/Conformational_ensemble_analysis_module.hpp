@@ -45,6 +45,7 @@ struct T_Conformational_ensemble_analysis_module<Traits>::
   Module_input : public Base::Module_input
 {
   Graph* G;
+  std::vector<typename Traits::Conformation>* points;
   inline Module_input(void) : G(NULL) {}
 }; 
 
@@ -67,6 +68,17 @@ struct T_Conformational_ensemble_analysis_module<Traits>::
   {
     inline Module_input(Self::Module_input& cea_input)
     {SBL::Modules::T_Morse_theory_based_watershed_transform_module<Traits>::Module_input::graph = cea_input.G;}
+  };
+}; 
+
+template <class Traits>
+struct T_Conformational_ensemble_analysis_module<Traits>::
+  Sampling_diversity_assessment_module : public T_Sampling_diversity_assessment_module<Traits>
+{
+  struct Module_input : public T_Sampling_diversity_assessment_module<Traits>::Module_input
+  {
+    inline Module_input(Self::Module_input& cea_input)
+    {T_Sampling_diversity_assessment_module<Traits>::Module_input::points = cea_input.points;}
   };
 }; 
 
