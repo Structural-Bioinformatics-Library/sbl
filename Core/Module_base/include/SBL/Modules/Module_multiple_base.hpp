@@ -29,6 +29,8 @@ namespace SBL
        Application's module base declaring requirements for modules.,
        
        Requirements are...
+
+       \tparam ModuleInput should define the methods get_name and get_number_of_inputs. One can use the build method for iterating
        }
     */
     template <class ModuleInput, class ModuleSingle>
@@ -49,7 +51,7 @@ namespace SBL
 
       ModuleSingle               m_module_base;
 
-      std::vector<ModuleInput, ModuleSingle*> m_modules;
+      std::vector<ModuleSingle*> m_modules;
 
       std::vector<std::string>   m_names;
 
@@ -146,9 +148,10 @@ namespace SBL
       ModuleInput& input_spe = (ModuleInput&)input;
       for(unsigned i = 0; i < input_spe.get_number_of_inputs(); i++)
 	{
-	  this->m_names.push_back(input_spe.get_name(i));
+	  input_spe.build();
+	  this->m_names.push_back(input_spe.get_name());
 	  this->m_modules.push_back(new ModuleSingle(this->m_module_base));
-	  this->m_modules[i]->run(input_spe.get_input(i), verbose, out);
+	  this->m_modules[i]->run(input_spe, verbose, out);
 	}
     }
 

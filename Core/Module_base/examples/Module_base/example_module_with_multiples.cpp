@@ -46,12 +46,17 @@ class Factorial_input : public SBL::Modules::Module_input
     Factorial_input(Numbers_file_loader& numbers_loader)
       : m_numbers_loader(&numbers_loader), n(0){}
 
-    unsigned get_number(void)const {unsigned i = this->m_numbers_loader->get_numbers()[n]; n++; return i;}
+    unsigned get_number_of_inputs(void)const {return this->m_numbers_loader->get_numbers().size();}
+
+    std::string get_name(void)const {return "name";}
+
+    unsigned get_number(void) const{return this->m_numbers_loader->get_numbers()[n];}
+
+    void build(void) {n++;}
 
   };
 
-typedef SBL::Modules::T_Module_multiple_input<Factorial_input>  Factorial_inputs;
-typedef SBL::Modules::T_Module_multiple_base<Factorial_inputs, 
+typedef SBL::Modules::T_Module_multiple_base<Factorial_input, 
 					     T_Factorial_module_with_input<Factorial_input> >  Factorial_modules;
 
 

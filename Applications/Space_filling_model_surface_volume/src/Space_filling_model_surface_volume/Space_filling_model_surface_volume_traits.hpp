@@ -76,9 +76,9 @@ struct T_Space_filling_model_surface_volume_traits_for_particles;
 template <class GeometricKernel>
 struct T_Space_filling_model_surface_volume_traits_for_spheres;
 
-template <class Traits> struct T_Alpha_complex_module;
-template <class Traits> struct T_Boundary_module;
-template <class Traits> struct T_Surface_volume_module;
+template <class Traits> struct T_Alpha_complex_input;
+template <class Traits> struct T_Boundary_input;
+template <class Traits> struct T_Surface_volume_input;
 
 
 /**
