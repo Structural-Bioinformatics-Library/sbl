@@ -223,10 +223,8 @@ namespace SBL
       inline void report(const std::string& prefix);
 
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
-      inline void run(Alpha_complex& alpha_complex);
-
-      //! \brief Run the module by building the shelling forest of the input boundary and patch.
-      inline void run(Union_of_balls_boundary_3& boundary);
+      template <class VolumeInput>
+      inline void run(VolumeInput& input);
 
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
       inline void run(Module_input& input, bool verbose, std::ostream& out);
@@ -354,33 +352,19 @@ namespace SBL
     }
 
     template <class ModuleInput, class ModuleTraits, class OutputArchive>
+    template <class VolumeInput>
     void
     T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
-    run(Alpha_complex& alpha_complex)
+    run(VolumeInput& input)
     {
       if(this->m_surface_volume.exact != NULL)
 	delete this->m_surface_volume.exact;
       if(this->m_surface_volume.inexact != NULL)
 	delete this->m_surface_volume.inexact;
       if(this->m_is_exact)
-	  this->m_surface_volume.exact = new Union_of_balls_surface_volume_3_SK_exact(alpha_complex);
+	  this->m_surface_volume.exact = new Union_of_balls_surface_volume_3_SK_exact(input);
       else
-	  this->m_surface_volume.inexact = new Union_of_balls_surface_volume_3_SK_interval(alpha_complex);
-    }
-
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
-    run(Union_of_balls_boundary_3& boundary)
-    {
-      if(this->m_surface_volume.exact != NULL)
-	delete this->m_surface_volume.exact;
-      if(this->m_surface_volume.inexact != NULL)
-	delete this->m_surface_volume.inexact;
-      if(this->m_is_exact)
-	  this->m_surface_volume.exact = new Union_of_balls_surface_volume_3_SK_exact(boundary);
-      else
-	  this->m_surface_volume.inexact = new Union_of_balls_surface_volume_3_SK_interval(boundary);
+	  this->m_surface_volume.inexact = new Union_of_balls_surface_volume_3_SK_interval(input);
     }
 
     template <class ModuleInput, class ModuleTraits, class OutputArchive>
@@ -389,10 +373,7 @@ namespace SBL
     run(Module_input& input, bool verbose, std::ostream& out)
     {
       ModuleInput& input_spe = (ModuleInput&)input;
-      if(!input_spe.get_boundary().is_empty())
-	this->run(input_spe.get_boundary());
-      else
-	this->run(input_spe.get_alpha_complex());
+      this->run(input_spe.get_volume_input());
 	
     }
 

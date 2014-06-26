@@ -107,7 +107,7 @@ struct T_Space_filling_model_surface_volume_traits_for_particles
   typedef ParticleTraits                                                          Particle_traits;
 
   //Requirements of Alpha_complex_of_molecular_model module
-  typedef typename Particle_traits::Atom                                          Alpha_complex_point;
+  typedef typename Particle_traits::Atom                                          Atom;
 
   //Requirements of Alpha_complex_of_molecular_model module
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
@@ -146,11 +146,11 @@ struct T_Space_filling_model_surface_volume_traits_for_spheres
   typedef typename GeometricKernel::Point_3                                   Point_3;
 
 
-  typedef CGAL::Weighted_point<Point_3, typename GeometricKernel::FT>         Alpha_complex_point;
+  typedef CGAL::Weighted_point<Point_3, typename GeometricKernel::FT>         Weighted_point;
      
   //File loader for spheres files.
   typedef SBL::Models::T_Spheres_3_file_loader
-  <Alpha_complex_point, Point_3>                                             File_loader;
+  <Weighted_point, Point_3>                                                  File_loader;
 
   typedef CGAL::Regular_triangulation_euclidean_traits_3<GeometricKernel>    Traits;
 
@@ -184,82 +184,59 @@ struct T_Space_filling_model_surface_volume_traits_for_spheres
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
 //Input of Alpha_complex_of_molecular_model module
 template <class Traits>
-struct T_Alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>
+struct T_Alpha_complex_input : public SBL::Modules::Module_input
 { 
-  struct Module_input : public  SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input
+  typename Traits::File_loader*                             file_loader_ptr;    
+  typename Traits::Alpha_complex::Triangulation             triangulation;
+  std::list<typename Traits::Particle_traits::Atom>         particles;
+
+  inline T_Alpha_complex_input(typename Traits::File_loader& file_loader)
+    : file_loader_ptr(&file_loader)
   {
+  }
 
-    //Attributes of the module input: 
-    //-- Base::particles
-    //-- Base::triangulation
+  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_begin(void)const{return this->particles.begin();}
 
-    typedef typename SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input Base;
-    typename Traits::File_loader*                             file_loader_ptr;    
+  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_end(void)const{return this->particles.end();}
 
-    inline Module_input(typename Traits::File_loader& file_loader)
-      : Base(),
-	file_loader_ptr(&file_loader)
-    {
-    }
-    
-    //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
-    inline void build(void)
-    {
-      assert(file_loader_ptr != NULL);
-      typename Traits::Alpha_complex_input_builder()(*this);
-    }
-  };//end struct Module_input
-};
-
+  inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
+  
+  //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
+  inline void build(void)
+  {
+    assert(file_loader_ptr != NULL);
+    Alpha_complex_input_builder()(*this);
+  }
+};//end struct Module_input
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
 //Input of  Boundary module
 template <class Traits>
-struct T_Boundary_module : public SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>
+struct T_Boundary_input : public SBL::Modules::Module_input
 {
-  struct Module_input : public SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>::Module_input
+  T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>* alpha_complex_module_ptr;
+  inline T_Boundary_input(T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>& alpha_complex_module)
+    : alpha_complex_module_ptr(&alpha_complex_module)
   {
+  }
 
-    //Attributes of the module input: 
-    //-- Base::alpha_complex
-
-    typedef typename SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>::Module_input Base;
-    T_Alpha_complex_module<Traits>* alpha_complex_module_ptr;
-    inline Module_input(T_Alpha_complex_module<Traits>& alpha_complex_module)
-      : Base(),
-	alpha_complex_module_ptr(&alpha_complex_module)
-    {
-    }
-    inline void build(void)
-    {
-      Base::alpha_complex = &this->alpha_complex_module_ptr->get_alpha_complex();
-    }
-  };//end struct Module_input
-};
+  typename Traits::Alpha_complex& get_alpha_complex(void){return this->alpha_complex_module_ptr->get_alpha_complex();}
+};//end struct Module_input
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
 //Input of  Boundary module
 template <class Traits>
-struct T_Surface_volume_module : public SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>
-{
-  struct Module_input : public SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>::Module_input
+struct T_Surface_volume_input : public SBL::Modules::Module_input
   {
 
-    //Attributes of the module input: 
-    //-- Base::alpha_complex OR
-    //-- Base::boundary
+    T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>* boundary_module_ptr;
+    inline T_Surface_volume_input(T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>& boundary_module)
+      : boundary_module_ptr(&boundary_module)
+    {
+    }
 
-    typedef typename SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>::Module_input Base;
-    T_Boundary_module<Traits>* boundary_module_ptr;
-    inline Module_input(T_Boundary_module<Traits>& boundary_module)
-      : Base(),
-	boundary_module_ptr(&boundary_module)
-    {
-    }
-    inline void build(void)
-    {
-      Base::boundary = &this->boundary_module_ptr->get_boundary();
-    }
+    typename Traits::Union_of_balls_boundary_3& get_volume_input(void) {return boundary_module_ptr->get_boundary();}
+
   };//end struct Module_input
 };
 
