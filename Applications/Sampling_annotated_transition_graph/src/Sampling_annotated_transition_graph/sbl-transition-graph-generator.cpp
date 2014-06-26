@@ -285,14 +285,13 @@ void calculate_mass_of_minima(Transition_graph& G, Energy_order_samples_to_mass_
     {
       
       EL_sample_rep ref_min = ann(it->first);
-      for(Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first; 
-	  it != Transition_graph_traits::minima(G).second; it++)
-	if(SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *it)) < SBL::Models::get_sample(ref_min) || 
-	   SBL::Models::get_sample(ref_min) < SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *it)))
-	  {
-	    Transition_graph_traits::set_weight(G, *it, Transition_graph_traits::get_weight(G, *it)+1);
-	    break;
-	  }
+      Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first;
+      while(it != Transition_graph_traits::minima(G).second &&
+	    (SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *it)) < SBL::Models::get_sample(ref_min) || 
+	     SBL::Models::get_sample(ref_min) < SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *it))))
+	it++;
+      if(it != Transition_graph_traits::minima(G).second)
+	Transition_graph_traits::set_weight(G, *it, Transition_graph_traits::get_weight(G, *it)+1);
       
     }
 }
