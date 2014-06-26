@@ -18,16 +18,16 @@ namespace SBL
   {
    
 
-    template <class SampleRep, class SampleWeight>
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     class T_Transition_graph_traits_with_vertex_transitions;
     
-    template <class SampleRep, class SampleWeight>
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     class T_Transition_graph_traits_with_vertex_transitions
     {
 
     public:
 
-      typedef T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>            Self;
+      typedef T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>            Self;
 
       enum Sample_type
 	{
@@ -95,8 +95,8 @@ namespace SBL
 
     //Implementation
 
-    template <class SampleRep, class SampleWeight>
-    struct T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    struct T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
       Is_minimum
     {
 
@@ -112,8 +112,8 @@ namespace SBL
       
     };//end struct Is_minimum
 
-    template <class SampleRep, class SampleWeight>
-    struct T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    struct T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
       Is_transition_state
     {
 
@@ -129,9 +129,9 @@ namespace SBL
       
     };//end struct Is_transition_state
     
-    template <class SampleRep, class SampleWeight>
-    typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Minimum
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     add_minimum(Graph& G)
     {
       Minimum u = boost::add_vertex(G);
@@ -139,9 +139,9 @@ namespace SBL
       return u;
     }
     
-    template <class SampleRep, class SampleWeight>
-    typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Minimum
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     add_minimum(SampleRep& sample, Graph& G)
     {
       Minimum u = boost::add_vertex(G);
@@ -150,9 +150,9 @@ namespace SBL
       return u;
     }
     
-    template <class SampleRep, class SampleWeight>
-    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Transition_state, bool>
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_state, bool>
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     add_transition_state(Minimum u, Minimum v, Graph& G)
     {
       assert(boost::get(boost::vertex_name, G, u).get<1>() == MINIMUM_TYPE && boost::get(boost::vertex_name, G, v).get<1>() == MINIMUM_TYPE);
@@ -166,9 +166,9 @@ namespace SBL
       return std::make_pair(t, b1 && b2);
     }
     
-    template <class SampleRep, class SampleWeight>
-    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Transition_state, bool>
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_state, bool>
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     add_transition_state(SampleRep& sample, Minimum u, Minimum v, Graph& G)
     {
       assert(boost::get(boost::vertex_name, G, u).get<1>() == MINIMUM_TYPE && boost::get(boost::vertex_name, G, v).get<1>() == MINIMUM_TYPE);
@@ -183,25 +183,25 @@ namespace SBL
       return std::make_pair(t, b1 && b2);
     }
         
-    template <class SampleRep, class SampleWeight>
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     unsigned
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     num_minima(Graph& G)
     {
       return std::distance(Self::minima(G).first, Self::minima(G).second);
     }
         
-    template <class SampleRep, class SampleWeight>
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     unsigned
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     num_transition_states(Graph& G)
     {
       return std::distance(Self::transition_states(G).first, Self::transition_states(G).second);
     }
         
-    template <class SampleRep, class SampleWeight>
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     bool
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     remove_minimum(Minimum u, Graph& G)
     {
       assert(boost::get(boost::vertex_name, G, u).get<1>() == MINIMUM_TYPE);
@@ -219,9 +219,9 @@ namespace SBL
       return true;
     }
         
-    template <class SampleRep, class SampleWeight>
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     bool
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     remove_transition_state(Transition_state t, Graph& G)
     {
       assert(boost::get(boost::vertex_name, G, t).get<1>() == TRANSITION_TYPE);
@@ -232,37 +232,37 @@ namespace SBL
       return true;
     }
 
-    template <class SampleRep, class SampleWeight>
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     SampleRep&
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     get_sample(Graph& G, Vertex u)
     {     
       assert(boost::get(boost::vertex_name, G, u).get<0>());
       return G[u];
     }
         
-    template <class SampleRep, class SampleWeight>
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     const SampleWeight&
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     get_weight(Graph& G, Minimum u)
     {
       assert(boost::get(boost::vertex_name, G, u).get<1>() == MINIMUM_TYPE);
       boost::get(boost::vertex_name, G, u).get<2>();
     }
         
-    template <class SampleRep, class SampleWeight>
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     void
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     set_weight(Graph& G, Minimum u, const SampleWeight& w)
     {
       assert(boost::get(boost::vertex_name, G, u).get<1>() == MINIMUM_TYPE);
       boost::get(boost::vertex_name, G, u).get<2>() = w;
     }
         
-    template <class SampleRep, class SampleWeight>
-    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Minimum, 
-	      typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Minimum>
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum, 
+	      typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minimum>
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     minima(Transition_state t, Graph& G)
     {
       assert(boost::get(boost::vertex_name, G, t).get<1>() == TRANSITION_TYPE);
@@ -272,30 +272,30 @@ namespace SBL
       return std::make_pair(*it, *jt);
     }
         
-    template <class SampleRep, class SampleWeight>
-    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Minima_iterator, 
-	      typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Minima_iterator>
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minima_iterator, 
+	      typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Minima_iterator>
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     minima(Graph& G)
     {
       return std::make_pair(Minima_iterator(Is_minimum(G), boost::vertices(G).first, boost::vertices(G).second),
 			    Minima_iterator(Is_minimum(G), boost::vertices(G).second, boost::vertices(G).second));
     }
         
-    template <class SampleRep, class SampleWeight>
-    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Transition_states_iterator, 
-	      typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Transition_states_iterator>
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_states_iterator, 
+	      typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_states_iterator>
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     transition_states(Graph& G)
     {
       return std::make_pair(Transition_states_iterator(Is_transition_state(G), boost::vertices(G).first, boost::vertices(G).second),
 			    Transition_states_iterator(Is_transition_state(G), boost::vertices(G).second, boost::vertices(G).second));
     }
         
-    template <class SampleRep, class SampleWeight>
-    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Incident_transition_states_iterator, 
-	      typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::Incident_transition_states_iterator>
-    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight>::
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    std::pair<typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Incident_transition_states_iterator, 
+	      typename T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Incident_transition_states_iterator>
+    T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     transition_states(Minimum u, Graph& G)
     {
       assert(boost::get(boost::vertex_name, G, u).get<1>() == MINIMUM_TYPE);

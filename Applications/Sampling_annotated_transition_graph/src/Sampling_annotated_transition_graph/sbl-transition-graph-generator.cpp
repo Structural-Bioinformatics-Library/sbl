@@ -41,7 +41,7 @@ struct Energy_comparator{
 typedef std::map<EL_sample_rep, int ,Energy_comparator>  Energy_order_samples_to_mass_map;
 
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double> Transition_graph_traits;
+typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double, boost::listS> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
 typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<EL_sample,
@@ -300,21 +300,20 @@ template <class MassContainer>
 void compute_subgraph_transition_graph(MassContainer& masses, Transition_graph& G){
 
   Transition_graph_traits::Minima_iterator it = Transition_graph_traits::minima(G).first;
-  do
+  while(it != Transition_graph_traits::minima(G).second)
     {
-      while(it != Transition_graph_traits::minima(G).second && masses[*it] > 0)
+      if(masses[*it] == 0)
+	{
+	  Transition_graph_traits::Minima_iterator last = it;
+	  it++;
+	  Transition_graph_traits::remove_minimum(last, G);
+	}
+      else
 	{
 	  Transition_graph_traits::set_weight(G, *it, masses[*it]);
 	  it++;
 	}
-      
-      if(it != Transition_graph_traits::minima(G).second)
-	{
-	  Transition_graph_traits::remove_minimum(*it, G);
-	  it = Transition_graph_traits::minima(G).first;
-	}
     }
-  while(it != Transition_graph_traits::minima(G).second);
 }
 
 // void dump_subgraph_to_xml(){
