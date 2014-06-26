@@ -306,7 +306,7 @@ void compute_subgraph_transition_graph(MassContainer& masses, Transition_graph& 
 	{
 	  Transition_graph_traits::Minima_iterator last = it;
 	  it++;
-	  Transition_graph_traits::remove_minimum(last, G);
+	  Transition_graph_traits::remove_minimum(*last, G);
 	}
       else
 	{
