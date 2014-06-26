@@ -148,7 +148,7 @@ public:
     //add the file loader to the manager
     Base::register_loader(file_loader);
 
-    Base::register_module(build_nng, file_loader, "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
+    Base::register_module(build_nng, file_loader, "Building the Nearest Neighbor Graph of the Conformation Ensemble...", false);
     Base::register_module(quencher, build_nng, "Quenching vertices of NNG and inserting them...", true);
     Base::register_module(watershed, build_nng, "Making the transition graph from watershed transform...", true);
   }
