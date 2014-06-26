@@ -7,7 +7,8 @@ if (SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
 
-  create_single_source_sbl_application(sbl-transition-graph-generator)
- 
+ # create_single_source_sbl_application(sbl-transition-graph-generator)
+  create_single_source_sbl_application(sbl-el-tg-maker)
+
 endif()
 
