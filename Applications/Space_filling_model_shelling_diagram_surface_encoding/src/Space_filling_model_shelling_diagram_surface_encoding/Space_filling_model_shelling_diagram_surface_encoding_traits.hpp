@@ -57,12 +57,8 @@
 #include <SBL/Modules/Molecular_structure_classifier_module.hpp>
 #endif
 
-#ifndef _SBL_MODULES_UNION_OF_BALLS_BOUNDARY_3_MODULE_HPP_
-#include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_MODULE_HPP_
-#include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
+#ifndef _PARTNER_SHELLER_MODULE_HPP_
+#include "Partner_sheller_module.hpp"
 #endif
 
 #ifndef _SBL_MODULES_MODULE_MULTIPLE_BASE_HPP_
@@ -91,8 +87,6 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
 
 template <class Traits> struct T_Alpha_complex_input;
 template <class Traits> struct T_Structure_classifier_input;
-template <class Traits> struct T_Partner_alpha_complex_input;
-template <class Traits> struct T_Partner_boundary_input;
 template <class Traits> struct T_Partner_sheller_input;
 
 
@@ -261,21 +255,23 @@ struct T_Structure_classifier_input : public SBL::Modules::Module_input
 ///////////////////////////////////////////////////////////////////////////////////////////////////
 //Input of Alpha_complex_of_molecular_model module for each partner
 template <class Traits>
-struct T_Partner_alpha_complex_input : public SBL::Modules::Module_input
+struct T_Partner_sheller_input : public SBL::Modules::Module_input
 { 
  
   typename Traits::File_loader*                   file_loader_ptr;    
-  T_Structure_classifier_module<Traits>*          structure_classifier_module_ptr;
+  SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>*          structure_classifier_module_ptr;
 
   typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator label_it;
+  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator label_jt;
 
   typename Traits::Alpha_complex::Triangulation             triangulation;
   std::list<typename Traits::Particle_traits::Atom>         particles;
     
-  inline T_Partner_alpha_complex_input(std::pair<typename Traits::File_loader*, T_Structure_classifier_module<Traits>*> entry)
+  inline T_Partner_sheller_input(std::pair<typename Traits::File_loader*, SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>*> entry)
     : file_loader_ptr(entry.first),
       structure_classifier_module_ptr(entry.second),
-      label_it()
+      label_it(),
+      label_jt()
   {
   }
 
@@ -285,17 +281,34 @@ struct T_Partner_alpha_complex_input : public SBL::Modules::Module_input
 
   inline typename Traits::alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
 
-  inline unsigned get_number_of_inputs(void)const{this->structure_classifier_module_ptr->get_classifier().get_partners_forest().get_number_of_roots();}
+  inline typename Traits::Molecular_structure_classifier& get_structure_classifier(void){return this->structure_classifier_module_ptr->get_classifier();}
 
-  inline std::string get_name(void)const{return Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_it);}
+  inline unsigned get_number_of_inputs(void)const{
+    unsigned n = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().get_number_of_roots();
+    return n*(n-1)/2;
+  }
+
+  inline std::string get_name(void)const
+  {
+    return Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_it) + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_jt);
+  }
    
 
   inline void build(void)
   {
     if(label_it == typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator())
       label_it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_begin();
-    else
-      label_it++;
+
+    if(label_jt == typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator())
+      label_jt = label_it;
+
+    label_jt++;
+    if(label_jt == this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_end())
+      {
+	label_it++;
+	label_jt = label_it;
+	label_jt++;
+      }
       
     this->triangulation.clear();
     this->triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
@@ -304,7 +317,7 @@ struct T_Partner_alpha_complex_input : public SBL::Modules::Module_input
     this->structure_classifier_module_ptr->get_classifier().get_particles(*label_it, std::back_inserter(vertices));
     for(unsigned i = 0; i < vertices.size(); i++)
       {
-	typename Traits::Alpha_complex::Vertex_handle v = this->triangulation.insert(*it);
+	typename Traits::Alpha_complex::Vertex_handle v = this->triangulation.insert(vertices[i]);
 	if(this->triangulation.is_vertex(v))
 	  v->set_partner_label(*label_it);
       }
@@ -312,125 +325,5 @@ struct T_Partner_alpha_complex_input : public SBL::Modules::Module_input
     
 };//end struct Module_input
 
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of  Union_of_balls_boundary_3_module for each partner
-template <class Traits>
-struct T_Partner_boundary_input : public SBL::Modules::Module_input
-{
-  typedef T_Module_multiple_base<T_Partner_alpha_complex_input<Traits>, T_Alpha_complex_of_molecular_model_module<T_Partner_alpha_complex_input<Traits>, Traits> >  Partners_acomplexes_module;
-  Partners_acomplexes_module* alpha_complex_modules_ptr;
-  int i;
-  
-  inline Module_input(Partners_acomplexes_module& alpha_complex_modules)
-    : alpha_complex_modules_ptr(&alpha_complex_modules), i(-1)
-  {
-  }
-
-public:
-
-  inline unsigned get_number_of_inputs(void)const{this->alpha_complex_modules_ptr->get_number_of_modules();}
-
-  inline std::string get_name(void)const{return this->alpha_complex_modules_ptr->get_ith_name(i);}
-    
-  inline void build(void)
-  {
-    i++;
-  }
-};//end struct Module_input
-
-
-
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of Union_of_balls_boundary_patch_shelling_3 module  for each partner
-template <class Traits>
-struct T_Partner_sheller_module : public SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>
-{
-  struct Module_input : public  SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>::Module_input
-  {
-    typedef typename SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits>::Module_input Base;
-    T_Structure_classifier_module<Traits>* structure_classifier_module_ptr;
-    T_Partner_boundaries_module<Traits>* boundary_modules_ptr;
-    
-    inline Module_input
-    (std::pair<T_Structure_classifier_module<Traits>*, T_Partner_boundaries_module<Traits>*> entry)
-      : Base(),
-	boundary_modules_ptr(entry.second),
-	structure_classifier_module_ptr(entry.first)
-    {
-    }
-    
-  private:
-
-    //for individual inputs
-    template <class Label, class StructureClassifier, class Boundary>
-    inline Module_input(Label label_1, Label label_2, StructureClassifier& classifier, Boundary& boundary)
-      : Base(),
-	boundary_modules_ptr(NULL),
-	structure_classifier_module_ptr(NULL)
-    {
-      Base::is_in_patch.build(classifier, label_1, label_2);
-      Base::boundary = &boundary;
-    }
-
-  public:
-    
-    template <class OutputIterator>
-    inline OutputIterator build(OutputIterator out)
-    {
-      std::map<typename Traits::Partner_labels_traits::Label, typename Traits::Union_of_balls_boundary_3*> boundaries;
-      for(unsigned i = 0; i < this->boundary_modules_ptr->get_number_of_modules(); i++)
-	boundaries.insert(std::make_pair(this->boundary_modules_ptr->get_ith_module(i).get_boundary().faces_begin()->get_dual_simplex()->get_partner_label(),
-					 &this->boundary_modules_ptr->get_ith_module(i).get_boundary()));
-      
-      
-      //Build the predicates for each possible interface, and associates a name
-      for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
-	    it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_begin();
-	  it != this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_end(); it++)
-	{
-	  for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
-		jt = it;
-	      jt != this->structure_classifier_module_ptr->get_classifier().get_partners_forest().labels_end(); jt++)
-	    if(jt != it && 
-	       !this->structure_classifier_module_ptr->get_classifier().get_partners_forest().is_ancestor(*it, *jt) &&
-	       !this->structure_classifier_module_ptr->get_classifier().get_partners_forest().is_ancestor(*jt, *it))
-	      {
-		std::string name_A = Traits::Partner_labels_traits::to_string(*it) + "_at_interface_with_" + Traits::Partner_labels_traits::to_string(*jt);
-		*out = std::make_pair(name_A, 
-				      Module_input(*it, *jt, this->structure_classifier_module_ptr->get_classifier(), *boundaries[*it]));
-	      
-		std::string name_B = Traits::Partner_labels_traits::to_string(*jt) + "_at_interface_with_" + Traits::Partner_labels_traits::to_string(*it);
-		*out = std::make_pair(name_B, 
-				      Module_input(*jt, *it, this->structure_classifier_module_ptr->get_classifier(), *boundaries[*jt]));
-	      }
-	}
-    
-      return out;
-      
-    }
-  };//end struct Module_input
-};
-
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Duplicating the modules for each partner
-template <class Traits>
-struct T_Partner_alpha_complexes_module : public SBL::Modules::T_Module_multiple_base<T_Partner_alpha_complex_module<Traits> >
-{
-  inline T_Partner_alpha_complexes_module(void) :
-    SBL::Modules::T_Module_multiple_base<T_Partner_alpha_complex_module<Traits> >(T_Partner_alpha_complex_module<Traits>()) 
-  {
-  }
-};
-template <class Traits>
-struct T_Partner_boundaries_module : public SBL::Modules::T_Module_multiple_base<T_Partner_boundary_module<Traits> >
-{
-};
-
-template <class Traits>
-struct T_Partner_shellers_module : public SBL::Modules::T_Module_multiple_base<T_Partner_sheller_module<Traits> >
-{
-};
 
 #endif

@@ -118,9 +118,6 @@ public:
     typedef ElevatingFunction Elevated_graph_function;
   };
 
-  //! Maxima version of the engine used for building the clusters of samples (see \refPackage{Morse_theory_based_watershed_transform}).
-  typedef SBL::GT::T_Morse_theory_based_watershed_transform_for_maxima<Elevated_graph_traits> Watershed_transform;
-
   //! @}
 
 };//end class T_Conformational_clustering_traits
