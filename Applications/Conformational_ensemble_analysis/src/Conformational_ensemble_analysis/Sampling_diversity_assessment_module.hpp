@@ -12,7 +12,7 @@
 // In the sequel, we provide a module computing the factorial of an integer
 
 
-template<class Traits>
+template<class ModuleInput, class ModuleTraits>
 class T_Sampling_diversity_assessment_module: public SBL::Modules::Module_base
 {
 public:
@@ -20,59 +20,42 @@ public:
   // First, define required types
   typedef SBL::Modules::Module_base Base;
 
-typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
+  typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
 
-typedef CGAL::Cartesian<double>                              K3;
+  typedef CGAL::Cartesian<double>                              K3;
 
-typedef K3::Point_3                                          Point_3;
+  typedef K3::Point_3                                          Point_3;
 
-typedef CGAL::Cartesian_d<double>                            K;
+  typedef CGAL::Cartesian_d<double>                            K;
 
-typedef K::FT                                                FT;
+  typedef K::FT                                                FT;
 
-typedef K::Point_d                                           Point_d;
+  typedef K::Point_d                                           Point_d;
 
-typedef Point_d                                              Conformation;
+  typedef Point_d                                              Conformation;
 
-typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
-
-  
-  //Input base for this module: declares the inputs 
-  // NB: the number whose factorial will be computed is an attribute
-  class Sampling_diversity_assessment_input : public Base::Module_input
-  {
-  public:
-    
-    std::vector<Point_d>* points;
-    
-    Sampling_diversity_assessment_input(void){}
-
-
-  };
-  typedef Sampling_diversity_assessment_input  Module_input;
-
-
+  typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
 
   typedef SBL::CSB::T_Least_RMSD_cartesian<Point_d> Distance_base;
   
   struct Distance : Distance_base
   {
-  inline typename Distance_base::FT operator()(Point_d& p , Point_d& q)const
-  {
-    std::vector<typename Distance_base::FT> coords;
+    inline typename Distance_base::FT operator()(Point_d& p , Point_d& q)const
+    {
+      std::vector<typename Distance_base::FT> coords;
     
-    for(unsigned i = 0; i < p.dimension(); i++)
-      coords.push_back(-p[i]);
+      for(unsigned i = 0; i < p.dimension(); i++)
+	coords.push_back(-p[i]);
     
-    Point_d mp(coords.size(), coords.begin(), coords.end());
+      Point_d mp(coords.size(), coords.begin(), coords.end());
 
-    typename Distance_base::FT dist_pq =  Distance_base::operator()(p, q);
-    typename Distance_base::FT dist_mpq = Distance_base::operator()(mp, q);
-    typename Distance_base::FT dist = std::min(dist_pq, dist_mpq);
+      typename Distance_base::FT dist_pq =  Distance_base::operator()(p, q);
+      typename Distance_base::FT dist_mpq = Distance_base::operator()(mp, q);
+      typename Distance_base::FT dist = std::min(dist_pq, dist_mpq);
 
-    return dist;
-  }
-};
+      return dist;
+    }
+  };
   
   //Output type: the spanning tree of the nng
 
@@ -88,10 +71,10 @@ typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
   }
 
   //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
-  void run(typename Base::Module_input& input, bool verbose, std::ostream& out)
+  void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
   {
-    Module_input& input_spe = (Module_input&)input;
-    compute_bounding_box(input_spe.points->begin(), input_spe.points->end());
+    ModuleInput& input_spe = (ModuleInput&)input;
+    compute_bounding_box(input_spe.points_begin(), input_spe.points_end());
 
   }
 

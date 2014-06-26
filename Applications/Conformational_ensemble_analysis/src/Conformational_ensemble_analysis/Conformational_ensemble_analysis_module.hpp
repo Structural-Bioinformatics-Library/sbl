@@ -3,27 +3,30 @@
 
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
 
-template<class Traits>
+template<class ModuleInput, class ModuleTraits>
 class T_Conformational_ensemble_analysis_module : public SBL::Modules::Module_base
 {
 public:
-  typedef T_Conformational_ensemble_analysis_module<Traits> Self;
+  typedef T_Conformational_ensemble_analysis_module<ModuleInput, ModuleTraits> Self;
 
   typedef SBL::Modules::Module_base                         Base;
   
-  typedef typename Traits::Graph                            Graph;
+  typedef typename ModuleTraits::Graph                            Graph;
 
-  struct Module_input;
+  struct MST_for_NNG_input;
 
-  struct MST_for_NNG_module;
+  typedef  T_MST_for_NNG_module<MST_for_NNG_input, ModuleTraits> MST_for_NNG_module;
 
   struct Clustering_input;
 
   typedef SBL::Modules::T_Morse_theory_based_watershed_transform_module<Clustering_input, 
-									Traits,
+									ModuleTraits,
 									false>  Clustering_module;
   
-  struct Sampling_diversity_assessment_module;
+  struct Sampling_diversity_assessment_input;
+
+  typedef T_Sampling_diversity_assessment_module<Sampling_diversity_assessment_input,
+						 ModuleTraits>                  Sampling_diversity_assessment_module;
 
   MST_for_NNG_module m_mst_for_nng_module;
 
@@ -35,7 +38,7 @@ public:
 
   inline T_Conformational_ensemble_analysis_module(void);
 
-  inline void run(typename Base::Module_input& input, bool verbose, std::ostream& out);
+  inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
 
   inline void statistics(std::ostream& out);
 
@@ -43,50 +46,36 @@ public:
 
 //Implementation
 
-template <class Traits>
-struct T_Conformational_ensemble_analysis_module<Traits>::
-  Module_input : public SBL::Modules::Module_input
+template <class ModuleInput, class ModuleTraits>
+struct T_Conformational_ensemble_analysis_module<ModuleInput, ModuleTraits>::
+  MST_for_NNG_input : public SBL::Modules::Module_input
 {
-  Graph* G;
-  std::vector<typename Traits::Conformation>* points;
-  inline Module_input(void) : G(NULL) {}
+  ModuleInput& input_base;
+  inline MST_for_NNG_input(ModuleInput& cea_input) : input_base(cea_input){}
+  Graph& get_graph(){return input_base.get_graph();}
 }; 
 
-template <class Traits>
-struct T_Conformational_ensemble_analysis_module<Traits>::
-  MST_for_NNG_module : public T_MST_for_NNG_module<Traits>
-{
-  struct Module_input : public SBL::Modules::Module_input
-  {
-    inline Module_input(Self::Module_input& cea_input)
-    {T_MST_for_NNG_module<Traits>::Module_input::G = cea_input.G;}
-  };
-}; 
-
-template <class Traits>
-struct T_Conformational_ensemble_analysis_module<Traits>::
+template <class ModuleInput, class ModuleTraits>
+struct T_Conformational_ensemble_analysis_module<ModuleInput, ModuleTraits>::
   Clustering_input : public SBL::Modules::Module_input
 {
-  Graph* graph;
-  inline Clustering_input(Self::Module_input& cea_input)
-  {graph = cea_input.G;}
-
-  Graph& get_graph(){return *graph;}
+  ModuleInput& input_base;
+  inline Clustering_input(ModuleInput& cea_input) : input_base(cea_input){}
+  Graph& get_graph(){return input_base.get_graph();}
 };
 
-template <class Traits>
-struct T_Conformational_ensemble_analysis_module<Traits>::
-  Sampling_diversity_assessment_module : public T_Sampling_diversity_assessment_module<Traits>
+template <class ModuleInput, class ModuleTraits>
+struct T_Conformational_ensemble_analysis_module<ModuleInput, ModuleTraits>::
+  Sampling_diversity_assessment_input : public SBL::Modules::Module_input
 {
-  struct Module_input : public SBL::Modules::Module_input
-  {
-    inline Module_input(Self::Module_input& cea_input)
-    {T_Sampling_diversity_assessment_module<Traits>::Module_input::points = cea_input.points;}
-  };
+  ModuleInput& input_base;
+  inline Sampling_diversity_assessment_input(ModuleInput& cea_input) : input_base(cea_input){}
+  typename ModuleInput::Points_iterator points_begin(){return input_base.points_begin();}
+  typename ModuleInput::Points_iterator points_end(){return input_base.points_end();}
 }; 
 
-template <class Traits>
-T_Conformational_ensemble_analysis_module<Traits>::
+template <class ModuleInput, class ModuleTraits>
+T_Conformational_ensemble_analysis_module<ModuleInput, ModuleTraits>::
 T_Conformational_ensemble_analysis_module(void) 
   : Base("Conformational Ensemble Analysis")
 {
@@ -97,12 +86,12 @@ T_Conformational_ensemble_analysis_module(void)
   Base::get_options()->add(*this->m_clustering_module.get_options());
 }
 
-template <class Traits>
+template <class ModuleInput, class ModuleTraits>
 void 
-T_Conformational_ensemble_analysis_module<Traits>::
-run(typename Base::Module_input& input, bool verbose, std::ostream& out)
+T_Conformational_ensemble_analysis_module<ModuleInput, ModuleTraits>::
+run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
 {
-  Module_input& input_spe = (Module_input&)input;
+  ModuleInput& input_spe = (ModuleInput&)input;
 
   for(unsigned i = 0; i < this->m_mode.size(); i++)
     switch(this->m_mode[i])
@@ -111,7 +100,7 @@ run(typename Base::Module_input& input, bool verbose, std::ostream& out)
 	{
 	  if(verbose)
 	    out << "MST Analysis" << std::endl;
-	  typename MST_for_NNG_module::Module_input mst_input(input_spe);
+	  MST_for_NNG_input mst_input(input_spe);
 	  this->m_mst_for_nng_module.run(mst_input, verbose, out);
 	  break;
 	}
@@ -119,7 +108,7 @@ run(typename Base::Module_input& input, bool verbose, std::ostream& out)
 	{
 	  if(verbose)
 	    out << "lRMSD Analysis" << std::endl;
-	  typename MST_for_NNG_module::Module_input sampling_diversity_input(input_spe);
+	  Sampling_diversity_assessment_input sampling_diversity_input(input_spe);
 	  this->m_sampling_diversity_module.run(sampling_diversity_input, verbose, out);
 	  break;
 	}
@@ -127,16 +116,16 @@ run(typename Base::Module_input& input, bool verbose, std::ostream& out)
 	{
 	  if(verbose)
 	    out << "Clustering Analysis" << std::endl;
-	  typename Clustering_module::Module_input cluster_input(input_spe);
+	  Clustering_input cluster_input(input_spe);
 	  this->m_clustering_module.run(cluster_input, verbose, out);
 	  break;
 	}
       }
 }
 
-template <class Traits>
+template <class ModuleInput, class ModuleTraits>
 void 
-T_Conformational_ensemble_analysis_module<Traits>::
+T_Conformational_ensemble_analysis_module<ModuleInput, ModuleTraits>::
 statistics(std::ostream& out)
 {
   for(unsigned i = 0; i < this->m_mode.size(); i++)

@@ -14,6 +14,8 @@
 #define _STL_MATH_H_
 #include <math.h>
 #endif
+#include <boost/graph/adjacency_list.hpp>
+#include <CGAL/utility.h>
 
 
 //List of classes
