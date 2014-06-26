@@ -41,7 +41,7 @@ struct Energy_comparator{
 typedef std::map<EL_sample_rep, int ,Energy_comparator>  Energy_order_samples_to_mass_map;
 
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double, boost::listS> Transition_graph_traits;
+typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int, boost::listS> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
 typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<EL_sample,
@@ -291,9 +291,13 @@ void calculate_mass_of_minima(Transition_graph& G, Energy_order_samples_to_mass_
 	    (SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *jt)) < SBL::Models::get_sample(ref_min) || 
 	     SBL::Models::get_sample(ref_min) < SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *jt))))
 	jt++;
-      std::cout << "Found !" << std::endl;
       if(jt != Transition_graph_traits::minima(G).second)
-	Transition_graph_traits::set_weight(G, *jt, Transition_graph_traits::get_weight(G, *jt)+1);
+	{
+	  int w = Transition_graph_traits::get_weight(G, *jt) + 1;
+	  Transition_graph_traits::set_weight(G, *jt, w);
+	  std::cout << "adjusted !" << std::endl;
+	}
+      std::cout << "Done !" << std::endl;
       
     }
 }
