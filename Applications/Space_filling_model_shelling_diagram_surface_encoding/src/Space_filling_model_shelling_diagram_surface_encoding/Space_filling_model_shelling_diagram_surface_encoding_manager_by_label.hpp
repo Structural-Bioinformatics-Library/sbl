@@ -63,6 +63,7 @@ private:
   T_Alpha_complex_module<Traits>                     alpha_complex_module;
   T_Structure_classifier_module<Traits>              structure_classifier_module;
   //warning here: alpha value is not set with this method... I have to think another stuff to do that properly
+  T_One_label_alpha_complex_module<Traits>           one_label_alpha_complex_module;
   T_Boundary_module<Traits>                          boundary_module;
   T_Patch_sheller_module<Traits>                     partner_sheller_module;
 
@@ -81,7 +82,10 @@ public:
     Base::register_loader(labels_loader);
     Base::register_module(alpha_complex_module, file_loader, "Building the alpha-complex");
     Base::register_module(structure_classifier_module, std::make_pair(&labels_loader, &alpha_complex_module), "Classifying the molecular structure");
-    Base::register_module(boundary_module, typename T_Boundary_module<Traits>::Module_input(alpha_complex_module), "Building the patch boundary");
+
+    Base::register_module(one_label_alpha_complex_module, typename T_One_label_alpha_complex_module<Traits>::Module_input(std::make_pair(&file_loader, &structure_classifier_module)), "Building the single label alpha-complex");
+
+    Base::register_module(boundary_module, typename T_Boundary_module<Traits>::Module_input(one_label_alpha_complex_module), "Building the patch boundary");
     Base::register_module(partner_shellers, typename T_Patch_sheller_module<Traits>::Module_input(Traits::Partner_labels_traits::IG_LABEL, &structure_classifier_module, &boundary_module), 
 			  "Shelling boundary patch of a given label", true);
     // Base::register_module(partner_sheller_module, typename T_Patch_sheller_module<Traits>::Module_input(Traits::Partner_labels_traits::IG_LABEL, &structure_classifier_module, &boundary_module), "Shelling boundary patch of a given label");

@@ -42,8 +42,6 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[]){
 #include "Context_counters.hpp"
 #include "Parsing.hpp"
 
-
-
 typedef T_Alphabet_as_set<char>              Alphabet_char;
 typedef T_Completion_functor<Alphabet_char>   Completion_functor;
 
@@ -70,7 +68,7 @@ void Application_manager_blind::run_application(){
   Line_parser lp(fn);
   std::string line;
   std::string alphabet_fname("amino_acid_alphabet_symbols.xml");
-  Sequence_analyzer sana(max_context_len);
+  Sequence_analyzer sana(max_context_len, fn + ".out");
 
   /*
     Alphabet_char alphabet;

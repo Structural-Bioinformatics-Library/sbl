@@ -91,6 +91,7 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
 
 template <class Traits> struct T_Alpha_complex_module;
 template <class Traits> struct T_Structure_classifier_module;
+template <class Traits> struct T_One_label_alpha_complex_module;
 template <class Traits> struct T_Boundary_module;
 template <class Traits> struct T_Patch_sheller_module;
 
@@ -272,6 +273,120 @@ struct T_Structure_classifier_module : public SBL::Modules::T_Molecular_structur
 };
 
 
+///////////////////////////////////////////////////////////////////////////////////////////////////
+//Input of Alpha_complex_of_molecular_model module for one label
+template <class Traits>
+struct T_One_label_alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>
+{ 
+  struct Module_input : public  SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input
+  {
+    typedef typename SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>::Module_input Base;
+    typename Traits::File_loader*                   file_loader_ptr;    
+    T_Structure_classifier_module<Traits>* structure_classifier_module_ptr;
+    
+    inline Module_input(std::pair<typename Traits::File_loader*, 
+			T_Structure_classifier_module<Traits>*> entry)
+      : Base(),
+	file_loader_ptr(entry.first),
+	structure_classifier_module_ptr(entry.second)
+    {
+    }
+    
+  // private
+
+  //   //for individual inputs
+  //   template <class Label, class InputIterator, class FT>
+  //   inline Module_input(Label label, InputIterator begin, InputIterator end, const FT& radius)
+  //     : Base(),
+  // 	file_loader_ptr(NULL),
+  // 	structure_classifier_module_ptr(NULL)
+  //   {
+  //     Base::triangulation.set_added_radius(radius);
+  //     for(InputIterator it = begin; it != end; it++)
+  // 	{
+  // 	  typename Traits::Alpha_complex::Vertex_handle 
+  // 	    v = Base::triangulation.insert(*it);
+  // 	  // DEBUG
+  // 	  // std::cerr << v->atom_serial_number() << std::endl;
+  // 	  if(Base::triangulation.is_vertex(v)){
+  // 	    v->set_partner_label(label);
+  // 	  }
+  // 	}
+  //   }
+    
+  public:
+
+    inline void build( void)
+    { 
+      std::vector<typename Traits::Alpha_complex::Vertex_handle> particles;
+      this->structure_classifier_module_ptr->get_classifier().get_particles(Traits::Partner_labels_traits::IG_LABEL,
+									    std::back_inserter(particles));
+      Base::triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
+      for(unsigned i = 0; i < particles.size(); i++)
+  	{
+  	  typename Traits::Alpha_complex::Vertex_handle
+  	    v = Base::triangulation.insert(*particles[i]);
+  	  // DEBUG
+  	  // std::cerr << v->atom_serial_number() << std::endl;
+  	  if(Base::triangulation.is_vertex(v)){
+  	    v->set_partner_label(Traits::Partner_labels_traits::IG_LABEL);
+  	  }
+	}
+      
+      // DEBUG
+      //std::cerr << particles.size() << std::endl;
+    }
+
+
+    /*
+    template <class OutputIterator>
+    inline OutputIterator build(OutputIterator out)
+    { 
+      std::cerr << "Entered" << std::endl;	    
+      std::vector<typename Traits::Alpha_complex::Vertex_handle> particles;
+      this->structure_classifier_module_ptr->get_classifier().get_particles(Traits::Partner_labels_traits::IG_LABEL,
+									    std::back_inserter(particles));
+      *out = std::make_pair(Traits::Partner_labels_traits::to_string(Traits::Partner_labels_traits::IG_LABEL),
+			    Module_input(Traits::Partner_labels_traits::IG_LABEL, 
+					 boost::make_indirect_iterator(particles.begin()),
+					 boost::make_indirect_iterator(particles.end()), 
+					 this->file_loader_ptr->get_radius_of_water_probe()));
+      std::cerr << particles.size() << std::endl;
+      return out;
+    } */
+  };//end struct Module_input
+};
+
+///////////////////////////////////////////////////////////////////////////////////////////////////:::
+//Input of  Union_of_balls_boundary_3_module for each partner
+template <class Traits>
+struct T_Boundary_module : public SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>
+{
+  struct Module_input : public SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>::Module_input
+  {
+
+    //Attributes of the module input: 
+    //-- Base::alpha_complex
+
+    typedef typename SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>::Module_input Base;
+    T_One_label_alpha_complex_module<Traits>* one_label_alpha_complex_module_ptr;
+    
+    inline Module_input(T_One_label_alpha_complex_module<Traits>& one_label_alpha_complex_module)
+      : Base(),
+	one_label_alpha_complex_module_ptr(&one_label_alpha_complex_module)
+    {
+    }
+
+  public:
+    
+    inline void build(void)
+    {
+      //Base::alpha_complex = &one_label_alpha_complex_module_ptr->get_ith_module(0).get_alpha_complex();
+      Base::alpha_complex = &one_label_alpha_complex_module_ptr->get_alpha_complex();
+    }
+  };//end struct Module_input
+};
+/*
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
 //Input of  Union_of_balls_boundary_3_module for each partner
 template <class Traits>
@@ -300,7 +415,7 @@ struct T_Boundary_module : public SBL::Modules::T_Union_of_balls_boundary_3_modu
     }
   };//end struct Module_input
 };
-
+*/
 
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
@@ -348,28 +463,31 @@ struct T_Patch_sheller_module : public SBL::Modules::T_Union_of_balls_boundary_p
     template <class OutputIterator> 
     OutputIterator build(OutputIterator out)
     {
+      *out = std::make_pair("IG_LABEL", Module_input(Traits::Partner_labels_traits::IG_LABEL, 
+						     this->structure_classifier_module_ptr->get_classifier(),
+						     this->boundary_module_ptr->get_boundary() ));
       *out = std::make_pair("H_CDR", Module_input(Traits::Partner_labels_traits::H_CDR_LABEL, 
-						   this->structure_classifier_module_ptr->get_classifier(),
-						   this->boundary_module_ptr->get_boundary() ));
+						  this->structure_classifier_module_ptr->get_classifier(),
+						  this->boundary_module_ptr->get_boundary() ));
       *out = std::make_pair("L_CDR", Module_input(Traits::Partner_labels_traits::L_CDR_LABEL, 
 						  this->structure_classifier_module_ptr->get_classifier(),
 						  this->boundary_module_ptr->get_boundary() ));
       *out = std::make_pair("H_CDR1", Module_input(Traits::Partner_labels_traits::H_CDR1_LABEL, 
 						   this->structure_classifier_module_ptr->get_classifier(),
 						   this->boundary_module_ptr->get_boundary() ));
-      *out = std::make_pair("H_CDR2", Module_input( Traits::Partner_labels_traits::H_CDR2_LABEL, 
+      *out = std::make_pair("H_CDR2", Module_input(Traits::Partner_labels_traits::H_CDR2_LABEL, 
 						   this->structure_classifier_module_ptr->get_classifier(),
 						   this->boundary_module_ptr->get_boundary() ));
-      *out = std::make_pair("H_CDR3", Module_input( Traits::Partner_labels_traits::H_CDR3_LABEL, 
+      *out = std::make_pair("H_CDR3", Module_input(Traits::Partner_labels_traits::H_CDR3_LABEL, 
 						   this->structure_classifier_module_ptr->get_classifier(),
 						   this->boundary_module_ptr->get_boundary() ));
-      *out = std::make_pair("L_CDR1", Module_input( Traits::Partner_labels_traits::L_CDR1_LABEL, 
+      *out = std::make_pair("L_CDR1", Module_input(Traits::Partner_labels_traits::L_CDR1_LABEL, 
 						   this->structure_classifier_module_ptr->get_classifier(),
 						   this->boundary_module_ptr->get_boundary() ));
-      *out = std::make_pair("L_CDR2", Module_input( Traits::Partner_labels_traits::L_CDR2_LABEL, 
+      *out = std::make_pair("L_CDR2", Module_input(Traits::Partner_labels_traits::L_CDR2_LABEL, 
 						   this->structure_classifier_module_ptr->get_classifier(),
 						   this->boundary_module_ptr->get_boundary()));
-      *out = std::make_pair("L_CDR3", Module_input( Traits::Partner_labels_traits::L_CDR3_LABEL, 
+      *out = std::make_pair("L_CDR3", Module_input(Traits::Partner_labels_traits::L_CDR3_LABEL, 
 						   this->structure_classifier_module_ptr->get_classifier(),
 						   this->boundary_module_ptr->get_boundary() ));
       return out;
@@ -377,4 +495,15 @@ struct T_Patch_sheller_module : public SBL::Modules::T_Union_of_balls_boundary_p
   };//end struct Module_input
 };
 
+/*
+// definition of One_label_alpha_complex_module
+template <class Traits>
+struct T_One_label_alpha_complex_module : public SBL::Modules::T_Module_multiple_base<T_One_label_alpha_complex_module<Traits> >
+{
+  inline T_One_label_alpha_complex_module(void) :
+    SBL::Modules::T_Module_multiple_base<T_One_label_alpha_complex_module<Traits> >(T_One_label_alpha_complex_module<Traits>()) 
+  {
+  }
+};
+*/
 #endif

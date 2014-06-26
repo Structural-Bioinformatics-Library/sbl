@@ -172,7 +172,8 @@ private:
   
   typename PartnerLabelsTraits::Label    m_label_other;
   
-  std::set<typename Alpha_complex::Vertex_handle, Is_less_vertex> m_interface;
+  // selected particles (at interface with a given label)
+  std::set<typename Alpha_complex::Vertex_handle, Is_less_vertex> m_interface_with_label;
 
 public:
 
@@ -193,16 +194,20 @@ public:
     std::set<typename Alpha_complex::Vertex_handle, Is_less_vertex> particles_at_interface;
     std::set<typename Alpha_complex::Vertex_handle, Is_less_vertex> particles_with_label;
 
+    // particles at a bicolor interface
     classifier.get_particles_at_interface(label, label_other,
 					  std::inserter(particles_at_interface, particles_at_interface.begin()));
+    // particles at a mediated interface
     for(unsigned i = 1; i < MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
       classifier.get_particles_at_interface(label, label_other, typename MediatorLabelsTraits::Label(i),
 					    std::inserter(particles_at_interface, particles_at_interface.begin()));
+    // particles with a given label
     classifier.get_particles(label, std::inserter(particles_with_label, particles_with_label.begin()));
      
+    // both: particles at tricolor interface with a given label.
     std::set_intersection(particles_at_interface.begin(), particles_at_interface.end(),
 			  particles_with_label.begin(), particles_with_label.end(),
-			  std::inserter(this->m_interface, this->m_interface.begin()));
+			  std::inserter(this->m_interface_with_label, this->m_interface_with_label.begin()));
 
     // DEBUG
     /*
@@ -213,11 +218,12 @@ public:
     */
   }
   
-    
+  // check if a given particle is in the list of selected particles
   inline bool operator()(typename Union_of_balls_boundary_3::Face_handle face)const
   {
-    std::cerr << face->get_dual_simplex()->atom_serial_number() << std::endl;
-    return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();
+    // DEBUG
+    // std::cerr << face->get_dual_simplex()->atom_serial_number() << std::endl;
+    return this->m_interface_with_label.find(face->get_dual_simplex()) != this->m_interface_with_label.end();
   }
   
 };//end struct Is_in_patch
@@ -282,6 +288,7 @@ struct T_Structure_classifier_module : public SBL::Modules::T_Molecular_structur
     {
       assert(entry.first != NULL && entry.second != NULL);
     }
+
     inline void build(void)
     {
       Base::partner_classifier = &this->labels_loader_ptr->get_partner_classifier();
@@ -352,8 +359,8 @@ struct T_Partner_alpha_complex_module : public SBL::Modules::T_Alpha_complex_of_
 					 boost::make_indirect_iterator(particles.begin()),
 					 boost::make_indirect_iterator(particles.end()), 
 					 this->file_loader_ptr->get_radius_of_water_probe()));      
-    return out;
-  }
+      return out;
+    }
     
 
     /*
@@ -466,7 +473,7 @@ struct T_Partner_sheller_module : public SBL::Modules::T_Union_of_balls_boundary
             
       *out = std::make_pair("AgH_CDR", Module_input(Traits::Partner_labels_traits::H_CDR_LABEL, 
 						    Traits::Partner_labels_traits::AG_LABEL,
-						   this->structure_classifier_module_ptr->get_classifier(),
+						    this->structure_classifier_module_ptr->get_classifier(),
 						    *boundaries[Traits::Partner_labels_traits::IG_LABEL]));	
       /*
       *out = std::make_pair("L_CDR", Module_input(Traits::Partner_labels_traits::L_CDR_LABEL, 
