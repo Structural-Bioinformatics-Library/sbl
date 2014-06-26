@@ -99,6 +99,22 @@ public:
   Traits::Graph& get_graph(){return this->nng_builder_module_ptr->get_nearest_neighbors_graph();}
 };
 
+// The module input and the module itself
+//i===============================================================================
+class Watershed_transform_input : public SBL::Modules::Module_input
+{
+  SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_builder_module_ptr;
+public:
+
+  //Second define the constructor that will initialize these data
+  //structures,
+  Watershed_transform_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng_builder_module)
+    : nng_builder_module_ptr(&nng_builder_module)
+  {}
+
+  Traits::Graph& get_graph(){return this->nng_builder_module_ptr->get_nearest_neighbors_graph();}    
+};
+
 // The manager
 //i===============================================================================
 // First, define the manager of this application, which uses a file
@@ -115,6 +131,7 @@ public:
 
   SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits> build_nng;
   T_Conformational_ensemble_analysis_module<CEA_input, Traits>                      cea;
+  SBL::Modules::T_Morse_theory_based_watershed_transform_module<Watershed_transform_input, Traits, true> watershed_transform;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
   My_manager() : Base("analyse_conformational_ensemble")
@@ -124,7 +141,7 @@ public:
 
     Base::register_module(build_nng, NNG_builder_input(conformational_ensemble_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
     Base::register_module(cea, CEA_input(conformational_ensemble_loader, build_nng), "Analyzing the input Nearest Neighbor Graph...", false);
-    // Base::register_module(watershed_transform, Watershed_transform_input(build_nng), "Clustering Analysis of the NNG...", false);
+    Base::register_module(watershed_transform, Watershed_transform_input(build_nng), "Clustering Analysis of the NNG...", false);
 
   }
 };//end My_manager
