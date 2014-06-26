@@ -48,8 +48,8 @@ private:
 
   typename Traits::File_loader               file_loader;
 
-  T_NNG_builder_module<Traits>               nng_builder_module;
-  T_Watershed_transform_module<Traits>       watershed_transform_module;
+  SBL::Modules::T_Nearest_neighbors_graph_builder_module<T_NNG_builder_input<Traits>, Traits>               nng_builder_module;
+  SBL::Modules::T_Morse_theory_based_watershed_transform_module<T_Watershed_transform_input<Traits>, Traits>       watershed_transform_module;
 
 public:
 
@@ -59,8 +59,8 @@ public:
   {
     Base::add_helper("This application implements a mode seeking based clustering algorithm.\n" + specific_help);
     Base::register_loader(file_loader);
-    Base::register_module(nng_builder_module, file_loader, "Building the NNG of the input samples", true);
-    Base::register_module(watershed_transform_module, nng_builder_module, "Clustering the samples from the NNG", true);
+    Base::register_module(nng_builder_module, T_NNG_builder_input<Traits>(file_loader), "Building the NNG of the input samples", true);
+    Base::register_module(watershed_transform_module, T_Watershed_transform_input<Traits>(nng_builder_module), "Clustering the samples from the NNG", true);
   }
 
 };

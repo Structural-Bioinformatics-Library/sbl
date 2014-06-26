@@ -30,19 +30,21 @@ namespace SBL
   {
     
     //List of classes
-    template <class ModuleInput, class Traits> class T_Morse_theory_based_watershed_transform_module;
+    template <class ModuleInput, class ModuleTraits> class T_Morse_theory_based_watershed_transform_module;
 
 
     /**
        \addPackageComponent{Morse_theory_based_watershed_transform, T_Morse_theory_based_watershed_transform_module,    
        Generic manager for reading arguments of the program and run the calculations,
 
-       \tparam Traits Model of a traits class
+       \tparam ModuleTraits Model of a traits class
        defining the types used in the manager (see
-       T_Conformational_clustering_traits).   
+       T_Conformational_clustering_traits).
+
+       \tparam ModuleInput should define get_graph
        }
     */
-    template <class ModuleInput, class Traits>
+    template <class ModuleInput, class ModuleTraits>
     class T_Morse_theory_based_watershed_transform_module : public SBL::Modules::Module_base
     {
 
@@ -50,15 +52,13 @@ namespace SBL
 
     public:
 
-      typedef T_Morse_theory_based_watershed_transform_module<ModuleInput, Traits>  Self;
+      typedef T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits>  Self;
 
       typedef SBL::Modules::Module_base                                Base;
 
-      typedef typename Traits::Watershed_transform                     Watershed_transform;
+      typedef typename ModuleTraits::Watershed_transform                     Watershed_transform;
 
       typedef typename Watershed_transform::Graph                      Graph;
-
-      struct Module_input;
 
     private:
 
@@ -101,7 +101,7 @@ namespace SBL
       virtual bool check_options(std::string& message)const;
 
       //! run the model following the input options.
-      virtual void run(typename Base::Module_input& input, bool verbose = true, std::ostream& out = std::cout);
+      virtual void run(Module_input& input, bool verbose = true, std::ostream& out = std::cout);
 
       virtual std::string get_output_prefix(void)const;
 
@@ -126,21 +126,8 @@ namespace SBL
 
     //Implementation
 
-    template <class ModuleInput, class Traits>
-    class T_Morse_theory_based_watershed_transform_module<ModuleInput, Traits>::
-      Module_input : public SBL::Modules::Module_base::Module_input
-    {
-    public:
-      Graph* graph;
-      Module_input(void) 
-	: graph(NULL)
-      {
-      }
-    };//end class Module_input;
-
-
-    template <class ModuleInput, class Traits>
-    T_Morse_theory_based_watershed_transform_module<ModuleInput, Traits>::
+    template <class ModuleInput, class ModuleTraits>
+    T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits>::
     T_Morse_theory_based_watershed_transform_module(void)
       : Base("Watershed Transform"),
 	m_persistence_threshold(0),
@@ -152,8 +139,8 @@ namespace SBL
 	("interactive,i", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.");
     }
 
-    template <class ModuleInput, class Traits>
-    bool T_Morse_theory_based_watershed_transform_module<ModuleInput, Traits>::
+    template <class ModuleInput, class ModuleTraits>
+    bool T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits>::
     check_options(std::string& message)const
     {
 
@@ -166,8 +153,8 @@ namespace SBL
       return true;
     }
 
-    template <class ModuleInput, class Traits>
-    std::string T_Morse_theory_based_watershed_transform_module<ModuleInput, Traits>::
+    template <class ModuleInput, class ModuleTraits>
+    std::string T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits>::
     get_output_prefix(void)const
     {
       std::string prefix = "";
@@ -188,9 +175,9 @@ namespace SBL
       return prefix;
     }
 
-    template <class ModuleInput, class Traits>
-    void T_Morse_theory_based_watershed_transform_module<ModuleInput, Traits>::
-    run(typename Base::Module_input& input, bool verbose, std::ostream& out)
+    template <class ModuleInput, class ModuleTraits>
+    void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits>::
+    run(Module_input& input, bool verbose, std::ostream& out)
     {
       ModuleInput& input_spe = (ModuleInput&)input;
 
@@ -230,8 +217,8 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class Traits>
-    void T_Morse_theory_based_watershed_transform_module<ModuleInput, Traits>::
+    template <class ModuleInput, class ModuleTraits>
+    void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits>::
     show_persistence_diagram(const std::string& prefix)
     {
       std::vector<std::pair<double, double> > intervals;
@@ -259,15 +246,15 @@ namespace SBL
     }
 
 
-    template <class ModuleInput, class Traits>
-    void T_Morse_theory_based_watershed_transform_module<ModuleInput, Traits>::
+    template <class ModuleInput, class ModuleTraits>
+    void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
       out << "Number of maxima: " << this->m_watershed_transform.get_number_of_maxima() << std::endl;
     }
 
-    template <class ModuleInput, class Traits>
-    void T_Morse_theory_based_watershed_transform_module<ModuleInput, Traits>::
+    template <class ModuleInput, class ModuleTraits>
+    void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
       this->show_persistence_diagram(prefix);

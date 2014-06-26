@@ -41,8 +41,8 @@
 //List of classes
 template <class SampleRep, class DistanceBase, class ElevatingFunction>
 class T_Conformational_clustering_traits;
-template <class Traits> struct T_NNG_builder_module;
-template <class Traits> struct T_Watershed_transform_module;
+template <class Traits> struct T_NNG_builder_input;
+template <class Traits> struct T_Watershed_transform_input;
 
 
 /**
@@ -128,37 +128,33 @@ public:
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
 //Input of  NNG Builder module
 template <class Traits>
-struct T_NNG_builder_module : public SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>
+struct T_NNG_builder_input : public SBL::Modules::Module_input
 {
-  struct Module_input : public SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>::Module_input
+  typename Traits::File_loader* file_loader_ptr;
+  inline T_NNG_builder_input(typename Traits::File_loader& file_loader)
+    : file_loader_ptr(&file_loader)
   {
+  }
+  inline typename std::vector<typename Traits::File_loader::Point>::const_iterator
+  points_begin(void)const
+  {
+    return this->file_loader_ptr->get_data().begin();
+  }
+  inline typename std::vector<typename Traits::File_loader::Point>::const_iterator
+  points_end(void)const
+  {
+    return this->file_loader_ptr->get_data().end();
+  }
 
-    //Attributes of the module input: 
-    //-- Base::points
-
-    typedef typename SBL::Modules::T_Nearest_neighbors_graph_builder_module<Traits>::Module_input Base;
-    typename Traits::File_loader* file_loader_ptr;
-    inline Module_input(typename Traits::File_loader& file_loader)
-      : Base(),
-	file_loader_ptr(&file_loader)
-    {
-    }
-    inline void build(void)
-    {
-      if(this->file_loader_ptr->get_number_of_data() == 1)
-	std::copy(this->file_loader_ptr->get_data().begin(), this->file_loader_ptr->get_data().end(),
-		  std::back_inserter(Base::points));
-    }
-  };//end struct Module_input
-};
+};//end struct Module_input
 
 ///////////////////////////////////////////////////////////////////////////////////////////////////:::
 //Input of  NNG Builder module
 template <class Traits>
-struct T_Watershed_transform_input : public SBL::Modules::Module_base::Module_input
+struct T_Watershed_transform_input : public SBL::Modules::Module_input
 {
-  T_NNG_builder_module<Traits>* nng_builder_module_ptr;
-  inline Module_input(T_NNG_builder_module<Traits>& nng_builder_module)
+  SBL::Modules::T_Nearest_neighbors_graph_builder_module<T_NNG_builder_input<Traits>, Traits>* nng_builder_module_ptr;
+  inline T_Watershed_transform_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<T_NNG_builder_input<Traits>, Traits>& nng_builder_module)
     : nng_builder_module_ptr(&nng_builder_module){}
     
   typename Traits::Nearest_neighbors_graph& get_graph(void)

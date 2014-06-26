@@ -7,23 +7,14 @@
 // -- Third, re-implement the required functions, which are virtual in the base class
 
 // In the sequel, we provide a module computing the factorial of an integer
-class Factorial_module_with_input : public SBL::Modules::Module_base
+template<class ModuleInput>
+class T_Factorial_module_with_input : public SBL::Modules::Module_base
 {
 public:
 
   // First, define required types
   typedef SBL::Modules::Module_base Base;
   
-  //Input base for this module: declares the inputs 
-  // NB: the number whose factorial will be computed is an attribute
-  class Factorial_input : public Base::Module_input
-  {
-  public:
-    unsigned number;
-  };
-  typedef Factorial_input Module_input;
-
-
   // Second, define the internal and output types
 
   //Output type: for the factorial
@@ -33,16 +24,16 @@ public:
 
   //Construction by initializing the Base class: there is no argument given to
   //the constructor of the base class, meaning that there is no command line option associated to this module
-  Factorial_module_with_input(void)  : Base(), m_factorial(1)
+  T_Factorial_module_with_input(void)  : Base(), m_factorial(1)
   {
   }
 
   //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
-  void run(Base::Module_input& input, bool verbose, std::ostream& out)
+  void run(Module_input& input, bool verbose, std::ostream& out)
   {
-    Factorial_input& input_spe = (Factorial_input&)input;
+    ModuleInput& input_spe = (ModuleInput&)input;
     this->m_factorial = 1;
-    for(unsigned i = 1; i < input_spe.number; i++)
+    for(unsigned i = 1; i < input_spe.get_number(); i++)
       this->m_factorial *= i;
   }
 
@@ -52,4 +43,4 @@ public:
     out << "Factorial is " << this->m_factorial << std::endl;
   }
 
-};//end Factorial_module_with_input
+};//end T_Factorial_module_with_input
