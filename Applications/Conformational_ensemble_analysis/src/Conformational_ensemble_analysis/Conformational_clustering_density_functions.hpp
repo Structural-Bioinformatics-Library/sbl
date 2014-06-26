@@ -15,8 +15,6 @@
 #include <math.h>
 #endif
 
-#include <boost/graph/adjacency_list.hpp>
-#include <CGAL/utility.h>
 
 //List of classes
 template <class Kernel> struct T_Conformational_clustering_density_function_from_neighbors;
