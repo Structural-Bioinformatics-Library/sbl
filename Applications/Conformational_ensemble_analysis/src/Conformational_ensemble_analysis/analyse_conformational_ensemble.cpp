@@ -84,31 +84,6 @@ public:
     }
   };
 };
-class Sampling_diversity_assessment_module : public Sampling_diversity_assessment_module<Traits>
-{
-public:
-
-  // Input for this module
-  class Module_input : public Sampling_diversity_assessment_module<Traits>::Module_input
-  {
-    typedef typename SBL::Modules::Sampling_diversity_assessment_module<Traits>::Module_input Base;
-    Conformations_file_loader* file_loader_ptr;
-  public:
-
-    //Second define the constructor that will initialize these data
-    //structures,
-    Module_input(Conformations_file_loader& file_loader)
-      : Base(), file_loader_ptr(&file_loader)
-    {}
-    
-    void build(void){
-      if(this->file_loader_ptr->get_number_of_data() > 0)
-	std::copy(this->file_loader_ptr->get_data().begin(), this->file_loader_ptr->get_data().end(),
-		  std::back_inserter(Base::points));
-    }
-  };
-};
-
 
 // The module input and the module itself
 //i===============================================================================
@@ -121,18 +96,21 @@ public:
   {
     typedef T_Conformational_ensemble_analysis_module<Traits>::Module_input Base;
     NNG_builder_module* nng_builder_module_ptr;
+    Conformations_file_loader* file_loader_ptr;
+
   public:
 
     //Second define the constructor that will initialize these data
     //structures,
-    Module_input(NNG_builder_module& nng_builder_module)
-      : Base(), nng_builder_module_ptr(&nng_builder_module)
+    Module_input(Conformations_file_loader& file_loader, NNG_builder_module& nng_builder_module)
+      : Base(), file_loader_ptr(&file_loader), nng_builder_module_ptr(&nng_builder_module)
     {
 
     }
 
     void build(void){
       Base::G = &this->nng_builder_module_ptr->get_nearest_neighbors_graph();
+      Base::points = &this->file_loader_ptr->get_data();
     }
   };
 };
@@ -161,7 +139,7 @@ public:
     Base::register_loader(conformational_ensemble_loader);
 
     Base::register_module(build_nng, conformational_ensemble_loader, "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
-    Base::register_module(cea, build_nng, "Analyzing the input Nearest Neighbor Graph...", false);
+    Base::register_module(cea, CEA_module::Module_input(conformational_ensemble_loader, build_nng), "Analyzing the input Nearest Neighbor Graph...", false);
     //    Base::register_module(watershed-transform, MST_for_NNG_module::Module_input(build_nng), "Computing the minimum spanning tree of the nng...", false);
 
 

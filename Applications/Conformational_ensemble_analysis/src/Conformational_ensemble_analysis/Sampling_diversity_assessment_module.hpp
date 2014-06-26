@@ -20,18 +20,31 @@ public:
   // First, define required types
   typedef SBL::Modules::Module_base Base;
 
-  
+typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
+
+typedef CGAL::Cartesian<double>                              K3;
+
+typedef K3::Point_3                                          Point_3;
+
+typedef CGAL::Cartesian_d<double>                            K;
+
+typedef K::FT                                                FT;
+
+typedef K::Point_d                                           Point_d;
+
+typedef Point_d                                              Conformation;
+
+typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
+
   
   //Input base for this module: declares the inputs 
   // NB: the number whose factorial will be computed is an attribute
   class Sampling_diversity_assessment_input : public Base::Module_input
   {
   public:
-
-    typedef typename Traits::Conformation         Point_d;
-
-    std::vector<Point_d>                          conformational_ensemble;
-
+    
+    std::vector<Point_d>* points;
+    
     Sampling_diversity_assessment_input(void){}
 
 
@@ -77,8 +90,8 @@ public:
   //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
   void run(typename Base::Module_input& input, bool verbose, std::ostream& out)
   {
-
-    compute_bounding_box(conformational_ensemble.begin(), conformational_ensemble.end());
+    Module_input& input_spe = (Module_input&)input;
+    compute_bounding_box(input_spe.points->begin(), input_spe.points->end());
 
   }
 
@@ -95,7 +108,7 @@ public:
       mean += it->first / m_lengths_bb.size();
     
     std::cout << "min length in bounding box: " << m_lengths_bb.begin()->first << std::endl;
-    std::cout << "max length in bounding box: " << b_lengths_bb.rbegin()->first << std::endl;
+    std::cout << "max length in bounding box: " << m_lengths_bb.rbegin()->first << std::endl;
     std::cout << "median length in bounding box: " << median->first << std::endl;
     std::cout << "mean length in bounding box: " << mean << std::endl;
 
