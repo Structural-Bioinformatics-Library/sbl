@@ -38,28 +38,21 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 class Factorial_input : public SBL::Modules::Module_input
   {
     Numbers_file_loader* m_numbers_loader;
+    unsigned             n;
   public:
 
     //Second define the constructor that will initialize these data
     //structures,
     Factorial_input(Numbers_file_loader& numbers_loader)
-      : Base(), m_numbers_loader(&numbers_loader){}
-    Factorial_input(unsigned i)
-      : Base(), m_numbers_loader(NULL){Base::number = i;}
+      : m_numbers_loader(&numbers_loader), n(0){}
 
-    template <class OutputIterator> 
-    OutputIterator build(OutputIterator out)
-    {
-      for(unsigned i = 0; i < this->m_numbers_loader->get_numbers().size(); i++)
-	{
-	  std::ostringstream oss; oss << "Number " << this->m_numbers_loader->get_numbers()[i];
-	  *out = std::make_pair(oss.str(),  Factorial_input(this->m_numbers_loader->get_numbers()[i]));
-	}
-      return out;
-    }
+    unsigned get_number(void)const {unsigned i = this->m_numbers_loader->get_numbers()[n]; n++; return i;}
+
   };
 
-typedef SBL::Modules::T_Module_multiple_base<T_Factorial_module_with_input<Factorial_input> >  Factorial_modules;
+typedef SBL::Modules::T_Module_multiple_input<Factorial_input>  Factorial_inputs;
+typedef SBL::Modules::T_Module_multiple_base<Factorial_inputs, 
+					     T_Factorial_module_with_input<Factorial_input> >  Factorial_modules;
 
 
 
