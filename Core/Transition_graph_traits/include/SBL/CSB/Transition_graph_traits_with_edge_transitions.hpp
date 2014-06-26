@@ -177,7 +177,7 @@ namespace SBL
     T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     get_weight(Graph& G, Minimum u)
     {
-      boost::get(boost::vertex_name, G, u).second;
+      return boost::get(boost::vertex_name, G, u).second;
     }
         
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
