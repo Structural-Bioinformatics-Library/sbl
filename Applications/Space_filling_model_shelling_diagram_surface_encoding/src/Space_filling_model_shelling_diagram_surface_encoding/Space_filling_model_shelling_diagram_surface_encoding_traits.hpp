@@ -261,8 +261,8 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
   typename Traits::File_loader*                   file_loader_ptr;    
   SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>*          structure_classifier_module_ptr;
 
-  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator label_it;
-  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator label_jt;
+  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator label_it;
+  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator label_jt;
 
   typename Traits::Alpha_complex::Triangulation             triangulation;
   std::list<typename Traits::Particle_traits::Atom>         particles;
@@ -275,11 +275,15 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
   {
   }
 
+  inline typename Traits::Molecular_structure_classifier::Partner_labels_traits::Label get_first_partner_label(void){return *label_it;}
+
+  inline typename Traits::Molecular_structure_classifier::Partner_labels_traits::Label get_second_partner_label(void){return *label_jt;}
+
   inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_begin(void){return this->particles.begin();}
 
   inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_end(void){return this->particles.end();}
 
-  inline typename Traits::alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
+  inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
 
   inline typename Traits::Molecular_structure_classifier& get_structure_classifier(void){return this->structure_classifier_module_ptr->get_classifier();}
 
@@ -296,10 +300,10 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
 
   inline void build(void)
   {
-    if(label_it == typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator())
+    if(label_it == typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator())
       label_it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_begin();
 
-    if(label_jt == typename Traits::Molecular_structure_classifier::Partner_labels_forest::Labels_iterator())
+    if(label_jt == typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator())
       label_jt = label_it;
 
     label_jt++;
@@ -317,7 +321,7 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
     this->structure_classifier_module_ptr->get_classifier().get_particles(*label_it, std::back_inserter(vertices));
     for(unsigned i = 0; i < vertices.size(); i++)
       {
-	typename Traits::Alpha_complex::Vertex_handle v = this->triangulation.insert(vertices[i]);
+	typename Traits::Alpha_complex::Vertex_handle v = this->triangulation.insert(*vertices[i]);
 	if(this->triangulation.is_vertex(v))
 	  v->set_partner_label(*label_it);
       }

@@ -401,12 +401,17 @@ namespace SBL
 
     private:
 
-      const Directed_acyclic_graph& m_dag;
+      const Directed_acyclic_graph* m_dag;
 
     public:
 
-      Get_label_of_vertex(const Directed_acyclic_graph& dag)
-	: m_dag(dag)
+      inline Get_label_of_vertex(void)
+	: m_dag(NULL)
+      {
+      }
+
+      inline Get_label_of_vertex(const Directed_acyclic_graph& dag)
+	: m_dag(&dag)
       {
       }
 
@@ -415,7 +420,8 @@ namespace SBL
       //! Return the label associated to a vertex.
       inline Label operator()(Vertex v)const
       {
-	return this->m_dag[v].get_label();
+	assert(this->m_dag != NULL);
+	return (*this->m_dag)[v].get_label();
       }
 
     };//end struct T_Hierarchical_labels_forest::Get_label_of_vertex
