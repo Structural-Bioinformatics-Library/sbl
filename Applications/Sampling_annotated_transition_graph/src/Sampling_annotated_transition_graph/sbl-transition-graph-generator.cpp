@@ -267,7 +267,7 @@ void calculate_mass_of_minima(MassContainer& masses, MinimaContainer& minima, En
 
   std::cout << "Making database for ann" << std::endl;
   Distance dist;
-  ANN ann(dist, 5);
+  ANN ann(dist, 1);
   boost::progress_display show_progress(minima.size());
   for(typename MinimaContainer::iterator it = minima.begin(); it != minima.end(); it++)
     {
