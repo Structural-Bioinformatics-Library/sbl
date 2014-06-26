@@ -146,11 +146,11 @@ struct T_Space_filling_model_surface_volume_traits_for_spheres
   typedef typename GeometricKernel::Point_3                                   Point_3;
 
 
-  typedef CGAL::Weighted_point<Point_3, typename GeometricKernel::FT>         Weighted_point;
+  typedef CGAL::Weighted_point<Point_3, typename GeometricKernel::FT>         Atom;
      
   //File loader for spheres files.
   typedef SBL::Models::T_Spheres_3_file_loader
-  <Weighted_point, Point_3>                                                  File_loader;
+  <Atom, Point_3>                                                            File_loader;
 
   typedef CGAL::Regular_triangulation_euclidean_traits_3<GeometricKernel>    Traits;
 
@@ -188,16 +188,16 @@ struct T_Alpha_complex_input : public SBL::Modules::Module_input
 { 
   typename Traits::File_loader*                             file_loader_ptr;    
   typename Traits::Alpha_complex::Triangulation             triangulation;
-  std::list<typename Traits::Particle_traits::Atom>         particles;
+  std::list<typename Traits::Atom>                          particles;
 
   inline T_Alpha_complex_input(typename Traits::File_loader& file_loader)
     : file_loader_ptr(&file_loader)
   {
   }
 
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_begin(void)const{return this->particles.begin();}
+  inline typename std::list<typename Traits::Atom>::const_iterator particles_begin(void)const{return this->particles.begin();}
 
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_end(void)const{return this->particles.end();}
+  inline typename std::list<typename Traits::Atom>::const_iterator particles_end(void)const{return this->particles.end();}
 
   inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
   
@@ -205,7 +205,7 @@ struct T_Alpha_complex_input : public SBL::Modules::Module_input
   inline void build(void)
   {
     assert(file_loader_ptr != NULL);
-    Alpha_complex_input_builder()(*this);
+    typename Traits::Alpha_complex_input_builder()(*this);
   }
 };//end struct Module_input
 
@@ -214,8 +214,8 @@ struct T_Alpha_complex_input : public SBL::Modules::Module_input
 template <class Traits>
 struct T_Boundary_input : public SBL::Modules::Module_input
 {
-  T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>* alpha_complex_module_ptr;
-  inline T_Boundary_input(T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>& alpha_complex_module)
+  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>* alpha_complex_module_ptr;
+  inline T_Boundary_input(SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>& alpha_complex_module)
     : alpha_complex_module_ptr(&alpha_complex_module)
   {
   }
@@ -227,17 +227,17 @@ struct T_Boundary_input : public SBL::Modules::Module_input
 //Input of  Boundary module
 template <class Traits>
 struct T_Surface_volume_input : public SBL::Modules::Module_input
+{
+
+  SBL::Modules::T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>* boundary_module_ptr;
+  inline T_Surface_volume_input(SBL::Modules::T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>& boundary_module)
+    : boundary_module_ptr(&boundary_module)
   {
+  }
 
-    T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>* boundary_module_ptr;
-    inline T_Surface_volume_input(T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>& boundary_module)
-      : boundary_module_ptr(&boundary_module)
-    {
-    }
+  //volume input can be either a boundary or an alpha-complex
+  typename Traits::Union_of_balls_boundary_3& get_volume_input(void) {return boundary_module_ptr->get_boundary();}
 
-    typename Traits::Union_of_balls_boundary_3& get_volume_input(void) {return boundary_module_ptr->get_boundary();}
-
-  };//end struct Module_input
-};
+};//end struct Module_input
 
 #endif
