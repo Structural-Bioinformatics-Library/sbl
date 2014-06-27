@@ -28,7 +28,7 @@ namespace SBL
 
       typedef boost::property<boost::edge_name_t, bool,  SampleRep>                               Edge_property;
 
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Vertex_property, Edge_property>  Graph;
+      typedef boost::adjacency_list<EdgeContainer, VertexContainer, boost::undirectedS, Vertex_property, Edge_property>  Graph;
 
       typedef boost::graph_traits<Graph>                 Graph_traits;
 
