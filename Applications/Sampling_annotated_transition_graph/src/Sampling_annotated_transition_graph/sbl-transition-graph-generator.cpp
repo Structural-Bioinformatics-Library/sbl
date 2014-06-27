@@ -126,8 +126,8 @@ void compute_quenched_samples(std::vector<EL_sample_rep>& samples, Energy_order_
   T_BLN_toolbox<> bln_toolbox;
   SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
   
-  for (unsigned i = 0; i < 100 ; i++){
-    //  for (unsigned i = 0; i < samples.size() ; i++){
+  //  for (unsigned i = 0; i < 100 ; i++){
+  for (unsigned i = 0; i < samples.size() ; i++){
 
     std::pair<bool, EL_sample_rep> quench_q = quench((EL_sample_rep)samples[i]);
     
