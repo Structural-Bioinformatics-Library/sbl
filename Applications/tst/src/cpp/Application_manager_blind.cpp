@@ -119,7 +119,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       //("prop_weight,w","assigns to each sample of population p a weight total_num_of_samples/samples_in_p (e.g., for weighted median")
       ("nperm,m",boost_po::value<unsigned int>(),"Number of permutations to be done for a permutation test (with CTW^2). Default is 0=no permutation test.")
 
-      ("iter,i",boost_po::value<unsigned int>(),"Number of iterations for CTW^2, CTS^2 and RP_KS^2. Default is 1.")
+      ("iter,i",boost_po::value<unsigned int>(),"Number of iterations for CTW^2, CTS^2 and RP_KS^2. Default is 20.")
 
       
 
@@ -311,7 +311,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       }
 	
     }else
-      iter_max = 1;
+      iter_max = 20;
 
 
     if (vm.count("delta")){
