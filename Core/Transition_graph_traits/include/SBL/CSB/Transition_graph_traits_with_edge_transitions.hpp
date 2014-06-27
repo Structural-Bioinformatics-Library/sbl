@@ -93,9 +93,8 @@ namespace SBL
     T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     add_minimum(SampleRep& sample, Graph& G)
     {
-      Minimum u = boost::add_vertex(G);
+      Minimum u = boost::add_vertex(sample, G);
       boost::put(boost::vertex_name, G, u, std::make_pair(true, 0));
-      G[u] = sample;
       return u;
     }
     

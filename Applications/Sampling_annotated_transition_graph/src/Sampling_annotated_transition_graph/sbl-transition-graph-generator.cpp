@@ -348,6 +348,7 @@ void dump_stats_on_tg(Transition_graph& G)
 	  
 	  EL_sample_rep min = Transition_graph_traits::get_sample(G, incident_minima.first);
 	  std::cout << "accessing min" << min->get_index() << std::endl;
+
 	  find->second.push_back(Distance()(saddle, min));
 	  std::cout << "computing dist" << std::endl;
 	  distances.push_back(find->second.back());
