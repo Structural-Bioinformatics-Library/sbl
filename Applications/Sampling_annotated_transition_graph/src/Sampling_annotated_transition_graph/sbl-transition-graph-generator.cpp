@@ -385,14 +385,15 @@ void dump_stats_on_tg(Transition_graph& G)
   std::ofstream out("distances_mins_to_saddles.txt");
   for(Transition_graph_traits::Minima_iterator 
 	it = Transition_graph_traits::minima(G).first; it != Transition_graph_traits::minima(G).second; it++)
-    {
-      out << Transition_graph_traits::get_sample(G, *it)->get_index();
-      for(Transition_graph_traits::Incident_transition_states_iterator 
-	    jt = Transition_graph_traits::transition_states(*it, G).first; jt != Transition_graph_traits::transition_states(*it, G).second; jt++)
-	out << " " << Distance()(Transition_graph_traits::get_sample(G, *it), 
-				 Transition_graph_traits::get_sample(G, *jt));
-      out << std::endl;
-    }
+    if(Transition_graph_traits::get_sample(G, *it)->get_height() < -104)
+      {
+	out << Transition_graph_traits::get_sample(G, *it)->get_index();
+	for(Transition_graph_traits::Incident_transition_states_iterator 
+	      jt = Transition_graph_traits::transition_states(*it, G).first; jt != Transition_graph_traits::transition_states(*it, G).second; jt++)
+	  out << " " << Distance()(Transition_graph_traits::get_sample(G, *it), 
+				   Transition_graph_traits::get_sample(G, *jt));
+	out << std::endl;
+      }
   out.close();
 
 
