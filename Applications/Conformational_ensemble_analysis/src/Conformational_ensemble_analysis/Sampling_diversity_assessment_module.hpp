@@ -74,6 +74,7 @@ public:
   void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
   {
     ModuleInput& input_spe = (ModuleInput&)input;
+
     compute_bounding_box(input_spe.points_begin(), input_spe.points_end());
 
   }
@@ -136,9 +137,8 @@ public:
 	    max[j] = (*it)(j % 3, j / 3);
 	}
 
-    std::multimap<double, unsigned> lengths;
     for(unsigned i = 0; i < min.size(); i++)
-      lengths.insert(std::make_pair(max[i] - min[i], i));
+      m_lengths_bb.insert(std::make_pair(max[i] - min[i], i));
 
 
   }

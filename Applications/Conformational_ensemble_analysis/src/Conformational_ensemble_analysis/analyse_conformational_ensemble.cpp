@@ -69,9 +69,12 @@ public:
   NNG_builder_input(Conformations_file_loader& file_loader)
     : file_loader_ptr(&file_loader)
   {}
+  NNG_builder_input()
+    : file_loader_ptr(NULL)
+  {assert(false);}
 
-  std::vector<Traits::Conformation>::iterator points_begin() {file_loader_ptr->get_data().begin();}
-  std::vector<Traits::Conformation>::iterator points_end() {file_loader_ptr->get_data().end();}
+  std::vector<Traits::Conformation>::iterator points_begin() {assert(file_loader_ptr != NULL); return file_loader_ptr->get_data().begin();}
+  std::vector<Traits::Conformation>::iterator points_end() {assert(file_loader_ptr != NULL); return file_loader_ptr->get_data().end();}
     
 };
 
