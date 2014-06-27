@@ -43,18 +43,22 @@ public:
   //All managers should inherit from this base.
   typedef typename SBL::Modules::Module_manager_base Base;
 
+  typedef SBL::Modules::T_Partner_sheller_module<T_Partner_sheller_input<Traits>, Traits> Partner_sheller_module;
+
+  typedef SBL::Modules::T_Module_multiple_base<T_Partner_sheller_input<Traits>, Partner_sheller_module> Partner_sheller_modules;
+  
+
 private:
 
   typename Traits::File_loader                       file_loader;
   typename Traits::Labels_loader                     labels_loader;
 
-  T_Alpha_complex_module<Traits>                     alpha_complex_module;
-  T_Volume_module<Traits>                            volume_module;
-  T_Structure_classifier_module<Traits>              structure_classifier_module;
+  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>       alpha_complex_module;
+  SBL::Modules::T_Union_of_balls_surface_volume_3_module<T_Volume_input<Traits>, Traits>                                                      volume_module;
+  SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>  structure_classifier_module;
   //warning here: alpha value is not set with this method... I have to think another stuff to do that properly
-  T_Partner_alpha_complexes_module<Traits>           partner_alpha_complexes_module;
-  T_Partner_boundaries_module<Traits>                partner_boundaries_module;
-  T_Partner_shellers_module<Traits>                  partner_shellers_module;
+  Partner_sheller_modules                           partner_sheller_modules;
+
 
 public:
 
@@ -65,12 +69,10 @@ public:
     Base::add_helper(helper);
     Base::register_loader(file_loader);
     Base::register_loader(labels_loader);
-    Base::register_module(alpha_complex_module, file_loader, "Building the alpha-complex");
-    Base::register_module(volume_module, alpha_complex_module, "Computing volume of the molecular structure");
-    Base::register_module(structure_classifier_module, std::make_pair(&labels_loader, &alpha_complex_module), "Classifying the molecular structure");
-    Base::register_module(partner_alpha_complexes_module, typename T_Partner_alpha_complex_module<Traits>::Module_input(std::make_pair(&file_loader, &structure_classifier_module)), "Building the partners' alpha-complexes");
-    Base::register_module(partner_boundaries_module, typename T_Partner_boundary_module<Traits>::Module_input(partner_alpha_complexes_module), "Building the partners' boundaries");
-    Base::register_module(partner_shellers_module, typename T_Partner_sheller_module<Traits>::Module_input(std::make_pair(&structure_classifier_module, &partner_boundaries_module)), "Shelling boundary patches at interfaces");
+    Base::register_module(alpha_complex_module, T_Alpha_complex_input<Traits>(file_loader), "Building the alpha-complex");
+    Base::register_module(volume_module, T_Volume_input<Traits>(alpha_complex_module), "Computing volume of the molecular structure", true);
+    Base::register_module(structure_classifier_module, T_Structure_classifier_input<Traits>(std::make_pair(&labels_loader, &alpha_complex_module)), "Classifying the molecular structure");
+    Base::register_module(partner_sheller_modules, T_Partner_sheller_input<Traits>(std::make_pair(&file_loader, &structure_classifier_module)), "Shelling boundary patches at interfaces");
   }
 
   inline void report_packing(void);
@@ -89,10 +91,10 @@ report_packing(void)
   SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename Traits::Particle_traits::Particle_base>* xml = 
     new SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename Traits::Particle_traits::Particle_base>(out);
   
-  for(unsigned i = 0; i < this->partner_shellers_module.get_number_of_modules(); i++)
+  for(unsigned i = 0; i < this->partner_sheller_modules.get_number_of_modules(); i++)
     {
-      T_Packing_oserialization<Traits> packing(this->partner_shellers_module.get_ith_module(i), this->volume_module);
-      std::string name = this->partner_shellers_module.get_ith_name(i) + "_packing";
+      T_Packing_oserialization<Traits> packing(this->partner_sheller_modules.get_ith_module(i).get_sheller_module(), this->volume_module);
+      std::string name = this->partner_sheller_modules.get_ith_name(i) + "_packing";
       *xml << boost::serialization::make_nvp(name.c_str(), packing);
     }
   

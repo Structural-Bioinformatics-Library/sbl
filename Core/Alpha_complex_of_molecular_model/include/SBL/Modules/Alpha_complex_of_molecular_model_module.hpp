@@ -235,7 +235,6 @@ namespace SBL
       this->m_alpha_complex = NULL;
 
       this->m_alpha_complex = new Alpha_complex(T, this->m_alpha);
-      std::cout << this->m_alpha_complex->number_of_vertices() << std::endl;
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -244,9 +243,7 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
       run(InputIterator begin, InputIterator end, Triangulation& T)
     {
-      std::cout << std::distance(begin, end) << std::endl;
       T.insert(begin, end);
-      std::cout << T.number_of_vertices() << std::endl;
       this->run(T);
     }
 
