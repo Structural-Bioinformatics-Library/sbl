@@ -387,11 +387,19 @@ void dump_stats_on_tg(Transition_graph& G)
 	it = Transition_graph_traits::minima(G).first; it != Transition_graph_traits::minima(G).second; it++)
     if(Transition_graph_traits::get_sample(G, *it)->get_height() < -104)
       {
-	out << Transition_graph_traits::get_sample(G, *it)->get_index();
+	std::map<double, EL_sample_rep> distances;
+	out << Transition_graph_traits::get_sample(G, *it)->get_index() << ": ";
 	for(Transition_graph_traits::Incident_transition_states_iterator 
 	      jt = Transition_graph_traits::transition_states(*it, G).first; jt != Transition_graph_traits::transition_states(*it, G).second; jt++)
-	  out << " " << Distance()(Transition_graph_traits::get_sample(G, *it), 
-				   Transition_graph_traits::get_sample(G, *jt));
+	  distances.insert(std::make_pair(Distance()(Transition_graph_traits::get_sample(G, *it), 
+						     Transition_graph_traits::get_sample(G, *jt)),
+					  Transition_graph_traits::get_sample(G, *jt)));
+
+	out << "min (" << distances.begin()->first << ", " << distances.begin()->second->get_height() << ") ";
+	std::map<double, EL_sample_rep>::const_iterator median_dist = distances.begin();
+	std::advance(median_dist, distances.size() / 2);
+	out << "median (" << median_dist->first << ", " << median_dist->second->get_height() << ") ";
+	out << "max (" << distances.rbegin()->first << ", " << distances.rbegin()->second->get_height() << ") ";
 	out << std::endl;
       }
   out.close();
