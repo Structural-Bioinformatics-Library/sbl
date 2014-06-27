@@ -243,6 +243,8 @@ OutputIterator load_reference_transitions(const std::string& ts_file_name, Outpu
     {
       EL_sample_rep p = samples[i];
       SBL::Models::get_sample(p).set_height(energies[i].e);
+      if(energies[i].i1 == energies[i].i2)
+	std::cout << "transition state between the same minimum: " << energies[i].i1 << std::endl;
       *out = boost::make_tuple(p, energies[i].i1, energies[i].i2);
     }
 
@@ -295,9 +297,9 @@ void calculate_mass_of_minima(Transition_graph& G, Energy_order_samples_to_mass_
   for(; it != quenched_samples.end(); it++)
     {
       
-      std::cout << "looking ref minimum of sample with energy: " <<  SBL::Models::get_sample((*it).first).get_energy() << std::endl;
+      std::cout << "looking ref minimum of sample with energy: " <<  SBL::Models::get_sample((*it).first).get_height() << std::endl;
       EL_sample_rep ref_min = ann(it->first);
-      std::cout << "found ref of energy: " <<  SBL::Models::get_sample(ref_min).get_energy() << std::endl;
+      std::cout << "found ref of energy: " <<  SBL::Models::get_sample(ref_min).get_height() << std::endl;
       Transition_graph_traits::Minima_iterator jt = Transition_graph_traits::minima(G).first;
       while(jt != Transition_graph_traits::minima(G).second &&
 	    (SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *jt)) < SBL::Models::get_sample(ref_min) || 
