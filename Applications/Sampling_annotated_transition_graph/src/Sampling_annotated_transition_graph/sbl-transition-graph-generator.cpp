@@ -341,7 +341,7 @@ int main(int argv, char** argc){
       load_reference_minima(options.reference_minima_fn, std::back_inserter(minima));
     }
 
-  std::vector<boost::tuple<EL_sample_rep, Transition_graph_traits::Minimum, Transition_graph_traits::Minimum> > transitions;
+  std::vector<boost::tuple<EL_sample_rep, unsigned, unsigned> > transitions;
   if(options.reference_ts_fn.size() > 0)
     {
       std::cout << "Loading the reference transitions" << std::endl;
