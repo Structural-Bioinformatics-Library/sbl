@@ -360,12 +360,13 @@ int main(int argv, char** argc){
 
   // compute_quenched_samples(loaded_samples, quenched_samples);
 
+  std::cout << "Input Transition graph: "<< Transition_graph_traits::num_minima(G) << " " << Transition_graph_traits::num_transition_states(G) << std::endl;
   std::cout << "Computing the mass of minima" << std::endl;
   calculate_mass_of_minima(G, quenched_samples);
   
   std::cout << "Computing the Transition subgraph" << std::endl;
   compute_subgraph_transition_graph(G);
-
+    std::cout << "Output Transition graph: "<< Transition_graph_traits::num_minima(G) << " " << Transition_graph_traits::num_transition_states(G) << std::endl;
   std::cout << "Saving the Transition subgraph" << std::endl;
   save_transition_graph("new_transition_graph.xml", G);
  
