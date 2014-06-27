@@ -215,7 +215,7 @@ struct T_Alpha_complex_input : public SBL::Modules::Module_input
 
   inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_end(void)const{return this->particles.end();}
 
-  inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
+  inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){std::cout << "nb vertices in input: " << this->triangulation.number_of_vertices() << std::endl; return this->triangulation;}
   
   //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
   inline void build(void)

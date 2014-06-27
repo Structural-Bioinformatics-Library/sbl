@@ -271,12 +271,10 @@ namespace SBL
     {
       if(this->m_model_classifier != NULL)
 	delete this->m_model_classifier;
-      this->m_model_classifier = NULL;
       this->m_model_classifier = new Molecular_model_classifier(model);
+
       if(this->m_structure_classifier != NULL)
 	delete this->m_structure_classifier;
-      this->m_structure_classifier = NULL;
-
       this->m_structure_classifier = new Molecular_structure_classifier(*this->m_model_classifier, 
 									partner_classifier, mediator_classifier, extra_classifier);
     }

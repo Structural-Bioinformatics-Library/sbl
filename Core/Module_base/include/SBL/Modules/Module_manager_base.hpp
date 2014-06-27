@@ -290,7 +290,8 @@ namespace SBL
 
 
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
-      inline void register_module(Module_base& module, const Module_input& input, 
+      template <class ModuleInput>
+      inline void register_module(Module_base& module, const ModuleInput& input, 
 				  const std::string& step_name = "", bool is_reporting = false);
 
       //! Registers a module without any input: note that modules are executed in a FIFO manner.
@@ -560,11 +561,12 @@ namespace SBL
 	Base::get_options()->add(*loader.get_options());
     }
 
-    void Module_manager_base::register_module(Module_base& module, const Module_input& input, 
+    template <class ModuleInput>
+    void Module_manager_base::register_module(Module_base& module, const ModuleInput& input, 
 					      const std::string& step_name, bool is_reporting)
     {
       this->m_modules.push_back(&module);
-      this->m_inputs.push_back(new Module_input(input));
+      this->m_inputs.push_back(new ModuleInput(input));
       this->m_step_names.push_back(step_name);
       if(module.get_options() != NULL)
 	Base::get_options()->add(*module.get_options());
