@@ -339,7 +339,7 @@ void dump_stats_on_tg(Transition_graph& G)
       if(incident_minima.first == incident_minima.second)
 	{
 	  nb_bananas++;
-	  std::map<Transition_graph_traits::Minimum, int>::iterator find = bananas.find(incident_minima.first);
+	  std::map<Transition_graph_traits::Minimum, unsigned>::iterator find = bananas.find(incident_minima.first);
 	  if(find == bananas.end())
 	    find = bananas.insert(std::make_pair(incident_minima.first, 0)).first;
 	  find->second++;
@@ -352,7 +352,7 @@ void dump_stats_on_tg(Transition_graph& G)
   
   unsigned min, median, max;
   unsigned i = 0;
-  for(std::map<Transition_graph_traits::Minimum, int>::iterator it = bananas.begin(); it != bananas.end(); it++, i++)
+  for(std::map<Transition_graph_traits::Minimum, unsigned>::iterator it = bananas.begin(); it != bananas.end(); it++, i++)
     if(it == bananas.begin())
       {
 	min = it->second;
