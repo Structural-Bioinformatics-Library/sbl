@@ -14,6 +14,7 @@
 #include <BLN/BLN_toolbox.hpp>
 #include <SBL/Models/Elevated_sample.hpp>
 #include <boost/progress.hpp>
+#include <boost/graph/subgraph.hpp>
 #include "Energy_landscape_sample.hpp"
 
 using namespace SBL;
@@ -43,7 +44,7 @@ typedef std::map<EL_sample_rep, int ,Energy_comparator>  Energy_order_samples_to
 
 
 typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int, boost::listS, boost::listS> Transition_graph_traits;
-typedef Transition_graph_traits::Graph                                                        Transition_graph;
+typedef boost::subgraph<Transition_graph_traits::Graph>                                                        Transition_graph;
 
 typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<EL_sample,
 							   boost::archive::binary_iarchive>                  EL_sample_archive;
@@ -404,6 +405,12 @@ void dump_stats_on_tg(Transition_graph& G)
       }
   out.close();
 
+
+}
+
+template <class InputIterator>
+void compute_minimal_subgraph_connecting_vertices(InputIterator begin, InputIterator end, Transition_graph& G)
+{
 
 }
 
