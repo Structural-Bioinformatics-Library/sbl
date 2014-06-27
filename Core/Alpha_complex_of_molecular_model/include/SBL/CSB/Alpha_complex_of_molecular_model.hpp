@@ -598,18 +598,17 @@ namespace SBL
   
 }//end namespace SBL
 
-// //comparing the handles with the pointed objects rather than the objects them selves
-// namespace std
-// {
-
-//   template <class ParticleTraits>
-//   bool operator<(const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits>::Particle_handle& u, 
-// 		 const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits>::Particle_handle& v)
-//   {
-//     std::cout << "testing" << std::endl;
-//     return *u < *v;
-//   }
-
-// }
+// //comparing the handles with the pointed objects rather than the handles them selves
+template <class ParticleTraits, 
+	  template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	  template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
+	  template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
+inline bool operator<(const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Vertex_handle& u,
+		      const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Vertex_handle& v)
+{
+  std::cout << "testing" << std::endl;
+  u->buib;// bub;
+  return *u < *v;
+}
 
 #endif
