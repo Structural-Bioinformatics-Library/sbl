@@ -11,6 +11,7 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 #include <SBL/Models/BLN_quencher_with_unconstrained_optimization.hpp>
+#include <BLN/BLN_toolbox.hpp>
 #include <SBL/Models/Elevated_sample.hpp>
 #include <boost/progress.hpp>
 #include "Energy_landscape_sample.hpp"
@@ -33,7 +34,7 @@ typedef EL_sample*                                   EL_sample_rep;
 struct Energy_comparator{
 
   bool operator()(const EL_sample_rep& s1, const EL_sample_rep& s2){
-    return (SBL::Models::get_sample(s1).get_height() > SBL::Models::get_sample(s2).get_height());
+    return (SBL::Models::get_sample(s1).get_height() + 0.01 < SBL::Models::get_sample(s2).get_height());
   }
 
 };
@@ -122,9 +123,10 @@ OutputIterator load_samples_from_xml(const std::string& file_name, OutputIterato
 // }
 void compute_quenched_samples(std::vector<EL_sample_rep>& samples, Energy_order_samples_to_mass_map& quenched_samples){
   
+  T_BLN_toolbox<> bln_toolbox;
   SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
   
-  for (unsigned i = 0; i < 100 ; i++){
+  for (unsigned i = 0; i < samples[i] ; i++){
 
     std::pair<bool, EL_sample_rep> quench_q = quench((EL_sample_rep)samples[i]);
     
@@ -133,6 +135,12 @@ void compute_quenched_samples(std::vector<EL_sample_rep>& samples, Energy_order_
 	std::cout<<"quenched sample: "<<i<<std::endl;
 
 	EL_sample_rep q = quench_q.second;
+	double* coords = new double[SBL::Models::get_sample(quench_q.second).dimension()];
+	for(unsigned j = 0; j < SBL::Models::get_sample(quench_q.second).dimension(); j++)
+	  coords[j] = SBL::Models::get_sample(quench_q.second)[j];
+	SBL::Models::get_sample(quench_q.second).set_height(bln_toolbox.get_energy_c(coords));
+	delete coords;
+
 	//just for compiling
 	// assert(false);
 	// Energy_order_samples_to_mass_map quenches_samples;
