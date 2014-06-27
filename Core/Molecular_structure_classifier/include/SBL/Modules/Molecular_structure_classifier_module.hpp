@@ -35,7 +35,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class MolecularStructureClassifierModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     class T_Molecular_structure_classifier_module;
 
     /**
@@ -63,10 +63,12 @@ namespace SBL
        is a model classifier used to classify the contacts in the
        molecular model.
 
-       \tparam MolecularStructureClassifierModuleTraits Traits class defining types for classyfing a molecular structure.
+       \tparam ModuleTraits Traits class defining types for classyfing a molecular structure.
+
+       \tparam ModuleInput should define get_model, get_partner_classifier, get_mediator_classifier, get_extra_classifier
        }
     */
-    template <class MolecularStructureClassifierModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     class T_Molecular_structure_classifier_module : public SBL::Modules::Module_base
     {
 
@@ -74,11 +76,9 @@ namespace SBL
 
     public:
   
-      typedef T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>  Self;
+      typedef T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>  Self;
   
       typedef SBL::Modules::Module_base                                                          Base;
-
-      struct Module_input;
 
       //! @}
       //! \name Traits Requirements
@@ -86,7 +86,7 @@ namespace SBL
 
     public:
 
-      typedef typename MolecularStructureClassifierModuleTraits::Molecular_structure_classifier  Molecular_structure_classifier;
+      typedef typename ModuleTraits::Molecular_structure_classifier  Molecular_structure_classifier;
 
       //! @}
       //! \name Other Types
@@ -153,11 +153,13 @@ namespace SBL
       inline void report(const std::string& prefix);
 
       //! Construct the classifier.
-      inline void run(Molecular_model& model, Partner_label_classifier* partner_classifier, Mediator_label_classifier* mediator_classifier,
-		      Extra_label_classifier* extra_classifier);
+      inline void run(Molecular_model& model,
+		      Partner_label_classifier& partner_classifier, 
+		      Mediator_label_classifier& mediator_classifier,
+		      Extra_label_classifier& extra_classifier);
 
       //! Construct the classifier.
-      inline void run(typename Base::Module_input& input, bool verbose, std::ostream& out);
+      inline void run(Module_input& input, bool verbose, std::ostream& out);
 
       //! @}
       
@@ -165,31 +167,8 @@ namespace SBL
 
     //Implementation
 
-    template <class MolecularStructureClassifierModuleTraits>
-    struct T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
-      Module_input : public T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::Base::Module_input
-    {
-
-      Molecular_model* model;
-
-      Partner_label_classifier* partner_classifier;
-
-      Mediator_label_classifier* mediator_classifier;
-
-      Extra_label_classifier* extra_classifier;
-
-      inline Module_input(void)
-	: model(NULL),
-	  partner_classifier(NULL),
-	  mediator_classifier(NULL),
-	  extra_classifier(NULL)
-      {
-      }
-
-    };//end class Module_input
-
-    template <class MolecularStructureClassifierModuleTraits>
-    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    template <class ModuleInput, class ModuleTraits>
+    T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>::
     T_Molecular_structure_classifier_module(void)
       : m_model_classifier(NULL),
 	m_structure_classifier(NULL)
@@ -197,8 +176,8 @@ namespace SBL
 
     }
 
-    template <class MolecularStructureClassifierModuleTraits>
-    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    template <class ModuleInput, class ModuleTraits>
+    T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>::
     ~T_Molecular_structure_classifier_module(void)
     {
       if(this->m_model_classifier != NULL)
@@ -209,27 +188,27 @@ namespace SBL
       this->m_structure_classifier = NULL;
     }
 
-    template <class MolecularStructureClassifierModuleTraits>
-    const typename T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::Molecular_structure_classifier&
-    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    template <class ModuleInput, class ModuleTraits>
+    const typename T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>::Molecular_structure_classifier&
+    T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>::
     get_classifier(void)const
     {
       assert(this->m_structure_classifier != NULL);
       return *this->m_structure_classifier;
     }
 
-    template <class MolecularStructureClassifierModuleTraits>
-    typename T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::Molecular_structure_classifier&
-    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    template <class ModuleInput, class ModuleTraits>
+    typename T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>::Molecular_structure_classifier&
+    T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>::
     get_classifier(void)
     {
       assert(this->m_structure_classifier != NULL);
       return *this->m_structure_classifier;
     }
 
-    template <class MolecularStructureClassifierModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     void
-    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
       if(this->m_structure_classifier == NULL)
@@ -275,58 +254,39 @@ namespace SBL
       
     }
 
-    template <class MolecularStructureClassifierModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     void
-    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
+    T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
       //TODO
       assert(false);
     }
 
-    template <class MolecularStructureClassifierModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     void
-    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
-    run(Molecular_model& model, Partner_label_classifier* partner_classifier, Mediator_label_classifier* mediator_classifier,
-	Extra_label_classifier* extra_classifier)
+    T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>::
+    run(Molecular_model& model, Partner_label_classifier& partner_classifier, Mediator_label_classifier& mediator_classifier,
+	Extra_label_classifier& extra_classifier)
     {
       if(this->m_model_classifier != NULL)
 	delete this->m_model_classifier;
-      this->m_model_classifier = NULL;
       this->m_model_classifier = new Molecular_model_classifier(model);
+
       if(this->m_structure_classifier != NULL)
 	delete this->m_structure_classifier;
-      this->m_structure_classifier = NULL;
-
-      bool new_p = (partner_classifier == NULL);
-      if(new_p)
-	partner_classifier = new Partner_label_classifier();
-      bool new_m = (mediator_classifier == NULL);
-      if(new_m)
-	mediator_classifier = new Mediator_label_classifier();
-      bool new_e = (extra_classifier == NULL);
-      if(new_e)
-	extra_classifier = new Extra_label_classifier();
       this->m_structure_classifier = new Molecular_structure_classifier(*this->m_model_classifier, 
-									*partner_classifier, *mediator_classifier, *extra_classifier);
-
-      if(new_p)
-	delete partner_classifier;
-      if(new_m)
-	delete mediator_classifier;
-      if(new_e)
-	delete extra_classifier;
+									partner_classifier, mediator_classifier, extra_classifier);
     }
 
-    template <class MolecularStructureClassifierModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     void
-    T_Molecular_structure_classifier_module<MolecularStructureClassifierModuleTraits>::
-    run(typename Base::Module_input& input, bool verbose, std::ostream& out)
+    T_Molecular_structure_classifier_module<ModuleInput, ModuleTraits>::
+    run(Module_input& input, bool verbose, std::ostream& out)
     {
-      Module_input& input_spe = (Module_input&)input;
+      ModuleInput& input_spe = (ModuleInput&)input;
 
-      assert(input_spe.model != NULL);
-      this->run(*input_spe.model, input_spe.partner_classifier, input_spe.mediator_classifier, input_spe.extra_classifier);
+      this->run(input_spe.get_model(), input_spe.get_partner_classifier(), input_spe.get_mediator_classifier(), input_spe.get_extra_classifier());
     }
 
   }//end namespace Modules

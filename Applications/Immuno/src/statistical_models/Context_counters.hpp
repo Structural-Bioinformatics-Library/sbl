@@ -198,6 +198,12 @@ public:
     max_index((1UL << s) - 1),
     show_progress(this->max_index)
   {
+    if (order != -1){
+      std::cerr << "Masks_generator::next(): "
+		<< "Masks generation of specific order not implemented" 
+		<< std::endl;
+      exit(EXIT_FAILURE);
+    }
     if (s >= 64){
       std::cerr << "Mask_generator::Mask_generator(): "
 		<<" context size >= 64 will result in overflow" 
@@ -208,13 +214,7 @@ public:
   }
 
   // Next mask following the lexicographic order
-  void next(){
-    if (order != -1){
-      std::cerr << "Masks_generator::next(): "
-		<< "Masks generation of specific order not implemented" 
-		<< std::endl;
-      exit(EXIT_FAILURE);
-    }
+  void next(){    
     for (unsigned int i = this->curr_mask.size(); i > 0; i--){
       unsigned int indx = i - 1;
       if (this->curr_mask[indx] == 0){
@@ -541,7 +541,7 @@ public:
     this->out_fs.close();
   }
 
-  void set_max_context_size(unsigned int s){this->max_contact_size = s;}
+  void set_max_context_size(unsigned int s){this->max_context_size = s;}
   Symbol_counter* get_counter(Context_to_counter& c2c, const Context& c);
   bool process_one_sequence(Sequence& seq);
   

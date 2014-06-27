@@ -140,7 +140,7 @@ namespace SBL
 
       std::vector<SBL::Modules::Module_base*>                           m_modules;
 
-      std::vector<SBL::Modules::Module_base::Module_input*>             m_inputs;
+      std::vector<SBL::Modules::Module_input*>                          m_inputs;
 
       std::vector<bool>                                                 m_is_reportings;
 
@@ -290,9 +290,9 @@ namespace SBL
 
 
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
-      template <class ModuleType>
-      inline void register_module(ModuleType& module, const typename ModuleType::Module_input& input, 
-			     const std::string& step_name = "", bool is_reporting = false);
+      template <class ModuleInput>
+      inline void register_module(Module_base& module, const ModuleInput& input, 
+				  const std::string& step_name = "", bool is_reporting = false);
 
       //! Registers a module without any input: note that modules are executed in a FIFO manner.
       inline void register_module(Module_base& module, const std::string& step_name = "", bool is_reporting = false);
@@ -300,7 +300,7 @@ namespace SBL
       //! Parses the command line options and store the values of the options: the check_options method is called for all loaders and all modules.
       inline void parse_command_line(int argc, char *argv[]);
 
-      inline void run(typename Base::Module_input& input, bool verbose, std::ostream& out);
+      inline void run(Module_input& input, bool verbose, std::ostream& out);
 
       inline void run(bool verbose, std::ostream& out);
 
@@ -561,12 +561,12 @@ namespace SBL
 	Base::get_options()->add(*loader.get_options());
     }
 
-    template <class ModuleType>
-    void Module_manager_base::register_module(ModuleType& module, const typename ModuleType::Module_input& input, 
+    template <class ModuleInput>
+    void Module_manager_base::register_module(Module_base& module, const ModuleInput& input, 
 					      const std::string& step_name, bool is_reporting)
     {
       this->m_modules.push_back(&module);
-      this->m_inputs.push_back(new typename ModuleType::Module_input(input));
+      this->m_inputs.push_back(new ModuleInput(input));
       this->m_step_names.push_back(step_name);
       if(module.get_options() != NULL)
 	Base::get_options()->add(*module.get_options());
@@ -600,7 +600,7 @@ namespace SBL
 	}
     }
 
-    void Module_manager_base::run(typename Base::Module_input& input, bool verbose, std::ostream& out)
+    void Module_manager_base::run(Module_input& input, bool verbose, std::ostream& out)
     {
       this->run(verbose, out);
     }

@@ -4,12 +4,14 @@ CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 
 set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
 set(CMAKE_CXX_FLAGS_RELEASE "${CMAKE_CXX_FLAGS} -O3")
-#set (CMAKE_BUILD_TYPE Debug)
-set (CMAKE_BUILD_TYPE Release)
+set (CMAKE_BUILD_TYPE Debug)
+# set (CMAKE_BUILD_TYPE Release)
 
 find_package(OpenMP)
 if (OPENMP_FOUND)
-  set_source_files_properties(test_parallel.cpp PROPERTIES COMPILE_FLAGS "-fopenmp -lomp")
+  message("-- *** OPENMP FOUND ***")
+  set (CMAKE_C_FLAGS "${CMAKE_C_FLAGS} ${OpenMP_C_FLAGS}")
+  set (CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} ${OpenMP_CXX_FLAGS}")
 endif()
 
 find_package(SBL)
@@ -32,10 +34,10 @@ if (SBL_FOUND)
   add_executable(test.exe test.cpp)
   add_executable(test_parallel.exe test_parallel.cpp)
   
-  set(LIBS boost_program_options mpfr boost_serialization) 
+  set(LIBS boost_program_options mpfr boost_serialization boost_timer boost_system) 
 
   target_link_libraries(blind.exe ABase CBase ${LIBS})
   target_link_libraries(test.exe SBase CBase ${LIBS})
-  target_link_libraries(test_parallel.exe SPBase CBase ${LIBS} )
+  target_link_libraries(test_parallel.exe SPBase CBase ${LIBS})
 
 endif()
