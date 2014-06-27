@@ -292,6 +292,8 @@ void calculate_mass_of_minima(Transition_graph& G, Energy_order_samples_to_mass_
 	jt++;
       if(jt != Transition_graph_traits::minima(G).second)
 	Transition_graph_traits::set_weight(G, *jt, Transition_graph_traits::get_weight(G, *jt) + 1);
+      else
+	std::cout << "not found !!!" << std::endl;
       
     }
 }
