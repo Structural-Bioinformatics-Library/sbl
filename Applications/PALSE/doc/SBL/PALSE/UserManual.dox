@@ -96,6 +96,24 @@ documentation page</a>)
 \section sec-using Using \palse
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
+Start here:
+
+Set PALSE in the python path:
+
+export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/Applications/PALSE/python/site-packages
+
+Example for dumping the hsitogram of the number of atoms at binary interfaces AB:
+
+\verbatim
+from PALSE import *
+
+data_base = PALSE_xml_DB()
+data_base.load_from_directory(".","AB-interfaces.xml")
+
+number_of_atoms_at_AB = data_base.get_leftmost_data_values_from_database("AB_interface_output/AB_interface_statistics/number_of_particles", int)
+PALSE_statistic_handle.Rhist2d(number_of_atoms_at_AB, "hist-interface-atoms-AB.eps")
+\endverbatim
+
 \palse assumes that a given (computer) experiments yields one file
 storing the results. To make these data perennial and foster their
 availability, \palse uses XML, since this language is a standard one,
