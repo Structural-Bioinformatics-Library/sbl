@@ -126,8 +126,8 @@ void compute_quenched_samples(std::vector<EL_sample_rep>& samples, Energy_order_
   T_BLN_toolbox<> bln_toolbox;
   SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
   
-  for (unsigned i = 0; i < 100 ; i++){
-    //for (unsigned i = 0; i < samples.size() ; i++){
+  //  for (unsigned i = 0; i < 100 ; i++){
+    for (unsigned i = 0; i < samples.size() ; i++){
 
     std::pair<bool, EL_sample_rep> quench_q = quench((EL_sample_rep)samples[i]);
     
@@ -344,13 +344,10 @@ void dump_stats_on_tg(Transition_graph& G)
 	  if(find == bananas.end())
 	    find = bananas.insert(std::make_pair(incident_minima.first, std::vector<double>())).first;
 	  EL_sample_rep saddle = Transition_graph_traits::get_sample(G, *it);
-	  std::cout << "accessing saddle " << saddle->get_index() << std::endl;
 	  
 	  EL_sample_rep min = Transition_graph_traits::get_sample(G, incident_minima.first);
-	  std::cout << "accessing min" << min->get_index() << std::endl;
 
 	  find->second.push_back(Distance()(saddle, min));
-	  std::cout << "computing dist" << std::endl;
 	  distances.push_back(find->second.back());
 	}
     }
