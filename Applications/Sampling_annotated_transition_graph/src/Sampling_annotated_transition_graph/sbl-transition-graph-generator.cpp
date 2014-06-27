@@ -41,7 +41,7 @@ struct Energy_comparator{
 typedef std::map<EL_sample_rep, int ,Energy_comparator>  Energy_order_samples_to_mass_map;
 
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int, boost::listS> Transition_graph_traits;
+typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int, boost::listS, boost::listS> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
 typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<EL_sample,
@@ -366,7 +366,7 @@ int main(int argv, char** argc){
   
   std::cout << "Computing the Transition subgraph" << std::endl;
   compute_subgraph_transition_graph(G);
-    std::cout << "Output Transition graph: "<< Transition_graph_traits::num_minima(G) << " " << Transition_graph_traits::num_transition_states(G) << std::endl;
+  std::cout << "Output Transition graph: "<< Transition_graph_traits::num_minima(G) << " " << Transition_graph_traits::num_transition_states(G) << std::endl;
   std::cout << "Saving the Transition subgraph" << std::endl;
   save_transition_graph("new_transition_graph.xml", G);
  

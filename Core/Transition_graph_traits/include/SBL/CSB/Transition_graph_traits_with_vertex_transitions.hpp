@@ -37,7 +37,7 @@ namespace SBL
 
       typedef boost::property<boost::vertex_name_t, boost::tuple<bool, Sample_type, SampleWeight>, SampleRep>Vertex_property;
 
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Vertex_property>   Graph;
+      typedef boost::adjacency_list<EdgeContainer, VertexContainer, boost::undirectedS, Vertex_property>   Graph;
 
       typedef boost::graph_traits<Graph>                                                             Graph_traits;
 
