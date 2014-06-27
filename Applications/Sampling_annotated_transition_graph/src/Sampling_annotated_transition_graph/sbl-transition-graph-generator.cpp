@@ -412,17 +412,6 @@ int main(int argv, char** argc){
   Options options;
   parse_command_line(argv, argc, options);
 
-  Energy_order_samples_to_mass_map quenched_samples;
-  std::cout << "Loading the samples" << std::endl;
-  //samples to load here
-  std::vector<EL_sample_rep> loaded_samples;
-  load_samples_from_xml(options.samples_fn, std::back_inserter(loaded_samples));
-
-  std::cout << "Quenching the samples" << std::endl;
-
-  compute_quenched_samples(loaded_samples, quenched_samples);
-  std::cout<<"Loaded "<<loaded_samples.size()<<" samples"<<std::endl;
-
   std::vector<EL_sample_rep> minima;
   if(options.reference_minima_fn.size() > 0)
     {
@@ -451,6 +440,21 @@ int main(int argv, char** argc){
   // compute_quenched_samples(loaded_samples, quenched_samples);
 
   dump_stats_on_tg(G);
+
+
+
+
+
+  Energy_order_samples_to_mass_map quenched_samples;
+  std::cout << "Loading the samples" << std::endl;
+  //samples to load here
+  std::vector<EL_sample_rep> loaded_samples;
+  load_samples_from_xml(options.samples_fn, std::back_inserter(loaded_samples));
+
+  std::cout << "Quenching the samples" << std::endl;
+
+  compute_quenched_samples(loaded_samples, quenched_samples);
+  std::cout<<"Loaded "<<loaded_samples.size()<<" samples"<<std::endl;
 
   std::cout << "Computing the mass of minima" << std::endl;
   calculate_mass_of_minima(G, quenched_samples);
