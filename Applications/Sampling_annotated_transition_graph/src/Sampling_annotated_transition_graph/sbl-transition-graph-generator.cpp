@@ -126,8 +126,8 @@ void compute_quenched_samples(std::vector<EL_sample_rep>& samples, Energy_order_
   T_BLN_toolbox<> bln_toolbox;
   SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
   
-  //  for (unsigned i = 0; i < 100 ; i++){
-  for (unsigned i = 0; i < samples[i].size() ; i++){
+  for (unsigned i = 0; i < 100 ; i++){
+    //for (unsigned i = 0; i < samples.size() ; i++){
 
     std::pair<bool, EL_sample_rep> quench_q = quench((EL_sample_rep)samples[i]);
     
@@ -243,8 +243,6 @@ OutputIterator load_reference_transitions(const std::string& ts_file_name, Outpu
     {
       EL_sample_rep p = samples[i];
       SBL::Models::get_sample(p).set_height(energies[i].e);
-      if(energies[i].i1 == energies[i].i2)
-	std::cout << "transition state between the same minimum: " << energies[i].i1 << std::endl;
       *out = boost::make_tuple(p, energies[i].i1, energies[i].i2);
     }
 
@@ -325,6 +323,53 @@ void compute_subgraph_transition_graph(Transition_graph& G){
       it++;
 }
 
+void dump_stats_on_tg(Transition_graph& G)
+{
+
+  std::cout << "Input Transition graph: "<< Transition_graph_traits::num_minima(G) << " " << Transition_graph_traits::num_transition_states(G) << std::endl;
+
+  std::map<Transition_graph_traits::Minimum, unsigned> bananas;
+  unsigned nb_bananas = 0;
+
+  for(Transition_graph_traits::Transition_states_iterator 
+	it = Transition_graph_traits::transition_states(G).first; it != Transition_graph_traits::transition_states(G).second; it++)
+    {
+      std::pair<Transition_graph_traits::Minimum, Transition_graph_traits::Minimum> 
+	incident_minima = Transition_graph_traits::minima(*it, G);
+      if(incident_minima.first == incident_minima.second)
+	{
+	  nb_bananas++;
+	  std::map<Transition_graph_traits::Minimum, int>::iterator find = bananas.find(incident_minima.first);
+	  if(find == bananas.end())
+	    find = bananas.insert(std::make_pair(incident_minima.first, 0)).first;
+	  find->second++;
+	}
+
+      std::cout << "Number of bananas: " << nb_bananas << std::endl;
+      std::cout << "Number of minima with bananas: " << bananas.size() << std::endl;
+
+
+      unsigned min, median, max;
+      unsigned i = 0;
+      for(std::map<Transition_graph_traits::Minimum, int>::iterator it = bananas.begin(); it != bananas.end(); it++, i++)
+	if(it == bananas.begin())
+	  {
+	    min = it->second;
+	    max = it->second;
+	  }
+	else 
+	  {
+	    if(min > it->second)
+	      min = it->second;
+	    if(max < it->second)
+	      max = it->second;
+	    if(i == bananas.size() / 2)
+	      median = it->second;
+	  }
+
+      std::cout << "min / median / max nb bananas per minimum: " << min << " " << median << " " << max << std::endl;
+}
+
 // void dump_subgraph_to_xml(){
 //   std::string filename_ts_graph ="ts_graph.xml";
 //   std::ofstream out_bin(filename_bin.c_str());
@@ -376,7 +421,8 @@ int main(int argv, char** argc){
 
   // compute_quenched_samples(loaded_samples, quenched_samples);
 
-  std::cout << "Input Transition graph: "<< Transition_graph_traits::num_minima(G) << " " << Transition_graph_traits::num_transition_states(G) << std::endl;
+  dump_stats_on_tg(G);
+
   std::cout << "Computing the mass of minima" << std::endl;
   calculate_mass_of_minima(G, quenched_samples);
   
