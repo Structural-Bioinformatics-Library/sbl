@@ -289,23 +289,22 @@ void calculate_mass_of_minima(Transition_graph& G, Energy_order_samples_to_mass_
   // assert(0);
   // Energy_order_samples_to_mass_map quenched_samples;
 
+  std::cout << "number of quenched samples: " << quenched_samples.size() << std::endl;
+
   typename Energy_order_samples_to_mass_map::iterator it =  quenched_samples.begin();
   for(; it != quenched_samples.end(); it++)
     {
       
+      std::cout << "looking ref minimum of sample with energy: " <<  SBL::Models::get_sample(*it).get_weight() << std::endl;
       EL_sample_rep ref_min = ann(it->first);
+      std::cout << "found ref of energy: " <<  SBL::Models::get_sample(ref_min).get_weight() << std::endl;
       Transition_graph_traits::Minima_iterator jt = Transition_graph_traits::minima(G).first;
       while(jt != Transition_graph_traits::minima(G).second &&
 	    (SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *jt)) < SBL::Models::get_sample(ref_min) || 
 	     SBL::Models::get_sample(ref_min) < SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *jt))))
 	jt++;
       if(jt != Transition_graph_traits::minima(G).second)
-	{
-	  std::cout << "found !!! " << SBL::Models::get_sample(ref_min).get_index()  << std::endl;
-	  Transition_graph_traits::set_weight(G, *jt, Transition_graph_traits::get_weight(G, *jt) + 1);
-	}
-      else
-	std::cout << "not found !!! " << SBL::Models::get_sample(ref_min).get_index()  << std::endl;
+	Transition_graph_traits::set_weight(G, *jt, Transition_graph_traits::get_weight(G, *jt) + 1);
       
     }
 }
