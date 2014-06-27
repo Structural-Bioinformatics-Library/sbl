@@ -291,9 +291,12 @@ void calculate_mass_of_minima(Transition_graph& G, Energy_order_samples_to_mass_
 	     SBL::Models::get_sample(ref_min) < SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *jt))))
 	jt++;
       if(jt != Transition_graph_traits::minima(G).second)
-	Transition_graph_traits::set_weight(G, *jt, Transition_graph_traits::get_weight(G, *jt) + 1);
+	{
+	  std::cout << "found !!! " << SBL::Models::get_sample(ref_min).get_index()  << std::endl;
+	  Transition_graph_traits::set_weight(G, *jt, Transition_graph_traits::get_weight(G, *jt) + 1);
+	}
       else
-	std::cout << "not found !!! " << SBL::Models::get_sample(Transition_graph_traits::get_sample(G, *jt)).get_index()  << std::endl;
+	std::cout << "not found !!! " << SBL::Models::get_sample(ref_min).get_index()  << std::endl;
       
     }
 }
