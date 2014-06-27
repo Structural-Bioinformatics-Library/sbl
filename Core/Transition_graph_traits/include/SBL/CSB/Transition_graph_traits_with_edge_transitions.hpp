@@ -168,7 +168,7 @@ namespace SBL
     T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
     get_sample(Graph& G, Transition_state t)
     {
-      assert(boost::get(boost::vertex_name, G, t));
+      assert(boost::get(boost::edge_name, G, t));
       return G[t];
     }
         

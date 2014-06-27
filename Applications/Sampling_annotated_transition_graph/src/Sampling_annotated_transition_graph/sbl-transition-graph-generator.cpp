@@ -343,8 +343,13 @@ void dump_stats_on_tg(Transition_graph& G)
 	  std::map<Transition_graph_traits::Minimum, std::vector<double> >::iterator find = bananas.find(incident_minima.first);
 	  if(find == bananas.end())
 	    find = bananas.insert(std::make_pair(incident_minima.first, std::vector<double>())).first;
-	  find->second.push_back(Distance()(Transition_graph_traits::get_sample(G, *it),
-					    Transition_graph_traits::get_sample(G, incident_minima.first)));
+	  std::cout << "accessing saddle" << std::endl;
+	  EL_sample_rep saddle = Transition_graph_traits::get_sample(G, *it);
+	  std::cout << "accessing min" << std::endl;
+	  EL_sample_rep min = Transition_graph_traits::get_sample(G, incident_minima.first);
+	  std::cout << "computing dist" << std::endl;
+	  find->second.push_back(Distance()(saddle, min);
+	  std::cout << "inserting dist" << std::endl;
 	  distances.push_back(find->second.back());
 	}
     }
