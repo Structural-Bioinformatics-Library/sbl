@@ -333,7 +333,7 @@ void dump_stats_on_tg(Transition_graph& G)
   unsigned nb_bananas = 0;
 
   for(Transition_graph_traits::Transition_states_iterator 
-	it = Transition_graph_traits::transition_states(G).first; it != Transition_graph_traits::transition_states(G).second; it++, i++)
+	it = Transition_graph_traits::transition_states(G).first; it != Transition_graph_traits::transition_states(G).second; it++)
     {
       std::pair<Transition_graph_traits::Minimum, Transition_graph_traits::Minimum> 
 	incident_minima = Transition_graph_traits::minima(*it, G);
