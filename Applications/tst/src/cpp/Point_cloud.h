@@ -241,7 +241,8 @@ public:
 
   tuple& at(size_type i){return (points.at(i));}
 
-  void load_point_cloud(std::string fname);
+  //coordinate filter: only consider coordinates from coord_from to coord_to
+  void load_point_cloud(std::string fname, int coord_from=0, int coord_to=-1);
   void load_point_cloud_from_R(std::string fname);
   
   ///this one is to be used when multiple pops are specified in just one file
@@ -401,12 +402,12 @@ void T_point_cloud<Kernel>::load_multiple_pops_point_cloud(std::string fname){
 
 
 template <class Kernel>
-void T_point_cloud<Kernel>::load_point_cloud(std::string fname)
+void T_point_cloud<Kernel>::load_point_cloud(std::string fname, int coord_from, int coord_to)
 {
   int population_id=counts.size();
   
   size_type nb, i, j,d;
-  std::vector<double> coords;
+  
   
   std::ifstream fp;
   fp.open(fname.c_str(), std::ios::in);
@@ -429,26 +430,48 @@ void T_point_cloud<Kernel>::load_point_cloud(std::string fname)
   }
 
  
+  size_type filtered_d;
+  bool filtered = false;
+  
+  if(coord_to>=(int)d){
+    std::cerr << "wronf coord_to " << coord_to << " in " << fname << ">\n";
+    exit(EXIT_FAILURE);
+  }
+  
+  if(coord_to>=coord_from){
+    filtered_d = coord_to-std::max(coord_from,0)+1;
+    filtered = true;
+  }else //no filter
+    filtered_d = d;
+  
   if(dim==0)
-    dim=d;
-  else if(d!=dim){
+      dim=filtered_d;
+  else if(filtered_d!=dim){
     std::cerr << "Fatal error: dimension does not match <" << fname << ">\n";
     exit(EXIT_FAILURE);
   }
     
   
-  coords.reserve(dim);
-  coords.resize(dim);
+  //coords.reserve(dim);
+  //coords.resize(dim);
+  std::vector<double> coords(dim);
   
   points.reserve(points.size()+nb);
   
+  double trash;//we put here the coordinates that we want to filter out
+  
+  
   for(i=0;i<nb;i++){
-    for(j=0;j<dim;j++){
+    size_type index_in_coords=0;
+    for(j=0;j<d;j++){
       if(fp.eof()){
 	std::cerr << "Missing data in <" << fname << ">\n";
 	exit(EXIT_FAILURE);
       }else{
-	fp >> coords[j];
+        if(!filtered || (((int)j>=coord_from) && ((int)j<=coord_to)))
+          fp >> coords[index_in_coords++];
+        else
+          fp >> trash;
 #ifndef NDEBUG 
 	//	if(i<=1){
 	//std::cout<<coords[j]<<" ";
@@ -468,6 +491,7 @@ void T_point_cloud<Kernel>::load_point_cloud(std::string fname)
   
   fp.close();
   std::cout << boost::format("Section<Loading points>\n#nb points:%d \n\n") % points.size() ;
+  std::cout << "Dimension: " <<dim <<std::endl;
 }
 
 

@@ -129,6 +129,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
  
       ("expecgain,E","Compute a posteriori expected gain at each given point.(for MDL versions only)")
  
+      ("coord_from",boost_po::value<int>(), "Coordinate filter in [0..dims_in_file-1]: from. Default: -1 for no filter.")
+      ("coord_to",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file-1]: to. Default: -1 for no filter.")
       
       ;
     
@@ -347,6 +349,19 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       rand_seed2 = rand_seed+123456;
 
     cout<<"Using rand_seed2 ="<<rand_seed2<<endl;
+
+    
+    if (vm.count("coord_from")){  
+      coord_from = vm["coord_from"].as<int>();
+      cout<<"Coordinate filter, from "<<coord_from<<endl;
+    }else
+      coord_from = 0;
+
+    if (vm.count("coord_to")){  
+      coord_to = vm["coord_to"].as<int>();
+      cout<<"Coordinate filter, to "<<coord_to<<endl;
+    }else
+      coord_to = -1;
 
     
 /*    if (vm.count("twosample")){  
@@ -1274,10 +1289,15 @@ void Application_manager_blind::nonSeqMutInfo_application() {
       fname1 = boost::filesystem::path(if_name1).filename().string();
     }
    
+    stringstream file_base;
+    file_base  << fname0+"_"+fname1 + "_";
+    if(coord_from<=coord_to)
+      file_base << "coord_from_" << coord_from << "_coord_to_" << coord_to << "_";
+      
     stringstream ss;//create a stringstream for the base name
-    ss<< fname0+"_"+fname1+"_nperm" <<nperm;//
-    generate_mutinfo_output(ss.str());
-    generate_output_expec_gain(fname0+"_"+fname1+ "_KNN_NONSEQ",false, "nonseqKNN_perm_pvalue=", true);
+    ss<< "_nperm" <<nperm;//
+    generate_mutinfo_output(file_base.str() + ss.str() );
+    generate_output_expec_gain(file_base.str() +  "KNN_NONSEQ",false, "nonseqKNN_perm_pvalue=", true);
 
     
     
@@ -1315,19 +1335,19 @@ void Application_manager_blind::run_application()
             if(randomize){
               if(!if_name0.empty())
                   // load samples of population 0
-                  pc0->load_point_cloud(if_name0);
+                  pc0->load_point_cloud(if_name0,coord_from, coord_to);
 
               if(!if_name1.empty())
                   // load samples of population 1
-                  pc1->load_point_cloud(if_name1);
+                  pc1->load_point_cloud(if_name1,coord_from, coord_to);
             }else{
               if(!if_name0.empty())
                   // load samples of population 0
-                  pc.load_point_cloud(if_name0);
+                  pc.load_point_cloud(if_name0,coord_from, coord_to);
 
               if(!if_name1.empty())
                   // load samples of population 1
-                  pc.load_point_cloud(if_name1);
+                  pc.load_point_cloud(if_name1,coord_from, coord_to);
               
             }
         }
