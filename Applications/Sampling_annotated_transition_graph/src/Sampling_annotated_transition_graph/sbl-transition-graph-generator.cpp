@@ -344,30 +344,31 @@ void dump_stats_on_tg(Transition_graph& G)
 	    find = bananas.insert(std::make_pair(incident_minima.first, 0)).first;
 	  find->second++;
 	}
+    }
 
-      std::cout << "Number of bananas: " << nb_bananas << std::endl;
-      std::cout << "Number of minima with bananas: " << bananas.size() << std::endl;
-
-
-      unsigned min, median, max;
-      unsigned i = 0;
-      for(std::map<Transition_graph_traits::Minimum, int>::iterator it = bananas.begin(); it != bananas.end(); it++, i++)
-	if(it == bananas.begin())
-	  {
-	    min = it->second;
-	    max = it->second;
-	  }
-	else 
-	  {
-	    if(min > it->second)
-	      min = it->second;
-	    if(max < it->second)
-	      max = it->second;
-	    if(i == bananas.size() / 2)
-	      median = it->second;
-	  }
-
-      std::cout << "min / median / max nb bananas per minimum: " << min << " " << median << " " << max << std::endl;
+  std::cout << "Number of bananas: " << nb_bananas << std::endl;
+  std::cout << "Number of minima with bananas: " << bananas.size() << std::endl;
+  
+  
+  unsigned min, median, max;
+  unsigned i = 0;
+  for(std::map<Transition_graph_traits::Minimum, int>::iterator it = bananas.begin(); it != bananas.end(); it++, i++)
+    if(it == bananas.begin())
+      {
+	min = it->second;
+	max = it->second;
+      }
+    else 
+      {
+	if(min > it->second)
+	  min = it->second;
+	if(max < it->second)
+	  max = it->second;
+	if(i == bananas.size() / 2)
+	  median = it->second;
+      }
+  
+  std::cout << "min / median / max nb bananas per minimum: " << min << " " << median << " " << max << std::endl;
 }
 
 // void dump_subgraph_to_xml(){
