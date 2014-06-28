@@ -324,7 +324,9 @@ namespace SBL
 
       typedef typename Base::Vertex                              Particle;
 
-      typedef typename Base::Vertex_handle                       Particle_handle;
+      struct Vertex_handle;
+
+      typedef Vertex_handle                                      Particle_handle;
 
     private:
 
@@ -449,6 +451,8 @@ namespace SBL
       inline T_Alpha_complex_of_molecular_model(Triangulation_of_molecular_model& T,
 						const FT& alpha = 0.);
 
+      //Reimplements insertion for particles
+
     public:
 
       inline Particle_handle insert(const typename Base::Point& p);
@@ -459,6 +463,80 @@ namespace SBL
     };//end class T_Alpha_complex_of_molecular_model
 
     //Implementation
+
+    template <class ParticleTraits, 
+    	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+    	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
+    struct T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
+      Vertex_handle : public Base::Vertex_handle
+    {
+
+      inline Vertex_handle(void)
+	: Base::Vertex_handle()
+      {
+      }
+
+      inline Vertex_handle(const Vertex_handle& v)
+	: Base::Vertex_handle(v)
+      {
+      }
+
+      inline Vertex_handle(const typename Base::Vertex_handle& v)
+	: Base::Vertex_handle(v)
+      {
+      }
+
+      inline Vertex_handle(const typename Base::Finite_vertices_iterator& v)
+	: Base::Vertex_handle(v)
+      {
+      }
+      
+      friend inline bool operator<(const typename Base::Vertex_handle& u, const Vertex_handle& v)
+      {
+    	return *u < *(const typename Base::Vertex_handle&)v;
+      }
+      
+      friend inline bool operator<(const Vertex_handle& u, const typename Base::Vertex_handle& v)
+      {
+    	return *(const typename Base::Vertex_handle&)u < *v;
+      }
+      
+      friend inline bool operator<(const Vertex_handle& u, const Vertex_handle& v)
+      {
+    	return *(const typename Base::Vertex_handle&)u < *(const typename Base::Vertex_handle&)v;
+      }
+
+      friend inline bool operator!=(const Vertex_handle& u, const Vertex_handle& v)
+      {
+    	return u < v || v < u;
+      }
+      
+      friend inline bool operator!=(const typename Base::Vertex_handle& u, const Vertex_handle& v)
+      {
+    	return u < v || v < u;
+      }
+      
+      friend inline bool operator!=(const Vertex_handle& u, const typename Base::Vertex_handle& v)
+      {
+    	return u < v || v < u;
+      }
+
+      friend inline bool operator==(const Vertex_handle& u, const Vertex_handle& v)
+      {
+    	return !(u != v);
+      }
+      
+      friend inline bool operator==(const typename Base::Vertex_handle& u, const Vertex_handle& v)
+      {
+    	return !(u != v);
+      }
+      
+      friend inline bool operator==(const Vertex_handle& u, const typename Base::Vertex_handle& v)
+      {
+    	return !(u != v);
+      }
+
+    };//end struct Vertex_handle
 
     template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
@@ -524,7 +602,7 @@ namespace SBL
     insert(const ParticleBase& p)
     {
       Particle_handle v = Base::insert(this->m_get_weighted_point(p, this->m_added_radius));
-      if(Base::is_vertex(v))
+      if(this->is_vertex(v))
 	v->build(p);
       return v;
     }
@@ -597,18 +675,5 @@ namespace SBL
   }//end namespace CSB
   
 }//end namespace SBL
-
-// //comparing the handles with the pointed objects rather than the handles them selves
-template <class ParticleTraits, 
-	  template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
-	  template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
-	  template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
-inline bool operator<(const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Vertex_handle& u,
-		      const typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::Vertex_handle& v)
-{
-  std::cout << "testing" << std::endl;
-  u->buib;// bub;
-  return *u < *v;
-}
 
 #endif

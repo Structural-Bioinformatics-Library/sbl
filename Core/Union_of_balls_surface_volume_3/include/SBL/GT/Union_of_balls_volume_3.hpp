@@ -102,9 +102,7 @@ namespace SBL
 
       typedef typename std::multimap<Face_handle, FT_output>       Face_to_FT_output_map;
 
-      struct Is_less_vertex;
-
-      typedef typename std::multimap<Vertex_handle, FT_output, Is_less_vertex>     Vertex_to_FT_output_map;
+      typedef typename std::multimap<Vertex_handle, FT_output>     Vertex_to_FT_output_map;
 
       typedef T_Union_of_balls_boundary_3_builder
       <UnionOfBallsBoundary3>                                      Boundary_builder;
@@ -247,18 +245,6 @@ namespace SBL
     };//end class T_Union_of_balls_volume_3
 
     //Implementation
-
-    template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
-    struct
-    T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
-    Is_less_vertex
-    {
-      inline bool operator()(Vertex_handle u, Vertex_handle v)const
-      {
-	//Warning HERE: does not compile for vertices that are not particles !!!!
-	return *u < *v;
-      }
-    };//end struct Is_less_vertex
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3> 
     T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::

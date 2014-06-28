@@ -371,7 +371,7 @@ namespace SBL
 
       friend inline bool operator<(const Ball_representation& B1, const Ball_representation& B2)
       {
-	return *B1.m_vertex < *B2.m_vertex;
+	return B1.m_vertex < B2.m_vertex;
       }
 
       friend class boost::serialization::access;
