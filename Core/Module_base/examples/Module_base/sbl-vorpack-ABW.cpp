@@ -72,20 +72,11 @@ struct Traits::Is_in_patch
 {
 private:
 
-  //compare the particles rather than the handles
-  struct Is_less_vertex
-  {
-    inline bool operator()(Traits::Alpha_complex::Vertex_handle u, Traits::Alpha_complex::Vertex_handle v)const
-    {
-      return *u < *v;
-    }
-  };
-  
   Partner_labels_traits::Label    m_label;
   
   Partner_labels_traits::Label    m_label_other;
   
-  std::set<Alpha_complex::Vertex_handle, Is_less_vertex> m_interface;
+  std::set<Alpha_complex::Vertex_handle> m_interface;
 
 public:
 
