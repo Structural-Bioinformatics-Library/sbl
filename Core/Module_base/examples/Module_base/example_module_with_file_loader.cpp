@@ -31,26 +31,18 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 
 // The module input and the module itself
 //i===============================================================================
-class Factorial_module : public Factorial_module_with_input
+class Factorial_input : public SBL::Modules::Module_input
 {
 public:
-
-  // Input for this module
-  class Factorial_input : public Factorial_module_with_input::Factorial_input
-  {
-    typedef Factorial_module_with_input::Factorial_input Base;
-    Numbers_file_loader* m_numbers_loader;
-  public:
-
-    //Second define the constructor that will initialize these data
-    //structures,
-    Factorial_input(Numbers_file_loader& numbers_loader)
-      : Base(), m_numbers_loader(&numbers_loader){}
-    
-    void build(void){Base::number = this->m_numbers_loader->get_numbers()[0];}
-  };
-  typedef Factorial_input Module_input;
+  Numbers_file_loader* m_numbers_loader;
+  //Second define the constructor that will initialize these data
+  //structures,
+  Factorial_input(Numbers_file_loader& numbers_loader)
+    : m_numbers_loader(&numbers_loader){}
+  
+  unsigned get_number(void){return this->m_numbers_loader->get_numbers()[0];}
 };
+
 
 
 // The manager
@@ -63,6 +55,7 @@ class My_manager : public SBL::Modules::Module_manager_base
 public:
 
   typedef SBL::Modules::Module_manager_base Base;
+  typedef T_Factorial_module_with_input<Factorial_input> Factorial_module;
 
   // The file loader used for loading integers
   Numbers_file_loader numbers_loader;
@@ -77,7 +70,7 @@ public:
     Base::register_loader(numbers_loader);
 
     //add the module to the manager
-    Base::register_module(factorial, Factorial_module::Module_input(numbers_loader), "Computing the factorial...", false);
+    Base::register_module(factorial, Factorial_input(numbers_loader), "Computing the factorial...", false);
   }
 };//end My_manager
 

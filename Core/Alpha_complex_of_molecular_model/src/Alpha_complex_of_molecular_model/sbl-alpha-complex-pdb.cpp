@@ -74,17 +74,10 @@ struct Traits
   struct Is_in_patch
   {
   private:
-    //compare the particles rather than the handles
-    struct Is_less_vertex
-    {
-      inline bool operator()(Alpha_complex::Vertex_handle u, Alpha_complex::Vertex_handle v)const
-      {
-	return *u < *v;
-      }
-    };
+
     SBL::Models::AB_label_traits::Label    m_label;
     SBL::Models::AB_label_traits::Label    m_label_other;
-    std::set<Alpha_complex::Vertex_handle, Is_less_vertex> m_interface;
+    std::set<Alpha_complex::Vertex_handle> m_interface;
     public:
     inline Is_in_patch(Molecular_structure_classifier* classifier = NULL,
 		       SBL::Models::AB_label_traits::Label label = SBL::Models::AB_label_traits::A_LABEL, 

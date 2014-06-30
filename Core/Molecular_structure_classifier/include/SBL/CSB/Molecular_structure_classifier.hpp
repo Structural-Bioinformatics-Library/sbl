@@ -23,6 +23,11 @@
    \li boost/graph
 */
 
+#ifndef _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
+#define _BOOST_TUPLE_TUPLE_COMPARISON_HPP_
+#include <boost/tuple/tuple_comparison.hpp>
+#endif
+
 #ifndef _SBL_CSB_MOLECULAR_STRUCTURE_TRAITS_HPP_
 #include <SBL/CSB/Molecular_structure_traits.hpp>
 #endif
@@ -146,18 +151,15 @@ namespace SBL
       
     private:
 
-      struct Is_less_particle;
-
       typedef std::vector<Particle_handle>                      Particle_vector;
 
       typedef std::vector<Contact>                              Contact_vector;
     
-      typedef std::set<Contact, Is_less_particle>               Contact_set;
+      typedef std::set<Contact>                                 Contact_set;
 
       typedef std::vector<Contact_set>                          Contact_set_vector;
 
-      typedef std::map<Particle_handle, Contact_set_vector,
-		       Is_less_particle>                        Particle_to_contacts_map;
+      typedef std::map<Particle_handle, Contact_set_vector>     Particle_to_contacts_map;
 
       typedef std::vector<Particle_to_contacts_map>             Particle_to_contacts_map_by_labels;
 
@@ -380,23 +382,6 @@ namespace SBL
     };//end class T_Molecular_structure_classifier
 
     //Implementation
-
-    template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
-    struct T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
-      Is_less_particle
-    {
-      inline bool operator()(Particle_handle p, Particle_handle q)const
-      {
-	return *p < *q;
-      }
-
-      inline bool operator()(const Contact& c_1, const Contact& c_2)const
-      {
-	return 
-	  ((*this)(c_1.get<0>(), c_2.get<0>())) || 
-	  (*c_1.get<0>() == *c_2.get<0>() && ((*this)(c_1.get<1>(), c_2.get<1>())));
-      }
-    };//end struct Is_less_particle;
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::

@@ -33,7 +33,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class AlphaComplexOfMolecularModelModuleTraits> class T_Alpha_complex_of_molecular_model_module;
+    template <class ModuleInput, class ModuleTraits> class T_Alpha_complex_of_molecular_model_module;
 
     /**
        \addPackageComponent{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model_module,
@@ -50,11 +50,12 @@ namespace SBL
        \refPackage{ParticleTraits} concept defines the base data
        structure for representing a particle.
 
-       \tparam AlphaComplexOfMolecularModelModuleTraits Traits class for the module (see \refUserManual{Alpha_complex_of_molecular_model} user's manual).
+       \tparam ModuleTraits Traits class for the module (see \refUserManual{Alpha_complex_of_molecular_model} user's manual).
 
+       \tparam ModuleInput should define get_triangulation, particles_begin and particles_end
        }
     */
-    template <class AlphaComplexOfMolecularModelModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     class T_Alpha_complex_of_molecular_model_module : public SBL::Modules::Module_base
     {
 
@@ -62,13 +63,9 @@ namespace SBL
 
     public:
 
-      typedef T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits> Self;
+      typedef T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits> Self;
 
       typedef SBL::Modules::Module_base                                                           Base;
-
-      struct Alpha_complex_input;
-
-      typedef Alpha_complex_input Module_input;
 
       //! @}
       //! \name Traits Requirements
@@ -77,10 +74,7 @@ namespace SBL
     public:
 
       //! Model of the alpha-complpex of a molecular model.
-      typedef typename AlphaComplexOfMolecularModelModuleTraits::Alpha_complex              Alpha_complex;
-
-      //! Model for a point in the alpha-complex: for example, a weighted point or a particle
-      typedef typename AlphaComplexOfMolecularModelModuleTraits::Alpha_complex_point        Alpha_complex_point;
+      typedef typename ModuleTraits::Alpha_complex              Alpha_complex;
 
       //! @}
       //! \name Internal Types
@@ -154,7 +148,7 @@ namespace SBL
       template <class InputIterator>
       inline void run(InputIterator begin, InputIterator end, Triangulation& T);
 
-      inline void run(typename Base::Module_input& input, bool verbose, std::ostream& out);
+      inline void run(Module_input& input, bool verbose, std::ostream& out);
 
       //! @}
 
@@ -162,31 +156,8 @@ namespace SBL
   
     //Implementation
 
-    template <class AlphaComplexOfMolecularModelModuleTraits>
-    struct T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-      Alpha_complex_input : public Base::Module_input
-    {
-
-      Triangulation    triangulation;   
-
-      std::vector<Alpha_complex_point> particles;
-
-    public:
-
-      inline Alpha_complex_input(void)
-      {
-      }
-
-      inline Alpha_complex_input(const Alpha_complex_input& other)
-	: triangulation(other.triangulation),
-	  particles(other.particles.begin(), other.particles.end())
-      {
-      }  
-
-    };//end struct Alpha_complex_input
-
-    template <class AlphaComplexOfMolecularModelModuleTraits>
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    template <class ModuleInput, class ModuleTraits>
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
     T_Alpha_complex_of_molecular_model_module(void)
       : Base("Alpha-complex"),
 	m_alpha_complex(NULL),
@@ -197,8 +168,8 @@ namespace SBL
 	 boost::program_options::value<double>(&this->m_alpha)->default_value(0.), "alpha value for the alpha-complex");
     }
 
-    template <class AlphaComplexOfMolecularModelModuleTraits>
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    template <class ModuleInput, class ModuleTraits>
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
     T_Alpha_complex_of_molecular_model_module(const Self& other)
       : Base(),
 	m_alpha_complex(NULL),
@@ -207,8 +178,8 @@ namespace SBL
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
-    template <class AlphaComplexOfMolecularModelModuleTraits>
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    template <class ModuleInput, class ModuleTraits>
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
     ~T_Alpha_complex_of_molecular_model_module(void)
     {
       if(this->m_alpha_complex != NULL) 
@@ -217,27 +188,27 @@ namespace SBL
     }
     //! \endcond
 
-    template <class AlphaComplexOfMolecularModelModuleTraits>
-    const typename T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Alpha_complex&
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    template <class ModuleInput, class ModuleTraits>
+    const typename T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::Alpha_complex&
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
     get_alpha_complex(void)const
     {
       assert(this->m_alpha_complex != NULL);
       return *this->m_alpha_complex;
     }
 
-    template <class AlphaComplexOfMolecularModelModuleTraits>
-    typename T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::Alpha_complex&
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    template <class ModuleInput, class ModuleTraits>
+    typename T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::Alpha_complex&
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
     get_alpha_complex(void)
     {
       assert(this->m_alpha_complex != NULL);
       return *this->m_alpha_complex;
     }
 
-    template <class AlphaComplexOfMolecularModelModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     std::string
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
     get_output_prefix(void)const
     {
       if(Base::get_options() == NULL)
@@ -254,9 +225,9 @@ namespace SBL
 	}
     }
 
-    template <class AlphaComplexOfMolecularModelModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     void
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
     run(Triangulation& T)
     {
       if(this->m_alpha_complex != NULL)
@@ -266,32 +237,32 @@ namespace SBL
       this->m_alpha_complex = new Alpha_complex(T, this->m_alpha);
     }
 
-    template <class AlphaComplexOfMolecularModelModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     template <class InputIterator>
     void
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
       run(InputIterator begin, InputIterator end, Triangulation& T)
     {
       T.insert(begin, end);
       this->run(T);
     }
 
-    template <class AlphaComplexOfMolecularModelModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     void
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
-    run(typename Base::Module_input& input, bool verbose, std::ostream& out)
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
+    run(Module_input& input, bool verbose, std::ostream& out)
     {
-      Module_input& input_spe = (Module_input&)input;
-      if(input_spe.triangulation.number_of_vertices() > 0)
-	this->run(input_spe.triangulation);
+      ModuleInput& input_spe = (ModuleInput&)input;
+      if(input_spe.get_triangulation().number_of_vertices() > 0)
+	this->run(input_spe.get_triangulation());
       else
-	this->run(input_spe.particles.begin(), input_spe.particles.end(), input_spe.triangulation);
+	this->run(input_spe.particles_begin(), input_spe.particles_end(), input_spe.get_triangulation());
     }
 
 
-    template <class AlphaComplexOfMolecularModelModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     void
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
       if(this->m_alpha_complex == NULL)
@@ -334,9 +305,9 @@ namespace SBL
 
     }
 
-    template <class AlphaComplexOfMolecularModelModuleTraits>
+    template <class ModuleInput, class ModuleTraits>
     void
-    T_Alpha_complex_of_molecular_model_module<AlphaComplexOfMolecularModelModuleTraits>::
+    T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
       //nothing to report for the moment

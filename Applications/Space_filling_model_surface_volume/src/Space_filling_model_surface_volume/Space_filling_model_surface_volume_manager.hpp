@@ -50,9 +50,9 @@ private:
 
   typename Traits::File_loader               file_loader;
 
-  T_Alpha_complex_module<Traits>             alpha_complex_module;
-  T_Boundary_module<Traits>                  boundary_module;
-  T_Surface_volume_module<Traits>            surface_volume_module;
+  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>             alpha_complex_module;
+  SBL::Modules::T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>                  boundary_module;
+  SBL::Modules::T_Union_of_balls_surface_volume_3_module<T_Surface_volume_input<Traits>, Traits>            surface_volume_module;
 
 public:
 
@@ -62,9 +62,9 @@ public:
   {
     Base::add_helper("Space_filling_model_surface_volume is an application to compute the surface area and volumes of molecules,\nat atomic or coarse grain resolution. The algorithms used certify that the true results are within the reported intervals.\n" + specific_help);
     Base::register_loader(file_loader);
-    Base::register_module(alpha_complex_module, file_loader, "Building the alpha-complex");
-    Base::register_module(boundary_module, alpha_complex_module, "Building the boundary of the union of balls");
-    Base::register_module(surface_volume_module, boundary_module, "Computing surface areas and volumes of the union of balls", true);
+    Base::register_module(alpha_complex_module, T_Alpha_complex_input<Traits>(file_loader), "Building the alpha-complex", false);
+    Base::register_module(boundary_module, T_Boundary_input<Traits>(alpha_complex_module), "Building the boundary of the union of balls", false);
+    Base::register_module(surface_volume_module, T_Surface_volume_input<Traits>(boundary_module), "Computing surface areas and volumes of the union of balls", true);
   }
 
 };
