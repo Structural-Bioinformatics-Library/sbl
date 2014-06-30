@@ -213,10 +213,10 @@ namespace SBL
     {
       ModuleInput& this_input = (ModuleInput&)input;
 
-      //this->m_label_1 = this_input.get_first_partner_label();
-      //this->m_label_2 = this_input.get_second_partner_label();
-      this->m_label_1 = Partner_labels_traits::IG_LABEL;
-      this->m_label_2 = Partner_labels_traits::AG_LABEL;
+      this->m_label_1 = this_input.get_first_partner_label();
+      this->m_label_2 = this_input.get_second_partner_label();
+      //this->m_label_1 = Partner_labels_traits::IG_LABEL;
+      //this->m_label_2 = Partner_labels_traits::AG_LABEL;
 
       if(verbose)
 	out << "Building the Alpha Complex of Partner "  << Partner_labels_traits::to_string(this->m_label_1) << std::endl;
