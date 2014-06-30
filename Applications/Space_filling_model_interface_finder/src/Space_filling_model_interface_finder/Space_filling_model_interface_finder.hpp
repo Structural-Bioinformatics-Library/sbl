@@ -108,13 +108,11 @@ private:
   //! Representation of a contact, that is a pair of particles.
   typedef boost::tuple<Particle_handle, Particle_handle>            Contact;
 
-  struct Is_lower_particle;
-
   //! Sorted set of particles.
-  typedef std::set<Particle_handle, Is_lower_particle>                    Particles_set;
+  typedef std::set<Particle_handle>                    Particles_set;
 
   //! Set of contacts sorted using the lexicographical order.
-  typedef std::set<Contact, Is_lower_particle>                            Contacts_set;
+  typedef std::set<Contact>                            Contacts_set;
 
   //! Map the identifier of an interface to the set of particles and contacts involved at this interface.
   typedef std::map<Identifier_type, std::pair<Particles_set, Contacts_set> > Interfaces_to_contacts;
@@ -199,7 +197,7 @@ public:
   template <class InputIterator>
   inline void operator()(InputIterator begin, InputIterator end, Interfaces_graph& graph, unsigned threshold = 0)const;
 
-  //! Pritn the graph on dot format into an output stream.
+  //! Print the graph on dot format into an output stream.
   inline void print(const Interfaces_graph& graph, std::ostream& out)const;
 
   //! @}
@@ -241,41 +239,6 @@ private:
 };//end class T_Space_filling_model_interface_finder
   
 //Implementation
-
-//! Predicate checking that a particle compares less than another one.
-template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>
-struct T_Space_filling_model_interface_finder<ParticleTraitsBase, MediatorLabelTraits, GetIdentifier>::
-  Is_lower_particle
-{
-
-  //Type
-
-public:
-
-  typedef Is_lower_particle Self;
-
-  //! \name Functors
-  //! @{
-
-public:
-
-  //! Functor checking that a particle compares less than another one.
-  inline bool operator()(Particle_handle p, Particle_handle q)const 
-  {
-    return p->get_index() < q->get_index();
-  }
-
-  //! Functor checking that a contact compares less than another one, in the lexicographical order.
-  inline bool operator()(const Contact& c_1, const Contact& c_2)const 
-  {
-    return 
-      (*this)(c_1.get<0>(), c_2.get<0>()) || 
-      (!(*this)(c_2.get<0>(), c_1.get<0>()) && (*this)(c_1.get<1>(), c_2.get<1>()));
-  }
-
-  //! @}
-
-};//Is_lower_particle
 
 //! Wrapper for a particle for Union-Find
 template <class ParticleTraitsBase, class MediatorLabelTraits, class GetIdentifier>

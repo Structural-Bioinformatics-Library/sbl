@@ -466,7 +466,7 @@ namespace SBL
 
       struct Coarse_atoms_one_barycenter_builder
       {
-    
+
 	template <class OutputIterator>
 	inline OutputIterator operator()(typename Molecular_system::Model& model,
 					 OutputIterator out)const

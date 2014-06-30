@@ -19,9 +19,8 @@
 
 */
 
-#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
-#define _BOOST_PROGRAM_OPTIONS_HPP_
-#include <boost/program_options.hpp>
+#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
+#include <SBL/Modules/Application_module_base.hpp>
 #endif
 
 #ifndef _CGAL_TIMER_H_
@@ -133,6 +132,8 @@ namespace SBL
       //! Each time the timer is started and stopped, the time is added to this list.
       std::vector<double>                         m_times;
 
+      std::vector<SBL::Modules::Application_module_base*> m_modules;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -241,6 +242,12 @@ namespace SBL
       //! Get the name of the ith step (starting at 1).
       inline const std::string& get_step_name(unsigned i)const;
 
+      //! Starts a new step with the given name by starting the timer.
+      inline void step_begin(const std::string& name);
+
+      //! Terminates the last step by stopping and reseting the timer.
+      inline void step_end(void);
+
       //! @}
       //! \name Timers
       //! @{
@@ -269,6 +276,18 @@ namespace SBL
       inline void print_time_summary(void);
 
       //! @}
+      //! \name Modules
+      //! @{
+
+    public:
+
+      inline void add_module(SBL::Modules::Application_module_base* module);
+
+      inline void parse_command_line(int argc, char *argv[]);
+
+      inline void statistics(void);
+
+      //! @}
   
     };//end class Default_application
 
@@ -277,7 +296,8 @@ namespace SBL
     Default_application::Default_application(const std::string& application_name)
       : m_description("General Options"),
 	m_application_name(application_name),
-	m_log_file(NULL)
+	m_log_file(NULL),
+	m_is_help(false)
     {
       this->m_description.add_options()
 	("help,h",
@@ -376,10 +396,15 @@ namespace SBL
 	  if(this->m_default_output_prefix.compare("") == 0)
 	    return this->get_output_directory() + "/" + this->m_application_name + "_";
 	  else
-	    return this->get_output_directory() + "/" + this->m_default_output_prefix;
+	    return this->get_output_directory() + "/" + this->m_default_output_prefix  + "_";
 	}
       else  
-	return this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
+	{
+	  std::string prefix = this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
+	  for(unsigned i = 0; i < this->m_modules.size(); i++)
+	    prefix += this->m_modules[i]->get_output_prefix();
+	  return prefix;
+	}
     }
 
     const std::string& Default_application::get_output_directory(void)const
@@ -447,6 +472,18 @@ namespace SBL
       assert(i > 0 && i <= this->m_step_names.size());
       return this->m_step_names[i - 1];
     }
+
+    void Default_application::step_begin(const std::string& name)
+    {
+      this->add_step_name(name);
+      this->start_timer();
+    }
+
+    void Default_application::step_end(void)
+    {
+      this->stop_timer();
+      this->reset_timer();
+    }
     
     const boost::program_options::options_description&
     Default_application::get_options_description(void)const
@@ -488,6 +525,77 @@ namespace SBL
 	}
 
       this->m_output_prefix += prefix;
+    }
+
+    void Default_application::add_module(SBL::Modules::Application_module_base* module)
+    {
+      this->m_modules.push_back(module);
+      if(module->get_options() != NULL)
+	this->get_options_description().add(*module->get_options());
+    }
+
+    void  Default_application::parse_command_line(int argc, char *argv[])
+    {   
+      boost::program_options::command_line_parser parser(argc,argv);
+      parser.allow_unregistered().options(this->get_options_description());
+      boost::program_options::parsed_options parsed = parser.run();
+      boost::program_options::variables_map vm;   
+      boost::program_options::store(parsed, vm);
+      boost::program_options::notify(vm); // recognized options
+      std::vector<std::string> unknown_options = boost::program_options::collect_unrecognized(parsed.options, boost::program_options::include_positional);
+
+      if (!unknown_options.empty())
+	{
+	  std::cerr << "Fatal error: unrecognized option(s): ";
+	  std::copy(unknown_options.begin(),unknown_options.end(),std::ostream_iterator<std::string>(std::cerr," "));
+	  std::cerr << "\n";
+	  exit(EXIT_FAILURE);
+	}
+
+      std::string message;
+      if(!this->is_valid_options(message))
+	{
+	  std::cerr  << message << std::endl;
+	  exit(EXIT_FAILURE);
+	}
+
+    
+      if(this->is_help())
+	{ 
+	  std::cout << this->get_helper() << std::endl;
+	  std::cout << this->get_options_description() << std::endl;
+	  exit(EXIT_SUCCESS);
+	}
+
+      for(unsigned i = 0; i < this->m_modules.size(); i++)
+	if(!this->m_modules[i]->check_options(message))
+	  {
+	    std::cerr  << message << std::endl;
+	    exit(EXIT_FAILURE);
+	  }
+
+      this->open_log();  
+      if(this->verbose())
+	{
+	  this->log() << "Running: ";
+	  for(unsigned i = 0; i < argc; i++)
+	    this->log() << " " << argv[i];
+	  this->log() << std::endl << std::endl;
+	}
+    }
+
+    void  Default_application::statistics(void)
+    {   
+      if(this->verbose())
+	{
+	  for(unsigned i = 0; i < this->m_modules.size(); i++)
+	    {
+	      this->log() << "Step " << (i+1) << ": " << this->m_step_names[i] << std::endl;
+	      this->m_modules[i]->statistics(this->log());
+	      this->log() << std::endl;
+	    }
+	  this->print_time_summary();
+	}
     }
 
   }//end namespace Models

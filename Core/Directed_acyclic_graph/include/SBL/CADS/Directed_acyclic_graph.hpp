@@ -717,7 +717,7 @@ namespace SBL
 
     public:
 
-      inline Is_maximal_element(const Self* self)
+      inline Is_maximal_element(const Self* self = NULL)
 	: m_self(self)
       {
       }
@@ -730,6 +730,7 @@ namespace SBL
 
       inline bool operator()(Vertex v)const
       {
+	assert(this->m_self != NULL);
 	if(this->m_self->is_maximal_root_oriented())
 	  return boost::in_degree(v, this->m_self->m_graph) == 0;
 	else

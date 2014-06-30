@@ -504,6 +504,19 @@ returns the list of commands corresponding to the set of run
 specifications, and, Batch_manager::BM_Run_specification_ensemble::run
 which executes all the runs specified in the ensemble.
 
+\section sec-batch-manager-faq FAQ
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+\subsection sec-batch-manager-faq-output-files My output files are created in the dataset directory
+\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+
+As mentioned in the section \ref sec-batch-manager-code, when loading
+a dataset, the absolute path to each input file is stored. When
+setting the name of an output file from the name of an input file,
+make sure to remove the directory prefix, so as to keep the filename
+only.
+
+
 \endPackageUserManual{Batch_manager}
 
 */
