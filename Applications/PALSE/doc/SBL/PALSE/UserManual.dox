@@ -13,10 +13,10 @@
 
 TODO: add PALSE examples
 
-\section sec-goals  Goals: Alleviating Data Parsing and Analysis
+\section sec-palse-goals  Goals: Alleviating Data Parsing and Analysis
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\subsection sec-three goals  On Data Perenniality, Availability, and Analysis
+\subsection sec-palse-three goals  On Data Perenniality, Availability, and Analysis
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -63,7 +63,7 @@ lines of python code.
 The framework applies to virtually any type of data, and may find a
 broad class of applications.
 
-\subsection sec-XPath  The XPath query language
+\subsection sec-palse-XPath  The XPath query language
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Given an XML document, the XPath language has been developed to
@@ -93,16 +93,39 @@ documentation page</a>)
 
 
 
-\section sec-using Using \palse
+\section sec-palse-using Using PALSE
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-Start here:
+\palse assumes that a given (computer) experiments yields one file
+storing the results. To make these data perennial and foster their
+availability, \palse uses XML, since this language is a standard one,
+and most importantly, provides an abstract structure amenable to
+high-level querying and filtering operations.
 
-Set PALSE in the python path:
+In the sequel, having introduced a simple example, we proceed with a
+description of the main steps, summarized on
+\reffig{fig-palse-workflow, 2}.
 
+\subsection sec-palse-simple-exmaple A Simple Example
+\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+
+Assume that one's python path contains
+
+\verbatim
 export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/Applications/PALSE/python/site-packages
+\endvarbatim
 
-Example for dumping the hsitogram of the number of atoms at binary interfaces AB:
+In PALSE, each results file is loaded into an XML ETree, so that one gather data
+by traversing paths in this tree. 
+
+Consider for example a case where one has generated an XML file to
+describe a protein - protein interface. Assume that each such XML file
+is as follows:
+
+\tored{example xml file her}
+
+One gather all the number of interface atoms, recorded in the XML file
+by the tag number_of_particles, as follows:
 
 \verbatim
 from PALSE import *
@@ -114,17 +137,14 @@ number_of_atoms_at_AB = data_base.get_leftmost_data_values_from_database("AB_int
 PALSE_statistic_handle.Rhist2d(number_of_atoms_at_AB, "hist-interface-atoms-AB.eps")
 \endverbatim
 
-\palse assumes that a given (computer) experiments yields one file
-storing the results. To make these data perennial and foster their
-availability, \palse uses XML, since this language is a standard one,
-and most importantly, provides an abstract structure amenable to
-high-level querying and filtering operations.
 
-In the sequel, we briefly comment on the main steps, summarized on
-\reffig{fig-palse-workflow, 2}.
+\remark{
+The search path does not contain the global tag (XXX here), since
+by default, the XML tree is represented by its root.}
 
 
-\subsection sec-step-one Step 1: Raw Data Generation
+
+\subsection sec-palse-step-one Step 1: Raw Data Generation
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 By raw data we refer to the results of some (computer)
@@ -154,7 +174,7 @@ and the data structures of the Standard Template Library.
 In python, the recursive structure of dictionaries makes conversion of
  dictionary into an XML tree (and vice-versa) a trivial task.
 
-\subsection sec-step-two Step 2: Raw Data Parsing and Database Creation
+\subsection sec-palse-step-two Step 2: Raw Data Parsing and Database Creation
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Consider a set of XML archives, one per (computer) experiment.  \palse
@@ -167,7 +187,7 @@ the files is delegated to the lxml library (lxml is an easy-to-use
 library for handling XML and HTML in Python, see the <a
 href="http://lxml.de">documentation page</a>).
 
-\subsection sec-step-three Step 3: Raw Data Querying
+\subsection sec-palse-step-three Step 3: Raw Data Querying
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 
@@ -313,7 +333,7 @@ convert the PDB files into XML trees:
 % elements of the XML tree matching a xpath specification.}
 
 
-\subsection sec-step-four Step 4: Data Manipulation
+\subsection sec-palse-step-four Step 4: Data Manipulation
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The data collected by the previous step typically need to undergo
@@ -324,7 +344,7 @@ Furthermore, \palse provides tools for combining lists into
 dictionaries, for further filtering using regular expressions (for
 strings) or lists of allowed keys or values.
 
-\subsection sec-step-five Step 5: Data Analysis
+\subsection sec-palse-step-five Step 5: Data Analysis
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 The lists just produced are ready for graphical and statistical
@@ -381,7 +401,7 @@ Note that a tree $T$ is  recursively defined from Elements
 
 
 
-\section sec-algos Algorithms and Methods
+\section sec-palse-algos Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \section sec-code Programming
@@ -452,7 +472,7 @@ int main()
 
 \endverbatim
 
-\section sec-depend  External dependencies
+\section sec-palse-depend  External dependencies
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \endPackageUserManual{PALSE}
