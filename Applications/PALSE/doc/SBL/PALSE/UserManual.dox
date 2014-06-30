@@ -113,7 +113,7 @@ Assume that one's python path contains
 
 \verbatim
 export PYTHONPATH=${PYTHONPATH}:${SBL_DIR}/Applications/PALSE/python/site-packages
-\endvarbatim
+\endverbatim
 
 In PALSE, each results file is loaded into an XML ETree, so that one gather data
 by traversing paths in this tree. 
@@ -122,7 +122,24 @@ Consider for example a case where one has generated an XML file to
 describe a protein - protein interface. Assume that each such XML file
 is as follows:
 
-\tored{example xml file her}
+
+\verbatim
+<boost_serialization signature="serialization::archive" version="10">
+<AB_interface_output class_id="0" tracking_level="0" version="0">
+	<AB_interface_statistics class_id="1" tracking_level="0" version="0">
+		<Interface_label>AB</Interface_label>
+		<number_of_particles>154</number_of_particles>
+		<first_partner>A</first_partner>
+		<number_of_particles_of_first_partner>82</number_of_particles_of_first_partner>
+		<second_partner>B</second_partner>
+		<number_of_particles_of_second_partner>72</number_of_particles_of_second_partner>
+		<number_of_contacts>240</number_of_contacts>
+		<size_of_frontier>230</size_of_frontier>
+	</AB_interface_statistics>
+</AB_interface_output>
+...
+</boost_serialization>
+\endverbatim
 
 One gather all the number of interface atoms, recorded in the XML file
 by the tag number_of_particles, as follows:
