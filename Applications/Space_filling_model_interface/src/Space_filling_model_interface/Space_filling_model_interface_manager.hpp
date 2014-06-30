@@ -62,9 +62,9 @@ public:
     Base::add_helper("Space_filling_model_interface is an application to model interfaces within a macro-molecular assembly,\nat atomic or coarse grain resolution. The interface particles are reported,\ntogether with a number of geometric, topological and bio-physical statistics describing the interfaces.\n" + specific_help);
     Base::register_loader(file_loader);
     Base::register_loader(labels_loader);
-    Base::register_module(alpha_complex_module, T_Alpha_complex_input<Traits>(file_loader), "Building the alpha-complex");
-    Base::register_module(structure_classifier_module, T_Structure_classifier_input<Traits>(std::make_pair(&labels_loader, &alpha_complex_module)), "Classifying the molecular structure");
-    Base::register_module(bsa_module, T_BSA_input<Traits>(alpha_complex_module), "Computing the BSA of partners");
+    Base::register_module(alpha_complex_module, T_Alpha_complex_input<Traits>(file_loader), "Building the alpha-complex", false);
+    Base::register_module(structure_classifier_module, T_Structure_classifier_input<Traits>(std::make_pair(&labels_loader, &alpha_complex_module)), "Classifying the molecular structure", false);
+    Base::register_module(bsa_module, T_BSA_input<Traits>(alpha_complex_module), "Computing the BSA of partners", false);
     Base::register_module(interface_builder_module, T_Interface_builder_input<Traits>(structure_classifier_module), "Constructing all the interfaces", true);
   }
 

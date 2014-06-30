@@ -149,21 +149,12 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTr
   Is_in_patch
 {
 private:
-
-  //compare the particles rather than the handles
-  struct Is_less_vertex
-  {
-    inline bool operator()(typename Alpha_complex::Vertex_handle u, typename Alpha_complex::Vertex_handle v)const
-    {
-      return *u < *v;
-    }
-  };
   
   typename PartnerLabelsTraits::Label    m_label;
   
   typename PartnerLabelsTraits::Label    m_label_other;
   
-  std::set<typename Alpha_complex::Vertex_handle, Is_less_vertex> m_interface;
+  std::set<typename Alpha_complex::Vertex_handle> m_interface;
 
 public:
 
@@ -268,12 +259,15 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
 
   typename Traits::Alpha_complex::Triangulation             triangulation;
   std::list<typename Traits::Particle_traits::Atom>         particles;
+
+  bool is_init;
     
   inline T_Partner_sheller_input(std::pair<typename Traits::File_loader*, SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>*> entry)
     : file_loader_ptr(entry.first),
       structure_classifier_module_ptr(entry.second),
       label_it(),
-      label_jt()
+      label_jt(),
+      is_init(false)
   {
   }
 
@@ -291,7 +285,7 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
 
   inline unsigned get_number_of_inputs(void)const{
     unsigned n = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().get_number_of_roots();
-    return n*(n-1)/2;
+    return n*(n-1);
   }
 
   inline std::string get_name(void)const
@@ -302,23 +296,28 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
 
   inline void build(void)
   {
-    if(label_it == typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator())
-      label_it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_begin();
-
-    if(label_jt == typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator())
-      label_jt = label_it;
-
-    label_jt++;
-    if(label_jt == this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_end())
+    if(!is_init)
       {
-	label_it++;
+	label_it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_begin();
 	label_jt = label_it;
 	label_jt++;
+	is_init = true;
       }
-      
+    else
+      {
+	label_jt++;
+	if(label_jt == this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_end())
+	  {
+	    label_jt = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_begin();
+	    label_it++;
+	  }
+	else if(label_jt == label_it)
+	  label_jt++;
+      }
+    
     this->triangulation.clear();
     this->triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
-      
+    
     std::vector<typename Traits::Molecular_structure_classifier::Particle_handle> vertices;
     this->structure_classifier_module_ptr->get_classifier().get_particles(*label_it, std::back_inserter(vertices));
     for(unsigned i = 0; i < vertices.size(); i++)
@@ -328,7 +327,7 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
 	  v->set_partner_label(*label_it);
       }
   }
-    
+        
 };//end struct Module_input
 
 

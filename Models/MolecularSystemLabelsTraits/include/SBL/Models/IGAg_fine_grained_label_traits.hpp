@@ -252,11 +252,16 @@ namespace SBL
 	  // ATT: IMGT files can have a single letters as the last character of the 
 	  // residue sequence number, e.g. 122A. Since the cast to int seems to remove
 	  // the letter, it is safe to use here.
+
 	  int residue_number = p.residue_sequence_number();
 
 	  // is in the light chain
 	  if (this->m_igL.find_first_of(p.chain_identifier()) != std::string::npos)
 	    {
+	      // Remove numbered water molecules
+	      if(p.is_hetatm())
+		return std::make_pair(false, IG_LABEL); // dummy label
+	      
 	      // is a partner
 	      type_and_label.first = true;
 
@@ -281,6 +286,10 @@ namespace SBL
 	  // is in the heavy chain
 	  else if (this->m_igH.find_first_of(p.chain_identifier()) != std::string::npos) 
 	    {
+	      // Remove numbered water molecules
+	      if(p.is_hetatm())
+		return std::make_pair(false, IG_LABEL); // dummy label
+	      
 	      // is a partner
 	      type_and_label.first = true;
 

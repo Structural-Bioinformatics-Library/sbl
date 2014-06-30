@@ -147,8 +147,6 @@ namespace SBL
 
       typedef boost::tuple<Particle_handle, Particle_handle, Particle_handle>        Contact_order_3;
 
-      struct Is_less_particle;
-
       typedef std::vector<Particle_handle>                             Particle_vector;
 
       typedef std::vector<Contact>                              Contact_vector;
@@ -185,7 +183,7 @@ namespace SBL
       Mediator_labels_forest                                    Mediator_labels_forest;
 
       //! Sorted set of contacts. Used for finding visited contacts during the algorithm.
-      typedef std::set<Contact, Is_less_particle>               Contact_set;
+      typedef std::set<Contact>                                 Contact_set;
 
       //! Stack of contacts to be visited during the algorithm.
       typedef typename std::stack<Contact>                      Contact_stack;
@@ -198,8 +196,7 @@ namespace SBL
       typedef typename Union_find::Vertex                       UF_vertex;
 
       //! Map a facet to the c.cs (represented as UF vertices) nearest to this facet.
-      typedef std::multimap<Contact_order_3, UF_vertex*, 
-			    Is_less_particle>                   Contact_order_3_to_UF_vertex_map;
+      typedef std::multimap<Contact_order_3, UF_vertex*>        Contact_order_3_to_UF_vertex_map;
 
       //! Iterator over the facet nearest to the c.cs.
       typedef typename Contact_order_3_to_UF_vertex_map::iterator        Contact_order_3_to_UF_vertex_map_iterator;
@@ -370,42 +367,6 @@ namespace SBL
 
     //Implementation
 
-    template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
-    struct T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
-      Is_less_particle
-    {
-      inline bool operator()(Particle_handle p, Particle_handle q)const
-      {
-	return *p < *q;
-      }
-
-      inline bool operator()(const Contact& c_1, const Contact& c_2)const
-      {
-	if(*c_1.get<0>() < *c_2.get<0>())
-	  return true;
-	else if(*c_1.get<0>() == *c_2.get<0>() && 
-		*c_1.get<1>() < *c_2.get<1>())
-	  return true;
-	else
-	  return false;
-      }
-
-      inline bool operator()(const Contact_order_3& t_1, const Contact_order_3& t_2)const
-      {
-	if(*t_1.get<0>() < *t_2.get<0>())
-	  return true;
-	else if(*t_1.get<0>() == *t_2.get<0>() && 
-		*t_1.get<1>() < *t_2.get<1>())
-	  return true;
-	else if(*t_1.get<0>() == *t_2.get<0>() && 
-		*t_1.get<1>() == *t_2.get<1>() && 
-		*t_1.get<2>() < *t_2.get<2>())
-	  return true;
-	else
-	  return false;
-      }
-    };//end struct Is_less_particle;
-    
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     T_Molecular_interface_builder(void)

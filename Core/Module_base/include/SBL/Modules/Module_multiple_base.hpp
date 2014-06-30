@@ -148,7 +148,9 @@ namespace SBL
       ModuleInput& input_spe = (ModuleInput&)input;
       for(unsigned i = 0; i < input_spe.get_number_of_inputs(); i++)
 	{
-	  input_spe.build();
+	  //do not build the first time since it was already in the manager 
+	  if(i > 0)
+	    input_spe.build();
 	  this->m_names.push_back(input_spe.get_name());
 	  this->m_modules.push_back(new ModuleSingle(this->m_module_base));
 	  this->m_modules[i]->run(input_spe, verbose, out);

@@ -102,17 +102,9 @@ namespace SBL
 
       typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_volume_3;
 
-      struct Is_less_particle
-      {
-	inline bool operator()(Particle_handle p, Particle_handle q)const
-	{
-	  return *p < *q;
-	}
-      };
-
       typedef std::map<Partner_label, FT>                                       Partner_surfaces_map;
 
-      typedef std::map<Particle_handle, Particle_handle, Is_less_particle>     Particles_map;
+      typedef std::map<Particle_handle, Particle_handle>     Particles_map;
 
     private:
 
@@ -185,15 +177,7 @@ namespace SBL
 
       typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_volume_3;
 
-      struct Is_less_particle
-      {
-	inline bool operator()(Particle_handle p, Particle_handle q)const
-	{
-	  return *p < *q;
-	}
-      };
-
-      typedef std::map<Particle_handle, Particle_handle, Is_less_particle>     Particles_map;
+      typedef std::map<Particle_handle, Particle_handle>     Particles_map;
 
     private:
       

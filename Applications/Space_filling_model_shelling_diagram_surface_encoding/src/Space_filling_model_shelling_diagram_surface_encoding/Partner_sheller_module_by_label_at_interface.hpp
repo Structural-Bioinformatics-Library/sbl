@@ -77,7 +77,7 @@ namespace SBL
       //Types
 
     public:
-      typedef T_Partner_sheller_module<ModuleInput, ModuleTraits>                                      Self;
+      typedef T_Partner_sheller_module<ModuleInput, ModuleTraits>                                     Self;
 
       typedef Module_base                                                                             Base;
 
@@ -213,10 +213,10 @@ namespace SBL
     {
       ModuleInput& this_input = (ModuleInput&)input;
 
-      this->m_label_1 = this_input.get_first_partner_label();
-      this->m_label_2 = this_input.get_second_partner_label();
-      // this->m_label_1 = Partner_labels_traits::IG_LABEL;
-      // this->m_label_2 = Partner_labels_traits::AG_LABEL;
+      //this->m_label_1 = this_input.get_first_partner_label();
+      //this->m_label_2 = this_input.get_second_partner_label();
+      this->m_label_1 = Partner_labels_traits::IG_LABEL;
+      this->m_label_2 = Partner_labels_traits::AG_LABEL;
 
       if(verbose)
 	out << "Building the Alpha Complex of Partner "  << Partner_labels_traits::to_string(this->m_label_1) << std::endl;
@@ -256,7 +256,8 @@ namespace SBL
     T_Partner_sheller_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
-      this->m_sheller_module.report(prefix + "_" + Partner_labels_traits::to_string(this->m_label_1) + "_" + Partner_labels_traits::to_string(this->m_label_2) + "_");
+      this->m_sheller_module.report(prefix + "_" + Partner_labels_traits::to_string(this->m_label_1) + 
+				    "_" + Partner_labels_traits::to_string(this->m_label_2) + "_");
     }
 
   }
