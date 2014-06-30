@@ -231,24 +231,25 @@ namespace SBL
 		kt != this->m_structure_classifier->get_mediators_forest().labels_end();
 		kt++)
 	      {
-		unsigned nb_contacts = 
-		  this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt) + 
+		unsigned nb_contacts_without_mediator = 
+		  this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt);
+		unsigned nb_contacts_with_mediator = 
 		  this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt, *kt);
-		unsigned nb_partner_1 = 
-		  this->m_structure_classifier->get_number_of_particles_at_interface(*it, *jt, *kt) + 
-		  this->m_structure_classifier->get_number_of_particles_at_interface(*it, *jt);
-		unsigned nb_partner_2 = 
-		  this->m_structure_classifier->get_number_of_particles_at_interface(*jt, *it, *kt) + 
-		  this->m_structure_classifier->get_number_of_particles_at_interface(*jt, *it);
+		std::set<typename Molecular_structure_classifier::Particle_handle> partner_1_interface;
+		this->m_structure_classifier->get_particles_at_interface(*it, *jt, std::inserter(partner_1_interface, partner_1_interface.begin()));
+		this->m_structure_classifier->get_particles_at_interface(*it, *jt, *kt, std::inserter(partner_1_interface, partner_1_interface.begin()));
+		std::set<typename Molecular_structure_classifier::Particle_handle> partner_2_interface;
+		this->m_structure_classifier->get_particles_at_interface(*jt, *it, std::inserter(partner_2_interface, partner_2_interface.begin()));
+		this->m_structure_classifier->get_particles_at_interface(*jt, *it, *kt, std::inserter(partner_2_interface, partner_2_interface.begin()));
 		unsigned nb_mediators = 
 		  this->m_structure_classifier->get_number_of_particles_at_interface(*kt, *it, *jt);
 
-		out << "-- " << nb_contacts << " contacts between the particles at the interface "
+		out << "-- " << (nb_contacts_without_mediator + nb_contacts_with_mediator) << " = " << nb_contacts_without_mediator << " + " << nb_contacts_with_mediator << " contacts between the particles at the interface "
 		    << Molecular_structure_classifier::Partner_labels_traits::to_string(*it)
 		    << Molecular_structure_classifier::Partner_labels_traits::to_string(*jt)
 		    << Molecular_structure_classifier::Mediator_labels_traits::to_string(*kt) << " (";
-		out << nb_partner_1 << " / " << this->m_structure_classifier->get_number_of_particles(*it) << ", "
-		    << nb_partner_2 << " / " << this->m_structure_classifier->get_number_of_particles(*jt) << ", " 
+		out << partner_1_interface.size() << " / " << this->m_structure_classifier->get_number_of_particles(*it) << ", "
+		    << partner_2_interface.size() << " / " << this->m_structure_classifier->get_number_of_particles(*jt) << ", " 
 		    << nb_mediators << " / " << this->m_structure_classifier->get_number_of_particles(*kt) << ")" << std::endl; 
 	      }
       
