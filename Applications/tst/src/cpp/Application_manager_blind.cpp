@@ -129,8 +129,9 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
  
       ("expecgain,E","Compute a posteriori expected gain at each given point.(for MDL versions only)")
  
-      ("coord_from",boost_po::value<int>(), "Coordinate filter in [0..dims_in_file-1]: from. Default: -1 for no filter.")
-      ("coord_to",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file-1]: to. Default: -1 for no filter.")
+      ("coord_from",boost_po::value<int>(), "Coordinate filter in [0..dims_in_file-1]: from. Default: 0 .")
+//      ("coord_to",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file-1]: to. Default: -1 for no filter.")
+      ("coord_width",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file]: to. Default: 0 = no filter.")
       
       ;
     
@@ -351,18 +352,22 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     cout<<"Using rand_seed2 ="<<rand_seed2<<endl;
 
     
-    if (vm.count("coord_from")){  
+    if (vm.count("coord_from"))  
       coord_from = vm["coord_from"].as<int>();
-      cout<<"Coordinate filter, from "<<coord_from<<endl;
-    }else
+    else
       coord_from = 0;
 
-    if (vm.count("coord_to")){  
-      coord_to = vm["coord_to"].as<int>();
-      cout<<"Coordinate filter, to "<<coord_to<<endl;
-    }else
-      coord_to = -1;
+//     if (vm.count("coord_to")){  
+//       coord_to = vm["coord_to"].as<int>();
+//       cout<<"Coordinate filter, to "<<coord_to<<endl;
+//     }else
+//       coord_to = -1;
 
+    if (vm.count("coord_width"))  
+      coord_width = vm["coord_width"].as<int>();
+    else
+      coord_width = 0;
+    
     
 /*    if (vm.count("twosample")){  
       twosample = vm["twosample"].as<std::string>(); 
@@ -411,6 +416,15 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
   catch(std::exception& e) {
     std::cerr << "Error: " << e.what() << "\n";
     std::exit(1);
+  }
+  
+  coord_from = std::max(coord_from,0);
+  coord_width = std::max(coord_width,0);
+  coord_to = coord_from + coord_width - 1;
+  
+  if(coord_from<=coord_to){
+    cout<<"Coordinate filter, from "<<coord_from<<endl;
+    cout<<"Coordinate filter, to "<<coord_to<<endl;
   }
   
 }
@@ -1291,9 +1305,12 @@ void Application_manager_blind::nonSeqMutInfo_application() {
    
     stringstream file_base;
     file_base  << fname0+"_"+fname1 + "_";
-    if(coord_from<=coord_to)
+    if(coord_from<=coord_to){
       file_base << "coord_from_" << coord_from << "_coord_to_" << coord_to << "_";
-      
+    }
+    mutinfo_res.coord_from = coord_from;
+    mutinfo_res.coord_to = coord_to;
+    
     stringstream ss;//create a stringstream for the base name
     ss<< "_nperm" <<nperm;//
     generate_mutinfo_output(file_base.str() + ss.str() );

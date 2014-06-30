@@ -67,9 +67,10 @@ protected:
   unsigned int rand_seed;// for RP tree construction
   unsigned int rand_seed2;// for monte carlo
 
-  //coordinate filter: only consider coordinates from coord_from to coord_to (-1 means no filter in any of them)
+  //coordinate filter: only consider coordinates from coord_from to coord_to (coord_to<coord_from means no filter)
   int coord_from;
   int coord_to;
+  int coord_width;
   
   unsigned int maxK; // for k-nearest neighbor search
   int split_size_threshold;

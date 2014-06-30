@@ -434,12 +434,13 @@ void T_point_cloud<Kernel>::load_point_cloud(std::string fname, int coord_from, 
   bool filtered = false;
   
   if(coord_to>=(int)d){
-    std::cerr << "wronf coord_to " << coord_to << " in " << fname << ">\n";
+    std::cerr << "wrong coord_to " << coord_to << " in " << fname << ">\n";
     exit(EXIT_FAILURE);
   }
   
   if(coord_to>=coord_from){
     filtered_d = coord_to-std::max(coord_from,0)+1;
+    filtered_d = std::min(filtered_d,d); //can't be larger than d
     filtered = true;
   }else //no filter
     filtered_d = d;

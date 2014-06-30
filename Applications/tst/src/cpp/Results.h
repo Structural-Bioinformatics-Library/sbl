@@ -24,6 +24,10 @@ public:
 class MutInfo_result{
 public:
   std::string file0, file1;
+  
+  int coord_from;
+  int coord_to;
+  
   Point_cloud::size_type  size_0, size_1;
   unsigned int rand_seed; // used for the proximity tree
   unsigned int rand_seed2; // used for permutations
@@ -146,6 +150,12 @@ void serialize(Archive & ar, MutInfo_result & r, const unsigned int version)
     ar & boost::serialization::make_nvp("file1", r.file1);
     ar & boost::serialization::make_nvp("size_0", r.size_0);
     ar & boost::serialization::make_nvp("size_1", r.size_1);
+    
+    if(r.coord_from<=r.coord_to){
+      ar & boost::serialization::make_nvp("coord_from", r.coord_from);
+      ar & boost::serialization::make_nvp("coord_to", r.coord_to);
+    }
+    
     ar & boost::serialization::make_nvp("rand_seed", r.rand_seed);
 
     //ar & boost::serialization::make_nvp("proportional_weights", r.proportional_weights);
