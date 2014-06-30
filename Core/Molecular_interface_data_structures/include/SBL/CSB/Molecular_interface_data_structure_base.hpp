@@ -161,10 +161,6 @@ namespace SBL
 
       //! Predicate initialized with one or two labels, that checks that a vertex has an ancestor of or equal given label, or an edge has ancestors of or equal given pair of labels.
       struct Have_labels;
-
-      struct Is_less_particle;
-
-      struct Is_equal_contact_order_3;
       
     private:
 
@@ -180,15 +176,15 @@ namespace SBL
 
     private:
 
-      typedef std::set<Particle_handle, Is_less_particle>                           Particle_set;
+      typedef std::set<Particle_handle>                           Particle_set;
 
-      typedef std::set<Contact, Is_less_particle>                            Contact_set;
+      typedef std::set<Contact>                            Contact_set;
 
       typedef std::vector<Particle_handle>                                          Particle_vector;
 
       typedef std::vector<std::pair<Contact_order_3, unsigned> >             Contact_order_3_vector;
 
-      typedef std::multimap<Contact_order_3, Contact, Is_less_particle>      Contact_order_3_map;
+      typedef std::multimap<Contact_order_3, Contact>      Contact_order_3_map;
 
       //! @}
       //! \name Iterator Types
@@ -945,53 +941,6 @@ namespace SBL
     };//end class T_Molecular_interface_connected_component_data_structure::Have_labels
 
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
-    struct T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
-      Is_equal_contact_order_3
-    {
-      inline bool operator()(const Contact_order_3& t_1, const Contact_order_3& t_2)const
-      {
-	return (*t_1.get<0>() == *t_2.get<0>() && 
-		*t_1.get<1>() == *t_2.get<1>() && 
-		*t_1.get<2>() == *t_2.get<2>());
-      }
-    };//end struct Is_equal_contact_order_3;
-
-    template <class ParticleWithSystemLabelTraits, class MolecularModel>
-    struct T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
-      Is_less_particle
-    {
-      inline bool operator()(Particle_handle p, Particle_handle q)const
-      {
-	return *p < *q;
-      }
-
-      inline bool operator()(const Contact& c_1, const Contact& c_2)const
-      {
-	if(*c_1.get<0>() < *c_2.get<0>())
-	  return true;
-	else if(*c_2.get<0>() < *c_1.get<0>())
-	  return false;
-
-	return (*c_1.get<1>() < *c_2.get<1>());
-      }
-
-      inline bool operator()(const Contact_order_3& t_1, const Contact_order_3& t_2)const
-      {
-	if(*t_1.get<0>() < *t_2.get<0>())
-	  return true;
-	else if(*t_2.get<0>() < *t_1.get<0>())
-	  return false;
-
-	if(*t_1.get<1>() < *t_2.get<1>())
-	  return true;
-	else if(*t_2.get<1>() < *t_1.get<1>())
-	  return false;
-
-	return (*t_1.get<2>() < *t_2.get<2>());
-      }
-    };//end struct Is_less_particle;
-    
-    template <class ParticleWithSystemLabelTraits, class MolecularModel>
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
     T_Molecular_interface_connected_component_data_structure(void)
     {
@@ -1171,12 +1120,12 @@ namespace SBL
 	  //look for the next contact around it
 	  typename Contact_order_3_map::const_iterator jt = it;
 	  while(jt != contacts_order_3.end() && 
-		!Is_less_particle()(it->first, jt->first) &&
+		!(it->first < jt->first) &&
 		(*(*it).second.get<0>() == *(*jt).second.get<0>() && *(*it).second.get<1>() == *(*jt).second.get<1>()))
 	    jt++;
 
 	  //if no one, it is a frontier
-	  if(jt == contacts_order_3.end() || Is_less_particle()(it->first, jt->first))
+	  if(jt == contacts_order_3.end() || (it->first < jt->first))
 	    {
 	      this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contact((*it).first, (*it).second),
 							1));
@@ -1187,13 +1136,13 @@ namespace SBL
 	  //look for the next contact arount it and jt
 	  typename Contact_order_3_map::const_iterator kt = jt;
 	  while(kt != contacts_order_3.end() && 
-		!Is_less_particle()(it->first, kt->first) &&
+		!(it->first < kt->first) &&
 		(*(*it).second.get<0>() == *(*kt).second.get<0>() && *(*it).second.get<1>() == *(*kt).second.get<1>()) ||
 		(*(*jt).second.get<0>() == *(*kt).second.get<0>() && *(*jt).second.get<1>() == *(*kt).second.get<1>()))
 	    kt++;
 
 	  //if no one, there are two contacts incident 
-	  if(kt == contacts_order_3.end() || Is_less_particle()(it->first, kt->first))
+	  if(kt == contacts_order_3.end() || (it->first < kt->first))
 	    this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*it).second, (*jt).second),
 						      2));
 	  //otherwise, there are three of them

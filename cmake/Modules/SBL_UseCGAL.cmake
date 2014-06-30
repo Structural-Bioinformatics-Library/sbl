@@ -1,0 +1,7 @@
+find_package(CGAL)
+if(CGAL_FOUND)
+  include( ${CGAL_USE_FILE} )
+else()
+  message(STATUS "This program requires the CGAL library, and will not be compiled.")
+  set(SBL_WITH_CGAL OFF)
+endif()

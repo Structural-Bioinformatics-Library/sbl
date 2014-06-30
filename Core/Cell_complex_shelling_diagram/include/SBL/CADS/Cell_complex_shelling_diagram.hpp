@@ -447,10 +447,10 @@ namespace SBL
       friend class access;
       
       //! \brief Serialize in an archive this data structure.
-      template<class Archive> inline void save(Archive& ar, const unsigned version)const;
+      template<class Archive> inline void save(Archive& ar, const unsigned BOOST_PFTO int version)const;
       
       //! \brief Load an archive in this data structure.
-      template<class Archive> inline void load(Archive& ar, const unsigned version);
+      template<class Archive> inline void load(Archive& ar, const unsigned BOOST_PFTO int version);
             
       //! \brief Allow to save a data structure without requirement for loading it.
       BOOST_SERIALIZATION_SPLIT_MEMBER();
@@ -1221,25 +1221,27 @@ namespace SBL
     template<class Archive>
     void
     T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
-    save(Archive& ar, const unsigned version)const
+    save(Archive& ar, const unsigned BOOST_PFTO int version)const
     {
       ar << boost::serialization::make_nvp("shelling_diagram", *(const Base*)(this));
       for(Shells_iterator it = this->shells_begin(); it != this->shells_end(); it++)
 	{
+	  unsigned order = this->get_shelling_order_of_shell(*it);
 	  std::list<Cell> cells;
 	  for(Cells_of_shell_iterator 
 		jt = this->cells_begin(*it); jt != this->cells_end(*it); jt++)
 	    cells.push_back(*jt);
+	  ar << boost::serialization::make_nvp("shelling_order_of_shell", order);
 	  ar << boost::serialization::make_nvp("cells_of_shell", cells);
 	}
-    
+      
     }
 
     template <class Cell, class IsLowerCell>
     template<class Archive>
     void
     T_Cell_complex_shelling_diagram<Cell, IsLowerCell>::
-    load(Archive& ar, const unsigned version)
+    load(Archive& ar, const unsigned BOOST_PFTO int version)
     {
       this->clear();
       ar >> boost::serialization::make_nvp("shelling_diagram", *(Base*)(this));
@@ -1248,6 +1250,8 @@ namespace SBL
 	  (*this)[*it].set_shelling_order(this->get_shelling_order_of_shell(*it));
 	  (*this)[*it].set_union_find(this->m_union_find);
 	  std::list<Cell> cells;
+	  unsigned order;
+	  ar >> boost::serialization::make_nvp("shelling_order_of_shell", order);
 	  ar >> boost::serialization::make_nvp("cells_of_shell", cells);
 
 	  Union_find_vertex* u = this->m_union_find.make_set(cells.front());

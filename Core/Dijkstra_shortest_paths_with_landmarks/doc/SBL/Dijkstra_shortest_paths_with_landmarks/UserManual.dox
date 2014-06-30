@@ -1,0 +1,15 @@
+/**
+\newCADSPackage{Dijkstra_shortest_paths_with_landmarks, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{Dijkstra_shortest_paths_with_landmarks}
+
+\addLogoLegend{Dijkstra_shortest_paths_with_landmarks}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{Dijkstra_shortest_paths_with_landmarks}
+*/

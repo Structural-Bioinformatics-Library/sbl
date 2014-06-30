@@ -448,6 +448,7 @@ class Molecular_atom: public Point{
 public:
   typedef System_                                      System;
   typedef Point                                        Point_3;
+  typedef typename Point::Rep::R::FT                   FT;
   typedef typename System::Residue                     Residue;
 
 private:
@@ -475,7 +476,7 @@ public:
   
   Molecular_atom():Point(),residue_(NULL){}
   //TODO should use the number type of the Point 
-  Molecular_atom(double x,double y,double z):Point(x,y,z),residue_(NULL){}
+  Molecular_atom(const FT& x, const FT& y, const FT& z):Point(x,y,z),residue_(NULL){}
 
   //System functions
   int system_index() const {return residue_->chain().model().system().index();};

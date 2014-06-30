@@ -72,6 +72,10 @@
 
 //Output
 
+#ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_SERIALIZATION_HPP_
+#include "Space_filling_model_coarse_graining_serialization.hpp"
+#endif
+
 #ifndef  _SPACE_FILLING_MODEL_COARSE_GRAINING_WRITER_VMD_HPP_
 #include "Space_filling_model_coarse_graining_writer_vmd.hpp"
 #endif

@@ -1,0 +1,290 @@
+\documentclass{article}
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\usepackage{amssymb}
+\usepackage{amsmath}
+%%\usepackage{amsthm}
+\usepackage{algorithm}
+\usepackage[noend]{algorithmic}
+
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
+\usepackage{boxedminipage}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{lineno}
+%\usepackage{underscore}
+
+\usepackage{comment}
+\usepackage{soul}
+\usepackage{verbatim}%%block comment
+%% writing in French!
+%\usepackage[latin1]{inputenc}
+%warning:  Missing \endcsname inserted + \unhbox
+\usepackage[utf8]{inputenc}
+%\usepackage[french]{babel}
+\usepackage{csquotes} % 	extquote{}
+
+%% Misc 
+\usepackage{xcolor}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+%\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{eurosym}  % \euro symbol
+%\usepackage{xparse}   % NewDocumentCommand
+
+%% macros
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\input{.latex_location_macros.sty}
+
+\input{sty-abs/macros-envs.sty}
+\input{sty-abs/macros-comments.sty}
+\input{sty-abs/macros-code.sty}
+\input{sty-abs/macros-symbols.sty}
+
+%\input{macros-local.sty}
+%\renewcommand{	ored}{color{black}}
+%\renewcommand{	oblue}{color{black}}
+
+%% page layout
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\setlength{\voffset}{-1.5cm}
+\textheight 23cm
+\topmargin 0.5cm
+\textwidth 16cm
+\oddsidemargin 0.5cm
+\evensidemargin 0cm
+
+\restylefloat{figure}
+\restylefloat{table}
+
+\title{}
+\author{Me}
+
+%labels tree
+\newcommand{\labelroot}[1]{root(#1)}
+
+% balls with labels
+\newcommand{\ballsWL}[1]{\calB[#1]}
+\newcommand{\ballsWLR}[2]{B_{#2}[#1]}
+
+% BSA of a collection of balls
+\newcommand{\BSA}[1]{\text{BSA}_\calB(#1)}
+
+% BSA of a collection of balls, restricted to a label
+\newcommand{\BSAl}[2]{\text{BSA}_\calB(#1, #2)}
+\newcommand{\BSAh}[3]{\text{BSA}_\calB(#1 \prec #2 \prec #3)}
+
+% space filling diagram: arg is a collection of balls
+\newcommand{\sfm}[1]{\calF_{#1}}
+\newcommand{\sfmb}[1]{\partial \calF_{#1}}
+
+% ball selector
+\newcommand{\ballssel}[1]{\calB[#1]}
+% ball selector
+\newcommand{\ballsselR}[2]{\calB[{#1} \prec  #2]}
+
+\newcommand{\marea}[1]{\text{Area}(#1)}
+
+% voronoi restriction of a ball wrt an ensemble of balls
+\newcommand{\ballrestriction}[2]{R(#1; #2)}
+%% Main
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\begin{document}
+
+
+
+\tored
+TODO:
+\begin{itemize}
+\item handle the macros
+\item check the coherence of notations with vorlume and ballcovor
+\item ref web page for all notations: point, ball, collection of
+  balls, etc (we looked into JD's book...)
+\end{itemize}
+\toblack
+
+
+Consider a complex involving a fixed number of partners.  We assume
+that these partners are defined by their Solvent Accessible Models,
+where the atomic radii are the van der Walls radii expanded by the
+radius $r_w$ of a water molecule.  We wish to define the {\em buried
+  surface area} which generalizes the well known formula for binary
+complexes. The generalization goes in two directions: first, we
+accommodate any fixed number of partners; second, a partner may have a
+hierarchical structure. In both cases, our BSA definition retains the
+additivity property of the original (binary) one. For example, the BSA
+associated with a complex is the sum of the BSA of the individual
+partners.
+
+\section{BSA for binary complexes}
+
+For a binary complex involving two partners $a$ and $b$, the BSA is
+easily defined: the BSA of the complex is the sum of the BSA of the
+partners, the BSA of a partner, say $a$, being the surface area of the
+exposed atoms of that partner, which get covered by the atoms of the
+second  partner in the complex. See Fig. \ref{fig:bsa-binary}.
+
+We  generalize this notion in two directions: first, we accommodate
+any fixed number of partners; second, we allow each partner to have a
+hierarchical structure. For example, for an IG-Ag complex, we  may
+decompose the IG into its H and L chains.
+
+\section{BSA for a complex with a fixed number of partners having a
+  hierarchical structure}
+
+\fc{collision: L for the root ... and the IG light chain!}
+
+\paragraph{Partners and labels.}
+We denote $\calB$ the balls defining the partners. We also assume that
+these atoms come with a hierarchical set of labels $L$, organized into
+a forest of directed (from the root to the leaves) trees.
+
+The roots of the trees are denoted $r_1,\dots,r_p$, identify the
+partners, and we may see $L$ as a meta-root, namely the father of all
+these trees in the hierarchy of labels.
+
+For any label $l\in L$, the root of the tree containing $l$ is denoted
+$\labelroot{l}$. The ordering induces a partial order $\prec$ over the
+labels of $L$: $l \prec L$ means $l\in L$.
+
+The leaves of the $p$ trees are called {\em primitive labels}. 
+We assume that each ball is endowed with a
+primitive label, so that the primitive labels induce a partition of
+all balls.
+
+For any non primitive label, the primitive labels found in the tree
+rooted at $l$ is denoted $P(l)$.  The balls having a primitive label
+$p$ are denoted $\ballssel{p}$.  For a non-primitive label, we define
+%%
+\begin{equation}
+\ballssel{l} = \cup_{p\in P(l)}   \ballssel{p}.
+\end{equation}
+%%
+See the package MolecularSystemLabelsTraits for more information on
+labels.
+
+\fc{for the example: add a fig with the trees and the metaroot; check
+  the redundancy with the package on labels}
+
+\begin{example}
+For example, for the IG-Ag complex, the set $L$ consists of two trees:
+the tree for the  IG consists of a root with two children H and L; the
+tree for  Ag consists of the root only.
+\end{example}
+
+
+\paragraph{Space filling models.}
+With these notations, the complex defined by the union of balls in
+$\calB$, also known as {\em space filling model} or SFM
+\begin{equation}
+\sfm{\calB} = \cup_{B_i\in \calB} B_i.  
+\end{equation}
+%%
+It is well known that the volume and the surface area of this model
+can be computed from the partition of $\sfm{\calB}$ induced by
+the Voronoi (power) diagram of the balls in $\calB$. That is, defining the
+{\em Voronoi restriction} $\ballrestriction{B_i}{\calB}$ of a ball $B_i$
+in the Voronoi diagram of the balls $\calB$ as the intersection between
+this ball and its Voronoi region, one has:
+%%
+\begin{equation}
+\sfm{\calB} = \cup_{B_i\in \calB} \ballrestriction{B_i}{\calB}
+\end{equation}
+
+Likewise, the space filling model of the i-th partner is defined by
+the union of balls $\sfm{\ballssel{r_i}}$.
+
+The SFM of $\labelroot{l}$ restricted to $l$ consists of the union of
+restrictions identified by $l$, that is:
+%%
+\begin{equation}
+\sfm{\ballsselR{l}{\labelroot{l}}} =  \cup_{B_i \in \ballssel{l}} \ballrestriction{B_i}{\ballssel{\labelroot{l}}}.
+\end{equation}
+
+Having defined $\sfm{\ballssel{l\prec \labelroot{l}}}$, we finally
+introduce the quantities used to define an additive BSA for all labels
+in general, and all partners in particular:
+%%
+\begin{itemize}
+\item $\sfmb{\ballsselR{l}{\labelroot{l}}}$: contributions of the atoms identified by
+  $l$ to the boundary $\partial \sfm{\ballssel{\labelroot{l}}}$ of the ith partner.
+
+\item $\sfmb{\ballsselR{l}{L}}$: contributions of the atoms identified by
+  $l$ to the boundary of the whole complex.
+\end{itemize}
+
+\begin{example}
+On Fig. \ref{fig:bsa-hierarchical}, consider the partner corresponding
+to the IG.  In this example, $\sfmb{\ballsselR{IG}{\labelroot{IG}}}$
+consists of the solid circle arcs.
+\end{example}
+
+
+\paragraph{Buried surface area.}
+The {\em buried surface} of the $i$th partner is the union of the
+spherical caps exposed by the atoms of this partner, which get covered
+by the remaining partners in the complex. The {\em buried surface
+  area} or BSA is the area of the latter. Formally:
+
+\begin{equation}
+\BSAh{l}{\labelroot{l}}{L} = \marea{
+\sfmb{\ballsselR{l}{\labelroot{l}}}} - \marea{\sfmb{\ballsselR{l}{L}}}.
+\end{equation}
+
+Since $\labelroot{l}$ is well defined, and since we always focus on a
+partner in the whole complex, the previous notation can be simplified
+to
+%%
+\begin{equation}
+\label{eq:simplified-BSAh}
+\BSA{l} = \BSAh{l}{\labelroot{l}}{L}.  
+\end{equation}
+
+\begin{example}
+Let us use Eq. (\ref{eq:simplified-BSAh}) for a binary complex whose
+labels are $a$ and $b$. In this case, . In the simple the BSA of each
+partner is then $\BSA{a}$ and $\BSA{b}$, and the BSA of the whole
+complex is $\BSA{a} + \BSA{b}$.
+\end{example}
+
+
+\begin{figure}[H] 
+\centerline{ 
+\includegraphics[height=5cm]{fig/bsa-2d-example-binary}}
+\caption{{\bf Buried Surface Area (BSA) in a binary complex.} The set
+  of labels $L$ is reduced to two labels $a$ and $b$, and the binary
+  complex is defined by two balls $\calB = \{B_1, B_2\}$}.
+\label{fig:bsa-binary} 
+\end{figure} 
+
+\fc{on the second fig: remove the dotted portions?}
+
+\begin{figure}[H] 
+\centerline{ 
+\includegraphics[height=10cm]{fig/bsa-2d-example-IGAg}}
+\caption{{\bf Buried Surface Area (BSA) in a complex whose partners
+    have a  hierarchical structure: example of an IG-Ag complex.} On
+  this fictitious example, the  antigen partner, Ag, consists of a
+  single ball, while the IG partner involves two balls, respectively
+  corresponding to the heavy and light chains of the IG.}
+\label{fig:bsa-hierarchical} 
+\label{fig:H} 
+\end{figure} 
+
+
+\bibliographystyle{alpha}
+\bibliographystyle{unsrt}
+\bibliography{}
+
+%% For journals like Proteins etc
+%\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
+%\renewcommand{\tablename}{Table S~}
+%\setcounter{figure}{0}
+%\setcounter{table}{0}
+\end{document}
+
