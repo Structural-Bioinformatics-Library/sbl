@@ -33,23 +33,12 @@
 \usepackage{csquotes} % 	extquote{}
 
 %% Misc 
-\usepackage{xcolor}
+%\usepackage{color}
+\usepackage[usenames,dvipsnames]{color}
 %\usepackage{fp}       % floating point calculations: cf macro GanttLine
 \usepackage{xparse}   % \NewDocumentCommand
 %\usepackage{eurosym}  % \euro symbol
 
-%% macros
-%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\input{.latex_location_macros.sty}
-
-\input{sty-abs/macros-envs.sty}
-\input{sty-abs/macros-comments.sty}
-\input{sty-abs/macros-code.sty}
-\input{sty-abs/macros-symbols.sty}
-
-%\input{macros-local.sty}
-%\renewcommand{	ored}{color{black}}
-%\renewcommand{	oblue}{color{black}}
 
 %% page layout
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -73,17 +62,9 @@
 
 
 \begin{center}
-FORMULAIRE DE DEMANDE DE NOM DE DOMAINE\\
-(toute demande incomplète sera rejetée)
+\colorbox{Gray}{FORMULAIRE DE DEMANDE DE NOM DE DOMAINE}
+%%(toute demande incomplete sera rejetee)}
 \end{center}
-
-
-\begin{figure}[H] 
-\centerline{ 
-\includegraphics[height=4cm]{fig/sbl-overview-slide}}
-\caption{{\bf Slide de presentation de la SBL}} 
-\label{fig:sbl-overview-slide} 
-\end{figure} 
 
 
 
@@ -91,35 +72,36 @@ FORMULAIRE DE DEMANDE DE NOM DE DOMAINE\\
 \paragraph{Nom de domaine :}
 
 
-Nous sollicitons les noms suivants:
+Nous sollicitons les noms suivants afin de diffuser la librairie {\em
+  Structural Bioinformatics Library}:
 
 \begin{itemize}
-\item www.structural-bioinformatics-library.org
+\item www.structural-bioinformatics-library.org : ce nom est identique
+  a celui de la librairie.
 
-\item www.structural-bioinformatics-library.inria.fr
+% \item www.structural-bioinformatics-library.inria.fr : il s'agit ici
+%   d'ancrer le librairie au sein d'Inria.
 
-\item sbl.inria.fr 
+\item sbl.inria.fr :   il s'agit ici
+  d'ancrer le librairie au sein d'Inria.
 \end{itemize}
 
 
 
 
+\paragraph{Nom du demandeur :} Frederic Cazals, responsable de l'EPI
+ABS, Inria Sophia Antipolis.
 
+\paragraph{Nom du chef de projet ou du responsable du demandeur :} G. Giraudon
 
+\paragraph{Direction/service/Projet :} EPI ABS.
 
+\paragraph{Secteur d’activité concerné par le nom de domaine :}
 
-\paragraph{Nom du demandeur :
+Biologie et santé : bioinformatique structurale.
 
-\paragraph{Nom du chef de projet ou du responsable du demandeur :
-
-\paragraph{Direction/service/Projet :
-
-\paragraph{Secteur d’activité concerné par le nom de domaine :
-
-Biologie et santé
-
-\paragraph{Extension(s) demandée(s) :
-⁬⁬⁬⁬% .fr
+\paragraph{Extension(s) demandée(s) :}
+% .fr
 % .com
 % .net
 % autre:
@@ -127,30 +109,67 @@ Biologie et santé
 % .eu
 % .org
 
+\begin{itemize}
+\item .org
+\end{itemize}
+
 \paragraph{Le nom de domaine est-il en rapport avec un brevet, un logiciel ou une
 marque? Si oui, préciser.}
 
+La Structural Bioinformatics Library, presentee sur le slide
+ci-dessous, est une librairie C++ visant 
 
+Cette librairie reprend et etend l'ensemble des logiciels developpes
+au sein d'ABS depuis sa creation en 2007, voir
+\url{https://team.inria.fr/abs/software/}.
+
+Ces logiciels sont en cours de depot a l'APP --- sous la supervision
+de Jeremy Fidelak a l'Inria Sophia Antipolis.
+
+\begin{figure}[H] 
+\centerline{ 
+\includegraphics[height=8cm]{fig/sbl-overview-slide}}
+\caption{{\bf Slide de presentation de la SBL}} 
+\label{fig:sbl-overview-slide} 
+\end{figure} 
 
 
 \paragraph{Motivation du choix des extensions (.fr, .com etc...) :}
 
+S'agissant d'un logiciel open source (sous licence Inria), nous
+pensons que .org est le plus adapte.
 
 \paragraph{Durée de la réservation (si connue ou prédéterminée uniquement) :}
 
 \paragraph{Renseignements techniques :}
 
 
-\noindent -- adresse IP ou à défaut url vers laquelle doit être redirigé le nom de domaine (si aucune
-adresse IP ou URL n’existe au jour de la demande, la faire suivre
-ultérieurement) :
+\begin{itemize}
+\item Adresse IP ou à défaut url vers laquelle doit être redirigé le
+  nom de domaine (si aucune adresse IP ou URL n’existe au jour de la
+  demande, la faire suivre ultérieurement) :
 
-\noindent -- Est-ce que des adresses spécifiques au nom de domaine (ex. contact@....fr) doivent
+Redirection temporaire vers:
+  \begin{itemize}
+  \item \url{https://team.inria.fr/abs/software/}
+  \end{itemize}
+
+\item Est-ce que des adresses spécifiques au nom de domaine (ex. contact@....fr) doivent
 être créées, en vue d’apparaître sur le site web ? Si oui, préciser lesquelles.
 
-\noindent Quelle estadresse ? l’adresse e-mail de la personne devant
+\begin{itemize}
+\item contact@sbl.inria.fr
+\end{itemize}
+
+\item Quelle estadresse ? l’adresse e-mail de la personne devant
 recevoir les e-mails envoyés à cette adresse?
 
+
+\begin{itemize}
+\item Frederic.Cazals@inria.fr, Tom.Dreyfus@inria.fr
+\end{itemize}
+
+\end{itemize}
 
 %% For journals like Proteins etc
 %\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
