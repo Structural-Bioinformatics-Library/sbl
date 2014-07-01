@@ -14,6 +14,11 @@
    <b>External Dependency list</b> :  None\n
 */
 
+#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
+#define _BOOST_PROGRAM_OPTIONS_HPP_
+#include <boost/program_options.hpp>
+#endif
+
 #ifndef _STL_STRING_
 #define _STL_STRING_
 #include <string>
@@ -90,15 +95,73 @@ namespace SBL
       //! The second member is the corresponding primitive label.
       struct Primitive_label_classifier
       {
+
+      private:
+
+	std::string                                 m_igL;
+
+	std::string                                 m_igH;
+
+      public:
+
+	inline void set_options(boost::program_options::options_description& options)
+	{
+	  options.add_options()
+	    ("igL",boost::program_options::value<std::string>(&this->m_igL),"Specifying the light chains of IG: regexp  [A-Z]+")
+	    ("igH",boost::program_options::value<std::string>(&this->m_igH),"Specifying the heavy chains of IG: regexp  [A-Z]+");
+	}
+
+	inline bool check_options(std::string& message)const
+	{
+	  if(this->m_igL.compare("") == 0)
+	    {
+	      message = "Error: you have to specify the light chains of IG.";
+	      return false;
+	    }
+	  else if(this->m_igH.compare("") == 0)
+	    {
+	      message = "Error: you have to specify the heavy chains of IG.";
+	      return false;
+	    }
+	  return true;
+	}
+
+	inline std::string get_output_prefix(void)const
+	{
+	  std::string prefix;
+	  prefix += "_igL_" + this->m_igL + "_";
+	  prefix += "_igH_" + this->m_igH + "_";
+	  return prefix;
+	}
+
+	inline bool load(bool verbose, std::ostream& out)
+	{
+	  if(verbose)
+	    {
+	      out << "-- chains in light chains of IG:";
+	      for(unsigned i = 0; i < this->m_igL.size(); i++)
+		out << " " << this->m_igL.at(i);
+	      out << std::endl;
+	      out << "-- chains in heavy chains of IG:";
+	      for(unsigned i = 0; i < this->m_igH.size(); i++)
+		out << " " << this->m_igH.at(i);
+	      out << std::endl;
+	    }
+	  return true;
+	}
+
 	template <class Particle>
 	std::pair<bool, Label> operator()(const Particle& p)const
 	{
-	  if(p.residue().chain().model().system().index() == 1)
+	  if(p.is_hetatm())
+	    return std::make_pair(false, L_LABEL);
+	    
+	  if(this->m_igL.find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, L_LABEL);
-	  else if(p.residue().chain().model().system().index() == 2)
+	  else if(this->m_igH.find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, H_LABEL);
 	  else
-	    return std::make_pair(false, IG_LABEL);
+	    return std::make_pair(false, L_LABEL);
 	}
       };
 

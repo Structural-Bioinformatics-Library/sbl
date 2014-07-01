@@ -312,14 +312,23 @@ namespace SBL
       //! Initializes with a file for the xml archive, and a file for the secondary archive.
       inline T_Hierarchical_serialization_xml_iarchive(std::istream& in, std::istream& sec_in, const unsigned BOOST_PFTO int flags = 0);
 
+
       //! Initializes with a file for the xml archive, and fill the data map with an existing one.
-      inline T_Hierarchical_serialization_xml_iarchive(std::istream& out, Self& other, const unsigned BOOST_PFTO int flags = 0);
+      inline T_Hierarchical_serialization_xml_iarchive(std::istream& in, Self& other, const unsigned BOOST_PFTO int flags = 0);
+
+      //! Initializes with a file for the xml archive, and fill the data map with an existing one.
+      template <class InputIterator>
+      inline T_Hierarchical_serialization_xml_iarchive(std::istream& in, InputIterator begin, InputIterator end, const unsigned BOOST_PFTO int flags = 0);
 
       //! @}
       //! \name Access Data
       //! @{
 
     public:
+
+      //! Gets all the data read from the secondary archive without instantiation of any xml archive.
+      template <class OutputIterator>
+      static inline OutputIterator get_data(std::istream& in, OutputIterator out);
 
       //! Gets all the data read from the secondary archive.
       template <class OutputIterator>
@@ -628,21 +637,7 @@ namespace SBL
     T_Hierarchical_serialization_xml_iarchive(std::istream& in, std::istream& sec_in, const unsigned BOOST_PFTO int flags)
       : Base(in, flags)
     {
-      InputArchive* sec_ar = new InputArchive(sec_in);
-
-      int i = 0;
-      do
-	{
-	  *sec_ar & i;
-	  if(i < 0)
-	    continue;
-	  assert(this->m_data.size() == i);
-	  this->m_data.push_back(NULL);
-	  *sec_ar & this->m_data.back();
-	}
-      while(i >= 0);
-
-      delete sec_ar;
+      Self::get_data(sec_in, std::back_inserter(this->m_data));
     }
 
     template <class DataType, class InputArchive>
@@ -651,6 +646,40 @@ namespace SBL
       : Base(in, flags),
 	m_data(other.m_data.begin(), other.m_data.end())
     {
+    }
+
+    template <class DataType, class InputArchive>
+    template <class InputIterator>
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    T_Hierarchical_serialization_xml_iarchive(std::istream& in, InputIterator begin, InputIterator end, const unsigned BOOST_PFTO int flags)
+      : Base(in, flags),
+	m_data(begin, end)
+    {
+    }
+
+    template <class DataType, class InputArchive>
+    template <class OutputIterator>
+    OutputIterator
+    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
+    get_data(std::istream& in, OutputIterator out)
+    {
+      InputArchive* ar = new InputArchive(in);
+
+      int i = 0;
+      do
+	{
+	  *ar & i;
+	  if(i < 0)
+	    continue;
+	  DataType* data;
+	  *ar & data;
+	  *out = data;
+	}
+      while(i >= 0);
+      
+      delete ar;
+
+      return out;
     }
 
     template <class DataType, class InputArchive>

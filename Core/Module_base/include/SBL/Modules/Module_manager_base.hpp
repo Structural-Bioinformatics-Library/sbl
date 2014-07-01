@@ -292,10 +292,10 @@ namespace SBL
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
       template <class ModuleInput>
       inline void register_module(Module_base& module, const ModuleInput& input, 
-				  const std::string& step_name = "", bool is_reporting = false);
+				  const std::string& step_name, bool is_reporting);
 
       //! Registers a module without any input: note that modules are executed in a FIFO manner.
-      inline void register_module(Module_base& module, const std::string& step_name = "", bool is_reporting = false);
+      inline void register_module(Module_base& module, const std::string& step_name, bool is_reporting);
 
       //! Parses the command line options and store the values of the options: the check_options method is called for all loaders and all modules.
       inline void parse_command_line(int argc, char *argv[]);
