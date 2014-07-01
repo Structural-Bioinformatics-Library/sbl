@@ -123,14 +123,13 @@ namespace SBL
       //! Enumeration of the different policies for the occupancy of an atom.
       enum Occ_pol 
 	{
-	  OP_FORBIDDEN,
-	  OP_ALL,
-	  OP_NONE,
-	  OP_MAX,
-	  OP_MIN,
-	  OP_LIST
+	  OP_ALL = 1,
+	  OP_FORBIDDEN = 2,
+	  OP_NONE = 3,
+	  OP_MAX = 4,
+	  OP_MIN = 5,
+	  OP_LIST = 6
 	}; //enum to select the occupancy policy
-
       struct Is_loaded_atom;
 
       //! Selector checking wheter an atom has to be included in a ESBTL molecular system or not.
@@ -249,6 +248,10 @@ namespace SBL
       //! Return the radius of the water probe in the Solvent Accessible Model.
       inline double get_radius_of_water_probe(void)const;
 
+      inline void set_radius_of_water_probe(const double& r);
+
+      inline void set_loaded_chains(const std::string& loaded_chains);
+
       //! Return the file name of the new Atomic Group Radii file.
       inline const std::string& get_atomic_group_radii_filename(void)const;
 
@@ -340,7 +343,16 @@ namespace SBL
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     T_PDB_file_loader(void)
-      : Base("PDB loader")
+      : Base("PDB loader"),
+	m_model_number(1),
+	m_occupancy_mode(1),
+	m_load_water(false),
+	m_load_hetatms(false),
+	m_load_hydrogens(false),
+	m_alternate_selected(' '),
+	m_water_B_factor_limit(80),
+	m_radius_water(1.4),
+	m_loaded_chains("")
     {
       Base::get_options()->add_options()
 	("filename,f",
@@ -432,6 +444,22 @@ namespace SBL
     get_radius_of_water_probe(void)const
     {
       return this->m_radius_water;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    set_radius_of_water_probe(const double& r)
+    {
+      this->m_radius_water = r;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    set_loaded_chains(const std::string& loaded_chains)
+    {
+      this->m_loaded_chains = loaded_chains;
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
@@ -661,7 +689,7 @@ namespace SBL
       PDB_line_selector_one_system selector(Is_loaded_atom(this->m_load_water, this->m_load_hydrogens, this->m_load_hetatms, this->m_loaded_chains));
       All_atom_system_builder system_builder(systems, selector.max_nb_systems());
       ESBTL::Line_reader_with_info<PDBLineFormat, PDB_line_selector_one_system, All_atom_system_builder> reader(selector,system_builder);
-      bool reading_ok;
+      bool reading_ok = false;
       switch((Occ_pol)this->m_occupancy_mode)
 	{
 	case OP_FORBIDDEN: 
@@ -670,6 +698,7 @@ namespace SBL
 							  this->m_alternate_selected);
 	  break;
 	case OP_ALL:
+	  std::cout << "here" << std::endl;
 	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
 							  Accept_all_occupancy_policy(),
 							  this->m_alternate_selected);
