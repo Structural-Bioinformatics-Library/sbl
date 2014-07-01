@@ -256,10 +256,12 @@ namespace SBL
       //! \name Data Management
       //! @{
     
-    private:
+    public:
 
       //! Build two ESBTL systems, the first one containing all not water atoms, the second containing all water atoms.
       inline bool build(const std::string& pdb_filename, std::vector<ESBTLMolecularSystem>& systems);
+
+    private:
 
       //! Build two ESBTL systems per file, the first one containing all not water atoms, the second containing all water atoms.
       inline bool build(void);
