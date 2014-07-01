@@ -1,0 +1,46 @@
+function(create_sbl_program arg)
+    set(SBL_LOCAL_CPPS ${arg}.cpp)
+    foreach(f ${ARGN})
+       set(SBL_LOCAL_CPPS ${SBL_LOCAL_CPPS} ${f}.cpp)
+    endforeach()
+    add_executable(${arg}.exe ${SBL_LOCAL_CPPS}) 
+    target_link_libraries(${arg}.exe ${SBL_COMMON_LIBS}) 
+endfunction()
+
+function(create_sbl_application arg)
+    create_sbl_program(${arg} ${ARGN})
+    install(TARGETS ${arg}.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin") 
+endfunction()
+
+function(create_sbl_visual_program arg)
+    set(SBL_LOCAL_CPPS ${arg}.cpp)
+    foreach(f ${ARGN})
+       set(SBL_LOCAL_CPPS ${SBL_LOCAL_CPPS} ${f}.cpp)
+    endforeach()
+    file(GLOB UI_FILES "${CMAKE_SOURCE_DIR}/*ui")
+    qt4_wrap_ui(uis ${UI_FILES})
+    qt4_automoc(${arg}.cpp)
+    add_executable(${arg}.exe ${uis} ${SBL_LOCAL_CPPS}) 
+    target_link_libraries(${arg}.exe ${SBL_COMMON_LIBS}) 
+endfunction()
+
+
+#OBSOLETE: shoud disappear soon
+
+function(create_single_source_sbl_program arg)
+    add_executable(${arg}.exe ${arg}.cpp) 
+    target_link_libraries(${arg}.exe ${SBL_COMMON_LIBS}) 
+endfunction()
+
+function(create_single_source_sbl_application arg)
+    create_single_source_sbl_program(${arg})
+    install(TARGETS ${arg}.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin") 
+endfunction()
+
+function(create_single_source_sbl_visual_program arg)
+  file(GLOB UI_FILES "${CMAKE_SOURCE_DIR}/*ui")
+  qt4_wrap_ui(uis ${UI_FILES})
+  qt4_automoc(${arg}.cpp)
+  add_executable(${arg}.exe ${uis} ${arg}.cpp) 
+  target_link_libraries(${arg}.exe ${SBL_COMMON_LIBS}) 
+endfunction()

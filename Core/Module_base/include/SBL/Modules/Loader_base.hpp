@@ -58,76 +58,36 @@ namespace SBL
 
     public:
 
-      inline Loader_base(const std::string& module_display_name = "");
+      inline Loader_base(const std::string& module_display_name = "")
+	: m_description(NULL)
+      {
+	if(module_display_name.compare("") != 0)
+	  m_description = new boost::program_options::options_description(module_display_name);
+      }
 
-      inline ~Loader_base(void);
+
+      inline ~Loader_base(void)
+      {
+	if(m_description != NULL) delete m_description;
+      }
 
       //! Const access to the options' description of the module.
-      virtual const boost::program_options::options_description* get_options(void)const;
+      virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
 
       //! Access to the options' description of the module.
-      virtual boost::program_options::options_description* get_options(void);
+      virtual boost::program_options::options_description* get_options(void) {return this->m_description;}
 
       //! Check that the input options' values are coherent.
-      virtual bool check_options(std::string& message)const;
+      virtual bool check_options(std::string& message)const {return true;}
 
       //! run the model following the input options.
-      virtual bool load(bool verbose, std::ostream& out);
+      virtual bool load(bool verbose, std::ostream& out) {return true;}
 
-      virtual std::string get_output_prefix(void)const;
+      virtual std::string get_output_prefix(void)const {return "";}
 
       //! @}
 
     };//end class Loader_base
-
-    //Implementation
-
-    Loader_base::
-    Loader_base(const std::string& module_display_name)
-      : m_description(NULL)
-    {
-      if(module_display_name.compare("") != 0)
-	m_description = new boost::program_options::options_description(module_display_name);
-    }
-
-    Loader_base::
-    ~Loader_base(void)
-    {
-      if(m_description != NULL)
-	delete m_description;
-      m_description = NULL;
-    }
-
-    const boost::program_options::options_description* 
-    Loader_base::get_options(void)const
-    {
-      return this->m_description;
-    }
-
-    boost::program_options::options_description* 
-    Loader_base::get_options(void)
-    {
-      return this->m_description;
-    }
-
-    bool 
-    Loader_base::check_options(std::string& message)const
-    {
-      return true;
-    }
-
-    bool
-    Loader_base::load(bool verbose, std::ostream& out)
-    {
-      return true;
-    }
-
-    std::string 
-    Loader_base::get_output_prefix(void)const
-    {
-      return "";
-    }
-    
   
   }//end namespace Modules
 
