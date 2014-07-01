@@ -1,3 +1,4 @@
 
 for:
-	pdflatex Formulaire
+	pdflatex Formulaire-demande-nom-domaine
+
