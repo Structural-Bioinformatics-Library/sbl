@@ -1,0 +1,1 @@
+sbl-vorpack.exe -f data/1vfb.pdb -P AB -P C -w -v -o -l

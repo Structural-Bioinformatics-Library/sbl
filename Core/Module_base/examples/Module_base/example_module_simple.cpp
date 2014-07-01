@@ -14,7 +14,7 @@ struct My_manager : public SBL::Modules::Module_manager_base
   // NB: registered modules are executed in a FIFO fashion
   My_manager()
   {
-    SBL::Modules::Module_manager_base::register_module(factorial, "Computing the factorial...");
+    SBL::Modules::Module_manager_base::register_module(factorial, "Computing the factorial...", false);
   }
 };//end My_manager
 
