@@ -515,6 +515,8 @@ namespace SBL
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
     
+      std::set<Particle_handle> particles;
+
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
 	  p1_it != this->m_partner_labels_forest.primitive_labels_end(partner_1);
@@ -530,12 +532,9 @@ namespace SBL
 		  it = this->m_particles_to_contacts_map[i_1].begin();
 		it != this->m_particles_to_contacts_map[i_1].end(); it++)
 	      if(!(*it).second[i_2].empty())
-		{
-		  *out = (*it).first;
-		  out++;
-		}
+		particles.insert((*it).first);
 	  }
-      return out;
+      return std::copy(particles.begin(), particles.end(),  out);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -547,6 +546,8 @@ namespace SBL
     {
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+
+      std::set<Particle_handle> particles;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
@@ -575,13 +576,12 @@ namespace SBL
 		      p = (*jt).get<1>();
 		    if(!this->m_particles_to_contacts_map[i_m].find(p)->second[i_2].empty())
 		      {
-			*out = (*it).first;
-			out++;
+			particles.insert((*it).first);
 			break;
 		      }
 		  }
 	    }
-      return out;
+      return std::copy(particles.begin(), particles.end(),  out);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -593,6 +593,8 @@ namespace SBL
     {
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+
+      std::set<Particle_handle> particles;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
@@ -614,12 +616,9 @@ namespace SBL
 		    it = this->m_particles_to_contacts_map[i_m].begin();
 		  it != this->m_particles_to_contacts_map[i_m].end(); it++)
 		if(!(*it).second[i_1].empty() && !(*it).second[i_2].empty())
-		  {
-		    *out = (*it).first;
-		    out++;
-		  }
+		  particles.insert((*it).first);
 	    }
-      return out;
+      return std::copy(particles.begin(), particles.end(),  out);
     }
 
 
@@ -688,8 +687,8 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_number_of_particles_at_interface(Partner_label partner_1, Partner_label partner_2)const
     {
-      std::set<Particle_handle> particles;
-      this->get_particles_at_interface(partner_1, partner_2, std::inserter(particles, particles.begin()));
+      std::vector<Particle_handle> particles;
+      this->get_particles_at_interface(partner_1, partner_2, std::back_inserter(particles));
       return particles.size();
     }
 
@@ -699,8 +698,8 @@ namespace SBL
     get_number_of_particles_at_interface(Partner_label partner_1, Partner_label partner_2, 
 					 Mediator_label mediator)const
     {
-      std::set<Particle_handle> particles;
-      this->get_particles_at_interface(partner_1, partner_2, mediator, std::inserter(particles, particles.begin()));
+      std::vector<Particle_handle> particles;
+      this->get_particles_at_interface(partner_1, partner_2, mediator, std::back_inserter(particles));
       return particles.size();
     }
 
@@ -710,9 +709,8 @@ namespace SBL
     get_number_of_particles_at_interface(Mediator_label mediator, 
 					 Partner_label partner_1, Partner_label partner_2)const
     {
-      //because there are possibly several occurences of the mediator particles
-      std::set<Particle_handle> particles;
-      this->get_particles_at_interface(mediator, partner_1, partner_2, std::inserter(particles, particles.begin()));
+      std::vector<Particle_handle> particles;
+      this->get_particles_at_interface(mediator, partner_1, partner_2, std::back_inserter(particles));
       return particles.size();
     }
 
@@ -725,6 +723,8 @@ namespace SBL
     {
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+
+      std::set<Contact> contacts;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
@@ -740,9 +740,9 @@ namespace SBL
 	    for(typename Particle_to_contacts_map::const_iterator
 		  it = this->m_particles_to_contacts_map[i_1].begin();
 		it != this->m_particles_to_contacts_map[i_1].end(); it++)
-	      out = std::copy((*it).second[i_2].begin(), (*it).second[i_2].end(), out);
+	      contacts.insert((*it).second[i_2].begin(), (*it).second[i_2].end());
 	  }
-      return out;
+      return std::copy(contacts.begin(), contacts.end(),  out);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -754,6 +754,8 @@ namespace SBL
     {
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+
+      std::set<Contact> contacts;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
@@ -775,9 +777,9 @@ namespace SBL
 		    it = this->m_particles_to_contacts_map[i_m].begin();
 		  it != this->m_particles_to_contacts_map[i_m].end(); it++)
 		if(!(*it).second[i_2].empty())
-		  out = std::copy((*it).second[i_1].begin(), (*it).second[i_1].end(), out);
+		  contacts.insert((*it).second[i_1].begin(), (*it).second[i_1].end());
 	    }
-      return out;
+      return std::copy(contacts.begin(), contacts.end(),  out);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
