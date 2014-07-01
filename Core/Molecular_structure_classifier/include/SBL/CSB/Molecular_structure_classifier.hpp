@@ -1019,6 +1019,7 @@ namespace SBL
 	      this->m_contacts_counter_map[i] = pp_contacts.size();
 	      i = this->get_index(*jt, *it);
 	      this->m_contacts_counter_map[i] = pp_contacts.size();
+
 	      for(typename Mediator_labels_forest::Primitive_labels_iterator
 		    kt = this->m_mediator_labels_forest.primitive_labels_begin();
 		  kt != this->m_mediator_labels_forest.primitive_labels_end();
@@ -1029,12 +1030,25 @@ namespace SBL
 		  Contact_vector ppm_contacts_1;
 		  this->get_contacts_at_interface(*it, *jt, *kt,
 						  std::back_inserter(ppm_contacts_1));
+
+		  // DEBUG
+		  for (unsigned int i = 0; i < ppm_contacts_1.size(); i++)
+		    std::cerr << ppm_contacts_1[i].get<0>()->atom_serial_number() << " "
+			      << ppm_contacts_1[i].get<1>()->atom_serial_number() 
+			      << std::endl;
+
 		  this->m_contacts_counter_map[i_1] = ppm_contacts_1.size();
 		  unsigned i_2 = 
 		    this->get_index(*jt, *it, *kt);
 		  Contact_vector ppm_contacts_2;
 		  this->get_contacts_at_interface(*jt, *it, *kt,
 						  std::back_inserter(ppm_contacts_2));
+		  // DEBUG
+		  for (unsigned int i = 0; i < ppm_contacts_1.size(); i++)
+		    std::cerr << ppm_contacts_1[i].get<0>()->atom_serial_number() << " "
+			      << ppm_contacts_1[i].get<1>()->atom_serial_number() 
+			      << std::endl;
+
 		  this->m_contacts_counter_map[i_2] = ppm_contacts_2.size();
 		}//end iterate over mediators
 	    

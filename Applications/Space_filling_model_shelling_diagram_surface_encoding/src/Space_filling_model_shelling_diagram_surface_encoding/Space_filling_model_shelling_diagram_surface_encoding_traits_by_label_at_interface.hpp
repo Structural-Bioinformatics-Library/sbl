@@ -182,7 +182,6 @@ public:
   
   inline bool operator()(typename Union_of_balls_boundary_3::Face_handle face)const
   {
-    std::cerr << face->get_dual_simplex()->atom_serial_number() << std::endl;
     return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();
   }
   
