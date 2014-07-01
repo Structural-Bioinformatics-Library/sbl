@@ -250,6 +250,8 @@ namespace SBL
 
       inline void set_radius_of_water_probe(const double& r);
 
+      inline void set_loaded_chains(const std::string& loaded_chains);
+
       //! Return the file name of the new Atomic Group Radii file.
       inline const std::string& get_atomic_group_radii_filename(void)const;
 
@@ -450,6 +452,14 @@ namespace SBL
     set_radius_of_water_probe(const double& r)
     {
       this->m_radius_water = r;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    set_loaded_chains(const std::string& loaded_chains)
+    {
+      this->m_loaded_chains = loaded_chains;
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>

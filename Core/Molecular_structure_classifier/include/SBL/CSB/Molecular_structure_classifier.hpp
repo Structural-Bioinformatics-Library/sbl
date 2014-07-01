@@ -688,8 +688,8 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_number_of_particles_at_interface(Partner_label partner_1, Partner_label partner_2)const
     {
-      Particle_vector particles;
-      this->get_particles_at_interface(partner_1, partner_2, std::back_inserter(particles));
+      std::set<Particle_handle> particles;
+      this->get_particles_at_interface(partner_1, partner_2, std::inserter(particles, particles.begin()));
       return particles.size();
     }
 
@@ -699,8 +699,8 @@ namespace SBL
     get_number_of_particles_at_interface(Partner_label partner_1, Partner_label partner_2, 
 					 Mediator_label mediator)const
     {
-      Particle_vector particles;
-      this->get_particles_at_interface(partner_1, partner_2, mediator, std::back_inserter(particles));
+      std::set<Particle_handle> particles;
+      this->get_particles_at_interface(partner_1, partner_2, mediator, std::inserter(particles, particles.begin()));
       return particles.size();
     }
 
@@ -710,8 +710,9 @@ namespace SBL
     get_number_of_particles_at_interface(Mediator_label mediator, 
 					 Partner_label partner_1, Partner_label partner_2)const
     {
-      Particle_vector particles;
-      this->get_particles_at_interface(mediator, partner_1, partner_2, std::back_inserter(particles));
+      //because there are possibly several occurences of the mediator particles
+      std::set<Particle_handle> particles;
+      this->get_particles_at_interface(mediator, partner_1, partner_2, std::inserter(particles, particles.begin()));
       return particles.size();
     }
 
