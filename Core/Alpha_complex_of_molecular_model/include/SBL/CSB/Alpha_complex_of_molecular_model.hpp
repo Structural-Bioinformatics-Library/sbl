@@ -228,11 +228,42 @@ namespace SBL
       class T_Particle_vertex_base : public Vb, public Particle_base
       {
       public:
+	typedef T_Particle_vertex_base<GT, Vb> Self;
 	template < class TDS2 >
 	struct Rebind_TDS {
 	  typedef typename Vb::template Rebind_TDS<TDS2>::Other  Vb2;
 	  typedef T_Particle_vertex_base<GT, Vb2>                Other;
 	};
+
+	inline bool operator<(const Self& other)const
+	{
+	  return ((const Particle_base&)*this) < (const Particle_base&)other;
+	}
+
+	inline bool operator>(const Self& other)const
+	{
+	  return other < *this;
+	}
+
+	inline bool operator<=(const Self& other)const
+	{
+	  return !(other < *this); 
+	}
+
+	inline bool operator>=(const Self& other)const
+	{
+	  return !(*this < other); 
+	}
+
+	inline bool operator==(const Self& other)const
+	{
+	  return !(*this < other) && !(other < *this); 
+	}
+
+	inline bool operator!=(const Self& other)const
+	{
+	  return *this < other || other < *this;
+	}
       };
 
       //! \internal
@@ -247,10 +278,7 @@ namespace SBL
        CGAL::Triangulation_cell_base_3<Triangulation_traits>,
        CGAL::Tag_false, CGAL::Tag_true>                         Cell_base;
 
-      //! \internal
-      //! \brief Data Structure for the triangulation of the \f$\alpha\f$-complex.
-      typedef CGAL::Triangulation_data_structure_3
-      <Particle_vertex_base, Cell_base>                         Triangulation_DS;
+      typedef CGAL::Triangulation_data_structure_3<Particle_vertex_base, Cell_base>   Triangulation_DS;
 
       //! \internal
       //! \brief Base regular triangulation of the \f$\alpha\f$-complex.
@@ -324,9 +352,7 @@ namespace SBL
 
       typedef typename Base::Vertex                              Particle;
 
-      struct Vertex_handle;
-
-      typedef Vertex_handle                                      Particle_handle;
+      typedef typename Base::Vertex_handle                       Particle_handle;
 
     private:
 
@@ -465,80 +491,6 @@ namespace SBL
     //Implementation
 
     template <class ParticleTraits, 
-    	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
-    	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
-    struct T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
-      Vertex_handle : public Base::Vertex_handle
-    {
-
-      inline Vertex_handle(void)
-	: Base::Vertex_handle()
-      {
-      }
-
-      inline Vertex_handle(const Vertex_handle& v)
-	: Base::Vertex_handle(v)
-      {
-      }
-
-      inline Vertex_handle(const typename Base::Vertex_handle& v)
-	: Base::Vertex_handle(v)
-      {
-      }
-
-      inline Vertex_handle(const typename Base::Finite_vertices_iterator& v)
-	: Base::Vertex_handle(v)
-      {
-      }
-      
-      friend inline bool operator<(const typename Base::Vertex_handle& u, const Vertex_handle& v)
-      {
-    	return *u < *(const typename Base::Vertex_handle&)v;
-      }
-      
-      friend inline bool operator<(const Vertex_handle& u, const typename Base::Vertex_handle& v)
-      {
-    	return *(const typename Base::Vertex_handle&)u < *v;
-      }
-      
-      friend inline bool operator<(const Vertex_handle& u, const Vertex_handle& v)
-      {
-    	return *(const typename Base::Vertex_handle&)u < *(const typename Base::Vertex_handle&)v;
-      }
-
-      friend inline bool operator!=(const Vertex_handle& u, const Vertex_handle& v)
-      {
-    	return u < v || v < u;
-      }
-      
-      friend inline bool operator!=(const typename Base::Vertex_handle& u, const Vertex_handle& v)
-      {
-    	return u < v || v < u;
-      }
-      
-      friend inline bool operator!=(const Vertex_handle& u, const typename Base::Vertex_handle& v)
-      {
-    	return u < v || v < u;
-      }
-
-      friend inline bool operator==(const Vertex_handle& u, const Vertex_handle& v)
-      {
-    	return !(u != v);
-      }
-      
-      friend inline bool operator==(const typename Base::Vertex_handle& u, const Vertex_handle& v)
-      {
-    	return !(u != v);
-      }
-      
-      friend inline bool operator==(const Vertex_handle& u, const typename Base::Vertex_handle& v)
-      {
-    	return !(u != v);
-      }
-
-    };//end struct Vertex_handle
-
-    template <class ParticleTraits, 
 	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
     T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>::
@@ -675,5 +627,6 @@ namespace SBL
   }//end namespace CSB
   
 }//end namespace SBL
+
 
 #endif

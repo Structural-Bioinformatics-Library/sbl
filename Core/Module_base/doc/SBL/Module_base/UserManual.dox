@@ -9,6 +9,43 @@
 
 \tableofcontents
 
+PROPOSITION:
+
+We decompose an application onto its workflow, that is a directed
+graph where the nodes are the modules, and the edges indicate from
+which module the input of another module is inferred. The different
+objects to be manipulated are:
+
+-- the start node: a special node with no incident edge and no
+   associated module; it lists the input data loaders.
+
+-- the end node: a special node with no out edge and no associated module.
+
+-- the other nodes: each of them represents one module; the incident
+   edges indicate how the input of the module is inferred from the
+   other modules, and the out edges indicate which are the modules
+   that require the output of this module.
+
+-- the edges: an edge can be seen as a transformer, inferring the
+   input of the target module from the output of the source module. 
+
+Running an application consists on
+
+-- 1) Pushing in a queue the start node
+
+-- 2) Popping the queue until it is empty and processing the popped node:
+
+-- -- a) if the start node, load the input data
+
+-- -- b) if not the start node, load the input data
+
+
+An application can be decomposed in it
+
+A module is an independent generic piece of an application
+
+
+
 TODO:
 
 The applications are defined by a traits class and a manager. While
