@@ -380,8 +380,9 @@ namespace SBL
       std::sort(distances.begin(), distances.end(), Is_less_number());
       this->m_median = distances[distances.size() / 2];
 
-      assert(*distances.begin() != *distances.rbegin());
-      assert(this->m_median > 0);
+      assert(*distances.begin() != *distances.rbegin());;
+      assert(CGAL::Uncertain<bool>(this->m_median > 0).is_certain() &&
+	     CGAL::Uncertain<bool>(this->m_median > 0));
     }
 
     // template<class DistanceFunction>
