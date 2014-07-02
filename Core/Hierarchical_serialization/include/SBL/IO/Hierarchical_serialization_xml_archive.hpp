@@ -334,10 +334,6 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator get_data(OutputIterator out);
 
-      //! Gets all the data read from the secondary archive.
-      template <class OutputIterator>
-      static inline OutputIterator get_data(std::istream& sec_in, OutputIterator out);
-
       //! @}
       //! \name Overrloaded Methods
       //! @{
@@ -679,30 +675,6 @@ namespace SBL
       
       delete ar;
 
-      return out;
-    }
-
-    template <class DataType, class InputArchive>
-    template <class OutputIterator>
-    OutputIterator
-    T_Hierarchical_serialization_xml_iarchive<DataType, InputArchive>::
-    get_data(std::istream& sec_in, OutputIterator out)
-    {
-      InputArchive* sec_ar = new InputArchive(sec_in);
-
-      int i = 0;
-      do
-	{
-	  *sec_ar & i;
-	  if(i < 0)
-	    continue;
-	  DataType* data;
-	  *sec_ar & data;
-	  *out = data;
-	}
-      while(i >= 0);
-
-      delete sec_ar;
       return out;
     }
 
