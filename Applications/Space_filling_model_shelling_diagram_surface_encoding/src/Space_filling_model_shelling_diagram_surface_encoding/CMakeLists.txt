@@ -11,6 +11,6 @@ if (SBL_FOUND)
 
   create_single_source_sbl_application(sbl-vorshell-bp-ABW-atomic)
   create_single_source_sbl_application(sbl-vorshell-bp-ABW-atomic_by_label_at_interface)
-
+  create_single_source_sbl_application(sbl-vorshell-bp-IGAgW-atomic)
 
 endif()

@@ -74,99 +74,44 @@ namespace SBL
 
     public:
 
-      inline Module_base(const std::string& module_display_name = "");
+      inline Module_base(const std::string& module_display_name = "")
+	: m_description(NULL)
+      {
+	if(module_display_name.compare("") != 0)
+	  m_description = new boost::program_options::options_description(module_display_name);
+      }
 
-      inline ~Module_base(void);
+      inline ~Module_base(void)
+      {
+	if(m_description != NULL) delete m_description;
+      }
 
       //! Const access to the options' description of the module.
-      virtual const boost::program_options::options_description* get_options(void)const;
+      virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
 
       //! Access to the options' description of the module.
-      virtual boost::program_options::options_description* get_options(void);
+      virtual boost::program_options::options_description* get_options(void) {return this->m_description;}
 
       //! Check that the input options' values are coherent.
-      virtual bool check_options(std::string& message)const;
+      virtual bool check_options(std::string& message)const {return true;}
 
       //! run the model following the input options.
-      virtual void run(Module_input& input, bool verbose = true, std::ostream& out = std::cout);
+      virtual void run(Module_input& input, bool verbose = true, std::ostream& out = std::cout) {}
 
       //! run the model following the input options.
-      virtual void run(bool verbose = true, std::ostream& out = std::cout);
+      virtual void run(bool verbose = true, std::ostream& out = std::cout) {}
 
-      virtual std::string get_output_prefix(void)const;
+      virtual std::string get_output_prefix(void)const {return "";}
 
       //! Report high-level statistics on the module.
-      virtual void statistics(std::ostream& out);
+      virtual void statistics(std::ostream& out) {}
 
       //! Report the output and statistics in output files.
-      virtual void report(const std::string& prefix);
+      virtual void report(const std::string& prefix) {}
 
       //! @}
 
     };//end class Module_base
-
-    //Implementation
-
-    Module_base::
-    Module_base(const std::string& module_display_name)
-      : m_description(NULL)
-    {
-      if(module_display_name.compare("") != 0)
-	m_description = new boost::program_options::options_description(module_display_name);
-    }
-
-    Module_base::
-    ~Module_base(void)
-    {
-      if(m_description != NULL)
-	delete m_description;
-      m_description = NULL;
-    }
-
-    const boost::program_options::options_description* 
-    Module_base::get_options(void)const
-    {
-      return this->m_description;
-    }
-
-    boost::program_options::options_description* 
-    Module_base::get_options(void)
-    {
-      return this->m_description;
-    }
-
-    bool 
-    Module_base::check_options(std::string& message)const
-    {
-      return true;
-    }
-
-    void 
-    Module_base::run(Module_input& input, bool verbose, std::ostream& out)
-    {
-    }
-
-    void 
-    Module_base::run(bool verbose, std::ostream& out)
-    {
-    }
-
-    std::string 
-    Module_base::get_output_prefix(void)const
-    {
-      return "";
-    }
-
-    void 
-    Module_base::statistics(std::ostream& out)
-    {
-    }
-
-    void 
-    Module_base::report(const std::string& report)
-    {
-
-    }
     
   
   }//end namespace Modules

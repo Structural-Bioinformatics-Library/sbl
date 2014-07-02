@@ -773,6 +773,9 @@ namespace SBL
 	      unsigned i_1 = this->get_index(*p1_it);
 	      unsigned i_2 = this->get_index(*p2_it);
 	      unsigned i_m = this->get_index(*m_it);
+	      //for each particle in the mediator, if there is at
+	      //least one contact with a particle of the 2nd partner,
+	      //take the contacts with the 1st partner.
 	      for(typename Particle_to_contacts_map::const_iterator
 		    it = this->m_particles_to_contacts_map[i_m].begin();
 		  it != this->m_particles_to_contacts_map[i_m].end(); it++)
@@ -815,7 +818,7 @@ namespace SBL
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
 
-      unsigned n = 0;
+      std::set<Contact> contacts;
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
 	  p1_it != this->m_partner_labels_forest.primitive_labels_end(partner_1);
@@ -828,11 +831,9 @@ namespace SBL
 		m_it = this->m_mediator_labels_forest.primitive_labels_begin(mediator);
 	      m_it != this->m_mediator_labels_forest.primitive_labels_end(mediator);
 	      m_it++)
-	    {
-	      unsigned i = this->get_index(*p1_it, *p2_it, *m_it);
-	      n += this->m_contacts_counter_map[i];
-	    }
-      return n;
+	    this->get_contacts_at_interface(*p1_it, *p2_it, *m_it, std::inserter(contacts, contacts.begin()));
+      
+      return contacts.size();
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
