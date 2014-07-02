@@ -10,12 +10,12 @@
 //alpha-complex.
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 
-typedef CSB::T_Alpha_complex_of_molecular_model
-<Default_atom_with_epick_traits>                                    Alpha_complex;
+typedef SBL::CSB::T_Alpha_complex_of_molecular_model
+<SBL::Models::Default_atom_with_epick_traits>                                    Alpha_complex;
 typedef Alpha_complex::Triangulation_of_molecular_model             Triangulation;
 
 //Representation of a molecular system in ESBTL
-typedef Default_atom_with_epick_traits::Molecular_system            Molecular_system;
+typedef SBL::Models::Default_atom_with_epick_traits::Molecular_system            Molecular_system;
 
 //Serialization of vertices of the alpha-complex
 #include <boost/archive/xml_oarchive.hpp>
@@ -39,21 +39,22 @@ int main(int argc, char *argv[]){
   //Construct the alpha-complex from the atoms in the first molecular
   //system, with an expanded radius of 1.4 A, corresponding to the
   //Solvent Accessible Surface model.
-  Triangulation T(systems[0].get_model(1).atoms_begin(), 
-		  systems[0].get_model(1).atoms_end(), 1.4);
-  Alpha_complex A(T);
+  Alpha_complex* A = new Alpha_complex(0);
+  A->set_added_radius(1.4);
+  for(Molecular_system::Model::Atoms_iterator it = systems[0].get_model(1).atoms_begin(); it != systems[0].get_model(1).atoms_end(); it++)
+    A->insert(*it);
 
   //Serialize in an output XML file the atoms represented in the
   //alpha-complex.
   std::ofstream out("model.xml");
   boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-  for(Alpha_complex::Finite_vertices_iterator it = A.finite_vertices_begin(); 
-      it != A.finite_vertices_end(); it++)
+  for(Alpha_complex::Finite_vertices_iterator it = A->finite_vertices_begin(); 
+      it != A->finite_vertices_end(); it++)
     *xml << boost::serialization::make_nvp("particle", *it);
-    
+        
   delete xml;
   out.close();
-
+  delete A;
   return 0;
 }
 
