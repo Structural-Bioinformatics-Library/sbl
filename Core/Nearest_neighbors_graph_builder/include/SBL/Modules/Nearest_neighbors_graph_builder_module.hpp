@@ -160,9 +160,14 @@ namespace SBL
       inline void report(const std::string& prefix);
 
       //! @}
-      //! \name Access
+      //! \name Parameters
       //! @{
     
+    public:
+
+      //! @}
+      //! \name Access
+      //! @{
     
     public:
 
@@ -183,6 +188,8 @@ namespace SBL
 
       template <class InputIterator>
       inline void build_nng(InputIterator begin, InputIterator end, bool verbose, std::ostream& out);
+    
+    public:
 
       inline bool is_nng_connected(void)const;
 
@@ -385,6 +392,21 @@ namespace SBL
     void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
+      if(boost::num_edges(this->m_graph) == 0)
+	return;
+
+      out << "Nearest Neighbors Graph statistics..." << std::endl;
+
+      std::vector<typename Nearest_neighbors_distance::FT> distances;
+      for(typename boost::graph_traits<typename ModuleTraits::Nearest_neighbors_graph>::edge_iterator 
+	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
+	distances.push_back(boost::get(boost::edge_weight, this->m_graph, *it));
+      std::sort(distances.begin(), distances.end());
+
+      out << "lRMSD (min / median / max): " 
+	  << distances.front() << " " 
+	  << distances[distances.size()/2] << " " 
+	  << distances.back() << std::endl;
 
     }
 
