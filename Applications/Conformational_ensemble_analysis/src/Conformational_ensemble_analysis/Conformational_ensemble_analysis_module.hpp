@@ -1,5 +1,4 @@
 #include "MST_for_NNG_module.hpp"
-#include "Sampling_diversity_assessment_module.hpp"
 
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
 
@@ -23,16 +22,9 @@ public:
 									ModuleTraits,
 									false>  Clustering_module;
   
-  struct Sampling_diversity_assessment_input;
-
-  typedef T_Sampling_diversity_assessment_module<Sampling_diversity_assessment_input,
-						 ModuleTraits>                  Sampling_diversity_assessment_module;
-
   MST_for_NNG_module m_mst_for_nng_module;
 
   Clustering_module  m_clustering_module;
-  
-  Sampling_diversity_assessment_module m_sampling_diversity_module;
 
   std::vector<char>  m_mode;
 
@@ -63,16 +55,6 @@ struct T_Conformational_ensemble_analysis_module<ModuleInput, ModuleTraits>::
   inline Clustering_input(ModuleInput& cea_input) : input_base(cea_input){}
   Graph& get_graph(){return input_base.get_graph();}
 };
-
-template <class ModuleInput, class ModuleTraits>
-struct T_Conformational_ensemble_analysis_module<ModuleInput, ModuleTraits>::
-  Sampling_diversity_assessment_input : public SBL::Modules::Module_input
-{
-  ModuleInput& input_base;
-  inline Sampling_diversity_assessment_input(ModuleInput& cea_input) : input_base(cea_input){}
-  typename ModuleInput::Points_iterator points_begin(){return input_base.points_begin();}
-  typename ModuleInput::Points_iterator points_end(){return input_base.points_end();}
-}; 
 
 template <class ModuleInput, class ModuleTraits>
 T_Conformational_ensemble_analysis_module<ModuleInput, ModuleTraits>::
@@ -106,10 +88,6 @@ run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
 	}
       case 'l' :
 	{
-	  if(verbose)
-	    out << "lRMSD Analysis" << std::endl;
-	  Sampling_diversity_assessment_input sampling_diversity_input(input_spe);
-	  this->m_sampling_diversity_module.run(sampling_diversity_input, verbose, out);
 	  break;
 	}
       case 'c' :
@@ -139,8 +117,6 @@ statistics(std::ostream& out)
 	}
       case 'l' :
 	{
-	  out << "lRMSD Analysis Statistics" << std::endl;
-	  this->m_sampling_diversity_module.statistics(out);
 	  break;
 	}
       case 'c' :
