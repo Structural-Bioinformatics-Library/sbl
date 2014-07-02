@@ -8,4 +8,4 @@
 include(${SBL_CMAKE_DIR}/SBL_UseLibraries.cmake)
 include(${SBL_CMAKE_DIR}/SBL_UseCore.cmake)
 include(${SBL_CMAKE_DIR}/SBL_UseModels.cmake)
-include(${SBL_CMAKE_DIR}/SBL_CreateSingleSourceSBLProgram.cmake)
+include(${SBL_CMAKE_DIR}/SBL_CreateSBLProgram.cmake)
