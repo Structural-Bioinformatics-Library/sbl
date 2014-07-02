@@ -63,7 +63,6 @@ public:
     Base::register_module(watershed_transform_module, T_Watershed_transform_input<Traits>(nng_builder_module), "Clustering the samples from the NNG", true);
   }
 
-
 };
   
 

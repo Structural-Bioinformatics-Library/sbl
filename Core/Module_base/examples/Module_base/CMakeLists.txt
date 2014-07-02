@@ -10,6 +10,5 @@ if ( SBL_FOUND )
   create_single_source_sbl_program(example_module_simple)
   create_single_source_sbl_program(example_module_with_file_loader)
   create_single_source_sbl_program(example_module_with_multiples)
-  create_single_source_sbl_program(example_module_with_automaton)
 
 endif()
