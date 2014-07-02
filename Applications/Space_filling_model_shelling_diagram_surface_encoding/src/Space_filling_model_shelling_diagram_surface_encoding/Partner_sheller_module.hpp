@@ -131,6 +131,7 @@ namespace SBL
       //! Constructs the module.
       inline T_Partner_sheller_module(const Self& other);
 
+
       //! @}
       //! \name Requirements
       //! @{
