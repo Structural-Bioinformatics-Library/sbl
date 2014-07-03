@@ -101,7 +101,7 @@ namespace SBL
     {
       result_type res(0, 0);
       
-      boost::property_map<GraphType, boost::vertex_index_t>::type indices;
+      std::map<typename boost::graph_traits<GraphType>::vertex_descriptor, unsigned> indices;
       Union_find union_find;
       for(Vertices_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
 	indices[*it] = union_find.make_set()->get_union_find_index();
