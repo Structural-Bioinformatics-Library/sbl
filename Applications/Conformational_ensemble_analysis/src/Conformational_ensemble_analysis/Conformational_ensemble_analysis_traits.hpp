@@ -1,0 +1,136 @@
+#ifndef _CONFORMATIONAL_ENSEMBLE_ANALYSIS_TRAITS_HPP_
+#define _CONFORMATIONAL_ENSEMBLE_ANALYSIS_TRAITS_HPP_
+
+#include "Conformational_clustering_density_functions.hpp"
+#include <SBL/Models/Elevated_sample.hpp>
+#include <SBL/Models/Points_d_file_loader.hpp>
+#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
+
+#include "Conformational_ensemble_sampling_diversity_module.hpp"
+#include "Conformational_ensemble_nearest_neighbors_module.hpp"
+#include "Conformational_ensemble_MST_module.hpp"
+#include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
+
+//List of classes
+class Conformational_ensemble_analysis_traits;
+class Sampling_diversity_input;
+class NNG_builder_input;
+class MST_input;
+class Watershed_transform_input;
+
+typedef SBL::Models::T_Points_d_file_loader
+<Conformational_ensemble_analysis_traits::Conformation>                    Conformations_loader;
+
+typedef SBL::Modules::T_Conformational_ensemble_sampling_diversity_module
+<Sampling_diversity_input, Conformational_ensemble_analysis_traits>        Sampling_diversity_module;
+
+typedef SBL::Modules::T_Conformational_ensemble_nearest_neighbors_module
+<NNG_input, Conformational_ensemble_analysis_traits>                       NNG_module;
+
+typedef SBL::Modules::T_Conformational_ensemble_MST_module
+<MST_input, Conformational_ensemble_analysis_traits>                       MST_module;
+
+typedef SBL::Modules::T_Morse_theory_based_watershed_transform_module
+<Watershed_transform_input, Conformational_ensemble_analysis_traits, true> Watershed_transform_module;
+
+//Implementation
+
+struct Conformational_ensemble_analysis_traits
+{
+
+  //Required by all the modules
+  typedef SBL::Models::T_Elevated_sample<> Conformation;
+
+  //Required by sampling diversity: representation of an atom of the conformation
+  typedef CGAL::Cartesian<double>::Point_3 Point_3;
+
+  //Nearest Neighbors Graph definition:
+  typedef boost::property<boost::edge_weight_t, Conformation::Kernel::FT>                                    Edge_property;
+
+  typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Conformation, Edge_property>   Nearest_neighbors_graph;
+
+  //For Clustering Engine
+  struct Elevated_graph_traits
+  {
+
+    typedef Conformation::Kernel                                                        K;
+
+    typedef Nearest_neighbors_graph                                                     Graph;
+    
+    //    typedef T_Conformational_clustering_density_function_from_neighbors<K>              Elevated_graph_function;
+    typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<K>  Elevated_graph_function;
+    //    typedef T_Conformational_clustering_density_function_from_gaussian<K>               Elevated_graph_function;
+  };
+
+};//end Conformational_ensemble_analysis_traits
+
+// Sampling Diversity Module
+//i===============================================================================
+class Sampling_diversity_input : public SBL::Modules::Module_input
+{
+  Conformations_loader* file_loader_ptr;
+public:
+  inline Sampling_diversity_input(Conformations_loader& file_loader)
+    : file_loader_ptr(&file_loader)
+  {}
+  inline Sampling_diversity_input(void)
+    : file_loader_ptr(NULL)
+  {assert(false);}
+
+  inline std::vector<Conformational_ensemble_analysis_traits::Conformation>::iterator points_begin() {assert(file_loader_ptr != NULL); return file_loader_ptr->get_data().begin();}
+  inline std::vector<Conformational_ensemble_analysis_traits::Conformation>::iterator points_end() {assert(file_loader_ptr != NULL); return file_loader_ptr->get_data().end();}
+}; 
+
+// NNG Module input and the module itself
+//i===============================================================================
+class NNG_input : public SBL::Modules::Module_input
+{
+  Conformations_loader* file_loader_ptr;
+public:
+
+  //Second define the constructor that will initialize these data
+  //structures,
+  NNG_input(Conformations_loader& file_loader)
+    : file_loader_ptr(&file_loader)
+  {}
+  NNG_input()
+    : file_loader_ptr(NULL)
+  {assert(false);}
+
+  std::vector<Conformational_ensemble_analysis_traits::Conformation>::iterator points_begin() {assert(file_loader_ptr != NULL); return file_loader_ptr->get_data().begin();}
+  std::vector<Conformational_ensemble_analysis_traits::Conformation>::iterator points_end() {assert(file_loader_ptr != NULL); return file_loader_ptr->get_data().end();}
+    
+};
+
+// Module input for the MST computation of the NNG and the module itself
+//i===============================================================================
+class MST_input : public SBL::Modules::Module_input
+{
+  NNG_module* nng_builder_module_ptr;  
+public:
+  inline MST_input(NNG_module& nng_builder_module)
+    : nng_builder_module_ptr(&nng_builder_module)
+  {}
+  
+  inline Conformational_ensemble_analysis_traits::Nearest_neighbors_graph& get_nearest_neighbors_graph(void)
+  {return this->nng_builder_module_ptr->get_nearest_neighbors_graph();}
+};
+
+// The module input and the module itself
+//i===============================================================================
+class Watershed_transform_input : public SBL::Modules::Module_input
+{
+  NNG_module* nng_builder_module_ptr;
+public:
+
+  //Second define the constructor that will initialize these data
+  //structures,
+  Watershed_transform_input(NNG_module& nng_builder_module)
+    : nng_builder_module_ptr(&nng_builder_module)
+  {}
+
+  Conformational_ensemble_analysis_traits::Nearest_neighbors_graph& get_graph(){return this->nng_builder_module_ptr->get_nearest_neighbors_graph();}    
+};
+
+
+#endif
