@@ -91,7 +91,11 @@ namespace SBL
 
       typedef typename MolecularStructure::Particle               Particle;
 
-      typedef typename MolecularStructure::Particle_handle        Particle_handle;
+      //Here, we assume tha the molecular structure is the alpha-complex
+      typedef GT::T_Triangulation_extension_3<Molecular_structure>Triangulation_extension;
+
+      typedef typename Triangulation_extension::
+      Vertex_handle_with_order                                    Particle_handle;
 
       //! @}
 

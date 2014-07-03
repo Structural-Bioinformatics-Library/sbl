@@ -68,6 +68,10 @@
 #include <CGAL/Fixed_alpha_shape_3.h>
 #endif
 
+#ifndef _SBL_GT_TRIANGULATION_EXTENSION_3_HPP_
+#include <SBL/GT/Triangulation_extension_3.hpp>
+#endif
+
 #ifndef _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
 #include <SBL/IO/Weighted_alpha_complex_3_serialized.hpp>
 #endif
@@ -237,6 +241,7 @@ namespace SBL
 
 	inline bool operator<(const Self& other)const
 	{
+	  std::cout << "poulpe" << std::endl;
 	  return ((const Particle_base&)*this) < (const Particle_base&)other;
 	}
 
@@ -625,6 +630,62 @@ namespace SBL
     }
   
   }//end namespace CSB
+
+  //Specialization of Triangulation_extension_3
+  namespace GT
+  {
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase>
+    struct T_Triangulation_extension_3<SBL::CSB::T_Triangulation_of_molecular_model
+				       <ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase> > : 
+      public T_Triangulation_extension_3_base<SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, 
+											   TAlphaComplexVertexBase,
+											   TAlphaComplexCellBase> 
+					      >
+    {
+      typedef T_Triangulation_extension_3_base<SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, 
+											    TAlphaComplexVertexBase,
+											    TAlphaComplexCellBase> 
+					       >                                                                         Base;
+
+      typedef typename Base::template T_Vertex_handle_with_order
+      <std::less<typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, 
+								       TAlphaComplexVertexBase, 
+								       TAlphaComplexCellBase>::Vertex
+		 >
+       >                                                                                                                 Vertex_handle_with_order;
+
+    };//end class T_Triangulation_extension_3 for Triangulation_of_molecular_model
+    
+    template <class ParticleTraits, 
+	      template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexVertexBase, 
+	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
+	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
+    struct T_Triangulation_extension_3<SBL::CSB::T_Alpha_complex_of_molecular_model
+				      <ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase> > :
+      public T_Triangulation_extension_3_base<SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, 
+											   TAlphaComplexVertexBase,
+											   TAlphaComplexCellBase,
+											   TAlphaComplexBase>  
+					      >
+    {
+      typedef T_Triangulation_extension_3_base<SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, 
+											    TAlphaComplexVertexBase,
+											    TAlphaComplexCellBase,
+											    TAlphaComplexBase> 
+					       >                                                                         Base;
+
+      typedef typename Base::template T_Vertex_handle_with_order
+	<std::less<typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, 
+									 TAlphaComplexVertexBase, 
+									 TAlphaComplexCellBase, 
+									 TAlphaComplexBase>::Vertex
+		   > 
+	 >                                                                                                  Vertex_handle_with_order;
+    };//end class T_Triangulation_extension_3 for Alpha_complex_of_molecular_model
+    
+  }//end namespace GT
   
 }//end namespace SBL
 
