@@ -47,7 +47,7 @@ class IMGT_application_manager:
     
     -> processing a collection of files listed in the filename passed as argument:
     ./IGAg_data_manager.py -l data/IG_Ag_IMGT_all_IDs.txt
-    ./IGAg_data_manager.py -l data/IG_Ag_IMGT_all_IDs.txt -e -i sbl-intervor-IGAgW-fine-grained-atomic.exe
+    ./IGAg_data_manager.py -l data/IG_Ag_IMGT_all_IDs.txt -s sbl_config.txt
     
     -> selecting the files a some IMGT version matching the criteria specified in txt/filter.txt
     ./IGAg_data_manager.py -l data/IG_Ag_IMGT_all_IDs.txt -x data/txt/filter.txt
@@ -71,24 +71,19 @@ class IMGT_application_manager:
         parser.add_option("-x", "--filterconfig", dest="filter_specification",  metavar="FILE", help="File specifying the way to filter\
          (retain) complexes")
 
-        # the execution of Intervor is not compulsory anymore
-        parser.add_option("-e", action="store_true", dest="execute_intervor", default=False, help="Execute Intervor")
-
-        # choose the flavour of intervor that will be used among (currently):
-        # sbl-intervor-IGAgW-atomic.exe
-        # sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe
-        # sbl-intervor-IGAgW-coarse-grain-two-per-residue.exe
-        # sbl-intervor-IGAgW-fine-grained-atomic.exe=
-        parser.add_option("-i", dest="intervor_exec", metavar="EXEC", help="Name of the Intervor executable file to be used. Current choices: sbl-intervor-IGAgW-atomic.exe sbl-intervor-IGAgW-coarse-grain-one-per-residue.exe sbl-intervor-IGAgW-coarse-grain-two-per-residue.exe sbl-intervor-IGAgW-fine-grained-atomic.exe")
+        # name of the file containing general commands for SBL applications to be executed on each complex
+        parser.add_option("-s", "--sbl_config_file", dest="sbl_configuration_file", metavar="FILE",
+                          help="File containing general commands for SBL applications to be executed on each complex." + \
+                          "<imgt_pdb_file_name>, <h_chain>, <l_chain>, <ag_chain> will be replaced by the suitable values")
 
         (options, args) = parser.parse_args()
 
         analyzer = IMGT_analyzer(options)
 
-        start = time.clock()
+        start = time.time()
         analyzer.run_application()
-        end = time.clock()
-        print("Execution terminated. Time elapsed (s): %s" start - end)
+        end = time.time()
+        print("Execution terminated. Time elapsed (clock wall seconds): %s" % (end - start))
         
 
 man = IMGT_application_manager()
