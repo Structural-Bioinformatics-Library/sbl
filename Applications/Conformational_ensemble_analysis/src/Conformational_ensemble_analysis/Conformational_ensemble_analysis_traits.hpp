@@ -8,7 +8,7 @@
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-#include "Conformational_clustering_density_functions.hpp"
+#include "Conformational_ensemble_density_functions.hpp"
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
 
 #include "Conformational_ensemble_sampling_diversity_module.hpp"
@@ -53,9 +53,9 @@ struct Conformational_ensemble_analysis_traits
 
     typedef Nearest_neighbors_graph                                                     Graph;
     
-    //    typedef T_Conformational_clustering_density_function_from_neighbors<K>              Elevated_graph_function;
-    typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<K>  Elevated_graph_function;
-    //    typedef T_Conformational_clustering_density_function_from_gaussian<K>               Elevated_graph_function;
+    //    typedef T_Conformational_ensemble_density_function_from_neighbors<K>              Elevated_graph_function;
+    typedef T_Conformational_ensemble_density_function_from_distance_to_neighbors<K>  Elevated_graph_function;
+    //    typedef T_Conformational_ensemble_density_function_from_gaussian<K>               Elevated_graph_function;
   };
 
 };//end Conformational_ensemble_analysis_traits
