@@ -1,3 +1,0 @@
-do internal coordinates and rmsd analysis
-
-adapt persistence base clustering

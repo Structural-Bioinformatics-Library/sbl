@@ -8,7 +8,7 @@ find_package(SBL)
 if(SBL_FOUND)
 
   include( ${SBL_USE_FILE} )
-  create_sbl_application(analyse_conformational_ensemble)
+  create_sbl_application(sbl-conformational-ensemble-analyse)
 
 endif()
 

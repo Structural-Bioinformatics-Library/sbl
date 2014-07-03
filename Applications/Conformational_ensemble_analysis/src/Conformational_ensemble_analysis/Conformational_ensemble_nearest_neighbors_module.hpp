@@ -30,14 +30,14 @@ namespace SBL
 
       typedef typename ModuleTraits::Conformation                    Conformation;
 
+      typedef typename ModuleTraits::Nearest_neighbors_graph         Graph;
+
     private:
 
       struct NNG_builder_traits;
 
       typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module
       <ModuleInput, NNG_builder_traits>                              NNG_builder_module;
-
-      typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>         Distance_base;
   
     private:
 
@@ -68,7 +68,7 @@ namespace SBL
 
     public:
 
-      inline typename NNG_builder_traits::Nearest_neighbors_graph& get_nearest_neighbors_graph(void);
+      inline Graph& get_nearest_neighbors_graph(void);
 
 
     };//end T_Conformational_ensemble_nearest_neighbors_module
@@ -79,20 +79,10 @@ namespace SBL
     struct T_Conformational_ensemble_nearest_neighbors_module<ModuleInput, ModuleTraits>::
       NNG_builder_traits
     {
-      typedef boost::property<boost::edge_weight_t, typename Conformation::Kernel::FT>      Edge_property;
 
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
-				    Conformation, Edge_property>                            Nearest_neighbors_graph;
+      typedef Graph                                                   Nearest_neighbors_graph;
 
-      struct Nearest_neighbors_distance
-      {
-	typedef typename Conformation::Kernel::FT FT;
-	typedef Conformation                      Point;
-	inline FT operator()(const Conformation& p, const Conformation& q)const
-	{
-	  return Distance_base()(p, q);
-	}
-      };//end struct Nearest_neighbors_distance
+      typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>          Nearest_neighbors_distance;
 
       template <class DistanceType>
       struct Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
@@ -168,7 +158,7 @@ namespace SBL
     }
     template <class ModuleInput, class ModuleTraits>
     typename T_Conformational_ensemble_nearest_neighbors_module<ModuleInput, ModuleTraits>::
-    NNG_builder_traits::Nearest_neighbors_graph&
+    Graph&
     T_Conformational_ensemble_nearest_neighbors_module<ModuleInput, ModuleTraits>::
     get_nearest_neighbors_graph(void)
     {
