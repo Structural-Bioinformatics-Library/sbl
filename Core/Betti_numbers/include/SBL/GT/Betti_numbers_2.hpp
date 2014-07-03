@@ -1,7 +1,7 @@
-#ifndef _SBL_GT_BETTI_NUMBERS_3_HPP_
-#define _SBL_GT_BETTI_NUMBERS_3_HPP_
+#ifndef _SBL_GT_BETTI_NUMBERS_2_HPP_
+#define _SBL_GT_BETTI_NUMBERS_2_HPP_
 
-/** \file Betti_numbers_3.hpp
+/** \file Betti_numbers_2.hpp
    \brief Compute the Betti numbers of a 3D Cell Complex from its alpha-complex.
    \author Tom Dreyfus
    \details 
@@ -43,12 +43,12 @@ namespace SBL
   {
 
     //List of classes
-    template <class AlphaComplex3, template <class T> class UnionFind>  class T_Betti_numbers_3;
+    template <class AlphaComplex3, template <class T> class UnionFind>  class T_Betti_numbers_2;
     
     /**
        \addPackageComponent{Betti_numbers,
      
-       \class T_Betti_numbers_3
+       \class T_Betti_numbers_2
      
        \brief Compute the Betti numbers of a 3D Cell Complex from its alpha-complex.
 
@@ -58,12 +58,12 @@ namespace SBL
     */
     template<class AlphaComplex3,
 	     template <class T> class UnionFind =SBL::CADS::T_Union_find_contains_with_map>
-    class T_Betti_numbers_3
+    class T_Betti_numbers_2
     {
       
     public:
 
-      typedef T_Betti_numbers_3 <AlphaComplex3, UnionFind>  Self;
+      typedef T_Betti_numbers_2 <AlphaComplex3, UnionFind>  Self;
 
       typedef typename AlphaComplex3::FT                    FT;
 
@@ -115,13 +115,13 @@ namespace SBL
 
       //! @}
     
-    };//end struct T_Betti_numbers_3
+    };//end struct T_Betti_numbers_2
     
     //Implementation
 
     template <class AlphaComplex3, template <class T> class UnionFind>  
-    typename T_Betti_numbers_3<AlphaComplex3, UnionFind>::result_type
-    T_Betti_numbers_3<AlphaComplex3, UnionFind>::operator()(const AlphaComplex3& A)const
+    typename T_Betti_numbers_2<AlphaComplex3, UnionFind>::result_type
+    T_Betti_numbers_2<AlphaComplex3, UnionFind>::operator()(const AlphaComplex3& A)const
     {
       assert(A.dimension() == 3);
       std::pair<unsigned, unsigned> betti_numbers = this->get_Betti_numbers_of_1_skeleton(A);
@@ -133,8 +133,8 @@ namespace SBL
 
     template <class AlphaComplex3, template <class T> class UnionFind>  
     template <class InputIterator>  
-    typename T_Betti_numbers_3<AlphaComplex3, UnionFind>::result_type
-    T_Betti_numbers_3<AlphaComplex3, UnionFind>::operator()(InputIterator begin, InputIterator end, const FT& alpha)const
+    typename T_Betti_numbers_2<AlphaComplex3, UnionFind>::result_type
+    T_Betti_numbers_2<AlphaComplex3, UnionFind>::operator()(InputIterator begin, InputIterator end, const FT& alpha)const
     {
       Triangulation T(begin, end);
       AlphaComplex3 A(T, alpha);
@@ -143,7 +143,7 @@ namespace SBL
 
     template <class AlphaComplex3, template <class T> class UnionFind>  
     std::pair<unsigned, unsigned>
-    T_Betti_numbers_3<AlphaComplex3, UnionFind>::
+    T_Betti_numbers_2<AlphaComplex3, UnionFind>::
     get_Betti_numbers_of_1_skeleton(const AlphaComplex3& A)const
     {
       unsigned n = 0;
@@ -168,7 +168,7 @@ namespace SBL
 
     template <class AlphaComplex3, template <class T> class UnionFind>  
     unsigned
-    T_Betti_numbers_3<AlphaComplex3, UnionFind>::
+    T_Betti_numbers_2<AlphaComplex3, UnionFind>::
     get_number_of_tunnels(const AlphaComplex3& A,
 			  unsigned number_of_1_cycles_in_1_skeleton)const
     {
@@ -200,7 +200,7 @@ namespace SBL
 
     template <class AlphaComplex3, template <class T> class UnionFind>  
     unsigned
-    T_Betti_numbers_3<AlphaComplex3, UnionFind>::
+    T_Betti_numbers_2<AlphaComplex3, UnionFind>::
     get_number_of_voids(const AlphaComplex3& A)const
     {
       Union_find_for_cells uf;
