@@ -100,16 +100,19 @@ namespace SBL
     T_Betti_numbers_1<GraphType>::operator()(const GraphType& G)const
     {
       result_type res(0, 0);
-
+      
+      boost::property_map<GraphType, boost::vertex_index_t>::type indices;
       Union_find union_find;
       for(Vertices_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-	union_find.make_set();
+	indices[*it] = union_find.make_set()->get_union_find_index();
       for(Edges_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
-	if(union_find.find_set(union_find[boost::get(boost::vertex_index, G, boost::source(*it, G))]) == union_find.find_set(union_find[boost::get(boost::vertex_index, G, boost::target(*it, G))]))
+	if(union_find.find_set(union_find[indices[boost::source(*it, G)] ]) == 
+	   union_find.find_set(union_find[indices[boost::target(*it, G)] ]))
 	  res.get<1>()++;
 	else
-	  union_find.union_sets(union_find[boost::get(boost::vertex_index, G, boost::source(*it, G))], union_find[boost::get(boost::vertex_index, G, boost::target(*it, G))]);
-
+	  union_find.union_sets(union_find[indices[boost::source(*it, G)] ], 
+				union_find[indices[boost::target(*it, G)] ]);
+      
       res.get<0>() = union_find.get_number_of_independent_sets();
       return res;
     }
