@@ -1,8 +1,8 @@
-#ifndef _CONFORMATIONAL_CLUSTERING_DENSITY_FUNCTIONS_HPP_
-#define _CONFORMATIONAL_CLUSTERING_DENSITY_FUNCTIONS_HPP_
+#ifndef _CONFORMATIONAL_ENSEMBLE_DENSITY_FUNCTIONS_HPP_
+#define _CONFORMATIONAL_ENSEMBLE_DENSITY_FUNCTIONS_HPP_
 
 /**
-   \file Conformational_clustering_density_functions.hpp
+   \file Conformational_ensemble_density_functions.hpp
 
    \brief List of models for density functions used in the package.
 
@@ -19,14 +19,14 @@
 
 
 //List of classes
-template <class Kernel> struct T_Conformational_clustering_density_function_from_neighbors;
-template <class Kernel> struct T_Conformational_clustering_density_function_from_distance_to_neighbors;
-template <class Kernel> struct T_Conformational_clustering_density_function_from_gaussian;
+template <class Kernel> struct T_Conformational_ensemble_density_function_from_neighbors;
+template <class Kernel> struct T_Conformational_ensemble_density_function_from_distance_to_neighbors;
+template <class Kernel> struct T_Conformational_ensemble_density_function_from_gaussian;
 
 /**
-   \addPackageInternalComponent{Conformational_clustering, 
+   \addPackageInternalComponent{Conformational_ensemble, 
 
-   \struct T_Conformational_clustering_density_function_from_neighbors
+   \struct T_Conformational_ensemble_density_function_from_neighbors
 
    \brief Density function over the vertices\, and pseudo-gradient over the edges of a graph related the neighborhood.
 
@@ -40,14 +40,14 @@ template <class Kernel> struct T_Conformational_clustering_density_function_from
  }
 */
 template <class Kernel>
-struct T_Conformational_clustering_density_function_from_neighbors
+struct T_Conformational_ensemble_density_function_from_neighbors
 {
 
   //Types
 
 public:
 
-  typedef T_Conformational_clustering_density_function_from_neighbors<Kernel> Self;
+  typedef T_Conformational_ensemble_density_function_from_neighbors<Kernel> Self;
 
   //! Distance type.
   typedef typename Kernel::FT                                                 FT;
@@ -67,7 +67,7 @@ private:
 public:
 
   //! Default constructor (pseudo-gradient is not normalized)
-  inline T_Conformational_clustering_density_function_from_neighbors(void);
+  inline T_Conformational_ensemble_density_function_from_neighbors(void);
 
   //! @}
   //! \name Functors
@@ -99,12 +99,12 @@ public:
 
   //! @}
 
-};//end T_Conformational_clustering_density_function_from_neighbors
+};//end T_Conformational_ensemble_density_function_from_neighbors
 
 /**
-   \addPackageInternalComponent{Conformational_clustering, 
+   \addPackageInternalComponent{Conformational_ensemble, 
 
-   \struct T_Conformational_clustering_density_function_from_distance_to_neighbors
+   \struct T_Conformational_ensemble_density_function_from_distance_to_neighbors
 
    \brief Density function over the vertices\, and pseudo-gradient over the edges of a graph related to the distance to the neighborhood.
 
@@ -118,14 +118,14 @@ public:
  }
 */
 template <class Kernel>
-struct T_Conformational_clustering_density_function_from_distance_to_neighbors
+struct T_Conformational_ensemble_density_function_from_distance_to_neighbors
 {
 
   //Types
 
 public:
 
-  typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<Kernel> Self;
+  typedef T_Conformational_ensemble_density_function_from_distance_to_neighbors<Kernel> Self;
 
   //! Distance type.
   typedef typename Kernel::FT                                                             FT;
@@ -145,7 +145,7 @@ private:
 public:
 
   //! Default constructor (pseudo-gradient is not normalized)
-  inline T_Conformational_clustering_density_function_from_distance_to_neighbors(void);
+  inline T_Conformational_ensemble_density_function_from_distance_to_neighbors(void);
 
   //! @}
   //! \name Functors
@@ -178,12 +178,12 @@ public:
 
   //! @}
 
-};//end T_Conformational_clustering_density_function_from_distance_to_neighbors
+};//end T_Conformational_ensemble_density_function_from_distance_to_neighbors
 
 /**
-   \addPackageInternalComponent{Conformational_clustering, 
+   \addPackageInternalComponent{Conformational_ensemble, 
 
-   \struct T_Conformational_clustering_density_function_from_gaussian
+   \struct T_Conformational_ensemble_density_function_from_gaussian
 
    \brief Density function over the vertices\, and pseudo-gradient over the edges of a graph related to a gaussian distribution.
 
@@ -197,14 +197,14 @@ public:
  }
 */
 template <class Kernel>
-struct T_Conformational_clustering_density_function_from_gaussian
+struct T_Conformational_ensemble_density_function_from_gaussian
 {
 
   //Types
 
 public:
 
-  typedef T_Conformational_clustering_density_function_from_gaussian<Kernel> Self;
+  typedef T_Conformational_ensemble_density_function_from_gaussian<Kernel> Self;
 
   //! Distance type.
   typedef typename Kernel::FT                                                FT;
@@ -227,7 +227,7 @@ private:
 public:
 
   //! Default constructor (pseudo-gradient is not normalized, and Gaussian distribution is normalized).
-  inline T_Conformational_clustering_density_function_from_gaussian(void);
+  inline T_Conformational_ensemble_density_function_from_gaussian(void);
 
   //! @}
   //! \name Functors
@@ -265,21 +265,21 @@ public:
 
   //! @}
 
-};//end T_Conformational_clustering_density_function_from_gaussian
+};//end T_Conformational_ensemble_density_function_from_gaussian
 
 //Implementation
 
 template <class Kernel>
-T_Conformational_clustering_density_function_from_neighbors<Kernel>::
-T_Conformational_clustering_density_function_from_neighbors(void)
+T_Conformational_ensemble_density_function_from_neighbors<Kernel>::
+T_Conformational_ensemble_density_function_from_neighbors(void)
   : m_is_normalized(false) 
 { 
 }
 
 template <class Kernel>
 template <class Graph>
-typename T_Conformational_clustering_density_function_from_neighbors<Kernel>::FT
-T_Conformational_clustering_density_function_from_neighbors<Kernel>::
+typename T_Conformational_ensemble_density_function_from_neighbors<Kernel>::FT
+T_Conformational_ensemble_density_function_from_neighbors<Kernel>::
 operator()(typename boost::graph_traits<Graph>::vertex_descriptor u, const Graph& G)const
 {
   return (double)(boost::out_degree(u, G)+1) / (double)boost::num_vertices(G);
@@ -287,8 +287,8 @@ operator()(typename boost::graph_traits<Graph>::vertex_descriptor u, const Graph
 
 template <class Kernel>
 template <class Graph>
-typename T_Conformational_clustering_density_function_from_neighbors<Kernel>::FT
-T_Conformational_clustering_density_function_from_neighbors<Kernel>::
+typename T_Conformational_ensemble_density_function_from_neighbors<Kernel>::FT
+T_Conformational_ensemble_density_function_from_neighbors<Kernel>::
 operator()(typename boost::graph_traits<Graph>::edge_descriptor e, const Graph& G)const
 {
   if(this->m_is_normalized)
@@ -301,7 +301,7 @@ operator()(typename boost::graph_traits<Graph>::edge_descriptor e, const Graph& 
 
 template <class Kernel>
 bool
-T_Conformational_clustering_density_function_from_neighbors<Kernel>::
+T_Conformational_ensemble_density_function_from_neighbors<Kernel>::
 is_normalized(void)const
 {
   return this->m_is_normalized;
@@ -309,23 +309,23 @@ is_normalized(void)const
 
 template <class Kernel>
 void
-T_Conformational_clustering_density_function_from_neighbors<Kernel>::
+T_Conformational_ensemble_density_function_from_neighbors<Kernel>::
 set_is_normalized(bool b)
 {
   this->m_is_normalized = b;
 }
 
 template <class Kernel>
-T_Conformational_clustering_density_function_from_distance_to_neighbors<Kernel>::
-T_Conformational_clustering_density_function_from_distance_to_neighbors(void)
+T_Conformational_ensemble_density_function_from_distance_to_neighbors<Kernel>::
+T_Conformational_ensemble_density_function_from_distance_to_neighbors(void)
   : m_is_normalized(false) 
 { 
 }
 
 template <class Kernel>
 template <class Graph>
-typename T_Conformational_clustering_density_function_from_distance_to_neighbors<Kernel>::FT
-T_Conformational_clustering_density_function_from_distance_to_neighbors<Kernel>::
+typename T_Conformational_ensemble_density_function_from_distance_to_neighbors<Kernel>::FT
+T_Conformational_ensemble_density_function_from_distance_to_neighbors<Kernel>::
 operator()(typename boost::graph_traits<Graph>::vertex_descriptor u, const Graph& G)const
 {
   FT mean = 0;
@@ -336,8 +336,8 @@ operator()(typename boost::graph_traits<Graph>::vertex_descriptor u, const Graph
 
 template <class Kernel>
 template <class Graph>
-typename T_Conformational_clustering_density_function_from_distance_to_neighbors<Kernel>::FT
-T_Conformational_clustering_density_function_from_distance_to_neighbors<Kernel>::
+typename T_Conformational_ensemble_density_function_from_distance_to_neighbors<Kernel>::FT
+T_Conformational_ensemble_density_function_from_distance_to_neighbors<Kernel>::
 operator()(typename boost::graph_traits<Graph>::edge_descriptor e, const Graph& G)const
 {
   if(this->m_is_normalized)
@@ -350,7 +350,7 @@ operator()(typename boost::graph_traits<Graph>::edge_descriptor e, const Graph& 
 
 template <class Kernel>
 bool
-T_Conformational_clustering_density_function_from_distance_to_neighbors<Kernel>::
+T_Conformational_ensemble_density_function_from_distance_to_neighbors<Kernel>::
 is_normalized(void)const
 {
   return this->m_is_normalized;
@@ -358,7 +358,7 @@ is_normalized(void)const
 
 template <class Kernel>
 void
-T_Conformational_clustering_density_function_from_distance_to_neighbors<Kernel>::
+T_Conformational_ensemble_density_function_from_distance_to_neighbors<Kernel>::
 set_is_normalized(bool b)
 {
   this->m_is_normalized = b;
@@ -366,8 +366,8 @@ set_is_normalized(bool b)
 
 
 template <class Kernel>
-T_Conformational_clustering_density_function_from_gaussian<Kernel>::
-T_Conformational_clustering_density_function_from_gaussian(void)
+T_Conformational_ensemble_density_function_from_gaussian<Kernel>::
+T_Conformational_ensemble_density_function_from_gaussian(void)
   : m_is_normalized(false),
     m_variance(1)
 { 
@@ -375,8 +375,8 @@ T_Conformational_clustering_density_function_from_gaussian(void)
 
 template <class Kernel>
 template <class Graph>
-typename T_Conformational_clustering_density_function_from_gaussian<Kernel>::FT
-T_Conformational_clustering_density_function_from_gaussian<Kernel>::
+typename T_Conformational_ensemble_density_function_from_gaussian<Kernel>::FT
+T_Conformational_ensemble_density_function_from_gaussian<Kernel>::
 operator()(typename boost::graph_traits<Graph>::vertex_descriptor u, const Graph& G)const
 {
   FT sum = 0;
@@ -387,8 +387,8 @@ operator()(typename boost::graph_traits<Graph>::vertex_descriptor u, const Graph
 
 template <class Kernel>
 template <class Graph>
-typename T_Conformational_clustering_density_function_from_gaussian<Kernel>::FT
-T_Conformational_clustering_density_function_from_gaussian<Kernel>:: 
+typename T_Conformational_ensemble_density_function_from_gaussian<Kernel>::FT
+T_Conformational_ensemble_density_function_from_gaussian<Kernel>:: 
 operator()(typename boost::graph_traits<Graph>::edge_descriptor e, const Graph& G)const
 {
   if(this->m_is_normalized)
@@ -401,15 +401,15 @@ operator()(typename boost::graph_traits<Graph>::edge_descriptor e, const Graph& 
 
 template <class Kernel>
 bool
-T_Conformational_clustering_density_function_from_gaussian<Kernel>:: 
+T_Conformational_ensemble_density_function_from_gaussian<Kernel>:: 
 is_normalized(void)const
 {
   return this->m_is_normalized;
 }
 
 template <class Kernel>
-const typename T_Conformational_clustering_density_function_from_gaussian<Kernel>::FT&
-T_Conformational_clustering_density_function_from_gaussian<Kernel>:: 
+const typename T_Conformational_ensemble_density_function_from_gaussian<Kernel>::FT&
+T_Conformational_ensemble_density_function_from_gaussian<Kernel>:: 
 get_variance(void)const
 {
   return this->m_variance;
@@ -417,7 +417,7 @@ get_variance(void)const
 
 template <class Kernel>
 void
-T_Conformational_clustering_density_function_from_gaussian<Kernel>:: 
+T_Conformational_ensemble_density_function_from_gaussian<Kernel>:: 
 set_is_normalized(bool b)
 {
   this->m_is_normalized = b;
@@ -425,7 +425,7 @@ set_is_normalized(bool b)
 
 template <class Kernel>
 void
-T_Conformational_clustering_density_function_from_gaussian<Kernel>:: 
+T_Conformational_ensemble_density_function_from_gaussian<Kernel>:: 
 set_variance(const FT& variance)
 {
   assert(variance > 0);
