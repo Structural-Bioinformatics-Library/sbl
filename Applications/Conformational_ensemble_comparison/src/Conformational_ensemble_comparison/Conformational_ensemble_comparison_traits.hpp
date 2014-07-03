@@ -4,9 +4,9 @@
 #include <SBL/Models/Sample_as_point_d.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 
-#include <SBL/CSB/T_Least_RMSD_cartesian.hpp>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
-#include <Point_cloud_hausdorff_distance_d_module.hpp>
+#include "Point_cloud_hausdorff_distance_d_module.hpp"
 
 //List of classes
 class Conformational_ensemble_comparison_traits;

@@ -33,7 +33,7 @@ namespace SBL
 
     private:
   
-      bool                       m_reverse;
+      bool                       m_one_sided;
   
       std::vector<FT>            m_distances_from_source;
 
@@ -58,7 +58,7 @@ namespace SBL
     template<class InputIterator1, class InputIterator2>
     inline void compute_Hausdorff(InputIterator1 begin_1, InputIterator1 end_1,
 				  InputIterator2 begin_2, InputIterator2 end_2,
-				  bool is_reversed);
+				  bool is_first_side);
 
     };//end T_Point_cloud_hausdorff_distance_d_module
 
@@ -68,10 +68,10 @@ namespace SBL
     T_Point_cloud_hausdorff_distance_d_module<ModuleInput, ModuleTraits>::
     T_Point_cloud_hausdorff_distance_d_module(void)  
       : Base("Hausdorff Distance for Point Clouds"),
-	m_reverse
+	m_one_sided(false)
     {
       Base::get_options()->add_options()
-	("reverse", boost::program_options::value<bool>(&this->m_reverse), "Compute also the Hausdorff Distance by reversing target and source");
+	("one-side-hausdorff", boost::program_options::value<bool>(&this->m_one_sided), "Compute only the one sided Hausdorff Distance");
     }
   
     template<class ModuleInput, class ModuleTraits>
@@ -85,8 +85,8 @@ namespace SBL
     T_Point_cloud_hausdorff_distance_d_module<ModuleInput, ModuleTraits>::
     get_output_prefix(void)const
     {
-      if(this->m_reverse)
-	return "_reverse_";
+      if(this->m_one_sided)
+	return "_one_sided_hausdorff_";
       else
 	return "";
     }    
@@ -99,13 +99,13 @@ namespace SBL
       ModuleInput& input_spe = (ModuleInput&)input;
     
       this->m_distances_from_source.clear();
-      if(this->m_reverse)
+      if(this->m_one_sided)
 	this->m_distances_from_target.clear();
       
-      this->compute_Hausdorff(input_spe.source_begin(), input_spe.source_end(), input_spe.target_begin(), input_spe.target_end(), false);
+      this->compute_Hausdorff(input_spe.source_begin(), input_spe.source_end(), input_spe.target_begin(), input_spe.target_end(), true);
       
-      if(this->m_reverse)
-	this->compute_Hausdorff(input_spe.target_begin(), input_spe.target_end(), input_spe.source_begin(), input_spe.source_end(), true);
+      if(!this->m_one_sided)
+	this->compute_Hausdorff(input_spe.target_begin(), input_spe.target_end(), input_spe.source_begin(), input_spe.source_end(), false);
     }
   
     template<class ModuleInput, class ModuleTraits>
@@ -120,12 +120,12 @@ namespace SBL
 	  << " " << this->m_distances_from_source.back() << std::endl;
       out << "-- one sided Hausdorff distance: " << this->m_distances_from_source.back() << std::endl;
 
-      if(this->m_reverse)
+      if(!this->m_one_sided)
 	{
-	  out << "-- Reversed: min / median / max: " << this->m_distances_from_target.front()
+	  out << "-- Other side: min / median / max: " << this->m_distances_from_target.front()
 	      << " " << this->m_distances_from_target[this->m_distances_from_target.size()/2]
 	      << " " << this->m_distances_from_target.back() << std::endl;
-	  out << "-- Reversed one sided Hausdorff distance: " << this->m_distances_from_target.back() << std::endl;
+	  out << "-- Other side one sided Hausdorff distance: " << this->m_distances_from_target.back() << std::endl;
 	  out << "-- Hausdorff distance: " << std::min(this->m_distances_from_source.back(),
 						       this->m_distances_from_target.back()) << std::endl;  
 	}
@@ -138,7 +138,7 @@ namespace SBL
     T_Point_cloud_hausdorff_distance_d_module<ModuleInput, ModuleTraits>::
     compute_Hausdorff(InputIterator1 begin_1, InputIterator1 end_1,
 		      InputIterator2 begin_2, InputIterator2 end_2,
-		      bool is_reversed)
+		      bool is_first_side)
     {
       for(InputIterator1 it1 = begin_1; it1 != end_1; it1++)
 	{
@@ -149,18 +149,18 @@ namespace SBL
 	      if(it2 == begin_2 || min > dist)
 		min = dist;
 	    }
-	  if(is_reversed)
-	    this->m_distances_from_target.push_back(min);
-	  else
+	  if(is_first_side)
 	    this->m_distances_from_source.push_back(min);
+	  else
+	    this->m_distances_from_target.push_back(min);
 	}
       
-      if(is_reversed)
-	std::sort(this->m_distances_from_target.begin(),
-		  this->m_distances_from_target.end());
-      else
+      if(is_first_side)
 	std::sort(this->m_distances_from_source.begin(),
 		  this->m_distances_from_source.end());
+      else
+	std::sort(this->m_distances_from_target.begin(),
+		  this->m_distances_from_target.end());
     }
 
     
