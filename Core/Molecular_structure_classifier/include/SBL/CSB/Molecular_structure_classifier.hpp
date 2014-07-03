@@ -863,7 +863,7 @@ namespace SBL
 	  if(!this->m_model_classifier(q, r))
 	    continue;
 
-	  if(*r == *p || !r->is_partner())
+	  if(r == p || !r->is_partner())
 	    continue;
 	    
 	  if(r->get_partner_label() != p->get_partner_label())
@@ -977,7 +977,7 @@ namespace SBL
       assert(found != this->m_particles_to_contacts_map[i_p].end());
 
       Contact c(p, q);
-      if(*q < *p)
+      if(q < p)
 	c = Contact(q, p);
 
       assert(found->second[i_q].find(c) == found->second[i_q].end());

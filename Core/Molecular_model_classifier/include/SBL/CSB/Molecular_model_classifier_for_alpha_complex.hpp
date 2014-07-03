@@ -69,10 +69,12 @@ namespace SBL
       Particle                                                 Particle;
 
       typedef typename AlphaComplexOfMolecularModel::
-      Particle_handle                                          Particle_handle;
-
-      typedef typename AlphaComplexOfMolecularModel::
       FT                                                       FT;
+
+      typedef GT::T_Triangulation_extension_3<Alpha_complex>   Triangulation_extension;
+
+      typedef typename Triangulation_extension::
+      Vertex_handle_with_order                                 Particle_handle;
 
       //here, define an enum for the classification. The enum results on: 
       // a boolean: is a contact or not
