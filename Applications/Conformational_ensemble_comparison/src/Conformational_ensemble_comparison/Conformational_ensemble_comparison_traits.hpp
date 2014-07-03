@@ -6,6 +6,8 @@
 
 #include <SBL/CSB/T_Least_RMSD_cartesian.hpp>
 
+#include <Point_cloud_hausdorff_distance_d_module.hpp>
+
 //List of classes
 class Conformational_ensemble_comparison_traits;
 class Hausdorff_distance_input;
@@ -44,7 +46,7 @@ public:
   inline std::vector<Conformational_ensemble_comparison_traits::Conformation>::iterator target_end() {assert(file_loader_ptr != NULL); return file_loader_ptr->get_data(1).end();}
 }; 
 
-typedef SBL::Modules::T_Hausdorff_distance_module
+typedef SBL::Modules::T_Point_cloud_hausdorff_distance_d_module
 <Hausdorff_distance_input, Conformational_ensemble_comparison_traits>        Hausdorff_distance_module;
 
 
