@@ -22,7 +22,7 @@ struct Energy_landscape_analysis_traits
   typedef EL_sample*                                                     EL_sample_rep;
 
   typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions
-  <EL_sample_rep, int, boost::listS, boost::listS>                       Transition_graph_traits;
+  <EL_sample_rep, int, boost::vecS, boost::vecS>                        Transition_graph_traits;
 
 };//end Energy_landscape_analysis_traits
 
