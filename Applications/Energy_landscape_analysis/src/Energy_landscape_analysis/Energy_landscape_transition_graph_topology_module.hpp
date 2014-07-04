@@ -5,6 +5,8 @@
 
 #include <SBL/GT/Betti_numbers_1.hpp>
 
+#include <boost/graph/connected_components.hpp>
+
 namespace SBL
 {
   namespace Modules
@@ -36,9 +38,11 @@ namespace SBL
 
     private:
   
-      Betti_numbers_1            m_betti_numbers;
+      Betti_numbers_1              m_betti_numbers_total;
 
-      bool                       m_do_betti;
+      std::vector<unsigned>        m_nb_cycles_per_ccs;
+
+      bool                         m_do_betti;
 
     public:
 
@@ -86,11 +90,42 @@ namespace SBL
     T_Energy_landscape_transition_graph_topology_module<ModuleInput, ModuleTraits>::
     run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
     {
+      this->m_nb_cycles_per_ccs.clear();
+
       if(!this->m_do_betti)
 	return;
 
-      this->m_betti_numbers = Get_Betti_numbers_1()(((ModuleInput&)input).get_transition_graph());
+      Transition_graph& G = ((ModuleInput&)input).get_transition_graph();
+      this->m_betti_numbers_total = Get_Betti_numbers_1()(G);
 
+      if(this->m_betti_numbers_total.get<0>() == 1)
+	return;
+
+      std::vector<int> components(boost::num_vertices(G));
+      boost::connected_components(G, &components[0]);
+
+      std::vector<Transition_graph> subgraphs(this->m_betti_numbers_total.get<0>());
+      
+      std::vector<int> map_vertex_to_subgraph(boost::num_vertices(G), -1);
+      for(unsigned i = 0; i < components.size(); i++)
+	map_vertex_to_subgraph[i] = boost::add_vertex(subgraphs[components[i] ]);
+
+      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+	{
+	  assert(map_vertex_to_subgraph[boost::source(*it, G)] >= 0);
+	  assert(map_vertex_to_subgraph[boost::target(*it, G)] >= 0);
+	  assert(components[boost::source(*it, G)] == components[boost::target(*it, G)]);
+	  boost::add_edge(map_vertex_to_subgraph[boost::source(*it, G)],
+			  map_vertex_to_subgraph[boost::target(*it, G)],
+			  subgraphs[components[boost::source(*it, G)] ]);
+	}
+	
+      for(unsigned i = 0; i < components.size(); i++)
+	{
+	  Betti_numbers_1 betti = Get_Betti_numbers_1()(subgraphs[i]);
+	  assert(betti.get<0>() == 1);
+	  this->m_nb_cycles_per_ccs.push_back(betti.get<1>());
+	}
     }
   
     template<class ModuleInput, class ModuleTraits>
@@ -103,8 +138,13 @@ namespace SBL
       
       out << "Transition Graph topology and paths statistics..." << std::endl;
 
-      out << "Number of connected components: " << this->m_betti_numbers.get<0>();
-      out << "Number of cycles: " << this->m_betti_numbers.get<1>();
+      out << "Number of connected components: " << this->m_betti_numbers_total.get<0>();
+      out << "Number of cycles: " << this->m_betti_numbers_total.get<1>();
+      if(this->m_betti_numbers_total.get<0>() > 1)
+	out << "Number of cycles per connected component:";
+      for(unsigned i = 0; i < this->m_betti_numbers_total.get<0>(); i++)
+	out << " " << this->m_nb_cycles_per_ccs[i];
+      out << std::endl;
     }
 
     
