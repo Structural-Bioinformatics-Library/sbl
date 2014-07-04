@@ -45,7 +45,7 @@ struct Conformational_ensemble_analysis_traits
     inline Nearest_neighbors_query(DistanceType& dist) : SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >(dist){}
   };//end struct Nearest_neighbors_query 
   
-  //For Clustering Engine
+  //For Watershed Transform Engine
   struct Elevated_graph_traits
   {
 

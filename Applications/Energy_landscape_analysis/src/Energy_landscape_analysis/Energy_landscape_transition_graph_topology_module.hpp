@@ -7,6 +7,8 @@
 
 #include <boost/graph/connected_components.hpp>
 
+#include <SBL/Models/Sample_manipulators.hpp>
+
 namespace SBL
 {
   namespace Modules
@@ -25,6 +27,8 @@ namespace SBL
       typedef SBL::Modules::Module_base                                                Base;
 
       typedef typename ModuleTraits::Transition_graph_traits                           Transition_graph_traits;
+
+      typedef typename ModuleTraits::Distance                                          Distance;
   
     private:
 
@@ -33,6 +37,8 @@ namespace SBL
       typedef SBL::GT::T_Betti_numbers_1<Transition_graph>                             Get_Betti_numbers_1;
 
       typedef typename Get_Betti_numbers_1::result_type                                Betti_numbers_1;
+
+      typedef typename Distance::FT                                                    FT;
 
       //Attributes
 
@@ -43,6 +49,12 @@ namespace SBL
       std::vector<unsigned>        m_nb_cycles_per_ccs;
 
       bool                         m_do_betti;
+
+      FT                           m_min_dist;
+
+      FT                           m_med_dist;
+
+      FT                           m_max_dist;                    
 
     public:
 
@@ -68,7 +80,10 @@ namespace SBL
     T_Energy_landscape_transition_graph_topology_module<ModuleInput, ModuleTraits>::
     T_Energy_landscape_transition_graph_topology_module(void)  
       : Base("Transition Graph Topology and Paths"), 
-	m_do_betti(false)
+	m_do_betti(false),
+	m_min_dist(0),
+	m_med_dist(0),
+	m_max_dist(0)
     {
       Base::get_options()->add_options()
     ("Betti-numbers", boost::program_options::value<bool>(&this->m_do_betti), "Compute the Betti numbers of the input Transition Graph");
@@ -91,11 +106,27 @@ namespace SBL
     run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
     {
       this->m_nb_cycles_per_ccs.clear();
+      this->m_min_dist = 0;
+      this->m_med_dist = 0;
+      this->m_max_dist = 0;
 
       if(!this->m_do_betti)
 	return;
 
       Transition_graph& G = ((ModuleInput&)input).get_transition_graph();
+
+      //distances works
+      std::vector<FT> distances;
+      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+	distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]), SBL::Models::get_sample(G[boost::target(*it, G)])));
+      std::sort(distances.begin(), distances.end());
+      assert(!distances.empty());
+      this->m_min_dist = distances.front();
+      this->m_med_dist = distances[distances.size()/2];
+      this->m_max_dist = distances.back();
+      
+
+      //Betti works
       this->m_betti_numbers_total = Get_Betti_numbers_1()(G);
 
       if(this->m_betti_numbers_total.get<0>() == 1)
@@ -145,6 +176,9 @@ namespace SBL
       for(unsigned i = 0; i < this->m_betti_numbers_total.get<0>(); i++)
 	out << " " << this->m_nb_cycles_per_ccs[i];
       out << std::endl;
+
+
+      out << "Distances between samples (min / median / max): " << this->m_min_dist << " "  << this->m_med_dist << " "  << this->m_max_dist << std::endl;
     }
 
     
