@@ -236,10 +236,10 @@ namespace SBL
 		unsigned nb_contacts_with_mediator = 
 		  this->m_structure_classifier->get_number_of_contacts_at_interface(*it, *jt, *kt)
 		  + this->m_structure_classifier->get_number_of_contacts_at_interface(*jt, *it, *kt);
-		std::set<typename Molecular_structure_classifier::Particle_handle> partner_1_interface;
+		std::set<typename Molecular_structure_classifier::Particle_handle_with_order> partner_1_interface;
 		this->m_structure_classifier->get_particles_at_interface(*it, *jt, std::inserter(partner_1_interface, partner_1_interface.begin()));
 		this->m_structure_classifier->get_particles_at_interface(*it, *jt, *kt, std::inserter(partner_1_interface, partner_1_interface.begin()));
-		std::set<typename Molecular_structure_classifier::Particle_handle> partner_2_interface;
+		std::set<typename Molecular_structure_classifier::Particle_handle_with_order> partner_2_interface;
 		this->m_structure_classifier->get_particles_at_interface(*jt, *it, std::inserter(partner_2_interface, partner_2_interface.begin()));
 		this->m_structure_classifier->get_particles_at_interface(*jt, *it, *kt, std::inserter(partner_2_interface, partner_2_interface.begin()));
 		unsigned nb_mediators = 

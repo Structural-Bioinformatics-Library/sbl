@@ -5,7 +5,14 @@
 #  SBL_USE_FILE - CMake file to use SBL.
 # 
 
+set(SBL_CMAKE_BUILD_TYPE ${CMAKE_BUILD_TYPE})
+
 include(${SBL_CMAKE_DIR}/SBL_UseLibraries.cmake)
 include(${SBL_CMAKE_DIR}/SBL_UseCore.cmake)
 include(${SBL_CMAKE_DIR}/SBL_UseModels.cmake)
 include(${SBL_CMAKE_DIR}/SBL_CreateSBLProgram.cmake)
+
+if("${CMAKE_BUILD_TYPE}" STREQUAL "${SBL_CMAKE_BUILD_TYPE}")
+else()
+message(SEND_ERROR "Build type: check that CGAL library is built with the input build type")
+endif()
