@@ -14,6 +14,8 @@
 #define _STL_MATH_H_
 #include <math.h>
 #endif
+
+#include <SBL/Models/Sample_manipulators.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <CGAL/utility.h>
 
@@ -21,6 +23,7 @@
 //List of classes
 template <class Kernel> struct T_Conformational_ensemble_density_function_from_neighbors;
 template <class Kernel> struct T_Conformational_ensemble_density_function_from_distance_to_neighbors;
+template <class Kernel> struct T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors;
 template <class Kernel> struct T_Conformational_ensemble_density_function_from_gaussian;
 
 /**
@@ -179,6 +182,86 @@ public:
   //! @}
 
 };//end T_Conformational_ensemble_density_function_from_distance_to_neighbors
+
+
+/**
+   \addPackageInternalComponent{Conformational_ensemble, 
+
+   \struct T_Conformational_ensemble_density_function_from_distance_to_neighbors
+
+   \brief Density function over the vertices\, and pseudo-gradient over the edges of a graph related to the distance to the neighborhood.
+
+   \details The density of a vertex is the mean distance of this
+   vertex to all its neighbors. Note that the pseudo-gradient may be
+   normalized by the distance between the vertices. In all cases\, the
+   distance is stored as a weight of the edges.
+
+   \tparam Kernel Geometric Kernel used for representing the samples.
+      
+ }
+*/
+template <class Kernel>
+struct T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors
+{
+
+  //Types
+
+public:
+
+  typedef T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<Kernel> Self;
+
+  //! Inverse_Distance type.
+  typedef typename Kernel::FT                                                             FT;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! Tag checking that the pseudo-gradient is normalized.
+  bool m_is_normalized;
+
+  //! @}
+  //! \name Constructors
+  //! @{
+
+public:
+
+  //! Default constructor (pseudo-gradient is not normalized)
+  inline T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors(void);
+
+  //! @}
+  //! \name Functors
+  //! @{
+
+public:
+
+
+  //! Compute the density of a vertex.
+  template <class Graph>
+  inline FT operator()(typename boost::graph_traits<Graph>::vertex_descriptor u, const Graph& G)const;
+
+  //! Compute the pseudo-gradient of an edge.
+  template <class Graph>
+  inline FT operator()(typename boost::graph_traits<Graph>::edge_descriptor e, const Graph& G)const;
+
+  //! @}
+  //! \name Parameters
+  //! @{
+
+private:
+
+  //! Check that the pseudo-gradient is normalized.
+  inline bool is_normalized(void)const;
+
+public:
+
+  //! Set the normalization of the pseudo-gradient to true or false.
+  inline void set_is_normalized(bool b);
+
+  //! @}
+
+};//end T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors
 
 /**
    \addPackageInternalComponent{Conformational_ensemble, 
@@ -359,6 +442,67 @@ is_normalized(void)const
 template <class Kernel>
 void
 T_Conformational_ensemble_density_function_from_distance_to_neighbors<Kernel>::
+set_is_normalized(bool b)
+{
+  this->m_is_normalized = b;
+}
+
+
+
+template <class Kernel>
+T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<Kernel>::
+T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors(void)
+  : m_is_normalized(false) 
+{ 
+}
+
+template <class Kernel>
+template <class Graph>
+typename T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<Kernel>::FT
+T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<Kernel>::
+operator()(typename boost::graph_traits<Graph>::vertex_descriptor u, const Graph& G)const
+{
+  FT dimension = SBL::Models::get_sample(G[u]).dimension();
+  FT dimension_sum = 0;
+  for(FT i = 1; i <= boost::out_degree(u, G); i++)
+    dimension_sum += std::pow(i, ((FT)2)/dimension);
+
+  FT dist_sum = 0;
+  for(typename boost::graph_traits<Graph>::out_edge_iterator it = boost::out_edges(u, G).first;  it != boost::out_edges(u, G).second; it++)
+    dist_sum += boost::get(boost::edge_weight, G, *it)*boost::get(boost::edge_weight, G, *it);
+
+  if(this->m_is_normalized)
+    return std::pow(dimension_sum / dist_sum, dimension/((FT)2)) / (FT)boost::num_vertices(G);
+  else
+    return std::pow(dimension_sum / dist_sum, dimension/((FT)2));
+
+}
+
+template <class Kernel>
+template <class Graph>
+typename T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<Kernel>::FT
+T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<Kernel>::
+operator()(typename boost::graph_traits<Graph>::edge_descriptor e, const Graph& G)const
+{
+  if(this->m_is_normalized)
+    return
+      ((*this)(boost::target(e, G), G) - (*this)(boost::source(e, G), G)) / 
+      boost::get(boost::edge_weight, G, e);
+  else
+    return (*this)(boost::target(e, G), G) - (*this)(boost::source(e, G), G);
+}
+
+template <class Kernel>
+bool
+T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<Kernel>::
+is_normalized(void)const
+{
+  return this->m_is_normalized;
+}
+
+template <class Kernel>
+void
+T_Conformational_ensemble_density_function_from_inverse_distance_to_neighbors<Kernel>::
 set_is_normalized(bool b)
 {
   this->m_is_normalized = b;
