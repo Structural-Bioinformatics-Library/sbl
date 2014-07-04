@@ -31,26 +31,34 @@ namespace SBL
   {
 
     //List of classes
-    template <class Triangulation3>  class T_Triangulation_extension_3;
+    template <class Triangulation3> 
+    class T_Triangulation_extension_3_base;
+    template <class Triangulation3, class TriangulationExtension3Base> 
+    class T_Triangulation_extension_3;
     
     /**
        \addPackageComponent{Triangulations_extensions_3,
      
-       \class T_Triangulation_extension_3
+       \class T_Triangulation_extension_3_base
      
        \brief Defines simple predicates and constructions structure over a triangulation.
+
+       \details This base class is used for implementing all the
+       structures that sould be in this extension. The main class
+       inherits from this base class for using partial template
+       specialization over a limited number of types (T_Vertex_handle_with_order)
 
        \tparam Triangulation3 A Model of the 3D Triangulation from the CGAL Library.
        }
      
     */
     template<class Triangulation3>
-    class T_Triangulation_extension_3
+    class T_Triangulation_extension_3_base
     {
       
     public:
 
-      typedef T_Triangulation_extension_3
+      typedef T_Triangulation_extension_3_base
       <Triangulation3>                             Self;
       
     public:
@@ -95,10 +103,44 @@ namespace SBL
 
       struct Is_coface;
 
+      template <class IsLessVertex>
+      struct T_Vertex_handle_with_order;
+
+      typedef T_Vertex_handle_with_order<std::less<typename Triangulation3::Vertex_handle> > Vertex_handle_with_order;
+
       //! @}
 
-    };//end class T_Triangulation_extension_3
+    };//end class T_Triangulation_extension_3_base
+    
+    /**
+       \addPackageComponent{Triangulations_extensions_3,
+     
+       \class T_Triangulation_extension_3
+     
+       \brief Defines simple predicates and constructions structure over a triangulation.
 
+       \tparam Triangulation3 A Model of the 3D Triangulation from the CGAL Library.
+       }
+     
+    */
+    template<class Triangulation3, 
+	     class TriangulationExtension3Base = T_Triangulation_extension_3_base<Triangulation3> >
+    class T_Triangulation_extension_3 : public TriangulationExtension3Base
+    {
+      
+    public:
+
+      typedef T_Triangulation_extension_3
+      <Triangulation3>                             Self;
+
+      typedef TriangulationExtension3Base          Base;
+      
+      typedef typename Base::template T_Vertex_handle_with_order<std::less<typename Triangulation3::Vertex_handle> > Vertex_handle_with_order;
+      
+      //! @}
+      
+    };//end class T_Triangulation_extension_3
+    
     //Implementation
 
 
@@ -107,7 +149,7 @@ namespace SBL
     //! compare less than the second one.
     template<class Triangulation3>
     struct 
-    T_Triangulation_extension_3<Triangulation3>::
+    T_Triangulation_extension_3_base<Triangulation3>::
     Canonical_edge
     {
 
@@ -218,7 +260,7 @@ namespace SBL
     //! lesser.
     template<class Triangulation3>
     struct 
-    T_Triangulation_extension_3<Triangulation3>::
+    T_Triangulation_extension_3_base<Triangulation3>::
     Canonical_facet
     {
 
@@ -333,7 +375,7 @@ namespace SBL
     //! \brief Given an edge and a facet bounding it, return the two other edges of the facet.
     template<class Triangulation3>
     struct 
-    T_Triangulation_extension_3<Triangulation3>::
+    T_Triangulation_extension_3_base<Triangulation3>::
     Get_other_two_edges
     {
 
@@ -377,7 +419,7 @@ namespace SBL
     //! \brief Given two cells, return the common facet of the two cells.
     template<class Triangulation3>
     struct 
-    T_Triangulation_extension_3<Triangulation3>::
+    T_Triangulation_extension_3_base<Triangulation3>::
     Get_common_facet
     {
 
@@ -399,7 +441,7 @@ namespace SBL
     //! \brief Check that a simplex is the coface of a second simplex.
     template<class Triangulation3>
     struct 
-    T_Triangulation_extension_3<Triangulation3>::
+    T_Triangulation_extension_3_base<Triangulation3>::
     Is_coface
     {
       //! \name Functors
@@ -466,6 +508,106 @@ namespace SBL
       //! @}
 
     };//end struct Is_coface
+
+
+    //! \brief Check that a simplex is the coface of a second simplex.
+    template<class Triangulation3>
+    template <class IsLessVertex>
+    struct 
+    T_Triangulation_extension_3_base<Triangulation3>::
+    T_Vertex_handle_with_order
+    {
+
+    private:
+
+      Vertex_handle m_u;
+
+      IsLessVertex  m_less;
+
+    public:
+
+      inline T_Vertex_handle_with_order(void)
+      {
+      }
+
+      template <class VertexHandle>
+      inline T_Vertex_handle_with_order(const VertexHandle& u)
+	: m_u(u)
+      {
+      }
+
+      inline T_Vertex_handle_with_order(const T_Vertex_handle_with_order<IsLessVertex>& other)
+	: m_u(other.m_u)
+      {
+      }
+
+      inline typename Triangulation3::Vertex_handle& operator*(void)
+      {
+	return this->m_u;
+      }
+
+      inline const typename Triangulation3::Vertex_handle& operator*(void)const
+      {
+	return this->m_u;
+      }
+
+      inline Vertex_handle& operator->(void)
+      {
+	return this->m_u;
+      }
+
+      inline const Vertex_handle& operator->(void)const
+      {
+	return this->m_u;
+      }
+
+      inline bool operator<(const T_Vertex_handle_with_order<IsLessVertex>& other)const
+      {
+	return this->m_less(this->m_u, other.m_u);
+      }
+
+      inline bool operator<=(const T_Vertex_handle_with_order<IsLessVertex>& other)const
+      {
+	return !(other < *this);
+      }
+
+      inline bool operator>(const T_Vertex_handle_with_order<IsLessVertex>& other)const
+      {
+	return other < *this;
+      }
+
+      inline bool operator>=(const T_Vertex_handle_with_order<IsLessVertex>& other)const
+      {
+	return  !(*this < other);
+      }
+
+      inline bool operator==(const T_Vertex_handle_with_order<IsLessVertex>& other)const
+      {
+	return  !(*this < other) && !(other < *this);
+      }
+
+      inline bool operator!=(const T_Vertex_handle_with_order<IsLessVertex>& other)const
+      {
+	return  (*this < other) || (other < *this);
+      }
+
+      //Aims to be moved in IO
+
+      friend class access;
+      
+      template<class Archive> inline void save(Archive& ar, const unsigned version)const
+      {
+	ar & boost::serialization::make_nvp("vertex", *this->m_u);
+      }
+      
+      template<class Archive> inline void load(Archive& ar, const unsigned version)
+      {
+	ar & boost::serialization::make_nvp("vertex", *this->m_u);
+      }
+            
+      BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+    };//end struct Vertex_handle_with_order
 
   }//end namespace GT
 

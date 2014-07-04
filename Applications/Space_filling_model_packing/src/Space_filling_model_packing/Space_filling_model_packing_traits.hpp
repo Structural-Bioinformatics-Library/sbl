@@ -161,7 +161,7 @@ private:
   
   typename PartnerLabelsTraits::Label    m_label_other;
   
-  std::set<typename Alpha_complex::Vertex_handle> m_interface;
+  std::set<typename Molecular_structure_classifier::Particle_handle_with_order> m_interface;
 
 public:
 

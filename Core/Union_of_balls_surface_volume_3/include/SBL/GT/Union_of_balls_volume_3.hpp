@@ -102,7 +102,8 @@ namespace SBL
 
       typedef typename std::multimap<Face_handle, FT_output>       Face_to_FT_output_map;
 
-      typedef typename std::multimap<Vertex_handle, FT_output>     Vertex_to_FT_output_map;
+      typedef typename std::multimap<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order,
+				     FT_output>     Vertex_to_FT_output_map;
 
       typedef T_Union_of_balls_boundary_3_builder
       <UnionOfBallsBoundary3>                                      Boundary_builder;
@@ -148,7 +149,7 @@ namespace SBL
 
       Exposed_face_area*           m_exposed_face_area;
 
-      std::set<Vertex_handle>      m_exposed_vertices_set;
+      std::set<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order>         m_exposed_vertices_set;
 
       std::vector<bool>            m_exposed_vertices_by_index;
 
