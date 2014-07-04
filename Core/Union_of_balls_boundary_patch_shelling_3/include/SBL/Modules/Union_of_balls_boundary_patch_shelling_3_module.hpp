@@ -410,7 +410,7 @@ namespace SBL
 	}
       out << std::endl;
       out << "-- -- total number of cells: " << n << std::endl << std::endl;
-	
+	  
     }
 
     template <class ModuleInput, class ModuleTraits, class Archive>
