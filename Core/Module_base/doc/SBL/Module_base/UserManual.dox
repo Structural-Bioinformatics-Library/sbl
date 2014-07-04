@@ -37,12 +37,12 @@ Running an application consists on
 
 -- -- a) if the start node, load the input data
 
--- -- b) if not the start node, load the input data
-
-
-An application can be decomposed in it
-
-A module is an independent generic piece of an application
+-- -- b) if not the start node, run the associated module. once a
+      module was run, we visit all out edges of the current node. Each
+      such edge as a predicate indicating if the incident node has to
+      be processed: if it is the case, we set the input of the
+      incident node. If the module of the node is runable, meaning
+      that all its input are set, we push it in the queue.
 
 
 
