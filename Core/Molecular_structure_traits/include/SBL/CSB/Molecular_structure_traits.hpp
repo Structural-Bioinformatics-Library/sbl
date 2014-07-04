@@ -92,6 +92,13 @@ namespace SBL
       typedef typename MolecularStructure::Particle               Particle;
 
       typedef typename MolecularStructure::Particle_handle        Particle_handle;
+      
+      typedef typename GT::template T_Triangulation_extension_3<Molecular_structure>::Vertex_handle_with_order          Particle_handle_with_order;
+
+
+      typedef boost::tuple<Particle_handle, Particle_handle>      Contact;
+
+      typedef boost::tuple<Particle_handle_with_order, Particle_handle_with_order> Contact_with_order;
 
       //! @}
 
