@@ -17,7 +17,7 @@
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
 
 //List of classes
-class Conformational_ensemble_analysis_traits;
+struct Conformational_ensemble_analysis_traits;
 class Sampling_diversity_input;
 class NNG_input;
 class MST_input;
