@@ -69,12 +69,15 @@ namespace SBL
       Particle                                                 Particle;
 
       typedef typename AlphaComplexOfMolecularModel::
+      Particle_handle                                                 Particle_handle;
+
+      typedef typename AlphaComplexOfMolecularModel::
       FT                                                       FT;
 
       typedef GT::T_Triangulation_extension_3<Alpha_complex>   Triangulation_extension;
 
       typedef typename Triangulation_extension::
-      Vertex_handle_with_order                                 Particle_handle;
+      Vertex_handle_with_order                                 Vertex_handle_with_order;
 
       //here, define an enum for the classification. The enum results on: 
       // a boolean: is a contact or not
@@ -195,11 +198,11 @@ namespace SBL
       this->m_Ac.get_alpha_shape_edges(std::back_inserter(edges), Alpha_complex::INTERIOR);
       for(unsigned i = 0; i < edges.size(); i++)
 	{
-	  Particle_handle p_min = edges[i].first->vertex(edges[i].second);
-	  Particle_handle p_max = edges[i].first->vertex(edges[i].third);
-	  if(*p_max < *p_min)
+	  Vertex_handle_with_order p_min = edges[i].first->vertex(edges[i].second);
+	  Vertex_handle_with_order p_max = edges[i].first->vertex(edges[i].third);
+	  if(p_max < p_min)
 	    std::swap(p_min, p_max);
-	  *out = boost::make_tuple(p_min, p_max);
+	  *out = boost::make_tuple(*p_min, *p_max);
 	  out++;
 	}
 
@@ -219,17 +222,17 @@ namespace SBL
 
       for(unsigned i = 0; i < facets.size(); i++)
 	{
-	  Particle_handle p_1 = facets[i].first->vertex((facets[i].second + 1)% 4);
-	  Particle_handle p_2 = facets[i].first->vertex((facets[i].second + 2)% 4);
-	  Particle_handle p_3 = facets[i].first->vertex((facets[i].second + 3)% 4);
-	  if(*p_3 < *p_2)
+	  Vertex_handle_with_order p_1 = facets[i].first->vertex((facets[i].second + 1)% 4);
+	  Vertex_handle_with_order p_2 = facets[i].first->vertex((facets[i].second + 2)% 4);
+	  Vertex_handle_with_order p_3 = facets[i].first->vertex((facets[i].second + 3)% 4);
+	  if(p_3 < p_2)
 	    std::swap(p_2, p_3);
-	  if(*p_2 < *p_1)
+	  if(p_2 < p_1)
 	    std::swap(p_1, p_2);
-	  if(*p_3 < *p_2)
+	  if(p_3 < p_2)
 	    std::swap(p_2, p_3);
 	
-	  *out = boost::make_tuple(p_1, p_2, p_3);
+	  *out = boost::make_tuple(*p_1, *p_2, *p_3);
 	  out++;
 	}
 
@@ -246,24 +249,24 @@ namespace SBL
 
       for(unsigned i = 0; i < cells.size(); i++)
 	{
-	  Particle_handle p_1 = cells[i].first->vertex(0);
-	  Particle_handle p_2 = cells[i].first->vertex(1);
-	  Particle_handle p_3 = cells[i].first->vertex(2);
-	  Particle_handle p_4 = cells[i].first->vertex(3);
-	  if(*p_4 < *p_3)
+	  Vertex_handle_with_order p_1 = cells[i].first->vertex(0);
+	  Vertex_handle_with_order p_2 = cells[i].first->vertex(1);
+	  Vertex_handle_with_order p_3 = cells[i].first->vertex(2);
+	  Vertex_handle_with_order p_4 = cells[i].first->vertex(3);
+	  if(p_4 < p_3)
 	    std::swap(p_4, p_3);
-	  if(*p_3 < *p_2)
+	  if(p_3 < p_2)
 	    std::swap(p_3, p_2);
-	  if(*p_2 < *p_1)
+	  if(p_2 < p_1)
 	    std::swap(p_2, p_1);
-	  if(*p_4 < *p_3)
+	  if(p_4 < p_3)
 	    std::swap(p_4, p_3);
-	  if(*p_3 < *p_2)
+	  if(p_3 < p_2)
 	    std::swap(p_3, p_2);
-	  if(*p_4 < *p_3)
+	  if(p_4 < p_3)
 	    std::swap(p_4, p_3);
 	
-	  *out = boost::make_tuple(p_1, p_2, p_3, p_4);
+	  *out = boost::make_tuple(*p_1, *p_2, *p_3, *p_4);
 	  out++;
 	}
 
@@ -282,10 +285,11 @@ namespace SBL
 
       for(unsigned i = 0; i < edges.size(); i++)
 	{
-	  Particle_handle q = edges[i].first->vertex(edges[i].second);
-	  if(*p == *q)
+	  Vertex_handle_with_order pp(p);
+	  Vertex_handle_with_order q = edges[i].first->vertex(edges[i].second);
+	  if(pp == q)
 	    q = edges[i].first->vertex(edges[i].third);
-	  *out = q;
+	  *out = *q;
 	  out++;
 	}
 
@@ -299,6 +303,9 @@ namespace SBL
     {
       assert((*this)(p, q));
 
+      Vertex_handle_with_order pp(p);
+      Vertex_handle_with_order qq(q);
+
       Cell_handle c;
       int i, j;
       this->m_Ac.is_edge(p, q, c, i, j);
@@ -309,14 +316,14 @@ namespace SBL
 	{
 	  if(!this->m_Ac.is_infinite(*f_begin))
 	    {
-	      Particle_handle r = f_begin->first->vertex((f_begin->second + 1) % 4);
-	      if(*r == *p || *r == *q)
+	      Vertex_handle_with_order r = f_begin->first->vertex((f_begin->second + 1) % 4);
+	      if(r == pp || r == qq)
 		r = f_begin->first->vertex((f_begin->second + 2) % 4);
-	      if(*r == *p || *r == *q)
+	      if(r == pp || r == qq)
 		r = f_begin->first->vertex((f_begin->second + 3) % 4);
 	
-	      assert(!(*r == *p) && !(*r == *q));
-	      *out = r;
+	      assert(!(r == pp) && !(r == qq));
+	      *out = *r;
 	      out++;
 	    }
 	
@@ -341,7 +348,7 @@ namespace SBL
       Particle_handle s = f.first->vertex(f.second);
       if(!this->m_Ac.is_infinite(s) && (*this)(p, q, s) && (*this)(p, r, s) && (*this)(q, r, s))
 	{
-	  *out = s;
+	  *out = *s;
 	  out++;
 	}
 
@@ -349,7 +356,7 @@ namespace SBL
       s = f_mir.first->vertex(f_mir.second);
       if(!this->m_Ac.is_infinite(s) && (*this)(p, q, s) && (*this)(p, r, s) && (*this)(q, r, s))
 	{
-	  *out = s;
+	  *out = *s;
 	  out++;
 	}
 

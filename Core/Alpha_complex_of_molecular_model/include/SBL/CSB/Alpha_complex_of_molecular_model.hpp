@@ -241,7 +241,6 @@ namespace SBL
 
 	inline bool operator<(const Self& other)const
 	{
-	  std::cout << "poulpe" << std::endl;
 	  return ((const Particle_base&)*this) < (const Particle_base&)other;
 	}
 
@@ -649,12 +648,16 @@ namespace SBL
 											    TAlphaComplexCellBase> 
 					       >                                                                         Base;
 
+      struct Is_less_vertex
+      {
+	inline bool operator()(const typename Base::Vertex_handle& u, const typename Base::Vertex_handle& v)const
+	{
+	  return *u < *v;
+	}
+      };//end struct Is_less_vertex
+
       typedef typename Base::template T_Vertex_handle_with_order
-      <std::less<typename SBL::CSB::T_Triangulation_of_molecular_model<ParticleTraits, 
-								       TAlphaComplexVertexBase, 
-								       TAlphaComplexCellBase>::Vertex
-		 >
-       >                                                                                                                 Vertex_handle_with_order;
+      <Is_less_vertex> Vertex_handle_with_order;
 
     };//end class T_Triangulation_extension_3 for Triangulation_of_molecular_model
     
@@ -676,13 +679,18 @@ namespace SBL
 											    TAlphaComplexBase> 
 					       >                                                                         Base;
 
+
+      struct Is_less_vertex
+      {
+	inline bool operator()(const typename Base::Vertex_handle& u, const typename Base::Vertex_handle& v)const
+	{
+	  return *u < *v;
+	}
+      };//end struct Is_less_vertex
+      
       typedef typename Base::template T_Vertex_handle_with_order
-	<std::less<typename SBL::CSB::T_Alpha_complex_of_molecular_model<ParticleTraits, 
-									 TAlphaComplexVertexBase, 
-									 TAlphaComplexCellBase, 
-									 TAlphaComplexBase>::Vertex
-		   > 
-	 >                                                                                                  Vertex_handle_with_order;
+      <Is_less_vertex> Vertex_handle_with_order;
+
     };//end class T_Triangulation_extension_3 for Alpha_complex_of_molecular_model
     
   }//end namespace GT

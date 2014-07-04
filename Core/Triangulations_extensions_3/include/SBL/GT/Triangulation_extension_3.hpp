@@ -541,14 +541,14 @@ namespace SBL
       {
       }
 
-      inline typename Triangulation3::Vertex& operator*(void)
+      inline typename Triangulation3::Vertex_handle& operator*(void)
       {
-	return *this->m_u;
+	return this->m_u;
       }
 
-      inline const typename Triangulation3::Vertex& operator*(void)const
+      inline const typename Triangulation3::Vertex_handle& operator*(void)const
       {
-	return *this->m_u;
+	return this->m_u;
       }
 
       inline Vertex_handle& operator->(void)
