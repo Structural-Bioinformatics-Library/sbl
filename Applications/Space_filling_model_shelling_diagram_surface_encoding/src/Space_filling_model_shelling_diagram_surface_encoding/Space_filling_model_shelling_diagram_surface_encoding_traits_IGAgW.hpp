@@ -154,7 +154,7 @@ private:
   
   typename PartnerLabelsTraits::Label    m_label_other;
   
-  std::set<typename Alpha_complex::Vertex_handle> m_interface;
+  std::set<typename Molecular_structure_classifier::Particle_handle_with_order> m_interface;
 
 public:
 
@@ -288,7 +288,8 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
 
   inline std::string get_name(void)const
   {
-    return Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_it) + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_jt);
+    return Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_it) + 
+      Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_jt);
   }
    
 
@@ -322,7 +323,8 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
       {
 	typename Traits::Alpha_complex::Vertex_handle v = this->triangulation.insert(*vertices[i]);
 	if(this->triangulation.is_vertex(v))
-	  v->set_partner_label(*label_it);
+	  v->set_partner_label((*vertices[i]).get_partner_label());
+	  //v->set_partner_label(*label_it);
       }
   }
   

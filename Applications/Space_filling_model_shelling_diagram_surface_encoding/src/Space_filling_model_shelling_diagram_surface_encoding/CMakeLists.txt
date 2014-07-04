@@ -10,7 +10,7 @@ if (SBL_FOUND)
   include(${SBL_USE_FILE}) 
 
   create_single_source_sbl_application(sbl-vorshell-bp-ABW-atomic)
-  # create_single_source_sbl_application(sbl-vorshell-bp-ABW-atomic_by_label_at_interface)
+  create_single_source_sbl_application(sbl-vorshell-bp-IGAgW-fine-grained-atomic)
   create_single_source_sbl_application(sbl-vorshell-bp-IGAgW-atomic)
 
 endif()

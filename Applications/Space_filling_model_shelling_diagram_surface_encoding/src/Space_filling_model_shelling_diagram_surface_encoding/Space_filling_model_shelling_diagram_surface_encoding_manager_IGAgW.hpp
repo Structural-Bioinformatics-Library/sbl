@@ -93,7 +93,7 @@ template <class Traits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::shelling_order_by_cdr(void)
 {
   // The module which has the Ig first
-  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module& partner_sheller_module = this->partner_sheller_modules.get_ith_module(0);
+  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module& partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
   T_Space_filling_model_shelling_diagram_surface_encoding_manager::Sheller_module& sheller_module = partner_sheller_module.get_sheller_module();
   T_Space_filling_model_shelling_diagram_surface_encoding_manager::Ball_shelling_forest& shelling_forest= sheller_module.get_ball_shelling_forest();
 
@@ -112,18 +112,29 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::sh
 	  {
 	    std::string str_label = Traits::Partner_labels_traits::to_string((*(*jt))->get_partner_label());
 	    unsigned int shelling_order = shelling_forest.get_shelling_order_of_cell(*jt);
-	    while (shelling_order_by_cdr[str_label].size() <= shelling_order)
+	    
+	    if (shelling_order > 10){
+	      std::cout << (*(*jt))->atom_serial_number() << " " << str_label << " " << shelling_order << std::endl;
+	      continue;
+	    }
+
+	    while (shelling_order_by_cdr[str_label].size() <= shelling_order){
 	      shelling_order_by_cdr[str_label].push_back(0);
+	      // std::cout << " -- " << shelling_order_by_cdr[str_label].size() << " " << shelling_order <<  std::endl;
+	    }
 	    shelling_order_by_cdr[str_label][shelling_order] += 1;
 	  }
     }
   
-  for (std::map<std::string, std::vector<unsigned int> > ::iterator it = shelling_order_by_cdr.begin(); 
+  
+  // std::cout << shelling_order_by_cdr.size() << std::endl;
+  for (std::map<std::string, std::vector<unsigned int> >::iterator it = shelling_order_by_cdr.begin(); 
        it != shelling_order_by_cdr.end(); ++it)
     {
       std::cout << it->first << ": " << std::endl;
+      //std::cout << it->second.size() << std::endl;
       for (unsigned int i = 0; i < it->second.size(); i++)
-	std::cout << "  " << it->second[i] << std::endl;
+	std::cout << " -- " << it->second[i] << std::endl;
     }
 }
   

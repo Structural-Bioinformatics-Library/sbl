@@ -77,7 +77,7 @@ namespace SBL
       //Types
 
     public:
-      typedef T_Partner_sheller_module<ModuleInput, ModuleTraits>                                      Self;
+      typedef T_Partner_sheller_module<ModuleInput, ModuleTraits>                                     Self;
 
       typedef Module_base                                                                             Base;
 
@@ -130,7 +130,6 @@ namespace SBL
   
       //! Constructs the module.
       inline T_Partner_sheller_module(const Self& other);
-
 
       //! @}
       //! \name Requirements
@@ -225,14 +224,13 @@ namespace SBL
       if(verbose)
 	out << "Building the Boundary of Partner "  << Partner_labels_traits::to_string(this->m_label_1) << std::endl;
       this->m_boundary_module.run(boundary_input, verbose, out);
-
+      
       Sheller_input sheller_input(this->m_boundary_module.get_boundary(), this_input.get_structure_classifier(), 
 				  this->m_label_1, this->m_label_2);
       if(verbose)
 	out << "Building the Shelling Diagram of Binding Patch of "  << Partner_labels_traits::to_string(this->m_label_1) 
 	    << " with "  << Partner_labels_traits::to_string(this->m_label_2) << std::endl;
       this->m_sheller_module.run(sheller_input, verbose, out);
-
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -254,7 +252,8 @@ namespace SBL
     T_Partner_sheller_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
-      this->m_sheller_module.report(prefix + "_" + Partner_labels_traits::to_string(this->m_label_1) + "_" + Partner_labels_traits::to_string(this->m_label_2) + "_");
+      this->m_sheller_module.report(prefix + "_" + Partner_labels_traits::to_string(this->m_label_1) + 
+				    "_" + Partner_labels_traits::to_string(this->m_label_2) + "_");
     }
 
   }

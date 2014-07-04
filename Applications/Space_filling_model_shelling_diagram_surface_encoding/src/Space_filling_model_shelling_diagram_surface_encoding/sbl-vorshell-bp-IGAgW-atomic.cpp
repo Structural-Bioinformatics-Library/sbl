@@ -1,13 +1,14 @@
-//! \addExecutableToApplications{sbl-vorshell-bp-ABW-atomic.exe, Compute the Atom Shelling Trees of atoms at a binary molecular interface, Space_filling_model_shelling_diagram_surface_encoding}
+//! \addExecutableToApplications{sbl-vorshell-bp-IGAgW-atomic.exe, Compute the Atom Shelling Trees of atoms at a IG-Ag molecular interface, Space_filling_model_shelling_diagram_surface_encoding}
 
 #include <SBL/Models/Default_atom_traits.hpp>
-#include <SBL/Models/IGAg_fine_grained_label_traits.hpp>
+#include <SBL/Models/IGAg_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
-#include "Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW.hpp"
+#include "Space_filling_model_shelling_diagram_surface_encoding_manager.hpp"
 
 typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
-typedef SBL::Models::IGAg_fine_grained_label_traits                        Partner_labels_traits;
+typedef SBL::Models::IGAg_label_traits                                       Partner_labels_traits;
+>>>>>>> origin/develop
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
 typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder Particles_builder;
 
@@ -23,7 +24,7 @@ int main(int argc, char *argv[])
   Manager manager("sbl-vorshell-bp-IGAgW-atomic", helper);
   manager.parse_command_line(argc, argv);
   manager.run_application();
-  manager.shelling_order_by_cdr();
+
   return 0;
 }
 

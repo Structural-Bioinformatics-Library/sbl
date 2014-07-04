@@ -235,7 +235,7 @@ namespace SBL
       this->m_boundary_module.run(boundary_input, verbose, out);
       
       Sheller_input sheller_input(this->m_boundary_module.get_boundary(), this_input.get_structure_classifier(), 
-				      this->m_label_1, this->m_label_2);
+				  this->m_label_1, this->m_label_2);
       if(verbose)
 	out << "Building the Shelling Diagram of Binding Patch of "  << Partner_labels_traits::to_string(this->m_label_1) 
 	    << " with "  << Partner_labels_traits::to_string(this->m_label_2) << std::endl;
