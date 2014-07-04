@@ -5,14 +5,19 @@
 #include <SBL/Models/Points_d_file_loader.hpp>
 
 #include <SBL/CSB/Transition_graph_traits_with_vertex_transitions.hpp>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
+#include <SBL/CADS/Elevated_graph_traits.hpp>
+#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
 
 #include "Energy_landscape_transition_graph_topology_module.hpp"
+#include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
 
 
 
 //List of classes
 struct Energy_landscape_analysis_traits;
 class Transition_graph_topology_input;
+class Watershed_transform_input;
 
 struct Energy_landscape_analysis_traits
 {
@@ -21,8 +26,30 @@ struct Energy_landscape_analysis_traits
 
   typedef EL_sample*                                                     EL_sample_rep;
 
+  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>                    Distance;
+
   typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions
   <EL_sample_rep, int, boost::vecS, boost::vecS>                        Transition_graph_traits;
+  
+  //For Watershed Transform Engine
+  struct Elevated_graph_traits
+  {
+
+    typedef EL_sample::Kernel                                                    K;
+
+    typedef Transition_graph_traits::Graph                                       Graph;
+
+    struct Get_energy
+    {
+      typedef double FT;
+      inline const FT& operator()(const EL_sample_rep& sample)const
+      {
+	return SBL::Models::get_sample(sample).get_height();
+      }
+    };//end struct Get_energy
+
+    typedef SBL::CADS::T_Elevated_graph_function<Get_energy>                     Elevated_graph_function;
+  };//end struct Elevated_graph_traits
 
 };//end Energy_landscape_analysis_traits
 
@@ -45,5 +72,26 @@ public:
 
 typedef SBL::Modules::T_Energy_landscape_transition_graph_topology_module
 <Transition_graph_topology_input, Energy_landscape_analysis_traits>        Transition_graph_topology_module;
+
+
+// The module input and the module itself
+//i===============================================================================
+class Watershed_transform_input : public SBL::Modules::Module_input
+{
+public:
+
+  //Second define the constructor that will initialize these data
+  //structures,
+  Watershed_transform_input(void)
+  {}
+
+
+  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
+  get_graph(void)
+  {assert(false); return *new Energy_landscape_analysis_traits::Transition_graph_traits::Graph();}   
+};
+
+typedef SBL::Modules::T_Morse_theory_based_watershed_transform_module
+<Watershed_transform_input, Energy_landscape_analysis_traits, false> Watershed_transform_module;
 
 #endif
