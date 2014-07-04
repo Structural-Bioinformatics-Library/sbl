@@ -7,8 +7,7 @@
 // -- Third, re-implement the required functions, which are virtual in the base class
 
 // In the sequel, we provide a module computing the factorial of an integer
-template<class ModuleInput>
-class T_Factorial_module_with_input : public SBL::Modules::Module_base
+class Factorial_module_with_input : public SBL::Modules::Module_base
 {
 public:
 
@@ -17,6 +16,9 @@ public:
   
   // Second, define the internal and output types
 
+  //Input type: input of the factorial
+  int         m_input_number;
+
   //Output type: for the factorial
   unsigned    m_factorial;
 
@@ -24,17 +26,31 @@ public:
 
   //Construction by initializing the Base class: there is no argument given to
   //the constructor of the base class, meaning that there is no command line option associated to this module
-  T_Factorial_module_with_input(void)  : Base(), m_factorial(1)
+  Factorial_module_with_input(void)  : Base(), m_factorial(0), m_input_number(-1)
   {
   }
 
-  //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
-  void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
+  void set_input_number(int input_number)
   {
-    ModuleInput& input_spe = (ModuleInput&)input;
+    this->m_input_number = input_number;
+  }
+
+  bool is_runnable(void)const
+  {
+    return this->m_input_number >= 0;
+  }
+
+  //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
+  void run(bool verbose, std::ostream& out)
+  {
     this->m_factorial = 1;
-    for(unsigned i = 1; i < input_spe.get_number(); i++)
+    for(unsigned i = 1; i < this->m_input_number; i++)
       this->m_factorial *= i;
+  }
+
+  void reset(void)
+  {
+    this->m_input_number = -1;
   }
 
   //Reimplement the statistics method of the base class
@@ -43,4 +59,4 @@ public:
     out << "Factorial is " << this->m_factorial << std::endl;
   }
 
-};//end T_Factorial_module_with_input
+};//end Factorial_module_with_input

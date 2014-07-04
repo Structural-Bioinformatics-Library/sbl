@@ -1,7 +1,7 @@
-#ifndef _SBL_MODULES_MODULE_AUTOMATON_BASE_HPP_
-#define _SBL_MODULES_MODULE_AUTOMATON_BASE_HPP_
+#ifndef _SBL_MODULES_MODULE_AUTOMATON_HPP_
+#define _SBL_MODULES_MODULE_AUTOMATON_HPP_
 
-/** \file Module_automaton_base.hpp
+/** \file Module_automaton.hpp
    \brief Introduce basic command line options and variables for a default application.
    \author Tom Dreyfus
    \details 
@@ -30,6 +30,11 @@
 #ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
 #include <boost/graph/adjacency_list.hpp>
+#endif
+
+#ifndef _BOOST_GRAPH_GRAPHVIZ_HPP_
+#define _BOOST_GRAPH_GRAPHVIZ_HPP_
+#include <boost/graph/graphviz.hpp>
 #endif
 
 #ifndef _CGAL_TIMER_H_
@@ -98,6 +103,19 @@ namespace SBL
     */
     class Module_automaton : public SBL::Modules::Module_base
     {
+
+      //TODO: 
+
+      //-- add the loop edges allowing to loop over inputs rather than making one input
+
+      //-- add the possibility to custom output for each step
+
+      //-- add the input system for the modules in module base (with the method is_runnable) 
+
+      //-- add the possibility to customize the options description (description name, option name, option helper)
+
+
+
       //Types
 
     public:
@@ -106,23 +124,99 @@ namespace SBL
 
       typedef Module_base                                                       Base;
 
-      typedef boost::function0<bool>                                            Is_next_module;
+      typedef boost::function1<bool, Module_base&>                              Is_next_module;
 
-      struct Is_next_module_default;
+    
+      struct Is_next_module_default
+      {
+	inline bool operator()(Module_base&)const
+	{
+	  return true;
+      }
+      };//end struct Is_next_module_default
 
       typedef boost::function2<void, Module_base&, Module_base&>                Module_joint;
 
-      union Module_or_loader
+      typedef boost::function2<void, Loader_base&, Module_base&>                Loader_joint;
+
+      struct Vertex_property
       {
+	bool         is_internal;
 	Module_base* module;
 	Loader_base* loader;
-      };
+	inline Vertex_property(void)
+	: module(NULL),
+	  loader(NULL),
+	  is_internal(false)
+	{
+	}
+	inline Vertex_property(Module_base* m)
+	: module(m),
+	  loader(NULL),
+	  is_internal(false)
+	{
+	}
+	inline Vertex_property(Loader_base* l)
+	: module(NULL),
+	  loader(l),
+	  is_internal(false)
+	{
+	}
+      
+	inline void clear(void)
+	{
+	  if(this->is_internal)
+	    if(module != NULL)
+	      delete module;
+	    else if(loader == NULL)
+	      delete loader;
+	
+	  module = NULL;
+	  loader = NULL;
+	}
+      
+      };//end struct Vertex_property
 
-      //bool: is created internally or not
-      typedef std::pair<bool, Module_or_loader>                                 Vertex_property;
 
-      struct Edge_property;
+      struct Edge_property
+      {
+	
+	Is_next_module  is_next_module;
+	
+	Module_joint    join_modules;
 
+	Loader_joint    join_loader_to_module;
+	
+	inline Edge_property(const Is_next_module& next, const Module_joint& join)
+	  : is_next_module(next),
+	    join_modules(join),
+	    join_loader_to_module()
+	{
+	}
+	
+	inline Edge_property(const Module_joint& join)
+	: is_next_module(Is_next_module_default()),
+	  join_modules(join),
+	  join_loader_to_module()
+	{
+	}
+	
+	inline Edge_property(const Loader_joint& join)
+	: is_next_module(Is_next_module_default()),
+	  join_modules(),
+	  join_loader_to_module(join)
+	{
+	}
+	
+	inline Edge_property(void)
+	: is_next_module(Is_next_module_default()),
+	  join_modules(),
+	  join_loader_to_module()
+	{
+	}
+	
+      };//end struct Edge_property
+      
       typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS,
 				    Vertex_property, Edge_property>             Automaton_graph;
 
@@ -132,6 +226,54 @@ namespace SBL
 
       typedef Automaton_graph_traits::edge_descriptor                           Edge;
 
+    private:
+    
+      class Vertex_property_label_writer
+      {
+	Self* m_self;
+	
+      public:
+	
+	inline Vertex_property_label_writer(Self* self)
+	: m_self(self)
+	{
+	}
+	inline void operator()(std::ostream& out, const Vertex& v)const {
+
+	  out << "[label=< <font color=\"black\">" << this->m_self->get_step_name(v) << "</font> >";	  
+	  if(this->m_self->is_start_vertex(v))
+	    out <<  ", shape=diamond]"; 
+	  else if(this->m_self->is_end_vertex(v))
+	    out <<  ", shape=diamond]"; 
+	  else if(this->m_self->is_loader_vertex(v))
+	    out << ", shape=square]";
+	  else if(this->m_self->is_module_vertex(v))
+	    out << "]";
+	  else
+	    assert(false);
+	}
+      };
+      //end class Vertex_property_label_writer
+      
+  
+      class Edge_property_label_writer
+      {
+	Self* m_self;
+	
+      public:
+	
+	inline Edge_property_label_writer(Self* self)
+	: m_self(self)
+	{
+	}
+	inline void operator()(std::ostream& out, const Edge& e)const {
+	  if(!this->m_self->is_start_vertex(boost::source(e, this->m_self->m_graph)) ||
+	     !this->m_self->is_end_vertex(boost::target(e, this->m_self->m_graph)))
+	    out << "[label=< <font color=\"blue\">In: " << e << "</font> >]";
+	}
+      };//end class Edge_property_label_writer
+
+      
       //! \name Attributes
       //! @{
 
@@ -142,7 +284,6 @@ namespace SBL
       bool                                                              m_already_parsed;
 
     private: 
-
 
       //! Name of the application.
       std::string                                                       m_application_name;
@@ -175,16 +316,10 @@ namespace SBL
       CGAL::Timer                                                       m_timer;
 
       //! List of names of the different steps of the application.
-      std::vector<std::string>                                          m_step_names;
+      std::map<Vertex, std::string>                                     m_step_names;
 
       //! Each time the timer is started and stopped, the time is added to this list.
-      std::vector<double>                                               m_times;
-
-      std::vector<std::pair<bool, SBL::Modules::Loader_base*> >         m_loaders;
-
-      std::vector<SBL::Modules::Module_input*>                          m_inputs;
-
-      std::vector<bool>                                                 m_is_reportings;
+      std::map<Vertex, double>                                          m_times;
 
       //! @}
       //! \name Constructors
@@ -283,16 +418,18 @@ namespace SBL
     public:
 
       //! Add the name of the last step recorded.
-      inline void add_step_name(const std::string& name);
+      inline void set_step_name(Vertex u, const std::string& name);
 
       //! Get the name of the ith step (starting at 1).
-      inline const std::string& get_step_name(unsigned i)const;
+      inline std::string get_step_name(Vertex u)const;
+
+    private:
 
       //! Starts a new step with the given name by starting the timer.
-      inline void step_begin(unsigned i);
+      inline void step_begin(Vertex u);
 
       //! Terminates the last step by stopping and reseting the timer.
-      inline void step_end(unsigned i);
+      inline void step_end(Vertex u);
 
       //! @}
       //! \name Timers
@@ -301,19 +438,16 @@ namespace SBL
     public:
 
       //! Start the timer and return the time from which it was started.
-      inline double start_timer(void);
+      inline double start_timer(Vertex u);
 
       //! Stop the timer and return the time from which it was stopped.
-      inline double stop_timer(void);
-
-      //! Reset the timer and store the time passed from the last time it was reset, and return this time.
-      inline double reset_timer(void);
+      inline double stop_timer(Vertex u);
 
       //! Return the number of times the reset operation was done on the timer.
       inline unsigned get_number_of_time_steps(void)const;
 
       //! Access to the time of the ith reset (starting at 1).
-      inline const double& get_time(unsigned i)const;
+      inline const double& get_time(Vertex u)const;
 
       //! Return the sum of all times recorded at each reset.
       inline double get_total_time(void)const;
@@ -333,16 +467,36 @@ namespace SBL
 
     public:
 
-      inline Vertex get_start_vertex(void);
+      inline Vertex get_start_vertex(void)const;
 
-      inline Vertex get_end_vertex(void);
+      inline Vertex get_end_vertex(void)const;
+
+      inline bool is_start_vertex(Vertex u)const
+      {
+	return u == this->get_start_vertex();
+      }
+
+      inline bool is_end_vertex(Vertex u)const
+      {
+	return u == this->get_end_vertex();
+      }
+
+      inline bool is_module_vertex(Vertex u)const
+      {
+	return this->m_graph[u].module != NULL;
+      }
+
+      inline bool is_loader_vertex(Vertex u)const
+      {
+	return this->m_graph[u].loader != NULL;
+      }
 
       //! Registers a loader into the automaton: note that loaders are executed before the modules.
       template <class Loader>
-      inline void register_loader(void);
+      inline Vertex register_loader(void);
 
       //! Registers a loader into the automaton: note that loaders are executed before the modules.
-      inline void register_loader(Loader_base& loader);
+      inline Vertex register_loader(Loader_base& loader);
 
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
       template <class Module>
@@ -353,6 +507,19 @@ namespace SBL
 
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
       inline Edge join_modules(Vertex u, Vertex v, const Module_joint& join);
+
+      //! Registers a module with an input: note that modules are executed in a FIFO manner.
+      inline Edge join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join);
+
+      inline Edge set_start_module(Vertex u)
+      {
+	return boost::add_edge(this->get_start_vertex(), u, this->m_graph).first;
+      }
+      
+      inline Edge set_end_module(Vertex u)
+      {
+	return boost::add_edge(u, this->get_end_vertex(), this->m_graph).first;
+      }
 
     public:
 
@@ -380,35 +547,6 @@ namespace SBL
 
     //Implementation
 
-    struct Module_automaton::Is_next_module_default
-    {
-      inline bool operator()(void)const
-      {
-	return true;
-      }
-    };//end struct Is_next_module_default
-
-    struct Module_automaton::Edge_property
-    {
-
-      Is_next_module  is_next_module;
-
-      Module_joint    join_modules;
-
-      inline Edge_property(const Is_next_module& next, const Module_joint& join)
-	: is_next_module(next),
-	  join_modules(join)
-      {
-      }
-
-      inline Edge_property(const Module_joint& join)
-	: is_next_module(Is_next_module_default()),
-	  join_modules(join)
-      {
-      }
-
-    };//end struct Edge_property
-
     Module_automaton::Module_automaton(const std::string& application_name)
       : m_application_name(application_name),
 	m_log_file(NULL),
@@ -427,14 +565,9 @@ namespace SBL
     {
       if(this->is_log())
 	this->close_log();
-      for(unsigned i = 0; i < this->m_inputs.size(); i++)
-	if(this->m_inputs[i] != NULL)
-	  delete this->m_inputs[i];
-      this->m_inputs.clear();
 
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
-	if(this->m_graph[*it].first)
-	  delete this->m_graph[*it].second;
+	this->m_graph[*it].clear();
       
     }
 
@@ -518,8 +651,11 @@ namespace SBL
 	  std::string prefix = this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
 	  for(Automaton_graph_traits::vertex_iterator
 		it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)
-	    if(this->m_graph[*it].second != NULL)
-	      prefix += this->m_graph[*it].second->get_output_prefix();
+	    if(this->m_graph[*it].loader != NULL)
+	      prefix += this->m_graph[*it].loader->get_output_prefix();
+	    else if(this->m_graph[*it].module != NULL)
+	      prefix += this->m_graph[*it].module->get_output_prefix();
+	      
 	  return prefix;
 	}
     }
@@ -529,25 +665,21 @@ namespace SBL
       return this->m_output_directory;
     }
 
-    double Module_automaton::start_timer(void)
+    double Module_automaton::start_timer(Vertex u)
     {
       double t = this->m_timer.time();
       this->m_timer.start();
       return t;
     }
 
-    double Module_automaton::stop_timer(void)
+    double Module_automaton::stop_timer(Vertex u)
     {
       this->m_timer.stop();
+      if(this->m_times.find(u) == this->m_times.end())
+	this->m_times.insert(std::make_pair(u, this->m_timer.time()));
+      else
+	this->m_times[u] += this->m_timer.time();
       return this->m_timer.time();
-    }
-
-    double Module_automaton::reset_timer(void)
-    {
-      double t = this->m_timer.time();
-      this->m_times.push_back(t);
-      this->m_timer.reset();
-      return t;
     }
 
     unsigned Module_automaton::get_number_of_time_steps(void)const
@@ -556,61 +688,74 @@ namespace SBL
     }
 
 
-    const double& Module_automaton::get_time(unsigned i)const
+    const double& Module_automaton::get_time(Vertex u)const
     {
-      assert(i > 0 && i <= this->m_times.size());
-      return this->m_times[i - 1];
+      return this->m_times.find(u)->second;
     }
 
     double Module_automaton::get_total_time(void)const
     {
       double t = 0;
-      for(unsigned i  = 1; i <= this->get_number_of_time_steps(); i++)
-	t += this->get_time(i);
+      for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
+	  it != boost::vertices(this->m_graph).second; it++)
+	if(!this->is_start_vertex(*it) && !this->is_end_vertex(*it))
+	  t += this->get_time(*it);
       return t;
     }
     void Module_automaton::print_time_summary(void)
     {
       this->log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
-      for(unsigned i = 1; i <= this->m_step_names.size(); i++)
-	this->log() << "-- " << this->get_step_name(i) << ": " << this->get_time(i) << std::endl;
+      for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
+	  it != boost::vertices(this->m_graph).second; it++)
+	if(!this->is_start_vertex(*it) && !this->is_end_vertex(*it))
+	  this->log() << "-- " << this->get_step_name(*it) << ": " << this->get_time(*it) << std::endl;
       this->log() << "Total: " <<  this->get_total_time() << std::endl;
       
       
     }
 
-    void Module_automaton::add_step_name(const std::string& name)
+    void Module_automaton::set_step_name(Vertex u, const std::string& name)
     {
-      this->m_step_names.push_back(name);
+      this->m_step_names[u] = name;
     }
 
-    const std::string& Module_automaton::get_step_name(unsigned i)const
+    std::string Module_automaton::get_step_name(Vertex u)const
     {
-      assert(i > 0 && i <= this->m_step_names.size());
-      return this->m_step_names[i - 1];
+      if(this->is_start_vertex(u))
+	return "Start";
+      else if(this->is_end_vertex(u))
+	return "End";
+      else
+	return this->m_step_names.find(u)->second;
     }
 
-    void Module_automaton::step_begin(unsigned i)
+    void Module_automaton::step_begin(Vertex u)
     {
-      if(this->verbose())
-	this->log() << "Begin step " << i << ": " << this->get_step_name(i) << std::endl;
-      this->start_timer();
+      if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
+	this->log() << "Begin step " << this->get_step_name(u) << std::endl;
+      this->start_timer(u);
     }
 
-    void Module_automaton::step_end(unsigned i)
+    void Module_automaton::step_end(Vertex u)
     {
-      this->stop_timer();
-      this->reset_timer();
-      if(this->verbose())
-	this->log() << "End step " << i << std::endl << std::endl;
+      this->stop_timer(u);
+      if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
+	this->log() << "End step " << this->get_step_name(u) << std::endl << std::endl;
     }
 
     bool Module_automaton::check_options(std::string& message)const
     {
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)
-	if(this->m_graph[*it].second != NULL)
-	  if(this->m_graph[*it].second->check_options(message))
-	    return false;
+	if(this->m_graph[*it].loader != NULL)
+	  {
+	    if(!this->m_graph[*it].loader->check_options(message))
+	      return false;
+	  }
+	else if(this->m_graph[*it].module != NULL)
+	  {
+	    if(!this->m_graph[*it].module->check_options(message))
+	      return false;
+	  }
       return true;
     }
 
@@ -641,48 +786,60 @@ namespace SBL
 
     void Module_automaton::make_start_vertex(void)
     {
-      Vertex u = boost::add_vertex(std::make_pair(false, new Module_base()), this->m_graph);
-      delete this->m_graph[u].second;
-      this->m_graph[u].second = NULL;
+      boost::add_vertex(this->m_graph);
     }
 
     void Module_automaton::make_end_vertex(void)
     {
-      Vertex u = boost::add_vertex(std::make_pair(false, new Module_base()), this->m_graph);
-      delete this->m_graph[u].second;
-      this->m_graph[u].second = NULL;
+      boost::add_vertex(this->m_graph);
     }
 
-    Module_automaton::Vertex Module_automaton::get_start_vertex(void)
+    Module_automaton::Vertex Module_automaton::get_start_vertex(void)const
     {
       return *boost::vertices(this->m_graph).first;
     }
 
-    Module_automaton::Vertex Module_automaton::get_end_vertex(void)
+    Module_automaton::Vertex Module_automaton::get_end_vertex(void)const
     {
       return *(++boost::vertices(this->m_graph).first);
     }
 
-    void Module_automaton::register_loader(Loader_base& loader)
+    Module_automaton::Vertex Module_automaton::register_loader(Loader_base& loader)
     {
-      return boost::add_vertex(std::make_pair(false, Module_or_loader().loader = &loader), this->m_graph)
+      Vertex u = boost::add_vertex(Vertex_property(&loader), this->m_graph);
+      boost::add_edge(this->get_start_vertex(), u, this->m_graph);
+      return u;
     }
 
     template <class Loader>
-    void Module_automaton::register_loader(void)
+    Module_automaton::Vertex Module_automaton::register_loader(void)
     {
-      return boost::add_vertex(std::make_pair(false, Module_or_loader().loader = new Loader()), this->m_graph)
+      Vertex u = boost::add_vertex(this->m_graph);
+      this->m_graph[u].loader = new Loader();
+      this->m_graph[u].is_internal = true;
+      boost::add_edge(this->get_start_vertex(), u, this->m_graph);
+      return u;
     }
 
     Module_automaton::Vertex Module_automaton::register_module(Module_base& module)
     {
-      return boost::add_vertex(std::make_pair(false, Module_or_loader().module = &module), this->m_graph);
+      Vertex u = boost::add_vertex(Vertex_property(&module), this->m_graph);
+      std::ostringstream oss;
+      oss << "Step " << (this->m_step_names.size() + 1);
+      this->set_step_name(u, oss.str());
+      return u;
     }
 
     template <class Module>
     Module_automaton::Vertex Module_automaton::register_module(void)
     {
-      return boost::add_vertex(std::make_pair(true, Module_or_loader().module = new Module()), this->m_graph);
+      Vertex u = boost::add_vertex(this->m_graph);
+      std::ostringstream oss;
+      oss << "Step " << (this->m_step_names.size() + 1);
+      this->set_step_name(u, oss.str());
+      this->m_graph[u].module = new Module();
+      this->m_graph[u].is_internal = true;
+      return u;
     }
 
     Module_automaton::Edge Module_automaton::join_modules(Vertex u, Vertex v, const Module_joint& join)
@@ -690,6 +847,10 @@ namespace SBL
       return boost::add_edge(u, v, Edge_property(join), this->m_graph).first;
     }
 
+    Module_automaton::Edge Module_automaton::join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join)
+    {
+      return boost::add_edge(u, v, Edge_property(join), this->m_graph).first;
+    }
 
 
 
@@ -700,25 +861,49 @@ namespace SBL
     {
       std::queue<Vertex> vertices;
       vertices.push(this->get_start_vertex());
-      unsigned i = 1;
+
       while(!vertices.empty())
 	{
 	  Vertex u = vertices.front();
 	  vertices.pop();
 
-	  this->step_begin(i);
-	  this->m_graph[u].second->run(verbose, out);
-	  this->step_end(i);
-
-	  this->m_graph[u].second->statistics(this->log());
-	  this->m_graph[u].second->report(this->get_output_prefix());
+	  this->step_begin(u);
+	  if(this->m_graph[u].loader != NULL)
+	    this->m_graph[u].loader->load(verbose, out);
+	  else if(this->m_graph[u].module != NULL)
+	    {
+	      this->m_graph[u].module->run(verbose, out);
+	      this->m_graph[u].module->reset();
+	      if(this->verbose())
+		{
+		  this->log() << std::endl << "Statistics for " << this->get_step_name(u) << std::endl;
+		  this->m_graph[u].module->statistics(this->log());
+		  this->log() << std::endl;
+		}
+	      this->m_graph[u].module->report(this->get_output_prefix());
+	    }
+	  this->step_end(u);
 
 	  for(Automaton_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
 	      it != boost::out_edges(u, this->m_graph).second; it++)
 	    if(boost::target(*it, this->m_graph) != this->get_end_vertex())
-	      vertices.push(boost::target(*it, this->m_graph));
+	      {
+		if(this->m_graph[boost::target(*it, this->m_graph)].module != NULL)
+		  if(!this->m_graph[*it].is_next_module(*this->m_graph[boost::target(*it, this->m_graph)].module))
+		    continue;
 
-	  i++;
+		if(this->m_graph[u].module != NULL && !this->m_graph[*it].join_modules.empty())
+		  this->m_graph[*it].join_modules(*this->m_graph[u].module, 
+						  *this->m_graph[boost::target(*it, this->m_graph)].module);
+		else if(this->m_graph[u].loader != NULL && !this->m_graph[*it].join_loader_to_module.empty())
+		  this->m_graph[*it].join_loader_to_module(*this->m_graph[u].loader, 
+						  *this->m_graph[boost::target(*it, this->m_graph)].module);
+		
+		if(this->m_graph[u].module != NULL && this->m_graph[u].module->is_runnable())
+		  vertices.push(boost::target(*it, this->m_graph));
+		else if(this->m_graph[u].loader != NULL)
+		  vertices.push(boost::target(*it, this->m_graph));
+	      }
 	}
     }
 
@@ -748,13 +933,21 @@ namespace SBL
     void Module_automaton::make_options(void)
     { 
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
-	if(this->m_graph[*it].second != NULL && this->m_graph[*it].second->get_options() != NULL)
+	if(this->m_graph[*it].loader != NULL && this->m_graph[*it].loader->get_options() != NULL)
 	  if(Base::get_options() != NULL)
-	    Base::get_options()->add(*this->m_graph[*it].second->get_options());
+	    Base::get_options()->add(*this->m_graph[*it].loader->get_options());
 	  else
 	    {
 	      Base::get_options() = new boost::program_options::options_description("Automaton");
-	      Base::get_options()->add(*this->m_graph[*it].second->get_options());
+	      Base::get_options()->add(*this->m_graph[*it].loader->get_options());
+	    }
+	else if(this->m_graph[*it].module != NULL && this->m_graph[*it].module->get_options() != NULL)
+	  if(Base::get_options() != NULL)
+	    Base::get_options()->add(*this->m_graph[*it].module->get_options());
+	  else
+	    {
+	      Base::get_options() = new boost::program_options::options_description("Automaton");
+	      Base::get_options()->add(*this->m_graph[*it].module->get_options());
 	    }
 
     }
@@ -812,7 +1005,7 @@ namespace SBL
     {   
       if(this->verbose())
 	{
-	  out << "Statistics: " << std::endl;
+	  out << "Statistics for automaton: " << std::endl;
 	  this->print_time_summary();
 	  out << std::endl;
 	}
@@ -820,20 +1013,20 @@ namespace SBL
 
     void Module_automaton::report(const std::string& prefix)
     {
-      //todo
+      //report the graph in dot format
+      std::ofstream out((prefix + "_automaton.dot").c_str());
+      Vertex_property_label_writer vpw(this);
+      Edge_property_label_writer epw(this);
+      boost::write_graphviz(out, this->m_graph, vpw, epw);
+      out.close();
     }
 
     void Module_automaton::run_application(void)
     {
-      // for(unsigned i = 0; i < this->m_loaders.size(); i++)
-      // 	if(!this->m_loaders[i].second->load(this->verbose(), this->log()))
-      // 	  {
-      // 	    std::cerr << "Problem while loading files: exiting" << std::endl;
-      // 	    exit(EXIT_FAILURE);	
-      // 	  }
-      // if(this->verbose())
-      // 	this->log() << std::endl;
       this->run(this->verbose(), this->log());
+      if(this->verbose())
+	this->statistics(this->log());
+      this->report(this->get_output_prefix());
     }
 
   }//end namespace Modules

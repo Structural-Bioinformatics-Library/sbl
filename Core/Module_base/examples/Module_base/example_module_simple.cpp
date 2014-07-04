@@ -25,10 +25,6 @@ struct My_manager : public SBL::Modules::Module_automaton
   // NB: registered modules are executed in a FIFO fashion
   My_manager() : Base("test")
   {
-    Base::register_loader<SBL::Modules::Loader_base>();
-    Base::Vertex u = Base::register_module<Factorial_module_bis>();
-    Base::Vertex v = Base::register_module(factorial);
-    Base::Edge e = Base::join_modules(u, v, &join);
   }
 };//end My_manager
 
@@ -38,6 +34,16 @@ int main(int argc, char *argv[])
 {
 
   My_manager manager;
+  
+  //manager.register_loader<SBL::Modules::Loader_base>();
+  My_manager::Vertex u = manager.register_module(manager.factorial);
+  manager.set_start_module(u);
+  manager.set_step_name(u, "Factorial");
+  My_manager::Vertex v = manager.register_module<Factorial_module_bis>();
+  manager.set_step_name(v, "Factorial Bis");
+  My_manager::Edge e = manager.join_modules(u, v, &manager.join);
+  manager.set_end_module(v);
+  
   manager.parse_command_line(argc, argv);
   manager.run_application();
   return 0;
