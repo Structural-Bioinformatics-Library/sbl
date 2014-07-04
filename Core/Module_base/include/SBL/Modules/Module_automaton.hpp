@@ -432,10 +432,6 @@ namespace SBL
 	  delete this->m_inputs[i];
       this->m_inputs.clear();
 
-      for(unsigned i = 0; i < this->m_loaders.size(); i++)
-	if(this->m_loaders[i].first)
-	  delete this->m_loaders[i].second;
-
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 	if(this->m_graph[*it].first)
 	  delete this->m_graph[*it].second;
@@ -520,9 +516,8 @@ namespace SBL
       else  
 	{
 	  std::string prefix = this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
-	  for(unsigned i = 0; i < this->m_loaders.size(); i++)
-	    prefix += this->m_loaders[i].second->get_output_prefix();
-	  for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)
+	  for(Automaton_graph_traits::vertex_iterator
+		it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)
 	    if(this->m_graph[*it].second != NULL)
 	      prefix += this->m_graph[*it].second->get_output_prefix();
 	  return prefix;
@@ -612,9 +607,6 @@ namespace SBL
 
     bool Module_automaton::check_options(std::string& message)const
     {
-      for(unsigned i = 0; i < this->m_loaders.size(); i++)
-	if(!this->m_loaders[i].second->check_options(message))
-	  return false;
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)
 	if(this->m_graph[*it].second != NULL)
 	  if(this->m_graph[*it].second->check_options(message))
@@ -673,7 +665,7 @@ namespace SBL
 
     void Module_automaton::register_loader(Loader_base& loader)
     {
-      this->m_loaders.push_back(std::make_pair(true, &loader));
+      return boost::add_vertex(std::make_pair(false, Module_or_loader().loader = &loader), this->m_graph)
     }
 
     template <class Loader>
@@ -755,16 +747,6 @@ namespace SBL
 
     void Module_automaton::make_options(void)
     { 
-      for(unsigned i = 0; i < this->m_loaders.size(); i++)
-	if(this->m_loaders[i].second->get_options() != NULL)
-	  if(Base::get_options() != NULL)
-	    Base::get_options()->add(*this->m_loaders[i].second->get_options());
-	  else
-	    {
-	      Base::get_options() = new boost::program_options::options_description("Automaton");
-	      Base::get_options()->add(*this->m_loaders[i].second->get_options());
-	    }
-
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 	if(this->m_graph[*it].second != NULL && this->m_graph[*it].second->get_options() != NULL)
 	  if(Base::get_options() != NULL)
@@ -843,14 +825,14 @@ namespace SBL
 
     void Module_automaton::run_application(void)
     {
-      for(unsigned i = 0; i < this->m_loaders.size(); i++)
-	if(!this->m_loaders[i].second->load(this->verbose(), this->log()))
-	  {
-	    std::cerr << "Problem while loading files: exiting" << std::endl;
-	    exit(EXIT_FAILURE);	
-	  }
-      if(this->verbose())
-	this->log() << std::endl;
+      // for(unsigned i = 0; i < this->m_loaders.size(); i++)
+      // 	if(!this->m_loaders[i].second->load(this->verbose(), this->log()))
+      // 	  {
+      // 	    std::cerr << "Problem while loading files: exiting" << std::endl;
+      // 	    exit(EXIT_FAILURE);	
+      // 	  }
+      // if(this->verbose())
+      // 	this->log() << std::endl;
       this->run(this->verbose(), this->log());
     }
 
