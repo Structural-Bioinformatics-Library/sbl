@@ -22,6 +22,17 @@
 #include <SBL/Modules/Module_manager_base.hpp>
 #endif
 
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+#ifndef _BOOST_SERIALIZATION_MAP_HPP_
+#include <boost/serialization/map.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_VECTOR_HPP_
+#include <boost/serialization/vector.hpp>
+#endif
+
 //List of classes
 template <class Traits> 
 class T_Space_filling_model_shelling_diagram_surface_encoding_manager;
@@ -112,30 +123,41 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::sh
 	  {
 	    std::string str_label = Traits::Partner_labels_traits::to_string((*(*jt))->get_partner_label());
 	    unsigned int shelling_order = shelling_forest.get_shelling_order_of_cell(*jt);
-	    
-	    if (shelling_order > 10){
-	      std::cout << (*(*jt))->atom_serial_number() << " " << str_label << " " << shelling_order << std::endl;
-	      continue;
-	    }
-
 	    while (shelling_order_by_cdr[str_label].size() <= shelling_order){
 	      shelling_order_by_cdr[str_label].push_back(0);
-	      // std::cout << " -- " << shelling_order_by_cdr[str_label].size() << " " << shelling_order <<  std::endl;
 	    }
 	    shelling_order_by_cdr[str_label][shelling_order] += 1;
 	  }
     }
-  
-  
-  // std::cout << shelling_order_by_cdr.size() << std::endl;
+
+  // output
+  std::stringstream fss;
+  fss << Base::get_output_prefix() << "_shelling_order_by_cdr.xml";
+  std::ofstream ofs(fss.str().c_str());
+  assert(ofs.good());
+  // scope to close the archive before the file handle
+  {
+    boost::archive::xml_oarchive oa(ofs);
+    oa << boost::serialization::make_nvp("shelling_order_by_cdr", shelling_order_by_cdr);
+  }
+  ofs.close();
+
+  /*
   for (std::map<std::string, std::vector<unsigned int> >::iterator it = shelling_order_by_cdr.begin(); 
        it != shelling_order_by_cdr.end(); ++it)
     {
-      std::cout << it->first << ": " << std::endl;
-      //std::cout << it->second.size() << std::endl;
+      std::stringstream ss;
+      ss << it->first << ": ";
       for (unsigned int i = 0; i < it->second.size(); i++)
-	std::cout << " -- " << it->second[i] << std::endl;
+	{
+	  if (i != 0)
+	    ss <<  " ";
+	  ss << it->second[i];
+	}
+      ofs << ss.str() << std::endl;
     }
+  ofs.close();
+  */
 }
   
 //TODO INCORPORATE VISU

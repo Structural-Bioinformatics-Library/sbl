@@ -314,7 +314,7 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
 	  label_jt++;
       }
     
-    this->triangulation.clear();
+    //this->triangulation.clear();
     this->triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
     
     std::vector<typename Traits::Molecular_structure_classifier::Particle_handle> vertices;
@@ -324,7 +324,7 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
 	typename Traits::Alpha_complex::Vertex_handle v = this->triangulation.insert(*vertices[i]);
 	if(this->triangulation.is_vertex(v))
 	  v->set_partner_label((*vertices[i]).get_partner_label());
-	  //v->set_partner_label(*label_it);
+	  // v->set_partner_label(*label_it);
       }
   }
   

@@ -25,7 +25,6 @@
 #include <boost/format.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>
-//#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <boost/serialization/set.hpp>
 
 // List of classes
@@ -82,19 +81,23 @@ public:
   }
   T_Alphabet_as_set(std::string& fname){
     std::ifstream ifs(fname.c_str());
-       boost::archive::xml_iarchive ia(ifs);
-    assert(ifs.good());
-    ia >> boost::serialization::make_nvp("symbols", this->symbols);
-    ia >> boost::serialization::make_nvp("special_symbol", this->special_symbol);
-    // DEBUG
-    //std::cerr << "s: " << this->symbols.size() << std::endl;
+    // scope to close the archive before the file handle
+    {
+      boost::archive::xml_iarchive ia(ifs);
+      assert(ifs.good());
+      ia >> boost::serialization::make_nvp("symbols", this->symbols);
+      ia >> boost::serialization::make_nvp("special_symbol", this->special_symbol);
+      // DEBUG
+      //std::cerr << "s: " << this->symbols.size() << std::endl;
+    }
+    ifs.close()
     srand(time(NULL));
   }
   
   void save_to_xml(std::string& fname){
     std::ofstream ofs(fname.c_str());
-    boost::archive::xml_oarchive oa(ofs);
     assert(ofs.good());
+    boost::archive::xml_oarchive oa(ofs);
     oa << boost::serialization::make_nvp("symbols", this->symbols);
     oa << boost::serialization::make_nvp("special_symbol", this->special_symbol);
   }

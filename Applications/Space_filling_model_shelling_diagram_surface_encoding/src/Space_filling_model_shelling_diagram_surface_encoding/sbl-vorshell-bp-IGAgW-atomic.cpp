@@ -8,7 +8,6 @@
 
 typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
 typedef SBL::Models::IGAg_label_traits                                       Partner_labels_traits;
->>>>>>> origin/develop
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
 typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder Particles_builder;
 
