@@ -43,20 +43,7 @@ int main(int argc, char *argv[]){
   A->set_added_radius(1.4);
   for(Molecular_system::Model::Atoms_iterator it = systems[0].get_model(1).atoms_begin(); it != systems[0].get_model(1).atoms_end(); it++)
     A->insert(*it);
-  
-  for(Alpha_complex::Finite_edges_iterator it = A->finite_edges_begin();  it != A->finite_edges_end(); it++)
-    if(A->classify(*it) != Alpha_complex::EXTERIOR)
-      {
-	Alpha_complex::Vertex_handle u = (*it).first->vertex((*it).second);
-	Alpha_complex::Vertex_handle v = (*it).first->vertex((*it).third);
-	double dist = CGAL::sqrt((u->point().point() - v->point().point()).squared_length());
-	double radii = CGAL::sqrt(u->point().weight()) + CGAL::sqrt(v->point().weight());
-	if(dist > radii)
-	  std::cout << "Edge in alpha-complex but atoms do not intersect !!!"<< std::endl;
-	else
-	  std::cout << "it is ok !!" << std::endl;
-      }
-  
+
   //Serialize in an output XML file the atoms represented in the
   //alpha-complex.
   std::ofstream out("model.xml");
