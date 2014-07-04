@@ -853,7 +853,7 @@ namespace SBL
 	}
       else
 	{
-	  Union_find_vertex* u = (*this)[s].get_vertex();
+	  Union_find_vertex* u = this->m_union_find.find_set((*this)[s].get_vertex());
 	  assert(this->m_uf_to_shell_map.find(u) != this->m_uf_to_shell_map.end());
 	  this->m_union_find.union_sets(v, u);
 
@@ -1103,7 +1103,7 @@ namespace SBL
       if(v == NULL)
 	return std::make_pair(Shell(), false);
       else
-	return std::make_pair(this->m_uf_to_shell_map.find(v)->second, true);
+	return std::make_pair(this->m_uf_to_shell_map.find(this->m_union_find.const_find_set(v))->second, true);
     }
 
     template <class Cell, class IsLowerCell>
