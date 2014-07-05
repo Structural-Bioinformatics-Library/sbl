@@ -486,9 +486,21 @@ namespace SBL
 	return this->m_graph[u].module != NULL;
       }
 
+      inline Module_base& get_module(Vertex u)
+      {
+	assert(this->is_module_vertex(u));
+	return *this->m_graph[u].module;
+      }
+
       inline bool is_loader_vertex(Vertex u)const
       {
 	return this->m_graph[u].loader != NULL;
+      }
+
+      inline Loader_base& get_loader(Vertex u)
+      {
+	assert(this->is_loader_vertex(u));
+	return *this->m_graph[u].loader;
       }
 
       //! Registers a loader into the automaton: note that loaders are executed before the modules.
@@ -868,42 +880,43 @@ namespace SBL
 	  vertices.pop();
 
 	  this->step_begin(u);
-	  if(this->m_graph[u].loader != NULL)
-	    this->m_graph[u].loader->load(verbose, out);
-	  else if(this->m_graph[u].module != NULL)
+	  if(this->is_loader_vertex(u))
+	    this->get_loader(u).load(verbose, out);
+	  else if(this->is_module_vertex(u))
 	    {
-	      this->m_graph[u].module->run(verbose, out);
-	      this->m_graph[u].module->reset();
+	      this->get_module(u).run(verbose, out);
+	      this->get_module(u).reset();
 	      if(this->verbose())
 		{
 		  this->log() << std::endl << "Statistics for " << this->get_step_name(u) << std::endl;
-		  this->m_graph[u].module->statistics(this->log());
+		  this->get_module(u).statistics(this->log());
 		  this->log() << std::endl;
 		}
-	      this->m_graph[u].module->report(this->get_output_prefix());
+	      this->get_module(u).report(this->get_output_prefix());
 	    }
 	  this->step_end(u);
 
 	  for(Automaton_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
 	      it != boost::out_edges(u, this->m_graph).second; it++)
-	    if(boost::target(*it, this->m_graph) != this->get_end_vertex())
-	      {
-		if(this->m_graph[boost::target(*it, this->m_graph)].module != NULL)
-		  if(!this->m_graph[*it].is_next_module(*this->m_graph[boost::target(*it, this->m_graph)].module))
-		    continue;
+	    {
+	      Vertex v = boost::target(*it, this->m_graph);
+	      if(!this->is_end_vertex(v))
+		{
+		  if(this->is_module_vertex(v))
+		    if(!this->m_graph[*it].is_next_module(this->get_module(u)))
+		      continue;
 
-		if(this->m_graph[u].module != NULL && !this->m_graph[*it].join_modules.empty())
-		  this->m_graph[*it].join_modules(*this->m_graph[u].module, 
-						  *this->m_graph[boost::target(*it, this->m_graph)].module);
-		else if(this->m_graph[u].loader != NULL && !this->m_graph[*it].join_loader_to_module.empty())
-		  this->m_graph[*it].join_loader_to_module(*this->m_graph[u].loader, 
-						  *this->m_graph[boost::target(*it, this->m_graph)].module);
-		
-		if(this->m_graph[u].module != NULL && this->m_graph[u].module->is_runnable())
-		  vertices.push(boost::target(*it, this->m_graph));
-		else if(this->m_graph[u].loader != NULL)
-		  vertices.push(boost::target(*it, this->m_graph));
-	      }
+		  if(this->is_module_vertex(u))
+		    this->m_graph[*it].join_modules(this->get_module(u), this->get_module(v));
+		  else if(this->is_loader_vertex(u))
+		    this->m_graph[*it].join_loader_to_module(this->get_loader(u), this->get_module(v));
+		  
+		  if(this->is_module_vertex(v) && this->get_module(v).is_runnable())
+		    vertices.push(v);
+		  else if(this->is_loader_vertex(v))
+		    vertices.push(v);
+		}
+	    }
 	}
     }
 

@@ -31,7 +31,7 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 
 void set_factorial(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
 {
-  ((Factorial_module_with_input&)module).set_input_number(((Numbers_file_loader&)loader).get_numbers()[0]);
+  ((Factorial_module_with_input&)module).set_input_number(((Numbers_file_loader&)loader).get_numbers().front());
 }
 
 // The manager
