@@ -903,12 +903,12 @@ namespace SBL
 	      if(!this->is_end_vertex(v))
 		{
 		  if(this->is_module_vertex(v))
-		    if(!this->m_graph[*it].is_next_module(this->get_module(u)))
+		    if(!this->m_graph[*it].is_next_module(this->get_module(v)))
 		      continue;
 
-		  if(this->is_module_vertex(u))
+		  if(this->is_module_vertex(u) && this->is_module_vertex(v))
 		    this->m_graph[*it].join_modules(this->get_module(u), this->get_module(v));
-		  else if(this->is_loader_vertex(u))
+		  else if(this->is_loader_vertex(u) && this->is_module_vertex(v))
 		    this->m_graph[*it].join_loader_to_module(this->get_loader(u), this->get_module(v));
 		  
 		  if(this->is_module_vertex(v) && this->get_module(v).is_runnable())
