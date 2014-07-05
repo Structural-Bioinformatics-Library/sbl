@@ -19,7 +19,7 @@ int main(int argc, char *argv[])
      
   for(unsigned i = 0; i < lrmsds.size(); i++)
     for(unsigned j = 0; j < lrmsds[i].size(); j++)
-      out << i << " " << j << " " << lrmsds[i][j] << std::endl;
+      out << i << " " << (i + j + 1) << " " << lrmsds[i][j] << std::endl;
 
   out.close();
   return 0;
