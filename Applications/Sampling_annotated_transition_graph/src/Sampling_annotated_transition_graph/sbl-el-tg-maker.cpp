@@ -190,7 +190,7 @@ public:
     std::vector<Traits::Nearest_neighbors_graph_vertex> mins;
     watershed.get_watershed_transform_for_minima().get_minima(std::back_inserter(mins));
     std::map<Traits::Nearest_neighbors_graph_vertex, Traits::Transition_graph_traits::Minimum> minima_map;
-    std::vector<Traits::Nearest_neighbors_graph_vertex> vertices_to_minima(boost::vertices(build_nng.get_nearest_neighbors_graph()), 0);
+    std::vector<Traits::Nearest_neighbors_graph_vertex> vertices_to_minima(boost::vertices(build_nng.get_nearest_neighbors_graph()));
     for (unsigned i = 0 ; i < mins.size(); i++){
 
       Traits::Transition_graph_traits::Minimum m = Traits::Transition_graph_traits::add_minimum( build_nng.get_nearest_neighbors_graph()[ mins[i] ],G);
