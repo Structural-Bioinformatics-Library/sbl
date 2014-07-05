@@ -16,7 +16,7 @@ def getenv_or_die(name):
         return os.environ.get(name)    
 
 
-machines = [ "ascot", "cabestan", "pecheur","machard","prussik"]
+machines = [ "ascot", "cabestan", "pecheur","machard","mouflage"]
 ## this function creates a command-line such as <fab -H prussik.inria.fr tree_into_tmp>
 # NB the function tree_into_tmp is a python function contained within fabfile.py,
 # a file which must be contained in the calling directory
@@ -44,7 +44,7 @@ def run_on_machine(password, machine, input_prefix):
     fp_fab = open("fabfile.py", "a")
     machine_run_spec_fnames =[]
 
-    cmd_on_remote = "./sbl-tg-maker.exe  --points-file  %s_samples.txt  --number-neighbors 7 --nng-connected 15 " % input_prefix
+    cmd_on_remote = "./sbl-el-tg-maker.exe  --points-file  %s_samples.txt  --number-neighbors 7 --nng-connected 15 --no-popup -v -l" % input_prefix
 
     print cmd_on_remote
 
