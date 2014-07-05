@@ -20,12 +20,14 @@ if(CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
   include_directories(${EIGEN_INCLUDE_DIRS})
 
   add_executable(sbl-lrmsd-conformations.exe sbl-lrmsd-conformations.cpp)
-  add_executable(sbl-lrmsd-symmetric-difference.exe sbl-lrmsd-symmetric-difference.cpp)
-  add_executable(sbl-lrmsd-pdb.exe sbl-lrmsd-pdb.cpp)
+  add_executable(sbl-lrmsd-symmetric-difference.exe sbl-lrmsd-symmetric-difference.cpp) 
+  add_executable(sbl-lrmsd-pdb.exe sbl-lrmsd-pdb.cpp) 
+  add_executable(sbl-lrmsd-all-distances.exe sbl-lrmsd-all-distances.cpp)
 
   target_link_libraries(sbl-lrmsd-conformations.exe ${SBL_COMMON_LIBS})
-  target_link_libraries(sbl-lrmsd-symmetric-difference.exe ${SBL_COMMON_LIBS})
-  target_link_libraries(sbl-lrmsd-pdb.exe ${SBL_COMMON_LIBS})
+  target_link_libraries(sbl-lrmsd-symmetric-difference.exe ${SBL_COMMON_LIBS}) 
+  target_link_libraries(sbl-lrmsd-pdb.exe ${SBL_COMMON_LIBS}) 
+  target_link_libraries(sbl-lrmsd-all-distances.exe ${SBL_COMMON_LIBS})
 
   install(TARGETS sbl-lrmsd-conformations.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
   install(TARGETS sbl-lrmsd-symmetric-difference.exe DESTINATION "${CMAKE_INSTALL_PREFIX}/bin")
