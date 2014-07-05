@@ -202,8 +202,8 @@ public:
       double weight = (double)basin.size() / (double)boost::num_vertices(build_nng.get_nearest_neighbors_graph());
       Traits::Transition_graph_traits::set_weight(G, m, weight);
 
-      for(unsigned i = 0; i < basin.size(); i++)
-	vertices_to_minima[basin[i] ] = mins[i];
+      for(unsigned j = 0; j < basin.size(); j++)
+	vertices_to_minima[basin[j] ] = mins[i];
       
     }
     std::vector<boost::tuple<Traits::Nearest_neighbors_graph_vertex, 
