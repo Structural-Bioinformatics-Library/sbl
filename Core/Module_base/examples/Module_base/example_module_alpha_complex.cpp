@@ -75,26 +75,54 @@ void load_label_classifiers(SBL::Modules::Loader_base& loader, SBL::Modules::Mod
   ((Structure_classifier_module&)module).get_extra_classifier() = &((Labels_loader&)loader).get_extra_classifier();
 }
 
-struct Make_triangulation_of_partner
+struct Alpha_complex_partner_loop_joint : public SBL::Modules::Module_automaton::Module_loop_joint
 {
-  Partner_label_traits::Label m_label;
-  inline Make_triangulation_of_partner(Partner_label_traits::Label label)
-    : m_label(label)
+  Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_it;
+  Structure_classifier_module& m_module;
+  Alpha_complex_partner_loop_joint(SBL::Modules::Module_base& module)
+    : m_module((Structure_classifier_module&)module),
+      m_it()
   {
   }
-
-  inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)const
+  
+  //initialization of the loop
+  void init(void)
   {
-    ((Alpha_complex_module&)module_out).get_triangulation().set_added_radius(((Structure_classifier_module&)module_in).get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
+    this->m_it = this->m_module.get_classifier().get_partners_forest().root_labels_begin();
+  }
+
+  //condition for stopping the loop
+  bool is_at_end(void)const
+  {
+    return this->m_it == this->m_module.get_classifier().get_partners_forest().root_labels_end();
+  }
+
+  //increment of the loop
+  void next(void)
+  {
+    this->m_it++;
+  }
+
+  //what to update in the loop
+  void update(SBL::Modules::Module_base& module)
+  {
+    ((Alpha_complex_module&)module).get_triangulation().set_added_radius(this->m_module.get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
     std::list<Traits::Molecular_structure_classifier::Particle_handle> particles;
-    ((Structure_classifier_module&)module_in).get_classifier().get_particles(this->m_label, std::back_inserter(particles));
+    this->m_module.get_classifier().get_particles(*this->m_it, std::back_inserter(particles));
     for(std::list<Traits::Molecular_structure_classifier::Particle_handle>::iterator it = particles.begin(); it != particles.end(); it++)
       {
-	Traits::Alpha_complex::Vertex_handle v = ((Alpha_complex_module&)module_out).get_triangulation().insert(**it);
+	Traits::Alpha_complex::Vertex_handle v = ((Alpha_complex_module&)module).get_triangulation().insert(**it);
 	v->set_partner_label((*it)->get_partner_label());
       }
   }
-};
+
+  //name identifying this step of the loop
+  std::string get_name(void)const
+  {
+    return Partner_label_traits::to_string(*this->m_it);
+  }
+  
+};//end struct Module_loop_joint
   
 // Third, we create the manager for this application
 //Manager of the application
@@ -140,18 +168,12 @@ int main(int argc, char *argv[])
   e = app.join_modules(acomplex, sclassifier, &load_model);
   app.set_edge_name(e, "molecular model");
 
-  for(unsigned i = 1; i <= Partner_label_traits::get_number_of_labels(); i++)
-    {
-      Partner_label_traits::Label l = Partner_label_traits::Label(i);
-      Manager::Vertex acomplexp = app.copy_module<Alpha_complex_module>(acomplex);
-      app.set_step_name(acomplexp, "Alpha Complex of Partner " + Partner_label_traits::to_string(l));
-      e = app.join_modules(sclassifier, acomplexp, Make_triangulation_of_partner(l));
-      app.set_edge_name(e, "particles of partner " + Partner_label_traits::to_string(l));
-      app.set_end_module(acomplexp);
-    }
+  Manager::Vertex acomplexp = app.copy_module<Alpha_complex_module>(acomplex);
+  app.set_step_name(acomplexp, "Alpha Complex of Partners");
+  e = app.join_modules_in_loop<Alpha_complex_partner_loop_joint>(sclassifier, acomplexp);
+  app.set_edge_name(e, "root partners");
+  app.set_end_module(acomplexp);
   
-  
-
   //Parses the command line options and set the values of attributes of file loaders and modules.
   app.parse_command_line(argc, argv);
   //Runs the modules sequentially, make the stats and report.
