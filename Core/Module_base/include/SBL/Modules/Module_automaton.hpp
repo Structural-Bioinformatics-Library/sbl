@@ -47,9 +47,9 @@
 #include <time.h> 
 #endif
 
-#ifndef _STL_QUEUE_
-#define _STL_QUEUE_
-#include <queue>
+#ifndef _STL_STACK_
+#define _STL_STACK_
+#include <stack>
 #endif
 
 #ifndef _STL_STRING_
@@ -106,7 +106,8 @@ namespace SBL
 
       //TODO: 
 
-      //-- add the loop edges allowing to loop over inputs rather than making one input
+      //-- add a loop effect for iterating over inputs that cannot be
+      //deduced add the compile time.
 
       //-- add the possibility to customize the options description (description name, option name, option helper)
 
@@ -244,7 +245,10 @@ namespace SBL
 	  else if(this->m_self->is_loader_vertex(v))
 	    out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v) << "</font> >, shape=rectangle]";
 	  else if(this->m_self->is_module_vertex(v))
-	    out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v)  << "</font> >]";
+	    if(this->m_self->get_module(v).get_options() == NULL)
+	      out << ">]";
+	    else
+	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v)  << "</font> >]";
 	  else
 	    assert(false);
 	}
@@ -284,7 +288,7 @@ namespace SBL
 	  out << "rankdir=LR;" << std::endl;
 	  out << "graph [label=< <font color=\"black\"><b>" << this->m_self->m_application_name << "</b></font> >];" << std::endl;
 	}
-      };//end class Edge_property_label_writer
+      };//end class Graph_property_label_writer
 
       
       //! \name Attributes
@@ -538,7 +542,11 @@ namespace SBL
       inline Vertex register_module(void);
 
       //! Registers a module without any input: note that modules are executed in a FIFO manner.
-      inline Vertex register_module(Module_base&);
+      inline Vertex register_module(Module_base& module);
+
+      //! Duplicate the module in another vertex: useful for avoiding duplication of the input options. 
+      template <class Module>
+      inline Vertex copy_module(Vertex u);
 
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
       inline Edge join_modules(Vertex u, Vertex v, const Module_joint& join);
@@ -906,6 +914,20 @@ namespace SBL
       return u;
     }
 
+    template <class Module>
+    Module_automaton::Vertex Module_automaton::copy_module(Vertex u)
+    {
+      assert(this->is_module_vertex(u));
+
+      Vertex v = boost::add_vertex(this->m_graph);
+      std::ostringstream oss;
+      oss << "Step " << (this->m_step_names.size() + 1);
+      this->set_step_name(v, oss.str());
+      this->m_graph[v].module = new Module(this->get_module(u));
+      this->m_graph[v].is_internal = true;
+      return v;
+    }
+
     Module_automaton::Edge Module_automaton::join_modules(Vertex u, Vertex v, const Module_joint& join)
     {
       return boost::add_edge(u, v, Edge_property(join), this->m_graph).first;
@@ -931,21 +953,26 @@ namespace SBL
 
     void Module_automaton::run(bool verbose, std::ostream& out)
     {
-      std::queue<Vertex> vertices;
+      std::stack<Vertex> vertices;
       vertices.push(this->get_start_vertex());
 
       while(!vertices.empty())
 	{
-	  Vertex u = vertices.front();
+	  Vertex u = vertices.top();
 	  vertices.pop();
 
+	  if(this->is_module_vertex(u) && !
+	     this->get_module(u).is_runnable())
+	    continue;
+
+
+	  //First, run the loader / module in the vertex
 	  this->step_begin(u);
 	  if(this->is_loader_vertex(u))
 	    this->get_loader(u).load(verbose, out);
 	  else if(this->is_module_vertex(u))
 	    {
 	      this->get_module(u).run(verbose, out);
-	      this->get_module(u).reset();
 	      if(this->verbose())
 		{
 		  this->log() << std::endl << "Statistics for " << this->get_step_name(u) << std::endl;
@@ -953,9 +980,11 @@ namespace SBL
 		  this->log() << std::endl;
 		}
 	      this->get_module(u).report(this->get_output_prefix());
+	      this->get_module(u).reset();
 	    }
 	  this->step_end(u);
-
+	    
+	  //Second, visit the out edges of the vertex, and push them in the stack.
 	  for(Automaton_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
 	      it != boost::out_edges(u, this->m_graph).second; it++)
 	    {
@@ -1059,6 +1088,12 @@ namespace SBL
 	  std::cout << *Base::get_options() << std::endl;
 	  exit(EXIT_SUCCESS);
 	}
+      
+      if(this->m_print_workflow)
+	{
+	  this->report(this->m_application_name + "_");
+	  exit(EXIT_SUCCESS);
+	}
 
       std::string message;
       if(!this->check_options(message))
@@ -1100,14 +1135,9 @@ namespace SBL
 
     void Module_automaton::run_application(void)
     {
-      if(this->m_print_workflow)
-	this->report(this->m_application_name + "_");
-      else
-	{
-	  this->run(this->verbose(), this->log());
-	  if(this->verbose())
-	    this->statistics(this->log());
-	}
+      this->run(this->verbose(), this->log());
+      if(this->verbose())
+	this->statistics(this->log());
     }
 
   }//end namespace Modules
