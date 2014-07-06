@@ -15,22 +15,19 @@ typedef typename boost::graph_traits<Graph>::vertex_descriptor                  
 typedef typename boost::graph_traits<Graph>::edge_descriptor                              edge_descriptor;
 
 struct Landmark_functor {
-
-    bool operator()(NodeProperty n) {
-        return n.is_landmark;
-    }
-};
-
-struct LandmarkInfo_functor {
-
-    int operator()(NodeProperty n) {
-        return n.some_info;
-    }
+  Graph* m_G;
+  Landmark_functor(Graph* G = NULL)
+    : m_G(G)
+  {
+  }
+  bool operator()(vertex_descriptor v)const {
+    return (*m_G)[v].is_landmark;
+  }
 };
 
 
-#include <SBL/CADS/Dijkstra_shortest_paths_with_landmarks.hpp>
-typedef SBL::CADS::T_Geodesic_distances_generation<Graph, Landmark_functor, LandmarkInfo_functor >  Geodesic_distances_generation;
+#include <SBL/CADS/Dijkstra_shortest_paths_with_landmarks_bis.hpp>
+typedef SBL::CADS::T_Geodesic_distances_generation<Graph, Landmark_functor>  GDG;
 
 #include  <fstream>
 
@@ -66,15 +63,11 @@ int test1()
   g[boost::vertex(3,g)].some_info=444;
   g[boost::vertex(4,g)].some_info=555;
 
-  
-  Geodesic_distances_generation distances(g);
-
   unsigned k=3;
   
-  std::ofstream out_distances("distances.dat");
-  std::ofstream out_info_and_distances("info_and_distances.dat");
-  distances.k_dijkstra_on_landmarks(k, out_distances, out_info_and_distances);
-  
+  std::vector<unsigned> pred(boost::num_vertices(g));
+  std::vector<double> dist(boost::num_vertices(g));
+  GDG::k_dijkstra_on_landmark(g, 4, pred, dist, Landmark_functor(&g), k);
   
   
 }
