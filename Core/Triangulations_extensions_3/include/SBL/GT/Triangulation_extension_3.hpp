@@ -591,6 +591,22 @@ namespace SBL
 	return  (*this < other) || (other < *this);
       }
 
+      //Aims to be moved in IO
+
+      friend class access;
+      
+      template<class Archive> inline void save(Archive& ar, const unsigned version)const
+      {
+	ar & boost::serialization::make_nvp("vertex", *this->m_u);
+      }
+      
+      template<class Archive> inline void load(Archive& ar, const unsigned version)
+      {
+	ar & boost::serialization::make_nvp("vertex", *this->m_u);
+      }
+            
+      BOOST_SERIALIZATION_SPLIT_MEMBER();
+
     };//end struct Vertex_handle_with_order
 
   }//end namespace GT
