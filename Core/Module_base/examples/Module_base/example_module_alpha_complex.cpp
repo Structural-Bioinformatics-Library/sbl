@@ -75,7 +75,8 @@ int main(int argc, char *argv[])
   app.set_step_name(u, "PDB File Loader");
   Manager::Vertex v = app.register_module<Alpha_complex_module>();
   app.set_step_name(v, "Alpha Complex");
-  app.join_loader_to_module(u, v, &load_particles);
+  Manager::Edge e = app.join_loader_to_module(u, v, &load_particles);
+  app.set_edge_name(e, "particles and water probe radius");
   app.set_end_module(v);
 
   //Parses the command line options and set the values of attributes of file loaders and modules.

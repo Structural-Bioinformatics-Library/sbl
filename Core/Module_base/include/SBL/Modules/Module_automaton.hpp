@@ -108,10 +108,6 @@ namespace SBL
 
       //-- add the loop edges allowing to loop over inputs rather than making one input
 
-      //-- add the possibility to custom output for each step
-
-      //-- add the input system for the modules in module base (with the method is_runnable) 
-
       //-- add the possibility to customize the options description (description name, option name, option helper)
 
 
@@ -240,15 +236,15 @@ namespace SBL
 	}
 	inline void operator()(std::ostream& out, const Vertex& v)const {
 
-	  out << "[label=< <font color=\"black\">" << this->m_self->get_step_name(v) << "</font> >";	  
+	  out << "[label=< <font color=\"black\"><b>" << this->m_self->get_step_name(v) << "</b></font>";	  
 	  if(this->m_self->is_start_vertex(v))
-	    out <<  ", shape=diamond]"; 
+	    out <<  ">, shape=diamond]"; 
 	  else if(this->m_self->is_end_vertex(v))
-	    out <<  ", shape=diamond]"; 
+	    out <<  ">, shape=diamond]"; 
 	  else if(this->m_self->is_loader_vertex(v))
-	    out << ", shape=square]";
+	    out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v) << "</font> >, shape=rectangle]";
 	  else if(this->m_self->is_module_vertex(v))
-	    out << "]";
+	    out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v)  << "</font> >]";
 	  else
 	    assert(false);
 	}
@@ -269,7 +265,24 @@ namespace SBL
 	inline void operator()(std::ostream& out, const Edge& e)const {
 	  if(!this->m_self->is_start_vertex(boost::source(e, this->m_self->m_graph)) ||
 	     !this->m_self->is_end_vertex(boost::target(e, this->m_self->m_graph)))
-	    out << "[label=< <font color=\"blue\">In: " << e << "</font> >]";
+	    if(!this->m_self->get_edge_name(e).empty())
+	      out << "[label=\"" << this->m_self->get_edge_name(e) << "\"]";
+	}
+      };//end class Edge_property_label_writer
+
+      class Graph_property_label_writer
+      {
+	Self* m_self;
+	
+      public:
+	
+	inline Graph_property_label_writer(Self* self)
+	: m_self(self)
+	{
+	}
+	inline void operator()(std::ostream& out)const {
+	  out << "rankdir=LR;" << std::endl;
+	  out << "graph [label=< <font color=\"black\"><b>" << this->m_self->m_application_name << "</b></font> >];" << std::endl;
 	}
       };//end class Edge_property_label_writer
 
@@ -290,6 +303,8 @@ namespace SBL
 
       //! Tag checking that the current application does not run and shows only the help.
       bool                                                              m_is_help;  
+
+      bool                                                              m_print_workflow;
 
       //! Helper of the application
       std::string                                                       m_helper;  
@@ -317,6 +332,9 @@ namespace SBL
 
       //! List of names of the different steps of the application.
       std::map<Vertex, std::string>                                     m_step_names;
+
+      //! List of names of the different edges of the application.
+      std::map<Edge, std::string>                                       m_edge_names;
 
       //! Each time the timer is started and stopped, the time is added to this list.
       std::map<Vertex, double>                                          m_times;
@@ -425,6 +443,11 @@ namespace SBL
 
     private:
 
+      inline std::string get_option_names_list(Vertex u);
+
+      template <class InputIterator>
+      inline std::string get_option_names_list(InputIterator begin, InputIterator end);
+
       //! Starts a new step with the given name by starting the timer.
       inline void step_begin(Vertex u);
 
@@ -523,6 +546,10 @@ namespace SBL
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
       inline Edge join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join);
 
+      inline void set_edge_name(Edge e, const std::string& name);
+
+      inline std::string get_edge_name(Edge e)const;
+
       inline Edge set_start_module(Vertex u)
       {
 	return boost::add_edge(this->get_start_vertex(), u, this->m_graph).first;
@@ -567,6 +594,7 @@ namespace SBL
 	m_verbose(0),
 	m_is_log(false),
 	m_is_help(false),
+	m_print_workflow(false),
 	m_already_parsed(false)
     {
       this->make_start_vertex();
@@ -741,6 +769,30 @@ namespace SBL
 	return this->m_step_names.find(u)->second;
     }
 
+    template <class InputIterator>
+    std::string Module_automaton::get_option_names_list(InputIterator begin, InputIterator end)
+    {
+      std::string option_names;
+      for(InputIterator it = begin; it != end; it++)
+	option_names += "--" + (*it)->long_name() + "<br align=\"left\"/>";
+
+      return option_names;
+    }
+
+    std::string Module_automaton::get_option_names_list(Vertex u)
+    {
+      assert(!this->is_start_vertex(u) && !this->is_end_vertex(u));
+      
+      if(this->is_module_vertex(u) && this->get_module(u).get_options() != NULL)
+	return this->get_option_names_list(this->get_module(u).get_options()->options().begin(),
+					   this->get_module(u).get_options()->options().end());
+      else if(this->is_loader_vertex(u) && this->get_loader(u).get_options() != NULL)
+	return this->get_option_names_list(this->get_loader(u).get_options()->options().begin(),
+					   this->get_loader(u).get_options()->options().end());
+      else
+	return "";
+    }
+
     void Module_automaton::step_begin(Vertex u)
     {
       if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
@@ -864,10 +916,18 @@ namespace SBL
       return boost::add_edge(u, v, Edge_property(join), this->m_graph).first;
     }
 
+    void Module_automaton::set_edge_name(Edge e, const std::string& name)
+    {
+      this->m_edge_names.insert(std::make_pair(e, name));
+    }
 
-
-
-
+    std::string Module_automaton::get_edge_name(Edge e)const
+    {
+      if(this->m_edge_names.find(e) == this->m_edge_names.end())
+	return "";
+      else
+	return this->m_edge_names.find(e)->second;
+    }
 
     void Module_automaton::run(bool verbose, std::ostream& out)
     {
@@ -928,6 +988,9 @@ namespace SBL
 	("help,h",
 	 boost::program_options::value<bool>(&this->m_is_help)->implicit_value(true)->default_value(false), 
 	 "Print this help message")
+	("workflow",
+	 boost::program_options::value<bool>(&this->m_print_workflow)->default_value(false)->implicit_value(true), 
+	 "Print the workflow of the application withotu any run")
 	("log,l",
 	 boost::program_options::value<bool>(&this->m_is_log)->implicit_value(true)->default_value(false), 
 	 "Put the log in a file")
@@ -1027,19 +1090,24 @@ namespace SBL
     void Module_automaton::report(const std::string& prefix)
     {
       //report the graph in dot format
-      std::ofstream out((prefix + "_automaton.dot").c_str());
+      std::ofstream out((prefix + "_workflow.dot").c_str());
       Vertex_property_label_writer vpw(this);
       Edge_property_label_writer epw(this);
-      boost::write_graphviz(out, this->m_graph, vpw, epw);
+      Graph_property_label_writer gpw(this);
+      boost::write_graphviz(out, this->m_graph, vpw, epw, gpw);
       out.close();
     }
 
     void Module_automaton::run_application(void)
     {
-      this->run(this->verbose(), this->log());
-      if(this->verbose())
-	this->statistics(this->log());
-      this->report(this->get_output_prefix());
+      if(this->m_print_workflow)
+	this->report(this->m_application_name + "_");
+      else
+	{
+	  this->run(this->verbose(), this->log());
+	  if(this->verbose())
+	    this->statistics(this->log());
+	}
     }
 
   }//end namespace Modules
