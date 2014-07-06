@@ -77,13 +77,27 @@ namespace SBL
 
     private:
       Graph& m_graph;
-      Landmark_functor is_landmark;
+      Landmark_functor* m_is_landmark;
+      bool              m_is_internal_is_landmark;
       LandmarkInfo_functor landmark_info;
 
     public:
+      T_Geodesic_distances_generation(Graph& g, Landmark_functor& is_landmark):
+        m_graph(g),
+	m_is_landmark(&is_landmark),
+	m_is_internal_is_landmark(false)
+      {
+      }
       T_Geodesic_distances_generation(Graph& g):
-        m_graph(g) {
-        is_landmark = Landmark_functor();
+        m_graph(g),
+	m_is_landmark(new Landmark_functor()),
+	m_is_internal_is_landmark(true)
+      {
+      }
+      ~T_Geodesic_distances_generation(void)
+      {
+	if(this->m_is_internal_is_landmark)
+	  delete m_is_landmark;
       }
 
 
@@ -115,7 +129,7 @@ namespace SBL
       std::pair<vertex_iterator, vertex_iterator>  iters = boost::vertices(m_graph);
       for(vertex_iterator itb = iters.first; itb != iters.second; itb++) {
         Vertex_handle vh = m_graph[*itb];
-        if(is_landmark( vh )) {
+        if((*m_is_landmark)( vh )) {
 	  n++;
         }
       }
@@ -134,7 +148,7 @@ namespace SBL
       std::pair<vertex_iterator, vertex_iterator>  iters = boost::vertices(m_graph);
       for(vertex_iterator itb = iters.first; itb != iters.second; itb++) {
         Vertex_handle vh = m_graph[*itb];
-        if(is_landmark( vh )) {
+        if((*m_is_landmark)( vh )) {
 	  landmarksInfoOutput << landmark_info(vh) << " ";
 	  this->k_dijkstra_on_landmark(*itb,k,result,landmarksInfoOutput);
 	  result << std::endl;
@@ -149,7 +163,7 @@ namespace SBL
     template <class Graph, class LandmarkFunctor, class LandmarkInfo_functor>
     void T_Geodesic_distances_generation<Graph, LandmarkFunctor, LandmarkInfo_functor>::
     k_dijkstra_on_landmark(vertex_descriptor origin, unsigned k, std::ostream & result, std::ostream & landmarksInfoOutput) {
-      if(!is_landmark(m_graph[origin])) {
+      if(!(*m_is_landmark)(m_graph[origin])) {
         std::cerr<<"Origin is not a landmark"<<std::endl;
         exit(1);
       }
@@ -242,7 +256,7 @@ namespace SBL
 	  //         ...
         }
         color[u] = BLACK;
-        if(is_landmark( m_graph[u]))
+        if((*m_is_landmark)( m_graph[u]))
 	  number_of_black_landmarks++;
       }
 
@@ -252,7 +266,7 @@ namespace SBL
     
       std::pair<vertex_iterator, vertex_iterator>  iters = boost::vertices(m_graph);
       for(vertex_iterator itb = iters.first; itb != iters.second; itb++) 
-        if(is_landmark( m_graph[*itb] ) && (color[*itb] == BLACK) && (*itb!=origin))
+        if((*m_is_landmark)( m_graph[*itb] ) && (color[*itb] == BLACK) && (*itb!=origin))
           resvec[o++] = dist[*itb] ;
         
           

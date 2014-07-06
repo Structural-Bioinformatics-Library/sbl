@@ -100,7 +100,7 @@ namespace SBL
       //! @}
       //! \name Constructors
       //! @{
-
+      
     public:
 
       //! Constructor for input serialization
