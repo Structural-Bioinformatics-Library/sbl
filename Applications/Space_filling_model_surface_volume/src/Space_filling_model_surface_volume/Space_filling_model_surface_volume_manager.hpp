@@ -11,16 +11,13 @@
 
 #define VERSION "0.1047-3.6-Ic-107"
 
-#ifndef _SPACE_FILLING_MODEL_SURFACE_VOLUME_TRAITS_HPP_
-#include "Space_filling_model_surface_volume_traits.hpp"
-#endif
-
-#ifndef _SBL_MODULES_MODULE_MANAGER_BASE_HPP_
-#include <SBL/Modules/Module_manager_base.hpp>
+#ifndef _SBL_MODULES_MODULE_AUTOMATON_HPP_
+#include <SBL/Modules/Module_automaton.hpp>
 #endif
 
 //List of classes
-template <class Traits> class T_Space_filling_model_surface_volume_manager;
+template <class Traits> 
+class T_Space_filling_model_surface_volume_manager;
 
 /**
    \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_manager,
@@ -38,21 +35,19 @@ template <class Traits> class T_Space_filling_model_surface_volume_manager;
    }
 */
 template <class Traits>
-class T_Space_filling_model_surface_volume_manager : public SBL::Modules::Module_manager_base
+class T_Space_filling_model_surface_volume_manager : public SBL::Modules::Module_automaton
 {
 
 public:
 
   //All managers should inherit from this base.
-  typedef SBL::Modules::Module_manager_base  Base;
+  typedef SBL::Modules::Module_automaton  Base;
 
-private:
+  typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>  Alpha_complex_module;
 
-  typename Traits::File_loader               file_loader;
+  typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>         Boundary_module;
 
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>             alpha_complex_module;
-  SBL::Modules::T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>                  boundary_module;
-  SBL::Modules::T_Union_of_balls_surface_volume_3_module<T_Surface_volume_input<Traits>, Traits>            surface_volume_module;
+  typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>   Surface_volume_module;
 
 public:
 
@@ -61,10 +56,54 @@ public:
     Base(application_name)
   {
     Base::add_helper("Space_filling_model_surface_volume is an application to compute the surface area and volumes of molecules,\nat atomic or coarse grain resolution. The algorithms used certify that the true results are within the reported intervals.\n" + specific_help);
-    Base::register_loader(file_loader);
-    Base::register_module(alpha_complex_module, T_Alpha_complex_input<Traits>(file_loader), "Building the alpha-complex", false);
-    Base::register_module(boundary_module, T_Boundary_input<Traits>(alpha_complex_module), "Building the boundary of the union of balls", false);
-    Base::register_module(surface_volume_module, T_Surface_volume_input<Traits>(boundary_module), "Computing surface areas and volumes of the union of balls", true);
+  }
+
+
+  //Joiners
+
+public:
+
+  static void set_particles_of_acomplex(SBL::Modules::Loader_base& loader, 
+					SBL::Modules::Module_base& module)
+  {
+    typename Traits::Alpha_complex_input_builder()
+      ((typename Traits::File_loader&)loader, 
+       (Alpha_complex_module&)module);
+  }
+
+  static void set_acomplex_of_boundary(SBL::Modules::Module_base& module_in, 
+					SBL::Modules::Module_base& module_out)
+  {
+    ((Boundary_module&)module_out).get_alpha_complex() = &((Alpha_complex_module&)module_in).get_alpha_complex();
+  }
+
+  static void set_boundary_of_volume(SBL::Modules::Module_base& module_in, 
+				     SBL::Modules::Module_base& module_out)
+  {
+    ((Surface_volume_module&)module_out).get_boundary() = &((Boundary_module&)module_in).get_boundary();
+  }
+
+  //Init automaton
+
+public:
+
+  void init(void)
+  {
+    Base::Vertex mol_loader = Base::register_loader<typename Traits::File_loader>();
+    Base::set_step_name(mol_loader, "Molecule File Loader");
+    Base::Vertex acomplex = Base::register_module<Alpha_complex_module>();
+    Base::set_step_name(acomplex, "Alpha Complex");
+    Base::Edge e = Base::join_loader_to_module(mol_loader, acomplex, &set_particles_of_acomplex);
+    Base::set_edge_name(e, "particles / spheres");
+    Base::Vertex boundary = Base::register_module<Boundary_module>();
+    Base::set_step_name(boundary, "Boundary");
+    e = Base::join_modules(acomplex, boundary, &set_acomplex_of_boundary);
+    Base::set_edge_name(e, "alpha-complex");
+    Base::Vertex volume = Base::register_module<Surface_volume_module>();
+    Base::set_step_name(volume, "Surface / Volume");
+    e = Base::join_modules(boundary, volume, &set_boundary_of_volume);
+    Base::set_edge_name(e, "boundary");
+    Base::set_end_module(volume);
   }
 
 };

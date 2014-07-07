@@ -196,7 +196,7 @@ namespace SBL
     //! \endcond
 
     template <class ModuleTraits, class ExactNT>
-    const typename T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::Alpha_complex*&
+    typename T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::Alpha_complex*&
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     get_alpha_complex(void)
     {

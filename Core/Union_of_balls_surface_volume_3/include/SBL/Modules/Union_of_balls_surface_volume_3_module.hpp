@@ -279,7 +279,7 @@ namespace SBL
     template <class ModuleTraits, class OutputArchive>
     T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     T_Union_of_balls_surface_volume_3_module(void)
-      : Base("Surface Area and Volume")),
+      : Base("Surface Area and Volume"),
 	m_alpha_complex(NULL),
 	m_boundary(NULL),
 	m_is_exact(false),

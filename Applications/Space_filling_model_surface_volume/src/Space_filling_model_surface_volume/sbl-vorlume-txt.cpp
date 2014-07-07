@@ -52,6 +52,7 @@ typedef T_Space_filling_model_surface_volume_manager<Traits>       Manager;
 int main(int argc, char *argv[])
 {
   Manager manager("sbl-vorlume-txt", "This executable takes as input a txt file listing 3D spheres.");
+  manager.init();
   manager.parse_command_line(argc, argv);
   manager.run_application();
 
