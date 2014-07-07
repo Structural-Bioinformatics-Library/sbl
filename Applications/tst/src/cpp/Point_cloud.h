@@ -242,7 +242,7 @@ public:
   tuple& at(size_type i){return (points.at(i));}
 
   //coordinate filter: only consider coordinates from coord_from to coord_to
-  void load_point_cloud(std::string fname, int coord_from=0, int coord_to=-1);
+  void load_point_cloud(std::string fname, size_type max_samples= std::numeric_limits<size_type>::max(), int coord_from=0, int coord_to=-1);
   void load_point_cloud_from_R(std::string fname);
   
   ///this one is to be used when multiple pops are specified in just one file
@@ -402,7 +402,7 @@ void T_point_cloud<Kernel>::load_multiple_pops_point_cloud(std::string fname){
 
 
 template <class Kernel>
-void T_point_cloud<Kernel>::load_point_cloud(std::string fname, int coord_from, int coord_to)
+void T_point_cloud<Kernel>::load_point_cloud(std::string fname,  size_type max_samples, int coord_from, int coord_to)
 {
   int population_id=counts.size();
   
@@ -456,6 +456,11 @@ void T_point_cloud<Kernel>::load_point_cloud(std::string fname, int coord_from, 
   //coords.reserve(dim);
   //coords.resize(dim);
   std::vector<double> coords(dim);
+  
+  if(max_samples<nb)
+    std::cout<<"Loading only "<<max_samples<< " samples."<<std::endl;
+  
+  nb = std::min(nb,max_samples);
   
   points.reserve(points.size()+nb);
   

@@ -28,6 +28,8 @@ protected:
   std::string if_name1;// input(training) file name for population 1
   std::string if_namez;// unlabeled input(training) file name for rptree building
   std::string if_name_mixed;// input(training) file name for mixed populations population 
+  Point_cloud::size_type max_z_samples;
+
 
   std::string cy_name;// classify file name
   //std::string cy_name1;// classify file name for pop 1
@@ -85,6 +87,9 @@ protected:
   //max number of samples (for subsampling)
   Point_cloud::size_type maxnsamples;
   
+  //unlabeled population
+  Point_cloud pcz;
+  
   Point_cloud pc;
   Point_cloud pclassify;
   //timer for MDL algorithm (twopass or CTW)
@@ -98,6 +103,7 @@ protected:
   
   bool compute_expectedGain;
   
+
 public:
 
   Application_manager_blind() {}

@@ -27,32 +27,6 @@
 
 namespace boost_po = boost::program_options;
 
-  void testLogWeight(){
-    LogWeightProb<double> l1(0.1);
-    LogWeightProb<double> l2(0.0000000001);
-    
-
-    std::cout.precision(15);
-    //double l1d=l1.to_double();
-    //<<" l1d: "<<l1d
-    std::cout<<"l1: "<<l1<<" l2: "<<l2<< " l1+l2: "<<l1+l2<<" l1*l2 "<< l1*l2<<std::endl;
-    
-    LogWeightProb<double> l3(0.05);
-    int i=2;
-    l3+=(l1-l3)/i;
-    std::cout<<"(l1-l3)/2: "<<l3<<std::endl;
-    l3*=l1;
-    std::cout<<"l3: "<<l3<<std::endl;
-    
-    double codelength=1234;
-    LogWeightProb<double> l4=lwp_exp2(-codelength);
-    std::cout<<"l4: "<<l4<<" -log2: "<<-log2(l4)<<std::endl;
-    
-    typedef  LogWeightProb<double> WP;
-    std::cout<<"3-2: "<< (WP(3)-WP(2))<<" (3- 2)/4: "<<(WP(3)-WP(2))/4<< " 2>=3: "<< (WP(2)>=WP(3))
-	     <<" 2.5^3: "<<pow(WP(2.5),3.0)
-	     <<std::endl;
-  }
 
 
 //================================================================================
@@ -69,8 +43,11 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("filename0,f", boost_po::value<std::string>(), "Training file for population 0")
       ("filename1,g", boost_po::value<std::string>(), "Training file for population 1")
-      //("filenamez,z", boost_po::value<std::string>(), "Unlabeled training file. Just for RPTree building.")
+      ("filenamez,z", boost_po::value<std::string>(), "Unlabeled training file. Just for RPTree building. mixture should use theta0). This option only works with sequential processing (option: -Q)")
 
+      ("max_z_samples", boost_po::value<Point_cloud::size_type>(), "Max number of unlabeled samples to be used. default is max")
+
+      
       ("randomize,Z","Use the random device. otherwise use ML for theta0")
       ("theta0,t", boost_po::value<double>(), "parameter for the random device sampling with distributiob Bernoulli(theta0), ignored if a mixed population file is provided or if not using the random device. ")
       ("maxnsamples,n", boost_po::value<Point_cloud::size_type>(), "Max number of samples to be used for all the point cloud. default is max")
@@ -132,7 +109,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("coord_from",boost_po::value<int>(), "Coordinate filter in [0..dims_in_file-1]: from. Default: 0 .")
 //      ("coord_to",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file-1]: to. Default: -1 for no filter.")
       ("coord_width",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file]: to. Default: 0 = no filter.")
-      
+
+
       ;
     
     //transfer command line to variable vm
@@ -239,6 +217,12 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       maxnsamples = vm["maxnsamples"].as<Point_cloud::size_type>(); 
     else 
       maxnsamples =  std::numeric_limits<Point_cloud::size_type>::max();
+
+    
+    if (vm.count("max_z_samples"))  
+      max_z_samples = vm["max_z_samples"].as<Point_cloud::size_type>(); 
+    else 
+      max_z_samples =  std::numeric_limits<Point_cloud::size_type>::max();
 
     
     
@@ -425,6 +409,12 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
   if(coord_from<=coord_to){
     cout<<"Coordinate filter, from "<<coord_from<<endl;
     cout<<"Coordinate filter, to "<<coord_to<<endl;
+  }
+  
+  if(do_switch && !shuffle){
+    cout<<"###############################################################################"<<endl;
+    cout<<"############### WARNING : SWITCHING WITHOUT SHUFFLING  ########################"<<endl;
+    cout<<"###############################################################################"<<endl;
   }
   
 }
@@ -699,25 +689,34 @@ void Application_manager_blind::CTW_regressor_application(){
   }
 
   stringstream ss;//create a stringstream for the base name
-  ss<< fname0+"_"+fname1+ (do_switch?"_CTS2":"_CTW2") + "_J" 
+  ss<< fname0+"_"+fname1+ "_J" 
     << iter_max << "_delta"<< delta << (removeGlobal?"_remG":"") << (knownroot?"_knownR":"");
   
   string typestr=".RPT";
     
   if(sequential){
     std::string ofilename1 =(boost::filesystem::path(xml_path) / 
-			     boost::filesystem::path( ss.str()+".seq_gains.csv" )).string();
+			     boost::filesystem::path( ss.str()+".seq_gains" )).string();
 
     std::string ofilename2 =(boost::filesystem::path(xml_path) /  
-			     boost::filesystem::path( ss.str()+".seq_probs.csv" )).string();
+			     boost::filesystem::path( ss.str()+".seq_probs" )).string();
     
     //let's start the timer, point cloud loading doesn't count
     timerMDL.start();
                          
-    ctw2.seqCT_2(do_switch,pc,split_size_threshold,  iter_max,delta, removeGlobal, knownroot, 
-		 nperm, rand_seed2, ofilename1 , ofilename2);
+    ctw2.seqCT_2(pcz,true,false,pc,split_size_threshold,  iter_max,delta, removeGlobal, knownroot, 
+		 nperm, rand_seed2, ofilename1 + "_CTW2.csv" , ofilename2 + "_CTW2.csv");
+
+    if(do_switch)
+      ctw2.seqCT_2(pcz,false,true,pc,split_size_threshold,  iter_max,delta, removeGlobal, knownroot, 
+                  nperm, rand_seed2, ofilename1 + "_CTS2.csv" , ofilename2 + "_CTS2.csv");
+
     timerMDL.stop();
-  }  else{
+  }  
+  
+  ss << (do_switch?"_CTS2":"_CTW2") ;
+  
+  if(!sequential){
     
 //     std::string persistencefilename =(boost::filesystem::path(xml_path) / 
 // 			     boost::filesystem::path( ss.str()+".persistence.csv" )).string();
@@ -1352,19 +1351,19 @@ void Application_manager_blind::run_application()
             if(randomize){
               if(!if_name0.empty())
                   // load samples of population 0
-                  pc0->load_point_cloud(if_name0,coord_from, coord_to);
+                  pc0->load_point_cloud(if_name0,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
 
               if(!if_name1.empty())
                   // load samples of population 1
-                  pc1->load_point_cloud(if_name1,coord_from, coord_to);
+                  pc1->load_point_cloud(if_name1,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
             }else{
               if(!if_name0.empty())
                   // load samples of population 0
-                  pc.load_point_cloud(if_name0,coord_from, coord_to);
+                  pc.load_point_cloud(if_name0,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
 
               if(!if_name1.empty())
                   // load samples of population 1
-                  pc.load_point_cloud(if_name1,coord_from, coord_to);
+                  pc.load_point_cloud(if_name1,std::numeric_limits<Point_cloud::size_type>::max(),coord_from, coord_to);
               
             }
         }
@@ -1372,6 +1371,10 @@ void Application_manager_blind::run_application()
             // load points be classified
             pclassify.load_point_cloud(cy_name);
 
+        if(!if_namez.empty())
+          pcz.load_point_cloud(if_namez,max_z_samples);
+        
+        
         //if(!cy_name1.empty())
         //  // load samples of population 0 to be classified
         //  pclassify.load_point_cloud(cy_name1);
@@ -1415,6 +1418,9 @@ void Application_manager_blind::run_application()
             //if(!cy_name1.empty())
             //  // load samples of population 0 to be classified
             //  pclassify.load_point_cloud_from_R(cy_name1);
+        
+        //if(!if_namez.empty())
+        //  pcz.load_point_cloud_from_R(if_namez,max_z_samples);
         
 
     }
@@ -1481,7 +1487,7 @@ void Application_manager_blind::run_application()
     }
 
 
-    if(1)
+    if(0)
       nonSeqMutInfo_application();
 
     if(0){
@@ -1490,7 +1496,7 @@ void Application_manager_blind::run_application()
       switching_application();
     }
       
-    if(0)       
+    if(1)       
       CTW_regressor_application();
     
     //switching_application2(oss.str());

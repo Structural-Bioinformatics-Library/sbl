@@ -89,13 +89,13 @@ public:
 
     ///nperm= number of extra permutations (total=nperm+1)
     ///switching=CTS=1 for switching, otherwise weighting
-    void seqCT_2(int switching, Point_Cloud & pc, int split_size_threshold,  int iter_max, double delta,bool removeGlobal , bool knownroot , int nperm, int seed_for_permutations, std::string ofilename1, std::string ofilename2="" ) {
+    //buildRPtrees : specifies whether rp trees should be built or reused from previous run
+    //if pcz is non empty it is used for rptree building, otherwise a copy of pc is assigned to pcz and used for that
+    void seqCT_2(Point_Cloud & pcz,bool buildRPtrees, int switching, Point_Cloud & pc, int split_size_threshold,  int iter_max, double delta,bool removeGlobal , bool knownroot , int nperm, int seed_for_permutations, std::string ofilename1, std::string ofilename2="" ) {
 
         cout<<"switching="<<switching<<endl;
 
-        //the point cloud is copied to maintain the original order
-        //since each rptree orders it in a different way
-        Point_Cloud pcSEQ(pc);
+  
         cout.precision(5);
         cout  <<fixed;
 
@@ -106,55 +106,66 @@ public:
         */
         //END SANITY CHECK
 
-        mixture_model.resize(iter_max);
-
-        unsigned int alphabet_size= pcSEQ.get_number_of_pops();
+        unsigned int alphabet_size= pc.get_number_of_pops();
 
 //     vector<WP> P0Dist(alphabet_size);
 //     for(unsigned s=0;s<alphabet_size;s++)
 //       P0Dist[s]= WP(pcSEQ.getCounts()[s])/WP(pcSEQ.get_size());
 
         //NOW WE CONSIDER THE DISTRIBUTION THAT GENERATED THE RANDOM SEQUENCE
-        vector<WP> P0Dist = pcSEQ.get_P0Dist();
+        vector<WP> P0Dist = pc.get_P0Dist();
 
+        std::ofstream ofs(ofilename1.c_str());
         std::ofstream ofs2(ofilename2.c_str());
 
+        
+        if(buildRPtrees){ //otherwise rptrees are reused (only the geometric construction, not the stats) 
+          //if a non empty pcz is given for rptree construction, then use it
+          //otherwise copy pc to maintain the original order
+          //since each rptree orders it in a different way
+          if(pcz.get_size()==0)
+            pcz = pc; 
 
-        //build the trees
-        //they all share the same pc: slices are valid only just after creation
-        //this is why we compute the non-seq prob here (for the sanity check only)
-        for(int i=0; i<iter_max; i++) {
+          mixture_model.resize(iter_max);
 
-            // build the tree, kpotufe's style
-            if(delta>0.0)
-                mixture_model[i].tree.adaptiveRPtree(pc,delta);
-            else {
-                mixture_model[i].tree.bsize=split_size_threshold;
-                mixture_model[i].tree.recursive_split(pc);
-            }
+          
+          //build the trees
+          //they all share the same pc: slices are valid only just after creation
+          //this is why we compute the non-seq prob here (for the sanity check only)
+          for(int i=0; i<iter_max; i++) {
 
-            cout<<"-";
-            cout.flush();
+              // build the tree, kpotufe's style
+              if(delta>0.0)
+                  mixture_model[i].tree.adaptiveRPtree(pcz,delta);
+              else {
+                  mixture_model[i].tree.bsize=split_size_threshold;
+                  mixture_model[i].tree.recursive_split(pcz);
+              }
 
-            //SANITY CHECK
-            //WP nonseq_prob_CTW = mixture_model[i].tree.CTW_prob(removeGlobal, knownroot);
-            //CTW_probs.push_back(nonseq_prob_CTW);
-            //END SANITY CHECK
+              cout<<"R";
+              cout.flush();
+
+              //SANITY CHECK
+              //WP nonseq_prob_CTW = mixture_model[i].tree.CTW_prob(removeGlobal, knownroot);
+              //CTW_probs.push_back(nonseq_prob_CTW);
+              //END SANITY CHECK
+
+          }
+          cout<<endl;
 
         }
-
-        cout<<endl;
-
+        
+ 
         boost::random::mt19937 gen(seed_for_permutations);
 
         for(int p=0; p<=nperm; p++) {
 
             if(nperm>=1) //only shuffle it if many permutations are required, otherwise keep the given order
-                pcSEQ.full_shuffle(gen);
+                pc.full_shuffle(gen);
 
 
-            for(int regT = HISTO; regT <= KNN; regT++ ) {
-
+//            for(int regT = HISTO; regT <= KNN; regT++ ) {
+              int regT = HISTO;
 
                 //initialize trees and posterior for each tree
                 for(int i=0; i<iter_max; i++) {
@@ -166,7 +177,7 @@ public:
 
                 double cum_gain=0;
 
-                for(typename Point_cloud::iterator it= pcSEQ.get_begin(); it!=pcSEQ.get_end(); it++) {
+                for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
 
                     WP sym_prob_trees_mixture=0;
                     //MIX USING POSTERIOR
@@ -180,12 +191,15 @@ public:
                     double gain=log2(sym_prob_trees_mixture)-log2(P0prob_sym);
                     cum_gain+=gain;
 
-                    it->template get<6>().push_back(gain);
+                    //it->template get<6>().push_back(gain);
 
                     if(nperm==0) {
                         ofs2<<it->template get<0>()<< " " << it->template get<3>()<<" "
                                 <<P0prob_sym<<" "
                                 <<sym_prob_trees_mixture<<endl;
+
+                        ofs<<it->template get<0>()<< " " << it->template get<3>()<<" "
+                                <<gain<<endl;
                     }
 
 
@@ -211,21 +225,20 @@ public:
                     cout<<"*";
                     cout.flush();
                 }
-            }
+//            }  // ends for(int regT = HISTO; regT <= KNN; regT++ ) {
         }
 
         cout<<endl;
 
-        std::ofstream ofs(ofilename1.c_str());
 
-        //DO THIS FOR EACH SYMBOL SHOWING ALL GAINS
-        for(typename Point_cloud::iterator it= pcSEQ.get_begin(); it!=pcSEQ.get_end(); it++) {
-            ofs<<it->template get<0>()<< " " << it->template get<3>()<<" ";
-            for(int p=0; p<=nperm; p++) {
-                ofs<<it->template get<6>()[p]<<" ";
-            }
-            ofs<<endl;
-        }
+        //DO THIS FOR EACH SYMBOL SHOWING ALL GAINS 
+//         for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+//             ofs<<it->template get<0>()<< " " << it->template get<3>()<<" ";
+//             for(int p=0; p<=nperm; p++) {
+//                 ofs<<it->template get<6>()[p]<<" ";
+//             }
+//             ofs<<endl;
+//         }
 
         //SANITY CHECK
         /*
