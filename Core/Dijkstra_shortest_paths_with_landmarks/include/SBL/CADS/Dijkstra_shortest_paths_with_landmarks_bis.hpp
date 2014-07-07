@@ -46,11 +46,11 @@ namespace SBL
 
     //List of classes
     template <class Graph, class IsLandmark> //class DistanceBetweenVertices,
-    class T_Geodesic_distances_generation;
+    class T_Dijkstra_shortest_paths_with_landmarks;
 
 
     /**
-       \addPackageComponent{Dijkstra_shortest_paths_with_landmarks, T_Geodesic_distances_generation,
+       \addPackageComponent{Dijkstra_shortest_paths_with_landmarks, T_Dijkstra_shortest_paths_with_landmarks,
        
        brief todo,
 
@@ -58,14 +58,16 @@ namespace SBL
        }
     */
     template <class Graph, class IsLandmark> //class DistanceBetweenVertices,
-    class T_Geodesic_distances_generation 
+    class T_Dijkstra_shortest_paths_with_landmarks 
     {
 
     public:
 
-      typedef T_Geodesic_distances_generation<Graph, IsLandmark>     Self;
+      typedef T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>     Self;
 
       typedef typename boost::graph_traits<Graph>::vertex_descriptor Vertex;
+
+      typedef typename boost::graph_traits<Graph>::edge_descriptor Edge;
 
       typedef typename boost::graph_traits<Graph>::vertex_iterator   vertex_iterator;
 
@@ -73,48 +75,53 @@ namespace SBL
 
       typedef typename boost::graph_traits<Graph>::adjacency_iterator adjacency_iterator;
 
-      typedef typename boost::filter_iterator<IsLandmark, vertex_iterator> Landmarks_iterator;
-
       enum Color { WHITE, GRAY, BLACK };
 
-
-    private:
-
-      IsLandmark* m_is_landmark;
-      bool        m_is_internal_is_landmark;
-
-    public:
-      T_Geodesic_distances_generation(IsLandmark& is_landmark):
-	m_is_landmark(&is_landmark),
-	m_is_internal_is_landmark(false)
+      /// this is useful to preallocate the result to structure to be used in k_dijkstra_on_landmarks
+      template <class OutputIterator>
+      static inline OutputIterator get_landmarks(Graph& G, const IsLandmark& is_landmark, OutputIterator out)
       {
-      }
-      T_Geodesic_distances_generation(void):
-	m_is_landmark(new IsLandmark()),
-	m_is_internal_is_landmark(true)
-      {
-      }
-      ~T_Geodesic_distances_generation(void)
-      {
-	if(this->m_is_internal_is_landmark)
-	  delete m_is_landmark;
+	for(vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	  if(is_landmark(*it, G))
+	    *out = *it;
+	return out;
       }
 
-
-      static inline Landmarks_iterator landmarks_begin(Graph& G, const IsLandmark& is_landmark = IsLandmark())
+      /// this is useful to preallocate the result to structure to be used in k_dijkstra_on_landmarks
+      template <class OutputIterator>
+      static inline OutputIterator get_landmarks(Graph& G, OutputIterator out)
       {
-	return Landmarks_iterator(is_landmark, boost::vertices(G).first, boost::vertices(G).second);
-      }
-
-      static inline Landmarks_iterator landmarks_end(Graph& G, const IsLandmark& is_landmark = IsLandmark())
-      {
-	return Landmarks_iterator(is_landmark, boost::vertices(G).first, boost::vertices(G).second);
+	return Self::get_landmarks(G, IsLandmark(), out);
       }
 
       /// this is useful to preallocate the result to structure to be used in k_dijkstra_on_landmarks
       static inline unsigned count_landmarks(Graph& G, const IsLandmark& is_landmark = IsLandmark())
       {
-	return std::distance(Self::landmarks_begin(G), Self::landmarks_end(G));
+	std::list<Vertex> landmarks;
+	Self::get_landmarks(G, is_landmark, std::back_inserter(landmarks));
+	return landmarks.size();
+      }
+
+      template <class DistanceMap, class OutputIterator>
+      static inline OutputIterator
+      get_landmark_shortest_distances(Graph& G, Vertex u, DistanceMap& dist, const IsLandmark& is_landmark, OutputIterator out);
+
+      template <class DistanceMap, class OutputIterator>
+      static inline OutputIterator
+      get_landmark_shortest_distances(Graph& G, Vertex u, DistanceMap& dist, OutputIterator out)
+      { 
+	return Self::get_landmark_shortest_distances(G, u, dist, IsLandmark(), out);
+      }
+
+      template <class PredecessorMap, class OutputIterator>
+      static inline OutputIterator
+      get_shortest_path_to_landmark(Graph& G, Vertex u, Vertex v, PredecessorMap& pred, const IsLandmark& is_landmark, OutputIterator out);
+
+      template <class PredecessorMap, class OutputIterator>
+      static inline OutputIterator
+      get_shortest_path_to_landmark(Graph& G, Vertex u, Vertex v, PredecessorMap& pred, OutputIterator out)
+      {
+	return Self::get_shortest_path_to_landmark(G, u, v, pred, IsLandmark(), out);
       }
 
       /// main function
@@ -125,24 +132,61 @@ namespace SBL
 
       ///if k = 0, it stops when all other landmarks were visited
       template <class PredecessorMap, class DistanceMap>
-      static void k_dijkstra_on_landmark(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, unsigned k = 0);
+      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, unsigned k = 0)const;
 
       template <class PredecessorMap, class DistanceMap>
-      static void k_dijkstra_on_landmark(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, unsigned k = 0)
+      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, unsigned k = 0)const
       {
-	Self::k_dijkstra_on_landmark(G, origin, pred, dist, IsLandmark(), k);
+	Self::operator()(G, origin, pred, dist, IsLandmark(), k);
       }
 
 
-    };//end class T_Geodesic_distances_generation
+    };//end class T_Dijkstra_shortest_paths_with_landmarks
 
     //Implementation
 
+    template <class Graph, class IsLandmark>
+    template <class DistanceMap, class OutputIterator>
+    OutputIterator
+    T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>::
+    get_landmark_shortest_distances(Graph& G, Vertex u, DistanceMap& dist, const IsLandmark& is_landmark, OutputIterator out)
+    { 
+      assert(is_landmark(u, G));
+      std::vector<Vertex> landmarks;
+      Self::get_landmarks(G, is_landmark, std::back_inserter(landmarks));
+      for(unsigned i = 0; i < landmarks.size(); i++)
+	if(landmarks[i] != u)
+	  *out = std::make_pair(landmarks[i], dist[landmarks[i] ]);
+	  
+      return out;
+    }
+
+    template <class Graph, class IsLandmark>
+    template <class PredecessorMap, class OutputIterator>
+    OutputIterator
+    T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>::
+    get_shortest_path_to_landmark(Graph& G, Vertex u, Vertex v, PredecessorMap& pred, const IsLandmark& is_landmark, OutputIterator out)
+    { 
+      assert(is_landmark(u, G) && is_landmark(v, G));
+
+      std::list<Edge> edges;
+      while(pred[v] != v)
+	{
+	  edges.push_front(boost::edge(pred[v], v, G).first);
+	  v = pred[v];
+	}
+	
+      if(v == u)
+	return std::copy(edges.begin(), edges.end(), out);
+      else
+	return out;
+    }
+    
 
     template <class Graph, class IsLandmark>
     template<class PredecessorMap, class DistanceMap>
-    void T_Geodesic_distances_generation<Graph, IsLandmark>::
-    k_dijkstra_on_landmark(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, unsigned k) 
+    void T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>::
+    operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, unsigned k)const 
     {
       unsigned count = Self::count_landmarks(G);
       if(k == 0 || k > count)
@@ -165,7 +209,7 @@ namespace SBL
 	  color[*it] = WHITE;
 	}
 
-      if(!is_landmark(origin))
+      if(!is_landmark(origin, G))
 	return;
 
       unsigned number_of_black_landmarks = 0;
@@ -227,7 +271,7 @@ namespace SBL
 	      //         ...
 	    }
 	  color[u] = BLACK;
-	  if(is_landmark(u))
+	  if(is_landmark(u, G))
 	    number_of_black_landmarks++;
 	}
       
