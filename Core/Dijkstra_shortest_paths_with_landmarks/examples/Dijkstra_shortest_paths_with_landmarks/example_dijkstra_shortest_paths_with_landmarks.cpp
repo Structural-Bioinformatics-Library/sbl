@@ -10,27 +10,18 @@ struct NodeProperty{
   int some_info;
 };
 
-typedef boost::adjacency_list < boost::vecS, boost::vecS, boost::undirectedS,NodeProperty, WeightType  > Graph;
+typedef boost::adjacency_list < boost::vecS, boost::vecS, boost::undirectedS,NodeProperty, boost::property<boost::edge_weight_t, WeightType>  > Graph;
 typedef typename boost::graph_traits<Graph>::vertex_descriptor                              vertex_descriptor;
 typedef typename boost::graph_traits<Graph>::edge_descriptor                              edge_descriptor;
 
 struct Landmark_functor {
-
-    bool operator()(NodeProperty n) {
-        return n.is_landmark;
-    }
+  bool operator()(vertex_descriptor v, Graph& G)const {
+    return G[v].is_landmark;
+  }
 };
-
-struct LandmarkInfo_functor {
-
-    int operator()(NodeProperty n) {
-        return n.some_info;
-    }
-};
-
 
 #include <SBL/CADS/Dijkstra_shortest_paths_with_landmarks.hpp>
-typedef SBL::CADS::T_Geodesic_distances_generation<Graph, Landmark_functor, LandmarkInfo_functor >  Geodesic_distances_generation;
+typedef SBL::CADS::T_Dijkstra_shortest_paths_with_landmarks<Graph, Landmark_functor>  Dijkstra;
 
 #include  <fstream>
 
@@ -40,19 +31,18 @@ int test1()
   edge_descriptor e;
   
   e = boost::add_edge(0, 1, g).first;
-  g[e] = 1;
+  boost::put(boost::edge_weight, g, e, 1);
   e = boost::add_edge(1, 2, g).first;
-  g[e] = 1.5;
+  boost::put(boost::edge_weight, g, e, 1.5);
   e = boost::add_edge(1, 3, g).first;
-  g[e] = 2.5;
+  boost::put(boost::edge_weight, g, e, 2.5);
   e = boost::add_edge(1, 4, g).first;
-  g[e] = 3.5;
+  boost::put(boost::edge_weight, g, e, 3.5);
   e = boost::add_edge(2, 4, g).first;
-  g[e] = 100;
+  boost::put(boost::edge_weight, g, e, 100);
 
   e = boost::add_edge(3, 4, g).first;
-  g[e] = 0.1;
-
+  boost::put(boost::edge_weight, g, e, 0.1);
   
   g[boost::vertex(0,g)].is_landmark=false;
   g[boost::vertex(1,g)].is_landmark=true;
@@ -66,17 +56,18 @@ int test1()
   g[boost::vertex(3,g)].some_info=444;
   g[boost::vertex(4,g)].some_info=555;
 
-  
-  Geodesic_distances_generation distances(g);
-
   unsigned k=3;
+  boost::vector_property_map<unsigned> pred(boost::num_vertices(g));
+  boost::vector_property_map<double> dist(boost::num_vertices(g));
+  Dijkstra dijkstra;
+  dijkstra(g, 4, pred, dist);
   
-  std::ofstream out_distances("distances.dat");
-  std::ofstream out_info_and_distances("info_and_distances.dat");
-  distances.k_dijkstra_on_landmarks(k, out_distances, out_info_and_distances);
-  
-  
-  
+  std::cout << Dijkstra::count_landmarks(g) << std::endl;
+
+  std::vector<edge_descriptor> path;
+  Dijkstra::get_shortest_path_to_landmark(g, 4, 1, pred, std::back_inserter(path));
+  std::cout << path.size() << std::endl;
+
 }
 
 
