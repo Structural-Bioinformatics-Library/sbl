@@ -62,6 +62,10 @@ namespace SBL
 
       static inline void set_weight(Graph& G, Minimum u, const SampleWeight& w);
 
+      static inline bool has_sample(Graph& G, Minimum u);
+
+      static inline bool has_sample(Graph& G, Transition_state t);
+
       static inline SampleRep& get_sample(Graph& G, Minimum u);
 
       static inline SampleRep& get_sample(Graph& G, Transition_state t);
@@ -155,6 +159,22 @@ namespace SBL
     remove_transition_state(Transition_state t, Graph& G)
     {
       boost::remove_edge(t, G);
+    }
+
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    bool
+    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    has_sample(Graph& G, Minimum u)
+    {
+      return boost::get(boost::vertex_name, G, u).first;
+    }
+
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    bool
+    T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
+    has_sample(Graph& G, Transition_state t)
+    {
+      return boost::get(boost::edge_name, G, t);
     }
 
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>

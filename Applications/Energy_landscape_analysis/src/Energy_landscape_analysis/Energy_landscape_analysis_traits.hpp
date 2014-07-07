@@ -3,8 +3,10 @@
 
 #include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
+#include <SBL/Models/Archive_file_loader.hpp>
 
 #include <SBL/CSB/Transition_graph_traits_with_vertex_transitions.hpp>
+#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <SBL/CADS/Elevated_graph_traits.hpp>
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
@@ -12,6 +14,10 @@
 #include "Energy_landscape_transition_graph_topology_module.hpp"
 #include "Energy_landscape_transition_graph_landmarks_paths_module.hpp"
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
+
+
+#include <boost/serialization/utility.hpp>
+#include <boost/graph/adj_list_serialize.hpp>
 
 
 
@@ -28,10 +34,16 @@ struct Energy_landscape_analysis_traits
 
   typedef EL_sample*                                                     EL_sample_rep;
 
-  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>                    Distance;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>                   Distance;
+
+  //transition graph transition states on the edges.
+  //TODO: find a way to serialize exactly on the same way the different graphs
 
   typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions
   <EL_sample_rep, int, boost::vecS, boost::vecS>                        Transition_graph_traits;
+
+  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions
+  <EL_sample_rep, int, boost::vecS, boost::vecS>                        Transition_graph_traits_bis;
   
   //For Watershed Transform Engine
   struct Elevated_graph_traits
@@ -56,20 +68,27 @@ struct Energy_landscape_analysis_traits
 };//end Energy_landscape_analysis_traits
 
 
+typedef SBL::Models::T_Archive_file_loader
+<boost::archive::xml_iarchive,
+ Energy_landscape_analysis_traits::Transition_graph_traits_bis::Graph>  Transition_graph_loader;
+
 // Sampling Diversity Module
 //i===============================================================================
 class Transition_graph_topology_input : public SBL::Modules::Module_input
 {
 
 public:
+  Transition_graph_loader* m_loader;
+  inline Transition_graph_topology_input(Transition_graph_loader* loader)
+    : m_loader(loader)
+  {}
 
-  inline Transition_graph_topology_input(void)
-  {assert(false);}
 
-
-  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
+  inline Energy_landscape_analysis_traits::Transition_graph_traits_bis::Graph&
   get_transition_graph(void)
-  {assert(false); return *new Energy_landscape_analysis_traits::Transition_graph_traits::Graph();}
+  {
+    return this->m_loader->get_data();
+  }
 }; 
 
 typedef SBL::Modules::T_Energy_landscape_transition_graph_topology_module
@@ -83,13 +102,15 @@ class Landmark_paths_input : public SBL::Modules::Module_input
 
 public:
 
-  inline Landmark_paths_input(void)
-  {assert(false);}
+  Transition_graph_topology_module* m_tgt_module;
+  inline Landmark_paths_input(Transition_graph_topology_module* tgt_module)
+    : m_tgt_module(tgt_module)
+  {}
 
 
   inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
   get_graph(void)
-  {assert(false); return *new Energy_landscape_analysis_traits::Transition_graph_traits::Graph();}
+  {return this->m_tgt_module->get_graph();}
 }; 
 
 typedef SBL::Modules::T_Energy_landscape_transition_graph_landmarks_paths_module
@@ -102,15 +123,17 @@ class Watershed_transform_input : public SBL::Modules::Module_input
 {
 public:
 
+  Transition_graph_topology_module* m_tgt_module;
   //Second define the constructor that will initialize these data
   //structures,
-  Watershed_transform_input(void)
+  Watershed_transform_input(Transition_graph_topology_module* tgt_module)
+    : m_tgt_module(tgt_module)
   {}
 
 
   inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
   get_graph(void)
-  {assert(false); return *new Energy_landscape_analysis_traits::Transition_graph_traits::Graph();}   
+  {return this->m_tgt_module->get_graph();}
 };
 
 typedef SBL::Modules::T_Morse_theory_based_watershed_transform_module

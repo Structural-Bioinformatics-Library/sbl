@@ -5,6 +5,11 @@
 #include <SBL/Models/Sample_as_point_d.hpp>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_SPIT_FREE_HPP_
+#define _BOOST_SERIALIZATION_SPIT_FREE_HPP_
+#include <boost/serialization/split_free.hpp>
+#endif
+
 namespace SBL
 {
   namespace Models
@@ -119,7 +124,6 @@ namespace SBL
     {
       this->m_height = height;
     }
-
 
   }//end namespace Models
 
