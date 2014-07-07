@@ -222,12 +222,15 @@ namespace SBL
     T_Buried_surface_area_with_labels_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
-      std::ofstream out((prefix + "_buried_surface_area.xml").c_str())
+      std::ofstream out((prefix + "_buried_surface_area.xml").c_str());
       boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
 
       for(typename Partner_labels_forest::Labels_iterator 
 	    it = this->m_partners_forest.labels_begin(); it != this->m_partners_forest.labels_end(); it++)
-	*xml & boost::serialization::make_nvp(Partner_labels_traits::to_string(*it).c_str(), (*this->m_buried_surface_area)(*it));
+	{
+	  double d = CGAL::to_double((*this->m_buried_surface_area)(*it));
+	  *xml & boost::serialization::make_nvp(Partner_labels_traits::to_string(*it).c_str(), d);
+	}
 
       delete xml;
       out.close();
