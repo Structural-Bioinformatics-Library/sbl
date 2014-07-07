@@ -306,9 +306,16 @@ namespace SBL
 	}
       
       if(verbose)
-	Base::statistics(out);
+	this->statistics(out);
       
       return true;
+    }
+
+    template <class InputArchive, class SerializedData>
+    void
+    T_Archive_file_loader<InputArchive, SerializedData>::
+    statistics(std::ostream& out)
+    {
     }
 
   }//end namespace Models
