@@ -34,28 +34,34 @@ namespace SBL
 
       typedef typename Transition_graph_traits::Graph                                  Transition_graph;
       
-      struct Landmark_functor {
+      typedef typename boost::graph_traits<Transition_graph>::vertex_descriptor        Vertex;
+      
+      typedef typename boost::graph_traits<Transition_graph>::edge_descriptor          Edge;
 
-	std::set<typename boost::vertex_bundle_type<Transition_graph>::type > m_landmarks;
+      struct Is_landmark 
+      {
 
-	bool operator()(NodeProperty n) {
-	  return (m_landmarks.find(n) != landmarks.end());
+	std::set<Vertex> m_landmarks;
+	inline Is_landmark(InputIterator begin, InputIterator end)
+	  : m_landmarks(begin, end)
+	{
+	}
+	inline bool operator()(Vertex u, Transition_graph& G)const
+	{
+	  return (this->m_landmarks.find(u) != this->m_landmarks.end());
 	}
       };
 
-      struct LandmarkInfo_functor {
-      };
-
-
-      typedef SBL::CADS::T_Geodesic_distances_generation<Transition_graph, Landmark_functor, LandmarkInfo_functor >  Geodesic_distances_generation;
-
-      typedef typename Distance::FT                                                    FT;
+      typedef SBL::CADS::T_Dijkstra_shortest_paths_with_landmarks
+      <Transition_graph, Is_landmark>                             Shortest_paths;
 
       //Attributes
 
     private:
   
       std::string  m_paths_landmarks_fn;
+
+      
 
     public:
 
