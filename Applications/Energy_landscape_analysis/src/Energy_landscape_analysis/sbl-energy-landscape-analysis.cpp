@@ -14,6 +14,8 @@ public:
 
   Transition_graph_topology_module transition_graph_topology_module;
 
+  Landmark_paths_module            landmark_paths_module;
+
   Watershed_transform_module       tomato_module;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
@@ -22,6 +24,9 @@ public:
 
     Base::register_module(transition_graph_topology_module, Transition_graph_topology_input(), 
 			  "Transition Graph topology and paths analysis...", false);
+
+    Base::register_module(landmark_paths_module, Landmark_paths_input(), 
+			  "Transition Graph landmark paths analysis...", false);
 
     Base::register_module(tomato_module, Watershed_transform_input(), 
 			  "Persistence Based Topographical Analysis...", false);
