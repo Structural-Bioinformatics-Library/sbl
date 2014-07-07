@@ -218,8 +218,6 @@ namespace SBL
       else
 	this->m_watershed_transform_minima.build(input_spe.get_graph());
 
-      this->show_persistence_diagram("tmp");
-
       double threshold;
       if(this->m_interactive)
 	do
