@@ -145,7 +145,10 @@ namespace SBL
       : Base(MaximumTag ? "Watershed Transform Maxima" : "Watershed Transform Minima"),
 	m_persistence_threshold(0),
 	m_watershed_transform_minima(),
-	m_watershed_transform_maxima()
+	m_watershed_transform_maxima(),
+	m_interactive(false),
+	m_normalized_gradient(false),
+	m_persistence_threshold(0)
     {
       Base::get_options()->add_options()
 	("persistence-threshold,p", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
