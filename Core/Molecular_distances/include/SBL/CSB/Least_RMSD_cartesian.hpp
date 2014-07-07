@@ -166,7 +166,6 @@ namespace SBL
       std::vector<Particle_rep> points_2(n);
       for(unsigned i = 0; i < n; i++)
 	points_2[(*this->m_alignment)(i)] = (*this->m_get_particle)(q, i);
-
       return this->m_registration(points_1, points_2);
     }
   
