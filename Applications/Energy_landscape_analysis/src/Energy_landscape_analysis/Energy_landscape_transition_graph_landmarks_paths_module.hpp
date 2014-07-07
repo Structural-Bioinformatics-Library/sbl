@@ -9,6 +9,8 @@
 
 #include <SBL/Models/Sample_manipulators.hpp>
 
+#include <boost/filesystem/path.hpp> 
+
 namespace SBL
 {
   namespace Modules
@@ -63,10 +65,10 @@ namespace SBL
 
       Is_landmark* m_is_landmark;
   
-      std::string  m_paths_landmarks_fn;
+      std::string  m_landmarks_file_name;
 
       //Output: the paths
-      std::vector<std::vector<Edge> >
+      std::vector<std::vector<Edge> > m_paths;
       
 
     public:
@@ -92,11 +94,11 @@ namespace SBL
     template<class ModuleInput, class ModuleTraits>
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
     T_Energy_landscape_transition_graph_landmarks_paths_module(void)  
-      : Base("Transition Graph Topology and Paths"), 
+      : Base("Transition Graph Landmarks Paths"), 
 
     {
       Base::get_options()->add_options()
-    ("landmarks,l", boost::program_options::value<string>(&this->m_paths_landmarks), "Compute the paths in a graph for a set of landmarks provided in a file by index");
+    ("landmarks", boost::program_options::value<string>(&this->m_landmarks_file_name), "File listing vertices in a graph that are landmarks");
     }
     
     template<class ModuleInput, class ModuleTraits>
@@ -104,8 +106,8 @@ namespace SBL
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
     get_output_prefix(void)const
     {
-      return "_transition_paths_between_landmarks_";
-    
+      boost::filesystem::path path(this->m_landmarks_file_name);
+      return "_landmarks_" + path.stem().string() + "_";
     }    
   
     template<class ModuleInput, class ModuleTraits>
@@ -113,8 +115,10 @@ namespace SBL
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
     run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
     {
-      Transition_graph& G = ((ModuleInput&)input).get_graph();
+      this->m_paths.clear();
 
+      Transition_graph& G = ((ModuleInput&)input).get_graph();
+      
       std::vector<Vertex> landmarks;
       Shortest_paths::get_landmarks(G, std::back_inserter(landmarks));
       for(unsigned i = 0; i < landmarks.size(); i++)
@@ -138,21 +142,7 @@ namespace SBL
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(!this->m_do_betti)
-	return;
-      
-      out << "Transition Graph topology and paths statistics..." << std::endl;
-
-      out << "Number of connected components: " << this->m_betti_numbers_total.get<0>();
-      out << "Number of cycles: " << this->m_betti_numbers_total.get<1>();
-      if(this->m_betti_numbers_total.get<0>() > 1)
-	out << "Number of cycles per connected component:";
-      for(unsigned i = 0; i < this->m_betti_numbers_total.get<0>(); i++)
-	out << " " << this->m_nb_cycles_per_ccs[i];
-      out << std::endl;
-
-
-      out << "Distances between samples (min / median / max): " << this->m_min_dist << " "  << this->m_med_dist << " "  << this->m_max_dist << std::endl;
+      out << "Transition Graph Landmark Paths statistics..." << std::endl;
     }
 
     
