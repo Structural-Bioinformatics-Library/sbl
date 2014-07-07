@@ -66,7 +66,17 @@ namespace SBL
 
       Point_cloud_rigid_registration_3 m_registration;
 
-      MolecularAlignment               m_alignment;
+      MolecularAlignment*              m_alignment;
+
+      bool                             m_is_internal_alignment;
+
+    public: 
+
+      inline T_Least_RMSD_cartesian(void);
+
+      inline T_Least_RMSD_cartesian(MolecularAlignment& alignment);
+
+      inline ~T_Least_RMSD_cartesian(void);
 
     public: 
 
@@ -75,6 +85,31 @@ namespace SBL
     };//end struct T_Least_RMSD_cartesian
 
     //Implementation
+  
+    template <class Conformation, class MolecularAlignment, class NT>
+    T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::
+    T_Least_RMSD_cartesian(void)
+      : m_alignment(new MolecularAlignment()),
+	m_is_internal_alignment(true)
+    {
+    }
+  
+    template <class Conformation, class MolecularAlignment, class NT>
+    T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::
+    T_Least_RMSD_cartesian(MolecularAlignment& alignment)
+      : m_alignment(&alignment),
+	m_is_internal_alignment(false)
+    {
+    }
+  
+    template <class Conformation, class MolecularAlignment, class NT>
+    T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::
+    ~T_Least_RMSD_cartesian(void)
+    {
+      if(this->m_is_internal_alignment)
+	delete this->m_alignment; 
+      this->m_alignment = NULL;
+    }
   
     template <class Conformation, class MolecularAlignment, class NT>
     typename T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::FT
@@ -92,7 +127,7 @@ namespace SBL
     
       std::vector<Point_3> points_2(n);
       for(unsigned i = 0; i < n; i++)
-	points_2[this->m_alignment(i)] = Point_3(q[i], q[i + 1], q[i + 2]);
+	points_2[(*this->m_alignment)(i)] = Point_3(q[i], q[i + 1], q[i + 2]);
 
       return this->m_registration(points_1, points_2);
     }
