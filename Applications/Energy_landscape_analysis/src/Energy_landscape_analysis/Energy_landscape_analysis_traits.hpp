@@ -10,6 +10,7 @@
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
 
 #include "Energy_landscape_transition_graph_topology_module.hpp"
+#include "Energy_landscape_transition_graph_landmarks_paths_module.hpp"
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
 
 
@@ -17,6 +18,7 @@
 //List of classes
 struct Energy_landscape_analysis_traits;
 class Transition_graph_topology_input;
+class Landmark_paths_input;
 class Watershed_transform_input;
 
 struct Energy_landscape_analysis_traits
@@ -72,6 +74,26 @@ public:
 
 typedef SBL::Modules::T_Energy_landscape_transition_graph_topology_module
 <Transition_graph_topology_input, Energy_landscape_analysis_traits>        Transition_graph_topology_module;
+
+
+// Landmark Paths Module
+//i===============================================================================
+class Landmark_paths_input : public SBL::Modules::Module_input
+{
+
+public:
+
+  inline Landmark_paths_input(void)
+  {assert(false);}
+
+
+  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
+  get_graph(void)
+  {assert(false); return *new Energy_landscape_analysis_traits::Transition_graph_traits::Graph();}
+}; 
+
+typedef SBL::Modules::T_Energy_landscape_transition_graph_landmarks_paths_module
+<Landmark_paths_input, Energy_landscape_analysis_traits>        Landmark_paths_module;
 
 
 // The module input and the module itself
