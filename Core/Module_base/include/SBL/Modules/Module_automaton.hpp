@@ -108,7 +108,7 @@ namespace SBL
 
       //-- add the possibility to customize the options description (description name, option name, option helper)
 
-      //-- report helper
+      //-- actually, only one loop is possible: add possibility to do several loops
 
 
 

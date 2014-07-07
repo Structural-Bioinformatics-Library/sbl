@@ -21,28 +21,33 @@ objects to be manipulated are:
 
 -- the end node: a special node with no out edge and no associated module.
 
--- the other nodes: each of them represents one module; the incident
+-- the other nodes: each of them represents one module or one loader; the incident
    edges indicate how the input of the module is inferred from the
-   other modules, and the out edges indicate which are the modules
-   that require the output of this module.
+   other modules or loaders, and the out edges indicate which are the modules
+   that require the output of this module or loader.
 
 -- the edges: an edge can be seen as a transformer, inferring the
-   input of the target module from the output of the source module. 
+   input of the target module from the output of the source
+   module. Two kind of edges exist: conditional edges that have an
+   associated predicate, and loop edges that represent a loop to be
+   executed.
 
 Running an application consists on
 
--- 1) Pushing in a queue the start node
+-- 1) Pushing in a stack the start node
 
--- 2) Popping the queue until it is empty and processing the popped node:
+-- 2) Popping the stack until it is empty and processing the popped node:
 
 -- -- a) if the start node, load the input data
 
--- -- b) if not the start node, run the associated module. once a
-      module was run, we visit all out edges of the current node. Each
-      such edge as a predicate indicating if the incident node has to
-      be processed: if it is the case, we set the input of the
-      incident node. If the module of the node is runable, meaning
-      that all its input are set, we push it in the queue.
+-- -- b) if not the start node, run the associated module /
+      loader. Once it was run, if the node was in a loop (it has an
+      incident loop edge), we reinsert the node at the top of the
+      stack. Then, we visit all out edges of the current node. If it
+      is a loop edge, we initialize the loop and insert the incident
+      node in the stack. If it is a conditional edge, we check that
+      the condition is true, and insert the incident node in the
+      stack..
 
 
 
