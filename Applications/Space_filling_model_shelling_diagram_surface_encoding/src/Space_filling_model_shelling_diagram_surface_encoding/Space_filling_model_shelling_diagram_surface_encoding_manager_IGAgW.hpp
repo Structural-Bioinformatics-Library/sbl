@@ -94,11 +94,30 @@ public:
     Base::register_module(partner_sheller_modules, T_Partner_sheller_input<Traits>(std::make_pair(&file_loader, &structure_classifier_module)), "Shelling boundary patches at interfaces", true);
   }
 
+  void boundaries_between_cdrs(void);
   void shelling_order_by_cdr(void);
 };//end struct Manager
 
 
 // implementation
+
+template <class Traits>
+void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::boundaries_between_cdrs(void)
+{
+  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module& partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
+  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary& boundary = partner_sheller_module.get_boundary();
+  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Incident_cell_iterator start = boundary.incident_cells_begin();
+  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Incident_cell_iterator end = boundary.incident_cells_end();
+  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Incident_cell_iterator it = boundary.incident_cells_begin();
+
+  for (it = start; it != end; ++it){
+    
+
+  }
+
+  
+  
+}
 
 template <class Traits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::shelling_order_by_cdr(void)

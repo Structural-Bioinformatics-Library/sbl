@@ -325,8 +325,8 @@ for entry in col.dataset.entries:
     if key not in h_area:
         h_area[key] = []
         l_area[key] = []
-    h_area[key].append(entry.hierarchical_data_area["AgH"])
-    l_area[key].append(entry.hierarchical_data_area["AgL"])
+    h_area[key].append(entry.hierarchical_data_area["H"])
+    l_area[key].append(entry.hierarchical_data_area["L"])
     if l_area[key][-1] > 1.5 * h_area[key][-1]:
         outliers_l_gt_h.append(entry.pdb_id)
     elif h_area[key][-1] > 10 * l_area[key][-1]:
@@ -377,12 +377,12 @@ for entry in col.dataset.entries:
         lcdr1_area[key] = []
         lcdr2_area[key] = []
         lcdr3_area[key] = []
-    hcdr1_area[key].append(entry.hierarchical_data_area["AgH_CDR1"])
-    hcdr2_area[key].append(entry.hierarchical_data_area["AgH_CDR2"])
-    hcdr3_area[key].append(entry.hierarchical_data_area["AgH_CDR3"])
-    lcdr1_area[key].append(entry.hierarchical_data_area["AgL_CDR1"])
-    lcdr2_area[key].append(entry.hierarchical_data_area["AgL_CDR2"])
-    lcdr3_area[key].append(entry.hierarchical_data_area["AgL_CDR3"])
+    hcdr1_area[key].append(entry.hierarchical_data_area["H_CDR1"])
+    hcdr2_area[key].append(entry.hierarchical_data_area["H_CDR2"])
+    hcdr3_area[key].append(entry.hierarchical_data_area["H_CDR3"])
+    lcdr1_area[key].append(entry.hierarchical_data_area["L_CDR1"])
+    lcdr2_area[key].append(entry.hierarchical_data_area["L_CDR2"])
+    lcdr3_area[key].append(entry.hierarchical_data_area["L_CDR3"])
     
     if hcdr1_area[key][-1] + hcdr2_area[key][-1] > 4 * hcdr3_area[key][-1]:
         outliers_h_12_gt_3.append(entry.pdb_id)
@@ -394,8 +394,8 @@ for entry in col.dataset.entries:
         outliers_l_3_gt_12.append(entry.pdb_id)    
 
     # area vs atom number correlation
-    total_area.append(entry.hierarchical_data_area["AgIG"])
-    total_atom_nb.append(entry.hierarchical_data_atom_nb["AgIG"])
+    total_area.append(entry.hierarchical_data_area["IG"])
+    total_atom_nb.append(entry.hierarchical_data_atom_nb["IG"])
 
     # side chain props
     key = (entry.categories["species"], entry.categories["ag_type"])
@@ -416,12 +416,12 @@ for entry in col.dataset.entries:
     lname_count[key1][key2].add(entry.global_data["ag_names"])
 
     # correlation between cdr length and BSA (beware of the ordering)
-    all_cdr_bsa.append(entry.hierarchical_data_area["AgH_CDR1"])
-    all_cdr_bsa.append(entry.hierarchical_data_area["AgH_CDR2"])
-    all_cdr_bsa.append(entry.hierarchical_data_area["AgH_CDR3"])
-    all_cdr_bsa.append(entry.hierarchical_data_area["AgL_CDR1"])
-    all_cdr_bsa.append(entry.hierarchical_data_area["AgL_CDR2"])
-    all_cdr_bsa.append(entry.hierarchical_data_area["AgL_CDR3"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["H_CDR1"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["H_CDR2"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["H_CDR3"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["L_CDR1"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["L_CDR2"])
+    all_cdr_bsa.append(entry.hierarchical_data_area["L_CDR3"])
     #
     all_cdr_len.append(entry.global_data["hcdr1_length"])
     all_cdr_len.append(entry.global_data["hcdr2_length"])
@@ -1070,7 +1070,7 @@ print("Outliers with less than 50%%  side-chain atoms at interface: %s" % sp_out
 
 # correlation between CDR length and BSA
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-prepare_scatterplot(all_cdr_bsa, all_cdr_len, "CDR lengths versus BSA", "BSA in Angstrom^2", "Length in residues", fig)
+prepare_scatterplot(all_cdr_bsa, all_cdr_len, "CDR lengths versus BSA", "BSA in Angstrom^2", "Length in residues", fig, col=color)
 fig.tight_layout()
 fig.savefig("all__cdr_length_vs_bsa.pdf", type="pdf")
 print("Correlation coefficients for CDR length vs BSA:")

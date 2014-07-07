@@ -126,7 +126,6 @@ namespace SBL
       typedef std::set<Cell_handle>                        Cell_handle_set;
 
       typedef typename Cell_handle_set::const_iterator     Incident_cell_iterator;
-
       //! \name Attributes
       //! @{
 
