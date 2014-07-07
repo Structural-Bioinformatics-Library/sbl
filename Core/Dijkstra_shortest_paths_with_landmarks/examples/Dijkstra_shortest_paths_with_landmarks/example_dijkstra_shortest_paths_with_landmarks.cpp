@@ -10,7 +10,7 @@ struct NodeProperty{
   int some_info;
 };
 
-typedef boost::adjacency_list < boost::vecS, boost::vecS, boost::undirectedS,NodeProperty, WeightType  > Graph;
+typedef boost::adjacency_list < boost::vecS, boost::vecS, boost::undirectedS,NodeProperty, boost::property<boost::edge_weight_t, WeightType>  > Graph;
 typedef typename boost::graph_traits<Graph>::vertex_descriptor                              vertex_descriptor;
 typedef typename boost::graph_traits<Graph>::edge_descriptor                              edge_descriptor;
 
@@ -31,19 +31,18 @@ int test1()
   edge_descriptor e;
   
   e = boost::add_edge(0, 1, g).first;
-  g[e] = 1;
+  boost::put(boost::edge_weight, g, e, 1);
   e = boost::add_edge(1, 2, g).first;
-  g[e] = 1.5;
+  boost::put(boost::edge_weight, g, e, 1.5);
   e = boost::add_edge(1, 3, g).first;
-  g[e] = 2.5;
+  boost::put(boost::edge_weight, g, e, 2.5);
   e = boost::add_edge(1, 4, g).first;
-  g[e] = 3.5;
+  boost::put(boost::edge_weight, g, e, 3.5);
   e = boost::add_edge(2, 4, g).first;
-  g[e] = 100;
+  boost::put(boost::edge_weight, g, e, 100);
 
   e = boost::add_edge(3, 4, g).first;
-  g[e] = 0.1;
-
+  boost::put(boost::edge_weight, g, e, 0.1);
   
   g[boost::vertex(0,g)].is_landmark=false;
   g[boost::vertex(1,g)].is_landmark=true;
