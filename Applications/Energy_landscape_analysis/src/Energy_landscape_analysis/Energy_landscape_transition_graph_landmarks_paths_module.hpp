@@ -38,6 +38,8 @@ namespace SBL
       
       typedef typename boost::graph_traits<Transition_graph>::edge_descriptor          Edge;
 
+      typedef typename Distance::FT                                                    FT;
+
       struct Is_landmark 
       {
 
@@ -58,9 +60,13 @@ namespace SBL
       //Attributes
 
     private:
+
+      Is_landmark* m_is_landmark;
   
       std::string  m_paths_landmarks_fn;
 
+      //Output: the paths
+      std::vector<std::vector<Edge> >
       
 
     public:
@@ -107,57 +113,23 @@ namespace SBL
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
     run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
     {
-      this->m_nb_cycles_per_ccs.clear();
-      this->m_min_dist = 0;
-      this->m_med_dist = 0;
-      this->m_max_dist = 0;
+      Transition_graph& G = ((ModuleInput&)input).get_graph();
 
-      if(!this->m_do_betti)
-	return;
-
-      Transition_graph& G = ((ModuleInput&)input).get_transition_graph();
-
-      //distances works
-      std::vector<FT> distances;
-      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
-	distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]), SBL::Models::get_sample(G[boost::target(*it, G)])));
-      std::sort(distances.begin(), distances.end());
-      assert(!distances.empty());
-      this->m_min_dist = distances.front();
-      this->m_med_dist = distances[distances.size()/2];
-      this->m_max_dist = distances.back();
-      
-
-      //Betti works
-      this->m_betti_numbers_total = Get_Betti_numbers_1()(G);
-
-      if(this->m_betti_numbers_total.get<0>() == 1)
-	return;
-
-      std::vector<int> components(boost::num_vertices(G));
-      boost::connected_components(G, &components[0]);
-
-      std::vector<Transition_graph> subgraphs(this->m_betti_numbers_total.get<0>());
-      
-      std::vector<int> map_vertex_to_subgraph(boost::num_vertices(G), -1);
-      for(unsigned i = 0; i < components.size(); i++)
-	map_vertex_to_subgraph[i] = boost::add_vertex(subgraphs[components[i] ]);
-
-      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+      std::vector<Vertex> landmarks;
+      Shortest_paths::get_landmarks(G, std::back_inserter(landmarks));
+      for(unsigned i = 0; i < landmarks.size(); i++)
 	{
-	  assert(map_vertex_to_subgraph[boost::source(*it, G)] >= 0);
-	  assert(map_vertex_to_subgraph[boost::target(*it, G)] >= 0);
-	  assert(components[boost::source(*it, G)] == components[boost::target(*it, G)]);
-	  boost::add_edge(map_vertex_to_subgraph[boost::source(*it, G)],
-			  map_vertex_to_subgraph[boost::target(*it, G)],
-			  subgraphs[components[boost::source(*it, G)] ]);
-	}
-	
-      for(unsigned i = 0; i < components.size(); i++)
-	{
-	  Betti_numbers_1 betti = Get_Betti_numbers_1()(subgraphs[i]);
-	  assert(betti.get<0>() == 1);
-	  this->m_nb_cycles_per_ccs.push_back(betti.get<1>());
+	  Shortest_paths shortest_paths;
+	  boost::vector_property_map<Vertex> pred(boost::num_vertices(G));
+	  boost::vector_property_map<FT>   dist(boost::num_vertices(G));
+	  shortest_paths(G, landmarks[i], pred, dist, *this->m_is_landmark);
+
+	  for(unsigned j = i+1; j < landmarks.size(); j++)
+	    {
+	      this->m_paths.push_back(std::vector<Edge>());
+	      Shortest_paths::get_shortest_path_to_landmark(G, landmarks[i], landmarks[j], pred, 
+							    *this->m_is_landmark, std::back_inserter(this->m_paths.back()));
+	    }
 	}
     }
   
