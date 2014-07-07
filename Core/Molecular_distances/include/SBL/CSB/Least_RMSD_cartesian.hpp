@@ -66,10 +66,11 @@ namespace SBL
 
       Point_cloud_rigid_registration_3 m_registration;
 
+      MolecularAlignment               m_alignment;
+
     public: 
 
-      inline FT operator()(const Conformation& p, const Conformation& q,
-			   const MolecularAlignment& alignment = MolecularAlignment())const;
+      inline FT operator()(const Conformation& p, const Conformation& q)const;
   
     };//end struct T_Least_RMSD_cartesian
 
@@ -80,10 +81,20 @@ namespace SBL
     T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::
     operator()(const Conformation& p, const Conformation& q)const
     {
+      assert(p.dimension() == q.dimension());
+      assert(p.dimension() % 3 == 0);
+    
+      int n = p.dimension() / 3;
 
-      MolecularAlignment               m_alignment;
-      return this->m_registration(p.cartesian_begin(), p.cartesian_end(), 
-				  q.cartesian_begin(), q.cartesian_end());
+      std::vector<Point_3> points_1(n);
+      for(unsigned i = 0; i < n; i++)
+	points_1[i] = Point_3(p[i], p[i + 1], p[i + 2]);
+    
+      std::vector<Point_3> points_2(n);
+      for(unsigned i = 0; i < n; i++)
+	points_2[this->m_alignment(i)] = Point_3(q[i], q[i + 1], q[i + 2]);
+
+      return this->m_registration(points_1, points_2);
     }
   
   }//end namespace CSB

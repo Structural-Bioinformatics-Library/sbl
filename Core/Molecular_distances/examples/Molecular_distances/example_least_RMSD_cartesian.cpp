@@ -10,7 +10,7 @@
 
 typedef CGAL::Cartesian_d<double> K;
 typedef K::Point_d              Conformation;
-typedef CSB::T_Least_RMSD_cartesian<Conformation> LRMSD;
+typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation> LRMSD;
 
 int main(int argc, char *argv[])
 {
