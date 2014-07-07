@@ -206,8 +206,6 @@ namespace SBL
     T_Buried_surface_area_without_labels_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
-      //nothing to report for the moment
-      assert(false);
     }
 
   }//end namespace Modules
