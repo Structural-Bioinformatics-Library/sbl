@@ -106,10 +106,9 @@ namespace SBL
 
       //TODO: 
 
-      //-- add a loop effect for iterating over inputs that cannot be
-      //deduced add the compile time.
-
       //-- add the possibility to customize the options description (description name, option name, option helper)
+
+      //-- report helper
 
 
 
@@ -371,6 +370,8 @@ namespace SBL
       //! Each time the timer is started and stopped, the time is added to this list.
       std::map<Vertex, double>                                          m_times;
 
+      std::set<Vertex>                                                  m_reports;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -603,8 +604,10 @@ namespace SBL
 	return boost::add_edge(this->get_start_vertex(), u, this->m_graph).first;
       }
       
+      //The results of all modules connected to the end vertex are reported.
       inline Edge set_end_module(Vertex u)
       {
+	this->set_to_be_reported(u);
 	return boost::add_edge(u, this->get_end_vertex(), this->m_graph).first;
       }
 
@@ -628,6 +631,25 @@ namespace SBL
       {
 	assert(this->is_within_a_loop(u));
 	this->m_graph[u].loop_joint->update(this->get_module(u));
+      }
+
+      //Customize the modules to be reported.
+      inline void set_to_be_reported(Vertex u, bool b = true)
+      {
+	assert(this->is_module_vertex(u));
+	if(b)
+	  this->m_reports.insert(u);
+	else
+	  {
+	    std::set<Vertex>::iterator find = this->m_reports.find(u);
+	    if(find !=  this->m_reports.end())
+	      this->m_reports.erase(find);
+	  }
+      }
+
+      inline bool is_to_be_reported(Vertex u)const
+      {
+	return this->m_reports.find(u) != this->m_reports.end();
       }
 
 
@@ -1061,7 +1083,8 @@ namespace SBL
 		  this->get_module(u).statistics(this->log());
 		  this->log() << std::endl;
 		}
-	      this->get_module(u).report(this->get_output_prefix());
+	      if(this->is_to_be_reported(u))
+		this->get_module(u).report(this->get_output_prefix());
 	      this->get_module(u).reset();
 
 	      if(this->is_within_a_loop(u))
