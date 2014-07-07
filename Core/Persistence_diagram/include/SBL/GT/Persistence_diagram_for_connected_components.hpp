@@ -200,7 +200,7 @@ namespace SBL
 
     template <class DateType, class UnionFind>
     template <class T>
-    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::Vertex*
+    typename T_Persistence_diagram_for_connected_components<DateType, UnionFind>::Vertex*
     T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     merge_connected_components(T& u, T& v, const DateType& merge_date)
     {
