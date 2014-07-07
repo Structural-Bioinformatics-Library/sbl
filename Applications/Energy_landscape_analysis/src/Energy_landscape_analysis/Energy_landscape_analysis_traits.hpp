@@ -15,9 +15,7 @@
 #include "Energy_landscape_transition_graph_landmarks_paths_module.hpp"
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
 
-
-#include <boost/serialization/utility.hpp>
-#include <boost/graph/adj_list_serialize.hpp>
+#include <SBL/IO/Transition_graph_serialize.hpp>
 
 
 
@@ -38,12 +36,8 @@ struct Energy_landscape_analysis_traits
 
   //transition graph transition states on the edges.
   //TODO: find a way to serialize exactly on the same way the different graphs
-
   typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions
   <EL_sample_rep, int, boost::vecS, boost::vecS>                        Transition_graph_traits;
-
-  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions
-  <EL_sample_rep, int, boost::vecS, boost::vecS>                        Transition_graph_traits_bis;
   
   //For Watershed Transform Engine
   struct Elevated_graph_traits
@@ -70,7 +64,7 @@ struct Energy_landscape_analysis_traits
 
 typedef SBL::Models::T_Archive_file_loader
 <boost::archive::xml_iarchive,
- Energy_landscape_analysis_traits::Transition_graph_traits_bis::Graph>  Transition_graph_loader;
+ Energy_landscape_analysis_traits::Transition_graph_traits::Graph>  Transition_graph_loader;
 
 // Sampling Diversity Module
 //i===============================================================================
@@ -84,7 +78,7 @@ public:
   {}
 
 
-  inline Energy_landscape_analysis_traits::Transition_graph_traits_bis::Graph&
+  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
   get_transition_graph(void)
   {
     return this->m_loader->get_data();
@@ -102,15 +96,17 @@ class Landmark_paths_input : public SBL::Modules::Module_input
 
 public:
 
-  Transition_graph_topology_module* m_tgt_module;
-  inline Landmark_paths_input(Transition_graph_topology_module* tgt_module)
-    : m_tgt_module(tgt_module)
+  Transition_graph_loader* m_loader;
+  inline Landmark_paths_input(Transition_graph_loader* loader)
+    : m_loader(loader)
   {}
 
 
   inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
   get_graph(void)
-  {return this->m_tgt_module->get_graph();}
+  {
+    return this->m_loader->get_data();
+  }
 }; 
 
 typedef SBL::Modules::T_Energy_landscape_transition_graph_landmarks_paths_module
@@ -123,17 +119,19 @@ class Watershed_transform_input : public SBL::Modules::Module_input
 {
 public:
 
-  Transition_graph_topology_module* m_tgt_module;
+  Transition_graph_loader* m_loader;
   //Second define the constructor that will initialize these data
   //structures,
-  Watershed_transform_input(Transition_graph_topology_module* tgt_module)
-    : m_tgt_module(tgt_module)
+  Watershed_transform_input(Transition_graph_loader* loader)
+    : m_loader(loader)
   {}
 
 
   inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
   get_graph(void)
-  {return this->m_tgt_module->get_graph();}
+  {
+    return this->m_loader->get_data();
+  }
 };
 
 typedef SBL::Modules::T_Morse_theory_based_watershed_transform_module
