@@ -29,10 +29,10 @@ public:
     Base::register_module(transition_graph_topology_module, Transition_graph_topology_input(&transition_graph_loader), 
 			  "Transition Graph topology and paths analysis...", false);
     
-    Base::register_module(landmark_paths_module, Landmark_paths_input(&transition_graph_topology_module), 
+    Base::register_module(landmark_paths_module, Landmark_paths_input(&transition_graph_loader), 
 			  "Transition Graph landmark paths analysis...", false);
 
-    Base::register_module(tomato_module, Watershed_transform_input(&transition_graph_topology_module), 
+    Base::register_module(tomato_module, Watershed_transform_input(&transition_graph_loader), 
 			  "Persistence Based Topographical Analysis...", false);
 
   }
