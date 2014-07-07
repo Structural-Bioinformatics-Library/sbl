@@ -18,6 +18,10 @@
 #include <SBL/GT/Point_cloud_rigid_registration_3.hpp>
 #endif
 
+#ifndef _SBL_CSB_MOLECULAR_ALIGNMENT_DEFAULT_HPP_
+#include <SBL/CSB/Molecular_alignment_default.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -25,11 +29,11 @@ namespace SBL
   {
 
     //List of classes 
-    template <class Conformation, class NT>
+    template <class Conformation, class MolecularAlignment, class NT>
     struct T_Least_RMSD_cartesian;
 
     /**
-       \addPackageComponent{Least_RMSD,
+       \addPackageComponent{Molecular_distances,
 
        \struct T_Least_RMSD_cartesian
 
@@ -40,21 +44,23 @@ namespace SBL
 
        }
     */
-    template <class Conformation, class NT = double>
+    template <class Conformation, class MolecularAlignment = Molecular_alignment_default, class NT = double>
     struct T_Least_RMSD_cartesian
     {
 
     public:
     
-      typedef T_Least_RMSD_cartesian<Conformation, NT> Self;
+      typedef T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT> Self;
 
-      typedef Conformation                             Point;
+      typedef Conformation                                                 Point;
 
-      typedef NT                                       FT;
+      typedef NT                                                           FT;
 
     private:
 
-      typedef GT::T_Point_cloud_rigid_registration_3<FT> Point_cloud_rigid_registration_3;
+      typedef typename CGAL::Cartesian<FT>::Point_3                        Point_3;
+
+      typedef GT::T_Point_cloud_rigid_registration_3<FT>                   Point_cloud_rigid_registration_3;
 
     private:
 
@@ -62,17 +68,20 @@ namespace SBL
 
     public: 
 
-      inline FT operator()(const Conformation& p, const Conformation& q)const;
+      inline FT operator()(const Conformation& p, const Conformation& q,
+			   const MolecularAlignment& alignment = MolecularAlignment())const;
   
     };//end struct T_Least_RMSD_cartesian
 
     //Implementation
   
-    template <class Conformation, class NT>
-    typename T_Least_RMSD_cartesian<Conformation, NT>::FT
-    T_Least_RMSD_cartesian<Conformation, NT>::
+    template <class Conformation, class MolecularAlignment, class NT>
+    typename T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::FT
+    T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::
     operator()(const Conformation& p, const Conformation& q)const
     {
+
+      MolecularAlignment               m_alignment;
       return this->m_registration(p.cartesian_begin(), p.cartesian_end(), 
 				  q.cartesian_begin(), q.cartesian_end());
     }
