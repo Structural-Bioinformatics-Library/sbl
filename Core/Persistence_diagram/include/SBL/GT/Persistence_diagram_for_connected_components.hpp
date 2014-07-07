@@ -108,7 +108,7 @@ namespace SBL
 
       //merge the c.cs of u and v in the Union-Find structure.
       template <class T>
-      inline void merge_connected_components(T& u, T& v, const DateType& merge_date);
+      inline Vertex* merge_connected_components(T& u, T& v, const DateType& merge_date);
     
       //! @}
       //! \name Queries
@@ -200,7 +200,7 @@ namespace SBL
 
     template <class DateType, class UnionFind>
     template <class T>
-    void
+    typename T_Persistence_diagram_for_connected_components<DateType, UnionFind>::Vertex*
     T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
     merge_connected_components(T& u, T& v, const DateType& merge_date)
     {
@@ -214,7 +214,7 @@ namespace SBL
 	{
 	  UF_index_type i_anchor = this->get_anchor_of_connected_component(v_u)->get_union_find_index();
 	  assert(this->m_vertices_to_death[i_anchor].first <= merge_date);
-	  return;
+	  return this->get_anchor_of_connected_component(v_u);
 	}
 	
       Vertex* u_anchor = this->get_anchor_of_connected_component(v_u);
@@ -233,6 +233,8 @@ namespace SBL
       this->m_leaders_to_anchors.insert(std::make_pair(v_w->get_union_find_index(), u_anchor->get_union_find_index()));
 
       this->m_vertices_to_death.insert(std::make_pair(v_anchor->get_union_find_index(), std::make_pair(merge_date, u_anchor->get_union_find_index())));
+
+      return v_w;
     }
     
     template <class DateType, class UnionFind>

@@ -144,7 +144,11 @@ namespace SBL
 
       typedef typename Molecular_structure_traits::Particle_handle      Particle_handle;
 
-      typedef boost::tuple<Particle_handle, Particle_handle>                        Contact;
+      typedef typename Molecular_structure_traits::Particle_handle_with_order      Particle_handle_with_order;
+
+      typedef typename Molecular_structure_traits::Contact Contact;
+
+      typedef typename Molecular_structure_traits::Contact_with_order            Contact_with_order;
  
       //! \name Private Types
       //! @{
@@ -155,11 +159,11 @@ namespace SBL
 
       typedef std::vector<Contact>                              Contact_vector;
     
-      typedef std::set<Contact>                                 Contact_set;
+      typedef std::set<Contact_with_order>                      Contact_set;
 
       typedef std::vector<Contact_set>                          Contact_set_vector;
 
-      typedef std::map<Particle_handle, Contact_set_vector>     Particle_to_contacts_map;
+      typedef std::map<Particle_handle_with_order, Contact_set_vector>     Particle_to_contacts_map;
 
       typedef std::vector<Particle_to_contacts_map>             Particle_to_contacts_map_by_labels;
 
@@ -473,7 +477,7 @@ namespace SBL
 		jt = this->m_particles_to_contacts_map[i].begin();
 	      jt != this->m_particles_to_contacts_map[i].end(); jt++)
 	    {
-	      *out = (*jt).first;
+	      *out = *(*jt).first;
 	      out++;
 	    }
 	}
@@ -497,7 +501,7 @@ namespace SBL
 		jt = this->m_particles_to_contacts_map[i].begin();
 	      jt != this->m_particles_to_contacts_map[i].end(); jt++)
 	    {
-	      *out = (*jt).first;
+	      *out = *(*jt).first;
 	      out++;
 	    }
 	}
@@ -515,7 +519,7 @@ namespace SBL
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
     
-      std::set<Particle_handle> particles;
+      std::set<Particle_handle_with_order> particles;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
@@ -534,7 +538,10 @@ namespace SBL
 	      if(!(*it).second[i_2].empty())
 		particles.insert((*it).first);
 	  }
-      return std::copy(particles.begin(), particles.end(),  out);
+
+      for(typename std::set<Particle_handle_with_order>::iterator it = particles.begin(); it != particles.end(); it++)
+	*out = **it;
+      return out;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -547,7 +554,7 @@ namespace SBL
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
 
-      std::set<Particle_handle> particles;
+      std::set<Particle_handle_with_order> particles;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
@@ -571,7 +578,7 @@ namespace SBL
 		for(typename Contact_set::const_iterator
 		      jt = (*it).second[i_m].begin(); jt != (*it).second[i_m].end(); jt++)
 		  {
-		    Particle_handle p = (*jt).get<0>();
+		    Particle_handle_with_order p = (*jt).get<0>();
 		    if(!p->is_mediator())
 		      p = (*jt).get<1>();
 		    if(!this->m_particles_to_contacts_map[i_m].find(p)->second[i_2].empty())
@@ -581,7 +588,10 @@ namespace SBL
 		      }
 		  }
 	    }
-      return std::copy(particles.begin(), particles.end(),  out);
+
+      for(typename std::set<Particle_handle_with_order>::iterator it = particles.begin(); it != particles.end(); it++)
+	*out = **it;
+      return out;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -594,7 +604,7 @@ namespace SBL
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
 
-      std::set<Particle_handle> particles;
+      std::set<Particle_handle_with_order> particles;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
@@ -618,7 +628,10 @@ namespace SBL
 		if(!(*it).second[i_1].empty() && !(*it).second[i_2].empty())
 		  particles.insert((*it).first);
 	    }
-      return std::copy(particles.begin(), particles.end(),  out);
+
+      for(typename std::set<Particle_handle_with_order>::iterator it = particles.begin(); it != particles.end(); it++)
+	*out = **it;
+      return out;
     }
 
 
@@ -724,7 +737,7 @@ namespace SBL
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
 
-      std::set<Contact> contacts;
+      std::set<Contact_with_order> contacts;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
@@ -742,7 +755,10 @@ namespace SBL
 		it != this->m_particles_to_contacts_map[i_1].end(); it++)
 	      contacts.insert((*it).second[i_2].begin(), (*it).second[i_2].end());
 	  }
-      return std::copy(contacts.begin(), contacts.end(),  out);
+
+      for(typename std::set<Contact_with_order>::iterator it = contacts.begin(); it != contacts.end(); it++)
+	*out = boost::make_tuple(*(*it).get<0>(), *(*it).get<1>());
+      return out;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -755,7 +771,7 @@ namespace SBL
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
 
-      std::set<Contact> contacts;
+      std::set<Contact_with_order> contacts;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
@@ -773,13 +789,19 @@ namespace SBL
 	      unsigned i_1 = this->get_index(*p1_it);
 	      unsigned i_2 = this->get_index(*p2_it);
 	      unsigned i_m = this->get_index(*m_it);
+	      //for each particle in the mediator, if there is at
+	      //least one contact with a particle of the 2nd partner,
+	      //take the contacts with the 1st partner.
 	      for(typename Particle_to_contacts_map::const_iterator
 		    it = this->m_particles_to_contacts_map[i_m].begin();
 		  it != this->m_particles_to_contacts_map[i_m].end(); it++)
 		if(!(*it).second[i_2].empty())
 		  contacts.insert((*it).second[i_1].begin(), (*it).second[i_1].end());
 	    }
-      return std::copy(contacts.begin(), contacts.end(),  out);
+
+      for(typename std::set<Contact_with_order>::iterator it = contacts.begin(); it != contacts.end(); it++)
+	*out = boost::make_tuple(*(*it).get<0>(), *(*it).get<1>());
+      return out;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -815,7 +837,7 @@ namespace SBL
       assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
       assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
 
-      unsigned n = 0;
+      std::set<Contact_with_order> contacts;
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
 	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
 	  p1_it != this->m_partner_labels_forest.primitive_labels_end(partner_1);
@@ -828,11 +850,9 @@ namespace SBL
 		m_it = this->m_mediator_labels_forest.primitive_labels_begin(mediator);
 	      m_it != this->m_mediator_labels_forest.primitive_labels_end(mediator);
 	      m_it++)
-	    {
-	      unsigned i = this->get_index(*p1_it, *p2_it, *m_it);
-	      n += this->m_contacts_counter_map[i];
-	    }
-      return n;
+	    this->get_contacts_at_interface(*p1_it, *p2_it, *m_it, std::inserter(contacts, contacts.begin()));
+      
+      return contacts.size();
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -862,7 +882,7 @@ namespace SBL
 	  if(!this->m_model_classifier(q, r))
 	    continue;
 
-	  if(*r == *p || !r->is_partner())
+	  if(r == p || !r->is_partner())
 	    continue;
 	    
 	  if(r->get_partner_label() != p->get_partner_label())
@@ -976,7 +996,7 @@ namespace SBL
       assert(found != this->m_particles_to_contacts_map[i_p].end());
 
       Contact c(p, q);
-      if(*q < *p)
+      if(q < p)
 	c = Contact(q, p);
 
       assert(found->second[i_q].find(c) == found->second[i_q].end());

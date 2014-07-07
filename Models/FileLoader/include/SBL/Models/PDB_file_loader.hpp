@@ -698,7 +698,6 @@ namespace SBL
 							  this->m_alternate_selected);
 	  break;
 	case OP_ALL:
-	  std::cout << "here" << std::endl;
 	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
 							  Accept_all_occupancy_policy(),
 							  this->m_alternate_selected);

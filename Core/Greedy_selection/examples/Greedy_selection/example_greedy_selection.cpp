@@ -27,7 +27,7 @@
 
 #include <SBL/CADS/Greedy_selection.hpp>
 
-#include <SBL/GT/Betti_numbers_3.hpp>
+#include <SBL/GT/Betti_numbers_2.hpp>
 
 using namespace SBL;
 using namespace GT;
@@ -121,8 +121,8 @@ int main(int argc, char *argv[])
   Boundary_builder b_builder;
   b_builder(boundary);
 
-  T_Betti_numbers_3<Alpha_complex> Betti;
-  T_Betti_numbers_3<Alpha_complex>::result_type numbers = Betti(boundary.get_alpha_complex());
+  T_Betti_numbers_2<Alpha_complex> Betti;
+  T_Betti_numbers_2<Alpha_complex>::result_type numbers = Betti(boundary.get_alpha_complex());
   std::cout << "Betti numbers: " 
 	    << numbers.get<0>() << " " << numbers.get<1>() << " " << numbers.get<2>() << std::endl;
   std::cout << "number of boundary points: " << std::distance(boundary.vertices_begin(), boundary.vertices_end()) << std::endl;

@@ -144,7 +144,7 @@ namespace SBL
       typename PointContainer2::const_iterator it_y = y.begin(); 
       for(unsigned i = 0; it_y != y.end() && i < y.size(); it_y++, i++)
 	for(unsigned j = 0; j < dimension; j++)
-	  Y(j, i) = converter_1((*it_y)[j] - centroid_y[j]); 
+	  Y(j, i) = converter_2((*it_y)[j] - centroid_y[j]); 
     
       // 2. opt translation
       // 2a. Computes covariance matrix C = X * Y^t; then, decompose C as C = V S W^t

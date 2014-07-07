@@ -66,8 +66,8 @@
 
 //Statistics
 
-#ifndef _SBL_GT_BETTI_NUMBERS_3_HPP_
-#include <SBL/GT/Betti_numbers_3.hpp>
+#ifndef _SBL_GT_BETTI_NUMBERS_2_HPP_
+#include <SBL/GT/Betti_numbers_2.hpp>
 #endif
 
 //Output
@@ -281,7 +281,7 @@ public:
 public:
 
   //! Computation of the Betti numbers of an union of 3D balls.
-  typedef SBL::GT::T_Betti_numbers_3<Alpha_complex>     Get_Betti_numbers;
+  typedef SBL::GT::T_Betti_numbers_2<Alpha_complex>     Get_Betti_numbers;
 
   //! @}
 

@@ -18,8 +18,8 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
-#ifndef _SBL_GT_BETTI_NUMBERS_3_HPP_
-#include <SBL/GT/Betti_numbers_3.hpp>
+#ifndef _SBL_GT_BETTI_NUMBERS_2_HPP_
+#include <SBL/GT/Betti_numbers_2.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -86,7 +86,7 @@ namespace SBL
       typedef typename Alpha_complex::Triangulation                             Triangulation;
 
       //! Functor computing the Betti numbers of the union of 3D balls.
-      typedef SBL::GT::T_Betti_numbers_3<Alpha_complex>                         Betti_numbers_3;
+      typedef SBL::GT::T_Betti_numbers_2<Alpha_complex>                         Betti_numbers_2;
 
       //! \name Attributes
       //! @{
@@ -296,7 +296,7 @@ namespace SBL
 	  << cells.size() << std::endl;
 
       boost::tuple<unsigned, unsigned, unsigned> 
-	Betti = Betti_numbers_3()(*this->m_alpha_complex);
+	Betti = Betti_numbers_2()(*this->m_alpha_complex);
       out << "-- alpha-complex, Betti numbers (d=0, 1, 2): "
 	  << Betti.get<0>() << " "
 	  << Betti.get<1>() << " "
