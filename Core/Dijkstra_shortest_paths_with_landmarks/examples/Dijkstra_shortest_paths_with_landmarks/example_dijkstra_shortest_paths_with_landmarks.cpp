@@ -20,7 +20,7 @@ struct Landmark_functor {
   }
 };
 
-#include <SBL/CADS/Dijkstra_shortest_paths_with_landmarks_bis.hpp>
+#include <SBL/CADS/Dijkstra_shortest_paths_with_landmarks.hpp>
 typedef SBL::CADS::T_Dijkstra_shortest_paths_with_landmarks<Graph, Landmark_functor>  Dijkstra;
 
 #include  <fstream>
