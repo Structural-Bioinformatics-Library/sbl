@@ -34,6 +34,9 @@
 #include <algorithm>
 #endif
 
+#include <boost/property_map/property_map.hpp>
+
+#include <boost/iterator/filter_iterator.hpp>
 
 namespace SBL
 {
@@ -42,129 +45,154 @@ namespace SBL
   {
 
     //List of classes
-    template <class Graph, class LandmarkFunctor, class LandmarkInfo_functor> //class DistanceBetweenVertices,
-    class T_Geodesic_distances_generation;
+    template <class Graph, class IsLandmark> //class DistanceBetweenVertices,
+    class T_Dijkstra_shortest_paths_with_landmarks;
 
 
     /**
-       \addPackageComponent{Dijkstra_shortest_paths_with_landmarks, T_Geodesic_distances_generation,
+       \addPackageComponent{Dijkstra_shortest_paths_with_landmarks, T_Dijkstra_shortest_paths_with_landmarks,
        
        brief todo,
 
        details todo.
        }
     */
-    template <class Graph, class LandmarkFunctor, class LandmarkInfo_functor> //class DistanceBetweenVertices,
-    class T_Geodesic_distances_generation 
+    template <class Graph, class IsLandmark> //class DistanceBetweenVertices,
+    class T_Dijkstra_shortest_paths_with_landmarks 
     {
 
     public:
-      typedef typename boost::graph_traits<Graph>::vertex_descriptor vertex_descriptor;
+
+      typedef T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>     Self;
+
+      typedef typename boost::graph_traits<Graph>::vertex_descriptor Vertex;
+
+      typedef typename boost::graph_traits<Graph>::edge_descriptor Edge;
+
       typedef typename boost::graph_traits<Graph>::vertex_iterator   vertex_iterator;
+
       typedef typename boost::graph_traits<Graph>::vertices_size_type vertices_size_type;
+
       typedef typename boost::graph_traits<Graph>::adjacency_iterator adjacency_iterator;
-
-
-      // type of the property bundled with the vertex:
-      typedef typename boost::vertex_bundle_type<Graph>::type        Vertex_handle;
-      // type of the property bundled with the edge:
-      typedef typename boost::edge_bundle_type<Graph>::type        Distance_number_type;
-
-      typedef LandmarkFunctor   Landmark_functor;
 
       enum Color { WHITE, GRAY, BLACK };
 
-
-    private:
-      Graph& m_graph;
-      Landmark_functor is_landmark;
-      LandmarkInfo_functor landmark_info;
-
-    public:
-      T_Geodesic_distances_generation(Graph& g):
-        m_graph(g) {
-        is_landmark = Landmark_functor();
+      /// this is useful to preallocate the result to structure to be used in k_dijkstra_on_landmarks
+      template <class OutputIterator>
+      static inline OutputIterator get_landmarks(Graph& G, const IsLandmark& is_landmark, OutputIterator out)
+      {
+	for(vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	  if(is_landmark(*it, G))
+	    *out = *it;
+	return out;
       }
 
+      /// this is useful to preallocate the result to structure to be used in k_dijkstra_on_landmarks
+      template <class OutputIterator>
+      static inline OutputIterator get_landmarks(Graph& G, OutputIterator out)
+      {
+	return Self::get_landmarks(G, IsLandmark(), out);
+      }
 
       /// this is useful to preallocate the result to structure to be used in k_dijkstra_on_landmarks
-      typename Graph::vertices_size_type count_landmarks();
+      static inline unsigned count_landmarks(Graph& G, const IsLandmark& is_landmark = IsLandmark())
+      {
+	std::list<Vertex> landmarks;
+	Self::get_landmarks(G, is_landmark, std::back_inserter(landmarks));
+	return landmarks.size();
+      }
 
-    
+      template <class DistanceMap, class OutputIterator>
+      static inline OutputIterator
+      get_landmark_shortest_distances(Graph& G, Vertex u, DistanceMap& dist, const IsLandmark& is_landmark, OutputIterator out);
+
+      template <class DistanceMap, class OutputIterator>
+      static inline OutputIterator
+      get_landmark_shortest_distances(Graph& G, Vertex u, DistanceMap& dist, OutputIterator out)
+      { 
+	return Self::get_landmark_shortest_distances(G, u, dist, IsLandmark(), out);
+      }
+
+      template <class PredecessorMap, class OutputIterator>
+      static inline OutputIterator
+      get_shortest_path_to_landmark(Graph& G, Vertex u, Vertex v, PredecessorMap& pred, const IsLandmark& is_landmark, OutputIterator out);
+
+      template <class PredecessorMap, class OutputIterator>
+      static inline OutputIterator
+      get_shortest_path_to_landmark(Graph& G, Vertex u, Vertex v, PredecessorMap& pred, OutputIterator out)
+      {
+	return Self::get_shortest_path_to_landmark(G, u, v, pred, IsLandmark(), out);
+      }
+
       /// main function
       /// computes the k shortest distances to other landmarks from each landmark 
       /// and outputs the result to an ostream
       /// it uses  for each landmark a truncated version of dijkstra's algorithm that stops when k other landmarks where visited
       /// the greedy-optimal nature of dijkstra's algorithm guarantees that the distances to these k landmarks are indeed the shortest ones
-      void k_dijkstra_on_landmarks(unsigned k, std::ostream & result, std::ostream & landmarksInfoOutput);
+
+      ///if k = 0, it stops when all other landmarks were visited
+      template <class PredecessorMap, class DistanceMap>
+      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, unsigned k = 0)const;
+
+      template <class PredecessorMap, class DistanceMap>
+      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, unsigned k = 0)const
+      {
+	Self::operator()(G, origin, pred, dist, IsLandmark(), k);
+      }
 
 
-      void k_dijkstra_on_landmark(vertex_descriptor origin, unsigned k, std::ostream & result, std::ostream & landmarksInfoOutput);
-
-
-    };//end class T_Geodesic_distances_generation
+    };//end class T_Dijkstra_shortest_paths_with_landmarks
 
     //Implementation
 
-    template <class Graph, class LandmarkFunctor, class LandmarkInfo_functor>
-    typename Graph::vertices_size_type T_Geodesic_distances_generation<Graph, LandmarkFunctor, LandmarkInfo_functor>::
-    count_landmarks() {
-
-      typename Graph::vertices_size_type n = 0;
-
-      std::pair<vertex_iterator, vertex_iterator>  iters = boost::vertices(m_graph);
-      for(vertex_iterator itb = iters.first; itb != iters.second; itb++) {
-        Vertex_handle vh = m_graph[*itb];
-        if(is_landmark( vh )) {
-	  n++;
-        }
-      }
-      std::cout << "number of landmarks: " << n << std::endl;
-      return n;
+    template <class Graph, class IsLandmark>
+    template <class DistanceMap, class OutputIterator>
+    OutputIterator
+    T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>::
+    get_landmark_shortest_distances(Graph& G, Vertex u, DistanceMap& dist, const IsLandmark& is_landmark, OutputIterator out)
+    { 
+      assert(is_landmark(u, G));
+      std::vector<Vertex> landmarks;
+      Self::get_landmarks(G, is_landmark, std::back_inserter(landmarks));
+      for(unsigned i = 0; i < landmarks.size(); i++)
+	if(landmarks[i] != u)
+	  *out = std::make_pair(landmarks[i], dist[landmarks[i] ]);
+	  
+      return out;
     }
 
+    template <class Graph, class IsLandmark>
+    template <class PredecessorMap, class OutputIterator>
+    OutputIterator
+    T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>::
+    get_shortest_path_to_landmark(Graph& G, Vertex u, Vertex v, PredecessorMap& pred, const IsLandmark& is_landmark, OutputIterator out)
+    { 
+      assert(is_landmark(u, G) && is_landmark(v, G));
 
-    template <class Graph, class LandmarkFunctor, class LandmarkInfo_functor>
-    void T_Geodesic_distances_generation<Graph, LandmarkFunctor, LandmarkInfo_functor>::
-    k_dijkstra_on_landmarks(unsigned k, std::ostream & result, std::ostream & landmarksInfoOutput) {
-
-      typename Graph::vertices_size_type n = 0;
-
-      //std::cout << "Here...\n";
-      std::pair<vertex_iterator, vertex_iterator>  iters = boost::vertices(m_graph);
-      for(vertex_iterator itb = iters.first; itb != iters.second; itb++) {
-        Vertex_handle vh = m_graph[*itb];
-        if(is_landmark( vh )) {
-	  landmarksInfoOutput << landmark_info(vh) << " ";
-	  this->k_dijkstra_on_landmark(*itb,k,result,landmarksInfoOutput);
-	  result << std::endl;
-	  landmarksInfoOutput << std::endl;
-	  n++;
-        }
-      }
-      //std::cout << "number of landmarks: " << n << std::endl;
+      std::list<Edge> edges;
+      while(pred[v] != v)
+	{
+	  edges.push_front(boost::edge(pred[v], v, G).first);
+	  v = pred[v];
+	}
+	
+      if(v == u)
+	return std::copy(edges.begin(), edges.end(), out);
+      else
+	return out;
     }
-
-
-    template <class Graph, class LandmarkFunctor, class LandmarkInfo_functor>
-    void T_Geodesic_distances_generation<Graph, LandmarkFunctor, LandmarkInfo_functor>::
-    k_dijkstra_on_landmark(vertex_descriptor origin, unsigned k, std::ostream & result, std::ostream & landmarksInfoOutput) {
-      if(!is_landmark(m_graph[origin])) {
-        std::cerr<<"Origin is not a landmark"<<std::endl;
-        exit(1);
-      }
-
-
-      //pred is not necessary for our application but let's keep it anyway
-      std::vector<vertex_descriptor> pred(num_vertices(m_graph));
-
-
-      typedef boost::vector_property_map<Distance_number_type> DistanceMap;
-      DistanceMap dist(num_vertices(m_graph));
     
-    
-      std::vector<Color> color(num_vertices(m_graph));
 
+    template <class Graph, class IsLandmark>
+    template<class PredecessorMap, class DistanceMap>
+    void T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>::
+    operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, unsigned k)const 
+    {
+      unsigned count = Self::count_landmarks(G);
+      if(k == 0 || k > count)
+	k = count;
+
+      typedef typename DistanceMap::value_type FT;
 
       //  for each vertex u in V (This loop is not run in dijkstra_shortest_paths_no_init)
       //     d[u] := infinity
@@ -172,31 +200,28 @@ namespace SBL
       //     color[u] := WHITE
       //   end for
 
+      std::vector<Color> color(num_vertices(G));
       std::pair<vertex_iterator, vertex_iterator> vp;
-      for (vp = vertices(m_graph); vp.first != vp.second; ++vp.first) {
-        dist[*vp.first] = std::numeric_limits<Distance_number_type>::max();
-        pred[*vp.first] = *vp.first;
-        color[*vp.first] = WHITE;
-      }
+      for(vertex_iterator it = vertices(G).first; it != vertices(G).second; ++it)
+	{
+	  dist[*it] = std::numeric_limits<FT>::max();
+	  pred[*it] = *it;
+	  color[*it] = WHITE;
+	}
 
-      vertices_size_type number_of_black_landmarks=0;
+      if(!is_landmark(origin, G))
+	return;
 
-      //mutable_priority_queue<Distance_number_type,vertex_descriptor> Q;
+      unsigned number_of_black_landmarks = 0;
 
-      typedef std::less<Distance_number_type> Compare;
+      typedef std::less<FT> Compare;
       Compare compare;
 
-
-
-      typedef boost::vector_property_map<std::size_t> IndexInHeapMap;
-      IndexInHeapMap index_in_heap(num_vertices(m_graph));
-
+      typedef boost::vector_property_map<unsigned> IndexInHeapMap;
+      IndexInHeapMap index_in_heap(num_vertices(G));
     
-      typedef boost::d_ary_heap_indirect<vertex_descriptor, 4, IndexInHeapMap, DistanceMap, Compare > MutableQueue;
+      typedef boost::d_ary_heap_indirect<Vertex, 4, IndexInHeapMap, DistanceMap, Compare > MutableQueue;
       MutableQueue Q(dist, index_in_heap, compare);
-
-
-
 
       //   color[s] := GRAY
       //   d[s] := 0
@@ -205,76 +230,51 @@ namespace SBL
       color[origin] = GRAY;
       dist[origin] = 0;
       Q.push(origin);
+      
+      while(!Q.empty() && number_of_black_landmarks <= k)
+	{ //the origin is  a black landmark, so i need k+1
+	  // u := EXTRACT-MIN(Q)
+	  Vertex u = Q.top();
+	  Q.pop();
+	
+	  //     S := S U { u }
 
-      while (!Q.empty() && (number_of_black_landmarks<=k) ) { //the origin is  a black landmark, so i need k+1
-	// u := EXTRACT-MIN(Q)
-        vertex_descriptor u = Q.top();
-        Q.pop();
-
-	//     S := S U { u }
-
-        std::pair<adjacency_iterator, adjacency_iterator> vp;
-	// for each vertex v in Adj[u]
-        for (vp = adjacent_vertices(u,m_graph); vp.first != vp.second; ++vp.first) {
-	  vertex_descriptor v=*vp.first;
-	  //       if (w(u,v) + d[u] < d[v])
-	  //Distance_number_type dist_u_v = distance(m_graph[u],m_graph[v]);
-	  Distance_number_type dist_u_v = m_graph[boost::edge(u,v,m_graph).first];
-	  if(dist_u_v + dist[u] < dist[v]) {
-	    //         d[v] := w(u,v) + d[u]
-	    dist[v] = dist_u_v + dist[u];
-	    //         p[v] := u
-	    pred[v] = u;
-	    //         if (color[v] = WHITE)
-	    //           color[v] := GRAY
-	    //           INSERT(Q, v)
-	    if(color[v] == WHITE) {
-	      color[v] = GRAY;
-	      Q.push(v);
+	  std::pair<adjacency_iterator, adjacency_iterator> vp;
+	  // for each vertex v in Adj[u]
+	  for (vp = adjacent_vertices(u,G); vp.first != vp.second; ++vp.first)
+	    {
+	      Vertex v=*vp.first;
+	      //       if (w(u,v) + d[u] < d[v])
+	      //FT dist_u_v = distance(G[u],G[v]);
+	      FT dist_u_v = boost::get(boost::edge_weight, G, boost::edge(u,v,G).first);
+	      if(dist_u_v + dist[u] < dist[v]) {
+		//         d[v] := w(u,v) + d[u]
+		dist[v] = dist_u_v + dist[u];
+		//         p[v] := u
+		pred[v] = u;
+		//         if (color[v] = WHITE)
+		//           color[v] := GRAY
+		//           INSERT(Q, v)
+		if(color[v] == WHITE)
+		  {
+		    color[v] = GRAY;
+		    Q.push(v);
+		  }
+		//         else if (color[v] = GRAY)
+		//           DECREASE-KEY(Q, v)
+		else if(color[v] == GRAY)
+		  {
+		    Q.update(v);
+		  }
+	      }
+	      //       else
+	      //         ...
 	    }
-	    //         else if (color[v] = GRAY)
-	    //           DECREASE-KEY(Q, v)
-	    else if(color[v] == GRAY){
-	      Q.update(v);
-	    }
-	  }
-	  //       else
-	  //         ...
-        }
-        color[u] = BLACK;
-        if(is_landmark( m_graph[u]))
-	  number_of_black_landmarks++;
-      }
-
-      typedef std::vector<Distance_number_type> Vector;
-      Vector resvec(k);
-      typename Vector::size_type o=0;
-    
-      std::pair<vertex_iterator, vertex_iterator>  iters = boost::vertices(m_graph);
-      for(vertex_iterator itb = iters.first; itb != iters.second; itb++) 
-        if(is_landmark( m_graph[*itb] ) && (color[*itb] == BLACK) && (*itb!=origin))
-          resvec[o++] = dist[*itb] ;
-        
-          
-          
-    
-      if(o!=k){
-	std::cerr<<"Something's wrong"<<std::endl;
-	std::cerr<<"o: "<<o<<"k: "<<k<<std::endl;
-	std::cerr<<"number_of_black_landmarks: "<<number_of_black_landmarks<<std::endl;
-	exit(1);
-      }
-    
-      std::sort(resvec.begin(),resvec.end());
-    
-      for(typename Vector::iterator it=resvec.begin();it!=resvec.end();it++){
-	result<<*it<<" ";
-	landmarksInfoOutput<<*it<<" ";
-      }
-    
-
-
-
+	  color[u] = BLACK;
+	  if(is_landmark(u, G))
+	    number_of_black_landmarks++;
+	}
+      
     }
 
   }//end namespace CADS
