@@ -246,7 +246,7 @@ namespace SBL
 	      Vertex v=*vp.first;
 	      //       if (w(u,v) + d[u] < d[v])
 	      //FT dist_u_v = distance(G[u],G[v]);
-	      FT dist_u_v = G[boost::edge(u,v,G).first];
+	      FT dist_u_v = boost::get(boost::edge_weight, G, boost::edge(u,v,G).first);
 	      if(dist_u_v + dist[u] < dist[v]) {
 		//         d[v] := w(u,v) + d[u]
 		dist[v] = dist_u_v + dist[u];
