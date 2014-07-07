@@ -1,4 +1,4 @@
-#include <SBL/Modules/Module_manager_base.hpp>
+#include <SBL/Modules/Module_automaton.hpp>
 #include "Factorial_module_with_input.hpp"
 
 
@@ -29,49 +29,17 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 
 };
 
-// The module input and the module itself
-//i===============================================================================
-class Factorial_input : public SBL::Modules::Module_input
+void set_factorial(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
 {
-public:
-  Numbers_file_loader* m_numbers_loader;
-  //Second define the constructor that will initialize these data
-  //structures,
-  Factorial_input(Numbers_file_loader& numbers_loader)
-    : m_numbers_loader(&numbers_loader){}
-  
-  unsigned get_number(void){return this->m_numbers_loader->get_numbers()[0];}
-};
-
-
+  ((Factorial_module_with_input&)module).set_input_number(((Numbers_file_loader&)loader).get_numbers().front());
+}
 
 // The manager
 //i===============================================================================
 // First, define the manager of this application, which uses a file
 // loader for numbers listed in a file, and  a simplistic module called Factorial_module
-class My_manager : public SBL::Modules::Module_manager_base
+class My_manager : public SBL::Modules::Module_automaton
 {
-
-public:
-
-  typedef SBL::Modules::Module_manager_base Base;
-  typedef T_Factorial_module_with_input<Factorial_input> Factorial_module;
-
-  // The file loader used for loading integers
-  Numbers_file_loader numbers_loader;
-
-  // The Factorial_module itself
-  Factorial_module    factorial;
-
-  // Initialize the manager by initializing the input of the Factorial_module class
-  My_manager()   
-  {
-    //add the file loader to the manager
-    Base::register_loader(numbers_loader);
-
-    //add the module to the manager
-    Base::register_module(factorial, Factorial_input(numbers_loader), "Computing the factorial...", false);
-  }
 };//end My_manager
 
 
@@ -81,6 +49,13 @@ int main(int argc, char *argv[])
 {
 
   My_manager manager;
+  My_manager::Vertex u = manager.register_loader<Numbers_file_loader>();
+  manager.set_step_name(u, "Numbers Loader");
+  My_manager::Vertex v = manager.register_module<Factorial_module_with_input>();
+  manager.set_step_name(v, "Factorial");
+  manager.join_loader_to_module(u, v, &set_factorial);
+  manager.set_end_module(v);
+
   manager.parse_command_line(argc, argv);
   manager.run_application();
   return 0;
