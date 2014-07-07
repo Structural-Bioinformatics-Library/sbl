@@ -22,6 +22,10 @@
 #include <SBL/CSB/Molecular_alignment_default.hpp>
 #endif
 
+#ifndef _SBL_CSB_GET_PARTICLE_DEFAULT_HPP_
+#include <SBL/CSB/Get_particle_default.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -29,7 +33,7 @@ namespace SBL
   {
 
     //List of classes 
-    template <class Conformation, class MolecularAlignment, class NT>
+    template <class Conformation, class GetParticle, class MolecularAlignment>
     struct T_Least_RMSD_cartesian;
 
     /**
@@ -44,23 +48,25 @@ namespace SBL
 
        }
     */
-    template <class Conformation, class MolecularAlignment = Molecular_alignment_default, class NT = double>
+    template <class Conformation, 
+	      class GetParticle = T_Get_particle_default<Conformation, CGAL::Cartesian<double>::Point_3 >,
+	      class MolecularAlignment = Molecular_alignment_default>
     struct T_Least_RMSD_cartesian
     {
 
     public:
     
-      typedef T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT> Self;
+      typedef T_Least_RMSD_cartesian<Conformation, MolecularAlignment, GetParticle>     Self;
 
-      typedef Conformation                                                 Point;
+      typedef Conformation                                                              Point;
 
-      typedef NT                                                           FT;
+      typedef typename GetParticle::Particle_rep                                        Particle_rep;
+
+      typedef typename GetParticle::FT                                                  FT;
 
     private:
 
-      typedef typename CGAL::Cartesian<FT>::Point_3                        Point_3;
-
-      typedef GT::T_Point_cloud_rigid_registration_3<FT>                   Point_cloud_rigid_registration_3;
+      typedef GT::T_Point_cloud_rigid_registration_3<FT>                                Point_cloud_rigid_registration_3;
 
     private:
 
@@ -70,13 +76,21 @@ namespace SBL
 
       bool                             m_is_internal_alignment;
 
+      GetParticle*                     m_get_particle;
+
+      bool                             m_is_internal_get_particle;
+
     public: 
 
       inline T_Least_RMSD_cartesian(void);
 
-      inline T_Least_RMSD_cartesian(MolecularAlignment& alignment);
-
       inline ~T_Least_RMSD_cartesian(void);
+
+    public: 
+
+      void set_alignment(MolecularAlignment& alignment);
+
+      void set_get_particle(GetParticle& get_particle);
 
     public: 
 
@@ -86,34 +100,58 @@ namespace SBL
 
     //Implementation
   
-    template <class Conformation, class MolecularAlignment, class NT>
-    T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::
+    template <class Conformation, class GetParticle, class MolecularAlignment>
+    T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
     T_Least_RMSD_cartesian(void)
       : m_alignment(new MolecularAlignment()),
-	m_is_internal_alignment(true)
+	m_is_internal_alignment(true),
+	m_get_particle(new GetParticle()),
+	m_is_internal_get_particle(true)
     {
     }
   
-    template <class Conformation, class MolecularAlignment, class NT>
-    T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::
-    T_Least_RMSD_cartesian(MolecularAlignment& alignment)
-      : m_alignment(&alignment),
-	m_is_internal_alignment(false)
-    {
-    }
-  
-    template <class Conformation, class MolecularAlignment, class NT>
-    T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::
+    template <class Conformation, class GetParticle, class MolecularAlignment>
+    T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
     ~T_Least_RMSD_cartesian(void)
     {
       if(this->m_is_internal_alignment)
 	delete this->m_alignment; 
       this->m_alignment = NULL;
+
+      if(this->m_is_internal_get_particle)
+	delete this->m_get_particle; 
+      this->m_get_particle = NULL;
     }
   
-    template <class Conformation, class MolecularAlignment, class NT>
-    typename T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::FT
-    T_Least_RMSD_cartesian<Conformation, MolecularAlignment, NT>::
+    template <class Conformation, class GetParticle, class MolecularAlignment>
+    void
+    T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
+    set_alignment(MolecularAlignment& alignment)
+    {
+      if(this->m_is_internal_alignment)
+	{
+	  delete this->m_alignment;
+	  this->m_is_internal_alignment = false;
+	}
+      this->m_alignment = alignment;
+    }
+  
+    template <class Conformation, class GetParticle, class MolecularAlignment>
+    void
+    T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
+    set_get_particle(GetParticle& get_particle)
+    {
+      if(this->m_is_internal_get_particle)
+	{
+	  delete this->m_get_particle;
+	  this->m_is_internal_get_particle = false;
+	}
+      this->m_get_particle = get_particle;
+    }
+  
+    template <class Conformation, class GetParticle, class MolecularAlignment>
+    typename T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::FT
+    T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>::
     operator()(const Conformation& p, const Conformation& q)const
     {
       assert(p.dimension() == q.dimension());
@@ -121,13 +159,13 @@ namespace SBL
     
       int n = p.dimension() / 3;
 
-      std::vector<Point_3> points_1(n);
+      std::vector<Particle_rep> points_1(n);
       for(unsigned i = 0; i < n; i++)
-	points_1[i] = Point_3(p[i], p[i + 1], p[i + 2]);
+	points_1[i] = (*this->m_get_particle)(p, i);
     
-      std::vector<Point_3> points_2(n);
+      std::vector<Particle_rep> points_2(n);
       for(unsigned i = 0; i < n; i++)
-	points_2[(*this->m_alignment)(i)] = Point_3(q[i], q[i + 1], q[i + 2]);
+	points_2[(*this->m_alignment)(i)] = (*this->m_get_particle)(q, i);
 
       return this->m_registration(points_1, points_2);
     }
