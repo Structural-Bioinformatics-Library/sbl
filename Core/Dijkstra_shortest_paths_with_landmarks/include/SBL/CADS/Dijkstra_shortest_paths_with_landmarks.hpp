@@ -132,24 +132,26 @@ namespace SBL
 
       ///if k = 0, it stops when all other landmarks were visited
       template <class PredecessorMap, class DistanceMap, class WeightMap>
-      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, const WeightMap& weights, unsigned k = 0)const;
+      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, WeightMap& weights, unsigned k = 0)const;
 
       template <class PredecessorMap, class DistanceMap, class WeightMap>
-      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const WeightMap& weights, unsigned k = 0)const
+      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, WeightMap& weights, unsigned k = 0)const
       {
 	Self::operator()(G, origin, pred, dist, IsLandmark(), weights, k);
       }
 
       template <class PredecessorMap, class DistanceMap>
       inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, unsigned k = 0)const
-      {
-	Self::operator()(G, origin, pred, dist, is_landmark, boost::get(boost::edge_weight, G), k);
+      { 
+	typename boost::property_map<Graph, boost::edge_weight_t>::type weights = boost::get(boost::edge_weight, G);
+	Self::operator()(G, origin, pred, dist, is_landmark, weights, k);
       }
 
       template <class PredecessorMap, class DistanceMap>
       inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, unsigned k = 0)const
       {
-	Self::operator()(G, origin, pred, dist, IsLandmark(), boost::get(boost::edge_weight, G), k);
+	typename boost::property_map<Graph, boost::edge_weight_t>::type weights = boost::get(boost::edge_weight, G);
+	Self::operator()(G, origin, pred, dist, IsLandmark(), weights, k);
       }
 
 
@@ -198,7 +200,7 @@ namespace SBL
     template <class Graph, class IsLandmark>
     template<class PredecessorMap, class DistanceMap, class WeightMap>
     void T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>::
-    operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, const WeightMap& weights, unsigned k)const 
+    operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, WeightMap& weights, unsigned k)const 
     {
       unsigned count = Self::count_landmarks(G);
       if(k == 0 || k > count)
