@@ -1,5 +1,5 @@
-#ifndef _SBL_MODULES_ENERGY_LANDSCAPE_TRANSITION_GRAPH_TOPOLOGY_MODULE_HPP_
-#define _SBL_MODULES_ENERGY_LANDSCAPE_TRANSITION_GRAPH_TOPOLOGY_MODULE_HPP_
+#ifndef _SBL_MODULES_ENERGY_LANDSCAPE_TRANSITION_GRAPH_LANDMARKS_PATHS_MODULE_HPP_
+#define _SBL_MODULES_ENERGY_LANDSCAPE_TRANSITION_GRAPH_LANDMARKS_PATHS_MODULE_HPP_
 
 #include <SBL/Modules/Module_base.hpp>
 
@@ -10,6 +10,8 @@
 #include <SBL/Models/Sample_manipulators.hpp>
 
 #include <boost/filesystem/path.hpp> 
+
+#include <iterator>
 
 namespace SBL
 {
@@ -42,10 +44,17 @@ namespace SBL
 
       typedef typename Distance::FT                                                    FT;
 
+      typedef std::map<Edge, FT>                                                       Edge_weight_map;
+
       struct Is_landmark 
       {
 
 	std::set<Vertex> m_landmarks;
+
+	inline Is_landmark(void)
+	{
+	}
+	template<class InputIterator>
 	inline Is_landmark(InputIterator begin, InputIterator end)
 	  : m_landmarks(begin, end)
 	{
@@ -67,7 +76,13 @@ namespace SBL
   
       std::string  m_landmarks_file_name;
 
-      //Output: the paths
+      //Input Graph
+      Transition_graph* m_G;
+
+
+      //Output: lrmsdsd for edges and the paths
+      Edge_weight_map                 m_edge_weights;
+
       std::vector<std::vector<Edge> > m_paths;
       
 
@@ -87,6 +102,10 @@ namespace SBL
       //Reimplement the statistics method of the base class
       inline void statistics(std::ostream& out);
 
+      inline void load_landmarks(void);
+
+      inline void build_edge_weights(void);
+
     };//end T_Energy_landscape_transition_graph_landmarks_paths_module
 
     //Implementation
@@ -95,10 +114,11 @@ namespace SBL
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
     T_Energy_landscape_transition_graph_landmarks_paths_module(void)  
       : Base("Transition Graph Landmarks Paths"), 
+	m_G(NULL)
 
     {
       Base::get_options()->add_options()
-    ("landmarks", boost::program_options::value<string>(&this->m_landmarks_file_name), "File listing vertices in a graph that are landmarks");
+	("landmarks", boost::program_options::value<std::string>(&this->m_landmarks_file_name), "File listing vertices in a graph that are landmarks");
     }
     
     template<class ModuleInput, class ModuleTraits>
@@ -108,6 +128,33 @@ namespace SBL
     {
       boost::filesystem::path path(this->m_landmarks_file_name);
       return "_landmarks_" + path.stem().string() + "_";
+    }   
+    
+    template<class ModuleInput, class ModuleTraits>
+    void
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
+    load_landmarks(void)
+    {
+      std::ifstream in(this->m_landmarks_file_name.c_str());
+      assert(in.is_open());
+      std::vector<Vertex> landmarks;
+      std::copy(std::istream_iterator<Vertex>(in), std::istream_iterator<Vertex>(), std::back_inserter(landmarks));
+      this->m_is_landmark = new Is_landmark(landmarks.begin(), landmarks.end());
+      in.close();
+     
+    }  
+    
+    template<class ModuleInput, class ModuleTraits>
+    void
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
+    build_edge_weights(void)
+    {
+      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first;
+	  it != boost::edges(*this->m_G).second; it++)
+	this->m_edge_weights.insert(std::make_pair(*it,
+						   Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
+							      SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)]))));
+     
     }    
   
     template<class ModuleInput, class ModuleTraits>
@@ -116,22 +163,29 @@ namespace SBL
     run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
     {
       this->m_paths.clear();
+      if(this->m_is_landmark != NULL)
+	delete this->m_is_landmark;
+      this->m_edge_weights.clear();
 
-      Transition_graph& G = ((ModuleInput&)input).get_graph();
+
+      this->m_G = &((ModuleInput&)input).get_graph();
       
+      this->build_edge_weights();
+      this->load_landmarks();
+
       std::vector<Vertex> landmarks;
-      Shortest_paths::get_landmarks(G, std::back_inserter(landmarks));
+      Shortest_paths::get_landmarks(*this->m_G, std::back_inserter(landmarks));
       for(unsigned i = 0; i < landmarks.size(); i++)
 	{
 	  Shortest_paths shortest_paths;
-	  boost::vector_property_map<Vertex> pred(boost::num_vertices(G));
-	  boost::vector_property_map<FT>   dist(boost::num_vertices(G));
-	  shortest_paths(G, landmarks[i], pred, dist, *this->m_is_landmark);
+	  boost::vector_property_map<Vertex> pred(boost::num_vertices(*this->m_G));
+	  boost::vector_property_map<FT>   dist(boost::num_vertices(*this->m_G));
+	  shortest_paths(*this->m_G, landmarks[i], pred, dist, *this->m_is_landmark, this->m_edge_weights);
 
 	  for(unsigned j = i+1; j < landmarks.size(); j++)
 	    {
 	      this->m_paths.push_back(std::vector<Edge>());
-	      Shortest_paths::get_shortest_path_to_landmark(G, landmarks[i], landmarks[j], pred, 
+	      Shortest_paths::get_shortest_path_to_landmark(*this->m_G, landmarks[i], landmarks[j], pred, 
 							    *this->m_is_landmark, std::back_inserter(this->m_paths.back()));
 	    }
 	}
@@ -142,7 +196,24 @@ namespace SBL
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
+      
       out << "Transition Graph Landmark Paths statistics..." << std::endl;
+      std::vector<double> distances;
+      for(unsigned i = 0; i < this->m_paths.size(); i++)
+	{
+	  double dist = 0;
+	  for(unsigned j = 0; j < this->m_paths[i].size(); j++)
+	    dist += this->m_edge_weights[this->m_paths[i][j] ];
+
+	  distances.push_back(dist);
+	  out << "Path from " << boost::source(this->m_paths[i].front(), (*this->m_G)) 
+	      << " to " << boost::target(this->m_paths[i].back(), (*this->m_G)) << ": ";
+	  out << "distance: " << dist << ", length: " << this->m_paths[i].size() << std::endl;
+	}
+
+      std::sort(distances.begin(), distances.end());
+      out << "Distances min / median / max: " << distances.front() << " " << distances[distances.size()/2] << " " << distances.back() << std::endl;
+
     }
 
     

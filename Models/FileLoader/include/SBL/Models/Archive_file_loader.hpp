@@ -314,7 +314,7 @@ namespace SBL
     template <class InputArchive, class SerializedData>
     void
     T_Archive_file_loader<InputArchive, SerializedData>::
-    statistics(std::ostream& out)
+    statistics(std::ostream& out)const
     {
     }
 

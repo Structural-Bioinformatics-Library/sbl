@@ -12,6 +12,8 @@ public:
 
   typedef SBL::Modules::Module_manager_base Base;
 
+  Transition_graph_loader          transition_graph_loader;
+
   Transition_graph_topology_module transition_graph_topology_module;
 
   Landmark_paths_module            landmark_paths_module;
@@ -19,16 +21,18 @@ public:
   Watershed_transform_module       tomato_module;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager() : Base("sbl-energy-landscape-analysis")
+  My_manager() : Base("sbl-energy-landscape-analysis"), transition_graph_loader("transition_graph", "Load the Transition Graph stored in a XML archive", "transition-graph")
   {
 
-    Base::register_module(transition_graph_topology_module, Transition_graph_topology_input(), 
-			  "Transition Graph topology and paths analysis...", false);
+    Base::register_loader(transition_graph_loader);
 
-    Base::register_module(landmark_paths_module, Landmark_paths_input(), 
+    Base::register_module(transition_graph_topology_module, Transition_graph_topology_input(&transition_graph_loader), 
+			  "Transition Graph topology and paths analysis...", false);
+    
+    Base::register_module(landmark_paths_module, Landmark_paths_input(&transition_graph_topology_module), 
 			  "Transition Graph landmark paths analysis...", false);
 
-    Base::register_module(tomato_module, Watershed_transform_input(), 
+    Base::register_module(tomato_module, Watershed_transform_input(&transition_graph_topology_module), 
 			  "Persistence Based Topographical Analysis...", false);
 
   }

@@ -44,7 +44,7 @@ typedef std::map<EL_sample_rep, int ,Energy_comparator>  Energy_order_samples_to
 
 
 typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int, boost::listS, boost::listS> Transition_graph_traits;
-typedef boost::subgraph<Transition_graph_traits::Graph>                                                        Transition_graph;
+typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
 typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<EL_sample,
 							   boost::archive::binary_iarchive>                  EL_sample_archive;
@@ -65,7 +65,7 @@ public:
 
   typedef Kernel_d::FT                                             FT;
   typedef EL_sample_rep                                            Point;
-  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample, FT>          L_rmsd;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>              L_rmsd;
   
 private:
   L_rmsd lrmsd;
