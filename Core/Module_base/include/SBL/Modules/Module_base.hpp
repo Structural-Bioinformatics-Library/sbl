@@ -64,6 +64,11 @@ namespace SBL
 	  m_description = new boost::program_options::options_description(module_display_name);
       }
 
+      inline Module_base(const Self& other)
+	: m_description(NULL)
+      {
+      }
+
       inline ~Module_base(void)
       {
 	if(m_description != NULL) delete m_description;
@@ -94,6 +99,9 @@ namespace SBL
 
       //! Report the output and statistics in output files.
       virtual void report(const std::string& prefix) {}
+
+      //! TODO: pure virtual methods sould be : clone, run, is_runnable and reset 
+      virtual Self* clone(void)const {return new Self(*this);}
 
       //! @}
 

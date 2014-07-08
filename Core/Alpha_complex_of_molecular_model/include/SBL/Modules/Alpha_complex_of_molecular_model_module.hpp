@@ -112,6 +112,9 @@ namespace SBL
 
       //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
       inline ~T_Alpha_complex_of_molecular_model_module(void);
+
+      inline Self* clone(void)const;
+
       //! \endcond
 
       //! @}
@@ -200,6 +203,15 @@ namespace SBL
       this->m_alpha_complex = NULL;
     }
     //! \endcond
+
+    template <class ModuleTraits>
+    T_Alpha_complex_of_molecular_model_module<ModuleTraits>*
+    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
+    clone(void)const
+    {
+      std::cout << "Derived clone" << std::endl; 
+      return new Self(*this);
+    }
 
     template <class ModuleTraits>
     typename T_Alpha_complex_of_molecular_model_module<ModuleTraits>::Particles_container&

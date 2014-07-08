@@ -224,7 +224,9 @@ public:
     typename Base::Vertex acomplex = Base::register_module<Alpha_complex_module>();
     Base::set_step_name(acomplex, "Alpha Complex");
     typename Base::Edge e = Base::join_loader_to_module(pdb_loader, acomplex, &load_particles);
-    Base::set_edge_name(e, "particles / water probe radius");
+    Base::set_edge_name(e, "particles");
+    e = Base::join_loader_to_module(pdb_loader, acomplex, &load_radius);
+    Base::set_edge_name(e, "water probe radius");
     typename Base::Vertex sclassifier = Base::register_module<Structure_classifier_module>();
     Base::set_step_name(sclassifier, "Structure Classifier");
     e = Base::join_loader_to_module(labels_loader, sclassifier, &load_label_classifiers);
@@ -232,7 +234,7 @@ public:
     e = Base::join_modules(acomplex, sclassifier, &load_model);
     Base::set_edge_name(e, "molecular model");
 
-    typename Base::Vertex acomplexp = Base::copy_module<Alpha_complex_module>(acomplex);
+    typename Base::Vertex acomplexp = Base::copy_module(acomplex);
     Base::set_step_name(acomplexp, "Alpha Complex of Partners");
     e = Base::join_modules_in_loop<Alpha_complex_partner_loop_joint>(sclassifier, acomplexp);
     Base::set_edge_name(e, "root partners");

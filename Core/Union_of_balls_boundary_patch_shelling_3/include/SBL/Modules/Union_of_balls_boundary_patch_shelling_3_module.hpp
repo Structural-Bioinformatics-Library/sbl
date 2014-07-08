@@ -225,6 +225,8 @@ namespace SBL
       //! Constructs the module.
       inline T_Union_of_balls_boundary_patch_shelling_3_module(const Self& other);
 
+      inline Self* clone(void)const;
+
       //! @}
       //! \name Accessors
       //! @{
@@ -309,6 +311,14 @@ namespace SBL
 	m_treshold_remove_shells(other.m_treshold_remove_shells),
 	m_report_faces(other.m_report_faces)
     {
+    }
+    
+    template <class ModuleTraits, class Archive>
+    T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, Archive>*
+    T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, Archive>::
+    clone(void)const
+    {
+      return new Self(*this);
     }
     
     template <class ModuleTraits, class Archive>
