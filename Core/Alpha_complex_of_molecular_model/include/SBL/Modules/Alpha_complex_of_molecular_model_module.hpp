@@ -327,7 +327,6 @@ namespace SBL
       if(this->m_alpha_complex == NULL)
 	return;
 
-      out << "Statistics on the alpha-complex..."<< std::endl;
       std::vector<typename Alpha_complex::Vertex_handle> vertices;
       this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex::SINGULAR);
       this->m_alpha_complex->get_alpha_shape_vertices(std::back_inserter(vertices), Alpha_complex::REGULAR);

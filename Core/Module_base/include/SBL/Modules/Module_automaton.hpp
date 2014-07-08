@@ -108,14 +108,7 @@ namespace SBL
 
       //-- add the possibility to customize the options description (description name, option name, option helper)
 
-      //-- a lot of loops trouble: when there is a loop edge incident to a node, all the other incident edges are also loop edges :/
-
-      // -- fixing loop trouble: we can duplicate the nodes in a loop
-      // such that all the information is keep safe: these nodes
-      // should be associated to the first created node... to inspect
-
-      // another loop trouble: when loops are nested, how to represent that ?
-
+      //-- in a loop, we should indent the output to clearly show where is it
 
 
       //Types
@@ -359,7 +352,7 @@ namespace SBL
 
       bool                                                              m_already_parsed;
 
-      std::map<Vertex, Vertex>                                          m_duplicated_in_loop_modules;
+      std::map<Vertex, std::pair<Vertex, std::string> >                 m_duplicated_in_loop_modules;
 
     private: 
 
@@ -705,9 +698,37 @@ namespace SBL
       inline bool is_to_be_reported(Vertex u)const
       {
 	if(this->m_duplicated_in_loop_modules.find(u) != this->m_duplicated_in_loop_modules.end())
-	  u = this->m_duplicated_in_loop_modules.find(u)->second;
+	  u = this->m_duplicated_in_loop_modules.find(u)->second.first;
 
 	return this->m_reports.find(u) != this->m_reports.end();
+      }
+
+      inline bool is_duplicated_in_loop(Vertex u)const
+      {
+	return this->m_duplicated_in_loop_modules.find(u) != this->m_duplicated_in_loop_modules.end();
+      }
+
+      inline Vertex get_original_vertex(Vertex u)const
+      {
+	if(this->is_duplicated_in_loop(u))
+	  return this->m_duplicated_in_loop_modules.find(u)->second.first;
+	else
+	  return u;
+      }
+
+      inline std::string get_duplicated_vertex_name(Vertex u)const
+      {
+	if(this->is_duplicated_in_loop(u))
+	  return this->m_duplicated_in_loop_modules.find(u)->second.second;
+	else
+	  return "";
+      }
+
+      inline void add_duplicated_module_in_loop(Vertex u, const std::string& name, Vertex duplicate)
+      {
+	Vertex v = this->get_original_vertex(u);
+	std::string duplicate_name = this->get_duplicated_vertex_name(u) + name;
+	this->m_duplicated_in_loop_modules.insert(std::make_pair(duplicate, std::make_pair(v, duplicate_name)));
       }
 
 
@@ -867,8 +888,7 @@ namespace SBL
     {
       this->m_timer.stop();
 
-      if(this->m_duplicated_in_loop_modules.find(u) != this->m_duplicated_in_loop_modules.end())
-	u = this->m_duplicated_in_loop_modules.find(u)->second;
+      u = this->get_original_vertex(u);
 
       if(this->m_times.find(u) == this->m_times.end())
 	this->m_times.insert(std::make_pair(u, this->m_timer.time()));
@@ -885,8 +905,7 @@ namespace SBL
 
     const double& Module_automaton::get_time(Vertex u)const
     {
-      if(this->m_duplicated_in_loop_modules.find(u) != this->m_duplicated_in_loop_modules.end())
-	u = this->m_duplicated_in_loop_modules.find(u)->second;
+      u = this->get_original_vertex(u);
       return this->m_times.find(u)->second;
     }
 
@@ -895,8 +914,7 @@ namespace SBL
       double t = 0;
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
 	  it != boost::vertices(this->m_graph).second; it++)
-	if(!this->is_start_vertex(*it) && !this->is_end_vertex(*it) && 
-	   this->m_duplicated_in_loop_modules.find(*it) == this->m_duplicated_in_loop_modules.end())
+	if(!this->is_start_vertex(*it) && !this->is_end_vertex(*it) && !this->is_duplicated_in_loop(*it))
 	  t += this->get_time(*it);
       return t;
     }
@@ -905,8 +923,7 @@ namespace SBL
       this->log() << std::endl << "Times elapsed for computations (in seconds):" << std::endl;
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
 	  it != boost::vertices(this->m_graph).second; it++)
-	if(!this->is_start_vertex(*it) && !this->is_end_vertex(*it) &&
-	   this->m_duplicated_in_loop_modules.find(*it) == this->m_duplicated_in_loop_modules.end())
+	if(!this->is_start_vertex(*it) && !this->is_end_vertex(*it) && !this->is_duplicated_in_loop(*it))
 	  this->log() << "-- " << this->get_step_name(*it) << ": " << this->get_time(*it) << std::endl;
       this->log() << "Total: " <<  this->get_total_time() << std::endl;
       
@@ -924,10 +941,8 @@ namespace SBL
 	return "Start";
       else if(this->is_end_vertex(u))
 	return "End";
-      else if(this->m_duplicated_in_loop_modules.find(u) != this->m_duplicated_in_loop_modules.end())
-	return this->m_step_names.find(this->m_duplicated_in_loop_modules.find(u)->second)->second;
-      else
-	return this->m_step_names.find(u)->second;
+      else 
+	return this->m_step_names.find(this->get_original_vertex(u))->second + " " + this->get_duplicated_vertex_name(u);
     }
 
     template <class InputIterator>
@@ -1154,7 +1169,12 @@ namespace SBL
 		  this->log() << "\x1b[0m" << std::endl;
 		}
 	      if(this->is_to_be_reported(u))
-		this->get_module(u).report(this->get_output_prefix());
+		if(!this->is_duplicated_in_loop(u))
+		  this->get_module(u).report(this->get_output_prefix());
+		else
+		  this->get_module(u).report(this->get_output_prefix() + "_" + this->get_duplicated_vertex_name(u));
+	    
+
 	      this->get_module(u).reset();
 	    }
 	  this->step_end(u);
@@ -1194,32 +1214,28 @@ namespace SBL
 			  this->init_loop(*it);
 			  this->update_in_loop(*it, v);
 			  this->next_in_loop(*it);
+			  std::cout <<"poulpe " << v << std::endl;
 			  if(this->get_module(v).is_runnable())
 			    vertices.push(v);
 
 			  while(this->is_within_a_loop(*it))
 			    {
+			      std::cout <<"poulpe duplicate" << std::endl;
 			      Vertex duplicate = this->copy_module(v);
-			      this->m_duplicated_in_loop_modules.insert(std::make_pair(duplicate, v));
+			      this->add_duplicated_module_in_loop(v, this->m_graph[*it].loop_joint->get_name(), duplicate);
 			      for(Automaton_graph_traits::in_edge_iterator jt = boost::in_edges(v, this->m_graph).first;
 				  jt != boost::in_edges(v, this->m_graph).second; jt++)
 				this->copy_edge_with_target(*jt, duplicate);
 			      for(Automaton_graph_traits::out_edge_iterator jt = boost::out_edges(v, this->m_graph).first;
 				  jt != boost::out_edges(v, this->m_graph).second; jt++)
 				this->copy_edge_with_source(*jt, duplicate);
-
-			      this->update_in_loop(*it, duplicate);
 			      this->next_in_loop(*it);
-			      if(this->get_module(duplicate).is_runnable())
-				vertices.push(duplicate);
 			    }
 			}	
 		      else
 			{
-			  if(!this->is_within_a_loop(*it))
-			    this->init_loop(*it);
+			  std::cout <<"poulpe 2 " << std::endl;
 			  this->update_in_loop(*it, v);
-			  this->next_in_loop(*it);
 			  if(this->get_module(v).is_runnable())
 			    vertices.push(v);
 			}	      

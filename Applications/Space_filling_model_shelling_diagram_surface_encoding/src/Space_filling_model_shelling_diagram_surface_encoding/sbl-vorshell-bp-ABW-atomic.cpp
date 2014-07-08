@@ -25,6 +25,7 @@ int main(int argc, char *argv[])
   manager.init();
   manager.parse_command_line(argc, argv);
   manager.run_application();
+  manager.report("test");
 
   return 0;
 }

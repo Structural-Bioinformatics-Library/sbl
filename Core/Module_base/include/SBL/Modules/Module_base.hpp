@@ -101,7 +101,7 @@ namespace SBL
       virtual void report(const std::string& prefix) {}
 
       //! TODO: pure virtual methods sould be : clone, run, is_runnable and reset 
-      virtual Self* clone(void)const {return new Self(*this);}
+      virtual Self* clone(void)const {std::cout << "Base clone" << std::endl; return new Self(*this);}
 
       //! @}
 
