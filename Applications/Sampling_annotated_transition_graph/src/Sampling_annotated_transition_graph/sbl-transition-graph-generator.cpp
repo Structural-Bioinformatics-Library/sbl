@@ -16,6 +16,7 @@
 #include <boost/progress.hpp>
 #include <boost/graph/subgraph.hpp>
 #include "Energy_landscape_sample.hpp"
+#include <SBL/IO/Transition_graph_serialize.hpp>
 
 using namespace SBL;
 
@@ -25,10 +26,10 @@ using namespace SBL;
 typedef double NT;
 typedef CGAL::Cartesian_d<NT>           Kernel_d;
 
-//typedef SBL::Models::T_Sample_as_point_d<NT>       Sample;
-// typedef SBL::Models::T_Elevated_sample<Sample>       EL_sample;
-typedef T_BLN_conformation<Kernel_d>                 Sample;
-typedef T_EL_sample<Sample>                          EL_sample;
+typedef SBL::Models::T_Sample_as_point_d<NT>       Sample;
+typedef SBL::Models::T_Elevated_sample<Sample>       EL_sample;
+// typedef T_BLN_conformation<Kernel_d>                 Sample;
+// typedef T_EL_sample<Sample>                          EL_sample;
 typedef Sample*                                      Sample_rep;
 typedef EL_sample*                                   EL_sample_rep;
 
@@ -87,9 +88,9 @@ void parse_command_line(int argc, char *argv[], Options& options)
   boost::program_options::options_description description("Options");
 
   description.add_options()
-    ("samples-filename,s", boost::program_options::value<std::string>(&options.samples_fn), "Input xml file containing the samples")
-    ("reference_minima,m", boost::program_options::value<std::string>(&options.reference_minima_fn), "Input xml file containing the reference minima")
-    ("reference_ts,t", boost::program_options::value<std::string>(&options.reference_ts_fn), "Input xml file containing the reference transition states")
+    ("samples-filename,s", boost::program_options::value<std::string>(&options.samples_fn)->default_value(""), "Input xml file containing the samples")
+    ("reference_minima,m", boost::program_options::value<std::string>(&options.reference_minima_fn)->default_value(""), "Input xml file containing the reference minima")
+    ("reference_ts,t", boost::program_options::value<std::string>(&options.reference_ts_fn)->default_value(""), "Input xml file containing the reference transition states")
     ;
 
   boost::program_options::variables_map vm; 
@@ -262,11 +263,11 @@ void make_transition_graph(MinContainer& mins, TSContainer& ts, Transition_graph
     Transition_graph_traits::add_transition_state(ts[i].get<0>(), vertices[ts[i].get<1>()], vertices[ts[i].get<2>()], G);
 }
 
-void save_transition_graph(const std::string& filename, const Transition_graph& G){
+void save_transition_graph(const std::string& filename, Transition_graph& G){
 
   std::ofstream out(filename.c_str());
   boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
-  *archive << boost::serialization::make_nvp("transition_graph", G);
+  SBL::IO::save<EL_sample_rep, int, boost::listS, boost::listS>(*archive, G);
   delete archive;
   out.close();
 
@@ -355,7 +356,7 @@ void dump_stats_on_tg(Transition_graph& G)
 
   std::cout << "Number of bananas: " << nb_bananas << std::endl;
   std::cout << "Number of minima with bananas: " << bananas.size() << std::endl;
-
+  if (distances.size() != 0){
   std::sort(distances.begin(), distances.end());
   
   std::cout << "min / median / max distances saddle-min in bananas: " << distances.front() << " " << distances[distances.size() / 2] << " " << distances.back() << std::endl;
@@ -381,7 +382,7 @@ void dump_stats_on_tg(Transition_graph& G)
   
   std::cout << "min / median / max nb bananas per minimum with bananas: " << min << " " << median << " " << max << std::endl;
 
-
+  }
   std::cout << "dumping distances to incident saddles into a file" << std::endl;
   std::ofstream out("distances_mins_to_saddles.txt");
   for(Transition_graph_traits::Minima_iterator 
@@ -389,7 +390,7 @@ void dump_stats_on_tg(Transition_graph& G)
     if(Transition_graph_traits::get_sample(G, *it)->get_height() < -104)
       {
 	std::map<double, EL_sample_rep> distances;
-	out << Transition_graph_traits::get_sample(G, *it)->get_index() << ": ";
+	out << *it << ": ";
 	for(Transition_graph_traits::Incident_transition_states_iterator 
 	      jt = Transition_graph_traits::transition_states(*it, G).first; jt != Transition_graph_traits::transition_states(*it, G).second; jt++)
 	  distances.insert(std::make_pair(Distance()(Transition_graph_traits::get_sample(G, *it), 
@@ -455,11 +456,11 @@ int main(int argv, char** argc){
   // compute_quenched_samples(loaded_samples, quenched_samples);
 
   dump_stats_on_tg(G);
-
-
-
-
-
+  if (options.samples_fn == "") {
+    save_transition_graph("all_transition_graph.xml", G);
+    return 0;
+  }
+  
   Energy_order_samples_to_mass_map quenched_samples;
   std::cout << "Loading the samples" << std::endl;
   //samples to load here

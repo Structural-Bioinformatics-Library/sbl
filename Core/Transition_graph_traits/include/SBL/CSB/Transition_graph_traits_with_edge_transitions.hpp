@@ -22,6 +22,14 @@ namespace SBL
 
     public:
 
+      typedef SampleRep       Sample_rep;
+
+      typedef SampleWeight    Sample_weight;
+
+      typedef VertexContainer Vertex_container;
+
+      typedef EdgeContainer   Edge_container;
+
       typedef T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>            Self;
 
       typedef boost::property<boost::vertex_name_t, std::pair<bool, SampleWeight>,  SampleRep>    Vertex_property;
