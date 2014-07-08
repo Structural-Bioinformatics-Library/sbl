@@ -108,7 +108,13 @@ namespace SBL
 
       //-- add the possibility to customize the options description (description name, option name, option helper)
 
-      //-- actually, only one loop is possible: add possibility to do several loops
+      //-- a lot of loops trouble: when there is a loop edge incident to a node, all the other incident edges are also loop edges :/
+
+      // -- fixing loop trouble: we can duplicate the nodes in a loop
+      // such that all the information is keep safe: these nodes
+      // should be associated to the first created node... to inspect
+
+      // another loop trouble: when loops are nested, how to represent that ?
 
 
 

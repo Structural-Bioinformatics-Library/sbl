@@ -4,6 +4,7 @@
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
+#include "Space_filling_model_shelling_diagram_surface_encoding_traits.hpp"
 #include "Space_filling_model_shelling_diagram_surface_encoding_manager.hpp"
 
 typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
@@ -21,6 +22,7 @@ int main(int argc, char *argv[])
 {
   std::string helper = "Not done.";
   Manager manager("sbl-vorshell-bp-ABW-atomic", helper);
+  manager.init();
   manager.parse_command_line(argc, argv);
   manager.run_application();
 

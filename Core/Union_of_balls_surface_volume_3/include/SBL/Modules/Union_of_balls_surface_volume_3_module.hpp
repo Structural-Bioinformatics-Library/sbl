@@ -47,7 +47,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleInput, class ModuleTraits, class OutputArchive> 
+    template <class ModuleTraits, class OutputArchive> 
     class T_Union_of_balls_surface_volume_3_module;
 
     /**
@@ -96,7 +96,7 @@ namespace SBL
 
        }
     */
-    template <class ModuleInput, class ModuleTraits, 
+    template <class ModuleTraits, 
 	      class OutputArchive = SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename ModuleTraits::Alpha_complex::Vertex_handle> 
 	      >
     class T_Union_of_balls_surface_volume_3_module : public SBL::Modules::Module_base
@@ -106,7 +106,7 @@ namespace SBL
 
     public:
 
-      typedef T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, 
+      typedef T_Union_of_balls_surface_volume_3_module<ModuleTraits, 
 						       OutputArchive>                          Self;
 
       typedef SBL::Modules::Module_base                                                        Base;
@@ -167,6 +167,12 @@ namespace SBL
 
     private:
 
+      //Input
+
+      Alpha_complex*                               m_alpha_complex;
+
+      Union_of_balls_boundary_3*                   m_boundary;
+
       bool                                         m_is_exact;
 
       bool                                         m_is_interval;
@@ -197,6 +203,10 @@ namespace SBL
     
     public:
 
+      inline Alpha_complex*& get_alpha_complex(void);
+
+      inline Union_of_balls_boundary_3*& get_boundary(void);
+
       //! Const access to the volume computation.
       inline const Union_of_balls_surface_volume_3& get_surface_volume(void)const;
 
@@ -222,12 +232,16 @@ namespace SBL
       //! Report the shelling forest in an output file.
       inline void report(const std::string& prefix);
 
+      inline bool is_runnable(void)const;
+
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
       template <class VolumeInput>
       inline void run(VolumeInput& input);
 
       //! \brief Run the module by building the shelling forest of the input boundary and patch.
-      inline void run(Module_input& input, bool verbose, std::ostream& out);
+      inline void run(bool verbose, std::ostream& out);
+
+      inline void reset(void);
 
       //! @}
 
@@ -235,8 +249,8 @@ namespace SBL
   
     //Implementation
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    struct T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    template <class ModuleTraits, class OutputArchive>
+    struct T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
       Union_of_balls_surface_volume_3
     {
 
@@ -262,10 +276,12 @@ namespace SBL
 
     };//end struct Union_of_balls_surface_volume_3
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    template <class ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     T_Union_of_balls_surface_volume_3_module(void)
       : Base("Surface Area and Volume"),
+	m_alpha_complex(NULL),
+	m_boundary(NULL),
 	m_is_exact(false),
 	m_is_interval(false),
 	m_precision(5)
@@ -295,10 +311,12 @@ namespace SBL
 #endif
     }
     
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    template <class ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     T_Union_of_balls_surface_volume_3_module(const Self& other)
       : Base(),
+	m_alpha_complex(NULL),
+	m_boundary(NULL),
 	m_is_exact(other.m_is_exact),
 	m_is_interval(other.m_is_interval),
 	m_precision(other.m_precision)
@@ -306,32 +324,48 @@ namespace SBL
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    template <class ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     ~T_Union_of_balls_surface_volume_3_module(void)
     {
     }
     //! \endcond
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    const typename T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::Union_of_balls_surface_volume_3&
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    template <class ModuleTraits, class OutputArchive>
+    typename T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::Alpha_complex*&
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    get_alpha_complex(void)
+    {
+      return this->m_alpha_complex;
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    typename T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::Union_of_balls_boundary_3*&
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    get_boundary(void)
+    {
+      return this->m_boundary;
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    const typename T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::Union_of_balls_surface_volume_3&
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     get_surface_volume(void)const
     {
       return this->m_surface_volume;
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
-    typename T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::Union_of_balls_surface_volume_3&
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    template <class ModuleTraits, class OutputArchive>
+    typename T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::Union_of_balls_surface_volume_3&
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     get_surface_volume(void)
     {
       return this->m_surface_volume;
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
+    template <class ModuleTraits, class OutputArchive>
     std::string
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     get_output_prefix(void)const
     {
       std::string prefix = "";
@@ -351,10 +385,18 @@ namespace SBL
       return prefix;
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
+    template <class ModuleTraits, class OutputArchive>
+    bool
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    is_runnable(void)const
+    {
+      return this->m_boundary != NULL || this->m_alpha_complex != NULL;	
+    }
+
+    template <class ModuleTraits, class OutputArchive>
     template <class VolumeInput>
     void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     run(VolumeInput& input)
     {
       if(this->m_surface_volume.exact != NULL)
@@ -367,19 +409,30 @@ namespace SBL
 	  this->m_surface_volume.inexact = new Union_of_balls_surface_volume_3_SK_interval(input);
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
+    template <class ModuleTraits, class OutputArchive>
     void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
-    run(Module_input& input, bool verbose, std::ostream& out)
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    run(bool verbose, std::ostream& out)
     {
-      ModuleInput& input_spe = (ModuleInput&)input;
-      this->run(input_spe.get_volume_input());
+      if(this->get_boundary() != NULL)
+	this->run(*this->get_boundary());
+      else
+	this->run(*this->get_alpha_complex());
 	
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
+    template <class ModuleTraits, class OutputArchive>
     void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    reset(void)
+    {
+      this->m_boundary = NULL;
+      this->m_alpha_complex = NULL;	
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    void
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     statistics(std::ostream& out)
     {
       if(this->m_surface_volume.exact == NULL && this->m_surface_volume.inexact == NULL)
@@ -417,10 +470,10 @@ namespace SBL
       out << std::setprecision(i);
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
+    template <class ModuleTraits, class OutputArchive>
     template <class RestrictionSerialization, class CavitySerialization, class Volume>
     void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     report(Volume& volume, OutputArchive& ar)
     {  
 
@@ -488,9 +541,9 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits, class OutputArchive>
+    template <class ModuleTraits, class OutputArchive>
     void
-    T_Union_of_balls_surface_volume_3_module<ModuleInput, ModuleTraits, OutputArchive>::
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
     report(const std::string& prefix)
     {  
       std::string f_name = prefix + "_surface_volumes.xml";

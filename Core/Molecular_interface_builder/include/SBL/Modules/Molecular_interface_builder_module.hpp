@@ -38,7 +38,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleInput, class ModuleTraits> 
+    template <class ModuleTraits> 
     class T_Molecular_interface_builder_module;
 
     /**
@@ -62,7 +62,7 @@ namespace SBL
 
        }
     */
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     class T_Molecular_interface_builder_module : public SBL::Modules::Module_base
     {
 
@@ -70,7 +70,7 @@ namespace SBL
 
     public:
 
-      typedef T_Molecular_interface_builder_module<ModuleInput, ModuleTraits> Self;
+      typedef T_Molecular_interface_builder_module<ModuleTraits> Self;
 
       typedef SBL::Modules::Module_base                                               Base;
 
@@ -148,6 +148,9 @@ namespace SBL
 
     private:
 
+      //! Input
+      Molecular_structure_classifier* m_structure_classifier;
+
       //! Output builder
       Molecular_interface_builder* m_interface_builder;
 
@@ -188,6 +191,9 @@ namespace SBL
       //! @{
     
     public:
+
+      //! Const access to the alpha-complex.
+      inline Molecular_structure_classifier*& get_structure_classifier(void);
 
       //! Const access to the alpha-complex.
       inline const Molecular_interface_builder& get_interface_builder(void)const;
@@ -277,7 +283,11 @@ namespace SBL
       //! Report the alpha-complex in an output file.
       inline void report(const std::string& prefix);
 
-      inline void run(Module_input& input, bool verbose, std::ostream& out);
+      inline bool is_runnable(void)const;
+
+      inline void run(bool verbose, std::ostream& out);
+
+      inline void reset(void);
 
       //! @}
 
@@ -286,8 +296,8 @@ namespace SBL
     //Implementation
 
     //! Traits class defining base types and static methods on a 2D cell complex representing a molecular interface (see \refPackage{Cell_complex_shelling_diagram}).
-    template <class ModuleInput, class ModuleTraits>
-    struct T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    struct T_Molecular_interface_builder_module<ModuleTraits>::
       Cell_complex_2_traits
     {
 
@@ -559,8 +569,8 @@ namespace SBL
 
     };//end struct Cell_complex_2_traits
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Molecular_interface_builder_module<ModuleTraits>::
     T_Molecular_interface_builder_module(void)
       : Base("Molecular Interface Builder"),
 	m_interface_builder(NULL)
@@ -572,8 +582,8 @@ namespace SBL
 	 boost::program_options::value<bool>(&this->m_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface");
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Molecular_interface_builder_module<ModuleTraits>::
     T_Molecular_interface_builder_module(const Self& other)
       : Base(),
 	m_interface_builder(NULL),
@@ -583,8 +593,8 @@ namespace SBL
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
-    template <class ModuleInput, class ModuleTraits>
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Molecular_interface_builder_module<ModuleTraits>::
     ~T_Molecular_interface_builder_module(void)
     {
       if(this->m_interface_builder != NULL) 
@@ -593,27 +603,35 @@ namespace SBL
     }
     //! \endcond
 
-    template <class ModuleInput, class ModuleTraits>
-    const typename T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::Molecular_interface_builder&
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Molecular_interface_builder_module<ModuleTraits>::Molecular_structure_classifier*&
+    T_Molecular_interface_builder_module<ModuleTraits>::
+    get_structure_classifier(void)
+    {
+      return this->m_structure_classifier;
+    }
+
+    template <class ModuleTraits>
+    const typename T_Molecular_interface_builder_module<ModuleTraits>::Molecular_interface_builder&
+    T_Molecular_interface_builder_module<ModuleTraits>::
     get_interface_builder(void)const
     {
       assert(this->m_interface_builder != NULL);
       return *this->m_interface_builder;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    typename T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::Molecular_interface_builder&
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Molecular_interface_builder_module<ModuleTraits>::Molecular_interface_builder&
+    T_Molecular_interface_builder_module<ModuleTraits>::
     get_interface_builder(void)
     {
       assert(this->m_interface_builder != NULL);
       return *this->m_interface_builder;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    typename T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::Bicolor_interface&
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Molecular_interface_builder_module<ModuleTraits>::Bicolor_interface&
+    T_Molecular_interface_builder_module<ModuleTraits>::
     get_bicolor_interface(Partner_label partner_1, Partner_label partner_2)
     {
       if(partner_2 < partner_1)
@@ -622,9 +640,9 @@ namespace SBL
       return this->m_bicolor_interfaces.find(boost::make_tuple(partner_1, partner_2))->second;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    const typename T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::Bicolor_interface&
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    const typename T_Molecular_interface_builder_module<ModuleTraits>::Bicolor_interface&
+    T_Molecular_interface_builder_module<ModuleTraits>::
     get_bicolor_interface(Partner_label partner_1, Partner_label partner_2)const
     {
       if(partner_2 < partner_1)
@@ -633,9 +651,9 @@ namespace SBL
       return this->m_bicolor_interfaces.find(boost::make_tuple(partner_1, partner_2))->second;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    typename T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::Mediated_interface&
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Molecular_interface_builder_module<ModuleTraits>::Mediated_interface&
+    T_Molecular_interface_builder_module<ModuleTraits>::
     get_mediated_interface(Partner_label partner_1, Partner_label partner_2,  Mediator_label mediator)
     {
       if(partner_2 < partner_1)
@@ -644,9 +662,9 @@ namespace SBL
       return this->m_mediated_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator))->second;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    const typename T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::Mediated_interface&
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    const typename T_Molecular_interface_builder_module<ModuleTraits>::Mediated_interface&
+    T_Molecular_interface_builder_module<ModuleTraits>::
     get_mediated_interface(Partner_label partner_1, Partner_label partner_2,  Mediator_label mediator)const
     {
       if(partner_2 < partner_1)
@@ -655,9 +673,9 @@ namespace SBL
       return this->m_mediated_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator))->second;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    typename T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::Tricolor_interface&
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Molecular_interface_builder_module<ModuleTraits>::Tricolor_interface&
+    T_Molecular_interface_builder_module<ModuleTraits>::
     get_tricolor_interface(Partner_label partner_1, Partner_label partner_2, Mediator_label mediator)
     {
       if(partner_2 < partner_1)
@@ -666,9 +684,9 @@ namespace SBL
       return this->m_tricolor_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator))->second;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    const typename T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::Tricolor_interface&
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    const typename T_Molecular_interface_builder_module<ModuleTraits>::Tricolor_interface&
+    T_Molecular_interface_builder_module<ModuleTraits>::
     get_tricolor_interface(Partner_label partner_1, Partner_label partner_2, Mediator_label mediator)const
     {
       if(partner_2 < partner_1)
@@ -677,10 +695,10 @@ namespace SBL
       return this->m_tricolor_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator))->second;
     }
       
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class Interface>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_interface_particles_statistics(const Interface& interface, std::ostream& out)const
     {
       out << "-- number of particles per connected component" << std::endl;
@@ -692,10 +710,10 @@ namespace SBL
       out << std::endl << "-- -- Total: " << interface.get_number_of_particles() << std::endl;
     }
       
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class Interface>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_interface_area_statistics(const Interface& interface, std::ostream& out)const
     {
       const Alpha_complex& alpha_complex = this->m_interface_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
@@ -718,10 +736,10 @@ namespace SBL
       
     }
       
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class Interface>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_interface_area_statistics(const Interface& interface, Partner_label partner_1, Partner_label partner_2, Mediator_label mediator, std::ostream& out)const
     {
       const Alpha_complex& alpha_complex = this->m_interface_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
@@ -747,20 +765,20 @@ namespace SBL
 	  << ", " << total_area << ")" << std::endl;      
     }
       
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class Interface>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_interface_area_statistics(const Interface& interface, Mediator_label mediator, std::ostream& out)const
     {
       this->print_interface_area_statistics(interface, interface.get_first_partner(), interface.get_second_partner(), mediator, out);
       this->print_interface_area_statistics(interface, interface.get_second_partner(), interface.get_first_partner(), mediator, out);    
     }
       
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class Interface>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_interface_perimeter_statistics(const Interface& interface, std::ostream& out)const
     {
       const Alpha_complex& alpha_complex = this->m_interface_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
@@ -781,10 +799,10 @@ namespace SBL
     
     }
       
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class Interface>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_interface_curvature_statistics(const Interface& interface, std::ostream& out, bool is_signed)const
     {    
       const Alpha_complex& alpha_complex = this->m_interface_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
@@ -826,27 +844,27 @@ namespace SBL
 	  << mean_curvatures_1 << ", " << mean_curvatures_2 << ")" << std::endl;    
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class Interface>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_interface_signed_curvature_statistics(const Interface& interface, std::ostream& out)const
     {    
       this->print_interface_curvature_statistics(interface, out, true);
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class Interface>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_interface_unsigned_curvature_statistics(const Interface& interface, std::ostream& out)const
     {    
       this->print_interface_curvature_statistics(interface, out, false);
     }
       
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_bicolor_interface_statistics(const Bicolor_interface& bi, std::ostream& out)const
     {
       if(bi.is_empty())
@@ -874,9 +892,9 @@ namespace SBL
 
   }
       
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_mediated_interface_statistics(const Mediated_interface& mi, std::ostream& out)const
     {
 
@@ -910,9 +928,9 @@ namespace SBL
 
     }
       
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_tricolor_interface_statistics(const Tricolor_interface& ti, std::ostream& out)const
     {
 
@@ -941,9 +959,9 @@ namespace SBL
       this->print_interface_unsigned_curvature_statistics(ti, out);
     }
       
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     print_interface_shelling_statistics(const Interface_shelling_forest& shelling, std::ostream& out)const
     {
       out << std::endl << "Interface Shelling: " << std::endl;
@@ -966,28 +984,34 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     std::string
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     get_output_prefix(void)const
     {
       return "";
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
-    run(Module_input& input, bool verbose, std::ostream& out)
+    template <class ModuleTraits>
+    bool
+    T_Molecular_interface_builder_module<ModuleTraits>::
+    is_runnable(void)const
     {
-      ModuleInput& input_spe = (ModuleInput&)input;
+      return this->m_structure_classifier != NULL;
+    }
 
+    template <class ModuleTraits>
+    void
+    T_Molecular_interface_builder_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
+    {
       this->m_bicolor_interfaces.clear();
       this->m_mediated_interfaces.clear();
       this->m_tricolor_interfaces.clear();
 
       if(this->m_interface_builder != NULL)
 	delete this->m_interface_builder;
-      this->m_interface_builder = new Molecular_interface_builder(input_spe.get_structure_classifier());
+      this->m_interface_builder = new Molecular_interface_builder(*this->get_structure_classifier());
 
       for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest.labels_begin(); it != this->m_partners_forest.labels_end(); it++)
 	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest.labels_end(); jt++)
@@ -1018,10 +1042,18 @@ namespace SBL
     
     }
 
-
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
+    reset(void)
+    {
+      this->m_structure_classifier = NULL;
+    }
+    
+
+    template <class ModuleTraits>
+    void
+    T_Molecular_interface_builder_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       if(this->m_interface_builder == NULL)
@@ -1072,9 +1104,9 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
+    T_Molecular_interface_builder_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       if(this->m_interface_builder == NULL)

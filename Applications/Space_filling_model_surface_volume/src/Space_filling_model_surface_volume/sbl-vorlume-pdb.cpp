@@ -14,6 +14,7 @@ typedef T_Space_filling_model_surface_volume_manager<Traits>                    
 int main(int argc, char *argv[])
 {
   Manager manager("sbl-vorlume-pdb", "This executable takes as input a PDB file.");
+  manager.init();
   manager.parse_command_line(argc, argv);
   manager.run_application();
 
