@@ -202,7 +202,7 @@ namespace SBL
     void T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>::
     operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, WeightMap& weights, unsigned k)const 
     {
-      unsigned count = Self::count_landmarks(G);
+      unsigned count = Self::count_landmarks(G, is_landmark);
       if(k == 0 || k > count)
 	k = count;
 
