@@ -93,7 +93,7 @@ namespace SBL
     template <typename WeightedAlphaComplex3>                class T_Union_of_balls_boundary_3_items;
     template <typename WeightedAlphaComplex3, 
 	      bool IS_CCW,
-	      typename HalfedgeDSBase>                       class T_Union_of_balls_boundary_3_data_structure;      
+	      typename HalfedgeDSBase>                       class T_Union_of_balls_boundary_3_data_structure; 
 
     
     /**

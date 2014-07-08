@@ -23,6 +23,7 @@ int main(int argc, char *argv[])
   Manager manager("sbl-vorshell-bp-IGAgW-fine-grained-atomic", helper);
   manager.parse_command_line(argc, argv);
   manager.run_application();
+  manager.boundaries_between_cdrs();
   manager.shelling_order_by_cdr();
 
   return 0;

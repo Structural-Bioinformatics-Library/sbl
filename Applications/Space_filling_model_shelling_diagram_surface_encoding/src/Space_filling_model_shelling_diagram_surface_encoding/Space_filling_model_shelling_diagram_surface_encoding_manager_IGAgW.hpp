@@ -104,19 +104,27 @@ public:
 template <class Traits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::boundaries_between_cdrs(void)
 {
-  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module& partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
-  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary& boundary = partner_sheller_module.get_boundary();
-  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Incident_cell_iterator start = boundary.incident_cells_begin();
-  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Incident_cell_iterator end = boundary.incident_cells_end();
-  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Incident_cell_iterator it = boundary.incident_cells_begin();
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary_module& boundary_module = partner_sheller_module.get_boundary_module();
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary& boundary = boundary_module.get_boundary();
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Halfedge_iterator start = boundary.halfedges_begin();
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Halfedge_iterator end = boundary.halfedges_end();
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Halfedge_iterator it;
+  // Partner_sheller_module::is_in_patch this->
+  Traits::is_in_patch iip = partner_sheller_module.get_is_in_patch();
+  // number of edges between a pair of labels
+  std::map<std::pair<std::string, std::string>, unsigned int> counts;
 
-  for (it = start; it != end; ++it){
-    
-
-  }
-
-  
-  
+  for(it = start; it != end; ++it)
+    {
+      typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Halfedge_iterator opposite = (*it).opposite();
+      if (is_in_patch((*it).face && is_in_patch(opposite.face)))
+	{
+	  std::string label1 = (*it).face.get_dual_simplex().get_partner_label();
+	  std::string label2 = (*it).face.get_dual_simplex().get_partner_label(); 
+	  counts[std::make_pairlabel1, label2()] += 1;
+	}
+    }  
 }
 
 template <class Traits>
@@ -135,7 +143,7 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::sh
   for (typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Ball_shelling_forest::Shells_iterator it = shelling_forest.shells_begin(); 
        it != shelling_forest.shells_end(); ++it)
     {
-      // for all cells (here balls i.e. particles) the current shell
+      // for all cells (here balls i.e. particles) in the current shell
       for (typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Ball_shelling_forest::Cells_of_shell_iterator jt = shelling_forest.cells_begin(*it); 
 	   jt != shelling_forest.cells_end(*it); ++jt)
 	if ((*(*jt))->is_partner())

@@ -141,6 +141,8 @@ namespace SBL
 
       Sheller_module& get_sheller_module(void);
 
+      Boundary_module& get_boundary_module(void);
+
       inline void run(Module_input& input, bool verbose, std::ostream& out);
 
       //! Report high-level statistics on the built alpha-complex.
@@ -213,6 +215,12 @@ namespace SBL
     T_Partner_sheller_module<ModuleInput, ModuleTraits>::get_sheller_module(void)
     {
       return this->m_sheller_module;
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    typename T_Partner_sheller_module<ModuleInput, ModuleTraits>::Boundary_module&
+    T_Partner_sheller_module<ModuleInput, ModuleTraits>::get_boundary_module(void){
+      return this->m_boundary_module;
     }
 
     template <class ModuleInput, class ModuleTraits>
