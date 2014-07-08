@@ -27,6 +27,14 @@ namespace SBL
 
     public:
 
+      typedef SampleRep       Sample_rep;
+
+      typedef SampleWeight    Sample_weight;
+
+      typedef VertexContainer Vertex_container;
+
+      typedef EdgeContainer   Edge_container;
+
       typedef T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>            Self;
 
       enum Sample_type

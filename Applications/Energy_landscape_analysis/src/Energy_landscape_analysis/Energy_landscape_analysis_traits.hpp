@@ -3,7 +3,7 @@
 
 #include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
-#include <SBL/Models/Archive_file_loader.hpp>
+#include "Transition_graph_loader.hpp"
 
 #include <SBL/CSB/Transition_graph_traits_with_vertex_transitions.hpp>
 #include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
@@ -62,9 +62,9 @@ struct Energy_landscape_analysis_traits
 };//end Energy_landscape_analysis_traits
 
 
-typedef SBL::Models::T_Archive_file_loader
+typedef SBL::Models::T_Transition_graph_loader
 <boost::archive::xml_iarchive,
- Energy_landscape_analysis_traits::Transition_graph_traits::Graph>  Transition_graph_loader;
+ Energy_landscape_analysis_traits::Transition_graph_traits>  Transition_graph_loader;
 
 // Sampling Diversity Module
 //i===============================================================================
