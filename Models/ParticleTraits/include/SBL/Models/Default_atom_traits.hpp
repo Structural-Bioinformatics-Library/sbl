@@ -298,7 +298,8 @@ namespace SBL
 
 	void build(const Atom& particle)
 	{
-	  assert(!this->m_is_built);
+	  if(this->m_is_built)
+	    return;
 	  this->m_is_fake = false;
 	  this->m_is_atom = !particle.is_hetatm();
 	  this->m_atom_serial_number = particle.atom_serial_number();
@@ -323,7 +324,8 @@ namespace SBL
 	template <class ParticleBase>
 	void build(const ParticleBase& particle)
 	{
-	  assert(!this->m_is_built);
+	  if(this->m_is_built)
+	    return;
 	  this->m_is_fake = false;
 	  this->m_is_atom = !particle.is_hetatm();
 	  this->m_atom_serial_number = particle.atom_serial_number();
@@ -347,7 +349,8 @@ namespace SBL
 
 	inline void build(void)
 	{
-	  assert(!this->m_is_built);
+	  if(this->m_is_built)
+	    return;
 	  this->m_is_fake = true;
 	  this->m_is_built = true;
 	}
