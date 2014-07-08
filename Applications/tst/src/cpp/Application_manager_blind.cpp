@@ -625,6 +625,7 @@ void Application_manager_blind::CTW_regressor_application(){
 #ifdef RP
   typedef T_RP_splitter_functor<Point_cloud_slice> SplitType;
 #else
+  std::cout<<"USING KD TREES"<<std::endl;
   //be careful : KD can yield different results on the same data, if ties are present (and things are scrambled by a previous tree)
   typedef T_KD_splitter_functor<Point_cloud_slice> SplitType;
 #endif  

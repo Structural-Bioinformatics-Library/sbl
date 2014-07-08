@@ -419,8 +419,10 @@ public:
       
       T_variance_estimator< Kernel,typename std::vector<FT>::iterator > var_est;
       FT var=var_est(proj.begin(),proj.end());
-      
+
+#ifdef DEBUG      
       std::cerr<<"variance axis "<<i<<" : "<<var<<std::endl;
+#endif      
       
       if(max_var<var){
 	max_var=var;
@@ -430,10 +432,12 @@ public:
 	
     }
   
-    //cerr<<"Performing projection split on axis ...";
+#ifdef DEBUG
+    cerr<<"Performing projection split on axis ...";
     cerr<< max_axis ;//<<endl;
     cerr<<"-";
-      
+#endif
+    
     for(typename PointcloudSlice::iterator i=all.begin();i!=all.end();i++){
       //(*i).template get<1>() = ((*i).template get<0>() - CGAL::ORIGIN)*max_var_vec;
       (*i).template get<1>() = (*i).template get<0>()[max_axis];
@@ -449,6 +453,7 @@ public:
     right.set_bounds_of_slice(all.get_bound_beg()+pivot_rel_pos+1,all.get_bound_end());
     
     /////DEBUG
+#ifdef DEBUG
     cerr<<"LEFT:";
     for(typename PointcloudSlice::iterator i=left.begin();i!=left.end();i++)
       cerr<<(*i).template get<1>()<<" ";
@@ -457,6 +462,7 @@ public:
     for(typename PointcloudSlice::iterator i=right.begin();i!=right.end();i++)
       cerr<<(*i).template get<1>()<<" ";
     cerr<<endl;
+#endif
     /////END DEBUG
 
       
