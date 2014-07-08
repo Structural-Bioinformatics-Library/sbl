@@ -1371,9 +1371,10 @@ void Application_manager_blind::run_application()
             // load points be classified
             pclassify.load_point_cloud(cy_name);
 
-        if(!if_namez.empty())
+        if(!if_namez.empty()){
           pcz.load_point_cloud(if_namez,max_z_samples);
-        
+          pcz.assign_equal_weights(); // this is needed since we are using the weighted median version for splitting
+        }
         
         //if(!cy_name1.empty())
         //  // load samples of population 0 to be classified
