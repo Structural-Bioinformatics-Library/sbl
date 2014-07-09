@@ -1,10 +1,10 @@
-#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_TRAITS_HPP_
-#define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_TRAITS_HPP_
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_TRAITS_IGAGW_HPP_
+#define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_TRAITS_IGAGW_HPP_
 
 /**
    \file Space_filling_model_shelling_diagram_surface_encoding_traits.hpp
 
-   \brief Traits class defining the types for encoding the shelling diagram of the binding patches at the interface between two partners.
+   \brief Traits class defining the types for encoding the shelling diagram of the binding patches at the interface between an IG and an Ag with hierarchical decomposition of the Ig.
 
    \author Tom Dreyfus
 
@@ -57,7 +57,7 @@
 #include <SBL/Modules/Molecular_structure_classifier_module.hpp>
 #endif
 
-#ifndef _PARTNER_SHELLER_MODULE_HPP_
+#ifndef _PARTNER_SHELLER_MODULE_IGAGW_HPP_
 #include "Partner_sheller_module_IGAgW.hpp"
 #endif
 
@@ -83,7 +83,7 @@
 
 //List of classes
 template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits_IGAgW;
 
 template <class Traits> struct T_Alpha_complex_input;
 template <class Traits> struct T_Structure_classifier_input;
@@ -101,7 +101,7 @@ template <class Traits> struct T_Partner_sheller_input;
    }
 */
 template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits_IGAgW
 {
      
   //File loader for PDB files.
@@ -141,11 +141,11 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 
   //! @}
   
-};//end struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
+};//end struct T_Space_filling_model_shelling_diagram_surface_encoding_traits_IGAgW
 
 
 template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, ParticlesBuilder>::
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits_IGAgW<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, ParticlesBuilder>::
   Is_in_patch
 {
 private:

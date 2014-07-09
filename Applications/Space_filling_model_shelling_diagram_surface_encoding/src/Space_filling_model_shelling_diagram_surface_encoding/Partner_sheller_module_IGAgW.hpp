@@ -1,10 +1,10 @@
-#ifndef _PARTNER_SHELLER_MODULE_HPP_
-#define _PARTNER_SHELLER_MODULE_HPP_
+#ifndef _PARTNER_SHELLER_MODULE_IGAGW_HPP_
+#define _PARTNER_SHELLER_MODULE_IGAGW_HPP_
 
 /**
-   \file Partner_sheller_module.hpp
+   \file Partner_sheller_module_IGAgW.hpp
 
-   \brief Traits class defining the types for encoding the shelling diagram of the binding patches at the interface between two partners.
+   \brief Traits class defining the types for encoding the shelling diagram of the binding patches at the interface between Ig and Ag  with hierarchical decomposition of the Ig.
 
    \author Tom Dreyfus
 
@@ -71,13 +71,13 @@ namespace SBL
   namespace Modules
   {
     template <class ModuleInput, class ModuleTraits>
-    struct T_Partner_sheller_module : Module_base
+    struct T_Partner_sheller_module_IGAgW : Module_base
     {
 
       //Types
 
     public:
-      typedef T_Partner_sheller_module<ModuleInput, ModuleTraits>                                     Self;
+      typedef T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>                                     Self;
 
       typedef Module_base                                                                             Base;
 
@@ -97,6 +97,8 @@ namespace SBL
 
       struct Sheller_input;
 
+      typedef struct Sheller_input                                                           Sheller_input;
+
       typedef T_Alpha_complex_of_molecular_model_module<ModuleInput, ModuleTraits>           Alpha_complex_module;
 
       typedef T_Union_of_balls_boundary_3_module<Boundary_input, ModuleTraits>               Boundary_module;
@@ -113,6 +115,8 @@ namespace SBL
       Boundary_module      m_boundary_module;
 
       Sheller_module       m_sheller_module;
+      
+      Sheller_input        m_sheller_input;
 
       typename Partner_labels_traits::Label m_label_1;
 
@@ -126,10 +130,10 @@ namespace SBL
 
   
       //! Constructs the module.
-      inline T_Partner_sheller_module(void);
+      inline T_Partner_sheller_module_IGAgW(void);
   
       //! Constructs the module.
-      inline T_Partner_sheller_module(const Self& other);
+      inline T_Partner_sheller_module_IGAgW(const Self& other);
 
       //! @}
       //! \name Requirements
@@ -143,6 +147,8 @@ namespace SBL
 
       Boundary_module& get_boundary_module(void);
 
+      Sheller_input& get_sheller_input(void);
+
       inline void run(Module_input& input, bool verbose, std::ostream& out);
 
       //! Report high-level statistics on the built alpha-complex.
@@ -155,12 +161,12 @@ namespace SBL
     
     private:    
 
-    };//end class T_Partner_sheller_module
+    };//end class T_Partner_sheller_module_IGAgW
   
     //Implementation
 
     template <class ModuleInput, class ModuleTraits>
-    struct T_Partner_sheller_module<ModuleInput, ModuleTraits>::Boundary_input : public Module_input
+    struct T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::Boundary_input : public Module_input
     {
       Alpha_complex*                        m_alpha_complex;
       inline Boundary_input(Alpha_complex& alpha_complex) : m_alpha_complex(&alpha_complex) {}
@@ -169,10 +175,12 @@ namespace SBL
     };//end struct Boundary_input
     
     template <class ModuleInput, class ModuleTraits>
-    struct T_Partner_sheller_module<ModuleInput, ModuleTraits>::Sheller_input : public Module_input
+    struct T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::Sheller_input : public Module_input
     {
       Boundary*                        m_boundary;
       Is_in_patch                      m_is_in_patch;
+
+      inline Sheller_input(void):m_boundary() , m_is_in_patch(){}
       inline Sheller_input(Boundary& boundary, Structure_classifier& classifier, 
 			   typename Partner_labels_traits::Label label_1, typename Partner_labels_traits::Label label_2) :
 	m_boundary(&boundary) , m_is_in_patch(&classifier, label_1, label_2){}
@@ -181,8 +189,8 @@ namespace SBL
     };//end struct Sheller_input
 
     template <class ModuleInput, class ModuleTraits>
-    T_Partner_sheller_module<ModuleInput, ModuleTraits>::
-    T_Partner_sheller_module(void)
+    T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::
+    T_Partner_sheller_module_IGAgW(void)
       : Base("Partner Sheller Module")
     {
       Base::get_options()->
@@ -190,8 +198,8 @@ namespace SBL
     }
 
     template <class ModuleInput, class ModuleTraits>
-    T_Partner_sheller_module<ModuleInput, ModuleTraits>::
-    T_Partner_sheller_module(const Self& other)
+    T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::
+    T_Partner_sheller_module_IGAgW(const Self& other)
       : Base(),
 	m_alpha_complex_module(other.m_alpha_complex_module),
 	m_boundary_module(other.m_boundary_module),
@@ -201,7 +209,7 @@ namespace SBL
 
     template <class ModuleInput, class ModuleTraits>
     std::string
-    T_Partner_sheller_module<ModuleInput, ModuleTraits>::
+    T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::
     get_output_prefix(void)const
     {
       if(Base::get_options() == NULL)
@@ -211,21 +219,27 @@ namespace SBL
     }
     
     template <class ModuleInput, class ModuleTraits>
-    typename T_Partner_sheller_module<ModuleInput, ModuleTraits>::Sheller_module& 
-    T_Partner_sheller_module<ModuleInput, ModuleTraits>::get_sheller_module(void)
+    typename T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::Sheller_module& 
+    T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::get_sheller_module(void)
     {
       return this->m_sheller_module;
     }
 
     template <class ModuleInput, class ModuleTraits>
-    typename T_Partner_sheller_module<ModuleInput, ModuleTraits>::Boundary_module&
-    T_Partner_sheller_module<ModuleInput, ModuleTraits>::get_boundary_module(void){
+    typename T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::Boundary_module&
+    T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::get_boundary_module(void){
       return this->m_boundary_module;
     }
 
     template <class ModuleInput, class ModuleTraits>
+    typename T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::Sheller_input& 
+    T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::get_sheller_input(void){
+      return this->m_sheller_input;
+    }
+
+    template <class ModuleInput, class ModuleTraits>
     void
-    T_Partner_sheller_module<ModuleInput, ModuleTraits>::
+    T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::
     run(Module_input& input, bool verbose, std::ostream& out)
     {
       ModuleInput& this_input = (ModuleInput&)input;
@@ -242,17 +256,23 @@ namespace SBL
 	out << "Building the Boundary of Partner "  << Partner_labels_traits::to_string(this->m_label_1) << std::endl;
       this->m_boundary_module.run(boundary_input, verbose, out);
       
-      Sheller_input sheller_input(this->m_boundary_module.get_boundary(), this_input.get_structure_classifier(), 
+      // Sheller_input sheller_input(this->m_boundary_module.get_boundary(), this_input.get_structure_classifier(), 
+      //			  this->m_label_1, this->m_label_2);
+
+      // Warning: shallow copy of the pointer to Boundary in struct Sheller_input!
+      this->m_sheller_input = Sheller_input(this->m_boundary_module.get_boundary(), this_input.get_structure_classifier(), 
 				  this->m_label_1, this->m_label_2);
+
       if(verbose)
 	out << "Building the Shelling Diagram of Binding Patch of "  << Partner_labels_traits::to_string(this->m_label_1) 
 	    << " with "  << Partner_labels_traits::to_string(this->m_label_2) << std::endl;
-      this->m_sheller_module.run(sheller_input, verbose, out);
+      // this->m_sheller_module.run(sheller_input, verbose, out);
+      this->m_sheller_module.run(this->m_sheller_input, verbose, out);
     }
 
     template <class ModuleInput, class ModuleTraits>
     void
-    T_Partner_sheller_module<ModuleInput, ModuleTraits>::
+    T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
       out << "Alpha Complex of Partner "  << Partner_labels_traits::to_string(this->m_label_1) << " Statistics"<< std::endl;
@@ -266,7 +286,7 @@ namespace SBL
 
     template <class ModuleInput, class ModuleTraits>
     void
-    T_Partner_sheller_module<ModuleInput, ModuleTraits>::
+    T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
       this->m_sheller_module.report(prefix + "_" + Partner_labels_traits::to_string(this->m_label_1) + 

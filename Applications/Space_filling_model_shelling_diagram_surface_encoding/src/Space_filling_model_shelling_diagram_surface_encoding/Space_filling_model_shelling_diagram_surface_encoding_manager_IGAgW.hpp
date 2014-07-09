@@ -1,8 +1,8 @@
-#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_MANAGER_HPP_
-#define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_MANAGER_HPP_
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_MANAGER_IGAGW_HPP_
+#define _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_MANAGER_IGAGW_HPP_
 
 /**
-   \file Space_filling_model_shelling_diagram_surface_encoding_manager.hpp
+   \file Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW.hpp
 
    \brief Manager for running the construction of the atom shelling trees of the binding patches of two partners forming a complex.
 
@@ -14,7 +14,7 @@
 #define VERSION "0.1047-3.6-Ic-107"
 
 
-#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_TRAITS_HPP_
+#ifndef _SPACE_FILLING_MODEL_SHELLING_DIAGRAM_SURFACE_ENCODING_TRAITS_IGAGW_HPP_
 #include "Space_filling_model_shelling_diagram_surface_encoding_traits_IGAgW.hpp"
 #endif
 
@@ -35,11 +35,11 @@
 
 //List of classes
 template <class Traits> 
-class T_Space_filling_model_shelling_diagram_surface_encoding_manager;
+class T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW;
 
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_manager,
+   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW,
    Manager for running the construction of the atom shelling trees of the binding patches of two input partners,
 
    \details The class is designed such that all the defined
@@ -54,14 +54,14 @@ class T_Space_filling_model_shelling_diagram_surface_encoding_manager;
    } 
 */
 template <class Traits>
-class T_Space_filling_model_shelling_diagram_surface_encoding_manager : public SBL::Modules::Module_manager_base
+class T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW : public SBL::Modules::Module_manager_base
 {
 public:
 
   //All managers should inherit from this base.
   typedef typename SBL::Modules::Module_manager_base Base;
 
-  typedef SBL::Modules::T_Partner_sheller_module<T_Partner_sheller_input<Traits>, Traits> Partner_sheller_module;
+  typedef SBL::Modules::T_Partner_sheller_module_IGAgW<T_Partner_sheller_input<Traits>, Traits> Partner_sheller_module;
 
   typedef SBL::Modules::T_Module_multiple_base<T_Partner_sheller_input<Traits>, Partner_sheller_module> Partner_sheller_modules;
 
@@ -83,7 +83,7 @@ private:
 public:
 
   //Initializes the manager by adding the file loader and the  module
-  inline T_Space_filling_model_shelling_diagram_surface_encoding_manager(const std::string& application_name, const std::string& helper): 
+  inline T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW(const std::string& application_name, const std::string& helper): 
     Base(application_name)
   {
     Base::add_helper(helper);
@@ -102,49 +102,73 @@ public:
 // implementation
 
 template <class Traits>
-void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::boundaries_between_cdrs(void)
+void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Traits>::boundaries_between_cdrs(void)
 {
-  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
-  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary_module& boundary_module = partner_sheller_module.get_boundary_module();
-  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary& boundary = boundary_module.get_boundary();
-  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Halfedge_iterator start = boundary.halfedges_begin();
-  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Halfedge_iterator end = boundary.halfedges_end();
-  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Halfedge_iterator it;
-  // Partner_sheller_module::is_in_patch this->
-  Traits::is_in_patch iip = partner_sheller_module.get_is_in_patch();
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module& partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary_module& boundary_module = partner_sheller_module.get_boundary_module();
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary& boundary = boundary_module.get_boundary();
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary::Halfedge_iterator start = boundary.halfedges_begin();
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary::Halfedge_iterator end = boundary.halfedges_end();
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary::Halfedge_iterator it;
+  // In case something goes awry: there is a shallow copy of a pointer
+  // to Boundary (member of struct Sheller_input) in function
+  // T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::run() (file Partner_sheller_modules_IGAgW.hpp)
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Is_in_patch& iip = partner_sheller_module.get_sheller_input().get_is_in_patch();
   // number of edges between a pair of labels
-  std::map<std::pair<std::string, std::string>, unsigned int> counts;
+  std::map<std::pair<std::string, std::string>, unsigned int> frontiers_between_cdr_counts;
 
   for(it = start; it != end; ++it)
-    {
-      typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module::Boundary::Halfedge_iterator opposite = (*it).opposite();
-      if (is_in_patch((*it).face && is_in_patch(opposite.face)))
+    { 
+      typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary::Halfedge_iterator opposite = (*it).opposite();
+      // DEBUG
+      //std::cerr << Traits::Partner_labels_traits::to_string((*it).face()->get_dual_simplex()->get_partner_label()) << std::endl;
+      if (iip((*it).face()) && iip((*opposite).face()))
 	{
-	  std::string label1 = (*it).face.get_dual_simplex().get_partner_label();
-	  std::string label2 = (*it).face.get_dual_simplex().get_partner_label(); 
-	  counts[std::make_pairlabel1, label2()] += 1;
+	  std::string label1 = Traits::Partner_labels_traits::to_string((*it).face()->get_dual_simplex()->get_partner_label());
+	  std::string label2 = Traits::Partner_labels_traits::to_string((*opposite).face()->get_dual_simplex()->get_partner_label()); 
+	  if (label1.compare(label2) < 0)
+	    frontiers_between_cdr_counts[std::make_pair(label1, label2)] += 1;
+	  else if (label1.compare(label2) > 0)
+	    frontiers_between_cdr_counts[std::make_pair(label2, label1)] += 1;
 	}
     }  
+  // output
+  std::stringstream fss;
+  fss << Base::get_output_prefix() << "_frontiers_between_cdr_counts.xml";
+  std::ofstream ofs(fss.str().c_str());
+  assert(ofs.good());
+  // scope to close the archive before the file handle
+  {
+    boost::archive::xml_oarchive oa(ofs);
+    oa << boost::serialization::make_nvp("frontiers_between_cdr_counts", frontiers_between_cdr_counts);
+  }
+  ofs.close();
+  /*
+  for (std::map<std::pair<std::string, std::string>, unsigned int>::iterator it = frontiers_between_cdr_counts.begin(); it != frontiers_between_cdr_counts.end(); ++it)
+    {
+      std::cout << (*it).first.first << "," << (*it).first.second << ": " << (*it).second / 2 << std::endl;
+    }
+  */
 }
 
 template <class Traits>
-void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::shelling_order_by_cdr(void)
+void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Traits>::shelling_order_by_cdr(void)
 {
   // The module which has the Ig first
-  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Partner_sheller_module& partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
-  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Sheller_module& sheller_module = partner_sheller_module.get_sheller_module();
-  T_Space_filling_model_shelling_diagram_surface_encoding_manager::Ball_shelling_forest& shelling_forest= sheller_module.get_ball_shelling_forest();
+  T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module& partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
+  T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Sheller_module& sheller_module = partner_sheller_module.get_sheller_module();
+  T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Ball_shelling_forest& shelling_forest= sheller_module.get_ball_shelling_forest();
 
   // Counts of the number of particles having a given shelling order for each label.
   // Indexed by label
   std::map<std::string, std::vector<unsigned int> > shelling_order_by_cdr;
   
   // for all shells
-  for (typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Ball_shelling_forest::Shells_iterator it = shelling_forest.shells_begin(); 
+  for (typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Ball_shelling_forest::Shells_iterator it = shelling_forest.shells_begin(); 
        it != shelling_forest.shells_end(); ++it)
     {
       // for all cells (here balls i.e. particles) in the current shell
-      for (typename T_Space_filling_model_shelling_diagram_surface_encoding_manager::Ball_shelling_forest::Cells_of_shell_iterator jt = shelling_forest.cells_begin(*it); 
+      for (typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Ball_shelling_forest::Cells_of_shell_iterator jt = shelling_forest.cells_begin(*it); 
 	   jt != shelling_forest.cells_end(*it); ++jt)
 	if ((*(*jt))->is_partner())
 	  {
@@ -156,7 +180,6 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::sh
 	    shelling_order_by_cdr[str_label][shelling_order] += 1;
 	  }
     }
-
   // output
   std::stringstream fss;
   fss << Base::get_output_prefix() << "_shelling_order_by_cdr.xml";
@@ -168,7 +191,6 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager<Traits>::sh
     oa << boost::serialization::make_nvp("shelling_order_by_cdr", shelling_order_by_cdr);
   }
   ofs.close();
-
   /*
   for (std::map<std::string, std::vector<unsigned int> >::iterator it = shelling_order_by_cdr.begin(); 
        it != shelling_order_by_cdr.end(); ++it)
