@@ -121,6 +121,10 @@ namespace SBL
 
       //Other ideas ?
 
+      //-- we can add loop edges: they pass through a third module for incrementing the variable
+
+      //-- for example: alpha-complex of partner -> boundary -> sheller -structure-classifier-> alpha-complex of partner
+
       //Types
 
     public:
