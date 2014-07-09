@@ -97,7 +97,7 @@ namespace SBL
        }
     */
     template <class ModuleTraits, 
-	      class OutputArchive = SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename ModuleTraits::Alpha_complex::Vertex_handle> 
+	      class OutputArchive = SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename ModuleTraits::Alpha_complex::Vertex> 
 	      >
     class T_Union_of_balls_surface_volume_3_module : public SBL::Modules::Module_base
     {
@@ -524,7 +524,7 @@ namespace SBL
 	    it = volume.get_alpha_complex().finite_vertices_begin(); 
 	  it != volume.get_alpha_complex().finite_vertices_end(); it++)
 	restrictions.push_back(RestrictionSerialization(&volume, it, this->m_is_interval, this->m_precision));
-
+      
       ar << boost::serialization::make_nvp("restrictions", restrictions);
 
       std::list<CavitySerialization> cavities;

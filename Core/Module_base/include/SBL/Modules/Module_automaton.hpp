@@ -108,22 +108,9 @@ namespace SBL
 
       //-- add the possibility to customize the options description (description name, option name, option helper)
 
-      //-- without loop issue: cannot do the graph with compile time
-      //-- loops rather than running time loops. example with loaded
-      //-- labels: we cannot iterate over them before they are loaded
-      //-- !
+      //-- how to identify modules in loop ??
 
-      //-- however, we separate loaders from modules, so that we can
-      //-- parse the command line, load, and then run.
-
-      //-- This remains a problem when the loop is starting from a
-      //-- module, not a loader.
-
-      //Other ideas ?
-
-      //-- we can add loop edges: they pass through a third module for incrementing the variable
-
-      //-- for example: alpha-complex of partner -> boundary -> sheller -structure-classifier-> alpha-complex of partner
+      //-- name of modules in loop
 
       //Types
 
@@ -156,25 +143,29 @@ namespace SBL
 	Module_base* module;
 	Loader_base* loader;
 	Module_loop_name module_loop_name;
+	bool         is_at_start_of_loop;
 	inline Vertex_property(void)
 	: module(NULL),
 	  loader(NULL),
 	  is_internal(false),
-	  module_loop_name()
+	  module_loop_name(),
+	  is_at_start_of_loop(false)
 	{
 	}
 	inline Vertex_property(Module_base* m)
 	: module(m),
 	  loader(NULL),
 	  is_internal(false),
-	  module_loop_name()
+	  module_loop_name(),
+	  is_at_start_of_loop(false)
 	{
 	}
 	inline Vertex_property(Loader_base* l)
 	: module(NULL),
 	  loader(l),
 	  is_internal(false),
-	  module_loop_name()
+	  module_loop_name(),
+	  is_at_start_of_loop(false)
 	{
 	}
       
@@ -202,38 +193,45 @@ namespace SBL
 
 	Loader_joint    join_loader_to_module;
 
+	bool            is_loop_edge;
+
 	inline Edge_property(const Is_next_module& next, const Module_joint& join)
 	  : is_next_module(next),
 	    join_modules(join),
-	    join_loader_to_module()
+	    join_loader_to_module(),
+	    is_loop_edge(false)
 	{
 	}
 
 	inline Edge_property(const Is_next_module& next, const Loader_joint& join)
 	  : is_next_module(next),
 	    join_modules(),
-	    join_loader_to_module(join)
+	    join_loader_to_module(join),
+	    is_loop_edge(false)
 	{
 	}
 	
 	inline Edge_property(const Module_joint& join)
 	: is_next_module(Is_next_module_default()),
 	  join_modules(join),
-	  join_loader_to_module()
+	  join_loader_to_module(),
+	  is_loop_edge(false)
 	{
 	}
 	
 	inline Edge_property(const Loader_joint& join)
 	: is_next_module(Is_next_module_default()),
 	  join_modules(),
-	  join_loader_to_module(join)
+	  join_loader_to_module(join),
+	  is_loop_edge(false)
 	{
 	}
 	
 	inline Edge_property(void)
 	: is_next_module(Is_next_module_default()),
 	  join_modules(),
-	  join_loader_to_module()
+	  join_loader_to_module(),
+	  is_loop_edge(false)
 	{
 	}
 		
@@ -296,7 +294,11 @@ namespace SBL
 	     !this->m_self->is_end_vertex(boost::target(e, this->m_self->m_graph)))
 	    {
 	      if(!this->m_self->get_edge_name(e).empty())
-		out << "[label=\"" << this->m_self->get_edge_name(e) << "\"]";
+		if(!this->m_self->is_loop_edge(e))
+		  out << "[label=\"" << this->m_self->get_edge_name(e) << "\"]";
+		else
+		  out << "[label=\"" << this->m_self->get_edge_name(e) << "\", color=\"#000000:#333333:#666666:#999999\"]";
+		  
 	    }
 	}
       };//end class Edge_property_label_writer
@@ -486,7 +488,7 @@ namespace SBL
       inline std::string get_option_names_list(InputIterator begin, InputIterator end);
 
       //! Starts a new step with the given name by starting the timer.
-      inline void step_begin(Vertex u);
+      inline void step_begin(Vertex u, const std::vector<std::string>& loop_names);
 
       //! Terminates the last step by stopping and reseting the timer.
       inline void step_end(Vertex u);
@@ -591,22 +593,39 @@ namespace SBL
       inline Edge join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join);
     
       template <class LoopJoint>
-      inline Edge make_loop_edge(Vertex init, Vertex first, Vertex last, const LoopJoint& join, const std::string& name)
+      inline Edge make_loop(Vertex init, Vertex u, const LoopJoint& join)
       {
 	//TODO
 	//Warning: this new_join is never deleted !
 	LoopJoint* new_join = new LoopJoint(join);
 
-	this->m_graph[first].module_loop_name = Module_loop_name(boost::ref(*new_join));
-	this->m_graph[last].module_loop_name = Module_loop_name(boost::ref(*new_join));
+	this->m_graph[u].module_loop_name = Module_loop_name(boost::ref(*new_join));
+	this->m_graph[u].is_at_start_of_loop = true;
 
-	Edge e = boost::add_edge(init, first, this->m_graph).first;
-	this->m_graph[e] = Edge_property(Module_joint(boost::ref(*new_join)));
-	this->set_edge_name(e, "Loop init: " + name);
-	Edge f = boost::add_edge(last, first, this->m_graph).first;
-	this->m_graph[f] = Edge_property(Is_next_module(boost::ref(*new_join)), Module_joint(boost::ref(*new_join)));
-	this->set_edge_name(f, "Loop iterate: " + name);
+	Edge e = boost::add_edge(init, u, this->m_graph).first;
+	this->m_graph[e] = Edge_property(Is_next_module(boost::ref(*new_join)), Module_joint(boost::ref(*new_join)));
+	this->m_graph[e].is_loop_edge = true;
+
+	//be sure that there is only one incident loop edge to u.
+	unsigned n = 0;
+	for(Automaton_graph_traits::in_edge_iterator it = boost::in_edges(u, this->m_graph).first;
+	    it != boost::in_edges(u, this->m_graph).second; it++)
+	  if(this->is_loop_edge(*it))
+	    n++;
+
+	assert(n == 1);
+
 	return e;
+      }
+
+      inline bool is_at_start_of_loop(Vertex u)const
+      {
+	return this->m_graph[u].is_at_start_of_loop;
+      }
+
+      inline bool is_loop_edge(Edge e)const
+      {
+	return this->m_graph[e].is_loop_edge;
       }
 
       inline void set_edge_name(Edge e, const std::string& name);
@@ -643,6 +662,81 @@ namespace SBL
       {
 	return this->m_reports.find(u) != this->m_reports.end();
       }
+
+    private:
+
+      inline void update_stack_from_source(Vertex u, std::stack<Vertex>& vertices)
+      {
+	for(Automaton_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
+	    it != boost::out_edges(u, this->m_graph).second; it++)
+	  {
+	    Vertex v = boost::target(*it, this->m_graph);
+	    if(!this->is_end_vertex(v))
+	      {
+		if(this->is_module_vertex(v))
+		  {
+		    if(!this->m_graph[*it].is_next_module(this->get_module(v)))
+		      continue;
+		  }
+
+		if(this->is_module_vertex(u) && this->is_module_vertex(v))
+		  this->m_graph[*it].join_modules(this->get_module(u), this->get_module(v));
+		else if(this->is_loader_vertex(u) && this->is_module_vertex(v))
+		  this->m_graph[*it].join_loader_to_module(this->get_loader(u), this->get_module(v));
+
+		//handle this case: the current edge is not a loop
+		//edge, but the incident vertex is the start of a
+		//loop: if it is runnable, this means that all was
+		//already set up, so there is nothing to do. However,
+		//if it is not runnable, this means that we already
+		//enter the loop and already finish it, but we need to
+		//enter again. In this case, we look for the loop edge
+		//incident to this vertex, and update the values
+		//related to the loop. 
+		if(!this->is_loop_edge(*it) && this->is_module_vertex(v) && this->is_at_start_of_loop(v) && !this->get_module(v).is_runnable())
+		  {
+		    for(Automaton_graph_traits::in_edge_iterator jt = boost::in_edges(v, this->m_graph).first;
+			jt != boost::in_edges(v, this->m_graph).second; jt++)
+		      if(this->is_loop_edge(*jt))
+			this->m_graph[*jt].join_modules(this->get_module(boost::source(*jt, this->m_graph)), this->get_module(v));
+		  }
+
+		if(this->is_module_vertex(v) && this->get_module(v).is_runnable())
+		    vertices.push(v);
+		else if(this->is_loader_vertex(v))
+		  vertices.push(v);
+	      }
+
+	  }//end for all out edges
+
+      }
+
+      //add the target to the stack if it is possible to set up all
+      //its input from the in edges. Used in a loop for pushing again the input module.
+      inline void update_stack_from_target(Vertex u, std::stack<Vertex>& vertices)
+      {
+	assert(this->is_module_vertex(u));
+	for(Automaton_graph_traits::in_edge_iterator it = boost::in_edges(u, this->m_graph).first;
+	    it != boost::in_edges(u, this->m_graph).second; it++)
+	  {
+	    if(!this->m_graph[*it].is_next_module(this->get_module(u)))
+	      continue;
+	    
+	    
+	    Vertex v = boost::source(*it, this->m_graph);
+	    if(this->is_module_vertex(v))
+		  this->m_graph[*it].join_modules(this->get_module(v), this->get_module(u));
+	    else if(this->is_loader_vertex(v))
+	      this->m_graph[*it].join_loader_to_module(this->get_loader(v), this->get_module(u));
+	    
+	    if(this->get_module(u).is_runnable())
+	      {
+		vertices.push(u);
+		return;
+	      }
+	  }//end for all in edges
+
+    }
 
     public:
 
@@ -878,14 +972,14 @@ namespace SBL
 	return "";
     }
 
-    void Module_automaton::step_begin(Vertex u)
+    void Module_automaton::step_begin(Vertex u, const std::vector<std::string>& loop_names)
     {
       if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
 	{
-	  if(this->m_graph[u].module_loop_name)
-	    this->log() << "\x1b[31;1m" << this->get_step_name(u) << " " << this->m_graph[u].module_loop_name() << "\x1b[0m"<< std::endl;
-	  else
-	    this->log() << "\x1b[31;1m" << this->get_step_name(u) << "\x1b[0m"<< std::endl;
+	  this->log() << "\x1b[31;1m" << this->get_step_name(u);
+	  for(unsigned i = 0; i < loop_names.size(); i++)
+	    this->log() << " " << loop_names[i];
+	  this->log() << "\x1b[0m" << std::endl;
 	}
       this->start_timer(u);
     }
@@ -893,8 +987,6 @@ namespace SBL
     void Module_automaton::step_end(Vertex u)
     {
       this->stop_timer(u);
-      // if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
-      // 	this->log() << "\x1b[31mEnd step \x1b[1m" << this->get_step_name(u) << "\x1b[0m" << std::endl << std::endl;
     }
 
     bool Module_automaton::check_options(std::string& message)const
@@ -1015,6 +1107,7 @@ namespace SBL
     {
       Edge e = boost::add_edge(u, v, this->m_graph).first;
       this->m_graph[e] = Edge_property(join);
+
       return e;
     }
     
@@ -1022,6 +1115,7 @@ namespace SBL
     {
       Edge e = boost::add_edge(u, v, this->m_graph).first;
       this->m_graph[e] = Edge_property(join);
+
       return e;
     }
 
@@ -1042,7 +1136,8 @@ namespace SBL
     {
       std::stack<Vertex> vertices;
       vertices.push(this->get_start_vertex());
-
+      std::vector<std::string> loop_names;
+      std::string loop_names_conc = "";
       while(!vertices.empty())
 	{
 	  Vertex u = vertices.top();
@@ -1053,8 +1148,17 @@ namespace SBL
 	      continue;
 	    }
 
+	  if(this->is_at_start_of_loop(u) && (loop_names.empty() || loop_names.back().compare(this->m_graph[u].module_loop_name()) != 0))
+	    {
+	      loop_names.push_back(this->m_graph[u].module_loop_name());
+	      if(loop_names_conc.empty())
+		loop_names_conc = loop_names.back();
+	      else
+		loop_names_conc += "_" + loop_names.back();
+	    }
+	    
 	  //First, run the loader / module in the vertex
-	  this->step_begin(u);
+	  this->step_begin(u, loop_names);
 	  if(this->is_loader_vertex(u))
 	    {
 	      this->log() << std::endl << "\x1b[32;4m" << "Statistics\x1b[0m" << "\x1b[32m:"  << std::endl;
@@ -1071,46 +1175,34 @@ namespace SBL
 		  this->log() << "\x1b[0m" << std::endl;
 		}
 	      if(this->is_to_be_reported(u))
-		if(this->m_graph[u].module_loop_name)
-		  this->get_module(u).report(this->get_output_prefix() + "_" + this->m_graph[u].module_loop_name());
-		else
-		  this->get_module(u).report(this->get_output_prefix());
+		{
+		  if(this->verbose())
+		    this->log() << "\x1b[34m" << "Report\x1b[0m" << "\x1b[0m..."  << std::endl << std::endl;
+		  this->get_module(u).report(this->get_output_prefix() + "_" + loop_names_conc);
+		}
 		
-	      //TODO:
-	      //Potential issue while reseting: if one more than 1
-	      //iteration in a loop, we may loose some information
-	      //that we want to keep when reseting
 	      this->get_module(u).reset();
 	    }
 	  this->step_end(u);
-	    
+	  
 	  vertices.pop();
 
-	  //Second, visit the out edges of the vertex, and push them in the stack.
-	  for(Automaton_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
-	      it != boost::out_edges(u, this->m_graph).second; it++)
+	  if(this->is_at_start_of_loop(u))
 	    {
-	      Vertex v = boost::target(*it, this->m_graph);
-	      if(!this->is_end_vertex(v))
+	      this->update_stack_from_target(u, vertices);
+	      if(vertices.top() != u && !loop_names.empty() && loop_names.back().compare(this->m_graph[u].module_loop_name()) == 0)
 		{
-		  if(this->is_module_vertex(v))
+		  loop_names.pop_back();
+		  if(!loop_names.empty())
 		    {
-		      if(!this->m_graph[*it].is_next_module(this->get_module(v)))
-			continue;
+		      loop_names_conc = loop_names.front();
+		      for(unsigned i = 1; i < loop_names.size(); i++)
+			loop_names_conc += "_" + loop_names[i];
 		    }
-
-		  if(this->is_module_vertex(u) && this->is_module_vertex(v))
-		    this->m_graph[*it].join_modules(this->get_module(u), this->get_module(v));
-		  else if(this->is_loader_vertex(u) && this->is_module_vertex(v))
-		    this->m_graph[*it].join_loader_to_module(this->get_loader(u), this->get_module(v));
-		  
-		  if(this->is_module_vertex(v) && this->get_module(v).is_runnable())
-		    vertices.push(v);
-		  else if(this->is_loader_vertex(v))
-		    vertices.push(v);
 		}
+	    }
 
-	    }//end for all out edges
+	  this->update_stack_from_source(u, vertices);
 
 	}
 

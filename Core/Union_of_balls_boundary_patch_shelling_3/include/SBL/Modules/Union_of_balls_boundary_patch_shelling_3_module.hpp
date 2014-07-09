@@ -411,7 +411,18 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, Archive>::
     is_runnable(void)const
     {
-      return this->m_boundary != NULL && this->m_is_in_patch != NULL;
+      if(this->m_boundary == NULL || this->m_is_in_patch == NULL)
+	return false;
+
+      if(this->m_boundary->faces_begin() == this->m_boundary->faces_end())
+	return false;
+
+      for(typename Union_of_balls_boundary_3::Face_iterator 
+	    it = this->m_boundary->faces_begin(); it != this->m_boundary->faces_end(); it++)
+	if((*this->m_is_in_patch)(it))
+	  return true;
+
+      return false;
     }
 
     template <class ModuleTraits, class Archive>

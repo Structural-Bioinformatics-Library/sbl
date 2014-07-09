@@ -245,7 +245,8 @@ namespace SBL
     reset(void)
     {
       this->m_ball_shelling_forest = NULL;
-      this->m_volume = NULL;
+      //Do not reset the volume since it is invariant.
+      // this->m_volume = NULL;
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
