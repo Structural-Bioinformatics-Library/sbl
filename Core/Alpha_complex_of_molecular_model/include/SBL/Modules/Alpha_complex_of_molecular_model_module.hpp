@@ -108,7 +108,7 @@ namespace SBL
       inline T_Alpha_complex_of_molecular_model_module(void);
   
       //! Constructs the module.
-      inline T_Alpha_complex_of_molecular_model_module(Module_base& other);
+      inline T_Alpha_complex_of_molecular_model_module(const Self& other);
 
       //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
       inline ~T_Alpha_complex_of_molecular_model_module(void);
@@ -186,10 +186,12 @@ namespace SBL
 
     template <class ModuleTraits>
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    T_Alpha_complex_of_molecular_model_module(Module_base& other)
+    T_Alpha_complex_of_molecular_model_module(const Self& other)
       : Base(),
 	m_alpha_complex(NULL),
-	m_alpha(((Self&)other).m_alpha)
+	m_alpha(((Self&)other).m_alpha),
+	m_triangulation(),
+	m_particles()
     {
     }
   
@@ -209,7 +211,6 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     clone(void)const
     {
-      std::cout << "Derived clone" << std::endl; 
       return new Self(*this);
     }
 

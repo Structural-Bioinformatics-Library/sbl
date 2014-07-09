@@ -106,109 +106,49 @@ public:
     ((Shelling_module&)module_out).get_boundary() = &((Boundary_module&)module_in).get_boundary();
   }
 
-  struct Alpha_complex_partner_loop_joint : public SBL::Modules::Module_automaton::Module_loop_joint
+  struct Get_particles_of_partner
   {
-    typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_it;
-    Structure_classifier_module& m_module;
-    Alpha_complex_partner_loop_joint(SBL::Modules::Module_base& module)
-      : m_module((Structure_classifier_module&)module),
-	m_it()
+    typename Traits::Partner_labels_traits::Label m_label;
+    inline Get_particles_of_partner(typename Traits::Partner_labels_traits::Label label)
+      : m_label(label)
     {
-    }
-  
-    //initialization of the loop
-    void init(void)
-    {
-      this->m_it = this->m_module.get_classifier().get_partners_forest().root_labels_begin();
     }
 
-    //condition for stopping the loop
-    bool is_at_end(void)const
+    inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)const
     {
-      return this->m_it == this->m_module.get_classifier().get_partners_forest().root_labels_end();
-    }
+      ((Alpha_complex_module&)module_out).get_triangulation().set_added_radius(((Structure_classifier_module&)module_in).get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
 
-    //increment of the loop
-    void next(void)
-    {
-      this->m_it++;
-    }
-
-    //what to update in the loop
-    void update(SBL::Modules::Module_base& module)
-    {
-      ((Alpha_complex_module&)module).get_triangulation().set_added_radius(this->m_module.get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
       std::list<typename Traits::Molecular_structure_classifier::Particle_handle> particles;
-      this->m_module.get_classifier().get_particles(*this->m_it, std::back_inserter(particles));
+      ((Structure_classifier_module&)module_in).get_classifier().get_particles(this->m_label, std::back_inserter(particles));
       for(typename std::list<typename Traits::Molecular_structure_classifier::Particle_handle>::iterator it = particles.begin(); it != particles.end(); it++)
 	{
-	  typename Traits::Alpha_complex::Vertex_handle v = ((Alpha_complex_module&)module).get_triangulation().insert(**it);
+	  typename Traits::Alpha_complex::Vertex_handle v = ((Alpha_complex_module&)module_out).get_triangulation().insert(**it);
 	  v->set_partner_label((*it)->get_partner_label());
 	}
-      std::cout << ((Alpha_complex_module&)module).get_triangulation().number_of_vertices() << std::endl;
-    }
-
-    //name identifying this step of the loop
-    std::string get_name(void)const
-    {
-      return Traits::Partner_labels_traits::to_string(*this->m_it);
+      std::cout << "done" << std::endl;
     }
   
-  };//end struct Module_loop_joint
+  };//end struct Get_particles_of_partner
 
 
-  struct Shelling_patch_loop_joint : public SBL::Modules::Module_automaton::Module_loop_joint
+  struct Get_is_in_patch
   {
-    typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_it;
-    typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_jt;
-    Structure_classifier_module& m_module;
-    Shelling_patch_loop_joint(SBL::Modules::Module_base& module)
-      : m_module((Structure_classifier_module&)module),
-	m_it(),
-	m_jt()
+    typename Traits::Partner_labels_traits::Label m_label_1;
+    typename Traits::Partner_labels_traits::Label m_label_2;
+    inline Get_is_in_patch(typename Traits::Partner_labels_traits::Label label_1,
+			   typename Traits::Partner_labels_traits::Label label_2)
+      : m_label_1(label_1),
+	m_label_2(label_2)
     {
     }
+    
+    inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)const
+    {
+      ((Shelling_module&)module_out).get_is_in_patch() = new typename Traits::Is_in_patch(&((Structure_classifier_module&)module_in).get_classifier(), this->m_label_1, this->m_label_2);
+    }
+    
+  };//end Get_is_in_patch
   
-    //initialization of the loop
-    void init(void)
-    {
-      this->m_it = this->m_module.get_classifier().get_partners_forest().root_labels_begin();
-      this->m_jt = this->m_it; 
-      this->m_jt++;
-    }
-
-    //condition for stopping the loop
-    bool is_at_end(void)const
-    {
-      return this->m_it == this->m_module.get_classifier().get_partners_forest().root_labels_end();
-    }
-
-    //increment of the loop
-    void next(void)
-    {
-      this->m_jt++;
-      if(this->m_jt == this->m_module.get_classifier().get_partners_forest().root_labels_end())
-	{
-	  this->m_it++;
-	  this->m_jt = this->m_it;
-	  this->m_jt++;
-	}
-    }
-
-    //what to update in the loop
-    void update(SBL::Modules::Module_base& module)
-    {
-      ((Shelling_module&)module).get_is_in_patch() = new typename Traits::Is_in_patch(&this->m_module.get_classifier(), *this->m_it, *this->m_jt);
-    }
-
-    //name identifying this step of the loop
-    std::string get_name(void)const
-    {
-      return Traits::Partner_labels_traits::to_string(*this->m_it) + Traits::Partner_labels_traits::to_string(*this->m_jt);
-    }
-  
-  };//end struct Module_loop_joint
-
   //Initializes the manager by adding the file loader and the  module
   inline T_Space_filling_model_shelling_diagram_surface_encoding_manager(const std::string& application_name, const std::string& helper): 
     Base(application_name)
@@ -235,26 +175,51 @@ public:
     e = Base::join_modules(acomplex, sclassifier, &load_model);
     Base::set_edge_name(e, "molecular model");
 
-    typename Base::Vertex acomplexp = Base::copy_module(acomplex);
-    Base::set_step_name(acomplexp, "Alpha Complex of Partners");
-    e = Base::join_modules_in_loop<Alpha_complex_partner_loop_joint>(sclassifier, acomplexp);
-    Base::set_edge_name(e, "root partners");
+    typename Traits::Molecular_structure_classifier::Partner_labels_forest partners_forest;
+    typename Base::Vertex boundaryp_original, shellingp_original;
+    for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator
+	  it = partners_forest.root_labels_begin(); it != partners_forest.root_labels_end(); it++)
+      {
+	typename Base::Vertex acomplexp = Base::copy_module(acomplex);
+	Base::set_step_name(acomplexp, "Alpha Complex of Partner " + Traits::Partner_labels_traits::to_string(*it));
+	e = Base::join_modules(sclassifier, acomplexp, Get_particles_of_partner(*it));
+	Base::set_edge_name(e, "particles of partner " + Traits::Partner_labels_traits::to_string(*it));
+;
+	typename Base::Vertex boundaryp;
+	if(it == partners_forest.root_labels_begin())
+	  {
+	    boundaryp_original = Base::register_module<Boundary_module>();
+	    boundaryp = boundaryp_original;
+	  }
+	else
+	  boundaryp = Base::copy_module(boundaryp_original);  
+	Base::set_step_name(boundaryp, "Boundary of Partner " + Traits::Partner_labels_traits::to_string(*it));
+	e = Base::join_modules(acomplexp, boundaryp, &set_acomplex_of_boundary);
+	Base::set_edge_name(e, "alpha-complex of partner " + Traits::Partner_labels_traits::to_string(*it));
 
-    typename Base::Vertex boundaryp = Base::register_module<Boundary_module>();
-    Base::set_step_name(boundaryp, "Boundary of Partners");
-    e = Base::join_modules(acomplexp, boundaryp, &set_acomplex_of_boundary);
-    Base::set_edge_name(e, "alpha-complex of partners");
+	for(typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator
+	      jt = partners_forest.root_labels_begin(); jt != partners_forest.root_labels_end(); jt++)
+	  if(jt != it)
+	    {
+	      typename Base::Vertex shellingp;
+	      if(it == partners_forest.root_labels_begin())
+		{
+		  shellingp_original = Base::register_module<Shelling_module>();
+		  shellingp = shellingp_original;
+		}
+	      else
+		shellingp = Base::copy_module(shellingp_original);  
+	      Base::set_step_name(shellingp, "Shelling of " + Traits::Partner_labels_traits::to_string(*it) + " at Interface " + Traits::Partner_labels_traits::to_string(*it) + Traits::Partner_labels_traits::to_string(*jt));
+	      e = Base::join_modules(boundaryp, shellingp, &set_boundary_of_shelling);
+	      Base::set_edge_name(e, "boundary of partner " + Traits::Partner_labels_traits::to_string(*it));
+	      e = Base::join_modules(sclassifier, shellingp, Get_is_in_patch(*it, *jt));
+	      Base::set_edge_name(e, "particles at interface " + Traits::Partner_labels_traits::to_string(*it) + Traits::Partner_labels_traits::to_string(*jt));
 
-    typename Base::Vertex shellingp = Base::register_module<Shelling_module>();
-    Base::set_step_name(shellingp, "Shelling of Interface Patches");
-    e = Base::join_modules(boundaryp, shellingp, &set_boundary_of_shelling);
-    Base::set_edge_name(e, "boundary of partners");
-    e = Base::join_modules_in_loop<Shelling_patch_loop_joint>(sclassifier, shellingp);
-    Base::set_edge_name(e, "interface particles");
+	      Base::set_end_module(shellingp);
+	    }
 
+      }
 
-
-    Base::set_end_module(shellingp);
 
   }
 

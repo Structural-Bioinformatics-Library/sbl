@@ -74,7 +74,7 @@ namespace SBL
 
     public:
 
-      typedef T_Union_of_balls_boundary_3_module<ModuleTraits> Self;
+      typedef T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>             Self;
 
       typedef SBL::Modules::Module_base                                             Base;
 
@@ -126,6 +126,8 @@ namespace SBL
       //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
       inline ~T_Union_of_balls_boundary_3_module(void);
       //! \endcond
+
+      inline Self* clone(void)const;
 
       //! @}
       //! \name Accessors
@@ -194,6 +196,14 @@ namespace SBL
       this->m_boundary = NULL;
     }
     //! \endcond
+
+    template <class ModuleTraits, class ExactNT>
+    T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>*
+    T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
 
     template <class ModuleTraits, class ExactNT>
     typename T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::Alpha_complex*&

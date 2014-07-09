@@ -108,8 +108,7 @@ namespace SBL
 
       //-- add the possibility to customize the options description (description name, option name, option helper)
 
-      //-- in a loop, we should indent the output to clearly show where is it
-
+      //-- To much troubles with loops for the moment: just delete them...
 
       //Types
 
@@ -127,7 +126,7 @@ namespace SBL
 	inline bool operator()(Module_base&)const
 	{
 	  return true;
-      }
+	}
       };//end struct Is_next_module_default
 
       typedef boost::function2<void, Module_base&, Module_base&>                Module_joint;
@@ -146,6 +145,8 @@ namespace SBL
 	virtual void update(Module_base& module){}
 	//return a name associated to this step of the loop
 	virtual std::string get_name(void)const{return "";}
+
+	virtual Module_loop_joint* clone(void)const = 0;
       };//end struct Module_loop_joint
 
       struct Vertex_property
@@ -198,8 +199,6 @@ namespace SBL
 
 	Module_loop_joint* loop_joint;
 
-	bool               is_internal_loop_joint;
-
 	bool               is_target_duplicated_in_loop;
 	
 	inline Edge_property(const Is_next_module& next, const Module_joint& join)
@@ -207,7 +206,6 @@ namespace SBL
 	    join_modules(join),
 	    join_loader_to_module(),
 	    loop_joint(NULL),
-	    is_internal_loop_joint(false),
 	    is_target_duplicated_in_loop(false)
 	{
 	}
@@ -217,7 +215,6 @@ namespace SBL
 	  join_modules(join),
 	  join_loader_to_module(),
 	  loop_joint(NULL),
-	  is_internal_loop_joint(false),
 	  is_target_duplicated_in_loop(false)
 	{
 	}
@@ -227,7 +224,6 @@ namespace SBL
 	  join_modules(),
 	  join_loader_to_module(join),
 	  loop_joint(NULL),
-	  is_internal_loop_joint(false),
 	  is_target_duplicated_in_loop(false)
 	{
 	}
@@ -237,7 +233,6 @@ namespace SBL
 	  join_modules(),
 	  join_loader_to_module(),
 	  loop_joint(loop),
-	  is_internal_loop_joint(false),
 	  is_target_duplicated_in_loop(false)
 	{
 	}
@@ -247,20 +242,19 @@ namespace SBL
 	  join_modules(),
 	  join_loader_to_module(),
 	  loop_joint(NULL),
-	  is_internal_loop_joint(false),
 	  is_target_duplicated_in_loop(false)
 	{
 	}
 	
 	inline ~Edge_property(void)
 	{
-	  if(this->is_internal_loop_joint)
+	  if(loop_joint != NULL)
 	    delete loop_joint;
 	}
 	
       };//end struct Edge_property
       
-      typedef boost::adjacency_list<boost::listS, boost::vecS, boost::bidirectionalS,
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS,
 				    Vertex_property, Edge_property>             Automaton_graph;
 
       typedef boost::graph_traits<Automaton_graph>                              Automaton_graph_traits;
@@ -569,6 +563,12 @@ namespace SBL
 	return this->m_graph[u].module != NULL;
       }
 
+      template <class Module>
+      inline Module& get_casted_module(Vertex u)
+      {
+	return dynamic_cast<Module&>(this->get_module(u));
+      }
+
       inline Module_base& get_module(Vertex u)
       {
 	assert(this->is_module_vertex(u));
@@ -609,7 +609,8 @@ namespace SBL
 	this->m_graph[f].is_next_module = this->m_graph[e].is_next_module;
 	this->m_graph[f].join_modules = this->m_graph[e].join_modules;
 	this->m_graph[f].join_loader_to_module = this->m_graph[e].join_loader_to_module;
-	this->m_graph[f].loop_joint = this->m_graph[e].loop_joint;
+	if(this->m_graph[e].loop_joint != NULL)
+	  this->m_graph[f].loop_joint = this->m_graph[e].loop_joint->clone();
 	this->m_graph[f].is_target_duplicated_in_loop = this->m_graph[e].is_target_duplicated_in_loop;
 	return f;
       }
@@ -620,7 +621,8 @@ namespace SBL
 	this->m_graph[f].is_next_module = this->m_graph[e].is_next_module;
 	this->m_graph[f].join_modules = this->m_graph[e].join_modules;
 	this->m_graph[f].join_loader_to_module = this->m_graph[e].join_loader_to_module;
-	this->m_graph[f].loop_joint = this->m_graph[e].loop_joint;
+	if(this->m_graph[e].loop_joint != NULL)
+	  this->m_graph[f].loop_joint = this->m_graph[e].loop_joint->clone();
 	this->m_graph[f].is_target_duplicated_in_loop = this->m_graph[e].is_target_duplicated_in_loop;
 	return f;
       }
@@ -1046,7 +1048,8 @@ namespace SBL
 
     Module_automaton::Vertex Module_automaton::register_loader(Loader_base& loader)
     {
-      Vertex u = boost::add_vertex(Vertex_property(&loader), this->m_graph);
+      Vertex u = boost::add_vertex(this->m_graph);
+      this->m_graph[u] = Vertex_property(&loader);
       boost::add_edge(this->get_start_vertex(), u, this->m_graph);
       return u;
     }
@@ -1063,7 +1066,8 @@ namespace SBL
 
     Module_automaton::Vertex Module_automaton::register_module(Module_base& module)
     {
-      Vertex u = boost::add_vertex(Vertex_property(&module), this->m_graph);
+      Vertex u = boost::add_vertex(this->m_graph);
+      this->m_graph[u] = Vertex_property(&module);
       std::ostringstream oss;
       oss << "Step " << (this->m_step_names.size() + 1);
       this->set_step_name(u, oss.str());
@@ -1097,7 +1101,9 @@ namespace SBL
 
     Module_automaton::Edge Module_automaton::join_modules(Vertex u, Vertex v, const Module_joint& join)
     {
-      return boost::add_edge(u, v, Edge_property(join), this->m_graph).first;
+      Edge e = boost::add_edge(u, v, this->m_graph).first;
+      this->m_graph[e] = Edge_property(join);
+      return e;
     }
     
     template <class ModuleLoopJoint>
@@ -1105,13 +1111,14 @@ namespace SBL
     {
       Edge e = boost::add_edge(u, v, this->m_graph).first;
       this->m_graph[e].loop_joint = new ModuleLoopJoint(this->get_module(u));
-      this->m_graph[e].is_internal_loop_joint = true;
       return e;
     }
 
     Module_automaton::Edge Module_automaton::join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join)
     {
-      return boost::add_edge(u, v, Edge_property(join), this->m_graph).first;
+      Edge e = boost::add_edge(u, v, this->m_graph).first;
+      this->m_graph[e] = Edge_property(join);
+      return e;
     }
 
     template <class ModuleLoopJoint>
@@ -1119,7 +1126,6 @@ namespace SBL
     {
       Edge e = boost::add_edge(u, v, this->m_graph).first;
       this->m_graph[e].loop_joint = new ModuleLoopJoint(this->get_loader(u));
-      this->m_graph[e].is_internal_loop_joint = true;
       return e;      
     }
 
@@ -1214,13 +1220,11 @@ namespace SBL
 			  this->init_loop(*it);
 			  this->update_in_loop(*it, v);
 			  this->next_in_loop(*it);
-			  std::cout <<"poulpe " << v << std::endl;
 			  if(this->get_module(v).is_runnable())
 			    vertices.push(v);
 
 			  while(this->is_within_a_loop(*it))
 			    {
-			      std::cout <<"poulpe duplicate" << std::endl;
 			      Vertex duplicate = this->copy_module(v);
 			      this->add_duplicated_module_in_loop(v, this->m_graph[*it].loop_joint->get_name(), duplicate);
 			      for(Automaton_graph_traits::in_edge_iterator jt = boost::in_edges(v, this->m_graph).first;
@@ -1234,7 +1238,6 @@ namespace SBL
 			}	
 		      else
 			{
-			  std::cout <<"poulpe 2 " << std::endl;
 			  this->update_in_loop(*it, v);
 			  if(this->get_module(v).is_runnable())
 			    vertices.push(v);
@@ -1242,7 +1245,9 @@ namespace SBL
 		    }
 
 		}
-	    }
+
+	    }//end for all out edges
+
 	}
 
       if(this->verbose())
