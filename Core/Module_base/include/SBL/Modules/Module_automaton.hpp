@@ -108,6 +108,19 @@ namespace SBL
 
       //-- add the possibility to customize the options description (description name, option name, option helper)
 
+      //-- without loop issue: cannot do the graph with compile time
+      //-- loops rather than running time loops. example with loaded
+      //-- labels: we cannot iterate over them before they are loaded
+      //-- !
+
+      //-- however, we separate loaders from modules, so that we can
+      //-- parse the command line, load, and then run.
+
+      //-- This remains a problem when the loop is starting from a
+      //-- module, not a loader.
+
+      //Other ideas ?
+
       //Types
 
     public:
