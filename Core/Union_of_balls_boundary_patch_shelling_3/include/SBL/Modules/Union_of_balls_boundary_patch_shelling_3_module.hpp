@@ -436,7 +436,6 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, Archive>::
     statistics(std::ostream& out)
     {
-      out << "Statistics on the shelling forests..."<< std::endl;
       if(this->m_report_faces)
 	{
 	  out << "-- Face Shelling Forest: " << std::endl;
@@ -470,7 +469,7 @@ namespace SBL
 	  out << " " << this->m_ball_shelling_forest.get_number_of_cells_of_shelling_order(i);
 	}
       out << std::endl;
-      out << "-- -- total number of cells: " << n << std::endl << std::endl;
+      out << "-- -- total number of cells: " << n << std::endl;
 	  
     }
 

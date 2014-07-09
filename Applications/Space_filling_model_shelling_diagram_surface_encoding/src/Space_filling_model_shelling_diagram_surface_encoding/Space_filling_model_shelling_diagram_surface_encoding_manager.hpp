@@ -125,7 +125,6 @@ public:
 	  typename Traits::Alpha_complex::Vertex_handle v = ((Alpha_complex_module&)module_out).get_triangulation().insert(**it);
 	  v->set_partner_label((*it)->get_partner_label());
 	}
-      std::cout << "done" << std::endl;
     }
   
   };//end struct Get_particles_of_partner

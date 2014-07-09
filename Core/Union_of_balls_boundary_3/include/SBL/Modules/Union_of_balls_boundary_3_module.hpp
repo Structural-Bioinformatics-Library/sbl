@@ -274,8 +274,6 @@ namespace SBL
       if(this->m_boundary == NULL)
 	return;
 
-      out << "Statistics on the boundary..."<< std::endl;
-
       out << "-- (vertices / halfedges / faces): ";
       out << this->get_boundary().size_of_vertices() << " ";
       out << this->get_boundary().size_of_halfedges() << " " ;

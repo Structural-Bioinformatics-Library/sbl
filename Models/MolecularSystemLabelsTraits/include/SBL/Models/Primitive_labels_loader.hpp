@@ -205,8 +205,6 @@ namespace SBL
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
     load(bool verbose, std::ostream& out)
     {
-      if(verbose)
-	out << "Primitive Label Loader statistics: " << std::endl;
       if(!this->m_partner_classifier.load(verbose, out))
 	return false;
       if(!this->m_mediator_classifier.load(verbose, out))

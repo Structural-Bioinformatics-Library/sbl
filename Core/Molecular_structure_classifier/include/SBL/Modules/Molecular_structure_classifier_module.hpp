@@ -136,8 +136,12 @@ namespace SBL
       //! Default Constructor
       inline T_Molecular_structure_classifier_module(void);
 
+      inline T_Molecular_structure_classifier_module(const Self& other);
+
       //! Default Constructor
       inline ~T_Molecular_structure_classifier_module(void);
+
+      inline Self* clone(void)const;
 
       //! @}
       //! \name Accessors
@@ -201,6 +205,14 @@ namespace SBL
 
     template <class ModuleTraits>
     T_Molecular_structure_classifier_module<ModuleTraits>::
+    T_Molecular_structure_classifier_module(const Self& other)
+      : m_model_classifier(NULL),
+	m_structure_classifier(NULL)
+    {
+    }
+
+    template <class ModuleTraits>
+    T_Molecular_structure_classifier_module<ModuleTraits>::
     ~T_Molecular_structure_classifier_module(void)
     {
       if(this->m_model_classifier != NULL)
@@ -209,6 +221,14 @@ namespace SBL
       if(this->m_structure_classifier != NULL)
 	delete this->m_structure_classifier;
       this->m_structure_classifier = NULL;
+    }
+
+    template <class ModuleTraits>
+    T_Molecular_structure_classifier_module<ModuleTraits>*
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
     }
 
     template <class ModuleTraits>

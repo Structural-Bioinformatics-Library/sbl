@@ -787,10 +787,7 @@ namespace SBL
 	  return false;
 	}
       if(verbose)
-	{
-	  out << "PDB File Loader statistics: " << std::endl;
-	  this->statistics(out);
-	}
+	this->statistics(out);
       return true;
     }
 
