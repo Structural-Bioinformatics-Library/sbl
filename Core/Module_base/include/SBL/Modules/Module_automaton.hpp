@@ -133,7 +133,13 @@ namespace SBL
 
       typedef Module_base                                                       Base;
 
+      typedef boost::function2<void, Module_base&, Module_base&>                Module_joint;
+
+      typedef boost::function2<void, Loader_base&, Module_base&>                Loader_joint;
+
       typedef boost::function1<bool, Module_base&>                              Is_next_module;
+
+      typedef boost::function0<std::string>                                     Module_loop_name;
 
     
       struct Is_next_module_default
@@ -144,31 +150,31 @@ namespace SBL
 	}
       };//end struct Is_next_module_default
 
-      typedef boost::function2<void, Module_base&, Module_base&>                Module_joint;
-
-      typedef boost::function2<void, Loader_base&, Module_base&>                Loader_joint;
-
       struct Vertex_property
       {
 	bool         is_internal;
 	Module_base* module;
 	Loader_base* loader;
+	Module_loop_name module_loop_name;
 	inline Vertex_property(void)
 	: module(NULL),
 	  loader(NULL),
-	  is_internal(false)
+	  is_internal(false),
+	  module_loop_name()
 	{
 	}
 	inline Vertex_property(Module_base* m)
 	: module(m),
 	  loader(NULL),
-	  is_internal(false)
+	  is_internal(false),
+	  module_loop_name()
 	{
 	}
 	inline Vertex_property(Loader_base* l)
 	: module(NULL),
 	  loader(l),
-	  is_internal(false)
+	  is_internal(false),
+	  module_loop_name()
 	{
 	}
       
@@ -200,6 +206,13 @@ namespace SBL
 	  : is_next_module(next),
 	    join_modules(join),
 	    join_loader_to_module()
+	{
+	}
+
+	inline Edge_property(const Is_next_module& next, const Loader_joint& join)
+	  : is_next_module(next),
+	    join_modules(),
+	    join_loader_to_module(join)
 	{
 	}
 	
@@ -573,11 +586,27 @@ namespace SBL
       //! Duplicate the module in another vertex: useful for avoiding duplication of the input options. 
       inline Vertex copy_module(Vertex u);
     
-      //! Registers a module with an input: note that modules are executed in a FIFO manner.
       inline Edge join_modules(Vertex u, Vertex v, const Module_joint& join);
 
-      //! Registers a module with an input: note that modules are executed in a FIFO manner.
       inline Edge join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join);
+    
+      template <class LoopJoint>
+      inline Edge make_loop_edge(Vertex init, Vertex first, Vertex last, const LoopJoint& join, const std::string& name)
+      {
+	//Warning: this new_join is never deleted !
+	LoopJoint* new_join = new LoopJoint(join);
+
+	this->m_graph[first].module_loop_name = Module_loop_name(boost::ref(*new_join));
+	this->m_graph[last].module_loop_name = Module_loop_name(boost::ref(*new_join));
+
+	Edge e = boost::add_edge(init, first, this->m_graph).first;
+	this->m_graph[e] = Edge_property(Module_joint(boost::ref(*new_join)));
+	this->set_edge_name(e, "Loop init: " + name);
+	Edge f = boost::add_edge(last, first, this->m_graph).first;
+	this->m_graph[f] = Edge_property(Is_next_module(boost::ref(*new_join)), Module_joint(boost::ref(*new_join)));
+	this->set_edge_name(f, "Loop iterate: " + name);
+	return e;
+      }
 
       inline void set_edge_name(Edge e, const std::string& name);
 
@@ -851,7 +880,12 @@ namespace SBL
     void Module_automaton::step_begin(Vertex u)
     {
       if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
-	this->log() << "\x1b[31;1m" << this->get_step_name(u) << "\x1b[0m"<< std::endl;
+	{
+	  if(this->m_graph[u].module_loop_name)
+	    this->log() << "\x1b[31;1m" << this->get_step_name(u) << " " << this->m_graph[u].module_loop_name() << "\x1b[0m"<< std::endl;
+	  else
+	    this->log() << "\x1b[31;1m" << this->get_step_name(u) << "\x1b[0m"<< std::endl;
+	}
       this->start_timer(u);
     }
 
@@ -1024,7 +1058,7 @@ namespace SBL
 	    {
 	      this->log() << std::endl << "\x1b[32;4m" << "Statistics\x1b[0m" << "\x1b[32m:"  << std::endl;
 	      this->get_loader(u).load(verbose, out);
-	      this->log() << "\x1b[0m";
+	      this->log() << "\x1b[0m" << std::endl;
 	    }
 	  else if(this->is_module_vertex(u))
 	    {
@@ -1051,10 +1085,11 @@ namespace SBL
 	      Vertex v = boost::target(*it, this->m_graph);
 	      if(!this->is_end_vertex(v))
 		{
-
 		  if(this->is_module_vertex(v))
-		    if(!this->m_graph[*it].is_next_module(this->get_module(v)))
-		      continue;
+		    {
+		      if(!this->m_graph[*it].is_next_module(this->get_module(v)))
+			continue;
+		    }
 
 		  if(this->is_module_vertex(u) && this->is_module_vertex(v))
 		    this->m_graph[*it].join_modules(this->get_module(u), this->get_module(v));
