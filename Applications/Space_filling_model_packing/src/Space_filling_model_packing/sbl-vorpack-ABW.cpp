@@ -18,9 +18,9 @@ typedef T_Space_filling_model_packing_manager<Traits>                Manager;
 int main(int argc, char *argv[])
 {
   Manager manager("sbl-vorpack-pdb", "Not done.");
+  manager.init();
   manager.parse_command_line(argc, argv);
   manager.run_application();
-  manager.report_packing();
 
   return 0;
 }

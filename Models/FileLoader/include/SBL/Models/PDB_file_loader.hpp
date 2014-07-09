@@ -812,7 +812,7 @@ namespace SBL
 	  out << "-- -- Number of discarded atoms: " << this->m_atm_discarded[i] << std::endl;
 	  out << "-- -- Number of discarded waters: " << this->m_hoh_discarded[i] << std::endl;
 	  out << "-- -- Number of discarded hydrogens: " << this->m_h_discarded[i] << std::endl;
-	  out << "-- -- Number of other discarded hetatoms: " << this->m_htm_discarded[i] << std::endl << std::endl;
+	  out << "-- -- Number of other discarded hetatoms: " << this->m_htm_discarded[i] << std::endl;
 	}
 
     }

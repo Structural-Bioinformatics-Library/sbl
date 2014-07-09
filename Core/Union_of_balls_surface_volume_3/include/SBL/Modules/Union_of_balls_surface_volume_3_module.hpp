@@ -197,6 +197,8 @@ namespace SBL
       inline ~T_Union_of_balls_surface_volume_3_module(void);
       //! \endcond
 
+      inline Self* clone(void)const;
+
       //! @}
       //! \name Accessors
       //! @{
@@ -330,6 +332,14 @@ namespace SBL
     {
     }
     //! \endcond
+
+    template <class ModuleTraits, class OutputArchive>
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>*
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
 
     template <class ModuleTraits, class OutputArchive>
     typename T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::Alpha_complex*&

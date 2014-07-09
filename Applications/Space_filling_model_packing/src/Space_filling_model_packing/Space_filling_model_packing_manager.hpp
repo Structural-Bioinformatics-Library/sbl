@@ -16,9 +16,34 @@
 #include "Space_filling_model_packing_traits.hpp"
 #endif
 
-#ifndef _SBL_MODULES_MODULE_MANAGER_BASE_HPP_
-#include <SBL/Modules/Module_manager_base.hpp>
+#ifndef _SBL_MODULES_MODULE_AUTOMATON_HPP_
+#include <SBL/Modules/Module_automaton.hpp>
 #endif
+
+#ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
+#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
+#include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
+#include <SBL/Modules/Molecular_structure_classifier_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_UNION_OF_BALLS_BOUNDARY_3_MODULE_HPP_
+#include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_MODULE_HPP_
+#include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
+#endif
+
+#ifndef _PACKING_MODULE_HPP_
+#include "Packing_module.hpp"
+#endif
+
 
 //List of classes
 template <class Traits> 
@@ -36,29 +61,194 @@ class T_Space_filling_model_packing_manager;
    } 
 */
 template <class Traits>
-class T_Space_filling_model_packing_manager : public SBL::Modules::Module_manager_base
+class T_Space_filling_model_packing_manager : public SBL::Modules::Module_automaton
 {
 public:
 
   //All managers should inherit from this base.
-  typedef typename SBL::Modules::Module_manager_base Base;
+  typedef typename SBL::Modules::Module_automaton                                 Base;
 
-  typedef SBL::Modules::T_Partner_sheller_module<T_Partner_sheller_input<Traits>, Traits> Partner_sheller_module;
+  typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>         Alpha_complex_module;
 
-  typedef SBL::Modules::T_Module_multiple_base<T_Partner_sheller_input<Traits>, Partner_sheller_module> Partner_sheller_modules;
+  typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits>          Volume_module;
+
+  typedef SBL::Modules::T_Molecular_structure_classifier_module<Traits>           Structure_classifier_module;
+
+  typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>                Boundary_module;
+
+  typedef SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module<Traits> Shelling_module;
+
+  typedef SBL::Modules::T_Packing_module<Traits, typename Shelling_module::Ball_shelling_forest,
+					 typename Volume_module::Union_of_balls_surface_volume_3> Packing_module;
+  
+public:
+
+  static void load_particles(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+  {
+    std::copy(((typename Traits::File_loader&)loader).get_data().get_model(((typename Traits::File_loader&)loader).get_model_number()).atoms_begin(),
+	      ((typename Traits::File_loader&)loader).get_data().get_model(((typename Traits::File_loader&)loader).get_model_number()).atoms_end(),
+	      std::back_inserter(((Alpha_complex_module&)module).get_particles()));  
+  }
+  static void load_radius(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+  {
+    ((Alpha_complex_module&)module).get_triangulation().set_added_radius(((typename Traits::File_loader&)loader).get_radius_of_water_probe());
+  }
+
+  static void set_alpha_complex(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  {
+    ((Volume_module&)module_out).get_alpha_complex() = &((Alpha_complex_module&)module_in).get_alpha_complex();
+  }
+
+  static void load_model(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  {
+    ((Structure_classifier_module&)module_out).get_molecular_model() = &((Alpha_complex_module&)module_in).get_alpha_complex();
+  }
+
+  static void load_label_classifiers(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+  {
+    ((Structure_classifier_module&)module).get_partner_classifier() = &((typename Traits::Labels_loader&)loader).get_partner_classifier();
+    ((Structure_classifier_module&)module).get_mediator_classifier() = &((typename Traits::Labels_loader&)loader).get_mediator_classifier();
+    ((Structure_classifier_module&)module).get_extra_classifier() = &((typename Traits::Labels_loader&)loader).get_extra_classifier();
+  }
+
+  static void set_acomplex_of_boundary(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  {
+    ((Boundary_module&)module_out).get_alpha_complex() = &((Alpha_complex_module&)module_in).get_alpha_complex();
+  }
+
+  static void set_boundary_of_shelling(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  {
+    ((Shelling_module&)module_out).get_boundary() = &((Boundary_module&)module_in).get_boundary();
+  }
+
+  struct Get_particles_of_partner
+  {
+    Structure_classifier_module& m_sclassifier;
+    typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label;
+    bool m_is_initialized;
+    inline Get_particles_of_partner(typename SBL::Modules::Module_base& sclassifier)
+      : m_sclassifier((Structure_classifier_module&)sclassifier),
+	m_is_initialized(false),
+	m_label()
+    {
+    }
+
+    inline bool operator()(SBL::Modules::Module_base&)const
+    {
+      return this->m_label != this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end();
+    }
+
+    inline std::string operator()(void)const
+    {
+      return Traits::Partner_labels_traits::to_string(*this->m_label);
+    }
+
+    inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+    {
+      if(!this->m_is_initialized)
+	{
+	  this->m_label = this->m_sclassifier.get_classifier().get_partners_forest().root_labels_begin();
+	  this->m_is_initialized = true;
+	}
+      else
+	this->m_label++;
+
+      if(this->m_label == this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end())
+	{
+	  this->m_is_initialized = false;
+	  return;
+	}
+      
+      ((Alpha_complex_module&)module_out).get_triangulation().set_added_radius(this->m_sclassifier.get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
+
+      std::list<typename Traits::Molecular_structure_classifier::Particle_handle> particles;
+      this->m_sclassifier.get_classifier().get_particles(*this->m_label, std::back_inserter(particles));
+      for(typename std::list<typename Traits::Molecular_structure_classifier::Particle_handle>::iterator it = particles.begin(); it != particles.end(); it++)
+	{
+	  typename Traits::Alpha_complex::Vertex_handle v = ((Alpha_complex_module&)module_out).get_triangulation().insert(**it);
+	  v->set_partner_label((*it)->get_partner_label());
+	}
+
+    }
+  
+  };//end struct Get_particles_of_partner
+
+
+  struct Get_is_in_patch
+  {
+    Structure_classifier_module& m_sclassifier;
+    Alpha_complex_module& m_acomplex;
+    typename Traits::Partner_labels_traits::Label m_label_1;
+    typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_2;
+    bool m_is_initialized;
+    inline Get_is_in_patch(typename SBL::Modules::Module_base& sclassifier, typename SBL::Modules::Module_base& acomplex)
+      : m_sclassifier((Structure_classifier_module&)sclassifier),
+	m_acomplex((Alpha_complex_module&)acomplex),
+	m_is_initialized(false),
+	m_label_1(),
+	m_label_2()
+    {
+    }
+
+    //Predicate checking the end of the loop
+    inline bool operator()(SBL::Modules::Module_base&)const
+    {
+      return this->m_label_2 != this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end();
+    }
+
+    //Accessor to a short name representing this step of the loop
+    inline std::string operator()(void)const
+    {
+      return Traits::Partner_labels_traits::to_string(this->m_label_1) + Traits::Partner_labels_traits::to_string(*this->m_label_2);
+    }
+    
+    //Updater of the module at this step of the loop.
+    inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+    {
+      if(!this->m_is_initialized)
+	{
+	  this->m_label_1 = this->m_acomplex.get_alpha_complex().finite_vertices_begin()->get_partner_label();
+	  while(Traits::Partner_labels_traits::get_parent_of(this->m_label_1) != this->m_label_1)
+	    this->m_label_1 = Traits::Partner_labels_traits::get_parent_of(this->m_label_1);
+
+	  this->m_label_2 = this->m_sclassifier.get_classifier().get_partners_forest().root_labels_begin();
+	  if(*this->m_label_2 == this->m_label_1)
+	    this->m_label_2++;
+
+	  this->m_is_initialized = true;
+	}
+      else
+	{
+	  if(this->m_label_2 != this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end())
+	    this->m_label_2++;
+	  if(this->m_label_2 != this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end() &&
+	     *this->m_label_2 == this->m_label_1)
+	    this->m_label_2++;
+	}
+
+      if(this->m_label_2 == this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end())
+	{
+	  this->m_is_initialized = false;
+	  return;
+	}
+
+      ((Shelling_module&)module_out).get_is_in_patch() = new typename Traits::Is_in_patch(&this->m_sclassifier.get_classifier(), 
+											  this->m_label_1, *this->m_label_2);
+
+    }
+    
+  };//end Get_is_in_patch
   
 
-private:
+  static void set_volume_of_packing(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  {
+    ((Packing_module&)module_out).get_volume() = &((Volume_module&)module_in).get_surface_volume();
+  }
 
-  typename Traits::File_loader                       file_loader;
-  typename Traits::Labels_loader                     labels_loader;
-
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>       alpha_complex_module;
-  SBL::Modules::T_Union_of_balls_surface_volume_3_module<T_Volume_input<Traits>, Traits>                                                      volume_module;
-  SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>  structure_classifier_module;
-  //warning here: alpha value is not set with this method... I have to think another stuff to do that properly
-  Partner_sheller_modules                           partner_sheller_modules;
-
+  static void set_shelling_forest_of_packing(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  {
+    ((Packing_module&)module_out).get_ball_shelling_forest() = &((Shelling_module&)module_in).get_ball_shelling_forest();
+  }
 
 public:
 
@@ -67,40 +257,68 @@ public:
     Base(application_name)
   {
     Base::add_helper(helper);
-    Base::register_loader(file_loader);
-    Base::register_loader(labels_loader);
-    Base::register_module(alpha_complex_module, T_Alpha_complex_input<Traits>(file_loader), "Building the alpha-complex", false);
-    Base::register_module(volume_module, T_Volume_input<Traits>(alpha_complex_module), "Computing volume of the molecular structure", true);
-    Base::register_module(structure_classifier_module, T_Structure_classifier_input<Traits>(std::make_pair(&labels_loader, &alpha_complex_module)), "Classifying the molecular structure", false);
-    Base::register_module(partner_sheller_modules, T_Partner_sheller_input<Traits>(std::make_pair(&file_loader, &structure_classifier_module)), "Shelling boundary patches at interfaces", false);
   }
 
-  inline void report_packing(void);
+  inline void init(void)
+  {
+    typename Base::Vertex pdb_loader = Base::register_loader<typename Traits::File_loader>();
+    Base::set_step_name(pdb_loader, "PDB File Loader");
+
+    typename Base::Vertex labels_loader = Base::register_loader<typename Traits::Labels_loader>();
+    Base::set_step_name(labels_loader, "Labels Loader");
+
+    typename Base::Vertex acomplex = Base::register_module<Alpha_complex_module>();
+    Base::set_step_name(acomplex, "Alpha Complex");
+    typename Base::Edge e = Base::join_loader_to_module(pdb_loader, acomplex, &load_particles);
+    Base::set_edge_name(e, "particles");
+    e = Base::join_loader_to_module(pdb_loader, acomplex, &load_radius);
+    Base::set_edge_name(e, "water probe radius");
+
+    typename Base::Vertex volume = Base::register_module<Volume_module>();
+    Base::set_step_name(volume, "Volume");
+    e = Base::join_modules(acomplex, volume, &set_alpha_complex);
+    Base::set_edge_name(e, "alpha-complex");
+    Base::set_end_module(volume);
+
+    typename Base::Vertex sclassifier = Base::register_module<Structure_classifier_module>();
+    Base::set_step_name(sclassifier, "Structure Classifier");
+    e = Base::join_loader_to_module(labels_loader, sclassifier, &load_label_classifiers);
+    Base::set_edge_name(e, "labels classifier");
+    e = Base::join_modules(acomplex, sclassifier, &load_model);
+    Base::set_edge_name(e, "molecular model");
+
+    typename Base::Vertex acomplexp = Base::copy_module(acomplex);
+    Base::set_step_name(acomplexp, "Alpha Complex of Partner");
+
+    typename Base::Vertex boundaryp = Base::register_module<Boundary_module>();
+    Base::set_step_name(boundaryp, "Boundary of Partner");
+    e = Base::join_modules(acomplexp, boundaryp, &set_acomplex_of_boundary);
+    Base::set_edge_name(e, "alpha-complex of partner");
+
+    typename Base::Vertex shellingp = Base::register_module<Shelling_module>();
+    Base::set_step_name(shellingp, "Shelling of Patch at Interface ");
+    e = Base::join_modules(boundaryp, shellingp, &set_boundary_of_shelling);
+    Base::set_edge_name(e, "boundary of partner");
+
+    typename Base::Vertex packingp = Base::register_module<Packing_module>();
+    Base::set_step_name(packingp, "Packing of Patch at Interface");
+    e = Base::join_modules(shellingp, packingp, &set_shelling_forest_of_packing);
+    Base::set_edge_name(e, "ball shelling forest of partner");
+    e = Base::join_modules(volume, packingp, &set_volume_of_packing);
+    Base::set_edge_name(e, "volume of molecule");
+
+    Base::set_end_module(packingp);
+
+
+    //order of loops is important, it has an incidence is the order of execution in the code...
+    Base::make_loop_edge(sclassifier, acomplexp, boundaryp, Get_particles_of_partner(Base::get_module(sclassifier)),
+			 "root partners");
+
+    Base::make_loop_edge(boundaryp, shellingp, shellingp, Get_is_in_patch(Base::get_module(sclassifier), Base::get_module(acomplexp)),
+			 "interfaces");
+
+  }
 
 };//end struct Manager
-
-//Implementation
-
-template <class Traits>
-void
-T_Space_filling_model_packing_manager<Traits>::
-report_packing(void)
-{
-  std::string file_name = Base::get_output_prefix() + "_packing.xml";
-  std::ofstream out(file_name.c_str());
-  SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename Traits::Particle_traits::Particle_base>* xml = 
-    new SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename Traits::Particle_traits::Particle_base>(out);
-  
-  for(unsigned i = 0; i < this->partner_sheller_modules.get_number_of_modules(); i++)
-    {
-      T_Packing_oserialization<Traits> packing(this->partner_sheller_modules.get_ith_module(i).get_sheller_module(), this->volume_module);
-      std::string name = this->partner_sheller_modules.get_ith_name(i) + "_packing";
-      *xml << boost::serialization::make_nvp(name.c_str(), packing);
-    }
-  
-  delete xml;
-  out.close();
-}
-
 
 #endif

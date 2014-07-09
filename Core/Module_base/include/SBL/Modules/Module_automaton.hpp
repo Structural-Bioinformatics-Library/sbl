@@ -593,6 +593,7 @@ namespace SBL
       template <class LoopJoint>
       inline Edge make_loop_edge(Vertex init, Vertex first, Vertex last, const LoopJoint& join, const std::string& name)
       {
+	//TODO
 	//Warning: this new_join is never deleted !
 	LoopJoint* new_join = new LoopJoint(join);
 
@@ -1070,8 +1071,15 @@ namespace SBL
 		  this->log() << "\x1b[0m" << std::endl;
 		}
 	      if(this->is_to_be_reported(u))
-		this->get_module(u).report(this->get_output_prefix());
+		if(this->m_graph[u].module_loop_name)
+		  this->get_module(u).report(this->get_output_prefix() + "_" + this->m_graph[u].module_loop_name());
+		else
+		  this->get_module(u).report(this->get_output_prefix());
 		
+	      //TODO:
+	      //Potential issue while reseting: if one more than 1
+	      //iteration in a loop, we may loose some information
+	      //that we want to keep when reseting
 	      this->get_module(u).reset();
 	    }
 	  this->step_end(u);

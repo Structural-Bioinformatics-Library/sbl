@@ -50,11 +50,6 @@
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
 
-#ifndef _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
-#define _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
-#include <boost/iterator/indirect_iterator.hpp>
-#endif
-
 //Output
 
 #ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_

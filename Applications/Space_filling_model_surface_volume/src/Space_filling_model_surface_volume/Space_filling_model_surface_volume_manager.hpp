@@ -91,18 +91,22 @@ public:
   {
     Base::Vertex mol_loader = Base::register_loader<typename Traits::File_loader>();
     Base::set_step_name(mol_loader, "Molecule File Loader");
+
     Base::Vertex acomplex = Base::register_module<Alpha_complex_module>();
     Base::set_step_name(acomplex, "Alpha Complex");
     Base::Edge e = Base::join_loader_to_module(mol_loader, acomplex, &set_particles_of_acomplex);
     Base::set_edge_name(e, "particles / spheres");
+
     Base::Vertex boundary = Base::register_module<Boundary_module>();
     Base::set_step_name(boundary, "Boundary");
     e = Base::join_modules(acomplex, boundary, &set_acomplex_of_boundary);
     Base::set_edge_name(e, "alpha-complex");
+
     Base::Vertex volume = Base::register_module<Surface_volume_module>();
     Base::set_step_name(volume, "Surface / Volume");
     e = Base::join_modules(boundary, volume, &set_boundary_of_volume);
     Base::set_edge_name(e, "boundary");
+
     Base::set_end_module(volume);
   }
 

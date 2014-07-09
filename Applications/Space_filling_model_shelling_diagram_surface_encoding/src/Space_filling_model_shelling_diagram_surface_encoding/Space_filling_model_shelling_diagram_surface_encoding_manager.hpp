@@ -182,9 +182,7 @@ public:
 
     inline std::string operator()(void)const
     {
-      return 
-	Traits::Partner_labels_traits::to_string(this->m_label_1) + Traits::Partner_labels_traits::to_string(*this->m_label_2)
-	+ " (partner " + Traits::Partner_labels_traits::to_string(this->m_label_1) + ")";
+      return Traits::Partner_labels_traits::to_string(this->m_label_1) + Traits::Partner_labels_traits::to_string(*this->m_label_2);
     }
     
     inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
