@@ -581,6 +581,7 @@ namespace SBL
       //! Registers a module without any input: note that modules are executed in a FIFO manner.
       inline Vertex register_module(Module_base& module);
 
+
       //! Duplicate the module in another vertex: useful for avoiding duplication of the input options. 
       inline Vertex copy_module(Vertex u);
     

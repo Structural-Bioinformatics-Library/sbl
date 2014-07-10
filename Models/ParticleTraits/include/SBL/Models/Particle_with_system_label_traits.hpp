@@ -123,6 +123,8 @@ namespace SBL
       private:
       
 	System_label    m_label;
+
+	bool            m_is_init;
       
 	bool            m_is_partner;
             
@@ -133,7 +135,8 @@ namespace SBL
 	inline Particle_base(void)
 	  : ParticleTraitsBase::Particle_base(),
 	    m_is_partner(false),
-	    m_is_mediator(false)
+	    m_is_mediator(false),
+	    m_is_init(false)
 	{
 	}
 
@@ -149,7 +152,7 @@ namespace SBL
 
 	inline bool is_extra(void)const 
 	{
-	  return !this->is_partner() && !this->is_mediator();
+	  return this->m_is_init && !this->is_partner() && !this->is_mediator();
 	}
 
 	inline Partner_label get_partner_label(void)const
@@ -177,6 +180,7 @@ namespace SBL
 	  this->m_is_partner = true;
 	  this->m_is_mediator = false;
 	  this->m_label.partner = label;
+	  this->m_is_init = true;
 	}
 
 	void set_mediator_label(Mediator_label label)
@@ -184,6 +188,7 @@ namespace SBL
 	  this->m_is_partner = false;
 	  this->m_is_mediator = true;
 	  this->m_label.mediator = label;
+	  this->m_is_init = true;
 	}
 
 	void set_extra_label(Extra_label label)
@@ -191,6 +196,7 @@ namespace SBL
 	  this->m_is_partner = false;
 	  this->m_is_mediator = false;
 	  this->m_label.extra = label;
+	  this->m_is_init = true;
 	}
 
 	bool set_system_label(const  Primitive_partner_classifier& partner_classifier = Primitive_partner_classifier(),
@@ -248,7 +254,7 @@ namespace SBL
 	      label_str = 
 		MediatorLabelsTraits::to_string(this->get_mediator_label());
 	    }
-	  else
+	  else if(this->is_extra())
 	    {
 	      is_partner = false;
 	      is_mediator = false;
