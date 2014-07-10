@@ -64,15 +64,33 @@ namespace SBL
 	  m_description = new boost::program_options::options_description(module_display_name);
       }
 
-      inline Module_base(const Self& other)
-	: m_description(NULL)
-      {
-      }
-
       inline ~Module_base(void)
       {
 	if(m_description != NULL) delete m_description;
       }
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+
+    public:
+
+      //! run the model following the input options.
+      virtual void run(bool verbose = true, std::ostream& out = std::cout) = 0;
+
+      //! Check that al the input options were set
+      virtual bool is_runnable(void)const = 0;
+
+      //! Report high-level statistics on the module.
+      virtual void statistics(std::ostream& out) = 0;
+
+      virtual Self* clone(void)const = 0;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+
+    public:
 
       //! Const access to the options' description of the module.
       virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
@@ -83,25 +101,10 @@ namespace SBL
       //! Check that the input options' values are coherent.
       virtual bool check_options(std::string& message)const {return true;}
 
-      //! Check that al the input options were set
-      virtual bool is_runnable(void)const {return true;}
-
-      //! run the model following the input options.
-      virtual void run(bool verbose = true, std::ostream& out = std::cout) {}
-
-      //! Reset all input data
-      virtual void reset(void) {}
-
       virtual std::string get_output_prefix(void)const {return "";}
-
-      //! Report high-level statistics on the module.
-      virtual void statistics(std::ostream& out) {}
 
       //! Report the output and statistics in output files.
       virtual void report(const std::string& prefix) {}
-
-      //! TODO: pure virtual methods sould be : clone, run, is_runnable and reset 
-      virtual Self* clone(void)const = 0;
 
       //! @}
 

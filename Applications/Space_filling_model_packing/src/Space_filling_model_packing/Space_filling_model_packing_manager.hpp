@@ -124,51 +124,71 @@ public:
   struct Get_particles_of_partner
   {
     Structure_classifier_module& m_sclassifier;
-    typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label;
+    typename Traits::Partner_labels_traits::Label m_label;
+    typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_it;
     bool m_is_initialized;
     inline Get_particles_of_partner(typename SBL::Modules::Module_base& sclassifier)
       : m_sclassifier((Structure_classifier_module&)sclassifier),
 	m_is_initialized(false),
-	m_label()
+	m_label(),
+	m_label_it()
     {
     }
+
+  private:
+
+    inline void init(void)
+    {
+
+      if(!this->m_is_initialized)
+	{
+	  this->m_label_it = this->m_sclassifier.get_classifier().get_partners_forest().root_labels_begin();
+	  this->m_is_initialized = true;
+	}
+
+    }
+
+    inline void increment(void)
+    {
+
+      if(this->m_label_it != this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end())
+	this->m_label_it++;
+      if(this->m_label_it == this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end())
+      	this->m_is_initialized = false;
+
+    }
+
+  public:
 
     //Predicate checking that we enter in the loop, or we are in the loop
     inline bool operator()(SBL::Modules::Module_base&)const
     {
-      return !this->m_is_initialized || this->m_label != this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end();
+      return this->m_label_it != this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end();
     }
 
     inline std::string operator()(void)const
     {
-      return Traits::Partner_labels_traits::to_string(*this->m_label);
+      return Traits::Partner_labels_traits::to_string(this->m_label);
     }
 
     inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
     {
       if(!this->m_is_initialized)
-	{
-	  this->m_label = this->m_sclassifier.get_classifier().get_partners_forest().root_labels_begin();
-	  this->m_is_initialized = true;
-	}
-      else
-	this->m_label++;
+	this->init();
 
-      if(this->m_label == this->m_sclassifier.get_classifier().get_partners_forest().root_labels_end())
-	{
-	  this->m_is_initialized = false;
-	  return;
-	}
+      this->m_label = *this->m_label_it;
       
       ((Alpha_complex_module&)module_out).get_triangulation().set_added_radius(this->m_sclassifier.get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
 
       std::list<typename Traits::Molecular_structure_classifier::Particle_handle> particles;
-      this->m_sclassifier.get_classifier().get_particles(*this->m_label, std::back_inserter(particles));
+      this->m_sclassifier.get_classifier().get_particles(this->m_label, std::back_inserter(particles));
       for(typename std::list<typename Traits::Molecular_structure_classifier::Particle_handle>::iterator it = particles.begin(); it != particles.end(); it++)
 	{
 	  typename Traits::Alpha_complex::Vertex_handle v = ((Alpha_complex_module&)module_out).get_triangulation().insert(**it);
 	  v->set_partner_label((*it)->get_partner_label());
 	}
+
+      this->increment();
 
     }
   
@@ -177,6 +197,8 @@ public:
 
   struct Get_is_in_patch
   {
+    typename Traits::Partner_labels_traits::Label m_label_1;
+    typename Traits::Partner_labels_traits::Label m_label_2;
     typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_it;
     typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_jt;
     typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_end;
@@ -184,62 +206,77 @@ public:
     bool m_is_initialized;
     inline Get_is_in_patch(void)
       : m_is_initialized(false),
+	m_label_1(),
+	m_label_2(),
 	m_label_it(),
 	m_label_jt(),
 	m_label_begin(),
 	m_label_end()
     {
     }
+  private:
+
+    inline void init(Structure_classifier_module& module)
+    {
+
+      if(!this->m_is_initialized)
+	{
+	  this->m_label_begin = module.get_classifier().get_partners_forest().root_labels_begin();
+	  this->m_label_end = module.get_classifier().get_partners_forest().root_labels_end();
+
+	  this->m_label_it = this->m_label_begin;
+	  this->m_label_jt = this->m_label_begin;
+	  this->m_label_jt++;
+	  this->m_is_initialized = true;
+	}
+
+    }
+
+    inline void increment(void)
+    {
+
+      if(this->m_label_jt != this->m_label_end)
+	this->m_label_jt++;
+      if(this->m_label_jt != this->m_label_end && this->m_label_it == this->m_label_jt)
+	this->m_label_jt++;
+
+      if(this->m_label_jt == this->m_label_end)
+	{
+	  this->m_label_it++;
+	  this->m_label_jt = this->m_label_begin;
+	}
+
+      if(this->m_label_it == this->m_label_end)
+	this->m_is_initialized = false;
+
+    }
+
+  public:
 
     //Predicate checking that we enter in the loop, or we are in the loop
     inline bool operator()(SBL::Modules::Module_base&)const
     {
-      return !this->m_is_initialized || this->m_label_it != this->m_label_end;
+      return this->m_label_it != this->m_label_end;
     }
 
     //Accessor to a short name representing this step of the loop
     inline std::string operator()(void)const
     {
-      return Traits::Partner_labels_traits::to_string(*this->m_label_it) + Traits::Partner_labels_traits::to_string(*this->m_label_jt);
+      return Traits::Partner_labels_traits::to_string(this->m_label_1) + Traits::Partner_labels_traits::to_string(this->m_label_2);
     }
     
     //Updater of the module at this step of the loop.
     inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
     {
       if(!this->m_is_initialized)
-	{
-	  this->m_label_begin = ((Structure_classifier_module&)module_in).get_classifier().get_partners_forest().root_labels_begin();
-	  this->m_label_end = ((Structure_classifier_module&)module_in).get_classifier().get_partners_forest().root_labels_end();
+	this->init(((Structure_classifier_module&)module_in));
 
-	  this->m_label_it = this->m_label_begin;
-	  this->m_label_jt = this->m_label_begin;
-	  this->m_label_jt++;
-
-	  this->m_is_initialized = true;
-	}
-      else
-	{
-	  if(this->m_label_jt != this->m_label_end)
-	    this->m_label_jt++;
-	  if(this->m_label_jt != this->m_label_end && this->m_label_it == this->m_label_jt)
-	    this->m_label_jt++;
-
-	  if(this->m_label_jt == this->m_label_end)
-	    {
-	      this->m_label_it++;
-	      this->m_label_jt = this->m_label_begin;
-	    }
-	}
-
-      if(this->m_label_it == this->m_label_end)
-	{
-	  this->m_is_initialized = false;
-	  return;
-	}
-
+      this->m_label_1 = *this->m_label_it;
+      this->m_label_2 = *this->m_label_jt;
       ((Shelling_module&)module_out).get_is_in_patch() = new typename Traits::Is_in_patch(&((Structure_classifier_module&)module_in).get_classifier(), 
-											  *this->m_label_it, *this->m_label_jt);
+											  this->m_label_1, this->m_label_2);
 
+      this->increment();
     }
     
   };//end Get_is_in_patch
@@ -266,61 +303,48 @@ public:
 
   inline void init(void)
   {
-    typename Base::Vertex pdb_loader = Base::register_loader<typename Traits::File_loader>();
-    Base::set_step_name(pdb_loader, "PDB File Loader");
+    typename Base::Vertex pdb_loader = Base::register_loader<typename Traits::File_loader>("PDB File Loader");
+    typename Base::Vertex labels_loader = Base::register_loader<typename Traits::Labels_loader>("Labels Loader");
 
-    typename Base::Vertex labels_loader = Base::register_loader<typename Traits::Labels_loader>();
-    Base::set_step_name(labels_loader, "Labels Loader");
+    typename Base::Vertex acomplex = Base::register_module<Alpha_complex_module>("Alpha Complex");
+    //load first the radius since it is not mandatory: otherwise, the
+    //module will be pushed twice in the stack. more precisely, when
+    //loading the particles, all the necessqry input of the
+    //alpha-complex will be ready: this means that the alpha-complex
+    //will be pushed immediately after. If we load the radius after,
+    //the alpha-complex will be pushed again. A better way is just to
+    //merge the optional input with mandatory input.
+    Base::join_loader_to_module(pdb_loader, acomplex, &load_radius, "water probe radius");
+    Base::join_loader_to_module(pdb_loader, acomplex, &load_particles, "particles");
 
-    typename Base::Vertex acomplex = Base::register_module<Alpha_complex_module>();
-    Base::set_step_name(acomplex, "Alpha Complex");
-    typename Base::Edge e = Base::join_loader_to_module(pdb_loader, acomplex, &load_particles);
-    Base::set_edge_name(e, "particles");
-    e = Base::join_loader_to_module(pdb_loader, acomplex, &load_radius);
-    Base::set_edge_name(e, "water probe radius");
-
-    typename Base::Vertex sclassifier = Base::register_module<Structure_classifier_module>();
-    Base::set_step_name(sclassifier, "Structure Classifier");
-    e = Base::join_loader_to_module(labels_loader, sclassifier, &load_label_classifiers);
-    Base::set_edge_name(e, "labels classifier");
-    e = Base::join_modules(acomplex, sclassifier, &load_model);
-    Base::set_edge_name(e, "molecular model");
+    typename Base::Vertex sclassifier = Base::register_module<Structure_classifier_module>("Structure Classifier");
+    Base::join_loader_to_module(labels_loader, sclassifier, &load_label_classifiers, "labels classifier");
+    Base::join_modules(acomplex, sclassifier, &load_model, "molecular model");
 
     //Note that if the volume is computed after the structure
     //classifier, the packing at the end will be computed only once
     //because the flow will pass throught the volume rather than the
     //shelling module. Since the modules are executed from a stack, we
     //create the volume module after the classifier.
-    typename Base::Vertex volume = Base::register_module<Volume_module>();
-    Base::set_step_name(volume, "Volume");
-    e = Base::join_modules(acomplex, volume, &set_alpha_complex);
-    Base::set_edge_name(e, "alpha-complex");
+    typename Base::Vertex volume = Base::register_module<Volume_module>("Volume");
+    Base::join_modules(acomplex, volume, &set_alpha_complex, "alpha-complex");
+
+    typename Base::Vertex acomplexp = Base::copy_module(acomplex, "Alpha Complex of Partner");
+    Base::make_loop(sclassifier, acomplexp, Get_particles_of_partner(Base::get_module(sclassifier)), "Loop over root partners");
+
+    typename Base::Vertex boundaryp = Base::register_module<Boundary_module>("Boundary of Partner");
+    Base::join_modules(acomplexp, boundaryp, &set_acomplex_of_boundary, "alpha-complex of partner");
+
+    typename Base::Vertex shellingp = Base::register_module<Shelling_module>("Shelling of Patch at Interface ");
+    Base::join_modules(boundaryp, shellingp, &set_boundary_of_shelling, "boundary of partner");
+    Base::make_loop(sclassifier, shellingp, Get_is_in_patch(), "Loop over interfaces");
+
+    typename Base::Vertex packingp = Base::register_module<Packing_module>("Packing of Patch at Interface");
+    Base::join_modules(shellingp, packingp, &set_shelling_forest_of_packing, "ball shelling forest of partner");
+    Base::join_modules(volume, packingp, &set_volume_of_packing, "volume of molecule");
+
+    //reporting volumes and packing properties
     Base::set_end_module(volume);
-
-    typename Base::Vertex acomplexp = Base::copy_module(acomplex);
-    Base::set_step_name(acomplexp, "Alpha Complex of Partner");
-    e = Base::make_loop(sclassifier, acomplexp, Get_particles_of_partner(Base::get_module(sclassifier)));
-    Base::set_edge_name(e, "Loop over root partners");
-
-    typename Base::Vertex boundaryp = Base::register_module<Boundary_module>();
-    Base::set_step_name(boundaryp, "Boundary of Partner");
-    e = Base::join_modules(acomplexp, boundaryp, &set_acomplex_of_boundary);
-    Base::set_edge_name(e, "alpha-complex of partner");
-
-    typename Base::Vertex shellingp = Base::register_module<Shelling_module>();
-    Base::set_step_name(shellingp, "Shelling of Patch at Interface ");
-    e = Base::join_modules(boundaryp, shellingp, &set_boundary_of_shelling);
-    Base::set_edge_name(e, "boundary of partner");
-    e = Base::make_loop(sclassifier, shellingp, Get_is_in_patch());
-    Base::set_edge_name(e, "Loop over interfaces");
-
-    typename Base::Vertex packingp = Base::register_module<Packing_module>();
-    Base::set_step_name(packingp, "Packing of Patch at Interface");
-    e = Base::join_modules(shellingp, packingp, &set_shelling_forest_of_packing);
-    Base::set_edge_name(e, "ball shelling forest of partner");
-    e = Base::join_modules(volume, packingp, &set_volume_of_packing);
-    Base::set_edge_name(e, "volume of molecule");
-
     Base::set_end_module(packingp);
 
 

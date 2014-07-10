@@ -272,9 +272,7 @@ namespace SBL
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
     is_runnable(void)const
     {
-      return
-	this->m_triangulation.number_of_vertices() > 0 ||
-	!this->m_particles.empty();
+      return this->m_triangulation.number_of_vertices() > 0 || !this->m_particles.empty();
     }
 
     template <class ModuleTraits>

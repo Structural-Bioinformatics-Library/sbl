@@ -1,7 +1,7 @@
-#ifndef _SBL_MODULES_MODULE_AUTOMATON_HPP_
-#define _SBL_MODULES_MODULE_AUTOMATON_HPP_
+#ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
+#define _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
 
-/** \file Module_automaton.hpp
+/** \file Module_based_workflow.hpp
    \brief Introduce basic command line options and variables for a default application.
    \author Tom Dreyfus
    \details 
@@ -81,7 +81,7 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{Module_base, Module_automaton
+       \addPackageComponent{Module_base, Module_based_workflow
        ,
        Application class with basic command line options and variables for a default application,
 
@@ -101,7 +101,7 @@ namespace SBL
 
        }
     */
-    class Module_automaton : public SBL::Modules::Module_base
+    class Module_based_workflow : public SBL::Modules::Module_base
     {
 
       //TODO: 
@@ -112,7 +112,7 @@ namespace SBL
 
     public:
 
-      typedef Module_automaton                                                  Self;
+      typedef Module_based_workflow                                                  Self;
 
       typedef Module_base                                                       Base;
 
@@ -379,10 +379,10 @@ namespace SBL
     public:
 
       //! Initialize this application with a name.
-      inline Module_automaton(const std::string& application_name = "no-application-name");
+      inline Module_based_workflow(const std::string& application_name = "no-application-name");
 
       //! Clear this application and close the log.
-      inline ~Module_automaton(void);
+      inline ~Module_based_workflow(void);
 
       inline Self* clone(void)const {return new Self(this->m_application_name);}
 
@@ -569,28 +569,28 @@ namespace SBL
 
       //! Registers a loader into the automaton: note that loaders are executed before the modules.
       template <class Loader>
-      inline Vertex register_loader(void);
+      inline Vertex register_loader(const std::string& name = "");
 
       //! Registers a loader into the automaton: note that loaders are executed before the modules.
-      inline Vertex register_loader(Loader_base& loader);
+      inline Vertex register_loader(Loader_base& loader, const std::string& name = "");
 
       //! Registers a module with an input: note that modules are executed in a FIFO manner.
       template <class Module>
-      inline Vertex register_module(void);
+      inline Vertex register_module(const std::string& name = "");
 
       //! Registers a module without any input: note that modules are executed in a FIFO manner.
-      inline Vertex register_module(Module_base& module);
+      inline Vertex register_module(Module_base& module, const std::string& name = "");
 
 
       //! Duplicate the module in another vertex: useful for avoiding duplication of the input options. 
-      inline Vertex copy_module(Vertex u);
+      inline Vertex copy_module(Vertex u, const std::string& name = "");
     
-      inline Edge join_modules(Vertex u, Vertex v, const Module_joint& join);
+      inline Edge join_modules(Vertex u, Vertex v, const Module_joint& join, const std::string& name = "");
 
-      inline Edge join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join);
+      inline Edge join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join, const std::string& name = "");
     
       template <class LoopJoint>
-      inline Edge make_loop(Vertex init, Vertex u, const LoopJoint& join)
+      inline Edge make_loop(Vertex init, Vertex u, const LoopJoint& join, const std::string& name = "")
       {
 	//TODO
 	//Warning: this new_join is never deleted !
@@ -611,6 +611,9 @@ namespace SBL
 	    n++;
 
 	assert(n == 1);
+
+	if(!name.empty())
+	  this->set_edge_name(e, name);
 
 	return e;
       }
@@ -730,15 +733,20 @@ namespace SBL
 
       //add the target to the stack if it is possible to set up all
       //its input from the in edges. Used in a loop for pushing again the input module.
-      inline void update_stack_from_target(Vertex u, std::stack<Vertex>& vertices)
+      inline void update_loop(Vertex u, std::stack<Vertex>& vertices)
       {
 	assert(this->is_module_vertex(u));
 	for(Automaton_graph_traits::in_edge_iterator it = boost::in_edges(u, this->m_graph).first;
 	    it != boost::in_edges(u, this->m_graph).second; it++)
 	  {
+	    if(!this->is_loop_edge(*it))
+	      continue;
+
 	    if(!this->m_graph[*it].is_next_module(this->get_module(u)))
 	      continue;
-	    
+
+	    //when we found the loop edge, if it is not the end of the
+	    //loop, we set up the input values from the loop edge.
 	    
 	    Vertex v = boost::source(*it, this->m_graph);
 	    if(this->is_module_vertex(v))
@@ -746,16 +754,15 @@ namespace SBL
 	    else if(this->is_loader_vertex(v))
 	      this->m_graph[*it].join_loader_to_module(this->get_loader(v), this->get_module(u));
 	    
-	    if(this->get_module(u).is_runnable())
-	      {
-		vertices.push(u);
-		return;
-	      }
+	    vertices.push(u);
+	    return;
 	  }//end for all in edges
 
     }
 
     public:
+
+      inline bool is_runnable(void)const {return true;}
 
       inline void run(bool verbose, std::ostream& out);
 
@@ -773,15 +780,15 @@ namespace SBL
       inline void parse_command_line(int argc, char *argv[]);
 
       //! Runs the application by first running the laoders, then running the modules.
-      inline void run_application(void);
+      inline void start(void);
 
       //! @}
   
-    };//end class Module_automaton
+    };//end class Module_based_workflow
 
     //Implementation
 
-    Module_automaton::Module_automaton(const std::string& application_name)
+    Module_based_workflow::Module_based_workflow(const std::string& application_name)
       : m_application_name(application_name),
 	m_log_file(NULL),
 	m_default_output_prefix(""),
@@ -796,7 +803,7 @@ namespace SBL
       this->make_end_vertex();
     }
 
-    Module_automaton::~Module_automaton(void)
+    Module_based_workflow::~Module_based_workflow(void)
     {
       if(this->is_log())
 	this->close_log();
@@ -806,17 +813,17 @@ namespace SBL
       
     }
 
-    bool Module_automaton::is_help(void)const
+    bool Module_based_workflow::is_help(void)const
     {
       return this->m_is_help;
     }
 
-    void Module_automaton::add_helper(const std::string& helper)
+    void Module_based_workflow::add_helper(const std::string& helper)
     {
       this->m_helper += helper;
     }
 
-    std::string Module_automaton::get_helper(void)const
+    std::string Module_based_workflow::get_helper(void)const
     {
       std::time_t rawtime;
       std::time(&rawtime);
@@ -827,17 +834,17 @@ namespace SBL
       return oss.str();
     }
 
-    unsigned Module_automaton::verbose(void)const
+    unsigned Module_based_workflow::verbose(void)const
     {
       return this->m_verbose;
     }
 
-    bool Module_automaton::is_log(void)const
+    bool Module_based_workflow::is_log(void)const
     {
       return this->m_is_log;
     }
 
-    std::ostream& Module_automaton::log(void)
+    std::ostream& Module_based_workflow::log(void)
     {
       if(this->m_log_file == NULL)
 	return std::cout;
@@ -845,7 +852,7 @@ namespace SBL
 	return *this->m_log_file;
     }
 
-    void Module_automaton::open_log(void)
+    void Module_based_workflow::open_log(void)
     {
       if(this->is_log())
 	{
@@ -857,7 +864,7 @@ namespace SBL
   
     }
 
-    void Module_automaton::close_log(void)
+    void Module_based_workflow::close_log(void)
     {
       if(this->is_log())
 	{
@@ -867,12 +874,12 @@ namespace SBL
 	}
     }
 
-    bool Module_automaton::is_implicit_output_prefix(void)const
+    bool Module_based_workflow::is_implicit_output_prefix(void)const
     {
       return this->m_default_output_prefix.compare("IMPLICIT") == 0;
     }
 
-    std::string Module_automaton::get_output_prefix(void)const
+    std::string Module_based_workflow::get_output_prefix(void)const
     {
       if(!this->is_implicit_output_prefix())
 	{
@@ -895,19 +902,19 @@ namespace SBL
 	}
     }
 
-    const std::string& Module_automaton::get_output_directory(void)const
+    const std::string& Module_based_workflow::get_output_directory(void)const
     {
       return this->m_output_directory;
     }
 
-    double Module_automaton::start_timer(Vertex u)
+    double Module_based_workflow::start_timer(Vertex u)
     {
       double t = this->m_timer.time();
       this->m_timer.start();
       return t;
     }
 
-    void Module_automaton::stop_timer(Vertex u)
+    void Module_based_workflow::stop_timer(Vertex u)
     {
       this->m_timer.stop();
 
@@ -918,18 +925,18 @@ namespace SBL
       this->m_timer.reset();
     }
 
-    unsigned Module_automaton::get_number_of_time_steps(void)const
+    unsigned Module_based_workflow::get_number_of_time_steps(void)const
     {
       return this->m_times.size();
     }
 
 
-    const double& Module_automaton::get_time(Vertex u)const
+    const double& Module_based_workflow::get_time(Vertex u)const
     {
       return this->m_times.find(u)->second;
     }
 
-    double Module_automaton::get_total_time(void)const
+    double Module_based_workflow::get_total_time(void)const
     {
       double t = 0;
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
@@ -938,7 +945,7 @@ namespace SBL
 	  t += this->get_time(*it);
       return t;
     }
-    void Module_automaton::print_time_summary(void)
+    void Module_based_workflow::print_time_summary(void)
     {
       this->log() << "Times elapsed for computations (in seconds):" << std::endl;
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
@@ -950,12 +957,12 @@ namespace SBL
       
     }
 
-    void Module_automaton::set_step_name(Vertex u, const std::string& name)
+    void Module_based_workflow::set_step_name(Vertex u, const std::string& name)
     {
       this->m_step_names[u] = name;
     }
 
-    std::string Module_automaton::get_step_name(Vertex u)const
+    std::string Module_based_workflow::get_step_name(Vertex u)const
     {
       if(this->is_start_vertex(u))
 	return "Start";
@@ -966,7 +973,7 @@ namespace SBL
     }
 
     template <class InputIterator>
-    std::string Module_automaton::get_option_names_list(InputIterator begin, InputIterator end)
+    std::string Module_based_workflow::get_option_names_list(InputIterator begin, InputIterator end)
     {
       std::string option_names;
       for(InputIterator it = begin; it != end; it++)
@@ -975,7 +982,7 @@ namespace SBL
       return option_names;
     }
 
-    std::string Module_automaton::get_option_names_list(Vertex u)
+    std::string Module_based_workflow::get_option_names_list(Vertex u)
     {
       assert(!this->is_start_vertex(u) && !this->is_end_vertex(u));
       
@@ -989,7 +996,7 @@ namespace SBL
 	return "";
     }
 
-    void Module_automaton::step_begin(Vertex u, const std::vector<std::pair<std::string, std::pair<Vertex, unsigned> > >& loop_names)
+    void Module_based_workflow::step_begin(Vertex u, const std::vector<std::pair<std::string, std::pair<Vertex, unsigned> > >& loop_names)
     {
       if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
 	{
@@ -1005,12 +1012,12 @@ namespace SBL
       this->start_timer(u);
     }
 
-    void Module_automaton::step_end(Vertex u)
+    void Module_based_workflow::step_end(Vertex u)
     {
       this->stop_timer(u);
     }
 
-    bool Module_automaton::check_options(std::string& message)const
+    bool Module_based_workflow::check_options(std::string& message)const
     {
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)
 	if(this->m_graph[*it].loader != NULL)
@@ -1026,7 +1033,7 @@ namespace SBL
       return true;
     }
 
-    void Module_automaton::set_output_prefix(const std::string& prefix)
+    void Module_based_workflow::set_output_prefix(const std::string& prefix)
     {
       std::string p = prefix;
       int i = p.find_first_of('.');
@@ -1038,7 +1045,7 @@ namespace SBL
       this->m_output_prefix = p;
     }
 
-    void Module_automaton::add_output_prefix(const std::string& prefix)
+    void Module_based_workflow::add_output_prefix(const std::string& prefix)
     {
       std::string p = prefix;
       int i = p.find_first_of('.');
@@ -1051,101 +1058,138 @@ namespace SBL
       this->m_output_prefix += prefix;
     }
 
-    void Module_automaton::make_start_vertex(void)
+    void Module_based_workflow::make_start_vertex(void)
     {
       boost::add_vertex(this->m_graph);
     }
 
-    void Module_automaton::make_end_vertex(void)
+    void Module_based_workflow::make_end_vertex(void)
     {
       boost::add_vertex(this->m_graph);
     }
 
-    Module_automaton::Vertex Module_automaton::get_start_vertex(void)const
+    Module_based_workflow::Vertex Module_based_workflow::get_start_vertex(void)const
     {
       return *boost::vertices(this->m_graph).first;
     }
 
-    Module_automaton::Vertex Module_automaton::get_end_vertex(void)const
+    Module_based_workflow::Vertex Module_based_workflow::get_end_vertex(void)const
     {
       return *(++boost::vertices(this->m_graph).first);
     }
 
-    Module_automaton::Vertex Module_automaton::register_loader(Loader_base& loader)
+    Module_based_workflow::Vertex Module_based_workflow::register_loader(Loader_base& loader, const std::string& name)
     {
       Vertex u = boost::add_vertex(this->m_graph);
       this->m_graph[u] = Vertex_property(&loader);
       boost::add_edge(this->get_start_vertex(), u, this->m_graph);
+
+      std::ostringstream oss;
+      if(name.empty())
+	oss << "Step " << (this->m_step_names.size() + 1);
+      else
+	oss << name;
+      this->set_step_name(u, oss.str());
+
       return u;
     }
 
     template <class Loader>
-    Module_automaton::Vertex Module_automaton::register_loader(void)
+    Module_based_workflow::Vertex Module_based_workflow::register_loader(const std::string& name)
     {
       Vertex u = boost::add_vertex(this->m_graph);
       this->m_graph[u].loader = new Loader();
       this->m_graph[u].is_internal = true;
       boost::add_edge(this->get_start_vertex(), u, this->m_graph);
+
+      std::ostringstream oss;
+      if(name.empty())
+	oss << "Step " << (this->m_step_names.size() + 1);
+      else
+	oss << name;
+      this->set_step_name(u, oss.str());
+
       return u;
     }
 
-    Module_automaton::Vertex Module_automaton::register_module(Module_base& module)
+    Module_based_workflow::Vertex Module_based_workflow::register_module(Module_base& module, const std::string& name)
     {
       Vertex u = boost::add_vertex(this->m_graph);
       this->m_graph[u] = Vertex_property(&module);
+
       std::ostringstream oss;
-      oss << "Step " << (this->m_step_names.size() + 1);
+      if(name.empty())
+	oss << "Step " << (this->m_step_names.size() + 1);
+      else
+	oss << name;
       this->set_step_name(u, oss.str());
+
       return u;
     }
 
     template <class Module>
-    Module_automaton::Vertex Module_automaton::register_module(void)
+    Module_based_workflow::Vertex Module_based_workflow::register_module(const std::string& name)
     {
       Vertex u = boost::add_vertex(this->m_graph);
-      std::ostringstream oss;
-      oss << "Step " << (this->m_step_names.size() + 1);
-      this->set_step_name(u, oss.str());
       this->m_graph[u].module = new Module();
       this->m_graph[u].is_internal = true;
+
+      std::ostringstream oss;
+      if(name.empty())
+	oss << "Step " << (this->m_step_names.size() + 1);
+      else
+	oss << name;
+      this->set_step_name(u, oss.str());
+
       return u;
     }
 
-    Module_automaton::Vertex Module_automaton::copy_module(Vertex u)
+    Module_based_workflow::Vertex Module_based_workflow::copy_module(Vertex u, const std::string& name)
     {
       assert(this->is_module_vertex(u));
       
       Vertex v = boost::add_vertex(this->m_graph);
-      std::ostringstream oss;
-      oss << "Step " << (this->m_step_names.size() + 1);
-      this->set_step_name(v, oss.str());
       this->m_graph[v].module = this->get_module(u).clone();
       this->m_graph[v].is_internal = true;
+
+      std::ostringstream oss;
+      if(name.empty())
+	oss << "Step " << (this->m_step_names.size() + 1);
+      else
+	oss << name;
+      this->set_step_name(v, oss.str());
+
       return v;
     }
 
-    Module_automaton::Edge Module_automaton::join_modules(Vertex u, Vertex v, const Module_joint& join)
+    Module_based_workflow::Edge Module_based_workflow::join_modules(Vertex u, Vertex v, const Module_joint& join, const std::string& name)
     {
       Edge e = boost::add_edge(u, v, this->m_graph).first;
       this->m_graph[e] = Edge_property(join);
+
+      if(!name.empty())
+	this->set_edge_name(e, name);
 
       return e;
     }
     
-    Module_automaton::Edge Module_automaton::join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join)
+    Module_based_workflow::Edge Module_based_workflow::join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join, const std::string& name)
     {
       Edge e = boost::add_edge(u, v, this->m_graph).first;
       this->m_graph[e] = Edge_property(join);
 
+      if(!name.empty())
+	this->set_edge_name(e, name);
+
       return e;
     }
 
-    void Module_automaton::set_edge_name(Edge e, const std::string& name)
+    void Module_based_workflow::set_edge_name(Edge e, const std::string& name)
     {
       this->m_edge_names.insert(std::make_pair(e, name));
     }
 
-    std::string Module_automaton::get_edge_name(Edge e)const
+    std::string Module_based_workflow::get_edge_name(Edge e)const
     {
       if(this->m_edge_names.find(e) == this->m_edge_names.end())
 	return "";
@@ -1153,7 +1197,7 @@ namespace SBL
 	return this->m_edge_names.find(e)->second;
     }
 
-    void Module_automaton::run(bool verbose, std::ostream& out)
+    void Module_based_workflow::run(bool verbose, std::ostream& out)
     {
       std::stack<Vertex> vertices;
       vertices.push(this->get_start_vertex());
@@ -1162,7 +1206,6 @@ namespace SBL
       while(!vertices.empty())
 	{
 	  Vertex u = vertices.top();
-
 	  //if the depth of the last existing loop is not the one of the stack, there is no more loop
 	  if(!loop_names.empty() && loop_names.back().second.second == vertices.size())
 	    loop_names_conc = this->pop_loop_name(loop_names);
@@ -1205,14 +1248,13 @@ namespace SBL
 		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
 		}
 		
-	      this->get_module(u).reset();
 	    }
 	  this->step_end(u);
 	  
 	  vertices.pop();
 
 	  if(this->is_at_start_of_loop(u))
-	    this->update_stack_from_target(u, vertices);
+	    this->update_loop(u, vertices);
 	    
 	  this->update_stack_from_source(u, vertices);
 
@@ -1222,7 +1264,7 @@ namespace SBL
 	this->log() << "\x1b[31;1mEnd Run\x1b[0m" << std::endl << std::endl;
     }
 
-    void Module_automaton::make_default_options(void)
+    void Module_based_workflow::make_default_options(void)
     { 
 
       Base::get_options() = new boost::program_options::options_description("General Options");
@@ -1248,7 +1290,7 @@ namespace SBL
       
     }
 
-    void Module_automaton::make_options(void)
+    void Module_based_workflow::make_options(void)
     { 
       for(Automaton_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 	if(this->m_graph[*it].loader != NULL && this->m_graph[*it].loader->get_options() != NULL)
@@ -1270,7 +1312,7 @@ namespace SBL
 
     }
 
-    void  Module_automaton::parse_command_line(int argc, char *argv[])
+    void  Module_based_workflow::parse_command_line(int argc, char *argv[])
     {   
       if(this->m_already_parsed)
 	return;
@@ -1305,6 +1347,7 @@ namespace SBL
       if(this->m_print_workflow)
 	{
 	  this->report(this->m_application_name + "_");
+	  std::cout << "run: dot -Tpdf " << this->m_application_name << "__workflow.dot -o " << this->m_application_name << "__workflow.pdf" << std::endl;
 	  exit(EXIT_SUCCESS);
 	}
 
@@ -1325,7 +1368,7 @@ namespace SBL
 	}
     }
 
-    void  Module_automaton::statistics(std::ostream& out)
+    void  Module_based_workflow::statistics(std::ostream& out)
     {   
       if(this->verbose())
 	{
@@ -1335,7 +1378,7 @@ namespace SBL
 	}
     }
 
-    void Module_automaton::report(const std::string& prefix)
+    void Module_based_workflow::report(const std::string& prefix)
     {
       //report the graph in dot format
       std::ofstream out((prefix + "_workflow.dot").c_str());
@@ -1346,7 +1389,7 @@ namespace SBL
       out.close();
     }
 
-    void Module_automaton::run_application(void)
+    void Module_based_workflow::start(void)
     {
       this->run(this->verbose(), this->log());
       if(this->verbose())

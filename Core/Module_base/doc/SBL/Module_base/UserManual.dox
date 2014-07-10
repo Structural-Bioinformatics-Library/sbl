@@ -76,22 +76,31 @@ shelf. A module is characterized by three main features:
 and outputs.
 
 \li A module is a generic independent block of instructions, occurring
-  in a sequential application. Within such an application, modules are
-  sequentially registered, and are then executed in a FIFO fashion.
+  in an application represented by a directed graph called the
+  <em>workflow</em>. Within such an application, the modules are
+  recursively executed by visiting the graph using a depth-first
+  search algorithm, starting at a source vertex called the <em>Start
+  vertex</em>.
 
-NB: if an application does not match this sequential requirement,
-then, its development should be based on C++ classes from the Core.
+\li The modules are connected in the workflow using directed edges,
+each edge representing a method passing the desired input data of the
+target module from the output data of the source module. These data
+will be attributes of the modules, and can be objects (i.e. instances)
+or pointers.
 
-\li A module uses a SBL::Modules::Module_base::Module_input class, which contains the data used in
-the computation, and files / archives names to build these data.
-These data will be attributes of a class named Module_input, and can
-be objects (i.e. instances) or pointers.
+The main methods to be implemented to create a module are:
 
-The main functions to be implemented to create a module are:
+\li SBL::Modules::Module_base::run : This method runs the algorithm
+implemented in the module.
 
-\li SBL::Modules::Module_base::run : This function takes an argument of type
-     Module_input, so as to access the input data.  It then runs the
-     algorithm.
+\li SBL::Modules::Module_base::is_runnable : This method checks that
+the input of the module is correctly set, so as to prepare a call to
+the SBL::Modules::Module_base::run method.
+
+\li SBL::Modules::Module_base::reset_input : This method set the input
+values to a default value, such that checks that the input of the
+module is correctly set, so as to prepare a call to the
+SBL::Modules::Module_base::run method.
 
 \li SBL::Modules::Module_base::statistics : reports the stats.
 
@@ -101,9 +110,6 @@ module and run it through a sequential application in section \ref
 sec-application-module-base-using. Then we describe more formally the
 modules framework by describing the different involved classes in section \ref 
 sec-application-module-base-code
-
-
-
 
 
 \section sec-application-module-base-using Using Modules
@@ -131,43 +137,85 @@ functionality. To do so, two ingredients are required:
 
 \li the creation of a module computing the factorial of an input number
 
-\li the creation of a module's manager assembling sequentially the
-different modules in a FIFO manner (even if there is only one) and
+\li the creation of the workflow of the application by assembling the
+different modules in a graph (even if there is only one module) and
 running them.
 
 For creating the factorial module, one should create a class
 Factorial_module that specializes a base class
 SBL::Modules::Module_base that implements all the base functionality
-required by a module. Then, there are three steps:
+required by a module. The class SBL::Modules::Module_base is virtual,
+and has a number of pure virtual methods:
+
+\li SBL::Modules::Module_base::run : it is the main method of the
+module ; running a module means calling the method run.
+
+\li SBL::Modules::Module_base::is_runnable : it checks that all the
+inputs of the module are set correctly, allowing the call of the method run. 
+
+\li SBL::Modules::Module_base::statistics : it dumps on the standard
+output some statistics on the run of the module.
+
+\li SBL::Modules::Module_base::clone : it returns a copy of the
+current module with clear input and clear output. This is used when a
+module has to be duplicated, to avoid the duplication of the command
+line options.
+
+The class SBL::Modules::Module_base has also a number of virtual
+methods that are related to the  command-line options (by default, a
+module has no command-line option):
+
+\li SBL::Modules::Module_base::get_options : it returns a pointer on the command line options of the module (if no one, it is NULL).
+
+\li SBL::Modules::Module_base::check_options : it checks that the
+values of all the command line options are coherent, meaning that the
+input values will not make an error during the run of the module.
+
+\li SBL::Modules::Module_base::get_output_prefix : when command line
+options are specified, this method allows to add a special prefix to
+output file names. Note that this method is called at the run iff the
+command line option <b>-o</b> is specified without any argument.
+
+\li SBL::Modules::Module_base::report : after a run, if the output
+data requires to be stored, it is in this method that the
+implementation of the report should be done.
+
+
+Then, there are three steps:
 
 \li defining the input and output types,
 
-\li defining the command line options, if any,
+\li defining the command line options, if any,	
 
 \li re-implementing the virtual methods of SBL::Modules::Module_base.
 
 \include Factorial_module.hpp
 
-For creating the module manager, one should create a class My_manager
-that specializes a base class SBL::Modules::Module_manager_base that
-implements all the base functionality required by an application. The
-only requirement is to define a constructor that will register
-sequentially the different modules of the application: this is done
-with the method SBL::Modules::Module_manager_base::register_module
-. Note that this method takes as argument a reference to a module, so
-the module needs to be declared outside of the constructor. 
-
 Then running the application consists on three steps in the main method:
 
-\li creating the application by instantiating the manager,
+\li creating the workflow by instantiating an object of the class SBL::Modules::Module_based_workflow,
 
-\li reading the command line options with the method SBL::Modules::Module_manager_base::parse_command_line,
+\li reading the command line options with the method SBL::Modules::Module_based_workflow::parse_command_line,
 
-\li running sequentially the registered modules with the method SBL::Modules::Module_manager_base::run_application .
-
+\li running the created workflow with the method SBL::Modules::Module_based_workflow::run_application .
 
 \include example_module_simple.cpp
 
+Once compiled, six default options are available when running the executable:
+
+\li <b>--help</b> : it prints on the standard output all the available commands of the application, with a brief description.
+
+\li <b>--workflow</b> : it prints into a .dot file the workflow as a
+directed graph. The command for converting the .dot file onto a .pdf
+file is printed on the standard output.
+
+\li <b>--log</b> : it redirects the standard output on a log file (except for the help and the workflow).
+
+\li <b>--verbose</b> : the evolution of the workflow and the statistics for each module are printed on the standard output.
+
+\li <b>--directory-output</b> : all the output files are created in the specified directory (the directory must exist).
+
+\li <b>--output-prefix</b> : if specified with an argument, it will put the specified prefix to all output files; if not specified, it will generate an output prefix based on the SBL::Modules::Module_base::get_output_prefix method of each registered module.
 
 \subsection sec-application-module-base-using-loader Example with a File Loader
 
@@ -186,55 +234,37 @@ somebody would like to set the input of a module (from a file, from a
 command line option, from another module, etc...).
 
 For these two reasons, the module's framework offers the possibility
-to:
-
-\li gather all the input data in a class specializing
-SBL::Modules::Module_base::Module_input .
-
-\li define how these input data are built depending on the context the module is used.
-
-To do so, let see the module computing the factorial modified with
-this new feature:
-
-\include Factorial_module_with_input.hpp
-
-Three differences should be denoted:
-
-\li the attribute <b> m_number </b> is not anymore a member of the
-module class, but an attribute of the class Factorial_input that
-gather all the input data of the module.
-
-\li the constructor does not declare options anymore since the input
-data is set outside of the class.
-
-\li the run method now takes as argument an object of type
-SBL::Modules::Module_base::Module_input : this argument will be cast
-onto the type Factorial_input and its attributes will be used as input
-for the calculations.
-
-Now that we redefined our factorial module, we can rewrite our main
-source file such that we load the input number from a file. This is
-done on three steps:
+to define free methods (or functors) inferring the input of a module
+from another module or from a loader. Rewriting the last example with
+a loader is done on three steps:
 
 \li define the number loader: the module's framework provides a base
 class SBL::Modules::Loader_base that implements base functionality for
 loader classes.
 
-\li redefine the factorial module: we just specializes the module's
-input such that we can infer the value of the input number from the
-loader. Note that the value of the input number is not known at the
-construction of the module's input, but only after the input number
-was loaded from a file: the use of the virtual method build allows to
-set the input data just before the module is run. 
+\li define a free method joining the loader to the module; the
+signature of such a method should always be :
 
-\li define the module's manager: the two differences are that (i) we
-also register the file loader and (ii) we give the input of the
-factorial module when we register it.
+\verbatim
+void join(SBL::Modules::Loader_base& loader_in, SBL::Modules::Module_base& module_out)
+\endverbatim
+
+or (in the case of joining a module to another one) :
+
+\verbatim
+void join(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+\endverbatim
+
+\li joining the loader to the module in the workflow: this is done
+using the method
+SBL::Modules::Module_based_workflow::join_loader_to_module , or in the
+case of joining a module to another one,
+SBL::Modules::Module_based_workflow::join_modules .
 
 \include example_module_with_file_loader.cpp
 
 
-\subsection sec-application-module-base-using-repeated Example with a Repeated Module
+\subsection sec-application-module-base-using-repeated Example with a loop
 
 We will see now how to repeat the calculations of one module with
 different input data. A first idea to do so is to register different

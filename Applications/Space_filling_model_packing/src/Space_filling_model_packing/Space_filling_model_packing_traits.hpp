@@ -122,6 +122,8 @@ private:
   
   std::set<typename Molecular_structure_classifier::Particle_handle_with_order> m_interface;
 
+  typename Molecular_structure_classifier::Partner_labels_forest m_partner_forest;
+
 public:
 
   inline Is_in_patch(Molecular_structure_classifier* classifier = NULL,
@@ -147,6 +149,11 @@ public:
   
   inline bool operator()(typename Union_of_balls_boundary_3::Face_handle face)const
   {
+    if(!face->get_dual_simplex()->is_partner() || 
+       (face->get_dual_simplex()->get_partner_label() != this->m_label &&
+	this->m_partner_forest.is_ancestor(this->m_label, face->get_dual_simplex()->get_partner_label())))
+      return false;
+
     return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();
   }
     

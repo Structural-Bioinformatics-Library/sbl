@@ -7,9 +7,9 @@ if ( SBL_FOUND )
 
   include(${SBL_USE_FILE}) 
 
-  create_single_source_sbl_program(example_module_simple)
-  create_single_source_sbl_program(example_module_with_file_loader)
-  create_single_source_sbl_program(example_module_with_multiples)
+  create_sbl_program(example_module_simple)
+  create_sbl_program(example_module_with_file_loader)
+  create_sbl_program(example_module_with_loop)
   create_sbl_program(example_module_alpha_complex)
 
 endif()
