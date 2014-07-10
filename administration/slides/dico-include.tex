@@ -1,0 +1,79 @@
+
+%%startslide SBL-structural-bioinformatics-library-general-presentation
+\begin{frame}
+\frametitle{SBL: the Structural Bioinformatics Library\\
+{\small (The) Reference Library for \underline{Geometric/Topological/Graph Theoretical} Modeling\\}
+{\small in Computational Structural Biology and Molecular Modeling}}
+
+%\small
+\footnotesize
+%\scriptsize
+%\tiny
+
+\begin{columns}[t]
+\column{.25\textwidth}
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Core:} low level\\
+\>\>  C++ classes
+\end{tabbing} 
+
+{\tiny
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+template$<$\\
+\> class AlphaComplex3, \\
+\> class SphericalKernel3,\\
+\> class UnionOfBallsBoundary3$>$\\
+\tored{class T\_Union\_of\_balls\_volume\_3} \{\\
+...\\
+\};
+\end{tabbing} 
+}
+
+
+\column{.25\textwidth}
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Modules:} transformers
+\end{tabbing} 
+
+
+%%\centerline{\includegraphics[height=2cm]{\wpmolsstolen/data-flow-from-www-dreamstime-com}}
+\centerline{\includegraphics[height=2cm]{\wpmolsstolen/electrical-transformer-fig}}
+
+
+\column{.25\textwidth}
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Applications:} solving \\
+\> specific problems
+\end{tabbing} 
+
+
+\centerline{\includegraphics[height=2cm]{\wpmolsstolen/Space_filling_model_interface_logo}}
+\end{columns}
+
+
+
+\begin{tabbing}
+\hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
+\sred{Overall statistics:}\\
+\> -- Packages: 50 (Core: 39; Applications: 11)\\
+\> -- Applications: 11; executables: 23 \\
+\>\> Space filling models, Conformational analysis, Large assemblies, Data analysis\\
+
+\> -- Lines of code: $\sim$ 90k; documentation: $\sim$ 850 pages, 20\% user manuals\\
+\> -- Licence: Inria open source\\ 
+\> -- Dependencies: CGAL, Boost; Eigen, Mpfi, Ipopt
+\end{tabbing} 
+
+
+
+\tref{Cazals, Dreyfus; The Structural Bioinformatics Library, 2014}
+\end{frame}
+%%endslide
