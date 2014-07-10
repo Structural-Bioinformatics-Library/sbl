@@ -663,6 +663,7 @@ namespace SBL
 
       inline std::string push_loop_name(Vertex u, unsigned i, std::vector<std::pair<std::string, std::pair<Vertex, unsigned> > >& loop_names)
       {
+	std::string name = "";
 	loop_names.push_back(std::make_pair(this->m_graph[u].module_loop_name(), std::make_pair(u, i)));
 	for(unsigned i = 0; i < loop_names.size(); i++)
 	  name += "_" + loop_names[i].first;
