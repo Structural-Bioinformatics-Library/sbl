@@ -263,7 +263,6 @@ SBL::Modules::Module_based_workflow::join_modules .
 
 \include example_module_with_file_loader.cpp
 
-
 \subsection sec-application-module-base-using-repeated Example with a loop
 
 We will see now how to repeat the calculations of one module with

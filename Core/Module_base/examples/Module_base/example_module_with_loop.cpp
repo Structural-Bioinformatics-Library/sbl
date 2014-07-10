@@ -1,8 +1,7 @@
-#include <SBL/Modules/Module_manager_base.hpp>
-#include <SBL/Modules/Module_multiple_base.hpp>
-#include "Factorial_module_with_input.hpp"
+#include <SBL/Modules/Module_based_workflow.hpp>
+#include "Factorial_module.hpp"
 
-// Loadind the data used by the module
+// Loading the data used by the module
 //i===============================================================================
 struct Numbers_file_loader : public SBL::Modules::Loader_base
 {
@@ -33,67 +32,51 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 
 
 
-
-
-class Factorial_input : public SBL::Modules::Module_input
-  {
-    Numbers_file_loader* m_numbers_loader;
-    unsigned             n;
-  public:
-
-    //Second define the constructor that will initialize these data
-    //structures,
-    Factorial_input(Numbers_file_loader& numbers_loader)
-      : m_numbers_loader(&numbers_loader), n(0){}
-
-    unsigned get_number_of_inputs(void)const {return this->m_numbers_loader->get_numbers().size();}
-
-    std::string get_name(void)const {return "name";}
-
-    unsigned get_number(void) const{return this->m_numbers_loader->get_numbers()[n];}
-
-    void build(void) {n++;}
-
-  };
-
-typedef SBL::Modules::T_Module_multiple_base<Factorial_input, 
-					     T_Factorial_module_with_input<Factorial_input> >  Factorial_modules;
-
-
-
-// First, define the manager of this application, which uses a file
-// loader for numbers listed in a file, and  a simplistic module called Factorial_module
-class My_manager : public SBL::Modules::Module_manager_base
+//Joint linking the loader to the module by setting up the input number of the factorial module.
+struct Set_input_number_for_factorial
 {
+  int iterate;//variable to increment
+  int i;//variable used to update the values in the module
+  int max;//maximal value of the increment
+  Set_input_number_for_factorial(): i(0), iterate(0), max(0){}
 
-public:
+  //access to a name specific to a step of the loop
+  std::string operator()(void)const{std::ostringstream oss; oss << (i+1) << "th-number"; return oss.str();}
 
-  typedef SBL::Modules::Module_manager_base Base;
+  //condition for entering and staying in the loop
+  bool operator()(SBL::Modules::Module_base&)const{return max == 0 || iterate < max;}
 
-  // The file loader used for loading integers
-  Numbers_file_loader numbers_loader;
-
-  // The Factorial_module itself
-  Factorial_modules    factorials;
-
-  // Initialize the manager by initializing the input of the Factorial_module class
-  My_manager()
-  {
-    //add the file loader to the manager
-    Base::register_loader(numbers_loader);
-
-    //add the module to the manager
-    Base::register_module(factorials, Factorial_input(numbers_loader), "Computing the factorials...", false);
+  //operations to do when updating the input of the module in the loop:
+  void operator()(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+  { 
+    if(max <= iterate) {max = ((Numbers_file_loader&)loader).get_numbers().size(); iterate = 0;};//(i) initialize the max value
+    i = iterate;// (ii) updating the input of the module
+    ((Factorial_module&)module).m_number = ((Numbers_file_loader&)loader).get_numbers()[i];
+    iterate++;// (iii) iterating
   }
-};//end My_manager
+};//end Set_input_number_for_factorial
 
+//Alias fot the workflow class name
+typedef SBL::Modules::Module_based_workflow Workflow;
 
-//Second, run the application
+// Main
+//i===============================================================================
 int main(int argc, char *argv[])
 {
 
-  My_manager manager;
-  manager.parse_command_line(argc, argv);
-  manager.run_application();
+  Workflow workflow("factorial-with-loop");
+
+  Workflow::Vertex u = workflow.register_loader<Numbers_file_loader>("Numbers Loader");
+  Workflow::Vertex v = workflow.register_module<Factorial_module>("Factorial");
+  workflow.set_end_module(v);
+
+  //joins the loader to the module by making a loop
+  workflow.make_loop_from_loader(u, v, Set_input_number_for_factorial(), "Loop over input numbers");
+
+
+  workflow.parse_command_line(argc, argv);
+  workflow.start();
+
   return 0;
 }
+

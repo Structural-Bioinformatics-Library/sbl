@@ -1,7 +1,7 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 #include "Factorial_module.hpp"
 
-// Loadind the data used by the module
+// Loading the data used by the module
 //i===============================================================================
 struct Numbers_file_loader : public SBL::Modules::Loader_base
 {
@@ -29,7 +29,7 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 };
 
 //Joint linking the loader to the module by setting up the input number of the factorial module.
-void set_input_number_of_factorial(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+void set_input_number_for_factorial(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
 {
   ((Factorial_module&)module).m_number = ((Numbers_file_loader&)loader).get_numbers().front();
 }
@@ -45,13 +45,12 @@ int main(int argc, char *argv[])
 
   //creates the loader: it is automatically attached to the Start vertex
   Workflow::Vertex u = workflow.register_loader<Numbers_file_loader>("Numbers Loader");
-
   Workflow::Vertex v = workflow.register_module<Factorial_module>("Factorial");
+  workflow.set_end_module(v);
 
   //joins the loader to the module by setting up its input number
-  workflow.join_loader_to_module(u, v, &set_input_number_of_factorial, "set input number");
+  workflow.join_loader_to_module(u, v, &set_input_number_for_factorial, "set input number");
 
-  workflow.set_end_module(v);
 
   workflow.parse_command_line(argc, argv);
   workflow.start();

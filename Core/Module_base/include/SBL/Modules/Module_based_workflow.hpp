@@ -590,7 +590,7 @@ namespace SBL
       inline Edge join_loader_to_module(Vertex u, Vertex v, const Loader_joint& join, const std::string& name = "");
     
       template <class LoopJoint>
-      inline Edge make_loop(Vertex init, Vertex u, const LoopJoint& join, const std::string& name = "")
+      inline Edge make_loop_from_module(Vertex init, Vertex u, const LoopJoint& join, const std::string& name = "")
       {
 	//TODO
 	//Warning: this new_join is never deleted !
@@ -601,6 +601,35 @@ namespace SBL
 
 	Edge e = boost::add_edge(init, u, this->m_graph).first;
 	this->m_graph[e] = Edge_property(Is_next_module(boost::ref(*new_join)), Module_joint(boost::ref(*new_join)));
+	this->m_graph[e].is_loop_edge = true;
+
+	//be sure that there is only one incident loop edge to u.
+	unsigned n = 0;
+	for(Automaton_graph_traits::in_edge_iterator it = boost::in_edges(u, this->m_graph).first;
+	    it != boost::in_edges(u, this->m_graph).second; it++)
+	  if(this->is_loop_edge(*it))
+	    n++;
+
+	assert(n == 1);
+
+	if(!name.empty())
+	  this->set_edge_name(e, name);
+
+	return e;
+      }
+
+      template <class LoopJoint>
+      inline Edge make_loop_from_loader(Vertex init, Vertex u, const LoopJoint& join, const std::string& name = "")
+      {
+	//TODO
+	//Warning: this new_join is never deleted !
+	LoopJoint* new_join = new LoopJoint(join);
+
+	this->m_graph[u].module_loop_name = Module_loop_name(boost::ref(*new_join));
+	this->m_graph[u].is_at_start_of_loop = true;
+
+	Edge e = boost::add_edge(init, u, this->m_graph).first;
+	this->m_graph[e] = Edge_property(Is_next_module(boost::ref(*new_join)), Loader_joint(boost::ref(*new_join)));
 	this->m_graph[e].is_loop_edge = true;
 
 	//be sure that there is only one incident loop edge to u.
