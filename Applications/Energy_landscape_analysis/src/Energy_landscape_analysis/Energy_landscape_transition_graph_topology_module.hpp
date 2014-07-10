@@ -7,6 +7,8 @@
 
 #include <boost/graph/connected_components.hpp>
 
+#include <boost/progress.hpp>
+
 #include <SBL/Models/Sample_manipulators.hpp>
 
 namespace SBL
@@ -48,8 +50,6 @@ namespace SBL
 
       std::vector<unsigned>        m_nb_cycles_per_ccs;
 
-      bool                         m_do_betti;
-
       FT                           m_min_dist;
 
       FT                           m_med_dist;
@@ -64,10 +64,6 @@ namespace SBL
       //the constructor of the base class, meaning that there is no command line option associated to this module
       inline T_Energy_landscape_transition_graph_topology_module(void);
 
-      inline Transition_graph& get_graph(void) {return this->m_graph;}
-
-      inline std::string get_output_prefix(void)const;
-
       //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
       inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
 
@@ -81,26 +77,11 @@ namespace SBL
     template<class ModuleInput, class ModuleTraits>
     T_Energy_landscape_transition_graph_topology_module<ModuleInput, ModuleTraits>::
     T_Energy_landscape_transition_graph_topology_module(void)  
-      : Base("Transition Graph Topology and Paths"), 
-	m_do_betti(false),
-	m_min_dist(0),
+      : m_min_dist(0),
 	m_med_dist(0),
 	m_max_dist(0)
     {
-      Base::get_options()->add_options()
-    ("Betti-numbers", boost::program_options::value<bool>(&this->m_do_betti), "Compute the Betti numbers of the input Transition Graph");
     }
-    
-    template<class ModuleInput, class ModuleTraits>
-    std::string
-    T_Energy_landscape_transition_graph_topology_module<ModuleInput, ModuleTraits>::
-    get_output_prefix(void)const
-    {
-      if(this->m_do_betti)
-	return "_transition_graph_Betti_numbers_";
-      else
-	return "";
-    }    
   
     template<class ModuleInput, class ModuleTraits>
     void
@@ -112,27 +93,49 @@ namespace SBL
       this->m_med_dist = 0;
       this->m_max_dist = 0;
 
-      if(!this->m_do_betti)
+      if(((ModuleInput&)input).get_transition_graph() == NULL)
 	return;
-
-      Transition_graph& G = ((ModuleInput&)input).get_transition_graph();
+      
+      Transition_graph& G = *((ModuleInput&)input).get_transition_graph();
 
       //distances works
       std::vector<FT> distances;
-      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
-	distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]), SBL::Models::get_sample(G[boost::target(*it, G)])));
+      
+      if(verbose)
+	{
+	  out << "Computing the distances..." << std::endl;
+	  boost::progress_display show_progress_distances(boost::num_edges(G), out); 
+	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+	    {
+	      distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]), SBL::Models::get_sample(G[boost::target(*it, G)])));
+	      ++show_progress_distances;
+	    }
+	}
+      else 
+	for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+	  distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]), SBL::Models::get_sample(G[boost::target(*it, G)])));
+	    
+
+      if(verbose)
+	out << "Sorting the distances..." << std::endl;
       std::sort(distances.begin(), distances.end());
       assert(!distances.empty());
       this->m_min_dist = distances.front();
       this->m_med_dist = distances[distances.size()/2];
       this->m_max_dist = distances.back();
       
+      if(verbose)
+	out << "Computing number of connected components and cycles..." << std::endl;
 
       //Betti works
       this->m_betti_numbers_total = Get_Betti_numbers_1()(G);
 
       if(this->m_betti_numbers_total.get<0>() == 1)
 	return;
+
+      if(verbose)
+	out << "Creating connected components..." << std::endl;
+
 
       std::vector<int> components(boost::num_vertices(G));
       boost::connected_components(G, &components[0]);
@@ -153,12 +156,26 @@ namespace SBL
 			  subgraphs[components[boost::source(*it, G)] ]);
 	}
 	
-      for(unsigned i = 0; i < components.size(); i++)
+      if(verbose)
 	{
-	  Betti_numbers_1 betti = Get_Betti_numbers_1()(subgraphs[i]);
-	  assert(betti.get<0>() == 1);
-	  this->m_nb_cycles_per_ccs.push_back(betti.get<1>());
+	  out << "Computing cycles per connected component" << std::endl;
+	  boost::progress_display show_progress_cycles(components.size(), out); 
+
+	  for(unsigned i = 0; i < components.size(); i++)
+	    {
+	      Betti_numbers_1 betti = Get_Betti_numbers_1()(subgraphs[i]);
+	      assert(betti.get<0>() == 1);
+	      this->m_nb_cycles_per_ccs.push_back(betti.get<1>());
+	      ++show_progress_cycles;
+	    }
 	}
+      else
+	for(unsigned i = 0; i < components.size(); i++)
+	  {
+	    Betti_numbers_1 betti = Get_Betti_numbers_1()(subgraphs[i]);
+	    assert(betti.get<0>() == 1);
+	    this->m_nb_cycles_per_ccs.push_back(betti.get<1>());
+	  }
     }
   
     template<class ModuleInput, class ModuleTraits>
@@ -166,8 +183,6 @@ namespace SBL
     T_Energy_landscape_transition_graph_topology_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(!this->m_do_betti)
-	return;
       
       out << "Transition Graph topology and paths statistics..." << std::endl;
 
