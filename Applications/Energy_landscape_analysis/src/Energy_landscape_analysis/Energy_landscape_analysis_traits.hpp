@@ -73,15 +73,22 @@ class Transition_graph_topology_input : public SBL::Modules::Module_input
 
 public:
   Transition_graph_loader* m_loader;
-  inline Transition_graph_topology_input(Transition_graph_loader* loader)
-    : m_loader(loader)
-  {}
+  const std::vector<char>& m_modes;
+  
+  inline Transition_graph_topology_input(Transition_graph_loader* loader, const std::vector<char>& modes)
+    : m_loader(loader),
+      m_modes(modes)
+  {
+  }
 
 
-  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
+  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph*
   get_transition_graph(void)
   {
-    return this->m_loader->get_data();
+    for(unsigned i = 0; i < m_modes.size(); i++)
+      if(m_modes[i] == 't')
+	return &this->m_loader->get_data();
+    return NULL;
   }
 }; 
 
@@ -97,15 +104,21 @@ class Landmark_paths_input : public SBL::Modules::Module_input
 public:
 
   Transition_graph_loader* m_loader;
-  inline Landmark_paths_input(Transition_graph_loader* loader)
-    : m_loader(loader)
-  {}
+  const std::vector<char>& m_modes;
+  inline Landmark_paths_input(Transition_graph_loader* loader, const std::vector<char>& modes)
+    : m_loader(loader),
+      m_modes(modes)
+  {
+  }
 
 
-  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
+  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph*
   get_graph(void)
   {
-    return this->m_loader->get_data();
+    for(unsigned i = 0; i < m_modes.size(); i++)
+      if(m_modes[i] == 'l')
+	return &this->m_loader->get_data();
+    return NULL;
   }
 }; 
 
@@ -120,17 +133,23 @@ class Watershed_transform_input : public SBL::Modules::Module_input
 public:
 
   Transition_graph_loader* m_loader;
+  const std::vector<char>& m_modes;
   //Second define the constructor that will initialize these data
   //structures,
-  Watershed_transform_input(Transition_graph_loader* loader)
-    : m_loader(loader)
-  {}
+  Watershed_transform_input(Transition_graph_loader* loader, const std::vector<char>& modes)
+    : m_loader(loader),
+      m_modes(modes)
+  {
+  }
 
 
-  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
+  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph*
   get_graph(void)
   {
-    return this->m_loader->get_data();
+    for(unsigned i = 0; i < m_modes.size(); i++)
+      if(m_modes[i] == 'p')
+	return &this->m_loader->get_data();
+    return NULL;
   }
 };
 

@@ -2,6 +2,7 @@
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/Models/BLN_conformation.hpp>
+#include <SBL/Models/Elevated_sample.hpp>
 #include "Energy_landscape_sample.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
@@ -22,9 +23,11 @@ struct Traits
 
   typedef CGAL::Cartesian_d<NT>                        Kernel_d;
 
-  typedef T_BLN_conformation<Kernel_d>                 Sample;
+  typedef SBL::Models::T_Sample_as_point_d<NT>       Sample;
+  typedef SBL::Models::T_Elevated_sample<Sample>       EL_sample;
+  // typedef T_BLN_conformation<Kernel_d>                 Sample;
 
-  typedef T_EL_sample<Sample>                          EL_sample;
+  // typedef T_EL_sample<Sample>                          EL_sample;
 
   typedef Sample*                                      Sample_rep;
 
@@ -95,13 +98,13 @@ public:
 
   boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
   points_begin()
-  {boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().begin()), 
-				  Iterator_to_pointer());}
-
+  {return boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().begin()), 
+					 Iterator_to_pointer());}
+  
   boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
   points_end()
-  {boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().end()), 
-				  Iterator_to_pointer());}
+  {return boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().end()), 
+					 Iterator_to_pointer());}
     
 };
 
