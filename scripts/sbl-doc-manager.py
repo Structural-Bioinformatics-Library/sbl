@@ -26,6 +26,8 @@ class SBL_package_doc_manager:
 
         self.sbl = options.sbl
 
+        self.cleaning = options.cleaning
+
         if self.sbl in "NULL":
             self.sbl = self.getenv("SBL_DIR")
 
@@ -128,13 +130,15 @@ class SBL_package_doc_manager:
 
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)
-        else:
-            print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
+        print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
 
 #i################################################################################
                 
     def run(self):
 
+        if self.cleaning:
+            os.system("rm -rf %s" % (self.output_directory)
+            
         if self.options.package_doc:
             self.one_package_doc()
         else:
@@ -150,7 +154,8 @@ parser.add_option("-w", dest="sbl", default="NULL", help="Working directory poin
 parser.add_option("-d", dest="directory_output", default="/tmp/sbl_doc", help="Output directory containing the built documentation (default is sbl_doc)")
 parser.add_option("-b", dest="browser", choices=["NULL", "f","g","c"], default="NULL", help="Browser used: f:firefox  g:google c:chrome")
 parser.add_option("-i", dest="internal_docs", action="store_true", help="Build the internal version of the doc.")
-parser.add_option("-p", dest="package_doc", help="make the documentation of one package.")
+parser.add_option("-p", dest="package_doc", help="Make the documentation of one package.")
+parser.add_option("-c", dest="cleaning", action="store_true", help="Clean the documentation before running.")
 
 
 (options, args) = parser.parse_args()
