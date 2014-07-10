@@ -28,6 +28,9 @@ namespace SBL
 
     public:
 
+      typedef T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, 
+									 ModuleTraits> Self;
+
       typedef SBL::Modules::Module_base                                                Base;
 
       typedef typename ModuleTraits::Transition_graph_traits                           Transition_graph_traits;
@@ -69,6 +72,8 @@ namespace SBL
       typedef SBL::CADS::T_Dijkstra_shortest_paths_with_landmarks
       <Transition_graph, Is_landmark>                             Shortest_paths;
 
+      struct Landmark_path_oserialization;
+
       //Attributes
 
     private:
@@ -103,6 +108,9 @@ namespace SBL
       //Reimplement the statistics method of the base class
       inline void statistics(std::ostream& out);
 
+      //Reimplement the report method of the base class
+      inline void report(const std::string& prefix);
+
       inline void load_landmarks(bool verbose, std::ostream& out);
 
       inline void build_edge_weights(bool verbose, std::ostream& out);
@@ -110,7 +118,64 @@ namespace SBL
     };//end T_Energy_landscape_transition_graph_landmarks_paths_module
 
     //Implementation
-  
+
+    template<class ModuleInput, class ModuleTraits>
+    struct T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
+    Landmark_path_oserialization
+    {
+
+      Self*    m_self;
+
+      unsigned m_i;
+      
+      Landmark_path_oserialization(Self* self, unsigned i) : m_self(self), m_i(i){}
+
+      friend boost::serialization::access;
+
+      template <class Archive>
+      void save(Archive& ar, const unsigned int)const
+      {
+
+	Vertex u = boost::source(m_self->m_paths[m_i].front(), *m_self->m_G);
+	Vertex v = boost::target(m_self->m_paths[m_i].back(), *m_self->m_G);
+
+	ar & boost::serialization::make_nvp("from", u);
+	ar & boost::serialization::make_nvp("to", v);
+
+	double d = Distance()(SBL::Models::get_sample((*m_self->m_G)[u]), SBL::Models::get_sample((*m_self->m_G)[v]));
+	ar & boost::serialization::make_nvp("real_distance", d);
+
+	d = 0;
+	for(unsigned j = 0; j < m_self->m_paths[m_i].size(); j++)
+	  d += m_self->m_edge_weights[m_self->m_paths[m_i][j]];
+	
+	ar & boost::serialization::make_nvp("path_distance", d);
+
+	unsigned n = m_self->m_paths[m_i].size();
+	ar & boost::serialization::make_nvp("path_size", n);
+
+	std::list<std::pair<Vertex, double> > vertices;
+	vertices.push_back(std::make_pair(u, SBL::Models::get_sample((*m_self->m_G)[u]).get_height()));
+	for(unsigned j = 0; j < m_self->m_paths[m_i].size(); j++)
+	  {
+	    Vertex next =  boost::target(m_self->m_paths[m_i][j], *m_self->m_G);
+	    vertices.push_back(std::make_pair(u, SBL::Models::get_sample((*m_self->m_G)[next]).get_height()));
+	  }
+
+	ar & boost::serialization::make_nvp("vertices_with_height", vertices);
+
+      }
+
+      template <class Archive>
+      void load(Archive& ar, const unsigned int)
+      {
+	assert(false);
+      }
+
+      BOOST_SERIALIZATION_SPLIT_MEMBER();
+
+    };
+
     template<class ModuleInput, class ModuleTraits>
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
     T_Energy_landscape_transition_graph_landmarks_paths_module(void)  
@@ -248,6 +313,25 @@ namespace SBL
 	  std::sort(distances.begin(), distances.end());
 	  out << "Distances min / median / max: " << distances.front() << " " << distances[distances.size()/2] << " " << distances.back() << std::endl;
 	}
+      
+    }
+  
+    template<class ModuleInput, class ModuleTraits>
+    void
+    T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
+    report(const std::string& prefix)
+    {
+      
+      std::ofstream out((prefix + "_landmarks_paths.xml").c_str());
+      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+      std::list<Landmark_path_oserialization> paths;
+      for(unsigned i = 0; i < this->m_paths.size(); i++)
+	paths.push_back(Landmark_path_oserialization(this, i));
+
+      *xml & boost::serialization::make_nvp("paths", paths);
+
+      delete xml;
+      out.close();
       
     }
 
