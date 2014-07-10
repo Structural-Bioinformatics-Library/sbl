@@ -46,23 +46,6 @@ target module from the output data of the source module. These data
 will be attributes of the modules, and can be objects (i.e. instances)
 or pointers.
 
-The main methods to be implemented to create a module are:
-
-\li SBL::Modules::Module_base::run : This method runs the algorithm
-implemented in the module.
-
-\li SBL::Modules::Module_base::is_runnable : This method checks that
-the input of the module is correctly set, so as to prepare a call to
-the SBL::Modules::Module_base::run method.
-
-\li SBL::Modules::Module_base::reset_input : This method set the input
-values to a default value, such that checks that the input of the
-module is correctly set, so as to prepare a call to the
-SBL::Modules::Module_base::run method.
-
-\li SBL::Modules::Module_base::statistics : reports the stats.
-
-
 In the following, we first give examples illustrating how to make a
 module and run it through a sequential application in section \ref
 sec-application-module-base-using. Then we describe more formally the
@@ -347,17 +330,7 @@ output prefix,
 
 \li Module_base::report : for reporting the output on files.
 
-
 \subsection sec-application-module-base-impl-modules-base Loader Base Class
-
-\subsection sec-application-module-base-impl-modules-base Workflow Class
-
-
-\subsection sec-application-module-base-modules-example Example: the alpha-complex of Molecular Models Module
-
-
-
-
 
 \subsection sec-application-module-base-modules-traits Module Traits
 
@@ -419,6 +392,9 @@ As mentioned in section \ref sec-application-module-base-modules-base,
 these options are accessible and modifiable through the method
 SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options. Note
 also that it is possible to re-implement the method SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options
+
+
+\subsection sec-application-module-base-impl-modules-base Workflow Class
 
 \section sec-application-module-base-applications Writing an Application using Modules
 
