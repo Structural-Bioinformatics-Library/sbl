@@ -9,48 +9,6 @@
 
 \tableofcontents
 
-PROPOSITION:
-
-We decompose an application onto its workflow, that is a directed
-graph where the nodes are the modules, and the edges indicate from
-which module the input of another module is inferred. The different
-objects to be manipulated are:
-
--- the start node: a special node with no incident edge and no
-   associated module; it lists the input data loaders.
-
--- the end node: a special node with no out edge and no associated module.
-
--- the other nodes: each of them represents one module or one loader; the incident
-   edges indicate how the input of the module is inferred from the
-   other modules or loaders, and the out edges indicate which are the modules
-   that require the output of this module or loader.
-
--- the edges: an edge can be seen as a transformer, inferring the
-   input of the target module from the output of the source
-   module. Two kind of edges exist: conditional edges that have an
-   associated predicate, and loop edges that represent a loop to be
-   executed.
-
-Running an application consists on
-
--- 1) Pushing in a stack the start node
-
--- 2) Popping the stack until it is empty and processing the popped node:
-
--- -- a) if the start node, load the input data
-
--- -- b) if not the start node, run the associated module /
-      loader. Once it was run, if the node was in a loop (it has an
-      incident loop edge), we reinsert the node at the top of the
-      stack. Then, we visit all out edges of the current node. If it
-      is a loop edge, we initialize the loop and insert the incident
-      node in the stack. If it is a conditional edge, we check that
-      the condition is true, and insert the incident node in the
-      stack..
-
-
-
 TODO:
 
 The applications are defined by a traits class and a manager. While
@@ -324,11 +282,46 @@ then insert the ones corresponding to mandatory input.
 
 \include example_module_alpha_complex.cpp
 
+\section sec-application-module-base-tricks Other tricks on the workflow
 
+\subsection sec-application-module-base-tricks-loop More on the loops
 
+Let a module M in the workflow with two incident edges:
 
+\li the first one is a simple edge,
 
+\li the second one is also a normal edge, but its source has an incident loop edge.
 
+If we first visit M through the first edge, it will not be run until
+the second edge is visited. But since the source of the second edge
+will be executed several times, M will be executed several times.
+
+Now, if we first visit M through the second edge, it will not be run
+until the first edge is visited. But this time, M will be visited only
+once through the first edge, and will be executed only once.
+
+When inserting the edges in the workflow, all these tricks should be
+considered.
+
+\subsection sec-application-module-base-tricks-input More on the input
+
+It is possible that a module is executed several times, in particular
+when using loops: in such a case, if all the input is not set at once
+before executing again a module, all the non-updated input will be
+reused for the execution. If this is not the desired behavior, it is
+possible to ... (what to do here ?)
+
+\subsection sec-application-module-base-tricks-input More on the output
+
+Generally, the output of a module is cleared at the beginning of its
+run method: this allows to avoid issues when executing again a module.
+If one needs the output of a module, he could:
+
+\li link it to the End vertex, so as to report the output in a file,
+
+\li duplicate the modules using the method
+SBL::Modules::Module_based_workflow::copy_module, so as to be able to
+use in parallel the different outputs of the modules,
 
 \section sec-application-module-base-impl Implementation
 
@@ -354,6 +347,10 @@ output prefix,
 
 \li Module_base::report : for reporting the output on files.
 
+
+\subsection sec-application-module-base-impl-modules-base Loader Base Class
+
+\subsection sec-application-module-base-impl-modules-base Workflow Class
 
 
 \subsection sec-application-module-base-modules-example Example: the alpha-complex of Molecular Models Module
