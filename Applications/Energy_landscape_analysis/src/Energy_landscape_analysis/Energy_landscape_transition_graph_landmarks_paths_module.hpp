@@ -62,7 +62,6 @@ namespace SBL
 	}
 	inline bool operator()(Vertex u, Transition_graph& G)const
 	{
-	  std::cout << this->m_landmarks.size() << std::endl;
 	  return (this->m_landmarks.find(u) != this->m_landmarks.end());
 	}
       };
@@ -104,9 +103,9 @@ namespace SBL
       //Reimplement the statistics method of the base class
       inline void statistics(std::ostream& out);
 
-      inline void load_landmarks(void);
+      inline void load_landmarks(bool verbose, std::ostream& out);
 
-      inline void build_edge_weights(void);
+      inline void build_edge_weights(bool verbose, std::ostream& out);
 
     };//end T_Energy_landscape_transition_graph_landmarks_paths_module
 
@@ -136,8 +135,10 @@ namespace SBL
     template<class ModuleInput, class ModuleTraits>
     void
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
-    load_landmarks(void)
+    load_landmarks(bool verbose, std::ostream& out)
     {
+      if(verbose)
+	out << "Loading the landmark's indices..." << std::endl;
       std::ifstream in(this->m_landmarks_file_name.c_str());
       assert(in.is_open());
       std::vector<Vertex> landmarks;
@@ -150,14 +151,28 @@ namespace SBL
     template<class ModuleInput, class ModuleTraits>
     void
     T_Energy_landscape_transition_graph_landmarks_paths_module<ModuleInput, ModuleTraits>::
-    build_edge_weights(void)
+    build_edge_weights(bool verbose, std::ostream& out)
     {
-      for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first;
-	  it != boost::edges(*this->m_G).second; it++)
+      if(verbose)
 	{
-	  this->m_edge_weights.insert(std::make_pair(*it,
-						     Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
-								SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)]))));
+	  out << "Computing the edge weights..." << std::endl;
+	  boost::progress_display show_progress_weights(boost::num_edges(*this->m_G), out);
+	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first;
+	      it != boost::edges(*this->m_G).second; it++)
+	    {
+	      this->m_edge_weights.insert(std::make_pair(*it,
+							 Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
+								    SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)]))));
+	      ++show_progress_weights;
+	    }
+	}
+      else
+	{
+	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(*this->m_G).first;
+	      it != boost::edges(*this->m_G).second; it++)
+	    this->m_edge_weights.insert(std::make_pair(*it,
+						       Distance()(SBL::Models::get_sample((*this->m_G)[boost::source(*it, *this->m_G)]),
+								  SBL::Models::get_sample((*this->m_G)[boost::target(*it, *this->m_G)]))));
 	}
     }    
   
@@ -171,22 +186,32 @@ namespace SBL
 	delete this->m_is_landmark;
       this->m_edge_weights.clear();
 
-      this->m_G = &((ModuleInput&)input).get_graph();
+      this->m_G = ((ModuleInput&)input).get_graph();
+      if(this->m_G == NULL)
+	return;
       
-      this->build_edge_weights();
+      this->build_edge_weights(verbose, out);
 
-      this->load_landmarks();
+      this->load_landmarks(verbose, out);
       
+
       std::vector<Vertex> landmarks;
       Shortest_paths::get_landmarks(*this->m_G, *this->m_is_landmark, std::back_inserter(landmarks));
-      std::cout << landmarks.size() << std::endl;
+
+
+      if(verbose)
+	out << "Computing the shortest paths with landmarks..." << std::endl;
       for(unsigned i = 0; i < landmarks.size(); i++)
 	{
+	  if(verbose)
+	    out << "Computing for the " << (i+1) << "th landmark..." << std::endl;
 	  Shortest_paths shortest_paths;
 	  boost::vector_property_map<Vertex> pred(boost::num_vertices(*this->m_G));
 	  boost::vector_property_map<FT>   dist(boost::num_vertices(*this->m_G));
-	  shortest_paths(*this->m_G, landmarks[i], pred, dist, *this->m_is_landmark, this->m_edge_weights);
+	  shortest_paths(*this->m_G, landmarks[i], pred, dist, *this->m_is_landmark, this->m_edge_weights, 3*landmarks.size());
 	  
+	  if(verbose)
+	    out << "Storing the shortest paths to the " << (i+1) + "th landmark..." << std::endl;
 	  for(unsigned j = i+1; j < landmarks.size(); j++)
 	    {
 	      this->m_paths.push_back(std::vector<Edge>());
