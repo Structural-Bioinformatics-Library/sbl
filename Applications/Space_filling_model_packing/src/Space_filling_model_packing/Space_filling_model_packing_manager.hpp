@@ -295,7 +295,7 @@ public:
     Base::set_step_name(volume, "Volume");
     e = Base::join_modules(acomplex, volume, &set_alpha_complex);
     Base::set_edge_name(e, "alpha-complex");
-    // Base::set_end_module(volume);
+    Base::set_end_module(volume);
 
     typename Base::Vertex acomplexp = Base::copy_module(acomplex);
     Base::set_step_name(acomplexp, "Alpha Complex of Partner");

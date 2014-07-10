@@ -108,10 +108,6 @@ namespace SBL
 
       //-- add the possibility to customize the options description (description name, option name, option helper)
 
-      //-- how to identify modules in loop ??
-
-      //-- name of modules in loop
-
       //Types
 
     public:
@@ -488,7 +484,7 @@ namespace SBL
       inline std::string get_option_names_list(InputIterator begin, InputIterator end);
 
       //! Starts a new step with the given name by starting the timer.
-      inline void step_begin(Vertex u, const std::vector<std::string>& loop_names);
+      inline void step_begin(Vertex u, const std::vector<std::pair<std::string, std::pair<Vertex, unsigned> > >& loop_names);
 
       //! Terminates the last step by stopping and reseting the timer.
       inline void step_end(Vertex u);
@@ -503,7 +499,7 @@ namespace SBL
       inline double start_timer(Vertex u);
 
       //! Stop the timer and return the time from which it was stopped.
-      inline double stop_timer(Vertex u);
+      inline void stop_timer(Vertex u);
 
       //! Return the number of times the reset operation was done on the timer.
       inline unsigned get_number_of_time_steps(void)const;
@@ -665,6 +661,25 @@ namespace SBL
 
     private:
 
+      inline std::string push_loop_name(Vertex u, unsigned i, std::vector<std::pair<std::string, std::pair<Vertex, unsigned> > >& loop_names)
+      {
+	loop_names.push_back(std::make_pair(this->m_graph[u].module_loop_name(), std::make_pair(u, i)));
+	for(unsigned i = 0; i < loop_names.size(); i++)
+	  name += "_" + loop_names[i].first;
+	return name;
+      }
+
+      inline std::string pop_loop_name(std::vector<std::pair<std::string, std::pair<Vertex, unsigned> > >& loop_names)
+      {
+	std::string name = "";
+	loop_names.pop_back();
+	if(!loop_names.empty())
+	  for(unsigned i = 0; i < loop_names.size(); i++)
+	    name += "_" + loop_names[i].first;
+	  
+	return name;
+      }
+
       inline void update_stack_from_source(Vertex u, std::stack<Vertex>& vertices)
       {
 	for(Automaton_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
@@ -702,7 +717,7 @@ namespace SBL
 		  }
 
 		if(this->is_module_vertex(v) && this->get_module(v).is_runnable())
-		    vertices.push(v);
+		  vertices.push(v);
 		else if(this->is_loader_vertex(v))
 		  vertices.push(v);
 	      }
@@ -890,7 +905,7 @@ namespace SBL
       return t;
     }
 
-    double Module_automaton::stop_timer(Vertex u)
+    void Module_automaton::stop_timer(Vertex u)
     {
       this->m_timer.stop();
 
@@ -898,7 +913,7 @@ namespace SBL
 	this->m_times.insert(std::make_pair(u, this->m_timer.time()));
       else
 	this->m_times[u] += this->m_timer.time();
-      return this->m_timer.time();
+      this->m_timer.reset();
     }
 
     unsigned Module_automaton::get_number_of_time_steps(void)const
@@ -972,13 +987,17 @@ namespace SBL
 	return "";
     }
 
-    void Module_automaton::step_begin(Vertex u, const std::vector<std::string>& loop_names)
+    void Module_automaton::step_begin(Vertex u, const std::vector<std::pair<std::string, std::pair<Vertex, unsigned> > >& loop_names)
     {
       if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
 	{
 	  this->log() << "\x1b[31;1m" << this->get_step_name(u);
-	  for(unsigned i = 0; i < loop_names.size(); i++)
-	    this->log() << " " << loop_names[i];
+	  if(!loop_names.empty())
+	    this->log() << "(" << loop_names[0].first;
+	  for(unsigned i = 1; i < loop_names.size(); i++)
+	    this->log() << ", " << loop_names[i].first;
+	  if(!loop_names.empty())
+	    this->log() << ")";
 	  this->log() << "\x1b[0m" << std::endl;
 	}
       this->start_timer(u);
@@ -1136,27 +1155,30 @@ namespace SBL
     {
       std::stack<Vertex> vertices;
       vertices.push(this->get_start_vertex());
-      std::vector<std::string> loop_names;
+      std::vector<std::pair<std::string, std::pair<Vertex, unsigned> > > loop_names;
       std::string loop_names_conc = "";
       while(!vertices.empty())
 	{
 	  Vertex u = vertices.top();
 
+	  //if the depth of the last existing loop is not the one of the stack, there is no more loop
+	  if(!loop_names.empty() && loop_names.back().second.second == vertices.size())
+	    loop_names_conc = this->pop_loop_name(loop_names);
+	  
 	  if(this->is_module_vertex(u) && !this->get_module(u).is_runnable())
 	    {
-	      vertices.pop();
+	      vertices.pop(); 
 	      continue;
 	    }
 
-	  if(this->is_at_start_of_loop(u) && (loop_names.empty() || loop_names.back().compare(this->m_graph[u].module_loop_name()) != 0))
+	  if(this->is_at_start_of_loop(u))
 	    {
-	      loop_names.push_back(this->m_graph[u].module_loop_name());
-	      if(loop_names_conc.empty())
-		loop_names_conc = loop_names.back();
-	      else
-		loop_names_conc += "_" + loop_names.back();
+	      //if we are already in the loop, pop the old name.
+	      if(!loop_names.empty() && loop_names.back().second.first == u)
+		loop_names_conc = this->pop_loop_name(loop_names);
+	      loop_names_conc = this->push_loop_name(u, vertices.size() - 1, loop_names);
 	    }
-	    
+
 	  //First, run the loader / module in the vertex
 	  this->step_begin(u, loop_names);
 	  if(this->is_loader_vertex(u))
@@ -1178,7 +1200,7 @@ namespace SBL
 		{
 		  if(this->verbose())
 		    this->log() << "\x1b[34m" << "Report\x1b[0m" << "\x1b[0m..."  << std::endl << std::endl;
-		  this->get_module(u).report(this->get_output_prefix() + "_" + loop_names_conc);
+		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
 		}
 		
 	      this->get_module(u).reset();
@@ -1188,20 +1210,8 @@ namespace SBL
 	  vertices.pop();
 
 	  if(this->is_at_start_of_loop(u))
-	    {
-	      this->update_stack_from_target(u, vertices);
-	      if(vertices.top() != u && !loop_names.empty() && loop_names.back().compare(this->m_graph[u].module_loop_name()) == 0)
-		{
-		  loop_names.pop_back();
-		  if(!loop_names.empty())
-		    {
-		      loop_names_conc = loop_names.front();
-		      for(unsigned i = 1; i < loop_names.size(); i++)
-			loop_names_conc += "_" + loop_names[i];
-		    }
-		}
-	    }
-
+	    this->update_stack_from_target(u, vertices);
+	    
 	  this->update_stack_from_source(u, vertices);
 
 	}
