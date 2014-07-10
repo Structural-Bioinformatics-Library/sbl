@@ -312,6 +312,7 @@ all_cdr_len = []
 # hirerachical labels
 labels = []
 
+print("Number of complexes: %s" % len(col.dataset.entries))
 for entry in col.dataset.entries:
     # meta data
     key = (entry.categories["species"], entry.categories["ag_type"])

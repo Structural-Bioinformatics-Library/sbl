@@ -131,7 +131,11 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
 	  else if (label1.compare(label2) > 0)
 	    frontiers_between_cdr_counts[std::make_pair(label2, label1)] += 1;
 	}
-    }  
+    }
+  for (std::map<std::pair<std::string, std::string>, unsigned int>::iterator it = frontiers_between_cdr_counts.begin(); it != frontiers_between_cdr_counts.end(); ++it)
+    {
+      (*it).second /= 2;
+    }
   // output
   std::stringstream fss;
   fss << Base::get_output_prefix() << "_frontiers_between_cdr_counts.xml";

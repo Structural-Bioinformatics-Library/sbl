@@ -37,10 +37,8 @@ def get_rgba(minimum, maximum, value):
 
 # end functions
 
-col_IG = igag.Igag_data_collector()#, rsp="results_IMGT-1A")
-col_IG.fill_dataset()
-#col_Ag = igag.Igag_data_collector(side="Ag")#, rsp="results_IMGT-1A")
-#col_Ag.fill_dataset()
+col = igag.Igag_data_collector()#, rsp="results_IMGT-1A")
+col.fill_dataset()
 
 area_IG = []
 atoms_IG = []
@@ -54,11 +52,10 @@ ag_size = []
 inf_or_nan = set()
 
 # paranoid check
-print(len(col_IG.dataset.entries))
-# print(len(col_Ag.dataset.entries))
+print("Number of complexes: %s" % len(col.dataset.entries))
 
-# for entry in col_Ag.dataset.entries:
-for entry in col_IG.dataset.entries:
+
+for entry in col.dataset.entries:
     #if entry.pdb_id == "1DBA_0":
     #    continue
     cag = entry.global_data["signed_curvature_IG_binding_patch"]
@@ -68,17 +65,16 @@ for entry in col_IG.dataset.entries:
         print cig, cag, entry.pdb_id
         inf_or_nan.add(entry.pdb_id)
         continue
+
     curvature_Ag.append(cag)
     curvature_IG.append(cig)
-    area_Ag.append(entry.hierarchical_data_area["IG"])
-    atoms_Ag.append(entry.hierarchical_data_atom_nb["IG"])
+
+    area_Ag.append(entry.hierarchical_data_area["Ag"])
+    atoms_Ag.append(entry.hierarchical_data_atom_nb["Ag"])
     ag_size.append(entry.global_data["ag_size"])
 
-# for entry in col_IG.dataset.entries:
-    #if entry.pdb_id == "1DBA_0":
-    #    continue
-    area_IG.append(entry.hierarchical_data_area["Ag"])
-    atoms_IG.append(entry.hierarchical_data_atom_nb["Ag"])
+    area_IG.append(entry.hierarchical_data_area["IG"])
+    atoms_IG.append(entry.hierarchical_data_atom_nb["IG"])
     ag_type = entry.categories["ag_type"]
     if ag_type == "Protein":
         colors.append("r")
@@ -105,7 +101,7 @@ ratio_Ag = map(safediv, area_Ag, atoms_Ag)
 
 # identify the outlier
 print("Outlier (having the highest average area per atom on the Ag side)")
-print(col_IG.dataset.entries[ratio_Ag.index(max(ratio_Ag))].pdb_id)
+print(col.dataset.entries[ratio_Ag.index(max(ratio_Ag))].pdb_id)
 
 # scatterplot of average BSA per atom on each side, colored by ag type
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))

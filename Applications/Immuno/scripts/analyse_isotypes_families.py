@@ -27,7 +27,9 @@ def to_list_sorted_by_key(d):
 isotypes = []
 vh_family = []
 vl_family = []
-print("hcdr1, hcdr2, hcdr3, lcdr1, lcdr2, lcdr3, ligand")
+
+print("Number of complexes: %s" % len(col.dataset.entries))
+#print("hcdr1, hcdr2, hcdr3, lcdr1, lcdr2, lcdr3, ligand")
 for entry in col.dataset.entries:
     isotypes.append(get_isotype(entry.categories["class"]))
     vh_family.append(get_family(entry.categories["vh_gene"]))
