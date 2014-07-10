@@ -40,20 +40,21 @@ struct Set_input_number_for_factorial
   int max;//maximal value of the increment
   Set_input_number_for_factorial(): i(0), iterate(0), max(0){}
 
-  //access to a name specific to a step of the loop
-  std::string operator()(void)const{std::ostringstream oss; oss << (i+1) << "th-number"; return oss.str();}
-
-  //condition for entering and staying in the loop
+  //(i) checking whether the loop is beginning or is terminated
   bool operator()(SBL::Modules::Module_base&)const{return max == 0 || iterate < max;}
 
-  //operations to do when updating the input of the module in the loop:
+  //(ii) updating the input of the module, and updating the increment of the loop
   void operator()(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
   { 
-    if(max <= iterate) {max = ((Numbers_file_loader&)loader).get_numbers().size(); iterate = 0;};//(i) initialize the max value
-    i = iterate;// (ii) updating the input of the module
+    if(max <= iterate) {max = ((Numbers_file_loader&)loader).get_numbers().size(); iterate = 0;};//initialize the max value
+    i = iterate;//updating the input of the module
     ((Factorial_module&)module).m_number = ((Numbers_file_loader&)loader).get_numbers()[i];
-    iterate++;// (iii) iterating
+    iterate++;//iterating
   }
+
+  //(iii) characterizing a step of the loop with a name
+  std::string operator()(void)const{std::ostringstream oss; oss << (i+1) << "th-number"; return oss.str();}
+
 };//end Set_input_number_for_factorial
 
 //Alias fot the workflow class name

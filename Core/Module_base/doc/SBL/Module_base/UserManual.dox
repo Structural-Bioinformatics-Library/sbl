@@ -266,42 +266,61 @@ SBL::Modules::Module_based_workflow::join_modules .
 \subsection sec-application-module-base-using-repeated Example with a loop
 
 We will see now how to repeat the calculations of one module with
-different input data. A first idea to do so is to register different
-copies of a module into the module's manager. However, two remarks are important:
+different input data. 
 
-\li if the module have some command line options, these command line
-options will be duplicated: even if the program compiles, it will not
-work properly.
+Remind that the workflow is a directed graph where the vertices are
+visited with a depth-first search algorithm. Given a vertex that we
+visit, first its module / loader is run, then the adjacent vertices
+are pushed in a stack. At the next step, the top vertex on the stack
+is popped and we process this one.
 
-\li if the module has a module's input, implementing the module's
-input build such that each registered module has a different input may
-be heavy and not clear.
+Creating a loop consists on pushing again into the stack the vertex
+that was just popped, with updating its input. Three ingredients are
+required:
 
-For these two reasons, the module's framework provides the class
-SBL::Modules::T_Module_multiple_base\<\TParam{ModuleSingle}\> allowing
-to create one module that runs the calculations and statistics of a
-number of modules of type \TParam{ModuleSingle} equal to the number of
-different inputs.
+\li (i) checking whether the loop is beginning or is terminated,
 
-The only difference with the last example is the re-implementation of
-the module's input class : instead of re-implementing the method
-SBL::Modules::Module_base::Module_input::build, a method template
-\<class OutputIterator\> build(OutputIterator out) is used: this
-method just fill a container of pairs (string, module's input) that
-associates a name to a module's input. Then, when running the module
-SBL::Modules::T_Module_multiple_base, one instance of
-\TParam{ModuleSingle} is created for each module's input and
-associated to the given name.
+\li (ii) updating the input of the module, and updating the increment of the loop,
 
-\include example_module_with_multiples.cpp
+\li (iii) characterizing a step of the loop with a name.
 
+The class SBL::Modules::Module_based_workflow defines the methods
+SBL::Modules::Module_based_workflow::make_loop_from_loader and
+SBL::Modules::Module_based_workflow::make_loop_from_module for
+creating such loops. In particular, it takes as argument a functor
+that implements the three conditions mentioned just before.
 
+In this example, the method
+SBL::Modules::Module_based_workflow::join_loader_to_module was just
+replace by SBL::Modules::Module_based_workflow::make_loop_from_loader,
+with a new functor.
+
+\include example_module_with_loop.cpp
 
 \subsection sec-application-module-base-using-alpha-complex Example with the alpha-complex
 
 The following example is a more practical case where the alpha-complex
 of a molecular model is constructed. It first uses the
 SBL::Models::T_PDB_file_loader class for loading a PDB file, then
+build its alpha-complex. Finally, the volume of the input molecule is
+computed, and reported in a XML file.
+
+An important note in this example is the creation of two edges from
+the PDB file loader to the module computing the alpha-complex: one is
+updating the radius to add to all the particles that we insert in the
+alpha-complex, the other one updates the container of particles to
+insert in the alpha-complex. While the alpha-complex cannot be
+computed without particle, this is not the case for the radius:
+updating the radius is optional.
+
+However, if we first update the particles in the alpha-complex, the
+workflow will run the calculations of the alpha-complex without
+updating the radius. Then, after updating the radius, it will restart
+again the calculations on the alpha-complex. 
+
+This motivates the following remark: when several edges are incident
+to a module, first insert the ones corresponding to optional input,
+then insert the ones corresponding to mandatory input.
 
 \include example_module_alpha_complex.cpp
 
