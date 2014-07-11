@@ -278,6 +278,9 @@ namespace SBL
       //! Add to the end of this output prefix the prefix passed as argument.
       inline void add_output_prefix(const std::string& prefix);
 
+      //! Access to the directory that contains all the output files.
+      inline const std::string& get_output_directory(void)const;
+
       inline void make_default_options(void);
 
       inline void make_options(void);
@@ -292,9 +295,6 @@ namespace SBL
 
       //! Return the verbosity level.
       inline unsigned verbose(void)const;
-
-      //! Access to the directory that contains all the output files.
-      inline const std::string& get_output_directory(void)const;
 
       //! @}
       //! \name Step Management
@@ -1029,6 +1029,12 @@ namespace SBL
     }
 
     template <class Dummy>
+    const std::string& T_Module_based_workflow<Dummy>::get_output_directory(void)const
+    {
+      return this->m_output_directory;
+    }
+
+    template <class Dummy>
     void 
     T_Module_based_workflow<Dummy>::make_default_options(void)
     { 
@@ -1100,12 +1106,6 @@ namespace SBL
     unsigned T_Module_based_workflow<Dummy>::verbose(void)const
     {
       return this->m_verbose;
-    }
-
-    template <class Dummy>
-    const std::string& T_Module_based_workflow<Dummy>::get_output_directory(void)const
-    {
-      return this->m_output_directory;
     }
 
     template <class Dummy>
