@@ -96,7 +96,7 @@ public:
     ((Structure_classifier_module&)module).get_extra_classifier() = &((typename Traits::Labels_loader&)loader).get_extra_classifier();
   }
 
-  static void set_acomplex_cor_boundary(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  static void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
     ((Boundary_module&)module_out).get_alpha_complex() = &((Alpha_complex_module&)module_in).get_alpha_complex();
   }
@@ -134,7 +134,7 @@ public:
     Base::make_module_loop_flow(sclassifier, acomplexp, Set_particles_for_acomplex_of_partner(), "root partners");
 
     typename Base::Vertex boundaryp = Base::register_module<Boundary_module>("Boundary of Partner");
-    Base::make_module_flow(acomplexp, boundaryp, &set_acomplex_cor_boundary, "alpha-complex of partner");
+    Base::make_module_flow(acomplexp, boundaryp, &set_acomplex_for_boundary, "alpha-complex of partner");
     
     typename Base::Vertex shellingp = Base::register_module<Shelling_module>("Shelling of Patch at Interface");
     Base::make_module_flow(boundaryp, shellingp, &set_boundary_for_shelling, "boundary of partner");

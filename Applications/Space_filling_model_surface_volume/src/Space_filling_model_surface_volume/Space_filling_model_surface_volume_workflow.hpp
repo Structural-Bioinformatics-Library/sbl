@@ -15,6 +15,20 @@
 #include <SBL/Modules/Module_based_workflow.hpp>
 #endif
 
+//Modules
+
+#ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
+#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_UNION_OF_BALLS_BOUNDARY_3_MODULE_HPP_
+#include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
+#include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
+#endif
+
 //List of classes
 template <class Traits, class OutputArchive> 
 class T_Space_filling_model_surface_volume_workflow;

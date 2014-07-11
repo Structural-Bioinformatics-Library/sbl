@@ -685,7 +685,9 @@ namespace SBL
       std::vector<int> d;
       d.reserve(boost::num_vertices(G)); 
       d.resize(boost::num_vertices(G));
-      boost::dijkstra_shortest_paths(G, border, boost::predecessor_map(&p[0]).distance_map(&d[0]));
+      boost::dijkstra_shortest_paths(G, border, 
+				     boost::predecessor_map(boost::make_iterator_property_map(p.begin(), boost::get(boost::vertex_index, G))).
+				     distance_map(boost::make_iterator_property_map(d.begin(), boost::get(boost::vertex_index, G))));
 
       //--set shelling order in Union-Find
       for(unsigned i = 0; i < this->m_union_find.get_number_of_vertices(); i++)

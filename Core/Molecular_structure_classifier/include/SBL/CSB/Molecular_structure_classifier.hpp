@@ -995,9 +995,9 @@ namespace SBL
       found = this->m_particles_to_contacts_map[i_p].find(p);
       assert(found != this->m_particles_to_contacts_map[i_p].end());
 
-      Contact c(p, q);
-      if(q < p)
-	c = Contact(q, p);
+      Contact_with_order c(p, q);
+      if(c.get<1>() < c.get<0>())
+	c = Contact_with_order(q, p);
 
       assert(found->second[i_q].find(c) == found->second[i_q].end());
       found->second[i_q].insert(c);

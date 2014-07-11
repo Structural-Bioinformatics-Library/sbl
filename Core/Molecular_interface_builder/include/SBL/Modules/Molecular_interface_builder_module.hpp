@@ -287,7 +287,7 @@ namespace SBL
 
       inline void run(bool verbose, std::ostream& out);
 
-      inline void reset(void);
+      inline Self* clone(void)const;
 
       //! @}
 
@@ -357,16 +357,16 @@ namespace SBL
 	//! Compare two contacts lexicographically using the natural order over the particles.
 	inline friend bool operator<(const Cell& c, const Cell& d)
 	{
-	  typename Molecular_structure_classifier::Particle_handle c1 = c.contact.get<0>();
-	  typename Molecular_structure_classifier::Particle_handle c2 = c.contact.get<1>();
-	  if(*c2 < *c1)
+	  typename Molecular_structure_classifier::Particle_handle_with_order c1 = c.contact.get<0>();
+	  typename Molecular_structure_classifier::Particle_handle_with_order c2 = c.contact.get<1>();
+	  if(c2 < c1)
 	    std::swap(c1, c2);
-	  typename Molecular_structure_classifier::Particle_handle d1 = d.contact.get<0>();
-	  typename Molecular_structure_classifier::Particle_handle d2 = d.contact.get<1>();
-	  if(*d2 < *d1)
+	  typename Molecular_structure_classifier::Particle_handle_with_order d1 = d.contact.get<0>();
+	  typename Molecular_structure_classifier::Particle_handle_with_order d2 = d.contact.get<1>();
+	  if(d2 < d1)
 	    std::swap(d1, d2);
 	  return
-	    (*c1 < *d1) || (*c1 == *d1 && *c2 < *d2);
+	    (c1 < d1) || (c1 == d1 && c2 < d2);
 	}
     
 	//! @}
@@ -1041,15 +1041,14 @@ namespace SBL
 	    }
     
     }
-
-    template <class ModuleTraits>
-    void
-    T_Molecular_interface_builder_module<ModuleTraits>::
-    reset(void)
-    {
-      this->m_structure_classifier = NULL;
-    }
     
+    template <class ModuleTraits>
+    T_Molecular_interface_builder_module<ModuleTraits>*
+    T_Molecular_interface_builder_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
 
     template <class ModuleTraits>
     void

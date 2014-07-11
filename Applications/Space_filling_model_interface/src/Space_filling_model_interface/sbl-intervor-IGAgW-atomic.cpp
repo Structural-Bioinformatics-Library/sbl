@@ -4,7 +4,8 @@
 #include <SBL/Models/IGAg_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
-#include "Space_filling_model_interface_manager.hpp"
+#include "Space_filling_model_interface_traits.hpp"
+#include "Space_filling_model_interface_workflow.hpp"
 
 typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
 typedef SBL::Models::IGAg_label_traits                                     Partner_labels_traits;
@@ -17,13 +18,14 @@ typedef T_Space_filling_model_interface_traits<Particle_traits_base,
 					       Particles_builder>          Traits;
 
 
-typedef T_Space_filling_model_interface_manager<Traits>                    Manager;
+typedef T_Space_filling_model_interface_workflow<Traits>                    Workflow;
 
 int main(int argc, char *argv[])
 {
-  Manager manager("sbl-intervor-IGAgW-atomic", "");
-  manager.parse_command_line(argc, argv);
-  manager.run_application();
+  Workflow workflow("sbl-intervor-IGAgW-atomic", "");
+  workflow.init();
+  workflow.parse_command_line(argc, argv);
+  workflow.start();
 
   return 0;
 }

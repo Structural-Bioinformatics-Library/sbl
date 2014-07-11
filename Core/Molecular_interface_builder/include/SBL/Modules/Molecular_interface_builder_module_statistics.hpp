@@ -30,7 +30,7 @@ namespace SBL
        }
     */
     template <class MolecularStructureClassifier>
-    class T_Molecular_interface_builder_module_statistics : public SBL::Modules::Module_base
+    class T_Molecular_interface_builder_module_statistics
     {
 
       //Types

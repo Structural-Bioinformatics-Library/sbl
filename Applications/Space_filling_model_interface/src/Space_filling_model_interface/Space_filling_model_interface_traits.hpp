@@ -43,32 +43,9 @@
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #endif
 
-//Modules
-
-#ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
-#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
-#include <SBL/Modules/Molecular_structure_classifier_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_BURIED_SURFACE_AREA_WITH_LABELS_MODULE_HPP_
-#include <SBL/Modules/Buried_surface_area_with_labels_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_MOLECULAR_INTERFACE_BUILDER_MODULE_HPP_
-#include <SBL/Modules/Molecular_interface_builder_module.hpp>
-#endif
-
 //List of classes
 template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
 struct T_Space_filling_model_interface_traits;
-
-template <class Traits> struct T_Alpha_complex_input;
-template <class Traits> struct T_Structure_classifier_input;
-template <class Traits> struct T_BSA_input;
-template <class Traits> struct T_Interface_builder_input;
 
 /**
    \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_traits
@@ -103,7 +80,24 @@ struct T_Space_filling_model_interface_traits
   <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
 
   //Requirements of Alpha_complex_of_molecular_model module
+  typedef typename Particle_traits::Atom                                          Atom;
+
+  typedef typename std::vector<Atom> Particles_container;
+
+  //Requirements of Alpha_complex_of_molecular_model module
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
+
+  struct Alpha_complex_input_builder
+  {
+    template <class AlphaComplexModule>
+    inline void operator()(File_loader& file_loader, AlphaComplexModule& module)
+    {
+      assert(file_loader.get_data().has_model(file_loader.get_model_number()));
+      ParticlesBuilder()(file_loader.get_data().get_model(file_loader.get_model_number()),
+			 std::back_inserter(module.get_particles()));
+      module.get_triangulation().set_added_radius(file_loader.get_radius_of_water_probe());      
+    }
+  };
 
   //Requirements of Molecular_structure_classifier module
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
@@ -113,92 +107,5 @@ struct T_Space_filling_model_interface_traits
 						     Molecular_model_classifier>  Molecular_structure_classifier;
 
 };//end traits class 
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of Alpha_complex_of_molecular_model module
-template <class Traits>
-struct T_Alpha_complex_input : public SBL::Modules::Module_input
-{ 
-  typename Traits::File_loader*                             file_loader_ptr;    
-  typename Traits::Alpha_complex::Triangulation             triangulation;
-  std::list<typename Traits::Particle_traits::Atom>         particles;
-
-  inline T_Alpha_complex_input(typename Traits::File_loader& file_loader)
-    : file_loader_ptr(&file_loader)
-  {
-  }
-
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_begin(void)const{return this->particles.begin();}
-
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_end(void)const{return this->particles.end();}
-
-  inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
-  
-  //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
-  inline void build(void)
-  {
-    assert(file_loader_ptr != NULL);
-    assert(this->file_loader_ptr->get_data().has_model(this->file_loader_ptr->get_model_number()));
-    this->triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
-    typename Traits::Particles_builder()(this->file_loader_ptr->get_data().get_model(this->file_loader_ptr->get_model_number()),
-					 std::back_inserter(this->particles));
-  }
-};//end struct Module_input
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of  Molecular_structure_classifier module
-template <class Traits>
-struct T_Structure_classifier_input : public SBL::Modules::Module_input
-{
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>* alpha_complex_module_ptr;
-  typename Traits::Labels_loader*        labels_loader_ptr;
-  inline T_Structure_classifier_input(std::pair<typename Traits::Labels_loader*, SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>*> entry)
-    : alpha_complex_module_ptr(entry.second),
-      labels_loader_ptr(entry.first)
-  {
-    assert(entry.first != NULL && entry.second != NULL);
-  }
-
-  inline typename Traits::Alpha_complex& get_model(void) {return this->alpha_complex_module_ptr->get_alpha_complex();}
-
-  inline typename Traits::Labels_loader::Primitive_partner_classifier& get_partner_classifier(void) {return this->labels_loader_ptr->get_partner_classifier();}
-
-  inline typename Traits::Labels_loader::Primitive_mediator_classifier& get_mediator_classifier(void) {return this->labels_loader_ptr->get_mediator_classifier();}
-
-  inline typename Traits::Labels_loader::Primitive_extra_classifier& get_extra_classifier(void) {return this->labels_loader_ptr->get_extra_classifier();}
-
-};//end struct Module_input
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of BSA_module
-template <class Traits>
-struct T_BSA_input : public SBL::Modules::Module_input
-{ 
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>* alpha_complex_module_ptr;
-    inline T_BSA_input(SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>& alpha_complex_module)
-      : alpha_complex_module_ptr(&alpha_complex_module)
-    {
-    }
-    
-  typename Traits::Alpha_complex& get_alpha_complex(void){return alpha_complex_module_ptr->get_alpha_complex();}
-};
-
-
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of the interface builder module
-template <class Traits>
-struct T_Interface_builder_input : public SBL::Modules::Module_input
-{ 
-  SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>* structure_classifier_module_ptr;
-    inline T_Interface_builder_input(SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>& structure_classifier_module)
-      : structure_classifier_module_ptr(&structure_classifier_module)
-    {
-    }
-    
-  typename Traits::Molecular_structure_classifier& get_structure_classifier(void){return structure_classifier_module_ptr->get_classifier();}
-
-};
-
 
 #endif
