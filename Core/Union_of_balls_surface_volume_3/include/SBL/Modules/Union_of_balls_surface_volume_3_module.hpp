@@ -448,33 +448,32 @@ namespace SBL
       if(this->m_surface_volume.exact == NULL && this->m_surface_volume.inexact == NULL)
 	return;
 
-      out << "Statistics on the areas and volumes..."<< std::endl;
       int i = out.precision();
       out << std::setprecision(this->m_precision);
       if(this->m_is_interval)
 	{
 	  if(this->m_is_exact)
 	    {
-	      out << "-- Total volume: " << this->m_surface_volume.exact->volume() << std::endl;
-	      out << "-- Total surface area: " << this->m_surface_volume.exact->area() << std::endl;
+	      out << "Total volume      : " << this->m_surface_volume.exact->volume() << std::endl;
+	      out << "Total surface area: " << this->m_surface_volume.exact->area() << std::endl;
 	    }
 	  else
 	    {
-	      out << "-- Total volume: " << this->m_surface_volume.inexact->volume() << std::endl;
-	      out << "-- Total surface area: " << this->m_surface_volume.inexact->area() << std::endl;
+	      out << "Total volume      : " << this->m_surface_volume.inexact->volume() << std::endl;
+	      out << "Total surface area: " << this->m_surface_volume.inexact->area() << std::endl;
 	    }
 	}
       else
 	{
 	  if(this->m_is_exact)
 	    {
-	      out << "-- Total volume: " << CGAL::to_double(this->m_surface_volume.exact->volume()) << std::endl;
-	      out << "-- Total surface area: " << CGAL::to_double(this->m_surface_volume.exact->area())<< std::endl;
+	      out << "Total volume      : " << CGAL::to_double(this->m_surface_volume.exact->volume()) << std::endl;
+	      out << "Total surface area: " << CGAL::to_double(this->m_surface_volume.exact->area())<< std::endl;
 	    }
 	  else
 	    {
-	      out << "-- Total volume: " << CGAL::to_double(this->m_surface_volume.inexact->volume()) << std::endl;
-	      out << "-- Total surface area: " << CGAL::to_double(this->m_surface_volume.inexact->area())<< std::endl;
+	      out << "Total volume      : " << CGAL::to_double(this->m_surface_volume.inexact->volume()) << std::endl;
+	      out << "Total surface area: " << CGAL::to_double(this->m_surface_volume.inexact->area())<< std::endl;
 	    }
 	}
       out << std::setprecision(i);

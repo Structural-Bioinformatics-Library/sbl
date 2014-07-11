@@ -118,6 +118,10 @@ namespace SBL
       //! Predicate type checking from the loader at the source of an edge that the target module will be inspected.
       typedef boost::function1<bool, Loader_base&>                              Is_next_from_loader;
 
+      struct Module_loop_specifier;
+
+      struct Loader_loop_specifier;
+
     private:
 
       struct Is_next_from_module_default;
@@ -497,6 +501,108 @@ namespace SBL
     };//end class Module_based_workflow;
 
     //Implementation
+
+    //! Helper class for implementing a loop in the workflow with source a module
+    template <class Dummy>
+    struct T_Module_based_workflow<Dummy>::Module_loop_specifier
+    {
+
+    private:
+
+      bool m_is_initialized;
+
+    public:
+
+      inline Module_loop_specifier(void)
+	: m_is_initialized(false)
+      {
+      }
+
+      virtual std::string name(void)const = 0;
+
+      virtual bool is_continuing(Module_base&)const = 0;
+
+      virtual void initialize(Module_base&) = 0;
+
+      virtual void update(Module_base&, Module_base&) = 0;
+
+      virtual void increment(Module_base&) = 0;
+
+      inline std::string operator()(void)const
+      {
+	return this->name();
+      }
+
+      inline bool operator()(Module_base& module)const
+      {
+	return this->is_continuing(module);
+      }
+
+      inline void operator()(Module_base& module_in, Module_base& module_out)
+      {
+	if(!this->m_is_initialized)
+	  {
+	    this->initialize(module_in);
+	    this->m_is_initialized = true;
+	  }
+	this->update(module_in, module_out);
+	this->increment(module_in);
+	if(!this->is_continuing(module_in))
+	  this->m_is_initialized = false;
+      }
+
+    };//end Module_loop_specifier
+
+    //! Helper class for implementing a loop in the workflow with source a module
+    template <class Dummy>
+    struct T_Module_based_workflow<Dummy>::Loader_loop_specifier
+    {
+
+    private:
+
+      bool m_is_initialized;
+
+    public:
+
+      inline Loader_loop_specifier(void)
+	: m_is_initialized(false)
+      {
+      }
+
+      virtual std::string name(void)const = 0;
+
+      virtual bool is_continuing(Loader_base&)const = 0;
+
+      virtual void initialize(Loader_base&) = 0;
+
+      virtual void update(Loader_base&, Module_base&) = 0;
+
+      virtual void increment(Loader_base&) = 0;
+
+      inline std::string operator()(void)const
+      {
+	return this->name();
+      }
+
+      inline bool operator()(Loader_base& module)const
+      {
+	return this->is_continuing(module);
+      }
+
+      inline void operator()(Loader_base& module_in, Module_base& module_out)
+      {
+	if(!this->m_is_initialized)
+	  {
+	    this->initialize(module_in);
+	    this->m_is_initialized = true;
+	  }
+	this->update(module_in, module_out);
+	this->increment(module_in);
+	if(!this->is_continuing(module_in))
+	  this->m_is_initialized = false;
+      }
+
+    };//end Loader_loop_specifier
 
     //! Default predicate returning always true.
     template <class Dummy>

@@ -341,12 +341,14 @@ namespace SBL
       std::vector<typename Alpha_complex::Cell_handle> cells;
       this->m_alpha_complex->get_alpha_shape_cells(std::back_inserter(cells), Alpha_complex::INTERIOR);
 
-      out << "-- number of finite simplices in the triangulation (from vertices to tetrahedra): "
+      out << "Triangulation: " << std::endl;
+      out << "-- number of finite simplices (from vertices to tetrahedra): "
 	  << this->m_alpha_complex->number_of_vertices() << " "
 	  << this->m_alpha_complex->number_of_finite_edges() << " "
 	  << this->m_alpha_complex->number_of_finite_facets() << " "
 	  << this->m_alpha_complex->number_of_finite_cells() << std::endl;
-      out << "-- number of finite simplices in the alpha-complex (from vertices to tetrahedra): "
+      out << "Alpha-complex: " << std::endl;
+      out << "-- number of finite simplices (from vertices to tetrahedra): "
 	  << vertices.size() << " "
 	  << edges.size() << " "
 	  << facets.size() << " "
@@ -354,11 +356,11 @@ namespace SBL
 
       boost::tuple<unsigned, unsigned, unsigned> 
 	Betti = Betti_numbers_2()(*this->m_alpha_complex);
-      out << "-- alpha-complex, Betti numbers (d=0, 1, 2): "
+      out << "-- Betti numbers (d=0, 1, 2): "
 	  << Betti.get<0>() << " "
 	  << Betti.get<1>() << " "
 	  << Betti.get<2>() << std::endl;
-      out << "-- alpha-complex, Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
+      out << "-- Euler characteristic: " << ((int)Betti.get<0>() - (int)Betti.get<1>() + (int)Betti.get<2>()) << std::endl;
 
     }
 

@@ -135,6 +135,7 @@ namespace SBL
 	{
 	  if(verbose)
 	    {
+	      out << "Attribution of labels:" << std::endl;
 	      out << "-- chains in partner A:";
 	      for(unsigned i = 0; i < this->m_partners[0].size(); i++)
 		out << " " << this->m_partners[0].at(i);

@@ -288,7 +288,6 @@ namespace SBL
     {
       if(this->m_structure_classifier == NULL)
 	return;
-      out << "Statistics on the molecular structure classifier..."<< std::endl;
 
       for(typename Molecular_structure_classifier::Partner_labels_forest::Labels_iterator
 	    it = this->m_structure_classifier->get_partners_forest().labels_begin();
@@ -320,13 +319,16 @@ namespace SBL
 		unsigned nb_mediators = 
 		  this->m_structure_classifier->get_number_of_particles_at_interface(*kt, *it, *jt);
 
-		out << "-- " << (nb_contacts_without_mediator + nb_contacts_with_mediator) << " = " << nb_contacts_without_mediator << " + " << nb_contacts_with_mediator << " contacts between the particles at the interface "
+		out << "interface "
 		    << Molecular_structure_classifier::Partner_labels_traits::to_string(*it)
 		    << Molecular_structure_classifier::Partner_labels_traits::to_string(*jt)
-		    << Molecular_structure_classifier::Mediator_labels_traits::to_string(*kt) << " (";
-		out << partner_1_interface.size() << " / " << this->m_structure_classifier->get_number_of_particles(*it) << ", "
-		    << partner_2_interface.size() << " / " << this->m_structure_classifier->get_number_of_particles(*jt) << ", " 
-		    << nb_mediators << " / " << this->m_structure_classifier->get_number_of_particles(*kt) << ")" << std::endl; 
+		    << Molecular_structure_classifier::Mediator_labels_traits::to_string(*kt) << " : " << std::endl;
+		out << "-- contacts (bicolor + mediated): "
+		    << (nb_contacts_without_mediator + nb_contacts_with_mediator) << " = " 
+		    << nb_contacts_without_mediator << " + " << nb_contacts_with_mediator << std::endl;
+		out << "-- particles: (" <<  Molecular_structure_classifier::Partner_labels_traits::to_string(*it) << ") " << partner_1_interface.size() << " / " << this->m_structure_classifier->get_number_of_particles(*it)
+		    << "              (" <<  Molecular_structure_classifier::Partner_labels_traits::to_string(*jt) << ") " << partner_2_interface.size() << " / " << this->m_structure_classifier->get_number_of_particles(*jt)
+		    << "              (" <<  Molecular_structure_classifier::Mediator_labels_traits::to_string(*kt) << ") "<< nb_mediators << " / " << this->m_structure_classifier->get_number_of_particles(*kt) << std::endl; 
 	      }
       
     }

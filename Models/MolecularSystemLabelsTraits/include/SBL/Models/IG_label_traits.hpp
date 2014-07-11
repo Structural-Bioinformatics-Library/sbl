@@ -138,6 +138,7 @@ namespace SBL
 	{
 	  if(verbose)
 	    {
+	      out << "Attribution of labels:" << std::endl;
 	      out << "-- chains in light chains of IG:";
 	      for(unsigned i = 0; i < this->m_igL.size(); i++)
 		out << " " << this->m_igL.at(i);

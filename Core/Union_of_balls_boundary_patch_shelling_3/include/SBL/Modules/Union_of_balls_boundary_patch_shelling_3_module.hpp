@@ -449,13 +449,13 @@ namespace SBL
     {
       if(this->m_report_faces)
 	{
-	  out << "-- Face Shelling Forest: " << std::endl;
-	  out << "-- -- maximal shelling order: " << this->m_face_shelling_forest.get_maximal_shelling_order() << std::endl;
-	  out << "-- -- number of connected components per shelling order:";
+	  out << "Face Shelling Forest: " << std::endl;
+	  out << "-- maximal shelling order: " << this->m_face_shelling_forest.get_maximal_shelling_order() << std::endl;
+	  out << "-- number of connected components per shelling order:";
 	  for(unsigned i = 1; i <= this->m_face_shelling_forest.get_maximal_shelling_order(); i++)
 	    out << " " << this->m_face_shelling_forest.get_number_of_shells_of_same_order(i);
 	  out << std::endl;
-	  out << "-- -- number of cells per shelling order:";
+	  out << "-- number of cells per shelling order:";
 	  unsigned n = 0;
 	  for(unsigned i = 1; i <= this->m_face_shelling_forest.get_maximal_shelling_order(); i++)
 	    {
@@ -463,16 +463,16 @@ namespace SBL
 	      out << " " << this->m_face_shelling_forest.get_number_of_cells_of_shelling_order(i);
 	    }
 	  out << std::endl;
-	  out << "-- -- total number of cells: " << n << std::endl << std::endl;
+	  out << "-- total number of cells: " << n << std::endl << std::endl;
 	}
 
-      out << "-- Ball Shelling Forest:" << std::endl;
-      out << "-- -- maximal shelling order: " << this->m_ball_shelling_forest.get_maximal_shelling_order() << std::endl;
-      out << "-- -- number of connected components per shelling order:";
+      out << "Ball Shelling Forest:" << std::endl;
+      out << "-- maximal shelling order: " << this->m_ball_shelling_forest.get_maximal_shelling_order() << std::endl;
+      out << "-- number of connected components per shelling order:";
       for(unsigned i = 1; i <= this->m_ball_shelling_forest.get_maximal_shelling_order(); i++)
 	out << " " << this->m_ball_shelling_forest.get_number_of_shells_of_same_order(i);
       out << std::endl;
-      out << "-- -- number of cells per shelling order:";
+      out << "-- number of cells per shelling order:";
       unsigned n = 0;
       for(unsigned i = 1; i <= this->m_ball_shelling_forest.get_maximal_shelling_order(); i++)
 	{
@@ -480,7 +480,7 @@ namespace SBL
 	  out << " " << this->m_ball_shelling_forest.get_number_of_cells_of_shelling_order(i);
 	}
       out << std::endl;
-      out << "-- -- total number of cells: " << n << std::endl;
+      out << "-- total number of cells: " << n << std::endl;
 	  
     }
 

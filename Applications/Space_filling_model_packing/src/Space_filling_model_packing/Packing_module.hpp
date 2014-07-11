@@ -39,7 +39,7 @@ namespace SBL
 
     public:
 
-      typedef T_Packing_module<ModuleTraits, BallShellingForest, Volume>                                      Self;
+      typedef T_Packing_module<ModuleTraits, BallShellingForest, Volume>          Self;
 
       typedef Module_base                                                         Base;
 
@@ -71,8 +71,6 @@ namespace SBL
       //! Constructs the module.
       inline T_Packing_module(const Self& other);
 
-      inline Self* clone(void)const;
-
       inline BallShellingForest*& get_ball_shelling_forest(void);
 
       inline  Volume*& get_volume(void);
@@ -87,7 +85,9 @@ namespace SBL
 
       inline void run(bool verbose, std::ostream& out);
 
-      inline void reset(void);
+      inline void statistics(std::ostream& out);
+
+      inline Self* clone(void)const;
 
       //! Report the alpha-complex in an output file.
       inline void report(const std::string& prefix);
@@ -225,6 +225,13 @@ namespace SBL
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
+    void
+    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
+    run(bool verbose, std::ostream& out)
+    {
+    }
+
+    template <class ModuleTraits, class BallShellingForest, class Volume>
     bool
     T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
     is_runnable(void)const
@@ -235,18 +242,48 @@ namespace SBL
     template <class ModuleTraits, class BallShellingForest, class Volume>
     void
     T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
-    run(bool verbose, std::ostream& out)
+    statistics(std::ostream& out)
     {
-    }
+      if(this->m_ball_shelling_forest == NULL)
+	return;
 
-    template <class ModuleTraits, class BallShellingForest, class Volume>
-    void
-    T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
-    reset(void)
-    {
-      this->m_ball_shelling_forest = NULL;
-      //Do not reset the volume since it is invariant.
-      // this->m_volume = NULL;
+      std::vector<std::vector<double> > ratios_per_shelling_order(this->m_ball_shelling_forest->get_maximal_shelling_order());
+
+
+      for(typename BallShellingForest::Shells_iterator it = this->m_ball_shelling_forest->shells_begin(); 
+	  it != this->m_ball_shelling_forest->shells_end(); it++)
+	for(typename BallShellingForest::Cells_of_shell_iterator jt = this->m_ball_shelling_forest->cells_begin(*it); 
+	    jt != this->m_ball_shelling_forest->cells_end(*it); jt++)
+	  {
+	    unsigned i = this->m_ball_shelling_forest->get_shelling_order_of_shell(*it) - 1;
+	    if(this->m_volume->inexact == NULL)
+	      ratios_per_shelling_order[i].push_back(CGAL::to_double(this->m_volume->exact->volume(**jt)));
+	    else
+	      ratios_per_shelling_order[i].push_back(CGAL::to_double(this->m_volume->inexact->volume(**jt)));
+
+	    double r = CGAL::sqrt(CGAL::to_double((**jt)->point().weight()));
+	    ratios_per_shelling_order[i].back() /= (4./3.*CGAL_PI*r*r*r);
+	  }
+
+      if(ratios_per_shelling_order.empty())
+	return;
+
+      out << "Packing per shelling order:" << std::endl;
+      for(unsigned i = 0; i < ratios_per_shelling_order.size(); i++)
+	{
+	  unsigned med_index = ratios_per_shelling_order.size()/2;
+	  if(ratios_per_shelling_order[i].size() > 1)
+	    out << "-- shelling order " << (i+1) << " (min / median / max): " 
+		<< ratios_per_shelling_order[i].front() << " "
+		<< ratios_per_shelling_order[i][med_index] << " " 
+		<< ratios_per_shelling_order[i].back() << std::endl;
+	  else
+	    out << "-- shelling order " << (i+1) << " (min / median / max): " 
+		<< ratios_per_shelling_order[i].front() << " "
+		<< ratios_per_shelling_order[i].front() << " " 
+		<< ratios_per_shelling_order[i].front() << std::endl;
+	}
+	
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>

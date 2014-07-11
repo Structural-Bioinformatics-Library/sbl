@@ -544,6 +544,7 @@ namespace SBL
 	  this->load_labels_from_file(this->m_labels_file_name);
 	  if(verbose)
 	    {
+	      out << "Attribution of labels:" << std::endl;
 	      out << "-- number of loaded primitive labels:" << Self::get_number_of_primitive_labels() << std::endl;
 	      out << "-- number of loaded labels:" << Self::get_number_of_labels() << std::endl;
 	      out << "-- loaded labels with their parents:" << std::endl;

@@ -50,22 +50,6 @@
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
 
-//Output
-
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
-#endif
-
-#ifndef _STL_IOSTREAM_
-#define _STL_IOSTREAM_
-#include <iostream>
-#endif
-
-#ifndef _STL_FSTREAM_
-#define _STL_FSTREAM_
-#include <fstream>
-#endif
-
 //List of classes
 template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;

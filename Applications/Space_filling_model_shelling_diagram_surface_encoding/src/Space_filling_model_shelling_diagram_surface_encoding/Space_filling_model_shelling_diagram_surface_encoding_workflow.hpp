@@ -149,19 +149,18 @@ public:
 
 //Implementation
 
+//Implementation
+
 template <class Traits>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-  Set_particles_for_acomplex_of_partner
+  Set_particles_for_acomplex_of_partner : SBL::Modules::Module_based_workflow::Module_loop_specifier
 {
 
   //Attributes
 
 private:
 
-  bool                                           m_is_initialized;
-
   typename Traits::Partner_labels_traits::Label m_label;
-
   typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_it;
 
   //Constructor
@@ -169,79 +168,57 @@ private:
 public:
 
   inline Set_particles_for_acomplex_of_partner(void)
-    : m_is_initialized(false),
-      m_label(),
-      m_label_it()
-  {
-  }
+    : m_label(), m_label_it() {}
 
   //Internal methods
 
 private:
 
-  inline void initialize(Structure_classifier_module& module)
+  //Name associated to this step of the loop
+  inline std::string name(void)const
   {
-    if(!this->m_is_initialized)
-      {
-	this->m_label_it = module.get_classifier().get_partners_forest().root_labels_begin();
-	this->m_is_initialized = true;
-      }
+    return Traits::Partner_labels_traits::to_string(this->m_label);
   }
 
-  inline void update(Structure_classifier_module& module_in, Alpha_complex_module& module_out)
+  //Condition for starting and staying in the loop
+  inline bool is_continuing(SBL::Modules::Module_base& module)const
+  {
+    return this->m_label_it != ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_end();
+  }
+  inline void initialize(SBL::Modules::Module_base& module)
+  {
+    this->m_label_it = ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_begin();
+  }
+
+  inline void update(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
 
     this->m_label = *this->m_label_it;
 
-    module_out.get_triangulation().set_added_radius(module_in.get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
+    ((Alpha_complex_module&)module_out).get_triangulation().set_added_radius
+      (((Structure_classifier_module&)module_in).get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
 
     std::list<typename Traits::Molecular_structure_classifier::Particle_handle> particles;
-    module_in.get_classifier().get_particles(this->m_label, std::back_inserter(particles));
+    ((Structure_classifier_module&)module_in).get_classifier().get_particles(this->m_label, std::back_inserter(particles));
     for(typename std::list<typename Traits::Molecular_structure_classifier::Particle_handle>::iterator 
 	  it = particles.begin(); it != particles.end(); it++)
       {
-	typename Traits::Alpha_complex::Vertex_handle v = module_out.get_triangulation().insert(**it);
+	typename Traits::Alpha_complex::Vertex_handle v = ((Alpha_complex_module&)module_out).get_triangulation().insert(**it);
 	v->set_partner_label((*it)->get_partner_label());
       }
     
   }
 
-  inline void increment(Structure_classifier_module& module)
+  inline void increment(SBL::Modules::Module_base& module)
   {  
     this->m_label_it++;
-    if(this->m_label_it == module.get_classifier().get_partners_forest().root_labels_end())
-      this->m_is_initialized = false;
-  }
-
-  //Functors
-
-public:
-
-  //Condition for starting and staying in the loop
-  inline bool operator()(SBL::Modules::Module_base& module)const
-  {
-    return this->m_label_it != ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_end();
-  }
-
-  //Name associated to this step of the loop
-  inline std::string operator()(void)const
-  {
-    return Traits::Partner_labels_traits::to_string(this->m_label);
-  }
-
-  //Init the loop, update the module, and increment the loop.
-  inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-  {
-    this->initialize((Structure_classifier_module&)module_in);
-    this->update((Structure_classifier_module&)module_in, (Alpha_complex_module&)module_out);
-    this->increment((Structure_classifier_module&)module_in);
   }
   
 };//end struct Set_particles_for_acomplex_of_partner
 
 template <class Traits>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-  Set_is_in_patch_for_shelling_of_partner
+  Set_is_in_patch_for_shelling_of_partner : SBL::Modules::Module_based_workflow::Module_loop_specifier
 {
 
   //Attributes
@@ -252,81 +229,57 @@ private:
   typename Traits::Partner_labels_traits::Label m_label_2;
   typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_it;
   typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_jt;
-  bool m_is_initialized;
 
   //Constructor
 
 public:
 
   inline Set_is_in_patch_for_shelling_of_partner(void)
-    : m_is_initialized(false),
-      m_label_1(),
-      m_label_2(),
-      m_label_it(),
-      m_label_jt()
-  {
-  }
+    :  m_label_1(), m_label_2(), m_label_it(), m_label_jt() {}
 
-  //Internal methods
-
-private:
-
-  inline void initialize(Structure_classifier_module& module)
-  {
-    if(!this->m_is_initialized)
-      {
-	this->m_label_it = module.get_classifier().get_partners_forest().root_labels_begin();
-	this->m_label_jt = module.get_classifier().get_partners_forest().root_labels_begin();
-	this->m_label_jt++;
-	this->m_is_initialized = true;
-      }
-  }
-
-  inline void update(Structure_classifier_module& module_in, Shelling_module& module_out)
-  {
-    this->m_label_1 = *this->m_label_it;
-    this->m_label_2 = *this->m_label_jt;
-
-    module_out.get_is_in_patch() = new typename Traits::Is_in_patch(&module_in.get_classifier(), this->m_label_1, this->m_label_2);    
-  }
-
-  inline void increment(Structure_classifier_module& module)
-  {  
-    if(this->m_label_jt != module.get_classifier().get_partners_forest().root_labels_end())
-      this->m_label_jt++;
-    if(this->m_label_jt != module.get_classifier().get_partners_forest().root_labels_end() && this->m_label_it == this->m_label_jt)
-      this->m_label_jt++;
-
-    if(this->m_label_jt == module.get_classifier().get_partners_forest().root_labels_end())
-      {
-	this->m_label_it++;
-	this->m_label_jt = module.get_classifier().get_partners_forest().root_labels_begin();
-      }
-
-    if(this->m_label_it == module.get_classifier().get_partners_forest().root_labels_end())
-      this->m_is_initialized = false;
-  }
-
-  //Functors
+  //Requirements
 
 public:
 
-  inline bool operator()(SBL::Modules::Module_base& module)const
+  inline std::string name(void)const
+  {
+    return Traits::Partner_labels_traits::to_string(this->m_label_1) + Traits::Partner_labels_traits::to_string(this->m_label_2);
+  }
+
+  inline bool is_continuing(SBL::Modules::Module_base& module)const
   {
     return this->m_label_it != ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_end();
   }
 
-  inline std::string operator()(void)const
-  {
-    return Traits::Partner_labels_traits::to_string(this->m_label_1) + Traits::Partner_labels_traits::to_string(this->m_label_2);
-  }
-    
-  inline void operator()(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-  {
-    this->initialize((Structure_classifier_module&)module_in);
-    this->update((Structure_classifier_module&)module_in, (Shelling_module&)module_out);
-    this->increment((Structure_classifier_module&)module_in);
 
+  inline void initialize(SBL::Modules::Module_base& module)
+  {
+    this->m_label_it = ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_begin();
+    this->m_label_jt = ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_begin();
+    this->m_label_jt++;
+  }
+  
+  inline void update(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+  {
+    this->m_label_1 = *this->m_label_it;
+    this->m_label_2 = *this->m_label_jt;
+    
+    ((Shelling_module&)module_out).get_is_in_patch() = new typename Traits::Is_in_patch(&((Structure_classifier_module&)module_in).get_classifier(), 
+											this->m_label_1, this->m_label_2);    
+  }
+
+  inline void increment(SBL::Modules::Module_base& module_in)
+  {  
+    if(this->m_label_jt != ((Structure_classifier_module&)module_in).get_classifier().get_partners_forest().root_labels_end())
+      this->m_label_jt++;
+    if(this->m_label_jt != ((Structure_classifier_module&)module_in).get_classifier().get_partners_forest().root_labels_end() && this->m_label_it == this->m_label_jt)
+      this->m_label_jt++;
+
+    if(this->m_label_jt == ((Structure_classifier_module&)module_in).get_classifier().get_partners_forest().root_labels_end())
+      {
+	this->m_label_it++;
+	this->m_label_jt = ((Structure_classifier_module&)module_in).get_classifier().get_partners_forest().root_labels_begin();
+      }
   }
     
 };//end Set_is_in_patch_for_shelling_of_partner
