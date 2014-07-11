@@ -55,7 +55,7 @@ sec-application-module-base-code
 
 \section sec-application-module-base-using Using Modules
 
-In this section, we provide four examples: the three first ones aims
+In this section, we provide five examples: the four first ones aims
 to compute the factorial of an input number, and the last one is a
 practical example computing the alpha-complex of a molecular model
 defined by a collection of balls. While the first example shows the
