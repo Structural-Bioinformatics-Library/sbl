@@ -563,7 +563,8 @@ namespace SBL
     T_Molecular_interface_builder_module<ModuleInput, ModuleTraits>::
     T_Molecular_interface_builder_module(void)
       : Base("Molecular Interface Builder"),
-	m_interface_builder(NULL)
+	m_interface_builder(NULL),
+	m_extra_interfaces(false)
     {
       this->get_options()->add_options()
 	("extra-interfaces",
@@ -1038,18 +1039,22 @@ namespace SBL
 	      if(partner_2 < partner_1)
 		std::swap(partner_1, partner_2);
 
+	      Partner_label it_root = partner_1;
+	      while(Partner_labels_traits::get_parent_of(it_root) != it_root && it_root != partner_2)
+		it_root = Partner_labels_traits::get_parent_of(it_root);
+		
+	      if(it_root == partner_2)
+		continue;
+
+	      Partner_label jt_root = partner_2;
+	      while(Partner_labels_traits::get_parent_of(jt_root) != jt_root && jt_root != partner_1)
+		jt_root = Partner_labels_traits::get_parent_of(jt_root);
+		
+	      if(jt_root == partner_1)
+		continue;
 	  
-	      if(this->m_extra_interfaces)
-	      	{
-	      	  Partner_label it_root = partner_1;
-	      	  while(Partner_labels_traits::get_parent_of(it_root) != it_root)
-	      	    it_root = Partner_labels_traits::get_parent_of(it_root);
-	      	  Partner_label jt_root = partner_2;
-	      	  while(Partner_labels_traits::get_parent_of(jt_root) != jt_root)
-	      	    jt_root = Partner_labels_traits::get_parent_of(jt_root);
-	      	  if(it_root == jt_root)
-	      	    continue;
-	      	} 
+	      if(this->m_extra_interfaces && it_root == jt_root)
+		continue;
 
 	      this->print_bicolor_interface_statistics(this->get_bicolor_interface(partner_1, partner_2), out);
 		
@@ -1090,19 +1095,23 @@ namespace SBL
 	      Partner_label partner_2 = *jt;
 	      if(partner_2 < partner_1)
 		std::swap(partner_1, partner_2);
-	  
-	      if(this->m_extra_interfaces)
-	      	{
-	      	  Partner_label it_root = partner_1;
-	      	  while(Partner_labels_traits::get_parent_of(it_root) != it_root)
-	      	    it_root = Partner_labels_traits::get_parent_of(it_root);
-	      	  Partner_label jt_root = partner_2;
-	      	  while(Partner_labels_traits::get_parent_of(jt_root) != jt_root)
-	      	    jt_root = Partner_labels_traits::get_parent_of(jt_root);
-	      	  if(it_root == jt_root)
-	      	    continue;
-	      	} 
 
+	      Partner_label it_root = partner_1;
+	      while(Partner_labels_traits::get_parent_of(it_root) != it_root && it_root != partner_2)
+		it_root = Partner_labels_traits::get_parent_of(it_root);
+		
+	      if(it_root == partner_2)
+		continue;
+
+	      Partner_label jt_root = partner_2;
+	      while(Partner_labels_traits::get_parent_of(jt_root) != jt_root && jt_root != partner_1)
+		jt_root = Partner_labels_traits::get_parent_of(jt_root);
+		
+	      if(jt_root == partner_1)
+		continue;
+	  
+	      if(this->m_extra_interfaces && it_root == jt_root)
+		continue;
 	      
 	      Bicolor_interface_oserialization bio(this->get_bicolor_interface(partner_1, partner_2), alpha_complex);
 
