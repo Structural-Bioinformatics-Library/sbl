@@ -1,8 +1,10 @@
 #! /usr/bin/python
-import igag_analysis as igag
+import sys
 import matplotlib as mpl
 import matplotlib.pyplot as plt
-import sys
+import numpy as np
+import igag_analysis as igag
+
 
 font = {'size': 20}
 mpl.rc('font', **font)
@@ -10,8 +12,10 @@ mpl.rc('font', **font)
 UNIT_FIG_WIDTH = 11
 UNIT_FIG_HEIGHT = 9
 
-col = igag.Igag_data_collector()#rsp="IMGT-1A")
+col = igag.Igag_data_collector()# rsp="IMGT-1A")
 col.fill_dataset()
+if (len(col.dataset.entries) == 0):
+    sys.exit("No files found")
 
 atoms_shelling = []
 atoms_packing = []
@@ -95,9 +99,11 @@ for entry in col.dataset.entries:
 # fig.tight_layout()
 # fig.savefig("all__shelling_vs_packing_scatter.pdf", type="pdf")
 
+means = [np.mean(x) for x in atoms_shelling_vs_packing_boxplot]
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
 ax.boxplot(atoms_shelling_vs_packing_boxplot)
+ax.scatter(range(1, len(means) + 1), means)
 ax.set_xlabel("Shelling_order_of_atom")
 ax.set_ylabel("Volume ratio of atom")
 fig.tight_layout()
@@ -113,8 +119,11 @@ fig.savefig("all__internal_path_length_hist.pdf", type="pdf")
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH * 3, UNIT_FIG_HEIGHT  * 2))
 i = 1
 for key in sorted(shelling_order_by_cdr.keys()):
+    means = [np.mean(x) for x in shelling_order_by_cdr[key][1:]]
     ax = fig.add_subplot(2, 3, i)
+    # NB: we remove shelling order 0 (always 0 atoms anyway)
     ax.boxplot(shelling_order_by_cdr[key][1:])
+    ax.scatter(range(1, len(means) + 1), means)
     ax.set_xlabel("Shelling order")
     ax.set_ylabel("Number of atoms")
     ax.set_title(key)
@@ -140,9 +149,11 @@ for key in shelling_order_by_cdr:
 frontiers_list = sorted([(key, frontiers[key]) for key in frontiers], key=lambda x: x[0])
 frontiers_values = [x[1] for x in frontiers_list]
 frontiers_keys = ["%s - %s" % x[0] for x in frontiers_list]
+means = [np.mean(x) for x in frontiers_values]
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
 ax.boxplot(frontiers_values)
+ax.scatter(range(1, len(means) + 1), means)
 ax.set_ylabel("Number of edges at frontier")
 ax.set_xticklabels(frontiers_keys, rotation="vertical")
 fig.tight_layout()

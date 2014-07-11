@@ -3,6 +3,8 @@ import igag_analysis as igag
 import re
 col = igag.Igag_data_collector()#rsp="results_IMGT-1A")
 col.fill_dataset()
+if (len(col.dataset.entries) == 0):
+    sys.exit("No files found")
 
 def get_isotype(ig_class):
     if "alpha" in ig_class.lower():

@@ -39,6 +39,8 @@ def get_rgba(minimum, maximum, value):
 
 col = igag.Igag_data_collector()#, rsp="results_IMGT-1A")
 col.fill_dataset()
+if (len(col.dataset.entries) == 0):
+    sys.exit("No files found")
 
 area_IG = []
 atoms_IG = []

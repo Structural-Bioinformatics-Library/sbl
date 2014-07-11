@@ -71,20 +71,26 @@ def prepare_hist(x, title, xlab, figure, w=1, h=1, pos=1):
     return ax
 
 def prepare_label_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
-    cols = ["white", "gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", \
+    cols = ["white", "white", "gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", \
             "gray", "gray", "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
+    if len(cols) != len(data):
+        sys.exit("Error: prepare_label_boxplots(): %s labels for %s colors" % (len(data), len(cols)))
+    means = [np.mean(x) for x in data]
     ax = figure.add_subplot(h, w, pos)
     box = ax.boxplot(data, notch = False, patch_artist=True)
     # color the boxes
     for patch, color in zip(box['boxes'], cols):
         patch.set_facecolor(color)
+    ax.scatter(range(1, len(means) + 1), means)
     ax.set_title("%s" % title)
     ax.set_xticklabels(labels, rotation="vertical")
     return ax
 
 def prepare_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
+    means = [np.mean(x) for x in data]
     ax = figure.add_subplot(h, w, pos)
     box = ax.boxplot(data)
+    ax.scatter(range(1, len(means) + 1), means)
     ax.set_title("%s" % title)
     ax.set_xticklabels(labels, rotation="vertical")
     return ax
@@ -194,10 +200,13 @@ def make_heatmap_counts(a, b, c, fig, chain_str):
     xlab = [str(x) for x in range(min(c), max(c) + 1)]
     # update/filling of the heatmap
     for elt in tuples:
-        l[((elt[0] - min(a) ) * lj + elt[1] - min(b))][elt[2] - min(c)] += 1
+        # x and y possibly interchanged but you get the idea here
+        x_indx = (elt[0] - min(a) ) * lj + elt[1] - min(b)
+        y_indx = elt[2] - min(c)
+        l[x_indx][y_indx] += 1
     # 
     # actual plotting
-    # override figure size to fit the data
+    # override figure size to fit the data better
     w = max(UNIT_FIG_WIDTH, UNIT_FIG_WIDTH * (lk / 22))
     h = max(UNIT_FIG_HEIGHT, UNIT_FIG_HEIGHT * li * lj / 27)
     dims = (w, h) 
@@ -205,6 +214,7 @@ def make_heatmap_counts(a, b, c, fig, chain_str):
     ax = fig.add_subplot("111")
     nbcol = np.max(l) - np.min(l) + 1
     colmap = cmap_discretize(plt.cm.binary, nbcol)
+    # create the plot
     handle = ax.pcolorfast(l, cmap=colmap)
     # fit the color bar to the plot
     divider = make_axes_locatable(ax)
@@ -213,7 +223,7 @@ def make_heatmap_counts(a, b, c, fig, chain_str):
     mappable.set_array([])
     mappable.set_clim(-0.5, nbcol + 0.5)
     cb = fig.colorbar(mappable, cax=cax)
-    # display a maximum of 10 ticks
+    # display a maximum of 10 ticks. Awful fiddling to avoid an of-by-one error
     if nbcol > 11:
         ticksa = list(np.linspace(0, nbcol, nbcol))
         indxs = list(np.arange(0, nbcol, int(math.ceil(nbcol/10))))
@@ -249,8 +259,10 @@ def safediv(x, y):
 
 # Gathering data
 #i################################################################################
-col = igag.Igag_data_collector()#rsp="results_IMGT-2A")
+col = igag.Igag_data_collector()#rsp="IMGT-1A")
 col.fill_dataset()
+if (len(col.dataset.entries) == 0):
+    sys.exit("No files found")
 
 # infos about the data
 meta = {}
