@@ -97,7 +97,7 @@ struct T_Space_filling_model_surface_volume_traits_for_particles
      
   //File loader for particles files.
   typedef SBL::Models::T_PDB_file_loader
-  <typename ParticleTraits::Molecular_system>                                 File_loader;
+  <typename ParticleTraits::Molecular_system>                                     File_loader;
 
   typedef ParticleTraits                                                          Particle_traits;
 
@@ -177,6 +177,7 @@ struct T_Space_filling_model_surface_volume_traits_for_spheres
 
   //Requirements of Union_of_balls_boundary_3_module
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>  Union_of_balls_boundary_3;
+
 
 };//end traits class 
 
