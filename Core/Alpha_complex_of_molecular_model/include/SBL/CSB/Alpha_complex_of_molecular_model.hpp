@@ -593,11 +593,12 @@ namespace SBL
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
     T_Alpha_complex_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase, TAlphaComplexBase>::
     T_Alpha_complex_of_molecular_model(Triangulation_of_molecular_model& T, const FT& alpha)
-      : Base(T, alpha)
+      : Base(T, alpha)	
     {
       Base::set_added_radius(T.get_added_radius());
       //Warning Here !!!!
       //Base::set_mode(Base::GENERAL);
+      Base::set_added_radius(T.get_added_radius());
     }
 
     template <class ParticleTraits, 
