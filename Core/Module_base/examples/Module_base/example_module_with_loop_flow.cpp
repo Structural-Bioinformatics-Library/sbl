@@ -35,22 +35,22 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 //Joint linking the loader to the module by setting up the input number of the factorial module.
 struct Set_input_number_for_factorial : SBL::Modules::Module_based_workflow::Loader_loop_specifier
 {
-  int iterate;//variable to increment
+  int it;//variable to increment
   int i;//variable used to update the values in the module
   int max;//maximal value of the increment
-  Set_input_number_for_factorial(): i(0), iterate(0), max(0){}
+  Set_input_number_for_factorial(): i(0), it(0), max(0){}
 
   //(i) checking whether the loop is beginning or is terminated
-  bool is_continuing(SBL::Modules::Loader_base&)const{return max == 0 || iterate < max;}
+  bool is_continuing(SBL::Modules::Loader_base&)const{return max == 0 || it < max;}
 
   //(ii) updating the input of the module, and updating the increment of the loop
-  bool initialize(SBL::Modules::Loader_base&){max = ((Numbers_file_loader&)loader).get_numbers().size(); iterate = 0;}
+  void initialize(SBL::Modules::Loader_base& loader){max = ((Numbers_file_loader&)loader).get_numbers().size(); it = 0;}
   void update(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-  {i = iterate; ((Factorial_module&)module).m_number = ((Numbers_file_loader&)loader).get_numbers()[i];}
-  void iterate(SBL::Modules::Loader_base&){iterate++;}
+  {i = it; ((Factorial_module&)module).m_number = ((Numbers_file_loader&)loader).get_numbers()[i];}
+  void increment(SBL::Modules::Loader_base&){it++;}
 
   //(iii) characterizing a step of the loop with a name
-  std::string name(SBL::Modules::Loader_base&)const{std::ostringstream oss; oss << (i+1) << "th-number"; return oss.str();}
+  std::string name(void)const{std::ostringstream oss; oss << (i+1) << "th-number"; return oss.str();}
 
 };//end Set_input_number_for_factorial
 
