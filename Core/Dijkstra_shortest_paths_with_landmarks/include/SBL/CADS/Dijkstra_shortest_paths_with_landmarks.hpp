@@ -131,13 +131,27 @@ namespace SBL
       /// the greedy-optimal nature of dijkstra's algorithm guarantees that the distances to these k landmarks are indeed the shortest ones
 
       ///if k = 0, it stops when all other landmarks were visited
+      template <class PredecessorMap, class DistanceMap, class WeightMap>
+      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, WeightMap& weights, unsigned k = 0)const;
+
+      template <class PredecessorMap, class DistanceMap, class WeightMap>
+      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, WeightMap& weights, unsigned k = 0)const
+      {
+	Self::operator()(G, origin, pred, dist, IsLandmark(), weights, k);
+      }
+
       template <class PredecessorMap, class DistanceMap>
-      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, unsigned k = 0)const;
+      inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, unsigned k = 0)const
+      { 
+	typename boost::property_map<Graph, boost::edge_weight_t>::type weights = boost::get(boost::edge_weight, G);
+	Self::operator()(G, origin, pred, dist, is_landmark, weights, k);
+      }
 
       template <class PredecessorMap, class DistanceMap>
       inline void operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, unsigned k = 0)const
       {
-	Self::operator()(G, origin, pred, dist, IsLandmark(), k);
+	typename boost::property_map<Graph, boost::edge_weight_t>::type weights = boost::get(boost::edge_weight, G);
+	Self::operator()(G, origin, pred, dist, IsLandmark(), weights, k);
       }
 
 
@@ -184,11 +198,11 @@ namespace SBL
     
 
     template <class Graph, class IsLandmark>
-    template<class PredecessorMap, class DistanceMap>
+    template<class PredecessorMap, class DistanceMap, class WeightMap>
     void T_Dijkstra_shortest_paths_with_landmarks<Graph, IsLandmark>::
-    operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, unsigned k)const 
+    operator()(Graph& G, Vertex origin, PredecessorMap& pred, DistanceMap& dist, const IsLandmark& is_landmark, WeightMap& weights, unsigned k)const 
     {
-      unsigned count = Self::count_landmarks(G);
+      unsigned count = Self::count_landmarks(G, is_landmark);
       if(k == 0 || k > count)
 	k = count;
 
@@ -246,7 +260,7 @@ namespace SBL
 	      Vertex v=*vp.first;
 	      //       if (w(u,v) + d[u] < d[v])
 	      //FT dist_u_v = distance(G[u],G[v]);
-	      FT dist_u_v = boost::get(boost::edge_weight, G, boost::edge(u,v,G).first);
+	      FT dist_u_v = weights[boost::edge(u,v,G).first];
 	      if(dist_u_v + dist[u] < dist[v]) {
 		//         d[v] := w(u,v) + d[u]
 		dist[v] = dist_u_v + dist[u];

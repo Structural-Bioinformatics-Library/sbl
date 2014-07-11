@@ -89,6 +89,8 @@ namespace SBL
 
       typedef typename Molecular_structure_traits::Particle_handle              Particle_handle;
 
+      typedef typename Molecular_structure_traits::Particle_handle_with_order   Particle_handle_with_order;
+
       typedef typename Alpha_complex::Triangulation_of_molecular_model          Triangulation;
 
 #ifndef NDEBUG
@@ -104,13 +106,11 @@ namespace SBL
 
       typedef std::map<Partner_label, FT>                                       Partner_surfaces_map;
 
-      typedef std::map<Particle_handle, Particle_handle>     Particles_map;
+      typedef std::map<Particle_handle_with_order, Particle_handle>             Particles_map;
 
     private:
 
       Partner_labels_forest      m_partner_forest;
-      
-      typename Alpha_complex::FT m_added_weight;
     
       Alpha_complex*             m_alpha_complex;
 
@@ -165,6 +165,9 @@ namespace SBL
       typedef typename Alpha_complex::Particle_handle                           Particle_handle;
 
       typedef typename Alpha_complex::Triangulation_of_molecular_model          Triangulation;
+      
+      typedef typename GT::template T_Triangulation_extension_3
+      <Alpha_complex>::Vertex_handle_with_order                                 Particle_handle_with_order;
 
 #ifndef NDEBUG
       typedef CGAL::Exact_spherical_kernel_3                                    Spherical_kernel_3;
@@ -177,11 +180,9 @@ namespace SBL
 
       typedef GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>  Union_of_balls_volume_3;
 
-      typedef std::map<Particle_handle, Particle_handle>     Particles_map;
+      typedef std::map<Particle_handle_with_order, Particle_handle>             Particles_map;
 
     private:
-      
-      typename Alpha_complex::FT m_added_weight;
     
       Alpha_complex*             m_alpha_complex;
 
@@ -284,11 +285,11 @@ namespace SBL
 
       //Compute the alpha complex of all particles labeled partner.
       Triangulation T_partner;
-      T_partner.set_added_radius(this->m_added_weight);
+      T_partner.set_added_radius(this->m_alpha_complex->get_added_radius());
       Particles_map particles_map_partner;
       for(typename Alpha_complex::Finite_vertices_iterator it = this->m_alpha_complex->finite_vertices_begin();
 	  it != this->m_alpha_complex->finite_vertices_end(); it++)
-	if((*it).is_partner() &&  ((*it).get_partner_label() == partner or
+	if((*it).is_partner() &&  ((*it).get_partner_label() == partner ||
 				   this->m_partner_forest.is_ancestor(partner, (*it).get_partner_label())))
 	  {
 	    Particle_handle v = T_partner.insert(*it);
@@ -358,7 +359,7 @@ namespace SBL
     T_Buried_surface_area_without_label<ParticleWithSystemLabelTraits, FT>::
     T_Buried_surface_area_without_label(Alpha_complex& alpha_complex)
       : m_alpha_complex(&alpha_complex),
-	m_volume(alpha_complex),
+	m_volume(new Union_of_balls_volume_3(alpha_complex)),
 	m_is_internal_alpha_complex(false)
     {
       this->build();
@@ -372,8 +373,7 @@ namespace SBL
 					const typename Alpha_complex::FT& alpha)
       : m_alpha_complex(NULL),
 	m_volume(NULL),
-	m_is_internal_alpha_complex(true),
-	m_added_weight(added_weight)
+	m_is_internal_alpha_complex(true)
     {
       Triangulation T;
       T.set_added_radius(added_weight);
@@ -388,10 +388,9 @@ namespace SBL
     ~T_Buried_surface_area_without_label(void)
     {
       if(this->m_is_internal_alpha_complex)
-	{
 	  delete this->m_alpha_complex;
-	  delete this->m_volume;
-	}
+      if(this->m_volume != NULL)
+	delete this->m_volume;
       this->m_alpha_complex = NULL;
       this->m_volume = NULL;
     }  
@@ -412,7 +411,7 @@ namespace SBL
     compute_buried_surface_area(const IsInPartner& is_in_partner)const
     {
       Triangulation T_partner;
-      T_partner.set_added_radius(this->m_added_weight);
+      T_partner.set_added_radius(this->m_alpha_complex->get_added_radius());
       Particles_map particles_map_partner;
 
       for(typename Alpha_complex::Finite_vertices_iterator it = this->m_alpha_complex->finite_vertices_begin();

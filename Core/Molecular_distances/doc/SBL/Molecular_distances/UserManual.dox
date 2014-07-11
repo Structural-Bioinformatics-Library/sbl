@@ -1,15 +1,15 @@
 /**
-\newCSBPackage{Least_RMSD, Here you should put an abstract of your package}
+\newCSBPackage{Molecular_distances, Here you should put an abstract of your package}
 */
 
 /**
-\startPackageUserManual{Least_RMSD}
+\startPackageUserManual{Molecular_distances}
 
-\addLogoLegend{Least_RMSD}
+\addLogoLegend{Molecular_distances}
 
 \tableofcontents
 
-\section lrmsd-applications Applications
+\section lrmsd-applications lRMSD Applications
 
 A program to compare molecular conformations under the lest Root Mean
 Square Deviation (lrmsd). The lrmsd can also be compared to a threshold
@@ -32,5 +32,5 @@ The program reports the three sets \eql{A/B} (indices in 0..n),  \eql{B/A}
 (indices in 0..m-1), and \eql{A \cap B} (pairs of indices). The
 cardinalities of these sets are also provided.
 
-\endPackageUserManual{Least_RMSD}
+\endPackageUserManual{Molecular_distances}
 */

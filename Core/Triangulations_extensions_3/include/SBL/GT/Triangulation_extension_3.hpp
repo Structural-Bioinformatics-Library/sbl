@@ -24,6 +24,16 @@
 #include <utility>
 #endif
 
+#ifndef _BOOST_SERIALIZATION_NVP_HPP_
+#define _BOOST_SERIALIZATION_NVP_HPP_
+#include <boost/serialization/nvp.hpp>
+#endif
+
+#ifndef _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
+#define _BOOST_SERIALIZATION_SPLIT_MEMBER_HPP_
+#include <boost/serialization/split_member.hpp>
+#endif
+
 namespace SBL
 {
 
