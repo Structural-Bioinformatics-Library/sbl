@@ -54,11 +54,11 @@ int main(int argc, char *argv[])
 
   Workflow::Vertex acomplex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
   //The order of insertion of edges is important: insert first optional input, then mandatory input
-  workflow.join_loader_to_module(pdb_loader, acomplex, &set_radius_for_alpha_complex, "water probe radius");
-  workflow.join_loader_to_module(pdb_loader, acomplex, &set_particles_for_alpha_complex, "particles");
+  workflow.make_loader_flow(pdb_loader, acomplex, &set_radius_for_alpha_complex, "water probe radius");
+  workflow.make_loader_flow(pdb_loader, acomplex, &set_particles_for_alpha_complex, "particles");
 
   Workflow::Vertex volume = workflow.register_module<Volume_module>("Volume");
-  workflow.join_modules(acomplex, volume, &set_alpha_complex_for_volume, "alpha-complex");
+  workflow.make_module_flow(acomplex, volume, &set_alpha_complex_for_volume, "alpha-complex");
 
   workflow.set_end_module(volume);
   

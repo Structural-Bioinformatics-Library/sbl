@@ -198,11 +198,37 @@ void join(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& modul
 
 \li joining the loader to the module in the workflow: this is done
 using the method
-SBL::Modules::Module_based_workflow::join_loader_to_module , or in the
+SBL::Modules::Module_based_workflow::make_loader_flow , or in the
 case of joining a module to another one,
-SBL::Modules::Module_based_workflow::join_modules .
+SBL::Modules::Module_based_workflow::make_module_flow .
 
 \include example_module_with_file_loader.cpp
+
+\subsection sec-application-module-base-using-repeated Example with a condition on the flow
+
+We will see now how to put a condition on the flow, such that the
+executed modules depend on the command-line options.
+
+Creating a condition on an edge consists on setting a predicate that
+will allow or not to visit the next vertex. Two ingredients are
+required:
+
+\li (i) checking whether the condition is fulfill or not,
+
+\li (ii) if it is, updating the input of the module,
+
+The class SBL::Modules::Module_based_workflow defines the methods
+SBL::Modules::Module_based_workflow::make_loader_conditional_flow and
+SBL::Modules::Module_based_workflow::make_module_conditional_flow for
+creating such conditions. In particular, it takes as argument a functor
+that implements the two conditions mentioned just before.
+
+In this example, we added a second module computing the combinatorial
+of two positive integers: if only one number was loaded, we compute
+the factorial; if two numbers were loaded, we compute the
+combinatorial.
+
+\include example_module_with_loop_flow.cpp
 
 \subsection sec-application-module-base-using-repeated Example with a loop
 
@@ -226,17 +252,17 @@ required:
 \li (iii) characterizing a step of the loop with a name.
 
 The class SBL::Modules::Module_based_workflow defines the methods
-SBL::Modules::Module_based_workflow::make_loop_from_loader and
-SBL::Modules::Module_based_workflow::make_loop_from_module for
+SBL::Modules::Module_based_workflow::make_loader_loop_flow and
+SBL::Modules::Module_based_workflow::make_module_loop_flow for
 creating such loops. In particular, it takes as argument a functor
 that implements the three conditions mentioned just before.
 
 In this example, the method
-SBL::Modules::Module_based_workflow::join_loader_to_module was just
-replace by SBL::Modules::Module_based_workflow::make_loop_from_loader,
+SBL::Modules::Module_based_workflow::make_loader_flow was just
+replace by SBL::Modules::Module_based_workflow::make_loader__loop_flow,
 with a new functor.
 
-\include example_module_with_loop.cpp
+\include example_module_with_loop_flow.cpp
 
 \subsection sec-application-module-base-using-alpha-complex Example with the alpha-complex
 

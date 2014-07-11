@@ -41,7 +41,7 @@ struct Set_input_number_for_factorial
   Set_input_number_for_factorial(): i(0), iterate(0), max(0){}
 
   //(i) checking whether the loop is beginning or is terminated
-  bool operator()(SBL::Modules::Module_base&)const{return max == 0 || iterate < max;}
+  bool operator()(SBL::Modules::Loader_base&)const{return max == 0 || iterate < max;}
 
   //(ii) updating the input of the module, and updating the increment of the loop
   void operator()(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
@@ -72,7 +72,7 @@ int main(int argc, char *argv[])
   workflow.set_end_module(v);
 
   //joins the loader to the module by making a loop
-  workflow.make_loop_from_loader(u, v, Set_input_number_for_factorial(), "Loop over input numbers");
+  workflow.make_loader_loop_flow(u, v, Set_input_number_for_factorial(), "Loop over input numbers");
 
 
   workflow.parse_command_line(argc, argv);

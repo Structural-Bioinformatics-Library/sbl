@@ -49,7 +49,7 @@ int main(int argc, char *argv[])
   workflow.set_end_module(v);
 
   //joins the loader to the module by setting up its input number
-  workflow.join_loader_to_module(u, v, &set_input_number_for_factorial, "set input number");
+  workflow.make_loader_flow(u, v, &set_input_number_for_factorial, "set input number");
 
 
   workflow.parse_command_line(argc, argv);
