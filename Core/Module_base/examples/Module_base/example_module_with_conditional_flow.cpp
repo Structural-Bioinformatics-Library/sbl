@@ -47,7 +47,7 @@ struct Set_input_number_for_factorial
 
 };//end Set_input_number_for_factorial
 
-//Joint linking the loader to the module by setting up the input number of the factorial module.
+//Joint linking the loader to the module by setting up the input number of the combinatorial module.
 struct Set_input_number_for_combinatorial
 {
   //(i) checking the condition
