@@ -44,6 +44,9 @@
 #include "Packing_module.hpp"
 #endif
 
+#ifndef _SBL_MODELS_SYSTEM_LABELS_LOOP_SPECIFIER_HPP_
+#include <SBL/Models/System_labels_loop_specifier.hpp>
+#endif
 
 //List of classes
 template <class Traits> 
@@ -195,42 +198,8 @@ public:
 
 template <class Traits>
 struct T_Space_filling_model_packing_workflow<Traits>::
-  Set_particles_for_acomplex_of_partner : SBL::Modules::Module_based_workflow::Module_loop_specifier
+  Set_particles_for_acomplex_of_partner : SBL::Models::T_System_labels_loop_specifier<Alpha_complex_module, typename Traits::Partner_labels_traits>
 {
-
-  //Attributes
-
-private:
-
-  typename Traits::Partner_labels_traits::Label m_label;
-  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_it;
-
-  //Constructor
-
-public:
-
-  inline Set_particles_for_acomplex_of_partner(void)
-    : m_label(), m_label_it() {}
-
-  //Internal methods
-
-private:
-
-  //Name associated to this step of the loop
-  inline std::string name(void)const
-  {
-    return Traits::Partner_labels_traits::to_string(this->m_label);
-  }
-
-  //Condition for starting and staying in the loop
-  inline bool is_continuing(SBL::Modules::Module_base& module)const
-  {
-    return this->m_label_it != ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_end();
-  }
-  inline void initialize(SBL::Modules::Module_base& module)
-  {
-    this->m_label_it = ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_begin();
-  }
 
   inline void update(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
@@ -249,11 +218,6 @@ private:
 	v->set_partner_label((*it)->get_partner_label());
       }
     
-  }
-
-  inline void increment(SBL::Modules::Module_base& module)
-  {  
-    this->m_label_it++;
   }
   
 };//end struct Set_particles_for_acomplex_of_partner
