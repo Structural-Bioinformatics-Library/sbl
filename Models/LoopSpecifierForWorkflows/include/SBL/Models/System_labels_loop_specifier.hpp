@@ -60,10 +60,11 @@ namespace SBL
       
       //Attributes
       
-    protected:
+    private:
       
       Label                 m_label;
       
+#pragma message("the forest should be initialized at the first called: it will not work with the loaded label traits otherwise")
       //TODO: pointer here, since the loaded labels are not constructed at the compile time, it will be empty
       System_labels_forest m_forest;
       
@@ -77,6 +78,13 @@ namespace SBL
 	: m_label(), 
 	  m_label_it() 
       {
+      }
+
+    public:
+
+      inline Label get_system_label(void)const
+      {
+	return this->m_label;
       }
       
       //Internal methods
@@ -103,6 +111,11 @@ namespace SBL
       inline void increment(SBL::Modules::Module_base&)
       {  
 	this->m_label_it++;
+      }
+
+      inline void update_value(void)
+      {
+	this->m_label = *this->m_label_it;
       }
   
     };//end struct System_labels_loop_specifier

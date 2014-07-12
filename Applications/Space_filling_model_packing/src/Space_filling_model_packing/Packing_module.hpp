@@ -191,14 +191,18 @@ namespace SBL
     template <class ModuleTraits, class BallShellingForest, class Volume>
     T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
     T_Packing_module(void)
-      : Base()
+      : Base(),
+	m_ball_shelling_forest(NULL),
+	m_volume(NULL)
     {
     }
 
     template <class ModuleTraits, class BallShellingForest, class Volume>
     T_Packing_module<ModuleTraits, BallShellingForest, Volume>::
     T_Packing_module(const Self& other)
-      : Base()
+      : Base(),
+	m_ball_shelling_forest(NULL),
+	m_volume(NULL)
     {
     }
 

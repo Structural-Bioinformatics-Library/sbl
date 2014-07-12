@@ -34,6 +34,14 @@
 #include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3_module.hpp>
 #endif
 
+#ifndef _SBL_MODELS_SYSTEM_LABELS_LOOP_SPECIFIER_HPP_
+#include <SBL/Models/System_labels_loop_specifier.hpp>
+#endif
+
+#ifndef _SBL_MODELS_BICOLOR_INTERFACE_LABELS_LOOP_SPECIFIER_HPP_
+#include <SBL/Models/Bicolor_interface_labels_loop_specifier.hpp>
+#endif
+
 
 //List of classes
 template <class Traits> 
@@ -153,137 +161,36 @@ public:
 
 template <class Traits>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-  Set_particles_for_acomplex_of_partner : SBL::Modules::Module_based_workflow::Module_loop_specifier
+  Set_particles_for_acomplex_of_partner : SBL::Models::T_System_labels_loop_specifier<Alpha_complex_module, typename Traits::Partner_labels_traits>
 {
-
-  //Attributes
-
-private:
-
-  typename Traits::Partner_labels_traits::Label m_label;
-  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_it;
-
-  //Constructor
-
-public:
-
-  inline Set_particles_for_acomplex_of_partner(void)
-    : m_label(), m_label_it() {}
-
-  //Internal methods
-
-private:
-
-  //Name associated to this step of the loop
-  inline std::string name(void)const
+  inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
-    return Traits::Partner_labels_traits::to_string(this->m_label);
-  }
-
-  //Condition for starting and staying in the loop
-  inline bool is_continuing(SBL::Modules::Module_base& module)const
-  {
-    return this->m_label_it != ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_end();
-  }
-  inline void initialize(SBL::Modules::Module_base& module)
-  {
-    this->m_label_it = ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_begin();
-  }
-
-  inline void update(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-  {
-
-    this->m_label = *this->m_label_it;
-
     ((Alpha_complex_module&)module_out).get_triangulation().set_added_radius
       (((Structure_classifier_module&)module_in).get_classifier().get_model_classifier().get_geometric_model().get_added_radius());
 
     std::list<typename Traits::Molecular_structure_classifier::Particle_handle> particles;
-    ((Structure_classifier_module&)module_in).get_classifier().get_particles(this->m_label, std::back_inserter(particles));
+    ((Structure_classifier_module&)module_in).get_classifier().get_particles(this->get_system_label(), std::back_inserter(particles));
     for(typename std::list<typename Traits::Molecular_structure_classifier::Particle_handle>::iterator 
 	  it = particles.begin(); it != particles.end(); it++)
       {
 	typename Traits::Alpha_complex::Vertex_handle v = ((Alpha_complex_module&)module_out).get_triangulation().insert(**it);
 	v->set_partner_label((*it)->get_partner_label());
-      }
-    
+      }    
   }
-
-  inline void increment(SBL::Modules::Module_base& module)
-  {  
-    this->m_label_it++;
-  }
-  
 };//end struct Set_particles_for_acomplex_of_partner
 
 template <class Traits>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>::
-  Set_is_in_patch_for_shelling_of_partner : SBL::Modules::Module_based_workflow::Module_loop_specifier
-{
-
-  //Attributes
-
-private:
-
-  typename Traits::Partner_labels_traits::Label m_label_1;
-  typename Traits::Partner_labels_traits::Label m_label_2;
-  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_it;
-  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator m_label_jt;
-
-  //Constructor
-
-public:
-
-  inline Set_is_in_patch_for_shelling_of_partner(void)
-    :  m_label_1(), m_label_2(), m_label_it(), m_label_jt() {}
-
-  //Requirements
-
-public:
-
-  inline std::string name(void)const
+  Set_is_in_patch_for_shelling_of_partner : SBL::Models::T_Bicolor_interface_labels_loop_specifier<Shelling_module, typename Traits::Partner_labels_traits>
+{ 
+  inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
-    return Traits::Partner_labels_traits::to_string(this->m_label_1) + Traits::Partner_labels_traits::to_string(this->m_label_2);
-  }
-
-  inline bool is_continuing(SBL::Modules::Module_base& module)const
-  {
-    return this->m_label_it != ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_end();
-  }
-
-
-  inline void initialize(SBL::Modules::Module_base& module)
-  {
-    this->m_label_it = ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_begin();
-    this->m_label_jt = ((Structure_classifier_module&)module).get_classifier().get_partners_forest().root_labels_begin();
-    this->m_label_jt++;
-  }
-  
-  inline void update(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-  {
-    this->m_label_1 = *this->m_label_it;
-    this->m_label_2 = *this->m_label_jt;
     
     ((Shelling_module&)module_out).get_is_in_patch() = new typename Traits::Is_in_patch(&((Structure_classifier_module&)module_in).get_classifier(), 
-											this->m_label_1, this->m_label_2);    
+											this->get_first_partner_label(),
+											this->get_second_partner_label());    
   }
-
-  inline void increment(SBL::Modules::Module_base& module_in)
-  {  
-    if(this->m_label_jt != ((Structure_classifier_module&)module_in).get_classifier().get_partners_forest().root_labels_end())
-      this->m_label_jt++;
-    if(this->m_label_jt != ((Structure_classifier_module&)module_in).get_classifier().get_partners_forest().root_labels_end() && this->m_label_it == this->m_label_jt)
-      this->m_label_jt++;
-
-    if(this->m_label_jt == ((Structure_classifier_module&)module_in).get_classifier().get_partners_forest().root_labels_end())
-      {
-	this->m_label_it++;
-	this->m_label_jt = ((Structure_classifier_module&)module_in).get_classifier().get_partners_forest().root_labels_begin();
-      }
-  }
-    
 };//end Set_is_in_patch_for_shelling_of_partner
-
 
 //TODO INCORPORATE VISU
 

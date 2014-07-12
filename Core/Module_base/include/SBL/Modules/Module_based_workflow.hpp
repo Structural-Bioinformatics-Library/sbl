@@ -524,7 +524,9 @@ namespace SBL
 
       virtual void initialize(Module_base&) = 0;
 
-      virtual void update(Module_base&, Module_base&) = 0;
+      virtual void update_value(void) {}
+
+      virtual void update_module(Module_base&, Module_base&) = 0;
 
       virtual void increment(Module_base&) = 0;
 
@@ -545,7 +547,8 @@ namespace SBL
 	    this->initialize(module_in);
 	    this->m_is_initialized = true;
 	  }
-	this->update(module_in, module_out);
+	this->update_value();
+	this->update_module(module_in, module_out);
 	this->increment(module_in);
 	if(!this->is_continuing(module_in))
 	  this->m_is_initialized = false;
@@ -575,7 +578,9 @@ namespace SBL
 
       virtual void initialize(Loader_base&) = 0;
 
-      virtual void update(Loader_base&, Module_base&) = 0;
+      virtual void update_value(void) {}
+
+      virtual void update_module(Loader_base&, Module_base&) = 0;
 
       virtual void increment(Loader_base&) = 0;
 
@@ -596,7 +601,8 @@ namespace SBL
 	    this->initialize(module_in);
 	    this->m_is_initialized = true;
 	  }
-	this->update(module_in, module_out);
+	this->update_value();
+	this->update_module(module_in, module_out);
 	this->increment(module_in);
 	if(!this->is_continuing(module_in))
 	  this->m_is_initialized = false;

@@ -2,6 +2,7 @@
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
+#include "Space_filling_model_packing_traits.hpp"
 #include "Space_filling_model_packing_workflow.hpp"
 
 typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
