@@ -63,10 +63,8 @@ namespace SBL
     private:
       
       Label                 m_label;
-      
-#pragma message("the forest should be initialized at the first called: it will not work with the loaded label traits otherwise")
-      //TODO: pointer here, since the loaded labels are not constructed at the compile time, it will be empty
-      System_labels_forest m_forest;
+
+      System_labels_forest* m_forest;
       
       Root_labels_iterator  m_label_it;
       
@@ -75,9 +73,16 @@ namespace SBL
     public:
       
       inline T_System_labels_loop_specifier(void)
-	: m_label(), 
+	: m_forest(NULL),
+	  m_label(), 
 	  m_label_it() 
       {
+      }
+      
+      inline ~T_System_labels_loop_specifier(void)
+      {
+	if(this->m_forest != NULL)
+	  delete this->m_forest;
       }
 
     public:
@@ -100,12 +105,14 @@ namespace SBL
       //Condition for starting and staying in the loop
       inline bool is_continuing(SBL::Modules::Module_base&)const
       {
-	return this->m_label_it != this->m_forest.root_labels_end();
+	return this->m_forest == NULL || this->m_label_it != this->m_forest->root_labels_end();
       }
       
       inline void initialize(SBL::Modules::Module_base&)
       {
-	this->m_label_it = this->m_forest.root_labels_begin();
+	if(this->m_forest == NULL)
+	  this->m_forest = new System_labels_forest();
+	this->m_label_it = this->m_forest->root_labels_begin();
       }
 
       inline void increment(SBL::Modules::Module_base&)

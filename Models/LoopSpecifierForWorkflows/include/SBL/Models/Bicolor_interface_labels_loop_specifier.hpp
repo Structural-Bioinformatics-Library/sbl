@@ -66,10 +66,7 @@ namespace SBL
       
       Label                 m_label_2;
 
-#pragma message("the forest should be initialized at the first called: it will not work with the loaded label traits otherwise")
-      
-      //TODO: pointer here, since the loaded labels are not constructed at the compile time, it will be empty
-      Partner_labels_forest m_forest;
+      Partner_labels_forest* m_forest;
       
       Root_labels_iterator  m_label_it;
       
@@ -80,11 +77,18 @@ namespace SBL
     public:
       
       inline T_Bicolor_interface_labels_loop_specifier(void)
-	: m_label_1(), 
+	: m_forest(NULL),
+	  m_label_1(), 
 	  m_label_2(), 
 	  m_label_it(), 
 	  m_label_jt() 
       {
+      }
+      
+      inline ~T_Bicolor_interface_labels_loop_specifier(void)
+      {
+	if(this->m_forest != NULL)
+	  delete this->m_forest;
       }
 
     public:
@@ -112,27 +116,31 @@ namespace SBL
       //Condition for starting and staying in the loop
       inline bool is_continuing(SBL::Modules::Module_base&)const
       {
-	return this->m_label_it != this->m_forest.root_labels_end();
+	return this->m_forest == NULL || this->m_label_it != this->m_forest->root_labels_end();
       }
       
       inline void initialize(SBL::Modules::Module_base&)
       {
-	this->m_label_it = this->m_forest.root_labels_begin();
-	this->m_label_jt = this->m_forest.root_labels_begin();
+	if(this->m_forest == NULL)
+	  this->m_forest = new Partner_labels_forest();
+
+	this->m_label_it = this->m_forest->root_labels_begin();
+	this->m_label_jt = this->m_forest->root_labels_begin();
 	this->m_label_jt++;
       }
 
       inline void increment(SBL::Modules::Module_base&)
       {  
-	if(this->m_label_jt != this->m_forest.root_labels_end())
+	assert(this->m_forest != NULL);
+	if(this->m_label_jt != this->m_forest->root_labels_end())
 	  this->m_label_jt++;
-	if(this->m_label_jt != this->m_forest.root_labels_end() && this->m_label_it == this->m_label_jt)
+	if(this->m_label_jt != this->m_forest->root_labels_end() && this->m_label_it == this->m_label_jt)
 	  this->m_label_jt++;
 
-	if(this->m_label_jt == this->m_forest.root_labels_end())
+	if(this->m_label_jt == this->m_forest->root_labels_end())
 	  {
 	    this->m_label_it++;
-	    this->m_label_jt = this->m_forest.root_labels_begin();
+	    this->m_label_jt = this->m_forest->root_labels_begin();
 	  }
       }
 
