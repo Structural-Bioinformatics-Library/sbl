@@ -47,9 +47,9 @@
 #include <time.h> 
 #endif
 
-#ifndef _STL_STACK_
-#define _STL_STACK_
-#include <stack>
+#ifndef _STL_DEQUE_
+#define _STL_DEQUE_
+#include <deque>
 #endif
 
 #ifndef _STL_STRING_
@@ -213,6 +213,10 @@ namespace SBL
 
       std::set<Vertex>                                                  m_reports;
 
+      std::vector<unsigned>                                             m_loop_levels;
+
+      std::vector<std::vector<std::string> >                            m_loop_names;
+     
       //! @}
       //! \name Constructors
       //! @{
@@ -318,7 +322,7 @@ namespace SBL
       inline std::string get_option_names_list(InputIterator begin, InputIterator end);
 
       //! Starts a new step with the given name by starting the timer.
-      inline void step_begin(Vertex u, const std::vector<Loop_name_with_vertex_stack_depth>& loop_names);
+      inline void step_begin(Vertex u);
 
       //! Terminates the last step by stopping and reseting the timer.
       inline void step_end(Vertex u);
@@ -444,15 +448,14 @@ namespace SBL
 
     private:
 
-      inline std::string push_loop_name(Vertex u, unsigned i, std::vector<Loop_name_with_vertex_stack_depth>& loop_names);
-
-      inline std::string pop_loop_name(std::vector<Loop_name_with_vertex_stack_depth>& loop_names);
-
-      inline void update_stack_from_source(Vertex u, std::stack<Vertex>& vertices);
+      inline void update_stack_from_source(Vertex u, std::deque<Vertex>& vertices);
 
       //add the target to the stack if it is possible to set up all
       //its input from the in edges. Used in a loop for pushing again the input module.
-      inline void update_loop(Vertex u, std::stack<Vertex>& vertices);
+      inline void update_loop(Vertex u, std::deque<Vertex>& vertices);
+
+      //! Go through the graph and compute the loop level of each vertex, i.e the number of loops the vertex is.
+      inline void compute_loop_levels(void);
       
     public:
 
@@ -899,39 +902,38 @@ namespace SBL
     void T_Module_based_workflow<Dummy>::run(bool verbose, std::ostream& out)
     {
       //Init the stack
-      std::stack<Vertex> vertices;
-      vertices.push(this->get_start_vertex());
-      std::vector<Loop_name_with_vertex_stack_depth> loop_names;
-      std::string loop_names_conc = "";
-
+      std::deque<Vertex> vertices;
+      vertices.push_back(this->get_start_vertex());
+      unsigned num_not_runnable = 0;
+      
       //While the stack is not empty
-      while(!vertices.empty())
+      while(!vertices.empty() && vertices.size() != num_not_runnable)
 	{
-	  Vertex u = vertices.top();
-	  vertices.pop(); 
+	  Vertex u = vertices.back();
 
-	  //if the depth of the last existing loop is not the one of the stack, there is no more loop
-	  if(!loop_names.empty() && loop_names.back().second.second == vertices.size())
-	    loop_names_conc = this->pop_loop_name(loop_names);
-
-	  //if the top vertex is a not-runnable module, discard it	  
+	  //Here: find a way to back track
+	  //if the top vertex is a not-runnable module, take the one at the bottom of the stack and restart with it	  
 	  if(this->is_module_vertex(u) && !this->get_module(u).is_runnable())
-	    continue;
-
-	  //if the top vertex is at the start of a loop, update the loop name
-	  if(this->is_at_start_of_loop(u))
 	    {
-	      //if we are already in the loop, pop the old name.
-	      if(!loop_names.empty() && loop_names.back().second.first == u)
-		loop_names_conc = this->pop_loop_name(loop_names);
-	      loop_names_conc = this->push_loop_name(u, vertices.size() - 1, loop_names);
+	      num_not_runnable++;
+	      Vertex v = vertices.front();
+	      vertices.push_back(v);
+	      vertices.pop_front();
+	      continue;
 	    }
+	    
+	  num_not_runnable = 0;
+	  vertices.pop_back(); 
+
+	  //update the name of the loop if any
+	  if(this->is_at_start_of_loop(u))
+	    this->m_loop_names[u].back() = this->m_graph[u].module_loop_name();
 
 	  //run the loader / module in the vertex, dump statistics, and report if necessary
-	  this->step_begin(u, loop_names);
+	  this->step_begin(u);
 	  if(this->is_loader_vertex(u))
 	    {
-	      this->log() << std::endl << "\x1b[32;4m" << "Statistics\x1b[0m" << "\x1b[32m:"  << std::endl;
+	      this->log() << "\x1b[32;4m" << "Statistics\x1b[0m" << "\x1b[32m:"  << std::endl;
 	      this->get_loader(u).load(verbose, out);
 	      this->log() << "\x1b[0m" << std::endl;
 	    }
@@ -940,7 +942,7 @@ namespace SBL
 	      this->get_module(u).run(verbose, out);
 	      if(this->verbose())
 		{
-		  this->log() << std::endl << "\x1b[32;4m" << "Statistics\x1b[0m" << "\x1b[32m:"  << std::endl;
+		  this->log() << "\x1b[32;4m" << "Statistics\x1b[0m" << "\x1b[32m:"  << std::endl;
 		  this->get_module(u).statistics(this->log());
 		  this->log() << "\x1b[0m" << std::endl;
 		}
@@ -948,6 +950,11 @@ namespace SBL
 		{
 		  if(this->verbose())
 		    this->log() << "\x1b[34m" << "Report\x1b[0m" << "\x1b[0m..."  << std::endl << std::endl;
+		  std::string loop_names_conc = "";
+		  if(!this->m_loop_names[u].empty())
+		    loop_names_conc = this->m_loop_names[u][0];
+		  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
+		    loop_names_conc += "_" + this->m_loop_names[u][i];
 		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
 		}
 		
@@ -966,7 +973,11 @@ namespace SBL
 	}//end while stack is not empty
 
       if(this->verbose())
-	this->log() << "\x1b[31;1mEnd Run\x1b[0m" << std::endl << std::endl;
+	{
+	  this->log() << "\x1b[31;1mEnd Run\x1b[0m" << std::endl << std::endl;
+	  if(num_not_runnable > 0)
+	    this->log() << "\x1b[31;1mWarning: " << num_not_runnable << " step(s) were not runnable\x1b[0m" << std::endl << std::endl;
+	}
     }
 
     template <class Dummy>
@@ -1269,16 +1280,16 @@ namespace SBL
 
     template <class Dummy>
     void 
-    T_Module_based_workflow<Dummy>::step_begin(Vertex u, const std::vector<Loop_name_with_vertex_stack_depth>& loop_names)
+    T_Module_based_workflow<Dummy>::step_begin(Vertex u)
     {
       if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
 	{
 	  this->log() << "\x1b[31;1m" << this->get_step_name(u);
-	  if(!loop_names.empty())
-	    this->log() << "(" << loop_names[0].first;
-	  for(unsigned i = 1; i < loop_names.size(); i++)
-	    this->log() << ", " << loop_names[i].first;
-	  if(!loop_names.empty())
+	  if(!this->m_loop_names[u].empty())
+	    this->log() << "(" << this->m_loop_names[u][0];
+	  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
+	    this->log() << ", " << this->m_loop_names[u][i];
+	  if(!this->m_loop_names[u].empty())
 	    this->log() << ")";
 	  this->log() << "\x1b[0m" << std::endl;
 	}
@@ -1728,33 +1739,10 @@ namespace SBL
     }
 
     template <class Dummy>     
-    std::string
-    T_Module_based_workflow<Dummy>::push_loop_name(Vertex u, unsigned i, std::vector<Loop_name_with_vertex_stack_depth>& loop_names)
-    {
-      std::string name = "";
-      loop_names.push_back(std::make_pair(this->m_graph[u].module_loop_name(), std::make_pair(u, i)));
-      for(unsigned i = 0; i < loop_names.size(); i++)
-	name += "_" + loop_names[i].first;
-      return name;
-    }
-
-    template <class Dummy>     
-    std::string
-    T_Module_based_workflow<Dummy>::pop_loop_name(std::vector<Loop_name_with_vertex_stack_depth>& loop_names)
-    {
-      std::string name = "";
-      loop_names.pop_back();
-      if(!loop_names.empty())
-	for(unsigned i = 0; i < loop_names.size(); i++)
-	  name += "_" + loop_names[i].first;
-	  
-      return name;
-    }
-
-    template <class Dummy>     
     void
-    T_Module_based_workflow<Dummy>::update_stack_from_source(Vertex u, std::stack<Vertex>& vertices)
+    T_Module_based_workflow<Dummy>::update_stack_from_source(Vertex u, std::deque<Vertex>& vertices)
     {
+
       for(typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
 	  it != boost::out_edges(u, this->m_graph).second; it++)
 	{
@@ -1774,27 +1762,23 @@ namespace SBL
 	      else if(this->is_loader_vertex(u) && this->is_module_vertex(v))
 		this->m_graph[*it].join_loader_to_module(this->get_loader(u), this->get_module(v));
 
-	      //handle this case: the current edge is not a loop
-	      //edge, but the incident vertex is the start of a
-	      //loop: if it is runnable, this means that all was
-	      //already set up, so there is nothing to do. However,
-	      //if it is not runnable, this means that we already
-	      //enter the loop and already finish it, but we need to
-	      //enter again. In this case, we look for the loop edge
-	      //incident to this vertex, and update the values
-	      //related to the loop. 
-	      if(!this->is_loop_edge(*it) && this->is_module_vertex(v) && this->is_at_start_of_loop(v) && !this->get_module(v).is_runnable())
-		{
-		  for(typename Workflow_graph_traits::in_edge_iterator jt = boost::in_edges(v, this->m_graph).first;
-		      jt != boost::in_edges(v, this->m_graph).second; jt++)
-		    if(this->is_loop_edge(*jt))
-		      this->m_graph[*jt].join_modules(this->get_module(boost::source(*jt, this->m_graph)), this->get_module(v));
-		}
+	      //If v is in a loop, but not u, and v is not the start of a loop, let the loop discover v rather than u.
+	      if(this->m_loop_levels[v] > this->m_loop_levels[u] &&
+		 !this->is_at_start_of_loop(v))
+		continue;
 
-	      if(this->is_module_vertex(v) && this->get_module(v).is_runnable())
-		vertices.push(v);
-	      else if(this->is_loader_vertex(v))
-		vertices.push(v);
+	      for(unsigned i = 0; i < this->m_loop_levels[u]; i++)
+		this->m_loop_names[v][i] = this->m_loop_names[u][i];
+
+	      //if v already exist in the stack, remove the old one and replace by the new fresh one.
+	      int already_exist = -1;
+	      for(unsigned i = 0; i < vertices.size(); i++)
+		if(vertices[i] == v)
+		  already_exist = i;
+
+	      if(already_exist >= 0)
+		vertices.erase((vertices.begin() + already_exist));
+	      vertices.push_back(v);
 	    }
 
 	}//end for all out edges
@@ -1803,7 +1787,7 @@ namespace SBL
 
     template <class Dummy>     
     void
-    T_Module_based_workflow<Dummy>::update_loop(Vertex u, std::stack<Vertex>& vertices)
+    T_Module_based_workflow<Dummy>::update_loop(Vertex u, std::deque<Vertex>& vertices)
     {
       assert(this->is_module_vertex(u));
       for(typename Workflow_graph_traits::in_edge_iterator it = boost::in_edges(u, this->m_graph).first;
@@ -1829,9 +1813,52 @@ namespace SBL
 	  else if(this->is_loader_vertex(v))
 	    this->m_graph[*it].join_loader_to_module(this->get_loader(v), this->get_module(u));
 	    
-	  vertices.push(u);
+	  vertices.push_back(u);
 	  return;
 	}//end for all in edges
+
+    }
+
+    template <class Dummy>     
+    void
+    T_Module_based_workflow<Dummy>::compute_loop_levels(void)
+    {
+      std::deque<Vertex> vertices;
+      std::set<Vertex>   visited;
+      vertices.push_back(this->get_start_vertex());
+      visited.insert(vertices.back());
+      this->m_loop_levels.reserve(boost::num_vertices(this->m_graph));
+      this->m_loop_levels.resize(boost::num_vertices(this->m_graph), 0);
+      this->m_loop_names.reserve(boost::num_vertices(this->m_graph));
+      this->m_loop_names.resize(boost::num_vertices(this->m_graph));
+      while(!vertices.empty())
+	{
+	  Vertex u = vertices.back();
+	  vertices.pop_back();
+
+	  for(typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
+	      it != boost::out_edges(u, this->m_graph).second; it++)
+	    {
+	      Vertex v = boost::target(*it, this->m_graph);
+	      bool changed_value = false;
+	      int loop_level_from_u = this->m_loop_levels[u];
+	      if(this->is_at_start_of_loop(v))
+		loop_level_from_u++;
+	      if(loop_level_from_u > this->m_loop_levels[v])
+		{
+		  this->m_loop_levels[v] = loop_level_from_u;
+		  this->m_loop_names[v].resize(loop_level_from_u);
+		  this->m_loop_names[v].reserve(loop_level_from_u);
+		  changed_value = true;
+		}
+	      if(visited.find(v) == visited.end() ||
+		 changed_value)
+		{
+		  visited.insert(v);
+		  vertices.push_back(v);
+		}
+	    }
+	}
 
     }
 
@@ -1897,6 +1924,7 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::start(void)
     {
+      this->compute_loop_levels();
       this->run(this->verbose(), this->log());
       if(this->verbose())
 	this->statistics(this->log());

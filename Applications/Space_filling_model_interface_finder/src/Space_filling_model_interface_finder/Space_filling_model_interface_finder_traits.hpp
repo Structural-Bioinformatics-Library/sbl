@@ -29,20 +29,16 @@
 #include <SBL/Models/Particle_with_system_label_traits.hpp>
 #endif
 
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
+#include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#endif
+ 
+#ifndef _SBL_CSB_MOLECULAR_MODEL_CLASSIFIER_FOR_ALPHA_COMPLEX_HPP_
+#include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
+#endif
+
 #ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
 #include <SBL/Models/PDB_file_loader.hpp>
-#endif
-
-//Finder
- 
-#ifndef _SPACE_FILLING_MODEL_INTERFACE_FINDER_HPP_
-#include "Space_filling_model_interface_finder.hpp"
-#endif
-
-//Statistics
-
-#ifndef _SBL_CSB_BURIED_SURFACE_AREA_HPP_
-#include <SBL/CSB/Buried_surface_area.hpp>
 #endif
 
 //Output
@@ -74,7 +70,7 @@
 
 
 //List of classes
-template <class ParticleTraits, class ESBTLParticlesBuilder, class GetLabelIdentifier>    
+template <class ParticleTraits, class ParticlesBuilder, class GetLabelIdentifier>    
 struct T_Space_filling_model_interface_finder_traits;
 
 
@@ -90,7 +86,7 @@ struct T_Space_filling_model_interface_finder_traits;
 
    \tparam ParticleTraits Traits class defining the types related to a particle (see \refPackage{ParticleTraits}).
 
-   \tparam ESBTLParticlesBuilder Build the particles loaded from a file loader (in particular\, allows to construct coarse grain models\, see \refPackage{ParticleTraits}).
+   \tparam ParticlesBuilder Build the particles loaded from a file loader (in particular\, allows to construct coarse grain models\, see \refPackage{ParticleTraits}).
 
    \tparam GetLabelIdentifier Functor returning the identifier of the
    primitive label of a particle. It takes as argument a particle\, and
@@ -100,130 +96,57 @@ struct T_Space_filling_model_interface_finder_traits;
 
  }
 */
-template <class ParticleTraits, class ESBTLParticlesBuilder, class GetLabelIdentifier>
+template <class ParticleTraits, class ParticlesBuilder, class GetLabelIdentifier>
 class T_Space_filling_model_interface_finder_traits
 {
+     
+  //File loader for PDB files.
+  typedef SBL::Models::T_PDB_file_loader
+  <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
 
-  //Types
+  //Loader for primitive labels.
+  typedef SBL::Models::T_Primitive_labels_loader
+  <SBL::Models::PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
 
-public:
+  typedef ParticlesBuilder                                                        Particles_builder;
 
-  typedef T_Space_filling_model_interface_finder_traits<ParticleTraits,
-				ESBTLParticlesBuilder,
-				GetLabelIdentifier>                       Self;
+  //Output of Partner_label_traits_module
+  typedef SBL::Models::T_Particle_with_system_label_traits
+  <SBL::Models::One_label_traits, MediatorLabelsTraits>                 Particle_traits;
 
-  typedef ParticleTraits                                                  Particle_traits;
+  //Requirements of Alpha_complex_of_molecular_model module
+  typedef typename Particle_traits::Atom                                          Atom;
 
-  typedef ESBTLParticlesBuilder                                           ESBTL_particles_builder;
+  typedef typename std::vector<Atom> Particles_container;
+
+  //Requirements of Alpha_complex_of_molecular_model module
+  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
+
+  struct Alpha_complex_input_builder
+  {
+    template <class AlphaComplexModule>
+    inline void operator()(File_loader& file_loader, AlphaComplexModule& module)
+    {
+      assert(file_loader.get_data().has_model(file_loader.get_model_number()));
+      ParticlesBuilder()(file_loader.get_data().get_model(file_loader.get_model_number()),
+			 std::back_inserter(module.get_particles()));
+      module.get_triangulation().set_added_radius(file_loader.get_radius_of_water_probe());      
+    }
+  };
+
+  typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
   typedef GetLabelIdentifier                                              Get_label_identifier;
-    
-  //! \name Load a PDB file
-  //! @{
 
-public:
-
-  //! Representation of a molecular system in ESBTL.
-  typedef typename ParticleTraits::Molecular_system                  Molecular_system;
-
-  //! File loader for PDB files (see \refPackage{FileLoader}).
-  typedef SBL::Models::T_PDB_file_loader
-  <typename ParticleTraits::Molecular_system>                       PDB_file_loader;
-    
-  //! @}
-  //! \name Interface Finder
-  //! @{
-
-public:
-
-  //! Engine finding all water-mediated binary interfaces of an input molecular complex.
-  typedef T_Space_filling_model_interface_finder
-  <ParticleTraits, SBL::Models::Water_label_traits, GetLabelIdentifier>  BIF; 
-
-  //! Graph representation of the binary interfaces found with the BIF engine.
-  typedef typename BIF::Interfaces_graph                                Interfaces_graph;
-
-  //! \cond INTERNAL_PUBLIC_METHODS
-  struct Is_lower_edge;
-
-  //! Set of edges of the Interfaces_graph sorted by increasing number of contacts.
-  typedef std::multiset<typename boost::graph_traits<Interfaces_graph>::edge_descriptor,
-			Is_lower_edge>                                                   Interfaces_graph_edge_set;
-  //! \endcond
-    
-  //! @}
-  //! \name Statistics
-  //! @{
-
-public:
-
-  //! \cond INTERNAL_PUBLIC_METHODS
   struct Is_in_partner;
-  //! \endcond
-
-  //! Compute the Buried Surface Area of a set of undefined partners (see \refPackage{Buried_surface_area}).
-  typedef SBL::CSB::T_Buried_surface_area_without_label<ParticleTraits> Buried_surface_area;
-    
-  //! @}
   
 };//end class T_Space_filling_model_interface_finder_traits
 
 //Implementation
 
-//! \cond INTERNAL_PUBLIC_METHODS
-//! Less comparator for Interfaces_graph edges comparing the number of contacts in the corresponding interface.
-template <class ParticleTraits, class ESBTLParticlesBuilder, class GetLabelIdentifier>
-struct T_Space_filling_model_interface_finder_traits<ParticleTraits, ESBTLParticlesBuilder, GetLabelIdentifier>::
-  Is_lower_edge
-{
-
-  //Types
-
-public:
-
-  typedef Is_lower_edge Self;
-
-  //! \name Attributes
-  //! @{
-
-private:
-  
-  //! Graph from which we compare the edges.
-  const Interfaces_graph* m_graph;
-    
-  //! @}
-  //! \name Constructors
-  //! @{
-
-public:
-
-  //! Constructor initializing the graph containing the edges to be compared (graph should not be NULL).
-  inline Is_lower_edge(const Interfaces_graph* graph = NULL)
-    : m_graph(graph)
-  {
-    assert(graph != NULL);
-  }
-    
-  //! @}
-  //! \name Functors
-  //! @{
-
-public:
-    
-  //! Operator comparing two edges e and f of the same graph, and returning true iff e corresponds to an itnerface with less contacts than f.
-  inline bool operator()(typename boost::graph_traits<Interfaces_graph>::edge_descriptor e,
-			 typename boost::graph_traits<Interfaces_graph>::edge_descriptor f)const
-  {
-    return boost::get(boost::edge_weight, *this->m_graph, e) < boost::get(boost::edge_weight, *this->m_graph, f);
-  }
-    
-  //! @}
- 
-};//end struct Is_lower_edge
-
 //! Predicate checking that a particle is in a given partner.
-template <class ParticleTraits, class ESBTLParticlesBuilder, class GetLabelIdentifier>
-struct T_Space_filling_model_interface_finder_traits<ParticleTraits, ESBTLParticlesBuilder, GetLabelIdentifier>::
+template <class ParticleTraits, class ParticlesBuilder, class GetLabelIdentifier>
+struct T_Space_filling_model_interface_finder_traits<ParticleTraits, ParticlesBuilder, GetLabelIdentifier>::
   Is_in_partner
 {
 
@@ -273,6 +196,5 @@ public:
   //! @}
 
 };//end struct Is_in_partner
-  //! \endcond
 
 #endif

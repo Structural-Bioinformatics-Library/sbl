@@ -275,6 +275,7 @@ namespace SBL
       out << "Packing per shelling order:" << std::endl;
       for(unsigned i = 0; i < ratios_per_shelling_order.size(); i++)
 	{
+	  std::sort(ratios_per_shelling_order[i].begin(), ratios_per_shelling_order[i].end());
 	  unsigned med_index = ratios_per_shelling_order.size()/2;
 	  if(ratios_per_shelling_order[i].size() > 1)
 	    out << "-- shelling order " << (i+1) << " (min / median / max): " 

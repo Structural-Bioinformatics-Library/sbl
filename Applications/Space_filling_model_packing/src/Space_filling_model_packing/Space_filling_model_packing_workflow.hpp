@@ -157,12 +157,8 @@ public:
     typename Base::Vertex labels_loader = Base::register_loader<typename Traits::Labels_loader>("Labels Loader");
 
     typename Base::Vertex acomplex = Base::register_module<Alpha_complex_module>("Alpha Complex");
-    Base::make_loader_flow(pdb_loader, acomplex, &set_radius_for_acomplex, "water probe radius");
     Base::make_loader_flow(pdb_loader, acomplex, &set_particles_for_acomplex, "particles");
-
-    typename Base::Vertex sclassifier = Base::register_module<Structure_classifier_module>("Structure Classifier");
-    Base::make_loader_flow(labels_loader, sclassifier, &set_label_classifiers_for_structure_classifier, "labels classifier");
-    Base::make_module_flow(acomplex, sclassifier, &set_geometric_model_for_structure_classifier, "molecular model");
+    Base::make_loader_flow(pdb_loader, acomplex, &set_radius_for_acomplex, "water probe radius");
 
     //Note that if the volume is computed after the structure
     //classifier, the packing at the end will be computed only once
@@ -171,6 +167,10 @@ public:
     //create the volume module after the classifier.
     typename Base::Vertex volume = Base::register_module<Volume_module>("Volume");
     Base::make_module_flow(acomplex, volume, &set_alpha_complex_for_volume, "alpha-complex");
+
+    typename Base::Vertex sclassifier = Base::register_module<Structure_classifier_module>("Structure Classifier");
+    Base::make_loader_flow(labels_loader, sclassifier, &set_label_classifiers_for_structure_classifier, "labels classifier");
+    Base::make_module_flow(acomplex, sclassifier, &set_geometric_model_for_structure_classifier, "molecular model");
 
     typename Base::Vertex acomplexp = Base::copy_module(acomplex, "Alpha Complex of Partner");
     Base::make_module_loop_flow(sclassifier, acomplexp, Set_particles_for_acomplex_of_partner(), "root partners");
