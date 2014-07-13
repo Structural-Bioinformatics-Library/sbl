@@ -450,14 +450,25 @@ namespace SBL
 
       inline void update_stack_from_source(Vertex u, std::deque<Vertex>& vertices);
 
-      //add the target to the stack if it is possible to set up all
+      //adds the target to the stack if it is possible to set up all
       //its input from the in edges. Used in a loop for pushing again the input module.
       inline void update_loop(Vertex u, std::deque<Vertex>& vertices);
 
-      //! Go through the graph and compute the loop level of each vertex, i.e the number of loops the vertex is.
+      //! Goes through the graph and compute the loop level of each vertex, i.e the number of loops the vertex is.
       inline void compute_loop_levels(void);
-      
+
+      //! Checks that the workflow is connected from start to end vertex
+      inline bool is_connected_workflow(unsigned& n)const;
+
+      //! Checks that theloaders are only incident to the start vertex
+      inline bool is_connected_loaders_to_start_vertex(Vertex& v)const;
+
+      //! Checks that each module that is the start of a loop is the start of one loop
+      inline bool is_start_of_atmost_1_loop(Vertex& v)const;
+
     public:
+
+      inline bool is_valid_workflow(bool verbose, std::ostream& out)const;
 
       //! Parses the command line options and store the values of the options: the check_options method is called for all loaders and all modules.
       inline void parse_command_line(int argc, char *argv[]);
@@ -1693,15 +1704,6 @@ namespace SBL
       this->m_graph[e] = Edge_property(Is_next_from_module(boost::ref(*new_join)), Module_transformer(boost::ref(*new_join)));
       this->m_graph[e].is_loop_edge = true;
 
-      //be sure that there is only one incident loop edge to u.
-      unsigned n = 0;
-      for(typename Workflow_graph_traits::in_edge_iterator it = boost::in_edges(u, this->m_graph).first;
-	  it != boost::in_edges(u, this->m_graph).second; it++)
-	if(this->is_loop_edge(*it))
-	  n++;
-
-      assert(n == 1);
-
       if(!name.empty())
 	this->set_edge_name(e, name);
 
@@ -1723,18 +1725,6 @@ namespace SBL
       Edge e = boost::add_edge(init, u, this->m_graph).first;
       this->m_graph[e] = Edge_property(Is_next_from_loader(boost::ref(*new_join)), Loader_transformer(boost::ref(*new_join)));
       this->m_graph[e].is_loop_edge = true;
-
-      //be sure that there is only one incident loop edge to u.
-      unsigned n = 0;
-      for(typename Workflow_graph_traits::in_edge_iterator it = boost::in_edges(u, this->m_graph).first;
-	  it != boost::in_edges(u, this->m_graph).second; it++)
-	if(this->is_loop_edge(*it))
-	  n++;
-
-      assert(n == 1);
-
-      if(!name.empty())
-	this->set_edge_name(e, name);
 
     }
 
@@ -1863,6 +1853,114 @@ namespace SBL
     }
 
     template <class Dummy>    
+    bool
+    T_Module_based_workflow<Dummy>::
+    is_connected_workflow(unsigned& n)const
+    {  
+      std::deque<Vertex> vertices;
+      std::set<Vertex>   visited;
+      visited.insert(this->get_start_vertex());
+      vertices.push_back(this->get_start_vertex());
+      while(!vertices.empty())
+	{
+	  Vertex u = vertices.back();
+	  vertices.pop_back();
+	  for(typename Workflow_graph_traits::out_edge_iterator it = boost::out_edges(u, this->m_graph).first;
+	      it != boost::out_edges(u, this->m_graph).second; it++)
+	    if(visited.find(boost::target(*it, this->m_graph)) == visited.end())
+	      {
+		visited.insert(boost::target(*it, this->m_graph));
+		vertices.push_back(boost::target(*it, this->m_graph));
+	      }
+	}
+
+      if(visited.size() != boost::num_vertices(this->m_graph))
+	{
+	  n = boost::num_vertices(this->m_graph) - visited.size();
+	  return false;
+	}
+      return true;
+    }
+
+    template <class Dummy>    
+    bool
+    T_Module_based_workflow<Dummy>::
+    is_connected_loaders_to_start_vertex(Vertex& v)const
+    {  
+      for(typename Workflow_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
+	  it != boost::vertices(this->m_graph).second; it++)
+	if(this->is_loader_vertex(*it))
+	  if(boost::in_degree(*it, this->m_graph) != 1 ||
+	     boost::source(*boost::in_edges(*it, this->m_graph).first, this->m_graph) != this->get_start_vertex())
+	    {
+	      v = *it;
+	      return false;
+	    }
+      return true;
+    }
+
+    template <class Dummy>    
+    bool
+    T_Module_based_workflow<Dummy>::
+    is_start_of_atmost_1_loop(Vertex& v)const
+    {  
+
+      for(typename Workflow_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
+	  it != boost::vertices(this->m_graph).second; it++)
+	{
+	  unsigned n = 0;
+	  for(typename Workflow_graph_traits::in_edge_iterator jt = boost::in_edges(*it, this->m_graph).first;
+	      jt != boost::in_edges(*it, this->m_graph).second; jt++)
+	    if(this->is_loop_edge(*jt))
+	      n++;
+	  if(n > 1)
+	    {
+	      v = *it;
+	      return false;
+	    }
+	}
+
+      return true;
+    }
+
+    //! Check the following properties :
+    //! -- the workflow is connected
+    //! -- loaders are only incident to the start vertex
+    //! -- each module that is the start of a loop is the start of one loop
+    //! -- modules in loop cannot be in not nested loops
+    template <class Dummy>    
+    bool
+    T_Module_based_workflow<Dummy>::
+    is_valid_workflow(bool verbose, std::ostream& out)const
+    {
+      unsigned n;
+      if(!this->is_connected_workflow(n))
+	{
+	  if(verbose)
+	    if(n > 1)
+	      out << "Error: workflow is not connected ! " << n << " vertices are not reachable !" << std::endl;
+	    else
+	      out << "Error: workflow is not connected ! " << n << " vertex is not reachable !" << std::endl;
+	  return false;
+	}
+      Vertex v;
+      if(!this->is_connected_loaders_to_start_vertex(v))
+	{
+	  if(verbose)
+	    out << "Error: flow passing through a loader not from the start vertex, or more than once ! (" << this->get_step_name(v) << ")" << std::endl;
+	  return false;
+	}
+      if(!this->is_start_of_atmost_1_loop(v))
+	{
+	  if(verbose)
+	    out << "Error: module is the start of more than one loop ! (" << this->get_step_name(v) << ")" << std::endl;
+	  return false;
+	}
+
+      return true;
+    }
+
+    template <class Dummy>    
     void
     T_Module_based_workflow<Dummy>::parse_command_line(int argc, char *argv[])
     {   
@@ -1925,6 +2023,8 @@ namespace SBL
     T_Module_based_workflow<Dummy>::start(void)
     {
       this->compute_loop_levels();
+      if(!this->is_valid_workflow(true, std::cerr))
+	return;
       this->run(this->verbose(), this->log());
       if(this->verbose())
 	this->statistics(this->log());
