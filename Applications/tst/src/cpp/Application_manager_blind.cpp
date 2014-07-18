@@ -1009,7 +1009,7 @@ void Application_manager_blind::switching_application() {
     ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
     WP sws_prob = sws_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
 
-/*    
+    
     cout<<"random seed for bma_pfs proximity trees: "<<rand_seed2<<endl;
     ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
     WP bma_prob = bma_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
@@ -1017,15 +1017,15 @@ void Application_manager_blind::switching_application() {
     cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
     ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
     WP knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-*/
+
 
     WP p0_prob = const_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
 
     //USE CACHE: knn_pfs trained it 
     LKNN::use_cache = true;
     
-/*    double knn_perm_pvalue=999;
-    if(nperm>0){
+    double knn_perm_pvalue=999;
+/*    if(nperm>0){
       //permutation test
       //cout<<"SEED: "<<rand_seed2<<endl;
       boost::random::mt19937 gen(rand_seed2);
@@ -1071,7 +1071,7 @@ void Application_manager_blind::switching_application() {
  
     res.max_iter=iter_max;//NUMBER OF TREES USED FOR PROXIMITY TREES
 
-/*    
+    
     res.knn_bma_conditional_cost = -log2(bma_prob);
     res.knn_bma_pvalue_bound = no_hypercompression_pvalue(p0_prob,bma_prob);
 
@@ -1080,16 +1080,15 @@ void Application_manager_blind::switching_application() {
     res.knn_pvalue_bound = no_hypercompression_pvalue(p0_prob,knn_prob);
 
     res.knn_perm_pvalue = knn_perm_pvalue;
-*/  
+  
 
     double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
-/*    double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
+    double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
     double cum_gain_knn=log2(knn_prob)-log2(p0_prob);
-*/
+
    
-/*    cout<<"cum_gain_knn: "<<cum_gain_knn<<endl;
+    cout<<"cum_gain_knn: "<<cum_gain_knn<<endl;
     cout<<"cum_gain_bma: "<<cum_gain_bma<<endl;
-*/
     cout<<"cum_gain_sws: "<<cum_gain_sws<<endl;
     
 
@@ -1492,13 +1491,13 @@ void Application_manager_blind::run_application()
     if(0)
       nonSeqMutInfo_application();
 
-    if(0){
+    if(1){
       cout<<"shuffling point cloud (required for switching)..." <<endl;
       pc.full_shuffle(gen);
       switching_application();
     }
       
-    if(1)       
+    if(0)       
       CTW_regressor_application();
     
     //switching_application2(oss.str());
