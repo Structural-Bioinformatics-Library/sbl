@@ -505,11 +505,11 @@ void Application_manager_blind::generate_output(string fname_base, bool rp){//, 
     
     res.size_0 =  pc.getCounts()[0];
     res.size_1 =  pc.getCounts()[1];
-    if(rp){
-      res.constant_c = constant_c;
-      res.proj_dir = proj_dir;
-      res.proportional_weights = proportional_weights;
-    }
+    
+    res.constant_c = constant_c;
+    res.proj_dir = proj_dir;
+    res.proportional_weights = proportional_weights;
+    
     res.rand_seed = rand_seed;
     res.rand_seed2 = rand_seed2;
     //resolution in linux for user/system times is 10000000ns=0.01s
