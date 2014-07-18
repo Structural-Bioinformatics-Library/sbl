@@ -297,6 +297,37 @@ protected:
     return total_prob;
   }
 
+  template <class Sym_iterator, class Ctxt_iterator, class T_unsigned>
+  WP process_then_predict_and_process(T_unsigned startAt, Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end, PFS & ref_pfs){
+    if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
+      std::cerr<<"PFS::predict_and_process : Lists of different size."<<std::endl;
+      exit(1);
+    }
+    WP total_prob(1);
+    
+    boost::progress_display show_progress(sym_end - sym_begin); 
+    
+    Sym_iterator sym_it=sym_begin;
+    Ctxt_iterator ctxt_it=ctxt_begin;
+    T_unsigned i=0;
+    for(;sym_it!=sym_end;sym_it++,ctxt_it++){
+      if(i<startAt){
+        predict_and_process(*sym_it,*ctxt_it);
+        total_prob *= ref_pfs.predict(*sym_it,*ctxt_it); 
+        i++;
+      }else
+        total_prob *= predict_and_process(*sym_it,*ctxt_it);
+         
+        
+      //std::cout<< total_prob << std::endl;
+      //std::cout.flush();
+      ++show_progress;
+    }
+    return total_prob;
+  }
+
+  
+  
   template <class Sym_iterator, class Ctxt_iterator>
   void processAll(Sym_iterator sym_begin, Sym_iterator sym_end, Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
     if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
