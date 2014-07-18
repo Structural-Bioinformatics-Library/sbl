@@ -103,7 +103,7 @@ protected:
   
   bool compute_expectedGain;
 
-  Point_cloud::size_type startAt;
+  double startAt;
   
 
 public:

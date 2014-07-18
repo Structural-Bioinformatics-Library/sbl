@@ -110,7 +110,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //      ("coord_to",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file-1]: to. Default: -1 for no filter.")
       ("coord_width",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file]: to. Default: 0 = no filter.")
 
-      ("startAt,A", boost_po::value<Point_cloud::size_type>(), "Learn until index<A and use P0, then start using learned stuff.")
+      ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
       
 
       ;
@@ -356,9 +356,9 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     
 
     if (vm.count("startAt"))  
-      startAt = vm["startAt"].as<Point_cloud::size_type>(); 
+      startAt = vm["startAt"].as<double>(); 
     else 
-      startAt =  0;
+      startAt =  0.0;
 
     
 /*    if (vm.count("twosample")){  
@@ -917,7 +917,11 @@ public:
   static void setPower(double _power){power=_power;}
   
   SizeType operator()(SizeType n){
-    return ceil(pow(log(n),power));
+    SizeType ret = ceil(pow(log(n),power));
+    if(ret==0)
+      return 1;
+    else
+      return ret;
   }
   
   static std::string toString(){
@@ -1012,7 +1016,8 @@ void Application_manager_blind::switching_application() {
     all_experts.push_back(&sws_pfs);
 
     WP sws_prob,bma_prob,knn_prob;
-    if(startAt==0){
+    size_type  startIndx= startAt*pc.get_size();
+    if(startIndx==0){
       cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       sws_prob = sws_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
@@ -1026,19 +1031,20 @@ void Application_manager_blind::switching_application() {
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     }else{
-      cout<<"STARTING AT "<<startAt<<endl;
+      
+      cout<<"STARTING AT "<<startIndx<<endl;
       cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-      sws_prob = sws_pfs.process_then_predict_and_process(startAt,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
+      sws_prob = sws_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
 
       
       cout<<"random seed for bma_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-      bma_prob = bma_pfs.process_then_predict_and_process(startAt,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
+      bma_prob = bma_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
       
       cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-      knn_prob = knn_pfs.process_then_predict_and_process(startAt,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
+      knn_prob = knn_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
       
     }
 
@@ -1094,6 +1100,7 @@ void Application_manager_blind::switching_application() {
  
     res.max_iter=iter_max;//NUMBER OF TREES USED FOR PROXIMITY TREES
 
+    res.startIndx=startIndx;
     
     res.knn_bma_conditional_cost = -log2(bma_prob);
     res.knn_bma_pvalue_bound = no_hypercompression_pvalue(p0_prob,bma_prob);

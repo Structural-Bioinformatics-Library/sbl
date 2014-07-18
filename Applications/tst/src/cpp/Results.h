@@ -88,6 +88,7 @@ public:
   double knn_bma_conditional_cost;
   double knn_conditional_cost;
     
+  Point_cloud::size_type startIndx;
   
   std::string knn_k_of_n;
   std::string knn_parameters;
@@ -201,6 +202,8 @@ void serialize(Archive & ar, RP_MDL_result & r, const unsigned int version)
     ar & boost::serialization::make_nvp("knn_switch_conditional_cost", r.knn_switch_conditional_cost);
     ar & boost::serialization::make_nvp("knn_bma_conditional_cost", r.knn_bma_conditional_cost);
     ar & boost::serialization::make_nvp("knn_conditional_cost", r.knn_conditional_cost);
+
+    ar & boost::serialization::make_nvp("startIndx", r.startIndx);
     
     ar & boost::serialization::make_nvp("unconditional_cost", r.unconditional_cost);
     ar & boost::serialization::make_nvp("theta0", r.theta0);
