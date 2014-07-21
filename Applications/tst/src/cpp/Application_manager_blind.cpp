@@ -887,6 +887,9 @@ struct T_Pair{
 #include "SBL/CADS/ANN_metric_space_proximity_tree.hpp"
 #include "SBL/CADS/ANN_meta.hpp"
 
+#include "R_PFS.h"
+
+
 using namespace SBL;
 
 template <class SizeType>
@@ -911,11 +914,14 @@ template <class SizeType>
 double K_power_of_N<SizeType>::power;   
 
 template <class SizeType>
-class K_power_of_log_of_N{
+class K_C_power_of_log_of_N{
   static double power;
+  static double c;
 public:
   static void setPower(double _power){power=_power;}
   
+  static void setConst(double _const){c=_const;}
+
   SizeType operator()(SizeType n){
     SizeType ret = ceil(pow(log(n),power));
     if(ret==0)
@@ -926,15 +932,17 @@ public:
   
   static std::string toString(){
     std::ostringstream s;
-    s << power;
-    return std::string("ceil_log_n^")+s.str();
+    s << c << "_ceil_log_n^" << power;
+    return s.str();
   }
   
 };
 
 template <class SizeType>
-double K_power_of_log_of_N<SizeType>::power;   
+double K_C_power_of_log_of_N<SizeType>::power;   
 
+template <class SizeType>
+double K_C_power_of_log_of_N<SizeType>::c;   
 
 double no_hypercompression_pvalue(Point_cloud::WP p0_prob,Point_cloud::WP cond_prob ){
   return std::min((p0_prob/cond_prob).getWeightProb(),1.0);
@@ -956,8 +964,9 @@ void Application_manager_blind::switching_application() {
 
     //typedef K_power_of_N<size_type> Kofn; 
     //Kofn::setPower(2.0/3.0);
-    typedef K_power_of_log_of_N<size_type> Kofn; 
+    typedef K_C_power_of_log_of_N<size_type> Kofn; 
     Kofn::setPower(2.0);
+    Kofn::setConst(4);
     Kofn k_of_n;
     
     res.knn_k_of_n = Kofn::toString();
@@ -994,6 +1003,8 @@ void Application_manager_blind::switching_application() {
     
     KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs(lknn,alphaCard);
 
+    R_PFS< Sym_type, Point_d, WP> lda_pfs(alphaCard,"lda",pc.get_dim(), pc.get_size());
+    
     Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> const_pfs(pc.get_P0Dist(),alphaCard);
 
     
@@ -1015,9 +1026,13 @@ void Application_manager_blind::switching_application() {
     all_experts.push_back(&bma_pfs);
     all_experts.push_back(&sws_pfs);
 
-    WP sws_prob,bma_prob,knn_prob;
+    WP sws_prob,bma_prob,knn_prob,lda_prob;
     size_type  startIndx= startAt*pc.get_size();
     if(startIndx==0){
+      
+      lda_prob = lda_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+       
+      
       cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       sws_prob = sws_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
@@ -1194,8 +1209,9 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     
     //typedef K_power_of_N<size_type> Kofn; 
     //Kofn::setPower(2.0/3.0);
-    typedef K_power_of_log_of_N<size_type> Kofn; 
+    typedef K_C_power_of_log_of_N<size_type> Kofn; 
     Kofn::setPower(2.0);
+    Kofn::setConst(1.0);
     Kofn k_of_n;
     
     mutinfo_res.knn_k_of_n = Kofn::toString();
@@ -1358,6 +1374,7 @@ void Application_manager_blind::run_application()
     //  RInside R(argv,argc);          // create an embedded R instance
     RInside R;          // create an embedded R instance
 
+    
     //load two separate point clouds when file is not mixed
     Point_cloud* pc0=NULL;
     Point_cloud* pc1=NULL;
