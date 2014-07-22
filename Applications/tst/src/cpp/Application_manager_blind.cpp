@@ -1003,7 +1003,7 @@ void Application_manager_blind::switching_application() {
     
     KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs(lknn,alphaCard);
 
-    R_PFS< Sym_type, Point_d, WP> lda_pfs(alphaCard,"lda",pc.get_dim(), pc.get_size());
+//    R_PFS< Sym_type, Point_d, WP> lda_pfs(alphaCard,"lda",pc.get_dim(), pc.get_size());
     
     Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> const_pfs(pc.get_P0Dist(),alphaCard);
 
@@ -1030,7 +1030,7 @@ void Application_manager_blind::switching_application() {
     size_type  startIndx= startAt*pc.get_size();
     if(startIndx==0){
       
-      lda_prob = lda_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+//      lda_prob = lda_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
        
       
       cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
