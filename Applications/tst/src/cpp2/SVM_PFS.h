@@ -42,7 +42,7 @@ public:
     // This is a typedef for the type of kernel we are going to use in this example.
     // In this case I have selected the radial basis kernel that can operate on our
     // 2D sample_type objects
-    //typedef dlib::radial_basis_kernel<sample_type> kernel_type;
+    //typedef dlib::sigmoid_kernel<sample_type> kernel_type;
     typedef dlib::sparse_linear_kernel<sample_type> kernel_type;
 
     // We can also train a decision function that reports a well conditioned probability
@@ -100,7 +100,7 @@ public:
     void point_d_to_sample_type(const Point_d & c,sample_type & z) {
         //z.set_size(dim);
         for(unsigned i=0; i<dim; i++)
-            //z(i) = c[i];
+          //z(i) = c[i];
           z[i] = c[i];
     }
 
@@ -122,7 +122,10 @@ public:
 
         // we have a function that returns the probability that a given sample is of the +1 class.
         double prob1 = learned_pfunct(z);
-
+        if((prob1<0)||(prob1>1) ){
+          std::cerr << "worng probability: "<<prob1<<std::endl;
+          exit(1);
+        }
 
         if(kt) {
             CountVec votes(2);
