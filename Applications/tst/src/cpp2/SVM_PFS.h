@@ -25,7 +25,10 @@ public:
     // more than 2 features in this vector you can simply change the 2 to something else.
     // Or if you don't know how many features you want until runtime then you can put a 0
     // here and use the matrix.set_size() member function)
-    typedef dlib::matrix<FT, 0, 1> sample_type; //<double, 2, 1>
+
+    typedef std::map<unsigned long,double> sample_type;
+    //typedef dlib::matrix<FT, 0, 1> sample_type; //<double, 2, 1>
+
     typedef double label_type;
 
     typedef std::vector<sample_type> samples_type;
@@ -39,8 +42,8 @@ public:
     // This is a typedef for the type of kernel we are going to use in this example.
     // In this case I have selected the radial basis kernel that can operate on our
     // 2D sample_type objects
-    typedef dlib::radial_basis_kernel<sample_type> kernel_type;
-
+    //typedef dlib::radial_basis_kernel<sample_type> kernel_type;
+    typedef dlib::sparse_linear_kernel<sample_type> kernel_type;
 
     // We can also train a decision function that reports a well conditioned probability
     // instead of just a number > 0 for the +1 class and < 0 for the -1 class.
@@ -50,8 +53,8 @@ public:
 
 protected:
     // Here we create an instance of the pegasos svm trainer object we will be using.
-    dlib::svm_nu_trainer<kernel_type> trainer;
-
+    //dlib::svm_nu_trainer<kernel_type> trainer;
+    dlib::svm_c_linear_trainer<kernel_type> trainer;
 
     size_type n; //seen samples
 
@@ -80,9 +83,11 @@ public:
         samples.reserve(expected_n);
         labels.reserve(expected_n);
 
-        trainer.set_kernel(kernel_type(0.15625));
-        trainer.set_nu(0.15625);
-
+        //trainer.set_kernel(kernel_type(0.15625));
+        //trainer.set_nu(0.15625);
+        trainer.set_c(10);
+        
+        
     }
 
     bool isValid(const Sym_type & x) {
@@ -91,9 +96,10 @@ public:
 
 
     void point_d_to_sample_type(const Point_d & c,sample_type & z) {
-        z.set_size(dim);
+        //z.set_size(dim);
         for(unsigned i=0; i<dim; i++)
-            z(i) = c[i];
+            //z(i) = c[i];
+          z[i] = c[i];
     }
 
     label_type sym_type_to_label_type(const Sym_type & x) {

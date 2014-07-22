@@ -109,6 +109,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("coord_width",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file]: to. Default: 0 = no filter.")
 
       ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
+      ("trainEvery,Y", boost_po::value<double>(), "train every. Default:0.1")
       
 
       ;
@@ -357,6 +358,12 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       startAt = vm["startAt"].as<double>(); 
     else 
       startAt =  0.0;
+
+    if (vm.count("trainEvery"))  
+      trainEvery = vm["trainEvery"].as<double>(); 
+    else 
+      trainEvery =  0.1;
+
 
     
 /*    if (vm.count("twosample")){  
@@ -719,7 +726,7 @@ void Application_manager_blind::switching_application() {
     
     KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs(lknn,alphaCard);
 
-    size_type train_every = pc.get_size() * 0.1;
+    size_type train_every = pc.get_size() * trainEvery;
     
     SVM_PFS< Sym_type, Point_d, WP> svm_pfs( alphaCard, true, pc.get_size(),pc.get_dim(),train_every);
     
@@ -730,8 +737,10 @@ void Application_manager_blind::switching_application() {
     vector<PFS<Sym_type, Point_d, WP>* > experts_for_mixture;
 
     all_experts.push_back(&knn_pfs);
+    all_experts.push_back(&svm_pfs);
     all_experts.push_back(&const_pfs);
     experts_for_mixture.push_back(&knn_pfs);
+    experts_for_mixture.push_back(&svm_pfs);
     experts_for_mixture.push_back(&const_pfs);
   
     BMA < Sym_type, Point_d, WP> bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);

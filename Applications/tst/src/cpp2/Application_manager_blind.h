@@ -104,6 +104,7 @@ protected:
   bool compute_expectedGain;
 
   double startAt;
+  double trainEvery;
   
 
 public:
