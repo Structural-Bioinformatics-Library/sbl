@@ -54,8 +54,9 @@ public:
 protected:
     // Here we create an instance of the pegasos svm trainer object we will be using.
     //dlib::svm_nu_trainer<kernel_type> trainer;
-    dlib::svm_c_linear_trainer<kernel_type> trainer;
-
+    //dlib::svm_c_linear_trainer<kernel_type> trainer;
+    dlib::svm_c_ekm_trainer <kernel_type> trainer; 
+    
     size_type n; //seen samples
 
     size_type train_every;
@@ -85,7 +86,8 @@ public:
 
         //trainer.set_kernel(kernel_type(0.15625));
         //trainer.set_nu(0.15625);
-        trainer.set_c(10);
+        
+        //trainer.set_c(10);
         
         
     }
