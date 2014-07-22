@@ -1,0 +1,160 @@
+#ifndef _SVM_PFS_H_
+#define _SVM_PFS_H_
+
+#include <dlib/svm.h>
+#include "PFS.h"
+#include "Dim_d_tools.h"
+#include<assert.h>
+
+///Sym_type must be an unsigned type
+///valid symbols: 0..alphaCard-1
+template<class Sym_type, class Point_d, class WP>
+//class KNN_PFS : public PFS<typename LabeledKNN::Sym_type,typename LabeledKNN::Point_d, WP>{
+class SVM_PFS : public PFS<Sym_type,Point_d, WP> {
+public:
+    typedef SVM_PFS<Sym_type, Point_d, WP> Self;
+    typedef PFS<Sym_type,Point_d, WP> Parent;
+
+    typedef double FT;
+
+    // The svm functions use column vectors to contain a lot of the data on which they
+    // operate. So the first thing we do here is declare a convenient typedef.
+
+    // This typedef declares a matrix with 2 rows and 1 column.  It will be the
+    // object that contains each of our 2 dimensional samples.   (Note that if you wanted
+    // more than 2 features in this vector you can simply change the 2 to something else.
+    // Or if you don't know how many features you want until runtime then you can put a 0
+    // here and use the matrix.set_size() member function)
+    typedef dlib::matrix<FT, 0, 1> sample_type; //<double, 2, 1>
+    typedef double label_type;
+
+    typedef std::vector<sample_type> samples_type;
+    typedef std::vector<label_type> labels_type;
+
+    typedef typename samples_type::size_type size_type;
+
+    typedef std::vector<size_type>              CountVec;
+
+
+    // This is a typedef for the type of kernel we are going to use in this example.
+    // In this case I have selected the radial basis kernel that can operate on our
+    // 2D sample_type objects
+    typedef dlib::radial_basis_kernel<sample_type> kernel_type;
+
+
+    // We can also train a decision function that reports a well conditioned probability
+    // instead of just a number > 0 for the +1 class and < 0 for the -1 class.
+    typedef dlib::probabilistic_decision_function<kernel_type> probabilistic_funct_type;
+
+
+
+protected:
+    // Here we create an instance of the pegasos svm trainer object we will be using.
+    dlib::svm_nu_trainer<kernel_type> trainer;
+
+
+    size_type n; //seen samples
+
+    size_type train_every;
+
+    unsigned dim;
+
+
+    bool kt;//if true use KT estimator over raw prob as if they were votes
+
+    // Now we make objects to contain our samples and their respective labels.
+    samples_type samples;
+    labels_type labels;
+
+    probabilistic_funct_type learned_pfunct;
+
+
+public:
+
+    SVM_PFS(Sym_type _alphaCard,bool _kt, size_type expected_n, unsigned _dim, size_type _train_every):
+        Parent(_alphaCard),n(0),train_every (_train_every), dim(_dim),kt(_kt) {
+        if(_alphaCard!=2) {
+            std::cerr << "SVM_PFS: alphaCard must be 2" << std::endl;
+            exit(1);
+        }
+        samples.reserve(expected_n);
+        labels.reserve(expected_n);
+
+        trainer.set_kernel(kernel_type(0.15625));
+        trainer.set_nu(0.15625);
+
+    }
+
+    bool isValid(const Sym_type & x) {
+        return (x<this->alphaCard) && (x>=0);
+    }
+
+
+    void point_d_to_sample_type(const Point_d & c,sample_type & z) {
+        z.set_size(dim);
+        for(unsigned i=0; i<dim; i++)
+            z(i) = c[i];
+    }
+
+    label_type sym_type_to_label_type(const Sym_type & x) {
+        return(x==1?1:-1);
+    }
+
+//     Sym_type label_type_sym_type(const label_type & l){
+//       return(l==1?1:0);
+//     }
+
+
+    WP predict (const Sym_type & x, const Point_d & c) {
+        assert(isValid(x));
+
+
+        sample_type z;
+        point_d_to_sample_type(c,z);
+
+        // we have a function that returns the probability that a given sample is of the +1 class.
+        double prob1 = learned_pfunct(z);
+
+
+        if(kt) {
+            CountVec votes(2);
+            votes[1] = round(prob1*n) ;
+            votes[0] = round((1-prob1)*n) ;
+            return seqKTEstimator<WP>( votes , x);
+        } else
+            return (x==1?prob1:1-prob1);
+
+    }
+
+    void process (const Sym_type & x, const Point_d & c) {
+        assert(isValid(x));
+
+        n++;
+        sample_type z;
+
+        point_d_to_sample_type(c,z);
+        label_type l=sym_type_to_label_type(x);
+
+        samples.push_back(z);
+        labels.push_back(l);
+
+
+        if(n % train_every == 0) {
+
+            trainer.train(samples, labels); // perform the actual SVM training and save the results
+
+            learned_pfunct = dlib::train_probabilistic_decision_function(trainer, samples, labels, 3);
+            // Now we have a function that returns the probability that a given sample is of the +1 class.
+        }
+
+    }
+
+
+    Self * clone() {
+        return new Self(*this); //this should copy the knn structure
+    }
+
+
+};
+
+#endif
