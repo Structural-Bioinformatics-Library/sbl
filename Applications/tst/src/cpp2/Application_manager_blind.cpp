@@ -678,6 +678,7 @@ void Application_manager_blind::switching_application() {
     typedef Point_cloud::Sym_Type Sym_type;
     typedef Point_cloud::P0Dist_T P0Dist_T;
     typedef Point_cloud::size_type size_type;
+    typedef Point_cloud::point_d_iterator point_d_iterator;
         
     //typedef std::pair<const Point_d*,Sym_type> Pair;
     typedef T_Pair<Point_d,Sym_type> Pair;
@@ -728,7 +729,8 @@ void Application_manager_blind::switching_application() {
 
     size_type train_every = pc.get_size() * trainEvery;
     
-    SVM_PFS< Sym_type, Point_d, WP> svm_pfs( alphaCard, true, pc.get_size(),pc.get_dim(),train_every);
+    SVM_PFS< Sym_type, Point_d, WP> svm_pfs( alphaCard, true, pc.get_dim(),train_every,
+                                       pc.get_begin_point_d(),pc.get_end_point_d()  );
     
     Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> const_pfs(pc.get_P0Dist(),alphaCard);
 
@@ -753,48 +755,66 @@ void Application_manager_blind::switching_application() {
     all_experts.push_back(&bma_pfs);
     all_experts.push_back(&sws_pfs);
 
+    WP p0_prob = const_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+    
     WP sws_prob,bma_prob,knn_prob,svm_prob;
     size_type  startIndx= startAt*pc.get_size();
     if(startIndx==0){
       
       svm_prob = svm_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-       
+      double cum_gain_svm=log2(svm_prob)-log2(p0_prob);
+      cout<<"cum_gain_svm: "<<cum_gain_svm<<endl;
+
+      cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+      ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+      knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+      double cum_gain_knn=log2(knn_prob)-log2(p0_prob);
+      cout<<"cum_gain_knn: "<<cum_gain_knn<<endl;
+
       
       cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       sws_prob = sws_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-
+      double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
+      cout<<"cum_gain_sws: "<<cum_gain_sws<<endl;
+    
       
       cout<<"random seed for bma_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       bma_prob = bma_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+      double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
+      cout<<"cum_gain_bma: "<<cum_gain_bma<<endl;
       
-      cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
-      ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-      knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     }else{
       
       cout<<"STARTING AT "<<startIndx<<endl;
 
       svm_prob = svm_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs  );
+      double cum_gain_svm=log2(svm_prob)-log2(p0_prob);
+      cout<<"cum_gain_svm: "<<cum_gain_svm<<endl;
 
 
       cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       sws_prob = sws_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
+      double cum_gain_knn=log2(knn_prob)-log2(p0_prob);
+      cout<<"cum_gain_knn: "<<cum_gain_knn<<endl;
 
       
       cout<<"random seed for bma_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       bma_prob = bma_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
+      double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
+      cout<<"cum_gain_sws: "<<cum_gain_sws<<endl;
       
       cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       knn_prob = knn_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
+      double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
+      cout<<"cum_gain_bma: "<<cum_gain_bma<<endl;
       
     }
 
-    WP p0_prob = const_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
 
     //USE CACHE: knn_pfs trained it 
     LKNN::use_cache = true;
@@ -858,16 +878,7 @@ void Application_manager_blind::switching_application() {
     res.knn_perm_pvalue = knn_perm_pvalue;
   
 
-    double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
-    double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
-    double cum_gain_knn=log2(knn_prob)-log2(p0_prob);
-    double cum_gain_svm=log2(svm_prob)-log2(p0_prob);
 
-   
-    cout<<"cum_gain_svm: "<<cum_gain_svm<<endl;
-    cout<<"cum_gain_knn: "<<cum_gain_knn<<endl;
-    cout<<"cum_gain_bma: "<<cum_gain_bma<<endl;
-    cout<<"cum_gain_sws: "<<cum_gain_sws<<endl;
     
 
     std::string fname0,fname1;
