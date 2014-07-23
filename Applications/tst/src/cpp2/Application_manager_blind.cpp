@@ -759,6 +759,7 @@ void Application_manager_blind::switching_application() {
   
     BMA < Sym_type, Point_d, WP> bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
     SwitchDefault< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
+    //SwitchSlow< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
 
     ////if we use a randomized knn, it can happen that gain(bma)<gain(knn_pfs)-1
     ////since the experts are cloned, the random sequence will be different for the "same" expert

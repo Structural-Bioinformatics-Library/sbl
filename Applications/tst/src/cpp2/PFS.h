@@ -705,13 +705,13 @@ template <class Sym_type, class Ctxt, class WP>
  public:
 
     typedef typename PFS_mixture<Sym_type, Ctxt, WP>::size_type size_type;
-
+    typedef PFS_mixture<Sym_type, Ctxt, WP> Parent;
 
   /// switch_slow(PFSs)
   /// Constructs a switch_slow over the given set of PFSs.
   /// The switching set grows linearly in the sample size.
   template <class Iterator>
-  SwitchSlow(Iterator PFS_ptr_beg, Iterator PFS_ptr_end){
+  SwitchSlow(Iterator PFS_ptr_beg, Iterator PFS_ptr_end, Sym_type alphaCard):Parent(alphaCard){
     std::cerr<<"creating switchslow"<<std::endl;
     size_type Kst=std::distance(PFS_ptr_beg,PFS_ptr_end);
     
