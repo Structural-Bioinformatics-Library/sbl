@@ -85,7 +85,7 @@ protected:
 
 public:
     template<class Point_d_iterator>
-    SVM_PFS(Sym_type _alphaCard,bool _kt,  unsigned _dim, size_type _train_every, 
+    SVM_PFS(Sym_type _alphaCard,bool _kt,  unsigned _dim, size_type _train_every, double c,
              Point_d_iterator beg,Point_d_iterator end ):
         Parent(_alphaCard),n(0),train_every (_train_every), kt(_kt) {
         if(_alphaCard!=2) {
@@ -130,7 +130,7 @@ public:
         
         trainer.set_kernel(kernel_type(gamma));
         
-        trainer.set_c(1);
+        trainer.set_c(c);
         
         //for pegasos:
          //trainer.set_lambda(0.00001);

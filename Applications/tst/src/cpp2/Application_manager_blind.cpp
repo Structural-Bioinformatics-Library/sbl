@@ -729,8 +729,16 @@ void Application_manager_blind::switching_application() {
 
     size_type train_every = pc.get_size() * trainEvery;
     
-    SVM_PFS< Sym_type, Point_d, WP> svm_pfs( alphaCard, true, pc.get_dim(),train_every,
+    SVM_PFS< Sym_type, Point_d, WP> svm_pfs1( alphaCard, true, pc.get_dim(),train_every, 1,
                                        pc.get_begin_point_d(),pc.get_end_point_d()  );
+
+    SVM_PFS< Sym_type, Point_d, WP> svm_pfs100( alphaCard, true, pc.get_dim(),train_every, 100,
+                                       pc.get_begin_point_d(),pc.get_end_point_d()  );
+
+
+    SVM_PFS< Sym_type, Point_d, WP> svm_pfs10000( alphaCard, true, pc.get_dim(),train_every, 10000,
+                                       pc.get_begin_point_d(),pc.get_end_point_d()  );
+
     
     Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> const_pfs(pc.get_P0Dist(),alphaCard);
 
@@ -739,10 +747,14 @@ void Application_manager_blind::switching_application() {
     vector<PFS<Sym_type, Point_d, WP>* > experts_for_mixture;
 
     all_experts.push_back(&knn_pfs);
-    all_experts.push_back(&svm_pfs);
+    all_experts.push_back(&svm_pfs1);
+    all_experts.push_back(&svm_pfs100);
+    all_experts.push_back(&svm_pfs10000);
     all_experts.push_back(&const_pfs);
     experts_for_mixture.push_back(&knn_pfs);
-    experts_for_mixture.push_back(&svm_pfs);
+    experts_for_mixture.push_back(&svm_pfs1);
+    experts_for_mixture.push_back(&svm_pfs100);
+    experts_for_mixture.push_back(&svm_pfs10000);
     experts_for_mixture.push_back(&const_pfs);
   
     BMA < Sym_type, Point_d, WP> bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
@@ -757,14 +769,22 @@ void Application_manager_blind::switching_application() {
 
     WP p0_prob = const_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     
-    WP sws_prob,bma_prob,knn_prob,svm_prob;
+    WP sws_prob,bma_prob,knn_prob,svm_prob1,svm_prob100,svm_prob10000;
     size_type  startIndx= startAt*pc.get_size();
     if(startIndx==0){
       
-      svm_prob = svm_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-      double cum_gain_svm=log2(svm_prob)-log2(p0_prob);
-      cout<<"cum_gain_svm: "<<cum_gain_svm<<endl;
+      svm_prob1 = svm_pfs1.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+      double cum_gain_svm1=log2(svm_prob1)-log2(p0_prob);
+      cout<<"cum_gain_svm1: "<<cum_gain_svm1<<endl;
 
+      svm_prob100 = svm_pfs100.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+      double cum_gain_svm100=log2(svm_prob100)-log2(p0_prob);
+      cout<<"cum_gain_svm100: "<<cum_gain_svm100<<endl;
+
+      svm_prob10000 = svm_pfs10000.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+      double cum_gain_svm10000=log2(svm_prob10000)-log2(p0_prob);
+      cout<<"cum_gain_svm10000: "<<cum_gain_svm10000<<endl;
+      
       cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
       knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
@@ -789,9 +809,9 @@ void Application_manager_blind::switching_application() {
       
       cout<<"STARTING AT "<<startIndx<<endl;
 
-      svm_prob = svm_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs  );
-      double cum_gain_svm=log2(svm_prob)-log2(p0_prob);
-      cout<<"cum_gain_svm: "<<cum_gain_svm<<endl;
+      svm_prob100 = svm_pfs100.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs  );
+      double cum_gain_svm100=log2(svm_prob100)-log2(p0_prob);
+      cout<<"cum_gain_svm100: "<<cum_gain_svm100<<endl;
 
 
       cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
