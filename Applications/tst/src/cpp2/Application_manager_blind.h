@@ -20,6 +20,7 @@ using boost::timer::nanosecond_type;
 #include "Instantiations.h"
 #include "Results.h" 
 
+using namespace std;
 
 class Application_manager_blind{
 
@@ -37,33 +38,33 @@ protected:
 
   std::string xml_path;
 
-  bool removeGlobal; //remove unconditional model
-  bool knownroot; // use P0Dist estimation for global proportion
+  //bool removeGlobal; //remove unconditional model
+  //bool knownroot; // use P0Dist estimation for global proportion
   bool Rdescriptor_files;
-  bool xml_output;
-  bool vmd_output;
-  bool kd_tree;
-  bool color_optimized;//to take into account colors for splitting
-  bool nearest_neighbors;//true for strategy based on nearest neighbors
+  //bool xml_output;
+  //bool vmd_output;
+  //bool kd_tree;
+  //bool color_optimized;//to take into account colors for splitting
+  //bool nearest_neighbors;//true for strategy based on nearest neighbors
   bool shuffle;//shuffle samples before beginning
-  char proj_dir;//r for random, e for exact pca, a for approx pca
+  //char proj_dir;//r for random, e for exact pca, a for approx pca
   bool proportional_weights;//assign weights to each sample depending on the population size
 
   int nperm;//number of permutations to be done for a permutation test, 0 for no permutation test
 
-  int iter_max;//number of iterations for CTW^2
-  int precision_bits;
+  int iter_max;//number of trees for ANN proximity trees
+  //int precision_bits;
 
-  bool do_prune;//do two-pass pruning algorithm
-  bool do_switch;//compute CTS
-  bool sequential;//compute CTS2 or CTW2 sequentially
+  //bool do_prune;//do two-pass pruning algorithm
+  //bool do_switch;//compute CTS
+  //bool sequential;//compute CTS2 or CTW2 sequentially
 
-  bool do_rp_ks;//compute RP_KS
-  double rp_ks_alpha;//alpha for p-value combination using benjamini-yekutyeli method for rp_ks
+  //bool do_rp_ks;//compute RP_KS
+  //double rp_ks_alpha;//alpha for p-value combination using benjamini-yekutyeli method for rp_ks
 
-  double allowed_error_diam;
-  double constant_c;
-  double delta;
+  //double allowed_error_diam;
+  //double constant_c;
+  //double delta;
 //  double precision;
 //  unsigned long long int wedges;
   unsigned int rand_seed;// for RP tree construction
@@ -74,8 +75,8 @@ protected:
   int coord_to;
   int coord_width;
   
-  unsigned int maxK; // for k-nearest neighbor search
-  int split_size_threshold;
+//  unsigned int maxK; // for k-nearest neighbor search
+//  int split_size_threshold;
 //  Bicolor_point_cloud pc;
   
   //theta0 for sampling from the two pops
@@ -93,19 +94,19 @@ protected:
   Point_cloud pc;
   Point_cloud pclassify;
   //timer for MDL algorithm (twopass or CTW)
-  cpu_timer timerMDL;
-  cpu_timer timerKS;
-  cpu_timer timerMutInfoPerm;
-  cpu_timer timerKNNSWS;
+  //cpu_timer timerMDL;
+  //cpu_timer timerKS;
+  //cpu_timer timerMutInfoPerm;
+  cpu_timer timerSWS;
   
   RP_MDL_result res;
-  MutInfo_result mutinfo_res;
+  //MutInfo_result mutinfo_res;
   
   bool compute_expectedGain;
 
   double startAt;
   double trainEvery;
-  
+  vector<double> svmCostList;
 
 public:
 

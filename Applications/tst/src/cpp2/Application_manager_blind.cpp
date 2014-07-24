@@ -57,29 +57,29 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("classify,y", boost_po::value<std::string>(), "File containing the points to be classified.")
       //("classify1,z", boost_po::value<std::string>(), "File containing the points of pop1 to be classified.")
-      ("learn_global,L","Learn proportion with KT (otherwise use P0Dist instead(ML from the input files or given by theta0)) and use it in the mixtures as it is normally done in CTW and CTS. Default: don't learn it")
-      ("remove_global,U","The unconditional model is removed from the CTW and CTS mixtures (in CTS, only the no switch unconditional model). Default: not removed")
+      //("learn_global,L","Learn proportion with KT (otherwise use P0Dist instead(ML from the input files or given by theta0)) and use it in the mixtures as it is normally done in CTW and CTS. Default: don't learn it")
+      //("remove_global,U","The unconditional model is removed from the CTW and CTS mixtures (in CTS, only the no switch unconditional model). Default: not removed")
 
 
-      ("delta,d", boost_po::value<double>(), "Failure probability for Kpotufe's RPTree construction. 0 means Covar RPTree is used. default is 0")
-      ("allowed_error_diam,e", boost_po::value<double>(), "Allowed error for approximate diameter calculation (used in Kpotufe's construction and in Covar Tree with spherical cuts). Use 0 for exact diameter calculation. In both cases, JD Boissonat's algorithm is used. default is 0")
+      //("delta,d", boost_po::value<double>(), "Failure probability for Kpotufe's RPTree construction. 0 means Covar RPTree is used. default is 0")
+      //("allowed_error_diam,e", boost_po::value<double>(), "Allowed error for approximate diameter calculation (used in Kpotufe's construction and in Covar Tree with spherical cuts). Use 0 for exact diameter calculation. In both cases, JD Boissonat's algorithm is used. default is 0")
 
-      ("constant_c,c", boost_po::value<double>(), "Covar tree: Constant c for deciding the type of cut at each stage. Use 0 for only random splits. default is 0")
-      ("split_size_threshold,s", boost_po::value<unsigned int>(), "Covar tree: Minimum number of points needed in a node in order to continue splitting. default is 2 (maximum splitting)")
-      ("proj_dir,p",boost_po::value<char>(),"Covar tree: r for random, e for exact pca, a for approx pca (it is recommended to shuffle to population for this)")
-      ("vmd,v","Produce vmd description of the rptree")
-      ("xml,x","Produce xml description of the rptree")
+      //("constant_c,c", boost_po::value<double>(), "Covar tree: Constant c for deciding the type of cut at each stage. Use 0 for only random splits. default is 0")
+      //("split_size_threshold,s", boost_po::value<unsigned int>(), "Covar tree: Minimum number of points needed in a node in order to continue splitting. default is 2 (maximum splitting)")
+      //("proj_dir,p",boost_po::value<char>(),"Covar tree: r for random, e for exact pca, a for approx pca (it is recommended to shuffle to population for this)")
+      //("vmd,v","Produce vmd description of the rptree")
+      //("xml,x","Produce xml description of the rptree")
 
       //("kdtree,k","Use standard kd-tree (projection on axis with largest variance) instead of rptree")
       //("twopass,T","Do two-pass pruning algorithm. Default is CTW^2")
 
-      ("switch,W","Compute codelength and p-value given by CTS. Consider whether population should be shuffled or not. default=false")
+      //("switch,W","Compute codelength and p-value given by CTS. Consider whether population should be shuffled or not. default=false")
 
-      ("sequential,Q","Sequential CTW2 or CTS2 depending on -W . default=false")
+      //("sequential,Q","Sequential CTW2 or CTS2 depending on -W . default=false")
 
 
-      ("ks_test,k","Compute Kolmogorov-Smirnov Test using the order given by the RPTrees. p-values are combined using Benjamini-Yekutyeli's method. default=false")
-      ("alpha,a", boost_po::value<double>(),"alpha level considered for  p-value combination using Benjamini-Yekutyeli's method. default=0.05")
+      //("ks_test,k","Compute Kolmogorov-Smirnov Test using the order given by the RPTrees. p-values are combined using Benjamini-Yekutyeli's method. default=false")
+      //("alpha,a", boost_po::value<double>(),"alpha level considered for  p-value combination using Benjamini-Yekutyeli's method. default=0.05")
 
       //("color_opt,C","Look for best cuts based on colors")
 //      ("precision,p",boost_po::value<double>(), "Precision considered for tree pruning based on MDL")
@@ -90,11 +90,11 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("rand_seed,r",boost_po::value<unsigned int>(), "Seed for the RP tree random number generator ")
       //("nn,n","Predictive strategy based on k-Nearest Neighbors. Default is semi-predictive strategy based on RP Tree cells")
       //("max_k,K",boost_po::value<unsigned int>(),"max k for k-Nearest Neighbors. Default is 30.")
-      ("shuffle,S","Shuffle data before beginning. randomness depends on rand_seed2. Default is no shuffling")
+      ("dontshuffle,S","Don't shuffle data before beginning. Default is shuffling (randomness depends on rand_seed2. )")
       //("prop_weight,w","assigns to each sample of population p a weight total_num_of_samples/samples_in_p (e.g., for weighted median")
       ("nperm,m",boost_po::value<unsigned int>(),"Number of permutations to be done for a permutation test (with CTW^2). Default is 0=no permutation test.")
 
-      ("iter,i",boost_po::value<unsigned int>(),"Number of iterations for CTW^2, CTS^2 and RP_KS^2. Default is 20.")
+      ("iter,i",boost_po::value<unsigned int>(),"Number of trees for ANN proximity trees. Default is 20.")
 
       
 
@@ -110,7 +110,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
       ("trainEvery,Y", boost_po::value<double>(), "train every. Default:0.1")
-      
+      ("svmCostList,C",boost_po::value< vector<double> >(&svmCostList)->multitoken(), "One SVM_PFS will be build for each cost given. Default: --svmCostList=1 100 10000.")
 
       ;
     
@@ -127,21 +127,21 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       Rdescriptor_files=false;
     
-    if (vm.count("nn"))  
-      nearest_neighbors=true; 
-    else
-      nearest_neighbors=false;
+//     if (vm.count("nn"))  
+//       nearest_neighbors=true; 
+//     else
+//       nearest_neighbors=false;
 
-    if (vm.count("shuffle"))  
-      shuffle=true; 
+    if (vm.count("dontshuffle"))  
+      shuffle=false; 
     else
-      shuffle=false;
+      shuffle=true;
 
 
-    if (vm.count("sequential"))  
-      sequential=true; 
-    else
-      sequential=false;
+//     if (vm.count("sequential"))  
+//       sequential=true; 
+//     else
+//       sequential=false;
 
 
     /*    if (vm.count("twopass"))  
@@ -150,35 +150,35 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       do_prune=false;
     */
 
-    if (vm.count("remove_global"))  
-      removeGlobal=true; 
-    else
-      removeGlobal=false;
+//     if (vm.count("remove_global"))  
+//       removeGlobal=true; 
+//     else
+//       removeGlobal=false;
+// 
+//      if (vm.count("learn_global"))  
+//        knownroot=false; 
+//      else
+//        knownroot=true; 
 
-     if (vm.count("learn_global"))  
-       knownroot=false; 
-     else
-       knownroot=true; 
 
-
-    if (vm.count("switch"))  
-      do_switch=true; 
-    else
-      do_switch=false;
-
-    if (vm.count("ks_test"))  
-      do_rp_ks=true; 
-    else
-      do_rp_ks=false;
-
-    if (vm.count("alpha")){
-      rp_ks_alpha = vm["alpha"].as<double>(); 
-      if((rp_ks_alpha<0)||(rp_ks_alpha>1)){
-	cerr<<" Wrong alpha"<<endl;
-	exit(1);
-      }
-    }else 
-      rp_ks_alpha = 0.05;
+//     if (vm.count("switch"))  
+//       do_switch=true; 
+//     else
+//       do_switch=false;
+// 
+//     if (vm.count("ks_test"))  
+//       do_rp_ks=true; 
+//     else
+//       do_rp_ks=false;
+// 
+//     if (vm.count("alpha")){
+//       rp_ks_alpha = vm["alpha"].as<double>(); 
+//       if((rp_ks_alpha<0)||(rp_ks_alpha>1)){
+// 	cerr<<" Wrong alpha"<<endl;
+// 	exit(1);
+//       }
+//     }else 
+//       rp_ks_alpha = 0.05;
 
 
 
@@ -197,10 +197,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     //  cy_name1 = vm["classify1"].as<std::string>(); 
     
 
-    if (vm.count("constant_c"))  
-      constant_c = vm["constant_c"].as<double>(); 
-    else 
-      constant_c = 0.0;
+//     if (vm.count("constant_c"))  
+//       constant_c = vm["constant_c"].as<double>(); 
+//     else 
+//       constant_c = 0.0;
 
     if (vm.count("theta0"))  
       theta0 = vm["theta0"].as<double>(); 
@@ -227,10 +227,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
     
     
-    if (vm.count("allowed_error_diam"))  
-      allowed_error_diam = vm["allowed_error_diam"].as<double>(); 
-    else 
-      allowed_error_diam = 0.0;
+//     if (vm.count("allowed_error_diam"))  
+//       allowed_error_diam = vm["allowed_error_diam"].as<double>(); 
+//     else 
+//       allowed_error_diam = 0.0;
 
 
     //    if (vm.count("precision_digits"))  
@@ -239,20 +239,20 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     //  precision_bits = 64;
 
 
-    if (vm.count("xml"))  
-      xml_output=true; 
-    else
-      xml_output=false;
+//     if (vm.count("xml"))  
+//       xml_output=true; 
+//     else
+//       xml_output=false;
+// 
+//     if (vm.count("vmd"))  
+//       vmd_output=true; 
+//     else
+//       vmd_output=false;
 
-    if (vm.count("vmd"))  
-      vmd_output=true; 
-    else
-      vmd_output=false;
-
-    if (vm.count("kdtree"))  
-      kd_tree = true; 
-    else
-      kd_tree = false;
+//     if (vm.count("kdtree"))  
+//       kd_tree = true; 
+//     else
+//       kd_tree = false;
     
     if (vm.count("expecgain"))  
       compute_expectedGain = true; 
@@ -261,26 +261,26 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
     
     
-    if (vm.count("color_opt"))  
-      color_optimized=true; 
-    else
-      color_optimized=false;
+//     if (vm.count("color_opt"))  
+//       color_optimized=true; 
+//     else
+//       color_optimized=false;
+// 
+// 
+//     if (vm.count("proj_dir"))  
+//       proj_dir = vm["proj_dir"].as<char>(); 
+//     else
+//       proj_dir = 'r';
+// 
+//     if (vm.count("split_size_threshold"))  
+//       split_size_threshold = vm["split_size_threshold"].as<unsigned int>(); 
+//     else
+//       split_size_threshold = 2;
 
-
-    if (vm.count("proj_dir"))  
-      proj_dir = vm["proj_dir"].as<char>(); 
-    else
-      proj_dir = 'r';
-
-    if (vm.count("split_size_threshold"))  
-      split_size_threshold = vm["split_size_threshold"].as<unsigned int>(); 
-    else
-      split_size_threshold = 2;
-
-    if (vm.count("max_k"))  
-      maxK = vm["max_k"].as<unsigned int>(); 
-    else
-      maxK = 30;
+//     if (vm.count("max_k"))  
+//       maxK = vm["max_k"].as<unsigned int>(); 
+//     else
+//       maxK = 30;
 
 
     if (vm.count("nperm"))  
@@ -300,15 +300,15 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       iter_max = 20;
 
 
-    if (vm.count("delta")){
-      
-      delta = vm["delta"].as<double>(); 
-      if((delta<0)||(delta>1)){
-	cerr<<" Wrong delta"<<endl;
-	exit(1);
-      }
-    }else 
-      delta = 0;
+//     if (vm.count("delta")){
+//       
+//       delta = vm["delta"].as<double>(); 
+//       if((delta<0)||(delta>1)){
+// 	cerr<<" Wrong delta"<<endl;
+// 	exit(1);
+//       }
+//     }else 
+//       delta = 0;
 
 //     if (vm.count("precision"))  
 //       precision = vm["precision"].as<double>(); 
@@ -354,10 +354,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       coord_width = 0;
     
 
-    if (vm.count("startAt"))  
-      startAt = vm["startAt"].as<double>(); 
-    else 
-      startAt =  0.0;
+//     if (vm.count("startAt"))  
+//       startAt = vm["startAt"].as<double>(); 
+//     else 
+//       startAt =  0.0;
 
     if (vm.count("trainEvery"))  
       trainEvery = vm["trainEvery"].as<double>(); 
@@ -365,6 +365,13 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       trainEvery =  0.1;
 
 
+    if (!vm.count("svmCostList")) {
+      svmCostList.push_back(1);
+      svmCostList.push_back(10);
+      svmCostList.push_back(10000);
+    }
+  
+    
     
 /*    if (vm.count("twosample")){  
       twosample = vm["twosample"].as<std::string>(); 
@@ -424,9 +431,15 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     cout<<"Coordinate filter, to "<<coord_to<<endl;
   }
   
-  if(do_switch && !shuffle){
+  if(!shuffle){
     cout<<"###############################################################################"<<endl;
     cout<<"############### WARNING : SWITCHING WITHOUT SHUFFLING  ########################"<<endl;
+    cout<<"###############################################################################"<<endl;
+  }
+  
+  if(randomize &&  !if_name_mixed.empty()){
+    cout<<"###############################################################################"<<endl;
+    cout<<"################## WARNING : RANDOMIZING MIXED FILE  ##########################"<<endl;
     cout<<"###############################################################################"<<endl;
   }
   
@@ -466,14 +479,12 @@ void Application_manager_blind::generate_output(string fname_base, bool rp){//, 
     res.size_0 =  pc.getCounts()[0];
     res.size_1 =  pc.getCounts()[1];
     
-    res.constant_c = constant_c;
-    res.proj_dir = proj_dir;
     res.proportional_weights = proportional_weights;
     
     res.rand_seed = rand_seed;
     res.rand_seed2 = rand_seed2;
     //resolution in linux for user/system times is 10000000ns=0.01s
-    res.cpu_time=timerMDL.format(2, "%t");
+    res.cpu_time=timerSWS.format(2, "%t");
     
     //XML result
   
@@ -506,6 +517,9 @@ void Application_manager_blind::generate_output(string fname_base, bool rp){//, 
       
     }
   
+    res.use_random_device = randomize;
+    res.theta0 = pc.get_P0Dist()[0].getWeightProb();
+
 
 
  
@@ -683,80 +697,72 @@ void Application_manager_blind::switching_application() {
     //typedef std::pair<const Point_d*,Sym_type> Pair;
     typedef T_Pair<Point_d,Sym_type> Pair;
 
-    timerKNNSWS.start();
+    timerSWS.start();
 
+    Sym_type alphaCard = pc.get_number_of_pops();
 
+    typedef vector<PFS<Sym_type, Point_d, WP>* > PFSPtrVec;
+
+    
+    PFSPtrVec all_experts; //vector of pointers (PFS is abstract), but experts are cloned anyway when inserted (in the mixture?)
+    PFSPtrVec experts_for_mixture; //new will be called for inserting her
+
+    //// REFERENCE PFS (P0) ///////////////////
+    experts_for_mixture.push_back(new Constant_PFS<Sym_type, Point_d, WP, P0Dist_T>(pc.get_P0Dist(),alphaCard));
+    all_experts.push_back(experts_for_mixture.back());
+    //// END REFERENCE PFS (P0) ///////////////////
+
+    
+    ///////  KNN STUFF /////////////
     //typedef K_power_of_N<size_type> Kofn; 
     //Kofn::setPower(2.0/3.0);
     typedef K_C_power_of_log_of_N<size_type> Kofn; 
     Kofn::setPower(2.0);
     Kofn::setConst(1);
     Kofn k_of_n;
-    
-    res.knn_k_of_n = Kofn::toString();
-
-    cout<<k_of_n.toString()<<endl;
-    //exit(0);
-
-    
     typedef CADS::T_ANN_metric_space_proximity_tree<Distance<Kernel_d, Pair> >    ANN_proximity_tree;
     //typedef CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
     typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
     int nTrees=iter_max;
     ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
-    //int nTrees=100;
-    //ANN_proximity_tree::set_bucket_maximal_size(200);
+    KNN knn(nTrees);
+    typedef LabeledKNN<CountVec, KNN> LKNN;
+    LKNN lknn(knn);
+    
+
+    experts_for_mixture.push_back(new KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn>(lknn,alphaCard));
+    all_experts.push_back(experts_for_mixture.back());
+
+    ///////  END KNN STUFF ////////////
+
+
+    
+    /// THIS MUST GO TO THE SERIALIZATION OF KNN_PFS
     stringstream ss2;
     ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
     res.knn_parameters =  ss2.str();
-    
+    res.knn_k_of_n = Kofn::toString();
     cout<<"ANN parameters (proximity trees): "<<res.knn_parameters<<endl;
 
-    KNN knn(nTrees);
-    //KNN knn;
-    
-    typedef LabeledKNN<CountVec, KNN> LKNN;
-    
-
-
-    LKNN lknn(knn);
 
     
-    
-    Sym_type alphaCard = pc.get_number_of_pops();
-    
-    KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> knn_pfs(lknn,alphaCard);
+
+    /////// SVM STUFF /////////////////
 
     size_type train_every = pc.get_size() * trainEvery;
     
-    SVM_PFS< Sym_type, Point_d, WP> svm_pfs1( alphaCard, true, pc.get_dim(),train_every, 1,
-                                       pc.get_begin_point_d(),pc.get_end_point_d()  );
+    for(vector<double>::iterator it=svmCostList.begin();it!=svmCostList.end();it++){
+      cout<<"Creating SVM PFS with C="<<*it<<endl;
+      experts_for_mixture.push_back(new SVM_PFS< Sym_type, Point_d, WP>( alphaCard, true, pc.get_dim(),train_every, *it,
+                                       pc.get_begin_point_d(),pc.get_end_point_d()  ));
+      all_experts.push_back(experts_for_mixture.back());
 
-    SVM_PFS< Sym_type, Point_d, WP> svm_pfs100( alphaCard, true, pc.get_dim(),train_every, 100,
-                                       pc.get_begin_point_d(),pc.get_end_point_d()  );
 
-
-    SVM_PFS< Sym_type, Point_d, WP> svm_pfs10000( alphaCard, true, pc.get_dim(),train_every, 10000,
-                                       pc.get_begin_point_d(),pc.get_end_point_d()  );
-
+    }
     
-    Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> const_pfs(pc.get_P0Dist(),alphaCard);
-
+    /////// END SVM STUFF /////////////////
     
-    vector<PFS<Sym_type, Point_d, WP>* > all_experts; //vector of pointers, but experts are cloned anyway when inserted
-    vector<PFS<Sym_type, Point_d, WP>* > experts_for_mixture;
 
-    all_experts.push_back(&knn_pfs);
-    all_experts.push_back(&svm_pfs1);
-    all_experts.push_back(&svm_pfs100);
-    all_experts.push_back(&svm_pfs10000);
-    all_experts.push_back(&const_pfs);
-    experts_for_mixture.push_back(&knn_pfs);
-    experts_for_mixture.push_back(&svm_pfs1);
-    experts_for_mixture.push_back(&svm_pfs100);
-    experts_for_mixture.push_back(&svm_pfs10000);
-    experts_for_mixture.push_back(&const_pfs);
-  
     BMA < Sym_type, Point_d, WP> bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
     SwitchDefault< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
     //SwitchSlow< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
@@ -768,80 +774,55 @@ void Application_manager_blind::switching_application() {
     all_experts.push_back(&bma_pfs);
     all_experts.push_back(&sws_pfs);
 
-    WP p0_prob = const_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+    WP p0_prob = experts_for_mixture[0]->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     
-    WP sws_prob,bma_prob,knn_prob,svm_prob1,svm_prob100,svm_prob10000;
-    size_type  startIndx= startAt*pc.get_size();
-    if(startIndx==0){
+    //size_type  startIndx= startAt*pc.get_size();
+    //if(startIndx==0){
       
-      svm_prob1 = svm_pfs1.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-      double cum_gain_svm1=log2(svm_prob1)-log2(p0_prob);
-      cout<<"cum_gain_svm1: "<<cum_gain_svm1<<endl;
-
-      svm_prob100 = svm_pfs100.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-      double cum_gain_svm100=log2(svm_prob100)-log2(p0_prob);
-      cout<<"cum_gain_svm100: "<<cum_gain_svm100<<endl;
-
-      svm_prob10000 = svm_pfs10000.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-      double cum_gain_svm10000=log2(svm_prob10000)-log2(p0_prob);
-      cout<<"cum_gain_svm10000: "<<cum_gain_svm10000<<endl;
+      for(PFSPtrVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
+        cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+        ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+        WP prob = (*it)->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+        double cum_gain=log2(prob)-log2(p0_prob);
+        cout<<"cum_gain: "<<cum_gain<<endl;
+      }
       
-      cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
-      ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-      knn_prob = knn_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-      double cum_gain_knn=log2(knn_prob)-log2(p0_prob);
-      cout<<"cum_gain_knn: "<<cum_gain_knn<<endl;
-
-      
-      cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
-      ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-      sws_prob = sws_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-      double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
-      cout<<"cum_gain_sws: "<<cum_gain_sws<<endl;
-    
-      
-      cout<<"random seed for bma_pfs proximity trees: "<<rand_seed2<<endl;
-      ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-      bma_prob = bma_pfs.predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-      double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
-      cout<<"cum_gain_bma: "<<cum_gain_bma<<endl;
-      
-    }else{
-      
-      cout<<"STARTING AT "<<startIndx<<endl;
-
-      svm_prob100 = svm_pfs100.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs  );
-      double cum_gain_svm100=log2(svm_prob100)-log2(p0_prob);
-      cout<<"cum_gain_svm100: "<<cum_gain_svm100<<endl;
-
-
-      cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
-      ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-      sws_prob = sws_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
-      double cum_gain_knn=log2(knn_prob)-log2(p0_prob);
-      cout<<"cum_gain_knn: "<<cum_gain_knn<<endl;
-
-      
-      cout<<"random seed for bma_pfs proximity trees: "<<rand_seed2<<endl;
-      ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-      bma_prob = bma_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
-      double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
-      cout<<"cum_gain_sws: "<<cum_gain_sws<<endl;
-      
-      cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
-      ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-      knn_prob = knn_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
-      double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
-      cout<<"cum_gain_bma: "<<cum_gain_bma<<endl;
-      
-    }
+//     }else{
+//    
+//       cout<<"STARTING AT "<<startIndx<<endl;
+// 
+//       svm_prob100 = svm_pfs100.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs  );
+//       double cum_gain_svm100=log2(svm_prob100)-log2(p0_prob);
+//       cout<<"cum_gain_svm100: "<<cum_gain_svm100<<endl;
+// 
+// 
+//       cout<<"random seed for sws_pfs proximity trees: "<<rand_seed2<<endl;
+//       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+//       sws_prob = sws_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
+//       double cum_gain_knn=log2(knn_prob)-log2(p0_prob);
+//       cout<<"cum_gain_knn: "<<cum_gain_knn<<endl;
+// 
+//       
+//       cout<<"random seed for bma_pfs proximity trees: "<<rand_seed2<<endl;
+//       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+//       bma_prob = bma_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
+//       double cum_gain_sws=log2(sws_prob)-log2(p0_prob);
+//       cout<<"cum_gain_sws: "<<cum_gain_sws<<endl;
+//       
+//       cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+//       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+//       knn_prob = knn_pfs.process_then_predict_and_process(startIndx,pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d(),const_pfs );
+//       double cum_gain_bma=log2(bma_prob)-log2(p0_prob);
+//       cout<<"cum_gain_bma: "<<cum_gain_bma<<endl;
+//       
+//     }
 
 
     //USE CACHE: knn_pfs trained it 
     LKNN::use_cache = true;
     
-    double knn_perm_pvalue=999;
-/*    if(nperm>0){
+/*    double knn_perm_pvalue=999;
+    if(nperm>0){
       //permutation test
       //cout<<"SEED: "<<rand_seed2<<endl;
       boost::random::mt19937 gen(rand_seed2);
@@ -882,21 +863,19 @@ void Application_manager_blind::switching_application() {
 */
 
     res.unconditional_cost = -log2(p0_prob);
-    res.knn_switch_conditional_cost = -log2(sws_prob);
-    res.knn_switch_pvalue_bound = no_hypercompression_pvalue(p0_prob,sws_prob);
- 
-    res.max_iter=iter_max;//NUMBER OF TREES USED FOR PROXIMITY TREES
-
-    res.startIndx=startIndx;
+//     res.knn_switch_conditional_cost = -log2(sws_prob);
+//     res.knn_switch_pvalue_bound = no_hypercompression_pvalue(p0_prob,sws_prob);
+//     res.max_iter=iter_max;//NUMBER OF TREES USED FOR PROXIMITY TREES
+    //res.startIndx=startIndx;
     
-    res.knn_bma_conditional_cost = -log2(bma_prob);
-    res.knn_bma_pvalue_bound = no_hypercompression_pvalue(p0_prob,bma_prob);
-
-
-    res.knn_conditional_cost = -log2(knn_prob);
-    res.knn_pvalue_bound = no_hypercompression_pvalue(p0_prob,knn_prob);
-
-    res.knn_perm_pvalue = knn_perm_pvalue;
+//     res.knn_bma_conditional_cost = -log2(bma_prob);
+//     res.knn_bma_pvalue_bound = no_hypercompression_pvalue(p0_prob,bma_prob);
+// 
+// 
+//     res.knn_conditional_cost = -log2(knn_prob);
+//     res.knn_pvalue_bound = no_hypercompression_pvalue(p0_prob,knn_prob);
+// 
+//     res.knn_perm_pvalue = knn_perm_pvalue;
   
 
 
@@ -912,11 +891,11 @@ void Application_manager_blind::switching_application() {
 
     
     stringstream ss;//create a stringstream for the base name
-    ss<< fname0+"_"+fname1+ "_SEQ_SWITCH_KNN_proximityTree" ;
+    ss<< fname0+"_"+fname1+ "_SEQ_SWITCH" ;
  
-    timerKNNSWS.stop();
+    timerSWS.stop();
     
-    res.cpu_time = timerKNNSWS.format(2, "%t");
+    res.cpu_time = timerSWS.format(2, "%t");
 
     
     generate_output(ss.str(), false);
@@ -1064,8 +1043,6 @@ void Application_manager_blind::run_application()
 
     //random device
     if(randomize &&  if_name_mixed.empty()) {
-        mutinfo_res.use_random_device = true;
-        res.use_random_device = true;
         vector<Point_cloud::WP> * P0Dist=NULL;
         //theta0 for two pops
         if(theta0>=0) {
@@ -1083,14 +1060,10 @@ void Application_manager_blind::run_application()
             delete P0Dist;
           
     }else{
-      mutinfo_res.use_random_device = false;
-      res.use_random_device = false;
       pc.set_P0Dist_as_ML();
     }
-    res.theta0 = pc.get_P0Dist()[0].getWeightProb();
-    mutinfo_res.theta0 = pc.get_P0Dist()[0].getWeightProb();
     
-    cout << "knownroot:"<<knownroot<<endl;
+    //cout << "knownroot:"<<knownroot<<endl;
 
     if(pc0!=NULL)
       delete pc0;
@@ -1118,8 +1091,8 @@ void Application_manager_blind::run_application()
 
 
     if(1){
-      cout<<"shuffling point cloud (required for switching)..." <<endl;
-      pc.full_shuffle(gen);
+      //cout<<"shuffling point cloud (required for switching)..." <<endl;
+      //pc.full_shuffle(gen);
       switching_application();
     }
       
