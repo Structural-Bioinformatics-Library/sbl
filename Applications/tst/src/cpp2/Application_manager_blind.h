@@ -18,7 +18,9 @@ using boost::timer::nanosecond_type;
 #include <limits>
 
 #include "Instantiations.h"
-#include "Results.h" 
+#include "Results.h"
+
+#include <boost/archive/xml_oarchive.hpp>
 
 using namespace std;
 
@@ -48,7 +50,7 @@ protected:
   //bool nearest_neighbors;//true for strategy based on nearest neighbors
   bool shuffle;//shuffle samples before beginning
   //char proj_dir;//r for random, e for exact pca, a for approx pca
-  bool proportional_weights;//assign weights to each sample depending on the population size
+//   bool proportional_weights;//assign weights to each sample depending on the population size
 
   int nperm;//number of permutations to be done for a permutation test, 0 for no permutation test
 
@@ -135,7 +137,7 @@ public:
   
   void CTW_regressor_application();
 
-  void switching_application();
+  void switching_application(boost::archive::xml_oarchive & os);
   //void switching_application2(std::string typestr);
 
   //unsigned RP_KS_iter(double alpha, unsigned iter_max,std::vector<double> & pvalues, double & combined_pvalue);
@@ -144,6 +146,8 @@ public:
 
 /*  template <class TreeTraits>
   void mutinfo_application2(string typestr);*/
+
+
 
   void generate_output(std::string fname_base,bool rp=true);//, std::string typestr);
   void generate_mutinfo_output(std::string fname_base);//, std::string typestr);

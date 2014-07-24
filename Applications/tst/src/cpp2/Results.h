@@ -7,6 +7,7 @@
 #include <boost/concept_check.hpp>
 #include <CGAL/Plane_3.h>
 
+
 class Data_summary{
 public:
   typedef typename Kernel_d::Point_d Point_d;
@@ -136,6 +137,8 @@ public:
 
 namespace boost {
 namespace serialization {
+
+  
 template<class Archive>
 void serialize(Archive & ar, RP_KS & r, const unsigned int version)
 {

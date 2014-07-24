@@ -41,7 +41,8 @@ public:
   
   static bool use_cache;//use_cache=false: means cache not filled yet
   
-   
+  
+  LabeledKNN(){}//needed for boost serialization...
   
   LabeledKNN(KNN & _knn):knn(_knn){
     training = true;

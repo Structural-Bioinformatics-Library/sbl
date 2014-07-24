@@ -32,6 +32,8 @@ public:
     n=0;
   }
   
+  KNN_PFS(){}
+  
   KNN_PFS(LabeledKNN & _knn,Sym_type _alphaCard,bool _kt=true):Parent(_alphaCard),knn(_knn),n(0),kt(_kt){}
   
   bool isValid(const Sym_type & x){
@@ -70,6 +72,15 @@ public:
     ss<<"KNN PFS k(n)="<<Kofn::toString()<<" "<<knn.toString() ;
     return ss.str(); 
   }
+
+  template<class Archive>
+void serialize(Archive & ar, const unsigned int version)
+{
+    //boost::serialization::void_cast_register<Self, Parent>();
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+    std::string aux(toString());
+    ar & boost::serialization::make_nvp("KNN_PFS",aux);
+}
 
 
   Self * clone(){

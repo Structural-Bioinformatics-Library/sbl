@@ -27,6 +27,18 @@ namespace boost_po = boost::program_options;
 
 using namespace std;
 
+#include <boost/archive/text_iarchive.hpp>
+#include <boost/archive/text_oarchive.hpp>
+#include <boost/serialization/export.hpp>
+
+//BOOST_SERIALIZATION_ASSUME_ABSTRACT(BasePFS)
+BOOST_CLASS_EXPORT(ConstantPFS)
+BOOST_CLASS_EXPORT(SVMPFS)
+BOOST_CLASS_EXPORT(KNNPFS)
+BOOST_CLASS_EXPORT(BMAPFS)
+BOOST_CLASS_EXPORT(SWITCHPFS)
+//BOOST_CLASS_TRACKING(BasePFS, boost::serialization::track_always)
+
 //================================================================================
 // command line
 //================================================================================
@@ -182,10 +194,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
 
 
-    if (vm.count("prop_weight"))  
-      proportional_weights=true; 
-    else
-      proportional_weights=false;
+//     if (vm.count("prop_weight"))  
+//       proportional_weights=true; 
+//     else
+//       proportional_weights=false;
 
     
     
@@ -479,7 +491,7 @@ void Application_manager_blind::generate_output(string fname_base, bool rp){//, 
     res.size_0 =  pc.getCounts()[0];
     res.size_1 =  pc.getCounts()[1];
     
-    res.proportional_weights = proportional_weights;
+//     res.proportional_weights = proportional_weights;
     
     res.rand_seed = rand_seed;
     res.rand_seed2 = rand_seed2;
@@ -493,7 +505,9 @@ void Application_manager_blind::generate_output(string fname_base, bool rp){//, 
     std::ofstream ofs2((boost::filesystem::path(xml_path) /  boost::filesystem::path( string("res_MDL_")+fname_base/*+typestr*/+extension)).string().c_str());
     boost::archive::xml_oarchive xml(ofs2);
     xml << boost::serialization::make_nvp("MDL_RESULT",res);
-  
+
+    
+    
     for(unsigned p=0;p<pc.get_number_of_pops();p++){
       Data_summary ds;
       Point_cloud::pop_filtered_point_d_iterator beg=pc.get_begin_pop_filtered_point_d(p);
@@ -531,184 +545,29 @@ void Application_manager_blind::generate_output(string fname_base, bool rp){//, 
 
  
 
-template <class Kernel, class Pair>
-struct Distance
-{
-public:
-  typedef typename Kernel::FT     FT;
-  typedef Pair Point;
-  typedef FT         ElementType;
-  typedef FT         ResultType;
-private:
-  static typename Kernel::Squared_distance_d s_dist; //it's a functor, then I need an instance object
-public:
-  inline FT operator()(const Pair& p, const Pair& q)const{return s_dist(*p.first, *q.first);}
-//   template <class U, class V>
-//   inline ResultType accum_dist(const U& a, const V& b, std::size_t)const
-//   {
-//     return (a-b)*(a-b);
-//   }
-//   template <class Iterator1, class Iterator2>
-//   inline ResultType operator()(Iterator1 a, Iterator2 b, std::size_t size, ResultType worst_dist = -1)const
-//   {
-//     ResultType res = 0;
-//     for(unsigned i = 0; i < size; i++, a++, b++)
-//       res += this->accum_dist(*a, *b, size);
-//     return res;
-//   }
-};
-
-template <class Kernel, class Pair>
-typename Kernel::Squared_distance_d  Distance<Kernel, Pair>::s_dist;
-
-template <class Pair>
-struct Is_lower_point
-{
-  bool operator()(const Pair& p, const Pair& q)
-  {
-    for(unsigned i = 0; i < p.first->dimension(); i++)
-      if((*p.first)[i] < (*q.first)[i])
-        return true;
-      else if((*p.first)[i] > (*q.first)[i])
-        return false;
-    return false;
-  }
-};
-
-#if 0
-#include "SBL/CADS/ANN_FLANN_wrapper.hpp"
-
-template <class Pair>
-struct Get_point
-{
-  flann::Matrix<double> operator()(const Pair& p)const
-  {
-    flann::Matrix<double> M(new double[p.first->dimension()], 1, p.first->dimension());
-    for(unsigned i = 0; i < p.first->dimension(); i++)
-      M[0][i] = (*p.first)[i];
-    return M;
-  }
-  template <class InputIterator>
-  flann::Matrix<double> operator()(InputIterator begin, InputIterator end)const
-  {
-    unsigned n = std::distance(begin, end);
-    flann::Matrix<double> M(new double[n*begin->first->dimension()], n, begin->first->dimension());
-
-    unsigned i = 0;
-    for(InputIterator it = begin; it != end; it++, i++)
-      for(unsigned j = 0; j < it->first->dimension(); j++)
-        M[i][j] = (*it->first)[j];
-    return M;
-  }
-};
-
-#endif
-
-template <class Point_d, class Sym_Type>
-struct T_Pair{
-  const Point_d* first;
-  const Sym_Type* second;
-  typedef const Point_d first_type_noptr;
-  typedef const Point_d* first_type_ptr;
-  typedef const Sym_Type second_type_noptr;
-  T_Pair(const Point_d* f,const Sym_Type* s):first(f),second(s){}
-  T_Pair():first(NULL),second(NULL){}
-};
-
-
-#include "KNN_PFS.h"
-#include "LabeledKNN.h" 
-#include "SBL/CADS/ANN_metric_space_proximity_tree.hpp"
-#include "SBL/CADS/ANN_meta.hpp"
-
-
-
-
-using namespace SBL;
-
-template <class SizeType>
-class K_power_of_N{
-  static double power;
-public:
-  static void setPower(double _power){power=_power;}
-  
-  SizeType operator()(SizeType n){
-    return std::max(floor(pow(n,power)),1.0);
-  }
-  
-  static std::string toString(){
-    std::ostringstream s;
-    s << power;
-    return std::string("max_floor_n^")+s.str()+"_1";
-  }
-  
-};
-
-template <class SizeType>
-double K_power_of_N<SizeType>::power;   
-
-template <class SizeType>
-class K_C_power_of_log_of_N{
-  static double power;
-  static double c;
-public:
-  static void setPower(double _power){power=_power;}
-  
-  static void setConst(double _const){c=_const;}
-
-  SizeType operator()(SizeType n){
-    SizeType ret = ceil(pow(log(n),power));
-    if(ret==0)
-      return 1;
-    else
-      return ret;
-  }
-  
-  static std::string toString(){
-    std::ostringstream s;
-    s << c << "_ceil_log_n^" << power;
-    return s.str();
-  }
-  
-};
-
-template <class SizeType>
-double K_C_power_of_log_of_N<SizeType>::power;   
-
-template <class SizeType>
-double K_C_power_of_log_of_N<SizeType>::c;   
 
 double no_hypercompression_pvalue(Point_cloud::WP p0_prob,Point_cloud::WP cond_prob ){
   return std::min((p0_prob/cond_prob).getWeightProb(),1.0);
 }
 
 
-#include "SVM_PFS.h"
 
-void Application_manager_blind::switching_application() {
-    typedef Point_cloud::WP WP;
-    typedef Point_cloud::Point_d Point_d;
-    typedef Point_cloud::CountVec CountVec;
-    typedef Point_cloud::Sym_Type Sym_type;
-    typedef Point_cloud::P0Dist_T P0Dist_T;
-    typedef Point_cloud::size_type size_type;
-    typedef Point_cloud::point_d_iterator point_d_iterator;
+void Application_manager_blind::switching_application(boost::archive::xml_oarchive & xml) {
         
     //typedef std::pair<const Point_d*,Sym_type> Pair;
-    typedef T_Pair<Point_d,Sym_type> Pair;
 
     timerSWS.start();
 
     Sym_type alphaCard = pc.get_number_of_pops();
 
-    typedef vector<PFS<Sym_type, Point_d, WP>* > PFSPtrVec;
+    
 
     
     PFSPtrVec all_experts; //vector of pointers (PFS is abstract), but experts are cloned anyway when inserted (in the mixture?)
-    PFSPtrVec experts_for_mixture; //new will be called for inserting her
+    PFSPtrVec experts_for_mixture; //new will be called for inserting 
 
     //// REFERENCE PFS (P0) ///////////////////
-    experts_for_mixture.push_back(new Constant_PFS<Sym_type, Point_d, WP, P0Dist_T>(pc.get_P0Dist(),alphaCard));
+    experts_for_mixture.push_back(new ConstantPFS(pc.get_P0Dist(),alphaCard));
     all_experts.push_back(experts_for_mixture.back());
     //// END REFERENCE PFS (P0) ///////////////////
 
@@ -716,17 +575,12 @@ void Application_manager_blind::switching_application() {
     ///////  KNN STUFF /////////////
     //typedef K_power_of_N<size_type> Kofn; 
     //Kofn::setPower(2.0/3.0);
-    typedef K_C_power_of_log_of_N<size_type> Kofn; 
     Kofn::setPower(2.0);
     Kofn::setConst(1);
     Kofn k_of_n;
-    typedef CADS::T_ANN_metric_space_proximity_tree<Distance<Kernel_d, Pair> >    ANN_proximity_tree;
-    //typedef CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
-    typedef CADS::T_ANN_meta<ANN_proximity_tree, Is_lower_point<Pair> > KNN;
     int nTrees=iter_max;
     ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
     KNN knn(nTrees);
-    typedef LabeledKNN<CountVec, KNN> LKNN;
     LKNN lknn(knn);
     std::stringstream ss;
     ss<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
@@ -734,7 +588,7 @@ void Application_manager_blind::switching_application() {
     lknn.knnParams = ss.str();
     
 
-    experts_for_mixture.push_back(new KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn>(lknn,alphaCard));
+    experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard));
     all_experts.push_back(experts_for_mixture.back());
 
     ///////  END KNN STUFF ////////////
@@ -749,7 +603,7 @@ void Application_manager_blind::switching_application() {
     
     for(vector<double>::iterator it=svmCostList.begin();it!=svmCostList.end();it++){
       cout<<"Creating SVM PFS with C="<<*it<<endl;
-      experts_for_mixture.push_back(new SVM_PFS< Sym_type, Point_d, WP>( alphaCard, true, train_every, *it,
+      experts_for_mixture.push_back(new SVMPFS( alphaCard, true, train_every, *it,
                                        pc.get_begin_point_d(),pc.get_end_point_d()  ));
       all_experts.push_back(experts_for_mixture.back());
 
@@ -759,8 +613,8 @@ void Application_manager_blind::switching_application() {
     /////// END SVM STUFF /////////////////
     
 
-    BMA < Sym_type, Point_d, WP> bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
-    SwitchDefault< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
+    BMAPFS bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
+    SWITCHPFS sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
     //SwitchSlow< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
 
     ////if we use a randomized knn, it can happen that gain(bma)<gain(knn_pfs)-1
@@ -858,6 +712,24 @@ void Application_manager_blind::switching_application() {
       pc.restore_ids_state();
     }      
 */
+
+    //BOOST_SERIALIZATION_ASSUME_ABSTRACT(BasePFS);
+
+    //xml.template register_type< BasePFS >();
+//     xml.template register_type< ConstantPFS >();
+//     xml.template register_type< KNNPFS >();
+//     xml.template register_type< SVMPFS >();
+//     xml.template register_type< BMAPFS >();
+//     xml.template register_type< SWITCHPFS >();
+
+  
+//     for(PFSPtrVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
+//       cout<<"xml for expert"<<endl;
+//       xml <<  boost::serialization::make_nvp("expert",*it);
+//     }
+
+    xml <<  boost::serialization::make_nvp("experts",all_experts);
+
 
     res.unconditional_cost = -log2(p0_prob);
 //     res.knn_switch_conditional_cost = -log2(sws_prob);
@@ -1070,9 +942,9 @@ void Application_manager_blind::run_application()
     //assing ids: for graph persistence (each point=node identified by this id)
     pc.assign_id_to_points();
 
-    if(proportional_weights)
-        pc.assign_proportional_weights();
-    else
+//     if(proportional_weights)
+//         pc.assign_proportional_weights();
+//     else
         pc.assign_equal_weights();
 
 
@@ -1086,11 +958,21 @@ void Application_manager_blind::run_application()
     }
 
 
+    std::string extension=".xml";
+    stringstream ss2;//create a stringstream for the base name
+    ss2<< if_name0+"_"+if_name1+ "_SEQ_SWITCH" ;
+    string fname_base = ss2.str();
+    
+    std::ofstream ofs2((boost::filesystem::path(xml_path) /  
+            boost::filesystem::path( string("res2_MDL_")+fname_base/*+typestr*/+extension)).string().c_str());
+    boost::archive::xml_oarchive xml(ofs2);
+
+    
 
     if(1){
       //cout<<"shuffling point cloud (required for switching)..." <<endl;
       //pc.full_shuffle(gen);
-      switching_application();
+      switching_application(xml);
     }
       
 

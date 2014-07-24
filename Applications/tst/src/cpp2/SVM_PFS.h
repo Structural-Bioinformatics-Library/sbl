@@ -89,6 +89,9 @@ protected:
     pfunct_type learned_pfunct; 
 
 public:
+  
+    SVM_PFS(){}
+  
     template<class Point_d_iterator>
     SVM_PFS(Sym_type _alphaCard,bool _kt, size_type _train_every, double _c,
              Point_d_iterator beg,Point_d_iterator end ):
@@ -221,6 +224,16 @@ public:
     return ss.str(); 
   }
 
+  template<class Archive>
+void serialize(Archive & ar, const unsigned int version)
+{
+    //boost::serialization::void_cast_register<Self, Parent>();
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+    std::string aux(toString());
+    ar & boost::serialization::make_nvp("SVM_PFS",aux);
+}
+
+  
     Self * clone() {
         return new Self(*this); //this should copy the knn structure
     }

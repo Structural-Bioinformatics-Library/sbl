@@ -16,6 +16,12 @@
 #include "CGAL/Kernel_d/Hyperplane_d.h"
 #include <CGAL/GMP/Gmpq_type.h>
 #include "LogWeightProb.h"
+#include "PFS.h"
+#include "KNN_PFS.h"
+#include "SVM_PFS.h"
+#include "Instantiations.h"
+
+
 
 //CGAL::Point_d serialization 
 namespace boost {
@@ -99,6 +105,16 @@ void serialize(Archive & ar, LogWeightProb<FT> & wp, const unsigned int version)
   FT _wp = wp.getWeightProb();
   ar & boost::serialization::make_nvp("wp",_wp);
 }
+
+// template <class Archive>
+// void serialize(Archive & ar, PFSPtrVec & pfs_vec, const unsigned int version)
+// {
+//   for(PFSPtrVec::iterator it=pfs_vec.begin();it!=pfs_vec.end();it++){
+//      std::string aux((*it)->toString());
+//      ar & boost::serialization::make_nvp("PFS",aux);
+//   }
+//   
+// }
 
 
 

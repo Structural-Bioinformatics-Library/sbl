@@ -6,6 +6,7 @@
 #include <iostream>
 #include <cstdlib>
 #include <boost/concept_check.hpp>
+#include <boost/serialization/nvp.hpp>
 
 //see : http://stackoverflow.com/questions/12760828/how-to-use-boost-auto-cpu-timer-and-progress-display-at-the-same-time
 #define timer   timer_class
@@ -250,6 +251,9 @@ protected:
 
    typedef typename WP::FT_Type FT;
    
+   //default constructor is needed for boost serialization. BOOST_CLASS_EXPORT uses it
+   PFS(){}
+   
    PFS(Sym_type _alphaCard):alphaCard(_alphaCard){}
    
    ///predict(x)
@@ -406,6 +410,10 @@ protected:
         return expec_expec_gain/FT(ctxt_end - ctxt_begin);
     }
 
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version)
+  { }
+
   
 };
 
@@ -420,6 +428,7 @@ template <class Sym_type, class Ctxt, class WP>
     /// i want it private in order to check integrity with number of PFSs
   Core<WP> * core_ptr;
 
+  
  protected:
     typedef std::vector<PFS<Sym_type, Ctxt, WP>*> Vect;
   typedef typename Vect::size_type size_type;
@@ -465,8 +474,11 @@ template <class Sym_type, class Ctxt, class WP>
   }
 
  public:
-  typedef PFS<Sym_type, Ctxt, WP> Parent;
-   
+    typedef PFS_mixture<Sym_type, Ctxt, WP> Self;
+  typedef PFS<Sym_type,Ctxt, WP> Parent;
+ 
+  PFS_mixture(){}
+  
   PFS_mixture(Sym_type alphaCard):Parent(alphaCard){
     core_ptr=NULL;
   }
@@ -559,6 +571,11 @@ template <class Sym_type, class Ctxt, class WP>
   // appropriate for consistent model selection.
   virtual void model_weights(std::vector<WP> & out)=0;
 
+    template<class Archive>
+  void serialize(Archive & ar, const unsigned int version){
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+  }
+  
 };  
   
 
@@ -569,10 +586,12 @@ template <class Sym_type, class Ctxt, class WP>
   class BMA : public PFS_mixture<Sym_type, Ctxt, WP>{
 
  public:
+   typedef BMA<Sym_type, Point_d, WP> Self;
   typedef PFS_mixture<Sym_type,Ctxt, WP> Parent;
   typedef typename Parent::size_type size_type;
   
-
+  BMA(){}
+  
   /// BMA(PFSs)
   /// Constructs a BMA PFS over the given set of PFSs.
   template <class Iterator>
@@ -626,6 +645,15 @@ template <class Sym_type, class Ctxt, class WP>
     return ss.str(); 
   }
 
+  template<class Archive>
+void serialize(Archive & ar, const unsigned int version)
+{
+    //boost::serialization::void_cast_register<Self, Parent>();
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+    std::string aux(toString());
+    ar & boost::serialization::make_nvp("BMA_PFS",aux);
+}
+
     
 };
 
@@ -641,9 +669,12 @@ template <class Sym_type, class Ctxt, class WP>
     //SwitchCore * sw_core;
 
  public:
+    typedef SwitchDefault<Sym_type, Point_d, WP> Self;
+
     typedef PFS_mixture<Sym_type, Ctxt, WP> Parent;
     typedef typename Parent::size_type size_type;
 
+    SwitchDefault(){}
 
     /// switch_default(PFSs)
     /// Constructs a switch_default PFS over the given set of PFSs.
@@ -701,6 +732,14 @@ template <class Sym_type, class Ctxt, class WP>
     return ss.str(); 
   }
 
+template<class Archive>
+void serialize(Archive & ar, const unsigned int version)
+{
+    //boost::serialization::void_cast_register<Self, Parent>();
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+    std::string aux(toString());
+    ar & boost::serialization::make_nvp("SwitchDefault_PFS",aux);
+}
 
 
 
@@ -723,6 +762,8 @@ template <class Sym_type, class Ctxt, class WP>
     typedef typename PFS_mixture<Sym_type, Ctxt, WP>::size_type size_type;
     typedef PFS_mixture<Sym_type, Ctxt, WP> Parent;
 
+    SwitchSlow(){}
+    
   /// switch_slow(PFSs)
   /// Constructs a switch_slow over the given set of PFSs.
   /// The switching set grows linearly in the sample size.
@@ -823,6 +864,7 @@ class Constant_PFS: public PFS<Sym_type, Point_d, WP>{
   typedef Constant_PFS<Sym_type,Point_d,WP,P0Dist_T> Self;
   typedef PFS<Sym_type,Point_d, WP> Parent;
 public:
+  Constant_PFS(){}
   Constant_PFS(const P0Dist_T & p0dist,Sym_type alphaCard):Parent(alphaCard),P0Dist(p0dist){}
   
     bool isValid(const Sym_type & x){
@@ -851,6 +893,14 @@ public:
     return new Self(*this); 
   }
 
+template<class Archive>
+void serialize(Archive & ar, const unsigned int version)
+{
+    //boost::serialization::void_cast_register<Self, Parent>();
+    ar & BOOST_SERIALIZATION_BASE_OBJECT_NVP(Parent);
+    std::string aux(toString());
+    ar & boost::serialization::make_nvp("Constant_PFS",aux);
+}
 
   
 };
