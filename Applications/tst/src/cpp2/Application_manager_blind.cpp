@@ -780,6 +780,7 @@ void Application_manager_blind::switching_application() {
     //if(startIndx==0){
       
       for(PFSPtrVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
+        cout<<"Predicting and processing for "<<(*it)->toString()<<endl;
         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
         WP prob = (*it)->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );

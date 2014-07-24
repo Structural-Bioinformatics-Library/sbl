@@ -260,6 +260,10 @@ protected:
   /// Updates the inner state of the PFS with the given observation
   virtual void process (const Sym_type & x, const Ctxt & c)=0;  
 
+  //gives description and parameters of the PFS
+  virtual std::string toString() = 0;
+
+  
   // Ensures to invoke actual object destructor
   virtual ~PFS() { }
 
@@ -615,6 +619,13 @@ template <class Sym_type, class Ctxt, class WP>
     return WP(1.0)/WP(lmax);
   }  
 
+  
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"BMA PFS" ;
+    return ss.str(); 
+  }
+
     
 };
 
@@ -684,6 +695,11 @@ template <class Sym_type, class Ctxt, class WP>
 	out.push_back(this->get_weight(l) + this->get_weight(l+kst) );
     }
         
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"SwitchDefault PFS" ;
+    return ss.str(); 
+  }
 
 
 
@@ -824,6 +840,12 @@ public:
     NULL;
   }
 
+  
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"Constant PFS - theta0="<< P0Dist[0];
+    return ss.str(); 
+  }
 
   Self * clone(){
     return new Self(*this); 

@@ -64,6 +64,12 @@ public:
     n++;
   }
 
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"KNN PFS" ;
+    return ss.str(); 
+  }
+
 
   Self * clone(){
     return new Self(*this); //this should copy the knn structure

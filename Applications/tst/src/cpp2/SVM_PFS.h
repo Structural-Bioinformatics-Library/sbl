@@ -210,6 +210,11 @@ public:
 
     }
 
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"SVM PFS" ;
+    return ss.str(); 
+  }
 
     Self * clone() {
         return new Self(*this); //this should copy the knn structure
