@@ -65,8 +65,9 @@ public:
   }
 
   std::string toString(){
+
     std::stringstream ss;
-    ss<<"KNN PFS" ;
+    ss<<"KNN PFS k(n)="<<Kofn::toString()<<" "<<knn.toString() ;
     return ss.str(); 
   }
 

@@ -728,6 +728,10 @@ void Application_manager_blind::switching_application() {
     KNN knn(nTrees);
     typedef LabeledKNN<CountVec, KNN> LKNN;
     LKNN lknn(knn);
+    std::stringstream ss;
+    ss<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
+
+    lknn.knnParams = ss.str();
     
 
     experts_for_mixture.push_back(new KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn>(lknn,alphaCard));
@@ -737,15 +741,7 @@ void Application_manager_blind::switching_application() {
 
 
     
-    /// THIS MUST GO TO THE SERIALIZATION OF KNN_PFS
-    stringstream ss2;
-    ss2<<"ANN_proximity_tree nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
-    res.knn_parameters =  ss2.str();
-    res.knn_k_of_n = Kofn::toString();
-    cout<<"ANN parameters (proximity trees): "<<res.knn_parameters<<endl;
-
-
-    
+   
 
     /////// SVM STUFF /////////////////
 
@@ -753,7 +749,7 @@ void Application_manager_blind::switching_application() {
     
     for(vector<double>::iterator it=svmCostList.begin();it!=svmCostList.end();it++){
       cout<<"Creating SVM PFS with C="<<*it<<endl;
-      experts_for_mixture.push_back(new SVM_PFS< Sym_type, Point_d, WP>( alphaCard, true, pc.get_dim(),train_every, *it,
+      experts_for_mixture.push_back(new SVM_PFS< Sym_type, Point_d, WP>( alphaCard, true, train_every, *it,
                                        pc.get_begin_point_d(),pc.get_end_point_d()  ));
       all_experts.push_back(experts_for_mixture.back());
 
@@ -891,15 +887,15 @@ void Application_manager_blind::switching_application() {
     }
 
     
-    stringstream ss;//create a stringstream for the base name
-    ss<< fname0+"_"+fname1+ "_SEQ_SWITCH" ;
+    stringstream ss2;//create a stringstream for the base name
+    ss2<< fname0+"_"+fname1+ "_SEQ_SWITCH" ;
  
     timerSWS.stop();
     
     res.cpu_time = timerSWS.format(2, "%t");
 
     
-    generate_output(ss.str(), false);
+    generate_output(ss2.str(), false);
     
 
     

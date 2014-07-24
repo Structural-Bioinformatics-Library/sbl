@@ -71,8 +71,13 @@ protected:
 
     size_type train_every;
 
+    //svm cost constant
+    double c;
+    double sq_sigma; 
+    
     unsigned dim;
 
+    
 
     bool kt;//if true use KT estimator over raw prob as if they were votes
 
@@ -85,9 +90,9 @@ protected:
 
 public:
     template<class Point_d_iterator>
-    SVM_PFS(Sym_type _alphaCard,bool _kt,  unsigned _dim, size_type _train_every, double c,
+    SVM_PFS(Sym_type _alphaCard,bool _kt, size_type _train_every, double _c,
              Point_d_iterator beg,Point_d_iterator end ):
-        Parent(_alphaCard),n(0),train_every (_train_every), kt(_kt) {
+        Parent(_alphaCard),n(0),train_every (_train_every),c(_c), kt(_kt) {
         if(_alphaCard!=2) {
             std::cerr << "SVM_PFS: alphaCard must be 2" << std::endl;
             exit(1);
@@ -116,7 +121,7 @@ public:
 
         //Set kernel size to MEAN (median would be better) distance between points in aggregate sample
         //must be done on normalized samples!
-        double sq_sigma = dlib::compute_mean_squared_distance(samples);
+        sq_sigma = dlib::compute_mean_squared_distance(samples);
         
         samples.clear();
         samples.reserve(expected_n);
@@ -212,7 +217,7 @@ public:
 
   std::string toString(){
     std::stringstream ss;
-    ss<<"SVM PFS" ;
+    ss<<"norm-SVM PFS C="<<c<<" sq_sigma="<<sq_sigma<<" KT="<<kt<<" train_every="<<train_every;
     return ss.str(); 
   }
 

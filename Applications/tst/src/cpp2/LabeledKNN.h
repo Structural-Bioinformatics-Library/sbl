@@ -37,6 +37,8 @@ bool training;
 
 public:
 
+  static std::string knnParams;
+  
   static bool use_cache;//use_cache=false: means cache not filled yet
   
    
@@ -115,9 +117,19 @@ public:
       counts[*(i->second)]++;
   }
   
+  
+  std::string toString(){
+    std::stringstream ss;
+    ss<<"use_cache="<<use_cache<<" "<<knnParams;
+    return ss.str();
+  }
 };
 
 template<class Count_Vec, class KNN> 
 bool LabeledKNN<Count_Vec, KNN>::use_cache = false;
+
+template<class Count_Vec, class KNN> 
+std::string LabeledKNN<Count_Vec, KNN>::knnParams;
+
 
 #endif
