@@ -120,7 +120,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //      ("coord_to",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file-1]: to. Default: -1 for no filter.")
       ("coord_width",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file]: to. Default: 0 = no filter.")
 
-      ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
+//      ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
       ("trainEvery,Y", boost_po::value<double>(), "train every. Default:0.1")
       ("svmCostList,C",boost_po::value< vector<double> >(&svmCostList)->multitoken(), "One SVM_PFS will be build for each cost given. Default: --svmCostList=1 100 10000.")
 
@@ -470,7 +470,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
 
 //get some info in res and add the rest
-void Application_manager_blind::generate_output(string fname_base, bool rp){//, string typestr){
+void Application_manager_blind::generate_output(boost::archive::xml_oarchive & xml, bool rp){//, string typestr){
     
     boost::filesystem::path file0 = (!if_name_mixed.empty()? if_name_mixed:if_name0);
     boost::filesystem::path file1 = if_name1; 
@@ -498,12 +498,10 @@ void Application_manager_blind::generate_output(string fname_base, bool rp){//, 
     //resolution in linux for user/system times is 10000000ns=0.01s
     res.cpu_time=timerSWS.format(2, "%t");
     
-    //XML result
-  
-    std::string extension=".xml";
+    res.use_random_device = randomize;
+    res.theta0 = pc.get_P0Dist()[0].getWeightProb();
+
     
-    std::ofstream ofs2((boost::filesystem::path(xml_path) /  boost::filesystem::path( string("res_MDL_")+fname_base/*+typestr*/+extension)).string().c_str());
-    boost::archive::xml_oarchive xml(ofs2);
     xml << boost::serialization::make_nvp("MDL_RESULT",res);
 
     
@@ -531,8 +529,6 @@ void Application_manager_blind::generate_output(string fname_base, bool rp){//, 
       
     }
   
-    res.use_random_device = randomize;
-    res.theta0 = pc.get_P0Dist()[0].getWeightProb();
 
 
 
@@ -731,7 +727,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     xml <<  boost::serialization::make_nvp("experts",all_experts);
 
 
-    res.unconditional_cost = -log2(p0_prob);
+//    res.unconditional_cost = -log2(p0_prob);
 //     res.knn_switch_conditional_cost = -log2(sws_prob);
 //     res.knn_switch_pvalue_bound = no_hypercompression_pvalue(p0_prob,sws_prob);
 //     res.max_iter=iter_max;//NUMBER OF TREES USED FOR PROXIMITY TREES
@@ -748,6 +744,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
   
 
 
+    timerSWS.stop();
     
 
     std::string fname0,fname1;
@@ -759,15 +756,8 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     }
 
     
-    stringstream ss2;//create a stringstream for the base name
-    ss2<< fname0+"_"+fname1+ "_SEQ_SWITCH" ;
- 
-    timerSWS.stop();
-    
     res.cpu_time = timerSWS.format(2, "%t");
-
-    
-    generate_output(ss2.str(), false);
+    generate_output(xml, false);
     
 
     
@@ -964,7 +954,7 @@ void Application_manager_blind::run_application()
     string fname_base = ss2.str();
     
     std::ofstream ofs2((boost::filesystem::path(xml_path) /  
-            boost::filesystem::path( string("res2_MDL_")+fname_base/*+typestr*/+extension)).string().c_str());
+            boost::filesystem::path( string("res_MDL_")+fname_base/*+typestr*/+extension)).string().c_str());
     boost::archive::xml_oarchive xml(ofs2);
 
     

@@ -62,53 +62,17 @@ public:
 };
 
 
-class RP_MDL_result{
+class MDL_result{
 public:
   std::string file0, file1;
-  int split_size_threshold;
   Point_cloud::size_type  size_0, size_1;
   unsigned int rand_seed;
   unsigned int rand_seed2;
-  double constant_c;
-  char proj_dir;
-  bool proportional_weights;
-  double unconditional_cost;
   double theta0;
   bool use_random_device;
 
-  //double best_conditional_cost;
-  double cts2_pvalue_bound;
-  double ctw2_pvalue_bound;
-  double knn_switch_pvalue_bound;
-  double knn_bma_pvalue_bound;
-  double knn_pvalue_bound;
-  double knn_perm_pvalue;
-  double cts2_conditional_cost;
-  double ctw2_conditional_cost;
-  double knn_switch_conditional_cost;
-  double knn_bma_conditional_cost;
-  double knn_conditional_cost;
-    
-  Point_cloud::size_type startIndx;
-  
-  std::string knn_k_of_n;
-  std::string knn_parameters;
-  //double p_value_bound;
   std::string cpu_time;
-  //std::string rpt_cpu_time;
-  int nperm;
-  double ctw2_perm_pvalue;
-  double ctw; // true for CTW, false for twopass pruning
-  int max_iter;//for CTW
-  //int precision;//in bits, for CTW
-  double delta;
-  bool removeGlobal;
-  bool knownroot;
-  
-  RP_KS rp_ks;
 
-  RP_MDL_result():theta0(-1),cts2_pvalue_bound(999),ctw2_pvalue_bound(999),knn_switch_pvalue_bound(999),knn_bma_pvalue_bound(999),knn_pvalue_bound(999),
-  cts2_conditional_cost(-1),ctw2_conditional_cost(-1),knn_switch_conditional_cost(-1),knn_bma_conditional_cost(-1),knn_conditional_cost(-1){}
   
 };
 
@@ -183,60 +147,22 @@ void serialize(Archive & ar, MutInfo_result & r, const unsigned int version)
 
 
 template<class Archive>
-void serialize(Archive & ar, RP_MDL_result & r, const unsigned int version)
+void serialize(Archive & ar, MDL_result & r, const unsigned int version)
 {
     ar & boost::serialization::make_nvp("file0", r.file0);
     ar & boost::serialization::make_nvp("file1", r.file1);
-    ar & boost::serialization::make_nvp("split_size_threshold", r.split_size_threshold);
     ar & boost::serialization::make_nvp("size_0", r.size_0);
     ar & boost::serialization::make_nvp("size_1", r.size_1);
     ar & boost::serialization::make_nvp("rand_seed", r.rand_seed);
-    ar & boost::serialization::make_nvp("constant_c", r.constant_c);
-    ar & boost::serialization::make_nvp("delta", r.delta);
-    std::string s=std::string(1,r.proj_dir);
-    ar & boost::serialization::make_nvp("proj_dir", s);
-    ar & boost::serialization::make_nvp("proportional_weights", r.proportional_weights);
-    //ar & boost::serialization::make_nvp("best_conditional_cost", r.best_conditional_cost);
-    ar & boost::serialization::make_nvp("knn_k_of_n", r.knn_k_of_n);
-    ar & boost::serialization::make_nvp("knn_parameters", r.knn_parameters);
-  
-    ar & boost::serialization::make_nvp("ctw2_conditional_cost", r.ctw2_conditional_cost);
-    ar & boost::serialization::make_nvp("cts2_conditional_cost", r.cts2_conditional_cost);
-    ar & boost::serialization::make_nvp("knn_switch_conditional_cost", r.knn_switch_conditional_cost);
-    ar & boost::serialization::make_nvp("knn_bma_conditional_cost", r.knn_bma_conditional_cost);
-    ar & boost::serialization::make_nvp("knn_conditional_cost", r.knn_conditional_cost);
-
-    ar & boost::serialization::make_nvp("startIndx", r.startIndx);
     
-    ar & boost::serialization::make_nvp("unconditional_cost", r.unconditional_cost);
     ar & boost::serialization::make_nvp("theta0", r.theta0);
+    
     ar & boost::serialization::make_nvp("use_random_device", r.use_random_device);
 
-    //ar & boost::serialization::make_nvp("p_value_bound", r.p_value_bound);
-    ar & boost::serialization::make_nvp("cts2_pvalue_bound", r.cts2_pvalue_bound);
-    ar & boost::serialization::make_nvp("ctw2_pvalue_bound", r.ctw2_pvalue_bound);
-    ar & boost::serialization::make_nvp("knn_switch_pvalue_bound", r.knn_switch_pvalue_bound);
-    ar & boost::serialization::make_nvp("knn_bma_pvalue_bound", r.knn_bma_pvalue_bound);
-    ar & boost::serialization::make_nvp("knn_pvalue_bound", r.knn_pvalue_bound);
-    ar & boost::serialization::make_nvp("knn_perm_pvalue", r.knn_perm_pvalue);
-
-    
-    ar & boost::serialization::make_nvp("nperm", r.nperm);
     ar & boost::serialization::make_nvp("rand_seed2_perm", r.rand_seed2);
 
-    ar & boost::serialization::make_nvp("ctw2_perm_pvalue", r.ctw2_perm_pvalue);
-
-    //ar & boost::serialization::make_nvp("weighting", r.ctw);
-    ar & boost::serialization::make_nvp("iterations", r.max_iter);
-    // ar & boost::serialization::make_nvp("precision", r.precision);
-    ar & boost::serialization::make_nvp("dont_learn_global", r.knownroot);
-    ar & boost::serialization::make_nvp("remove_global", r.removeGlobal);
-
-    
-    ar & boost::serialization::make_nvp("rp_ks", r.rp_ks);
 
     ar & boost::serialization::make_nvp("cpu_time", r.cpu_time);
-    //ar & boost::serialization::make_nvp("rpt_cpu_time", r.rpt_cpu_time);
 
 }
 

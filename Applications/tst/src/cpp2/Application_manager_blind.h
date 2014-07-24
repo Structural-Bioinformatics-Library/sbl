@@ -97,11 +97,11 @@ protected:
   Point_cloud pclassify;
   //timer for MDL algorithm (twopass or CTW)
   //cpu_timer timerMDL;
-  //cpu_timer timerKS;
+  //cpu_timer timerKS;boost::archive::xml_oarchive & xml
   //cpu_timer timerMutInfoPerm;
   cpu_timer timerSWS;
   
-  RP_MDL_result res;
+  MDL_result res;
   //MutInfo_result mutinfo_res;
   
   bool compute_expectedGain;
@@ -149,9 +149,9 @@ public:
 
 
 
-  void generate_output(std::string fname_base,bool rp=true);//, std::string typestr);
-  void generate_mutinfo_output(std::string fname_base);//, std::string typestr);
-  void generate_output_expec_gain(std::string fname_base, bool rp, std::string header="", bool nonseq=false);
+  void generate_output(boost::archive::xml_oarchive & xml,bool rp=true);//, std::string typestr);
+  //void generate_mutinfo_output(std::string fname_base);//, std::string typestr);
+  //void generate_output_expec_gain(std::string fname_base, bool rp, std::string header="", bool nonseq=false);
 
   
 
