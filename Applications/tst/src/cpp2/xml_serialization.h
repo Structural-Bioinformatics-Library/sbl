@@ -106,6 +106,15 @@ void serialize(Archive & ar, LogWeightProb<FT> & wp, const unsigned int version)
   ar & boost::serialization::make_nvp("wp",_wp);
 }
 
+template <class Archive>
+void serialize(Archive & ar, ExpertResult & er, const unsigned int version)
+{
+  ar & boost::serialization::make_nvp("PFS",er.pfs);
+  ar & boost::serialization::make_nvp("cum_gain",er.cum_gain);
+  ar & boost::serialization::make_nvp("pvalue",er.pvalue);
+}
+
+
 // template <class Archive>
 // void serialize(Archive & ar, PFSPtrVec & pfs_vec, const unsigned int version)
 // {

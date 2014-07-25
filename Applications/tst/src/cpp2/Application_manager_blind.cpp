@@ -19,6 +19,7 @@
 
 
 #include <cassert>
+#include <boost/graph/graph_concepts.hpp>
 #include <boost/filesystem.hpp>
 
 #include "LogWeightProb.h"
@@ -491,6 +492,9 @@ void Application_manager_blind::generate_output(boost::archive::xml_oarchive & x
     res.size_0 =  pc.getCounts()[0];
     res.size_1 =  pc.getCounts()[1];
     
+    res.cpu_time = timerSWS.format(2, "%t");
+
+    
 //     res.proportional_weights = proportional_weights;
     
     res.rand_seed = rand_seed;
@@ -548,6 +552,8 @@ double no_hypercompression_pvalue(Point_cloud::WP p0_prob,Point_cloud::WP cond_p
 
 
 
+
+
 void Application_manager_blind::switching_application(boost::archive::xml_oarchive & xml) {
         
     //typedef std::pair<const Point_d*,Sym_type> Pair;
@@ -557,14 +563,19 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     Sym_type alphaCard = pc.get_number_of_pops();
 
     
+    typedef vector<BasePFS* > PFSPtrVec;
+    typedef vector<ExpertResult> ExpResVec;
+    
+    ExpertResult e; //used for inserting in all_experts
 
     
-    PFSPtrVec all_experts; //vector of pointers (PFS is abstract), but experts are cloned anyway when inserted (in the mixture?)
+    ExpResVec all_experts; //vector of pointers (PFS is abstract), but experts are cloned anyway when inserted (in the mixture?)
     PFSPtrVec experts_for_mixture; //new will be called for inserting 
 
     //// REFERENCE PFS (P0) ///////////////////
     experts_for_mixture.push_back(new ConstantPFS(pc.get_P0Dist(),alphaCard));
-    all_experts.push_back(experts_for_mixture.back());
+    e.pfs = experts_for_mixture.back();
+    all_experts.push_back(e);
     //// END REFERENCE PFS (P0) ///////////////////
 
     
@@ -585,7 +596,8 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     
 
     experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard));
-    all_experts.push_back(experts_for_mixture.back());
+    e.pfs = experts_for_mixture.back();
+    all_experts.push_back(e);
 
     ///////  END KNN STUFF ////////////
 
@@ -601,8 +613,8 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       cout<<"Creating SVM PFS with C="<<*it<<endl;
       experts_for_mixture.push_back(new SVMPFS( alphaCard, true, train_every, *it,
                                        pc.get_begin_point_d(),pc.get_end_point_d()  ));
-      all_experts.push_back(experts_for_mixture.back());
-
+      e.pfs = experts_for_mixture.back();
+      all_experts.push_back(e);
 
     }
     
@@ -616,22 +628,25 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     ////if we use a randomized knn, it can happen that gain(bma)<gain(knn_pfs)-1
     ////since the experts are cloned, the random sequence will be different for the "same" expert
     
-    
-    all_experts.push_back(&bma_pfs);
-    all_experts.push_back(&sws_pfs);
+    e.pfs = &bma_pfs;
+    all_experts.push_back(e);
+    e.pfs = &sws_pfs;
+    all_experts.push_back(e);
 
     WP p0_prob = experts_for_mixture[0]->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     
     //size_type  startIndx= startAt*pc.get_size();
     //if(startIndx==0){
       
-      for(PFSPtrVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
-        cout<<"Predicting and processing for "<<(*it)->toString()<<endl;
+      for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
+        cout<<"Predicting and processing for "<<it->pfs->toString()<<endl;
         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-        WP prob = (*it)->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-        double cum_gain=log2(prob)-log2(p0_prob);
-        cout<<"cum_gain: "<<cum_gain<<endl;
+        WP prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+        it->cum_gain=log2(prob)-log2(p0_prob);
+        cout<<"cum_gain: "<<it->cum_gain<<endl;
+        it->pvalue=no_hypercompression_pvalue(p0_prob,prob);
+        cout<<"pvalue: "<<it->pvalue<<endl;
       }
       
 //     }else{
@@ -666,9 +681,9 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 
 
     //USE CACHE: knn_pfs trained it 
-    LKNN::use_cache = true;
+/*    LKNN::use_cache = true;
     
-/*    double knn_perm_pvalue=999;
+    double knn_perm_pvalue=999;
     if(nperm>0){
       //permutation test
       //cout<<"SEED: "<<rand_seed2<<endl;
@@ -747,16 +762,15 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     timerSWS.stop();
     
 
-    std::string fname0,fname1;
-    if(!if_name_mixed.empty()){
-      fname0 = boost::filesystem::path(if_name_mixed).filename().string();
-    }else{
-      fname0 = boost::filesystem::path(if_name0).filename().string();
-      fname1 = boost::filesystem::path(if_name1).filename().string();
-    }
+//     std::string fname0,fname1;
+//     if(!if_name_mixed.empty()){
+//       fname0 = boost::filesystem::path(if_name_mixed).filename().string();
+//     }else{
+//       fname0 = boost::filesystem::path(if_name0).filename().string();
+//       fname1 = boost::filesystem::path(if_name1).filename().string();
+//     }
 
     
-    res.cpu_time = timerSWS.format(2, "%t");
     generate_output(xml, false);
     
 
