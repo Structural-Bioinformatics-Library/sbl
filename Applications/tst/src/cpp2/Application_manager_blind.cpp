@@ -546,9 +546,6 @@ void Application_manager_blind::generate_output(boost::archive::xml_oarchive & x
  
 
 
-double no_hypercompression_pvalue(Point_cloud::WP p0_prob,Point_cloud::WP cond_prob ){
-  return std::min((p0_prob/cond_prob).getWeightProb(),1.0);
-}
 
 
 
@@ -564,15 +561,16 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 
     
     typedef vector<BasePFS* > PFSPtrVec;
-    typedef vector<ExpertResult> ExpResVec;
+    typedef vector<PFSResult> ExpResVec;
     
-    ExpertResult e; //used for inserting in all_experts
+    PFSResult e; //used for inserting in all_experts
 
     
     ExpResVec all_experts; //vector of pointers (PFS is abstract), but experts are cloned anyway when inserted (in the mixture?)
     PFSPtrVec experts_for_mixture; //new will be called for inserting 
 
     //// REFERENCE PFS (P0) ///////////////////
+    cout<<"Creating Constant PFS"<<endl;
     experts_for_mixture.push_back(new ConstantPFS(pc.get_P0Dist(),alphaCard));
     e.pfs = experts_for_mixture.back();
     all_experts.push_back(e);
@@ -587,14 +585,17 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     Kofn k_of_n;
     int nTrees=iter_max;
     ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
+    ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
     KNN knn(nTrees);
     LKNN lknn(knn);
     std::stringstream ss;
+    cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
     ss<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
 
     lknn.knnParams = ss.str();
+    cout<<"Creating KNN PFS with k(n)="<<k_of_n.toString()<<" "<<ss.str()<<endl;
     
-
+    
     experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard));
     e.pfs = experts_for_mixture.back();
     all_experts.push_back(e);
@@ -620,8 +621,9 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     
     /////// END SVM STUFF /////////////////
     
-
+    cout<<"Creating BMA PFS"<<endl;
     BMAPFS bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
+    cout<<"Creating SWITCH PFS"<<endl;
     SWITCHPFS sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
     //SwitchSlow< Sym_type, Point_d, WP > sws_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
 
@@ -633,21 +635,27 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     e.pfs = &sws_pfs;
     all_experts.push_back(e);
 
-    WP p0_prob = experts_for_mixture[0]->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+    //WP p0_prob = experts_for_mixture[0]->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
     
     //size_type  startIndx= startAt*pc.get_size();
     //if(startIndx==0){
       
-      for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
-        cout<<"Predicting and processing for "<<it->pfs->toString()<<endl;
-        cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
-        ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-        WP prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-        it->cum_gain=log2(prob)-log2(p0_prob);
-        cout<<"cum_gain: "<<it->cum_gain<<endl;
-        it->pvalue=no_hypercompression_pvalue(p0_prob,prob);
-        cout<<"pvalue: "<<it->pvalue<<endl;
-      }
+    
+    BasePFS::predict_all_and_process_base(all_experts.begin(),all_experts.end(),
+                                          experts_for_mixture.begin(),experts_for_mixture.end(),
+                                          pc.get_begin_sym_type(),pc.get_end_sym_type(),
+                                          pc.get_begin_point_d(), pc.get_end_point_d() );
+    
+//       for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
+//         cout<<"Predicting and processing for "<<it->pfs->toString()<<endl;
+//         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+//         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+//         WP prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+//         it->cum_gain=log2(prob)-log2(p0_prob);
+//         cout<<"cum_gain: "<<it->cum_gain<<endl;
+//         it->pvalue=no_hypercompression_pvalue(p0_prob,prob);
+//         cout<<"pvalue: "<<it->pvalue<<endl;
+//       }
       
 //     }else{
 //    

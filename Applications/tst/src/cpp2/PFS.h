@@ -249,6 +249,14 @@ protected:
 
  public:
 
+   struct PFSResult{
+      PFS* pfs;
+      double cum_gain;
+      double pvalue;
+      WP total_prob;
+   };
+
+   
    typedef typename WP::FT_Type FT;
    
    //default constructor is needed for boost serialization. BOOST_CLASS_EXPORT uses it
@@ -410,6 +418,56 @@ protected:
         return expec_expec_gain/FT(ctxt_end - ctxt_begin);
     }
 
+  static double no_hypercompression_pvalue(Point_cloud::WP p0_prob,Point_cloud::WP cond_prob ){
+    return std::min((p0_prob/cond_prob).getWeightProb(),1.0);
+  }
+
+    
+  template <class Sym_iterator, class Ctxt_iterator, class PFSRes_iterator, class PFS_iterator>
+  static void predict_all_and_process_base(PFSRes_iterator all_begin, PFSRes_iterator all_end,
+                                    PFS_iterator base_begin, PFS_iterator base_end,
+                                    Sym_iterator sym_begin, Sym_iterator sym_end, 
+                                    Ctxt_iterator ctxt_begin, Ctxt_iterator ctxt_end){
+    if(sym_end-sym_begin!=ctxt_end-ctxt_begin){
+      std::cerr<<"PFS::predict_all_and_process_base : Lists of different size."<<std::endl;
+      exit(1);
+    }
+
+    //init
+    for(PFSRes_iterator pfsres_it=all_begin;pfsres_it!=all_end;pfsres_it++)
+        pfsres_it->total_prob = 1;
+
+
+    boost::progress_display show_progress(sym_end - sym_begin); 
+    
+    Sym_iterator sym_it=sym_begin;
+    Ctxt_iterator ctxt_it=ctxt_begin;
+    for(;sym_it!=sym_end;sym_it++,ctxt_it++){
+      
+      for(PFSRes_iterator pfsres_it=all_begin;pfsres_it!=all_end;pfsres_it++)
+        pfsres_it->total_prob *= pfsres_it->pfs->predict(*sym_it,*ctxt_it);
+
+      //process only for base pfs
+      
+      ///////////// i  put all just for testing!!!
+      
+      for(PFSRes_iterator pfsres_it=all_begin;pfsres_it!=all_end;pfsres_it++)
+        pfsres_it->pfs->process(*sym_it,*ctxt_it);
+
+      
+      ++show_progress;
+    }
+    //the first pfs is the one taken as reference
+    for(PFSRes_iterator pfsres_it=all_begin;pfsres_it!=all_end;pfsres_it++){
+      pfsres_it->cum_gain =  log2(pfsres_it->total_prob)-log2(all_begin->total_prob);
+      pfsres_it->pvalue = no_hypercompression_pvalue(all_begin->total_prob,pfsres_it->total_prob);
+    }
+
+  }
+
+    
+    
+    
   template<class Archive>
   void serialize(Archive & ar, const unsigned int version)
   { }
@@ -1131,5 +1189,9 @@ class CtxtCounts{
 
 };
 */
+
+
+
+
 
 #endif

@@ -216,11 +216,6 @@ typedef SwitchDefault< Sym_type, Point_d, WP > SWITCHPFS;
 
 typedef PFS<Sym_type, Point_d, WP> BasePFS; 
 
-struct ExpertResult{
-  BasePFS* pfs;
-  double cum_gain;
-  double pvalue;
-};
-
+typedef typename BasePFS::PFSResult PFSResult;
 
 #endif
