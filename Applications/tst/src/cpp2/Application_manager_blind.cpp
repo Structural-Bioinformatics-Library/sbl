@@ -979,10 +979,18 @@ void Application_manager_blind::run_application()
         pc.full_shuffle(gen);
     }
 
+    
+    std::string fname0,fname1;
+    if(!if_name_mixed.empty()){
+      fname0 = boost::filesystem::path(if_name_mixed).filename().string();
+    }else{
+      fname0 = boost::filesystem::path(if_name0).filename().string();
+      fname1 = boost::filesystem::path(if_name1).filename().string();
+    }
 
     std::string extension=".xml";
     stringstream ss2;//create a stringstream for the base name
-    ss2<< if_name0+"_"+if_name1+ "_SEQ_SWITCH" ;
+    ss2<< fname0+"_"+fname1+ "_SEQ_SWITCH" ;
     string fname_base = ss2.str();
     
     std::ofstream ofs2((boost::filesystem::path(xml_path) /  
