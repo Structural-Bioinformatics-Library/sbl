@@ -493,7 +493,9 @@ template <class Sym_type, class Ctxt, class WP>
   typedef typename Vect::iterator VectIter;
   typedef typename Vect::const_iterator VectConstIter;
   
-
+  //says whether experts were cloned or not
+  bool cloned_experts;
+  
   ///the set of PFSs to mix over
   Vect PFSs; 
   ///the number of PFSs that have not been frozen
@@ -544,16 +546,21 @@ template <class Sym_type, class Ctxt, class WP>
   // PFS_mixture(PFSs, core)
   // Constructs a PFS_mixture with the specified PFSs and core
   template <class Iterator>
-    PFS_mixture(Iterator PFS_ptr_beg, Iterator PFS_ptr_end,  size_type nact,Sym_type alphaCard):Parent(alphaCard){
+    PFS_mixture(Iterator PFS_ptr_beg, Iterator PFS_ptr_end,  size_type nact,Sym_type alphaCard, bool clone_experts):Parent(alphaCard){
+    cloned_experts=clone_experts;
     for(Iterator it=PFS_ptr_beg;it!=PFS_ptr_end;it++)
-      PFSs.push_back((*it)->clone());
-
+      if(cloned_experts)
+        PFSs.push_back((*it)->clone());
+      else
+        PFSs.push_back(*it);
+      
     core_ptr=NULL;
     Nactive=nact;
   }
 
 
  PFS_mixture(const PFS_mixture & other):Parent(other){
+    cloned_experts=true;
     this->core_ptr = other.core_ptr->clone();
     this->Nactive = other.Nactive;
     for(VectConstIter it=other.PFSs.begin();it!=other.PFSs.end();it++)
@@ -562,6 +569,7 @@ template <class Sym_type, class Ctxt, class WP>
   
 
   PFS_mixture& operator=( const PFS_mixture& rhs ) {
+    cloned_experts=true;
     if(this->core_ptr)
       delete this->core_ptr;
     this->core_ptr= rhs.core_ptr->clone();
@@ -580,9 +588,10 @@ template <class Sym_type, class Ctxt, class WP>
   virtual ~PFS_mixture() {
     if(core_ptr)
       delete core_ptr;
-    for(VectIter it=PFSs.begin();it!=PFSs.end();it++)
-      if(*it)
-	delete *it;
+    if(cloned_experts)//experts must be deleted by this class only if they were created by this class via clone()
+      for(VectIter it=PFSs.begin();it!=PFSs.end();it++)
+        if(*it)
+          delete *it;
   }
 
 
@@ -653,7 +662,7 @@ template <class Sym_type, class Ctxt, class WP>
   /// BMA(PFSs)
   /// Constructs a BMA PFS over the given set of PFSs.
   template <class Iterator>
-    BMA(Iterator PFS_ptr_beg, Iterator PFS_ptr_end, Sym_type alphaCard): Parent(PFS_ptr_beg,PFS_ptr_end,std::distance(PFS_ptr_beg,PFS_ptr_end),alphaCard){
+    BMA(Iterator PFS_ptr_beg, Iterator PFS_ptr_end, Sym_type alphaCard,bool clone_experts=true): Parent(PFS_ptr_beg,PFS_ptr_end,std::distance(PFS_ptr_beg,PFS_ptr_end),alphaCard,clone_experts){
     
     std::vector<WP> prior;
     prior.reserve(this->Nactive);

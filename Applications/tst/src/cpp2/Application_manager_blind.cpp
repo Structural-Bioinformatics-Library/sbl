@@ -621,6 +621,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     
     /////// END SVM STUFF /////////////////
     
+    //// MIXTURES
     cout<<"Creating BMA PFS"<<endl;
     BMAPFS bma_pfs(experts_for_mixture.begin(),experts_for_mixture.end(), alphaCard);
     cout<<"Creating SWITCH PFS"<<endl;
@@ -640,22 +641,25 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     //size_type  startIndx= startAt*pc.get_size();
     //if(startIndx==0){
       
+
+    //for switching it is necessary to clone...so this doesn't work
+//     BasePFS::predict_all_and_process_base(all_experts.begin(),all_experts.end(),
+//                                           experts_for_mixture.begin(),experts_for_mixture.end(),
+//                                           pc.get_begin_sym_type(),pc.get_end_sym_type(),
+//                                           pc.get_begin_point_d(), pc.get_end_point_d() );
     
-    BasePFS::predict_all_and_process_base(all_experts.begin(),all_experts.end(),
-                                          experts_for_mixture.begin(),experts_for_mixture.end(),
-                                          pc.get_begin_sym_type(),pc.get_end_sym_type(),
-                                          pc.get_begin_point_d(), pc.get_end_point_d() );
-    
-//       for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
-//         cout<<"Predicting and processing for "<<it->pfs->toString()<<endl;
-//         cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
-//         ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-//         WP prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
-//         it->cum_gain=log2(prob)-log2(p0_prob);
-//         cout<<"cum_gain: "<<it->cum_gain<<endl;
-//         it->pvalue=no_hypercompression_pvalue(p0_prob,prob);
-//         cout<<"pvalue: "<<it->pvalue<<endl;
-//       }
+      for(ExpResVec::iterator it=all_experts.begin();it!=all_experts.end();it++){
+        cout<<"Predicting and processing for "<<it->pfs->toString()<<endl;
+        cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+        ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+        it->total_prob = it->pfs->predict_and_process(pc.get_begin_sym_type(),pc.get_end_sym_type(),pc.get_begin_point_d(), pc.get_end_point_d() );
+        WP p0_prob = all_experts.begin()->total_prob;
+          
+        it->cum_gain=log2(it->total_prob)-log2(p0_prob);
+        cout<<"cum_gain: "<<it->cum_gain<<endl;
+        it->pvalue= BasePFS::no_hypercompression_pvalue(p0_prob,it->total_prob);
+        cout<<"pvalue: "<<it->pvalue<<endl;
+      }
       
 //     }else{
 //    
@@ -748,7 +752,13 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 //     }
 
     xml <<  boost::serialization::make_nvp("experts",all_experts);
+    for(PFSPtrVec::iterator it=experts_for_mixture.begin();it!=experts_for_mixture.end();it++)
+        delete(*it);
 
+    //now experts should be deleted
+    
+    
+    
 
 //    res.unconditional_cost = -log2(p0_prob);
 //     res.knn_switch_conditional_cost = -log2(sws_prob);
