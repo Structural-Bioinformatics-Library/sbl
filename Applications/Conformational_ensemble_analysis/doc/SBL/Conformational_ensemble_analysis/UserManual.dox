@@ -25,6 +25,30 @@ Here, you should provide the User Manual of your package.
 \subsection sec-cea-using-input Input: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
+The main input is a file listing the conformations as d-dimensional
+points (options --points-file). The file is a plain text file with the
+following format:
+
+-- each line describes a conformation
+
+-- a conformation is defined by its dimension, i.e the number of
+   coordinates that is three times the number of atoms, followed by
+   all the coordinates of all atoms
+
+\verbatim
+6 x11 y11 z11 x12 y12 z12
+6 x21 y21 z21 x22 y22 z22
+6 x31 y31 z31 x32 y32 z32
+...
+\endverbatim
+
+Note that if one wants to load the conformations from a nearest
+neighbor graph, an option for loading such a graph is also provided
+(--nng-file). The nearest neighbors graph file format is an XML boost
+archive produced by the application itself (do not try to produce your
+own file). This option is only useful for skipping the calculations
+when these were already done.
+
 \subsection sec-cea-using-output Output: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 

@@ -94,7 +94,7 @@ namespace SBL
 	m_mst(false)
     {
       Base::get_options()->add_options()
-    ("mst", boost::program_options::value<bool>(&this->m_mst), "Compute the Minimal Spanning Tree of the NNG, if any");
+	("mst", boost::program_options::value<bool>(&this->m_mst)->default_value(false)->implicit_value(true), "Compute the Minimal Spanning Tree of the NNG, if any");
     }
   
     template<class ModuleInput, class ModuleTraits>
