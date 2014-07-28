@@ -40,6 +40,11 @@
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #endif
 
+#ifndef _CGAL_CARTESIAN_H_
+#define _CGAL_CARTESIAN_H_
+#include <CGAL/Cartesian.h>
+#endif
+
 #ifndef _CGAL_WEIGHTED_POINT_H_
 #define _CGAL_WEIGHTED_POINT_H_
 #include <CGAL/Weighted_point.h>
@@ -61,6 +66,7 @@ namespace SBL
 
     //List of classes
     template <class GeometricKernel, class SystemItems> struct T_Default_atom_traits;
+    struct Default_atom_with_exact_traits;
     struct Default_atom_with_epeck_traits;
     struct Default_atom_with_epick_traits;
 
@@ -598,6 +604,20 @@ namespace SBL
     template <class GeometricKernel, class SystemItems> 
     typename T_Default_atom_traits<GeometricKernel, SystemItems>::Atom_classifier
     T_Default_atom_traits<GeometricKernel, SystemItems>::s_atom_classifier;
+
+    /**
+       \addPackageComponent{ParticleTraits,
+   
+       \struct Default_atom_with_exact_traits
+
+       \brief Traits class defining atoms traits (biophysical and geometric properties).
+       }
+    */
+    struct Default_atom_with_exact_traits :
+      public T_Default_atom_traits<CGAL::Cartesian<CGAL::Gmpq>,
+				   ESBTL::Default_system_items>
+    {
+    };
 
     /**
        \addPackageComponent{ParticleTraits,
