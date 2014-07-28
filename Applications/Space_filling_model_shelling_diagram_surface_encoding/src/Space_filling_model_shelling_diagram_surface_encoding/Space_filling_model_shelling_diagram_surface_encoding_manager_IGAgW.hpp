@@ -112,7 +112,8 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
   typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary::Halfedge_iterator it;
   // In case something goes awry: there is a shallow copy of a pointer
   // to Boundary (member of struct Sheller_input) in function
-  // T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::run() (file Partner_sheller_modules_IGAgW.hpp)
+  // T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::run() 
+  // (file Partner_sheller_modules_IGAgW.hpp)
   typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Is_in_patch& iip = partner_sheller_module.get_sheller_input().get_is_in_patch();
   // number of edges between a pair of labels
   std::map<std::pair<std::string, std::string>, unsigned int> frontiers_between_cdr_counts;
@@ -134,7 +135,9 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
     }
   for (std::map<std::pair<std::string, std::string>, unsigned int>::iterator it = frontiers_between_cdr_counts.begin(); it != frontiers_between_cdr_counts.end(); ++it)
     {
-      (*it).second /= 2;
+      // we divide by 2 because we iterate over halfedges and
+      // therefore count halfedges instead of edges
+      (*it).second /=  2;
     }
   // output
   std::stringstream fss;

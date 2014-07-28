@@ -90,7 +90,7 @@ public:
       // DEBUG
       //std::cerr << "s: " << this->symbols.size() << std::endl;
     }
-    ifs.close()
+    ifs.close();
     srand(time(NULL));
   }
   
