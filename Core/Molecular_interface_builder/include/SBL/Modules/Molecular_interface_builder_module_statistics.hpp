@@ -275,7 +275,7 @@ namespace SBL
       double length_face_2 = CGAL::sqrt(CGAL::to_double((r->point().point() - q->point().point()).squared_length()));
 
       //Dot product of the edges dual of the Voronoi faces.
-      double dot_product = (p->point().point() - q->point().point())*(r->point().point() - q->point().point());
+      double dot_product = CGAL::to_double((p->point().point() - q->point().point())*(r->point().point() - q->point().point()));
 
       //Angle and curvature
       double angle = (reversed_orientation ? -1 : 1)*std::acos(dot_product / (length_face_1*length_face_2));
