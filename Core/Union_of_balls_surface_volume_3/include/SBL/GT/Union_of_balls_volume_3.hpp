@@ -431,7 +431,7 @@ namespace SBL
     T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_number_of_cavities(void)const
     {
-      assert(CAVITY_DONE);
+      // assert(CAVITY_DONE);
       //This is not the number of cavity: I have to use union_find algorithm
       return this->m_boundary->get_number_of_interior_connected_components_of_faces();
     }
@@ -442,7 +442,8 @@ namespace SBL
     T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_area_of_cavity(unsigned i)const
     {
-      assert(CAVITY_DONE);
+#warning ("Warning : Cavity calculations are not yet implemented")
+      // assert(CAVITY_DONE);
       CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
       assert(i < this->get_number_of_cavities());
       FT_output area = 0;
