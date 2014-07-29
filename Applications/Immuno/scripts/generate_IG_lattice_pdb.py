@@ -16,7 +16,7 @@ jitter_size = 0.01
 # void between the solvent accessible surface (SAS) of atoms so do not
 # choose something too large. Typically the radius of a carbon atom is
 # 1.7 A and 1.4 A are added to this radius for the SAS model.
-dist = 3
+dist = 6.1
 # Residue numbers so tat the atoms are part of the CDRs
 cdr1 = (27, 28, 29, 30, 31, 32)
 cdr2 = (56, 57, 58, 59, 60, 61)

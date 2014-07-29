@@ -172,6 +172,8 @@ public:
 		    typename PartnerLabelsTraits::Label label,
 		    typename PartnerLabelsTraits::Label label_other)
   {
+    // xsm: for all particles, we may use get_particles(Partner_label partner, OutputIterator out)const
+    // instead of get_particles_at_interface(...)
     classifier.get_particles_at_interface(label, label_other,
 					  std::inserter(this->m_interface, this->m_interface.begin()));
     for(unsigned i = 1; i < MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
