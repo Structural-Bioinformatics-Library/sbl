@@ -1,12 +1,13 @@
 #ifndef _MORSE_THEORY_BASED_WATERSHED_TRANSFORM_TRAITS_HPP_
 #define _MORSE_THEORY_BASED_WATERSHED_TRANSFORM_TRAITS_HPP_
 
-#include <SBL/Models/Points_d_file_loader.hpp>
 
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
 
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
+
+#include <boost/serialization/utility.hpp>
 
 //List of classes
 template <class Kernel, class DistanceBase>
@@ -19,6 +20,8 @@ struct T_Morse_theory_based_watershed_transform_traits
 {
 
   typedef typename Kernel::Point_d                                            Point_d;
+
+  typedef typename Kernel::FT                                                 FT;
 
   typedef std::pair<Point_d,  typename Kernel::FT>                            Elevated_point;
 
@@ -74,7 +77,6 @@ template <class Kernel, class DistanceBase>
 bool 
 T_Morse_theory_based_watershed_transform_traits<Kernel, DistanceBase>::
 Elevated_graph_traits::Elevated_graph_function::s_is_normalized = false;
-
 
 
 #endif

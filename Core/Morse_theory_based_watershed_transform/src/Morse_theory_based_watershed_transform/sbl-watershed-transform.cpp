@@ -6,6 +6,16 @@
 #include "Morse_theory_based_watershed_transform_traits.hpp"
 
 typedef CGAL::Cartesian_d<double>                                     K;
+
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive>
+    void serialize(Archive& ar, typename K::Point_d& p, boost::serialization::version_type flags){}
+  }
+}
+
 typedef SBL::CSB::T_Least_RMSD_cartesian<K::Point_d>                  Distance;
 typedef T_Morse_theory_based_watershed_transform_traits<K, Distance>  Traits;
 
