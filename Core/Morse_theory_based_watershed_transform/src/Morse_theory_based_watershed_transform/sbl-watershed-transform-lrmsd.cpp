@@ -12,9 +12,17 @@ namespace boost
   namespace serialization
   {
     template <class Archive>
-    void serialize(Archive& ar, typename K::Point_d& p, boost::serialization::version_type flags){}
+    void serialize(Archive& ar, typename K::Point_d& p, boost::serialization::version_type flags)
+    {
+      std::list<K::FT> coords(p.cartesian_begin(), p.cartesian_end());
+      unsigned dim = p.dimension();
+      ar & boost::serialization::make_nvp("dimension", dim);
+      ar & boost::serialization::make_nvp("coordinates", coords);
+      p = typename K::Point_d(dim, coords.begin(), coords.end());
+    }
   }
 }
+
 
 typedef SBL::CSB::T_Least_RMSD_cartesian<K::Point_d>                  Distance;
 typedef T_Morse_theory_based_watershed_transform_traits<K, Distance>  Traits;
