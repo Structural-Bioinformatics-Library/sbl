@@ -84,6 +84,8 @@ namespace SBL
       //! Containers for the weights, one per file.
       std::vector<Weight_vector>                 m_weights;
 
+      FT                                         m_perturb_weights;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -153,12 +155,16 @@ namespace SBL
     template <class FT>
     T_Weights_file_loader<FT>::
     T_Weights_file_loader(void)
-      : Base("Weights loader")
+      : Base("Weights loader"),
+	m_perturb_weights(-1)
     {
       Base::get_options()->add_options()
 	("weights-file",
 	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
-	 "Input text file of weights ");
+	 "Input text file of weights ")
+	("perturb-weights",
+	 boost::program_options::value<FT>(&this->m_perturb_weights), 
+	 "Perturb the weights with the input value ");
     }
 
     template <class FT>
@@ -272,6 +278,7 @@ namespace SBL
       this->m_weights.clear();
       for(unsigned i = 0; i < this->m_file_names.size(); i++)
 	{
+	  std::set<FT> sorted_weights;
 	  std::ifstream in(this->m_file_names[i].c_str());
 	  this->m_weights.push_back(Weight_vector());
 	  while(!in.eof())
@@ -282,6 +289,16 @@ namespace SBL
 		  in >> w;
 		  if(in.eof())
 		    continue;
+		  if(sorted_weights.find(w) != sorted_weights.end())
+		    if(this->m_perturb_weights < 0)
+		      {
+			std::cerr << "Error: identical weights found, you should perturb your weights (option --perturb-weights)" << std::endl;
+			exit(EXIT_FAILURE);
+		      }
+		    else
+		      w += (double)rand() / (double)RAND_MAX * this->m_perturb_weights;
+
+		  sorted_weights.insert(w);
 		  this->m_weights.back().push_back(w);
 		}
 	      catch(std::exception e)
