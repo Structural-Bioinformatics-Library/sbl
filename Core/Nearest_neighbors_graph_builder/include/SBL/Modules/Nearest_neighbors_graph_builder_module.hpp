@@ -408,7 +408,8 @@ namespace SBL
     void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
-<<<<<<< HEAD
+      if(this->m_number_of_neighbors <= 0 && this->m_range_of_neighbors <= 0  && this->m_graph_file_name.compare("") == 0)
+	return;
       if(boost::num_edges(this->m_graph) == 0)
 	return;
 
@@ -420,14 +421,10 @@ namespace SBL
 	distances.push_back(boost::get(boost::edge_weight, this->m_graph, *it));
       std::sort(distances.begin(), distances.end());
 
-      out << "lRMSD (min / median / max): " 
+      out << "distances (min / median / max): " 
 	  << distances.front() << " " 
 	  << distances[distances.size()/2] << " " 
 	  << distances.back() << std::endl;
-=======
-      if(this->m_number_of_neighbors <= 0 && this->m_range_of_neighbors <= 0  && this->m_graph_file_name.compare("") == 0)
-	return;
->>>>>>> origin/develop
 
     }
 
