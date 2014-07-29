@@ -1,0 +1,12 @@
+project(Persistence_diagram)
+
+cmake_minimum_required(VERSION 2.6)
+
+find_package(SBL)
+
+if(SBL_FOUND)
+
+  include(${SBL_USE_FILE}) 
+  create_single_source_sbl_application(sbl-persistence-diagram) 
+
+endif()

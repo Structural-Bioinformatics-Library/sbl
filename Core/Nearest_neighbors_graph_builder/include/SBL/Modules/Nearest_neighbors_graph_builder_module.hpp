@@ -386,7 +386,10 @@ namespace SBL
 	    if(i <= this->m_is_connected)
 		  out << "Connected !!" << std::endl; 
 	    else
-		  out << "Connexion failed !!" << std::endl; 
+	      out << "Connexion failed !!" << std::endl; 
+	      
+	  if(i > this->m_is_connected)
+	    exit(EXIT_FAILURE);
 	  
 	}
     }
