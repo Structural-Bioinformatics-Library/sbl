@@ -52,6 +52,16 @@
 #include <boost/filesystem.hpp>
 #endif
 
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
 //TODO: simplify the way to use the NN query engine
 
 //TODO: the nn query engine should be initializible

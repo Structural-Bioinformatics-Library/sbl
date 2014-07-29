@@ -181,7 +181,7 @@ namespace SBL
     {
       this->get_options()->add_options()
 	("alpha",
-	 boost::program_options::value<double>(&this->m_alpha)->default_value(0.), "alpha value for the alpha-complex");
+	 boost::program_options::value<typename Alpha_complex::FT>(&this->m_alpha)->default_value(0), "alpha value for the alpha-complex");
     }
 
     template <class ModuleTraits>

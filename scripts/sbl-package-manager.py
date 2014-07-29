@@ -268,6 +268,32 @@ class SBL_package_creator:
 #i################################################################################
 #i################################################################################
 
+    def write_user_manual_applications_sections(self, f):
+
+        f.write("\\section sec-%s-goals  Goals: bla bla\n" % self.package_name)
+        f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
+        f.write("\\section sec-%s-using  Using %s\n" % (self.package_name, self.package_name))
+        f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
+        f.write("\\subsection sec-%s-using-prereqs Pre-requisites\n" % self.package_name)
+        f.write("\\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
+
+        f.write("\\subsection sec-%s-using-input Input: Specifications and File Types\n" % self.package_name)
+        f.write("\\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
+
+        f.write("\\subsection sec-%s-using-output Output: Specifications and File Types\n" % self.package_name)
+        f.write("\\comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}\n\n")
+
+        f.write("\\section sec-%s-algos   Algorithms and Methods\n" % self.package_name)
+        f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
+        f.write("\\section sec-%s-code  Programmer's Workflow\n" % self.package_name)
+        f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
+        f.write("\\section sec-%s-depend  External dependencies\n" % self.package_name)
+        f.write("\\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}\n\n")
+
     def make_package_description_file(self):
 
         package_dir = self.get_package_directory(self.package_name, self.package_type)
@@ -318,6 +344,8 @@ class SBL_package_creator:
         f.write("\\addLogoLegend{%s}\n\n" % self.package_name)
         f.write("\\tableofcontents\n\n")
         f.write("Here, you should provide the User Manual of your package.\n\n")
+        if typeP in "Applications":
+            self.write_user_manual_applications_sections(f)
         f.write("\\endPackageUserManual{%s}\n" % self.package_name)
         f.write("*/\n")
 
