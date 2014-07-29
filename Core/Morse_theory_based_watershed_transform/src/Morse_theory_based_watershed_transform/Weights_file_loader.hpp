@@ -84,7 +84,7 @@ namespace SBL
       //! Containers for the weights, one per file.
       std::vector<Weight_vector>                 m_weights;
 
-      FT                                         m_perturb_weights;
+      bool                                       m_perturb_weights;
 
       //! @}
       //! \name Constructors
@@ -156,14 +156,14 @@ namespace SBL
     T_Weights_file_loader<FT>::
     T_Weights_file_loader(void)
       : Base("Weights loader"),
-	m_perturb_weights(-1)
+	m_perturb_weights(false)
     {
       Base::get_options()->add_options()
 	("weights-file",
 	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
 	 "Input text file of weights ")
 	("perturb-weights",
-	 boost::program_options::value<FT>(&this->m_perturb_weights), 
+	 boost::program_options::value<bool>(&this->m_perturb_weights)->default_value(false)->implicit_value(true), 
 	 "Perturb the weights with the input value ");
     }
 
@@ -278,7 +278,8 @@ namespace SBL
       this->m_weights.clear();
       for(unsigned i = 0; i < this->m_file_names.size(); i++)
 	{
-	  std::set<FT> sorted_weights;
+	  std::multimap<FT, unsigned> sorted_weights;
+	  unsigned index = 0;
 	  std::ifstream in(this->m_file_names[i].c_str());
 	  this->m_weights.push_back(Weight_vector());
 	  while(!in.eof())
@@ -290,7 +291,7 @@ namespace SBL
 		  if(in.eof())
 		    continue;
 		  if(sorted_weights.find(w) != sorted_weights.end())
-		    if(this->m_perturb_weights < 0)
+		    if(!this->m_perturb_weights)
 		      {
 			std::cerr << "Error: identical weights found, you should perturb your weights (option --perturb-weights)" << std::endl;
 			exit(EXIT_FAILURE);
@@ -298,8 +299,9 @@ namespace SBL
 		    else
 		      w += (double)rand() / (double)RAND_MAX * this->m_perturb_weights;
 
-		  sorted_weights.insert(w);
+		  sorted_weights.insert(std::make_pair(w, index));
 		  this->m_weights.back().push_back(w);
+		  index++;
 		}
 	      catch(std::exception e)
 		{
@@ -309,6 +311,20 @@ namespace SBL
 	    }
   
 	  in.close();
+
+	  if(this->m_perturb_weights)
+	    {
+	      typename std::multimap<FT, unsigned>::const_iterator it = sorted_weights.begin(); 
+	      typename std::multimap<FT, unsigned>::const_iterator last = sorted_weights.begin(); 
+	      it++;
+	      FT interval = it->first - last->first;
+	      for(; it != sorted_weights.end(); it++, last++)
+		if(it->first - last->first > 0 && it->first - last->first < interval)
+		  interval = it->first - last->first;
+	      for(unsigned j = 0; j < this->m_weights.back().size(); j++)
+		this->m_weights.back()[j] += (double)rand() / (double)RAND_MAX * interval;
+	    }
+	  
 	}
 
       if(verbose)
