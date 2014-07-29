@@ -191,7 +191,7 @@ namespace SBL
       //Output Tree
       Morse_coalescence_tree         m_Morse_coalescence_tree;
 
-      //Map from Morse Function Graph vertices to Morse Tree vertices
+      //Map from Morse Function Graph vertices to Morse Tree vertices: the tag indicates ifthe vertex is initialized
       std::vector<std::pair<bool, Morse_coalescence_tree_vertex> > m_Morse_coalescence_tree_vertices;
 
       Persistence_to_saddles_map     m_sorted_saddles;
@@ -776,6 +776,7 @@ namespace SBL
       this->initialize_union_find(boost::vertices(*this->m_graph).first, boost::vertices(*this->m_graph).second);  
       this->m_Morse_coalescence_tree_vertices.resize(this->m_union_find.get_number_of_vertices(), std::make_pair(false, Morse_coalescence_tree_vertex()));
       this->m_Morse_coalescence_tree_vertices.reserve(this->m_union_find.get_number_of_vertices());
+
     }
 
     template <class ElevatedGraphTraits>

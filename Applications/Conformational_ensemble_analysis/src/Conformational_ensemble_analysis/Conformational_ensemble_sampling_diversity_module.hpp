@@ -70,6 +70,9 @@ namespace SBL
 
       inline void compute_centered_matrix(const Conformation& p, Matrix& M);
 
+      template <class InputIterator, class OutputIterator>
+      inline OutputIterator compute_registered_matrices(InputIterator begin, InputIterator end, OutputIterator out);
+
       //RMSF Computations
 
     private:
@@ -124,16 +127,26 @@ namespace SBL
     {
       ModuleInput& input_spe = (ModuleInput&)input;
 
-      switch(this->m_mode)
-	{
-	case 'c' :
-	  this->compute_bounding_box(input_spe.points_begin(), input_spe.points_end());
-	  break;
-	case 'i' :
-	  this->compute_bounding_box(input_spe.points_begin(), input_spe.points_end());
-	  this->compute_rmsf(input_spe.points_begin(), input_spe.points_end());
-	  break;
-	}
+      std::list<Matrix> matrices;
+      this->compute_registered_matrices(input_spe.points_begin(), input_spe.points_end(), std::back_inserter(matrices));
+      this->compute_bounding_box(matrices.begin(), matrices.end());
+      this->compute_rmsf(matrices.begin(), matrices.end());
+      // switch(this->m_mode)
+      // 	{
+      // 	case 'c' :
+      // 	  std::list<Matrix> matrices;
+      // 	  this->compute_registered_matrices(input_spe.points_begin(), input_spe.points_end(), std::back_inserter(matrices));
+      // 	  this->compute_bounding_box(matrices.begin(), matrices.end());
+      // 	  this->compute_rmsf(input_spe.points_begin(), input_spe.points_end());
+
+      // 	   break;
+      // 	 case 'i' :
+      // 	   std::list<Matrix> matrices;
+      // 	  this->compute_registered_matrices(input_spe.points_begin(), input_spe.points_end(), std::back_inserter(matrices));
+      // 	  this->compute_bounding_box(matrices.begin(), matrices.end());
+      // 	  this->compute_rmsf(input_spe.points_begin(), input_spe.points_end());
+      // 	  break;
+      // 	}
 	  
     }
 
@@ -163,58 +176,10 @@ namespace SBL
       out << "median length in bounding box: " << median->first << std::endl;
       out << "mean length in bounding box: " << mean << std::endl;
 
-
-      if(this->m_mode == 'i')
-	for(unsigned i = 0; i < this->m_rmsf.size(); i++)
-	  out << "RMSF of " << i << "th atom: " << this->m_rmsf[i] << std::endl;
-
-    }
-
-    template <class ModuleInput, class ModuleTraits>
-    template <class InputIterator>
-    void
-    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
-    compute_bounding_box(InputIterator begin, InputIterator end)
-    {
-      assert(std::distance(begin, end) > 0);
-      assert(begin->dimension() % 3 == 0);
-
-      unsigned n = std::distance(begin, end);
-      unsigned dim = begin->dimension();
-
-      std::list<Matrix> matrices;
-      for(InputIterator it = begin; it != end; it++)
-	{
-	  Matrix M(3, (begin->dimension() / 3));
-	  compute_centered_matrix(*it, M);
-	  matrices.push_back(M);
-	}
-    
-      std::list<Matrix> rotated_matrices;
-      for(std::list<Matrix>::const_iterator it = matrices.begin(); it != matrices.end(); it++)
-	if(it == matrices.begin())
-	  rotated_matrices.push_back(*it);
-	else
-	  {
-	    Matrix M(3, (begin->dimension() / 3));
-	    compute_rotated_matrix(3, *matrices.begin(), *it, M);
-	    rotated_matrices.push_back(M);
-	  }
-    
-      std::vector<double> min(dim, 0.);
-      std::vector<double> max(dim, 0.);
-      for(typename std::list<Matrix>::const_iterator it = rotated_matrices.begin(); it != rotated_matrices.end(); it++)
-	for(unsigned j = 0; j < dim; j++)
-	  {
-	    if(it == matrices.begin() || (*it)(j % 3, j / 3) < min[j])
-	      min[j] = (*it)(j % 3, j / 3);
-	    if(it == matrices.begin() || (*it)(j % 3, j / 3) > max[j])
-	      max[j] = (*it)(j % 3, j / 3);
-	  }
-
-      for(unsigned i = 0; i < min.size(); i++)
-	m_lengths_bb.insert(std::make_pair(max[i] - min[i], i));
-
+      out<<"RMS fluctuations"<<std::endl;
+      // if(this->m_mode == 'i')
+      for(unsigned i = 0; i < this->m_rmsf.size(); i++)
+	out << i+1 << " " << this->m_rmsf[i] << std::endl;
 
     }
 
@@ -249,6 +214,7 @@ namespace SBL
       res = U.transpose()*M;
     }
 
+
     template <class ModuleInput, class ModuleTraits>
     void
     T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
@@ -265,6 +231,59 @@ namespace SBL
 	M(i % 3, i / 3) = p[i] - centroid[p.dimension() % 3]; 
 
     }
+    
+    template <class ModuleInput, class ModuleTraits>
+    template <class InputIterator, class OutputIterator>
+    OutputIterator
+    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    compute_registered_matrices(InputIterator begin, InputIterator end, OutputIterator out)
+    {
+      std::list<Matrix> matrices;
+      for(InputIterator it = begin; it != end; it++)
+	{
+	  Matrix M(3, (begin->dimension() / 3));
+	  compute_centered_matrix(*it, M);
+	  matrices.push_back(M);
+	}
+    
+      for(std::list<Matrix>::const_iterator it = matrices.begin(); it != matrices.end(); it++)
+	if(it == matrices.begin())
+	  *out = *it;
+	else
+	  {
+	    Matrix M(3, (begin->dimension() / 3));
+	    compute_rotated_matrix(3, *matrices.begin(), *it, M);
+	    *out = M;
+	  }
+
+      return out;
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    template <class InputIterator>
+    void
+    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    compute_bounding_box(InputIterator begin, InputIterator end)
+    {
+      assert(std::distance(begin, end) > 0);
+      unsigned dim = begin->rows()*begin->cols();
+    
+      std::vector<double> min(dim, 0.);
+      std::vector<double> max(dim, 0.);
+      for(InputIterator it = begin; it != end; it++)
+	for(unsigned j = 0; j < dim; j++)
+	  {
+	    if(it == begin || (*it)(j % 3, j / 3) < min[j])
+	      min[j] = (*it)(j % 3, j / 3);
+	    if(it == begin || (*it)(j % 3, j / 3) > max[j])
+	      max[j] = (*it)(j % 3, j / 3);
+	  }
+
+      for(unsigned i = 0; i < min.size(); i++)
+	m_lengths_bb.insert(std::make_pair(max[i] - min[i], i));
+
+
+    }
 
     template <class ModuleInput, class ModuleTraits>
     template <class InputIterator>
@@ -272,15 +291,13 @@ namespace SBL
     T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
     compute_rmsf(InputIterator begin, InputIterator end, unsigned atom_position)
     {
-      assert(std::distance(begin, end) > 0);
-      assert(begin->dimension() % 3 == 0);
-      assert(atom_position % 3 == 0 && atom_position < begin->dimension());
+      assert(atom_position < begin->cols());
 
       std::vector<Point_3> atoms;
       for(InputIterator it = begin; it != end; it++)
-	atoms.push_back(Point_3((*it)[atom_position], 
-				(*it)[atom_position + 1], 
-				(*it)[atom_position + 2]));
+	atoms.push_back(Point_3((*it)(0, atom_position), 
+				(*it)(1, atom_position), 
+				(*it)(2, atom_position)));
 
       Point_3 centroid = CGAL::centroid(atoms.begin(), atoms.end());
 
@@ -298,10 +315,10 @@ namespace SBL
     compute_rmsf(InputIterator begin, InputIterator end)
     {
       assert(std::distance(begin, end) > 0);
-      assert(begin->dimension() % 3 == 0);
+      assert(begin->rows() == 3);
 
       this->m_rmsf.clear();
-      for(unsigned i = 0; i < begin->dimension(); i+=3)
+      for(unsigned i = 0; i < begin->cols(); i++)
 	this->compute_rmsf(begin, end, i);
 
     }

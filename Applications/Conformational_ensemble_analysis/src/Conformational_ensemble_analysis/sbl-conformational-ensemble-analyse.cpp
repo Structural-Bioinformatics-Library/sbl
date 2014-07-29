@@ -33,7 +33,7 @@ public:
     Base::register_module(mst_of_nng, MST_input(build_nng), 
 			  "Minimal Spanning Tree of the input Nearest Neighbor Graph...", false);
     Base::register_module(clustering_engine, Watershed_transform_input(build_nng), 
-			  "Clustering Analysis of the NNG using Watershed Transform...", false);
+			  "Clustering Analysis of the NNG using Watershed Transform...", true);
 
   }
 };//end My_manager

@@ -174,7 +174,7 @@ public:
   {
     classifier.get_particles_at_interface(label, label_other,
 					  std::inserter(this->m_interface, this->m_interface.begin()));
-    for(unsigned i = 1; i < MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
+    for(unsigned i = 1; i <= MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
       classifier.get_particles_at_interface(label, label_other, typename MediatorLabelsTraits::Label(i),
 					    std::inserter(this->m_interface, this->m_interface.begin()));
   }
@@ -322,7 +322,7 @@ struct T_Partner_sheller_input : public SBL::Modules::Module_input
       {
 	typename Traits::Alpha_complex::Vertex_handle v = this->triangulation.insert(*vertices[i]);
 	if(this->triangulation.is_vertex(v))
-	  v->set_partner_label(*label_it);
+	  v->set_partner_label(vertices[i]->get_partner_label());
       }
   }
         

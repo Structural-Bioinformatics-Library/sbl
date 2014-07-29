@@ -285,20 +285,28 @@ namespace SBL
       inline bool is_at_boundary(Cell_complex& complex, Cell_handle cell)const
       {
 	if(this->m_boundary_faces != NULL)
-	  return this->m_boundary_faces->find(cell) != this->m_boundary_faces->end();
+	  {
+	    return this->m_boundary_faces->find(cell) != this->m_boundary_faces->end();
+	  }
 
 	typename Cell_complex::Halfedge_handle begin = (*cell)->halfedge();
 	typename Cell_complex::Halfedge_handle h = begin;
 	if(!(*this->m_is_in_patch)(*cell))
-	  return false;
+	  {
+	    return false;
+	  }
 	
 	if((*cell)->is_full_sphere())
-	  return true;
+	  {
+	    return true;
+	  }
 	
 	do
 	  {
 	    if(!(*this->m_is_in_patch)(h->opposite()->face()))
-	      return true;
+	      {
+		return true;
+	      }
 	    h = h->next();
 	  }
 	while(h != begin);
