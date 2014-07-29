@@ -1,6 +1,7 @@
   #Ipopt
     if(NOT EXISTS $ENV{IPOPT_ROOT})
        message(STATUS "This program requires the Ipopt library, and will not be compiled.")
+      set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} ipopt dl)
       set(SBL_WITH_IPOPT OFF)
     else()
       message(STATUS "Using Ipopt at $ENV{IPOPT_ROOT}")
