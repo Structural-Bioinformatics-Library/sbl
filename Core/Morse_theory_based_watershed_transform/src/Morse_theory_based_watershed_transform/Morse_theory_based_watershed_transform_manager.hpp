@@ -27,7 +27,12 @@ struct NNG_input : public SBL::Modules::Module_input
       elevated_points.push_back(std::make_pair(points_loader_ptr->get_data()[i], weights_loader_ptr->get_data()[i]));
   return elevated_points.begin();
 }
-  std::vector<Traits::Elevated_point>::iterator points_end()  {return elevated_points.end();}
+  std::vector<Traits::Elevated_point>::iterator points_end()  {
+    assert(points_loader_ptr->get_data().size() == weights_loader_ptr->get_data().size());
+    if(elevated_points.empty())
+      for(unsigned i = 0; i < points_loader_ptr->get_data().size(); i++)
+	elevated_points.push_back(std::make_pair(points_loader_ptr->get_data()[i], weights_loader_ptr->get_data()[i]));
+    return elevated_points.end();}
 };
 typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_input, Traits>  NNG_module;
 
