@@ -1,4 +1,5 @@
 
+#include <SBL/GT/Persistence_diagram.hpp>
 #include <SBL/Modules/Persistence_diagram_module.hpp>
 
 #include <SBL/Modules/Module_manager_base.hpp>
@@ -10,38 +11,16 @@ typedef SBL::Models::T_Weighted_edges_file_loader<Traits::Index_type, Traits::FT
 struct Persistence_input : public SBL::Modules::Module_input
 {
   Weighted_edges_loader* weighted_edges_loader_ptr;
-  std::vector<Traits::Weighted_edge> weighted_edges;
-  NNG_input(Points_loader& points_loader, Weights_loader& weights_loader):points_loader_ptr(&points_loader), weights_loader_ptr(&weights_loader){}
-  NNG_input():points_loader_ptr(NULL), weights_loader_ptr(NULL) {assert(false);}
+  Persistence_input(Weighted_edges_loader& weighted_edges_loader):weighted_Edges_loader_ptr(&weighted_edges_loader){}
+  Persistence_input():weighted_edges_loader_ptr(NULL) {assert(false);}
   //here conversion from points_d to elevated_points requested !
-    std::vector<Traits::Elevated_point>::iterator points_begin()
-{
-  assert(points_loader_ptr->get_data().size() == weights_loader_ptr->get_data().size());
-  if(elevated_points.empty())
-    for(unsigned i = 0; i < points_loader_ptr->get_data().size(); i++)
-      elevated_points.push_back(std::make_pair(points_loader_ptr->get_data()[i], weights_loader_ptr->get_data()[i]));
-  return elevated_points.begin();
-}
-  std::vector<Traits::Elevated_point>::iterator points_end()  {
-    assert(points_loader_ptr->get_data().size() == weights_loader_ptr->get_data().size());
-    if(elevated_points.empty())
-      for(unsigned i = 0; i < points_loader_ptr->get_data().size(); i++)
-	elevated_points.push_back(std::make_pair(points_loader_ptr->get_data()[i], weights_loader_ptr->get_data()[i]));
-    return elevated_points.end();}
+  std::vector<Traits::Weighted_Edge>::iterator weighted_edges_begin()
+  {return weighted_edges_loader_ptr->get_data().begin();}
+  std::vector<Traits::Weighted_edge>::iterator weighted_edges_end()
+  {return weighted_edges_loader_ptr->get_data().begin();}
 };
-typedef SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_input, Traits>  NNG_module;
 
-struct Watershed_transform_input : public SBL::Modules::Module_input
-{
-  NNG_module* nng_builder_module_ptr;
-  Watershed_transform_input(NNG_module& nng_builder_module):nng_builder_module_ptr(&nng_builder_module){}
-  const Traits::Nearest_neighbors_graph& get_graph(){return this->nng_builder_module_ptr->get_nearest_neighbors_graph();}    
-};
-typedef SBL::Modules::T_Persistence_diagram_module<Watershed_transform_input,
-								      Traits>                     Watershed_transform_module;
-
-
-
+typedef SBL::Modules::T_Persistence_diagram_module<Persistence_input, Traits>  Persistence_module;
 
 class Persistence_diagram_manager : public SBL::Modules::Module_manager_base
 {
@@ -51,21 +30,16 @@ public:
   typedef SBL::Modules::Module_manager_base Base;
 
   // The file loader used for loading integers
-  Points_loader               points_loader;
-  Weights_loader              weights_loader;
-  NNG_module                  build_nng;
-  Watershed_transform_module  clustering_engine;
-
-  Persistence_diagram_manager() : Base("sbl-watershed-transform")
+  Weighted_edges_loader               weighted_edges_loader;
+  Persistence_module                  persistence;
+  
+  Persistence_diagram_manager() : Base("sbl-persistence-diagram")
   {
     //add the file loader to the manager
-    Base::register_loader(points_loader);
-    Base::register_loader(weights_loader);
+    Base::register_loader(weighted_edges_loader);
 
-    Base::register_module(build_nng, NNG_input(points_loader, weights_loader), 
-			  "Building the Nearest Neighbor Graph of the Points Ensemble...", true);
-    Base::register_module(clustering_engine, Watershed_transform_input(build_nng), 
-			  "Clustering Analysis of the NNG using Watershed Transform...", true);
+    Base::register_module(persistence, Persistence_input(points_loader, weights_loader), 
+			  "Building the persistence diagram incrementally...", true);
 
   }
 };//end Manager
