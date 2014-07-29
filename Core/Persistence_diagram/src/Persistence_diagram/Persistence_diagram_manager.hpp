@@ -1,19 +1,16 @@
 
 #include <SBL/Modules/Persistence_diagram_module.hpp>
-#include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 
 #include <SBL/Modules/Module_manager_base.hpp>
 
-#include <SBL/Models/Points_d_file_loader.hpp>
-#include "Weights_file_loader.hpp"
+#include "Weighted_edges_file_loader.hpp"
 
-typedef SBL::Models::T_Weighted_edges_file_loader<Traits::Index_type, Traits::FT>                Weights_loader;
+typedef SBL::Models::T_Weighted_edges_file_loader<Traits::Index_type, Traits::FT>                Weighted_edges_loader;
 
-struct NNG_input : public SBL::Modules::Module_input
+struct Persistence_input : public SBL::Modules::Module_input
 {
-  Points_loader* points_loader_ptr;
-  Weights_loader* weights_loader_ptr;
-  std::vector<Traits::Elevated_point> elevated_points;
+  Weighted_edges_loader* weighted_edges_loader_ptr;
+  std::vector<Traits::Weighted_edge> weighted_edges;
   NNG_input(Points_loader& points_loader, Weights_loader& weights_loader):points_loader_ptr(&points_loader), weights_loader_ptr(&weights_loader){}
   NNG_input():points_loader_ptr(NULL), weights_loader_ptr(NULL) {assert(false);}
   //here conversion from points_d to elevated_points requested !
