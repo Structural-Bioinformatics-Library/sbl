@@ -280,6 +280,8 @@ namespace SBL
 	      try
 		{
 		  in >> w;
+		  if(in.eof())
+		    continue;
 		  this->m_weights.back().push_back(w);
 		}
 	      catch(std::exception e)
