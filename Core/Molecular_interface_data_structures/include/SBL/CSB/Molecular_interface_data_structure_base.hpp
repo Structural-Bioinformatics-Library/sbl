@@ -1101,7 +1101,7 @@ namespace SBL
       //all the edges bounding the Voronoi face and count them
       for(InputIterator it = begin; it != end; it++)
 	{
-	  assert(*(*it).get<0>() < *(*it).get<1>());
+	  // assert(*(*it).get<0>() < *(*it).get<1>());
 	  Particle_vector particles;
 	  classifier.get_neighborhood(*it, std::back_inserter(particles));
 	  for(unsigned i = 0; i < particles.size(); i++)

@@ -1,7 +1,7 @@
 #include <iostream>
 #include <fstream>
 
-#include <SBL/GT/Betti_numbers_3.hpp>
+#include <SBL/GT/Betti_numbers_2.hpp>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
@@ -20,7 +20,7 @@ typedef CGAL::Regular_triangulation_3<RTraits_3, Tds>                      Regul
 typedef CGAL::Alpha_shape_3<Regular_triangulation_3>                       Alpha_complex_3;
 
 
-typedef SBL::GT::T_Betti_numbers_3<Alpha_complex_3>                        Betti_numbers_3;
+typedef SBL::GT::T_Betti_numbers_2<Alpha_complex_3>                        Betti_numbers_2;
 
 int main(int argc, char *argv[])
 {
@@ -41,8 +41,8 @@ int main(int argc, char *argv[])
 
   in.close();
 
-  Betti_numbers_3 betti;
-  Betti_numbers_3::result_type res = betti(weighted_points.begin(), weighted_points.end());
+  Betti_numbers_2 betti;
+  Betti_numbers_2::result_type res = betti(weighted_points.begin(), weighted_points.end());
   std::cout << "Number of input spheres: " << weighted_points.size() << std::endl;
   std::cout << "Betti numbers: " 
 	    << res.get<0>() << " " << res.get<1>() << " " << res.get<2>() << std::endl;

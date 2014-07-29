@@ -563,12 +563,6 @@ namespace SBL
 
       typedef std::vector<unsigned>                                   Index_vector;
 
-      typedef std::multimap
-      <typename WeightedAlphaComplex3::Vertex_handle, Face_handle>    AC_vertex_to_hds_face_map;
-
-      typedef typename AC_vertex_to_hds_face_map::
-      const_iterator                                                  AC_vertex_to_hds_face_iterator;
-
       //! \name Attributes
       //! @{
 
@@ -585,8 +579,6 @@ namespace SBL
       Index_vector                    m_exterior_ccs;
 
       Index_vector                    m_interior_ccs;
-
-      AC_vertex_to_hds_face_map       m_vertex_to_faces;
 
       //! @}
       //! \name Constructors
@@ -1213,7 +1205,6 @@ namespace SBL
       f->set_full_sphere(this->m_Ac_ptr->classify(vertex) == WeightedAlphaComplex3::SINGULAR);
     
       this->m_holes_map.insert(std::make_pair(f, Hole_leader_list()));
-      this->m_vertex_to_faces.insert(std::make_pair(vertex, f));
       return f;
     }
 

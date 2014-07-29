@@ -1,0 +1,213 @@
+#ifndef _SBL_CSB_SQUARED_RMSD_INTERNAL_DISTANCE_HPP_
+#define _SBL_CSB_SQUARED_RMSD_INTERNAL_DISTANCE_HPP_
+
+/** \file Squared_RMSD_internal_distance.hpp
+   \brief Model of Distance for defining a distance between conformations.
+   \author T. Dreyfus
+   \details 
+   <b>Namespace</b>: None\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :  
+*/
+
+#ifndef _SBL_CSB_MOLECULAR_ALIGNMENT_DEFAULT_HPP_
+#include <SBL/CSB/Molecular_alignment_default.hpp>
+#endif
+
+#ifndef _SBL_CSB_GET_PARTICLE_DEFAULT_HPP_
+#include <SBL/CSB/Get_particle_default.hpp>
+#endif
+
+#ifndef _CGAL_UTILITY_H_
+#define _CGAL_UTILITY_H_
+#include <CGAL/utility.h>
+#endif
+
+namespace SBL
+{
+
+  namespace CSB
+  {
+
+    //List of classes 
+    template <class Conformation, class InternalDistance, class GetParticle, class MolecularAlignment>
+    struct T_Squared_RMSD_internal_distance;
+
+    /**
+       \addPackageComponent{Molecular_distances,
+
+       \struct T_Squared_RMSD_internal_distance
+
+       \brief  Model of Distance for defining distance between two conformations
+
+       NT: should be (double\, float\, or even complex)
+
+
+       }
+    */
+    template <class Conformation, class InternalDistance, 
+	      class GetParticle = T_Get_particle_default<Conformation, typename InternalDistance::Point>, 
+	      class MolecularAlignment = Molecular_alignment_default>
+    struct T_Squared_RMSD_internal_distance
+    {
+
+    public:
+    
+      typedef T_Squared_RMSD_internal_distance<Conformation, InternalDistance, 
+					       GetParticle, MolecularAlignment>            Self;
+
+      typedef Conformation                                                                 Point;
+
+      typedef typename InternalDistance::FT                                                FT;
+
+    private:
+
+      typedef typename InternalDistance::Point                                             Particle_rep;
+
+    private:
+
+      InternalDistance*                m_internal_distance;
+
+      bool                             m_is_internal_internal_distance;
+
+      MolecularAlignment*              m_alignment;
+
+      bool                             m_is_internal_alignment;
+
+      GetParticle*                     m_get_particle;
+
+      bool                             m_is_internal_get_particle;
+
+    public: 
+
+      inline T_Squared_RMSD_internal_distance(void);
+
+      inline ~T_Squared_RMSD_internal_distance(void);
+
+    public: 
+
+      void set_internal_distance(InternalDistance& internal_distance);
+
+      void set_alignment(MolecularAlignment& alignment);
+
+      void set_get_particle(GetParticle& get_particle);
+
+    public: 
+
+      inline FT operator()(const Conformation& p, const Conformation& q)const;
+  
+    };//end struct T_Squared_RMSD_internal_distance
+
+    //Implementation
+  
+    template <class Conformation, class InternalDistance, class GetParticle, class MolecularAlignment>
+    T_Squared_RMSD_internal_distance<Conformation, InternalDistance, GetParticle, MolecularAlignment>::
+    T_Squared_RMSD_internal_distance(void)
+      : m_alignment(new MolecularAlignment()),
+	m_is_internal_alignment(true),
+	m_internal_distance(new InternalDistance()),
+	m_is_internal_internal_distance(true),
+	m_get_particle(new GetParticle()),
+	m_is_internal_get_particle(true)
+    {
+    }
+  
+    template <class Conformation, class InternalDistance, class GetParticle, class MolecularAlignment>
+    T_Squared_RMSD_internal_distance<Conformation, InternalDistance, GetParticle, MolecularAlignment>::
+    ~T_Squared_RMSD_internal_distance(void)
+    {
+      if(this->m_is_internal_alignment)
+	delete this->m_alignment; 
+      this->m_alignment = NULL;
+
+      if(this->m_is_internal_internal_distance)
+	delete this->m_internal_distance; 
+      this->m_internal_distance = NULL;
+
+      if(this->m_is_internal_get_particle)
+	delete this->m_get_particle; 
+      this->m_get_particle = NULL;
+    }
+  
+    template <class Conformation, class InternalDistance, class GetParticle, class MolecularAlignment>
+    void
+    T_Squared_RMSD_internal_distance<Conformation, InternalDistance, GetParticle, MolecularAlignment>::
+    set_internal_distance(InternalDistance& internal_distance)
+    {
+      if(this->m_is_internal_internal_distance)
+	{
+	  delete this->m_internal_distance;
+	  this->m_is_internal_internal_distance = false;
+	}
+      this->m_internal_distance = internal_distance;
+    }
+  
+    template <class Conformation, class InternalDistance, class GetParticle, class MolecularAlignment>
+    void
+    T_Squared_RMSD_internal_distance<Conformation, InternalDistance, GetParticle, MolecularAlignment>::
+    set_alignment(MolecularAlignment& alignment)
+    {
+      if(this->m_is_internal_alignment)
+	{
+	  delete this->m_alignment;
+	  this->m_is_internal_alignment = false;
+	}
+      this->m_alignment = alignment;
+    }
+  
+    template <class Conformation, class InternalDistance, class GetParticle, class MolecularAlignment>
+    void
+    T_Squared_RMSD_internal_distance<Conformation, InternalDistance, GetParticle, MolecularAlignment>::
+    set_get_particle(GetParticle& get_particle)
+    {
+      if(this->m_is_internal_get_particle)
+	{
+	  delete this->m_get_particle;
+	  this->m_is_internal_get_particle = false;
+	}
+      this->m_get_particle = get_particle;
+    }
+  
+    template <class Conformation, class InternalDistance, class GetParticle, class MolecularAlignment>
+    typename T_Squared_RMSD_internal_distance<Conformation, InternalDistance, GetParticle, MolecularAlignment>::FT
+    T_Squared_RMSD_internal_distance<Conformation, InternalDistance, GetParticle, MolecularAlignment>::
+    operator()(const Conformation& p, const Conformation& q)const
+    {
+      assert(p.dimension() == q.dimension());
+      assert(p.dimension() % 3 == 0);
+    
+      int n = p.dimension() / 3;
+
+      std::vector<Particle_rep> points_1(n);
+      for(unsigned i = 0; i < n; i++)
+	points_1[i] = (*this->m_get_particle)(p, i);
+    
+      std::vector<Particle_rep> points_2(n);
+      for(unsigned i = 0; i < n; i++)
+	points_2[(*this->m_alignment)(i)] = (*this->m_get_particle)(q, i);
+
+      
+      FT dist_cumul = 0;
+      for(unsigned i = 0; i < n; i++)
+	for(unsigned j = 0; j < n; j++)
+	  {
+	    FT dist = 
+	      (*this->m_internal_distance)(points_1[i], points_1[j]) - 
+	      (*this->m_internal_distance)(points_2[i], points_2[j]);
+	    dist_cumul += dist*dist;	      
+	  }
+      
+      return 2*dist_cumul/(n*(n-1));
+    }
+  
+  }//end namespace CSB
+  
+}//end namespace SBL
+
+
+
+#endif

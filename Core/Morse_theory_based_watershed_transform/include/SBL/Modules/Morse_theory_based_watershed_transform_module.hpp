@@ -9,6 +9,21 @@
    \author Tom Dreyfus
  */
 
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+
+
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
+#ifndef _SBL_GT_MORSE_THEORY_BASED_WATERSHED_TRANSFORM_HPP_
+#include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
+#endif
+
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
@@ -145,7 +160,9 @@ namespace SBL
       : Base(MaximumTag ? "Watershed Transform Maxima" : "Watershed Transform Minima"),
 	m_persistence_threshold(0),
 	m_watershed_transform_minima(),
-	m_watershed_transform_maxima()
+	m_watershed_transform_maxima(),
+	m_interactive(false),
+	m_normalized_gradient(false)
     {
       Base::get_options()->add_options()
 	("persistence-threshold,p", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
@@ -217,8 +234,6 @@ namespace SBL
 	this->m_watershed_transform_maxima.build(input_spe.get_graph());
       else
 	this->m_watershed_transform_minima.build(input_spe.get_graph());
-
-      this->show_persistence_diagram("tmp");
 
       double threshold;
       if(this->m_interactive)

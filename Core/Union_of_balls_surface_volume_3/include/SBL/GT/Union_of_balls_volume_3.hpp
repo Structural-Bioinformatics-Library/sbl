@@ -102,7 +102,8 @@ namespace SBL
 
       typedef typename std::multimap<Face_handle, FT_output>       Face_to_FT_output_map;
 
-      typedef typename std::multimap<Vertex_handle, FT_output>     Vertex_to_FT_output_map;
+      typedef typename std::multimap<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order,
+				     FT_output>     Vertex_to_FT_output_map;
 
       typedef T_Union_of_balls_boundary_3_builder
       <UnionOfBallsBoundary3>                                      Boundary_builder;
@@ -148,7 +149,7 @@ namespace SBL
 
       Exposed_face_area*           m_exposed_face_area;
 
-      std::set<Vertex_handle>      m_exposed_vertices_set;
+      std::set<typename T_Triangulation_extension_3<AlphaComplex3>::Vertex_handle_with_order>         m_exposed_vertices_set;
 
       std::vector<bool>            m_exposed_vertices_by_index;
 
@@ -430,9 +431,10 @@ namespace SBL
     T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_number_of_cavities(void)const
     {
-      assert(CAVITY_DONE);
+      // assert(CAVITY_DONE);
       //This is not the number of cavity: I have to use union_find algorithm
-      return this->m_boundary->get_number_of_interior_connected_components_of_faces();
+      return 0;
+      // return this->m_boundary->get_number_of_interior_connected_components_of_faces();
     }
 
     template <class AlphaComplex3, class SphericalKernel3, class UnionOfBallsBoundary3>
@@ -441,7 +443,9 @@ namespace SBL
     T_Union_of_balls_volume_3<AlphaComplex3, SphericalKernel3, UnionOfBallsBoundary3>::
     get_area_of_cavity(unsigned i)const
     {
-      assert(CAVITY_DONE);
+#warning ("Warning : Cavity calculations are not yet implemented")
+      return 0;
+      // assert(CAVITY_DONE);
       CGAL::Protect_FPU_rounding<true> protector(CGAL_FE_TONEAREST);
       assert(i < this->get_number_of_cavities());
       FT_output area = 0;

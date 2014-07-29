@@ -59,7 +59,8 @@ namespace SBL
       typedef SBL::CADS::T_Cell_complex_shelling_diagram
       <typename Face_complex_traits::Cell_handle>                        Face_shelling_forest;
 
-      struct Ball_representation;
+      typedef typename GT::template T_Triangulation_extension_3<typename UnionOfBallsBoundary3::Weighted_alpha_complex_3>::Vertex_handle_with_order Ball_representation;
+      //      struct Ball_representation;
 
       //! Shelling forest of the vertices of the alpha-complex involved in a patch (see \refPackage{Cell_complex_shelling_diagram}).
       typedef SBL::CADS::T_Cell_complex_shelling_diagram
@@ -284,20 +285,28 @@ namespace SBL
       inline bool is_at_boundary(Cell_complex& complex, Cell_handle cell)const
       {
 	if(this->m_boundary_faces != NULL)
-	  return this->m_boundary_faces->find(cell) != this->m_boundary_faces->end();
+	  {
+	    return this->m_boundary_faces->find(cell) != this->m_boundary_faces->end();
+	  }
 
 	typename Cell_complex::Halfedge_handle begin = (*cell)->halfedge();
 	typename Cell_complex::Halfedge_handle h = begin;
 	if(!(*this->m_is_in_patch)(*cell))
-	  return false;
+	  {
+	    return false;
+	  }
 	
 	if((*cell)->is_full_sphere())
-	  return true;
+	  {
+	    return true;
+	  }
 	
 	do
 	  {
 	    if(!(*this->m_is_in_patch)(h->opposite()->face()))
-	      return true;
+	      {
+		return true;
+	      }
 	    h = h->next();
 	  }
 	while(h != begin);
@@ -341,47 +350,48 @@ namespace SBL
 
     };//end struct Face_complex_traits
 
-    //! Wrapper for the vertices of the alpha-complex in the cell complex shelling diagram.
-    template <class UnionOfBallsBoundary3, class IsInPatch>
-    struct 
-    T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
-    Ball_representation
-    {
+    // //! Wrapper for the vertices of the alpha-complex in the cell complex shelling diagram.
+    // template <class UnionOfBallsBoundary3, class IsInPatch>
+    // struct 
+    // T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
+    // Ball_representation
+    // {
 
-    private:
+    // private:
+    //   typedef typename GT::T_Triangulation_extension_3<UnionOfBallsBoundary3::Weighted_alpha_complex_3>::Vertex_handle_with_order Vertex_handle_with_order;
 
-      typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle m_vertex;
+    //   Vertex_handle_with_order m_vertex;
 
-    public:
+    // public:
 
-      inline Ball_representation(typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle vertex)
-	: m_vertex(vertex)
-      {
-      }
+    //   inline Ball_representation(typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle vertex)
+    // 	: m_vertex(vertex)
+    //   {
+    //   }
 
-      inline typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle operator*(void)
-      {
-	return this->m_vertex;
-      }
+    //   inline Vertex_handle_with_order operator*(void)
+    //   {
+    // 	return this->m_vertex;
+    //   }
 
-      inline const typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle operator*(void)const
-      {
-	return this->m_vertex;
-      }
+    //   inline const Vertex_handle_with_order operator*(void)const
+    //   {
+    // 	return this->m_vertex;
+    //   }
 
-      friend inline bool operator<(const Ball_representation& B1, const Ball_representation& B2)
-      {
-	return B1.m_vertex < B2.m_vertex;
-      }
+    //   friend inline bool operator<(const Ball_representation& B1, const Ball_representation& B2)
+    //   {
+    // 	return B1.m_vertex < B2.m_vertex;
+    //   }
 
-      friend class boost::serialization::access;
-      template <class Archive>
-      inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-      {
-	ar & boost::serialization::make_nvp("ball_representation", *this->m_vertex);
-      }
+    //   friend class boost::serialization::access;
+    //   template <class Archive>
+    //   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+    //   {
+    // 	ar & boost::serialization::make_nvp("ball_representation", *this->m_vertex);
+    //   }
 
-    };//end struct Ball_representation
+    // };//end struct Ball_representation
 
     template <class UnionOfBallsBoundary3, class IsInPatch>
     struct 

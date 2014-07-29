@@ -1,0 +1,31 @@
+//! \addExecutableToApplications{sbl-watershed-transform.exe, Computes the watershed transform of an ensemble of d-dimensional points with a given weight, Morse_theory_based_watershed_transform}
+
+#include <CGAL/Cartesian_d.h>
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
+
+#include "Morse_theory_based_watershed_transform_traits.hpp"
+
+typedef CGAL::Cartesian_d<double>                                     K;
+
+namespace boost
+{
+  namespace serialization
+  {
+    template <class Archive>
+    void serialize(Archive& ar, typename K::Point_d& p, boost::serialization::version_type flags){}
+  }
+}
+
+typedef SBL::CSB::T_Least_RMSD_cartesian<K::Point_d>                  Distance;
+typedef T_Morse_theory_based_watershed_transform_traits<K, Distance>  Traits;
+
+#include "Morse_theory_based_watershed_transform_manager.hpp"
+
+int main(int argc, char *argv[])
+{
+  Morse_theory_based_watershed_transform_manager manager;
+  manager.parse_command_line(argc, argv);
+  manager.run_application();
+  return 0;
+}
+
