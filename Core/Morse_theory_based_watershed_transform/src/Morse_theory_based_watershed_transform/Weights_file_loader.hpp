@@ -314,6 +314,7 @@ namespace SBL
 
 	  if(this->m_perturb_weights)
 	    {
+
 	      typename std::multimap<FT, unsigned>::const_iterator it = sorted_weights.begin(); 
 	      typename std::multimap<FT, unsigned>::const_iterator last = sorted_weights.begin(); 
 	      it++;
@@ -321,6 +322,8 @@ namespace SBL
 	      for(; it != sorted_weights.end(); it++, last++)
 		if(it->first - last->first > 0 && it->first - last->first < interval)
 		  interval = it->first - last->first;
+	      if(verbose)
+		out << "Perturbation of all weights with delta: " << interval << std::endl;
 	      for(unsigned j = 0; j < this->m_weights.back().size(); j++)
 		this->m_weights.back()[j] += (double)rand() / (double)RAND_MAX * interval;
 	    }
