@@ -1,0 +1,213 @@
+#ifndef _PERSISTENCE_DIAGRAM_MODULE_HPP_
+#define _PERSISTENCE_DIAGRAM_MODULE_HPP_
+
+/**
+   \file Persistence_diagram_module.hpp
+
+   \brief Application's module for building the incremental persistence diagram from a collection of weighted edges
+
+   \author Tom Dreyfus
+ */
+
+#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
+#define _BOOST_PROGRAM_OPTIONS_HPP_
+#include <boost/program_options.hpp>
+#endif
+
+#ifndef _SBL_GT_PERSISTENCE_DIAGRAM_FOR_CONNECTED_COMPONENTS_HPP_
+#include <SBL/GT/Persistence_diagram_for_connected_components.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
+#endif
+
+namespace SBL
+{
+
+  namespace Modules
+  {
+
+    //List of classes
+    template <class ModuleInput, class ModuleTraits> class T_Persistence_diagram_module;
+
+    /**
+       \addPackageComponent{Persistence_diagram, T_Persistence_diagram_module,
+       Application's module for building the alpha-complex of a molecular model.,
+
+       \tparam ModuleTraits Traits class for the module (see \refUserManual{Persistence_diagram} user's manual).
+
+       \tparam ModuleInput should define weighted_edges_begin and weighted_edges_end
+       }
+    */
+    template <class ModuleInput, class ModuleTraits>
+    class T_Persistence_diagram_module : public SBL::Modules::Module_base
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Persistence_diagram_module<ModuleInput, ModuleTraits> Self;
+
+      typedef SBL::Modules::Module_base                                                           Base;
+
+      //! @}
+      //! \name Traits Requirements
+      //! @{
+
+    public:
+
+      //! Type of the weight
+      typedef typename ModuleTraits::FT              FT;
+
+      //! Type of the index
+      typedef typename ModuleTraits::Index_type      Index_type;
+
+      //! @}
+      //! \name Internal Types
+      //! @{
+
+    private:
+
+      typedef SBL::CADS::T_Union_find_contains_with_map<Index_type>                   Union_find;
+
+      typedef SBL::GT::T_Persistence_diagram_for_connected_components<FT, Union_find> Persistence_diagram;
+
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      //! Output diagram
+      Persistence_diagram                          m_persistence_diagram;
+
+      //! @}
+      //! \name Constructors
+      //! @{
+    
+    public:
+  
+      //! Constructs the module.
+      inline T_Persistence_diagram_module(void);
+  
+      //! Constructs the module.
+      inline T_Persistence_diagram_module(const Self& other);
+
+      //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
+      inline ~T_Persistence_diagram_module(void);
+      //! \endcond
+
+      //! @}
+      //! \name Accessors
+      //! @{
+    
+    public:
+
+      //! Const access to the diagram.
+      inline const Persistence_diagram& get_persistence_diagram(void)const;
+
+      //! Access to the diagram.
+      inline Persistence_diagram& get_persistence_diagram(void);
+
+      //! @}
+      //! \name Requirements
+      //! @{
+    
+    public:
+
+      inline std::string get_output_prefix(void)const;
+
+      //! Report high-level statistics on the built alpha-complex.
+      inline void statistics(std::ostream& out);
+
+      //! Report the alpha-complex in an output file.
+      inline void report(const std::string& prefix);
+
+      inline void run(Module_input& input, bool verbose, std::ostream& out);
+
+      //! @}
+
+    };//end class T_Persistence_diagram_module
+  
+    //Implementation
+
+    template <class ModuleInput, class ModuleTraits>
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    T_Persistence_diagram_module(void)
+      : Base("Persistence Diagram")
+    {
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    T_Persistence_diagram_module(const Self& other)
+      : Base()
+    {
+    }
+  
+    //! \cond INTERNAL_PUBLIC_METHODS
+    template <class ModuleInput, class ModuleTraits>
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    ~T_Persistence_diagram_module(void)
+    {
+    }
+    //! \endcond
+
+    template <class ModuleInput, class ModuleTraits>
+    const typename T_Persistence_diagram_module<ModuleInput, ModuleTraits>::Persistence_diagram&
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    get_persistence_diagram(void)const
+    {
+      return this->m_persistence_diagram;
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    typename T_Persistence_diagram_module<ModuleInput, ModuleTraits>::Persistence_diagram&
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    get_persistence_diagram(void)
+    {
+      return this->m_persistence_diagram;
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    std::string
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      if(Base::get_options() == NULL)
+	return "";
+      else
+	return "";
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    void
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    run(Module_input& input, bool verbose, std::ostream& out)
+    {
+      ModuleInput& input_spe = (ModuleInput&)input;
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    void
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    statistics(std::ostream& out)
+    {
+
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    void
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    report(const std::string& prefix)
+    {
+      //nothing to report for the moment
+      assert(false);
+    }
+
+  }//end namespace Modules
+
+}//end namespace SBL
+
+#endif

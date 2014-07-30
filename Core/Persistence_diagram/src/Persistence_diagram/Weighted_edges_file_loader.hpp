@@ -70,8 +70,12 @@ namespace SBL
 
       typedef SBL::Modules::Loader_base                   Base;
 
+      typedef std::pair<IndexType, IndexType>             Edge;
+
+      typedef std::pair<Edge, FT>                         Weighted_edge; 
+
       //! List of weighted_edges in a file.
-      typedef std::vector<IndexType, FT>                       Weigthed_edge;
+      typedef std::vector<Weighted_edge>                  Weighted_edge_vector;
 
       //! \name Attributes
       //! @{
@@ -82,9 +86,7 @@ namespace SBL
       std::vector<std::string>                    m_file_names;
 
       //! Containers for the weighted_edges, one per file.
-      std::vector<Weigthed_edge>                 m_weighted_edges;
-
-      bool                                       m_perturb_weighted_edges;
+      std::vector<Weighted_edge_vector>           m_weighted_edges;
 
       //! @}
       //! \name Constructors
@@ -120,25 +122,25 @@ namespace SBL
     public:
 
       //! Access to all the containers of weighted_edges (const).
-      inline const std::vector<Weigthed_edge>& get_all_data(void)const;
+      inline const std::vector<Weighted_edge_vector>& get_all_data(void)const;
 
       //! Access to all the containers of weighted_edges.
-      inline std::vector<Weigthed_edge>& get_all_data(void);
+      inline std::vector<Weighted_edge_vector>& get_all_data(void);
 
       //! Number of containers of weighted_edges.
       inline unsigned get_number_of_data(void)const;
 
       //! ith container of weighted_edges corresponding to the ith input file (const).
-      inline const Weigthed_edge& get_data(unsigned i)const;
+      inline const Weighted_edge_vector& get_data(unsigned i)const;
 
       //! ith container of weighted_edges corresponding to the ith input file.
-      inline Weigthed_edge& get_data(unsigned i);
+      inline Weighted_edge_vector& get_data(unsigned i);
 
       //! Container of weighted_edges (use only if one input file was provided) (const).
-      inline const Weigthed_edge& get_data(void)const;
+      inline const Weighted_edge_vector& get_data(void)const;
 
       //! Container of weighted_edges (use only if one input file was provided).
-      inline Weigthed_edge& get_data(void);
+      inline Weighted_edge_vector& get_data(void);
 
       //! Once the command line options were parsed, build the containers of weighted_edges from the input files.
       inline bool load(bool verbose = false, std::ostream& out = std::cout);
@@ -155,20 +157,16 @@ namespace SBL
     template <class IndexType, class FT>
     T_Weighted_edges_file_loader<IndexType, FT>::
     T_Weighted_edges_file_loader(void)
-      : Base("Weighted_edges loader"),
-	m_perturb_weighted_edges(false)
+      : Base("Weighted edges loader")
     {
       Base::get_options()->add_options()
-	("weighted_edges-file",
+	("weighted-edges-file",
 	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
-	 "Input text file of weighted_edges ")
-	("perturb-weighted_edges",
-	 boost::program_options::value<bool>(&this->m_perturb_weighted_edges)->default_value(false)->implicit_value(true), 
-	 "Perturb the weighted_edges with the input value ");
+	 "Input text file of weighted_edges ");
     }
 
     template <class IndexType, class FT>
-    const std::vector<typename T_Weighted_edges_file_loader<IndexType, FT>::Weigthed_edge>&
+    const std::vector<typename T_Weighted_edges_file_loader<IndexType, FT>::Weighted_edge_vector>&
     T_Weighted_edges_file_loader<IndexType, FT>::
     get_all_data(void)const
     {
@@ -176,7 +174,7 @@ namespace SBL
     }
 
     template <class IndexType, class FT>
-    std::vector<typename T_Weighted_edges_file_loader<IndexType, FT>::Weigthed_edge>&
+    std::vector<typename T_Weighted_edges_file_loader<IndexType, FT>::Weighted_edge_vector>&
     T_Weighted_edges_file_loader<IndexType, FT>::
     get_all_data(void)
     {
@@ -192,7 +190,7 @@ namespace SBL
     }
 
     template <class IndexType, class FT>
-    const typename T_Weighted_edges_file_loader<IndexType, FT>::Weigthed_edge&
+    const typename T_Weighted_edges_file_loader<IndexType, FT>::Weighted_edge_vector&
     T_Weighted_edges_file_loader<IndexType, FT>::
     get_data(unsigned i)const
     {
@@ -201,7 +199,7 @@ namespace SBL
     }
 
     template <class IndexType, class FT>
-    typename T_Weighted_edges_file_loader<IndexType, FT>::Weigthed_edge&
+    typename T_Weighted_edges_file_loader<IndexType, FT>::Weighted_edge_vector&
     T_Weighted_edges_file_loader<IndexType, FT>::
     get_data(unsigned i)
     {
@@ -210,7 +208,7 @@ namespace SBL
     }
 
     template <class IndexType, class FT>
-    const typename T_Weighted_edges_file_loader<IndexType, FT>::Weigthed_edge&
+    const typename T_Weighted_edges_file_loader<IndexType, FT>::Weighted_edge_vector&
     T_Weighted_edges_file_loader<IndexType, FT>::
     get_data(void)const
     {
@@ -219,7 +217,7 @@ namespace SBL
     }
 
     template <class IndexType, class FT>
-    typename T_Weighted_edges_file_loader<IndexType, FT>::Weigthed_edge&
+    typename T_Weighted_edges_file_loader<IndexType, FT>::Weighted_edge_vector&
     T_Weighted_edges_file_loader<IndexType, FT>::
     get_data(void)
     {
@@ -278,30 +276,18 @@ namespace SBL
       this->m_weighted_edges.clear();
       for(unsigned i = 0; i < this->m_file_names.size(); i++)
 	{
-	  std::multimap<FT, unsigned> sorted_weighted_edges;
-	  unsigned index = 0;
+	  this->m_weighted_edges.push_back(Weighted_edge_vector());
 	  std::ifstream in(this->m_file_names[i].c_str());
-	  this->m_weighted_edges.push_back(Weigthed_edge());
 	  while(!in.eof())
 	    {
+	      IndexType id1, id2;
 	      FT w;
 	      try
 		{
-		  in >> w;
+		  in >> id1 >> id2 >> w;
 		  if(in.eof())
 		    continue;
-		  if(sorted_weighted_edges.find(w) != sorted_weighted_edges.end())
-		    if(!this->m_perturb_weighted_edges)
-		      {
-			std::cerr << "Error: identical weighted_edges found, you should perturb your weighted_edges (option --perturb-weighted_edges)" << std::endl;
-			exit(EXIT_FAILURE);
-		      }
-		    else
-		      w += (double)rand() / (double)RAND_MAX * this->m_perturb_weighted_edges;
-
-		  sorted_weighted_edges.insert(std::make_pair(w, index));
-		  this->m_weighted_edges.back().push_back(w);
-		  index++;
+		  this->m_weighted_edges.back().push_back(std::make_pair(std::make_pair(id1, id2), w));
 		}
 	      catch(std::exception e)
 		{
@@ -311,23 +297,6 @@ namespace SBL
 	    }
   
 	  in.close();
-
-	  if(this->m_perturb_weighted_edges)
-	    {
-
-	      typename std::multimap<FT, unsigned>::const_iterator it = sorted_weighted_edges.begin(); 
-	      typename std::multimap<FT, unsigned>::const_iterator last = sorted_weighted_edges.begin(); 
-	      it++;
-	      FT interval = it->first - last->first;
-	      for(; it != sorted_weighted_edges.end(); it++, last++)
-		if(it->first - last->first > 0 && it->first - last->first < interval)
-		  interval = it->first - last->first;
-	      if(verbose)
-		out << "Perturbation of all weighted_edges with delta: " << interval << std::endl;
-	      for(unsigned j = 0; j < this->m_weighted_edges.back().size(); j++)
-		this->m_weighted_edges.back()[j] += (double)rand() / (double)RAND_MAX * interval;
-	    }
-	  
 	}
 
       if(verbose)
@@ -343,7 +312,7 @@ namespace SBL
     {
       out << "Number of loaded data: " << this->m_weighted_edges.size() << std::endl;
       for(unsigned i = 0; i < this->m_weighted_edges.size(); i++)
-	out << "-- Number of loaded weighted_edges: " << this->m_weighted_edges[i].size() << std::endl;
+	out << "-- Number of loaded weighted edges: " << this->m_weighted_edges[i].size() << std::endl;
     }
 
   }//end namespace Models

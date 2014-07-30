@@ -1,6 +1,11 @@
 #ifndef _PERSISTENCE_DIAGRAM_TRAITS_HPP_
 #define _PERSISTENCE_DIAGRAM_TRAITS_HPP_
 
+#ifndef _STL_UTILITY_
+#define _STL_UTILITY_
+#include <utility>
+#endif
+
 //List of classes
 template <class NumberType, class IndexType>
 struct T_Persistence_diagram_traits;
