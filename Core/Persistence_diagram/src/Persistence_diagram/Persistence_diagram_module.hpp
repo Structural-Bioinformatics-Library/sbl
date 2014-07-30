@@ -212,18 +212,15 @@ namespace SBL
 	{
 	  if(!this->m_persistence_diagram.is_existing((*it).second.first))
 	    {
-	      std::cout << "new cc with: " << (*it).second.first << std::endl;
 	      this->m_persistence_diagram.make_new_connected_component((*it).second.first, (*it).first);
 	    }
 
 	  if(!this->m_persistence_diagram.is_existing((*it).second.second))
 	    {
-	      std::cout << "new cc with: " << (*it).second.second << std::endl;
 	      this->m_persistence_diagram.make_new_connected_component((*it).second.second, (*it).first);
 	    }
 
 	  this->m_persistence_diagram.merge_connected_components((*it).second.first, (*it).second.second, (*it).first);
-	  std::cout << "merge ccs: " << (*it).second.first << " " << (*it).second.second << std::endl;
 
 
 	  this->m_cc_sizes.push_back(this->m_persistence_diagram.get_number_of_anchors());
