@@ -72,7 +72,7 @@ namespace SBL
 
       typedef std::pair<IndexType, IndexType>             Edge;
 
-      typedef std::pair<Edge, FT>                         Weighted_edge; 
+      typedef std::pair<FT, Edge>                         Weighted_edge; 
 
       //! List of weighted_edges in a file.
       typedef std::vector<Weighted_edge>                  Weighted_edge_vector;
@@ -287,7 +287,7 @@ namespace SBL
 		  in >> id1 >> id2 >> w;
 		  if(in.eof())
 		    continue;
-		  this->m_weighted_edges.back().push_back(std::make_pair(std::make_pair(id1, id2), w));
+		  this->m_weighted_edges.back().push_back(Weighted_edge(w, Edge(id1, id2)));
 		}
 	      catch(std::exception e)
 		{

@@ -64,6 +64,8 @@ namespace SBL
       //! Type of the index
       typedef typename ModuleTraits::Index_type      Index_type;
 
+      typedef typename ModuleTraits::Edge            Edge;
+      
       //! @}
       //! \name Internal Types
       //! @{
@@ -186,7 +188,24 @@ namespace SBL
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
     run(Module_input& input, bool verbose, std::ostream& out)
     {
+      this->m_persistence_diagram.clear();
+
       ModuleInput& input_spe = (ModuleInput&)input;
+      
+
+      std::multimap<FT, Edge> sorted_edges;
+      std::copy(input_spe.weighted_edges_begin(), input_spe.weighted_edges_end(), std::inserter(sorted_edges, sorted_edges.begin()));
+
+      for(typename std::multimap<FT, Edge>::const_iterator it = sorted_edges.begin(); it != sorted_edges.end(); it++)
+	{
+	  if(!this->m_persistence_diagram.is_existing((*it).second.first))
+	    this->m_persistence_diagram.make_new_connected_component((*it).second.first, (*it).first);
+
+	  if(!this->m_persistence_diagram.is_existing((*it).second.second))
+	    this->m_persistence_diagram.make_new_connected_component((*it).second.second, (*it).first);
+	  
+	  this->m_persistence_diagram.merge_connected_components((*it).second.first, (*it).second.second, (*it).first);
+	}
     }
 
     template <class ModuleInput, class ModuleTraits>
