@@ -115,6 +115,9 @@ namespace SBL
       //! @{  
 
     public: 
+
+      template <class T>
+      inline bool is_existing(T& u);
     
       //Do the same job, but for the current threshold
       template <class T>
@@ -235,6 +238,15 @@ namespace SBL
       this->m_vertices_to_death.insert(std::make_pair(v_anchor->get_union_find_index(), std::make_pair(merge_date, u_anchor->get_union_find_index())));
 
       return v_w;
+    }
+    
+    template <class DateType, class UnionFind>
+    template <class T>
+    bool
+    T_Persistence_diagram_for_connected_components<DateType, UnionFind>::
+    is_existing(T& u)
+    {
+      return this->m_union_find.find_vertex(u) != NULL;
     }
     
     template <class DateType, class UnionFind>
