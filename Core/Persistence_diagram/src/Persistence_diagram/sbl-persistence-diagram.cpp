@@ -2,7 +2,8 @@
 
 #include "Persistence_diagram_traits.hpp"
 
-typedef T_Persistence_diagram_traits<int>  Traits;
+//weight, index type
+typedef T_Persistence_diagram_traits<int, int>  Traits;
 
 #include "Persistence_diagram_manager.hpp"
 
