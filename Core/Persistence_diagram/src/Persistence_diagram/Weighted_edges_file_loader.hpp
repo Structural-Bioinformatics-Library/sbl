@@ -88,6 +88,10 @@ namespace SBL
       //! Containers for the weighted_edges, one per file.
       std::vector<Weighted_edge_vector>           m_weighted_edges;
 
+      FT                                          m_remove_under;
+
+      FT                                          m_remove_over;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -157,12 +161,20 @@ namespace SBL
     template <class IndexType, class FT>
     T_Weighted_edges_file_loader<IndexType, FT>::
     T_Weighted_edges_file_loader(void)
-      : Base("Weighted edges loader")
+      : Base("Weighted edges loader"),
+	m_remove_under(0),
+	m_remove_over(0)
     {
       Base::get_options()->add_options()
 	("weighted-edges-file",
 	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
-	 "Input text file of weighted_edges ");
+	 "Input text file of weighted_edges ")
+	("remove-under-weight",
+	 boost::program_options::value<FT>(&this->m_remove_under), 
+	 "Remove edges with weight under or equal to threshold (cannot be 0)")
+	("remove-over-weight",
+	 boost::program_options::value<FT>(&this->m_remove_over), 
+	 "Remove edges with weight strictly over threshold (cannot be 0)");
     }
 
     template <class IndexType, class FT>
@@ -287,6 +299,13 @@ namespace SBL
 		  in >> id1 >> id2 >> w;
 		  if(in.eof())
 		    continue;
+
+		  if(this->m_remove_under != 0 && w <= this->m_remove_under)
+		    continue;
+
+		  if(this->m_remove_over != 0 && w >= this->m_remove_over)
+		    continue;
+
 		  this->m_weighted_edges.back().push_back(Weighted_edge(w, Edge(id1, id2)));
 		}
 	      catch(std::exception e)
