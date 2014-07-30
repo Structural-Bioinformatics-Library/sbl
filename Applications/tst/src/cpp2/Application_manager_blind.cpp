@@ -658,7 +658,11 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
         it->cum_gain=log2(it->total_prob)-log2(p0_prob);
         cout<<"cum_gain: "<<it->cum_gain<<endl;
         it->pvalue= BasePFS::no_hypercompression_pvalue(p0_prob,it->total_prob);
-        cout<<"pvalue: "<<it->pvalue<<endl;
+        cout<<"pvalue: "<<it->pvalue<<endl;     
+        if(SVMPFS* svmpfs = dynamic_cast<SVMPFS*>(it->pfs)){
+          cout<<"deleting samples from svm_pfs..."<<endl;
+          svmpfs->deleteSamples();
+        }
       }
       
 //     }else{

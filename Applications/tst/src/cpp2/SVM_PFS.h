@@ -218,6 +218,11 @@ public:
 
     }
 
+  void deleteSamples(){
+    samples_type().swap(samples);   // clear samples reallocating 
+    labels_type().swap(labels);   // clear labels reallocating 
+  }
+    
   std::string toString(){
     std::stringstream ss;
     ss<<"norm-SVM PFS C="<<c<<" sq_sigma="<<sq_sigma<<" KT="<<kt<<" train_every="<<train_every;
