@@ -211,12 +211,21 @@ namespace SBL
       for(typename std::multimap<FT, Edge>::const_iterator it = sorted_edges.begin(); it != sorted_edges.end(); it++)
 	{
 	  if(!this->m_persistence_diagram.is_existing((*it).second.first))
-	    this->m_persistence_diagram.make_new_connected_component((*it).second.first, (*it).first);
+	    {
+	      std::cout << "new cc with: " << (*it).second.first << std::endl;
+	      this->m_persistence_diagram.make_new_connected_component((*it).second.first, (*it).first);
+	    }
 
 	  if(!this->m_persistence_diagram.is_existing((*it).second.second))
-	    this->m_persistence_diagram.make_new_connected_component((*it).second.second, (*it).first);
-	  
+	    {
+	      std::cout << "new cc with: " << (*it).second.second << std::endl;
+	      this->m_persistence_diagram.make_new_connected_component((*it).second.second, (*it).first);
+	    }
+
 	  this->m_persistence_diagram.merge_connected_components((*it).second.first, (*it).second.second, (*it).first);
+	  std::cout << "merge ccs: " << (*it).second.first << " " << (*it).second.second << std::endl;
+
+
 	  this->m_cc_sizes.push_back(this->m_persistence_diagram.get_number_of_anchors());
 	}
     }
@@ -240,9 +249,13 @@ namespace SBL
 	(std::back_inserter(persistences));
 
       SBL::IO::Persistence_diagram_drawer_eps drawer;
-      std::ofstream out((prefix + "_diagram.eps").c_str());
+      std::ofstream out((prefix + "_persistences.eps").c_str());
       drawer(persistences.begin(), persistences.end(), out);
       out.close();
+
+      std::ofstream out3((prefix + "_persistences.txt").c_str());
+      std::copy(persistences.begin(), persistences.end(),std::ostream_iterator<std::pair<FT, FT> >(out3, "\n"));
+      out3.close();
 
       std::ofstream out2((prefix + "_connected_components_sizes.txt").c_str());
       std::copy(this->m_cc_sizes.begin(), this->m_cc_sizes.end(),std::ostream_iterator<unsigned>(out2, "\n"));
