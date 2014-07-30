@@ -459,8 +459,6 @@ namespace SBL
     {
       if(this->m_internal_secondary_archive)
 	{
-	  int i = -1;
-	  *this->m_sec_ar & i;
 	  delete this->m_sec_ar;
 	}
     }
@@ -484,10 +482,7 @@ namespace SBL
 	  int i = this->m_data.size();
 	  find = this->m_data.insert(std::make_pair(new DataType(*t), i)).first;	  
 	  if(this->m_sec_ar != NULL)
-	    {
-	      *this->m_sec_ar & find->second;
-	      *this->m_sec_ar & find->first;
-	    }
+	    *this->m_sec_ar & find->first;
 	}
 
       return find->second;
@@ -661,20 +656,20 @@ namespace SBL
     {
       InputArchive* ar = new InputArchive(in);
 
-      int i = 0;
-      do
+      try
 	{
-	  *ar & i;
-	  if(i < 0)
-	    continue;
-	  DataType* data;
-	  *ar & data;
-	  *out = data;
+	  while(true)
+	    {
+	      DataType* data;
+	      *ar & data;
+	      *out = data;
+	    }
 	}
-      while(i >= 0);
-      
+      catch(std::exception e)
+	{
+	}
+          
       delete ar;
-
       return out;
     }
 
