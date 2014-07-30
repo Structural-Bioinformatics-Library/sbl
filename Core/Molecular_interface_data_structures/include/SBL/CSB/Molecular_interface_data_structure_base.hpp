@@ -1158,7 +1158,13 @@ namespace SBL
 		!(it->first < kt->first) &&
 		((*it).second.get<0>() == (*kt).second.get<0>() && (*it).second.get<1>() == (*kt).second.get<1>()) ||
 		((*jt).second.get<0>() == (*kt).second.get<0>() && (*jt).second.get<1>() == (*kt).second.get<1>()))
-	    kt++;
+	    {
+	      std::cout << "first is fake: " << (*kt->first.get<0>())->is_fake() << std::endl;
+	      std::cout << "second is fake: " << (*kt->first.get<1>())->is_fake() << std::endl;
+	      std::cout << "third is fake: " << (*kt->first.get<2>())->is_fake() << std::endl;
+	      std::cout << "current kt is: " <<  "["<< (*kt->first.get<0>())->atom_serial_number() << ", " << (*kt->first.get<1>())->atom_serial_number() << ", " << (*kt->first.get<2>())->atom_serial_number() << "]" << std::endl;
+	      kt++;
+	    }
 	  
 	  //if no one, there are two contacts incident 
 	  if(kt == contacts_order_3.end() || (it->first < kt->first))
