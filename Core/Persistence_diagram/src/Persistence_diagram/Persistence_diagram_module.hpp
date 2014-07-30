@@ -9,6 +9,11 @@
    \author Tom Dreyfus
  */
 
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
 #define _BOOST_PROGRAM_OPTIONS_HPP_
 #include <boost/program_options.hpp>
@@ -221,8 +226,13 @@ namespace SBL
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
-      //nothing to report for the moment
-      assert(false);
+
+      std::ofstream out((prefix + "_persistence_intervals.txt").c_str());
+      this->m_persistence_diagram.get_finite_persistence_intervals
+	(std::ostream_iterator<std::pair<FT, FT> >(out, "\n"));
+      out.close();
+
+
     }
 
   }//end namespace Modules

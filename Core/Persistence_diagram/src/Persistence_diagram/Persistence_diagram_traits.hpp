@@ -25,4 +25,19 @@ struct T_Persistence_diagram_traits
 };//end Persistence_diagram_traits
 
 
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+
+namespace std
+{
+  template <class T>
+  std::ostream& operator<<(std::ostream& out, const std::pair<T, T>& pair)
+  {
+    out << pair.first << " " << pair.second;
+    return out;
+  }
+}
+
 #endif
