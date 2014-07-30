@@ -147,7 +147,7 @@ namespace SBL
        \class T_Molecular_interface_serialization_output
 
        \brief Serialization of a molecular interface.
-
+       
        \tparam MolecularInterface Model of a molecular interface.
        }
     */
