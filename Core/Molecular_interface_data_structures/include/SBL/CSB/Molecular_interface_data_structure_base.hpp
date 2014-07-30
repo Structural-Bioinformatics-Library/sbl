@@ -1151,6 +1151,9 @@ namespace SBL
 	  
 	  //look for the next contact arount it and jt
 	  typename Contact_order_3_map::const_iterator kt = jt;
+	  std::cout << "["<< (*it->first.get<0>())->atom_serial_number() << ", " << (*it->first.get<1>())->atom_serial_number() << ", " << (*it->first.get<2>())->atom_serial_number() << "]  ";
+	  std::cout << "["<< (*jt->first.get<0>())->atom_serial_number() << ", " << (*jt->first.get<1>())->atom_serial_number() << ", " << (*jt->first.get<2>())->atom_serial_number() << "]  " ;
+	  std::cout << "["<< (*kt->first.get<0>())->atom_serial_number() << ", " << (*kt->first.get<1>())->atom_serial_number() << ", " << (*kt->first.get<2>())->atom_serial_number() << "]" << std::endl;
 	  while(kt != contacts_order_3.end() && 
 		!(it->first < kt->first) &&
 		((*it).second.get<0>() == (*kt).second.get<0>() && (*it).second.get<1>() == (*kt).second.get<1>()) ||

@@ -83,7 +83,15 @@ namespace SBL
 
       typedef SBL::CADS::T_Union_find_contains_with_map<Index_type>                   Union_find;
 
-      typedef SBL::GT::T_Persistence_diagram_for_connected_components<FT, Union_find> Persistence_diagram;
+      typedef SBL::GT::T_Persistence_diagram_for_connected_components<FT, true, Union_find> Persistence_diagram_increasing;
+
+      typedef SBL::GT::T_Persistence_diagram_for_connected_components<FT, false, Union_find> Persistence_diagram_decreasing;
+
+      struct Persistence_diagram
+      {
+	Persistence_diagram_increasing increasing;
+	Persistence_diagram_decreasing decreasing;
+      };
 
       //! \name Attributes
       //! @{
@@ -94,6 +102,8 @@ namespace SBL
       Persistence_diagram                          m_persistence_diagram;
 
       std::vector<unsigned>                        m_cc_sizes;
+
+      bool                                         m_cluster_mode;
 
       //! @}
       //! \name Constructors
@@ -137,6 +147,9 @@ namespace SBL
       //! Report the alpha-complex in an output file.
       inline void report(const std::string& prefix);
 
+      template <class InputIterator, class PersistenceDiagram>
+      inline void run(InputIterator begin, InputIterator end, PersistenceDiagram& diagram);
+
       inline void run(Module_input& input, bool verbose, std::ostream& out);
 
       //! @}
@@ -150,6 +163,8 @@ namespace SBL
     T_Persistence_diagram_module(void)
       : Base("Persistence Diagram")
     {
+      Base::get_options()->add_options()
+	("cluster-mode", boost::program_options::value<bool>(&this->m_cluster_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.");
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -188,10 +203,30 @@ namespace SBL
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
     get_output_prefix(void)const
     {
-      if(Base::get_options() == NULL)
-	return "";
-      else
-	return "";
+      if(this->m_cluster_mode)
+	return "_cluster_mode_";
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    template <class InputIterator, class PersistenceDiagram>
+    void
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    run(InputIterator begin, InputIterator end, PersistenceDiagram& diagram)
+    {
+      diagram.clear();
+      this->m_cc_sizes.clear();
+      for(InputIterator it = begin; it != end; it++)
+	{
+	  if(!diagram.is_existing((*it).second.first))
+	    diagram.make_new_connected_component((*it).second.first, (*it).first);
+	    
+	  if(!diagram.is_existing((*it).second.second))
+	    diagram.make_new_connected_component((*it).second.second, (*it).first);
+	  
+	  diagram.merge_connected_components((*it).second.first, (*it).second.second, (*it).first);
+
+	  this->m_cc_sizes.push_back(diagram.get_number_of_anchors());
+	}
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -199,32 +234,14 @@ namespace SBL
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
     run(Module_input& input, bool verbose, std::ostream& out)
     {
-      this->m_persistence_diagram.clear();
-      this->m_cc_sizes.clear();
 
-      ModuleInput& input_spe = (ModuleInput&)input;
-      
-
+      ModuleInput& input_spe = (ModuleInput&)input;    
       std::multimap<FT, Edge> sorted_edges;
       std::copy(input_spe.weighted_edges_begin(), input_spe.weighted_edges_end(), std::inserter(sorted_edges, sorted_edges.begin()));
-
-      for(typename std::multimap<FT, Edge>::const_iterator it = sorted_edges.begin(); it != sorted_edges.end(); it++)
-	{
-	  if(!this->m_persistence_diagram.is_existing((*it).second.first))
-	    {
-	      this->m_persistence_diagram.make_new_connected_component((*it).second.first, (*it).first);
-	    }
-
-	  if(!this->m_persistence_diagram.is_existing((*it).second.second))
-	    {
-	      this->m_persistence_diagram.make_new_connected_component((*it).second.second, (*it).first);
-	    }
-
-	  this->m_persistence_diagram.merge_connected_components((*it).second.first, (*it).second.second, (*it).first);
-
-
-	  this->m_cc_sizes.push_back(this->m_persistence_diagram.get_number_of_anchors());
-	}
+      if(this->m_cluster_mode)
+	this->run(sorted_edges.rbegin(), sorted_edges.rend(), this->m_persistence_diagram.decreasing);
+      else
+	this->run(sorted_edges.begin(), sorted_edges.end(), this->m_persistence_diagram.increasing);
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -242,8 +259,10 @@ namespace SBL
     {
 
       std::vector<std::pair<FT, FT> > persistences;
-      this->m_persistence_diagram.get_finite_persistence_intervals
-	(std::back_inserter(persistences));
+      if(this->m_cluster_mode)
+	this->m_persistence_diagram.decreasing.get_finite_persistence_intervals(std::back_inserter(persistences));
+      else
+	this->m_persistence_diagram.increasing.get_finite_persistence_intervals(std::back_inserter(persistences));
 
       SBL::IO::Persistence_diagram_drawer_eps drawer;
       std::ofstream out((prefix + "_persistences.eps").c_str());
