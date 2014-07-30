@@ -1114,17 +1114,24 @@ namespace SBL
       //all the edges bounding the Voronoi face and count them
       for(InputIterator it = begin; it != end; it++)
 	{
-	  assert(*(*it).get<0>() < *(*it).get<1>());
+	  assert(Particle_handle_with_order((*it).get<0>()) < Particle_handle_with_order((*it).get<1>()));
 	  Particle_vector particles;
 	  classifier.get_neighborhood(*it, std::back_inserter(particles));
 	  for(unsigned i = 0; i < particles.size(); i++)
 	    {
 	      Contact_with_order cwo((*it).get<0>(), (*it).get<1>());
+	      std::cout << (*it).get<0>()->atom_serial_number() << " " << (*it).get<1>()->atom_serial_number() << " " << particles[i]->atom_serial_number() << std::endl;
 	      contacts_order_3.insert(std::make_pair(this->make_ordered_contact_order_3((*it).get<0>(), (*it).get<1>(), particles[i]),
 						     cwo));
 	    }
 	}
       
+      std::cout << "end order" << std::endl;
+      for(typename Contact_order_3_map::const_iterator it = contacts_order_3.begin(); it != contacts_order_3.end(); 
+	  it = contacts_order_3.upper_bound((*it).first))
+	std::cout << (*it).first.get<0>()->atom_serial_number() << " " << (*it).first.get<1>()->atom_serial_number()  << " " << (*it).first.get<2>()->atom_serial_number() << std::endl;
+      std::cout << "end order 2" << std::endl;
+	
       //2) If a Voronoi edge appears only once, the corresponding
       //Voronoi face is bounding the frontier of the cc..  3) If it
       //appears twice, the Voronoi edge bounds two Voronoi faces that
@@ -1151,18 +1158,11 @@ namespace SBL
 	  
 	  //look for the next contact arount it and jt
 	  typename Contact_order_3_map::const_iterator kt = jt;
-	  std::cout << "["<< (*it->first.get<0>())->atom_serial_number() << ", " << (*it->first.get<1>())->atom_serial_number() << ", " << (*it->first.get<2>())->atom_serial_number() << "]  ";
-	  std::cout << "["<< (*jt->first.get<0>())->atom_serial_number() << ", " << (*jt->first.get<1>())->atom_serial_number() << ", " << (*jt->first.get<2>())->atom_serial_number() << "]  " ;
-	  std::cout << "["<< (*kt->first.get<0>())->atom_serial_number() << ", " << (*kt->first.get<1>())->atom_serial_number() << ", " << (*kt->first.get<2>())->atom_serial_number() << "]" << std::endl;
 	  while(kt != contacts_order_3.end() && 
 		!(it->first < kt->first) &&
 		((*it).second.get<0>() == (*kt).second.get<0>() && (*it).second.get<1>() == (*kt).second.get<1>()) ||
 		((*jt).second.get<0>() == (*kt).second.get<0>() && (*jt).second.get<1>() == (*kt).second.get<1>()))
 	    {
-	      std::cout << "first is fake: " << (*kt->first.get<0>())->is_fake() << std::endl;
-	      std::cout << "second is fake: " << (*kt->first.get<1>())->is_fake() << std::endl;
-	      std::cout << "third is fake: " << (*kt->first.get<2>())->is_fake() << std::endl;
-	      std::cout << "current kt is: " <<  "["<< (*kt->first.get<0>())->atom_serial_number() << ", " << (*kt->first.get<1>())->atom_serial_number() << ", " << (*kt->first.get<2>())->atom_serial_number() << "]" << std::endl;
 	      kt++;
 	    }
 	  
