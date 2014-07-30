@@ -6,10 +6,12 @@
 
 #include "Space_filling_model_shelling_diagram_surface_encoding_manager.hpp"
 
-typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
+// typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
+typedef SBL::Models::Default_atom_with_exact_traits                        Particle_traits_base;
 typedef SBL::Models::IGAg_label_traits                                       Partner_labels_traits;
 typedef SBL::Models::Water_label_traits                                    Mediator_labels_traits;
-typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder Particles_builder;
+//typedef SBL::Models::Default_atom_with_epick_traits::Default_atoms_builder Particles_builder;
+typedef SBL::Models::Default_atom_with_exact_traits::Default_atoms_builder Particles_builder;
 
 typedef T_Space_filling_model_shelling_diagram_surface_encoding_traits<Particle_traits_base,
 								       Partner_labels_traits,

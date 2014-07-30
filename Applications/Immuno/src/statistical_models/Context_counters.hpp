@@ -563,7 +563,7 @@ get_counter(Context_to_counter& c2c, const Context& c)
     return (*itf).second;
   
   Symbol_counter* counter = new Symbol_counter;
-  c2c.insert( std::make_pair(c, counter) );
+  c2c.insert(std::make_pair(c, counter) );
   return counter;
 }
 

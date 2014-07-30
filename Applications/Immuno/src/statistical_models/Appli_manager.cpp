@@ -68,7 +68,12 @@ void Application_manager_blind::run_application(){
   Line_parser lp(fn);
   std::string line;
   std::string alphabet_fname("amino_acid_alphabet_symbols.xml");
-  Sequence_analyzer sana(max_context_len, fn + ".out");
+  std::string outfile_extension;
+  if (special_out_of_sequence_symbol)
+    outfile_extension = "_pos.out";
+  else
+    outfile_extension = "_npos.out";
+  Sequence_analyzer sana(max_context_len, fn + outfile_extension);
 
   /*
     Alphabet_char alphabet;
