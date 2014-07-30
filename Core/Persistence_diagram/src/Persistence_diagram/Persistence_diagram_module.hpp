@@ -23,6 +23,10 @@
 #include <SBL/GT/Persistence_diagram_for_connected_components.hpp>
 #endif
 
+#ifndef _SBL_IO_PERSISTENCE_DIAGRAM_DRAWER_EPS_HPP_
+#include <SBL/IO/Persistence_diagram_drawer_eps.hpp>
+#endif
+
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
@@ -88,6 +92,8 @@ namespace SBL
 
       //! Output diagram
       Persistence_diagram                          m_persistence_diagram;
+
+      std::vector<unsigned>                        m_cc_sizes;
 
       //! @}
       //! \name Constructors
@@ -194,6 +200,7 @@ namespace SBL
     run(Module_input& input, bool verbose, std::ostream& out)
     {
       this->m_persistence_diagram.clear();
+      this->m_cc_sizes.clear();
 
       ModuleInput& input_spe = (ModuleInput&)input;
       
@@ -210,6 +217,7 @@ namespace SBL
 	    this->m_persistence_diagram.make_new_connected_component((*it).second.second, (*it).first);
 	  
 	  this->m_persistence_diagram.merge_connected_components((*it).second.first, (*it).second.second, (*it).first);
+	  this->m_cc_sizes.push_back(this->m_persistence_diagram.get_number_of_anchors());
 	}
     }
 
@@ -227,12 +235,18 @@ namespace SBL
     report(const std::string& prefix)
     {
 
-      std::ofstream out((prefix + "_persistence_intervals.txt").c_str());
+      std::vector<std::pair<FT, FT> > persistences;
       this->m_persistence_diagram.get_finite_persistence_intervals
-	(std::ostream_iterator<std::pair<FT, FT> >(out, "\n"));
+	(std::back_inserter(persistences));
+
+      SBL::IO::Persistence_diagram_drawer_eps drawer;
+      std::ofstream out((prefix + "_diagram.eps").c_str());
+      drawer(persistences.begin(), persistences.end(), out);
       out.close();
 
-
+      std::ofstream out2((prefix + "_connected_components_sizes.txt").c_str());
+      std::copy(this->m_cc_sizes.begin(), this->m_cc_sizes.end(),std::ostream_iterator<unsigned>(out2, "\n"));
+      out2.close();
     }
 
   }//end namespace Modules
