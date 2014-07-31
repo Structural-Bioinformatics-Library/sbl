@@ -21,6 +21,11 @@
 #include <SBL/CADS/Union_find.hpp>
 #endif
 
+#ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#include <boost/graph/adjacency_list.hpp>
+#endif
+
 #ifndef _STL_LIMITS_
 #define _STL_LIMITS_
 #include <limits>
@@ -60,7 +65,16 @@ namespace SBL
 
       typedef DateType                                                                 FT;
 
+      typedef boost::adjacency_list<boost::vecS, boost::listS, boost::directedS, 
+				    boost::property<boost::vertex_index_t, int, FT> >  Disconnectivity_tree;
+
     private:
+
+      typedef boost::graph_traits<Disconnectivity_tree>                                Disconnectivity_tree_traits;
+
+      typedef typename Disconnectivity_tree_traits::vertex_descriptor                  Disconnectivity_vertex;
+
+      typedef std::vector<Disconnectivity_vertex>                                      Union_find_to_disconnectivity_vertex_map;
 
       typedef typename UnionFind::Leaders_iterator                                     Leaders_iterator;
  
@@ -70,8 +84,8 @@ namespace SBL
 
       typedef std::map<UF_index_type, UF_index_type>                                   Leader_to_anchor_map;
 
-      typedef std::vector<DateType>                                                    Vertices_to_birth_date_map; 
-
+      typedef std::vector<DateType>                                                    Vertices_to_birth_date_map;
+ 
       typedef typename std::map<UF_index_type, std::pair<DateType, UF_index_type> >    Vertices_to_death_date_map;
     
       //! \name Attributes
@@ -80,6 +94,10 @@ namespace SBL
     private: 
 
       UnionFind                      m_union_find; 
+
+      Disconnectivity_tree           m_tree;
+
+      Union_find_to_disconnectivity_vertex_map m_leaders_to_tree_vertices;
 
       Leader_to_anchor_map           m_leaders_to_anchors;
 
@@ -153,6 +171,8 @@ namespace SBL
 
     public: 
 
+      inline const Disconnectivity_tree& get_disconnectivity_tree(void)const;
+
       template <class OutputIterator>
       inline OutputIterator get_persistent_anchors(OutputIterator out);
     
@@ -183,6 +203,8 @@ namespace SBL
     T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
     clear(void)
     { 
+      this->m_tree.clear();
+      this->m_leaders_to_tree_vertices.clear();
       this->m_leaders_to_anchors.clear();
       this->m_union_find.clear();
       this->m_vertices_to_death.clear();
@@ -198,6 +220,11 @@ namespace SBL
       Vertex* v_u = this->m_union_find.make_set(u);
       this->m_leaders_to_anchors.insert(std::make_pair(v_u->get_union_find_index(), v_u->get_union_find_index()));
       this->m_vertices_to_birth.push_back(birth_date);
+
+      Disconnectivity_vertex d_u = boost::add_vertex(this->m_tree);
+      this->m_tree[d_u] = birth_date;
+      boost::put(boost::vertex_index, this->m_tree, d_u, v_u->get_union_find_index());
+      this->m_leaders_to_tree_vertices.push_back(d_u);
       return v_u;
     }
 
@@ -237,6 +264,29 @@ namespace SBL
 
       this->m_vertices_to_death.insert(std::make_pair(v_anchor->get_union_find_index(), std::make_pair(merge_date, u_anchor->get_union_find_index())));
 
+      Disconnectivity_vertex d_u = this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()];
+      Disconnectivity_vertex d_v = this->m_leaders_to_tree_vertices[v_anchor->get_union_find_index()];
+      Disconnectivity_vertex d_w = boost::add_vertex(this->m_tree);
+      this->m_tree[d_w] = merge_date;
+
+      this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()] = d_w;
+      
+      if(this->m_tree[d_u] == this->m_tree[d_w] && boost::out_degree(d_u, this->m_tree) == 0)
+	{
+	  boost::remove_vertex(d_u, this->m_tree);
+	}
+      else
+	boost::add_edge(d_w, d_u, this->m_tree);
+
+      if(this->m_tree[d_v] == this->m_tree[d_w] && boost::out_degree(d_v, this->m_tree) == 0)
+	{
+	  boost::remove_vertex(d_v, this->m_tree);
+	}
+      else
+	boost::add_edge(d_w, d_v, this->m_tree);
+
+      boost::put(boost::vertex_index, this->m_tree, d_w, -(int)boost::num_vertices(this->m_tree));
+      
       return v_w;
     }
     
@@ -331,6 +381,14 @@ namespace SBL
 	return p.second;
       else
 	return p.second - p.first;
+    }
+    
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    const typename T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::Disconnectivity_tree&
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_disconnectivity_tree(void)const
+    {
+      return this->m_tree;
     }
     
     template <class DateType, bool IsIncreasingOrder, class UnionFind>
