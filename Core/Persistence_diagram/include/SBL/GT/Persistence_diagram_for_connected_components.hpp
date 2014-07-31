@@ -242,8 +242,14 @@ namespace SBL
 
       if(this->m_union_find.find_set(v_u) == this->m_union_find.find_set(v_v))
 	{
-	  UF_index_type i_anchor = this->get_anchor_of_connected_component(v_u)->get_union_find_index();
-	  assert(this->m_vertices_to_death[i_anchor].first == merge_date || (this->m_vertices_to_death[i_anchor].first < merge_date) == IsIncreasingOrder);
+	  // UF_index_type i_anchor = this->get_anchor_of_connected_component(v_u)->get_union_find_index();
+	  // if(this->m_vertices_to_death.find(i_anchor) == this->m_vertices_to_death.end())
+	  //   i_anchor = this->get_anchor_of_connected_component(v_v)->get_union_find_index();
+	  // assert(this->m_vertices_to_death.find(i_anchor) != this->m_vertices_to_death.end());
+
+	  // DateType date = this->m_vertices_to_death[i_anchor].first;
+
+	  // assert(date == merge_date || (date < merge_date) == IsIncreasingOrder);
 	  return this->get_anchor_of_connected_component(v_u);
 	}
 	
@@ -271,18 +277,18 @@ namespace SBL
 
       this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()] = d_w;
       
-      if(this->m_tree[d_u] == this->m_tree[d_w] && boost::out_degree(d_u, this->m_tree) == 0)
-	{
-	  boost::remove_vertex(d_u, this->m_tree);
-	}
-      else
+      // if(this->m_tree[d_u] == this->m_tree[d_w] && boost::out_degree(d_u, this->m_tree) == 0)
+      // 	{
+      // 	  boost::remove_vertex(d_u, this->m_tree);
+      // 	}
+      // else
 	boost::add_edge(d_w, d_u, this->m_tree);
 
-      if(this->m_tree[d_v] == this->m_tree[d_w] && boost::out_degree(d_v, this->m_tree) == 0)
-	{
-	  boost::remove_vertex(d_v, this->m_tree);
-	}
-      else
+      // if(this->m_tree[d_v] == this->m_tree[d_w] && boost::out_degree(d_v, this->m_tree) == 0)
+      // 	{
+      // 	  boost::remove_vertex(d_v, this->m_tree);
+      // 	}
+      // else
 	boost::add_edge(d_w, d_v, this->m_tree);
 
       boost::put(boost::vertex_index, this->m_tree, d_w, -(int)boost::num_vertices(this->m_tree));
