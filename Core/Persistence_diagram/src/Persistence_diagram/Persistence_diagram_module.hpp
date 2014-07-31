@@ -27,6 +27,10 @@
 #include <SBL/IO/Persistence_diagram_drawer_eps.hpp>
 #endif
 
+#ifndef _SBL_IO_DISCONNECTIVITY_TREE_DRAWER_DOT_HPP_
+#include <SBL/IO/Disconnectivity_tree_drawer_dot.hpp>
+#endif
+
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
@@ -269,13 +273,23 @@ namespace SBL
       drawer(persistences.begin(), persistences.end(), out);
       out.close();
 
-      std::ofstream out3((prefix + "_persistences.txt").c_str());
-      std::copy(persistences.begin(), persistences.end(),std::ostream_iterator<std::pair<FT, FT> >(out3, "\n"));
+      std::ofstream out2((prefix + "_persistences.txt").c_str());
+      std::copy(persistences.begin(), persistences.end(),std::ostream_iterator<std::pair<FT, FT> >(out2, "\n"));
+      out2.close();
+
+      std::ofstream out3((prefix + "_connected_components_sizes.txt").c_str());
+      std::copy(this->m_cc_sizes.begin(), this->m_cc_sizes.end(),std::ostream_iterator<unsigned>(out3, "\n"));
       out3.close();
 
-      std::ofstream out2((prefix + "_connected_components_sizes.txt").c_str());
-      std::copy(this->m_cc_sizes.begin(), this->m_cc_sizes.end(),std::ostream_iterator<unsigned>(out2, "\n"));
-      out2.close();
+      //report the disconnectivity tree
+      SBL::IO::Disconnectivity_tree_drawer_dot drawer_dt;
+      std::ofstream out4((prefix + "_disconnectivity_tree.dot").c_str());
+      if(this->m_cluster_mode)
+	drawer_dt(this->m_persistence_diagram.decreasing.get_disconnectivity_tree(), out4);
+      else
+	drawer_dt(this->m_persistence_diagram.increasing.get_disconnectivity_tree(), out4);
+      out4.close();
+
     }
 
   }//end namespace Modules
