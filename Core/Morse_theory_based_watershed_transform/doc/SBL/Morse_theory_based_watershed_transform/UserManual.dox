@@ -7,6 +7,9 @@
 
 \tableofcontents
 
+
+TODO: decoupler la creation du Morse_coalescence_tree de sa manipulation... ceci permettra de manipuler des coalescence tree generer par d'autres methodes que NNG
+
 Here, you should provide the User Manual of your package.
 
 \endPackageUserManual{Morse_theory_based_watershed_transform}
