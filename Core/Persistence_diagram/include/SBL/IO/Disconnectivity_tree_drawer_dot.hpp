@@ -52,19 +52,13 @@ namespace SBL
 
       typedef Disconnectivity_tree_drawer_dot Self;  
 
-      template <class Tree>
       class Vertex_label_writer
       {
-	const Tree& m_tree;
       public:
-	inline Vertex_label_writer(const Tree& tree)
-	  : m_tree(tree)
-	{
-	}
 	template <class VertexOrEdge>
 	inline void operator()(std::ostream& out, const VertexOrEdge& v) const 
 	{
-	  out << "[style=invis, height=0.0001, fixedsize=true]";
+	  out << "[style=invis, height=0.001, fixedsize=true]";
 	}
       };
 
@@ -72,21 +66,40 @@ namespace SBL
       class Edge_label_writer
       {
 	const Tree& m_tree;
+	double m_center;
+	double m_scale;
       public:
-	inline Edge_label_writer(const Tree& tree)
-	  : m_tree(tree)
+	inline Edge_label_writer(const Tree& tree, double center, double scale)
+	  : m_tree(tree),
+	    m_center(center),
+	    m_scale(scale)
 	{
 	}
 	template <class VertexOrEdge>
 	inline void operator()(std::ostream& out, const VertexOrEdge& e) const 
 	{
-	  double len = this->m_tree[boost::source(e, this->m_tree)].first;
-	  len -= this->m_tree[boost::target(e, this->m_tree)].first;
+	  double len = this->m_tree[boost::source(e, this->m_tree)];
+	  len -= this->m_tree[boost::target(e, this->m_tree)];
 	  if(len < 0)
 	    len *= -1;
-	  if(len == 0)
-	    len = 1;
-	  out << "[samehead=1, sametail=1, arrowhead=none, minlen=" << len << "]";
+
+	  if(len > 0)
+	    {
+	      //+1 for avoiding lenght of 0
+	      len = (len - this->m_center + 1)*this->m_scale;
+	      out << "[samehead=1, sametail=1, arrowhead=none, minlen=" << floor(len) << "]";
+	    }
+	  else
+	    out << "[samehead=1, sametail=1, arrowhead=none, minlen=1]";
+	}
+      };
+
+      class Graph_label_writer
+      {
+      public:
+	inline void operator()(std::ostream& out) const 
+	{
+	  out << "ratio=\"fill\"\nsize=\"5,10\"\noutputorder=edgesfirst\n";
 	}
       };
 
@@ -113,9 +126,39 @@ namespace SBL
     void Disconnectivity_tree_drawer_dot::
     operator()(Tree& tree, std::ostream& out)const
     {
-      //here: scale for edge lengths: compute the maximal value, minimal value, and scale it in between 1 and 100 for example.
-      assert(false);
-      boost::write_graphviz(out, tree, Vertex_label_writer<Tree>(tree), Edge_label_writer<Tree>(tree));
+      typename boost::vertex_bundle_type<Tree>::type min = 0;
+      typename boost::vertex_bundle_type<Tree>::type max = 0;
+      for(typename boost::graph_traits<Tree>::edge_iterator it = boost::edges(tree).first; it != boost::edges(tree).second; it++)
+	if(it == boost::edges(tree).first)
+	  {
+	    if(tree[boost::source(*it, tree)] > tree[boost::target(*it, tree)])
+	      {
+		min = tree[boost::source(*it, tree)] - tree[boost::target(*it, tree)];
+		max = tree[boost::source(*it, tree)] - tree[boost::target(*it, tree)];
+	      }
+	    else
+	      {
+		min = tree[boost::target(*it, tree)] - tree[boost::source(*it, tree)];
+		max = tree[boost::target(*it, tree)] - tree[boost::source(*it, tree)];
+	      }
+	  }
+	else if(tree[boost::source(*it, tree)] > tree[boost::target(*it, tree)])
+	  {
+	    if(min > tree[boost::source(*it, tree)] - tree[boost::target(*it, tree)])
+	      min = tree[boost::source(*it, tree)] - tree[boost::target(*it, tree)];
+	    if(max < tree[boost::source(*it, tree)] - tree[boost::target(*it, tree)])
+	      max = tree[boost::source(*it, tree)] - tree[boost::target(*it, tree)];
+	  }
+	else if(tree[boost::source(*it, tree)] < tree[boost::target(*it, tree)])
+	  {
+	    if(min > tree[boost::target(*it, tree)] - tree[boost::source(*it, tree)])
+	      min = tree[boost::target(*it, tree)] - tree[boost::source(*it, tree)];
+	    if(max < tree[boost::target(*it, tree)] - tree[boost::source(*it, tree)])
+	      max = tree[boost::target(*it, tree)] - tree[boost::source(*it, tree)];
+	  }
+      
+      double scale = 40. / double(max - min);
+      boost::write_graphviz(out, tree, Vertex_label_writer(), Edge_label_writer<Tree>(tree, min, scale), Graph_label_writer());
     }
 
   }//end namespace IO

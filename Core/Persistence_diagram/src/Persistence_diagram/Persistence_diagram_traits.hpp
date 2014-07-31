@@ -20,6 +20,8 @@ struct T_Persistence_diagram_traits
 
   typedef std::pair<Index_type, Index_type>                          Edge;
 
+  typedef std::pair<FT, IndexType>                                   Weighted_vertex;
+
   typedef std::pair<FT, Edge>                                        Weighted_edge;
 
 };//end Persistence_diagram_traits
