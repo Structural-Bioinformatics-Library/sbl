@@ -99,7 +99,7 @@ namespace SBL
       public:
 	inline void operator()(std::ostream& out) const 
 	{
-	  out << "ratio=\"fill\"\nsize=\"5,10\"\noutputorder=edgesfirst\n";
+	  out << "outputorder=edgesfirst\n";
 	}
       };
 
