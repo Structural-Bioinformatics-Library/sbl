@@ -298,6 +298,26 @@ namespace SBL
 	drawer_dt(this->m_persistence_diagram.increasing.get_disconnectivity_tree(), out4);
       out4.close();
 
+      std::vector<typename Union_find::Vertex*> anchors;
+      if(this->m_superlevelset_mode)
+	this->m_persistence_diagram.decreasing.get_persistent_anchors(std::back_inserter(anchors));
+      else
+	this->m_persistence_diagram.increasing.get_persistent_anchors(std::back_inserter(anchors));
+
+      std::ofstream out5((prefix + "_connected_components.txt").c_str());
+      for(unsigned i = 0; i < anchors.size(); i++)
+	{
+	  std::vector<typename Union_find::Vertex*> connected_component;
+	  if(this->m_superlevelset_mode)
+	    this->m_persistence_diagram.decreasing.get_connected_component(anchors[i], std::back_inserter(connected_component));
+	  else
+	    this->m_persistence_diagram.increasing.get_connected_component(anchors[i], std::back_inserter(connected_component));
+	  
+	  for(unsigned j = 0; j < connected_component.size(); j++)
+	    out5 << connected_component[j]->data() << " " << anchors[i]->data() << std::endl;
+	}
+      out5.close();
+
     }
 
   }//end namespace Modules
