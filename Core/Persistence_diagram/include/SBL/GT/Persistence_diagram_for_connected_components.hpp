@@ -65,8 +65,8 @@ namespace SBL
 
       typedef DateType                                                                 FT;
 
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::directedS, 
-				    FT>                                               Disconnectivity_tree;
+      typedef boost::adjacency_list<boost::vecS, boost::listS, boost::directedS, 
+				    boost::property<boost::vertex_index_t, unsigned, std::pair<FT, bool> > >                                               Disconnectivity_tree;
 
     private:
 
@@ -221,7 +221,10 @@ namespace SBL
       this->m_leaders_to_anchors.insert(std::make_pair(v_u->get_union_find_index(), v_u->get_union_find_index()));
       this->m_vertices_to_birth.push_back(birth_date);
 
-      this->m_leaders_to_tree_vertices[v_u->get_union_find_index()] = boost::add_vertex(birth_date, this->m_tree);
+      Disconnectivity_vertex d_u = boost::add_vertex(this->m_tree);
+      this->m_tree[d_u] = std::make_pair(birth_date, true);
+      boost::put(boost::vertex_index, this->m_tree, d_u, v_u->get_union_find_index());
+      this->m_leaders_to_tree_vertices.push_back(d_u);
 
       return v_u;
     }
@@ -264,10 +267,26 @@ namespace SBL
 
       Disconnectivity_vertex d_u = this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()];
       Disconnectivity_vertex d_v = this->m_leaders_to_tree_vertices[v_anchor->get_union_find_index()];
-      this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()] = boost::add_vertex(merge_date, this->m_tree);
-      Disconnectivity_vertex d_w = this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()];
-      boost::add_edge(d_w, d_u, this->m_tree);
-      boost::add_edge(d_w, d_v, this->m_tree);
+      Disconnectivity_vertex d_w = boost::add_vertex(this->m_tree);
+      this->m_tree[d_w] = std::make_pair(merge_date, false);
+
+      //here:determine a unique index for merge vertices
+      assert(false);
+      boost::put(boost::vertex_index, this->m_tree, d_w, 
+		 boost::num_vertices(this->m_tree));
+
+
+      this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()] = d_w;
+      
+      if(this->m_tree[d_u].first == this->m_tree[d_w].first)
+	boost::remove_vertex(d_u, this->m_tree);
+      else
+	boost::add_edge(d_w, d_u, this->m_tree);
+
+      if(this->m_tree[d_v].first == this->m_tree[d_w].first)
+	boost::remove_vertex(d_v, this->m_tree);
+      else
+	boost::add_edge(d_w, d_v, this->m_tree);
       
       return v_w;
     }

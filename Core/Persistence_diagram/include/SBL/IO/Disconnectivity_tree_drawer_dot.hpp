@@ -52,16 +52,42 @@ namespace SBL
 
       typedef Disconnectivity_tree_drawer_dot Self;  
 
+      template <class Tree>
       class Vertex_label_writer
       {
+	const Tree& m_tree;
       public:
-	inline Vertex_label_writer(void)
+	inline Vertex_label_writer(const Tree& tree)
+	  : m_tree(tree)
 	{
 	}
 	template <class VertexOrEdge>
 	inline void operator()(std::ostream& out, const VertexOrEdge& v) const 
 	{
-	  out << "[style=invis]";
+	  out << "[style=invis, height=0.0001, fixedsize=true]";
+	}
+      };
+
+      template <class Tree>
+      class Edge_label_writer
+      {
+	const Tree& m_tree;
+      public:
+	inline Edge_label_writer(const Tree& tree)
+	  : m_tree(tree)
+	{
+	}
+	template <class VertexOrEdge>
+	inline void operator()(std::ostream& out, const VertexOrEdge& e) const 
+	{
+	  double len = this->m_tree[boost::source(e, this->m_tree)].first;
+	  len -= this->m_tree[boost::target(e, this->m_tree)].first;
+	  if(len < 0)
+	    len *= -1;
+	  len *= 10;
+	  if(len == 0)
+	    len = 1;
+	  out << "[samehead=1, sametail=1, arrowhead=none, minlen=" << len << "]";
 	}
       };
 
@@ -88,7 +114,7 @@ namespace SBL
     void Disconnectivity_tree_drawer_dot::
     operator()(Tree& tree, std::ostream& out)const
     {
-      boost::write_graphviz(out, tree, Vertex_label_writer());
+      boost::write_graphviz(out, tree, Vertex_label_writer<Tree>(tree), Edge_label_writer<Tree>(tree));
     }
 
   }//end namespace IO
