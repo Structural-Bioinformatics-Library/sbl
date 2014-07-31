@@ -14,9 +14,14 @@
 #include <fstream>
 #endif
 
-#ifndef _BOOST_PROGRAM_OPTIONS_HPP_
-#define _BOOST_PROGRAM_OPTIONS_HPP_
-#include <boost/program_options.hpp>
+#ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#include <boost/graph/adjacency_list.hpp>
+#endif
+
+#ifndef _BOOST_GRAPH_KRUSKAL_MIN_SPANNING_TREE_HPP_
+#define _BOOST_GRAPH_KRUSKAL_MIN_SPANNING_TREE_HPP_
+#include <boost/graph/kruskal_min_spanning_tree.hpp>
 #endif
 
 #ifndef _SBL_GT_PERSISTENCE_DIAGRAM_FOR_CONNECTED_COMPONENTS_HPP_
@@ -97,6 +102,15 @@ namespace SBL
 	Persistence_diagram_decreasing decreasing;
       };
 
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Index_type, 
+				    boost::property<boost::edge_weight_t, FT> >                  Graph;
+
+      typedef typename boost::graph_traits<Graph>::vertex_descriptor                             Graph_vertex;
+
+      typedef typename boost::graph_traits<Graph>::edge_descriptor                               Graph_edge;
+
+      typedef std::map<Index_type, Graph_vertex>                                                  Index_to_graph_vertex_map;
+
       //! \name Attributes
       //! @{
 
@@ -108,6 +122,8 @@ namespace SBL
       std::vector<unsigned>                        m_cc_sizes;
 
       bool                                         m_superlevelset_mode;
+
+      bool                                         m_mst_filter;
 
       //! @}
       //! \name Constructors
@@ -151,6 +167,9 @@ namespace SBL
       //! Report the alpha-complex in an output file.
       inline void report(const std::string& prefix);
 
+      template <class InputIterator, class OutputIterator>
+      inline OutputIterator filter_edges(InputIterator begin, InputIterator end, OutputIterator out);
+
       template <class InputIterator1, class InputIterator2, class PersistenceDiagram>
       inline void run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, PersistenceDiagram& diagram);
 
@@ -165,10 +184,13 @@ namespace SBL
     template <class ModuleInput, class ModuleTraits>
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
     T_Persistence_diagram_module(void)
-      : Base("Persistence Diagram")
+      : Base("Persistence Diagram"),
+	m_superlevelset_mode(false),
+	m_mst_filter(false)
     {
       Base::get_options()->add_options()
-	("superlevelset-mode", boost::program_options::value<bool>(&this->m_superlevelset_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.");
+	("superlevelset-mode", boost::program_options::value<bool>(&this->m_superlevelset_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.")
+	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.");
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -207,8 +229,47 @@ namespace SBL
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
     get_output_prefix(void)const
     {
+      std::string prefix = "";
       if(this->m_superlevelset_mode)
-	return "_superlevelset_mode_";
+	prefix += "_superlevelset_mode_";
+      if(this->m_mst_filter)
+	prefix += "_mst_filter_";
+      return prefix;
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    template <class InputIterator, class OutputIterator>
+    OutputIterator
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    filter_edges(InputIterator begin, InputIterator end, OutputIterator out)
+    {
+      Graph G;
+      Index_to_graph_vertex_map vertices;
+      for(InputIterator it = begin; it != end; it++)
+	{
+	  if(vertices.find((*it).second.first) == vertices.end())
+	    vertices.insert(std::make_pair((*it).second.first, boost::add_vertex(G)));
+	  if(vertices.find((*it).second.second) == vertices.end())
+	    vertices.insert(std::make_pair((*it).second.second, boost::add_vertex(G)));
+
+	  Graph_edge e = boost::add_edge(vertices[(*it).second.first], vertices[(*it).second.second], G).first;
+	  if(this->m_superlevelset_mode)
+	    boost::put(boost::edge_weight, G, e, -(*it).first);
+	  else
+	    boost::put(boost::edge_weight, G, e, (*it).first);
+	}
+
+      std::vector<Graph_edge> tree_edges;
+      boost::kruskal_minimum_spanning_tree(G, std::back_inserter(tree_edges));
+      for(unsigned i = 0; i < tree_edges.size(); i++)
+	if(this->m_superlevelset_mode)
+	  *out = std::make_pair(-boost::get(boost::edge_weight, G, tree_edges[i]), 
+				Edge(G[boost::source(tree_edges[i], G)], G[boost::target(tree_edges[i], G)]));
+	else
+	  *out = std::make_pair(boost::get(boost::edge_weight, G, tree_edges[i]), 
+				Edge(G[boost::source(tree_edges[i], G)], G[boost::target(tree_edges[i], G)]));
+      
+      return out;
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -246,14 +307,22 @@ namespace SBL
     {
 
       ModuleInput& input_spe = (ModuleInput&)input;    
-      std::multimap<FT, Edge> sorted_edges;
-      std::copy(input_spe.union_events_begin(), input_spe.union_events_end(), std::inserter(sorted_edges, sorted_edges.begin()));
       std::multimap<FT, Index_type> sorted_vertices;
       std::copy(input_spe.new_events_begin(), input_spe.new_events_end(), std::inserter(sorted_vertices, sorted_vertices.begin()));
-      if(this->m_superlevelset_mode)
-	this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), sorted_edges.rbegin(), sorted_edges.rend(), this->m_persistence_diagram.decreasing);
+
+      std::multimap<FT, Edge> sorted_edges;
+      std::copy(input_spe.union_events_begin(), input_spe.union_events_end(), std::inserter(sorted_edges, sorted_edges.begin()));
+
+      std::multimap<FT, Edge> filtered_edges;
+      if(this->m_mst_filter)
+	this->filter_edges(sorted_edges.begin(), sorted_edges.end(), std::inserter(filtered_edges, filtered_edges.begin()));
       else
-	this->run(sorted_vertices.begin(), sorted_vertices.end(), sorted_edges.begin(), sorted_edges.end(), this->m_persistence_diagram.increasing);
+	std::copy(sorted_edges.begin(), sorted_edges.end(), std::inserter(filtered_edges, filtered_edges.begin()));
+
+      if(this->m_superlevelset_mode)
+	this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_persistence_diagram.decreasing);
+      else
+	this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_persistence_diagram.increasing);
     }
 
     template <class ModuleInput, class ModuleTraits>

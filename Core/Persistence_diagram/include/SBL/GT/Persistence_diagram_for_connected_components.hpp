@@ -276,20 +276,8 @@ namespace SBL
       this->m_tree[d_w] = merge_date;
 
       this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()] = d_w;
-      
-      // if(this->m_tree[d_u] == this->m_tree[d_w] && boost::out_degree(d_u, this->m_tree) == 0)
-      // 	{
-      // 	  boost::remove_vertex(d_u, this->m_tree);
-      // 	}
-      // else
-	boost::add_edge(d_w, d_u, this->m_tree);
-
-      // if(this->m_tree[d_v] == this->m_tree[d_w] && boost::out_degree(d_v, this->m_tree) == 0)
-      // 	{
-      // 	  boost::remove_vertex(d_v, this->m_tree);
-      // 	}
-      // else
-	boost::add_edge(d_w, d_v, this->m_tree);
+      boost::add_edge(d_w, d_u, this->m_tree);
+      boost::add_edge(d_w, d_v, this->m_tree);
 
       boost::put(boost::vertex_index, this->m_tree, d_w, -(int)boost::num_vertices(this->m_tree));
       
