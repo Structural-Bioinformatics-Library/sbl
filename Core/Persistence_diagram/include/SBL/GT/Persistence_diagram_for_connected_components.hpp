@@ -282,7 +282,6 @@ namespace SBL
       else
 	boost::add_edge(d_w, d_v, this->m_tree);
 
-      //here:determine a unique index for merge vertices
       boost::put(boost::vertex_index, this->m_tree, d_w, 
 		 -boost::num_vertices(this->m_tree));
       

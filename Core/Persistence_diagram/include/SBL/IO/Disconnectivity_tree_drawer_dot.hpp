@@ -113,6 +113,8 @@ namespace SBL
     void Disconnectivity_tree_drawer_dot::
     operator()(Tree& tree, std::ostream& out)const
     {
+      //here: scale for edge lengths: compute the maximal value, minimal value, and scale it in between 1 and 100 for example.
+      assert(false);
       boost::write_graphviz(out, tree, Vertex_label_writer<Tree>(tree), Edge_label_writer<Tree>(tree));
     }
 
