@@ -66,7 +66,7 @@ namespace SBL
       typedef DateType                                                                 FT;
 
       typedef boost::adjacency_list<boost::vecS, boost::listS, boost::directedS, 
-				    boost::property<boost::vertex_index_t, unsigned, std::pair<FT, bool> > >                                               Disconnectivity_tree;
+				    boost::property<boost::vertex_index_t, int, std::pair<FT, bool> > >                                               Disconnectivity_tree;
 
     private:
 
@@ -270,12 +270,6 @@ namespace SBL
       Disconnectivity_vertex d_w = boost::add_vertex(this->m_tree);
       this->m_tree[d_w] = std::make_pair(merge_date, false);
 
-      //here:determine a unique index for merge vertices
-      assert(false);
-      boost::put(boost::vertex_index, this->m_tree, d_w, 
-		 boost::num_vertices(this->m_tree));
-
-
       this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()] = d_w;
       
       if(this->m_tree[d_u].first == this->m_tree[d_w].first)
@@ -287,6 +281,10 @@ namespace SBL
 	boost::remove_vertex(d_v, this->m_tree);
       else
 	boost::add_edge(d_w, d_v, this->m_tree);
+
+      //here:determine a unique index for merge vertices
+      boost::put(boost::vertex_index, this->m_tree, d_w, 
+		 -boost::num_vertices(this->m_tree));
       
       return v_w;
     }

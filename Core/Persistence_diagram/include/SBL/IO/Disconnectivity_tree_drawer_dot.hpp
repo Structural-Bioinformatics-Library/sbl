@@ -84,7 +84,6 @@ namespace SBL
 	  len -= this->m_tree[boost::target(e, this->m_tree)].first;
 	  if(len < 0)
 	    len *= -1;
-	  len *= 10;
 	  if(len == 0)
 	    len = 1;
 	  out << "[samehead=1, sametail=1, arrowhead=none, minlen=" << len << "]";
