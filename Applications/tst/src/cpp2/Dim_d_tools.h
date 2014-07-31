@@ -147,15 +147,16 @@ template <class Kernel>
 
 
 
+  
+  
     
 ///This functor calculates the median value of a set of one-dimensional values using
 ///quick-selection algorithm implemented in std::nth_element
 ///this algorithm is O(n) in average, there are others that are O(n) worst case, see http://en.wikipedia.org/wiki/Selection_algorithm .
-template <class Kernel, class Iterator>
+template <class FT, class Iterator>
 class T_median{
   
 public:
-  typedef typename Kernel::FT                 FT;
 
   FT operator()(Iterator c_beg, Iterator c_end){
     CGAL_precondition(c_beg != c_end);
@@ -182,6 +183,35 @@ public:
      
     }
     return median;
+ }
+
+};
+
+///Median square distance between all pairs of points in a given set
+template <class Iterator, class DistFun>
+class T_median_dist{
+  
+public:
+  typedef typename DistFun::FT                 FT;
+  typedef std::vector<FT> DistVector;
+  DistFun distance;
+  
+  T_median<FT,typename DistVector::iterator> median;
+  FT operator()(Iterator c_beg, Iterator c_end){
+    CGAL_precondition(c_beg != c_end);
+
+    DistVector dists;
+    typename DistVector::size_type size = c_end-c_beg;
+    dists.reserve(size*(size-1)/2);
+    
+    for (Iterator i = c_beg; i != c_end; i++){
+          for (Iterator j = i + 1; j != c_end; j++){
+              dists.push_back(distance( *i, *j));
+          }
+      }
+    
+    return median(dists.begin(),dists.end());
+     
  }
 
 };

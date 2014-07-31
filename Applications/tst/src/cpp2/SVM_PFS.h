@@ -89,8 +89,16 @@ protected:
     pfunct_type learned_pfunct; 
 
 public:
+ 
+    struct SqDist{
+      typedef sample_type::type FT;
+      FT operator()(sample_type & i,sample_type & j){
+        return dlib::length_squared(i-j);
+      }
+    };
   
     SVM_PFS(){}
+  
   
     template<class Point_d_iterator>
     SVM_PFS(Sym_type _alphaCard,bool _kt, size_type _train_every, double _c,
@@ -124,7 +132,15 @@ public:
 
         //Set kernel size to MEAN (median would be better) distance between points in aggregate sample
         //must be done on normalized samples!
+        T_median_dist<samples_type::iterator,SqDist> median_sqdist;
+        
+#ifndef NDEBUG
         sq_sigma = dlib::compute_mean_squared_distance(samples);
+#endif
+        //take the 100 first samples only (should be pooled x,y samples)
+        //as in Gretton's code for mmd_boot
+        sq_sigma = median_sqdist(samples.begin(),(samples.size()<=100?samples.end():samples.begin()+100));
+        
         
         samples.clear();
         samples.reserve(expected_n);
