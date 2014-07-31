@@ -8,6 +8,7 @@ find_package(SBL)
 if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
-  create_single_source_sbl_application(sbl-persistence-diagram) 
+  create_single_source_sbl_application(sbl-persistence-diagram-int-weight) 
+  create_single_source_sbl_application(sbl-persistence-diagram-double-weight) 
 
 endif()

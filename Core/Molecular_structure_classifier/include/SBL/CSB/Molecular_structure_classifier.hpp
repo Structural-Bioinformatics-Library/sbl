@@ -757,7 +757,10 @@ namespace SBL
 	  }
 
       for(typename std::set<Contact_with_order>::iterator it = contacts.begin(); it != contacts.end(); it++)
-	*out = boost::make_tuple(*(*it).get<0>(), *(*it).get<1>());
+	if((*it).get<0>() < (*it).get<1>())
+	  *out = boost::make_tuple(*(*it).get<0>(), *(*it).get<1>());
+	else
+	  *out = boost::make_tuple(*(*it).get<1>(), *(*it).get<0>());
       return out;
     }
 
@@ -799,8 +802,12 @@ namespace SBL
 		  contacts.insert((*it).second[i_1].begin(), (*it).second[i_1].end());
 	    }
 
+
       for(typename std::set<Contact_with_order>::iterator it = contacts.begin(); it != contacts.end(); it++)
-	*out = boost::make_tuple(*(*it).get<0>(), *(*it).get<1>());
+	if((*it).get<0>() < (*it).get<1>())
+	  *out = boost::make_tuple(*(*it).get<0>(), *(*it).get<1>());
+	else
+	  *out = boost::make_tuple(*(*it).get<1>(), *(*it).get<0>());
       return out;
     }
 
