@@ -1120,17 +1120,10 @@ namespace SBL
 	  for(unsigned i = 0; i < particles.size(); i++)
 	    {
 	      Contact_with_order cwo((*it).get<0>(), (*it).get<1>());
-	      std::cout << (*it).get<0>()->atom_serial_number() << " " << (*it).get<1>()->atom_serial_number() << " " << particles[i]->atom_serial_number() << std::endl;
 	      contacts_order_3.insert(std::make_pair(this->make_ordered_contact_order_3((*it).get<0>(), (*it).get<1>(), particles[i]),
 						     cwo));
 	    }
 	}
-      
-      std::cout << "end order" << std::endl;
-      for(typename Contact_order_3_map::const_iterator it = contacts_order_3.begin(); it != contacts_order_3.end(); 
-	  it = contacts_order_3.upper_bound((*it).first))
-	std::cout << (*it).first.get<0>()->atom_serial_number() << " " << (*it).first.get<1>()->atom_serial_number()  << " " << (*it).first.get<2>()->atom_serial_number() << std::endl;
-      std::cout << "end order 2" << std::endl;
 	
       //2) If a Voronoi edge appears only once, the corresponding
       //Voronoi face is bounding the frontier of the cc..  3) If it
@@ -1142,9 +1135,7 @@ namespace SBL
 	{
 	  //look for the next contact around it
 	  typename Contact_order_3_map::const_iterator jt = it;
-	  while(jt != contacts_order_3.end() && 
-		!(it->first < jt->first) &&
-		((*it).second.get<0>() == (*jt).second.get<0>() && (*it).second.get<1>() == (*jt).second.get<1>()))
+	  while(jt != contacts_order_3.end() && !(it->first < jt->first) && (*it).second == (*jt).second)
 	    jt++;
 	  
 	  //if no one, it is a frontier
@@ -1158,10 +1149,8 @@ namespace SBL
 	  
 	  //look for the next contact arount it and jt
 	  typename Contact_order_3_map::const_iterator kt = jt;
-	  while(kt != contacts_order_3.end() && 
-		!(it->first < kt->first) &&
-		((*it).second.get<0>() == (*kt).second.get<0>() && (*it).second.get<1>() == (*kt).second.get<1>()) ||
-		((*jt).second.get<0>() == (*kt).second.get<0>() && (*jt).second.get<1>() == (*kt).second.get<1>()))
+	  while(kt != contacts_order_3.end() && !(it->first < kt->first) &&
+		((*it).second == (*kt).second || (*jt).second == (*kt).second))
 	    {
 	      kt++;
 	    }
