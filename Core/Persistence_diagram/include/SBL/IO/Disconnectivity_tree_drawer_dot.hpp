@@ -87,7 +87,7 @@ namespace SBL
 	    {
 	      //+1 for avoiding lenght of 0
 	      len = (len - this->m_center + 1)*this->m_scale;
-	      out << "[samehead=1, sametail=1, arrowhead=none, minlen=" << floor(len) << "]";
+	      out << "[samehead=1, sametail=1, arrowhead=none, minlen=" << floor(len)+1 << "]";
 	    }
 	  else
 	    out << "[samehead=1, sametail=1, arrowhead=none, minlen=1]";
