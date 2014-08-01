@@ -1,6 +1,17 @@
 #ifndef _SBL_IO_DISCONNECTIVITY_TREE_EMBEDDER_HPP_
 #define _SBL_IO_DISCONNECTIVITY_TREE_EMBEDDER_HPP_
 
+//TODO:
+
+//-- Tomato is already set for persistence diagrams in fact. to do that, see the following:
+
+//if the input is a set of weighted vertices and edges, we just have
+// to create the corresponding graph and the Morse function that
+// returns the weights over vertices and edges. Then, the tomato
+// engine can be used in this purpose. We can add also an option in
+// tomato returning the DT, that is a simplification of the
+// Morse_coalescence_tree.
+
 namespace SBL
 {
 
