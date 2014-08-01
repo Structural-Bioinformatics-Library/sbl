@@ -106,7 +106,9 @@ namespace SBL
 	*this->m_out  << this->m_embedder(u).first << " " << this->m_embedder(u).second << " moveto" << std::endl;
 
 	if(this->m_is_straight_edge)
-	  *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
+	  {
+	    *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
+	  }
 	else
 	  {
 	    *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(u).second << " lineto"<<std::endl;
