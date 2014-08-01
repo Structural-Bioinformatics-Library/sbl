@@ -5,6 +5,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import igag_analysis as igag
 
+# TODO internal_path_length is buggy
 
 font = {'size': 20}
 mpl.rc('font', **font)
@@ -99,15 +100,15 @@ for entry in col.dataset.entries:
 # fig.tight_layout()
 # fig.savefig("all__shelling_vs_packing_scatter.pdf", type="pdf")
 
-means = [np.mean(x) for x in atoms_shelling_vs_packing_boxplot]
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.boxplot(atoms_shelling_vs_packing_boxplot)
-ax.scatter(range(1, len(means) + 1), means)
-ax.set_xlabel("Shelling_order_of_atom")
-ax.set_ylabel("Volume ratio of atom")
-fig.tight_layout()
-fig.savefig("all__shelling_vs_packing_boxplot.pdf", type="pdf")
+#means = [np.mean(x) for x in atoms_shelling_vs_packing_boxplot]
+#fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+#ax = fig.add_subplot("111")
+#ax.boxplot(atoms_shelling_vs_packing_boxplot)
+#ax.scatter(range(1, len(means) + 1), means)
+#ax.set_xlabel("Shelling_order_of_atom")
+#ax.set_ylabel("Volume ratio of atom")
+#fig.tight_layout()
+#fig.savefig("all__shelling_vs_packing_boxplot.pdf", type="pdf")
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
