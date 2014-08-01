@@ -153,14 +153,14 @@ namespace SBL
       {
 	double x_min, x_max, y_min, y_max;
 	this->get_bounding_box(begin, end, x_min, x_max, y_min, y_max);
-	this->m_embedder.set_x_dilatation(500/(x_max - x_min));
+	this->m_embedder.set_x_dilatation(2400/(x_max - x_min));
 	this->m_embedder.set_x_shift(-x_min*this->m_embedder.get_x_dilatation() + 50);
-	this->m_embedder.set_y_dilatation(500/(y_max - y_min));
+	this->m_embedder.set_y_dilatation(2400/(y_max - y_min));
 	this->m_embedder.set_y_shift(-y_min*this->m_embedder.get_y_dilatation() + 50);
 
 	*this->m_out << "%%PS-Adobe-3.0 EPSF-3.0" << std::endl;
 	*this->m_out << "%%Creator: someone or something" << std::endl;
-	*this->m_out << "%%BoundingBox: 0 0 600 600" << std::endl;
+	*this->m_out << "%%BoundingBox: 0 0 2500 2500" << std::endl;
 	*this->m_out << "%%LanguageLevel: 2" << std::endl;
 	*this->m_out << "%%Pages: 1" << std::endl;
 	*this->m_out << "%%DocumentData: Clean7Bit" << std::endl;
