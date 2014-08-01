@@ -32,8 +32,12 @@
 #include <SBL/IO/Persistence_diagram_drawer_eps.hpp>
 #endif
 
-#ifndef _SBL_IO_DISCONNECTIVITY_TREE_DRAWER_DOT_HPP_
-#include <SBL/IO/Disconnectivity_tree_drawer_dot.hpp>
+#ifndef _SBL_IO_DISCONNECTIVITY_TREE_EMBEDDER_HPP_
+#include <SBL/IO/Disconnectivity_tree_embedder.hpp>
+#endif
+
+#ifndef _SBL_IO_DISCONNECTIVITY_TREE_DRAWER_EPS_HPP_
+#include <SBL/IO/Disconnectivity_tree_drawer_eps.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -363,12 +367,20 @@ namespace SBL
       out3.close();
 
       //report the disconnectivity tree
-      SBL::IO::Disconnectivity_tree_drawer_dot drawer_dt;
-      std::ofstream out4((prefix + "_disconnectivity_tree.dot").c_str());
+      std::ofstream out4((prefix + "_disconnectivity_tree.eps").c_str());
+      const typename Persistence_diagram_increasing::Disconnectivity_tree* dt;
       if(this->m_superlevelset_mode)
-	drawer_dt(this->m_persistence_diagram.decreasing.get_disconnectivity_tree(), out4);
+	dt = &this->m_persistence_diagram.decreasing.get_disconnectivity_tree();
       else
-	drawer_dt(this->m_persistence_diagram.increasing.get_disconnectivity_tree(), out4);
+	dt = &this->m_persistence_diagram.increasing.get_disconnectivity_tree();
+      
+      SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> embedder(*dt);
+      SBL::IO::T_Disconnectivity_tree_drawer_eps<SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> > drawer_dt(embedder, out4);
+      drawer_dt.set_straight_edges(true);
+      for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::vertex_iterator it = boost::vertices(*dt).first; it != boost::vertices(*dt).second; it++)
+	drawer_dt(*it);
+      for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::edge_iterator it = boost::edges(*dt).first; it != boost::edges(*dt).second; it++)
+	drawer_dt(boost::source(*it, *dt), boost::target(*it, *dt));
       out4.close();
 
       std::vector<typename Union_find::Vertex*> anchors;

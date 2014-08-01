@@ -30,20 +30,20 @@ namespace SBL
 
       typedef typename Tree_traits::vertex_descriptor                  Vertex;
 
-      typedef std::map<Vertex, double>                                 Coordinates_map;
+      typedef std::map<Vertex, std::pair<double, double> >                                 Coordinates_map;
 
       struct Is_less_subtree
       {
 
       private:
 
-	Tree* m_tree;
+	const Tree* m_tree;
 
 	bool m_is_by_weight_ordering;
 
       public:
 
-	inline Is_less_subtree(Tree& tree, bool is_by_weight_ordering = true)
+	inline Is_less_subtree(const Tree& tree, bool is_by_weight_ordering = true)
 	  : m_tree(&tree),
 	    m_is_by_weight_ordering(is_by_weight_ordering)
 	{
@@ -61,12 +61,12 @@ namespace SBL
 
 	inline bool order_by_weight(Vertex u, Vertex v)const
 	{
-	  return ((*this->m_tree)[u] < (*this->m_tree[v])) == IsIncreasingOrder;
+	  return ((*this->m_tree)[u] < (*this->m_tree)[v]) == IsIncreasingOrder;
 	}
 
 	inline bool order_by_most_leaves(Vertex u, Vertex v)const
 	{
-	  return Self::number_of_leaves_in_subtree(tree, u) < Self::number_of_leaves_in_subtree(tree, v);
+	  return Self::number_of_leaves_in_subtree(*this->m_tree, u) < Self::number_of_leaves_in_subtree(*this->m_tree, v);
 	}
 	
       };
@@ -81,37 +81,104 @@ namespace SBL
 
       double          m_dx_per_min;
 
+      double          m_x_shift;
+
+      double          m_y_shift;
+
+      double          m_x_dilatation;
+
+      double          m_y_dilatation;
+
     public:
       
-      inline T_Disconnectivity_tree_embedder(Tree& tree, bool is_by_weight_ordering = true, double xmin = 4, double dx_per_min = 1)
+      inline T_Disconnectivity_tree_embedder(const Tree& tree, bool is_by_weight_ordering = true)
 	: m_is_by_weight_ordering(is_by_weight_ordering),
-	  m_xmin(xmin),
-	  m_dx_per_min(dx_per_min)
+	  m_xmin(0),
+	  m_dx_per_min(1),
+	  m_x_shift(0),
+	  m_y_shift(0),
+	  m_x_dilatation(1),
+	  m_y_dilatation(1)
       {
       std::set<Vertex> not_roots;
       for(typename Tree_traits::vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
-	std::copy(boost::adjacent_vertices(*it, tree).first, boost::adjacent_vertices(*it, tree).second, std::inserter(not_roots, not_roots.begin()));
+	{
+	  assert(boost::out_degree(*it, tree) == 0 || boost::out_degree(*it, tree) == 2);
+	  std::copy(boost::adjacent_vertices(*it, tree).first, boost::adjacent_vertices(*it, tree).second, std::inserter(not_roots, not_roots.begin()));
+	}
 
       std::vector<Vertex> roots;
       for(typename Tree_traits::vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
 	if(not_roots.find(*it) == not_roots.end())
-	  roots.push_back(*it);
-
+	  {
+	    roots.push_back(*it);
+	  }
       for(unsigned i = 0; i < roots.size(); i++)
 	this->layout_x_axis(tree, roots[i]);
     }
      
     public:
 
-      inline double operator()(Vertex u)const
+      inline std::pair<double, double> operator()(Vertex u)const
       {
 	assert(this->m_coordinates.find(u) != this->m_coordinates.end());
-	return this->m_coordinates.find(u)->second;
+	return std::make_pair(this->m_x_dilatation*this->m_coordinates.find(u)->second.first + this->m_x_shift,
+			      this->m_y_dilatation*this->m_coordinates.find(u)->second.second + this->m_y_shift);
+      }
+
+      inline typename Coordinates_map::const_iterator coordinates_begin(void)const
+      {
+	return this->m_coordinates.begin();
+      }
+
+      inline typename Coordinates_map::const_iterator coordinates_end(void)const
+      {
+	return this->m_coordinates.end();
+      }
+
+      inline double get_x_dilatation(void)const
+      {
+	return this->m_x_dilatation;
+      }
+
+      inline double get_x_shift(void)const
+      {
+	return this->m_x_shift;
+      }
+
+      inline double get_y_dilatation(void)const
+      {
+	return this->m_y_dilatation;
+      }
+
+      inline double get_y_shift(void)const
+      {
+	return this->m_y_shift;
+      }
+
+      inline void set_x_dilatation(double x_dilatation)
+      {
+	this->m_x_dilatation = x_dilatation;
+      }
+
+      inline void set_x_shift(double x_shift)
+      {
+	this->m_x_shift = x_shift;
+      }
+
+      inline void set_y_dilatation(double y_dilatation)
+      {
+	this->m_y_dilatation = y_dilatation;
+      }
+
+      inline void set_y_shift(double y_shift)
+      {
+	this->m_y_shift = y_shift;
       }
 
     private:
 
-      static inline unsigned number_of_leaves_in_subtree(Tree& tree, Vertex root)const
+      static inline unsigned number_of_leaves_in_subtree(const Tree& tree, Vertex root)
       {
 	std::vector<Vertex> vertices;
 	std::copy(boost::adjacent_vertices(root, tree).first, 
@@ -122,13 +189,13 @@ namespace SBL
 	  n = 1;
 	else
 	  for(unsigned i = 0; i < vertices.size(); i++)
-	    n += Self::number_of_leaves_in_subtree(tree, root);
+	    n += Self::number_of_leaves_in_subtree(tree, vertices[i]);
 	  
 	return n;
       };
 
       template <class InputIterator>
-      inline Vertex get_global_minimum(Tree& tree, InputIterator begin, InputIterator end)const
+      inline Vertex get_global_minimum(const Tree& tree, InputIterator begin, InputIterator end)const
       {
 	assert(begin != end);
 
@@ -152,7 +219,7 @@ namespace SBL
       }
 
       template <class InputIterator, class VertexContainer>
-      inline void reorder_subtrees(Tree& tree, InputIterator begin, InputIterator end, VertexContainer& subtrees)const
+      inline void reorder_subtrees(const Tree& tree, InputIterator begin, InputIterator end, VertexContainer& subtrees)const
       {
 	assert(begin != end);
 	Vertex u = this->get_global_minimum(tree, begin, end);
@@ -167,17 +234,16 @@ namespace SBL
       }
 
       template <class OutputIterator>
-      inline OutputIterator recursive_layout_x_axis(Tree& tree, Vertex root, double xmin, double dx_per_min, OutputIterator out)const
+      inline OutputIterator recursive_layout_x_axis(const Tree& tree, Vertex root, double xmin, double dx_per_min, OutputIterator out)const
       {
 	unsigned nminima = Self::number_of_leaves_in_subtree(tree, root);
 
-	*out = std::make_pair(root, xmin + dx_per_min * nminima / 2);
+	*out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, tree[root]));
 
-      std::set<Vertex, Is_less_subtree> subtrees(Is_less_subtree(tree, this->m_is_by_weight_ordering)); 
+      std::multiset<Vertex, Is_less_subtree> subtrees(Is_less_subtree(tree, this->m_is_by_weight_ordering)); 
 	std::copy(boost::adjacent_vertices(root, tree).first, 
 		  boost::adjacent_vertices(root, tree).second, 
 		  std::inserter(subtrees, subtrees.begin()));
-
 	if(subtrees.empty())
 	  return out;
 
@@ -186,7 +252,7 @@ namespace SBL
 	double x = xmin;
 	for(typename std::list<Vertex>::const_iterator it = sorted_subtrees.begin(); it != sorted_subtrees.end(); it++)
 	  {
-	    this->recursive_layout_x_axis(tree, *it, x, dx_per_min);
+	    out = this->recursive_layout_x_axis(tree, *it, x, dx_per_min, out);
 	    unsigned nminima_sub = Self::number_of_leaves_in_subtree(tree, *it);
 	    x += dx_per_min * nminima_sub;
 	  }
@@ -194,7 +260,7 @@ namespace SBL
 	return out;
       }
 
-      inline void layout_x_axis(Tree& tree, Vertex root)
+      inline void layout_x_axis(const Tree& tree, Vertex root)
       {
 	this->recursive_layout_x_axis(tree, root, this->m_xmin, this->m_dx_per_min, std::inserter(this->m_coordinates, this->m_coordinates.begin()));
       }
