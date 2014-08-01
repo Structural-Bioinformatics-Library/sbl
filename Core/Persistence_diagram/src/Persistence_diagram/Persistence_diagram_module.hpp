@@ -376,7 +376,7 @@ namespace SBL
       
       SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> embedder(*dt);
       SBL::IO::T_Disconnectivity_tree_drawer_eps<SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> > drawer_dt(embedder, out4);
-      drawer_dt.set_straight_edges(true);
+      //      drawer_dt.set_straight_edges(true);
       for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::vertex_iterator it = boost::vertices(*dt).first; it != boost::vertices(*dt).second; it++)
 	drawer_dt(*it);
       for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::edge_iterator it = boost::edges(*dt).first; it != boost::edges(*dt).second; it++)

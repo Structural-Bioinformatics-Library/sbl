@@ -181,8 +181,7 @@ namespace SBL
       static inline unsigned number_of_leaves_in_subtree(const Tree& tree, Vertex root)
       {
 	std::vector<Vertex> vertices;
-	if(boost::get(boost::vertex_index, tree, root) > 50000)
-	std::cout << "in number_of_leaves_in_subtree: " << boost::get(boost::vertex_index, tree, root) << std::endl;
+	
 	std::copy(boost::adjacent_vertices(root, tree).first, 
 		  boost::adjacent_vertices(root, tree).second, 
 		  std::back_inserter(vertices));
@@ -225,8 +224,7 @@ namespace SBL
       {
 	assert(begin != end);
 	Vertex u = this->get_global_minimum(tree, begin, end);
-	if(boost::get(boost::vertex_index, tree, u) > 50000)
-	  std::cout << "reorder : "<< boost::get(boost::vertex_index, tree, u) << std::endl;
+	
 	subtrees.push_back(u);
 	unsigned i = 1;
 	for(InputIterator it = begin; it != end; it++, i++)
@@ -240,8 +238,6 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator recursive_layout_x_axis(const Tree& tree, Vertex root, double xmin, double dx_per_min, OutputIterator out)const
       {
-	if(boost::get(boost::vertex_index, tree, root) > 50000)
-	  std::cout << "in recursive layout x axis: "<< boost::get(boost::vertex_index, tree, root) << std::endl;
 	unsigned nminima = Self::number_of_leaves_in_subtree(tree, root);
 
 	*out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, tree[root]));
@@ -258,8 +254,6 @@ namespace SBL
 	double x = xmin;
 	for(typename std::list<Vertex>::const_iterator it = sorted_subtrees.begin(); it != sorted_subtrees.end(); it++)
 	  {
-	    if(boost::get(boost::vertex_index, tree, *it) > 50000)
-	      std::cout << "just before recursion over: " << boost::get(boost::vertex_index, tree, *it) << std::endl;
 	    out = this->recursive_layout_x_axis(tree, *it, x, dx_per_min, out);
 	    unsigned nminima_sub = Self::number_of_leaves_in_subtree(tree, *it);
 	    x += dx_per_min * nminima_sub;
