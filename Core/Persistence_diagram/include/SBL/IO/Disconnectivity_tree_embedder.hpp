@@ -181,6 +181,7 @@ namespace SBL
       static inline unsigned number_of_leaves_in_subtree(const Tree& tree, Vertex root)
       {
 	std::vector<Vertex> vertices;
+	std::cout << "next root: " << boost::get(boost::vertex_index, tree, root) << std::endl;
 	std::copy(boost::adjacent_vertices(root, tree).first, 
 		  boost::adjacent_vertices(root, tree).second, 
 		  std::back_inserter(vertices));
