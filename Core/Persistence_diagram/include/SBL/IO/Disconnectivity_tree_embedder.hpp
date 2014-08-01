@@ -182,17 +182,18 @@ namespace SBL
       {
 	std::vector<Vertex> vertices;
 	std::cout << "next root: " << boost::get(boost::vertex_index, tree, root) << std::endl;
-	if(boost::out_degree(root, tree) > 0)
-	  std::copy(boost::adjacent_vertices(root, tree).first, 
-		    boost::adjacent_vertices(root, tree).second, 
-		    std::back_inserter(vertices));
+	std::copy(boost::adjacent_vertices(root, tree).first, 
+		  boost::adjacent_vertices(root, tree).second, 
+		  std::back_inserter(vertices));
 	unsigned n = 0;
 	if(vertices.empty())
 	  n = 1;
 	else
 	  for(unsigned i = 0; i < vertices.size(); i++)
-	    n += Self::number_of_leaves_in_subtree(tree, vertices[i]);
-	  
+	    {
+	      std::cout << "will inspect " <<  boost::get(boost::vertex_index, tree, root) << std::endl;
+	      n += Self::number_of_leaves_in_subtree(tree, vertices[i]);
+	    }
 	return n;
       };
 
