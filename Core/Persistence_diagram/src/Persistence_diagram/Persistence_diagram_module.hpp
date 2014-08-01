@@ -374,13 +374,19 @@ namespace SBL
       else
 	dt = &this->m_persistence_diagram.increasing.get_disconnectivity_tree();
       
+      double maximal_height;
+      for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::edge_iterator it = boost::edges(*dt).first; it != boost::edges(*dt).second; it++)
+	if(it == boost::edges(*dt).first || boost::get(boost::edge_weight, *dt, *it) > maximal_height)
+	  maximal_height = boost::get(boost::edge_weight, *dt, *it);
+
       SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> embedder(*dt);
-      SBL::IO::T_Disconnectivity_tree_drawer_eps<SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> > drawer_dt(embedder, out4);
+      SBL::IO::T_Disconnectivity_tree_drawer_eps<SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> > drawer_dt(embedder, maximal_height, out4);
       drawer_dt.set_straight_edges(false);
       for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::vertex_iterator it = boost::vertices(*dt).first; it != boost::vertices(*dt).second; it++)
 	drawer_dt(*it);
       for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::edge_iterator it = boost::edges(*dt).first; it != boost::edges(*dt).second; it++)
-	drawer_dt(boost::source(*it, *dt), boost::target(*it, *dt));
+	drawer_dt(boost::source(*it, *dt), boost::target(*it, *dt), 
+		  boost::get(boost::edge_weight, *dt, *it));
       out4.close();
 
       std::vector<typename Union_find::Vertex*> anchors;
