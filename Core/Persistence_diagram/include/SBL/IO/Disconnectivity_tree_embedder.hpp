@@ -213,7 +213,7 @@ namespace SBL
 	      u = *it;
 	    else
 	      u = this->get_global_minimum(tree, vertices.begin(), vertices.end());
-	    if((tree[u] < tree[min]) == IsIncreasingOrder)
+	    if(it == begin || (tree[u] < tree[min]) == IsIncreasingOrder)
 	      min = u;
 	  }
 
@@ -226,7 +226,7 @@ namespace SBL
 	assert(begin != end);
 	Vertex u = this->get_global_minimum(tree, begin, end);
 	if(boost::get(boost::vertex_index, tree, u) > 50000)
-	  std::cout << "in recursive layout x axis: "<< boost::get(boost::vertex_index, tree, u) << std::endl;
+	  std::cout << "reorder : "<< boost::get(boost::vertex_index, tree, u) << std::endl;
 	subtrees.push_back(u);
 	unsigned i = 1;
 	for(InputIterator it = begin; it != end; it++, i++)
