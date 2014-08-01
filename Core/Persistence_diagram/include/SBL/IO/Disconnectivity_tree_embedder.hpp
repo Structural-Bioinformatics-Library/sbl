@@ -66,10 +66,6 @@ namespace SBL
 
 	inline bool order_by_most_leaves(Vertex u, Vertex v)const
 	{
-	  if(boost::get(boost::vertex_index, tree, u) > 50000)
-	    std::cout << "in order by most leaves: " << boost::get(boost::vertex_index, tree, u) << std::endl;
-	  if(boost::get(boost::vertex_index, tree, v) > 50000)
-	    std::cout << "in order by most leaves: " << boost::get(boost::vertex_index, tree, v) << std::endl;
 	  return Self::number_of_leaves_in_subtree(*this->m_tree, u) < Self::number_of_leaves_in_subtree(*this->m_tree, v);
 	}
 	
