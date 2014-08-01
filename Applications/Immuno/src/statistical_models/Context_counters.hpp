@@ -23,9 +23,19 @@
 
 #include <boost/progress.hpp>
 #include <boost/format.hpp>
+#include <boost/unordered_map.hpp>
 #include <boost/archive/xml_oarchive.hpp>
 #include <boost/archive/xml_iarchive.hpp>
 #include <boost/serialization/set.hpp>
+
+/* Note: We use  boost::unordered_map (aka hash table) for the context counters
+ * because of their large number. The access time of O(1) on average
+ * makes a difference compared with the log(n) insert cost of the RB-tree in 
+ * std::map on such large data. 
+ * On the other hand we keep using std::map for the symbol counters because
+ * it unlikely that the alphabet size will be large enough to make a difference
+ * between constant time and log(n)
+ */
 
 // List of classes
 template <class SymbolType> 
@@ -83,8 +93,8 @@ public:
     std::ifstream ifs(fname.c_str());
     // scope to close the archive before the file handle
     {
-      boost::archive::xml_iarchive ia(ifs);
       assert(ifs.good());
+      boost::archive::xml_iarchive ia(ifs);
       ia >> boost::serialization::make_nvp("symbols", this->symbols);
       ia >> boost::serialization::make_nvp("special_symbol", this->special_symbol);
       // DEBUG
@@ -134,6 +144,7 @@ class Mask{
 protected:
   std::vector<unsigned char> mask;
 
+// xsm: ?
 private:
   unsigned char& operator[] (unsigned pos){
     assert(pos < this->mask.size());
@@ -144,9 +155,11 @@ public:
 
   Mask():mask(std::vector<unsigned char>()){}
   
-  Mask(std::vector<unsigned char>& m){
-    this->mask.resize(m.size());
-    for (unsigned int i = 0; i < m.size(); i++){
+  Mask(std::vector<unsigned char>& m):
+    mask(m.size())
+  {
+    //this->mask.resize(m.size());
+    for (unsigned int i = 0; i < this->mask.size(); i++){
       assert(m[i] >= 0);
       assert(m[i] <= 1);
       this->mask[i] = m[i];
@@ -258,18 +271,20 @@ protected:
   std::vector<Symbol> context;
 
 public:
-  T_Context_on_alphabet(unsigned size) {
-    context.resize(size);
+  T_Context_on_alphabet(unsigned size):
+    context(size)
+  {
+    // context.resize(size);
   }
 
   // upon applying a mask
   // note: positions not in the mask are removed
   Context apply_mask(const Mask& mask) const{
     assert(mask.size() == this->context.size());
-    Context cont (mask.order());
+    Context cont(mask.order());
     unsigned int curr_indx = 0;
     for (unsigned int i = 0; i < this->context.size(); i++){
-      if (mask[i] == 1){
+      if (mask[i]){
 	cont[curr_indx] = this->context[i];
 	curr_indx++;
       }	
@@ -277,6 +292,33 @@ public:
     return cont;
   }
 
+  bool operator==(Context other_context) const
+  {
+    unsigned int this_context_len = this->context.size();
+    unsigned int other_context_len = other_context.length();
+    if (this_context_len < other_context_len || 
+	this_context_len > other_context_len)
+      return false;
+    else
+      {
+	for (unsigned int i = 0; i < this_context_len; i++){
+	  if (other_context[i] != this->context[i])
+	    return false;
+	}
+	return true;
+      }
+  }
+
+  // For boost to hash this
+  friend std::size_t hash_value(Context const& c)
+    {
+      boost::hash<std::vector<Symbol> > hasher;
+      return hasher(c.context);
+    }
+  
+  unsigned int length(void){
+    return this->context.size();
+  }
 
   Symbol& operator[](unsigned pos) {
     assert(pos <= context.size());
@@ -298,6 +340,7 @@ public:
   typename std::vector<Symbol>::const_iterator iter_begin() const {return context.begin();}
   typename std::vector<Symbol>::const_iterator iter_end() const {return context.end();}
 };
+
 
 template<class Context>
 class T_Context_lexico_less{
@@ -376,8 +419,9 @@ protected:
   Symbol_completion_flag symbol_completion_flag;
 
 public:
-  T_Sequence_on_alphabet(unsigned size) : symbol_completion_flag(RCF_undef) {
-    seq.resize(size);
+  T_Sequence_on_alphabet(unsigned size) : 
+    symbol_completion_flag(RCF_undef), seq(size) {
+    // seq.resize(size);
   }
 
   void set_completion_flag(Symbol_completion_flag f) {symbol_completion_flag = f;}
@@ -412,24 +456,6 @@ public:
     }
     return cont;
   }
-
-  /*
-  // upon applying the mask
-  // xsm moved to context instead.
-  // note: positiosn not in the mask are removed
-  Context get_width_k_context(unsigned pos, const Mask& mask) const{
-    assert(mask.size() == this->seq.size());
-    Context cont (mask.order());
-    unsigned int curr_indx = 0;
-    for (unsigned int i = 0; i < this->seq.size(); i++){
-      if (mask[i] == 1){
-	cont[curr_indx] = this->seq[i];
-	curr_indx++;
-      }	
-    }
-    return cont;
-  }
-  */
 
   friend std::ostream& operator << (std::ostream &out, const Sequence& s){
     for(int i = 0;  i < s.seq.size(); i++) 
@@ -473,7 +499,8 @@ private:
   typedef T_Context_on_alphabet<Alphabet>         Context;
   typedef T_Symbol_counter<Alphabet>              Symbol_counter;
   typedef T_Context_lexico_less<Context>          Context_cmp;
-  typedef std::map<Context, Symbol_counter*, Context_cmp> Context_to_counter;
+   // typedef std::map<Context, Symbol_counter*, Context_cmp> Context_to_counter;
+   typedef boost::unordered_map<Context, Symbol_counter*> Context_to_counter;
 
 public:
   KT_estimator(){};
@@ -520,7 +547,8 @@ public:
   
   typedef T_Context_lexico_less<Context>          Context_cmp;
   
-  typedef std::map<Context, Symbol_counter*, Context_cmp> Context_to_counter;
+  // typedef std::map<Context, Symbol_counter*, Context_cmp> Context_to_counter;
+  typedef boost::unordered_map<Context, Symbol_counter*> Context_to_counter;
 
 private:
   unsigned int max_context_size;
@@ -531,14 +559,15 @@ protected:
 
 public:
   T_Sequence_context_based_analyzer():max_context_size(0), out_fs(){}
-  T_Sequence_context_based_analyzer(unsigned int mcs, std::string out_fname):
+  T_Sequence_context_based_analyzer(unsigned int mcs, std::string& out_fname):
     max_context_size(mcs),
     out_fs(out_fname.c_str())
   {
   }
   
   ~T_Sequence_context_based_analyzer(){
-    typename std::map<Context, Symbol_counter*>::iterator itb=context_to_counter.begin(), ite=context_to_counter.end();
+    // typename std::map<Context, Symbol_counter*>::iterator itb=context_to_counter.begin(), ite=context_to_counter.end();
+    typename boost::unordered_map<Context, Symbol_counter*>::iterator itb=context_to_counter.begin(), ite=context_to_counter.end();
     for(; itb != ite; itb++) 
       delete (*itb).second;
     this->out_fs.close();
@@ -557,13 +586,14 @@ T_Symbol_counter<Alphabet>*
 T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
 get_counter(Context_to_counter& c2c, const Context& c)
 {
-  typename std::map<Context, Symbol_counter*, Context_cmp>::const_iterator itf = c2c.find(c);
+  // typename std::map<Context, Symbol_counter*, Context_cmp>::const_iterator itf = c2c.find(c);
+  typename boost::unordered_map<Context, Symbol_counter*>::const_iterator itf = c2c.find(c);
 
   if (itf != c2c.end()) 
     return (*itf).second;
   
-  Symbol_counter* counter = new Symbol_counter;
-  c2c.insert(std::make_pair(c, counter) );
+  Symbol_counter* counter = new Symbol_counter;  
+  c2c[c] = counter;
   return counter;
 }
 
@@ -624,7 +654,8 @@ void T_Sequence_context_based_analyzer<Alphabet,CompletionFunctor>::
      this->out_fs << mask << " " << code_length << std::endl;
     mg.next();
     // delete the hash table
-    for (typename std::map<Context, Symbol_counter*>::iterator it = masked_context_to_counter.begin(); 
+    // for (typename std::map<Context, Symbol_counter*>::iterator it = masked_context_to_counter.begin(); 
+    for (typename boost::unordered_map<Context, Symbol_counter*>::iterator it = masked_context_to_counter.begin(); 
 	 it != masked_context_to_counter.end(); ++ it)
       delete it->second;
   }

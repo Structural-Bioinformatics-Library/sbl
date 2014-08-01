@@ -259,7 +259,7 @@ def safediv(x, y):
 
 # Gathering data
 #i################################################################################
-col = igag.Igag_data_collector()#rsp="IMGT-1A")
+col = igag.Igag_data_collector()#rsp="IMGT-1A3L")
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files found")
