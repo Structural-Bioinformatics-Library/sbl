@@ -245,11 +245,12 @@ namespace SBL
 	std::copy(boost::adjacent_vertices(root, tree).first, 
 		  boost::adjacent_vertices(root, tree).second, 
 		  std::inserter(subtrees, subtrees.begin()));
+	//std::cout << boost::get(boost::vertex_index, tree, root) << ", " << xmin + dx_per_min * nminima / 2 << ": " << subtrees.size() << std::endl;
 	if(subtrees.empty())
 	  return out;
 
 	std::list<Vertex> sorted_subtrees;
-	this->reorder_subtrees(tree, subtrees.begin(), subtrees.end(), sorted_subtrees);
+	this->reorder_subtrees(tree, subtrees.rbegin(), subtrees.rend(), sorted_subtrees);
 	double x = xmin;
 	for(typename std::list<Vertex>::const_iterator it = sorted_subtrees.begin(); it != sorted_subtrees.end(); it++)
 	  {
