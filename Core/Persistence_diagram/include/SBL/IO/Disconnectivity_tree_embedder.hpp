@@ -250,7 +250,7 @@ namespace SBL
 	  return out;
 
 	std::list<Vertex> sorted_subtrees;
-	this->reorder_subtrees(tree, subtrees.rbegin(), subtrees.rend(), sorted_subtrees);
+	this->reorder_subtrees(tree, subtrees.begin(), subtrees.end(), sorted_subtrees);
 	double x = xmin;
 	for(typename std::list<Vertex>::const_iterator it = sorted_subtrees.begin(); it != sorted_subtrees.end(); it++)
 	  {
