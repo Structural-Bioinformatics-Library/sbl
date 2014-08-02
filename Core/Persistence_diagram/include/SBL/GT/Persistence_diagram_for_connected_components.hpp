@@ -66,13 +66,16 @@ namespace SBL
       typedef DateType                                                                 FT;
 
       typedef boost::adjacency_list<boost::vecS, boost::listS, boost::directedS, 
-				    boost::property<boost::vertex_index_t, int, FT> >  Disconnectivity_tree;
+				    boost::property<boost::vertex_index_t, int, FT>,
+				    boost::property<boost::edge_weight_t, FT> >  Disconnectivity_tree;
 
     private:
 
       typedef boost::graph_traits<Disconnectivity_tree>                                Disconnectivity_tree_traits;
 
       typedef typename Disconnectivity_tree_traits::vertex_descriptor                  Disconnectivity_vertex;
+
+      typedef typename Disconnectivity_tree_traits::edge_descriptor                  Disconnectivity_edge;
 
       typedef std::vector<Disconnectivity_vertex>                                      Union_find_to_disconnectivity_vertex_map;
 
@@ -272,16 +275,11 @@ namespace SBL
 
       Disconnectivity_vertex d_u = this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()];
       Disconnectivity_vertex d_v = this->m_leaders_to_tree_vertices[v_anchor->get_union_find_index()];
-      Disconnectivity_vertex d_w = boost::add_vertex(this->m_tree);
-      this->m_tree[d_w] = merge_date;
 
-      this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()] = d_w;
-      boost::add_edge(d_w, d_u, this->m_tree);
-      boost::add_edge(d_w, d_v, this->m_tree);
-
-      boost::put(boost::vertex_index, this->m_tree, d_w, -(int)boost::num_vertices(this->m_tree));
+      Disconnectivity_edge e = boost::add_edge(d_u, d_v, this->m_tree).first;
+      boost::put(boost::edge_weight, this->m_tree, e, merge_date);
       
-      return v_w;
+      return v_u;
     }
     
     template <class DateType, bool IsIncreasingOrder, class UnionFind>

@@ -30,12 +30,13 @@ namespace SBL
     public:
 
       inline T_Disconnectivity_tree_drawer_eps(GraphEmbedder& embedder,
+					       double maximal_height,
 					       std::ostream& out = std::cout)
 	: m_embedder(embedder),
 	  m_out(&out),
 	  m_is_straight_edge(true)
       {
-	this->initialize(this->m_embedder.coordinates_begin(), this->m_embedder.coordinates_end());
+	this->initialize(this->m_embedder.coordinates_begin(), this->m_embedder.coordinates_end(), maximal_height);
       }
 
       inline ~T_Disconnectivity_tree_drawer_eps(void)
@@ -100,16 +101,20 @@ namespace SBL
       }
 
       template <class Vertex>
-      inline void operator()(Vertex u, Vertex v)const
+      inline void operator()(Vertex u, Vertex v, double height)const
       {
+	height = this->m_embedder.get_y_dilatation()*height + this->m_embedder.get_y_shift();
 	*this->m_out <<"newpath"<<std::endl;
 	*this->m_out  << this->m_embedder(u).first << " " << this->m_embedder(u).second << " moveto" << std::endl;
 
 	if(this->m_is_straight_edge)
-	  *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
+	  {
+	    *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
+	  }
 	else
 	  {
-	    *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(u).second << " lineto"<<std::endl;
+	    *this->m_out  << this->m_embedder(u).first << " " << height << " lineto"<<std::endl;
+	    *this->m_out  << this->m_embedder(v).first << " " << height << " lineto"<<std::endl;
 	    *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
 	  }
 
@@ -147,13 +152,13 @@ namespace SBL
       }
 
       template <class InputIterator>
-      inline void initialize(InputIterator begin, InputIterator end)
+      inline void initialize(InputIterator begin, InputIterator end, double maximal_height)
       {
 	double x_min, x_max, y_min, y_max;
 	this->get_bounding_box(begin, end, x_min, x_max, y_min, y_max);
 	this->m_embedder.set_x_dilatation(500/(x_max - x_min));
 	this->m_embedder.set_x_shift(-x_min*this->m_embedder.get_x_dilatation() + 50);
-	this->m_embedder.set_y_dilatation(500/(y_max - y_min));
+	this->m_embedder.set_y_dilatation(500/(maximal_height - y_min));
 	this->m_embedder.set_y_shift(-y_min*this->m_embedder.get_y_dilatation() + 50);
 
 	*this->m_out << "%%PS-Adobe-3.0 EPSF-3.0" << std::endl;
@@ -165,7 +170,7 @@ namespace SBL
 
 	//draw y axis
 	double new_y_min = y_min*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
-	double new_y_max = y_max*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
+	double new_y_max = maximal_height*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
 	*this->m_out <<"newpath"<<std::endl;
 	*this->m_out  << 1 << " " << new_y_min << " moveto" << std::endl;
 	*this->m_out  << 1 << " " << new_y_max << " lineto"<<std::endl;

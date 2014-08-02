@@ -103,7 +103,6 @@ namespace SBL
       std::set<Vertex> not_roots;
       for(typename Tree_traits::vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
 	{
-	  assert(boost::out_degree(*it, tree) == 0 || boost::out_degree(*it, tree) == 2);
 	  std::copy(boost::adjacent_vertices(*it, tree).first, boost::adjacent_vertices(*it, tree).second, std::inserter(not_roots, not_roots.begin()));
 	}
 
@@ -246,6 +245,7 @@ namespace SBL
 	std::copy(boost::adjacent_vertices(root, tree).first, 
 		  boost::adjacent_vertices(root, tree).second, 
 		  std::inserter(subtrees, subtrees.begin()));
+	//std::cout << boost::get(boost::vertex_index, tree, root) << ", " << xmin + dx_per_min * nminima / 2 << ": " << subtrees.size() << std::endl;
 	if(subtrees.empty())
 	  return out;
 
