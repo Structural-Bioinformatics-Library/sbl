@@ -91,7 +91,7 @@ namespace SBL
 
     public:
       
-      inline T_Disconnectivity_tree_embedder(const Tree& tree, bool is_by_weight_ordering = false)
+      inline T_Disconnectivity_tree_embedder(const Tree& tree, bool is_by_weight_ordering = true)
 	: m_is_by_weight_ordering(is_by_weight_ordering),
 	  m_xmin(0),
 	  m_dx_per_min(1),
