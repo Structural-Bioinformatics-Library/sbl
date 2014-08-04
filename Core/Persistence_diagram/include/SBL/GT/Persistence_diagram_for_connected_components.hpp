@@ -65,9 +65,9 @@ namespace SBL
 
       typedef DateType                                                                 FT;
 
-      typedef boost::adjacency_list<boost::vecS, boost::listS, boost::directedS, 
+      typedef boost::adjacency_list<boost::listS, boost::listS, boost::directedS, 
 				    boost::property<boost::vertex_index_t, int, FT>,
-				    boost::property<boost::edge_weight_t, FT> >  Disconnectivity_tree;
+				    boost::property<boost::edge_weight_t, FT> >        Disconnectivity_tree;
 
     private:
 
@@ -130,6 +130,8 @@ namespace SBL
       //merge the c.cs of u and v in the Union-Find structure.
       template <class T>
       inline Vertex* merge_connected_components(T& u, T& v, const DateType& merge_date);
+
+      inline void simplify(const DateType& threshold);
     
       //! @}
       //! \name Queries
@@ -276,10 +278,29 @@ namespace SBL
       Disconnectivity_vertex d_u = this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()];
       Disconnectivity_vertex d_v = this->m_leaders_to_tree_vertices[v_anchor->get_union_find_index()];
 
-      Disconnectivity_edge e = boost::add_edge(d_u, d_v, this->m_tree).first;
+      Disconnectivity_vertex d_w = boost::add_vertex(this->m_tree);
+      this->m_tree[d_w] = merge_date;
+      boost::put(boost::vertex_index, this->m_tree, d_w, -boost::num_vertices(this->m_tree));
+      Disconnectivity_edge e = boost::add_edge(d_w, d_u, this->m_tree).first;
       boost::put(boost::edge_weight, this->m_tree, e, merge_date);
+      e = boost::add_edge(d_w, d_v, this->m_tree).first;
+      boost::put(boost::edge_weight, this->m_tree, e, merge_date);
+
+      this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()] = d_w;
+      this->m_leaders_to_tree_vertices[v_anchor->get_union_find_index()] = d_w;
+
       
       return v_u;
+    }
+
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    void
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    simplify(const DateType& threshold)
+    {
+      // std::list<Disconnectivity_vertex> edges;
+      // for(typename Disconnectivity_tree_traits::vertex_iterator it = boost::vertices(this->m_tree).first; it != boost::vertices(this->m_tree).second; it++)
+      // 	if(boost::get(boost::vertex_index, this->m_tree, *it) < 0 && )
     }
     
     template <class DateType, bool IsIncreasingOrder, class UnionFind>

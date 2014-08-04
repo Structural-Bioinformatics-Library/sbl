@@ -62,7 +62,7 @@ namespace SBL
       {		
 	double x = this->m_embedder(v).first;
 	double y = this->m_embedder(v).second;
-	double h = 1;
+	double h = 0.1;
 
 	float rcolor[]={1., 0.5, 0.0, 0.28, 0.5, 0., 1., 0.9, 1., 0.3};
 	float gcolor[]={1., 0.0, 0.0, 0.72, 0.5, 1., 1., 0.5, 0., 0.3};
@@ -83,7 +83,7 @@ namespace SBL
 	*this->m_out <<"fill"<<std::endl;
 	*this->m_out <<"grestore"<<std::endl;
 	*this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
-	*this->m_out <<"1 setlinewidth"<<std::endl;
+	*this->m_out <<"0.1 setlinewidth"<<std::endl;
 	*this->m_out <<"stroke"<<std::endl;
 
 	//associated data (outside the node)
@@ -94,36 +94,79 @@ namespace SBL
 	*this->m_out <<"newpath"<<std::endl;
 	*this->m_out <<(x+25)<<" "<<(y+5)<<" moveto"<<std::endl;
 	//*this->m_out <<"("<<n<< ") show"<<std::endl;
-	*this->m_out <<"0.5 setlinewidth"<<std::endl;
+	*this->m_out <<"0.1 setlinewidth"<<std::endl;
 	*this->m_out <<"0.1 setgray"<<std::endl;
 	*this->m_out <<"stroke"<<std::endl;
 	*this->m_out <<"fill"<<std::endl;
       }
 
-      template <class Vertex>
-      inline void operator()(Vertex u, Vertex v, double height)const
+      template <class Edge, class Graph>
+      inline void operator()(Edge e, Graph& G// , double height
+			     )const
       {
-	height = this->m_embedder.get_y_dilatation()*height + this->m_embedder.get_y_shift();
+	// height = this->m_embedder.get_y_dilatation()*height + this->m_embedder.get_y_shift();
 	*this->m_out <<"newpath"<<std::endl;
-	*this->m_out  << this->m_embedder(u).first << " " << this->m_embedder(u).second << " moveto" << std::endl;
+	*this->m_out  << this->m_embedder(boost::source(e, G)).first << " " << this->m_embedder(boost::source(e, G)).second << " moveto" << std::endl;
 
-	if(this->m_is_straight_edge)
-	  {
-	    *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
-	  }
-	else
-	  {
-	    *this->m_out  << this->m_embedder(u).first << " " << height << " lineto"<<std::endl;
-	    *this->m_out  << this->m_embedder(v).first << " " << height << " lineto"<<std::endl;
-	    *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
-	  }
+	// if(this->m_is_straight_edge)
+	//   {
+	    // *this->m_out  << (this->m_embedder(v).first + this->m_embedder(u).first)/2 << " " << height << " lineto"<<std::endl;
+	    // *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
+	//   }
+	// else
+	//   {
+	//     *this->m_out  << this->m_embedder(u).first << " " << height << " lineto"<<std::endl;
+	//     *this->m_out  << this->m_embedder(v).first << " " << height << " lineto"<<std::endl;
+	//     *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
+	//   }
+	
+	double x, y;
+	this->get_bounding_box_of_subtrees_on_side_of_v(boost::source(e, G), boost::target(e, G), G, x, y);
+	*this->m_out  << (x + this->m_embedder(boost::target(e, G)).first) / 2 << " " << (y + this->m_embedder(boost::source(e, G)).second) / 2 << " lineto"<<std::endl;
+	
 
+	*this->m_out  << this->m_embedder(boost::target(e, G)).first << " " << this->m_embedder(boost::target(e, G)).second << " lineto"<<std::endl;
 	*this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
-	*this->m_out <<"1 setlinewidth"<<std::endl;
+	*this->m_out <<"0.1 setlinewidth"<<std::endl;
 	*this->m_out <<"stroke"<<std::endl;
       }
 
     private:   
+
+      template <class Vertex, class Graph>
+      inline bool get_bounding_box_of_subtrees_on_side_of_v(Vertex root, Vertex v, Graph& G, double& x, double& y)const
+      {
+	x = this->m_embedder(v).first; 
+	y = this->m_embedder(v).second;
+
+	std::stack<Vertex> vertices;
+	vertices.push(root);
+
+	bool is_at_left_of_root = (this->m_embedder(root).first > this->m_embedder(v).first);
+	bool is_at_bottom_of_root = (this->m_embedder(root).second > this->m_embedder(v).second);
+	bool is_init = true;
+
+	while(!vertices.empty())
+	  {
+	    Vertex u = vertices.top();
+	    vertices.pop();
+	    for(typename boost::graph_traits<Graph>::adjacency_iterator it = boost::adjacent_vertices(u, G).first;
+		it != boost::adjacent_vertices(u, G).second; it++)
+	      {
+		if(*it != v)
+		  vertices.push(*it);
+
+		if(is_at_left_of_root == (this->m_embedder(v).first > this->m_embedder(*it).first)  &&
+		   is_at_left_of_root == (this->m_embedder(*it).first > x))
+		  x = this->m_embedder(*it).first;
+		if(is_at_bottom_of_root == (this->m_embedder(root).second > this->m_embedder(*it).second) && 
+		   is_at_bottom_of_root == (this->m_embedder(*it).second > y))
+		  y = this->m_embedder(*it).second;
+	      }
+	  }
+
+	return is_init;
+      }
 
       template <class InputIterator>
       inline void get_bounding_box(InputIterator begin, InputIterator end,
