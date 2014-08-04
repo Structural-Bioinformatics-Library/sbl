@@ -241,7 +241,7 @@ public:
     
   std::string toString(){
     std::stringstream ss;
-    ss<<"norm-SVM PFS C="<<c<<" sq_sigma="<<sq_sigma<<" KT="<<kt<<" train_every="<<train_every;
+    ss<<"norm-SVM PFS C="<<c<<" sq_sigma=median_sqdist of first 100 samples KT="<<kt<<" train_every="<<train_every;
     return ss.str(); 
   }
 
