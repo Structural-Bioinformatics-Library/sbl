@@ -45,6 +45,11 @@
 #include <boost/iterator/filter_iterator.hpp>
 #endif
 
+#ifndef _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
+#define _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
+#include <boost/iterator/indirect_iterator.hpp>
+#endif
+
 #ifndef _SBL_CADS_CONTAINER_OF_CONTAINERS_ITERATOR_HPP_
 #include <SBL/CADS/Container_of_containers_iterator.hpp>
 #endif
@@ -139,9 +144,16 @@ namespace SBL
       typedef typename Molecular_structure_traits::
       Particle_handle                                                        Particle_handle;
 
+      typedef typename Molecular_structure_traits::
+      Particle_handle_with_order                                                        Particle_handle_with_order;
+
       typedef boost::tuple<Particle_handle, Particle_handle>                               Contact;
 
+      typedef boost::tuple<Particle_handle_with_order, Particle_handle_with_order>         Contact_with_order;
+
       typedef boost::tuple<Particle_handle, Particle_handle, Particle_handle>                     Contact_order_3;
+
+      typedef boost::tuple<Particle_handle_with_order, Particle_handle_with_order, Particle_handle_with_order>                     Contact_order_3_with_order;
       
       //! Traits class providing the labels for the partners.
       typedef typename Molecular_structure_traits::
@@ -176,15 +188,15 @@ namespace SBL
 
     private:
 
-      typedef std::set<Particle_handle>                           Particle_set;
+      typedef std::set<Particle_handle_with_order>                           Particle_set;
 
-      typedef std::set<Contact>                            Contact_set;
+      typedef std::set<Contact_with_order>                                   Contact_set;
 
-      typedef std::vector<Particle_handle>                                          Particle_vector;
+      typedef std::vector<Particle_handle>                                   Particle_vector;
 
       typedef std::vector<std::pair<Contact_order_3, unsigned> >             Contact_order_3_vector;
 
-      typedef std::multimap<Contact_order_3, Contact>      Contact_order_3_map;
+      typedef std::multimap<Contact_order_3_with_order, Contact_with_order>  Contact_order_3_map;
 
       //! @}
       //! \name Iterator Types
@@ -193,7 +205,8 @@ namespace SBL
     public:
            
       //! Iterator over the interface vertices in this connected component.
-      typedef typename Particle_set::const_iterator                        Particles_iterator; 
+      typedef boost::indirect_iterator<typename Particle_set::const_iterator,
+				       const Particle_handle>                 Particles_iterator; 
       
       //! Iterator over the interface edges of this connected component.
       typedef typename Base::const_iterator                                   Contacts_iterator;
@@ -310,14 +323,14 @@ namespace SBL
       
     private:
 
-      inline Contact_order_3
-      make_ordered_contact_order_3(Particle_handle p, Particle_handle q, Particle_handle r)const;
+      inline Contact_order_3_with_order
+      make_ordered_contact_order_3(Particle_handle_with_order p, Particle_handle_with_order q, Particle_handle_with_order r)const;
 
       inline Contact_order_3
-      make_contact_order_3_from_contact(const Contact_order_3& contact_order_3, const Contact& contact)const;
+      make_contact_order_3_from_contact(const Contact_order_3_with_order& contact_order_3, const Contact_with_order& contact)const;
 
       inline Contact_order_3
-      make_contact_order_3_from_contacts(const Contact& contact_1, const Contact& contact_2)const;
+      make_contact_order_3_from_contacts(const Contact_with_order& contact_1, const Contact_with_order& contact_2)const;
 
       template <class InputIterator>
       inline void initialize_particles(InputIterator begin,  InputIterator end);
@@ -1026,34 +1039,34 @@ namespace SBL
     // }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
-    typename T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::Contact_order_3
+    typename T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::Contact_order_3_with_order
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
-    make_ordered_contact_order_3(Particle_handle p, Particle_handle q, Particle_handle r)const
+    make_ordered_contact_order_3(Particle_handle_with_order p, Particle_handle_with_order q, Particle_handle_with_order r)const
     {
-      assert(!(*p == *q) && !(*p == *r) && !(*q == *r));
-      Contact_order_3 contact_order_3(p, q, r);
-      if(*contact_order_3.get<2>() < *contact_order_3.get<1>())
+      assert((p < q || q < p) && (p < r || r < p) && (q < r || r < q));
+      Contact_order_3_with_order contact_order_3(p, q, r);
+      if(contact_order_3.get<2>() < contact_order_3.get<1>())
 	std::swap(contact_order_3.get<1>(), contact_order_3.get<2>());
-      if(*contact_order_3.get<1>() < *contact_order_3.get<0>())
+      if(contact_order_3.get<1>() < contact_order_3.get<0>())
 	std::swap(contact_order_3.get<0>(), contact_order_3.get<1>());
-      if(*contact_order_3.get<2>() < *contact_order_3.get<1>())
+      if(contact_order_3.get<2>() < contact_order_3.get<1>())
 	std::swap(contact_order_3.get<1>(), contact_order_3.get<2>());
-      assert(*contact_order_3.get<0>() < *contact_order_3.get<1>() && *contact_order_3.get<1>() < *contact_order_3.get<2>());
+      assert(contact_order_3.get<0>() < contact_order_3.get<1>() && contact_order_3.get<1>() < contact_order_3.get<2>());
       return contact_order_3;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
     typename T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::Contact_order_3
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
-    make_contact_order_3_from_contact(const Contact_order_3& contact_order_3, const Contact& contact)const
+    make_contact_order_3_from_contact(const Contact_order_3_with_order& contact_order_3, const Contact_with_order& contact)const
     {
       assert(!(contact.get<0>() == contact.get<1>()));
-      if(!(*contact.get<0>() == *contact_order_3.get<0>() || *contact.get<1>() == *contact_order_3.get<0>()))
-	return Contact_order_3(contact.get<0>(), contact.get<1>(), contact_order_3.get<0>());
-      else if(!(*contact.get<0>() == *contact_order_3.get<1>() || *contact.get<1>() == *contact_order_3.get<1>()))
-	return Contact_order_3(contact.get<0>(), contact.get<1>(), contact_order_3.get<1>());
-      else if(!(*contact.get<0>() == *contact_order_3.get<2>() || *contact.get<1>() == *contact_order_3.get<2>()))
-	return Contact_order_3(contact.get<0>(), contact.get<1>(), contact_order_3.get<2>());
+      if(!(contact.get<0>() == contact_order_3.get<0>() || contact.get<1>() == contact_order_3.get<0>()))
+	return Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<0>());
+      else if(!(contact.get<0>() == contact_order_3.get<1>() || contact.get<1>() == contact_order_3.get<1>()))
+	return Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<1>());
+      else if(!(contact.get<0>() == contact_order_3.get<2>() || contact.get<1>() == contact_order_3.get<2>()))
+	return Contact_order_3(*contact.get<0>(), *contact.get<1>(), *contact_order_3.get<2>());
       else
 	assert(false);
     }
@@ -1061,27 +1074,27 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
     typename T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::Contact_order_3
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
-    make_contact_order_3_from_contacts(const Contact& contact_1, const Contact& contact_2)const
+    make_contact_order_3_from_contacts(const Contact_with_order& contact_1, const Contact_with_order& contact_2)const
     {
-      if(*contact_1.get<0>() == *contact_2.get<0>())
+      if(contact_1.get<0>() == contact_2.get<0>())
 	{
-	  assert(!(*contact_1.get<1>() == *contact_1.get<0>()) && !(*contact_1.get<1>() == *contact_2.get<1>()) && !(*contact_1.get<0>() == *contact_2.get<1>()));
-	  return Contact_order_3(contact_1.get<1>(), contact_1.get<0>(), contact_2.get<1>());
+	  assert(!(contact_1.get<1>() == contact_1.get<0>()) && !(contact_1.get<1>() == contact_2.get<1>()) && !(contact_1.get<0>() == contact_2.get<1>()));
+	  return Contact_order_3(*contact_1.get<1>(), *contact_1.get<0>(), *contact_2.get<1>());
 	}
-      else if(*contact_1.get<1>() == *contact_2.get<0>())
+      else if(contact_1.get<1>() == contact_2.get<0>())
 	{
-	  assert(!(*contact_1.get<0>() == *contact_1.get<1>()) && !(*contact_1.get<0>() == *contact_2.get<1>()) && !(*contact_1.get<1>() == *contact_2.get<1>()));
-	  return Contact_order_3(contact_1.get<0>(), contact_1.get<1>(), contact_2.get<1>());
+	  assert(!(contact_1.get<0>() == contact_1.get<1>()) && !(contact_1.get<0>() == contact_2.get<1>()) && !(contact_1.get<1>() == contact_2.get<1>()));
+	  return Contact_order_3(*contact_1.get<0>(), *contact_1.get<1>(), *contact_2.get<1>());
 	}
-      else if(*contact_1.get<0>() == *contact_2.get<1>())
+      else if(contact_1.get<0>() == contact_2.get<1>())
 	{
-	  assert(!(*contact_1.get<1>() == *contact_1.get<0>()) && !(*contact_1.get<1>() == *contact_2.get<0>()) && !(*contact_1.get<0>() == *contact_2.get<0>()));
-	  return Contact_order_3(contact_1.get<1>(), contact_1.get<0>(), contact_2.get<0>());
+	  assert(!(contact_1.get<1>() == contact_1.get<0>()) && !(contact_1.get<1>() == contact_2.get<0>()) && !(contact_1.get<0>() == contact_2.get<0>()));
+	  return Contact_order_3(*contact_1.get<1>(), *contact_1.get<0>(), *contact_2.get<0>());
 	}
-      else if(*contact_1.get<1>() == *contact_2.get<1>())
+      else if(contact_1.get<1>() == contact_2.get<1>())
 	{
-	  assert(!(*contact_1.get<0>() == *contact_1.get<1>()) && !(*contact_1.get<0>() == *contact_2.get<0>()) && !(*contact_1.get<1>() == *contact_2.get<0>()));
-	  return Contact_order_3(contact_1.get<0>(), contact_1.get<1>(), contact_2.get<0>());
+	  assert(!(contact_1.get<0>() == contact_1.get<1>()) && !(contact_1.get<0>() == contact_2.get<0>()) && !(contact_1.get<1>() == contact_2.get<0>()));
+	  return Contact_order_3(*contact_1.get<0>(), *contact_1.get<1>(), *contact_2.get<0>());
 	}
       else
 	assert(false);
@@ -1101,14 +1114,17 @@ namespace SBL
       //all the edges bounding the Voronoi face and count them
       for(InputIterator it = begin; it != end; it++)
 	{
-	  assert(*(*it).get<0>() < *(*it).get<1>());
+	  assert(Particle_handle_with_order((*it).get<0>()) < Particle_handle_with_order((*it).get<1>()));
 	  Particle_vector particles;
 	  classifier.get_neighborhood(*it, std::back_inserter(particles));
 	  for(unsigned i = 0; i < particles.size(); i++)
-	    contacts_order_3.insert(std::make_pair(this->make_ordered_contact_order_3((*it).get<0>(), (*it).get<1>(), particles[i]),
-						   *it));
+	    {
+	      Contact_with_order cwo((*it).get<0>(), (*it).get<1>());
+	      contacts_order_3.insert(std::make_pair(this->make_ordered_contact_order_3((*it).get<0>(), (*it).get<1>(), particles[i]),
+						     cwo));
+	    }
 	}
-
+	
       //2) If a Voronoi edge appears only once, the corresponding
       //Voronoi face is bounding the frontier of the cc..  3) If it
       //appears twice, the Voronoi edge bounds two Voronoi faces that
@@ -1119,11 +1135,9 @@ namespace SBL
 	{
 	  //look for the next contact around it
 	  typename Contact_order_3_map::const_iterator jt = it;
-	  while(jt != contacts_order_3.end() && 
-		!(it->first < jt->first) &&
-		(*(*it).second.get<0>() == *(*jt).second.get<0>() && *(*it).second.get<1>() == *(*jt).second.get<1>()))
+	  while(jt != contacts_order_3.end() && !(it->first < jt->first) && (*it).second == (*jt).second)
 	    jt++;
-
+	  
 	  //if no one, it is a frontier
 	  if(jt == contacts_order_3.end() || (it->first < jt->first))
 	    {
@@ -1132,15 +1146,15 @@ namespace SBL
 	      this->m_contacts_on_frontier.insert((*it).second);
 	      continue;
 	    }
-
+	  
 	  //look for the next contact arount it and jt
 	  typename Contact_order_3_map::const_iterator kt = jt;
-	  while(kt != contacts_order_3.end() && 
-		!(it->first < kt->first) &&
-		(*(*it).second.get<0>() == *(*kt).second.get<0>() && *(*it).second.get<1>() == *(*kt).second.get<1>()) ||
-		(*(*jt).second.get<0>() == *(*kt).second.get<0>() && *(*jt).second.get<1>() == *(*kt).second.get<1>()))
-	    kt++;
-
+	  while(kt != contacts_order_3.end() && !(it->first < kt->first) &&
+		((*it).second == (*kt).second || (*jt).second == (*kt).second))
+	    {
+	      kt++;
+	    }
+	  
 	  //if no one, there are two contacts incident 
 	  if(kt == contacts_order_3.end() || (it->first < kt->first))
 	    this->m_frontier.push_back(std::make_pair(this->make_contact_order_3_from_contacts((*it).second, (*jt).second),
@@ -1189,7 +1203,7 @@ namespace SBL
     bool 
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::is_at_interface(Particle_handle p)const
     {
-      return this->m_particles.find(p) != this->m_pqrticles.end(); 
+      return this->m_particles.find(p) != this->m_particles.end(); 
     }
     
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
@@ -1205,7 +1219,7 @@ namespace SBL
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
     particles_begin(void)const
     {
-      return this->m_particles.begin(); 
+      return Particles_iterator(this->m_particles.begin()); 
     }
     
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
@@ -1213,7 +1227,7 @@ namespace SBL
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
     particles_end(void) const
     {
-      return this->m_particles.end(); 
+      return Particles_iterator(this->m_particles.end()); 
     }    
     
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
@@ -1287,9 +1301,10 @@ namespace SBL
     T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>::
     is_at_frontier(Contact c)const
     {
-      if(c.get<1>() < c.get<0>())
-	std::swap(c.get<0>(), c.get<1>());
-      return this->m_contacts_on_frontier.find(c) != this->m_contacts_on_frontier.end(); 
+      Contact_with_order cwo(c.get<0>(), c.get<1>());
+      if(cwo.get<1>() < cwo.get<0>())
+	std::swap(cwo.get<0>(), cwo.get<1>());
+      return this->m_contacts_on_frontier.find(cwo) != this->m_contacts_on_frontier.end(); 
     }
     
     template <class ParticleWithSystemLabelTraits, class MolecularModel>
@@ -1587,7 +1602,7 @@ namespace SBL
     T_Molecular_interface_data_structure_base<MolecularInterfaceConnectedComponent>::
     particles_begin(void)const
     {
-      return this->m_particles.begin(); 
+      return Particles_iterator(this->m_particles.begin()); 
     }
     
     template <class MolecularInterfaceConnectedComponent>
@@ -1595,7 +1610,7 @@ namespace SBL
     T_Molecular_interface_data_structure_base<MolecularInterfaceConnectedComponent>::
     particles_end(void) const
     {
-      return this->m_particles.end(); 
+      return Particles_iterator(this->m_particles.end()); 
     }
     
     template <class MolecularInterfaceConnectedComponent>

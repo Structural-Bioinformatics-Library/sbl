@@ -285,20 +285,28 @@ namespace SBL
       inline bool is_at_boundary(Cell_complex& complex, Cell_handle cell)const
       {
 	if(this->m_boundary_faces != NULL)
-	  return this->m_boundary_faces->find(cell) != this->m_boundary_faces->end();
+	  {
+	    return this->m_boundary_faces->find(cell) != this->m_boundary_faces->end();
+	  }
 
 	typename Cell_complex::Halfedge_handle begin = (*cell)->halfedge();
 	typename Cell_complex::Halfedge_handle h = begin;
 	if(!(*this->m_is_in_patch)(*cell))
-	  return false;
+	  {
+	    return false;
+	  }
 	
 	if((*cell)->is_full_sphere())
-	  return true;
+	  {
+	    return true;
+	  }
 	
 	do
 	  {
 	    if(!(*this->m_is_in_patch)(h->opposite()->face()))
-	      return true;
+	      {
+		return true;
+	      }
 	    h = h->next();
 	  }
 	while(h != begin);
@@ -425,6 +433,8 @@ namespace SBL
     operator()(Face_shelling_forest& face_shelling, Ball_shelling_forest& ball_shelling,
 	       bool is_tree, unsigned treshold_remove_shells)const
     {
+      if(face_shelling.get_maximal_shelling_order() < 1)
+	return;
 
       //copy the forest structure from s (largest c.c. of face shelling)
       //into the ball shelling forest.

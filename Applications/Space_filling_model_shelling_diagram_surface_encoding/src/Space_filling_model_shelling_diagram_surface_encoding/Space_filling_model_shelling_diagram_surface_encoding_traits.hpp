@@ -138,7 +138,7 @@ public:
   {
     classifier.get_particles_at_interface(label, label_other,
 					  std::inserter(this->m_interface, this->m_interface.begin()));
-    for(unsigned i = 1; i < MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
+    for(unsigned i = 1; i <= MediatorLabelsTraits::get_number_of_primitive_labels(); i++)
       classifier.get_particles_at_interface(label, label_other, typename MediatorLabelsTraits::Label(i),
 					    std::inserter(this->m_interface, this->m_interface.begin()));
   }

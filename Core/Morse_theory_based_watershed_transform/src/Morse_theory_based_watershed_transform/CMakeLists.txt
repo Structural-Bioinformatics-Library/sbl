@@ -8,6 +8,7 @@ find_package(SBL)
 if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
-  create_single_source_sbl_application(sbl-watershed-transform) 
+  create_single_source_sbl_application(sbl-watershed-transform-lrmsd) 
+  create_single_source_sbl_application(sbl-watershed-transform-euclid) 
 
 endif()

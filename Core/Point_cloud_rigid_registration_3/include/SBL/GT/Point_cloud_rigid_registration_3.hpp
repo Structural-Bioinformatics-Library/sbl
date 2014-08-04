@@ -43,19 +43,19 @@ http://eigen.tuxfamily.org/dox/TutorialCore.html#TutorialCoreSimpleExampleFixedS
 #include <CGAL/NT_converter.h>
 #endif
 
-#ifndef _EIGEN_CORE_H_
-#define _EIGEN_CORE_H_
-#include <Eigen/Core>
+#ifndef _EIGEN3_EIGEN_CORE_H_
+#define _EIGEN3_EIGEN_CORE_H_
+#include <eigen3/Eigen/Core>
 #endif
 
-#ifndef _EIGEN_LU_H_
-#define _EIGEN_LU_H_
-#include <Eigen/LU>  // for determinant
+#ifndef _EIGEN3_EIGEN_LU_H_
+#define _EIGEN3_EIGEN_LU_H_
+#include <eigen3/Eigen/LU>  // for determinant
 #endif
 
-#ifndef _EIGEN_SVD_H_
-#define _EIGEN_SVD_H_
-#include <Eigen/SVD> // SVD for least squares problem
+#ifndef _EIGEN3_EIGEN_SVD_H_
+#define _EIGEN3_EIGEN_SVD_H_
+#include <eigen3/Eigen/SVD> // SVD for least squares problem
 #endif
 
 
