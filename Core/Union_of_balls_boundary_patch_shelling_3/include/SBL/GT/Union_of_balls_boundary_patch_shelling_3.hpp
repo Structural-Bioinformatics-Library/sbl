@@ -433,6 +433,8 @@ namespace SBL
     operator()(Face_shelling_forest& face_shelling, Ball_shelling_forest& ball_shelling,
 	       bool is_tree, unsigned treshold_remove_shells)const
     {
+      if(face_shelling.get_maximal_shelling_order() < 1)
+	return;
 
       //copy the forest structure from s (largest c.c. of face shelling)
       //into the ball shelling forest.
