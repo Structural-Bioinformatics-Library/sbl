@@ -679,6 +679,9 @@ namespace SBL
       template <class SphericalKernel3>
       inline typename SphericalKernel3::Circular_arc_3 get_circular_arc(Halfedge_handle h)const;
 
+      //CGAL::Exact_spherical_kernel_3
+      //boundary.get_circular_arc<Spherical_kernel>(h)
+
       template <class SphericalKernel3>
       inline typename SphericalKernel3::Sphere_3 get_supporting_sphere(Face_handle f)const;
 

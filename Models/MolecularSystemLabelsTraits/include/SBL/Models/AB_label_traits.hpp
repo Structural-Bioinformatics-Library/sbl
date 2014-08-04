@@ -104,10 +104,11 @@ namespace SBL
 
       public:
 
-	inline void set_options(boost::program_options::options_description& options)
+	inline bool set_options(boost::program_options::options_description& options)
 	{
 	  options.add_options()
 	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+");
+	  return true;
 	}
 
 	inline bool check_options(std::string& message)const

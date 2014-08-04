@@ -132,9 +132,14 @@ namespace SBL
     T_Primitive_labels_loader(void)
       : Base("System's Labels Loader")
     {
-      this->m_partner_classifier.set_options(*Base::get_options());
-      this->m_mediator_classifier.set_options(*Base::get_options());
-      this->m_extra_classifier.set_options(*Base::get_options());
+      bool b1 = this->m_partner_classifier.set_options(*Base::get_options());
+      bool b2 = this->m_mediator_classifier.set_options(*Base::get_options());
+      bool b3 = this->m_extra_classifier.set_options(*Base::get_options());
+      if(!b1 && !b2 && !b3)
+	{
+	  delete  Base::get_options();
+	  Base::get_options() = NULL;
+	}
     }
 
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>

@@ -512,10 +512,11 @@ namespace SBL
 
       public:
 
-	inline void set_options(boost::program_options::options_description& options)
+	inline bool set_options(boost::program_options::options_description& options)
 	{
 	  options.add_options()
 	    ("loaded-labels",boost::program_options::value<std::string>(&this->m_labels_file_name),"Specification file name for loaded labels");
+	  return true;
 	}
 
 	inline bool check_options(std::string& message)const

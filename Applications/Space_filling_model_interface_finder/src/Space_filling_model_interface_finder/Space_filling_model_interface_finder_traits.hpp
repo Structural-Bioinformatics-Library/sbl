@@ -17,8 +17,8 @@
 #include <SBL/Models/Extra_label_traits.hpp>
 #endif
 
-#ifndef _SBL_MODELS_AB_LABEL_TRAITS_HPP_
-#include <SBL/Models/AB_label_traits.hpp>
+#ifndef _SBL_MODELS_ONE_LABEL_TRAITS_HPP_
+#include <SBL/Models/One_label_traits.hpp>
 #endif
 
 #ifndef _SBL_MODELS_WATER_LABEL_TRAITS_HPP_
@@ -39,6 +39,10 @@
 
 #ifndef _SBL_MODELS_PDB_FILE_LOADER_HPP_
 #include <SBL/Models/PDB_file_loader.hpp>
+#endif
+
+#ifndef _SBL_MODELS_PRIMITIVE_LABELS_LOADER_HPP_
+#include <SBL/Models/Primitive_labels_loader.hpp>
 #endif
 
 //Output
@@ -70,7 +74,7 @@
 
 
 //List of classes
-template <class ParticleTraits, class ParticlesBuilder, class GetLabelIdentifier>    
+template <class ParticleTraitsBase, class ParticlesBuilder, class GetLabelIdentifier>    
 struct T_Space_filling_model_interface_finder_traits;
 
 
@@ -84,7 +88,7 @@ struct T_Space_filling_model_interface_finder_traits;
    \refPackage{ParticleTraits}. The dependency to the input format is
    reduced to the three template parameters.
 
-   \tparam ParticleTraits Traits class defining the types related to a particle (see \refPackage{ParticleTraits}).
+   \tparam ParticleTraitsBase Traits class defining the types related to a particle (see \refPackage{ParticleTraits}).
 
    \tparam ParticlesBuilder Build the particles loaded from a file loader (in particular\, allows to construct coarse grain models\, see \refPackage{ParticleTraits}).
 
@@ -96,47 +100,42 @@ struct T_Space_filling_model_interface_finder_traits;
 
  }
 */
-template <class ParticleTraits, class ParticlesBuilder, class GetLabelIdentifier>
+template <class ParticleTraitsBase, class ParticlesBuilder, class GetLabelIdentifier>
 class T_Space_filling_model_interface_finder_traits
 {
-     
+
+public:
+
   //File loader for PDB files.
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
 
   //Loader for primitive labels.
   typedef SBL::Models::T_Primitive_labels_loader
-  <SBL::Models::PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
+  <typename GetLabelIdentifier::Partner_labels_traits, SBL::Models::Water_label_traits, 
+   SBL::Models::No_label_traits>                                                  Labels_loader;
+
+  typedef SBL::Models::Water_label_traits                                         Mediator_label_traits;
 
   typedef ParticlesBuilder                                                        Particles_builder;
 
   //Output of Partner_label_traits_module
   typedef SBL::Models::T_Particle_with_system_label_traits
-  <SBL::Models::One_label_traits, MediatorLabelsTraits>                 Particle_traits;
+  <ParticleTraitsBase,
+   SBL::Models::One_label_traits, SBL::Models::Water_label_traits, 
+   SBL::Models::No_label_traits>                                                  Particle_traits;
 
   //Requirements of Alpha_complex_of_molecular_model module
   typedef typename Particle_traits::Atom                                          Atom;
 
-  typedef typename std::vector<Atom> Particles_container;
+  typedef typename std::vector<Atom>                                              Particles_container;
 
   //Requirements of Alpha_complex_of_molecular_model module
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
 
-  struct Alpha_complex_input_builder
-  {
-    template <class AlphaComplexModule>
-    inline void operator()(File_loader& file_loader, AlphaComplexModule& module)
-    {
-      assert(file_loader.get_data().has_model(file_loader.get_model_number()));
-      ParticlesBuilder()(file_loader.get_data().get_model(file_loader.get_model_number()),
-			 std::back_inserter(module.get_particles()));
-      module.get_triangulation().set_added_radius(file_loader.get_radius_of_water_probe());      
-    }
-  };
-
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
-  typedef GetLabelIdentifier                                              Get_label_identifier;
+  typedef GetLabelIdentifier                                                      Get_label_identifier;
 
   struct Is_in_partner;
   
@@ -145,8 +144,8 @@ class T_Space_filling_model_interface_finder_traits
 //Implementation
 
 //! Predicate checking that a particle is in a given partner.
-template <class ParticleTraits, class ParticlesBuilder, class GetLabelIdentifier>
-struct T_Space_filling_model_interface_finder_traits<ParticleTraits, ParticlesBuilder, GetLabelIdentifier>::
+template <class ParticleTraitsBase, class ParticlesBuilder, class GetLabelIdentifier>
+struct T_Space_filling_model_interface_finder_traits<ParticleTraitsBase, ParticlesBuilder, GetLabelIdentifier>::
   Is_in_partner
 {
 

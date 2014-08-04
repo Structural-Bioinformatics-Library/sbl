@@ -75,7 +75,7 @@ namespace SBL
       virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
 
       //! Access to the options' description of the module.
-      virtual boost::program_options::options_description* get_options(void) {return this->m_description;}
+      virtual boost::program_options::options_description*& get_options(void) {return this->m_description;}
 
       //! Check that the input options' values are coherent.
       virtual bool check_options(std::string& message)const {return true;}
