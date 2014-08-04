@@ -66,13 +66,16 @@ namespace SBL
       typedef DateType                                                                 FT;
 
       typedef boost::adjacency_list<boost::vecS, boost::listS, boost::directedS, 
-				    boost::property<boost::vertex_index_t, int, FT> >  Disconnectivity_tree;
+				    boost::property<boost::vertex_index_t, int, FT>,
+				    boost::property<boost::edge_weight_t, FT> >  Disconnectivity_tree;
 
     private:
 
       typedef boost::graph_traits<Disconnectivity_tree>                                Disconnectivity_tree_traits;
 
       typedef typename Disconnectivity_tree_traits::vertex_descriptor                  Disconnectivity_vertex;
+
+      typedef typename Disconnectivity_tree_traits::edge_descriptor                  Disconnectivity_edge;
 
       typedef std::vector<Disconnectivity_vertex>                                      Union_find_to_disconnectivity_vertex_map;
 
@@ -242,8 +245,14 @@ namespace SBL
 
       if(this->m_union_find.find_set(v_u) == this->m_union_find.find_set(v_v))
 	{
-	  UF_index_type i_anchor = this->get_anchor_of_connected_component(v_u)->get_union_find_index();
-	  assert(this->m_vertices_to_death[i_anchor].first == merge_date || (this->m_vertices_to_death[i_anchor].first < merge_date) == IsIncreasingOrder);
+	  // UF_index_type i_anchor = this->get_anchor_of_connected_component(v_u)->get_union_find_index();
+	  // if(this->m_vertices_to_death.find(i_anchor) == this->m_vertices_to_death.end())
+	  //   i_anchor = this->get_anchor_of_connected_component(v_v)->get_union_find_index();
+	  // assert(this->m_vertices_to_death.find(i_anchor) != this->m_vertices_to_death.end());
+
+	  // DateType date = this->m_vertices_to_death[i_anchor].first;
+
+	  // assert(date == merge_date || (date < merge_date) == IsIncreasingOrder);
 	  return this->get_anchor_of_connected_component(v_u);
 	}
 	
@@ -266,28 +275,11 @@ namespace SBL
 
       Disconnectivity_vertex d_u = this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()];
       Disconnectivity_vertex d_v = this->m_leaders_to_tree_vertices[v_anchor->get_union_find_index()];
-      Disconnectivity_vertex d_w = boost::add_vertex(this->m_tree);
-      this->m_tree[d_w] = merge_date;
 
-      this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()] = d_w;
+      Disconnectivity_edge e = boost::add_edge(d_u, d_v, this->m_tree).first;
+      boost::put(boost::edge_weight, this->m_tree, e, merge_date);
       
-      if(this->m_tree[d_u] == this->m_tree[d_w] && boost::out_degree(d_u, this->m_tree) == 0)
-	{
-	  boost::remove_vertex(d_u, this->m_tree);
-	}
-      else
-	boost::add_edge(d_w, d_u, this->m_tree);
-
-      if(this->m_tree[d_v] == this->m_tree[d_w] && boost::out_degree(d_v, this->m_tree) == 0)
-	{
-	  boost::remove_vertex(d_v, this->m_tree);
-	}
-      else
-	boost::add_edge(d_w, d_v, this->m_tree);
-
-      boost::put(boost::vertex_index, this->m_tree, d_w, -(int)boost::num_vertices(this->m_tree));
-      
-      return v_w;
+      return v_u;
     }
     
     template <class DateType, bool IsIncreasingOrder, class UnionFind>
