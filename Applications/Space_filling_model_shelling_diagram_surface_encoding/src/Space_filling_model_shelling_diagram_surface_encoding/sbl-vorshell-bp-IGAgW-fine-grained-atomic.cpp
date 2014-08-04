@@ -4,8 +4,8 @@
 #include <SBL/Models/IGAg_fine_grained_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
-#include "Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW.hpp"
-#include "Space_filling_model_shelling_diagram_surface_encoding_traits_IGAgW.hpp"
+#include "Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW_extra_stats.hpp"
+#include "Space_filling_model_shelling_diagram_surface_encoding_traits_IGAgW_extra_stats.hpp"
 
 typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
 // typedef SBL::Models::Default_atom_with_exact_traits                        Particle_traits_base;
