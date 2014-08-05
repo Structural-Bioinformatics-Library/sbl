@@ -2,6 +2,7 @@
 #include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
 #include <SBL/IO/Transition_graph_serialize.hpp>
 #include <boost/archive/xml_iarchive.hpp>
+// #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 
 #include <boost/serialization/list.hpp>
 
@@ -17,7 +18,7 @@
 void load_transition_graph(const std::string& filename, Transition_graph& G){
   std::ifstream in(filename.c_str());
   boost::archive::xml_iarchive* archive = new boost::archive::xml_iarchive(in);
-  *archive & boost::serialization::make_nvp("transition_graph", G);
+  SBL::IO::load<EL_sample_rep, double, boost::vecS, boost::vecS>(*archive, G);
   delete archive;
   in.close();
 }
