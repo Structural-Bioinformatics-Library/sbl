@@ -47,7 +47,7 @@ namespace SBL
       ar & boost::serialization::make_nvp("transition_graph", G1);
     }
 
-    template <class Archive, class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer, class Archive>
     inline void load(Archive& ar,
     		     typename SBL::CSB::T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Graph& G)
     {
