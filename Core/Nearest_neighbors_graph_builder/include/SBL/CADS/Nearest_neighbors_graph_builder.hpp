@@ -176,6 +176,7 @@ namespace SBL
       G.clear();
       for(InputIterator it = begin; it != end; it++)
 	boost::add_vertex(*it, G);
+	
     }
 
     template<class Vertex, class NearestNeighborsQuery, class Graph>

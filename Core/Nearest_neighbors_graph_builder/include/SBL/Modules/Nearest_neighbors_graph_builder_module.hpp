@@ -52,6 +52,16 @@
 #include <boost/filesystem.hpp>
 #endif
 
+#ifndef _STL_IOSTREAM_
+#define _STL_IOSTREAM_
+#include <iostream>
+#endif
+
+#ifndef _STL_FSTREAM_
+#define _STL_FSTREAM_
+#include <fstream>
+#endif
+
 //TODO: simplify the way to use the NN query engine
 
 //TODO: the nn query engine should be initializible
@@ -265,12 +275,12 @@ namespace SBL
 	  message = "Error: range should be a positive value";
 	  return false;
 	}
-      if((this->m_number_of_neighbors > 0 || this->m_range_of_neighbors > 0) == 
-	 (this->m_graph_file_name.compare("") != 0))
-	{
-	  message = "Error: load a graph XOR build it";
-	  return false;
-	}
+      // if((this->m_number_of_neighbors > 0 || this->m_range_of_neighbors > 0) == 
+      // 	 (this->m_graph_file_name.compare("") != 0))
+      // 	{
+      // 	  message = "Error: load a graph XOR build it";
+      // 	  return false;
+      // 	}
       if(this->m_graph_file_name.compare("") != 0)
 	{
 	  std::ifstream in(this->m_graph_file_name.c_str());
@@ -325,6 +335,9 @@ namespace SBL
     void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
     run(Module_input& input, bool verbose, std::ostream& out)
     {
+      if(this->m_number_of_neighbors <= 0 && this->m_range_of_neighbors <= 0  && this->m_graph_file_name.compare("") == 0)
+	return;
+
       this->m_graph.clear();
       this->m_nn_query.clear();
       this->m_is_full_nn_query = false;
@@ -383,7 +396,10 @@ namespace SBL
 	    if(i <= this->m_is_connected)
 		  out << "Connected !!" << std::endl; 
 	    else
-		  out << "Connexion failed !!" << std::endl; 
+	      out << "Connexion failed !!" << std::endl; 
+	      
+	  if(i > this->m_is_connected)
+	    exit(EXIT_FAILURE);
 	  
 	}
     }
@@ -414,6 +430,8 @@ namespace SBL
     void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
+      if(this->m_number_of_neighbors <= 0 && this->m_range_of_neighbors <= 0  && this->m_graph_file_name.compare("") == 0)
+	return;
       std::string file_name = prefix + "_nng.xml";
       std::ofstream out(file_name.c_str());
       boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
