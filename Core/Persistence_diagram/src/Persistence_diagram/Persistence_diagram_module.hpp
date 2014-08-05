@@ -44,6 +44,12 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#ifndef _BOOST_PROGRESS_HPP_
+#define _BOOST_PROGRESS_HPP_
+#include <boost/progress.hpp>
+#endif
+
+
 namespace SBL
 {
 
@@ -177,7 +183,7 @@ namespace SBL
       inline OutputIterator filter_edges(InputIterator begin, InputIterator end, OutputIterator out);
 
       template <class InputIterator1, class InputIterator2, class PersistenceDiagram>
-      inline void run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, PersistenceDiagram& diagram);
+      inline void run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, PersistenceDiagram& diagram, bool verbose, std::ostream& out);
 
       inline void run(Module_input& input, bool verbose, std::ostream& out);
 
@@ -198,7 +204,7 @@ namespace SBL
       Base::get_options()->add_options()
 	("superlevelset-mode", boost::program_options::value<bool>(&this->m_superlevelset_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.")
 	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
-	("dt-persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.");
+	("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.");
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -284,17 +290,30 @@ namespace SBL
     template <class InputIterator1, class InputIterator2, class PersistenceDiagram>
     void
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
-    run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, PersistenceDiagram& diagram)
+    run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, PersistenceDiagram& diagram, bool verbose, std::ostream& out)
     {
       diagram.clear();
       this->m_cc_sizes.clear();
-      unsigned i = 0;
-      for(InputIterator1 it1 = begin1; it1 != end1; it1++, i++)
+      boost::progress_display* show_progress;
+      if(verbose)
+	{
+	  out << "Making the new connected components..." << std::endl;
+	  show_progress = new boost::progress_display(std::distance(begin1, end1), out);
+	}
+      for(InputIterator1 it1 = begin1; it1 != end1; it1++)
 	{
 	  diagram.make_new_connected_component((*it1).second, (*it1).first);
 	  this->m_cc_sizes.push_back(diagram.get_number_of_anchors());
+	  if(verbose)
+	    ++(*show_progress);
 	}
 
+      if(verbose)
+	{
+	  out << "Merging the connected components..." << std::endl;
+	  delete show_progress;
+	  show_progress = new boost::progress_display(std::distance(begin2, end2), out);
+	}
       for(InputIterator2 it2 = begin2; it2 != end2; it2++)
 	{
 	  if(!diagram.is_existing((*it2).second.first))
@@ -306,6 +325,8 @@ namespace SBL
 	  diagram.merge_connected_components((*it2).second.first, (*it2).second.second, (*it2).first);
 
 	  this->m_cc_sizes.push_back(diagram.get_number_of_anchors());
+	  if(verbose)
+	    ++(*show_progress);
 	}
     }
 
@@ -330,13 +351,13 @@ namespace SBL
 
       if(this->m_superlevelset_mode)
 	{
-	  this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_persistence_diagram.decreasing);
+	  this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_persistence_diagram.decreasing, verbose, out);
 	  if(this->m_persistence_threshold >= 0)
 	    this->m_persistence_diagram.decreasing.simplify(this->m_persistence_threshold);
 	}
       else
 	{
-	  this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_persistence_diagram.increasing);
+	  this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_persistence_diagram.increasing, verbose, out);
 	  if(this->m_persistence_threshold >= 0)
 	    this->m_persistence_diagram.increasing.simplify(this->m_persistence_threshold);
 	}

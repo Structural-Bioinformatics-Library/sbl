@@ -13,7 +13,9 @@
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 
-using namespace GT;
+#include <CGAL/Exact_spherical_kernel_3.h>
+
+using namespace SBL::GT;
 
 //3 possibilities for kernels
 
@@ -72,6 +74,11 @@ int main(int argc, char *argv[])
     nb_holes += HDS.get_number_of_holes(it);
    }
   std::cout << "total number of holes: " << nb_holes << std::endl;
+  for(UBB_DS::Halfedge_iterator it = HDS.halfedges_begin(); it != HDS.halfedges_end(); it++)
+   {
+     CGAL::Exact_spherical_kernel_3::Circular_arc_3 C1 = HDS.get_circular_arc<CGAL::Exact_spherical_kernel_3>(it);
+     CGAL::Exact_spherical_kernel_3::Circular_arc_3 C2 = HDS.get_circular_arc<CGAL::Exact_spherical_kernel_3>(it->opposite());
+   }
 
   return 0;
 }
