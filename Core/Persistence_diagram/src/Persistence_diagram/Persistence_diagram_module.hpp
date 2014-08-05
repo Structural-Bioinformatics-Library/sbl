@@ -324,9 +324,15 @@ namespace SBL
 	std::copy(sorted_edges.begin(), sorted_edges.end(), std::inserter(filtered_edges, filtered_edges.begin()));
 
       if(this->m_superlevelset_mode)
-	this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_persistence_diagram.decreasing);
+	{
+	  this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_persistence_diagram.decreasing);
+	  this->m_persistence_diagram.decreasing.simplify(0);
+	}
       else
-	this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_persistence_diagram.increasing);
+	{
+	  this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_persistence_diagram.increasing);
+	  this->m_persistence_diagram.increasing.simplify(0);
+	}
     }
 
     template <class ModuleInput, class ModuleTraits>
