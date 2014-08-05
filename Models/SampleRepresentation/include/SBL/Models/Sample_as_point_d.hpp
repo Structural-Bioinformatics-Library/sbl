@@ -119,8 +119,12 @@ namespace boost
       if(!SBL::IO::is_hierarchical_archive(ar))
 	{
 	  std::list<double> coords;
+	  unsigned n;
+	  ar & boost::serialization::make_nvp("dimension", n);
 	  ar & boost::serialization::make_nvp("coordinates", coords);
 	  p =  SBL::Models::T_Sample_as_point_d<FT>(coords.size(), coords.begin(), coords.end());
+	  unsigned index;
+	  ar & boost::serialization::make_nvp("index", index);
 	}
     }
 
