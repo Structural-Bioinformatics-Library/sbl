@@ -5,15 +5,47 @@ import matplotlib.pyplot as plt
 import numpy as np
 import igag_analysis as igag
 
-# TODO internal_path_length is buggy
+# TODO internal_path_length imay be buggy. Check when Vorpack work again.
 
 font = {'size': 20}
 mpl.rc('font', **font)
 
+# size for figures with one plot
 UNIT_FIG_WIDTH = 11
 UNIT_FIG_HEIGHT = 9
+# base proportions for figures with multiple plots
+MUL_FIG_WIDTH = 9
+MUL_FIG_HEIGHT = 7
 
-col = igag.Igag_data_collector()# rsp="IMGT-1A")
+#i################################################################################
+
+# From a dictionary containing the data indexed by key consisting
+# of single elements, computes the number of plots that will be 
+# displayed in each figure.
+# Example: data = {"Mouse": [1, 2, 3], "Human": [3, 4, 5], "Other": [6, 7, 8]}
+# return value:
+# dim = (2, 2) 
+def get_figure_dimensions_from_data_with_single_keys(data):
+    nb_plots = len(data)
+    # compute balanced width and height
+    width = math.ceil(math.sqrt(nb_plots))
+    height = math.ceil(nb_plots / width)
+    dim = (width, height)
+    return dim
+
+def prepare_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
+    means = [np.mean(x) for x in data]
+    ax = figure.add_subplot(h, w, pos)
+    box = ax.boxplot(data)
+    ax.scatter(range(1, len(means) + 1), means)
+    ax.set_title("%s" % title)
+    ax.set_xticklabels(labels, rotation="vertical")
+    return ax
+
+#i################################################################################
+
+
+col = igag.Igag_data_collector(rsp="IMGT-1A", aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files found")
@@ -31,6 +63,10 @@ frontiers = {}
 
 print("Number of complexes: %s" % len(col.dataset.entries))
 for entry in col.dataset.entries:
+
+    lig_type = entry.categories["ag_type"]
+
+    # packing vs shelling order for all atoms, all complexes
     cpx_ipl = 0
     for atom in entry.packing_shelling_by_atom:
         atoms_shelling.append(atom[0])
@@ -42,41 +78,49 @@ for entry in col.dataset.entries:
             while shelling_to_indx >= len(atoms_shelling_vs_packing_boxplot):
                 atoms_shelling_vs_packing_boxplot.append([])
             atoms_shelling_vs_packing_boxplot[shelling_to_indx].append(atom[1])
-        
+    # add ipl of the complex
+    ipl.append(cpx_ipl)
+
+    # shelling order distribution by CDR
+    # As a function of ligand type
+    if not lig_type in shelling_order_by_cdr:
+        shelling_order_by_cdr[lig_type] = {}
     for key in entry.cdr_shelling_order_at_interface:
-        if key in shelling_order_by_cdr:
+        if key in shelling_order_by_cdr[lig_type]:
             # in case the current CDR has the largest maximum SO found so far, extend the list 
             # of possible SOs and fill it with 0 for the previous entries
-            while len(shelling_order_by_cdr[key]) < len(entry.cdr_shelling_order_at_interface[key]):
-                shelling_order_by_cdr[key].append([0 for x in range(len(shelling_order_by_cdr[key][0]))])
+            while len(shelling_order_by_cdr[lig_type][key]) < len(entry.cdr_shelling_order_at_interface[key]):
+                shelling_order_by_cdr[lig_type][key].append(
+                    [0 for x in range(len(shelling_order_by_cdr[lig_type][key][0]))])
+        # check that the current CDR doesn't have an empty list (i.e. no SO)
         elif entry.cdr_shelling_order_at_interface[key] :
-            shelling_order_by_cdr[key] = [[] for x in range(len(entry.cdr_shelling_order_at_interface[key]))]
+            shelling_order_by_cdr[lig_type][key] = [[] for x in range(len(entry.cdr_shelling_order_at_interface[key]))]
         else:
             continue
         # for each SO of the current entry, add the number of atoms in the corresponding list
         # DEBUG
         # print(key, entry.cdr_shelling_order_at_interface[key])
         for i in range(len(entry.cdr_shelling_order_at_interface[key])):
-            shelling_order_by_cdr[key][i].append(entry.cdr_shelling_order_at_interface[key][i])
+            shelling_order_by_cdr[lig_type][key][i].append(entry.cdr_shelling_order_at_interface[key][i])
         # fill the remaining with 0 if necessary
-        for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr[key])):
-            shelling_order_by_cdr[key][i].append(0)
+        for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr[lig_type][key])):
+            shelling_order_by_cdr[lig_type][key][i].append(0)
 
-
+    # frontiers
     # print(entry.frontiers_between_cdr_counts)
     # ! the order is important 
+    if not lig_type in frontiers:
+        frontiers[lig_type] = {}
     cdr_list = ("H_CDR1", "H_CDR2", "H_CDR3", "L_CDR1", "L_CDR2", "L_CDR3")
     for i in range(len(cdr_list)):
         for j in range(i+1, len(cdr_list)):
             key = (cdr_list[i], cdr_list[j])
-            if key not in frontiers:
-                frontiers[key] = []
+            if key not in frontiers[lig_type]:
+                frontiers[lig_type][key] = []
             if key in entry.frontiers_between_cdr_counts:
-                frontiers[key].append(entry.frontiers_between_cdr_counts[key])
+                frontiers[lig_type][key].append(entry.frontiers_between_cdr_counts[key])
             else:
-                frontiers[key].append(0)
-            
-    ipl.append(cpx_ipl)
+                frontiers[lig_type][key].append(0)
 
 # DEBUG
 #for key in shelling_order_by_cdr:
@@ -110,6 +154,7 @@ for entry in col.dataset.entries:
 #fig.tight_layout()
 #fig.savefig("all__shelling_vs_packing_boxplot.pdf", type="pdf")
 
+# distribution of internal path length across all complexes
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = fig.add_subplot("111")
 ax.hist(ipl, color="gray", alpha=0.6)
@@ -117,57 +162,38 @@ ax.set_xlabel("Internal path length")
 fig.tight_layout()
 fig.savefig("all__internal_path_length_hist.pdf", type="pdf")
 
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH * 3, UNIT_FIG_HEIGHT  * 2))
-i = 1
-for key in sorted(shelling_order_by_cdr.keys()):
-    means = [np.mean(x) for x in shelling_order_by_cdr[key][1:]]
-    ax = fig.add_subplot(2, 3, i)
-    # NB: we remove shelling order 0 (always 0 atoms anyway)
-    ax.boxplot(shelling_order_by_cdr[key][1:])
-    ax.scatter(range(1, len(means) + 1), means)
-    ax.set_xlabel("Shelling order")
-    ax.set_ylabel("Number of atoms")
-    ax.set_title(key)
-    i += 1
-fig.tight_layout()
-fig.savefig("all__shelling_order_by_cdr.pdf", type="pdf")
 
+# Shelling order by CDR by ligand.
+# One figure per ligand type, one subplot per CDR, one boxplot per shelling order
+for sup_key in shelling_order_by_cdr:
+    fig = plt.figure(figsize=(MUL_FIG_WIDTH * 3, MUL_FIG_HEIGHT  * 2))
+    i = 1
+    for key in sorted(shelling_order_by_cdr[sup_key].keys()):
+        means = [np.mean(x) for x in shelling_order_by_cdr[sup_key][key][1:]]
+        ax = fig.add_subplot(2, 3, i)
+        # NB: we remove shelling order 0 (always 0 atoms anyway)
+        ax.boxplot(shelling_order_by_cdr[sup_key][key][1:])
+        ax.scatter(range(1, len(means) + 1), means)
+        ax.set_xlabel("Shelling order")
+        ax.set_ylabel("Number of atoms")
+        ax.set_title(key)
+        i += 1
+    fig.tight_layout()
+    fig.savefig("%s__shelling_order_by_cdr.pdf" %  sup_key, type="pdf")
 
-"""
-for key in shelling_order_by_cdr:
+# size of the frontier between all pairs of CDRs by ligand
+# One figure per ligand type, one subplot per CDR, one boxplot per shelling order
+# reorder by labels before plotting
+for sup_key in frontiers:
+    frontiers_list = sorted([(key, frontiers[sup_key][key]) for key in frontiers[sup_key]], key=lambda x: x[0])
+    frontiers_values = [x[1] for x in frontiers_list]
+    frontiers_keys = ["%s - %s" % x[0] for x in frontiers_list]
+    means = [np.mean(x) for x in frontiers_values]
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
     ax = fig.add_subplot("111")
-    ax.boxplot(shelling_order_by_cdr[key])
-    ax.set_xlabel("Shelling order")
-    ax.set_ylabel("Number of atoms")
-    ax.set_xticklabels(range(len(shelling_order_by_cdr[key])))
+    ax.boxplot(frontiers_values)
+    ax.scatter(range(1, len(means) + 1), means)
+    ax.set_ylabel("Number of edges at frontier")
+    ax.set_xticklabels(frontiers_keys, rotation="vertical")
     fig.tight_layout()
-    fig.savefig("%s__shelling_order_by_cdr.pdf" % key, type="pdf")
-
-"""
-
-# reorder by labels before plotting
-frontiers_list = sorted([(key, frontiers[key]) for key in frontiers], key=lambda x: x[0])
-frontiers_values = [x[1] for x in frontiers_list]
-frontiers_keys = ["%s - %s" % x[0] for x in frontiers_list]
-means = [np.mean(x) for x in frontiers_values]
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.boxplot(frontiers_values)
-ax.scatter(range(1, len(means) + 1), means)
-ax.set_ylabel("Number of edges at frontier")
-ax.set_xticklabels(frontiers_keys, rotation="vertical")
-fig.tight_layout()
-fig.savefig("all__frontiers_between_cdr_at_interface.pdf", type="pdf")
-    
-
-#for key in frontiers:
-#    fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-#    ax = fig.add_subplot("111")
-#    ax.boxplot(frontiers[key])
-#    ax.set_xlabel("Label")
-#    ax.set_ylabel("Number of edges at frontier")
-#    ax.set_xticklabels(range(len(frontiers)), frontiers.keys())
-#    fig.tight_layout()
-#    fig.savefig("%s_%s__frontiers_between_cdr_at_interface.pdf" % key, type="pdf")
-    
+    fig.savefig("%s__frontiers_between_cdr_at_interface.pdf" % sup_key, type="pdf")
