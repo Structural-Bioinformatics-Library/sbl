@@ -298,37 +298,44 @@ namespace SBL
     T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
     simplify(const DateType& threshold)
     {
-      for(typename Disconnectivity_tree_traits::edge_iterator it = boost::edges(this->m_tree).first; it != boost::edges(this->m_tree).second; it++)
+      bool find_simplification = true;
+      while(find_simplification)
 	{
-	  Disconnectivity_vertex u = boost::source(*it, this->m_tree);
-	  Disconnectivity_vertex v = boost::target(*it, this->m_tree);
-	  if(boost::get(boost::vertex_index, this->m_tree, u) >= 0 ||
-	     boost::get(boost::vertex_index, this->m_tree, v) < 0)
-	    continue;
-
-	  DateType persistence;
-	  if(this->m_tree[u] > this->m_tree[v])
-	    persistence = this->m_tree[u] - this->m_tree[v];
-	  else
-	    persistence = this->m_tree[v] - this->m_tree[u];
-
-	  if(persistence > threshold)
-	    continue;
-
-	  boost::clear_vertex(v, this->m_tree);
-	  boost::remove_vertex(v, this->m_tree);
-
-	  assert(boost::in_degree(u, this->m_tree) == 1);
-	  assert(boost::out_degree(u, this->m_tree) == 1);
-
-	  Disconnectivity_vertex s = boost::source(*boost::in_edges(u, this->m_tree).first, this->m_tree);
-	  Disconnectivity_vertex t = boost::target(*boost::out_edges(u, this->m_tree).first, this->m_tree);
-	  
-	  Disconnectivity_edge e = boost::add_edge(s, t, this->m_tree).first;
-	  boost::put(boost::edge_weight, this->m_tree, e, this->m_tree[s]);
-
-	  boost::clear_vertex(u, this->m_tree);
-	  boost::remove_vertex(u, this->m_tree);
+	  find_simplification = false;
+	  for(typename Disconnectivity_tree_traits::edge_iterator it = boost::edges(this->m_tree).first; it != boost::edges(this->m_tree).second && !find_simplification; it++)
+	    {
+	      Disconnectivity_vertex u = boost::source(*it, this->m_tree);
+	      Disconnectivity_vertex v = boost::target(*it, this->m_tree);
+	      if(boost::get(boost::vertex_index, this->m_tree, u) >= 0 ||
+		 boost::get(boost::vertex_index, this->m_tree, v) < 0)
+		continue;
+	      
+	      DateType persistence;
+	      if(this->m_tree[u] > this->m_tree[v])
+		persistence = this->m_tree[u] - this->m_tree[v];
+	      else
+		persistence = this->m_tree[v] - this->m_tree[u];
+	      
+	      if(persistence > threshold)
+		continue;
+	      
+	      find_simplification = true;
+	      
+	      boost::clear_vertex(v, this->m_tree);
+	      boost::remove_vertex(v, this->m_tree);
+	      
+	      assert(boost::in_degree(u, this->m_tree) == 1);
+	      assert(boost::out_degree(u, this->m_tree) == 1);
+	      
+	      Disconnectivity_vertex s = boost::source(*boost::in_edges(u, this->m_tree).first, this->m_tree);
+	      Disconnectivity_vertex t = boost::target(*boost::out_edges(u, this->m_tree).first, this->m_tree);
+	      
+	      Disconnectivity_edge e = boost::add_edge(s, t, this->m_tree).first;
+	      boost::put(boost::edge_weight, this->m_tree, e, this->m_tree[s]);
+	      
+	      boost::clear_vertex(u, this->m_tree);
+	      boost::remove_vertex(u, this->m_tree);
+	    }
 	}
     }
     template <class DateType, bool IsIncreasingOrder, class UnionFind>
