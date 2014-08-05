@@ -277,6 +277,8 @@ namespace SBL
 
       Disconnectivity_vertex d_u = this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()];
       Disconnectivity_vertex d_v = this->m_leaders_to_tree_vertices[v_anchor->get_union_find_index()];
+      assert(boost::in_degree(d_v, this->m_tree) == 0);
+      assert(boost::in_degree(d_u, this->m_tree) == 0);
 
       Disconnectivity_vertex d_w = boost::add_vertex(this->m_tree);
       this->m_tree[d_w] = merge_date;
@@ -301,6 +303,7 @@ namespace SBL
       bool find_simplification = true;
       while(find_simplification)
 	{
+
 	  find_simplification = false;
 	  for(typename Disconnectivity_tree_traits::edge_iterator it = boost::edges(this->m_tree).first; it != boost::edges(this->m_tree).second && !find_simplification; it++)
 	    {
@@ -321,19 +324,19 @@ namespace SBL
 	      
 	      find_simplification = true;
 	      
-	      boost::clear_vertex(v, this->m_tree);
-	      boost::remove_vertex(v, this->m_tree);
-	      
 	      assert(boost::in_degree(u, this->m_tree) <= 1);
-	      assert(boost::out_degree(u, this->m_tree) == 1);
+	      assert(boost::out_degree(u, this->m_tree) >= 2);
 	      
 	      if(boost::in_degree(u, this->m_tree) == 1)
 		{
 		  Disconnectivity_vertex s = boost::source(*boost::in_edges(u, this->m_tree).first, this->m_tree);
-		  Disconnectivity_vertex t = boost::target(*boost::out_edges(u, this->m_tree).first, this->m_tree);
-		  
-		  Disconnectivity_edge e = boost::add_edge(s, t, this->m_tree).first;
-		  boost::put(boost::edge_weight, this->m_tree, e, this->m_tree[s]);
+
+		  for(typename Disconnectivity_tree_traits::adjacency_iterator
+			jt = boost::adjacent_vertices(u, this->m_tree).first; jt != boost::adjacent_vertices(u, this->m_tree).second; jt++)
+		    {		  
+		      Disconnectivity_edge e = boost::add_edge(s, *jt, this->m_tree).first;
+		      boost::put(boost::edge_weight, this->m_tree, e, this->m_tree[s]);
+		    }
 		}
 	      
 	      boost::clear_vertex(u, this->m_tree);

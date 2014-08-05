@@ -198,7 +198,7 @@ namespace SBL
       Base::get_options()->add_options()
 	("superlevelset-mode", boost::program_options::value<bool>(&this->m_superlevelset_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.")
 	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
-	("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.");
+	("dt-persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.");
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -390,6 +390,9 @@ namespace SBL
       for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::edge_iterator it = boost::edges(*dt).first; it != boost::edges(*dt).second; it++)
 	if(it == boost::edges(*dt).first || boost::get(boost::edge_weight, *dt, *it) > maximal_height)
 	  maximal_height = boost::get(boost::edge_weight, *dt, *it);
+      for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::vertex_iterator it = boost::vertices(*dt).first; it != boost::vertices(*dt).second; it++)
+	if(it == boost::vertices(*dt).first || (*dt)[*it] > maximal_height)
+	  maximal_height = (*dt)[*it];
 
       SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> embedder(*dt);
       SBL::IO::T_Disconnectivity_tree_drawer_eps<SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> > drawer_dt(embedder, maximal_height, out4);
