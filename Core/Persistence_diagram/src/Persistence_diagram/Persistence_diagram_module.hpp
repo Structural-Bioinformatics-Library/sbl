@@ -198,7 +198,7 @@ namespace SBL
       Base::get_options()->add_options()
 	("superlevelset-mode", boost::program_options::value<bool>(&this->m_superlevelset_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.")
 	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
-	("dt-persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.");
+	("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.");
     }
 
     template <class ModuleInput, class ModuleTraits>
