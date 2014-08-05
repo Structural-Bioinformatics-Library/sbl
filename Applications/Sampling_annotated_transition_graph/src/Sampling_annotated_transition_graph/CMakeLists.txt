@@ -9,6 +9,7 @@ if (SBL_FOUND)
 
   create_single_source_sbl_application(sbl-transition-graph-generator)
   create_single_source_sbl_application(sbl-el-tg-maker)
+  create_single_source_sbl_application(tg2events)
 
 endif()
 
