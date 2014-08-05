@@ -129,6 +129,8 @@ namespace SBL
 
       bool                                         m_mst_filter;
 
+      FT                                           m_persistence_threshold;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -190,11 +192,13 @@ namespace SBL
     T_Persistence_diagram_module(void)
       : Base("Persistence Diagram"),
 	m_superlevelset_mode(false),
-	m_mst_filter(false)
+	m_mst_filter(false),
+	m_persistence_threshold(-1)
     {
       Base::get_options()->add_options()
 	("superlevelset-mode", boost::program_options::value<bool>(&this->m_superlevelset_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.")
-	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.");
+	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
+	("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.");
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -324,9 +328,17 @@ namespace SBL
 	std::copy(sorted_edges.begin(), sorted_edges.end(), std::inserter(filtered_edges, filtered_edges.begin()));
 
       if(this->m_superlevelset_mode)
-	this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_persistence_diagram.decreasing);
+	{
+	  this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_persistence_diagram.decreasing);
+	  if(this->m_persistence_threshold >= 0)
+	    this->m_persistence_diagram.decreasing.simplify(this->m_persistence_threshold);
+	}
       else
-	this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_persistence_diagram.increasing);
+	{
+	  this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_persistence_diagram.increasing);
+	  if(this->m_persistence_threshold >= 0)
+	    this->m_persistence_diagram.increasing.simplify(this->m_persistence_threshold);
+	}
     }
 
     template <class ModuleInput, class ModuleTraits>
