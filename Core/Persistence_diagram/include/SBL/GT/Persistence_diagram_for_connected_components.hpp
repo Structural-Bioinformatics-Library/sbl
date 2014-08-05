@@ -339,8 +339,13 @@ namespace SBL
 		    }
 		}
 	      
+	      //removing the not persistent saddle
 	      boost::clear_vertex(u, this->m_tree);
 	      boost::remove_vertex(u, this->m_tree);
+
+	      //removing the not persistent minimum
+	      boost::clear_vertex(v, this->m_tree);
+	      boost::remove_vertex(v, this->m_tree);
 	    }
 	}
     }
