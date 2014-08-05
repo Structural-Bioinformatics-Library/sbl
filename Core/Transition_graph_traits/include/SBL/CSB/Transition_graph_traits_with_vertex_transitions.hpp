@@ -21,7 +21,7 @@ namespace SBL
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     class T_Transition_graph_traits_with_vertex_transitions;
     
-    template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
+    template <class SampleRep, class SampleWeight, class VertexContainer = boost::vecS, class EdgeContainer = boost::vecS>
     class T_Transition_graph_traits_with_vertex_transitions
     {
 
