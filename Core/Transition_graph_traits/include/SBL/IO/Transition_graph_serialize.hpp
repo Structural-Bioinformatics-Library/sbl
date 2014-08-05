@@ -25,22 +25,22 @@ namespace SBL
   {
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer, class Archive>
     inline void save(Archive& ar,
-		     typename SBL::CSB::T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Graph& G)
+		     typename SBL::CSB::T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Graph& G)
     {
       ar & boost::serialization::make_nvp("transition_graph", G);
     }
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer, class Archive>
     inline void load(Archive& ar,
-		     typename SBL::CSB::T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Graph& G)
+		     typename SBL::CSB::T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Graph& G)
     {
       ar & boost::serialization::make_nvp("transition_graph", G);
     }
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer, class Archive>
     inline void save(Archive& ar,
-		     typename SBL::CSB::T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Graph& G)
+		     typename SBL::CSB::T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Graph& G)
     {
-      typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer> TGT1;
-      typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer> TGT2;
+      typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer> TGT1;
+      typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer> TGT2;
       SBL::CSB::T_Transition_graph_converter<TGT2, TGT1> converter;
       typename TGT1::Graph G1;
       converter(G, G1);
@@ -49,10 +49,10 @@ namespace SBL
 
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer, class Archive>
     inline void load(Archive& ar,
-    		     typename SBL::CSB::T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Graph& G)
+    		     typename SBL::CSB::T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Graph& G)
     {
-      typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer> TGT1;
-      typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer> TGT2;
+      typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer> TGT1;
+      typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer> TGT2;
       SBL::CSB::T_Transition_graph_converter<TGT1, TGT2> converter;
       typename TGT1::Graph G1;
       ar & boost::serialization::make_nvp("transition_graph", G1);

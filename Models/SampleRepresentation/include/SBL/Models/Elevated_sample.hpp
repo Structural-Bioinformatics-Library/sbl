@@ -146,9 +146,9 @@ namespace boost
     template <class Archive, class SampleRep, class HeightType>
     inline void load(Archive& ar,  SBL::Models::T_Elevated_sample<SampleRep, HeightType>& p, typename boost::serialization::version_type flags)
     {
-      ar & boost::serialization::make_nvp("sample", boost::serialization::base_object<SampleRep>(p));
+      ar & boost::serialization::make_nvp("base", boost::serialization::base_object<SampleRep>(p));
       HeightType h;
-      ar & boost::serialization::make_nvp("height", h);
+      ar & boost::serialization::make_nvp("energy", h);
       p.set_height(h);
     }
 

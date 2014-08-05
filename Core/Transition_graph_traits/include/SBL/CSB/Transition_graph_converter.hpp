@@ -54,7 +54,7 @@ namespace SBL
 		    typename TransitionGraphTraits1::Minimum> 
 	    minima = TransitionGraphTraits1::minima(*it, G1);
 	  if(TransitionGraphTraits1::has_sample(G1, *it))
-	    TransitionGraphTraits2::add_transition_state(G1[*it], mins_map[minima.first], mins_map[minima.second], G2);
+	    TransitionGraphTraits2::add_transition_state(mins_map[minima.first], mins_map[minima.second], G1[*it], G2);
 	  else
 	    TransitionGraphTraits2::add_transition_state(mins_map[minima.first], mins_map[minima.second], G2);
 	}

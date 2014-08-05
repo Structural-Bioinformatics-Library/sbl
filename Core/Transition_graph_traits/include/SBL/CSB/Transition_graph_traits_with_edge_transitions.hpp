@@ -56,7 +56,7 @@ namespace SBL
 
       static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, Graph& G);
 
-      static inline std::pair<Transition_state, bool> add_transition_state(SampleRep& sample, Minimum u, Minimum v, Graph& G);
+      static inline std::pair<Transition_state, bool> add_transition_state(Minimum u, Minimum v, SampleRep& sample, Graph& G);
 
       static inline unsigned num_minima(Graph& G);
 
@@ -125,7 +125,7 @@ namespace SBL
     template <class SampleRep, class SampleWeight, class VertexContainer, class EdgeContainer>
     std::pair<typename T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::Transition_state, bool>
     T_Transition_graph_traits_with_edge_transitions<SampleRep, SampleWeight, VertexContainer, EdgeContainer>::
-    add_transition_state(SampleRep& sample, Minimum u, Minimum v, Graph& G)
+    add_transition_state(Minimum u, Minimum v, SampleRep& sample, Graph& G)
     {
       std::pair<Transition_state, bool> e = boost::add_edge(u, v, G);
       if(e.second)

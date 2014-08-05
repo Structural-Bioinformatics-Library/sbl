@@ -288,7 +288,8 @@ namespace SBL
     {
       diagram.clear();
       this->m_cc_sizes.clear();
-      for(InputIterator1 it1 = begin1; it1 != end1; it1++)
+      unsigned i = 0;
+      for(InputIterator1 it1 = begin1; it1 != end1; it1++, i++)
 	{
 	  diagram.make_new_connected_component((*it1).second, (*it1).first);
 	  this->m_cc_sizes.push_back(diagram.get_number_of_anchors());
