@@ -18,6 +18,7 @@
 void load_transition_graph(const std::string& filename, Transition_graph& G){
   std::ifstream in(filename.c_str());
   boost::archive::xml_iarchive* archive = new boost::archive::xml_iarchive(in);
+  *archive & boost::serialization::make_nvp("")
   SBL::IO::load<EL_sample_rep, int, boost::vecS, boost::vecS>(*archive, G);
   delete archive;
   in.close();
