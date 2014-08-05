@@ -325,13 +325,16 @@ namespace SBL
 	      boost::remove_vertex(v, this->m_tree);
 	      
 	      assert(boost::in_degree(u, this->m_tree) <= 1);
-	      assert(boost::out_degree(u, this->m_tree) <= 1);
+	      assert(boost::out_degree(u, this->m_tree) == 1);
 	      
-	      Disconnectivity_vertex s = boost::source(*boost::in_edges(u, this->m_tree).first, this->m_tree);
-	      Disconnectivity_vertex t = boost::target(*boost::out_edges(u, this->m_tree).first, this->m_tree);
-	      
-	      Disconnectivity_edge e = boost::add_edge(s, t, this->m_tree).first;
-	      boost::put(boost::edge_weight, this->m_tree, e, this->m_tree[s]);
+	      if(boost::in_degree(u, this->m_tree) == 1)
+		{
+		  Disconnectivity_vertex s = boost::source(*boost::in_edges(u, this->m_tree).first, this->m_tree);
+		  Disconnectivity_vertex t = boost::target(*boost::out_edges(u, this->m_tree).first, this->m_tree);
+		  
+		  Disconnectivity_edge e = boost::add_edge(s, t, this->m_tree).first;
+		  boost::put(boost::edge_weight, this->m_tree, e, this->m_tree[s]);
+		}
 	      
 	      boost::clear_vertex(u, this->m_tree);
 	      boost::remove_vertex(u, this->m_tree);
