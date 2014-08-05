@@ -11,14 +11,14 @@
   typedef SBL::Models::T_Elevated_sample<Sample>       EL_sample;
   typedef Sample*                                      Sample_rep;
   typedef EL_sample*                                   EL_sample_rep;
-  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double>               Transition_graph_traits;
-  typedef Transition_graph_traits::Graph                                                                 Transition_graph;
+  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int> Transition_graph_traits;
+  typedef Transition_graph_traits::Graph                                                Transition_graph;
 
 
 void load_transition_graph(const std::string& filename, Transition_graph& G){
   std::ifstream in(filename.c_str());
   boost::archive::xml_iarchive* archive = new boost::archive::xml_iarchive(in);
-  SBL::IO::load<EL_sample_rep, double, boost::vecS, boost::vecS>(*archive, G);
+  SBL::IO::load<EL_sample_rep, int, boost::vecS, boost::vecS>(*archive, G);
   delete archive;
   in.close();
 }
