@@ -71,11 +71,11 @@ class SBL_package_doc_manager:
 #i################################################################################
     def one_package_doc(self):
 
-        package_dir = "Core/%s/doc" % self.package_doc
+        package_dir = "%s/Core/%s/doc" % (self.sbl, self.package_doc)
         if not os.path.isdir(package_dir):
-            package_dir = "Models/%s/doc" % self.package_doc
+            package_dir = "%s/Models/%s/doc" % (self.sbl, self.package_doc)
             if not os.path.isdir(package_dir):
-                package_dir = "Applications/%s/doc" % self.package_doc
+                package_dir = "%s/Applications/%s/doc" % (self.sbl, self.package_doc)
                 if not os.path.isdir(package_dir):
                     str  = "%s is not a valid package name! Lauch the command from the root" % self.package_doc
                     sys.exit(str)
@@ -84,9 +84,11 @@ class SBL_package_doc_manager:
             print "Creating directory %s ..." % self.output_directory
             os.system("mkdir %s" % self.output_directory)
             
-        os.chdir("%s" % self.output_directory)                
-        os.system("cp -r %s/%s ." % (self.sbl,package_dir))
-        os.system("cp -r %s/doc ." % self.sbl)
+        os.chdir("%s" % self.output_directory)             
+        os.system("mkdir -p share/doc/SBL")            
+        os.system("cp -r %s share" % (package_dir))   
+        os.system("cp -r %s/doc share" % self.sbl)
+        print os.getcwd()
         os.chdir("share/doc/SBL")
 
         if self.internal_docs:
@@ -102,7 +104,9 @@ class SBL_package_doc_manager:
         self.add_packages_logo()
 
         if not (self.browser in "NULL"):
-            os.system("%s html/index.html" % self.browser)
+            os.system("%s html/index.html" % self.browser)        
+        else:
+            print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
 
 #i################################################################################
     def overall_doc(self):
@@ -127,18 +131,20 @@ class SBL_package_doc_manager:
         os.system("doxygen Doxyfile > doxy.log")
 
         self.add_packages_logo()
-
+        
         if not (self.browser in "NULL"):
             os.system("%s html/index.html" % self.browser)
-        print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
-
+        
+        else:
+            print "Main page in: %s/share/doc/SBL/html/index.html" % (self.output_directory)
+        
 #i################################################################################
                 
     def run(self):
 
         if self.cleaning:
-            os.system("rm -rf %s" % (self.output_directory)
-            
+            os.system("rm -rf %s" % (self.output_directory))
+        
         if self.options.package_doc:
             self.one_package_doc()
         else:
