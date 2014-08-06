@@ -24,6 +24,10 @@ Here, you should provide the User Manual of your package.
 
 \subsection sec-cea-using-input Input: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+One must provide one of the following files:
+\li Text Archive : a text file containing the Point_d representation of all conformations. Note that there is no requierement of having minima or transition states, just 3N dimensional samples. (OR)
+\li XML Archive: a boost graph representing the precomputed nearest neighbours graph (in order to skip the sometimes time consuming construction of the nng)
+
 
 The main input is a file listing the conformations as d-dimensional
 points (options --points-file). The file is a plain text file with the
@@ -42,15 +46,27 @@ following format:
 ...
 \endverbatim
 
-Note that if one wants to load the conformations from a nearest
+The second option, i.e. loading the conformations from a nearest
 neighbor graph, an option for loading such a graph is also provided
 (--nng-file). The nearest neighbors graph file format is an XML boost
 archive produced by the application itself (do not try to produce your
-own file). This option is only useful for skipping the calculations
-when these were already done.
+own file). 
 
 \subsection sec-cea-using-output Output: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+The NNG Module outputs the following files:
+\li XML archive boost serialized nearest neighbour graph(can be used further to skip the calculation); one can recognize it by the extension __nng.xml
+The Tomato Module with density estimation produced:
+\li XML archive containing a list of basins(minima) and their capacity(i.e the number of samples that lie in this basin); one can recognize it by the extension __basins.xml
+\li a txt file each line containing the birth and death of a connected component based on the density function; file extension __persistence_diagram.txt
+\li a pdf file with the visual representation of the persistence diagram (@ Tom : BUGGED, no points are to be seen);file extension __persistence_diagram.pdf
+
+The overall log file contains statistics such as:
+\li statistics on the edges of nng(min med max) , minimum nb of neighbours required to have a connected nng
+\li statistics on the edges the minimum spanning tree of the aforementioned nng
+\li statistics on the bounding box size
+\li RMS fluctuation for each atom 
+\li number of maxima of the density function
 
 \section sec-cea-algos Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}

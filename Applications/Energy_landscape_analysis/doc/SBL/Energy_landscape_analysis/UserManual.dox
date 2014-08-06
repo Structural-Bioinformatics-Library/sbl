@@ -17,7 +17,7 @@ Here, you should provide the User Manual of your package.
 \section sec-ela-goals  Goals: bla bla
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-\section sec-ela-using Using Conformational Ensemble Analysis
+\section sec-ela-using Using Energy Landscape Analysis
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 \subsection sec-ela-using-prereqs Pre-requisites
@@ -25,9 +25,14 @@ Here, you should provide the User Manual of your package.
 
 \subsection sec-ela-using-input Input: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
-
+\li XML Archive TG : the input file is an xml file encoding a transition graph.The format of this graph is  a serialized boost graph.
+\li Text Archive : a text file containing the Point_d representation of all conformation resulting from a sampling. Note that there is no requierement of having minima or transition states, just 3N dimensional samples.
+\li OPTIONAL txt file : indexes of vertices in the provided TG, which will serve as landmarks separated by " " 
 \subsection sec-ela-using-output Output: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
+\li pdf file containing the graphical representation of the persistence diagram.
+\li pdf file containing the graphical representation of the DG(@Tom not yet added in this package)
+\li log file containing the statistics: betti numbers(nb of ccs and loops), nb of vertices per cc, statistical summaries concerning the transition graph(min, med, max of distance-weighted edges), (optional) statistics on shortest paths between landmarks if a landmarks file is provided
 
 \section sec-ela-algos Algorithms and Methods
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -37,6 +42,7 @@ Here, you should provide the User Manual of your package.
 
 \section sec-ela-depend  External dependencies
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+If the transition graph is built from a sampling(text archive), one needs to quench such samples in order to retrieve the minima. IPOPT is used for minimization purposes.
 
 
 \endPackageUserManual{Energy_landscape_analysis}
