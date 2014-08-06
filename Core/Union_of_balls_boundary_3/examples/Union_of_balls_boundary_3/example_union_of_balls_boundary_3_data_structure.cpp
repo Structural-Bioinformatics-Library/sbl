@@ -13,7 +13,10 @@
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 
-using namespace GT;
+#include <CGAL/Exact_spherical_kernel_3.h>
+#include <SBL/GT/Spherical_kernel_extension_3.hpp>
+
+using namespace SBL::GT;
 
 //3 possibilities for kernels
 
@@ -36,6 +39,9 @@ typedef T_Union_of_balls_boundary_3_builder<UBB_DS>         Builder;
 typedef K::Point_3                                          Point_3;
 typedef K::Sphere_3                                         Sphere_3;
 typedef std::vector<Sphere_3>                               Sphere_vector;
+
+typedef SBL::GT::T_Spherical_kernel_extension_3<CGAL::Exact_spherical_kernel_3> Spherical_kernel_extension_3;
+typedef Spherical_kernel_extension_3::T_Construct_circular_arc_oriented_angle_3<CGAL::Interval_nt<> >   Construct_circular_arc_oriented_angle_3;
 
 int main(int argc, char *argv[])
 {
@@ -72,6 +78,14 @@ int main(int argc, char *argv[])
     nb_holes += HDS.get_number_of_holes(it);
    }
   std::cout << "total number of holes: " << nb_holes << std::endl;
+  for(UBB_DS::Halfedge_iterator it = HDS.halfedges_begin(); it != HDS.halfedges_end(); it++)
+   {
+     CGAL::Exact_spherical_kernel_3::Circular_arc_3 C1 = HDS.get_circular_arc<CGAL::Exact_spherical_kernel_3>(it);
+     CGAL::Exact_spherical_kernel_3::Circular_arc_3 C2 = HDS.get_circular_arc<CGAL::Exact_spherical_kernel_3>(it->opposite());
+     std::cout << it->face()->get_dual_simplex()->point() << std::endl;
+     std::cout << it->opposite()->face()->get_dual_simplex()->point() << std::endl;
+     std::cout << Construct_circular_arc_oriented_angle_3()(C1) << " " << Construct_circular_arc_oriented_angle_3()(C2) << std::endl;
+   }
 
   return 0;
 }

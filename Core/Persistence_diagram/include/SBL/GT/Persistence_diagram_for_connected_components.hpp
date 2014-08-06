@@ -21,6 +21,11 @@
 #include <SBL/CADS/Union_find.hpp>
 #endif
 
+#ifndef _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#define _BOOST_GRAPH_ADJACENCY_LIST_HPP_
+#include <boost/graph/adjacency_list.hpp>
+#endif
+
 #ifndef _STL_LIMITS_
 #define _STL_LIMITS_
 #include <limits>
@@ -60,7 +65,19 @@ namespace SBL
 
       typedef DateType                                                                 FT;
 
+      typedef boost::adjacency_list<boost::listS, boost::listS, boost::bidirectionalS, 
+				    boost::property<boost::vertex_index_t, int, FT>,
+				    boost::property<boost::edge_weight_t, FT> >        Disconnectivity_tree;
+
     private:
+
+      typedef boost::graph_traits<Disconnectivity_tree>                                Disconnectivity_tree_traits;
+
+      typedef typename Disconnectivity_tree_traits::vertex_descriptor                  Disconnectivity_vertex;
+
+      typedef typename Disconnectivity_tree_traits::edge_descriptor                  Disconnectivity_edge;
+
+      typedef std::vector<Disconnectivity_vertex>                                      Union_find_to_disconnectivity_vertex_map;
 
       typedef typename UnionFind::Leaders_iterator                                     Leaders_iterator;
  
@@ -70,8 +87,8 @@ namespace SBL
 
       typedef std::map<UF_index_type, UF_index_type>                                   Leader_to_anchor_map;
 
-      typedef std::vector<DateType>                                                    Vertices_to_birth_date_map; 
-
+      typedef std::vector<DateType>                                                    Vertices_to_birth_date_map;
+ 
       typedef typename std::map<UF_index_type, std::pair<DateType, UF_index_type> >    Vertices_to_death_date_map;
     
       //! \name Attributes
@@ -81,11 +98,17 @@ namespace SBL
 
       UnionFind                      m_union_find; 
 
+      Disconnectivity_tree           m_tree;
+
+      Union_find_to_disconnectivity_vertex_map m_leaders_to_tree_vertices;
+
       Leader_to_anchor_map           m_leaders_to_anchors;
 
       Vertices_to_birth_date_map     m_vertices_to_birth;
 
       Vertices_to_death_date_map     m_vertices_to_death;
+
+      std::vector<UF_index_type>     m_basin_map;
     
       //! @}
       //! \name Constructors
@@ -109,6 +132,34 @@ namespace SBL
       //merge the c.cs of u and v in the Union-Find structure.
       template <class T>
       inline Vertex* merge_connected_components(T& u, T& v, const DateType& merge_date);
+
+      inline void simplify(const DateType& threshold);
+    
+      //! @}
+      //! \name Queries for basins
+      //! @{  
+
+    public: 
+
+      template <class T>
+      inline bool is_basin(T& u);
+
+      template <class T>
+      inline bool are_in_same_basin(T& u, T& v);
+
+      inline unsigned get_number_of_basins(void)const;
+
+      template <class T>
+      inline Vertex* get_bottom_of_basin(T& u);
+
+      template <class T>
+      inline unsigned get_basin_size(T& u);
+
+      template <class OutputIterator>
+      inline OutputIterator get_persistent_basins(OutputIterator out);
+
+      template <class T, class OutputIterator>
+      inline OutputIterator get_basin(T& u, OutputIterator out);
     
       //! @}
       //! \name Queries
@@ -153,6 +204,8 @@ namespace SBL
 
     public: 
 
+      inline const Disconnectivity_tree& get_disconnectivity_tree(void)const;
+
       template <class OutputIterator>
       inline OutputIterator get_persistent_anchors(OutputIterator out);
     
@@ -183,6 +236,8 @@ namespace SBL
     T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
     clear(void)
     { 
+      this->m_tree.clear();
+      this->m_leaders_to_tree_vertices.clear();
       this->m_leaders_to_anchors.clear();
       this->m_union_find.clear();
       this->m_vertices_to_death.clear();
@@ -198,6 +253,15 @@ namespace SBL
       Vertex* v_u = this->m_union_find.make_set(u);
       this->m_leaders_to_anchors.insert(std::make_pair(v_u->get_union_find_index(), v_u->get_union_find_index()));
       this->m_vertices_to_birth.push_back(birth_date);
+
+      Disconnectivity_vertex d_u = boost::add_vertex(this->m_tree);
+      this->m_tree[d_u] = birth_date;
+      boost::put(boost::vertex_index, this->m_tree, d_u, v_u->get_union_find_index());
+      this->m_leaders_to_tree_vertices.push_back(d_u);
+
+
+      this->m_basin_map.push_back(v_u->get_union_find_index());
+
       return v_u;
     }
 
@@ -215,8 +279,14 @@ namespace SBL
 
       if(this->m_union_find.find_set(v_u) == this->m_union_find.find_set(v_v))
 	{
-	  UF_index_type i_anchor = this->get_anchor_of_connected_component(v_u)->get_union_find_index();
-	  assert(this->m_vertices_to_death[i_anchor].first == merge_date || (this->m_vertices_to_death[i_anchor].first < merge_date) == IsIncreasingOrder);
+	  // UF_index_type i_anchor = this->get_anchor_of_connected_component(v_u)->get_union_find_index();
+	  // if(this->m_vertices_to_death.find(i_anchor) == this->m_vertices_to_death.end())
+	  //   i_anchor = this->get_anchor_of_connected_component(v_v)->get_union_find_index();
+	  // assert(this->m_vertices_to_death.find(i_anchor) != this->m_vertices_to_death.end());
+
+	  // DateType date = this->m_vertices_to_death[i_anchor].first;
+
+	  // assert(date == merge_date || (date < merge_date) == IsIncreasingOrder);
 	  return this->get_anchor_of_connected_component(v_u);
 	}
 	
@@ -237,9 +307,167 @@ namespace SBL
 
       this->m_vertices_to_death.insert(std::make_pair(v_anchor->get_union_find_index(), std::make_pair(merge_date, u_anchor->get_union_find_index())));
 
-      return v_w;
+      Disconnectivity_vertex d_u = this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()];
+      Disconnectivity_vertex d_v = this->m_leaders_to_tree_vertices[v_anchor->get_union_find_index()];
+      assert(boost::in_degree(d_v, this->m_tree) == 0);
+      assert(boost::in_degree(d_u, this->m_tree) == 0);
+
+      Disconnectivity_vertex d_w = boost::add_vertex(this->m_tree);
+      this->m_tree[d_w] = merge_date;
+      boost::put(boost::vertex_index, this->m_tree, d_w, -boost::num_vertices(this->m_tree));
+      Disconnectivity_edge e = boost::add_edge(d_w, d_u, this->m_tree).first;
+      boost::put(boost::edge_weight, this->m_tree, e, merge_date);
+      e = boost::add_edge(d_w, d_v, this->m_tree).first;
+      boost::put(boost::edge_weight, this->m_tree, e, merge_date);
+
+      this->m_leaders_to_tree_vertices[u_anchor->get_union_find_index()] = d_w;
+      this->m_leaders_to_tree_vertices[v_anchor->get_union_find_index()] = d_w;
+
+      
+      return v_u;
+    }
+
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    void
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    simplify(const DateType& threshold)
+    {
+      bool find_simplification = true;
+      while(find_simplification)
+	{
+
+	  find_simplification = false;
+	  for(typename Disconnectivity_tree_traits::edge_iterator it = boost::edges(this->m_tree).first; it != boost::edges(this->m_tree).second && !find_simplification; it++)
+	    {
+	      Disconnectivity_vertex u = boost::source(*it, this->m_tree);
+	      Disconnectivity_vertex v = boost::target(*it, this->m_tree);
+	      if(boost::get(boost::vertex_index, this->m_tree, u) >= 0 ||
+		 boost::get(boost::vertex_index, this->m_tree, v) < 0)
+		continue;
+	      
+	      DateType persistence;
+	      if(this->m_tree[u] > this->m_tree[v])
+		persistence = this->m_tree[u] - this->m_tree[v];
+	      else
+		persistence = this->m_tree[v] - this->m_tree[u];
+	      
+	      if(persistence > threshold)
+		continue;
+	      
+	      find_simplification = true;
+	      
+	      assert(boost::in_degree(u, this->m_tree) <= 1);
+	      assert(boost::out_degree(u, this->m_tree) >= 2);
+	      
+	      if(boost::in_degree(u, this->m_tree) == 1)
+		{
+		  Disconnectivity_vertex s = boost::source(*boost::in_edges(u, this->m_tree).first, this->m_tree);
+
+		  for(typename Disconnectivity_tree_traits::adjacency_iterator
+			jt = boost::adjacent_vertices(u, this->m_tree).first; jt != boost::adjacent_vertices(u, this->m_tree).second; jt++)
+		    {		  
+		      Disconnectivity_edge e = boost::add_edge(s, *jt, this->m_tree).first;
+		      boost::put(boost::edge_weight, this->m_tree, e, this->m_tree[s]);
+		    }
+		}
+
+
+	      this->m_basin_map[boost::get(boost::vertex_index, this->m_tree, v)] = boost::get(boost::vertex_index, this->m_tree, v);
+
+	      
+	      //removing the not persistent saddle
+	      boost::clear_vertex(u, this->m_tree);
+	      boost::remove_vertex(u, this->m_tree);
+
+	      //removing the not persistent minimum
+	      boost::clear_vertex(v, this->m_tree);
+	      boost::remove_vertex(v, this->m_tree);
+	    }
+	}
     }
     
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class T>
+    bool
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    is_basin(T& u)
+    {
+      Vertex* v_u = this->m_union_find.find_vertex(u);
+      return this->m_basin_map[v_u->get_union_find_index()] == v_u->get_union_find_index();
+    }
+    
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class T>
+    bool
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    are_in_same_basin(T& u, T& v)
+    {
+      Vertex* v_u = this->m_union_find.find_vertex(u);
+      Vertex* v_v = this->m_union_find.find_vertex(v);
+      return this->m_basin_map[v_u->get_union_find_index()] == this->m_basin_map[v_v->get_union_find_index()];
+    }
+
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    unsigned
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_number_of_basins(void)const
+    {
+      std::vector<UF_index_type> basins(this->m_basin_map.begin(), this->m_basin_map.end());
+      std::sort(basins.begin(), basins.end());
+      std::unique(basins.begin(), basins.end());
+      return basins.size();
+    }
+
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class T>
+    typename T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::Vertex*
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_bottom_of_basin(T& u)
+    {
+      Vertex* v_u = this->m_union_find.find_set(u); 
+      if(v_u == NULL)
+	return NULL;
+      else
+	return this->m_union_find[this->m_basin_map[v_u->get_union_find_index()] ];
+    }
+
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class T>
+    unsigned
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_basin_size(T& u)
+    {
+      Vertex* v_u = this->m_union_find.find_set(u); 
+      UF_index_type basin = this->m_basin_map[v_u->get_union_find_index()];
+      return std::count(this->m_basin_map.begin(), this->m_basin_map.end(), basin);
+    }
+    
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class OutputIterator>
+    OutputIterator
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_persistent_basins(OutputIterator out)
+    {
+      for(unsigned i = 0; i < this->m_basin_map.size(); i++)
+	if(this->m_basin_map[i] == i)
+	  *out = this->m_union_find[i];
+      return out;
+    }
+
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class T, class OutputIterator>
+    OutputIterator
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_basin(T& u, OutputIterator out)
+    {
+      Vertex* v_u = this->m_union_find.find_set(u); 
+      UF_index_type basin = this->m_basin_map[v_u->get_union_find_index()];
+      for(unsigned i = 0; i < this->m_basin_map.size(); i++)
+	if(this->m_basin_map[i] == basin)
+	  *out = this->m_union_find[i];
+      return out;
+    }
+
     template <class DateType, bool IsIncreasingOrder, class UnionFind>
     template <class T>
     bool
@@ -331,6 +559,14 @@ namespace SBL
 	return p.second;
       else
 	return p.second - p.first;
+    }
+    
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    const typename T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::Disconnectivity_tree&
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_disconnectivity_tree(void)const
+    {
+      return this->m_tree;
     }
     
     template <class DateType, bool IsIncreasingOrder, class UnionFind>
