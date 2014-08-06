@@ -441,7 +441,7 @@ namespace SBL
 	Trigonometric_interval_kernel::Multiply_by_pi by_pi;
 	InexactFT angle = T_Construct_circular_arc_oriented_angle_3<InexactFT>()(C);
 	if(angle < 0)
-	  angle = by_pi(2) - angle;
+	  angle = by_pi(2) + angle;
 	return angle * angle * converter(C.squared_radius());
       }
 

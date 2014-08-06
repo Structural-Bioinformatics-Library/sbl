@@ -107,6 +107,8 @@ namespace SBL
       Vertices_to_birth_date_map     m_vertices_to_birth;
 
       Vertices_to_death_date_map     m_vertices_to_death;
+
+      std::vector<UF_index_type>     m_basin_map;
     
       //! @}
       //! \name Constructors
@@ -132,6 +134,32 @@ namespace SBL
       inline Vertex* merge_connected_components(T& u, T& v, const DateType& merge_date);
 
       inline void simplify(const DateType& threshold);
+    
+      //! @}
+      //! \name Queries for basins
+      //! @{  
+
+    public: 
+
+      template <class T>
+      inline bool is_basin(T& u);
+
+      template <class T>
+      inline bool are_in_same_basin(T& u, T& v);
+
+      inline unsigned get_number_of_basins(void)const;
+
+      template <class T>
+      inline Vertex* get_bottom_of_basin(T& u);
+
+      template <class T>
+      inline unsigned get_basin_size(T& u);
+
+      template <class OutputIterator>
+      inline OutputIterator get_persistent_basins(OutputIterator out);
+
+      template <class T, class OutputIterator>
+      inline OutputIterator get_basin(T& u, OutputIterator out);
     
       //! @}
       //! \name Queries
@@ -230,6 +258,10 @@ namespace SBL
       this->m_tree[d_u] = birth_date;
       boost::put(boost::vertex_index, this->m_tree, d_u, v_u->get_union_find_index());
       this->m_leaders_to_tree_vertices.push_back(d_u);
+
+
+      this->m_basin_map.push_back(v_u->get_union_find_index());
+
       return v_u;
     }
 
@@ -338,6 +370,10 @@ namespace SBL
 		      boost::put(boost::edge_weight, this->m_tree, e, this->m_tree[s]);
 		    }
 		}
+
+
+	      this->m_basin_map[boost::get(boost::vertex_index, this->m_tree, v)] = boost::get(boost::vertex_index, this->m_tree, v);
+
 	      
 	      //removing the not persistent saddle
 	      boost::clear_vertex(u, this->m_tree);
@@ -349,6 +385,89 @@ namespace SBL
 	    }
 	}
     }
+    
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class T>
+    bool
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    is_basin(T& u)
+    {
+      Vertex* v_u = this->m_union_find.find_vertex(u);
+      return this->m_basin_map[v_u->get_union_find_index()] == v_u->get_union_find_index();
+    }
+    
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class T>
+    bool
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    are_in_same_basin(T& u, T& v)
+    {
+      Vertex* v_u = this->m_union_find.find_vertex(u);
+      Vertex* v_v = this->m_union_find.find_vertex(v);
+      return this->m_basin_map[v_u->get_union_find_index()] == this->m_basin_map[v_v->get_union_find_index()];
+    }
+
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    unsigned
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_number_of_basins(void)const
+    {
+      std::vector<UF_index_type> basins(this->m_basin_map.begin(), this->m_basin_map.end());
+      std::sort(basins.begin(), basins.end());
+      std::unique(basins.begin(), basins.end());
+      return basins.size();
+    }
+
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class T>
+    typename T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::Vertex*
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_bottom_of_basin(T& u)
+    {
+      Vertex* v_u = this->m_union_find.find_set(u); 
+      if(v_u == NULL)
+	return NULL;
+      else
+	return this->m_union_find[this->m_basin_map[v_u->get_union_find_index()] ];
+    }
+
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class T>
+    unsigned
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_basin_size(T& u)
+    {
+      Vertex* v_u = this->m_union_find.find_set(u); 
+      UF_index_type basin = this->m_basin_map[v_u->get_union_find_index()];
+      return std::count(this->m_basin_map.begin(), this->m_basin_map.end(), basin);
+    }
+    
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class OutputIterator>
+    OutputIterator
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_persistent_basins(OutputIterator out)
+    {
+      for(unsigned i = 0; i < this->m_basin_map.size(); i++)
+	if(this->m_basin_map[i] == i)
+	  *out = this->m_union_find[i];
+      return out;
+    }
+
+    template <class DateType, bool IsIncreasingOrder, class UnionFind>
+    template <class T, class OutputIterator>
+    OutputIterator
+    T_Persistence_diagram_for_connected_components<DateType, IsIncreasingOrder, UnionFind>::
+    get_basin(T& u, OutputIterator out)
+    {
+      Vertex* v_u = this->m_union_find.find_set(u); 
+      UF_index_type basin = this->m_basin_map[v_u->get_union_find_index()];
+      for(unsigned i = 0; i < this->m_basin_map.size(); i++)
+	if(this->m_basin_map[i] == basin)
+	  *out = this->m_union_find[i];
+      return out;
+    }
+
     template <class DateType, bool IsIncreasingOrder, class UnionFind>
     template <class T>
     bool
