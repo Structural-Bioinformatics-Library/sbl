@@ -100,20 +100,28 @@ namespace SBL
 	  m_x_dilatation(1),
 	  m_y_dilatation(1)
       {
-      std::set<Vertex> not_roots;
-      for(typename Tree_traits::vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
-	{
-	  std::copy(boost::adjacent_vertices(*it, tree).first, boost::adjacent_vertices(*it, tree).second, std::inserter(not_roots, not_roots.begin()));
-	}
+      // std::set<Vertex> not_roots;
+      // for(typename Tree_traits::vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
+      // 	{
+      // 	  std::copy(boost::adjacent_vertices(*it, tree).first, boost::adjacent_vertices(*it, tree).second, std::inserter(not_roots, not_roots.begin()));
+      // 	}
 
       std::vector<Vertex> roots;
       for(typename Tree_traits::vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
-	if(not_roots.find(*it) == not_roots.end())
-	  {
-	    roots.push_back(*it);
-	  }
+	if(boost::in_degree(*it, tree) == 0)
+	  roots.push_back(*it);
+	  
       for(unsigned i = 0; i < roots.size(); i++)
-	this->layout_x_axis(tree, roots[i]);
+	{
+	  this->layout_x_axis(tree, roots[i]);
+	  if(roots.size() > 1)
+	    {
+	      for(typename Coordinates_map::const_iterator it = this->m_coordinates.begin(); it != this->m_coordinates.end(); it++)
+		if((*it).second.first > this->m_xmin)
+		  this->m_xmin = (*it).second.first; 
+	      this->m_xmin + this->m_dx_per_min;
+	    }
+	}
     }
      
     public:
@@ -177,6 +185,21 @@ namespace SBL
 
     private:
 
+      static inline unsigned number_of_vertices_in_subtree(const Tree& tree, Vertex root)
+      {
+	std::vector<Vertex> vertices;
+	
+	std::copy(boost::adjacent_vertices(root, tree).first, 
+		  boost::adjacent_vertices(root, tree).second, 
+		  std::back_inserter(vertices));
+	unsigned n = 0;
+	if(!vertices.empty())
+	  for(unsigned i = 0; i < vertices.size(); i++)
+	    n += Self::number_of_vertices_in_subtree(tree, vertices[i]);
+	    
+	return n + 1;
+      };
+
       static inline unsigned number_of_leaves_in_subtree(const Tree& tree, Vertex root)
       {
 	std::vector<Vertex> vertices;
@@ -222,12 +245,12 @@ namespace SBL
       inline void reorder_subtrees(const Tree& tree, InputIterator begin, InputIterator end, VertexContainer& subtrees)const
       {
 	assert(begin != end);
-	Vertex u = this->get_global_minimum(tree, begin, end);
+	// Vertex u = this->get_global_minimum(tree, begin, end);
 	
-	subtrees.push_back(u);
-	unsigned i = 1;
+	// subtrees.push_back(u);
+	unsigned i = 0;
 	for(InputIterator it = begin; it != end; it++, i++)
-	  if(*it != u)
+	  // if(*it != u)
 	    if(i % 2 == 0)
 	      subtrees.push_back(*it);
 	    else
@@ -237,27 +260,31 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator recursive_layout_x_axis(const Tree& tree, Vertex root, double xmin, double dx_per_min, OutputIterator out)const
       {
-	unsigned nminima = Self::number_of_leaves_in_subtree(tree, root);
-
+	unsigned nminima = Self::number_of_vertices_in_subtree(tree, root);
+	assert(this->m_coordinates.find(root) == this->m_coordinates.end());
 	*out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, tree[root]));
 
-      std::multiset<Vertex, Is_less_subtree> subtrees(Is_less_subtree(tree, this->m_is_by_weight_ordering)); 
+	std::multiset<Vertex, Is_less_subtree> subtrees(Is_less_subtree(tree, this->m_is_by_weight_ordering)); 
 	std::copy(boost::adjacent_vertices(root, tree).first, 
 		  boost::adjacent_vertices(root, tree).second, 
 		  std::inserter(subtrees, subtrees.begin()));
-	//std::cout << boost::get(boost::vertex_index, tree, root) << ", " << xmin + dx_per_min * nminima / 2 << ": " << subtrees.size() << std::endl;
 	if(subtrees.empty())
 	  return out;
 
 	std::list<Vertex> sorted_subtrees;
 	this->reorder_subtrees(tree, subtrees.begin(), subtrees.end(), sorted_subtrees);
+	assert(subtrees.size() == sorted_subtrees.size());
+
 	double x = xmin;
+	unsigned total_vertices = 1;
 	for(typename std::list<Vertex>::const_iterator it = sorted_subtrees.begin(); it != sorted_subtrees.end(); it++)
 	  {
 	    out = this->recursive_layout_x_axis(tree, *it, x, dx_per_min, out);
-	    unsigned nminima_sub = Self::number_of_leaves_in_subtree(tree, *it);
+	    unsigned nminima_sub = Self::number_of_vertices_in_subtree(tree, *it);
+	    total_vertices +=  nminima_sub;
 	    x += dx_per_min * nminima_sub;
 	  }
+	assert(nminima == total_vertices);
 
 	return out;
       }
@@ -265,6 +292,7 @@ namespace SBL
       inline void layout_x_axis(const Tree& tree, Vertex root)
       {
 	this->recursive_layout_x_axis(tree, root, this->m_xmin, this->m_dx_per_min, std::inserter(this->m_coordinates, this->m_coordinates.begin()));
+	
       }
 
     };

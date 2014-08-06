@@ -745,16 +745,13 @@ namespace SBL
     
       //! \name Union-Find Operations
       //! @{
-
-    private:
-
-      //! Forbids the creation of a set with data.
-      inline Vertex* make_set(bool data);
     
     public:
 
       //! Return the vertex itself
       using Base::find_vertex;
+
+      inline Vertex* make_set(bool data);
 
       //! \copydoc CADS::T_Union_find_base::make_set(void) 
       inline Vertex* make_set(void);
@@ -2076,6 +2073,12 @@ namespace SBL
 
     Union_find_default::Vertex*
     Union_find_default::make_set(void)
+    {
+      return Base::make_set();
+    }
+
+    Union_find_default::Vertex*
+    Union_find_default::make_set(bool data)
     {
       return Base::make_set();
     }
