@@ -33,6 +33,10 @@
 #include <boost/serialization/vector.hpp>
 #endif
 
+#ifdef _SBL_GT_SPHERICAL_KERNEL_EXTENSION_3_HPP_
+#include <SBL/GT/Spherical_kernel_extension_3.hpp>
+#endif
+
 //List of classes
 template <class Traits> 
 class T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW;
@@ -104,33 +108,58 @@ public:
 template <class Traits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Traits>::boundaries_between_cdrs(void)
 {
+  // Module 1 is on the IG side. Not safe because it may change
   typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module& partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
   typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary_module& boundary_module = partner_sheller_module.get_boundary_module();
   typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary& boundary = boundary_module.get_boundary();
   typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary::Halfedge_iterator start = boundary.halfedges_begin();
   typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary::Halfedge_iterator end = boundary.halfedges_end();
   typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary::Halfedge_iterator it;
+  typedef  CGAL::Exact_spherical_kernel_3                                SK;
+  // Inexact computations fail because it triggers assertion for exact computations
+  // typedef CGAL::Simple_cartesian<double>                          K;
+  // typedef CGAL::Algebraic_kernel_for_spheres_2_3<K::FT>           AK;
+  // typedef CGAL::Spherical_kernel_3<K, AK>                         SK;
+  // Necessary to compute the circular arc length with the right orientation (not provided by CGAL)
+  typedef SBL::GT::T_Spherical_kernel_extension_3<SK> Spherical_kernel_extension_3;
+  typedef typename Spherical_kernel_extension_3::T_Construct_circular_arc_squared_length_3<> Construct_circular_arc_squared_length_3;
   // In case something goes awry: there is a shallow copy of a pointer
   // to Boundary (member of struct Sheller_input) in function
   // T_Partner_sheller_module_IGAgW<ModuleInput, ModuleTraits>::run() 
-  // (file: Partner_sheller_modules_IGAgW.hpp)
-  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Is_in_patch& iip = partner_sheller_module.get_sheller_input().get_is_in_patch();
+  // (file Partner_sheller_modules_IGAgW.hpp)
+  typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Is_in_patch& iip = partner_sheller_module.get_sheller_input().get_is_in_patch();  
   // number of edges between a pair of labels
   std::map<std::pair<std::string, std::string>, unsigned int> frontiers_between_cdr_counts;
+  // culumative length of edges between a pair of labels
+  std::map<std::pair<std::string, std::string>, double> frontiers_between_cdr_lengths;
+  Construct_circular_arc_squared_length_3 construct_squared_length;
 
   for(it = start; it != end; ++it)
     { 
+      // get opposite halfedge (and therefore the opposite particle)
       typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module::Boundary::Halfedge_iterator opposite = (*it).opposite();
-      // DEBUG
-      //std::cerr << Traits::Partner_labels_traits::to_string((*it).face()->get_dual_simplex()->get_partner_label()) << std::endl;
       if (iip((*it).face()) && iip((*opposite).face()))
 	{
-	  std::string label1 = Traits::Partner_labels_traits::to_string((*it).face()->get_dual_simplex()->get_partner_label());
-	  std::string label2 = Traits::Partner_labels_traits::to_string((*opposite).face()->get_dual_simplex()->get_partner_label()); 
-	  if (label1.compare(label2) < 0)
-	    frontiers_between_cdr_counts[std::make_pair(label1, label2)] += 1;
-	  else if (label1.compare(label2) > 0)
-	    frontiers_between_cdr_counts[std::make_pair(label2, label1)] += 1;
+       	  std::string label1 = Traits::Partner_labels_traits::to_string((*it).face()->get_dual_simplex()->get_partner_label());
+	  std::string label2 = Traits::Partner_labels_traits::to_string((*opposite).face()->get_dual_simplex()->get_partner_label());
+	  int labels_cmp_value = label1.compare(label2);
+
+	  if(labels_cmp_value > 0){
+	    std::string temp_str = label1;
+	    label1 = label2;
+	    label2 = temp_str;
+	  }
+	  CGAL::internal::Circular_arc_3<SK> circular_arc = boundary.template get_circular_arc<SK>(it);
+	  if (labels_cmp_value != 0)
+	    {
+	      // DEBUG
+	      // std::cout << (*it).face()->get_dual_simplex()->atom_serial_number() << " (" << label1 << ") + ";
+	      // std::cout << (*opposite).face()->get_dual_simplex()->atom_serial_number() << " (" << label2 << "): "
+	      // 	<< CGAL::sqrt(construct_squared_length(circular_arc))
+	      //        << std::endl;	      
+	      frontiers_between_cdr_counts[std::make_pair(label1, label2)] += 1;
+	      frontiers_between_cdr_lengths[std::make_pair(label1, label2)] += CGAL::sqrt(construct_squared_length(circular_arc));
+	    }
 	}
     }
   for (std::map<std::pair<std::string, std::string>, unsigned int>::iterator it = frontiers_between_cdr_counts.begin(); it != frontiers_between_cdr_counts.end(); ++it)
@@ -139,23 +168,35 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
       // therefore count halfedges instead of edges
       (*it).second /=  2;
     }
+  for (std::map<std::pair<std::string, std::string>, double>::iterator it = frontiers_between_cdr_lengths.begin(); it != frontiers_between_cdr_lengths.end(); ++it)
+    {
+      // we divide by 2 because we iterate over halfedges and
+      // therefore count halfedges instead of edges
+      (*it).second /=  2;
+    }
+
   // output
-  std::stringstream fss;
-  fss << Base::get_output_prefix() << "_frontiers_between_cdr_counts.xml";
-  std::ofstream ofs(fss.str().c_str());
-  assert(ofs.good());
+  std::stringstream fss_count;
+  fss_count << Base::get_output_prefix() << "_frontiers_between_cdr_counts.xml";
+  std::ofstream ofs_count(fss_count.str().c_str());
+  assert(ofs_count.good());
   // scope to close the archive before the file handle
   {
-    boost::archive::xml_oarchive oa(ofs);
+    boost::archive::xml_oarchive oa(ofs_count);
     oa << boost::serialization::make_nvp("frontiers_between_cdr_counts", frontiers_between_cdr_counts);
   }
-  ofs.close();
-  /*
-  for (std::map<std::pair<std::string, std::string>, unsigned int>::iterator it = frontiers_between_cdr_counts.begin(); it != frontiers_between_cdr_counts.end(); ++it)
-    {
-      std::cout << (*it).first.first << "," << (*it).first.second << ": " << (*it).second / 2 << std::endl;
-    }
-  */
+  ofs_count.close();
+
+  std::stringstream fss_length;
+  fss_length << Base::get_output_prefix() << "_frontiers_between_cdr_lengths.xml";
+  std::ofstream ofs_length(fss_length.str().c_str());
+  assert(ofs_length.good());
+  // scope to close the archive before the file handle
+  {
+    boost::archive::xml_oarchive oa(ofs_length);
+    oa << boost::serialization::make_nvp("frontiers_between_cdr_lengths", frontiers_between_cdr_lengths);
+  }
+  ofs_length.close();
 }
 
 template <class Traits>
@@ -198,22 +239,6 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
     oa << boost::serialization::make_nvp("shelling_order_by_cdr", shelling_order_by_cdr);
   }
   ofs.close();
-  /*
-  for (std::map<std::string, std::vector<unsigned int> >::iterator it = shelling_order_by_cdr.begin(); 
-       it != shelling_order_by_cdr.end(); ++it)
-    {
-      std::stringstream ss;
-      ss << it->first << ": ";
-      for (unsigned int i = 0; i < it->second.size(); i++)
-	{
-	  if (i != 0)
-	    ss <<  " ";
-	  ss << it->second[i];
-	}
-      ofs << ss.str() << std::endl;
-    }
-  ofs.close();
-  */
 }
   
 //TODO INCORPORATE VISU

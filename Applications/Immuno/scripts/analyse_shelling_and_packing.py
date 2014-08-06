@@ -49,6 +49,7 @@ col = igag.Igag_data_collector(rsp="IMGT-1A", aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files found")
+print(col)
 
 atoms_shelling = []
 atoms_packing = []
@@ -59,7 +60,8 @@ ipl =  []
 # number of atoms with a given label
 shelling_order_by_cdr = {}
 # frontiers between cdrs
-frontiers = {}
+frontiers_lengths_at_interface = {}
+frontiers_lengths = {}
 
 print("Number of complexes: %s" % len(col.dataset.entries))
 for entry in col.dataset.entries:
@@ -107,20 +109,27 @@ for entry in col.dataset.entries:
             shelling_order_by_cdr[lig_type][key][i].append(0)
 
     # frontiers
-    # print(entry.frontiers_between_cdr_counts)
+    # print(entry.frontiers_between_cdr_lengths_at_interface)
     # ! the order is important 
-    if not lig_type in frontiers:
-        frontiers[lig_type] = {}
+    if not lig_type in frontiers_lengths_at_interface: # or frontiers_lengths, same stuff
+        frontiers_lengths_at_interface[lig_type] = {}
+        frontiers_lengths[lig_type] = {}
+        
     cdr_list = ("H_CDR1", "H_CDR2", "H_CDR3", "L_CDR1", "L_CDR2", "L_CDR3")
     for i in range(len(cdr_list)):
         for j in range(i+1, len(cdr_list)):
             key = (cdr_list[i], cdr_list[j])
-            if key not in frontiers[lig_type]:
-                frontiers[lig_type][key] = []
-            if key in entry.frontiers_between_cdr_counts:
-                frontiers[lig_type][key].append(entry.frontiers_between_cdr_counts[key])
+            if key not in frontiers_lengths_at_interface[lig_type]:
+                frontiers_lengths_at_interface[lig_type][key] = []
+                frontiers_lengths[lig_type][key] = []
+            if key in entry.frontiers_between_cdr_lengths_at_interface:
+                frontiers_lengths_at_interface[lig_type][key].append(
+                    entry.frontiers_between_cdr_lengths_at_interface[key])
+                frontiers_lengths[lig_type][key].append(
+                    entry.frontiers_between_cdr_lengths[key])
             else:
-                frontiers[lig_type][key].append(0)
+                frontiers_lengths_at_interface[lig_type][key].append(0)
+                frontiers_lengths[lig_type][key].append(0)
 
 # DEBUG
 #for key in shelling_order_by_cdr:
@@ -181,11 +190,11 @@ for sup_key in shelling_order_by_cdr:
     fig.tight_layout()
     fig.savefig("%s__shelling_order_by_cdr.pdf" %  sup_key, type="pdf")
 
-# size of the frontier between all pairs of CDRs by ligand
+# Number of edges at the frontier between all pairs of CDRs by ligand
 # One figure per ligand type, one subplot per CDR, one boxplot per shelling order
 # reorder by labels before plotting
-for sup_key in frontiers:
-    frontiers_list = sorted([(key, frontiers[sup_key][key]) for key in frontiers[sup_key]], key=lambda x: x[0])
+for sup_key in frontiers_lengths_at_interface:
+    frontiers_list = sorted([(key, frontiers_lengths_at_interface[sup_key][key]) for key in frontiers_lengths_at_interface[sup_key]], key=lambda x: x[0])
     frontiers_values = [x[1] for x in frontiers_list]
     frontiers_keys = ["%s - %s" % x[0] for x in frontiers_list]
     means = [np.mean(x) for x in frontiers_values]
@@ -197,3 +206,20 @@ for sup_key in frontiers:
     ax.set_xticklabels(frontiers_keys, rotation="vertical")
     fig.tight_layout()
     fig.savefig("%s__frontiers_between_cdr_at_interface.pdf" % sup_key, type="pdf")
+
+# Length the frontier between all pairs of CDRs by ligand
+# One figure per ligand type, one subplot per CDR, one boxplot per shelling order
+# reorder by labels before plotting
+for sup_key in frontiers_lengths:
+    frontiers_list = sorted([(key, frontiers_lengths[sup_key][key]) for key in frontiers_lengths[sup_key]], key=lambda x: x[0])
+    frontiers_values = [x[1] for x in frontiers_list]
+    frontiers_keys = ["%s - %s" % x[0] for x in frontiers_list]
+    means = [np.mean(x) for x in frontiers_values]
+    fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+    ax = fig.add_subplot("111")
+    ax.boxplot(frontiers_values)
+    ax.scatter(range(1, len(means) + 1), means)
+    ax.set_ylabel("Number of edges at frontier")
+    ax.set_xticklabels(frontiers_keys, rotation="vertical")
+    fig.tight_layout()
+    fig.savefig("%s__frontiers_between_cdr.pdf" % sup_key, type="pdf")

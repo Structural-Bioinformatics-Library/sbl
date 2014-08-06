@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-vorshell-bp-IGAgW-fine-grained-atomic-outside-interface.exe, Compute the Atom Shelling Trees of atoms in an IG, Space_filling_model_shelling_diagram_surface_encoding}
+//! \addExecutableToApplications{sbl-vorshell-bp-IGAgW-fine-grained-atomic.exe, Compute the Atom Shelling Trees of atoms in an IG, Space_filling_model_shelling_diagram_surface_encoding}
 
 #include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/IGAg_fine_grained_label_traits.hpp>
