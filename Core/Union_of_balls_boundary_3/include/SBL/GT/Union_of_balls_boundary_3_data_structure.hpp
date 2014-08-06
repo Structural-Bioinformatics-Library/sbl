@@ -1389,8 +1389,7 @@ namespace SBL
       CGAL::Object obj = intersection(S_1, S_2);
       assert(obj.is<typename SphericalKernel3::Circle_3>());
 
-      return CGAL::object_cast
-	<typename SphericalKernel3::Circle_3>(obj);
+      return CGAL::object_cast<typename SphericalKernel3::Circle_3>(obj);
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
@@ -1414,17 +1413,8 @@ namespace SBL
 	  typename SphericalKernel3::Circular_arc_point_3
 	    target = this->template get_point<SphericalKernel3>(h->vertex());
 	  if(source != target)
-	    {
-	      typename SphericalKernel3::Circular_arc_3 C
-	      	(this->template get_supporting_circle<SphericalKernel3>(h), source, target);
-	      // return C;
-	      typename SphericalKernel3::Plane_3 P = C.supporting_plane();
-	      if(P.a() > 0 || (P.a() == 0 && P.b() > 0) || (P.a() == 0 && P.b() == 0 && P.c() > 0))
-	      	return C;
-	      else
-	      	return typename SphericalKernel3::Circular_arc_3
-	      	  (this->template get_supporting_circle<SphericalKernel3>(h), target, source);
-	    }
+	    return typename SphericalKernel3::Circular_arc_3
+	      (this->template get_supporting_circle<SphericalKernel3>(h), source, target);
 	  else
 	    return typename SphericalKernel3::Circular_arc_3
 	      (this->template get_supporting_circle<SphericalKernel3>(h), source);
