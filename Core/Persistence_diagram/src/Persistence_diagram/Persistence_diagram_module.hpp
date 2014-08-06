@@ -369,9 +369,15 @@ namespace SBL
     statistics(std::ostream& out)
     {
       if(this->m_superlevelset_mode)
-	out << "-- " << this->m_persistence_diagram.decreasing.get_number_of_anchors() << " connected components" << std::endl;
+	{
+	  out << "-- " << this->m_persistence_diagram.decreasing.get_number_of_anchors() << " connected components" << std::endl;
+	  out << "-- " << this->m_persistence_diagram.decreasing.get_number_of_basins() << " clusters" << std::endl;
+	}
       else
-	out << "-- " << this->m_persistence_diagram.increasing.get_number_of_anchors() << " connected components" << std::endl;
+	{
+	  out << "-- " << this->m_persistence_diagram.increasing.get_number_of_anchors() << " connected components" << std::endl;
+	  out << "-- " << this->m_persistence_diagram.decreasing.get_number_of_basins() << " basins" << std::endl;
+	}
 
     }
 
