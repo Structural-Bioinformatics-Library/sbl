@@ -78,6 +78,9 @@ int main(int argc, char *argv[])
    {
      CGAL::Exact_spherical_kernel_3::Circular_arc_3 C1 = HDS.get_circular_arc<CGAL::Exact_spherical_kernel_3>(it);
      CGAL::Exact_spherical_kernel_3::Circular_arc_3 C2 = HDS.get_circular_arc<CGAL::Exact_spherical_kernel_3>(it->opposite());
+     std::cout << it->face()->get_dual_simplex()->point() << std::endl;
+     std::cout << it->opposite()->face()->get_dual_simplex()->point() << std::endl;
+     std::cout << CGAL::Exact_spherical_kernel_3::Compute_approximate_angle_3()(C1) << " " << CGAL::Exact_spherical_kernel_3::Compute_approximate_angle_3()(C2) << std::endl;
    }
 
   return 0;
