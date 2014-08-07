@@ -139,6 +139,8 @@ namespace SBL
 
       typedef boost::graph_traits<Graph>                                     Graph_traits;
 
+      typedef typename Graph_traits::vertex_descriptor                       Vertex;
+
       typedef typename Graph_traits::vertex_descriptor                       Leaf;
 
       typedef typename Graph_traits::vertex_descriptor                       Connexion;
@@ -162,11 +164,30 @@ namespace SBL
       //! \name Construction
       //! @{  
 
+    private:
+
+      static inline Vertex add_new_vertex(const DateType& date, Graph& G, bool is_leaf);
+
+      static inline Connexion add_new_connexion(const DateType& date, Graph& G);
+
+      static inline Connexion add_new_connexion(const DataType& data, const DateType& date, Graph& G);
+
+      //initialize if possible the order in the graph by comparing the first date to the second one (increasing order iff date1 < date2)
+      static inline void initialize_order(const DateType& date1, const DateType& date2, Graph& G);
+
+      //check that the input date is equal to the date of the input leaf, or is respecting the ordering in the input graph.
+      static inline bool is_ordering_respected(Leaf u, const DateType& date, Graph& G);
+
+      static inline Vertex get_root_from_vertex(Vertex u, const Graph& G);
+
     public:
 
-      static inline Leaf add_new_leaf(const DateType& date, Graph& G);
+      static inline Vertex add_new_leaf(const DateType& date, Graph& G);
 
       static inline Leaf add_new_leaf(const DataType& data, const DateType& date, Graph& G);
+
+      //connect a vertex to a connexion: u has to be a root
+      static inline void connect_vertex(Vertex u, Connexion v, Graph& G);
 
       //! The returned boolean indicates if a new connexion was
       //! constructed. If not, the highest common connexion between u and
@@ -183,9 +204,9 @@ namespace SBL
       //! @{  
 
     public:
-
-      static inline Connexion get_highest_connexion(Leaf u, const Graph& G);
-
+      
+      static inline Leaf get_least_persistent_leaf_from_connexion(Connexion u, const Graph& G);
+      
       static inline unsigned get_number_of_connected_components(const Graph& G);
 
       //! @}
@@ -231,16 +252,16 @@ namespace SBL
 
 	bool               is_leaf;
 
-	bool               is_connexion;
+	bool               is_persistent_connexion;
 
-	std::set<DataType> merged_minima;
+	std::set<DataType> merged_leaves;
 
 	inline Vertex_property(const DateType& de = 0)
 	  : data(),
 	    date(de),
 	    has_data(false),
 	    is_leaf(false),
-	    is_connexion(false)	    
+	    is_persistent_connexion(false)	    
 	{
 	}	
 
@@ -249,7 +270,7 @@ namespace SBL
 	    date(de),
 	    has_data(true),
 	    is_leaf(false),
-	    is_connexion(false)	    
+	    is_persistent_connexion(false)	    
 	{
 	}	
 
@@ -259,8 +280,6 @@ namespace SBL
     struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Graph_property_base
       {
 
-	unsigned           nb_cc;
-
 	bool               is_initialized_order;
 
 	bool               is_increasing_order;
@@ -269,11 +288,12 @@ namespace SBL
 
 	DateType           persistence_threshold;
 
-	std::multimap<DateType, Edge> edges_by_persistence;
+	std::multimap<DateType, Vertex> connexions_by_persistence;
+
+	Union_find         union_find;
 
 	inline Graph_property_base(void)
-	  : nb_cc(0),
-	    has_persistence_threshold(false),
+	  : has_persistence_threshold(false),
 	    persistence_threshold(0),
 	    is_initialized_order(false),
 	    is_increasing_order(true)
@@ -338,15 +358,63 @@ namespace SBL
     template <class DateType, class DataType>
     typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    add_new_vertex(const DateType& date, Graph& G, bool is_leaf)
+    {
+      Vertex u = boost::add_vertex(date, G);
+      G[u].is_leaf = is_leaf;
+      G[u].is_persistent_connexion = false;
+      boost::get_property(G, boost::graph_name).union_find.make_set();
+      return u;
+    }
+    
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexion
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    add_new_connexion(const DateType& date, Graph& G)
+    {
+      return Self::add_new_vertex(date, G, false);
+    }
+
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexion
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    add_new_connexion(const DataType& data, const DateType& date, Graph& G)
+    {
+      Connexion u = Self::add_new_vertex(date, G, false);
+      G[u].data = data;
+      return u;
+    }
+    
+    template <class DateType, class DataType>
+    void
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    initialize_order(const DateType& date1, const DateType& date2, Graph& G)
+    {
+      if(!boost::get_property(G, boost::graph_name).is_initialized_order)
+	if(date1 != date2)
+	  {
+	    boost::get_property(G, boost::graph_name).is_increasing_order = date1 < date2;
+	    boost::get_property(G, boost::graph_name).is_initialized_order = true;
+	  }
+
+      return boost::get_property(G, boost::graph_name).is_initialized_order;
+    }
+    
+    template <class DateType, class DataType>
+    bool
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    is_ordering_respected(Leaf u, const DateType& date, Graph& G)
+    {
+      return G[Self::get_root_rom_vertex(u, G)].date == date || 
+	(G[Self::get_root_rom_vertex(u, G)].date < date) == boost::get_property(G, boost::graph_name).is_increasing_order;
+    }
+    
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     add_new_leaf(const DateType& date, Graph& G)
     {
-      Leaf u = boost::add_vertex(date, G);
-      G[u].is_leaf = true;
-      G[u].is_connexion = false;
-
-      boost::get_property(G, boost::graph_name).nb_cc++;
-
-      return u;
+      return Self::add_new_vertex(date, G, true);
     }
 
     template <class DateType, class DataType>
@@ -354,13 +422,22 @@ namespace SBL
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     add_new_leaf(const DataType& data, const DateType& date, Graph& G)
     {
-      Leaf u = boost::add_vertex(Vertex_property(data, date), G);
-      G[u].is_leaf = true;
-      G[u].is_connexion = false;
-
-      boost::get_property(G, boost::graph_name).nb_cc++;
-
+      Leaf u = Self::add_new_vertex(date, G, true);
+      G[u].data = data;
       return u;
+    }
+
+    template <class DateType, class DataType>
+    void
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    connect_vertex(Vertex u, Connexion v, Graph& G)
+    {
+      assert(Self::is_ordering_respected(u, G[v].date, G));
+      assert(boost::in_degree(u, G) == 0);
+
+      boost::add_edge(v, u, G);
+
+      boost::get_property(G, boost::graph_name).union_find.union_sets(v, u);
     }
 
     template <class DateType, class DataType>
@@ -368,49 +445,32 @@ namespace SBL
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     connect_leaves(Leaf u, Leaf v, const DateType& date, Graph& G)
     {
-      if(!boost::get_property(G, boost::graph_name).is_initialized_order)
-	{
-	  if(G[u].date != date)
-	    {
-	      boost::get_property(G, boost::graph_name).is_increasing_order = G[u].date < date;
-	      boost::get_property(G, boost::graph_name).is_initialized_order = true;
-	    }
-	  else if(G[v].date != date)
-	    {
-	      boost::get_property(G, boost::graph_name).is_increasing_order = G[v].date < date;
-	      boost::get_property(G, boost::graph_name).is_initialized_order = true;
-	    }
-	}
+      Self::initialize_order(G[u].date, date);
+      Self::initialize_order(G[v].date, date);
+ 
+      assert(Self::is_ordering_respected(u, date, G));
+      assert(Self::is_ordering_respected(v, date, G));
 
-      assert(G[u].date == date || (G[u].date < date) == boost::get_property(G, boost::graph_name).is_increasing_order);
-      assert(G[v].date == date || (G[v].date < date) == boost::get_property(G, boost::graph_name).is_increasing_order);
+      Vertex r_u = Self::get_root_from_vertex(u, G);
+      Vertex r_v = Self::get_root_from_vertex(v, G);
+      if(r_u == r_v)
+	return std::make_pair(r_u, false);
 
-      Connexion s_u = Self::get_highest_connexion(u, G);
-      Connexion s_v = Self::get_highest_connexion(v, G);
-      if(s_u == s_v)
-	return std::make_pair(s_u, false);
+      Connexion w = Self::add_new_connexion(date, G);
+      Self::connect_vertex(r_u, w, G);
+      Self::connect_vertex(r_v, w, G);
 
-      Leaf w = boost::add_vertex(date, G);
-      G[w].is_leaf = false;
-      G[w].is_connexion = true;
-      DateType persistence_uw;
-      if(G[u].date <= date)
-	persistence_uw = date - G[u].date;
+      Leaf l = Self::get_least_persistent_leaf_from_connexion(w, G);
+
+      DateType persistence;
+      if(G[l].date <= date)
+	persistence = date - G[l].date;
       else
-	persistence_uw = G[u].date - date;
-      boost::get_property(G, boost::graph_name).edges_by_persistence.
-	insert(std::make_pair(persistence_uw, boost::add_edge(w, s_u, G).first));
+	persistence = G[l].date - date;
+      boost::get_property(G, boost::graph_name).connexions_by_persistence.
+	insert(std::make_pair(persistence, w));
 
-      DateType persistence_vw;
-      if(G[v].date <= date)
-	persistence_vw = date - G[v].date;
-      else
-	persistence_vw = G[v].date - date;
 
-      boost::get_property(G, boost::graph_name).edges_by_persistence.
-	insert(std::make_pair(persistence_vw, boost::add_edge(w, s_v, G).first));
-
-      boost::get_property(G, boost::graph_name).nb_cc--;
       return std::make_pair(w, true);
     }
 
@@ -435,15 +495,25 @@ namespace SBL
     }
 
     template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexion
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Vertex
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    get_highest_connexion(Leaf u, const Graph& G)
+    get_root_from_vertex(Vertex u, const Graph& G)
     {
       if(boost::in_degree(u, G) == 0)
 	return u;
       else
-	return Self::get_highest_connexion(boost::source(*boost::in_edges(u, G).first, G), G);
+	return Self::get_root_from_vertex(boost::source(*boost::in_edges(u, G).first, G), G);
     }
+
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    get_least_persistent_leaf_from_connexion(Connexion u, const Graph& G)
+    {
+      assert(G[u].is_persistent_connexion);
+      return *G[u].merged_leaves.rbegin();
+    }
+
 
     template <class DateType, class DataType>
     unsigned
