@@ -1,6 +1,8 @@
 
+#include <SBL/IO/Transition_graph_serialize.hpp>
+
 // algorithm
-#include "Earth_mover_distance.hpp"
+#include <SBL/CADS/Earth_mover_distance.hpp>
 
 #include <boost/program_options.hpp>
 namespace boost_po = boost::program_options;
@@ -54,7 +56,9 @@ struct Distance_on_Point_dD{
 // Transition graph
 //i===============================================================================
 
-#include "Transition_graph_traits_with_edge_transitions.hpp"
+#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
+#include <SBL/IO/Transition_graph_serialize.hpp>
+
 typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<Point_dD, double> Transition_graph_traits;
 
 typedef typename  Transition_graph_traits::Graph Graph;
@@ -123,10 +127,10 @@ void load_graph_archive(std::string ifname,  Graph_type& g)
 // this one embarks the graph in the distance computation
 typedef T_Earth_mover_distance<EMD_vertex_info_accessor, Distance_on_Point_dD_for_graph>   EMD_engine;
 
-#include "Earth_mover_distance_transportation_plan.hpp"
+#include <SBL/CADS/Earth_mover_distance_transportation_plan.hpp>
 typedef T_Transportation_plan<EMD_vertex_info_accessor, Distance_on_Point_dD_for_graph>  Transportation_plan;
 
-#include "Earth_mover_distance_connectivity_constraints_checker.hpp"
+#include <SBL/CADS/Earth_mover_distance_connectivity_constraints_checker.hpp>
 typedef T_Earth_mover_distance_with_connectivity_constraints_checker<Transition_graph_traits, Transportation_plan> Earth_mover_distance_checker;
 
 //================================================================================

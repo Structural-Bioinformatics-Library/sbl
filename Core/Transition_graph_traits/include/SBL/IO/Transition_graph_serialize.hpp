@@ -1,6 +1,8 @@
 #ifndef _SBL_CSB_TRANSITION_GRAPH_SERIALIZE_HPP_
 #define _SBL_CSB_TRANSITION_GRAPH_SERIALIZE_HPP_
 
+#include <boost/serialization/utility.hpp>
+
 #ifndef _BOOST_GRAPH_ADJ_LIST_SERIALIZE_HPP_
 #define _BOOST_GRAPH_ADJ_LIST_SERIALIZE_HPP_
 #include <boost/graph/adj_list_serialize.hpp>

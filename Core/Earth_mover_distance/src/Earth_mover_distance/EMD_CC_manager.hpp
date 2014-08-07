@@ -43,30 +43,24 @@ struct Distance_on_Point_dD{
 // Transition graph
 //i===============================================================================
 
-#include "Transition_graph_traits_with_edge_transitions.hpp"
+#include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
 typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<Point_dD, double> Transition_graph_traits;
 
 typedef Transition_graph_traits::Graph   Transition_graph;
 typedef Transition_graph_traits::Minimum Transition_graph_minimum;
 typedef Transition_graph_traits::Minimum Transition_graph_vertex;
-typedef Transition_graph_traits::Transition_graph_vertex_iterator Transition_graph_vertex_iterator;
+//typedef Transition_graph_traits::Transition_graph_vertex_iterator Transition_graph_vertex_iterator;
+//typedef Transition_graph_traits::Minima_iterator Transition_graph_vertex_iterator;
+typedef boost::graph_traits<Transition_graph>::vertex_iterator Transition_graph_vertex_iterator;
+
 
 // Algorithm
 //i===============================================================================
-#include "Earth_mover_distance_with_connectivity_constraints.hpp"
+#include <SBL/CADS/Earth_mover_distance_with_connectivity_constraints.hpp>
 
 
 typedef T_Earth_mover_distance_with_connectivity_constraints<Transition_graph_traits, Distance_on_Point_dD>   EMD_CC_engine;
 
-/*
-xfc:broken
-typedef graph_traits < Graph_type >::vertex_descriptor         BGL_vertex;
-typedef boost::graph_traits < Graph_type >::adjacency_iterator BGL_adjacent_vertices_iterator;
-typedef Graph_type::vertex_iterator Vertex_iterator;
-typedef Greedy_flow_vertex_info::Transportation_plan Transportation_plan;
-*/
-
-// 3. Visu
 //i===============================================================================
 /* xfc:broken
 #include "Transportation_plan_visu_vmd.hpp"

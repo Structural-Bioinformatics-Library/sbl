@@ -15,7 +15,7 @@ if ( SBL_FOUND )
   set(CFILES EMD_CC_manager.cpp)
   add_library (Base STATIC ${CFILES})
   
-  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} Base)
+  set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} Base boost_program_options boost_regex boost_serialization boost_timer boost_filesystem)
 
   create_sbl_program(sbl-transition-graph-from-voronoi-diagram)  
   create_sbl_program(sbl-emd-cc)
