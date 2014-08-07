@@ -6,8 +6,11 @@ typedef DFT::Graph   DF;
 int main()
 {
   DF G;
-  DFT::Leaf u = DFT::add_new_leaf(0, G);
-  DFT::Leaf v = DFT::add_new_leaf(1, G);
+  DFT::Leaf u4 = DFT::add_new_leaf(0, G);
+  DFT::Leaf u2 = DFT::add_new_leaf(1, G);
+  DFT::Leaf u3 = DFT::add_new_leaf(3, G);
+  DFT::Leaf u0 = DFT::add_new_leaf(4, G);
+  DFT::Leaf u1 = DFT::add_new_leaf(4, G);
   DFT::Connexion w = DFT::connect_leaves(u, v, 2, G).first;
   DFT::leaves_begin(G);
   DFT::connexions_begin(G);
