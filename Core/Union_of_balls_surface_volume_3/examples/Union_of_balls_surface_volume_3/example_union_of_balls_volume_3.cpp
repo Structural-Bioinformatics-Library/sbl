@@ -41,7 +41,7 @@ typedef K::Point_3                                          Point_3;
 typedef CGAL::Weighted_point<Point_3, K::FT>                Weighted_point;
 typedef std::vector<Weighted_point>                         Weighted_point_vector;
 
-typedef GT::T_Union_of_balls_volume_3<Alpha_complex, SK> Union_of_balls_volume_3;
+typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, SK> Union_of_balls_volume_3;
 
 struct CGVOL_config 
 {
