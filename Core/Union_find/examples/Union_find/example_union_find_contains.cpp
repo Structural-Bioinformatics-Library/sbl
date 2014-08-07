@@ -16,7 +16,7 @@ public:
 };
 
 //A UF vertec contains a const reference to a protein.
-typedef CADS::T_Union_find_contains<const Protein_base&> Union_find;
+typedef SBL::CADS::T_Union_find_contains<const Protein_base&> Union_find;
 typedef Union_find::Vertex                          Vertex;
 
 int main(int argc, char *argv[])

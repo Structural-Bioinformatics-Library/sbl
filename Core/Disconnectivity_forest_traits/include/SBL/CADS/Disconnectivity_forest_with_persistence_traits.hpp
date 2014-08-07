@@ -65,7 +65,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class DataType, class DateType> class  T_Disconnectivity_forest_with_persistence_traits;
+    template <class DateType, class DataType> class  T_Disconnectivity_forest_with_persistence_traits;
  
     /**
        \addPackageComponent{Disconnectivity_forest_traits,
@@ -74,12 +74,46 @@ namespace SBL
      
        \brief Traits class defining a disconnectivity forest where the persistence of the leaves is considered.
 
-       \tparam VertexProperty Information attached to the vertices (default is Directed_acyclic_graph_default_property).
+       The functionality are related to:
 
-       \tparam EdgeProperty Information attached to the edges (default is Directed_acyclic_graph_default_property).
+       \li manipulating the disconnectivity forest, or DF for short (access to leaves, what are in the basins, lowest values, etc...)
+
+       \li modifying the persistence of the DF
+
+       \li modifying the Date threshold of the DF
+
+       Il faut choisir une politique...
+
+       on a deux threshold: pour la persistence, et pour les dates.
+
+       mais on a aussi deux manieres de visiter l'arbre: en regardant sa structure, ou en collectant les clusters
+
+       si on se focalise dans un premier temps uniquement sur la
+       structure, on doit pouvoir definir apres les operations sur la
+       structure permettant de collecter les donnees qu'on souhaite.
+
+       par example, on modifie la structure avec la persistence et
+       avec le threshold de date, puis on collecte les donnees par
+       composante connexe.
+
+       Alors que modifier le threshold de date permet de retirer ou
+       ajouter des noeuds, la persistence ne fait que modifier les
+       arretes (les noeuds "disparaissant" etant rattaches a d'autres noeuds par glissement)
+
+
+       on peut se fixer sur la persistence (le plus important dans un
+       premier temps), puis fournir la possibilite de mettre une
+       "barre horizontal" pour couper l'arbre apres avoir fait la
+       persistence. Cette "barre" est un parametre optionel des
+       methodes d'acces ou requetes sur l'arbre, alors que la
+       persistence est intrinseque a l'arbre.
+
+       \tparam DataType blabla (default is bool, cannot be void)
+
+       \tparam DateType blabla
        }
     */
-    template <class DataType, class DateType>
+    template <class DateType, class DataType = bool>
     class T_Disconnectivity_forest_with_persistence_traits
     {
 
@@ -87,14 +121,16 @@ namespace SBL
 
     public:
 
-      typedef T_Disconnectivity_forest_with_persistence_traits<DataType, 
-							       DateType>     Self;
+      typedef T_Disconnectivity_forest_with_persistence_traits<DateType, 
+							       DataType>     Self;
 
       struct Vertex_property;
 
-      typedef boost::no_property Edge_property;
+      typedef boost::no_property                                             Edge_property;
 
-      typedef boost::property<boost::graph_name_t, DateType> Graph_property;
+      struct Graph_property_base;
+
+      typedef boost::property<boost::graph_name_t, Graph_property_base>      Graph_property;
 
       typedef boost::adjacency_list<boost::vecS, boost::vecS,
 				    boost::bidirectionalS, Vertex_property,
@@ -103,31 +139,76 @@ namespace SBL
 
       typedef boost::graph_traits<Graph>                                     Graph_traits;
 
-      typedef typename Graph_traits::vertex_descriptor                       Basin;
+      typedef typename Graph_traits::vertex_descriptor                       Leaf;
 
-      typedef typename Graph_traits::vertex_descriptor                       Saddle;
+      typedef typename Graph_traits::vertex_descriptor                       Connexion;
+
+      typedef typename Graph_traits::vertex_iterator                         Vertices_iterator;
+
+      struct Is_leaf;
+      //iterate over the leaves of the disconnectivity forest
+      typedef boost::filter_iterator<Is_leaf, Vertices_iterator>             Leaves_iterator;
+
+      struct Is_connexion;
+      //iterate over the connexions of the disconnectivity forest
+      typedef boost::filter_iterator<Is_connexion, Vertices_iterator>        Connexions_iterator;
+
+      struct Is_root;
+      //iterate over the roots of the disconnectivity forest
+      typedef boost::filter_iterator<Is_root, Vertices_iterator>             Roots_iterator;
 
       //! \name Construction
       //! @{  
 
     public:
 
-      static inline Basin add_new_basin(const DataType& data, Graph& G);
+      static inline Leaf add_new_leaf(const DateType& date, Graph& G);
 
-      //! The returned boolean indicates if a new saddle was
-      //! constructed. If not, the highest common saddle between u and
+      static inline Leaf add_new_leaf(const DataType& data, const DateType& date, Graph& G);
+
+      //! The returned boolean indicates if a new connexion was
+      //! constructed. If not, the highest common connexion between u and
       //! v is returned.
-      static inline std::pair<Saddle, bool> merge_basins(Basin u, Basin v, Graph& G);
+      static inline std::pair<Connexion, bool> connect_leaves(Leaf u, Leaf v, const DateType& date, Graph& G);
 
-      //! Same as before, but insert data in the saddle if a new one is created.
-      static inline std::pair<Saddle, bool> merge_basins(Basin u, Basin v, const DataType& data, Graph& G);
+      //! Same as before, but insert data in the connexion if a new one is created.
+      static inline std::pair<Connexion, bool> connect_leaves(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G);
 
+      //! @}
       //! \name Accessors
       //! @{  
 
     public:
 
-      static inline Saddle get_highest_saddle(Basin u, const Graph& G);
+      static inline Connexion get_highest_connexion(Leaf u, const Graph& G);
+
+      static inline unsigned get_number_of_connected_components(const Graph& G);
+
+      //! @}
+      //! \name Queries
+      //! @{  
+
+    public:
+
+      
+
+      //! @}
+      //! \name Traversals
+      //! @{  
+
+    public:
+
+      static inline Leaves_iterator leaves_begin(const Graph& G);
+
+      static inline Leaves_iterator leaves_end(const Graph& G);
+
+      static inline Connexions_iterator connexions_begin(const Graph& G);
+
+      static inline Connexions_iterator connexions_end(const Graph& G);
+
+      static inline Roots_iterator roots_begin(const Graph& G);
+
+      static inline Roots_iterator roots_end(const Graph& G);
 
       //! @}
 
@@ -135,74 +216,267 @@ namespace SBL
 
     //Implementation
 
-    template <class DataType, class DateType>
-    struct T_Disconnectivity_forest_with_persistence_traits<DataType, DateType>::Vertex_property
+    template <class DateType, class DataType>
+    struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Vertex_property
       {
 	DataType           data;   
 
-	bool               is_minimum;
+	DateType           date;
 
-	bool               is_saddle;
+	bool               has_data;
+
+	bool               is_leaf;
+
+	bool               is_connexion;
 
 	std::set<DataType> merged_minima;
 
-	inline Vertex_property(const DataType& d = DataType())
-	  : data(d),
-	    is_minimum(false),
-	    is_saddle(false),
+	inline Vertex_property(const DateType& de = 0)
+	  : data(),
+	    date(de),
+	    has_data(false),
+	    is_leaf(false),
+	    is_connexion(false)	    
 	{
 	}	
+
+	inline Vertex_property(const DataType& da, const DateType& de)
+	  : data(da),
+	    date(de),
+	    has_data(true),
+	    is_leaf(false),
+	    is_connexion(false)	    
+	{
+	}	
+
       };//end struct Vertex_property
 
-    template <class DataType, class DateType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DataType, DateType>::Basin
-    T_Disconnectivity_forest_with_persistence_traits<DataType, DateType>::
-    add_new_basin(const DataType& data, Graph& G)
+    template <class DateType, class DataType>
+    struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Graph_property_base
+      {
+
+	unsigned           nb_cc;
+
+	bool               is_initialized_order;
+
+	bool               is_increasing_order;
+
+	DateType           persistence_threshold;
+
+	DateType           date_threshold;
+	
+	inline Graph_property_base(void)
+	  : nb_cc(0),
+	    persistence_threshold(0),
+	    date_threshold(0),
+	    is_initialized_order(false),
+	    is_increasing_order(true)
+	{
+	}
+
+      };//end struct Graph_property_base
+
+    template <class DateType, class DataType>
+    struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Is_leaf
+      {
+
+	const Graph& m_G;
+
+	inline Is_leaf(const Graph& G)
+	  : m_G(G)
+	{
+	}
+
+	inline bool operator()(Leaf u)const
+	{
+	  return
+	    boost::out_degree(u, this->m_G) == 0 && 
+	    this->m_G[u].date <= boost::get_property(this->m_G, boost::graph_name).date_threshold;
+	}
+      };//end struct Is_leaf
+
+    template <class DateType, class DataType>
+    struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Is_connexion
+      {
+
+	const Graph& m_G;
+
+	inline Is_connexion(const Graph& G)
+	  : m_G(G)
+	{
+	}
+
+	inline bool operator()(Leaf u)const
+	{
+	  return 
+	    boost::out_degree(u, this->m_G) != 0 && 
+	    this->m_G[u].date <= boost::get_property(this->m_G, boost::graph_name).date_threshold;
+	}
+      };//end struct Is_connexion
+
+    template <class DateType, class DataType>
+    struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Is_root
+      {
+
+	const Graph& m_G;
+
+	inline Is_root(const Graph& G)
+	  : m_G(G)
+	{
+	}
+
+	inline bool operator()(Leaf u)const
+	{
+	  if(this->m_G[u].date > boost::get_property(this->m_G, boost::graph_name).date_threshold)
+	    return false;
+	  
+	  return
+	    boost::in_degree(u, this->m_G) == 0 || 
+	    (this->m_G[boost::source(*boost::in_edges(u, this->m_G), this->m_G)].date <= 
+	     boost::get_property(this->m_G, boost::graph_name).date_threshold);
+	}
+      };//end struct Is_root
+    
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    add_new_leaf(const DateType& date, Graph& G)
     {
-      Basin u = boost::add_vertex(data, G);
-      G[u].is_minimum = true;
-      G[u].is_saddle = false;
+      Leaf u = boost::add_vertex(date, G);
+      G[u].is_leaf = true;
+      G[u].is_connexion = false;
+
+      boost::get_property(G, boost::graph_name).nb_cc++;
+
       return u;
     }
 
-    template <class DataType, class DateType>
-    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DataType, DateType>::Saddle, bool>
-    T_Disconnectivity_forest_with_persistence_traits<DataType, DateType>::
-    merge_basins(Basin u, Basin v, Graph& G)
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    add_new_leaf(const DataType& data, const DateType& date, Graph& G)
     {
-      Saddle s_u = Self::get_highest_saddle(u, G);
-      Saddle s_v = Self::get_highest_saddle(v, G);
+      Leaf u = boost::add_vertex(Vertex_property(data, date), G);
+      G[u].is_leaf = true;
+      G[u].is_connexion = false;
+
+      boost::get_property(G, boost::graph_name).nb_cc++;
+
+      return u;
+    }
+
+    template <class DateType, class DataType>
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexion, bool>
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    connect_leaves(Leaf u, Leaf v, const DateType& date, Graph& G)
+    {
+      if(!boost::get_property(G, boost::graph_name).is_initialized_order)
+	{
+	  if(G[u].date != date)
+	    {
+	      boost::get_property(G, boost::graph_name).is_increasing_order = G[u].date < date;
+	      boost::get_property(G, boost::graph_name).is_initialized_order = true;
+	    }
+	  else if(G[v].date != date)
+	    {
+	      boost::get_property(G, boost::graph_name).is_increasing_order = G[v].date < date;
+	      boost::get_property(G, boost::graph_name).is_initialized_order = true;
+	    }
+	}
+
+      assert(G[u].date == date || (G[u].date < date) == boost::get_property(G, boost::graph_name).is_increasing_order);
+      assert(G[v].date == date || (G[v].date < date) == boost::get_property(G, boost::graph_name).is_increasing_order);
+
+      Connexion s_u = Self::get_highest_connexion(u, G);
+      Connexion s_v = Self::get_highest_connexion(v, G);
       if(s_u == s_v)
 	return std::make_pair(s_u, false);
 
-      Basin w = boost::add_vertex(G);
-      G[w].is_minimum = false;
-      G[w].is_saddle = false;
+      Leaf w = boost::add_vertex(date, G);
+      G[w].is_leaf = false;
+      G[w].is_connexion = false;
       boost::add_edge(w, s_u, G);
       boost::add_edge(w, s_v, G);
+      boost::get_property(G, boost::graph_name).nb_cc--;
       return std::make_pair(w, true);
     }
 
-    template <class DataType, class DateType>
-    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DataType, DateType>::Saddle, bool>
-    T_Disconnectivity_forest_with_persistence_traits<DataType, DateType>::
-    merge_basins(Basin u, Basin v, const DataType& data, Graph& G)
+    template <class DateType, class DataType>
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexion, bool>
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    connect_leaves(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G)
     {
-      std::pair<Saddle, bool> saddle = Self::merge_basins(u, v, G);
-      if(saddle.second)
-	G[saddle].data = data;
-      return saddle;
+      std::pair<Connexion, bool> connexion = Self::connect_leaves(u, v, date, G);
+      if(connexion.second)
+	G[connexion].data = data;
+      return connexion;
     }
 
-    template <class DataType, class DateType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DataType, DateType>::Saddle
-    T_Disconnectivity_forest_with_persistence_traits<DataType, DateType>::
-    get_highest_saddle(Basin u, const Graph& G)
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexion
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    get_highest_connexion(Leaf u, const Graph& G)
     {
       if(boost::in_degree(u, G) == 0)
 	return u;
       else
-	return Self::get_highest_saddle(boost::source(*boost::in_edges(u, G).first, G), G);
+	return Self::get_highest_connexion(boost::source(*boost::in_edges(u, G).first, G), G);
+    }
+
+    template <class DateType, class DataType>
+    unsigned
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    get_number_of_connected_components(const Graph& G)
+    {
+      return std::distance(Self::roots_begin(G), Self::roots_end(G));
+    }
+
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaves_iterator
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    leaves_begin(const Graph& G)
+    {
+      return Leaves_iterator(Is_leaf(G), boost::vertices(G).first, boost::vertices(G).second);
+    }
+
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaves_iterator
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    leaves_end(const Graph& G)
+    {
+      return Leaves_iterator(Is_leaf(G), boost::vertices(G).second, boost::vertices(G).second);
+    }
+
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexions_iterator
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    connexions_begin(const Graph& G)
+    {
+      return Connexions_iterator(Is_connexion(G), boost::vertices(G).first, boost::vertices(G).second);
+    }
+
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexions_iterator
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    connexions_end(const Graph& G)
+    {
+      return Connexions_iterator(Is_connexion(G), boost::vertices(G).second, boost::vertices(G).second);
+    }
+
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Roots_iterator
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    roots_begin(const Graph& G)
+    {
+      return Roots_iterator(Is_root(G), boost::vertices(G).first, boost::vertices(G).second);
+    }
+
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Roots_iterator
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    roots_end(const Graph& G)
+    {
+      return Roots_iterator(Is_root(G), boost::vertices(G).second, boost::vertices(G).second);
     }
 
 
