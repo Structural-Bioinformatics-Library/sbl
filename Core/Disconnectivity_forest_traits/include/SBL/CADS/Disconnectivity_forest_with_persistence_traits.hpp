@@ -149,7 +149,7 @@ namespace SBL
 
       typedef typename Graph_traits::vertex_descriptor                       Leaf;
 
-      typedef typename Graph_traits::vertex_descriptor                       Connexion;
+      typedef typename Graph_traits::vertex_descriptor                       Internal_vertex;
 
       typedef typename Graph_traits::edge_descriptor                         Edge;
 
@@ -159,24 +159,28 @@ namespace SBL
       //iterate over the leaves of the disconnectivity forest
       typedef boost::filter_iterator<Is_leaf, Vertices_iterator>             Leaves_iterator;
 
-      struct Is_connexion;
-      //iterate over the connexions of the disconnectivity forest
-      typedef boost::filter_iterator<Is_connexion, Vertices_iterator>        Connexions_iterator;
+      struct Is_internal_vertex;
+      //iterate over the internal_vertexs of the disconnectivity forest
+      typedef boost::filter_iterator<Is_internal_vertex, Vertices_iterator>  Internal_vertices_iterator;
 
       struct Is_root;
       //iterate over the roots of the disconnectivity forest
       typedef boost::filter_iterator<Is_root, Vertices_iterator>             Roots_iterator;
 
-      //! \name Construction
+      struct Is_anchor;
+      //iterate over the roots of the disconnectivity forest
+      typedef boost::filter_iterator<Is_anchor, Leaves_iterator>             Anchors_iterator;
+
+      //! \name Building the Disconnectivity Forest
       //! @{  
 
     private:
 
       static inline Vertex add_new_vertex(const DateType& date, Graph& G, bool is_leaf);
 
-      static inline Connexion add_new_connexion(const DateType& date, Graph& G);
+      static inline Internal_vertex add_new_internal_vertex(const DateType& date, Graph& G);
 
-      static inline Connexion add_new_connexion(const DataType& data, const DateType& date, Graph& G);
+      static inline Internal_vertex add_new_internal_vertex(const DataType& data, const DateType& date, Graph& G);
 
       //initialize if possible the order in the graph by comparing the first date to the second one (increasing order iff date1 < date2)
       static inline void initialize_order(const DateType& date1, const DateType& date2, Graph& G);
@@ -186,7 +190,7 @@ namespace SBL
 
       static inline Vertex get_root_from_vertex(Vertex u, const Graph& G);
 
-      static inline DateType get_persistence_of_connexion(Connexion u, const Graph& G);
+      static inline DateType get_persistence_of_internal_vertex(Internal_vertex u, const Graph& G);
 
     public:
 
@@ -194,18 +198,40 @@ namespace SBL
 
       static inline Leaf add_new_leaf(const DataType& data, const DateType& date, Graph& G);
 
-      //connect a vertex to a connexion: u has to be a root
-      static inline void connect_vertex(Vertex u, Connexion v, Graph& G);
+      //connect a vertex to a internal_vertex: u has to be a root
+      static inline void connect_vertex(Vertex u, Internal_vertex v, Graph& G);
 
-      //! The returned boolean indicates if a new connexion was
-      //! constructed. If not, the highest common connexion between u and
+      //! The returned boolean indicates if a new internal_vertex was
+      //! constructed. If not, the highest common internal_vertex between u and
       //! v is returned.
-      static inline std::pair<Connexion, bool> connect_leaves(Leaf u, Leaf v, const DateType& date, Graph& G);
+      static inline std::pair<Internal_vertex, bool> connect_leaves(Leaf u, Leaf v, const DateType& date, Graph& G);
 
-      //! Same as before, but insert data in the connexion if a new one is created.
-      static inline std::pair<Connexion, bool> connect_leaves(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G);
+      //! Same as before, but insert data in the internal_vertex if a new one is created.
+      static inline std::pair<Internal_vertex, bool> connect_leaves(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G);
 
       static inline void set_persistence_threshold(const DateType& persistence, Graph& G);
+
+      //! @}
+      //! \name Accessing Vertices
+      //! @{  
+
+    public:
+
+      static inline std::pair<Leaves_iterator, Leaves_iterator> leaves(const Graph& G);
+
+      static inline std::pair<Internal_vertices_iterator, Internal_vertices_iterator> internal_vertices(const Graph& G);
+
+      static inline std::pair<Roots_iterator, Roots_iterator> roots(const Graph& G);
+
+      //! @}
+      //! \name Accessing Connected Components
+      //! @{  
+
+    public:
+
+      static inline unsigned get_number_of_connected_components(const DateType& threshold, const Graph& G);
+
+      static inline std::pair<Anchors_iterator, Anchors_iterator> anchors(const DateType& threshold, const Graph& G);
 
       //! @}
       //! \name Accessors
@@ -213,10 +239,8 @@ namespace SBL
 
     public:
       
-      static inline Leaf get_least_persistent_leaf_from_connexion(Connexion u, const Graph& G);
+      static inline Leaf get_least_persistent_leaf_from_internal_vertex(Internal_vertex u, const Graph& G);
       
-      static inline unsigned get_number_of_connected_components(const Graph& G);
-
       //! @}
       //! \name Queries
       //! @{  
@@ -230,18 +254,6 @@ namespace SBL
       //! @{  
 
     public:
-
-      static inline Leaves_iterator leaves_begin(const Graph& G);
-
-      static inline Leaves_iterator leaves_end(const Graph& G);
-
-      static inline Connexions_iterator connexions_begin(const Graph& G);
-
-      static inline Connexions_iterator connexions_end(const Graph& G);
-
-      static inline Roots_iterator roots_begin(const Graph& G);
-
-      static inline Roots_iterator roots_end(const Graph& G);
 
       //! @}
 
@@ -260,7 +272,7 @@ namespace SBL
 
 	bool               is_leaf;
 
-	bool               is_persistent_connexion;
+	bool               is_persistent_internal_vertex;
 
 	std::set<DataType> merged_leaves;
 
@@ -269,7 +281,7 @@ namespace SBL
 	    date(de),
 	    has_data(false),
 	    is_leaf(false),
-	    is_persistent_connexion(false)	    
+	    is_persistent_internal_vertex(false)	    
 	{
 	}	
 
@@ -278,7 +290,7 @@ namespace SBL
 	    date(de),
 	    has_data(true),
 	    is_leaf(false),
-	    is_persistent_connexion(false)	    
+	    is_persistent_internal_vertex(false)	    
 	{
 	}	
 
@@ -296,7 +308,7 @@ namespace SBL
 
 	DateType           persistence_threshold;
 
-	std::multimap<DateType, Vertex> connexions_by_persistence;
+	std::multimap<DateType, Vertex> internal_vertices_by_persistence;
 
 	Union_find         union_find;
 
@@ -329,12 +341,12 @@ namespace SBL
       };//end struct Is_leaf
 
     template <class DateType, class DataType>
-    struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Is_connexion
+    struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Is_internal_vertex
       {
 
 	const Graph& m_G;
 
-	inline Is_connexion(const Graph& G)
+	inline Is_internal_vertex(const Graph& G)
 	  : m_G(G)
 	{
 	}
@@ -344,7 +356,7 @@ namespace SBL
 	  return 
 	    boost::out_degree(u, this->m_G) != 0;
 	}
-      };//end struct Is_connexion
+      };//end struct Is_internal_vertex
 
     template <class DateType, class DataType>
     struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Is_root
@@ -362,6 +374,28 @@ namespace SBL
 	  return boost::in_degree(u, this->m_G) == 0;
 	}
       };//end struct Is_root
+
+    template <class DateType, class DataType>
+    struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Is_anchor
+      {
+
+	const Graph& m_G;
+
+	DateType     m_threshold;
+
+	inline Is_anchor(const Graph& G, const DateType& threshold)
+	  : m_G(G),
+	    m_threshold(threshold)
+	{
+	}
+
+	inline bool operator()(Leaf u)const
+	{
+	  //not sufficient condition: we need to say when a leaf is in another connected component
+	  return this->m_G[u].date == this->m_threshold || 
+	    boost::get_property(this->m_G, boost::graph_name).is_increasing_order == (this->m_G[u].date < this->m_threshold);
+	}
+      };//end struct Is_anchor
     
     template <class DateType, class DataType>
     typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
@@ -369,26 +403,26 @@ namespace SBL
     add_new_vertex(const DateType& date, Graph& G, bool is_leaf)
     {
       Vertex u = boost::add_vertex(date, G);
-      G[u].is_leaf = is_leaf;
-      G[u].is_persistent_connexion = false;
-      boost::get_property(G, boost::graph_name).union_find.make_set();
+      // G[u].is_leaf = is_leaf;
+      // G[u].is_persistent_internal_vertex = false;
+      // boost::get_property(G, boost::graph_name).union_find.make_set();
       return u;
     }
     
     template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexion
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Internal_vertex
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    add_new_connexion(const DateType& date, Graph& G)
+    add_new_internal_vertex(const DateType& date, Graph& G)
     {
       return Self::add_new_vertex(date, G, false);
     }
 
     template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexion
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Internal_vertex
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    add_new_connexion(const DataType& data, const DateType& date, Graph& G)
+    add_new_internal_vertex(const DataType& data, const DateType& date, Graph& G)
     {
-      Connexion u = Self::add_new_vertex(date, G, false);
+      Internal_vertex u = Self::add_new_vertex(date, G, false);
       G[u].data = data;
       return u;
     }
@@ -411,8 +445,8 @@ namespace SBL
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     is_ordering_respected(Leaf u, const DateType& date, Graph& G)
     {
-      return G[Self::get_root_rom_vertex(u, G)].date == date || 
-	(G[Self::get_root_rom_vertex(u, G)].date < date) == boost::get_property(G, boost::graph_name).is_increasing_order;
+      return G[Self::get_root_from_vertex(u, G)].date == date || 
+	(G[Self::get_root_from_vertex(u, G)].date < date) == boost::get_property(G, boost::graph_name).is_increasing_order;
     }
     
     template <class DateType, class DataType>
@@ -436,7 +470,7 @@ namespace SBL
     template <class DateType, class DataType>
     void
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    connect_vertex(Vertex u, Connexion v, Graph& G)
+    connect_vertex(Vertex u, Internal_vertex v, Graph& G)
     {
       assert(Self::is_ordering_respected(u, G[v].date, G));
       assert(boost::in_degree(u, G) == 0);
@@ -446,13 +480,13 @@ namespace SBL
       if(r_u != r_v)
 	{
 	  boost::add_edge(v, r_u, G);
-	  boost::get_property(G, boost::graph_name).union_find.union_sets(boost::get_property(G, boost::graph_name).union_find[v],
-									  boost::get_property(G, boost::graph_name).union_find[r_u]);
+	  // boost::get_property(G, boost::graph_name).union_find.union_sets(boost::get_property(G, boost::graph_name).union_find[v],
+	  // 								  boost::get_property(G, boost::graph_name).union_find[r_u]);
 	}
     }
 
     template <class DateType, class DataType>
-    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexion, bool>
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Internal_vertex, bool>
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     connect_leaves(Leaf u, Leaf v, const DateType& date, Graph& G)
     {
@@ -467,25 +501,25 @@ namespace SBL
       if(r_u == r_v)
 	return std::make_pair(r_u, false);
 
-      Connexion w = Self::add_new_connexion(date, G);
+      Internal_vertex w = Self::add_new_internal_vertex(date, G);
       Self::connect_vertex(r_u, w, G);
       Self::connect_vertex(r_v, w, G);
 
-      DateType persistence = Self::get_persistence_of_connexion(w, G);
-      boost::get_property(G, boost::graph_name).connexions_by_persistence.insert(std::make_pair(persistence, w));
+      // DateType persistence = Self::get_persistence_of_internal_vertex(w, G);
+      // boost::get_property(G, boost::graph_name).internal_vertices_by_persistence.insert(std::make_pair(persistence, w));
 
       return std::make_pair(w, true);
     }
 
     template <class DateType, class DataType>
-    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexion, bool>
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Internal_vertex, bool>
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     connect_leaves(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G)
     {
-      std::pair<Connexion, bool> connexion = Self::connect_leaves(u, v, date, G);
-      if(connexion.second)
-	G[connexion].data = data;
-      return connexion;
+      std::pair<Internal_vertex, bool> internal_vertex = Self::connect_leaves(u, v, date, G);
+      if(internal_vertex.second)
+	G[internal_vertex].data = data;
+      return internal_vertex;
     }
 
     template <class DateType, class DataType>
@@ -511,9 +545,9 @@ namespace SBL
     template <class DateType, class DataType>
     DateType
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    get_persistence_of_connexion(Connexion u, const Graph& G)
+    get_persistence_of_internal_vertex(Internal_vertex u, const Graph& G)
     {
-      Leaf l = Self::get_least_persistent_leaf_from_connexion(u, G);
+      Leaf l = Self::get_least_persistent_leaf_from_internal_vertex(u, G);
       if(G[l].date <= G[u].date)
 	return G[u].date - G[l].date;
       else
@@ -523,69 +557,68 @@ namespace SBL
     template <class DateType, class DataType>
     typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    get_least_persistent_leaf_from_connexion(Connexion u, const Graph& G)
+    get_least_persistent_leaf_from_internal_vertex(Internal_vertex u, const Graph& G)
     {
-      assert(G[u].is_persistent_connexion);
+      //      assert(G[u].is_persistent_internal_vertex);
       return *G[u].merged_leaves.rbegin();
     }
 
+    template <class DateType, class DataType>
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaves_iterator,
+	      typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaves_iterator>
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    leaves(const Graph& G)
+    {
+      return std::make_pair(Leaves_iterator(Is_leaf(G), boost::vertices(G).first, boost::vertices(G).second),
+			    Leaves_iterator(Is_leaf(G), boost::vertices(G).second, boost::vertices(G).second));
+    }
+
+    template <class DateType, class DataType>
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Internal_vertices_iterator,
+	      typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Internal_vertices_iterator>
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    internal_vertices(const Graph& G)
+    {
+      return std::make_pair(Internal_vertices_iterator(Is_internal_vertex(G), boost::vertices(G).first, boost::vertices(G).second),
+			    Internal_vertices_iterator(Is_internal_vertex(G), boost::vertices(G).second, boost::vertices(G).second));
+    }
+
+    template <class DateType, class DataType>
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Roots_iterator,
+	      typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Roots_iterator>
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    roots(const Graph& G)
+    {
+      return std::make_pair(Roots_iterator(Is_root(G), boost::vertices(G).first, boost::vertices(G).second),
+			    Roots_iterator(Is_root(G), boost::vertices(G).second, boost::vertices(G).second));
+    }
 
     template <class DateType, class DataType>
     unsigned
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    get_number_of_connected_components(const Graph& G)
+    get_number_of_connected_components(const DateType& threshold, const Graph& G)
     {
-      return boost::get_property(G, boost::graph_name).nb_cc;
+      unsigned n = 0;
+      for(Leaves_iterator it = Self::leaves(G).first; it != Self::leaves(G).second; it++)
+	if(G[*it].date == threshold || boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < threshold))
+	  n++;
+
+      for(Internal_vertices_iterator it = Self::internal_vertices(G).first; it != Self::internal_vertices(G).second; it++)
+	if(G[*it].date == threshold || boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < threshold))
+	  n -= boost::out_degree(*it, G) - 1;
+      
+      return n;
     }
 
     template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaves_iterator
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Anchors_iterator,
+	      typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Anchors_iterator>
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    leaves_begin(const Graph& G)
+    anchors(const DateType& threshold, const Graph& G)
     {
-      return Leaves_iterator(Is_leaf(G), boost::vertices(G).first, boost::vertices(G).second);
+      return std::make_pair(Anchors_iterator(Is_anchor(G, threshold), Self::leaves(G).first, Self::leaves(G).second),
+			    Anchors_iterator(Is_anchor(G, threshold), Self::leaves(G).second, Self::leaves(G).second));
     }
-
-    template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaves_iterator
-    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    leaves_end(const Graph& G)
-    {
-      return Leaves_iterator(Is_leaf(G), boost::vertices(G).second, boost::vertices(G).second);
-    }
-
-    template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexions_iterator
-    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    connexions_begin(const Graph& G)
-    {
-      return Connexions_iterator(Is_connexion(G), boost::vertices(G).first, boost::vertices(G).second);
-    }
-
-    template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connexions_iterator
-    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    connexions_end(const Graph& G)
-    {
-      return Connexions_iterator(Is_connexion(G), boost::vertices(G).second, boost::vertices(G).second);
-    }
-
-    template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Roots_iterator
-    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    roots_begin(const Graph& G)
-    {
-      return Roots_iterator(Is_root(G), boost::vertices(G).first, boost::vertices(G).second);
-    }
-
-    template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Roots_iterator
-    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    roots_end(const Graph& G)
-    {
-      return Roots_iterator(Is_root(G), boost::vertices(G).second, boost::vertices(G).second);
-    }
-
 
   }//end namespace CADS
 
