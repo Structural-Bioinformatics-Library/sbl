@@ -181,12 +181,12 @@ namespace SBL
 	("events-file",
 	 boost::program_options::value<std::vector<std::string> >(&this->m_file_names), 
 	 "Input text file of events ")
-	("remove-before",
+	("remove-below",
 	 boost::program_options::value<FT>(&this->m_remove_before), 
-	 "Remove events before or at the specified time (cannot be 0)")
-	("remove-after",
+	 "Remove events whose weight is smaller than the specification (cannot be 0)")
+	("remove-above",
 	 boost::program_options::value<FT>(&this->m_remove_after), 
-	 "Remove events after the specified time (cannot be 0)");
+	 "Remove events whose weight is larger than the specification (cannot be 0)");
     }
 
     template <class IndexType, class FT>

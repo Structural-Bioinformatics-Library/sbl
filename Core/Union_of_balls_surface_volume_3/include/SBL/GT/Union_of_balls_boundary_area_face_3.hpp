@@ -374,7 +374,6 @@ namespace SBL
 	this->m_point_converter(this->m_circular_arc_points_map.find(h->vertex())->second);
 
       CGAL::Sign sign = this->m_is_largest_part_of_circle_map.find(h)->second;
-
       return this->get_angle_modulo_2_pi(p - center, q - center, sign);
     }
 
