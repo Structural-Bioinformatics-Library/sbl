@@ -392,8 +392,21 @@ namespace SBL
 	inline bool operator()(Leaf u)const
 	{
 	  //not sufficient condition: we need to say when a leaf is in another connected component
-	  return this->m_G[u].date == this->m_threshold || 
-	    boost::get_property(this->m_G, boost::graph_name).is_increasing_order == (this->m_G[u].date < this->m_threshold);
+	  if(this->m_G[u].date != this->m_threshold && 
+	     boost::get_property(this->m_G, boost::graph_name).is_increasing_order != (this->m_G[u].date < this->m_threshold))
+	    return false;
+
+	  if(boost::in_degree(u, this->m_G) == 0)
+	    return true;
+
+	  Internal_vertex v = boost::source(*boost::in_edges(u, this->m_G).first , this->m_G);
+
+	  if(this->m_G[v].date != this->m_threshold && 
+	     boost::get_property(this->m_G, boost::graph_name).is_increasing_order != (this->m_G[v].date < this->m_threshold))
+	    return true;
+
+	  
+	  //if there is a vertex having a more relevant date, it is in.
 	}
       };//end struct Is_anchor
     
