@@ -12,7 +12,8 @@
 Here, you should provide the User Manual of your package.
 
 
-Terminology:
+Terminology to represent a directed forest. Trees are directed, from
+the root to the leaves.
 
 \li vertex: a vertex in the disconnectivity forest
 
@@ -20,17 +21,25 @@ Terminology:
 
 \li parent : the source vertex of an edge ingoing to this vertex
 
-\li descendant : any vertex that can be passed by recursively visiting all the children of this vertex
+\li descendant : any vertex that can be reached by recursively visiting all the children of this vertex
 
-\li ancestor : any vertex that can be passed by recursively visiting all the parents of this vertex
-
-\li leaf :  a vertex with no child
-
-\li connexion : a vertex with at least one child
+\li ancestor : any vertex that can be reached by recursively visiting all the parents of this vertex
 
 \li root : a vertex with no parent
 
-\li date : a weight for ordering the vertices. More precisely, the variation of the date when passing from a vertex to its parent is monotonic (either increasing or decreasing)
+\li leaf :  a vertex with no child
+
+
+
+\li connexion : a vertex with at least one child
+
+
+\li weight : a real number used to order the vertices.  note that
+along an edge, the variation of the weight is monotonic (increases or
+decreases from parent to child, and vice versa).
+
+
+
 
 \li persistence of two vertices: it is the absolute value of the difference between the date of the two vertices.
 
