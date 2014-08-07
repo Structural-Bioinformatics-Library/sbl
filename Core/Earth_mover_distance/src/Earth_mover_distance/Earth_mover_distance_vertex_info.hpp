@@ -21,8 +21,9 @@ public:
   typedef typename Transition_graph_traits::Graph                          Transition_graph;
   typedef typename TransitionGraphTraits::Minimum                          Transition_graph_vertex;
 
-  typedef typename TransitionGraphTraits::Transition_graph_vertex_iterator Vertex_iterator;
-  
+  //typedef typename TransitionGraphTraits::Transition_graph_vertex_iterator Vertex_iterator;
+  typedef typename boost::graph_traits<Transition_graph>::vertex_iterator Vertex_iterator;
+
   // Requirements for this class
   typedef typename boost::graph_traits<Transition_graph>::vertex_descriptor   Vertex_descriptor;
   typedef typename boost::graph_traits<Transition_graph>::vertices_size_type  Index_NT;

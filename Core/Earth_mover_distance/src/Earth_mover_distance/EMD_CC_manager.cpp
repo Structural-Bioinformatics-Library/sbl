@@ -1,3 +1,4 @@
+#include <SBL/IO/Transition_graph_serialize.hpp>
 
 #include <boost/program_options.hpp>
 #include <cstdlib>
@@ -105,20 +106,20 @@ graphs_example1(Transition_graph& g_source, Transition_graph& g_demand)
     Transition_graph_traits::set_weight(g_source, source_vertices[i], s_masses[i]);
   }
 
-  Transition_graph_traits::add_transition_state(fake, source_vertices[0], source_vertices[1], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[0], source_vertices[2], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[1], source_vertices[3], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[1], source_vertices[4], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[4], source_vertices[5], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[6], source_vertices[2], g_source); 
-  Transition_graph_traits::add_transition_state(fake, source_vertices[6], source_vertices[4], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[7], source_vertices[0], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[7], source_vertices[1], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[7], source_vertices[2], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[7], source_vertices[3], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[7], source_vertices[4], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[7], source_vertices[5], g_source);
-  Transition_graph_traits::add_transition_state(fake, source_vertices[7], source_vertices[6], g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[0], source_vertices[1], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[0], source_vertices[2], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[1], source_vertices[3], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[1], source_vertices[4], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[4], source_vertices[5], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[6], source_vertices[2], fake, g_source); 
+  Transition_graph_traits::add_transition_state(source_vertices[6], source_vertices[4], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[7], source_vertices[0], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[7], source_vertices[1], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[7], source_vertices[2], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[7], source_vertices[3], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[7], source_vertices[4], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[7], source_vertices[5], fake, g_source);
+  Transition_graph_traits::add_transition_state(source_vertices[7], source_vertices[6], fake, g_source);
 
   // graph of demands
   int d_n = 6;
@@ -134,14 +135,14 @@ graphs_example1(Transition_graph& g_source, Transition_graph& g_demand)
     Transition_graph_traits::set_weight(g_demand, demand_vertices[i], d_masses[i]);
   }
   
-  Transition_graph_traits::add_transition_state(fake, demand_vertices[0], demand_vertices[1], g_demand);
-  Transition_graph_traits::add_transition_state(fake, demand_vertices[0], demand_vertices[4], g_demand);
-  Transition_graph_traits::add_transition_state(fake, demand_vertices[0], demand_vertices[3], g_demand);
-  Transition_graph_traits::add_transition_state(fake, demand_vertices[1], demand_vertices[4], g_demand);
-  Transition_graph_traits::add_transition_state(fake, demand_vertices[2], demand_vertices[3], g_demand);
-  Transition_graph_traits::add_transition_state(fake, demand_vertices[3], demand_vertices[4], g_demand);
-  Transition_graph_traits::add_transition_state(fake, demand_vertices[5], demand_vertices[1], g_demand);
-  Transition_graph_traits::add_transition_state(fake, demand_vertices[5], demand_vertices[3], g_demand);
+  Transition_graph_traits::add_transition_state(demand_vertices[0], demand_vertices[1], fake, g_demand);
+  Transition_graph_traits::add_transition_state(demand_vertices[0], demand_vertices[4], fake, g_demand);
+  Transition_graph_traits::add_transition_state(demand_vertices[0], demand_vertices[3], fake, g_demand);
+  Transition_graph_traits::add_transition_state(demand_vertices[1], demand_vertices[4], fake, g_demand);
+  Transition_graph_traits::add_transition_state(demand_vertices[2], demand_vertices[3], fake, g_demand);
+  Transition_graph_traits::add_transition_state(demand_vertices[3], demand_vertices[4], fake, g_demand);
+  Transition_graph_traits::add_transition_state(demand_vertices[5], demand_vertices[1], fake, g_demand);
+  Transition_graph_traits::add_transition_state(demand_vertices[5], demand_vertices[3], fake, g_demand);
 }
 
 void Application_manager_greedy::graphs_example2(Transition_graph& g_source, Transition_graph& g_demand)
@@ -183,7 +184,7 @@ void Application_manager_greedy::graphs_example2(Transition_graph& g_source, Tra
     for(int i2 = 0; i2 < num_vertices; i2++){
       v2 = source_vertices[i2];
       if(i1 + 1 <= i2 && i2 <= i1 + pasPourAretes) {
-	Transition_graph_traits::add_transition_state(fake, v1, v2, g_source);
+	Transition_graph_traits::add_transition_state(v1, v2, fake, g_source);
       }
     }
   }
@@ -194,7 +195,7 @@ void Application_manager_greedy::graphs_example2(Transition_graph& g_source, Tra
     for(int i2 = 0; i2 < num_vertices; i2++){
       v2 = demand_vertices[i2];
       if(i1 + 1 <= i2 && i2 <= i1 + pasPourAretes) {
-	Transition_graph_traits::add_transition_state(fake, v1, v2, g_demand);
+	Transition_graph_traits::add_transition_state(v1, v2, fake, g_demand);
       }
     }
   }

@@ -1,5 +1,7 @@
 
 
+#include <SBL/IO/Transition_graph_serialize.hpp>
+
 #include <boost/program_options.hpp>
 #include <cstdlib>
 #include <stdio.h>
@@ -376,7 +378,7 @@ void Data_gen::dump_xml_archive(std::string ofname){
    //cout << "checking masses " << m_u << " " << m_v << "\n";
    
    //add_edge( delaunay_vertex_to_bgl_vertex[u],  delaunay_vertex_to_bgl_vertex[v], g_source);
-   Transition_graph_wrapper::add_transition_state(fake, delaunay_vertex_to_bgl_vertex[u],  delaunay_vertex_to_bgl_vertex[v], g_source);
+   Transition_graph_wrapper::add_transition_state(delaunay_vertex_to_bgl_vertex[u],  delaunay_vertex_to_bgl_vertex[v], fake, g_source);
  }// edges entered
  std::cout << "Num edges: " << count << "\n";
  
