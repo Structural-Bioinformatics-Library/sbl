@@ -143,6 +143,8 @@ namespace SBL
 
       typedef typename Graph_traits::vertex_descriptor                       Connexion;
 
+      typedef typename Graph_traits::edge_descriptor                         Edge;
+
       typedef typename Graph_traits::vertex_iterator                         Vertices_iterator;
 
       struct Is_leaf;
@@ -173,6 +175,8 @@ namespace SBL
 
       //! Same as before, but insert data in the connexion if a new one is created.
       static inline std::pair<Connexion, bool> connect_leaves(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G);
+
+      static inline void set_persistence_threshold(const DateType& persistence, Graph& G);
 
       //! @}
       //! \name Accessors
@@ -261,14 +265,16 @@ namespace SBL
 
 	bool               is_increasing_order;
 
+	bool               has_persistence_threshold;
+
 	DateType           persistence_threshold;
 
-	DateType           date_threshold;
-	
+	std::multimap<DateType, Edge> edges_by_persistence;
+
 	inline Graph_property_base(void)
 	  : nb_cc(0),
+	    has_persistence_threshold(false),
 	    persistence_threshold(0),
-	    date_threshold(0),
 	    is_initialized_order(false),
 	    is_increasing_order(true)
 	{
@@ -290,8 +296,7 @@ namespace SBL
 	inline bool operator()(Leaf u)const
 	{
 	  return
-	    boost::out_degree(u, this->m_G) == 0 && 
-	    this->m_G[u].date <= boost::get_property(this->m_G, boost::graph_name).date_threshold;
+	    boost::out_degree(u, this->m_G) == 0;
 	}
       };//end struct Is_leaf
 
@@ -309,8 +314,7 @@ namespace SBL
 	inline bool operator()(Leaf u)const
 	{
 	  return 
-	    boost::out_degree(u, this->m_G) != 0 && 
-	    this->m_G[u].date <= boost::get_property(this->m_G, boost::graph_name).date_threshold;
+	    boost::out_degree(u, this->m_G) != 0;
 	}
       };//end struct Is_connexion
 
@@ -327,13 +331,7 @@ namespace SBL
 
 	inline bool operator()(Leaf u)const
 	{
-	  if(this->m_G[u].date > boost::get_property(this->m_G, boost::graph_name).date_threshold)
-	    return false;
-	  
-	  return
-	    boost::in_degree(u, this->m_G) == 0 || 
-	    (this->m_G[boost::source(*boost::in_edges(u, this->m_G), this->m_G)].date <= 
-	     boost::get_property(this->m_G, boost::graph_name).date_threshold);
+	  return boost::in_degree(u, this->m_G) == 0;
 	}
       };//end struct Is_root
     
@@ -394,9 +392,24 @@ namespace SBL
 
       Leaf w = boost::add_vertex(date, G);
       G[w].is_leaf = false;
-      G[w].is_connexion = false;
-      boost::add_edge(w, s_u, G);
-      boost::add_edge(w, s_v, G);
+      G[w].is_connexion = true;
+      DateType persistence_uw;
+      if(G[u].date <= date)
+	persistence_uw = date - G[u].date;
+      else
+	persistence_uw = G[u].date - date;
+      boost::get_property(G, boost::graph_name).edges_by_persistence.
+	insert(std::make_pair(persistence_uw, boost::add_edge(w, s_u, G).first));
+
+      DateType persistence_vw;
+      if(G[v].date <= date)
+	persistence_vw = date - G[v].date;
+      else
+	persistence_vw = G[v].date - date;
+
+      boost::get_property(G, boost::graph_name).edges_by_persistence.
+	insert(std::make_pair(persistence_vw, boost::add_edge(w, s_v, G).first));
+
       boost::get_property(G, boost::graph_name).nb_cc--;
       return std::make_pair(w, true);
     }
@@ -410,6 +423,15 @@ namespace SBL
       if(connexion.second)
 	G[connexion].data = data;
       return connexion;
+    }
+
+    template <class DateType, class DataType>
+    void
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    set_persistence_threshold(const DateType& persistence, Graph& G)
+    {
+      boost::get_property(G, boost::graph_name).persistence_threshold = persistence;
+      boost::get_property(G, boost::graph_name).has_persistence_threshold = true;
     }
 
     template <class DateType, class DataType>
@@ -428,7 +450,7 @@ namespace SBL
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     get_number_of_connected_components(const Graph& G)
     {
-      return std::distance(Self::roots_begin(G), Self::roots_end(G));
+      return boost::get_property(G, boost::graph_name).nb_cc;
     }
 
     template <class DateType, class DataType>
