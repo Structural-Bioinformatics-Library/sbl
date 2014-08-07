@@ -405,7 +405,7 @@ namespace SBL
 	     boost::get_property(this->m_G, boost::graph_name).is_increasing_order != (this->m_G[v].date < this->m_threshold))
 	    return true;
 
-	  
+	  assert(false);
 	  //if there is a vertex having a more relevant date, it is in.
 	}
       };//end struct Is_anchor
