@@ -1,5 +1,5 @@
-#ifndef _DISCONNECTIVITY_TREE_DRAWER_EPS_HPP_
-#define _DISCONNECTIVITY_TREE_DRAWER_EPS_HPP_
+#ifndef _DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
+#define _DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
 
 #include<iostream>
 
@@ -12,7 +12,7 @@ namespace SBL
   {
 
     template <class GraphEmbedder>
-    class T_Disconnectivity_tree_drawer_eps
+    class T_Disconnectivity_forest_drawer_eps
     {
 
       //Attributes
@@ -29,7 +29,7 @@ namespace SBL
 
     public:
 
-      inline T_Disconnectivity_tree_drawer_eps(GraphEmbedder& embedder,
+      inline T_Disconnectivity_forest_drawer_eps(GraphEmbedder& embedder,
 					       double maximal_height,
 					       std::ostream& out = std::cout)
 	: m_embedder(embedder),
@@ -39,7 +39,7 @@ namespace SBL
 	this->initialize(this->m_embedder.coordinates_begin(), this->m_embedder.coordinates_end(), maximal_height);
       }
 
-      inline ~T_Disconnectivity_tree_drawer_eps(void)
+      inline ~T_Disconnectivity_forest_drawer_eps(void)
       {
 	this->finalize();
       }
@@ -100,13 +100,13 @@ namespace SBL
 	*this->m_out <<"fill"<<std::endl;
       }
 
-      template <class Edge, class Graph>
-      inline void operator()(Edge e, Graph& G// , double height
+      template <class Vertex, class Graph>
+      inline void operator()(Vertex u, Vertex v, Graph& G// , double height
 			     )const
       {
 	// height = this->m_embedder.get_y_dilatation()*height + this->m_embedder.get_y_shift();
 	*this->m_out <<"newpath"<<std::endl;
-	*this->m_out  << this->m_embedder(boost::source(e, G)).first << " " << this->m_embedder(boost::source(e, G)).second << " moveto" << std::endl;
+	*this->m_out  << this->m_embedder(u).first << " " << this->m_embedder(u).second << " moveto" << std::endl;
 
 	// if(this->m_is_straight_edge)
 	//   {
@@ -121,11 +121,11 @@ namespace SBL
 	//   }
 	
 	double x, y;
-	this->get_bounding_box_of_subtrees_on_side_of_v(boost::source(e, G), boost::target(e, G), G, x, y);
-	*this->m_out  << (x + this->m_embedder(boost::target(e, G)).first) / 2 << " " << (y + this->m_embedder(boost::source(e, G)).second) / 2 << " lineto"<<std::endl;
+	this->get_bounding_box_of_subtrees_on_side_of_v(u, v, G, x, y);
+	*this->m_out  << (x + this->m_embedder(v).first) / 2 << " " << (y + this->m_embedder(u).second) / 2 << " lineto"<<std::endl;
 	
 
-	*this->m_out  << this->m_embedder(boost::target(e, G)).first << " " << this->m_embedder(boost::target(e, G)).second << " lineto"<<std::endl;
+	*this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
 	*this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
 	*this->m_out <<"0.1 setlinewidth"<<std::endl;
 	*this->m_out <<"stroke"<<std::endl;

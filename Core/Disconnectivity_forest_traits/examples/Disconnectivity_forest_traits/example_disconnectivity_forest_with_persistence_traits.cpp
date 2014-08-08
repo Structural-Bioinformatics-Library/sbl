@@ -1,7 +1,12 @@
 #include <SBL/CADS/Disconnectivity_forest_with_persistence_traits.hpp>
+#include <SBL/IO/Disconnectivity_forest_embedder.hpp>
+#include <SBL/IO/Disconnectivity_forest_drawer_eps.hpp>
 
 typedef SBL::CADS::T_Disconnectivity_forest_with_persistence_traits<int, int> DFT;
 typedef DFT::Graph   DF;
+
+typedef SBL::IO::T_Disconnectivity_forest_embedder<DF> Embedder;
+typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<Embedder> Drawer;
 
 int main()
 {
@@ -31,5 +36,12 @@ int main()
 	}
     }
 
+  Embedder embedder(G);
+  Drawer   drawer(embedder, 7, std::cerr);
+  for(DFT::Internal_vertices_iterator it = DFT::internal_vertices(G).first; it != DFT::internal_vertices(G).second; it++)
+    for(DFT::Incident_vertices_iterator jt = DFT::incident_vertices(*it, G).first; jt != DFT::incident_vertices(*it, G).second; jt++)
+      drawer(*it, *jt, G);
+      
+  
   return 0;
 }

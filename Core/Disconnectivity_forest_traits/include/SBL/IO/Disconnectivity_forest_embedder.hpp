@@ -1,16 +1,5 @@
-#ifndef _SBL_IO_DISCONNECTIVITY_TREE_EMBEDDER_HPP_
-#define _SBL_IO_DISCONNECTIVITY_TREE_EMBEDDER_HPP_
-
-//TODO:
-
-//-- Tomato is already set for persistence diagrams in fact. to do that, see the following:
-
-//if the input is a set of weighted vertices and edges, we just have
-// to create the corresponding graph and the Morse function that
-// returns the weights over vertices and edges. Then, the tomato
-// engine can be used in this purpose. We can add also an option in
-// tomato returning the DT, that is a simplification of the
-// Morse_coalescence_tree.
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
+#define _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
 
 namespace SBL
 {
@@ -19,12 +8,12 @@ namespace SBL
   {
 
     template <class Tree, bool IsIncreasingOrder = true>
-    class T_Disconnectivity_tree_embedder
+    class T_Disconnectivity_forest_embedder
     {
 
     public:
 
-      typedef T_Disconnectivity_tree_embedder<Tree, IsIncreasingOrder> Self;
+      typedef T_Disconnectivity_forest_embedder<Tree, IsIncreasingOrder> Self;
 
       typedef boost::graph_traits<Tree>                                Tree_traits;
 
@@ -61,7 +50,7 @@ namespace SBL
 
 	inline bool order_by_weight(Vertex u, Vertex v)const
 	{
-	  return ((*this->m_tree)[u] < (*this->m_tree)[v]) == IsIncreasingOrder;
+	  return ((*this->m_tree)[u].date < (*this->m_tree)[v].date) == IsIncreasingOrder;
 	}
 
 	inline bool order_by_most_leaves(Vertex u, Vertex v)const
@@ -91,7 +80,7 @@ namespace SBL
 
     public:
       
-      inline T_Disconnectivity_tree_embedder(const Tree& tree, bool is_by_weight_ordering = true)
+      inline T_Disconnectivity_forest_embedder(const Tree& tree, bool is_by_weight_ordering = true)
 	: m_is_by_weight_ordering(is_by_weight_ordering),
 	  m_xmin(0),
 	  m_dx_per_min(1),
@@ -234,7 +223,7 @@ namespace SBL
 	      u = *it;
 	    else
 	      u = this->get_global_minimum(tree, vertices.begin(), vertices.end());
-	    if(it == begin || (tree[u] < tree[min]) == IsIncreasingOrder)
+	    if(it == begin || (tree[u].date < tree[min].date) == IsIncreasingOrder)
 	      min = u;
 	  }
 
@@ -262,7 +251,7 @@ namespace SBL
       {
 	unsigned nminima = Self::number_of_vertices_in_subtree(tree, root);
 	assert(this->m_coordinates.find(root) == this->m_coordinates.end());
-	*out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, tree[root]));
+	out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, tree[root].date));
 
 	std::multiset<Vertex, Is_less_subtree> subtrees(Is_less_subtree(tree, this->m_is_by_weight_ordering)); 
 	std::copy(boost::adjacent_vertices(root, tree).first, 

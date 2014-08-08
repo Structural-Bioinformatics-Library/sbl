@@ -398,11 +398,14 @@ namespace SBL
 	  : m_G(G),
 	    m_u(u)
 	{
-	  assert(this->m_G[u].is_persistent_internal_vertex);
+	  assert(this->m_G[u].is_persistent_leaf || this->m_G[u].is_persistent_internal_vertex);
 	}
 
 	inline bool operator()(Vertex u)const
 	{
+	  if(this->m_G[this->m_u].is_persistent_leaf)
+	    return false;
+
 	  if(!this->m_G[u].is_persistent_leaf && !this->m_G[u].is_persistent_internal_vertex)
 	    return false;
 
