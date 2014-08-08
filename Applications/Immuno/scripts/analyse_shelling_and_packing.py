@@ -45,7 +45,7 @@ def prepare_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
 #i################################################################################
 
 
-col = igag.Igag_data_collector()#rsp="IMGT-1A", aid=True)
+col = igag.Igag_data_collector()# rsp="IMGT-1A", aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files found")
@@ -58,7 +58,9 @@ atoms_shelling_vs_packing_boxplot = []
 # internal path length = sum_SO (SO * #atoms_with_that_SO)
 ipl =  []
 # number of atoms with a given label
-shelling_order_by_cdr = {}
+shelling_order_by_cdr_at_interface = {}
+# xsm: does not make sense
+# shelling_order_by_cdr = {}
 # frontiers between cdrs
 frontiers_lengths_at_interface = {}
 frontiers_lengths = {}
@@ -83,30 +85,56 @@ for entry in col.dataset.entries:
     # add ipl of the complex
     ipl.append(cpx_ipl)
 
-    # shelling order distribution by CDR
+    # shelling order distribution by CDR for atoms at interface
     # As a function of ligand type
-    if not lig_type in shelling_order_by_cdr:
-        shelling_order_by_cdr[lig_type] = {}
+    if not lig_type in shelling_order_by_cdr_at_interface:
+        shelling_order_by_cdr_at_interface[lig_type] = {}
     for key in entry.cdr_shelling_order_at_interface:
-        if key in shelling_order_by_cdr[lig_type]:
+        if key in shelling_order_by_cdr_at_interface[lig_type]:
             # in case the current CDR has the largest maximum SO found so far, extend the list 
             # of possible SOs and fill it with 0 for the previous entries
-            while len(shelling_order_by_cdr[lig_type][key]) < len(entry.cdr_shelling_order_at_interface[key]):
-                shelling_order_by_cdr[lig_type][key].append(
-                    [0 for x in range(len(shelling_order_by_cdr[lig_type][key][0]))])
+            while len(shelling_order_by_cdr_at_interface[lig_type][key]) < len(entry.cdr_shelling_order_at_interface[key]):
+                shelling_order_by_cdr_at_interface[lig_type][key].append(
+                    [0 for x in range(len(shelling_order_by_cdr_at_interface[lig_type][key][0]))])
         # check that the current CDR doesn't have an empty list (i.e. no SO)
         elif entry.cdr_shelling_order_at_interface[key] :
-            shelling_order_by_cdr[lig_type][key] = [[] for x in range(len(entry.cdr_shelling_order_at_interface[key]))]
+            shelling_order_by_cdr_at_interface[lig_type][key] = [[] for x in range(len(entry.cdr_shelling_order_at_interface[key]))]
         else:
             continue
         # for each SO of the current entry, add the number of atoms in the corresponding list
         # DEBUG
         # print(key, entry.cdr_shelling_order_at_interface[key])
         for i in range(len(entry.cdr_shelling_order_at_interface[key])):
-            shelling_order_by_cdr[lig_type][key][i].append(entry.cdr_shelling_order_at_interface[key][i])
+            shelling_order_by_cdr_at_interface[lig_type][key][i].append(entry.cdr_shelling_order_at_interface[key][i])
         # fill the remaining with 0 if necessary
-        for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr[lig_type][key])):
-            shelling_order_by_cdr[lig_type][key][i].append(0)
+        for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr_at_interface[lig_type][key])):
+            shelling_order_by_cdr_at_interface[lig_type][key][i].append(0)
+
+    # xsm: does not make sense
+    # shelling order distribution by CDR for all atoms
+    # As a function of ligand type
+    # if not lig_type in shelling_order_by_cdr:
+    #     shelling_order_by_cdr[lig_type] = {}
+    # for key in entry.cdr_shelling_order:
+    #     if key in shelling_order_by_cdr[lig_type]:
+    #         # in case the current CDR has the largest maximum SO found so far, extend the list 
+    #         # of possible SOs and fill it with 0 for the previous entries
+    #         while len(shelling_order_by_cdr[lig_type][key]) < len(entry.cdr_shelling_order[key]):
+    #             shelling_order_by_cdr[lig_type][key].append(
+    #                 [0 for x in range(len(shelling_order_by_cdr[lig_type][key][0]))])
+    #     # check that the current CDR doesn't have an empty list (i.e. no SO)
+    #     elif entry.cdr_shelling_order[key] :
+    #         shelling_order_by_cdr[lig_type][key] = [[] for x in range(len(entry.cdr_shelling_order[key]))]
+    #     else:
+    #         continue
+    #     # for each SO of the current entry, add the number of atoms in the corresponding list
+    #     # DEBUG
+    #     # print(key, entry.cdr_shelling_order[key])
+    #     for i in range(len(entry.cdr_shelling_order[key])):
+    #         shelling_order_by_cdr[lig_type][key][i].append(entry.cdr_shelling_order[key][i])
+    #     # fill the remaining with 0 if necessary
+    #     for i in range(len(entry.cdr_shelling_order[key]), len(shelling_order_by_cdr[lig_type][key])):
+    #         shelling_order_by_cdr[lig_type][key][i].append(0)
 
     # frontiers
     # print(entry.frontiers_between_cdr_lengths_at_interface)
@@ -172,29 +200,48 @@ fig.tight_layout()
 fig.savefig("all__internal_path_length_hist.pdf", type="pdf")
 
 
-# Shelling order by CDR by ligand.
+# Shelling order by CDR by ligand (atoms at_interface).
 # One figure per ligand type, one subplot per CDR, one boxplot per shelling order
-for sup_key in shelling_order_by_cdr:
+for sup_key in shelling_order_by_cdr_at_interface:
     fig = plt.figure(figsize=(MUL_FIG_WIDTH * 3, MUL_FIG_HEIGHT  * 2))
     i = 1
-    for key in sorted(shelling_order_by_cdr[sup_key].keys()):
-        means = [np.mean(x) for x in shelling_order_by_cdr[sup_key][key][1:]]
+    for key in sorted(shelling_order_by_cdr_at_interface[sup_key].keys()):
+        means = [np.mean(x) for x in shelling_order_by_cdr_at_interface[sup_key][key][1:]]
         ax = fig.add_subplot(2, 3, i)
         # NB: we remove shelling order 0 (always 0 atoms anyway)
-        ax.boxplot(shelling_order_by_cdr[sup_key][key][1:])
+        ax.boxplot(shelling_order_by_cdr_at_interface[sup_key][key][1:])
         ax.scatter(range(1, len(means) + 1), means)
         ax.set_xlabel("Shelling order")
         ax.set_ylabel("Number of atoms")
         ax.set_title(key)
         i += 1
     fig.tight_layout()
-    fig.savefig("%s__shelling_order_by_cdr.pdf" %  sup_key, type="pdf")
+    fig.savefig("%s__shelling_order_by_cdr_at_interface.pdf" %  sup_key, type="pdf")
+
+# xsm: does not make sense
+# Shelling order by CDR by ligand.
+# One figure per ligand type, one subplot per CDR, one boxplot per shelling order
+# for sup_key in shelling_order_by_cdr:
+#     fig = plt.figure(figsize=(MUL_FIG_WIDTH * 3, MUL_FIG_HEIGHT  * 2))
+#     i = 1
+#     for key in sorted(shelling_order_by_cdr[sup_key].keys()):
+#         means = [np.mean(x) for x in shelling_order_by_cdr[sup_key][key][1:]]
+#         ax = fig.add_subplot(2, 3, i)
+#         # NB: we remove shelling order 0 (always 0 atoms anyway)
+#         ax.boxplot(shelling_order_by_cdr[sup_key][key][1:])
+#         ax.scatter(range(1, len(means) + 1), means)
+#         ax.set_xlabel("Shelling order")
+#         ax.set_ylabel("Number of atoms")
+#         ax.set_title(key)
+#         i += 1
+#     fig.tight_layout()
+#     fig.savefig("%s__shelling_order_by_cdr.pdf" %  sup_key, type="pdf")
 
 # Length of the frontier between all pairs of CDRs by ligand (atom at interface only)
 # One figure per ligand type, one subplot per CDR, one boxplot per shelling order
 # reorder by labels before plotting
-
-print("\n################ Atoms at interface")
+print("\n################ Length of frontiers between CDRs")
+print("### Atoms at interface")
 for sup_key in frontiers_lengths_at_interface:
     frontiers_list = sorted([(key, frontiers_lengths_at_interface[sup_key][key]) for key in frontiers_lengths_at_interface[sup_key]], key=lambda x: x[0])
     frontiers_values = [x[1] for x in frontiers_list]
@@ -221,7 +268,7 @@ for sup_key in frontiers_lengths_at_interface:
 # Length the frontier between all pairs of CDRs by ligand
 # One figure per ligand type, one subplot per CDR, one boxplot per shelling order
 # reorder by labels before plotting
-print("################# All atoms")
+print("### All atoms")
 for sup_key in frontiers_lengths:
     frontiers_list = sorted([(key, frontiers_lengths[sup_key][key]) for key in frontiers_lengths[sup_key]], key=lambda x: x[0])
     frontiers_values = [x[1] for x in frontiers_list]

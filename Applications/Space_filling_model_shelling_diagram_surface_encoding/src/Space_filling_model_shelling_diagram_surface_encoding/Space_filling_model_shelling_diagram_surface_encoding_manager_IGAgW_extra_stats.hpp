@@ -202,7 +202,6 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
 template <class Traits>
 void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Traits>::shelling_order_by_cdr(void)
 {
-  std::cerr << "In there" << std::endl;
   // The module which has the Ig first
   T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module& partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
   T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Sheller_module& sheller_module = partner_sheller_module.get_sheller_module();
@@ -216,13 +215,11 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
   for (typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Ball_shelling_forest::Shells_iterator it = shelling_forest.shells_begin(); 
        it != shelling_forest.shells_end(); ++it)
     {
-      std::cerr << "In outer loop" << std::endl;
       // for all cells (here balls i.e. particles) in the current shell
       for (typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Ball_shelling_forest::Cells_of_shell_iterator jt = shelling_forest.cells_begin(*it); 
 	   jt != shelling_forest.cells_end(*it); ++jt)
 	if ((*(*jt))->is_partner())
 	  {
-	    std::cerr << "In inner loop" << std::endl;;
 	    std::string str_label = Traits::Partner_labels_traits::to_string((*(*jt))->get_partner_label());
 	    unsigned int shelling_order = shelling_forest.get_shelling_order_of_cell(*jt);
 	    while (shelling_order_by_cdr[str_label].size() <= shelling_order){
@@ -231,15 +228,6 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
 	    shelling_order_by_cdr[str_label][shelling_order] += 1;
 	  }
     }
-
-  for (std::map<std::string, std::vector<unsigned int> >::iterator it = shelling_order_by_cdr.begin(); 
-       it != shelling_order_by_cdr.end(); ++it)
-    {
-      for (unsigned int i = 0; i < it->second.size(); i++)
-	std::cerr << it->second[i] << " " ;
-      std::cerr << std::endl;
-    }
-
   // output
   std::stringstream fss;
   fss << Base::get_output_prefix() << "_shelling_order_by_cdr.xml";
@@ -251,8 +239,6 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
     oa << boost::serialization::make_nvp("shelling_order_by_cdr", shelling_order_by_cdr);
   }
   ofs.close();
-
-  std::cerr << fss.str() << std::endl;
 }
   
 //TODO INCORPORATE VISU
