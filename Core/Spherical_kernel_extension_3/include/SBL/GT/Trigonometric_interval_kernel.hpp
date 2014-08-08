@@ -149,6 +149,13 @@ namespace SBL
     
     public:
 
+      inline double operator()(double angle)const
+      {     
+	assert(angle >= -1 && angle <= 1);
+      
+	return std::acos(angle);
+      }
+
       template <bool PROTECTED>
       inline CGAL::Interval_nt<PROTECTED> operator()(const CGAL::Interval_nt<PROTECTED>& value)const
       {     
