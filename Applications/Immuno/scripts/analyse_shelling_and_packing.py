@@ -45,11 +45,11 @@ def prepare_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
 #i################################################################################
 
 
-col = igag.Igag_data_collector(rsp="IMGT-1A", aid=True)
+col = igag.Igag_data_collector()#rsp="IMGT-1A", aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files found")
-print(col)
+# print(col)
 
 atoms_shelling = []
 atoms_packing = []
@@ -190,9 +190,11 @@ for sup_key in shelling_order_by_cdr:
     fig.tight_layout()
     fig.savefig("%s__shelling_order_by_cdr.pdf" %  sup_key, type="pdf")
 
-# Number of edges at the frontier between all pairs of CDRs by ligand
+# Length of the frontier between all pairs of CDRs by ligand (atom at interface only)
 # One figure per ligand type, one subplot per CDR, one boxplot per shelling order
 # reorder by labels before plotting
+
+print("\n################ Atoms at interface")
 for sup_key in frontiers_lengths_at_interface:
     frontiers_list = sorted([(key, frontiers_lengths_at_interface[sup_key][key]) for key in frontiers_lengths_at_interface[sup_key]], key=lambda x: x[0])
     frontiers_values = [x[1] for x in frontiers_list]
@@ -202,14 +204,24 @@ for sup_key in frontiers_lengths_at_interface:
     ax = fig.add_subplot("111")
     ax.boxplot(frontiers_values)
     ax.scatter(range(1, len(means) + 1), means)
-    ax.set_ylabel("Number of edges at frontier")
+    ax.set_ylabel("Cumulative length of edges at frontier")
     ax.set_xticklabels(frontiers_keys, rotation="vertical")
     fig.tight_layout()
     fig.savefig("%s__frontiers_between_cdr_at_interface.pdf" % sup_key, type="pdf")
 
+    if sup_key in ("Protein, Peptide, Chemical"):
+        print(sup_key)
+        for i in range(len(frontiers_values)):
+            print("%s: %s, %s" % 
+                  (frontiers_keys[i], np.mean(frontiers_values[i]), 
+                   np.median(frontiers_values[i])))
+        print("")
+
+
 # Length the frontier between all pairs of CDRs by ligand
 # One figure per ligand type, one subplot per CDR, one boxplot per shelling order
 # reorder by labels before plotting
+print("################# All atoms")
 for sup_key in frontiers_lengths:
     frontiers_list = sorted([(key, frontiers_lengths[sup_key][key]) for key in frontiers_lengths[sup_key]], key=lambda x: x[0])
     frontiers_values = [x[1] for x in frontiers_list]
@@ -219,7 +231,15 @@ for sup_key in frontiers_lengths:
     ax = fig.add_subplot("111")
     ax.boxplot(frontiers_values)
     ax.scatter(range(1, len(means) + 1), means)
-    ax.set_ylabel("Number of edges at frontier")
+    ax.set_ylabel("Cumulative length of edges at frontier")
     ax.set_xticklabels(frontiers_keys, rotation="vertical")
     fig.tight_layout()
     fig.savefig("%s__frontiers_between_cdr.pdf" % sup_key, type="pdf")
+
+    if sup_key in ("Protein, Peptide, Chemical"):
+        print(sup_key)
+        for i in range(len(frontiers_values)):
+            print("%s: %s, %s" % 
+                  (frontiers_keys[i], np.mean(frontiers_values[i]), 
+                   np.median(frontiers_values[i])))
+        print("")

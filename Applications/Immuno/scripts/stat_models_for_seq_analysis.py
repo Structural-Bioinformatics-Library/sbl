@@ -196,6 +196,8 @@ best_kept_total = None
 
 make_and_save_boxplot(ew_total, "Effective width vs Code length", "Effective width", "Code length", 
                       "effective_width_vs_code_length.pdf", "pdf")
+
+# release reference for the garbage collector (will it free some memory?)
 ew_total = None
 
 make_and_save_stacked_hist(cl_total, "Histogram of code lengths for all files", 

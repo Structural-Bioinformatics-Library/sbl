@@ -89,12 +89,12 @@ void Application_manager_blind::run_application(){
   std::cerr << "there" <<std::endl;
   alphabet = Alphabet_char(alpha_fname);
   std::cerr << "you" <<std::endl;
-  Sequence::m_a = alphabet;
+  Sequence::m_alphabet = alphabet;
   */
 
   std::cout << "Building alphabet from file " << alphabet_fname << " ..." << std::endl;
-  Sequence::m_a = Alphabet_char(alphabet_fname);
-  std::cout << "    Alphabet size: " << Sequence::m_a.get_card() << std::endl;
+  Sequence::m_alphabet = Alphabet_char(alphabet_fname);
+  std::cout << "    Alphabet size: " << Sequence::m_alphabet.get_card() << std::endl;
 
   std::cout << "Computing sequence statistics ..." << std::endl;
   while (lp.get_next_entry(line)){
@@ -113,7 +113,7 @@ void Application_manager_blind::run_application(){
   }
   
   std::cout << "Evaluating masks ..." << std::endl << std::endl;
-  sana.run_exhaustive_evaluation(Sequence::m_a.get_card(), verbosity);
+  sana.run_exhaustive_evaluation(Sequence::m_alphabet.get_card(), verbosity);
 
   if (verbosity > 0)
     sana.dump_statistics();
