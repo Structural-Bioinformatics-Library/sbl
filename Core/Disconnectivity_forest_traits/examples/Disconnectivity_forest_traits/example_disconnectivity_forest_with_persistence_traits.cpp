@@ -22,11 +22,13 @@ int main()
   for(unsigned i = 0; i < 8; i++)
     {
       std::cout << "number of connected components at " << i << ": " << DFT::get_number_of_connected_components(i, G) << std::endl;
-      std::cout << "anchors are:" << std::endl;
       for(DFT::Anchors_iterator it = DFT::anchors(i, G).first; it != DFT::anchors(i, G).second; it++)
-	std::cout << " " << G[*it].data;
-      std::cout  << std::endl;
-      
+	{
+	  std::cout << "connected component:";
+	  for(DFT::Connected_component_leaves_iterator jt = DFT::connected_component_leaves(i, *it, G).first; jt != DFT::connected_component_leaves(i, *it, G).second; jt++)
+	    std::cout << " " << G[*jt].data;
+	  std::cout << std::endl;
+	}
     }
 
   return 0;

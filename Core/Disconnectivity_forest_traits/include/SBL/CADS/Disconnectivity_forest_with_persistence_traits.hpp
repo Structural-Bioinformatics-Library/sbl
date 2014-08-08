@@ -167,9 +167,22 @@ namespace SBL
       //iterate over the roots of the disconnectivity forest
       typedef boost::filter_iterator<Is_root, Vertices_iterator>             Roots_iterator;
 
+      typedef typename Graph_traits::adjacency_iterator                      Adjacency_iterator;
+
+      struct Is_incident_vertex;
+      //iterate over the incident vertices of a given vertex in the disconnectivity forest
+      typedef boost::filter_iterator<Is_incident_vertex, 
+				     Adjacency_iterator>                     Incident_vertices_iterator;
+
       struct Is_anchor;
       //iterate over the roots of the disconnectivity forest
       typedef boost::filter_iterator<Is_anchor, Leaves_iterator>             Anchors_iterator;
+
+      struct Is_in_connected_component;
+      //iterate over the roots of the disconnectivity forest
+      typedef boost::filter_iterator<Is_in_connected_component, Vertices_iterator> Connected_component_all_iterator;
+      //iterate over the roots of the disconnectivity forest
+      typedef boost::filter_iterator<Is_in_connected_component, Leaves_iterator>   Connected_component_leaves_iterator;
 
       //! \name Building the Disconnectivity Forest
       //! @{  
@@ -223,6 +236,8 @@ namespace SBL
 
       static inline std::pair<Roots_iterator, Roots_iterator> roots(const Graph& G);
 
+      static inline std::pair<Incident_vertices_iterator, Incident_vertices_iterator> incident_vertices(Vertex u, const Graph& G);
+
       //! @}
       //! \name Accessing Connected Components
       //! @{  
@@ -232,6 +247,10 @@ namespace SBL
       static inline unsigned get_number_of_connected_components(const DateType& threshold, const Graph& G);
 
       static inline std::pair<Anchors_iterator, Anchors_iterator> anchors(const DateType& threshold, const Graph& G);
+
+      static inline std::pair<Connected_component_all_iterator, Connected_component_all_iterator> connected_component_all(const DateType& threshold, Leaf u, const Graph& G);
+
+      static inline std::pair<Connected_component_leaves_iterator, Connected_component_leaves_iterator> connected_component_leaves(const DateType& threshold, Leaf u, const Graph& G);
 
       //! @}
       //! \name Accessors
@@ -376,6 +395,23 @@ namespace SBL
       };//end struct Is_root
 
     template <class DateType, class DataType>
+    struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Is_incident_vertex
+      {
+
+	const Graph& m_G;
+
+	inline Is_incident_vertex(const Graph& G)
+	  : m_G(G)
+	{
+	}
+
+	inline bool operator()(Leaf u)const
+	{
+	  return true;
+	}
+      };//end struct Is_incident_vertex
+
+    template <class DateType, class DataType>
     struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Is_anchor
       {
 
@@ -383,32 +419,50 @@ namespace SBL
 
 	DateType     m_threshold;
 
-	inline Is_anchor(const Graph& G, const DateType& threshold)
+	std::vector<Vertex> m_cc_map;
+
+	template <class InputIterator>
+	inline Is_anchor(const Graph& G, const DateType& threshold, InputIterator begin, InputIterator end)
 	  : m_G(G),
-	    m_threshold(threshold)
+	    m_threshold(threshold),
+	    m_cc_map(begin, end)
 	{
 	}
 
 	inline bool operator()(Leaf u)const
 	{
-	  //not sufficient condition: we need to say when a leaf is in another connected component
 	  if(this->m_G[u].date != this->m_threshold && 
 	     boost::get_property(this->m_G, boost::graph_name).is_increasing_order != (this->m_G[u].date < this->m_threshold))
 	    return false;
 
-	  if(boost::in_degree(u, this->m_G) == 0)
-	    return true;
-
-	  Internal_vertex v = boost::source(*boost::in_edges(u, this->m_G).first , this->m_G);
-
-	  if(this->m_G[v].date != this->m_threshold && 
-	     boost::get_property(this->m_G, boost::graph_name).is_increasing_order != (this->m_G[v].date < this->m_threshold))
-	    return true;
-
-	  assert(false);
-	  //if there is a vertex having a more relevant date, it is in.
+	  return this->m_cc_map[u] == u;
 	}
       };//end struct Is_anchor
+    
+
+    template <class DateType, class DataType>
+    struct T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Is_in_connected_component
+      {
+
+	const Graph& m_G;
+
+	Vertex       m_u;
+
+	std::vector<Vertex> m_cc_map;
+
+	template <class InputIterator>
+	inline Is_in_connected_component(const Graph& G, Vertex u, InputIterator begin, InputIterator end)
+	  : m_G(G),
+	    m_u(u),
+	    m_cc_map(begin, end)
+	{
+	}
+
+	inline bool operator()(Leaf u)const
+	{
+	  return this->m_cc_map[u] == this->m_u;
+	}
+      };//end struct Is_in_connected_component
     
     template <class DateType, class DataType>
     typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
@@ -607,6 +661,20 @@ namespace SBL
     }
 
     template <class DateType, class DataType>
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Incident_vertices_iterator,
+	      typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Incident_vertices_iterator>
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    incident_vertices(Vertex u, const Graph& G)
+    {
+      return std::make_pair(Incident_vertices_iterator(Is_incident_vertex(G), 
+						       boost::adjacent_vertices(u, G).first, 
+						       boost::adjacent_vertices(u, G).second),
+			    Incident_vertices_iterator(Is_incident_vertex(G), 
+						       boost::adjacent_vertices(u, G).second, 
+						       boost::adjacent_vertices(u, G).second));
+    }
+
+    template <class DateType, class DataType>
     unsigned
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     get_number_of_connected_components(const DateType& threshold, const Graph& G)
@@ -629,8 +697,101 @@ namespace SBL
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     anchors(const DateType& threshold, const Graph& G)
     {
-      return std::make_pair(Anchors_iterator(Is_anchor(G, threshold), Self::leaves(G).first, Self::leaves(G).second),
-			    Anchors_iterator(Is_anchor(G, threshold), Self::leaves(G).second, Self::leaves(G).second));
+      Union_find uf;
+      for(Vertices_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	uf.make_set();
+
+      for(Internal_vertices_iterator it = Self::internal_vertices(G).first; it != Self::internal_vertices(G).second; it++)
+	if(G[*it].date == threshold || boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < threshold))
+	  for(Incident_vertices_iterator jt = Self::incident_vertices(*it, G).first; jt != Self::incident_vertices(*it, G).second; jt++)
+	    uf.union_sets(uf[*it], uf[*jt]);
+      
+      std::vector<Vertex> ccs;
+      ccs.reserve(boost::num_vertices(G));
+      ccs.resize(boost::num_vertices(G));
+      for(typename Union_find::Leaders_iterator it = uf.leaders_begin(); it != uf.leaders_end(); it++)
+	{
+	  Vertex anchor = (*it)->get_union_find_index();
+	  for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt != uf.independent_set_end(*it); jt++)
+	    if((G[anchor].date == G[(*jt)->get_union_find_index()].date) ||
+	       (G[anchor].date > G[(*jt)->get_union_find_index()].date) == boost::get_property(G, boost::graph_name).is_increasing_order)
+	      anchor = (*jt)->get_union_find_index();
+
+	  for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt != uf.independent_set_end(*it); jt++)
+	    ccs[(*jt)->get_union_find_index()] = anchor;
+	}
+
+	
+      return std::make_pair(Anchors_iterator(Is_anchor(G, threshold, ccs.begin(), ccs.end()), Self::leaves(G).first, Self::leaves(G).second),
+			    Anchors_iterator(Is_anchor(G, threshold, ccs.begin(), ccs.end()), Self::leaves(G).second, Self::leaves(G).second));
+    }
+
+    template <class DateType, class DataType>
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connected_component_all_iterator,
+	      typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connected_component_all_iterator>
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    connected_component_all(const DateType& threshold, Vertex u, const Graph& G)
+    {
+      assert(G[u].date == threshold || boost::get_property(G, boost::graph_name).is_increasing_order == (G[u].date < threshold));
+
+      Union_find uf;
+      for(Vertices_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	uf.make_set();
+
+      for(Internal_vertices_iterator it = Self::internal_vertices(G).first; it != Self::internal_vertices(G).second; it++)
+	if(G[*it].date == threshold || boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < threshold))
+	  for(Incident_vertices_iterator jt = Self::incident_vertices(*it, G).first; jt != Self::incident_vertices(*it, G).second; jt++)
+	    uf.union_sets(uf[*it], uf[*jt]);
+      
+      std::vector<Vertex> ccs;
+      ccs.reserve(boost::num_vertices(G));
+      ccs.resize(boost::num_vertices(G));
+      for(typename Union_find::Leaders_iterator it = uf.leaders_begin(); it != uf.leaders_end(); it++)
+	{
+	  Vertex l = (*it)->get_union_find_index();
+	  if(uf.find_set(uf[u]) == uf.find_set(*it))
+	    l = u;
+	  for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt != uf.independent_set_end(*it); jt++)
+	    ccs[(*jt)->get_union_find_index()] = l;
+	}
+
+	
+      return std::make_pair(Connected_component_all_iterator(Is_in_connected_component(G, u, ccs.begin(), ccs.end()), boost::vertices(G).first, boost::vertices(G).second),
+			    Connected_component_all_iterator(Is_in_connected_component(G, u, ccs.begin(), ccs.end()), boost::vertices(G).second, boost::vertices(G).second));
+    }
+
+    template <class DateType, class DataType>
+    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connected_component_leaves_iterator,
+	      typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Connected_component_leaves_iterator>
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    connected_component_leaves(const DateType& threshold, Vertex u, const Graph& G)
+    {
+      assert(G[u].date == threshold || boost::get_property(G, boost::graph_name).is_increasing_order == (G[u].date < threshold));
+
+      Union_find uf;
+      for(Vertices_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	uf.make_set();
+
+      for(Internal_vertices_iterator it = Self::internal_vertices(G).first; it != Self::internal_vertices(G).second; it++)
+	if(G[*it].date == threshold || boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < threshold))
+	  for(Incident_vertices_iterator jt = Self::incident_vertices(*it, G).first; jt != Self::incident_vertices(*it, G).second; jt++)
+	    uf.union_sets(uf[*it], uf[*jt]);
+      
+      std::vector<Vertex> ccs;
+      ccs.reserve(boost::num_vertices(G));
+      ccs.resize(boost::num_vertices(G));
+      for(typename Union_find::Leaders_iterator it = uf.leaders_begin(); it != uf.leaders_end(); it++)
+	{
+	  Vertex l = (*it)->get_union_find_index();
+	  if(uf.find_set(uf[u]) == uf.find_set(*it))
+	    l = u;
+	  for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt != uf.independent_set_end(*it); jt++)
+	    ccs[(*jt)->get_union_find_index()] = l;
+	}
+
+	
+      return std::make_pair(Connected_component_leaves_iterator(Is_in_connected_component(G, u, ccs.begin(), ccs.end()), Self::leaves(G).first, Self::leaves(G).second),
+			    Connected_component_leaves_iterator(Is_in_connected_component(G, u, ccs.begin(), ccs.end()), Self::leaves(G).second, Self::leaves(G).second));
     }
 
   }//end namespace CADS
