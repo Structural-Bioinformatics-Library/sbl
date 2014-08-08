@@ -25,7 +25,7 @@ int main()
       for(DFT::Anchors_iterator it = DFT::anchors(i, G).first; it != DFT::anchors(i, G).second; it++)
 	{
 	  std::cout << "connected component:";
-	  for(DFT::Connected_component_leaves_iterator jt = DFT::connected_component_leaves(i, *it, G).first; jt != DFT::connected_component_leaves(i, *it, G).second; jt++)
+	  for(DFT::Connected_component_iterator jt = DFT::connected_component(i, *it, G).first; jt != DFT::connected_component(i, *it, G).second; jt++)
 	    std::cout << " " << G[*jt].data;
 	  std::cout << std::endl;
 	}
