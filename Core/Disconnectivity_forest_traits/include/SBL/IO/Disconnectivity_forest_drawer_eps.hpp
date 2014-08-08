@@ -11,9 +11,11 @@ namespace SBL
   namespace IO
   {
 
-    template <class GraphEmbedder>
+    template <class DisconnectivityForestTraits, class GraphEmbedder>
     class T_Disconnectivity_forest_drawer_eps
     {
+
+      typedef typename DisconnectivityForestTraits::Graph Forest;
 
       //Attributes
 
@@ -30,13 +32,12 @@ namespace SBL
     public:
 
       inline T_Disconnectivity_forest_drawer_eps(GraphEmbedder& embedder,
-					       double maximal_height,
 					       std::ostream& out = std::cout)
 	: m_embedder(embedder),
 	  m_out(&out),
 	  m_is_straight_edge(true)
       {
-	this->initialize(this->m_embedder.coordinates_begin(), this->m_embedder.coordinates_end(), maximal_height);
+	this->initialize(this->m_embedder.coordinates_begin(), this->m_embedder.coordinates_end());
       }
 
       inline ~T_Disconnectivity_forest_drawer_eps(void)
@@ -100,9 +101,8 @@ namespace SBL
 	*this->m_out <<"fill"<<std::endl;
       }
 
-      template <class Vertex, class Graph>
-      inline void operator()(Vertex u, Vertex v, Graph& G// , double height
-			     )const
+      template <class Vertex>
+      inline void operator()(Vertex u, Vertex v, Forest& G)const
       {
 	// height = this->m_embedder.get_y_dilatation()*height + this->m_embedder.get_y_shift();
 	*this->m_out <<"newpath"<<std::endl;
@@ -133,8 +133,8 @@ namespace SBL
 
     private:   
 
-      template <class Vertex, class Graph>
-      inline bool get_bounding_box_of_subtrees_on_side_of_v(Vertex root, Vertex v, Graph& G, double& x, double& y)const
+      template <class Vertex>
+      inline bool get_bounding_box_of_subtrees_on_side_of_v(Vertex root, Vertex v, Forest& G, double& x, double& y)const
       {
 	x = this->m_embedder(v).first; 
 	y = this->m_embedder(v).second;
@@ -150,8 +150,8 @@ namespace SBL
 	  {
 	    Vertex u = vertices.top();
 	    vertices.pop();
-	    for(typename boost::graph_traits<Graph>::adjacency_iterator it = boost::adjacent_vertices(u, G).first;
-		it != boost::adjacent_vertices(u, G).second; it++)
+	    for(typename DisconnectivityForestTraits::Incident_vertices_iterator it = DisconnectivityForestTraits::incident_vertices(u, G).first;
+		it != DisconnectivityForestTraits::incident_vertices(u, G).second; it++)
 	      {
 		if(*it != v)
 		  vertices.push(*it);
@@ -189,21 +189,11 @@ namespace SBL
 	    if((*it).second.second > y_max)
 	      y_max = (*it).second.second;
 	  }
-
-	assert(x_max > x_min);
-	assert(y_max > y_min);
       }
 
       template <class InputIterator>
-      inline void initialize(InputIterator begin, InputIterator end, double maximal_height)
+      inline void initialize(InputIterator begin, InputIterator end)
       {
-	double x_min, x_max, y_min, y_max;
-	this->get_bounding_box(begin, end, x_min, x_max, y_min, y_max);
-	this->m_embedder.set_x_dilatation(500/(x_max - x_min));
-	this->m_embedder.set_x_shift(-x_min*this->m_embedder.get_x_dilatation() + 50);
-	this->m_embedder.set_y_dilatation(500/(maximal_height - y_min));
-	this->m_embedder.set_y_shift(-y_min*this->m_embedder.get_y_dilatation() + 50);
-
 	*this->m_out << "%%PS-Adobe-3.0 EPSF-3.0" << std::endl;
 	*this->m_out << "%%Creator: someone or something" << std::endl;
 	*this->m_out << "%%BoundingBox: 0 0 600 600" << std::endl;
@@ -211,9 +201,21 @@ namespace SBL
 	*this->m_out << "%%Pages: 1" << std::endl;
 	*this->m_out << "%%DocumentData: Clean7Bit" << std::endl;
 
+	double x_min, x_max, y_min, y_max;
+	this->get_bounding_box(begin, end, x_min, x_max, y_min, y_max);
+
+	if(x_max == x_min)
+	  return;
+
+	this->m_embedder.set_x_dilatation(500/(x_max - x_min));
+	this->m_embedder.set_x_shift(-x_min*this->m_embedder.get_x_dilatation() + 50);
+	this->m_embedder.set_y_dilatation(500/(y_max - y_min));
+	this->m_embedder.set_y_shift(-y_min*this->m_embedder.get_y_dilatation() + 50);
+
+
 	//draw y axis
 	double new_y_min = y_min*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
-	double new_y_max = maximal_height*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
+	double new_y_max = y_max*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
 	*this->m_out <<"newpath"<<std::endl;
 	*this->m_out  << 1 << " " << new_y_min << " moveto" << std::endl;
 	*this->m_out  << 1 << " " << new_y_max << " lineto"<<std::endl;
