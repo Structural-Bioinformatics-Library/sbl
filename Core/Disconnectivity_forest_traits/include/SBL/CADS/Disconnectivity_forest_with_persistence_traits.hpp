@@ -807,16 +807,16 @@ namespace SBL
     {
       return std::distance(Self::anchors(level, G).first, Self::anchors(level, G).second);
 
-      unsigned n = 0;
-      for(Leaves_iterator it = Self::leaves(G).first; it != Self::leaves(G).second; it++)
-	if(G[*it].date == level || boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < level))
-	  n++;
+      // unsigned n = 0;
+      // for(Leaves_iterator it = Self::leaves(G).first; it != Self::leaves(G).second; it++)
+      // 	if(G[*it].date == level || boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < level))
+      // 	  n++;
 
-      for(Internal_vertices_iterator it = Self::internal_vertices(G).first; it != Self::internal_vertices(G).second; it++)
-	if(G[*it].date == level || boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < level))
-	  n -= boost::out_degree(*it, G) - 1;
+      // for(Internal_vertices_iterator it = Self::internal_vertices(G).first; it != Self::internal_vertices(G).second; it++)
+      // 	if(G[*it].date == level || boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < level))
+      // 	  n -= boost::out_degree(*it, G) - 1;
       
-      return n;
+      // return n;
     }
 
     template <class DateType, class DataType>
