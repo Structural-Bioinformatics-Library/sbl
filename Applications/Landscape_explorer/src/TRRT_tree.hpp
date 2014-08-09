@@ -184,7 +184,7 @@ public:
   inline bool record_samples_and_update_params(EL_sample& p, EL_sample& q, SampleSelector& select, AcceptTest& accept, SampleExtender& extend, StopCriterion& stop){
     //if already added sample then return 
     if(select.is_existing(q)){
-      std::cout<<"exists already "<<std::endl;
+      //  std::cout<<"exists already "<<std::endl;
       return false;
 
       
@@ -213,17 +213,17 @@ public:
     EL_sample nn = select.get_nearest_neighbour(q, dist_ok);
 
     Vertex t =  ELSampleConcept::get_sample(nn).get_secondary_index();
-    std::cout<<"Index t: "<<t<<" and u"<<u<<std::endl;
+    //  std::cout<<"Index t: "<<t<<" and u"<<u<<std::endl;
 
     // std::cout<<"Number of ccs: "<<nb_cc()<<std::endl;
 
 
     if (t != u){
       Edge e = boost::add_edge(v,t, tree).first;
-      std::cout<<"Merging trees"<<std::endl;
+      //  std::cout<<"Merging trees"<<std::endl;
       if (m_multi_tree){
 	int nb_ccs = nb_cc();
-	std::cout<<"Merging trees; nb cc: "<<nb_ccs<<std::endl;
+	//	std::cout<<"Merging trees; nb cc: "<<nb_ccs<<std::endl;
 	if (nb_ccs == 1 && m_multi_tree) stop.force_stop();
 
 

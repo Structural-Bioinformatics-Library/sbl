@@ -7,18 +7,18 @@ import os
 from optparse import OptionParser
 import math
 #pele stuff
-from pele.utils.disconnectivity_graph import DisconnectivityGraph, database2graph
+#from pele.utils.disconnectivity_graph import DisconnectivityGraph, database2graph
 import matplotlib.pyplot as plt
-from pele.storage import Database
+#from pele.storage import Database
 import numpy as np
 import struct
 
 #for latex table generation and global report
-import Table
+#import Table
 import time
 import glob
 
-class Lanscape_explorer_stats_for_one_run:
+class Landscape_explorer_stats_for_one_run:
 
     model_names = []
     initial_energies = []
@@ -37,7 +37,7 @@ class Lanscape_explorer_stats_for_one_run:
         path =  options.input_dir.split("/")
         self.input_prefix = path[-1]
 
-        Landscape_explorer_statistics_for_one_run.model_names.append(self.input_prefix)
+        Landscape_explorer_stats_for_one_run.model_names.append(self.input_prefix)
 
         if not options.input_dir:
             print "You should provide an input directory"
@@ -53,7 +53,7 @@ class Lanscape_explorer_stats_for_one_run:
         self.quenched_mins_vs_wales_10_info = []
         self.energy_median = 0
 
-        self.db = Database(db = "%s.sqlite" % self.input_prefix)
+     #   self.db = Database(db = "%s.sqlite" % self.input_prefix)
 
         self.output_dir = "%s/projects/proj-research/andrea-papers/tex/critical-points-sampling/bln69-results" % self.getenv("HOME")
         self.latex_wrapper_fn = ""
@@ -138,7 +138,7 @@ class Lanscape_explorer_stats_for_one_run:
 
         self.load_samples_from_binary(quenched_mins_filename, self.quenched_mins, self.quenched_mins_energies)
         
-        Landscape_explorer_statistics_for_one_run.nb_quenched_mins.append(len(self.quenched_mins_energies))
+        Landscape_explorer_stats_for_one_run.nb_quenched_mins.append(len(self.quenched_mins_energies))
 
         PALSE_statistic_handle.Rhist2d(self.quenched_mins_energies, "%s/%s/quenched_mins_energy_profile.eps"  % (self.output_dir,self.input_prefix),"Quenched_minima_energies", 24)
         
@@ -164,23 +164,23 @@ class Lanscape_explorer_stats_for_one_run:
 
         line = self.quenched_mins_vs_wales_5000_info[-1]
         vals = line.split(" ",3)
-        Landscape_explorer_statistics_for_one_run.nb_common_mins_5000.append(int(vals[0]))
+        Landscape_explorer_stats_for_one_run.nb_common_mins_5000.append(int(vals[0]))
 
         line = self.quenched_mins_vs_wales_10_info[-1]
         vals = line.split(" ",3)
-        Landscape_explorer_statistics_for_one_run.nb_common_mins_10.append(int(vals[0]))
+        Landscape_explorer_stats_for_one_run.nb_common_mins_10.append(int(vals[0]))
 
 
     def create_energy_profile(self, file_names, energies):
 
         PALSE_statistic_handle.Rhist2d(energies, "%s/%s/energy_profile.eps"  % (self.output_dir,self.input_prefix),"EnergyProfile", 24)
         energies_np = np.array(energies)
-        Landscape_explorer_statistics_for_one_run.energy_medians.append(np.median(energies_np))
+        Landscape_explorer_stats_for_one_run.energy_medians.append(np.median(energies_np))
         os.system("ps2pdf -dEPSCrop %s/%s/energy_profile.eps %s/%s/energy_profile.pdf" % (self.output_dir, self.input_prefix,self.output_dir, self.input_prefix))
         file_names.append("energy_profile")
 
 
-    def store_accept_statistics(self, accept_info):
+    def store_accept_stats(self, accept_info):
 
         acceptances_metro = self.landscape_sampler_DB.get_leftmost_data_values_from_database_as_integer("accept/num_accepted_metro")
         rejected_metro = self.landscape_sampler_DB.get_leftmost_data_values_from_database_as_integer("accept/num_rejected")
@@ -203,7 +203,7 @@ class Lanscape_explorer_stats_for_one_run:
         else:
             accept_info.append([acceptances[0] - acceptances_metro[0], acceptances_metro[0], rejected_metro[0], metro_criterion,0,0,0])
     
-    def store_stop_statistics(self, stop_info):
+    def store_stop_stats(self, stop_info):
 
         nb_of_samples = self.landscape_sampler_DB.get_leftmost_data_values_from_database_as_integer("stop/num_samples")
         explore_time = self.landscape_sampler_DB.get_leftmost_data_values_from_database_as_integer("stop/explore_time")
@@ -281,14 +281,14 @@ class Lanscape_explorer_stats_for_one_run:
         fp.write("\\begin{itemize}\n")
         fp.write("\\item nb of samples:  ")
         fp.write("\\item initial point of energy:%s\n"% initial_energy)
-        fp.write("\\item energy decrease points :%s\n" % statistics_ar[0][0])
-        fp.write("\\item energy increase accepted points :%s\n" % statistics_ar[0][1])
-        fp.write("\\item energy increase rejected points :%s\n" % statistics_ar[0][2])
-        fp.write("\\item energy increase ratio of accepted points :%s\n" % statistics_ar[0][3])
+        fp.write("\\item energy decrease points :%s\n" % stats_ar[0][0])
+        fp.write("\\item energy increase accepted points :%s\n" % stats_ar[0][1])
+        fp.write("\\item energy increase rejected points :%s\n" % stats_ar[0][2])
+        fp.write("\\item energy increase ratio of accepted points :%s\n" % stats_ar[0][3])
 
-        Landscape_explorer_statistics_for_one_run.accept_ratios.append(statistics_ar[0][3])
+        Landscape_explorer_stats_for_one_run.accept_ratios.append(stats_ar[0][3])
 
-        fp.write("\\item average of iterations to find a moveset satisfying the neighborhood point:%s\n" % statistics_ar[0][6])
+        fp.write("\\item average of iterations to find a moveset satisfying the neighborhood point:%s\n" % stats_ar[0][6])
 
         fp.write("\\end{itemize}\n")
         fp.write("The time spent to generate a sample by the algorithm  :%s\n" % time/nb_samples)
@@ -391,9 +391,10 @@ class Lanscape_explorer_stats_for_one_run:
 
         if self.options.mode == "latex":
 
+
             hist_file_names = []          
 
-            self.load_samples_from_binary(options.input_dir + "/raw-data/" + self.input_prefix + "_samples.bin",self.samples)
+          #  self.load_samples_from_binary(options.input_dir + "/raw-data/" + self.input_prefix + "_samples.bin",self.samples)
 
             self.landscape_sampler_DB.load_from_directory(options.input_dir+"/raw-data/","%s_landscape_sampler.xml" % self.input_prefix)
 
@@ -406,7 +407,7 @@ class Lanscape_explorer_stats_for_one_run:
 
  #i################################################################################
 
-class Landscape_explorer_statistics:
+class Landscape_explorer_stats:
 
     def __init__(self, options):
 
@@ -425,18 +426,18 @@ class Landscape_explorer_statistics:
         fp.write("\\begin{tabular}{|l|l|l|l|l|l|}\n\n")
         fp.write("\hline\n")
         fp.write("$E_{0}$ & $E_{med}$ accept ratio & $mins_q$ & $mins_m top 5000$ & $mins_m$ top 10 \\\\\n")
-        print len(Landscape_explorer_statistics_for_one_run.model_names)
-        print len(Landscape_explorer_statistics_for_one_run.initial_energies)
-        print len(Landscape_explorer_statistics_for_one_run.accept_ratios)
-        print len(Landscape_explorer_statistics_for_one_run.nb_quenched_mins),
-        print len(Landscape_explorer_statistics_for_one_run.nb_common_mins_5000)
-        print len(Landscape_explorer_statistics_for_one_run.nb_common_mins_10)
-        for i in range(len(Landscape_explorer_statistics_for_one_run.model_names)):
+        print len(Landscape_explorer_stats_for_one_run.model_names)
+        print len(Landscape_explorer_stats_for_one_run.initial_energies)
+        print len(Landscape_explorer_stats_for_one_run.accept_ratios)
+        print len(Landscape_explorer_stats_for_one_run.nb_quenched_mins),
+        print len(Landscape_explorer_stats_for_one_run.nb_common_mins_5000)
+        print len(Landscape_explorer_stats_for_one_run.nb_common_mins_10)
+        for i in range(len(Landscape_explorer_stats_for_one_run.model_names)):
             fp.write("\hline\n")
-            fp.write("\\multicolumn{6}{|c|}{%s} \\\\\n" % self.convert_model_name_to_latex_string(Landscape_explorer_statistics_for_one_run.model_names[i]))
+            fp.write("\\multicolumn{6}{|c|}{%s} \\\\\n" % self.convert_model_name_to_latex_string(Landscape_explorer_stats_for_one_run.model_names[i]))
             fp.write("\hline\n")
-            print Landscape_explorer_statistics_for_one_run.model_names[i], Landscape_explorer_statistics_for_one_run.initial_energies[i], Landscape_explorer_statistics_for_one_run.accept_ratios[i], Landscape_explorer_statistics_for_one_run.nb_quenched_mins[i], Landscape_explorer_statistics_for_one_run.nb_common_mins_5000[i], Landscape_explorer_statistics_for_one_run.nb_common_mins_10[i]
-            fp.write("%.2f & %.2f & %.2f & %s & %s & %s\\\\\n" % (Landscape_explorer_statistics_for_one_run.initial_energies[i], Landscape_explorer_statistics_for_one_run.energy_medians[i], Landscape_explorer_statistics_for_one_run.accept_ratios[i], Landscape_explorer_statistics_for_one_run.nb_quenched_mins[i], Landscape_explorer_statistics_for_one_run.nb_common_mins_5000[i], Landscape_explorer_statistics_for_one_run.nb_common_mins_10[i]))
+            print Landscape_explorer_stats_for_one_run.model_names[i], Landscape_explorer_stats_for_one_run.initial_energies[i], Landscape_explorer_stats_for_one_run.accept_ratios[i], Landscape_explorer_stats_for_one_run.nb_quenched_mins[i], Landscape_explorer_stats_for_one_run.nb_common_mins_5000[i], Landscape_explorer_stats_for_one_run.nb_common_mins_10[i]
+            fp.write("%.2f & %.2f & %.2f & %s & %s & %s\\\\\n" % (Landscape_explorer_stats_for_one_run.initial_energies[i], Landscape_explorer_stats_for_one_run.energy_medians[i], Landscape_explorer_stats_for_one_run.accept_ratios[i], Landscape_explorer_stats_for_one_run.nb_quenched_mins[i], Landscape_explorer_stats_for_one_run.nb_common_mins_5000[i], Landscape_explorer_stats_for_one_run.nb_common_mins_10[i]))
             fp.write("\hline\n")
             fp.write("\\end{tabular}\n")
             
@@ -468,7 +469,7 @@ class Landscape_explorer_statistics:
         fp.write("\\tableofcontents\n\n")
 
 
-        for model in Landscape_explorer_statistics_for_one_run.model_names: 
+        for model in Landscape_explorer_stats_for_one_run.model_names: 
             
             latex_main_fn = "%s/%s/report-main.tex" % (self.output_dir, model)
             print latex_main_fn
@@ -509,20 +510,22 @@ class Landscape_explorer_statistics:
         return string_latex
 
     def run(self):
+        print options.input_dir
+
         if (options.input_dir is not None):
             print options.input_dir
-                            
-            stats_for_one_run = Landscape_explorer_statistics_for_one_run(options)
+            print "doing stats for one run"                
+            stats_for_one_run = Landscape_explorer_stats_for_one_run(options)
             stats_for_one_run.run()
 
         if (options.input_Dir is not None):
             
             self.model_names = glob.glob("%s/bln69*" % options.input_Dir)
-            print "I'm going to run the statistics for %s director(y)ies" % len(self.model_names)
+            print "I'm going to run the stats for %s director(y)ies" % len(self.model_names)
             for model in self.model_names: 
                 self.options.input_dir = model
                 print model
-                stats_for_one_run = Landscape_explorer_statistics_for_one_run(self.options)
+                stats_for_one_run = Landscape_explorer_stats_for_one_run(self.options)
                 stats_for_one_run.run()
             self.dump_tex_report()
 
@@ -563,6 +566,6 @@ parser.add_option("-q", "--quenching-info", dest="quench_info",action="store_tru
 #i################################################################################
 (options, args) = parser.parse_args()
 
-stats = Landscape_explorer_statistics(options)
+stats = Landscape_explorer_stats(options)
 stats.run()
 

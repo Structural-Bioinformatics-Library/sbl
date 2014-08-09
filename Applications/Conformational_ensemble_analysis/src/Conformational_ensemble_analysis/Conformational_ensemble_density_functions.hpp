@@ -467,14 +467,24 @@ operator()(typename boost::graph_traits<Graph>::vertex_descriptor u, const Graph
   for(FT i = 1; i <= boost::out_degree(u, G); i++)
     dimension_sum += std::pow(i, ((FT)2)/dimension);
 
+  // std::cout << "dimension sum: " << dimension_sum << " over " << boost::out_degree(u, G) << " neighbors" << std::endl;
+
   FT dist_sum = 0;
   for(typename boost::graph_traits<Graph>::out_edge_iterator it = boost::out_edges(u, G).first;  it != boost::out_edges(u, G).second; it++)
-    dist_sum += boost::get(boost::edge_weight, G, *it)*boost::get(boost::edge_weight, G, *it);
-
+    {
+      // std::cout << "lrmsd is: " <<  boost::get(boost::edge_weight, G, *it) << std::endl;
+      dist_sum += boost::get(boost::edge_weight, G, *it)*boost::get(boost::edge_weight, G, *it);
+    }
+  // std::cout << "dist sum: " << dist_sum << std::endl;
   if(this->m_is_normalized)
-    return std::pow(dimension_sum / dist_sum, dimension/((FT)2)) / (FT)boost::num_vertices(G);
+    // return std::pow(dimension_sum / dist_sum, dimension/((FT)2)) / (FT)boost::num_vertices(G);
+    return std::log(dimension_sum / dist_sum)* dimension/((FT)2) - std::log((FT)boost::num_vertices(G)*2.8265372664e-114);
   else
-    return std::pow(dimension_sum / dist_sum, dimension/((FT)2));
+    {
+      // std::cout << dimension_sum / dist_sum << " a la puissance " << dimension/((FT)2) << " = " <<  std::log(dimension_sum / dist_sum)* dimension/((FT)2) << std::endl;
+      //return std::pow(dimension_sum / dist_sum, dimension/((FT)2));
+      return std::log(dimension_sum / dist_sum)* dimension/((FT)2);
+    }
 
 }
 
