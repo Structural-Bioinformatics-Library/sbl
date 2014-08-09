@@ -139,7 +139,9 @@ enrich_nng(InputIterator begin, InputIterator end, Graph& G)
 {
   SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
   
-  for(InputIterator it = begin; it != end; it++)
+  unsigned n = std::distance(begn, end);
+  unsigned i = 1;
+  for(InputIterator it = begin; it != end; i++, it++)
     {
       double energy;
       std::pair<bool, EL_sample_rep> q = quench(G[*it], energy);
@@ -147,7 +149,7 @@ enrich_nng(InputIterator begin, InputIterator end, Graph& G)
       if(q.first)
 	{
 	  SBL::Models::get_sample(q.second).set_height(energy);
-	  std::cout<<"Sample rep energy quenched: "<<SBL::Models::get_sample(q.second).get_height()<<std::endl;
+	  std::cout<<"Sample rep " << i << " / " << n << ", energy quenched: "<<SBL::Models::get_sample(q.second).get_height()<<std::endl;
 
 	  typename Sample_set::iterator find = m_sorted_minima->find(q.second);
 	  if(find == m_sorted_minima->end()) 
