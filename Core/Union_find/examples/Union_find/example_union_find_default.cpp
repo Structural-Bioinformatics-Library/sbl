@@ -4,7 +4,7 @@
 #include <SBL/CADS/Union_find.hpp>
 
 //No data attached to a UF vertex
-typedef CADS::Union_find_default                                            Union_find;
+typedef SBL::CADS::Union_find_default                                            Union_find;
 typedef Union_find::Vertex                                                  Vertex;
 typedef std::pair<Vertex*, Vertex*>                                         Edge;
 

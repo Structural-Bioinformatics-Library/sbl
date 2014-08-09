@@ -408,8 +408,6 @@ namespace SBL
     void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(this->m_number_of_neighbors <= 0 && this->m_range_of_neighbors <= 0  && this->m_graph_file_name.compare("") == 0)
-	return;
       if(boost::num_edges(this->m_graph) == 0)
 	return;
 
