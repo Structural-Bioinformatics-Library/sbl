@@ -38,6 +38,9 @@ public:
   inline void report(const std::string& prefix);
 
   template <class InputIterator>
+  inline void init_energies(InputIterator begin, InputIterator end, Graph& G);
+
+  template <class InputIterator>
   inline void enrich_nng(InputIterator begin, InputIterator end, Graph& G);
 
 };//end T_NNG_quencher_module
@@ -86,6 +89,9 @@ run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
     delete m_sorted_minima;
   m_sorted_minima = new Sample_set(m_epsilon);
   this->m_graph = &input_spe.get_nearest_neighbors_graph();
+  init_energies(boost::vertices(input_spe.get_nearest_neighbors_graph()).first,
+		boost::vertices(input_spe.get_nearest_neighbors_graph()).second,
+		input_spe.get_nearest_neighbors_graph());
   enrich_nng(boost::vertices(input_spe.get_nearest_neighbors_graph()).first,
 	       boost::vertices(input_spe.get_nearest_neighbors_graph()).second,
 	       input_spe.get_nearest_neighbors_graph());
@@ -104,6 +110,25 @@ report(const std::string& prefix)
   delete archive;
   out.close();
 
+}
+
+template <class ModuleInput, class Traits>
+template <class InputIterator>
+void 
+T_NNG_quencher_module<ModuleInput, Traits>::
+init_energies(InputIterator begin, InputIterator end, Graph& G)
+{
+  BLN_toolbox toolbox;
+  
+  for(InputIterator it = begin; it != end; it++)
+    {
+      double* coords = new double[SBL::Models::get_sample(G[*it]).dimension()];
+
+      for(unsigned i = 0 ; i < SBL::Models::get_sample(G[*it]).dimension(); i++)
+	coords[i] = SBL::Models::get_sample(G[*it])[i];
+
+      SBL::Models::get_sample(G[*it]).set_height(toolbox.get_energy_c(coords));
+    }
 }
 
 template <class ModuleInput, class Traits>
