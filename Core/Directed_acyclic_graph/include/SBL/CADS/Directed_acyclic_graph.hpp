@@ -149,7 +149,8 @@ namespace SBL
     */
     template <class VertexProperty = Directed_acyclic_graph_default_property,
 	      class EdgeProperty = Directed_acyclic_graph_default_property>
-    class T_Directed_acyclic_graph{
+    class T_Directed_acyclic_graph
+    {
 
       //Types
 

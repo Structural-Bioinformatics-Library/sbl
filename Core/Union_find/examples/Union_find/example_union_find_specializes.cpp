@@ -18,7 +18,7 @@ public:
 };
 
 //The vertex data structure inherits from Protein_base
-typedef CADS::T_Union_find_specializes<Protein_base>  Union_find;
+typedef SBL::CADS::T_Union_find_specializes<Protein_base>  Union_find;
 typedef Union_find::Vertex                            Protein;
 
 void delete_protein(Protein* p){delete p;}

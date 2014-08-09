@@ -2,7 +2,6 @@
 #include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
 #include <SBL/IO/Transition_graph_serialize.hpp>
 #include <boost/archive/xml_iarchive.hpp>
-// #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 
 #include <boost/serialization/list.hpp>
 
@@ -11,14 +10,17 @@
   typedef SBL::Models::T_Elevated_sample<Sample>       EL_sample;
   typedef Sample*                                      Sample_rep;
   typedef EL_sample*                                   EL_sample_rep;
-  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int> Transition_graph_traits;
-  typedef Transition_graph_traits::Graph                                                Transition_graph;
+  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double> Transition_graph_traits;
+typedef Transition_graph_traits::Graph                                                Transition_graph;
 
 
 void load_transition_graph(const std::string& filename, Transition_graph& G){
   std::ifstream in(filename.c_str());
   boost::archive::xml_iarchive* archive = new boost::archive::xml_iarchive(in);
-  SBL::IO::load<EL_sample_rep, int, boost::vecS, boost::vecS>(*archive, G);
+  SBL::IO::load<Transition_graph_traits::Sample_rep, 
+		Transition_graph_traits::Sample_weight, 
+		Transition_graph_traits::Vertex_container, 
+		Transition_graph_traits::Edge_container>(*archive, G);
   delete archive;
   in.close();
 }
@@ -50,7 +52,9 @@ int main(int argc, char *argv[])
   std::string in_filename = argv[1];
   std::string out_filename = argv[2];
   Transition_graph G;
+  std::cout << "loading transition graph..." << std::endl;
   load_transition_graph(in_filename, G);
+  std::cout << "saving events..." << std::endl;
   save_events(out_filename, G);
   return 0;
 }
