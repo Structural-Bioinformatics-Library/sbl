@@ -78,7 +78,7 @@ public:
       //if the extended point is accepted than record it into the ds
     if(m_accept(p_new, p_ext))
       { 
-	std::cout<<"accepted"<<std::endl;
+	//	std::cout<<"accepted"<<std::endl;
 
 	return
 	  m_landscape.record_samples_and_update_params(p_new, p_ext, 
@@ -89,7 +89,7 @@ public:
       }
     else
       {
-       	std::cout<<"rejected"<<std::endl;
+	//	std::cout<<"rejected"<<std::endl;
 	ELSampleConcept::delete_sample(p_ext);
 	// else m_landscape.update_params(m_select, m_extend, m_accept, m_stop);
 	return false;

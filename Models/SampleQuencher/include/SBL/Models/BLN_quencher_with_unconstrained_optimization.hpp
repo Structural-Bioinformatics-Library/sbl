@@ -64,6 +64,8 @@ namespace SBL
 
       const SampleRep&  m_init_sample;
 
+      double            m_energy;
+
       SampleRep         m_quenched_sample;
 
     public:
@@ -72,6 +74,8 @@ namespace SBL
       inline T_BLN_quencher_with_unconstrained_optimization_parameters(const SampleRep& init_sample);
 
       inline SampleRep get_quenched_sample(void);
+
+      inline double get_energy(void)const;
 
       /**@name Overloaded from TNLP */
       //@{
@@ -158,6 +162,9 @@ namespace SBL
     public:
 
       template <class SampleRep>
+      inline std::pair<bool, SampleRep> operator()(const SampleRep& p, double& energy)const;
+
+      template <class SampleRep>
       inline std::pair<bool, SampleRep> operator()(const SampleRep& p)const;
 
     };//end class BLN_quencher_with_unconstrained_optimization
@@ -181,6 +188,14 @@ namespace SBL
     get_quenched_sample(void)
     {
       return this->m_quenched_sample;
+    }
+
+    template <class SampleRep>
+    double
+    T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>::
+    get_energy(void)const
+    {
+      return this->m_energy;
     }
 
     template <class SampleRep>
@@ -303,6 +318,7 @@ namespace SBL
 	  for (unsigned i =0 ; i < SBL::Models::get_sample(this->m_init_sample).dimension(); i++)
 	    coords.push_back(x[i]);
 	  SBL::Models::make_sample(coords.size(), coords.begin(), coords.end(), this->m_quenched_sample);
+	  this->m_energy = obj_value;
 	}
 
 	// here is where we would store the solution to variables, or write to a file, etc
@@ -313,6 +329,16 @@ namespace SBL
     template <class SampleRep>
     std::pair<bool, SampleRep> 
     BLN_quencher_with_unconstrained_optimization::operator()(const SampleRep& q_init)const
+    {
+
+      double energy;
+
+      return (*this)(q_init, energy);
+    }
+    
+    template <class SampleRep>
+    std::pair<bool, SampleRep> 
+    BLN_quencher_with_unconstrained_optimization::operator()(const SampleRep& q_init, double& energy)const
     {
       // Create a new instance of your nlp
       //  (use a SmartPtr, not raw)
@@ -346,9 +372,10 @@ namespace SBL
       if (status != Ipopt::Solve_Succeeded && status != Ipopt::Solved_To_Acceptable_Level)
 	status = app->ReOptimizeTNLP(nlp);
       
-
-      return std::make_pair(status == Ipopt::Solve_Succeeded || status == Ipopt::Solved_To_Acceptable_Level,
-			    ((T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>*) &*nlp)->get_quenched_sample());
+      std::pair<bool, SampleRep> res(status == Ipopt::Solve_Succeeded || status == Ipopt::Solved_To_Acceptable_Level,
+				     ((T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>*) &*nlp)->get_quenched_sample());
+      energy =  ((T_BLN_quencher_with_unconstrained_optimization_parameters<SampleRep>*) &*nlp)->get_energy();
+      return res;
     }
 
   }//end namespace Models

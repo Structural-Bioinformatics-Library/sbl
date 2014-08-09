@@ -157,8 +157,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
     {
       unsigned nb_samples = m_landscape->number_of_samples();
       if(m_landscape_explorer->explore_landscape_unit())
-	for(unsigned i = nb_
-samples; i < m_landscape->number_of_samples(); i++)
+	for(unsigned i = nb_samples; i < m_landscape->number_of_samples(); i++)
 	  ++show_progress;
     }
   
@@ -225,8 +224,8 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::load_init_points()
 {
 
   File_loader file_loader;
-  file_loader.m_file_names.push_back(m_multi_init_point_file_name.c_str());
-  file_loader.build();
+  file_loader.get_file_names().push_back(m_multi_init_point_file_name.c_str());
+  file_loader.load();
 
   std::vector<typename LandscapeExplorerTraits::EL_sample> samples;
   

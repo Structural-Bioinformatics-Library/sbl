@@ -121,6 +121,12 @@ namespace SBL
     public:
 
       //! Access to all the containers of points (const).
+      inline std::vector<std::string>& get_file_names(void)
+      {
+	return this->m_file_names;
+      }
+
+      //! Access to all the containers of points (const).
       inline const std::vector<Point_d_vector>& get_all_data(void)const;
 
       //! Access to all the containers of points.

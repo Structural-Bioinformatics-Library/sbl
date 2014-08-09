@@ -3,6 +3,7 @@
 #include <SBL/CADS/ANN_meta.hpp>
 #include <SBL/Models/BLN_conformation.hpp>
 #include <SBL/Models/Elevated_sample.hpp>
+#include <SBL/CADS/Elevated_graph_traits.hpp>
 #include "Energy_landscape_sample.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>
 #include <SBL/GT/Morse_theory_based_watershed_transform.hpp>
@@ -64,12 +65,17 @@ struct Traits
   struct Elevated_graph_traits
   {
     typedef Nearest_neighbors_graph Graph;
-    
-    //  typedef T_Conformational_clustering_density_function_from_neighbors<K>      Elevated_graph_function;
 
-    typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<Kernel_d>  Elevated_graph_function;
+    struct Get_energy
+    {
+      typedef double FT;
+      inline const FT& operator()(const EL_sample_rep& sample)const
+      {
+	return SBL::Models::get_sample(sample).get_height();
+      }
+    };//end struct Get_energy
 
-    //  typedef T_Conformational_clustering_density_function_from_gaussian<K>               Elevated_graph_function;
+    typedef SBL::CADS::T_Elevated_graph_function<Get_energy>                     Elevated_graph_function;
   };
 
 };//end Traits
