@@ -677,44 +677,6 @@ namespace SBL
       vertices.push_back(r_v);
       return std::make_pair(Self::connect_leaves(vertices.begin(), vertices.end(), date, G), true);
 
-      // Internal_vertex w = Self::add_new_internal_vertex(date, G);
-      // boost::add_edge(w, r_u, G);
-      // boost::add_edge(w, r_v, G);
-      // boost::get_property(G, boost::graph_name).union_find_ccs.union_sets(boost::get_property(G, boost::graph_name).union_find_ccs[w],
-      // 									  boost::get_property(G, boost::graph_name).union_find_ccs[r_u]);
-      // boost::get_property(G, boost::graph_name).union_find_ccs.union_sets(boost::get_property(G, boost::graph_name).union_find_ccs[w],
-      // 									  boost::get_property(G, boost::graph_name).union_find_ccs[r_v]);
-
-      // Leaf l = Self::get_anchor_of_connected_component_dying_at(w, G);
-      // DateType persistence;
-      // if(G[l].date < date)
-      // 	persistence = date - G[l].date;
-      // else
-      // 	persistence = G[l].date - date;
-      // boost::get_property(G, boost::graph_name).leaves_by_persistence.insert(std::make_pair(persistence, l));
-      // G[l].is_available = false;
-      // G[l].internal_vertex_merge = w;
-
-      // if(boost::get_property(G, boost::graph_name).has_persistence_threshold &&
-      // 	 persistence <= boost::get_property(G, boost::graph_name).persistence_threshold)
-      // 	{
-      // 	  std::multimap<DateType, Leaf> leaves;
-      // 	  for(Leaves_iterator jt = Self::leaves(G).first; jt != Self::leaves(G).second; jt++)
-      // 	    if(Self::is_descendant_of(*jt, w, G))
-      // 	      leaves.insert(std::make_pair(G[*jt].date, *jt));
-      // 	  G[l].is_persistent_leaf = false;
-      // 	  G[w].is_persistent_internal_vertex = false;
-      // 	  boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[l],
-      // 									  boost::get_property(G, boost::graph_name).union_find_persistences[w]);;
-      // 	  if(boost::get_property(G, boost::graph_name).is_increasing_order)
-      // 	    boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[l],
-      // 									    boost::get_property(G, boost::graph_name).union_find_persistences[leaves.begin()->second]);
-      // 	  else
-      // 	    boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[l],
-      // 									    boost::get_property(G, boost::graph_name).union_find_persistences[leaves.rbegin()->second]);
-      // 	}
-
-      // return std::make_pair(w, true);
     }
 
     template <class DateType, class DataType>
@@ -839,7 +801,11 @@ namespace SBL
       for(typename std::multimap<DateType, Leaf>::const_iterator 
 	    it = boost::get_property(G, boost::graph_name).leaves_by_persistence.begin();
 	  it != boost::get_property(G, boost::graph_name).leaves_by_persistence.end(); it++)
-	*out = (*it).first;
+	if(boost::get_property(G, boost::graph_name).is_increasing_order)
+	  *out = std::make_pair(G[(*it).second].date, G[(*it).second].date + (*it).first);
+	else
+	  *out = std::make_pair(G[(*it).second].date, G[(*it).second].date - (*it).first);
+      
       return out;
     }
 
