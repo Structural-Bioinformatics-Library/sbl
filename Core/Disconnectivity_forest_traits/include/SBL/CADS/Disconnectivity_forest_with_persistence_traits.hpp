@@ -267,7 +267,10 @@ namespace SBL
       static inline void set_persistence_threshold(const DateType& persistence, Graph& G);
 
       template <class OutputIterator>
-      static inline OutputIterator get_persistence_intervals(const Graph& G, OutputIterator out);
+      static inline OutputIterator get_finite_persistence_intervals(const Graph& G, OutputIterator out);
+
+      
+      static inline unsigned get_number_of_anchors(const Graph& G);
 
       //! @}
 
@@ -796,7 +799,7 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    get_persistence_intervals(const Graph& G, OutputIterator out)
+    get_finite_persistence_intervals(const Graph& G, OutputIterator out)
     {     
       for(typename std::multimap<DateType, Leaf>::const_iterator 
 	    it = boost::get_property(G, boost::graph_name).leaves_by_persistence.begin();

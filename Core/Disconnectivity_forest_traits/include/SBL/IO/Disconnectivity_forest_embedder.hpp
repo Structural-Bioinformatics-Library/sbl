@@ -7,13 +7,13 @@ namespace SBL
   namespace IO
   {
 
-    template <class DisconnectivityForestTraits, bool IsIncreasingOrder = true>
+    template <class DisconnectivityForestTraits>
     class T_Disconnectivity_forest_embedder
     {
 
     public:
 
-      typedef T_Disconnectivity_forest_embedder<DisconnectivityForestTraits, IsIncreasingOrder> Self;
+      typedef T_Disconnectivity_forest_embedder<DisconnectivityForestTraits> Self;
 
       typedef typename DisconnectivityForestTraits::Graph              Forest;
 
@@ -50,7 +50,7 @@ namespace SBL
 
 	inline bool order_by_weight(Vertex u, Vertex v)const
 	{
-	  return ((*this->m_forest)[u].date < (*this->m_forest)[v].date) == IsIncreasingOrder;
+	  return ((*this->m_forest)[u].date < (*this->m_forest)[v].date) == boost::get_property(*this->m_forest, boost::graph_name).is_increasing_order;
 	}
 
 	inline bool order_by_most_leaves(Vertex u, Vertex v)const
@@ -210,7 +210,7 @@ namespace SBL
 	      u = *it;
 	    else
 	      u = this->get_global_minimum(forest, vertices.begin(), vertices.end());
-	    if(it == begin || (forest[u].date < forest[min].date) == IsIncreasingOrder)
+	    if(it == begin || (forest[u].date < forest[min].date) == boost::get_property(*this->m_forest, boost::graph_name).is_increasing_order)
 	      min = u;
 	  }
 
