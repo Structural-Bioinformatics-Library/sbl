@@ -51,7 +51,7 @@ int main(int argc, char**argv)
 	v = map.insert(std::make_pair(y, DFT::add_new_leaf(y, date, G))).first->second;
       else
 	v = map[y];
-      DFT::connect_leaves(u, v, date, G);
+      DFT::connect_leaves_if_necessary(u, v, date, G);
     }
 
   if(argc > 2)
@@ -73,7 +73,7 @@ int main(int argc, char**argv)
       for(DFT::Anchors_iterator it = DFT::anchors(atof(argv[3]), G).first; it != DFT::anchors(atof(argv[3]), G).second; it++)
 	{
 	  for(DFT::Connected_component_iterator jt = DFT::connected_component(atof(argv[3]), *it, G).first; jt != DFT::connected_component(atof(argv[3]), *it, G).second; jt++)
-	    out << " " << G[*jt].data;
+	    out << " " << DFT::get_data(*jt, G);
 	  out << std::endl;
 	}
       out.close();
