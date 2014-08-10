@@ -139,7 +139,7 @@ enrich_nng(InputIterator begin, InputIterator end, Graph& G)
 {
   SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
   
-  unsigned n = std::distance(begn, end);
+  unsigned n = std::distance(begin, end);
   unsigned i = 1;
   for(InputIterator it = begin; it != end; i++, it++)
     {
