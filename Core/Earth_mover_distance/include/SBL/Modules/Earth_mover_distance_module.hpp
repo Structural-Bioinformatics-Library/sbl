@@ -236,9 +236,9 @@ namespace SBL
     {
       Base::get_options()->add_options()
 	("is-constrain", boost::program_options::value<bool>(&this->m_is_constrain)->default_value(false)->implicit_value(true),"Connectivity Constraints activated.")
-	("algorithm", boost::program_options::value<std::string>()->default_value("reg"), "Algorithm when constrained: 1 for regular or 2 for star.")
-	("edge-selection", boost::program_options::value<std::string>()->default_value("one"), "Edge selection when constrained: one or two.")
-	("recursion-mode", boost::program_options::value<std::string>()->default_value("two"), "When constrained, one or two -- default is two");
+	("algorithm", boost::program_options::value<unsigned>()->default_value(1), "Algorithm when constrained: 1 for regular or 2 for star.")
+	("edge-selection", boost::program_options::value<unsigned>()->default_value(1), "Edge selection when constrained: 1 or 2.")
+	("recursion-mode", boost::program_options::value<unsigned>()->default_value(2), "When constrained, 1 or 2 -- default is 2");
 	// 	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
 	// 	("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.");
     }
@@ -333,6 +333,7 @@ namespace SBL
 	{
 
 	  //put the two input graph
+	  this->m_emd_engine.emd_cc = new EMD_CC_engine(input_spe.get_source_graph(), input_spe.get_target_graph());
 	  this->m_emd_engine.emd_cc->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode);
 	  
 	  Transportation_plan_with_cc& tplan = this->m_emd_engine.emd_cc->get_transportation_plan();

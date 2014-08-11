@@ -108,7 +108,7 @@ protected:
   Recursion_mode recursion_mode;
   
   std::string fname_source, fname_demand;
-  Graph g_source, g_demand; // graphs: production and demand
+  Graph& g_source, &g_demand; // graphs: production and demand
   EMDVertexInfoAccessor info_source, info_demand;
   
   // todo: keep here attributes passed acrosss functions; if not, declare as local
@@ -140,7 +140,15 @@ protected:
 
 
 public:
-  T_Earth_mover_distance_with_connectivity_constraints() {
+#warning ("new graph created but not deleted, waiting a cleaner solution")
+  T_Earth_mover_distance_with_connectivity_constraints()
+    : g_source(* new Graph()), g_demand(* new Graph()) {
+    algorithm_type = AT_none;
+    edge_selection_strategy = ESS_none;
+    recursion_mode = RM_one;
+  }
+  T_Earth_mover_distance_with_connectivity_constraints(Graph& source, Graph& demand)
+    : g_source(source), g_demand(demand) {
     algorithm_type = AT_none;
     edge_selection_strategy = ESS_none;
     recursion_mode = RM_one;
