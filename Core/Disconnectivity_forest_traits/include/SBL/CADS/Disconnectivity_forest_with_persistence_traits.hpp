@@ -230,6 +230,8 @@ namespace SBL
 
       static inline DataType& get_data(Vertex u, Graph& G);
 
+      static inline const DateType& get_date(Vertex u, const Graph& G);
+
       static inline std::pair<Leaves_iterator, Leaves_iterator> leaves(const Graph& G);
 
       static inline std::pair<Internal_vertices_iterator, Internal_vertices_iterator> internal_vertices(const Graph& G);
@@ -859,6 +861,14 @@ namespace SBL
     get_data(Vertex u, const Graph& G)
     {
       return G[u].data;
+    }
+
+    template <class DateType, class DataType>
+    const DateType&
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    get_date(Vertex u, const Graph& G)
+    {
+      return G[u].date;
     }
 
     template <class DateType, class DataType>

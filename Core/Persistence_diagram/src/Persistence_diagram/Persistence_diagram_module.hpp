@@ -138,6 +138,9 @@ namespace SBL
       FT                                           m_persistence_threshold;
 
       FT                                           m_levelset;
+
+      std::map<typename Disconnectivity_forest_traits::Vertex, 
+	       std::pair<FT, FT> >                 m_critical_weights;
       
       //! @}
       //! \name Constructors
@@ -403,6 +406,17 @@ namespace SBL
 
       if(this->m_persistence_threshold >= 0)
 	Disconnectivity_forest_traits::set_persistence_threshold(this->m_persistence_threshold, this->m_forest);
+
+      //compute the pair of critical weights for each point, i.e when it appears, and when it is merged to , or accrecated.
+      this->m_critical_weights.clear();
+      for(typename boost::graph_traits<Disconnectivity_forest>::edge_iterator it = boost::edges(this->m_forest).first; 
+	  it != boost::edges(this->m_forest).second; it++)
+	if(boost::out_degree(boost::target(*it, this->m_forest), this->m_forest) == 0)
+	  {
+	    this->m_critical_weights.insert(std::make_pair(boost::source(*it, this->m_forest),
+							   std::make_pair(Disconnectivity_forest_traits::get_date(boost::target(*it, this->m_forest), this->m_forest),
+									  Disconnectivity_forest_traits::get_date(boost::source(*it, this->m_forest), this->m_forest))));
+	  }
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -419,6 +433,28 @@ namespace SBL
       out << "-- -- " << this->m_accretions << " accretions" << std::endl;
       out << "-- -- " << this->m_merges << " merges" << std::endl;
       out << "-- -- " << this->m_sterile_events << " sterile events" << std::endl;
+      out << "-- Critical weights: " << std::endl;
+
+      std::vector<FT> wcreations;
+      std::vector<FT> wmerges;
+      std::vector<FT> wdiff;
+      for(typename std::map<typename Disconnectivity_forest_traits::Vertex, std::pair<FT, FT> >::const_iterator it = this->m_critical_weights.begin(); 
+	  it != this->m_critical_weights.end(); it++)
+	{
+	  wcreations.push_back((*it).second.first);
+	  wmerges.push_back((*it).second.second);
+	  if(wcreations.back() > wmerges.back())
+	    wdiff.push_back(wcreations.back() - wmerges.back());
+	  else
+	    wdiff.push_back(wmerges.back() - wcreations.back());
+	}
+
+      std::sort(wcreations.begin(), wcreations.end());
+      std::sort(wmerges.begin(), wmerges.end());
+      std::sort(wdiff.begin(), wdiff.end());
+      out << "-- -- creation weights (min / median / max): " << wcreations.front() << " " << wcreations[wcreations.size()/2] << " " << wcreations.back() << std::endl;
+      out << "-- -- merge weights (min / median / max): " << wmerges.front() << " " << wmerges[wmerges.size()/2] << " " << wmerges.back() << std::endl;
+      out << "-- -- differences (min / median / max): " << wdiff.front() << " " << wdiff[wdiff.size()/2] << " " << wdiff.back() << std::endl;
       
 
     }
