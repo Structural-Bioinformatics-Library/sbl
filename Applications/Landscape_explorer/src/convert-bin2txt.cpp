@@ -19,15 +19,19 @@ int main(int argv, char** argc)
   std::ofstream out(argc[2]);
 
   boost::archive::binary_iarchive* bin = new boost::archive::binary_iarchive(in);
-  boost::archive::text_oarchive* text = new boost::archive::text_oarchive(out);
 
-  Archive_converter conv;
+  std::list<EL_sample> samples;
+  *bin >> samples;
 
-  conv.convert<std::list<EL_sample> >(*bin, *text);
+  for(std::list<EL_sample>::const_iterator it = samples.begin(); it!= samples.end(); it++)
+    {
+      out << (*it)->dimension();
+      for(unsigned i = 0; i < (*it)->dimension(); i++)
+	out << " " << (**it)[i];
+      out << std::endl;
+    }
 
   delete bin;
-  delete text;
-
   in.close();
   out.close();
 
