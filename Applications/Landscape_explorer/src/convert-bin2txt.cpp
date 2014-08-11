@@ -27,7 +27,7 @@ int main(int argv, char** argc)
     {
       out << (*it)->dimension();
       for(unsigned i = 0; i < (*it)->dimension(); i++)
-	out << " " << (**it)[i];
+	out << " " << CGAL::to_double((**it)[i]);
       out << std::endl;
     }
 
