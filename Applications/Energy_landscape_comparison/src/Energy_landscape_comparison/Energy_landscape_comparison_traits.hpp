@@ -31,7 +31,8 @@ struct Energy_landscape_comparison_traits
 
   struct EMD_distance_base
   {
-    typedef EL_sample_rep           Point;
+    typedef EL_sample_rep           Point; 
+    typedef typename Least_RMSD::FT Distance_number_type;
     typedef typename Least_RMSD::FT FT;
     inline FT operator()(const Point& p, const Point& q)const
     {
