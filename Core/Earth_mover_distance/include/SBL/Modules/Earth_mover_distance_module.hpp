@@ -77,12 +77,12 @@ namespace SBL
 
     public:
 
-      typedef typename ModuleTraits::EMD_graph_traits                                               EMD_graph_traits;
+      typedef typename ModuleTraits::EMD_graph                                                      EMD_graph;
 
       typedef typename ModuleTraits::EMD_distance_base                                              EMD_distance_base;
 
       typedef typename ModuleTraits::EMD_vertex_info_accessor                                       EMD_vertex_info_accessor;
-      
+    
       //! @}
       //! \name Internal Types
       //! @{
@@ -91,6 +91,8 @@ namespace SBL
 
       struct Distance_on_Point_dD_for_graph;
       
+      typedef boost::graph_traits<EMD_graph>                                                        EMD_graph_traits;
+
       //! @}
       //! \name Output Types
       //! @{
@@ -102,7 +104,8 @@ namespace SBL
       typedef T_Transportation_plan<EMD_vertex_info_accessor, Distance_on_Point_dD_for_graph>       Transportation_plan;
 
       typedef T_Earth_mover_distance_with_connectivity_constraints_checker<EMD_graph_traits,
-									   Transportation_plan>     Earth_mover_distance_checker;
+									   Transportation_plan,
+									   EMD_vertex_info_accessor>     Earth_mover_distance_checker;
 
       //! \name Attributes
       //! @{
@@ -171,19 +174,17 @@ namespace SBL
     struct T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::Distance_on_Point_dD_for_graph
     {
   
-      typedef typename EMD_graph_traits::Graph                         Graph;
-  
       typedef double                                                   FT;
 
       typedef FT                                                       Distance_number_type;
 
-      typedef typename boost::graph_traits< Graph >::vertex_descriptor Point;
+      typedef typename EMD_graph_traits::vertex_descriptor             Point;
   
-      Graph& m_g_one;
+      EMD_graph& m_g_one;
 
-      Graph& m_g_two;
+      EMD_graph& m_g_two;
   
-      inline Distance_on_Point_dD_for_graph(Graph& g_one, Graph& g_two) 
+      inline Distance_on_Point_dD_for_graph(EMD_graph& g_one, EMD_graph& g_two) 
 	: m_g_one(g_one), 
 	  m_g_two(g_two)
       {
@@ -288,8 +289,8 @@ namespace SBL
       Distance_on_Point_dD_for_graph dist(input_spe.get_source_graph(), input_spe.get_target_graph());
       this->m_emd_engine = new EMD_engine(*this->m_info_source, *this->m_info_target, dist);
 
-      this->m_emd_engine->process_with_lp_solve("testing.txt");
       this->m_emd_engine->dump_LP_into_MPS_file("testing.txt", 0);
+      this->m_emd_engine->process_with_lp_solve("testing.txt");
       Transportation_plan tplan = this->m_emd_engine->get_transportation_plan();
       Earth_mover_distance_checker checker(input_spe.get_source_graph(), input_spe.get_target_graph(), tplan);
     }
