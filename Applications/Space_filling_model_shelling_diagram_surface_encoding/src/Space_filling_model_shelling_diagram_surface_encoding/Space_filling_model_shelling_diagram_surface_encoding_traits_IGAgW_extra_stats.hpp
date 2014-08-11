@@ -65,12 +65,6 @@
 #include <SBL/Modules/Module_multiple_base.hpp>
 #endif
 
-//Output
-
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
-#endif
-
 #ifndef _STL_IOSTREAM_
 #define _STL_IOSTREAM_
 #include <iostream>

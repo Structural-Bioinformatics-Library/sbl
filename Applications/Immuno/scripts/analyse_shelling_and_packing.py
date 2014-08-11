@@ -42,14 +42,39 @@ def prepare_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
     ax.set_xticklabels(labels, rotation="vertical")
     return ax
 
+def prepare_label_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
+    cols = ["white", "white", "gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", \
+            "gray", "gray", "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
+    if len(cols) != len(data):
+        sys.exit("Error: prepare_label_boxplots(): %s labels for %s colors" % (len(data), len(cols)))
+    means = [np.mean(x) for x in data]
+    ax = figure.add_subplot(h, w, pos)
+    box = ax.boxplot(data, notch = False, patch_artist=True)
+    # color the boxes
+    for patch, color in zip(box['boxes'], cols):
+        patch.set_facecolor(color)
+    ax.scatter(range(1, len(means) + 1), means)
+    ax.set_title("%s" % title)
+    ax.set_xticklabels(labels, rotation="vertical")
+    return ax
+
+def prepare_hist(x, title, xlab, figure, w=1, h=1, pos=1):
+    ax = figure.add_subplot(h, w, pos)
+    ax.hist(x, color="gray", alpha = 0.6)
+    ax.set_xlabel(xlab)
+    ax.set_title(title)
+    return ax
+
 #i################################################################################
 
 
-col = igag.Igag_data_collector()# rsp="IMGT-1A", aid=True)
+col = igag.Igag_data_collector(iaairfn = "sbl-intervor-IGAgW-fine-grained-atomic_atoms_at_interface_ratio.xml")# rsp="IMGT-1A", aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
-    sys.exit("No files found")
+    sys.exit("No entries found")
 # print(col)
+
+allowed_ligands = ("Protein", "Peptide", "Chemical")
 
 atoms_shelling = []
 atoms_packing = []
@@ -64,6 +89,12 @@ shelling_order_by_cdr_at_interface = {}
 # frontiers between cdrs
 frontiers_lengths_at_interface = {}
 frontiers_lengths = {}
+# proportion of atoms at interface
+atoms_at_interface_ratio = {}
+# number of connected conmponents
+nb_cc = {}
+# hierarchical labels
+labels = None
 
 print("Number of complexes: %s" % len(col.dataset.entries))
 for entry in col.dataset.entries:
@@ -136,38 +167,42 @@ for entry in col.dataset.entries:
     #     for i in range(len(entry.cdr_shelling_order[key]), len(shelling_order_by_cdr[lig_type][key])):
     #         shelling_order_by_cdr[lig_type][key][i].append(0)
 
+    if not lig_type in atoms_at_interface_ratio:
+        atoms_at_interface_ratio[lig_type] = [[] for x in entry.hierarchical_labels]
+    i = 0
+    for key in entry.hierarchical_labels:
+        atoms_at_interface_ratio[lig_type][i].append(entry.hierarchical_data_atoms_at_interface_ratio[key])
+        i += 1
+
     # frontiers
     # print(entry.frontiers_between_cdr_lengths_at_interface)
     # ! the order is important 
     if not lig_type in frontiers_lengths_at_interface: # or frontiers_lengths, same stuff
         frontiers_lengths_at_interface[lig_type] = {}
-        frontiers_lengths[lig_type] = {}
-        
-    cdr_list = ("H_CDR1", "H_CDR2", "H_CDR3", "L_CDR1", "L_CDR2", "L_CDR3")
-    for i in range(len(cdr_list)):
-        for j in range(i+1, len(cdr_list)):
-            key = (cdr_list[i], cdr_list[j])
-            if key not in frontiers_lengths_at_interface[lig_type]:
-                frontiers_lengths_at_interface[lig_type][key] = []
-                frontiers_lengths[lig_type][key] = []
-            if key in entry.frontiers_between_cdr_lengths_at_interface:
-                frontiers_lengths_at_interface[lig_type][key].append(
-                    entry.frontiers_between_cdr_lengths_at_interface[key])
-                frontiers_lengths[lig_type][key].append(
-                    entry.frontiers_between_cdr_lengths[key])
-            else:
-                frontiers_lengths_at_interface[lig_type][key].append(0)
-                frontiers_lengths[lig_type][key].append(0)
+        frontiers_lengths[lig_type] = {}  
+    # cdr_list = ("H_CDR1", "H_CDR2", "H_CDR3", "L_CDR1", "L_CDR2", "L_CDR3")
+    # for i in range(len(cdr_list)):
+    #    for j in range(i+1, len(cdr_list)):
+    #        key = (cdr_list[i], cdr_list[j])
+    for key in entry.frontiers_between_cdr_lengths_at_interface:
+        if key not in frontiers_lengths_at_interface[lig_type]:
+            frontiers_lengths_at_interface[lig_type][key] = []
+            frontiers_lengths[lig_type][key] = []
+            #if key in entry.frontiers_between_cdr_lengths_at_interface:
+        frontiers_lengths_at_interface[lig_type][key].append(
+            entry.frontiers_between_cdr_lengths_at_interface[key])
+        frontiers_lengths[lig_type][key].append(
+            entry.frontiers_between_cdr_lengths[key])
+        #    else:
+        #        frontiers_lengths_at_interface[lig_type][key].append(0)
+        #        frontiers_lengths[lig_type][key].append(0)
+    
+    if not lig_type in nb_cc:
+        nb_cc[lig_type] = []
+    nb_cc[lig_type].append(entry.global_data["number_of_connected_components"])
 
-# DEBUG
-#for key in shelling_order_by_cdr:
-#    print("%s:" % key)
-#    for elt in shelling_order_by_cdr[key]:
-#        print("    %s" % elt)
-#sys.exit()
-#for key in frontiers:
-#    print("%s: %s" % (key, frontiers[key]))
-#sys.exit()
+    if not labels:
+        labels = entry.hierarchical_labels
 
 
 # plots
@@ -237,6 +272,16 @@ for sup_key in shelling_order_by_cdr_at_interface:
 #     fig.tight_layout()
 #     fig.savefig("%s__shelling_order_by_cdr.pdf" %  sup_key, type="pdf")
 
+fig = plt.figure(figsize=(MUL_FIG_WIDTH*2, MUL_FIG_HEIGHT*2))
+for sup_key in allowed_ligands:
+    if sup_key not in atoms_at_interface_ratio:
+        continue
+    ax = prepare_label_boxplots(atoms_at_interface_ratio[sup_key], labels, 
+                                "Ag type: %s" % sup_key, fig, 2, 2, 
+                                len(fig.axes) + 1)    
+fig.tight_layout()
+fig.savefig("all__atoms_at_interface_ratio.pdf", type="pdf")
+
 # Length of the frontier between all pairs of CDRs by ligand (atom at interface only)
 # One figure per ligand type, one subplot per CDR, one boxplot per shelling order
 # reorder by labels before plotting
@@ -256,14 +301,13 @@ for sup_key in frontiers_lengths_at_interface:
     fig.tight_layout()
     fig.savefig("%s__frontiers_between_cdr_at_interface.pdf" % sup_key, type="pdf")
 
-    if sup_key in ("Protein, Peptide, Chemical"):
+    if sup_key in allowed_ligands:
         print(sup_key)
         for i in range(len(frontiers_values)):
             print("%s: %s, %s" % 
                   (frontiers_keys[i], np.mean(frontiers_values[i]), 
                    np.median(frontiers_values[i])))
         print("")
-
 
 # Length the frontier between all pairs of CDRs by ligand
 # One figure per ligand type, one subplot per CDR, one boxplot per shelling order
@@ -283,10 +327,21 @@ for sup_key in frontiers_lengths:
     fig.tight_layout()
     fig.savefig("%s__frontiers_between_cdr.pdf" % sup_key, type="pdf")
 
-    if sup_key in ("Protein, Peptide, Chemical"):
+    if sup_key in allowed_ligands:
         print(sup_key)
         for i in range(len(frontiers_values)):
             print("%s: %s, %s" % 
                   (frontiers_keys[i], np.mean(frontiers_values[i]), 
                    np.median(frontiers_values[i])))
         print("")
+
+fig = plt.figure(figsize=(MUL_FIG_WIDTH*2, MUL_FIG_HEIGHT*2))
+for sup_key in allowed_ligands:
+    if sup_key not in nb_cc:
+        continue
+    ax = prepare_hist(nb_cc[sup_key], "Ag type: %s" % sup_key, "Number of connected components", 
+                    fig, 2, 2, len(fig.axes) + 1)
+fig.tight_layout()
+fig.savefig("all__number_of_connected_components.pdf", type="pdf")
+    
+

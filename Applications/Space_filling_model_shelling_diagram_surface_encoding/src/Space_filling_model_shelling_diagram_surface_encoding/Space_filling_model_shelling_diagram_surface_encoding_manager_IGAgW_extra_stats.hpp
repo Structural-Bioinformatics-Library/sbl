@@ -22,6 +22,10 @@
 #include <SBL/Modules/Module_manager_base.hpp>
 #endif
 
+#ifdef _SBL_GT_SPHERICAL_KERNEL_EXTENSION_3_HPP_
+#include <SBL/GT/Spherical_kernel_extension_3.hpp>
+#endif
+
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #include <boost/archive/xml_oarchive.hpp>
 #endif
@@ -33,9 +37,6 @@
 #include <boost/serialization/vector.hpp>
 #endif
 
-#ifdef _SBL_GT_SPHERICAL_KERNEL_EXTENSION_3_HPP_
-#include <SBL/GT/Spherical_kernel_extension_3.hpp>
-#endif
 
 //List of classes
 template <class Traits> 
