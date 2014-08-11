@@ -40,8 +40,6 @@
 #include <boost/serialization/list.hpp>
 #endif
 
-#warning ("Warning : Better to use boost::graph_traits in include/SBL/CADS, more than Transition_graph_traits")
-
 namespace SBL
 {
 
@@ -103,9 +101,8 @@ namespace SBL
       
       typedef T_Transportation_plan<EMD_vertex_info_accessor, Distance_on_Point_dD_for_graph>       Transportation_plan;
 
-      typedef T_Earth_mover_distance_with_connectivity_constraints_checker<EMD_graph_traits,
-									   Transportation_plan,
-									   EMD_vertex_info_accessor>     Earth_mover_distance_checker;
+      typedef T_Earth_mover_distance_with_connectivity_constraints_checker<EMD_graph,
+									   Transportation_plan>     Earth_mover_distance_checker;
 
       //! \name Attributes
       //! @{
@@ -291,7 +288,8 @@ namespace SBL
 
       this->m_emd_engine->dump_LP_into_MPS_file("testing.txt", 0);
       this->m_emd_engine->process_with_lp_solve("testing.txt");
-      Transportation_plan tplan = this->m_emd_engine->get_transportation_plan();
+
+      Transportation_plan& tplan = this->m_emd_engine->get_transportation_plan();
       Earth_mover_distance_checker checker(input_spe.get_source_graph(), input_spe.get_target_graph(), tplan);
     }
 
