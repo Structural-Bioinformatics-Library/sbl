@@ -298,6 +298,10 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
+      if(this->m_emd_engine == NULL)
+	return;
+
+      this->m_emd_engine->dump_transportation_plan();
 
     }
 
@@ -306,9 +310,13 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
-      if(this->m_emd_engine != NULL)
-	{
-	}
+      if(this->m_emd_engine == NULL)
+	return;
+
+      std::ofstream out((prefix + "_emd_engine.xml").c_str());
+      boost::archive::xml_oarchive* poa = new boost::archive::xml_oarchive(out);
+      *poa << boost::serialization::make_nvp("engine", *this->m_emd_engine);
+      delete poa;
     }
 
   }//end namespace Modules
