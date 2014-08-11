@@ -40,18 +40,18 @@ struct Energy_landscape_comparison_traits
   };
 
   typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions
-  <EL_sample_rep, int, boost::vecS, boost::vecS>                        EMD_graph_traits;
+  <EL_sample_rep, int, boost::vecS, boost::vecS>                        Transition_graph_traits;
 
-  typedef typename EMD_graph_traits::EMD_graph                          EMD_graph;
+  typedef typename Transition_graph_traits::Graph                       EMD_graph;
 
-  typedef T_EMD_vertex_info<EMD_graph_traits>                           EMD_vertex_info_accessor;
+  typedef T_EMD_vertex_info<Transition_graph_traits>                    EMD_vertex_info_accessor;
 
 };//end Energy_landscape_comparison_traits
 
 
 typedef SBL::Models::T_Transition_graph_loader
 <boost::archive::xml_iarchive,
- Energy_landscape_comparison_traits::EMD_graph_traits>  Transition_graph_loader;
+ Energy_landscape_comparison_traits::Transition_graph_traits>  Transition_graph_loader;
 
 // Sampling Diversity Module
 //i===============================================================================
@@ -66,12 +66,12 @@ public:
   {
   }
 
-  inline Energy_landscape_comparison_traits::EMD_graph_traits::Graph&
+  inline Energy_landscape_comparison_traits::EMD_graph&
   get_source_graph(void)
   {
     return this->m_loader->get_data(0);
   }
-  inline Energy_landscape_comparison_traits::EMD_graph_traits::Graph&
+  inline Energy_landscape_comparison_traits::EMD_graph&
   get_target_graph(void)
   {
     return this->m_loader->get_data(1);
