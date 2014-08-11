@@ -64,7 +64,7 @@ public:
   typedef typename VertexInfoAccessor::Vertex_descriptor   Vertex_descriptor;
   typedef typename VertexInfoAccessor::Vertex_iterator     Vertex_iterator;
   
-  // Distance between vertices of the Transition graph
+  // Distance between vertices of the graph
   typedef  DistanceBetweenVertices                                    Distance_between_vertices;
   typedef typename Distance_between_vertices::Distance_number_type    Flow_cost_NT;
   

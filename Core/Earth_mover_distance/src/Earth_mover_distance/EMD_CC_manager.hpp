@@ -59,7 +59,9 @@ typedef boost::graph_traits<Transition_graph>::vertex_iterator Transition_graph_
 #include <SBL/CADS/Earth_mover_distance_with_connectivity_constraints.hpp>
 
 
-typedef T_Earth_mover_distance_with_connectivity_constraints<Transition_graph_traits, Distance_on_Point_dD>   EMD_CC_engine;
+#include "Earth_mover_distance_vertex_info.hpp"
+typedef T_EMD_vertex_info<Transition_graph_traits>                    EMD_vertex_info_accessor;
+typedef T_Earth_mover_distance_with_connectivity_constraints<Transition_graph, Distance_on_Point_dD, EMD_vertex_info_accessor>   EMD_CC_engine;
 
 //i===============================================================================
 /* xfc:broken
