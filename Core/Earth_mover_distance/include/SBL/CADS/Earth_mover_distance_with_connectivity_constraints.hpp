@@ -443,9 +443,9 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
 
   timer.start();
   //this->init_static_masses(); //useless since the weight of the inisital vertices do not change
-  this->initialize_internal_machinery();
   this->init_graph_related_DS();
   this->compute_flow_unit_costs();
+  this->initialize_internal_machinery();
 
   // Clear the maps
   Total_cost_to_percentage_map.clear();
@@ -576,6 +576,8 @@ template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor
 void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::init_graph_related_DS()
 {
   // compute total production and demand
+  this->info_source.init(&g_source);
+  this->info_demand.init(&g_demand);
   total_prod = sum_values_on_vertices(g_source, info_source);
   total_demand = sum_values_on_vertices(g_demand, info_demand);
 
@@ -593,16 +595,16 @@ void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenV
     costs[i].resize(size_d, 1.0);
   }
   
-  // // Initialization of the flows and demands matrices
-  // flows.resize( size_s );
-  // sigmas.resize( size_s );
-  // booleans.resize( size_s );
-  // // Initialization of the two matrices, on a per-row basis, and the vector of sigmas
-  // for (int i=0; i < size_s; i++){
-  //   flows[i].resize(size_d, 0.);
-  //   sigmas[i] = 0.;
-  //   booleans[i].resize(size_d, true);
-  // }
+  // Initialization of the flows and demands matrices
+  flows.resize( size_s );
+  sigmas.resize( size_s );
+  booleans.resize( size_s );
+  // Initialization of the two matrices, on a per-row basis, and the vector of sigmas
+  for (int i=0; i < size_s; i++){
+    flows[i].resize(size_d, 0.);
+    sigmas[i] = 0.;
+    booleans[i].resize(size_d, true);
+  }
 }
 
 
@@ -647,17 +649,6 @@ void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenV
   
   this->info_source.init(&g_source);
   this->info_demand.init(&g_demand);
-
-  // Initialization of the flows and demands matrices
-  flows.resize( size_s );
-  sigmas.resize( size_s );
-  booleans.resize( size_s );
-  // Initialization of the two matrices, on a per-row basis, and the vector of sigmas
-  for (int i=0; i < size_s; i++){
-    flows[i].resize(size_d, 0.);
-    sigmas[i] = 0.;
-    booleans[i].resize(size_d, true);
-  }
   
   for(int i = 0 ; i < size_s ; i++){
     for(int j = 0 ; j < size_d ; j++){
