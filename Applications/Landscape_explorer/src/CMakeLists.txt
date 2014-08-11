@@ -54,19 +54,22 @@ endif()
 #  add_executable(test test.cpp)
  # target_link_libraries(test pthread)
 
+  add_executable(convert-bin2txt.exe convert-bin2txt.cpp)
   add_executable(trrt-BLN.exe trrt-BLN.cpp)
   add_executable(stratified-trrt-BLN.exe stratified-trrt-BLN.cpp)
   add_executable(bh-BLN.exe basin-hopping-BLN.cpp)
   add_executable(hybrid-trrt-bh-BLN.exe hybrid-TRRT-BH-BLN.cpp)
   add_executable(assesment-landscape-explorer-BLN.exe assesment-landscape-explorer-BLN.cpp)
-  add_executable(convert-cartesian-to-internal.exe convert-cartesian-to-internal.cpp)
+#  add_executable(convert-cartesian-to-internal.exe convert-cartesian-to-internal.cpp)
+
+  target_link_libraries(convert-bin2txt.exe boost_serialization)
 
   target_link_libraries(trrt-BLN.exe ${LOCALLIBS})
   target_link_libraries(stratified-trrt-BLN.exe ${LOCALLIBS})
   target_link_libraries(bh-BLN.exe ${LOCALLIBS})
   target_link_libraries(hybrid-trrt-bh-BLN.exe ${LOCALLIBS})
   target_link_libraries(assesment-landscape-explorer-BLN.exe ${LOCALLIBS})
-  target_link_libraries(convert-cartesian-to-internal.exe ${LOCALLIBS})
+#  target_link_libraries(convert-cartesian-to-internal.exe ${LOCALLIBS})
 
 
 else()
