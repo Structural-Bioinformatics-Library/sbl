@@ -6,10 +6,10 @@ if ( COMMAND cmake_policy )
   cmake_policy( SET CMP0003 NEW )  
 endif()
 
-set(LP_SOLVE_DIR $ENV{LP_SOLVE_DIR})
-if(LP_SOLVE_DIR)
+set(LP_SOLVE $ENV{LP_SOLVE})
+if(LP_SOLVE)
 else()
-    message(FATAL_ERROR "LP_SOLVE_DIR does not exist, please define this environment variable to the root dir of the lp-solve package.")
+    message(FATAL_ERROR "LP_SOLVE does not exist, please define this environment variable to the path to the lp_solve executable.")
 endif()
 
 set(SBL_USE_LIBS CGAL Eigen)

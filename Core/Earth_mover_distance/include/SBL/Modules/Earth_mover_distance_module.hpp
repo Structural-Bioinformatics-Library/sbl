@@ -7,15 +7,20 @@
    \brief Application's module instantiating the eartyh mover distance algorithm.
 
    \author Tom Dreyfus
- */
+*/
 
 #ifndef _STL_FSTREAM_
 #define _STL_FSTREAM_
 #include <fstream>
 #endif
 
+
 #ifndef _SBL_CADS_EARTH_MOVER_DISTANCE_HPP_
 #include <SBL/CADS/Earth_mover_distance.hpp>
+#endif
+
+#ifndef _SBL_CADS_EARTH_MOVER_DISTANCE_WITH_CONNECTIVITY_CONSTRAINTS_HPP_
+#include <SBL/CADS/Earth_mover_distance_with_connectivity_constraints.hpp>
 #endif
 
 #ifndef _SBL_CADS_EARTH_MOVER_DISTANCE_TRANSPORTATION_PLAN_HPP_
@@ -30,10 +35,10 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _BOOST_PROGRESS_HPP_
-#define _BOOST_PROGRESS_HPP_
-#include <boost/progress.hpp>
-#endif
+//#ifndef _BOOST_PROGRESS_HPP_
+//#define _BOOST_PROGRESS_HPP_
+//#include <boost/progress.hpp>
+//#endif
 
 #ifndef _BOOST_SERIALIZATION_LIST_HPP_
 #define _BOOST_SERIALIZATION_LIST_HPP_
@@ -97,9 +102,25 @@ namespace SBL
 
     public:
 
-      typedef T_Earth_mover_distance<EMD_vertex_info_accessor, Distance_on_Point_dD_for_graph>      EMD_engine;
+      typedef T_Earth_mover_distance<EMD_vertex_info_accessor, Distance_on_Point_dD_for_graph>      EMD_WCC_engine;
+
+      typedef T_Earth_mover_distance_with_connectivity_constraints<EMD_graph, EMD_distance_base,
+								   EMD_vertex_info_accessor>        EMD_CC_engine;
+
+      typedef typename EMD_WCC_engine::Transportation_plan  Transportation_plan;
+
+      typedef typename EMD_CC_engine::Transportation_plan  Transportation_plan_with_cc;
       
-      typedef T_Transportation_plan<EMD_vertex_info_accessor, Distance_on_Point_dD_for_graph>       Transportation_plan;
+      struct EMD_engine
+      {
+	EMD_CC_engine*  emd_cc;
+	EMD_WCC_engine* emd_wcc;
+	inline EMD_engine(void)
+	  : emd_cc(NULL),
+	    emd_wcc(NULL)
+	{
+	}
+      };
 
       typedef T_Earth_mover_distance_with_connectivity_constraints_checker<EMD_graph,
 									   Transportation_plan>     Earth_mover_distance_checker;
@@ -110,11 +131,19 @@ namespace SBL
     private:
 
       //! Output diagram
-      EMD_engine*                                  m_emd_engine;
+      EMD_engine                                   m_emd_engine;
 
       EMD_vertex_info_accessor*                    m_info_source;
 
       EMD_vertex_info_accessor*                    m_info_target;
+
+      bool                                         m_is_constrain;
+
+      Algorithm_type                               m_algo_type;
+
+      Edge_selection_strategy                      m_edge_selection;
+      
+      Recursion_mode                               m_recursion_mode;
 
       //! @}
       //! \name Constructors
@@ -197,23 +226,34 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     T_Earth_mover_distance_module(void)
       : Base("Earth Mover Distance"),
-	m_emd_engine(NULL),
+	m_emd_engine(),
 	m_info_source(NULL),
-	m_info_target(NULL)
+	m_info_target(NULL),
+	m_is_constrain(false),
+	m_algo_type(AT_regular),
+	m_edge_selection(ESS_one),
+	m_recursion_mode(RM_one)
     {
-      //Base::get_options()->add_options()
-      // 	("superlevelset-mode", boost::program_options::value<bool>(&this->m_superlevelset_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.")
-      // 	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
-      // 	("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.");
+      Base::get_options()->add_options()
+	("is-constrain", boost::program_options::value<bool>(&this->m_is_constrain)->default_value(false)->implicit_value(true),"Connectivity Constraints activated.")
+	("algorithm", boost::program_options::value<std::string>()->default_value("reg"), "Algorithm when constrained: 1 for regular or 2 for star.")
+	("edge-selection", boost::program_options::value<std::string>()->default_value("one"), "Edge selection when constrained: one or two.")
+	("recursion-mode", boost::program_options::value<std::string>()->default_value("two"), "When constrained, one or two -- default is two");
+	// 	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
+	// 	("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.");
     }
 
     template <class ModuleInput, class ModuleTraits>
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     T_Earth_mover_distance_module(const Self& other)
       : Base(),
-	m_emd_engine(NULL),
+	m_emd_engine(),
 	m_info_source(NULL),
-	m_info_target(NULL)
+	m_info_target(NULL),
+	m_is_constrain(other.m_is_constrain),
+	m_algo_type(other.m_algo_type),
+	m_edge_selection(other.m_edge_selection),
+	m_recursion_mode(other.m_recursion_mode)
     {
     }
   
@@ -222,27 +262,31 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     ~T_Earth_mover_distance_module(void)
     {
-      if(this->m_emd_engine != NULL)
-	delete this->m_emd_engine;
-      this->m_emd_engine = NULL;
-
+      
+      if(this->m_emd_engine.emd_wcc != NULL)
+	delete this->m_emd_engine.emd_wcc;
+      this->m_emd_engine.emd_wcc = NULL;
+      
+      if(this->m_emd_engine.emd_cc != NULL)
+	delete this->m_emd_engine.emd_cc;
+      this->m_emd_engine.emd_cc = NULL;
+      
       if(this->m_info_source != NULL)
 	delete this->m_info_source;
       this->m_info_source = NULL;
-
+      
       if(this->m_info_target != NULL)
 	delete this->m_info_target;
       this->m_info_target = NULL;
     }
     //! \endcond
-
+    
     template <class ModuleInput, class ModuleTraits>
     const typename T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::EMD_engine&
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     get_emd_engine(void)const
     {
-      assert(this->m_emd_engine != NULL);
-      return *this->m_emd_engine;
+      return this->m_emd_engine;
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -250,8 +294,7 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     get_emd_engine(void)
     {
-      assert(this->m_emd_engine != NULL);
-      return *this->m_emd_engine;
+      return this->m_emd_engine;
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -271,8 +314,10 @@ namespace SBL
 
       ModuleInput& input_spe = (ModuleInput&)input; 
 
-      if(this->m_emd_engine != NULL)
-	delete this->m_emd_engine;
+      if(this->m_emd_engine.emd_cc != NULL)
+	delete this->m_emd_engine.emd_cc;
+      if(this->m_emd_engine.emd_wcc != NULL)
+	delete this->m_emd_engine.emd_wcc;
       if(this->m_info_source != NULL)
 	delete this->m_info_source;
       if(this->m_info_target != NULL)
@@ -284,13 +329,24 @@ namespace SBL
       this->m_info_target->init(&input_spe.get_target_graph());
 
       Distance_on_Point_dD_for_graph dist(input_spe.get_source_graph(), input_spe.get_target_graph());
-      this->m_emd_engine = new EMD_engine(*this->m_info_source, *this->m_info_target, dist);
+      if(this->m_is_constrain)
+	{
 
-      this->m_emd_engine->dump_LP_into_MPS_file("testing.txt", 0);
-      this->m_emd_engine->process_with_lp_solve("testing.txt");
-
-      Transportation_plan& tplan = this->m_emd_engine->get_transportation_plan();
-      Earth_mover_distance_checker checker(input_spe.get_source_graph(), input_spe.get_target_graph(), tplan);
+	  //put the two input graph
+	  this->m_emd_engine.emd_cc->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode);
+	  
+	  Transportation_plan_with_cc& tplan = this->m_emd_engine.emd_cc->get_transportation_plan();
+	}
+      else
+	{
+	  this->m_emd_engine.emd_wcc = new EMD_WCC_engine(*this->m_info_source, *this->m_info_target, dist);
+	
+	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("testing.txt", 0);
+	  this->m_emd_engine.emd_wcc->process_with_lp_solve("testing.txt");
+	  
+	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc->get_transportation_plan();
+	  Earth_mover_distance_checker checker(input_spe.get_source_graph(), input_spe.get_target_graph(), tplan);
+	}
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -298,11 +354,10 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(this->m_emd_engine == NULL)
-	return;
-
-      this->m_emd_engine->dump_transportation_plan();
-
+      if(this->m_emd_engine.emd_wcc != NULL)
+	this->m_emd_engine.emd_wcc->dump_transportation_plan();
+      else if(this->m_emd_engine.emd_cc != NULL)
+	this->m_emd_engine.emd_cc->dump_transportation_plan();
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -310,12 +365,17 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
-      if(this->m_emd_engine == NULL)
-	return;
-
       std::ofstream out((prefix + "_emd_engine.xml").c_str());
       boost::archive::xml_oarchive* poa = new boost::archive::xml_oarchive(out);
-      *poa << boost::serialization::make_nvp("engine", *this->m_emd_engine);
+      if(this->m_emd_engine.emd_wcc != NULL)
+	{	
+	  *poa << boost::serialization::make_nvp("engine", *this->m_emd_engine.emd_wcc);
+	}
+      else if(this->m_emd_engine.emd_cc != NULL)
+	{
+	  *poa << boost::serialization::make_nvp("engine", *this->m_emd_engine.emd_cc);
+	}
+	
       delete poa;
     }
 
