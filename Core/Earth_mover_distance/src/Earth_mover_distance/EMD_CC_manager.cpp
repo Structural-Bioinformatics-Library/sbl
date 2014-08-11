@@ -59,6 +59,7 @@ void Application_manager_greedy::parse_command_line(int argc, char *argv[])
     if (vm.count("algorithm")){
       std::string tmp = vm["algorithm"].as<std::string>();
       this->algo_type = (tmp == "reg") ? AT_regular : AT_star;
+      std::cerr << algo_type << " " << AT_regular;
     }
 
     if (vm.count("edge-selection")){

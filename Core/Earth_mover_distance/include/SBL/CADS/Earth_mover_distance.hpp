@@ -74,6 +74,7 @@ public:
   
 
   typedef T_Transportation_plan<VertexInfoAccessor, DistanceBetweenVertices>  Transportation_plan;
+  typedef typename Transportation_plan::EMD_CC_stat_triple                          EMD_CC_stat_triple;
   Transportation_plan tplan;
   
   // program and solution types
@@ -91,6 +92,8 @@ public:
     
   const Transportation_plan& get_transportation_plan() const {return tplan;}
   Transportation_plan& get_transportation_plan() {return tplan;}
+ 
+  void dump_transportation_plan() {tplan.dump();}//xfc: serialize too
 
   // http://en.wikipedia.org/wiki/MPS_%28format%29  : MPS file format for LP
   //void set_LP(std::list<Vertex_info>& source, std::list<Vertex_info>& demand);
@@ -98,6 +101,20 @@ public:
   void dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow);
   void solve_LP(std::string mps_fname);
   void process_with_lp_solve(std::string ifname);
+  
+  // class serialization
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version)
+    {
+      int num_vces_s = num_vertices(*m_info_source.get_graph());
+      int num_vces_d = num_vertices(*m_info_demand.get_graph());
+      ar & boost::serialization::make_nvp("num-vertices", num_vces_s);
+      ar & boost::serialization::make_nvp("num-vertices", num_vces_d);
+      
+      std::list<EMD_CC_stat_triple>  stat_triples = tplan.get_stat_triples();
+      ar & boost::serialization::make_nvp("stat-triples", stat_triples);
+
+    }
 };
 
 
