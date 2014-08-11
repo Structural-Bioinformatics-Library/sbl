@@ -83,8 +83,12 @@ int main(int argc, char**argv)
   Embedder embedder(G);
   Drawer   drawer(embedder, out);
   for(DFT::Internal_vertices_iterator it = DFT::internal_vertices(G).first; it != DFT::internal_vertices(G).second; it++)
-    for(DFT::Incident_vertices_iterator jt = DFT::incident_vertices(*it, G).first; jt != DFT::incident_vertices(*it, G).second; jt++)
-      drawer(*it, *jt, G);
+    {
+      std::vector<DFT::Vertex> vertices;
+      DFT::incident_vertices(*it, G, std::back_inserter(vertices));
+      for(unsigned i = 0; i < vertices.size(); i++)
+	drawer(*it, vertices[i], G);
+    }
       
   out.close();
       

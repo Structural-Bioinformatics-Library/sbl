@@ -165,9 +165,7 @@ namespace SBL
       {
 	std::vector<Vertex> vertices;
 	
-	std::copy(DisconnectivityForestTraits::incident_vertices(root, forest).first, 
-		  DisconnectivityForestTraits::incident_vertices(root, forest).second, 
-		  std::back_inserter(vertices));
+	DisconnectivityForestTraits::incident_vertices(root, forest, std::back_inserter(vertices));
 	unsigned n = 0;
 	if(!vertices.empty())
 	  for(unsigned i = 0; i < vertices.size(); i++)
@@ -180,9 +178,7 @@ namespace SBL
       {
 	std::vector<Vertex> vertices;
 	
-	std::copy(DisconnectivityForestTraits::incident_vertices(root, forest).first, 
-		  DisconnectivityForestTraits::incident_vertices(root, forest).second, 
-		  std::back_inserter(vertices));
+	DisconnectivityForestTraits::incident_vertices(root, forest, std::back_inserter(vertices));
 	unsigned n = 0;
 	if(vertices.empty())
 	  n = 1;
@@ -202,9 +198,7 @@ namespace SBL
 	for(InputIterator it = begin; it != end; it++)
 	  {
 	    std::vector<Vertex> vertices;
-	    std::copy(DisconnectivityForestTraits::incident_vertices(*it, forest).first, 
-		      DisconnectivityForestTraits::incident_vertices(*it, forest).second, 
-		      std::back_inserter(vertices));
+	    DisconnectivityForestTraits::incident_vertices(*it, forest, std::back_inserter(vertices));
 	    Vertex u;
 	    if(vertices.empty())
 	      u = *it;
@@ -241,9 +235,8 @@ namespace SBL
 	out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, forest[root].date));
 
 	std::multiset<Vertex, Is_less_subtree> subtrees(Is_less_subtree(forest, this->m_is_by_weight_ordering)); 
-	std::copy(DisconnectivityForestTraits::incident_vertices(root, forest).first, 
-		  DisconnectivityForestTraits::incident_vertices(root, forest).second, 
-		  std::inserter(subtrees, subtrees.begin()));
+	DisconnectivityForestTraits::incident_vertices(root, forest, std::inserter(subtrees, subtrees.begin()));
+
 	if(subtrees.empty())
 	  return out;
 

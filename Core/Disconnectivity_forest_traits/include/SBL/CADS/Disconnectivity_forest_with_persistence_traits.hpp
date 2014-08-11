@@ -236,7 +236,8 @@ namespace SBL
 
       static inline std::pair<Roots_iterator, Roots_iterator> roots(const Graph& G);
 
-      static inline std::pair<Incident_vertices_iterator, Incident_vertices_iterator> incident_vertices(Vertex u, const Graph& G);
+      template <class OutputIterator>
+      static inline OutputIterator incident_vertices(Vertex u, const Graph& G, OutputIterator out);
 
       //! @}
       //! \name Accessing Connected Components
@@ -891,17 +892,28 @@ namespace SBL
     }
 
     template <class DateType, class DataType>
-    std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Incident_vertices_iterator,
-	      typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Incident_vertices_iterator>
+    template <class OutputIterator>
+    OutputIterator
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    incident_vertices(Vertex u, const Graph& G)
+    incident_vertices(Vertex u, const Graph& G, OutputIterator out)
     {
-      Incident_vertices_iterator begin(Is_incident_vertex(G, u), boost::vertices(G).first,  boost::vertices(G).second);
-      Incident_vertices_iterator end(Is_incident_vertex(G, u), boost::vertices(G).second,  boost::vertices(G).second);
-      unsigned n = std::distance(begin, end);
-      assert(n == 0 || n > 1);
+      std::stack<Internal_vertex> vertices;
+      vertices.push(u);
+      while(!vertices.empty())
+	{
+	  Vertex v = vertices.top();
+	  vertices.pop();
 
-      return std::make_pair(begin, end);
+	  for(Adjacency_iterator it = boost::adjacent_vertices(v, G).first; it != boost::adjacent_vertices(v, G).second; it++)
+	    if(boost::out_degree(*it, G) == 0 && G[*it].is_persistent_leaf)
+	      *out = *it;
+	    else if(boost::out_degree(*it, G) > 0 && G[*it].is_persistent_internal_vertex)
+	      *out = *it;
+	    else if(boost::out_degree(*it, G) > 0 && !G[*it].is_persistent_internal_vertex)
+	      vertices.push(*it);
+	}
+
+      return out;
     }
 
     template <class DateType, class DataType>
@@ -935,8 +947,12 @@ namespace SBL
 
       for(Internal_vertices_iterator it = Self::internal_vertices(G).first; it != Self::internal_vertices(G).second; it++)
 	if(G[*it].date != level && boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < level))
-	  for(Incident_vertices_iterator jt = Self::incident_vertices(*it, G).first; jt != Self::incident_vertices(*it, G).second; jt++)
-	    uf.union_sets(uf[*it], uf[*jt]);
+	  {
+	    std::vector<Vertex> vertices;
+	    Self::incident_vertices(*it, G, std::back_inserter(vertices));
+	    for(unsigned i = 0; i < vertices.size(); i++)
+	      uf.union_sets(uf[*it], uf[vertices[i]]);
+	  }
       
       std::vector<Vertex> ccs;
       ccs.reserve(boost::num_vertices(G));
@@ -979,8 +995,12 @@ namespace SBL
 
       for(Internal_vertices_iterator it = Self::internal_vertices(G).first; it != Self::internal_vertices(G).second; it++)
 	if(G[*it].date != level && boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < level))
-	  for(Incident_vertices_iterator jt = Self::incident_vertices(*it, G).first; jt != Self::incident_vertices(*it, G).second; jt++)
-	    uf.union_sets(uf[*it], uf[*jt]);
+	  {
+	    std::vector<Vertex> vertices;
+	    Self::incident_vertices(*it, G, std::back_inserter(vertices));
+	    for(unsigned i = 0; i < vertices.size(); i++)
+	      uf.union_sets(uf[*it], uf[vertices[i]]);
+	  }
 
       //union by persistence
       for(typename Union_find::Leaders_iterator it = boost::get_property(G, boost::graph_name).union_find_persistences.leaders_begin(); 
@@ -1020,8 +1040,12 @@ namespace SBL
 
       for(Internal_vertices_iterator it = Self::internal_vertices(G).first; it != Self::internal_vertices(G).second; it++)
 	if(G[*it].date != level && boost::get_property(G, boost::graph_name).is_increasing_order == (G[*it].date < level))
-	  for(Incident_vertices_iterator jt = Self::incident_vertices(*it, G).first; jt != Self::incident_vertices(*it, G).second; jt++)
-	    uf.union_sets(uf[*it], uf[*jt]);
+	  {
+	    std::vector<Vertex> vertices;
+	    Self::incident_vertices(*it, G, std::back_inserter(vertices));
+	    for(unsigned i = 0; i < vertices.size(); i++)
+	      uf.union_sets(uf[*it], uf[vertices[i]]);
+	  }
 
       //union by persistence
       for(typename Union_find::Leaders_iterator it = boost::get_property(G, boost::graph_name).union_find_persistences.leaders_begin(); 

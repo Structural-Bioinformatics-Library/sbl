@@ -150,18 +150,19 @@ namespace SBL
 	  {
 	    Vertex u = vertices.top();
 	    vertices.pop();
-	    for(typename DisconnectivityForestTraits::Incident_vertices_iterator it = DisconnectivityForestTraits::incident_vertices(u, G).first;
-		it != DisconnectivityForestTraits::incident_vertices(u, G).second; it++)
+	    std::vector<Vertex> incident_vertices;
+	    DisconnectivityForestTraits::incident_vertices(u, G, std::back_inserter(incident_vertices));
+	    for(unsigned i = 0; i < incident_vertices.size(); i++)
 	      {
-		if(*it != v)
-		  vertices.push(*it);
+		if(incident_vertices[i] != v)
+		  vertices.push(incident_vertices[i]);
 
-		if(is_at_left_of_root == (this->m_embedder(v).first > this->m_embedder(*it).first)  &&
-		   is_at_left_of_root == (this->m_embedder(*it).first > x))
-		  x = this->m_embedder(*it).first;
-		if(is_at_bottom_of_root == (this->m_embedder(root).second > this->m_embedder(*it).second) && 
-		   is_at_bottom_of_root == (this->m_embedder(*it).second > y))
-		  y = this->m_embedder(*it).second;
+		if(is_at_left_of_root == (this->m_embedder(v).first > this->m_embedder(incident_vertices[i]).first)  &&
+		   is_at_left_of_root == (this->m_embedder(incident_vertices[i]).first > x))
+		  x = this->m_embedder(incident_vertices[i]).first;
+		if(is_at_bottom_of_root == (this->m_embedder(root).second > this->m_embedder(incident_vertices[i]).second) && 
+		   is_at_bottom_of_root == (this->m_embedder(incident_vertices[i]).second > y))
+		  y = this->m_embedder(incident_vertices[i]).second;
 	      }
 	  }
 

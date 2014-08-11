@@ -123,13 +123,13 @@ namespace SBL
 
       std::vector<unsigned>                        m_cc_sizes;
 
-      unsigned                                     m_creating_edge;
+      unsigned                                     m_creations;
 
-      unsigned                                     m_growing_edge;
+      unsigned                                     m_accretions;
 
-      unsigned                                     m_merging_edge;
+      unsigned                                     m_merges;
 
-      unsigned                                     m_neutral_edge;
+      unsigned                                     m_sterile_events;
 
       bool                                         m_superlevelset_mode;
 
@@ -204,10 +204,10 @@ namespace SBL
 	m_persistence_threshold(-1),
 	m_levelset(0)
     {
-      this->m_creating_edge = 0;
-      this->m_growing_edge = 0;
-      this->m_merging_edge = 0;
-      this->m_neutral_edge = 0;
+      this->m_creations = 0;
+      this->m_accretions = 0;
+      this->m_merges = 0;
+      this->m_sterile_events = 0;
       Base::get_options()->add_options()
 	("superlevelset-mode", boost::program_options::value<bool>(&this->m_superlevelset_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.")
 	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
@@ -220,10 +220,10 @@ namespace SBL
     T_Persistence_diagram_module(const Self& other)
       : Base()
     {
-      this->m_creating_edge = 0;
-      this->m_growing_edge = 0;
-      this->m_merging_edge = 0;
-      this->m_neutral_edge = 0;
+      this->m_creations = 0;
+      this->m_accretions = 0;
+      this->m_merges = 0;
+      this->m_sterile_events = 0;
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
@@ -306,10 +306,10 @@ namespace SBL
     {
       forest.clear();
       this->m_cc_sizes.clear();
-      this->m_creating_edge = 0;
-      this->m_growing_edge = 0;
-      this->m_merging_edge = 0;
-      this->m_neutral_edge = 0;
+      this->m_creations = 0;
+      this->m_accretions = 0;
+      this->m_merges = 0;
+      this->m_sterile_events = 0;
 
       boost::progress_display* show_progress;
       std::map<Index_type, typename Disconnectivity_forest_traits::Vertex> map;
@@ -363,13 +363,13 @@ namespace SBL
 	    ++(*show_progress);
 
 	  if(is_first_created && is_second_created)
-	    this->m_creating_edge++;
+	    this->m_creations++;
 	  else if(is_first_created || is_second_created)
-	    this->m_growing_edge++;
+	    this->m_accretions++;
 	  else if(is_merging)
-	    this->m_merging_edge++;
+	    this->m_merges++;
 	  else
-	    this->m_neutral_edge++;
+	    this->m_sterile_events++;
 	}
     }
 
@@ -414,10 +414,11 @@ namespace SBL
       out << "-- " << std::distance(Disconnectivity_forest_traits::leaves(this->m_forest).first,
 				    Disconnectivity_forest_traits::leaves(this->m_forest).second)
 	  << " persistent leaves" << std::endl;
-      out << "-- " << this->m_creating_edge << " creating edges" << std::endl;
-      out << "-- " << this->m_growing_edge << " growing edges" << std::endl;
-      out << "-- " << this->m_merging_edge << " merging edges" << std::endl;
-      out << "-- " << this->m_neutral_edge << " neutral edges" << std::endl;
+      out << "-- Binary events classification: " << std::endl;
+      out << "-- -- " << this->m_creations << " creations" << std::endl;
+      out << "-- -- " << this->m_accretions << " accretions" << std::endl;
+      out << "-- -- " << this->m_merges << " merges" << std::endl;
+      out << "-- -- " << this->m_sterile_events << " sterile events" << std::endl;
       
 
     }
@@ -454,8 +455,12 @@ namespace SBL
       drawer_dt.set_straight_edges(true);
 
       for(typename Disconnectivity_forest_traits::Internal_vertices_iterator it = Disconnectivity_forest_traits::internal_vertices(this->m_forest).first; it != Disconnectivity_forest_traits::internal_vertices(this->m_forest).second; it++)
-	for(typename Disconnectivity_forest_traits::Incident_vertices_iterator jt = Disconnectivity_forest_traits::incident_vertices(*it, this->m_forest).first; jt != Disconnectivity_forest_traits::incident_vertices(*it, this->m_forest).second; jt++)
-	  drawer_dt(*it, *jt, this->m_forest);
+	{
+	  std::vector<typename Disconnectivity_forest_traits::Vertex> vertices;
+	  Disconnectivity_forest_traits::incident_vertices(*it, this->m_forest, std::back_inserter(vertices));
+	  for(unsigned i = 0; i < vertices.size(); i++)
+	    drawer_dt(*it, vertices[i], this->m_forest);
+	}
       out4.close();
 
       std::ofstream out5((prefix + "_connected_components.txt").c_str());
