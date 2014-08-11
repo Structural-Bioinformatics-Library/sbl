@@ -4,12 +4,13 @@
 # and Intervor output
 
 from __future__ import division
+import analysis_utils as utils
+import plot_utils as plots
 import sys
 import igag_analysis as igag
 import matplotlib as mpl
 import matplotlib.pyplot as plt
 import scipy.stats as stat
-import numpy as np
 from operator import add
 from math import isinf, isnan, log
 from mpl_toolkits.mplot3d import Axes3D
@@ -20,20 +21,6 @@ mpl.rc('font', **font)
 
 UNIT_FIG_WIDTH = 11
 UNIT_FIG_HEIGHT = 9
-
-
-def safediv(x, y):
-    if y == 0:
-        return 0
-    return x / y
-
-def get_rgba(minimum, maximum, value):
-    r = 1
-    g = 1 - (value - minimum)/(maximum - minimum)
-    b = 0
-    a = 1
-    return r, g, b, a
-
 
 # end functions
 
@@ -53,13 +40,9 @@ ag_size = []
 
 inf_or_nan = set()
 
-# paranoid check
 print("Number of complexes: %s" % len(col.dataset.entries))
 
-
 for entry in col.dataset.entries:
-    #if entry.pdb_id == "1DBA_0":
-    #    continue
     cag = entry.global_data["signed_curvature_IG_binding_patch"]
     cig = entry.global_data["signed_curvature_Ag_binding_patch"]
     if isinf(cag) or isnan(cag) or isinf(cig) or isnan(cig):
@@ -84,22 +67,12 @@ for entry in col.dataset.entries:
         colors.append("b")
     elif ag_type == "Chemical":
         colors.append("g")
-    else :
+    else:
         colors.append("k")
 
-# paranoid check
-print("Paranoid checks")
-print(len(area_IG))
-print(len(atoms_IG))
-print(len(area_Ag))
-print(len(atoms_Ag))
-print(len(curvature_Ag))
-print(len(curvature_IG))
-print("End paranoid checks")
-
 # area per atom
-ratio_IG = map(safediv, area_IG, atoms_IG)
-ratio_Ag = map(safediv, area_Ag, atoms_Ag)
+ratio_IG = map(utils.safediv, area_IG, atoms_IG)
+ratio_Ag = map(utils.safediv, area_Ag, atoms_Ag)
 
 # identify the outlier
 print("Outlier (having the highest average area per atom on the Ag side)")
@@ -107,18 +80,13 @@ print(col.dataset.entries[ratio_Ag.index(max(ratio_Ag))].pdb_id)
 
 # scatterplot of average BSA per atom on each side, colored by ag type
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(ratio_IG, ratio_Ag, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("BSA per atom, IG binding patch")
-ax.set_ylabel("BSA per atom, Ag binding patch")
+ax = plots.prepare_scatterplot(ratio_IG, ratio_Ag, "", "BSA per atom, IG binding patch", 
+                               "BSA per atom, Ag binding patch", fig, symbol='o', col=colors, lab="")
 fig.tight_layout()
 fig.savefig("all__area_per_atom_IGside_vs_Agside.pdf", type="pdf")
 print("Average BSA per atom for IG vs Ag:")
 print("    Pearson: " + str(stat.pearsonr(ratio_IG, ratio_Ag)))
 print("    Spearman: " + str(stat.spearmanr(ratio_IG, ratio_Ag)))
-# print(max(ratio_IG), np.median(ratio_IG), min(ratio_IG))
-# print(max(ratio_Ag), np.median(ratio_Ag), min(ratio_Ag))
-
 # ouput for MIC correlation
 #print("IG, Ag")
 #for i in range(len(ratio_IG)):
@@ -126,32 +94,26 @@ print("    Spearman: " + str(stat.spearmanr(ratio_IG, ratio_Ag)))
 
 # scatterplot of average BSA per atom on each side, colored by ag size
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
 minval = min(ag_size)
 maxval = max(ag_size)
-heat_colors = [get_rgba(log(minval), log(maxval), log(x)) for x in ag_size]
-ax.scatter(ratio_IG, ratio_Ag, marker='o', c=heat_colors, alpha=1, lw=0)
-ax.set_xlabel("BSA per atom, IG binding patch")
-ax.set_ylabel("BSA per atom, Ag binding patch")
+heat_colors = [plots.get_rgba(log(minval), log(maxval), log(x)) for x in ag_size]
+ax = plots.prepare_scatterplot(ratio_IG, ratio_Ag, "", "BSA per atom, IG binding patch", 
+                               "BSA per atom, Ag binding patch", fig, symbol='o', col=heat_colors, lab="")
 fig.tight_layout()
 fig.savefig("all__area_per_atom_IGside_vs_Agside_heatmap.pdf", type="pdf")
 
 # scatterplot of average BSA per atom on each side, in 3D.
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111", projection="3d")
-ax.scatter(ratio_IG, ratio_Ag, ag_size, alpha=1, lw=0)
-ax.set_xlabel("BSA per atom, IG binding patch")
-ax.set_ylabel("BSA per atom, Ag binding patch")
-ax.set_zlabel("Antigene size (umber of atoms)")
+ax = plots.prepare_3D_scatterplot(ratio_IG, ratio_Ag, ag_size, "", "BSA per atom, IG binding patch", 
+                               "BSA per atom, Ag binding patch", "Antigene size (umber of atoms)", 
+                                fig)
 fig.tight_layout()
 fig.savefig("all__area_per_atom_IGside_vs_Agside_3D.pdf", type="pdf")
 
 # scatterplots of BSA vs atom_number 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(area_IG, atoms_IG, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("BSA (Angstrom^2)")
-ax.set_ylabel("number of atoms")
+ax = plots.prepare_scatterplot(area_IG, atoms_IG, "", "BSA (Angstrom^2)", "number of atoms", fig, 
+                               col=colors)
 fig.tight_layout()
 fig.savefig("all__area_vs_atoms_IG_side.pdf", type="pdf")
 print("BSA vs atom number. IG side:")
@@ -159,10 +121,8 @@ print("    Pearson: " + str(stat.pearsonr(area_IG, atoms_IG)))
 print("    Spearman: " + str(stat.spearmanr(area_IG, atoms_IG)))
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(area_Ag, atoms_Ag, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("BSA (Angstrom^2)" )
-ax.set_ylabel("number of atoms")
+ax = plots.prepare_scatterplot(area_Ag, atoms_Ag, "", "BSA (Angstrom^2)", "number of atoms", fig, 
+                               col=colors)
 fig.tight_layout()
 fig.savefig("all__area_vs_atoms_Ag_side.pdf", type="pdf")
 print("BSA vs atom number. Ag side:")
@@ -171,27 +131,21 @@ print("    Spearman: " + str(stat.spearmanr(area_Ag, atoms_Ag)))
 
 area_both = map(add, area_IG, area_Ag)
 atoms_both = map(add, atoms_IG, atoms_Ag)
+
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(area_both, atoms_both, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("BSA (Angstrom^2)")
-ax.set_ylabel("number of atoms")
+ax = plots.prepare_scatterplot(area_both, atoms_both, "", "BSA (Angstrom^2)", "number of atoms", fig, 
+                               col=colors)
 fig.tight_layout()
 fig.savefig("all__area_vs_atoms_both_sides.pdf", type="pdf")
 print("BSA vs atom number. Both sides:")
 print("    Pearson: " + str(stat.pearsonr(area_both, atoms_both)))
 print("    Spearman: " + str(stat.spearmanr(area_both, atoms_both)))
 
-
-area_both = map(add, area_IG, area_Ag)
-atoms_both = map(add, atoms_IG, atoms_Ag)
-
 # ligand size vs atom number (IG + Ag side)
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(ag_size, atoms_both, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("Ag size (in atoms)")
-ax.set_ylabel("Number of atoms at interface (IG + Ag)")
+ax = plots.prepare_scatterplot(ag_size, atoms_both, "", "Ag size (in atoms)", 
+                               "Number of atoms at interface (IG + Ag)", fig, 
+                               col=colors)
 fig.tight_layout()
 fig.savefig("extra_all__ligand_size_vs_atoms_both_sides.pdf", type="pdf")
 print("Atom number (IG +  Ag) vs antigen size:")
@@ -199,10 +153,9 @@ print("    Pearson: " + str(stat.pearsonr(ag_size, atoms_both)))
 print("    Spearman: " + str(stat.spearmanr(ag_size, atoms_both)))
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(ag_size, atoms_IG, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("Ag size (in atoms)")
-ax.set_ylabel("Number of atoms at interface (IG side)")
+ax = plots.prepare_scatterplot(ag_size, atoms_IG, "", "Ag size (in atoms)", 
+                               "Number of atoms at interface (IG side)", fig, 
+                               col=colors)
 fig.tight_layout()
 fig.savefig("extra_all__ligand_size_vs_atoms_IG_side.pdf", type="pdf")
 print("Atom number (IG side) vs antigen size:")
@@ -210,10 +163,9 @@ print("    Pearson: " + str(stat.pearsonr(ag_size, atoms_IG)))
 print("    Spearman: " + str(stat.spearmanr(ag_size, atoms_IG)))
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(ag_size, atoms_Ag, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("Ag size (in atoms)")
-ax.set_ylabel("Number of atoms at interface (Ag side)")
+ax = plots.prepare_scatterplot(ag_size, atoms_Ag, "", "Ag size (in atoms)", 
+                               "Number of atoms at interface (Ag side)", fig,
+                               col=colors)
 fig.tight_layout()
 fig.savefig("extra_all__ligand_size_vs_atoms_Ag_side.pdf", type="pdf")
 print("Atom number (Ag side) vs antigen size:")
@@ -222,10 +174,8 @@ print("    Spearman: " + str(stat.spearmanr(ag_size, atoms_Ag)))
 
 # BSA vs ligand size
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(ag_size, area_both, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("Ag size (in atoms)")
-ax.set_ylabel("BSA (IG + Ag)")
+ax = plots.prepare_scatterplot(ag_size, area_both, "", "Ag size (in atoms)", 
+                               "BSA (IG + Ag)", fig, col=colors)
 fig.tight_layout()
 fig.savefig("extra_all__ligand_size_vs_bsa_both_sides.pdf", type="pdf")
 print("BSA (IG + Ag) vs antigen size:")
@@ -233,10 +183,8 @@ print("    Pearson: " + str(stat.pearsonr(ag_size, area_both)))
 print("    Spearman: " + str(stat.spearmanr(ag_size, area_both)))
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(ag_size, area_IG, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("Ag size (in atoms)")
-ax.set_ylabel("BSA (IG side)")
+ax = plots.prepare_scatterplot(ag_size, area_IG, "", "Ag size (in atoms)", 
+                               "BSA (IG side)", fig, col=colors)
 fig.tight_layout()
 fig.savefig("extra_all__ligand_size_vs_bsa_IG_side.pdf", type="pdf")
 print("BSA (IG side) vs antigen size:")
@@ -244,10 +192,8 @@ print("    Pearson: " + str(stat.pearsonr(ag_size, area_IG)))
 print("    Spearman: " + str(stat.spearmanr(ag_size, area_IG)))
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(ag_size, area_Ag, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("Ag size (in atoms)")
-ax.set_ylabel("BSA (Ag side)")
+ax = plots.prepare_scatterplot(ag_size, area_Ag, "", "Ag size (in atoms)", 
+                               "BSA (Ag side)", fig, col=colors)
 fig.tight_layout()
 fig.savefig("extra_all__ligand_size_vs_bsa_Ag_side.pdf", type="pdf")
 print("BSA (Ag side) vs antigen size:")
@@ -308,14 +254,10 @@ print("d | Ot %s" % confusion_matrix[3])
 
 #i################################################################################
 
-# sys.exit()
-
 # scatterplot of BSA per atoms vs curvature
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(ratio_Ag, curvature_Ag, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("BSA (Angstrom^2)")
-ax.set_ylabel("Average signed curvature")
+ax = plots.prepare_scatterplot(ratio_Ag, curvature_Ag, "", "BSA (Angstrom^2)", 
+                               "Average signed curvature", fig, col=colors)
 fig.tight_layout()
 fig.savefig("all__area_vs_curvature_Ag_side.pdf", type="pdf")
 
@@ -324,10 +266,8 @@ print("    Pearson: " + str(stat.pearsonr(ratio_Ag, curvature_Ag)))
 print("    Spearman: " + str(stat.spearmanr(ratio_Ag, curvature_Ag)))
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.scatter(ratio_IG, curvature_IG, marker='o', c=colors, alpha=0.4, lw=0)
-ax.set_xlabel("BSA (Angstrom^2)")
-ax.set_ylabel("Average signed curvature")
+ax = plots.prepare_scatterplot(ratio_IG, curvature_IG, "", "BSA (Angstrom^2)", 
+                               "Average signed curvature", fig, col=colors)
 fig.tight_layout()
 fig.savefig("all__area_vs_curvature_IG_side.pdf", type="pdf")
 

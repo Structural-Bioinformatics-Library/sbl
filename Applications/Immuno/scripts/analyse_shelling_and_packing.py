@@ -4,8 +4,9 @@ import matplotlib as mpl
 import matplotlib.pyplot as plt
 import numpy as np
 import igag_analysis as igag
+import plot_utils as plots
 
-# TODO internal_path_length imay be buggy. Check when Vorpack work again.
+# TODO internal_path_length may be buggy. Check when Vorpack work again.
 
 font = {'size': 20}
 mpl.rc('font', **font)
@@ -17,58 +18,7 @@ UNIT_FIG_HEIGHT = 9
 MUL_FIG_WIDTH = 9
 MUL_FIG_HEIGHT = 7
 
-#i################################################################################
-
-# From a dictionary containing the data indexed by key consisting
-# of single elements, computes the number of plots that will be 
-# displayed in each figure.
-# Example: data = {"Mouse": [1, 2, 3], "Human": [3, 4, 5], "Other": [6, 7, 8]}
-# return value:
-# dim = (2, 2) 
-def get_figure_dimensions_from_data_with_single_keys(data):
-    nb_plots = len(data)
-    # compute balanced width and height
-    width = math.ceil(math.sqrt(nb_plots))
-    height = math.ceil(nb_plots / width)
-    dim = (width, height)
-    return dim
-
-def prepare_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
-    means = [np.mean(x) for x in data]
-    ax = figure.add_subplot(h, w, pos)
-    box = ax.boxplot(data)
-    ax.scatter(range(1, len(means) + 1), means)
-    ax.set_title("%s" % title)
-    ax.set_xticklabels(labels, rotation="vertical")
-    return ax
-
-def prepare_label_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
-    cols = ["white", "white", "gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", \
-            "gray", "gray", "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
-    if len(cols) != len(data):
-        sys.exit("Error: prepare_label_boxplots(): %s labels for %s colors" % (len(data), len(cols)))
-    means = [np.mean(x) for x in data]
-    ax = figure.add_subplot(h, w, pos)
-    box = ax.boxplot(data, notch = False, patch_artist=True)
-    # color the boxes
-    for patch, color in zip(box['boxes'], cols):
-        patch.set_facecolor(color)
-    ax.scatter(range(1, len(means) + 1), means)
-    ax.set_title("%s" % title)
-    ax.set_xticklabels(labels, rotation="vertical")
-    return ax
-
-def prepare_hist(x, title, xlab, figure, w=1, h=1, pos=1):
-    ax = figure.add_subplot(h, w, pos)
-    ax.hist(x, color="gray", alpha = 0.6)
-    ax.set_xlabel(xlab)
-    ax.set_title(title)
-    return ax
-
-#i################################################################################
-
-
-col = igag.Igag_data_collector(iaairfn = "sbl-intervor-IGAgW-fine-grained-atomic_atoms_at_interface_ratio.xml")# rsp="IMGT-1A", aid=True)
+col = igag.Igag_data_collector()# rsp="IMGT-1A", aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No entries found")
@@ -228,9 +178,8 @@ for entry in col.dataset.entries:
 
 # distribution of internal path length across all complexes
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = fig.add_subplot("111")
-ax.hist(ipl, color="gray", alpha=0.6)
-ax.set_xlabel("Internal path length")
+ax = plots.prepare_hist(ipl, "Distribution of internal path length", 
+                  "Internal path length", fig)
 fig.tight_layout()
 fig.savefig("all__internal_path_length_hist.pdf", type="pdf")
 
@@ -239,17 +188,11 @@ fig.savefig("all__internal_path_length_hist.pdf", type="pdf")
 # One figure per ligand type, one subplot per CDR, one boxplot per shelling order
 for sup_key in shelling_order_by_cdr_at_interface:
     fig = plt.figure(figsize=(MUL_FIG_WIDTH * 3, MUL_FIG_HEIGHT  * 2))
-    i = 1
     for key in sorted(shelling_order_by_cdr_at_interface[sup_key].keys()):
-        means = [np.mean(x) for x in shelling_order_by_cdr_at_interface[sup_key][key][1:]]
-        ax = fig.add_subplot(2, 3, i)
         # NB: we remove shelling order 0 (always 0 atoms anyway)
-        ax.boxplot(shelling_order_by_cdr_at_interface[sup_key][key][1:])
-        ax.scatter(range(1, len(means) + 1), means)
-        ax.set_xlabel("Shelling order")
-        ax.set_ylabel("Number of atoms")
-        ax.set_title(key)
-        i += 1
+        ax = plots.prepare_boxplots(shelling_order_by_cdr_at_interface[sup_key][key][1:], fig,
+                                    range(1, len(shelling_order_by_cdr_at_interface[sup_key][key][1:]) + 1), 
+                                    "Shelling_order", "Number of atoms", w=3, h=2, pos=len(fig.axes) + 1)
     fig.tight_layout()
     fig.savefig("%s__shelling_order_by_cdr_at_interface.pdf" %  sup_key, type="pdf")
 
@@ -276,7 +219,7 @@ fig = plt.figure(figsize=(MUL_FIG_WIDTH*2, MUL_FIG_HEIGHT*2))
 for sup_key in allowed_ligands:
     if sup_key not in atoms_at_interface_ratio:
         continue
-    ax = prepare_label_boxplots(atoms_at_interface_ratio[sup_key], labels, 
+    ax = plots.prepare_label_boxplots(atoms_at_interface_ratio[sup_key], labels, 
                                 "Ag type: %s" % sup_key, fig, 2, 2, 
                                 len(fig.axes) + 1)    
 fig.tight_layout()
@@ -288,16 +231,13 @@ fig.savefig("all__atoms_at_interface_ratio.pdf", type="pdf")
 print("\n################ Length of frontiers between CDRs")
 print("### Atoms at interface")
 for sup_key in frontiers_lengths_at_interface:
-    frontiers_list = sorted([(key, frontiers_lengths_at_interface[sup_key][key]) for key in frontiers_lengths_at_interface[sup_key]], key=lambda x: x[0])
+    frontiers_list = sorted([(key, frontiers_lengths_at_interface[sup_key][key]) \
+                             for key in frontiers_lengths_at_interface[sup_key]], key=lambda x: x[0])
     frontiers_values = [x[1] for x in frontiers_list]
     frontiers_keys = ["%s - %s" % x[0] for x in frontiers_list]
-    means = [np.mean(x) for x in frontiers_values]
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = fig.add_subplot("111")
-    ax.boxplot(frontiers_values)
-    ax.scatter(range(1, len(means) + 1), means)
-    ax.set_ylabel("Cumulative length of edges at frontier")
-    ax.set_xticklabels(frontiers_keys, rotation="vertical")
+    ax = plots.prepare_boxplots(frontiers_values, fig, frontiers_keys, "", 
+                                "Cumulative length of edges at frontier", rotate_labels=True)
     fig.tight_layout()
     fig.savefig("%s__frontiers_between_cdr_at_interface.pdf" % sup_key, type="pdf")
 
@@ -314,16 +254,14 @@ for sup_key in frontiers_lengths_at_interface:
 # reorder by labels before plotting
 print("### All atoms")
 for sup_key in frontiers_lengths:
-    frontiers_list = sorted([(key, frontiers_lengths[sup_key][key]) for key in frontiers_lengths[sup_key]], key=lambda x: x[0])
+    frontiers_list = sorted([(key, frontiers_lengths[sup_key][key])  \
+                             for key in frontiers_lengths[sup_key]], key=lambda x: x[0])
     frontiers_values = [x[1] for x in frontiers_list]
     frontiers_keys = ["%s - %s" % x[0] for x in frontiers_list]
     means = [np.mean(x) for x in frontiers_values]
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = fig.add_subplot("111")
-    ax.boxplot(frontiers_values)
-    ax.scatter(range(1, len(means) + 1), means)
-    ax.set_ylabel("Cumulative length of edges at frontier")
-    ax.set_xticklabels(frontiers_keys, rotation="vertical")
+    ax = plots.prepare_boxplots(frontiers_values, fig, frontiers_keys, "", 
+                                "Cumulative length of edges at frontier", rotate_labels=True)
     fig.tight_layout()
     fig.savefig("%s__frontiers_between_cdr.pdf" % sup_key, type="pdf")
 
@@ -339,7 +277,7 @@ fig = plt.figure(figsize=(MUL_FIG_WIDTH*2, MUL_FIG_HEIGHT*2))
 for sup_key in allowed_ligands:
     if sup_key not in nb_cc:
         continue
-    ax = prepare_hist(nb_cc[sup_key], "Ag type: %s" % sup_key, "Number of connected components", 
+    ax = plots.prepare_hist(nb_cc[sup_key], "Ag type: %s" % sup_key, "Number of connected components", 
                     fig, 2, 2, len(fig.axes) + 1)
 fig.tight_layout()
 fig.savefig("all__number_of_connected_components.pdf", type="pdf")

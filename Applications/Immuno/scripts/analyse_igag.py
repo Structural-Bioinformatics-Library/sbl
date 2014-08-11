@@ -8,8 +8,6 @@ import math
 from operator import mul, add, div
 
 import matplotlib as mpl
-from mpl_toolkits.mplot3d import Axes3D
-from mpl_toolkits.axes_grid1 import make_axes_locatable
 import matplotlib.pyplot as plt
 
 import numpy as np
@@ -17,7 +15,11 @@ import numpy as np
 import scipy.stats as stat
 
 import igag_analysis as igag
+import plot_utils as plots
+import analysis_utils as utils
 
+RND_CONST = 1
+RND_PRCT_CONST = 1
 
 """
 mpl.rcParams["axes.labelsize"] = 20
@@ -26,235 +28,12 @@ mpl.rcParams["xtick.labelsize"] = "large"
 font = {'size': 20}
 mpl.rc('font', **font)
 
-RND_CONST = 1
-RND_PRCT_CONST = 1
 # size for figures with one plot
 UNIT_FIG_WIDTH = 11
 UNIT_FIG_HEIGHT = 9
 # base proportions for figures with multiple plots
 MUL_FIG_WIDTH = 9
 MUL_FIG_HEIGHT = 7
-
-
-def prepare_scatterplot(x, y, title, xlab, ylab, figure, w=1, h=1, pos=1, pax=None, symbol='o', col='r', lab=""):
-    ax = None
-    if (not pax):
-        ax = figure.add_subplot(h, w, pos)
-    else:
-        ax = pax
-    ax.plot(x, y, marker=symbol, color=col, alpha=0.6, linestyle="None", label=lab, clip_on=False)
-    if (not pax):
-        ax.set_xlabel(xlab)
-        ax.set_ylabel(ylab)
-        ax.set_title(title)
-    return ax
-
-def prepare_3D_scatterplot(x, y, z, title, xlab, ylab, zlab, figure, w=1, h=1, pos=1, pax=None, symbol='o', col='r', lab=""):
-    ax = None
-    if (not pax):
-        ax = fig.add_subplot(h, w, pos, projection='3d')
-    else:
-        ax = pax
-    ax.plot(x, y, z, marker=symbol, color=col, alpha=0.6, linestyle="None", label=lab, clip_on=False)
-    if (not pax):
-        ax.set_xlabel(xlab)
-        ax.set_ylabel(ylab)
-        ax.set_zlabel(zlab)
-        ax.set_title(title)
-    return ax
-
-def prepare_hist(x, title, xlab, figure, w=1, h=1, pos=1):
-    ax = figure.add_subplot(h, w, pos)
-    ax.hist(x, color="gray", alpha = 0.6)
-    ax.set_xlabel(xlab)
-    ax.set_title(title)
-    return ax
-
-def prepare_label_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
-    cols = ["white", "white", "gray", "#FED2DD", "#C80000", "#FFA900", "#9C41D7", "gray", "gray", "gray", "gray", "gray", \
-            "gray", "gray", "#D7FEF9", "#6060E4", "#46D500", "#3F9D3F", "gray", "gray", "gray", "gray", "gray", "gray"]
-    if len(cols) != len(data):
-        sys.exit("Error: prepare_label_boxplots(): %s labels for %s colors" % (len(data), len(cols)))
-    means = [np.mean(x) for x in data]
-    ax = figure.add_subplot(h, w, pos)
-    box = ax.boxplot(data, notch = False, patch_artist=True)
-    # color the boxes
-    for patch, color in zip(box['boxes'], cols):
-        patch.set_facecolor(color)
-    ax.scatter(range(1, len(means) + 1), means)
-    ax.set_title("%s" % title)
-    ax.set_xticklabels(labels, rotation="vertical")
-    return ax
-
-def prepare_boxplots(data, labels, title, figure, w=1, h=1, pos=1):
-    means = [np.mean(x) for x in data]
-    ax = figure.add_subplot(h, w, pos)
-    box = ax.boxplot(data)
-    ax.scatter(range(1, len(means) + 1), means)
-    ax.set_title("%s" % title)
-    ax.set_xticklabels(labels, rotation="vertical")
-    return ax
-
-def get_stats_summary(data = []):
-    if data == []:
-        return "min average median max"
-    minval = round(min(data), RND_CONST)
-    avg = round(np.mean(data), RND_CONST)
-    median = round(np.median(data), RND_CONST)
-    maxval = round(max(data), RND_CONST)
-    return "%s %s %s %s" % (minval, avg, median, maxval)
-
-# From a dictionary containing the data indexed by key consisting
-# of several elements, computes the number of plots that will be 
-# displayed in each figure.
-# Example: data = {("Mouse", "Peptide"): [123, 34, 5], 
-#                  ("Mouse", "Protein"): [456, 2345, 35],
-#                  ("Human", "Peptide"): [333, 73, 35],
-#                  ("Human", "Protein"): [34, 45, 45],
-#                  ("Human", "DNA"): [477, 245, 346]}
-# return value:
-# dims = {"Mouse": (2, 1), "Human": (2, 2), "Peptide": (2, 1), 
-#        "Protein": (2, 1), "DNA": (1, 1)}
-def get_figure_dimensions_from_data_with_composed_keys(data):
-    nb_plots = {}
-    dims = {}
-    # count the number of keys in which every element occurs
-    for key in data:
-        for k in key:
-            if k not in nb_plots:
-                nb_plots[k] = 0
-            nb_plots[k] += 1
-    # compute balanced width and height
-    for key in nb_plots:
-        width = math.ceil(math.sqrt(nb_plots[key]))
-        height = math.ceil(nb_plots[key] / width)
-        dims[key] = (width, height)
-    return dims
-
-# From a dictionary containing the data indexed by key consisting
-# of single elements, computes the number of plots that will be 
-# displayed in each figure.
-# Example: data = {"Mouse": [1, 2, 3], "Human": [3, 4, 5], "Other": [6, 7, 8]}
-# return value:
-# dim = (2, 2) 
-def get_figure_dimensions_from_data_with_single_keys(data):
-    nb_plots = len(data)
-    # compute balanced width and height
-    width = math.ceil(math.sqrt(nb_plots))
-    height = math.ceil(nb_plots / width)
-    dim = (width, height)
-    return dim
-
-# for a 3D plot, makes a "brochette" along the z-axis :).
-# note: a set is used to avoid making several brochettes at the same location
-def make_brochette_coordinates(d1, d2, d3):
-    res = []
-    coords = set()
-    minval = min(d3)
-    maxval = max(d3)
-    for i in range(len(d1)):
-        coords.add((d1[i], d2[i], minval, maxval))
-    for elt in coords:
-        res.append( ((elt[0], elt[0]), (elt[1], elt[1]), (elt[2], elt[3])) )
-    return res
-
-# used by make_heatmap_counts()
-def cmap_discretize(cmap, N):
-    """Return a discrete colormap from the continuous colormap cmap.
-    
-    cmap: colormap instance, eg. cm.jet. 
-    N: number of colors.
-    
-    Example
-    x = resize(arange(100), (5,100))
-    djet = cmap_discretize(cm.jet, 5)
-    imshow(x, cmap=djet)
-    """   
-    if type(cmap) == str:
-        cmap = plt.cm.get_cmap(cmap)
-    colors_i = np.concatenate((np.linspace(0, 1., N), (0.,0.,0.,0.)))
-    colors_rgba = cmap(colors_i)
-    indices = np.linspace(0, 1., N+1)
-    cdict = {}
-    for ki,key in enumerate(('red','green','blue')):
-        cdict[key] = [ (indices[i], colors_rgba[i-1,ki], colors_rgba[i,ki]) for i in xrange(N+1) ]
-    # Return colormap object.
-    return mpl.colors.LinearSegmentedColormap(cmap.name + "_%d"%N, cdict, 1024)
-
-# makes a heatmap of [a,b] against c by number of occurences of their combinations
-def make_heatmap_counts(a, b, c, fig, chain_str):
-    tuples = [(a[i], b[i], c[i]) for i in range(len(a))]
-    #DEBUG
-    # print(tuples)
-    # range of the values
-    li = max(a) - min(a) + 1
-    lj = max(b) - min(b) + 1
-    lk = max(c) - min(c) + 1
-    # initialize the heatmap
-    l = np.zeros((li * lj, lk), dtype=np.int)
-    # prepare the labels
-    ylab = []
-    for v1 in range(min(a), max(a) + 1):
-        for v2 in range(min(b), max(b) + 1):
-            ylab.append("[%s.%s]" % (v1, v2))
-    xlab = [str(x) for x in range(min(c), max(c) + 1)]
-    # update/filling of the heatmap
-    for elt in tuples:
-        # x and y possibly interchanged but you get the idea here
-        x_indx = (elt[0] - min(a) ) * lj + elt[1] - min(b)
-        y_indx = elt[2] - min(c)
-        l[x_indx][y_indx] += 1
-    # 
-    # actual plotting
-    # override figure size to fit the data better
-    w = max(UNIT_FIG_WIDTH, UNIT_FIG_WIDTH * (lk / 22))
-    h = max(UNIT_FIG_HEIGHT, UNIT_FIG_HEIGHT * li * lj / 27)
-    dims = (w, h) 
-    fig.set_size_inches(dims)
-    ax = fig.add_subplot("111")
-    nbcol = np.max(l) - np.min(l) + 1
-    colmap = cmap_discretize(plt.cm.binary, nbcol)
-    # create the plot
-    handle = ax.pcolorfast(l, cmap=colmap)
-    # fit the color bar to the plot
-    divider = make_axes_locatable(ax)
-    cax = divider.append_axes("right", size="5%", pad=0.15)
-    mappable = plt.cm.ScalarMappable(cmap = colmap)
-    mappable.set_array([])
-    mappable.set_clim(-0.5, nbcol + 0.5)
-    cb = fig.colorbar(mappable, cax=cax)
-    # display a maximum of 10 ticks. Awful fiddling to avoid an of-by-one error
-    if nbcol > 11:
-        ticksa = list(np.linspace(0, nbcol, nbcol))
-        indxs = list(np.arange(0, nbcol, int(math.ceil(nbcol/10))))
-        ticks = [ticksa[x] for x in indxs]
-        # add largest value if needed
-        if ticksa[-1] not in ticks:
-            ticks.append(ticksa[-1])
-        cb.set_ticks(ticks)
-        ticksla = list(np.arange(np.min(l), np.max(l) + 1, 1))
-        ticksl = [ticksla[x] for x in indxs]
-        # add largest value if needed
-        if ticksla[-1] not in ticksl:
-            ticksl.append(ticksla[-1])
-        cb.set_ticklabels(ticksl)
-    else:
-        cb.set_ticks(np.linspace(0, nbcol, nbcol))
-        cb.set_ticklabels(range(np.min(l), np.max(l) + 1, 1))
-    cb.set_label("Number of occurences")
-    ax.set_xticks(np.arange(l.shape[1]) + 0.5, minor=False)
-    ax.set_yticks(np.arange(l.shape[0]) + 0.5, minor=False)
-    ax.set_xticklabels(xlab, rotation="horizontal")
-    ax.set_yticklabels(ylab)
-    ax.set_ylabel("Lengths in amino acid: [CDR1.CDR2]")
-    ax.set_xlabel("Length in amino acid of CDR3")
-    ax.set_title("Counts of the various combinations \nof CDR1/CDR2 against CDR3 for %s" % chain_str)
-    ax.invert_yaxis()
-        
-def safediv(x, y):
-    if y == 0:
-        return 0
-    return x / y
 
 
 # Gathering data
@@ -477,13 +256,13 @@ for key in meta_type:
 # the plots are grouped for each possible value of every element of the key
 figs = {}
 lgd = {}
-dims = get_figure_dimensions_from_data_with_composed_keys(h_area)
+dims = plots.get_figure_dimensions_from_data_with_composed_keys(h_area)
 # one figure for each value of each element of the key
 for key in h_area: # or l_area, same stuff
     for i in range(len(key)):
         if key[i] not in figs:
             figs[key[i]] = plt.figure(figsize=(dims[key[i]][0]*MUL_FIG_WIDTH, dims[key[i]][1]*MUL_FIG_HEIGHT))
-        ax = prepare_scatterplot(h_area[key], l_area[key],
+        ax = plots.prepare_scatterplot(h_area[key], l_area[key],
                                  "Species: %s, Ag type: %s (%s structures)" % \
                                  (key[0], key[1], len(l_area[key])),
                                  "BSA of VH", "BSA of VL", 
@@ -503,7 +282,7 @@ for f in figs:
 for key in h_area: # or l_area, same stuff
     # individual figures
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = prepare_scatterplot(h_area[key], l_area[key],
+    ax = plots.prepare_scatterplot(h_area[key], l_area[key],
                              "Species: %s, Ag type: %s (%s structures)" % \
                              (key[0], key[1], len(l_area[key])),
                         "BSA of VH", "BSA of VL", fig)
@@ -519,7 +298,7 @@ for key in h_area: # or l_area, same stuff
 """
 
 # Ag size
-dim = get_figure_dimensions_from_data_with_single_keys(ag_size_distrib)
+dim = plots.get_figure_dimensions_from_data_with_single_keys(ag_size_distrib)
 fig = plt.figure(figsize=(dim[0]*MUL_FIG_WIDTH, dim[1]*MUL_FIG_HEIGHT))
 # hack to order as we wish
 keys = ["Chemical", "Peptide", "Protein"]
@@ -529,7 +308,7 @@ for key in ag_size_distrib:
 for key in keys:
 # for key in ag_size_distrib:
     if key in ag_size_distrib:
-        prepare_hist(ag_size_distrib[key], "Ag size distribution for %s (%s structures)" % \
+        plots.prepare_hist(ag_size_distrib[key], "Ag size distribution for %s (%s structures)" % \
                      (key, len(ag_size_distrib[key])), 
                      "Number of atoms", fig, dim[0], dim[1], len(fig.axes) + 1)
 fig.tight_layout()
@@ -540,7 +319,7 @@ fig.savefig("all__ag_size_hist.pdf", type="pdf")
 # individual figures
 for key in ag_size_distrib:
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    prepare_hist(ag_size_distrib[key], "Ag size distribution for %s (%s structures)" % \
+    plots.prepare_hist(ag_size_distrib[key], "Ag size distribution for %s (%s structures)" % \
                  (key, len(ag_size_distrib[key])), 
                  "Number of amino-acid", fig)
     fig.tight_layout()
@@ -552,13 +331,13 @@ for key in ag_size_distrib:
 # Boxplots for all labels by species
 # the plots are grouped for each possible value of every element of the key
 figs = {}
-dims = get_figure_dimensions_from_data_with_composed_keys(area_bxp)
+dims = plots.get_figure_dimensions_from_data_with_composed_keys(area_bxp)
 # one figure for each value of each element of the key
 for key in area_bxp:
     for i in range(len(key)):
         if key[i] not in figs:
             figs[key[i]] = plt.figure(figsize=(dims[key[i]][0]*MUL_FIG_WIDTH, dims[key[i]][1]*MUL_FIG_HEIGHT))
-        prepare_label_boxplots(area_bxp[key], labels,  
+        plots.prepare_label_boxplots(area_bxp[key], labels,  
                          "Area by label. Species: %s, \nAg type: %s (%s structures)" % \
                          (key[0], key[1], len(area_bxp[key][0])), figs[key[i]], dims[key[i]][0], dims[key[i]][1],
                          len(figs[key[i]].axes) + 1) # number of graphs already in the figure
@@ -572,7 +351,7 @@ for f in figs:
 # individual figures + extra stats
 for key in area_bxp:
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    prepare_label_boxplots(area_bxp[key], labels, "Area by label. Species: %s, \nAg type: %s (%s structures)" % \
+    plots.prepare_label_boxplots(area_bxp[key], labels, "Area by label. Species: %s, \nAg type: %s (%s structures)" % \
                      (key[0], key[1], len(area_bxp[key][0])), fig)
     fig.tight_layout()
     fig.savefig("%s_%s__area_by_label_boxplot.pdf" % key, type="pdf")
@@ -590,7 +369,7 @@ for key in area_bxp:
 # heatmap for the combinations [hcdr1.hcd2] vs hcdr3
 for key in hcdr1_size: # or other cdrs same stuff
     fig = plt.figure()
-    make_heatmap_counts(hcdr1_size[key], hcdr2_size[key], hcdr3_size[key], fig, "VH")
+    plots.make_heatmap_counts(hcdr1_size[key], hcdr2_size[key], hcdr3_size[key], fig, "VH")
     fig.tight_layout()
     fig.savefig("%s__hcdr1_vs_hcdr2_vs_hcdr3_size_heatmap.pdf" % key,
                 type="pdf")
@@ -599,7 +378,7 @@ for key in hcdr1_size: # or other cdrs same stuff
 # heatmap for the combinations [lcdr1.lcdr2] vs lcdr3
 for key in lcdr1_size: # or other cdrs same stuff
     fig = plt.figure()
-    make_heatmap_counts(lcdr1_size[key], lcdr2_size[key], lcdr3_size[key], fig, "VL")
+    plots.make_heatmap_counts(lcdr1_size[key], lcdr2_size[key], lcdr3_size[key], fig, "VL")
     fig.tight_layout()
     fig.savefig("%s__lcdr1_vs_lcdr2_vs_lcdr3_size_heatmap.pdf" % key,
                 type="pdf")
@@ -612,24 +391,24 @@ axs = [None] * 5
 top = [0, 0, 0, 0, 0]
 for key in hcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(3*MUL_FIG_WIDTH, 2*MUL_FIG_HEIGHT))
-    axs[0] = prepare_scatterplot(hcdr1_area[key], hcdr2_area[key],
+    axs[0] = plots.prepare_scatterplot(hcdr1_area[key], hcdr2_area[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
                         "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", 
                         fig, 3, 2, 1)
-    axs[1] = prepare_scatterplot(hcdr1_area[key], hcdr3_area[key],
+    axs[1] = plots.prepare_scatterplot(hcdr1_area[key], hcdr3_area[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
                         "HCDR1 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
                         fig, 3, 2, 2)
-    axs[2] = prepare_scatterplot(hcdr2_area[key], hcdr3_area[key],
+    axs[2] = plots.prepare_scatterplot(hcdr2_area[key], hcdr3_area[key],
                         "Species: %s (%s structures)" % (key, len(hcdr2_area[key])),
                         "HCDR2 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
                         fig, 3, 2, 3)
-    axs[3] = prepare_3D_scatterplot(hcdr1_area[key], hcdr2_area[key], hcdr3_area[key],
+    axs[3] = plots.prepare_3D_scatterplot(hcdr1_area[key], hcdr2_area[key], hcdr3_area[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
                         "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
                         fig, 3, 2, 4)
     hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key])
-    axs[4] = prepare_scatterplot(hcdr12, hcdr3_area[key],
+    axs[4] = plots.prepare_scatterplot(hcdr12, hcdr3_area[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
                         "HCDR1 + HCDR2 areas in Aa", "HCDR3 area in Angstrom^2", 
                         fig, 3, 2, 5)
@@ -648,7 +427,7 @@ for key in hcdr1_area: # or other cdrs same stuff
 # individual figures
 for key in hcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = prepare_scatterplot(hcdr1_area[key], hcdr2_area[key],
+    ax = plots.prepare_scatterplot(hcdr1_area[key], hcdr2_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(hcdr1_area[key])),
                         "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", 
@@ -663,7 +442,7 @@ for key in hcdr1_area: # or other cdrs same stuff
 
 for key in hcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = prepare_scatterplot(hcdr1_area[key], hcdr3_area[key],
+    ax = plots.prepare_scatterplot(hcdr1_area[key], hcdr3_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(hcdr1_area[key])),
                         "HCDR1 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
@@ -678,7 +457,7 @@ for key in hcdr1_area: # or other cdrs same stuff
 
 for key in hcdr2_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = prepare_scatterplot(hcdr2_area[key], hcdr3_area[key],
+    ax = plots.prepare_scatterplot(hcdr2_area[key], hcdr3_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(hcdr2_area[key])),
                         "HCDR2 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
@@ -694,7 +473,7 @@ for key in hcdr2_area: # or other cdrs same stuff
 # HCDR 3D
 for key in hcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = prepare_3D_scatterplot(hcdr1_area[key], hcdr2_area[key], hcdr3_area[key],
+    ax = plots.prepare_3D_scatterplot(hcdr1_area[key], hcdr2_area[key], hcdr3_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(hcdr1_area[key])),
                         "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
@@ -706,7 +485,7 @@ for key in hcdr1_area: # or other cdrs same stuff
 for key in hcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
     hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key])
-    ax = prepare_scatterplot(hcdr12, hcdr3_area[key],
+    ax = plots.prepare_scatterplot(hcdr12, hcdr3_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(hcdr1_area[key])),
                         "HCDR1 + HCDR2 areas in Aa", "HCDR3 area in Angstrom^2", 
@@ -727,24 +506,24 @@ axs = [None] * 5
 top = [0, 0, 0, 0, 0]
 for key in lcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(3*MUL_FIG_WIDTH, 2*MUL_FIG_HEIGHT))
-    axs[0] = prepare_scatterplot(lcdr1_area[key], lcdr2_area[key],
+    axs[0] = plots.prepare_scatterplot(lcdr1_area[key], lcdr2_area[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_area[key])),
                         "LCDR1 area in Angstrom^2", "LCDR2 area in Angstrom^2", 
                         fig, 3, 2, 1)
-    axs[1] = prepare_scatterplot(lcdr1_area[key], lcdr3_area[key],
+    axs[1] = plots.prepare_scatterplot(lcdr1_area[key], lcdr3_area[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_area[key])),
                         "LCDR1 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
                         fig, 3, 2, 2)
-    axs[2] = prepare_scatterplot(lcdr2_area[key], lcdr3_area[key],
+    axs[2] = plots.prepare_scatterplot(lcdr2_area[key], lcdr3_area[key],
                         "Species: %s (%s structures)" % (key, len(lcdr2_area[key])),
                         "LCDR2 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
                         fig, 3, 2, 3)
-    axs[3] = prepare_3D_scatterplot(lcdr1_area[key], lcdr2_area[key], lcdr3_area[key],
+    axs[3] = plots.prepare_3D_scatterplot(lcdr1_area[key], lcdr2_area[key], lcdr3_area[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_area[key])),
                         "LCDR1 area in Angstrom^2", "LCDR2 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
                         fig, 3, 2, 4)
     lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key])
-    axs[4] = prepare_scatterplot(lcdr12, lcdr3_area[key],
+    axs[4] = plots.prepare_scatterplot(lcdr12, lcdr3_area[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_area[key])),
                         "LCDR1 + LCDR2 areas in Aa", "LCDR3 area in Angstrom^2", 
                         fig, 3, 2, 5)
@@ -764,7 +543,7 @@ for key in lcdr1_area: # or other cdrs same stuff
 # individual figures
 for key in lcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = prepare_scatterplot(lcdr1_area[key], lcdr2_area[key],
+    ax = plots.prepare_scatterplot(lcdr1_area[key], lcdr2_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(lcdr1_area[key])),
                         "LCDR1 area in Angstrom^2", "LCDR2 area in Angstrom^2", 
@@ -779,7 +558,7 @@ for key in lcdr1_area: # or other cdrs same stuff
 
 for key in lcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = prepare_scatterplot(lcdr1_area[key], lcdr3_area[key],
+    ax = plots.prepare_scatterplot(lcdr1_area[key], lcdr3_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(lcdr1_area[key])),
                         "LCDR1 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
@@ -794,7 +573,7 @@ for key in lcdr1_area: # or other cdrs same stuff
 
 for key in lcdr2_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = prepare_scatterplot(lcdr2_area[key], lcdr3_area[key],
+    ax = plots.prepare_scatterplot(lcdr2_area[key], lcdr3_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(lcdr2_area[key])),
                         "LCDR2 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
@@ -810,7 +589,7 @@ for key in lcdr2_area: # or other cdrs same stuff
 # LCDR 3D
 for key in lcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = prepare_3D_scatterplot(lcdr1_area[key], lcdr2_area[key], lcdr3_area[key],
+    ax = plots.prepare_3D_scatterplot(lcdr1_area[key], lcdr2_area[key], lcdr3_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(lcdr1_area[key])),
                         "LCDR1 area in Angstrom^2", "LCDR2 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
@@ -822,7 +601,7 @@ for key in lcdr1_area: # or other cdrs same stuff
 for key in lcdr1_area: # or other cdrs same stuff
     fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
     lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key] )
-    ax = prepare_scatterplot(lcdr12, lcdr3_area[key],
+    ax = plots.prepare_scatterplot(lcdr12, lcdr3_area[key],
                         "Species: %s, Ag type: %s (%s structures)" % \
                         (key[0], key[1], len(lcdr1_area[key])),
                         "LCDR1 + LCDR2 areas in Aa", "LCDR3 area in Angstrom^2", 
@@ -870,23 +649,23 @@ for key in hcdr1_area: # or other cdrs same stuff
         color = "k"
         plot_label = "_nolegend_" if other_plotted else "%s + %s" % (key[0], "Other")
         other_plotted = True
-    axs[0] = prepare_scatterplot(hcdr1_area[key], hcdr2_area[key],
+    axs[0] = plots.prepare_scatterplot(hcdr1_area[key], hcdr2_area[key],
                                  "VH", "CDR1 area in Angstrom^2", "CDR2 area in Angstrom^2", 
                                  fig, 3, 2, 1, axs[0], marker, color, plot_label)
-    axs[1] = prepare_scatterplot(hcdr1_area[key], hcdr3_area[key],
+    axs[1] = plots.prepare_scatterplot(hcdr1_area[key], hcdr3_area[key],
                                  "VH", "CDR1 area in Angstrom^2", "CDR3 area in Angstrom^2", 
                                  fig, 3, 2, 2, axs[1], marker, color, plot_label)
-    axs[2] = prepare_scatterplot(hcdr2_area[key], hcdr3_area[key],
+    axs[2] = plots.prepare_scatterplot(hcdr2_area[key], hcdr3_area[key],
                                  "VH", "CDR2 area in Angstrom^2", "CDR3 area in Angstrom^2", 
                         fig, 3, 2, 3, axs[2], marker, color, plot_label)
-    axs[3] = prepare_3D_scatterplot(hcdr1_area[key], hcdr2_area[key], hcdr3_area[key],
+    axs[3] = plots.prepare_3D_scatterplot(hcdr1_area[key], hcdr2_area[key], hcdr3_area[key],
                                     "VH", "CDR1 area in Angstrom^2", "CDR2 area in Angstrom^2", 
                                     "CDR3 area in Angstrom^2", 
                                     fig, 3, 2, 4, axs[3], marker, color, plot_label)
     hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key])
     all_hcdr12.extend(hcdr12)
     all_hcdr3.extend(hcdr3_area[key])
-    axs[4] = prepare_scatterplot(hcdr12, hcdr3_area[key],
+    axs[4] = plots.prepare_scatterplot(hcdr12, hcdr3_area[key],
                                  "VH", "CDR1 + CDR2 areas in Angstrom^2", "CDR3 area in Angstrom^2", 
                                  fig, 3, 2, 5, axs[4], marker, color, plot_label)
     for i in range(len(hcdr12)):
@@ -939,16 +718,16 @@ for key in lcdr1_area: # or other cdrs same stuff
         color = "k"
         plot_label = "_nolegend_" if other_plotted else "%s + %s" % (key[0], "Other")
         other_plotted = True
-    axs[0] = prepare_scatterplot(lcdr1_area[key], lcdr2_area[key],
+    axs[0] = plots.prepare_scatterplot(lcdr1_area[key], lcdr2_area[key],
                                  "VL", "CDR1 area in Angstrom^2", "CDR2 area in Angstrom^2", 
                                  fig, 3, 2, 1, axs[0], marker, color, plot_label)
-    axs[1] = prepare_scatterplot(lcdr1_area[key], lcdr3_area[key],
+    axs[1] = plots.prepare_scatterplot(lcdr1_area[key], lcdr3_area[key],
                                  "VL", "CDR1 area in Angstrom^2", "CDR3 area in Angstrom^2", 
                                  fig, 3, 2, 2, axs[1], marker, color, plot_label)
-    axs[2] = prepare_scatterplot(lcdr2_area[key], lcdr3_area[key],
+    axs[2] = plots.prepare_scatterplot(lcdr2_area[key], lcdr3_area[key],
                                  "VL", "CDR2 area in Angstrom^2", "CDR3 area in Angstrom^2", 
                         fig, 3, 2, 3, axs[2], marker, color, plot_label)
-    axs[3] = prepare_3D_scatterplot(lcdr1_area[key], lcdr2_area[key], lcdr3_area[key],
+    axs[3] = plots.prepare_3D_scatterplot(lcdr1_area[key], lcdr2_area[key], lcdr3_area[key],
                                     "VL", "CDR1 area in Angstrom^2", "CDR2 area in Angstrom^2", 
                                     "CDR3 area in Angstrom^2", 
                                     fig, 3, 2, 4, axs[3], marker, color, plot_label)
@@ -957,7 +736,7 @@ for key in lcdr1_area: # or other cdrs same stuff
     topy = max(topy, max(lcdr3_area[key]))
     all_lcdr12.extend(lcdr12)
     all_lcdr3.extend(lcdr3_area[key])
-    axs[4] = prepare_scatterplot(lcdr12, lcdr3_area[key],
+    axs[4] = plots.prepare_scatterplot(lcdr12, lcdr3_area[key],
                                  "VL", "CDR1 + CDR2 areas in Angstrom^2", "CDR3 area in Angstrom^2", 
                                  fig, 3, 2, 5, axs[4], marker, color, plot_label)
     for i in range(len(lcdr12)):
@@ -994,7 +773,7 @@ for key in hcdr1_size: # or other cdrs same stuff
     hcdr2_size_all.extend(hcdr2_size[key])
     hcdr3_size_all.extend(hcdr3_size[key])
 fig = plt.figure()
-make_heatmap_counts(hcdr1_size_all, hcdr2_size_all, hcdr3_size_all, fig, "VH")
+plots.make_heatmap_counts(hcdr1_size_all, hcdr2_size_all, hcdr3_size_all, fig, "VH")
 fig.tight_layout()
 fig.savefig("all__hcdr1_vs_hcdr2_vs_hcdr3_size_heatmap.pdf",
                 type="pdf")
@@ -1010,7 +789,7 @@ for key in lcdr1_size: # or other cdrs same stuff
     lcdr2_size_all.extend(lcdr2_size[key])
     lcdr3_size_all.extend(lcdr3_size[key])
 fig = plt.figure()
-make_heatmap_counts(lcdr1_size_all, lcdr2_size_all, lcdr3_size_all, fig, "VL")
+plots.make_heatmap_counts(lcdr1_size_all, lcdr2_size_all, lcdr3_size_all, fig, "VL")
 fig.tight_layout()
 fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_size_heatmap.pdf",
                 type="pdf")
@@ -1044,7 +823,7 @@ for key in h_area: # or l_area, same stuff
     topy = max(topy, max(l_area[key]))
     h_gt_l += sum(map(lambda x,y: (1 if x > y else 0), h_area[key], l_area[key]))
     total_cpx += len(h_area[key])
-    ax = prepare_scatterplot(h_area[key], l_area[key], "",                                 
+    ax = plots.prepare_scatterplot(h_area[key], l_area[key], "",                                 
                              "BSA of VH", "BSA of VL", 
                              fig, 1, 1, 1, ax, marker, color, plot_label)            
 top = min(topx, topy)
@@ -1076,14 +855,14 @@ for elt in b:
         continue
     bxp_lab.append(elt[1])
     sc_data.append(elt[2])
-prepare_boxplots(sc_data, bxp_lab, "Relative number of side chain atoms at interface", fig)
+plots.prepare_boxplots(sc_data, fig, bxp_lab, "", "Relative number of side chain atoms at interface", rotate_labels=True)
 fig.tight_layout()
 fig.savefig("all__side_chain_proportion.pdf", type="pdf")
 print("Outliers with less than 50%%  side-chain atoms at interface: %s" % sp_outliers_bb)
 
 # correlation between CDR length and BSA
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-prepare_scatterplot(all_cdr_bsa, all_cdr_len, "CDR lengths versus BSA", "BSA in Angstrom^2", "Length in residues", fig, col=color)
+plots.prepare_scatterplot(all_cdr_bsa, all_cdr_len, "CDR lengths versus BSA", "BSA in Angstrom^2", "Length in residues", fig, col=color)
 fig.tight_layout()
 fig.savefig("all__cdr_length_vs_bsa.pdf", type="pdf")
 print("Correlation coefficients for CDR length vs BSA:")
@@ -1117,7 +896,7 @@ for spec in spec_list:
         table[0].append("%s - %s" % (spec, ltype))
         for j in range(1, len(labels) + 1):
             median = np.median(area_bxp[key][j - 1])
-            relative = map(safediv, area_bxp[key][j - 1], area_bxp[key][0])
+            relative = map(utils.safediv, area_bxp[key][j - 1], area_bxp[key][0])
             percent = np.median(map(lambda x: 100*x, relative))
             table[j].append(str(round(median, RND_CONST)) + " (" + \
                             str(round(percent, RND_PRCT_CONST)) + "\\%)" )
@@ -1193,19 +972,19 @@ for key in area_bxp:
 # combined figures
 for key in hcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(3*10, 2*8))
-    prepare_scatterplot(hcdr1_size[key], hcdr2_size[key],
+    plots.prepare_scatterplot(hcdr1_size[key], hcdr2_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_size[key])),
                         "HCDR1 size in Aa", "HCDR2 size in Aa", 
                         fig, 3, 2, 1)
-    prepare_scatterplot(hcdr1_size[key], hcdr3_size[key],
+    plots.prepare_scatterplot(hcdr1_size[key], hcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_size[key])),
                         "HCDR1 size in Aa", "HCDR3 size in Aa", 
                         fig, 3, 2, 2)
-    prepare_scatterplot(hcdr2_size[key], hcdr3_size[key],
+    plots.prepare_scatterplot(hcdr2_size[key], hcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr2_size[key])),
                         "HCDR2 size in Aa", "HCDR3 size in Aa", 
                         fig, 3, 2, 3)
-    ax = prepare_3D_scatterplot(hcdr1_size[key], hcdr2_size[key], hcdr3_size[key],
+    ax = plots.prepare_3D_scatterplot(hcdr1_size[key], hcdr2_size[key], hcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_size[key])),
                         "HCDR1 size in Aa", "HCDR2 size in Aa", "HCDR3 size in Aa", 
                         fig, 3, 2, 4)
@@ -1214,7 +993,7 @@ for key in hcdr1_size: # or other cdrs same stuff
         ax.plot(elt[0], elt[1], elt[2], color="black", alpha=0.5)
     #
     hcdr12 = map(add, hcdr1_size[key], hcdr2_size[key] )
-    ax = prepare_scatterplot(hcdr12, hcdr3_size[key],
+    ax = plots.prepare_scatterplot(hcdr12, hcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_size[key])),
                         "HCDR1 + HCDR2 sizes in Aa", "HCDR3 size in Aa", 
                         fig, 3, 2, 5)
@@ -1226,7 +1005,7 @@ for key in hcdr1_size: # or other cdrs same stuff
 ### individual figures
 for key in hcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
-    prepare_scatterplot(hcdr1_size[key], hcdr2_size[key],
+    plots.prepare_scatterplot(hcdr1_size[key], hcdr2_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_size[key])),
                         "HCDR1 size in Aa", "HCDR2 size in Aa", 
                         fig)
@@ -1235,7 +1014,7 @@ for key in hcdr1_size: # or other cdrs same stuff
 
 for key in hcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
-    prepare_scatterplot(hcdr1_size[key], hcdr3_size[key],
+    plots.prepare_scatterplot(hcdr1_size[key], hcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_size[key])),
                         "HCDR1 size in Aa", "HCDR3 size in Aa", 
                         fig)
@@ -1244,7 +1023,7 @@ for key in hcdr1_size: # or other cdrs same stuff
 
 for key in hcdr2_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
-    prepare_scatterplot(hcdr2_size[key], hcdr3_size[key],
+    plots.prepare_scatterplot(hcdr2_size[key], hcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr2_size[key])),
                         "HCDR2 size in Aa", "HCDR3 size in Aa", 
                         fig)
@@ -1254,7 +1033,7 @@ for key in hcdr2_size: # or other cdrs same stuff
 # HCDR 3D
 for key in hcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
-    ax = prepare_3D_scatterplot(hcdr1_size[key], hcdr2_size[key], hcdr3_size[key],
+    ax = plots.prepare_3D_scatterplot(hcdr1_size[key], hcdr2_size[key], hcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_size[key])),
                         "HCDR1 size in Aa", "HCDR2 size in Aa", "HCDR3 size in Aa", 
                         fig)
@@ -1269,7 +1048,7 @@ for key in hcdr1_size: # or other cdrs same stuff
 for key in hcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
     hcdr12 = map(add, hcdr1_size[key], hcdr2_size[key] )
-    ax = prepare_scatterplot(hcdr12, hcdr3_size[key],
+    ax = plots.prepare_scatterplot(hcdr12, hcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(hcdr1_size[key])),
                         "HCDR1 + HCDR2 sizes in Aa", "HCDR3 size in Aa", 
                         fig)
@@ -1281,19 +1060,19 @@ for key in hcdr1_size: # or other cdrs same stuff
 # combined figures
 for key in lcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(3*10, 2*8))
-    prepare_scatterplot(lcdr1_size[key], lcdr2_size[key],
+    plots.prepare_scatterplot(lcdr1_size[key], lcdr2_size[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_size[key])),
                         "LCDR1 size in Aa", "LCDR2 size in Aa", 
                         fig, 3, 2, 1)
-    prepare_scatterplot(lcdr1_size[key], lcdr3_size[key],
+    plots.prepare_scatterplot(lcdr1_size[key], lcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_size[key])),
                         "LCDR1 size in Aa", "LCDR3 size in Aa", 
                         fig, 3, 2, 2)
-    prepare_scatterplot(lcdr2_size[key], lcdr3_size[key],
+    plots.prepare_scatterplot(lcdr2_size[key], lcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(lcdr2_size[key])),
                         "LCDR2 size in Aa", "LCDR3 size in Aa", 
                         fig, 3, 2, 3)
-    ax = prepare_3D_scatterplot(lcdr1_size[key], lcdr2_size[key], lcdr3_size[key],
+    ax = plots.prepare_3D_scatterplot(lcdr1_size[key], lcdr2_size[key], lcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_size[key])),
                         "LCDR1 size in Aa", "LCDR2 size in Aa", "LCDR3 size in Aa", 
                         fig, 3, 2, 4)
@@ -1302,7 +1081,7 @@ for key in lcdr1_size: # or other cdrs same stuff
         ax.plot(elt[0], elt[1], elt[2], color="black", alpha=0.5)
     #
     lcdr12 = map(add, lcdr1_size[key], lcdr2_size[key] )
-    prepare_scatterplot(lcdr12, lcdr3_size[key],
+    plots.prepare_scatterplot(lcdr12, lcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_size[key])),
                         "LCDR1 + LCDR2 sizes in Aa", "LCDR3 size in Aa", 
                         fig, 3, 2, 5)
@@ -1313,7 +1092,7 @@ for key in lcdr1_size: # or other cdrs same stuff
 # individual figures
 for key in lcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
-    prepare_scatterplot(lcdr1_size[key], lcdr2_size[key],
+    plots.prepare_scatterplot(lcdr1_size[key], lcdr2_size[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_size[key])),
                         "LCDR1 size in Aa", "LCDR2 size in Aa", 
                         fig)
@@ -1322,7 +1101,7 @@ for key in lcdr1_size: # or other cdrs same stuff
 
 for key in lcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
-    prepare_scatterplot(lcdr1_size[key], lcdr3_size[key],
+    plots.prepare_scatterplot(lcdr1_size[key], lcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_size[key])),
                         "LCDR1 size in Aa", "LCDR3 size in Aa", 
                         fig)
@@ -1331,7 +1110,7 @@ for key in lcdr1_size: # or other cdrs same stuff
 
 for key in lcdr2_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
-    prepare_scatterplot(lcdr2_size[key], lcdr3_size[key],
+    plots.prepare_scatterplot(lcdr2_size[key], lcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(lcdr2_size[key])),
                         "LCDR2 size in Aa", "LCDR3 size in Aa", 
                         fig)
@@ -1341,7 +1120,7 @@ for key in lcdr2_size: # or other cdrs same stuff
 # LCDR 3D
 for key in lcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
-    ax = prepare_3D_scatterplot(lcdr1_size[key], lcdr2_size[key], lcdr3_size[key],
+    ax = plots.prepare_3D_scatterplot(lcdr1_size[key], lcdr2_size[key], lcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_size[key])),
                         "LCDR1 size in Aa", "LCDR2 size in Aa", "LCDR3 size in Aa", 
                         fig)
@@ -1356,7 +1135,7 @@ for key in lcdr1_size: # or other cdrs same stuff
 for key in lcdr1_size: # or other cdrs same stuff
     fig = plt.figure(figsize=(14,11))
     lcdr12 = map(add, lcdr1_size[key], lcdr2_size[key] )
-    prepare_scatterplot(lcdr12, lcdr3_size[key],
+    plots.prepare_scatterplot(lcdr12, lcdr3_size[key],
                         "Species: %s (%s structures)" % (key, len(lcdr1_size[key])),
                         "LCDR1 + LCDR2 sizes in Aa", "LCDR3 size in Aa", 
                         fig)
@@ -1379,16 +1158,16 @@ for key in hcdr1_size: # or other cdrs same stuff
     except KeyError:
         continue
     plot_label = "%s" % key
-    axs[0] = prepare_scatterplot(hcdr1_size[key], hcdr2_size[key],
+    axs[0] = plots.prepare_scatterplot(hcdr1_size[key], hcdr2_size[key],
                                  "", "HCDR1 size in Aa", "HCDR2 size in Aa", 
                                  fig, 3, 2, 1, axs[0], marker, color, plot_label)
-    axs[1] = prepare_scatterplot(hcdr1_size[key], hcdr3_size[key],
+    axs[1] = plots.prepare_scatterplot(hcdr1_size[key], hcdr3_size[key],
                                  "", "HCDR1 size in Aa", "HCDR3 size in Aa", 
                                  fig, 3, 2, 2, axs[1], marker, color, plot_label)
-    axs[2] = prepare_scatterplot(hcdr2_size[key], hcdr3_size[key],
+    axs[2] = plots.prepare_scatterplot(hcdr2_size[key], hcdr3_size[key],
                                  "", "HCDR2 size in Aa", "HCDR3 size in Aa", 
                         fig, 3, 2, 3, axs[2], marker, color, plot_label)
-    axs[3] = prepare_3D_scatterplot(hcdr1_size[key], hcdr2_size[key], hcdr3_size[key],
+    axs[3] = plots.prepare_3D_scatterplot(hcdr1_size[key], hcdr2_size[key], hcdr3_size[key],
                                     "", "HCDR1 size in Aa", "HCDR2 size in Aa", 
                                     "HCDR3 size in Aa", 
                                     fig, 3, 2, 4, axs[3], marker, color, plot_label)
@@ -1396,7 +1175,7 @@ for key in hcdr1_size: # or other cdrs same stuff
     for elt in bro:
         axs[3].plot(elt[0], elt[1], elt[2], color="black", alpha=0.3)
     hcdr12 = map(add, hcdr1_size[key], hcdr2_size[key])
-    axs[4] = prepare_scatterplot(hcdr12, hcdr3_size[key],
+    axs[4] = plots.prepare_scatterplot(hcdr12, hcdr3_size[key],
                                  "", "HCDR1 + HCDR2 sizes in Aa", "HCDR3 size in Aa", 
                                  fig, 3, 2, 5, axs[4], marker, color, plot_label)
 axs[4].legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
@@ -1420,16 +1199,16 @@ for key in lcdr1_size: # or other cdrs same stuff
     except KeyError:
         continue
     plot_label = "%s" % key
-    axs[0] = prepare_scatterplot(lcdr1_size[key], lcdr2_size[key],
+    axs[0] = plots.prepare_scatterplot(lcdr1_size[key], lcdr2_size[key],
                                  "", "LCDR1 size in Aa", "LCDR2 size in Aa", 
                                  fig, 3, 2, 1, axs[0], marker, color, plot_label)
-    axs[1] = prepare_scatterplot(lcdr1_size[key], lcdr3_size[key],
+    axs[1] = plots.prepare_scatterplot(lcdr1_size[key], lcdr3_size[key],
                                  "", "LCDR1 size in Aa", "LCDR3 size in Aa", 
                                  fig, 3, 2, 2, axs[1], marker, color, plot_label)
-    axs[2] = prepare_scatterplot(lcdr2_size[key], lcdr3_size[key],
+    axs[2] = plots.prepare_scatterplot(lcdr2_size[key], lcdr3_size[key],
                                  "", "LCDR2 size in Aa", "LCDR3 size in Aa", 
                         fig, 3, 2, 3, axs[2], marker, color, plot_label)
-    axs[3] = prepare_3D_scatterplot(lcdr1_size[key], lcdr2_size[key], lcdr3_size[key],
+    axs[3] = plots.prepare_3D_scatterplot(lcdr1_size[key], lcdr2_size[key], lcdr3_size[key],
                                     "", "LCDR1 size in Aa", "LCDR2 size in Aa", 
                                     "LCDR3 size in Aa", 
                                     fig, 3, 2, 4, axs[3], marker, color, plot_label)
@@ -1437,7 +1216,7 @@ for key in lcdr1_size: # or other cdrs same stuff
     for elt in bro:
         axs[3].plot(elt[0], elt[1], elt[2], color="black", alpha=0.3)
     lcdr12 = map(add, lcdr1_size[key], lcdr2_size[key] )
-    axs[4] = prepare_scatterplot(lcdr12, lcdr3_size[key],
+    axs[4] = plots.prepare_scatterplot(lcdr12, lcdr3_size[key],
                                  "", "LCDR1 + LCDR2 sizes in Aa", "LCDR3 size in Aa", 
                                  fig, 3, 2, 5, axs[4], marker, color, plot_label)
 axs[4].legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
