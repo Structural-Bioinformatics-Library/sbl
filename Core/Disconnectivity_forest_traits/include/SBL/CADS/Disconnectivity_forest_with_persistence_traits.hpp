@@ -244,6 +244,9 @@ namespace SBL
       template <class OutputIterator>
       static inline OutputIterator incident_vertices(Vertex u, const Graph& G, OutputIterator out);
 
+      template <class OutputIterator>
+      static inline OutputIterator leaves(Vertex u, const Graph& G, OutputIterator out);
+
       //! @}
       //! \name Accessing Connected Components
       //! @{  
@@ -280,10 +283,6 @@ namespace SBL
 
       template <class OutputIterator>
       static inline OutputIterator get_critical_persistences(const Graph& G, OutputIterator out);
-
-      static inline unsigned get_number_of_leaves_gathered_with(Vertex u, Graph& G);
-
-      static inline unsigned get_number_of_internal_vertices_gathered_with(Vertex u, Graph& G);
 
       template <class OutputIterator>
       static inline OutputIterator get_leaves_gathered_with(Vertex u, Graph& G, OutputIterator out);
@@ -621,14 +620,10 @@ namespace SBL
 
       //eliminate the persistence of saddles that do not connect different ccs.
       if(boost::out_degree(w, G) == 1)
-	{
-	  boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[w],
-										       boost::get_property(G, boost::graph_name).union_find_persistences[*begin]);
-	  G[w].is_persistent_internal_vertex = false;
-	}
+	G[w].is_persistent_internal_vertex = false;
       return w;
     }
-    
+
     template <class DateType, class DataType>
     template <class InputIterator>
     typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Internal_vertex
@@ -778,26 +773,6 @@ namespace SBL
 	*out = (*it).first;
       
       return out;
-    }
-
-    template <class DateType, class DataType>
-    unsigned
-    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    get_number_of_leaves_gathered_with(Vertex u, Graph& G)
-    {
-      std::vector<Vertex> leaves;
-      Self::get_leaves_gathered_with(u, G, std::back_inserter(leaves));
-      return leaves.size();
-    }
-
-    template <class DateType, class DataType>
-    unsigned
-    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    get_number_of_internal_vertices_gathered_with(Vertex u, Graph& G)
-    {
-      std::vector<Vertex> internal_vertices;
-      Self::get_leaves_gathered_with(u, G, std::back_inserter(internal_vertices));
-      return internal_vertices.size();
     }
 
     template <class DateType, class DataType>
@@ -976,6 +951,31 @@ namespace SBL
 	      *out = *it;
 	    else if(boost::out_degree(*it, G) > 0 && !G[*it].is_persistent_internal_vertex)
 	      vertices.push(*it);
+	}
+
+      return out;
+    }
+
+    template <class DateType, class DataType>
+    template <class OutputIterator>
+    OutputIterator
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    leaves(Vertex u, const Graph& G, OutputIterator out)
+    {
+      std::stack<Internal_vertex> vertices;
+      vertices.push(u);
+      while(!vertices.empty())
+	{
+	  Vertex v = vertices.top();
+	  vertices.pop();
+
+	  std::vector<Vertex> incidences;
+	  Self::incident_vertices(v, G, std::back_inserter(incidences));
+	  for(unsigned i = 0; i < incidences.size(); i++)
+	    if(boost::out_degree(incidences[i], G) == 0 && G[incidences[i]].is_persistent_leaf)
+	      *out = incidences[i];
+	    else
+	      vertices.push(incidences[i]);
 	}
 
       return out;
