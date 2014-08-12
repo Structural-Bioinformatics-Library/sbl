@@ -290,6 +290,10 @@ namespace SBL
       template <class OutputIterator>
       static inline OutputIterator get_internal_vertices_gathered_with(Vertex u, Graph& G, OutputIterator out);
 
+      static inline unsigned get_number_of_leaves_gathered_with(Vertex u, Graph& G);
+
+      static inline unsigned get_number_of_internal_vertices_gathered_with(Vertex u, Graph& G);
+
       //! @}
 
     };//end class T_Disconnectivity_forest_with_persistence_traits 
@@ -811,6 +815,26 @@ namespace SBL
 	
       
       return out;
+    }
+
+    template <class DateType, class DataType>
+    unsigned
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    get_number_of_leaves_gathered_with(Vertex u, Graph& G)
+    {
+      std::vector<Vertex> leaves;
+      Self::get_leaves_gathered_with(u, G, std::back_inserter(leaves));	
+      return leaves.size();
+    }
+
+    template <class DateType, class DataType>
+    unsigned
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    get_number_of_internal_vertices_gathered_with(Vertex u, Graph& G)
+    {
+      std::vector<Vertex> internal_vertices;
+      Self::get_internal_vertices_gathered_with(u, G, std::back_inserter(internal_vertices));	
+      return internal_vertices.size();
     }
 
     template <class DateType, class DataType>
