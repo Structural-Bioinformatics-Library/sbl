@@ -49,6 +49,12 @@ print("Number of complexes: %s" % len(col.dataset.entries))
 # data containers
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
+# restrict to the ligand types that were mostly found
+allowed_ligands = ("Protein", "Peptide", "Chemical")
+allowed_species = ("Human", "Mouse", "Other")
+kappa_lambda = ("kappa", "lambda")
+all_allowed_keys = allowed_ligands + allowed_species + kappa_lambda
+
 # infos about the data
 meta = {}
 
@@ -108,9 +114,6 @@ all_cdr_len = []
 # hierarchical labels in the plots
 hierarchical_labels = []
 
-# restrict to the ligand types that were mostly found
-allowed_ligands = ("Protein", "Peptide", "Chemical")
-
 # shelling order per atom
 atoms_shelling = []
 # packing properties per atom
@@ -158,92 +161,84 @@ inf_or_nan = set()
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
 for entry in col.dataset.entries:
-    # meta data
-    key = (entry.categories["species"], entry.categories["ag_type"])
-    if key not in meta:
-        meta[key] = 0
-    meta[key] += 1        
 
-    # H vs L area indexed by species, ag type, and lambda/kappa
-    # key = (entry.categories["species"], entry.categories["ag_type"])
-    key = (entry.categories["species"], entry.categories["ag_type"], 
-           utils.get_kappa_lambda(entry.categories["vl_gene"]))
+    # entries will be split by species, ligand types and type of L chain (kappa or lambda)
+    entry_key = (entry.categories["species"], entry.categories["ag_type"], 
+                 utils.get_kappa_lambda(entry.categories["vl_gene"]))
+    
+    # meta data
+    if entry_key not in meta:
+        meta[entry_key] = 0
+    meta[entry_key] += 1        
+
+    # H vs L area 
     # only one check because they are updated together
-    if key not in h_area:
-        h_area[key] = []
-        l_area[key] = []
-    h_area[key].append(entry.hierarchical_data_area["H"])
-    l_area[key].append(entry.hierarchical_data_area["L"])
-    if l_area[key][-1] > 1.5 * h_area[key][-1]:
+    if entry_key not in h_area:
+        h_area[entry_key] = []
+        l_area[entry_key] = []
+    h_area[entry_key].append(entry.hierarchical_data_area["H"])
+    l_area[entry_key].append(entry.hierarchical_data_area["L"])
+    if l_area[entry_key][-1] > 1.5 * h_area[entry_key][-1]:
         outliers_l_gt_h.append(entry.pdb_id)
-    elif h_area[key][-1] > 10 * l_area[key][-1]:
+    elif h_area[entry_key][-1] > 10 * l_area[entry_key][-1]:
         outliers_h_gt_l.append(entry.pdb_id)
 
     # Ag size (number of atoms)
-    key = entry.categories["ag_type"]
-    if key not in ag_size_distrib:
-        ag_size_distrib[key] = []
-    ag_size_distrib[key].append(entry.global_data["ag_size"])
+    ag_key = entry.categories["ag_type"]
+    if ag_key not in ag_size_distrib:
+        ag_size_distrib[ag_key] = []
+    ag_size_distrib[ag_key].append(entry.global_data["ag_size"])
     
 
-    # boxplot of BSA for all labels by species, ligand type and and
-    # lambda/kappa
-    key = (entry.categories["species"], entry.categories["ag_type"], 
-           utils.get_kappa_lambda(entry.categories["vl_gene"]))
-    if key not in area_bxp:
-        area_bxp[key] = []
+    # boxplot of BSA for all labels
+    if entry_key not in area_bxp:
+        area_bxp[entry_key] = []
         for i in range(len(entry.hierarchical_labels)):
-            area_bxp[key].append([])
+            area_bxp[entry_key].append([])
     i = 0
     for lab in entry.hierarchical_labels:
-        area_bxp[key][i].append(entry.hierarchical_data_area[lab])
+        area_bxp[entry_key][i].append(entry.hierarchical_data_area[lab])
         i += 1
 
     # H/LCDR{1,2,3} vs each other. lengths
-    # key = entry.categories["species"]
-    key = (entry.categories["species"], entry.categories["ag_type"], 
-           utils.get_kappa_lambda(entry.categories["vl_gene"]))
     # only one check because they are updated together
-    if key not in hcdr1_size:
-        hcdr1_size[key] = []
-        hcdr2_size[key] = []
-        hcdr3_size[key] = []
-        lcdr1_size[key] = []
-        lcdr2_size[key] = []
-        lcdr3_size[key] = []
-    hcdr1_size[key].append(entry.global_data["hcdr1_length"])
-    hcdr2_size[key].append(entry.global_data["hcdr2_length"])
-    hcdr3_size[key].append(entry.global_data["hcdr3_length"])
-    lcdr1_size[key].append(entry.global_data["lcdr1_length"])
-    lcdr2_size[key].append(entry.global_data["lcdr2_length"])
-    lcdr3_size[key].append(entry.global_data["lcdr3_length"])
+    if entry_key not in hcdr1_size:
+        hcdr1_size[entry_key] = []
+        hcdr2_size[entry_key] = []
+        hcdr3_size[entry_key] = []
+        lcdr1_size[entry_key] = []
+        lcdr2_size[entry_key] = []
+        lcdr3_size[entry_key] = []
+    hcdr1_size[entry_key].append(entry.global_data["hcdr1_length"])
+    hcdr2_size[entry_key].append(entry.global_data["hcdr2_length"])
+    hcdr3_size[entry_key].append(entry.global_data["hcdr3_length"])
+    lcdr1_size[entry_key].append(entry.global_data["lcdr1_length"])
+    lcdr2_size[entry_key].append(entry.global_data["lcdr2_length"])
+    lcdr3_size[entry_key].append(entry.global_data["lcdr3_length"])
 
     # H/LCDR{1,2,3} vs each other. areas
-    # key = (entry.categories["species"], entry.categories["ag_type"])
-    key = (entry.categories["species"], entry.categories["ag_type"], 
-           utils.get_kappa_lambda(entry.categories["vl_gene"]))
     # only one check because they are updated together
-    if key not in hcdr1_area:
-        hcdr1_area[key] = []
-        hcdr2_area[key] = []
-        hcdr3_area[key] = []
-        lcdr1_area[key] = []
-        lcdr2_area[key] = []
-        lcdr3_area[key] = []
-    hcdr1_area[key].append(entry.hierarchical_data_area["H_CDR1"])
-    hcdr2_area[key].append(entry.hierarchical_data_area["H_CDR2"])
-    hcdr3_area[key].append(entry.hierarchical_data_area["H_CDR3"])
-    lcdr1_area[key].append(entry.hierarchical_data_area["L_CDR1"])
-    lcdr2_area[key].append(entry.hierarchical_data_area["L_CDR2"])
-    lcdr3_area[key].append(entry.hierarchical_data_area["L_CDR3"])
+    if entry_key not in hcdr1_area:
+        hcdr1_area[entry_key] = []
+        hcdr2_area[entry_key] = []
+        hcdr3_area[entry_key] = []
+        lcdr1_area[entry_key] = []
+        lcdr2_area[entry_key] = []
+        lcdr3_area[entry_key] = []
+    hcdr1_area[entry_key].append(entry.hierarchical_data_area["H_CDR1"])
+    hcdr2_area[entry_key].append(entry.hierarchical_data_area["H_CDR2"])
+    hcdr3_area[entry_key].append(entry.hierarchical_data_area["H_CDR3"])
+    lcdr1_area[entry_key].append(entry.hierarchical_data_area["L_CDR1"])
+    lcdr2_area[entry_key].append(entry.hierarchical_data_area["L_CDR2"])
+    lcdr3_area[entry_key].append(entry.hierarchical_data_area["L_CDR3"])
     
-    if hcdr1_area[key][-1] + hcdr2_area[key][-1] > 4 * hcdr3_area[key][-1]:
+    if hcdr1_area[entry_key][-1] + hcdr2_area[entry_key][-1] > 4 * hcdr3_area[entry_key][-1]:
         outliers_h_12_gt_3.append(entry.pdb_id)
-    elif hcdr3_area[key][-1] >  4 * hcdr1_area[key][-1] + hcdr2_area[key][-1]:
+    elif hcdr3_area[entry_key][-1] >  4 * hcdr1_area[entry_key][-1] + hcdr2_area[entry_key][-1]:
         outliers_h_3_gt_12.append(entry.pdb_id)
-    if lcdr1_area[key][-1] + lcdr2_area[key][-1] > 4 * lcdr3_area[key][-1]:
+    if lcdr1_area[entry_key][-1] + lcdr2_area[entry_key][-1] > 4 * lcdr3_area[entry_key][-1]:
         outliers_l_12_gt_3.append(entry.pdb_id)
-    elif lcdr3_area[key][-1] > 4 * lcdr1_area[key][-1] + lcdr2_area[key][-1]:
+    elif lcdr3_area[entry_key][-1] > 4 * lcdr1_area[entry_key][-1] + lcdr2_area[entry_key][-1]:
         outliers_l_3_gt_12.append(entry.pdb_id)    
 
     # BSA vs atom number correlation
@@ -251,14 +246,11 @@ for entry in col.dataset.entries:
     total_atom_nb.append(entry.hierarchical_data_atom_nb["IG"])
 
     # side chain proportions (vs backbone)
-    # key = (entry.categories["species"], entry.categories["ag_type"])
-    key = (entry.categories["species"], entry.categories["ag_type"], 
-           utils.get_kappa_lambda(entry.categories["vl_gene"]))
-    if key not in sidechain_props:
-        sidechain_props[key] = []
-    sidechain_props[key].append(entry.global_data["sidechain_proportion"])
+    if entry_key not in sidechain_props:
+        sidechain_props[entry_key] = []
+    sidechain_props[entry_key].append(entry.global_data["sidechain_proportion"])
 
-    if sidechain_props[key][-1] < 0.5:
+    if sidechain_props[entry_key][-1] < 0.5:
         sp_outliers_bb.append(entry.pdb_id)
 
     # ligand names counts and overlap between Mouse and Human
@@ -287,9 +279,6 @@ for entry in col.dataset.entries:
 
     ###
 
-    # lig_type = entry.categories["ag_type"]
-    lig_type = (entry.categories["species"], entry.categories["ag_type"], 
-                utils.get_kappa_lambda(entry.categories["vl_gene"]))
     # packing vs shelling order for individual atoms, all complexes
     cpx_ipl = 0
     for atom in entry.packing_shelling_by_atom:
@@ -307,54 +296,54 @@ for entry in col.dataset.entries:
 
     # shelling order distribution by CDR for atoms at interface
     # As a function of ligand type
-    if not lig_type in shelling_order_by_cdr_at_interface:
-        shelling_order_by_cdr_at_interface[lig_type] = {}
+    if not entry_key in shelling_order_by_cdr_at_interface:
+        shelling_order_by_cdr_at_interface[entry_key] = {}
     for key in entry.cdr_shelling_order_at_interface:
-        if key in shelling_order_by_cdr_at_interface[lig_type]:
+        if key in shelling_order_by_cdr_at_interface[entry_key]:
             # in case the current CDR has the largest maximum SO found so far, extend the list 
             # of possible SOs and fill it with 0 for the previous entries
-            while len(shelling_order_by_cdr_at_interface[lig_type][key]) < len(entry.cdr_shelling_order_at_interface[key]):
-                shelling_order_by_cdr_at_interface[lig_type][key].append(
-                    [0 for x in range(len(shelling_order_by_cdr_at_interface[lig_type][key][0]))])
+            while len(shelling_order_by_cdr_at_interface[entry_key][key]) < len(entry.cdr_shelling_order_at_interface[key]):
+                shelling_order_by_cdr_at_interface[entry_key][key].append(
+                    [0 for x in range(len(shelling_order_by_cdr_at_interface[entry_key][key][0]))])
         # check that the current CDR doesn't have an empty list (i.e. no SO)
         elif entry.cdr_shelling_order_at_interface[key] :
-            shelling_order_by_cdr_at_interface[lig_type][key] = [[] for x in range(len(entry.cdr_shelling_order_at_interface[key]))]
+            shelling_order_by_cdr_at_interface[entry_key][key] = [[] for x in range(len(entry.cdr_shelling_order_at_interface[key]))]
         else:
             continue
         # for each SO of the current entry, add the number of atoms in the corresponding list
         # DEBUG
         # print(key, entry.cdr_shelling_order_at_interface[key])
         for i in range(len(entry.cdr_shelling_order_at_interface[key])):
-            shelling_order_by_cdr_at_interface[lig_type][key][i].append(entry.cdr_shelling_order_at_interface[key][i])
+            shelling_order_by_cdr_at_interface[entry_key][key][i].append(entry.cdr_shelling_order_at_interface[key][i])
         # fill the remaining with 0 if necessary
-        for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr_at_interface[lig_type][key])):
-            shelling_order_by_cdr_at_interface[lig_type][key][i].append(0)
+        for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr_at_interface[entry_key][key])):
+            shelling_order_by_cdr_at_interface[entry_key][key][i].append(0)
     
     # ratio of atoms at interface
-    if not lig_type in atoms_at_interface_ratio:
-        atoms_at_interface_ratio[lig_type] = [[] for x in entry.hierarchical_labels]
+    if not entry_key in atoms_at_interface_ratio:
+        atoms_at_interface_ratio[entry_key] = [[] for x in entry.hierarchical_labels]
     i = 0
     for key in entry.hierarchical_labels:
-        atoms_at_interface_ratio[lig_type][i].append(entry.hierarchical_data_atoms_at_interface_ratio[key])
+        atoms_at_interface_ratio[entry_key][i].append(entry.hierarchical_data_atoms_at_interface_ratio[key])
         i += 1
 
     # frontiers by ligand type
-    if not lig_type in frontiers_lengths_at_interface: # or frontiers_lengths, same stuff
-        frontiers_lengths_at_interface[lig_type] = {}
-        frontiers_lengths[lig_type] = {}
+    if not entry_key in frontiers_lengths_at_interface: # or frontiers_lengths, same stuff
+        frontiers_lengths_at_interface[entry_key] = {}
+        frontiers_lengths[entry_key] = {}
     for key in entry.frontiers_between_cdr_lengths_at_interface:
-        if key not in frontiers_lengths_at_interface[lig_type]:
-            frontiers_lengths_at_interface[lig_type][key] = []
-            frontiers_lengths[lig_type][key] = []
-        frontiers_lengths_at_interface[lig_type][key].append(
+        if key not in frontiers_lengths_at_interface[entry_key]:
+            frontiers_lengths_at_interface[entry_key][key] = []
+            frontiers_lengths[entry_key][key] = []
+        frontiers_lengths_at_interface[entry_key][key].append(
             entry.frontiers_between_cdr_lengths_at_interface[key])
-        frontiers_lengths[lig_type][key].append(
+        frontiers_lengths[entry_key][key].append(
             entry.frontiers_between_cdr_lengths[key])
 
     # number of connected components per interface. By ligand type
-    if not lig_type in nb_cc:
-        nb_cc[lig_type] = []
-    nb_cc[lig_type].append(entry.global_data["number_of_connected_components"])
+    if not entry_key in nb_cc:
+        nb_cc[entry_key] = []
+    nb_cc[entry_key].append(entry.global_data["number_of_connected_components"])
 
     ###
 
@@ -394,28 +383,10 @@ for entry in col.dataset.entries:
         colors.append("k")
 
     ###
-    print(lig_type)
+    print(entry_key)
 
     if not hierarchical_labels:
         hierarchical_labels = entry.hierarchical_labels
-
-
-#i################################################################################
-#i################################################################################
-#i################################################################################
-#i################################################################################
-#i################################################################################
-#i################################################################################
-#i################################################################################
-#i################################################################################
-#i################################################################################
-# BIG CHANGE
-#i################################################################################
-#i################################################################################
-#i################################################################################
-#i################################################################################
-#i################################################################################
-
 
 
 # output
@@ -424,6 +395,7 @@ for entry in col.dataset.entries:
 print("Total number of complexes included")
 print(len(col.dataset.entries))
 
+#TODO
 # meta data
 meta_spec = {}
 meta_type = {}
@@ -443,30 +415,13 @@ print("By ligand")
 for key in meta_type:
     print("    %s: %s" % (key, meta_type[key]))
 
-"""
-# Ag size
-dim = plots.get_figure_dimensions_from_data_with_single_keys(ag_size_distrib)
-fig = plt.figure(figsize=(dim[0]*MUL_FIG_WIDTH, dim[1]*MUL_FIG_HEIGHT))
-# hack to order as we wish
-keys = ["Chemical", "Peptide", "Protein"]
-for key in ag_size_distrib:
-    if key not in keys:
-        keys.append(key)
-for key in keys:
-# for key in ag_size_distrib:
-    if key in ag_size_distrib:
-        plots.prepare_hist(ag_size_distrib[key], "Ag size distribution for %s (%s structures)" % \
-                     (key, len(ag_size_distrib[key])), 
-                     "Number of atoms", fig, dim[0], dim[1], len(fig.axes) + 1)
-fig.tight_layout()
-fig.savefig("all__ag_size_hist.pdf", type="pdf")
-"""
-
+#TODO
 # Ag size restricted to Protein, Peptide, Chemical
 dim = plots.get_figure_dimensions_from_data_with_single_keys(ag_size_distrib)
 fig = plt.figure(figsize=(dim[0]*MUL_FIG_WIDTH, dim[1]*MUL_FIG_HEIGHT))
 # keys = ["Chemical", "Peptide", "Protein"]
 keys = allowed_ligands
+# for key in ag_size_distrib:
 for key in keys:
     if key in ag_size_distrib:
         plots.prepare_hist(ag_size_distrib[key], "Ag size distribution for %s (%s structures)" % \
@@ -475,26 +430,7 @@ for key in keys:
 fig.tight_layout()
 fig.savefig("all__ag_size_hist.pdf", type="pdf")
 
-
-"""
-# Boxplots of BSA for all labels (e.g. HCDR, LFR, ...) by species
-# the plots are grouped for each possible value of every element of the key
-# i.e. Species and ligand types
-figs = {}
-dims = plots.get_figure_dimensions_from_data_with_composed_keys(area_bxp)
-# one figure for each value of each element of the key
-for key in area_bxp:
-    for i in range(len(key)):
-        if key[i] not in figs:
-            figs[key[i]] = plt.figure(figsize=(dims[key[i]][0]*MUL_FIG_WIDTH, dims[key[i]][1]*MUL_FIG_HEIGHT))
-        plots.prepare_label_boxplots(area_bxp[key], hierarchical_labels,  
-                         "Area by label. Species: %s, \nAg type: %s (%s structures)" % \
-                         (key[0], key[1], len(area_bxp[key][0])), figs[key[i]], dims[key[i]][0], dims[key[i]][1],
-                         len(figs[key[i]].axes) + 1) # number of graphs already in the figure
-for f in figs:
-    figs[f].tight_layout()
-    figs[f].savefig("%s__area_by_label_boxplot.pdf" % f, type="pdf")
-"""
+# TODO
 # Boxplots of BSA for all labels (e.g. HCDR, LFR, ...) by species
 # the plots are grouped for each possible value of every element of the key
 # i.e. Species and ligand types
@@ -511,383 +447,31 @@ for f in figs:
     figs[f].tight_layout()
     figs[f].savefig("%s__area_by_label_boxplot.pdf" % f, type="pdf")
 
-sys.exit()
+plots.make_fig_cdr_area_vs_each_others_marginalized_over_the_key(hcdr1_area, hcdr2_area, hcdr3_area, "H")
+plots.make_fig_cdr_area_vs_each_others_marginalized_over_the_key(lcdr1_area, lcdr2_area, lcdr3_area, "L")
 
-# HCDR
-# heatmap for the combinations [hcdr1.hcd2] vs hcdr3
-for key in hcdr1_size: # or other cdrs same stuff
-    fig = plt.figure()
-    plots.make_heatmap_counts(hcdr1_size[key], hcdr2_size[key], hcdr3_size[key], fig, "VH")
-    fig.tight_layout()
-    fig.savefig("%s__hcdr1_vs_hcdr2_vs_hcdr3_size_heatmap.pdf" % key,
-                type="pdf")
+plots.make_fig_and_print_stats_cdr_area_vs_each_others_all_in_one_figure(hcdr1_area, hcdr2_area, hcdr3_area, "H")
+plots.make_fig_and_print_stats_cdr_area_vs_each_others_all_in_one_figure(lcdr1_area, lcdr2_area, lcdr3_area, "L")
 
-# LCDR
-# heatmap for the combinations [lcdr1.lcdr2] vs lcdr3
-for key in lcdr1_size: # or other cdrs same stuff
-    fig = plt.figure()
-    plots.make_heatmap_counts(lcdr1_size[key], lcdr2_size[key], lcdr3_size[key], fig, "VL")
-    fig.tight_layout()
-    fig.savefig("%s__lcdr1_vs_lcdr2_vs_lcdr3_size_heatmap.pdf" % key,
-                type="pdf")
+plots.make_fig_2d_heatmap_cdr_length_combinations_all_in_one_figure(hcdr1_size, hcdr2_size, hcdr3_size, "H")
+plots.make_fig_2d_heatmap_cdr_length_combinations_all_in_one_figure(lcdr1_size, lcdr2_size, lcdr3_size, "L")
 
-# H/LCDR{1,2,3} vs each other. BSA
-# HCDR
-# combined figures
-axs = [None] * 5
-top = [0, 0, 0, 0, 0]
-for key in hcdr1_area: # or other cdrs same stuff
-    fig = plt.figure(figsize=(3*MUL_FIG_WIDTH, 2*MUL_FIG_HEIGHT))
-    axs[0] = plots.prepare_scatterplot(hcdr1_area[key], hcdr2_area[key],
-                        "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
-                        "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", 
-                        fig, 3, 2, 1)
-    axs[1] = plots.prepare_scatterplot(hcdr1_area[key], hcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
-                        "HCDR1 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 2)
-    axs[2] = plots.prepare_scatterplot(hcdr2_area[key], hcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(hcdr2_area[key])),
-                        "HCDR2 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 3)
-    axs[3] = plots.prepare_3D_scatterplot(hcdr1_area[key], hcdr2_area[key], hcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
-                        "HCDR1 area in Angstrom^2", "HCDR2 area in Angstrom^2", "HCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 4)
-    hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key])
-    axs[4] = plots.prepare_scatterplot(hcdr12, hcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(hcdr1_area[key])),
-                        "HCDR1 + HCDR2 areas in Aa", "HCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 5)
-    top[0] = min(max(hcdr1_area[key]), max(hcdr2_area[key]))
-    top[1] = min(max(hcdr1_area[key]), max(hcdr3_area[key]))
-    top[2] = min(max(hcdr2_area[key]), max(hcdr3_area[key]))
-    top[4] = min(max(hcdr12), max(hcdr3_area[key]))
-    for i in (0,1,2,4):
-        axs[i].plot((0, top[i]), (0, top[i]), alpha=0.6, label="x = y")
-    axs[4].legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
-    fig.tight_layout()
-    fig.savefig("%s_%s__hcdr1_vs_hcdr2_vs_hcdr3_area_scatterplot.pdf" % key,
-                type="pdf")
+plots.make_fig_and_print_stats_area_h_vs_l_scatterplot_all_in_one_figure(h_area, l_area)
 
-# LCDR
-# combined figures
-axs = [None] * 5
-top = [0, 0, 0, 0, 0]
-for key in lcdr1_area: # or other cdrs same stuff
-    fig = plt.figure(figsize=(3*MUL_FIG_WIDTH, 2*MUL_FIG_HEIGHT))
-    axs[0] = plots.prepare_scatterplot(lcdr1_area[key], lcdr2_area[key],
-                        "Species: %s (%s structures)" % (key, len(lcdr1_area[key])),
-                        "LCDR1 area in Angstrom^2", "LCDR2 area in Angstrom^2", 
-                        fig, 3, 2, 1)
-    axs[1] = plots.prepare_scatterplot(lcdr1_area[key], lcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(lcdr1_area[key])),
-                        "LCDR1 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 2)
-    axs[2] = plots.prepare_scatterplot(lcdr2_area[key], lcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(lcdr2_area[key])),
-                        "LCDR2 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 3)
-    axs[3] = plots.prepare_3D_scatterplot(lcdr1_area[key], lcdr2_area[key], lcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(lcdr1_area[key])),
-                        "LCDR1 area in Angstrom^2", "LCDR2 area in Angstrom^2", "LCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 4)
-    lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key])
-    axs[4] = plots.prepare_scatterplot(lcdr12, lcdr3_area[key],
-                        "Species: %s (%s structures)" % (key, len(lcdr1_area[key])),
-                        "LCDR1 + LCDR2 areas in Aa", "LCDR3 area in Angstrom^2", 
-                        fig, 3, 2, 5)
-    top[0] = min(max(lcdr1_area[key]), max(lcdr2_area[key]))
-    top[1] = min(max(lcdr1_area[key]), max(lcdr3_area[key]))
-    top[2] = min(max(lcdr2_area[key]), max(lcdr3_area[key]))
-    top[4] = min(max(lcdr12), max(lcdr3_area[key]))
-    for i in (0,1,2,4):
-        axs[i].plot((0, top[i]), (0, top[i]), alpha=0.6, label="x = y")
-    axs[4].legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
-    fig.tight_layout()
-    fig.savefig("%s_%s__lcdr1_vs_lcdr2_vs_lcdr3_area_scatterplot.pdf" % key,
-                type="pdf")
+plots.make_fig_area_h_vs_l_marginalized_over_the_key(h_area, l_area)
 
-# all plots in one figure
-#ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
-
-markers = {"Mouse":"o", "Human":"s", "Other":"^"}
-colors_map = {"Protein":"r", "Peptide":"b", "Chemical":"g"}
-
-# HCDR1 vs HCDR2 vs HCDR3 area
-fig = plt.figure(figsize=(3*MUL_FIG_WIDTH, 2*MUL_FIG_HEIGHT))
-axs = [None]*5
-# used for the correlation coef
-all_hcdr12 = []
-all_hcdr3 = []
-# used to draw the x = y line until the right limit
-topx = [0, 0, 0, 0, 0]
-topy = [0, 0, 0, 0, 0]
-# to count the number of complexes for which
-#  hcdr1 + hcdr2 > hcdr3 area-wise
-hcdr12_gt_hcdr3 = 0
-tot = 0
-# If False, the label will be (<specie>, other), if True, _nolegend_ 
-# hack to avoid duplicated itams in the legend
-other_plotted = False
-for key in hcdr1_area: # or other cdrs same stuff
-    marker = markers[key[0]]
-    try:
-        color = colors_map[key[1]]
-        plot_label = "%s + %s" % key
-    except KeyError:
-        color = "k"
-        plot_label = "_nolegend_" if other_plotted else "%s + %s" % (key[0], "Other")
-        other_plotted = True
-    axs[0] = plots.prepare_scatterplot(hcdr1_area[key], hcdr2_area[key],
-                                 "VH", "CDR1 area in Angstrom^2", "CDR2 area in Angstrom^2", 
-                                 fig, 3, 2, 1, axs[0], marker, color, plot_label)
-    axs[1] = plots.prepare_scatterplot(hcdr1_area[key], hcdr3_area[key],
-                                 "VH", "CDR1 area in Angstrom^2", "CDR3 area in Angstrom^2", 
-                                 fig, 3, 2, 2, axs[1], marker, color, plot_label)
-    axs[2] = plots.prepare_scatterplot(hcdr2_area[key], hcdr3_area[key],
-                                 "VH", "CDR2 area in Angstrom^2", "CDR3 area in Angstrom^2", 
-                        fig, 3, 2, 3, axs[2], marker, color, plot_label)
-    axs[3] = plots.prepare_3D_scatterplot(hcdr1_area[key], hcdr2_area[key], hcdr3_area[key],
-                                    "VH", "CDR1 area in Angstrom^2", "CDR2 area in Angstrom^2", 
-                                    "CDR3 area in Angstrom^2", 
-                                    fig, 3, 2, 4, axs[3], marker, color, plot_label)
-    hcdr12 = map(add, hcdr1_area[key], hcdr2_area[key])
-    all_hcdr12.extend(hcdr12)
-    all_hcdr3.extend(hcdr3_area[key])
-    axs[4] = plots.prepare_scatterplot(hcdr12, hcdr3_area[key],
-                                 "VH", "CDR1 + CDR2 areas in Angstrom^2", "CDR3 area in Angstrom^2", 
-                                 fig, 3, 2, 5, axs[4], marker, color, plot_label)
-    for i in range(len(hcdr12)):
-        if hcdr12[i] > hcdr3_area[key][i]:
-            hcdr12_gt_hcdr3 += 1
-        tot += 1
-    topx[0] = max(topx[0], max(hcdr1_area[key]))
-    topy[0] = max(topy[0], max(hcdr2_area[key]))
-    topx[1] = max(topx[1], max(hcdr1_area[key]))
-    topy[1] = max(topy[1], max(hcdr3_area[key]))
-    topx[2] = max(topx[2], max(hcdr2_area[key]))
-    topy[2] = max(topy[2], max(hcdr3_area[key]))
-    topx[4] = max(topx[4], max(hcdr12))
-    topy[4] = max(topy[4], max(hcdr3_area[key]))
-for i in (0,1,2,4):
-    top = min(topx[i], topy[i])
-    axs[i].plot((0, top), (0, top), alpha=0.6, label="x = y")
-axs[4].legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
-fig.tight_layout()
-fig.savefig("all__hcdr1_vs_hcdr2_vs_hcdr3_area_scatterplot.pdf",
-            type="pdf")
-print("Number of complexes for which HCDR1 + HCDR2 > HCDR3 area-wise: %d out of %d (%f%%)" % \
-      (hcdr12_gt_hcdr3, tot, 100 * hcdr12_gt_hcdr3 / tot))
-print("Outliers with HCDR1+2 > 4 * HCDR3: %s" % outliers_h_12_gt_3)
-print("Outliers with HCDR3 > 4 * HCDR1+2: %s" % outliers_h_3_gt_12)
+plots.make_fig_and_print_stats_sidechain_proportion_marginalized_over_the_keys(sidechain_props, all_allowed_keys)
 
 
-# LCDR1 vs LCDR2 vs LCDR3 area
-fig = plt.figure(figsize=(3*MUL_FIG_WIDTH, 2*MUL_FIG_HEIGHT))
-axs = [None] * 5
-# used for the correlation coef
-all_lcdr12 = []
-all_lcdr3 = []
-# used to draw the x = y line until the right limit
-topx = [0, 0, 0, 0, 0]
-topy = [0, 0, 0, 0, 0]
-# to count the number of complexes for which
-#  hcdr1 + hcdr2 > hcdr3 area-wise
-lcdr12_gt_lcdr3 = 0
-tot = 0
-# If False, the label will be (<specie>, other), if True, _nolegend_ 
-# hack to avoid duplicated itams in the legend
-other_plotted = False
-for key in lcdr1_area: # or other cdrs same stuff
-    marker = markers[key[0]]
-    try:
-        color = colors_map[key[1]]
-        plot_label = "%s + %s" % key
-    except KeyError:
-        color = "k"
-        plot_label = "_nolegend_" if other_plotted else "%s + %s" % (key[0], "Other")
-        other_plotted = True
-    axs[0] = plots.prepare_scatterplot(lcdr1_area[key], lcdr2_area[key],
-                                 "VL", "CDR1 area in Angstrom^2", "CDR2 area in Angstrom^2", 
-                                 fig, 3, 2, 1, axs[0], marker, color, plot_label)
-    axs[1] = plots.prepare_scatterplot(lcdr1_area[key], lcdr3_area[key],
-                                 "VL", "CDR1 area in Angstrom^2", "CDR3 area in Angstrom^2", 
-                                 fig, 3, 2, 2, axs[1], marker, color, plot_label)
-    axs[2] = plots.prepare_scatterplot(lcdr2_area[key], lcdr3_area[key],
-                                 "VL", "CDR2 area in Angstrom^2", "CDR3 area in Angstrom^2", 
-                        fig, 3, 2, 3, axs[2], marker, color, plot_label)
-    axs[3] = plots.prepare_3D_scatterplot(lcdr1_area[key], lcdr2_area[key], lcdr3_area[key],
-                                    "VL", "CDR1 area in Angstrom^2", "CDR2 area in Angstrom^2", 
-                                    "CDR3 area in Angstrom^2", 
-                                    fig, 3, 2, 4, axs[3], marker, color, plot_label)
-    lcdr12 = map(add, lcdr1_area[key], lcdr2_area[key])
-    topx = max(topx, max(lcdr12))
-    topy = max(topy, max(lcdr3_area[key]))
-    all_lcdr12.extend(lcdr12)
-    all_lcdr3.extend(lcdr3_area[key])
-    axs[4] = plots.prepare_scatterplot(lcdr12, lcdr3_area[key],
-                                 "VL", "CDR1 + CDR2 areas in Angstrom^2", "CDR3 area in Angstrom^2", 
-                                 fig, 3, 2, 5, axs[4], marker, color, plot_label)
-    for i in range(len(lcdr12)):
-        if lcdr12[i] > lcdr3_area[key][i]:
-            lcdr12_gt_lcdr3 += 1
-        tot += 1
-    topx[0] = max(topx[0], max(lcdr1_area[key]))
-    topy[0] = max(topy[0], max(lcdr2_area[key]))
-    topx[1] = max(topx[1], max(lcdr1_area[key]))
-    topy[1] = max(topy[1], max(lcdr3_area[key]))
-    topx[2] = max(topx[2], max(lcdr2_area[key]))
-    topy[2] = max(topy[2], max(lcdr3_area[key]))
-    topx[4] = max(topx[4], max(lcdr12))
-    topy[4] = max(topy[4], max(lcdr3_area[key]))
-for i in (0,1,2,4):
-    top = min(topx[i], topy[i])
-    axs[i].plot((0, top), (0, top), alpha=0.6, label="x = y")
-axs[4].legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
-fig.tight_layout()
-fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_area_scatterplot.pdf",
-            type="pdf")
-print("Number of complexes for which LCDR1 + LCDR2 > LCDR3 area-wise: %d out of %d (%f%%)" % \
-      (lcdr12_gt_lcdr3, tot, 100 * lcdr12_gt_lcdr3 / tot))
-print("Outliers with LCDR1+2 > 4 * LCDR3: %s" % outliers_l_12_gt_3)
-print("Outliers with LCDR3 > 4 * LCDR1+2: %s" % outliers_l_3_gt_12)
-
-
-# heatmap for the combinations [hcdr1.hcdr2] vs hcdr3
-hcdr1_size_all = []
-hcdr2_size_all = []
-hcdr3_size_all = []
-for key in hcdr1_size: # or other cdrs same stuff
-    hcdr1_size_all.extend(hcdr1_size[key])
-    hcdr2_size_all.extend(hcdr2_size[key])
-    hcdr3_size_all.extend(hcdr3_size[key])
-fig = plt.figure()
-plots.make_heatmap_counts(hcdr1_size_all, hcdr2_size_all, hcdr3_size_all, fig, "VH")
-fig.tight_layout()
-fig.savefig("all__hcdr1_vs_hcdr2_vs_hcdr3_size_heatmap.pdf",
-                type="pdf")
-fig.savefig("all__hcdr1_vs_hcdr2_vs_hcdr3_size_heatmap.png",
-                type="png")
-
-# heatmap for the combinations [lcdr1.lcdr2] vs lcdr3
-lcdr1_size_all = []
-lcdr2_size_all = []
-lcdr3_size_all = []
-for key in lcdr1_size: # or other cdrs same stuff
-    lcdr1_size_all.extend(lcdr1_size[key])
-    lcdr2_size_all.extend(lcdr2_size[key])
-    lcdr3_size_all.extend(lcdr3_size[key])
-fig = plt.figure()
-plots.make_heatmap_counts(lcdr1_size_all, lcdr2_size_all, lcdr3_size_all, fig, "VL")
-fig.tight_layout()
-fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_size_heatmap.pdf",
-                type="pdf")
-fig.savefig("all__lcdr1_vs_lcdr2_vs_lcdr3_size_heatmap.png",
-                type="png")
-
-
-# H vs L scatterplots
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = None
-# number of complexes for which BSA(H) > BSA(L)
-h_gt_l = 0
-total_cpx = 0
-# used to draw the x = y line until the right limit
-topx = 0
-topy = 0
-# If False, the label will be (<specie>, other), if True, _nolegend_ 
-# hack to avoid duplicated itams in the legend
-other_plotted = False
-for key in h_area: # or l_area, same stuff
-    marker = markers[key[0]]
-    try:
-        color = colors_map[key[1]]
-        plot_label = "%s + %s" % key
-    # we don't consider this ligand type
-    except KeyError:
-        color = "k"
-        plot_label = "_nolegend_" if other_plotted else "%s + %s" % (key[0], "Other")
-        other_plotted = True
-    topx = max(topx, max(h_area[key]))
-    topy = max(topy, max(l_area[key]))
-    h_gt_l += sum(map(lambda x,y: (1 if x > y else 0), h_area[key], l_area[key]))
-    total_cpx += len(h_area[key])
-    ax = plots.prepare_scatterplot(h_area[key], l_area[key], "",                                 
-                             "BSA of VH", "BSA of VL", 
-                             fig, 1, 1, 1, ax, marker, color, plot_label)            
-top = min(topx, topy)
-ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
-box = ax.get_position()
-ax.set_position([box.x0, box.y0, box.width * 0.9, box.height])
-lgd = ax.legend(loc='best', fancybox=True,  numpoints=1, prop={'size':15})
-lgd.get_frame().set_alpha(0.5)
-fig.tight_layout()
-fig.savefig("all__area_h_vs_l_scatterplot.pdf", type="pdf")#, 
-#            bbox_extra_artists=(lgd,), bbox_inches='tight')
-print("Number of complexes with H area strictly greater than L area: %d / %d (%f%%)" % (h_gt_l, total_cpx, 100 * h_gt_l / total_cpx))
-print("Outliers with BSA(L) > 1.5 * BSA(H): %s" % outliers_l_gt_h)
-print("Outliers with BSA(H) > 10 * BSA(L): %s" % outliers_h_gt_l)
-
-# H vs L scatterplots
-# the plots are grouped for each possible value of every element of the key
-# i.e. Species and ligand types
-figs = {}
-lgd = {}
-dims = plots.get_figure_dimensions_from_data_with_composed_keys(h_area)
-# one figure for each value of each element of the key
-for key in h_area: # or l_area, same stuff
-    for i in range(len(key)):
-        if key[i] not in figs:
-            figs[key[i]] = plt.figure(figsize=(dims[key[i]][0]*MUL_FIG_WIDTH, dims[key[i]][1]*MUL_FIG_HEIGHT))
-        ax = plots.prepare_scatterplot(h_area[key], l_area[key],
-                                 "Species: %s, Ag type: %s (%s structures)" % \
-                                 (key[0], key[1], len(l_area[key])),
-                                 "BSA of VH", "BSA of VL", 
-                                 figs[key[i]], dims[key[i]][0], dims[key[i]][1],
-                                 len(figs[key[i]].axes) + 1) # number of graphs already in the figure
-        top = min(max(h_area[key]), max(l_area[key]))
-        ax.plot((0, top), (0, top), alpha=0.6, label="x = y")
-        lgd = ax.legend(loc='best', fancybox=True)
-        lgd.get_frame().set_alpha(0.3)
-    #ax.legend(bbox_to_anchor=(1.05, 1), loc=2, borderaxespad=0, numpoints=1)
-for f in figs:
-    figs[f].tight_layout()
-    figs[f].savefig("%s__area_h_vs_l_scatterplot.pdf" % f, type="pdf")
-
-# side chain proportions
-bxp_lab = []
-sc_data = []
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-# order by label's aphabetical order
-# b[0]: original key, b[1]: as string, b[2]: value
-b = []
-for key in sidechain_props:
-    b.append((key, ", ".join(key), sidechain_props[key]))
-b.sort(key=lambda x: x[1])
-for elt in b:
-    if elt[0][1] not in ["Protein", "Peptide", "Chemical"]:
-        continue
-    bxp_lab.append(elt[1])
-    sc_data.append(elt[2])
-plots.prepare_boxplots(sc_data, fig, bxp_lab, "", "Relative number of side chain atoms at interface", rotate_labels=True)
-fig.tight_layout()
-fig.savefig("all__side_chain_proportion.pdf", type="pdf")
-print("Outliers with less than 50%%  side-chain atoms at interface: %s" % sp_outliers_bb)
-
-# correlation between CDR length and BSA
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-plots.prepare_scatterplot(all_cdr_bsa, all_cdr_len, "CDR lengths versus BSA", "BSA in Angstrom^2", "Length in residues", fig, col=color)
-fig.tight_layout()
-fig.savefig("all__cdr_length_vs_bsa.pdf", type="pdf")
-print("Correlation coefficients for CDR length vs BSA:")
-print("    Pearson: " + str(stat.pearsonr(all_cdr_bsa, all_cdr_len)))
-print("    Spearman: " + str(stat.spearmanr(all_cdr_bsa, all_cdr_len)))
-
+plots.make_fig_and_stats_general_correlations(all_cdr_bsa, all_cdr_len, "BSA in Angstrom^2", 
+                                              "Length in residues",
+                                              "area_per_atom_IGside_vs_Agside", 
+                                              colors)
 
 # Tables and other stats
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
+#TODO
 # table of relative and absolute contributions of hierarchical labels
 print("Contribution of labels by species / ligand type")
 col_nb = len(area_bxp)
@@ -922,9 +506,7 @@ for row in table:
 print("\\hline")
 print("\\end{tabular}")
 
-# correlation of area vs atom number
-print("Pearson coefficient for interface area vs atom number: %s (p = %s)" % stat.pearsonr(total_area, total_atom_nb))
-
+#TODO
 # Common ligand names between Mouse and Human
 for key in lname_count:
     print(key)
@@ -933,6 +515,7 @@ for key in lname_count:
         print("Human and Mouse common ligands:")
         for elt in (names):
             print("    " + elt)
+        """
         names = lname_count[key]["Mouse"] - lname_count[key]["Human"]
         print("Mouse only:")
         for elt in (names):
@@ -942,10 +525,13 @@ for key in lname_count:
         for elt in (names):
             print("    " + elt)
         print("")
+        """
     except KeyError:
         print("")
 
 #i################################################################################
+
+# waiting for vorpack to be ready
 
 # fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 # ax = fig.add_subplot("111")
@@ -973,84 +559,24 @@ fig.tight_layout()
 fig.savefig("all__internal_path_length_hist.pdf", type="pdf")
 
 
-# Shelling order by CDR by ligand (atoms at_interface).
-# One figure per ligand type, one subplot per CDR, one boxplot per shelling order
-for sup_key in shelling_order_by_cdr_at_interface:
-    fig = plt.figure(figsize=(MUL_FIG_WIDTH * 3, MUL_FIG_HEIGHT  * 2))
-    for key in sorted(shelling_order_by_cdr_at_interface[sup_key].keys()):
-        # NB: we remove shelling order 0 (always 0 atoms anyway)
-        ax = plots.prepare_boxplots(shelling_order_by_cdr_at_interface[sup_key][key][1:], fig,
-                                    range(1, len(shelling_order_by_cdr_at_interface[sup_key][key][1:]) + 1), 
-                                    "Shelling_order", "Number of atoms", w=3, h=2, pos=len(fig.axes) + 1)
-    fig.tight_layout()
-    fig.savefig("%s__shelling_order_by_cdr_at_interface.pdf" %  sup_key, type="pdf")
+plots.make_fig_shelling_order_by_cdr_marginalized_over_the_keys(shelling_order_by_cdr_at_interface)
+plots.make_fig_proportion_of_atoms_at_interface_marginalized_over_the_keys(atoms_at_interface_ratio, hierarchical_labels, all_allowed_keys)
 
-fig = plt.figure(figsize=(MUL_FIG_WIDTH*2, MUL_FIG_HEIGHT*2))
-for sup_key in allowed_ligands:
-    if sup_key not in atoms_at_interface_ratio:
-        continue
-    ax = plots.prepare_label_boxplots(atoms_at_interface_ratio[sup_key], hierarchical_labels, 
-                                "Ag type: %s" % sup_key, fig, 2, 2, 
-                                len(fig.axes) + 1)    
-fig.tight_layout()
-fig.savefig("all__atoms_at_interface_ratio.pdf", type="pdf")
+plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(frontiers_lengths_at_interface, 
+                                                                    all_allowed_keys, "_at_interface")
+plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(frontiers_lengths, all_allowed_keys, "")
 
-# Length of the frontier between all pairs of CDRs by ligand (atom at interface only)
-# One figure per ligand type, one subplot per CDR, one boxplot per shelling order
-# reorder by labels before plotting
-print("\n################ Length of frontiers between CDRs")
-print("### Atoms at interface")
-for sup_key in frontiers_lengths_at_interface:
-    frontiers_list = sorted([(key, frontiers_lengths_at_interface[sup_key][key]) \
-                             for key in frontiers_lengths_at_interface[sup_key]], key=lambda x: x[0])
-    frontiers_values = [x[1] for x in frontiers_list]
-    frontiers_keys = ["%s - %s" % x[0] for x in frontiers_list]
-    fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = plots.prepare_boxplots(frontiers_values, fig, frontiers_keys, "", 
-                                "Cumulative length of edges at frontier", rotate_labels=True)
-    fig.tight_layout()
-    fig.savefig("%s__frontiers_between_cdr_at_interface.pdf" % sup_key, type="pdf")
-
-    if sup_key in allowed_ligands:
-        print(sup_key)
-        for i in range(len(frontiers_values)):
-            print("%s: %s, %s" % 
-                  (frontiers_keys[i], np.mean(frontiers_values[i]), 
-                   np.median(frontiers_values[i])))
-        print("")
-
-# Length the frontier between all pairs of CDRs by ligand
-# One figure per ligand type, one subplot per CDR, one boxplot per shelling order
-# reorder by labels before plotting
-print("### All atoms")
-for sup_key in frontiers_lengths:
-    frontiers_list = sorted([(key, frontiers_lengths[sup_key][key])  \
-                             for key in frontiers_lengths[sup_key]], key=lambda x: x[0])
-    frontiers_values = [x[1] for x in frontiers_list]
-    frontiers_keys = ["%s - %s" % x[0] for x in frontiers_list]
-    means = [np.mean(x) for x in frontiers_values]
-    fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-    ax = plots.prepare_boxplots(frontiers_values, fig, frontiers_keys, "", 
-                                "Cumulative length of edges at frontier", rotate_labels=True)
-    fig.tight_layout()
-    fig.savefig("%s__frontiers_between_cdr.pdf" % sup_key, type="pdf")
-
-    if sup_key in allowed_ligands:
-        print(sup_key)
-        for i in range(len(frontiers_values)):
-            print("%s: %s, %s" % 
-                  (frontiers_keys[i], np.mean(frontiers_values[i]), 
-                   np.median(frontiers_values[i])))
-        print("")
-
-fig = plt.figure(figsize=(MUL_FIG_WIDTH*2, MUL_FIG_HEIGHT*2))
-for sup_key in allowed_ligands:
-    if sup_key not in nb_cc:
-        continue
-    ax = plots.prepare_hist(nb_cc[sup_key], "Ag type: %s" % sup_key, "Number of connected components", 
-                    fig, 2, 2, len(fig.axes) + 1)
-fig.tight_layout()
-fig.savefig("all__number_of_connected_components.pdf", type="pdf")
+#TODO
+# FIXME
+# number of connected components of interface
+# fig = plt.figure(figsize=(MUL_FIG_WIDTH*2, MUL_FIG_HEIGHT*2))
+# for sup_key in allowed_ligands:
+#    if sup_key not in nb_cc:
+#        continue
+#    ax = plots.prepare_hist(nb_cc[sup_key], "Ag type: %s" % sup_key, "Number of connected components", 
+#                    fig, 2, 2, len(fig.axes) + 1)
+#fig.tight_layout()
+#fig.savefig("all__number_of_connected_components.pdf", type="pdf")
     
 
 #i################################################################################
@@ -1083,19 +609,6 @@ ratio_Ag = map(utils.safediv, area_Ag, atoms_Ag)
 print("Outlier (having the highest average area per atom on the Ag side)")
 print(col.dataset.entries[ratio_Ag.index(max(ratio_Ag))].pdb_id)
 
-# scatterplot of average BSA per atom on each side, colored by ag type
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(ratio_IG, ratio_Ag, "", "BSA per atom, IG binding patch", 
-                               "BSA per atom, Ag binding patch", fig, symbol='o', col=colors, lab="")
-fig.tight_layout()
-fig.savefig("all__area_per_atom_IGside_vs_Agside.pdf", type="pdf")
-print("Average BSA per atom for IG vs Ag:")
-print("    Pearson: " + str(stat.pearsonr(ratio_IG, ratio_Ag)))
-print("    Spearman: " + str(stat.spearmanr(ratio_IG, ratio_Ag)))
-# ouput for MIC correlation
-#print("IG, Ag")
-#for i in range(len(ratio_IG)):
-#    print("%s, %s" % (ratio_IG[i], ratio_Ag[i]))
 
 # scatterplot of average BSA per atom on each side, colored by ag size
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
@@ -1115,95 +628,59 @@ ax = plots.prepare_3D_scatterplot(ratio_IG, ratio_Ag, ag_size, "", "BSA per atom
 fig.tight_layout()
 fig.savefig("all__area_per_atom_IGside_vs_Agside_3D.pdf", type="pdf")
 
-# scatterplots of BSA vs atom_number 
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(area_IG, atoms_IG, "", "BSA (Angstrom^2)", "number of atoms", fig, 
-                               col=colors)
-fig.tight_layout()
-fig.savefig("all__area_vs_atoms_IG_side.pdf", type="pdf")
-print("BSA vs atom number. IG side:")
-print("    Pearson: " + str(stat.pearsonr(area_IG, atoms_IG)))
-print("    Spearman: " + str(stat.spearmanr(area_IG, atoms_IG)))
+plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom, IG binding patch", 
+                                              "BSA per atom, Ag binding patch", 
+                                              "area_per_atom_IGside_vs_Agside", 
+                                              colors)
 
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(area_Ag, atoms_Ag, "", "BSA (Angstrom^2)", "number of atoms", fig, 
-                               col=colors)
-fig.tight_layout()
-fig.savefig("all__area_vs_atoms_Ag_side.pdf", type="pdf")
-print("BSA vs atom number. Ag side:")
-print("    Pearson: " + str(stat.pearsonr(area_Ag, atoms_Ag)))
-print("    Spearman: " + str(stat.spearmanr(area_Ag, atoms_Ag)))
-
+plots.make_fig_and_stats_general_correlations(area_IG, atoms_IG, "BSA (Angstrom^2)", 
+                                              "number of atoms", "area_vs_atoms_IG_side", 
+                                              colors)
+plots.make_fig_and_stats_general_correlations(area_Ag, atoms_Ag, "BSA (Angstrom^2)", 
+                                              "number of atoms", "area_vs_atoms_Ag_side", 
+                                              colors)
 area_both = map(add, area_IG, area_Ag)
 atoms_both = map(add, atoms_IG, atoms_Ag)
+plots.make_fig_and_stats_general_correlations(area_both, atoms_both,  "BSA (Angstrom^2)", 
+                                              "number of atoms", "area_vs_atoms_both_sides", 
+                                              colors)
 
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(area_both, atoms_both, "", "BSA (Angstrom^2)", "number of atoms", fig, 
-                               col=colors)
-fig.tight_layout()
-fig.savefig("all__area_vs_atoms_both_sides.pdf", type="pdf")
-print("BSA vs atom number. Both sides:")
-print("    Pearson: " + str(stat.pearsonr(area_both, atoms_both)))
-print("    Spearman: " + str(stat.spearmanr(area_both, atoms_both)))
 
-# ligand size vs atom number (IG + Ag side)
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(ag_size, atoms_both, "", "Ag size (in atoms)", 
-                               "Number of atoms at interface (IG + Ag)", fig, 
-                               col=colors)
-fig.tight_layout()
-fig.savefig("extra_all__ligand_size_vs_atoms_both_sides.pdf", type="pdf")
-print("Atom number (IG +  Ag) vs antigen size:")
-print("    Pearson: " + str(stat.pearsonr(ag_size, atoms_both)))
-print("    Spearman: " + str(stat.spearmanr(ag_size, atoms_both)))
+plots.make_fig_and_stats_general_correlations(ag_size, atoms_both, "Ag size (in atoms)", 
+                                              "Number of atoms at interface (IG + Ag)", 
+                                              "ligand_size_vs_atoms_both_sides", 
+                                              colors)
+plots.make_fig_and_stats_general_correlations(ag_size, atoms_IG, "Ag size (in atoms)", 
+                                              "Number of atoms at interface (IG side)", 
+                                              "ligand_size_vs_atoms_IG_side", 
+                                              colors)
+plots.make_fig_and_stats_general_correlations(ag_size, atoms_Ag, "Ag size (in atoms)", 
+                                              "Number of atoms at interface (Ag side)", 
+                                              "ligand_size_vs_atoms_Ag_side", 
+                                              colors)
 
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(ag_size, atoms_IG, "", "Ag size (in atoms)", 
-                               "Number of atoms at interface (IG side)", fig, 
-                               col=colors)
-fig.tight_layout()
-fig.savefig("extra_all__ligand_size_vs_atoms_IG_side.pdf", type="pdf")
-print("Atom number (IG side) vs antigen size:")
-print("    Pearson: " + str(stat.pearsonr(ag_size, atoms_IG)))
-print("    Spearman: " + str(stat.spearmanr(ag_size, atoms_IG)))
 
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(ag_size, atoms_Ag, "", "Ag size (in atoms)", 
-                               "Number of atoms at interface (Ag side)", fig,
-                               col=colors)
-fig.tight_layout()
-fig.savefig("extra_all__ligand_size_vs_atoms_Ag_side.pdf", type="pdf")
-print("Atom number (Ag side) vs antigen size:")
-print("    Pearson: " + str(stat.pearsonr(ag_size, atoms_Ag)))
-print("    Spearman: " + str(stat.spearmanr(ag_size, atoms_Ag)))
+plots.make_fig_and_stats_general_correlations(ag_size, area_both, "Ag size (in atoms)", 
+                                              "BSA (IG + Ag)", 
+                                              "ligand_size_vs_area_both_sides", 
+                                              colors)
+plots.make_fig_and_stats_general_correlations(ag_size, area_IG, "Ag size (in atoms)", 
+                                              "BSA (IG side)", 
+                                              "ligand_size_vs_area_IG_side", 
+                                              colors)
+plots.make_fig_and_stats_general_correlations(ag_size, area_Ag, "Ag size (in atoms)", 
+                                              "BSA (Ag side)", 
+                                              "ligand_size_vs_area_Ag_side", 
+                                              colors)
 
-# BSA vs ligand size
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(ag_size, area_both, "", "Ag size (in atoms)", 
-                               "BSA (IG + Ag)", fig, col=colors)
-fig.tight_layout()
-fig.savefig("extra_all__ligand_size_vs_bsa_both_sides.pdf", type="pdf")
-print("BSA (IG + Ag) vs antigen size:")
-print("    Pearson: " + str(stat.pearsonr(ag_size, area_both)))
-print("    Spearman: " + str(stat.spearmanr(ag_size, area_both)))
-
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(ag_size, area_IG, "", "Ag size (in atoms)", 
-                               "BSA (IG side)", fig, col=colors)
-fig.tight_layout()
-fig.savefig("extra_all__ligand_size_vs_bsa_IG_side.pdf", type="pdf")
-print("BSA (IG side) vs antigen size:")
-print("    Pearson: " + str(stat.pearsonr(ag_size, area_IG)))
-print("    Spearman: " + str(stat.spearmanr(ag_size, area_IG)))
-
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(ag_size, area_Ag, "", "Ag size (in atoms)", 
-                               "BSA (Ag side)", fig, col=colors)
-fig.tight_layout()
-fig.savefig("extra_all__ligand_size_vs_bsa_Ag_side.pdf", type="pdf")
-print("BSA (Ag side) vs antigen size:")
-print("    Pearson: " + str(stat.pearsonr(ag_size, area_Ag)))
-print("    Spearman: " + str(stat.spearmanr(ag_size, area_Ag)))
+plots.make_fig_and_stats_general_correlations(ratio_Ag, curvature_Ag, "BSA (Angstrom^2)", 
+                                              "Average signed curvature", 
+                                              "area_vs_curvature_Ag_side", 
+                                              colors)
+plots.make_fig_and_stats_general_correlations(ratio_IG, curvature_IG, "BSA (Angstrom^2)", 
+                                              "Average signed curvature", 
+                                              "area_vs_curvature_IG_side", 
+                                              colors)
 
 # output for R and classification trees
 print("\ndata.frame:")
@@ -1255,30 +732,3 @@ print("r | Pe %s"% confusion_matrix[1])
 print("e | Pr %s" % confusion_matrix[2])
 print("d | Ot %s" % confusion_matrix[3])
 
-
-
-#i################################################################################
-
-# scatterplot of BSA per atoms vs curvature
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(ratio_Ag, curvature_Ag, "", "BSA (Angstrom^2)", 
-                               "Average signed curvature", fig, col=colors)
-fig.tight_layout()
-fig.savefig("all__area_vs_curvature_Ag_side.pdf", type="pdf")
-
-print("Average BSA per atom vs average signed curvature. Ag side:")
-print("    Pearson: " + str(stat.pearsonr(ratio_Ag, curvature_Ag)))
-print("    Spearman: " + str(stat.spearmanr(ratio_Ag, curvature_Ag)))
-
-fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_scatterplot(ratio_IG, curvature_IG, "", "BSA (Angstrom^2)", 
-                               "Average signed curvature", fig, col=colors)
-fig.tight_layout()
-fig.savefig("all__area_vs_curvature_IG_side.pdf", type="pdf")
-
-print("Average BSA per atom vs average signed curvature. IG side:")
-print("    Pearson: " + str(stat.pearsonr(ratio_IG, curvature_IG)))
-print("    Spearman: " + str(stat.spearmanr(ratio_IG, curvature_IG)))
-
-# print curvature_IG
-# print curvature_Ag
