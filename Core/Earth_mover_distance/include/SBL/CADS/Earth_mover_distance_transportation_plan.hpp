@@ -140,8 +140,8 @@ public:
 };
 
 
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Transportation_plan< TransitionGraphTraits,DistanceBetweenVertices>::dump() const{
+template<class VertexInfoAccessor, class DistanceBetweenVertices>
+void T_Transportation_plan< VertexInfoAccessor,DistanceBetweenVertices>::dump() const{
   typename Edge_vv_to_flow::const_iterator itb = edge_to_flow.begin(), ite = edge_to_flow.end();
 
   for(; itb != ite; itb++){

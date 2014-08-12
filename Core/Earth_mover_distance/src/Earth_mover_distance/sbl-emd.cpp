@@ -131,7 +131,7 @@ typedef T_Earth_mover_distance<EMD_vertex_info_accessor, Distance_on_Point_dD_fo
 typedef T_Transportation_plan<EMD_vertex_info_accessor, Distance_on_Point_dD_for_graph>  Transportation_plan;
 
 #include <SBL/CADS/Earth_mover_distance_connectivity_constraints_checker.hpp>
-typedef T_Earth_mover_distance_with_connectivity_constraints_checker<Transition_graph_traits, Transportation_plan> Earth_mover_distance_checker;
+typedef T_Earth_mover_distance_with_connectivity_constraints_checker<Graph, Transportation_plan> Earth_mover_distance_checker;
 
 //================================================================================
 // command line
