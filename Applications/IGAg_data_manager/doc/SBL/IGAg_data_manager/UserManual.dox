@@ -25,6 +25,11 @@ Space_filling_model_interface_finder)}
 
 \todo check that I did not do  mistakes in this doc
 
+\todo update when SBL VMD output will be available
+
+\todo output Filtering (-x switch) has never been tested since the 
+      beginning. Should I update or remove it?
+
 \section sec-igagdm-goals Goals of this package
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
@@ -78,9 +83,9 @@ The following environment variables must be set:
 \li \p $IMGT_DIR: pointing to a directory containing the sub-directory 
       \p IMGT3DFlatFiles/ in which the IMGT-PDB files can be found.
 
-\li \p $INTERVOR: pointing to a directory containing the executables
-       from the \refPackage{Space_filling_model_interface} package, if using them (see
-       Section \ref sec-igagdm-dependencies).
+\li \p $SBL_BIN_DIR: pointing to a directory containing the
+       executables to be used (see Sections \ref sec-igagdm-using-input and
+       \ref sec-igagdm-dependencies).
 
 \li \p $PYTHONPATH: must contain the path to the \refPackage{PALSE}
        library if it is used to parse the results produced (see
@@ -158,7 +163,7 @@ all the IG proteolytic labels.
 
 <b> Identifying chains. </b> 
 For a <em>chain label</em>, we refer to the label given in the line
-<tt>REMARK 410 IMGT chain description  [label]</tt>.
+<tt>"REMARK 410 IMGT chain description  [label]"</tt>.
 
 \comment{IMGT/PROTEIN-DB and IMGT/3Dstructure-DB keywords and labels: IG proteolytic fragments}
 
@@ -190,11 +195,37 @@ and in Fig. \ref fig-exc-rel .
 \subsection sec-igagdm-using-input Input: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
-\refPackage{IGAg_data_manager} can be called on a file list for automatic processing (-l
-switch). In that case, the file should consist in the PDB IDs of the
-files (e.g. 1G9M) separated by line breaks. Lines starting with a "#"
-are considered as comments.
+\refPackage{IGAg_data_manager} can be called on individual files using
+the -f switch followed by the file path.
 
+\refPackage{IGAg_data_manager} can be called on a file list for
+automatic processing (-l switch). In that case, the file should
+consist in the PDB IDs of the files (e.g. 1G9M) separated by line
+breaks. Lines starting with a "#" are considered as comments. The
+files will be fetched in <code>${IMGT_DIR}/IMGT3DFlatFiles. </code>
+
+\refPackage{IGAg_data_manager} can run any program on the complexes
+which have been extracted from a file. For this, the user can specify
+a file path with the -s switch, which contains the commands to be
+executed and the following terms:
+<ul>
+<li> \<imgt_pdb_file_name\> will be replaced by the path to the IMGT-PDB
+file </li>
+<li> \<h_chain\>            will be replaced by the PDB ID of the heavy
+chain </li>
+<li> \<l_chain\>            will be replaced by the PDB ID of the light
+chain </li>
+<li> \<ag_chain\>           will be replaced by the PDB ID of the ligand
+chain(s) </li>
+</ul>
+
+Examples:
+<code>
+sbl-vorshell-bp-IGAgW-atomic.exe -f <imgt_pdb_file_name> --igH <h_chain> --igL <l_chain> --ag <ag_chain> -v -w -l
+sbl-vorpack-ABW.exe -f <imgt_pdb_file_name> -P <h_chain><l_chain> -P <ag_chain> -v -w -l 
+</code>
+
+The executables will be fetched in <code>$SBL_BIN_DIR</code>
 
 \subsection sec-igagdm-using-output Output
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
@@ -298,21 +329,24 @@ three pieces of information:
 directory containing the visualization of the complexes with
 highlighted and colored CDRs, using <a
 HREF="http://www.ks.uiuc.edu/Research/vmd/"> Visual Molecular
-Dynamics</a>. If Intervor from the
-\refPackage{Space_filling_model_interface} package has been run, the
-resulting interfaces are overlaid on the structure.</li>
+Dynamics</a>. 
 
-<li> In the directory <tt>IGAg_data_manager_results/results_IMGT-1GGI_i</tt> (Only
-if Intervor from the \refPackage{Space_filling_model_interface} package has been run):
-corresponding to the i-th complex found in the file.
+\todo the following sentence is no longer true. Waiting to see the output format of intervor, and vorshell
+
+If Intervor from the \refPackage{Space_filling_model_interface}
+package has been run, the resulting interfaces are overlaid on the
+structure.</li>
+
+<li> In the directory <tt>IGAg_data_manager_results/results_\<IMGT-PDB ID\>_i</tt>:
+corresponding to the i-th complex found in the file IMGT-\<IMGT-PDB ID\>.pdb.
 
 <ul> <li> A file <tt>complex_info.txt</tt> listing various information about that complex:
-Ligand type, Species, gemline VH gene, germline JH gene, gemline VL gene, germline JL gene, 
+Ligand type, Species, gemline VH gene, germline JH gene, germline VL gene, germline JL gene, 
 CDRH lengths, CDRL lengths, number of atoms of the ligand, name of the ligand, label of the IG/Fab (information about the isotype and finer classification, see the <a href="http://www.imgt.org/IMGTScientificChart/SequenceDescription/IMGT3Dkeywords.html#Ipf"> IMGT scientific chart </a>).
 </li>
 
-<li> If Intervor was called, all the output files
-produced by Intervor for this complex are stored in this directory.</li>
+<li> All the output files of the programs which were called using the
+-s switch (see Section \ref sec-igagdm-using-input) </li>
 </ul>
 </ul>
 
@@ -711,20 +745,22 @@ The core classes of the application are the following:
 
 \section sec-igagdm-dependencies External dependencies
 
-Depending on the usage, \refPackage{IGAg_data_manager} has from none to three
-external dependencies. If the user only wants to analyze \em canonical
-files (consisting of one receptor, one H chain, one L chain and one
-ligand chain), then no external library or software is needed.
+Depending on the usage, \refPackage{IGAg_data_manager} has from none
+to three external dependencies. If the user only wants to analyze \em
+canonical files (consisting of one receptor, one H chain, one L chain
+and one ligand chain), then no external library or software is needed.
 
 If the user also wants to extract complexes from a non-canonical file,
-the executable \p intervor-bif-atomic.exe must be found in \p $INTERVOR.
+the executable \p intervor-bif-atomic.exe must be found in \p $SBL_BIN_DIR.
 Moreover, the \refPackage{PALSE} library is used for parsing the result
 files and must be found in the \p $PYTHONPATH environment variable.
 
-Finally, to obtain the individual interfaces between the IG chains, CDRs, FRs and
-ligand chains within a complex, it is necessary to provide an executable for 
-\refPackage{Space_filling_model_interface} (specified by the -i switch and which can be found in \p $INTERVOR.
-
+\comment{
+  Finally, to obtain the individual interfaces between the IG chains,
+  CDRs, FRs and ligand chains within a complex, it is necessary to
+  provide an executable for \refPackage{Space_filling_model_interface}
+  (specified by the -i switch and which can be found in \p $INTERVOR.
+}
 
 \endPackageUserManual{IGAg_data_manager}
 */
