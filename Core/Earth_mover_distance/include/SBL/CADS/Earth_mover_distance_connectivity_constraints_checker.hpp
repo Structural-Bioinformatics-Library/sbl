@@ -13,26 +13,25 @@ using namespace SBL::CADS;
 
  // are the conditions in the input graph violated?, wrt 2 input graphs; one or two...
 
-template<class TransitionGraphTraits, class TransportationPlan>
+template<class Graph, class TransportationPlan>
 struct T_Earth_mover_distance_with_connectivity_constraints_checker{
 
   // enum Vertex_label {VL_source, VL_demand}; // the label to be attached to vertices
   // bundle the Vertex_label to the vertices of the graph data structure to be used internally
   // http://www.boost.org/doc/libs/1_46_0/libs/graph/doc/bundles.html
 
-  // Transition graph and associated types
-  typedef TransitionGraphTraits                     Transition_graph_traits;
-  typedef typename Transition_graph_traits::Graph   Transition_graph;
+  // Graph and associated types
+  typedef boost::graph_traits<Graph>                Graph_traits;
   
-  typedef typename boost::graph_traits< Transition_graph>::vertex_descriptor  Vertex_descriptor;
-  typedef typename boost::graph_traits< Transition_graph>::vertices_size_type Vertex_index;
+  typedef typename Graph_traits::vertex_descriptor  Vertex_descriptor;
+  typedef typename Graph_traits::vertices_size_type Vertex_index;
 
-  typedef typename boost::graph_traits< Transition_graph >::edge_descriptor Edge_descriptor;
+  typedef typename Graph_traits::edge_descriptor Edge_descriptor;
 
-  typedef typename boost::graph_traits< Transition_graph >::vertex_iterator   Vertex_iterator;
-  typedef typename boost::graph_traits< Transition_graph >::edge_iterator     Edge_iterator;
+  typedef typename Graph_traits::vertex_iterator   Vertex_iterator;
+  typedef typename Graph_traits::edge_iterator     Edge_iterator;
 
-  typedef typename boost::graph_traits < Transition_graph >::adjacency_iterator Adjacency_iterator;
+  typedef typename Graph_traits::adjacency_iterator Adjacency_iterator;
 
 
   // Retrieve the types defined in the transport plan
@@ -51,9 +50,9 @@ struct T_Earth_mover_distance_with_connectivity_constraints_checker{
 
   // typedef std::vector< std::vector<double> > Flows_matrix_type;
   // Flows_matrix_type flows;
-  T_Earth_mover_distance_with_connectivity_constraints_checker(const Transition_graph& g_source, const Transition_graph& g_demand, Transportation_plan& tplan);
+  T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplane, std::ostream& out, bool verbose);
 
-  unsigned connectivity_check_for_vertex_set_of_demand_graph(std::list<Vertex_descriptor>& all, const Transition_graph& g_demand);
+  unsigned connectivity_check_for_vertex_set_of_demand_graph(std::list<Vertex_descriptor>& all, const Graph& g_demand);
 };
 
 /*
@@ -68,9 +67,9 @@ make sure it is connected
 
 // check whether a set of vertices of the demand graph define a connected induced graph:
 // xfc todo:missing a union-find
-template<class TransitionGraphTraits, class TransportationPlan>
-unsigned T_Earth_mover_distance_with_connectivity_constraints_checker<TransitionGraphTraits, TransportationPlan>::
- connectivity_check_for_vertex_set_of_demand_graph(std::list<Vertex_descriptor>& all, const Transition_graph& g_demand){
+template<class Graph, class TransportationPlan>
+unsigned T_Earth_mover_distance_with_connectivity_constraints_checker<Graph, TransportationPlan>::
+ connectivity_check_for_vertex_set_of_demand_graph(std::list<Vertex_descriptor>& all, const Graph& g_demand){
 
   if (all.size() == 1) return true;
   
@@ -98,12 +97,13 @@ unsigned T_Earth_mover_distance_with_connectivity_constraints_checker<Transition
 
 
 
-template<class TransitionGraphTraits, class TransportationPlan>
+template<class Graph, class TransportationPlan>
 
-T_Earth_mover_distance_with_connectivity_constraints_checker<TransitionGraphTraits, TransportationPlan>::
-T_Earth_mover_distance_with_connectivity_constraints_checker(const Transition_graph& g_source, const Transition_graph& g_demand, Transportation_plan& tplan)
+T_Earth_mover_distance_with_connectivity_constraints_checker<Graph, TransportationPlan>::
+T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplan, std::ostream& out = std::cout, bool verbose = true)
 {
-  std::cout << "STEP: checking connectivity constraints...\n";
+  if(verbose)
+    out << "STEP: checking connectivity constraints...\n";
  
 
 
@@ -112,7 +112,8 @@ T_Earth_mover_distance_with_connectivity_constraints_checker(const Transition_gr
   unsigned num_edges = 0, num_edges_cc_valid = 0;
 
   // checking for all edges of the source graph
-  std::cout << "-- Number of c.c. for edges of the input graph: ";
+  if(verbose)
+    out << "-- Number of c.c. for edges of the input graph: ";
   std::pair<Edge_iterator, Edge_iterator>  iters_source = boost::edges(g_source);
   for(Edge_iterator eib = iters_source.first; eib != iters_source.second; eib++) {
     Edge_descriptor e = *eib; num_edges++;
@@ -140,11 +141,13 @@ T_Earth_mover_distance_with_connectivity_constraints_checker(const Transition_gr
       all.merge(lv); // nb: merge will empty  lv
 
       unsigned num_cc = connectivity_check_for_vertex_set_of_demand_graph(all, g_demand);
-      std::cout << num_cc << " ";
+      if(verbose)
+	out << num_cc << " ";
       num_edges_cc_valid += (num_cc == 1);
     }
   } // all edges
-  std::cout << "\n-- Ratio of valid edges " << float(num_edges_cc_valid)/num_edges << "\n";
+  if(verbose)
+    out << "\n-- Valid connectivity edges " << float(num_edges_cc_valid)/num_edges << "\n";
 
 
   // for the nodes
@@ -158,11 +161,13 @@ T_Earth_mover_distance_with_connectivity_constraints_checker(const Transition_gr
     if(target_u) {
       all_vertex = *plu;
       unsigned num_cc_vertex = connectivity_check_for_vertex_set_of_demand_graph(all_vertex, g_demand);
-      std::cout << num_cc_vertex << " ";
+      if(verbose)
+	out << num_cc_vertex << " ";
       num_vertex_cc_valid += (num_cc_vertex == 1);
     }
   }
-  std::cout << "\n-- Ratio of valid nodes " << float(num_vertex_cc_valid)/num_vertex << "\n";
+  if(verbose)
+    out << "\n-- Valid connectivity edges " << float(num_vertex_cc_valid)/num_vertex << "\n";
   
 }
 

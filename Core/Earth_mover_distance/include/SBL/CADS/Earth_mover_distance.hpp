@@ -64,7 +64,7 @@ public:
   typedef typename VertexInfoAccessor::Vertex_descriptor   Vertex_descriptor;
   typedef typename VertexInfoAccessor::Vertex_iterator     Vertex_iterator;
   
-  // Distance between vertices of the Transition graph
+  // Distance between vertices of the graph
   typedef  DistanceBetweenVertices                                    Distance_between_vertices;
   typedef typename Distance_between_vertices::Distance_number_type    Flow_cost_NT;
   
@@ -74,6 +74,7 @@ public:
   
 
   typedef T_Transportation_plan<VertexInfoAccessor, DistanceBetweenVertices>  Transportation_plan;
+  typedef typename Transportation_plan::EMD_CC_stat_triple                          EMD_CC_stat_triple;
   Transportation_plan tplan;
   
   // program and solution types
@@ -91,13 +92,29 @@ public:
     
   const Transportation_plan& get_transportation_plan() const {return tplan;}
   Transportation_plan& get_transportation_plan() {return tplan;}
+ 
+  void dump_transportation_plan() {tplan.dump();}//xfc: serialize too
 
   // http://en.wikipedia.org/wiki/MPS_%28format%29  : MPS file format for LP
   //void set_LP(std::list<Vertex_info>& source, std::list<Vertex_info>& demand);
   // void compute_flow_unit_costs();
-  void dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow);
-  void solve_LP(std::string mps_fname);
-  void process_with_lp_solve(std::string ifname);
+  void dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats, bool verbose);
+  void solve_LP(std::string mps_fname, std::ostream& out_stats, bool verbose);
+  void process_with_lp_solve(std::string ifname, std::ostream& out_stats, bool verbose);
+  
+  // class serialization
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version)
+    {
+      int num_vces_s = num_vertices(*m_info_source.get_graph());
+      int num_vces_d = num_vertices(*m_info_demand.get_graph());
+      ar & boost::serialization::make_nvp("num-vertices", num_vces_s);
+      ar & boost::serialization::make_nvp("num-vertices", num_vces_d);
+      
+      std::list<EMD_CC_stat_triple>  stat_triples = tplan.get_stat_triples();
+      ar & boost::serialization::make_nvp("stat-triples", stat_triples);
+
+    }
 };
 
 
@@ -105,7 +122,7 @@ public:
 // NB: the source and demand nodes are identified by their indices
 template<class VertexInfoAccessor, class DistanceBetweenVertices>
 void T_Earth_mover_distance<VertexInfoAccessor,DistanceBetweenVertices>::
-dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow)
+dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats = std::cout, bool verbose = true)
 {
   bool yesno = true;
   if(reference_flow > 0) {
@@ -114,7 +131,8 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow)
   Flow_cost_NT lower_bound_parameter = reference_flow;
   // Flow_cost_NT upper_bound_parameter = reference_flow + 1.0;
 
-  std::cout << "STEP: dumping the mps file for the LP i.e. " << ofname << "\n\n";
+  if(verbose)
+    out_stats << "STEP: dumping the mps file for the LP i.e. " << ofname << "\n\n";
   
   Vertex_descriptor v_s, v_d; // source and demand
   Vertex_iterator   sib, sie, dib, die; // iterator on the vertices of the source and demand
@@ -264,7 +282,7 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow)
 //i===============================================================================
 template<class VertexInfoAccessor, class DistanceBetweenVertices>
 void T_Earth_mover_distance<VertexInfoAccessor,DistanceBetweenVertices>::
-solve_LP(std::string mps_fname)
+solve_LP(std::string mps_fname, std::ostream& out_stats = std::cout, bool verbose = true)
 {  
   std::ifstream in(mps_fname.c_str());
   Program qp(in); // read program from file
@@ -276,14 +294,16 @@ solve_LP(std::string mps_fname)
   // solve the program, using ET as the exact type
   Solution s = CGAL::solve_quadratic_program(qp, ET());
   // output solution
-  std::cout << s;
+  if(verbose)
+    out_stats << s;
 
   //http://doc.cgal.org/latest/QP_solver/classCGAL_1_1Quadratic__program__solution.html
   typename Solution::Variable_value_iterator 
     itb = s.variable_values_begin(), ite = ite = s.variable_values_end();
-  for(; itb != ite; itb++){
-    std::cout << *itb;
-  }
+  if(verbose)
+    for(; itb != ite; itb++){
+      out_stats << *itb;
+    }
   // tplan.record_for_edge(,,,);
 }
 
@@ -294,7 +314,7 @@ solve_LP(std::string mps_fname)
 // todo: harness verbose level for lp_solve
 template<class VertexInfoAccessor, class DistanceBetweenVertices>
 void T_Earth_mover_distance<VertexInfoAccessor,DistanceBetweenVertices>::
-process_with_lp_solve(std::string ifname){
+process_with_lp_solve(std::string ifname, std::ostream& out_stats = std::cout, bool verbose = true){
 
   boost::regex mps_suffix_re("\\.mps");
   std::string repl = ".res";
@@ -302,9 +322,11 @@ process_with_lp_solve(std::string ifname){
   //std::cout << ofname;
   
   boost::format fm("lp_solve -fmps %s > %s"); fm % ifname % ofname;
-  std::cout << "STEP: solving the LP with lp_solve...";
+  if(verbose)
+    out_stats << "STEP: solving the LP with lp_solve...";
   int code = system(fm.str().c_str());
-  std::cout << "Done with exit code " << code << "\n\n";
+  if(verbose)
+    out_stats << "Done with exit code " << code << "\n\n";
   
   // regex to parse a line found in a solution generated by lp_solve:
   // std::string str = "source_12_demand_23               34";
@@ -316,7 +338,8 @@ process_with_lp_solve(std::string ifname){
   std::string line;
   if (myfile.is_open()){
 
-    std::cout << "STEP: parsing the result from lp_solve i.e. " << ofname << "\n\n";
+    if(verbose)
+      out_stats << "STEP: parsing the result from lp_solve i.e. " << ofname << "\n\n";
     while ( getline (myfile,line) ) {
       //std::cout << line << '\n';
       // ATT: matches.len() != matches.size() !!!!
