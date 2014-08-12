@@ -252,6 +252,14 @@ namespace SBL
 
       //Return the number of saddles for the given threshold
       inline unsigned get_number_of_saddles(const FT& threshold);
+    
+      //Return the number of vertices in the basin containing u for the
+      //current threshold.
+      inline unsigned get_basin_size_of(Vertex u);
+
+      //Return the number of vertices in the basin containing u for the
+      //given threshold.
+      inline unsigned get_basin_size_of(Vertex u, const FT& threshold);
         
       //! @}
       //! \name Accessors on data of the tree
@@ -283,6 +291,12 @@ namespace SBL
       //u is not a saddle
       template <class OutputIterator>
       inline OutputIterator get_basin_of(Vertex u, OutputIterator out, const FT& threshold);
+
+      template <class OutputIterator>
+      inline OutputIterator get_incident_minima_of(Vertex saddle, OutputIterator out);
+
+      template <class OutputIterator>
+      inline OutputIterator get_incident_minima_of(Vertex saddle, OutputIterator out, const FT& threshold); 
 
       //better to return intervals of remaining minima
       template <class OutputIterator>
@@ -450,6 +464,14 @@ namespace SBL
 
       //Return the number of saddles for the given threshold
       inline unsigned get_number_of_saddles(const FT& threshold);
+    
+      //Return the number of vertices in the basin containing u for the
+      //current threshold.
+      inline unsigned get_basin_size_of(Vertex u);
+
+      //Return the number of vertices in the basin containing u for the
+      //given threshold.
+      inline unsigned get_basin_size_of(Vertex u, const FT& threshold);
         
       //! @}
       //! \name Accessors on data of the tree
@@ -481,6 +503,12 @@ namespace SBL
       //u is not a saddle
       template <class OutputIterator>
       inline OutputIterator get_basin_of(Vertex u, OutputIterator out, const FT& threshold);
+
+      template <class OutputIterator>
+      inline OutputIterator get_incident_maxima_of(Vertex saddle, OutputIterator out);
+
+      template <class OutputIterator>
+      inline OutputIterator get_incident_maxima_of(Vertex saddle, OutputIterator out, const FT& threshold); 
 
       //better to return intervals of remaining maxima
       template <class OutputIterator>
@@ -802,6 +830,28 @@ namespace SBL
     }
 
     template <class ElevatedGraphTraits>
+    unsigned
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_basin_size_of(Vertex u)
+    {
+      return
+	Disconnectivity_forest_traits::get_number_of_leaves_gathered_with(this->m_vertices_map[u].first) +
+	Disconnectivity_forest_traits::get_number_of_internal_vertices_gathered_with(this->m_vertices_map[u].first);
+    }
+
+    template <class ElevatedGraphTraits>
+    unsigned
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_basin_size_of(Vertex u, const FT& threshold)
+    {
+      FT t = this->get_persistence_threshold();
+      this->update_persistence_threshold(threshold);
+      unsigned n = this->get_basin_size_of(u);
+      this->update_persistence_threshold(t);
+      return n;
+    }
+
+    template <class ElevatedGraphTraits>
     const typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::FT&
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
     get_persistence_threshold(void)const
@@ -896,6 +946,32 @@ namespace SBL
       FT p = this->get_persistence_threshold();
       this->update_persistence_threshold(threshold);
       out = this->get_basin_of(u, out);
+      this->update_persistence_threshold(p);
+      return out;
+    }
+
+    template <class ElevatedGraphTraits>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_incident_minima_of(Vertex saddle, OutputIterator out)
+    {
+      std::vector<typename Disconnectivity_forest_traits::Vertex> leaves;
+      Disconnectivity_forest_traits::leaves(this->m_vertices_map[saddle].first, this->m_forest, std::back_inserter(leaves));
+      for(unsigned i = 0; i < leaves.size(); i++)
+	*out = Disconnectivity_forest_traits::get_data(leaves[i], this->m_forest);
+      return out;
+    }
+
+    template <class ElevatedGraphTraits>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_incident_minima_of(Vertex saddle, OutputIterator out, const FT& threshold)
+    {
+      FT p = this->get_persistence_threshold();
+      this->update_persistence_threshold(threshold);
+      out = this->get_incident_minima_of(saddle, out);
       this->update_persistence_threshold(p);
       return out;
     }
@@ -1063,6 +1139,22 @@ namespace SBL
     }
 
     template <class ElevatedGraphTraitsBase>
+    unsigned
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_basin_size_of(Vertex u)
+    {
+      return this->m_transform_base.get_basin_size_of(u);
+    }
+
+    template <class ElevatedGraphTraitsBase>
+    unsigned
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_basin_size_of(Vertex u, const FT& threshold)
+    {
+      return this->m_transform_base.get_basin_size_of(u, threshold);
+    }
+
+    template <class ElevatedGraphTraitsBase>
     const typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::FT& 
     T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
     get_persistence_threshold(void)const
@@ -1132,6 +1224,24 @@ namespace SBL
     {
       return this->m_transform_base.get_basin_of(u, out, threshold);
     }
+
+    template <class ElevatedGraphTraitsBase>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_incident_maxima_of(Vertex saddle, OutputIterator out)
+    {
+      return this->m_transform_base.get_incident_minima_of(saddle, out);
+    }
+
+    template <class ElevatedGraphTraitsBase>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_incident_maxima_of(Vertex saddle, OutputIterator out, const FT& threshold)
+    {
+      return this->m_transform_base.get_incident_minima_of(saddle, out, threshold);
+    }  
 
     template <class ElevatedGraphTraitsBase>
     template <class OutputIterator>
