@@ -244,6 +244,9 @@ namespace SBL
       template <class OutputIterator>
       static inline OutputIterator incident_vertices(Vertex u, const Graph& G, OutputIterator out);
 
+      template <class OutputIterator>
+      static inline OutputIterator leaves(Vertex u, const Graph& G, OutputIterator out);
+
       //! @}
       //! \name Accessing Connected Components
       //! @{  
@@ -948,6 +951,31 @@ namespace SBL
 	      *out = *it;
 	    else if(boost::out_degree(*it, G) > 0 && !G[*it].is_persistent_internal_vertex)
 	      vertices.push(*it);
+	}
+
+      return out;
+    }
+
+    template <class DateType, class DataType>
+    template <class OutputIterator>
+    OutputIterator
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    leaves(Vertex u, const Graph& G, OutputIterator out)
+    {
+      std::stack<Internal_vertex> vertices;
+      vertices.push(u);
+      while(!vertices.empty())
+	{
+	  Vertex v = vertices.top();
+	  vertices.pop();
+
+	  std::vector<Vertex> incidences;
+	  Self::incident_vertices(v, G, std::back_inserter(incidences));
+	  for(unsigned i = 0; i < incidences.size(); i++)
+	    if(boost::out_degree(incidences[i], G) == 0 && G[incidences[i]].is_persistent_leaf)
+	      *out = incidences[i];
+	    else
+	      vertices.push(incidences[i]);
 	}
 
       return out;
