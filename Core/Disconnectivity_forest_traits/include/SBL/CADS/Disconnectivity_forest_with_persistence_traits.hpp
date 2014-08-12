@@ -281,6 +281,10 @@ namespace SBL
       template <class OutputIterator>
       static inline OutputIterator get_critical_persistences(const Graph& G, OutputIterator out);
 
+      static inline unsigned get_number_of_leaves_gathered_with(Vertex u, Graph& G);
+
+      static inline unsigned get_number_of_internal_vertices_gathered_with(Vertex u, Graph& G);
+
       template <class OutputIterator>
       static inline OutputIterator get_leaves_gathered_with(Vertex u, Graph& G, OutputIterator out);
 
@@ -617,10 +621,14 @@ namespace SBL
 
       //eliminate the persistence of saddles that do not connect different ccs.
       if(boost::out_degree(w, G) == 1)
-	G[w].is_persistent_internal_vertex = false;
+	{
+	  boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[w],
+										       boost::get_property(G, boost::graph_name).union_find_persistences[*begin]);
+	  G[w].is_persistent_internal_vertex = false;
+	}
       return w;
     }
-
+    
     template <class DateType, class DataType>
     template <class InputIterator>
     typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Internal_vertex
@@ -770,6 +778,26 @@ namespace SBL
 	*out = (*it).first;
       
       return out;
+    }
+
+    template <class DateType, class DataType>
+    unsigned
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    get_number_of_leaves_gathered_with(Vertex u, Graph& G)
+    {
+      std::vector<Vertex> leaves;
+      Self::get_leaves_gathered_with(u, G, std::back_inserter(leaves));
+      return leaves.size();
+    }
+
+    template <class DateType, class DataType>
+    unsigned
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    get_number_of_internal_vertices_gathered_with(Vertex u, Graph& G)
+    {
+      std::vector<Vertex> internal_vertices;
+      Self::get_leaves_gathered_with(u, G, std::back_inserter(internal_vertices));
+      return internal_vertices.size();
     }
 
     template <class DateType, class DataType>

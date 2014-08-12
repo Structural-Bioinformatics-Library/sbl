@@ -114,6 +114,8 @@ namespace SBL
 
       //! Tag to know if the program has to be interactive, i.e the user can interactively set the persistence threshold.
       bool                                            m_interactive;
+
+      bool                                            m_no_popup;
   
       //! The watershed transform engine for persistence.
       Watershed_transform_minima                             m_watershed_transform_minima;
@@ -178,12 +180,14 @@ namespace SBL
 	m_watershed_transform_minima(),
 	m_watershed_transform_maxima(),
 	m_interactive(false),
+	m_no_popup(false),
 	m_normalized_gradient(false)
     {
       Base::get_options()->add_options()
-	("persistence-threshold,p", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
-	("normalized-gradient,N", boost::program_options::value<bool>(&this->m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for elevating function vector field.")
-	("interactive,i", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.");
+	("persistence-threshold", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
+	("normalized-gradient", boost::program_options::value<bool>(&this->m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for elevating function vector field.")
+	("interactive", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.")
+	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Turn off the popups of persistence diagram and disconnectivity forest.");
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
@@ -277,8 +281,11 @@ namespace SBL
 			out << "Number of minima: " << this->m_watershed_transform_minima.get_number_of_minima() << std::endl;
 			this->m_watershed_transform_minima.update_persistence_threshold(this->m_persistence_threshold);
 		      }
-		    this->show_persistence_diagram("tmp");
-		    this->show_disconnectivity_forest("tmp");
+		    if(!this->m_no_popup)
+		      {
+			this->show_persistence_diagram("tmp");
+			this->show_disconnectivity_forest("tmp");
+		      }
 		  }
 	      }
 	    catch(std::exception e)
@@ -372,8 +379,11 @@ namespace SBL
     void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     report(const std::string& prefix)
     {
-      this->show_persistence_diagram(prefix);
-      this->show_disconnectivity_forest(prefix);
+      if(!this->m_no_popup)
+	{
+	  this->show_persistence_diagram(prefix);
+	  this->show_disconnectivity_forest(prefix);
+	}
 
       std::vector<Vertex> extrema;
       if(MaximumTag)
