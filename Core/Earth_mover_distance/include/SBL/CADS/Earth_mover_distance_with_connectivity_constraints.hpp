@@ -24,8 +24,6 @@
 #include <boost/graph/adj_list_serialize.hpp>
 
 #include <boost/timer/timer.hpp>
-
-#include "Earth_mover_distance_vertex_info.hpp"
 #include "Earth_mover_distance_transportation_plan.hpp"
 
 using namespace std;
@@ -68,34 +66,32 @@ enum Algorithm_type {AT_none, AT_regular, AT_star};
 enum Edge_selection_strategy {ESS_none, ESS_one, ESS_two};
 enum Recursion_mode {RM_none, RM_one, RM_two};
 
+  // Local types
+  // This type defines the machinery to access the mass / static_mass / index of all vertices of input graphs
 
 
 //i===============================================================================
 // 
 //i===============================================================================
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
 class T_Earth_mover_distance_with_connectivity_constraints{
 public:
   
-  // Transition graph and associated types
-  typedef TransitionGraphTraits                     Transition_graph_traits;
-  typedef typename Transition_graph_traits::Graph   Transition_graph;
+  // Graph and associated types
+
+  typedef boost::graph_traits<Graph>                                          Graph_traits;
   
-  typedef typename boost::graph_traits< Transition_graph >::vertex_descriptor Transition_graph_vertex;
-  typedef typename boost::graph_traits< Transition_graph >::vertex_iterator   Transition_graph_vertex_iterator;
-  typedef typename boost::graph_traits < Transition_graph >::adjacency_iterator Transition_graph_adjacent_vertices_iterator;
-  typedef typename boost::graph_traits < Transition_graph >::adjacency_iterator TG_adjacent_vertices_iterator;
+  typedef typename Graph_traits::vertex_descriptor Vertex;
+  typedef typename Graph_traits::vertex_iterator   Vertices_iterator;
+  typedef typename Graph_traits::adjacency_iterator Adjacent_vertices_iterator;
   
-  // Distance between vertices of the Transition graph
+  // Distance between vertices of the Graph
   typedef  DistanceBetweenVertices                                    Distance_between_vertices;
   typedef typename Distance_between_vertices::Distance_number_type    Flow_cost_NT;
 
 public:
-  // Local types
-  // This type defines the machinery to access the mass / static_mass / index of all vertices of input graphs
-  typedef T_EMD_vertex_info<TransitionGraphTraits>                    EMD_vertex_info_accessor;
 
-  typedef T_Transportation_plan<EMD_vertex_info_accessor, DistanceBetweenVertices>  Transportation_plan;
+  typedef T_Transportation_plan<EMDVertexInfoAccessor, DistanceBetweenVertices>  Transportation_plan;
   typedef typename Transportation_plan::EMD_CC_stat_triple                          EMD_CC_stat_triple;
 
 // The graph type, whose nodes correspond to the sources and sinks
@@ -112,8 +108,8 @@ protected:
   Recursion_mode recursion_mode;
   
   std::string fname_source, fname_demand;
-  Transition_graph g_source, g_demand; // graphs: production and demand
-  EMD_vertex_info_accessor info_source, info_demand;
+  Graph& g_source, &g_demand; // graphs: production and demand
+  EMDVertexInfoAccessor info_source, info_demand;
   
   // todo: keep here attributes passed acrosss functions; if not, declare as local
   double total_prod, total_demand;
@@ -123,8 +119,8 @@ protected:
   Costs_matrix_type costs;
   double sommeDemandesFinalTheorique;
   double sommeDemandes;
-  Transition_graph_vertex sommetSource;
-  Transition_graph_vertex sommetDemande;
+  Vertex sommetSource;
+  Vertex sommetDemande;
   Flow_cost_NT borneCoutMax;
   int indiceSource; // record at each step the index of the candidate source
   int indiceDemande; // record at each step the index of the candidate demand
@@ -132,7 +128,7 @@ protected:
   std::map<double,double> Total_cost_to_percentage_map; // 1: cost; % of associated flow
   std::map<double,int> Total_cost_to_num_of_edges_map; // 1: cost; number of associated edges
 
-  double sum_values_on_vertices(Transition_graph& g); // internal function
+  double sum_values_on_vertices(Graph& g, EMDVertexInfoAccessor& accessor); // internal function
   
   // The result
   Transportation_plan tplan;
@@ -144,14 +140,22 @@ protected:
 
 
 public:
-  T_Earth_mover_distance_with_connectivity_constraints() {
+#warning ("new graph created but not deleted, waiting a cleaner solution")
+  T_Earth_mover_distance_with_connectivity_constraints()
+    : g_source(* new Graph()), g_demand(* new Graph()) {
+    algorithm_type = AT_none;
+    edge_selection_strategy = ESS_none;
+    recursion_mode = RM_one;
+  }
+  T_Earth_mover_distance_with_connectivity_constraints(Graph& source, Graph& demand)
+    : g_source(source), g_demand(demand) {
     algorithm_type = AT_none;
     edge_selection_strategy = ESS_none;
     recursion_mode = RM_one;
   }
   
-  Transition_graph& get_graph_source() {return g_source;}
-  Transition_graph& get_graph_demand() {return g_demand;}
+  Graph& get_graph_source() {return g_source;}
+  Graph& get_graph_demand() {return g_demand;}
   Transportation_plan& get_transportation_plan() {return tplan;}
   
   // next edge which will receive flow
@@ -160,11 +164,11 @@ public:
   void updateBoolean_for_candidate_edges();
   void updateBooleanStar_for_candidate_edges();
   //void init_static_masses();
-  void init_graph_related_DS();
+  void init_graph_related_DS(std::ostream& out, bool verbose);
   void compute_flow_unit_costs();
   void initialize_internal_machinery();
   //void run_greedy_main(bool star, int edge_selection_version);
-  void run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est,  Recursion_mode rec_mode);
+  void run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est,  Recursion_mode rec_mode, std::ostream& out, bool verbose);
   //void _run_greedy(bool star, int edge_selection_version, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
   //void _run_greedy(Algorithm_type algo_type, Edge_selection_strategy est, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
   void _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
@@ -203,24 +207,24 @@ public:
 
 
 // next edge which will receive flow
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
 greedy_edge_selection_option1()
 {
   int auMoinsUnCandidat = 0;
   indiceSource = -1;
   indiceDemande = -1;
   Flow_cost_NT coutCourant = borneCoutMax;
-  Transition_graph_vertex v_s, v_d;
-  std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator>
+  Vertex v_s, v_d;
+  std::pair<Vertices_iterator, Vertices_iterator>
     iters_source = boost::vertices(g_source);
-  for(Transition_graph_vertex_iterator it_s = iters_source.first; it_s != iters_source.second; it_s++){
+  for(Vertices_iterator it_s = iters_source.first; it_s != iters_source.second; it_s++){
     v_s = *it_s;
     //int i = g_source[v_s].get_index();
     int i = info_source.get_index(v_s);
-    std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator>
+    std::pair<Vertices_iterator, Vertices_iterator>
       iters_demand = boost::vertices(g_demand);
-    for(Transition_graph_vertex_iterator it_d = iters_demand.first; it_d != iters_demand.second; it_d++){
+    for(Vertices_iterator it_d = iters_demand.first; it_d != iters_demand.second; it_d++){
       v_d = *it_d;
       // int j = g_demand[v_d].get_index();
       int j = info_demand.get_index(v_d);
@@ -246,24 +250,24 @@ greedy_edge_selection_option1()
 
 
 // next edge which will receive flow
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
 greedy_edge_selection_option2()
 {
   int auMoinsUnCandidat = 0;
   indiceSource = -1;
   indiceDemande = -1;
   Flow_cost_NT coutCourant = borneCoutMax;
-  Transition_graph_vertex v_s, v_d;
-  std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator>
+  Vertex v_s, v_d;
+  std::pair<Vertices_iterator, Vertices_iterator>
     iters_source = boost::vertices(g_source);
-  for(Transition_graph_vertex_iterator it_s = iters_source.first; it_s != iters_source.second && auMoinsUnCandidat == 0 ; it_s++){
+  for(Vertices_iterator it_s = iters_source.first; it_s != iters_source.second && auMoinsUnCandidat == 0 ; it_s++){
     v_s = *it_s;
     //int i = g_source[v_s].get_index();
     int i = info_source.get_index(v_s);
-    std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator>
+    std::pair<Vertices_iterator, Vertices_iterator>
       iters_demand = boost::vertices(g_demand);
-    for(Transition_graph_vertex_iterator it_d = iters_demand.first; it_d != iters_demand.second && auMoinsUnCandidat == 0 ; it_d++){
+    for(Vertices_iterator it_d = iters_demand.first; it_d != iters_demand.second && auMoinsUnCandidat == 0 ; it_d++){
       v_d = *it_d;
       //int j = g_demand[v_d].get_index();
       int j = info_demand.get_index(v_d);
@@ -288,18 +292,18 @@ greedy_edge_selection_option2()
 
 
 
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::updateBooleanStar_for_candidate_edges()
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::updateBooleanStar_for_candidate_edges()
 {
-  Transition_graph_vertex v_s, v_d;
-  std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator> iters_source = boost::vertices(g_source);
-  for(Transition_graph_vertex_iterator it_s = iters_source.first; it_s != iters_source.second; it_s++){
+  Vertex v_s, v_d;
+  std::pair<Vertices_iterator, Vertices_iterator> iters_source = boost::vertices(g_source);
+  for(Vertices_iterator it_s = iters_source.first; it_s != iters_source.second; it_s++){
     v_s = *it_s;
     //int i = g_source[v_s].get_index();
     int i = info_source.get_index(v_s);
-    std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator>
+    std::pair<Vertices_iterator, Vertices_iterator>
       iters_demand = boost::vertices(g_demand);
-    for(Transition_graph_vertex_iterator it_d  = iters_demand.first; it_d != iters_demand.second; it_d++) {
+    for(Vertices_iterator it_d  = iters_demand.first; it_d != iters_demand.second; it_d++) {
       v_d = *it_d;
       //int j = g_demand[v_d].get_index();
       // if(g_source[v_s].get_mass() != g_source[v_s].get_mass_static() && 
@@ -319,44 +323,44 @@ void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,
 
 
 
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::updateBoolean_for_candidate_edges()
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::updateBoolean_for_candidate_edges()
 {
-  Transition_graph_vertex v_s, v_d, v_ss, v_dd;
+  Vertex v_s, v_d, v_ss, v_dd;
   if(sigmas[indiceSource] - flows[indiceSource][indiceDemande] == 0) {
-    std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator>
+    std::pair<Vertices_iterator, Vertices_iterator>
       iters_demand = boost::vertices(g_demand);
-    for(Transition_graph_vertex_iterator it_d = iters_demand.first; it_d != iters_demand.second; it_d++) {
+    for(Vertices_iterator it_d = iters_demand.first; it_d != iters_demand.second; it_d++) {
       v_d = *it_d;
       //int j = g_demand[v_d].get_index();
       int j = info_demand.get_index(v_d);
       booleans[indiceSource][j] = 0;
     }
-    std::pair<TG_adjacent_vertices_iterator, TG_adjacent_vertices_iterator>
+    std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
       iters_voisins_demand = boost::adjacent_vertices(sommetDemande, g_demand);
-    for(TG_adjacent_vertices_iterator it_vd = iters_voisins_demand.first; it_vd != iters_voisins_demand.second; it_vd++){
+    for(Adjacent_vertices_iterator it_vd = iters_voisins_demand.first; it_vd != iters_voisins_demand.second; it_vd++){
       v_d = *it_vd;
       //int j = g_demand[v_d].get_index();
       int j = info_demand.get_index(v_d);
       booleans[indiceSource][j] = 1;
     }
-    std::pair<TG_adjacent_vertices_iterator, TG_adjacent_vertices_iterator>
+    std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
       iters_voisins_source = boost::adjacent_vertices(sommetSource, g_source);
-    for(TG_adjacent_vertices_iterator it_vs = iters_voisins_source.first; it_vs != iters_voisins_source.second; it_vs++){
+    for(Adjacent_vertices_iterator it_vs = iters_voisins_source.first; it_vs != iters_voisins_source.second; it_vs++){
       v_s = *it_vs;
       //int i = g_source[v_s].get_index();
       int i = info_source.get_index(v_s);
       if(sigmas[i] == 0) {
-	std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator>
+	std::pair<Vertices_iterator, Vertices_iterator>
 	  iters_demand_2 = boost::vertices(g_demand);
-	for(Transition_graph_vertex_iterator it_d_2 = iters_demand_2.first; it_d_2 != iters_demand_2.second; it_d_2++) {
+	for(Vertices_iterator it_d_2 = iters_demand_2.first; it_d_2 != iters_demand_2.second; it_d_2++) {
 	  v_d = *it_d_2;
 	  //int j = g_demand[v_d].get_index();
 	  int j = info_demand.get_index(v_d);
 	  bool pasVoisinDeSommetDemande = true;
-	  std::pair<TG_adjacent_vertices_iterator, TG_adjacent_vertices_iterator>
+	  std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
 	    iters_voisins_demand_2 = boost::adjacent_vertices(sommetDemande, g_demand);
-	  for(TG_adjacent_vertices_iterator it_vd_2 = iters_voisins_demand_2.first; it_vd_2 != iters_voisins_demand_2.second; it_vd_2++){
+	  for(Adjacent_vertices_iterator it_vd_2 = iters_voisins_demand_2.first; it_vd_2 != iters_voisins_demand_2.second; it_vd_2++){
 	      v_dd = *it_vd_2;
 	      //int jj = g_demand[v_dd].get_index();
 	      int jj = info_demand.get_index(v_dd);
@@ -374,18 +378,18 @@ void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,
       }
     }
   } else {
-    std::pair<TG_adjacent_vertices_iterator, TG_adjacent_vertices_iterator>
+    std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
       iters_voisins_demand_3 = boost::adjacent_vertices(sommetDemande, g_demand);
-    for(TG_adjacent_vertices_iterator it_vd_3 = iters_voisins_demand_3.first; it_vd_3 != iters_voisins_demand_3.second; it_vd_3++) {
+    for(Adjacent_vertices_iterator it_vd_3 = iters_voisins_demand_3.first; it_vd_3 != iters_voisins_demand_3.second; it_vd_3++) {
       v_d = *it_vd_3;
       //int j = g_demand[v_d].get_index();
       int j = info_demand.get_index(v_d);
       booleans[indiceSource][j] = 1;
     }
       //bool pasVoisinDeSommetDemande = true;
-      //std::pair<TG_adjacent_vertices_iterator, TG_adjacent_vertices_iterator>
+      //std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
       //	iters_voisins_demand_3 = boost::adjacent_vertices(sommetDemande, g_demand);
-      //for(TG_adjacent_vertices_iterator it_vd_3 = iters_voisins_demand_3.first; it_vd_3 != iters_voisins_demand_3.second; it_vd_3++){
+      //for(Adjacent_vertices_iterator it_vd_3 = iters_voisins_demand_3.first; it_vd_3 != iters_voisins_demand_3.second; it_vd_3++){
       //v_dd = *it_vd_3;
       //int jj = g_demand[v_dd].get_index();
       //if(j == jj) {
@@ -399,24 +403,24 @@ void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,
       //	booleans[indiceSource][j] = 1;
       //}
       //}
-    std::pair<TG_adjacent_vertices_iterator, TG_adjacent_vertices_iterator>
+    std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
       iters_voisins_source_2 = boost::adjacent_vertices(sommetSource, g_source);
-    for(TG_adjacent_vertices_iterator it_vs_2 = iters_voisins_source_2.first; it_vs_2 != iters_voisins_source_2.second; it_vs_2++){
+    for(Adjacent_vertices_iterator it_vs_2 = iters_voisins_source_2.first; it_vs_2 != iters_voisins_source_2.second; it_vs_2++){
       v_s = *it_vs_2;
       //int i = g_source[v_s].get_index();
       int i = info_source.get_index(v_s);
       if(sigmas[i] == 0) {
-	std::pair<TG_adjacent_vertices_iterator, TG_adjacent_vertices_iterator>
+	std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
 	  iters_voisins_demand_4 = boost::adjacent_vertices(sommetDemande, g_demand);
-	for(TG_adjacent_vertices_iterator it_vd_4 = iters_voisins_demand_4.first; it_vd_4 != iters_voisins_demand_4.second; it_vd_4++){
+	for(Adjacent_vertices_iterator it_vd_4 = iters_voisins_demand_4.first; it_vd_4 != iters_voisins_demand_4.second; it_vd_4++){
 	  v_d = *it_vd_4;
 	  //int j = g_demand[v_d].get_index();
 	  int j = info_demand.get_index(v_d);
 	  if(booleans[i][j] == 0) {
 	    booleans[i][j] = 1;
-	    std::pair<TG_adjacent_vertices_iterator, TG_adjacent_vertices_iterator>
+	    std::pair<Adjacent_vertices_iterator, Adjacent_vertices_iterator>
 	      iters_voisins_source_3 = boost::adjacent_vertices(v_s, g_source);
-	    for(TG_adjacent_vertices_iterator it_vs_3 = iters_voisins_source_3.first; it_vs_3 != iters_voisins_source_3.second; it_vs_3++){
+	    for(Adjacent_vertices_iterator it_vs_3 = iters_voisins_source_3.first; it_vs_3 != iters_voisins_source_3.second; it_vs_3++){
 	      v_ss = *it_vs_3;
 	      //int k = g_source[v_ss].get_index();
 	      int k = info_source.get_index(v_ss);
@@ -433,21 +437,22 @@ void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,
 
 
 
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::
-run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode)
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
+run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode, std::ostream& out = std::cout, bool verbose = true)
 {
   this->algorithm_type = algo_type;
   this->edge_selection_strategy = est;
   this->recursion_mode = rec_mode;
   
   // Summarize of results
-  cout << boost::format("\n+++Running algo %s with edge selection %s\n\n")
-    % ((algo_type==AT_regular)?"regular":"star") % ((est==ESS_one)?"one":"two");
+  if(verbose)
+    out << boost::format("\n+++Running algo %s with edge selection %s\n\n")
+      % ((algo_type==AT_regular)?"regular":"star") % ((est==ESS_one)?"one":"two");
 
   timer.start();
   //this->init_static_masses(); //useless since the weight of the inisital vertices do not change
-  this->init_graph_related_DS();
+  this->init_graph_related_DS(out, verbose);
   this->compute_flow_unit_costs();
   this->initialize_internal_machinery();
 
@@ -455,7 +460,8 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
   Total_cost_to_percentage_map.clear();
   Total_cost_to_num_of_edges_map.clear();
   
-  cout << "Running greedy_main...\n";
+  if(verbose)
+    out << "Running greedy_main...\n";
   
   _run_greedy(0.0,0.0);
   _run_greedy(borneCoutMax,borneCoutMax);
@@ -464,7 +470,8 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
   timer.stop();
   Seconds seconds = boost::chrono::nanoseconds(timer.elapsed().user);
   this->running_time = seconds.count();
-  std::cout << "Timing in seconds is " << running_time << "s\n\n";
+  if(verbose)
+    out << "Timing in seconds is " << running_time << "s\n\n";
 
   double flotMaxAvant = 0.0;
   std::map<double,double>::iterator
@@ -477,7 +484,8 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
     double value_flows = it_flows_begin->second;
     int num_edges = it_edges->second;
     if(value_flows > flotMaxAvant) {
-      cout << boost::format("(Max Cost = %.1f ; Percentage of Flow = %.2f ; Number of Edges = %d)\n") % 
+      if(verbose)
+	out << boost::format("(Max Cost = %.1f ; Percentage of Flow = %.2f ; Number of Edges = %d)\n") % 
 	key % value_flows % num_edges;
       flotMaxAvant = value_flows;
       
@@ -491,8 +499,8 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
 
 
 //run_greedy(bool star, int edge_selection_version, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup) {
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
 _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
 {  
   double flotTotal = 0.0;
@@ -554,20 +562,20 @@ _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup)
 
 
 /*
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::init_static_masses(){
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::init_static_masses(){
 
-  Transition_graph_vertex v_d;
-  std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator> iters_demand = boost::vertices(g_demand);
-  for(Transition_graph_vertex_iterator sib = iters_demand.first; sib != iters_demand.second; sib++){
+  Vertex v_d;
+  std::pair<Vertices_iterator, Vertices_iterator> iters_demand = boost::vertices(g_demand);
+  for(Vertices_iterator sib = iters_demand.first; sib != iters_demand.second; sib++){
     v_d = *sib;
     // g_demand[v_d].set_mass_static(g_demand[v_d].get_mass());
     info_demand.set_mass_static(v_d, info_demand.get_mass(v_d));
   }
 
-  Transition_graph_vertex v_s;
-  std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator> iters_source = boost::vertices(g_source);
-  for(Transition_graph_vertex_iterator sib = iters_source.first; sib != iters_source.second; sib++){
+  Vertex v_s;
+  std::pair<Vertices_iterator, Vertices_iterator> iters_source = boost::vertices(g_source);
+  for(Vertices_iterator sib = iters_source.first; sib != iters_source.second; sib++){
     v_s = *sib;
     // g_source[v_s].set_mass_static(g_source[v_s].get_mass());
     info_source.set_mass_static(v_s, info_source.get_mass(v_s));
@@ -576,17 +584,22 @@ void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,
 }
 */
 
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::init_graph_related_DS()
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::init_graph_related_DS(std::ostream& out, bool verbose = true)
 {
   // compute total production and demand
-  total_prod = sum_values_on_vertices(g_source);
-  total_demand = sum_values_on_vertices(g_demand);
+  this->info_source.init(&g_source);
+  this->info_demand.init(&g_demand);
+  total_prod = sum_values_on_vertices(g_source, info_source);
+  total_demand = sum_values_on_vertices(g_demand, info_demand);
 
-  cout << boost::format("g_source: nb of vertices = %d and nb of edges = %d\n") % num_vertices(g_source) % num_edges(g_source);
-  cout << boost::format("Total production = %.2f\n") % total_prod;
-  cout << boost::format("g_demand: nb of vertices = %d and nb of edges = %d\n") % num_vertices(g_demand) % num_edges(g_demand);
-  cout << boost::format("Total demand = %.2f\n") % total_demand;
+  if(verbose)
+    {
+      out << boost::format("g_source: nb of vertices = %d and nb of edges = %d\n") % num_vertices(g_source) % num_edges(g_source);
+      out << boost::format("Total production = %.2f\n") % total_prod;
+      out << boost::format("g_demand: nb of vertices = %d and nb of edges = %d\n") % num_vertices(g_demand) % num_edges(g_demand);
+      out << boost::format("Total demand = %.2f\n") % total_demand;
+    }
 
   // Initialization of (unitary) costs and borneCoutMax
   borneCoutMax = 1.0;
@@ -612,18 +625,18 @@ void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,
 
 
 
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::compute_flow_unit_costs()
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::compute_flow_unit_costs()
 {
-  Transition_graph_vertex v_s, v_d; // source and demand
-  std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator> 
+  Vertex v_s, v_d; // source and demand
+  std::pair<Vertices_iterator, Vertices_iterator> 
     iters_source = boost::vertices(g_source),
     iters_demand = boost::vertices(g_demand);
   // cout << "+-+Computing the unit costs on edges of the complete bipartite graph...\n";
-  for(Transition_graph_vertex_iterator sib = iters_source.first; sib != iters_source.second; sib++){
+  for(Vertices_iterator sib = iters_source.first; sib != iters_source.second; sib++){
     //v_s =  g_source[*sib];
     v_s = *sib;
-    for(Transition_graph_vertex_iterator dib = iters_demand.first; dib != iters_demand.second; dib++){
+    for(Vertices_iterator dib = iters_demand.first; dib != iters_demand.second; dib++){
       //v_d =  g_demand[*dib];
       v_d = *dib;
       Flow_cost_NT d = Distance_between_vertices() ( g_source[*sib], g_demand[*dib] );
@@ -643,8 +656,8 @@ void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,
 
 
 
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::initialize_internal_machinery()
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::initialize_internal_machinery()
 {
   unsigned int size_s = num_vertices(g_source);
   unsigned int size_d = num_vertices(g_demand);
@@ -661,9 +674,9 @@ void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,
   }
 
   sommeDemandes = 0.0;
-  Transition_graph_vertex v_d;
-  std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator> iters_demand = boost::vertices(g_demand);
-  for(Transition_graph_vertex_iterator sib = iters_demand.first; sib != iters_demand.second; sib++){
+  Vertex v_d;
+  std::pair<Vertices_iterator, Vertices_iterator> iters_demand = boost::vertices(g_demand);
+  for(Vertices_iterator sib = iters_demand.first; sib != iters_demand.second; sib++){
     v_d = *sib;
 
     // g_demand[v_d].set_mass(g_demand[v_d].get_mass_static());
@@ -675,9 +688,9 @@ void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,
   sommeDemandesFinalTheorique = sommeDemandes;
   numberActiveEdges = 0;
   
-  Transition_graph_vertex v_s;
-  std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator> iters_source = boost::vertices(g_source);
-  for(Transition_graph_vertex_iterator sib = iters_source.first; sib != iters_source.second; sib++){
+  Vertex v_s;
+  std::pair<Vertices_iterator, Vertices_iterator> iters_source = boost::vertices(g_source);
+  for(Vertices_iterator sib = iters_source.first; sib != iters_source.second; sib++){
     v_s = *sib;
     //g_source[v_s].set_mass(g_source[v_s].get_mass_static());
     info_source.set_mass(v_s, info_source.get_mass_static(v_s));
@@ -692,15 +705,15 @@ void T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,
 
 
 // Example function to iterate on the vertices of a graph (sum)
-template<class TransitionGraphTraits, class DistanceBetweenVertices>
-double T_Earth_mover_distance_with_connectivity_constraints<TransitionGraphTraits,DistanceBetweenVertices>::
-sum_values_on_vertices(Transition_graph& g){
+template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
+double T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
+sum_values_on_vertices(Graph& g, EMDVertexInfoAccessor& accessor){
   double s = 0.;
-  std::pair<Transition_graph_vertex_iterator, Transition_graph_vertex_iterator> iters = boost::vertices(g);
-  for(Transition_graph_vertex_iterator itb = iters.first; itb != iters.second; itb++){
+  std::pair<Vertices_iterator, Vertices_iterator> iters = boost::vertices(g);
+  for(Vertices_iterator itb = iters.first; itb != iters.second; itb++){
     // s = s + g[ *itb ].get_mass();
-    Transition_graph_vertex vv = *itb;
-    s += Transition_graph_traits::get_weight(g, vv);
+    Vertex vv = *itb;
+    s += accessor.get_mass_static(vv);
   }
   return s;
 }
