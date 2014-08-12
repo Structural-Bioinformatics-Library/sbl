@@ -40,6 +40,13 @@ protected:
 
 public:
   T_EMD_vertex_info() {}
+
+  const Transition_graph* get_graph(void)const{
+    return m_g;
+  }
+  Transition_graph* get_graph(void){
+    return m_g;
+  }
   
   Vertex_iterator vertices_begin() {return boost::vertices(*m_g).first;}
   Vertex_iterator vertices_end() {return boost::vertices(*m_g).second;}
