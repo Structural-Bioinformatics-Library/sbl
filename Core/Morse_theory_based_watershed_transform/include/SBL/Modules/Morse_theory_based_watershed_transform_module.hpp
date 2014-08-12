@@ -28,6 +28,14 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
+#include <SBL/IO/Disconnectivity_forest_embedder.hpp>
+#endif
+
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
+#include <SBL/IO/Disconnectivity_forest_drawer_eps.hpp>
+#endif
+
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #include <boost/archive/xml_oarchive.hpp>
@@ -86,6 +94,12 @@ namespace SBL
       typedef boost::graph_traits<Graph>                               Graph_traits;
 
       typedef typename Graph_traits::vertex_descriptor                 Vertex;
+
+      typedef typename Watershed_transform_minima::Disconnectivity_forest_traits Disconnectivity_forest_traits;
+
+      typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest_traits> Embedder;
+
+      typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<Disconnectivity_forest_traits, Embedder> Drawer;
 
       //! \name Attributes
       //! @{
@@ -147,6 +161,8 @@ namespace SBL
 
       //! Print the persistence diagram into a txt file, and run gnuplot for drawing it.
       inline void show_persistence_diagram(const std::string& prefix);
+
+      inline void show_disconnectivity_forest(const std::string& prefix);
 
       //! @}
 
@@ -262,6 +278,7 @@ namespace SBL
 			this->m_watershed_transform_minima.update_persistence_threshold(this->m_persistence_threshold);
 		      }
 		    this->show_persistence_diagram("tmp");
+		    this->show_disconnectivity_forest("tmp");
 		  }
 	      }
 	    catch(std::exception e)
@@ -276,6 +293,37 @@ namespace SBL
 	else
 	  this->m_watershed_transform_minima.update_persistence_threshold(this->m_persistence_threshold);
 
+    }
+
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
+    show_disconnectivity_forest(const std::string& prefix)
+    {
+      typename Disconnectivity_forest_traits::Graph* forest;
+      if(MaximumTag)
+	forest = &this->m_watershed_transform_maxima.get_disconnectivity_forest();
+      else
+	forest = &this->m_watershed_transform_minima.get_disconnectivity_forest();
+
+      std::string out_filename = prefix + "_disconnectivity_forest";
+      std::ofstream out((out_filename + ".eps").c_str());
+      Embedder embedder(*forest);
+      Drawer drawer(embedder, out);
+      
+      for(typename Disconnectivity_forest_traits::Internal_vertices_iterator
+	    it = Disconnectivity_forest_traits::internal_vertices(*forest).first; 
+	  it != Disconnectivity_forest_traits::internal_vertices(*forest).second; it++)
+	{
+	  std::vector<typename Disconnectivity_forest_traits::Vertex> vertices;
+	  Disconnectivity_forest_traits::incident_vertices(*it, *forest, std::back_inserter(vertices));
+	  for(unsigned i = 0; i < vertices.size(); i++)
+	    drawer(*it, vertices[i], *forest);
+	}
+      
+      out.close();
+
+      std::string cmd = "ps2pdf " + out_filename + ".eps; xpdf " + out_filename +  ".pdf&" ;
+      std::system(cmd.c_str());
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
@@ -325,6 +373,7 @@ namespace SBL
     report(const std::string& prefix)
     {
       this->show_persistence_diagram(prefix);
+      this->show_disconnectivity_forest(prefix);
 
       std::vector<Vertex> extrema;
       if(MaximumTag)
