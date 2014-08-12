@@ -334,7 +334,7 @@ namespace SBL
 
 	  //put the two input graph
 	  this->m_emd_engine.emd_cc = new EMD_CC_engine(input_spe.get_source_graph(), input_spe.get_target_graph());
-	  this->m_emd_engine.emd_cc->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode);
+	  this->m_emd_engine.emd_cc->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode, out, verbose);
 	  
 	  Transportation_plan_with_cc& tplan = this->m_emd_engine.emd_cc->get_transportation_plan();
 	}
@@ -342,11 +342,11 @@ namespace SBL
 	{
 	  this->m_emd_engine.emd_wcc = new EMD_WCC_engine(*this->m_info_source, *this->m_info_target, dist);
 	
-	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("testing.txt", 0);
-	  this->m_emd_engine.emd_wcc->process_with_lp_solve("testing.txt");
+	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("linear_program_solver_input.mps", 0, out, verbose);
+	  this->m_emd_engine.emd_wcc->process_with_lp_solve("linear_program_solver_input.mps", out, verbose);
 	  
 	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc->get_transportation_plan();
-	  Earth_mover_distance_checker checker(input_spe.get_source_graph(), input_spe.get_target_graph(), tplan);
+	  Earth_mover_distance_checker checker(input_spe.get_source_graph(), input_spe.get_target_graph(), tplan, out, verbose);
 	}
     }
 

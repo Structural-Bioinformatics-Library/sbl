@@ -164,11 +164,11 @@ public:
   void updateBoolean_for_candidate_edges();
   void updateBooleanStar_for_candidate_edges();
   //void init_static_masses();
-  void init_graph_related_DS();
+  void init_graph_related_DS(std::ostream& out, bool verbose);
   void compute_flow_unit_costs();
   void initialize_internal_machinery();
   //void run_greedy_main(bool star, int edge_selection_version);
-  void run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est,  Recursion_mode rec_mode);
+  void run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est,  Recursion_mode rec_mode, std::ostream& out, bool verbose);
   //void _run_greedy(bool star, int edge_selection_version, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
   //void _run_greedy(Algorithm_type algo_type, Edge_selection_strategy est, Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
   void _run_greedy(Flow_cost_NT cout_inf, Flow_cost_NT cout_sup);
@@ -439,19 +439,20 @@ void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenV
 
 template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
 void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::
-run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode)
+run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion_mode rec_mode, std::ostream& out = std::cout, bool verbose = true)
 {
   this->algorithm_type = algo_type;
   this->edge_selection_strategy = est;
   this->recursion_mode = rec_mode;
   
   // Summarize of results
-  cout << boost::format("\n+++Running algo %s with edge selection %s\n\n")
-    % ((algo_type==AT_regular)?"regular":"star") % ((est==ESS_one)?"one":"two");
+  if(verbose)
+    out << boost::format("\n+++Running algo %s with edge selection %s\n\n")
+      % ((algo_type==AT_regular)?"regular":"star") % ((est==ESS_one)?"one":"two");
 
   timer.start();
   //this->init_static_masses(); //useless since the weight of the inisital vertices do not change
-  this->init_graph_related_DS();
+  this->init_graph_related_DS(out, verbose);
   this->compute_flow_unit_costs();
   this->initialize_internal_machinery();
 
@@ -459,7 +460,8 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
   Total_cost_to_percentage_map.clear();
   Total_cost_to_num_of_edges_map.clear();
   
-  cout << "Running greedy_main...\n";
+  if(verbose)
+    out << "Running greedy_main...\n";
   
   _run_greedy(0.0,0.0);
   _run_greedy(borneCoutMax,borneCoutMax);
@@ -468,7 +470,8 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
   timer.stop();
   Seconds seconds = boost::chrono::nanoseconds(timer.elapsed().user);
   this->running_time = seconds.count();
-  std::cout << "Timing in seconds is " << running_time << "s\n\n";
+  if(verbose)
+    out << "Timing in seconds is " << running_time << "s\n\n";
 
   double flotMaxAvant = 0.0;
   std::map<double,double>::iterator
@@ -481,7 +484,8 @@ run_greedy_main(Algorithm_type algo_type, Edge_selection_strategy est, Recursion
     double value_flows = it_flows_begin->second;
     int num_edges = it_edges->second;
     if(value_flows > flotMaxAvant) {
-      cout << boost::format("(Max Cost = %.1f ; Percentage of Flow = %.2f ; Number of Edges = %d)\n") % 
+      if(verbose)
+	out << boost::format("(Max Cost = %.1f ; Percentage of Flow = %.2f ; Number of Edges = %d)\n") % 
 	key % value_flows % num_edges;
       flotMaxAvant = value_flows;
       
@@ -581,7 +585,7 @@ void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenV
 */
 
 template<class Graph, class DistanceBetweenVertices, class EMDVertexInfoAccessor>
-void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::init_graph_related_DS()
+void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenVertices, EMDVertexInfoAccessor>::init_graph_related_DS(std::ostream& out, bool verbose = true)
 {
   // compute total production and demand
   this->info_source.init(&g_source);
@@ -589,10 +593,13 @@ void T_Earth_mover_distance_with_connectivity_constraints<Graph,DistanceBetweenV
   total_prod = sum_values_on_vertices(g_source, info_source);
   total_demand = sum_values_on_vertices(g_demand, info_demand);
 
-  cout << boost::format("g_source: nb of vertices = %d and nb of edges = %d\n") % num_vertices(g_source) % num_edges(g_source);
-  cout << boost::format("Total production = %.2f\n") % total_prod;
-  cout << boost::format("g_demand: nb of vertices = %d and nb of edges = %d\n") % num_vertices(g_demand) % num_edges(g_demand);
-  cout << boost::format("Total demand = %.2f\n") % total_demand;
+  if(verbose)
+    {
+      out << boost::format("g_source: nb of vertices = %d and nb of edges = %d\n") % num_vertices(g_source) % num_edges(g_source);
+      out << boost::format("Total production = %.2f\n") % total_prod;
+      out << boost::format("g_demand: nb of vertices = %d and nb of edges = %d\n") % num_vertices(g_demand) % num_edges(g_demand);
+      out << boost::format("Total demand = %.2f\n") % total_demand;
+    }
 
   // Initialization of (unitary) costs and borneCoutMax
   borneCoutMax = 1.0;
