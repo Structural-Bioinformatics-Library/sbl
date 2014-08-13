@@ -6,6 +6,7 @@
 
 #include <boost/pending/disjoint_sets.hpp>
 #include <boost/graph/incremental_components.hpp>
+#include <boost/format.hpp>
 
 #include <SBL/CADS/Union_find.hpp>
 
@@ -47,12 +48,31 @@ struct T_Earth_mover_distance_with_connectivity_constraints_checker{
   typedef typename Union_find::Vertex               Vertex;
 
   // typedef typename TransportationPlan::Cost_NT Cost_NT;
-
   // typedef std::vector< std::vector<double> > Flows_matrix_type;
+
+  float fraction_of_valid_vertices, fraction_of_valid_edges;
+  
   // Flows_matrix_type flows;
   T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplane, std::ostream& out, bool verbose);
 
   unsigned connectivity_check_for_vertex_set_of_demand_graph(std::list<Vertex_descriptor>& all, const Graph& g_demand);
+
+  // class serialization
+  template<class Archive>
+  void serialize(Archive & ar, const unsigned int version)
+    {
+      ar & boost::serialization::make_nvp("fraction_of_valid_vertices", fraction_of_valid_vertices);
+      ar & boost::serialization::make_nvp("fraction_of_valid_edges", fraction_of_valid_edges);
+    }
+
+  void dump_xml_archive(std::string ofname){
+    std::ofstream out(ofname.c_str());
+
+    boost::archive::xml_oarchive* poa = new boost::archive::xml_oarchive(out);
+    *poa << boost::serialization::make_nvp("connectivity_checker", *this);
+    delete poa;
+    // archive and stream closed when destructors are called
+  }
 };
 
 /*
@@ -100,13 +120,14 @@ unsigned T_Earth_mover_distance_with_connectivity_constraints_checker<Graph, Tra
 template<class Graph, class TransportationPlan>
 
 T_Earth_mover_distance_with_connectivity_constraints_checker<Graph, TransportationPlan>::
-T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplan, std::ostream& out = std::cout, bool verbose = true)
+T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_source, const Graph& g_demand, Transportation_plan& tplan, std::ostream& out = std::cout, bool verbose = false)
 {
+
+  fraction_of_valid_vertices = 0.;
+  fraction_of_valid_edges = 0.;
+  
   if(verbose)
     out << "STEP: checking connectivity constraints...\n";
- 
-
-
 
   //tplan.dump_target_vertices();
   unsigned num_edges = 0, num_edges_cc_valid = 0;
@@ -146,10 +167,10 @@ T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_sour
       num_edges_cc_valid += (num_cc == 1);
     }
   } // all edges
-  if(verbose)
-    out << "\n-- Valid connectivity edges " << float(num_edges_cc_valid)/num_edges << "\n";
-
-
+  fraction_of_valid_edges = float(num_edges_cc_valid)/num_edges;
+  
+  out << boost::format("\nFraction of edges exporting into a connected induced graph: %.3f\n") % fraction_of_valid_edges;
+  
   // for the nodes
   unsigned num_vertex = 0, num_vertex_cc_valid = 0;
   std::pair<Vertex_iterator, Vertex_iterator> iters_source_vertex = boost::vertices(g_source);
@@ -166,9 +187,9 @@ T_Earth_mover_distance_with_connectivity_constraints_checker(const Graph& g_sour
       num_vertex_cc_valid += (num_cc_vertex == 1);
     }
   }
-  if(verbose)
-    out << "\n-- Valid connectivity edges " << float(num_vertex_cc_valid)/num_vertex << "\n";
-  
+  fraction_of_valid_vertices = float(num_vertex_cc_valid)/num_vertex;
+  out << boost::format("Fraction of vertices exporting into a connected induced graph %.3f\n") % fraction_of_valid_vertices;
+
 }
 
 

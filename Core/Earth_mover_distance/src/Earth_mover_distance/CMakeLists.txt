@@ -3,8 +3,8 @@ project( Earth_mover_distance )
 CMAKE_MINIMUM_REQUIRED(VERSION 2.6)
 
 set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
-#set (CMAKE_BUILD_TYPE Debug) 
-set (CMAKE_BUILD_TYPE Release) 
+set (CMAKE_BUILD_TYPE Debug) 
+#set (CMAKE_BUILD_TYPE Release) 
 
 set(SBL_USE_LIBS CGAL)
 find_package(SBL)
