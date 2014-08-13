@@ -297,7 +297,7 @@ namespace SBL
 	      std::ifstream in(this->m_file_names[i].c_str());
 	      InputArchive* ar = new InputArchive(in);
 	      this->m_data.push_back(typename TransitionGraphTraits::Graph());
-	      *ar & boost::serialization::make_nvp("graph", this->m_data.back());
+	      // *ar & boost::serialization::make_nvp("graph", this->m_data.back());
 	      SBL::IO::load<typename TransitionGraphTraits::Sample_rep, 
 	      		    typename TransitionGraphTraits::Sample_weight, 
 	      		    typename TransitionGraphTraits::Vertex_container, 
