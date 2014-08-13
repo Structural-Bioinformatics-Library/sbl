@@ -927,6 +927,7 @@ namespace SBL
     public:
 
       //! \copydoc CADS::T_Union_find_base::make_set(T data)
+      //! Note that if the data already exists, no new vertex is created, and the existing vertex is returned instead.
       inline Vertex* make_set(T data);
 
       //! \copydoc CADS::T_Union_find_base::find_set
