@@ -156,12 +156,14 @@ namespace SBL
       for(typename AlphaComplex3::Finite_edges_iterator 
 	    it = A.finite_edges_begin(); it != A.finite_edges_end() ; it++)
 	if(A.classify(*it) != AlphaComplex3::EXTERIOR)
-	  if(uf.find_set((*it).first->vertex((*it).second)) == 
-	     uf.find_set((*it).first->vertex((*it).third)))
-	    n++;
-	  else
-	    uf.union_sets((*it).first->vertex((*it).second),
-			  (*it).first->vertex((*it).third));
+	  {
+	    if(uf.find_set((*it).first->vertex((*it).second)) == 
+	       uf.find_set((*it).first->vertex((*it).third)))
+	      n++;
+	    else
+	      uf.union_sets((*it).first->vertex((*it).second),
+			    (*it).first->vertex((*it).third));
+	  }
 	  
       return std::make_pair(uf.get_number_of_independent_sets(), n);
     }
@@ -189,10 +191,12 @@ namespace SBL
       for(typename AlphaComplex3::Finite_facets_iterator 
 	    it = A.finite_facets_begin(); it != A.finite_facets_end() ; it++)
 	if(A.classify(*it) != AlphaComplex3::EXTERIOR)
-	  if(uf.find_set((*it).first) != uf.find_set((*it).first->neighbor((*it).second)))
-	    uf.union_sets((*it).first, (*it).first->neighbor((*it).second));
-	  else
-	    n++;
+	  {
+	    if(uf.find_set((*it).first) != uf.find_set((*it).first->neighbor((*it).second)))
+	      uf.union_sets((*it).first, (*it).first->neighbor((*it).second));
+	    else
+	      n++;
+	  }
 
       assert(number_of_1_cycles_in_1_skeleton >= n);
       return number_of_1_cycles_in_1_skeleton - n;

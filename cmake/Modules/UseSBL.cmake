@@ -18,5 +18,6 @@ message(SEND_ERROR "Build type: check that CGAL library is built with the input 
 endif()
 
 if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
-add_definitions(-Wall)
+#Traits class defines types that are not used locally, so we desactive these warnings
+add_definitions(-Wall -Wno-unused-local-typedefs)
 endif()

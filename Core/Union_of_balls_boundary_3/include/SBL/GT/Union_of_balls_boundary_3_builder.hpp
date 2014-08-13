@@ -823,19 +823,21 @@ namespace SBL
 	  HDS_halfedge_handle halfedge_1 = ufh[i]->data();
 	  if(ubb.get_alpha_complex().classify(halfedge_1->get_dual_simplex()) == 
 	     Weighted_alpha_complex_3::REGULAR)
-	    //case when the link is already done
-	    if(halfedge_1->next() != HDS_halfedge_handle())
-	      ufh.union_sets(ufh[i], ufh.find_vertex(halfedge_1->next()));
-	    else
-	      {
-		assert(this->m_not_incident_halfedges_map.count(halfedge_1->vertex()) == 3);
-		HDS_vertex_handle vertex = halfedge_1->vertex();
-		std::pair<Not_incident_halfedge_iterator,
-			  Not_incident_halfedge_iterator> 
-		  equal_range = this->m_not_incident_halfedges_map.equal_range(vertex);
-		for(Not_incident_halfedge_iterator it = equal_range.first; it != equal_range.second; it++)
-		  ufh.union_sets(ufh[i], ufh.find_vertex((*it).second));
-	      }
+	    {
+	      //case when the link is already done
+	      if(halfedge_1->next() != HDS_halfedge_handle())
+		ufh.union_sets(ufh[i], ufh.find_vertex(halfedge_1->next()));
+	      else
+		{
+		  assert(this->m_not_incident_halfedges_map.count(halfedge_1->vertex()) == 3);
+		  HDS_vertex_handle vertex = halfedge_1->vertex();
+		  std::pair<Not_incident_halfedge_iterator,
+			    Not_incident_halfedge_iterator> 
+		    equal_range = this->m_not_incident_halfedges_map.equal_range(vertex);
+		  for(Not_incident_halfedge_iterator it = equal_range.first; it != equal_range.second; it++)
+		    ufh.union_sets(ufh[i], ufh.find_vertex((*it).second));
+		}
+	    }
 	}
     }
 

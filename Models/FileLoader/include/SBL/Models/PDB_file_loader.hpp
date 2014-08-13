@@ -344,14 +344,14 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     T_PDB_file_loader(void)
       : Base("PDB loader"),
-	m_model_number(1),
-	m_occupancy_mode(1),
 	m_load_water(false),
 	m_load_hetatms(false),
 	m_load_hydrogens(false),
 	m_alternate_selected(' '),
+	m_occupancy_mode(1),
 	m_water_B_factor_limit(80),
 	m_radius_water(1.4),
+	m_model_number(1),
 	m_loaded_chains("")
     {
       Base::get_options()->add_options()
