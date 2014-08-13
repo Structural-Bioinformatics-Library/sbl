@@ -98,7 +98,8 @@ namespace SBL
 
     public:
 
-      typedef SBL::CADS::T_Disconnectivity_forest_with_persistence_traits<FT, Vertex>            Disconnectivity_forest_traits;
+      
+      typedef SBL::CADS::T_Disconnectivity_forest_with_persistence_traits<FT, std::list<Vertex> > Disconnectivity_forest_traits;
 
       typedef typename Disconnectivity_forest_traits::Graph                                      Disconnectivity_forest;
 
@@ -665,7 +666,10 @@ namespace SBL
     {
       Vertex lowest_neighbor = this->get_lowest_neighbor(u);
       if(u == lowest_neighbor)
-	this->m_vertices_map[u] = std::make_pair(Disconnectivity_forest_traits::add_new_leaf(u, (*this->m_function)(u, *this->m_graph), this->m_forest), true);
+	{
+	  this->m_vertices_map[u] = std::make_pair(Disconnectivity_forest_traits::add_new_leaf((*this->m_function)(u, *this->m_graph), this->m_forest), true);
+	  Disconnectivity_forest_traits::get_data(this->m_vertices_map[u].first, this->m_forest).push_back(u); 
+	}
       else
 	{
 	  std::vector<Vertex> neighbors;
@@ -678,7 +682,15 @@ namespace SBL
 	      to_insert.push_back(this->m_vertices_map[neighbors[i]].first);
 	    }
 	      
-	  this->m_vertices_map[u] = std::make_pair(Disconnectivity_forest_traits::connect_leaves(to_insert.begin(), to_insert.end(), u, (*this->m_function)(u, *this->m_graph), this->m_forest), true);
+	      
+	  //if only one incident minimum, u is not a saddle
+	  if(to_insert.size() == 1)
+	    Disconnectivity_forest_traits::get_data(this->m_vertices_map[lowest_neighbor].first, this->m_forest).push_back(u);
+	  else
+	    {
+	      this->m_vertices_map[u] = std::make_pair(Disconnectivity_forest_traits::connect_leaves(to_insert.begin(), to_insert.end(), (*this->m_function)(u, *this->m_graph), this->m_forest), true);
+	      Disconnectivity_forest_traits::get_data(this->m_vertices_map[u].first, this->m_forest).push_back(u); 
+	    }
 	}
       
     }
@@ -876,7 +888,7 @@ namespace SBL
     {
       for(typename Disconnectivity_forest_traits::Leaves_iterator it = Disconnectivity_forest_traits::leaves(this->m_forest).first;
 	  it != Disconnectivity_forest_traits::leaves(this->m_forest).second; it++)
-	*out = Disconnectivity_forest_traits::get_data(*it, this->m_forest);
+	*out = Disconnectivity_forest_traits::get_data(*it, this->m_forest).front();
       return out;
     }
 
@@ -903,7 +915,7 @@ namespace SBL
       for(typename Disconnectivity_forest_traits::Internal_vertices_iterator 
 	    it = Disconnectivity_forest_traits::internal_vertices(this->m_forest).first;
 	  it != Disconnectivity_forest_traits::internal_vertices(this->m_forest).second; it++)
-	*out = Disconnectivity_forest_traits::get_data(*it, this->m_forest);
+	*out = Disconnectivity_forest_traits::get_data(*it, this->m_forest).front();
       return out;
     }
 
@@ -929,11 +941,16 @@ namespace SBL
       std::vector<typename Disconnectivity_forest_traits::Vertex> leaves;
       Disconnectivity_forest_traits::get_leaves_gathered_with(this->m_vertices_map[u].first, this->m_forest, std::back_inserter(leaves));
       for(unsigned i = 0; i < leaves.size(); i++)
-	*out = Disconnectivity_forest_traits::get_data(leaves[i], this->m_forest);
+	std::copy(Disconnectivity_forest_traits::get_data(leaves[i], this->m_forest).begin(),
+		  Disconnectivity_forest_traits::get_data(leaves[i], this->m_forest).end(),
+		  out);
+
       std::vector<typename Disconnectivity_forest_traits::Vertex> internal_vertices;
       Disconnectivity_forest_traits::get_internal_vertices_gathered_with(this->m_vertices_map[u].first, this->m_forest, std::back_inserter(internal_vertices));
       for(unsigned i = 0; i < internal_vertices.size(); i++)
-	*out = Disconnectivity_forest_traits::get_data(internal_vertices[i], this->m_forest);
+	std::copy(Disconnectivity_forest_traits::get_data(internal_vertices[i], this->m_forest).begin(),
+		  Disconnectivity_forest_traits::get_data(internal_vertices[i], this->m_forest).end(),
+		  out);
       return out;
     }
 
@@ -959,7 +976,7 @@ namespace SBL
       std::vector<typename Disconnectivity_forest_traits::Vertex> leaves;
       Disconnectivity_forest_traits::leaves(this->m_vertices_map[saddle].first, this->m_forest, std::back_inserter(leaves));
       for(unsigned i = 0; i < leaves.size(); i++)
-	*out = Disconnectivity_forest_traits::get_data(leaves[i], this->m_forest);
+	*out = Disconnectivity_forest_traits::get_data(leaves[i], this->m_forest).front();
       return out;
     }
 
