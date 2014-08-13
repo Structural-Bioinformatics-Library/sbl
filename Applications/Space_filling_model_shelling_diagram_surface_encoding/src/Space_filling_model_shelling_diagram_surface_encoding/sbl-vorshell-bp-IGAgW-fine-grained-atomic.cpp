@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
   manager.parse_command_line(argc, argv);
   manager.run_application();
   manager.shelling_order_by_cdr();
-  manager.boundaries_between_cdrs();
+  manager.boundaries_between_cdrs_stats();
 
   return 0;
 }

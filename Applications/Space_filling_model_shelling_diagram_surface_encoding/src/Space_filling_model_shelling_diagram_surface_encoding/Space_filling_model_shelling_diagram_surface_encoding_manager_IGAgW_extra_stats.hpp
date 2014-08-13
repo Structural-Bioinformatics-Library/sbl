@@ -37,7 +37,6 @@
 #include <boost/serialization/vector.hpp>
 #endif
 
-
 //List of classes
 template <class Traits> 
 class T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW;
@@ -99,7 +98,7 @@ public:
     Base::register_module(partner_sheller_modules, T_Partner_sheller_input<Traits>(std::make_pair(&file_loader, &structure_classifier_module)), "Shelling boundary patches at interfaces", true);
   }
 
-  void boundaries_between_cdrs(void);
+  void boundaries_between_cdrs_stats(void);
   void shelling_order_by_cdr(void);
 };//end struct Manager
 
@@ -107,7 +106,7 @@ public:
 // implementation
 
 template <class Traits>
-void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Traits>::boundaries_between_cdrs(void)
+void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Traits>::boundaries_between_cdrs_stats(void)
 {
   // Module 1 is on the IG side. Not safe because it may change
   typename T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW::Partner_sheller_module& partner_sheller_module = this->partner_sheller_modules.get_ith_module(1);
@@ -133,8 +132,9 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
   std::map<std::pair<std::string, std::string>, unsigned int> frontiers_between_cdr_counts;
   // culumative length of edges between a pair of labels
   std::map<std::pair<std::string, std::string>, double> frontiers_between_cdr_lengths;
-  Construct_circular_arc_squared_length_3 construct_squared_length;
+    Construct_circular_arc_squared_length_3 construct_squared_length;
 
+  // iterate over the boundary's halfedges
   for(it = start; it != end; ++it)
     { 
       // get opposite halfedge (and therefore the opposite particle)
@@ -144,13 +144,14 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
        	  std::string label1 = Traits::Partner_labels_traits::to_string((*it).face()->get_dual_simplex()->get_partner_label());
 	  std::string label2 = Traits::Partner_labels_traits::to_string((*opposite).face()->get_dual_simplex()->get_partner_label());
 	  int labels_cmp_value = label1.compare(label2);
-
+	  // reorder
 	  if(labels_cmp_value > 0){
 	    std::string temp_str = label1;
 	    label1 = label2;
 	    label2 = temp_str;
 	  }
 	  CGAL::internal::Circular_arc_3<SK> circular_arc = boundary.template get_circular_arc<SK>(it);
+	  // atoms have different labels: we have a frontier
 	  if (labels_cmp_value != 0)
 	    {
 	      // DEBUG
@@ -197,7 +198,7 @@ void T_Space_filling_model_shelling_diagram_surface_encoding_manager_IGAgW<Trait
     boost::archive::xml_oarchive oa(ofs_length);
     oa << boost::serialization::make_nvp("frontiers_between_cdr_lengths", frontiers_between_cdr_lengths);
   }
-  ofs_length.close();
+  ofs_length.close();  
 }
 
 template <class Traits>

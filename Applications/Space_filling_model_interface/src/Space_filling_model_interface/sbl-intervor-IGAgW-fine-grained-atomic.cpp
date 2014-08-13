@@ -3,8 +3,8 @@
 #include <SBL/Models/Default_atom_traits.hpp>
 #include <SBL/Models/IGAg_fine_grained_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
-// #include "Space_filling_model_interface_manager.hpp"
-#include "Space_filling_model_interface_manager_extra_stats.hpp"
+#include "Space_filling_model_interface_manager.hpp"
+// #include "Space_filling_model_interface_manager_extra_stats.hpp"
 
 typedef SBL::Models::Default_atom_with_epick_traits                        Particle_traits_base;
 // typedef SBL::Models::Default_atom_with_exact_traits                        Particle_traits_base;
@@ -27,7 +27,7 @@ int main(int argc, char *argv[])
   manager.parse_command_line(argc, argv);
   manager.run_application();
 
-  manager.ratio_of_atoms_at_interface_by_label();
+  // manager.ratio_of_atoms_at_interface_by_label();
 
   return 0;
 }
