@@ -684,13 +684,14 @@ namespace SBL
 	      
 	      
 	  //if only one incident minimum, u is not a saddle
-	  if(to_insert.size() == 1)
-	    Disconnectivity_forest_traits::get_data(this->m_vertices_map[lowest_neighbor].first, this->m_forest).push_back(u);
-	  else
+	  if(to_insert.size() > 1)
 	    {
-	      this->m_vertices_map[u] = std::make_pair(Disconnectivity_forest_traits::connect_leaves(to_insert.begin(), to_insert.end(), (*this->m_function)(u, *this->m_graph), this->m_forest), true);
+	      this->m_vertices_map[u] = std::make_pair(Disconnectivity_forest_traits::connect_leaves(to_insert.begin(),
+												     to_insert.end(), (*this->m_function)(u, *this->m_graph), 
+												     this->m_forest), true);
 	      Disconnectivity_forest_traits::get_data(this->m_vertices_map[u].first, this->m_forest).push_back(u); 
 	    }
+	  Disconnectivity_forest_traits::get_data(this->m_vertices_map[lowest_neighbor].first, this->m_forest).push_back(u);
 	}
       
     }
