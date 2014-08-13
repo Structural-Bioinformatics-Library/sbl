@@ -218,7 +218,7 @@ namespace SBL
   
       inline FT operator()(Point v_one, Point v_two)
       {
-	return EMD_distance_base()(this->m_g_one[v_one], this->m_g_one[v_two]);
+	return EMD_distance_base()(this->m_g_one[v_one], this->m_g_two[v_two]);
       }
     };
 
