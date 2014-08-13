@@ -179,11 +179,11 @@ namespace SBL
 
       //check that u is a saddle by checking if there is a neighbor in another basin than the lowest neighbor
       template <class InputIterator, class OutputIterator>
-      inline OutputIterator get_other_minima_merging_at(Vertex u, Vertex lowest_neighbor, 
-							InputIterator begin, InputIterator end, OutputIterator out);
+      inline OutputIterator get_minima_merging_at(Vertex u, 
+						  InputIterator begin, InputIterator end, OutputIterator out);
     
       template <class OutputIterator>
-      inline OutputIterator get_other_minima_merging_at(Vertex u, Vertex lowest_neighbor, OutputIterator out);
+      inline OutputIterator get_minima_merging_at(Vertex u, OutputIterator out);
     
       //access from the Morse Function Graph to the gradient of u
       inline Vertex get_lowest_neighbor(Vertex u);
@@ -600,22 +600,23 @@ namespace SBL
     template <class InputIterator, class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
-    get_other_minima_merging_at(Vertex u, Vertex lowest_neighbor, InputIterator begin, InputIterator end, OutputIterator out)
+    get_minima_merging_at(Vertex u, InputIterator begin, InputIterator end, OutputIterator out)
     {
-      assert((*this->m_is_lower_vertex)(lowest_neighbor, u));
-
       for(InputIterator it = begin; it != end; it++)
-	if(lowest_neighbor != *it)
-
-	  if(!(*this->m_is_lower_vertex)(u, *it)) 
-
-	    if(boost::get_property(this->m_forest, boost::graph_name).union_find_ccs.find_set(boost::get_property(this->m_forest, boost::graph_name).union_find_ccs[this->m_vertices_map[u].first]) != 
-	       boost::get_property(this->m_forest, boost::graph_name).union_find_ccs.find_set(boost::get_property(this->m_forest, boost::graph_name).union_find_ccs[this->m_vertices_map[*it].first]))
+	if(!(*this->m_is_lower_vertex)(u, *it)) 
+	  {	    
+	    Vertex v = *it;
+	    Vertex neighbor = v;
+	    do
 	      {
-		*out = *it;
-		out++;
+		v = neighbor;
+		neighbor = this->get_lowest_neighbor(v);
 	      }
-    
+	    while(v != neighbor);
+
+	    *out = neighbor;
+	  }
+      
       return out;
     }
 
@@ -624,19 +625,12 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
-    get_other_minima_merging_at(Vertex u, Vertex lowest_neighbor, OutputIterator out)
+    get_minima_merging_at(Vertex u, OutputIterator out)
     {
-      assert(!(*this->m_is_lower_vertex)(u, lowest_neighbor));
-
-      //Particular case when u and its lowest neighbor are different,
-      //not minima but have equal Morse value: we skip
-      if((*this->m_is_lower_vertex)(lowest_neighbor, u))       
-	return this->get_other_minima_merging_at(u, lowest_neighbor, 
-						 boost::adjacent_vertices(u, *this->m_graph).first, 
-						 boost::adjacent_vertices(u, *this->m_graph).second,
-						 out);      
-      else
-	return out;
+      return this->get_minima_merging_at(u, 
+					 boost::adjacent_vertices(u, *this->m_graph).first, 
+					 boost::adjacent_vertices(u, *this->m_graph).second,
+					 out);      
     }
 
     template <class ElevatedGraphTraits>
@@ -673,13 +667,13 @@ namespace SBL
       else
 	{
 	  std::vector<Vertex> neighbors;
-	  this->get_other_minima_merging_at(u, lowest_neighbor, std::back_inserter(neighbors));
-	  neighbors.push_back(lowest_neighbor);
-	  std::vector<typename Disconnectivity_forest_traits::Vertex> to_insert;
+	  this->get_minima_merging_at(u, std::back_inserter(neighbors));
+	  std::set<typename Disconnectivity_forest_traits::Vertex> to_insert;
 	  for(unsigned i = 0; i < neighbors.size(); i++)
 	    {
+	      assert(this->get_lowest_neighbor(neighbors[i]) == neighbors[i]);
 	      assert(this->m_vertices_map[neighbors[i]].second);
-	      to_insert.push_back(this->m_vertices_map[neighbors[i]].first);
+	      to_insert.insert(this->m_vertices_map[neighbors[i]].first);
 	    }
 	      
 	      
@@ -691,6 +685,11 @@ namespace SBL
 												     this->m_forest), true);
 	      Disconnectivity_forest_traits::get_data(this->m_vertices_map[u].first, this->m_forest).push_back(u); 
 	    }
+
+	  while(lowest_neighbor != this->get_lowest_neighbor(lowest_neighbor))
+	    lowest_neighbor = this->get_lowest_neighbor(lowest_neighbor);
+	  assert(this->m_vertices_map[lowest_neighbor].second);
+	  assert(lowest_neighbor != u);
 	  Disconnectivity_forest_traits::get_data(this->m_vertices_map[lowest_neighbor].first, this->m_forest).push_back(u);
 	}
       
@@ -946,12 +945,6 @@ namespace SBL
 		  Disconnectivity_forest_traits::get_data(leaves[i], this->m_forest).end(),
 		  out);
 
-      std::vector<typename Disconnectivity_forest_traits::Vertex> internal_vertices;
-      Disconnectivity_forest_traits::get_internal_vertices_gathered_with(this->m_vertices_map[u].first, this->m_forest, std::back_inserter(internal_vertices));
-      for(unsigned i = 0; i < internal_vertices.size(); i++)
-	std::copy(Disconnectivity_forest_traits::get_data(internal_vertices[i], this->m_forest).begin(),
-		  Disconnectivity_forest_traits::get_data(internal_vertices[i], this->m_forest).end(),
-		  out);
       return out;
     }
 
