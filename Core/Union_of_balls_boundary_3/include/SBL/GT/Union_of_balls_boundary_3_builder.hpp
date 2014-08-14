@@ -805,7 +805,6 @@ namespace SBL
 	    }
 	  default:
 	    {
-	      assert(false);
 	      break;
 	    }
 	  }
@@ -989,7 +988,6 @@ namespace SBL
 	  }
 	default : 
 	  {
-	    assert(false);
 	    break;
 	  }
 	}
@@ -1240,7 +1238,6 @@ namespace SBL
 	    break;
 	  }
 	default:
-	  assert(false);
 	  break;
 	}
     }
@@ -1384,7 +1381,7 @@ namespace SBL
 	    break;
 	  }
 	default:
-	  assert(false);
+	  break;
 	}
 
     }
@@ -1636,7 +1633,6 @@ namespace SBL
 	    break;
 	  }
 	default:
-	  assert(false);
 	  break;
 	}
     }
