@@ -51,7 +51,7 @@ public:
 
     if (m_extend_mode == "g") return get_next_sample_moveset_g(p, m_displace_delta);
     else if (m_extend_mode == "a") return get_next_sample_moveset_a(p, m_displace_delta);
-    else if (m_extend_mode == "i") return get_next_sample_moveset_i(p, m_displace_delta);
+    // else if (m_extend_mode == "i") return get_next_sample_moveset_i(p, m_displace_delta);
 
     else
       assert(false);
@@ -67,7 +67,7 @@ public:
     //create the sample
     EL_sample p_ext;
     ELSampleConcept::default_sample(p_ext);
-    ELSampleConcept::make_sample(point_new.get_dimension(), point_new.cartesian_begin(), point_new.cartesian_end(),p_ext);
+    ELSampleConcept::make_sample(point_new.dimension(), point_new.cartesian_begin(), point_new.cartesian_end(),p_ext);
     return p_ext;
     }
   

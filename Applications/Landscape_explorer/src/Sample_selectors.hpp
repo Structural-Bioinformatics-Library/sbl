@@ -154,49 +154,49 @@ public:
   }
  
 
-// inline EL_sample operator()(){
-//     assert(m_sample_gen != NULL);
+inline EL_sample operator()(){
+    assert(m_sample_gen != NULL);
    
     
-//     bool dist_ok = false;
+    bool dist_ok = false;
     
-//     //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
-//     while (!dist_ok){
+    //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
+    while (!dist_ok){
       
-//       EL_sample p_rand = (*m_sample_gen)();
-//       EL_sample p_select = get_nearest_neighbour(p_rand, dist_ok);
-//       ELSampleConcept::delete_sample(p_rand);
-//       if(dist_ok)
-// 	return p_select;
-//     }
-// }
-
-//Warning: temporary random selection of point in the query
-inline EL_sample operator()(){
-
-  unsigned nb_points = m_nn_query->get_number_of_points();
-  // std::cout<<"Nb of points in the selector : " << nb_points ;
-
-  boost::posix_time::time_duration diff = boost::posix_time::microsec_clock::local_time().time_of_day();
-
-  RNGType* rng =  new RNGType(diff.total_microseconds());
-
-  boost::uniform_int<>* distribution = new  boost::uniform_int<>(0,nb_points - 1);;
-
-  boost::variate_generator< RNGType, boost::uniform_int<> >* dice = new boost::variate_generator< RNGType, boost::uniform_int<> >(*rng, *distribution);
-
-  unsigned int rand =  (*dice)();  
-
-  //  std::cout << " selected point :"  << rand <<std::endl;
-
-  delete distribution;
-  delete dice;
-  delete rng;
-
-  return m_nn_query->get_point(rand);
-  
-  
+      EL_sample p_rand = (*m_sample_gen)();
+      EL_sample p_select = get_nearest_neighbour(p_rand, dist_ok);
+      ELSampleConcept::delete_sample(p_rand);
+      if(dist_ok)
+	return p_select;
+    }
 }
+
+// #warning ("Warning:  temporary random selection of point in the query for RRT selector")
+// inline EL_sample operator()(){
+
+//   unsigned nb_points = m_nn_query->get_number_of_points();
+//   // std::cout<<"Nb of points in the selector : " << nb_points ;
+
+//   boost::posix_time::time_duration diff = boost::posix_time::microsec_clock::local_time().time_of_day();
+
+//   RNGType* rng =  new RNGType(diff.total_microseconds());
+
+//   boost::uniform_int<>* distribution = new  boost::uniform_int<>(0,nb_points - 1);;
+
+//   boost::variate_generator< RNGType, boost::uniform_int<> >* dice = new boost::variate_generator< RNGType, boost::uniform_int<> >(*rng, *distribution);
+
+//   unsigned int rand =  (*dice)();  
+
+//   //  std::cout << " selected point :"  << rand <<std::endl;
+
+//   delete distribution;
+//   delete dice;
+//   delete rng;
+
+//   return m_nn_query->get_point(rand);
+  
+  
+// }
 
 
     //Serialization
