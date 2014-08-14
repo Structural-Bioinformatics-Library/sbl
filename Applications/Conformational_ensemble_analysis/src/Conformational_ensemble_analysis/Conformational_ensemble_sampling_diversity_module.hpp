@@ -47,6 +47,10 @@ namespace SBL
 
       std::vector<FT>                 m_rmsf;
 
+      bool                            m_save_conformations;
+
+      std::vector<Conformation>       m_duplicata;
+
     public:
 
       // Third, re-implement the required functions, which are virtual in the base class
@@ -58,6 +62,9 @@ namespace SBL
 
       //Reimplement the statistics method of the base class
       inline void statistics(std::ostream& out);
+
+      //Reimplement the report
+      inline void report(const std::string& prefix);
 
       //Bounding Box Computations
 
@@ -114,10 +121,12 @@ namespace SBL
     T_Conformational_ensemble_sampling_diversity_module(void) 
       : Base("Sampling Diversity"),
 	m_mode(' '),
-	m_rmsf()
+	m_rmsf(),
+	m_save_conformations(false)
     {
       Base::get_options()->add_options()
-	("sampling-diversity-mode", boost::program_options::value<char>(&this->m_mode), "Sampling Diversity Mode: c for cartesian coordinates or i for internal coordinates");
+	("sampling-diversity-mode", boost::program_options::value<char>(&this->m_mode), "Sampling Diversity Mode: c for cartesian coordinates or i for internal coordinates")
+	("save-conformations", boost::program_options::value<bool>(&this->m_save_conformations)->default_value(false)->implicit_value(true), "Save the input conformations");
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -148,6 +157,8 @@ namespace SBL
       // 	  break;
       // 	}
 	  
+      if(this->m_save_conformations)
+	std::copy(input_spe.points_begin(), input_spe.points_end(), std::back_inserter(this->m_duplicata));
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -180,6 +191,22 @@ namespace SBL
       // if(this->m_mode == 'i')
       for(unsigned i = 0; i < this->m_rmsf.size(); i++)
 	out << i+1 << " " << this->m_rmsf[i] << std::endl;
+
+    }
+
+    template <class ModuleInput, class ModuleTraits>
+    void
+    T_Conformational_ensemble_sampling_diversity_module<ModuleInput, ModuleTraits>::
+    report(const std::string& prefix)
+    {
+
+      if(!this->m_save_conformations)
+	return;
+
+      std::ofstream out((prefix + "_conformations.txt").c_str());     
+      for(unsigned i = 0; i < this->m_duplicata.size(); i++)
+	out << this->m_duplicata[i] << std::endl;
+      out.close();
 
     }
 
