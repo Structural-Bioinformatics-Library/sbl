@@ -1339,3 +1339,14 @@ fig.tight_layout()
 fig.savefig("all__area_per_atom_IGside_vs_Agside_heatmap.pdf", type="pdf")
 
 """
+
+"""
+fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+ax = fig.add_subplot("111")
+ax.scatter(atoms_shelling, atoms_packing, alpha=0.4, c='r', lw=0)
+ax.set_xlabel("Shelling order of atom")
+ax.set_ylabel("Volume ratio of atom")
+fig.tight_layout()
+fig.savefig("all__shelling_vs_packing_scatter.pdf", type="pdf")
+
+"""

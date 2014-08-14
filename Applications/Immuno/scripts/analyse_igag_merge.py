@@ -40,7 +40,7 @@ MUL_FIG_HEIGHT = 7
 # Filling the dataset
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-col = igag.Igag_data_collector(iaairfn = "sbl-intervor-IGAgW-fine-grained-atomic_atoms_at_interface_ratio.xml", rsp="IMGT-1A")#, aid=True)
+col = igag.Igag_data_collector(rsp="IMGT-1A")#, aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files (or complete files) found")
@@ -57,11 +57,13 @@ kappa_lambda = ("kappa", "lambda")
 all_allowed_keys = allowed_ligands + allowed_species + kappa_lambda
 
 # colors for plotting
-colors = []
+# colors = []
 colors_map = {"Protein":"r", "Peptide":"b", "Chemical":"g"}
-markers = []
-# asterisk
-markers_map = {"Protein":"x", "Peptide":"+", "Chemical":(8,2,0)}
+# markers = []
+# (6,2,0) = asterisk
+markers_map = {"Protein":"x", "Peptide":"+", "Chemical":(6,2,0)}
+
+ag_type_list = []
 
 # infos about the data
 meta = {}
@@ -140,9 +142,11 @@ shelling_order_by_cdr_at_interface = {}
 # frontiers between cdrs
 frontiers_lengths_at_interface = {}
 frontiers_lengths = {}
+frontiers_lengths_ratio = {}
+# not dependent on entry_key
+frontiers_lengths_at_interface_all = {}
+frontiers_lengths_all = {}
 
-# proportion of atoms at interface
-atoms_at_interface_ratio = {}
 
 # number of connected conmponents
 nb_cc = {}
@@ -264,7 +268,7 @@ for entry in col.dataset.entries:
     if sidechain_props[entry_key][-1] < 0.5:
         sp_outliers_bb.append(entry.pdb_id)
 
-    # ligand names counts and overlap between Mouse and Human
+    # ligand names counts and overlap between species
     key1 = entry.categories["ag_type"]
     key2 = entry.categories["species"]
     if key1 not in lname_count:
@@ -306,7 +310,6 @@ for entry in col.dataset.entries:
     # ipl.append(cpx_ipl)
 
     # shelling order distribution by CDR for atoms at interface
-    # As a function of ligand type
     if not entry_key in shelling_order_by_cdr_at_interface:
         shelling_order_by_cdr_at_interface[entry_key] = {}
     for key in entry.cdr_shelling_order_at_interface:
@@ -330,28 +333,35 @@ for entry in col.dataset.entries:
         for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr_at_interface[entry_key][key])):
             shelling_order_by_cdr_at_interface[entry_key][key][i].append(0)
     
-    # ratio of atoms at interface
-    if not entry_key in atoms_at_interface_ratio:
-        atoms_at_interface_ratio[entry_key] = [[] for x in entry.hierarchical_labels]
-    i = 0
-    for key in entry.hierarchical_labels:
-        atoms_at_interface_ratio[entry_key][i].append(entry.hierarchical_data_atoms_at_interface_ratio[key])
-        i += 1
-
-    # frontiers by ligand type
+    # frontiers
     if not entry_key in frontiers_lengths_at_interface: # or frontiers_lengths, same stuff
         frontiers_lengths_at_interface[entry_key] = {}
         frontiers_lengths[entry_key] = {}
+        frontiers_lengths_ratio[entry_key] = {}
     for key in entry.frontiers_between_cdr_lengths_at_interface:
         if key not in frontiers_lengths_at_interface[entry_key]:
             frontiers_lengths_at_interface[entry_key][key] = []
             frontiers_lengths[entry_key][key] = []
+            frontiers_lengths_ratio[entry_key][key] = []
         frontiers_lengths_at_interface[entry_key][key].append(
             entry.frontiers_between_cdr_lengths_at_interface[key])
         frontiers_lengths[entry_key][key].append(
             entry.frontiers_between_cdr_lengths[key])
+        
+        #
+        if key not in frontiers_lengths_at_interface_all:
+            frontiers_lengths_at_interface_all[key] = []
+            frontiers_lengths_all[key] = []
+        frontiers_lengths_at_interface_all[key].append(entry.frontiers_between_cdr_lengths_at_interface[key])
+        frontiers_lengths_all[key].append(entry.frontiers_between_cdr_lengths[key])
 
-    # number of connected components per interface. By ligand type
+        # only compute the ratio if there are frontiers
+        if entry.frontiers_between_cdr_lengths[key] != 0:
+            frontiers_lengths_ratio[entry_key][key].append(
+                entry.frontiers_between_cdr_lengths_at_interface[key] / entry.frontiers_between_cdr_lengths[key])
+            
+
+    # number of connected components per interface.
     if not entry_key in nb_cc:
         nb_cc[entry_key] = []
     nb_cc[entry_key].append(entry.global_data["number_of_connected_components"])
@@ -383,8 +393,7 @@ for entry in col.dataset.entries:
     area_IG.append(entry.hierarchical_data_area["IG"])
     atoms_IG.append(entry.hierarchical_data_atom_nb["IG"])
     ag_type = entry.categories["ag_type"]
-    markers.append(markers_map[ag_type])
-    colors.append([colors_map[ag_type]])
+    ag_type_list.append(ag_type)
 
     ###
 
@@ -401,14 +410,22 @@ print(len(col.dataset.entries))
 print("# Total number of complexes filtered on species/ligand_type")
 print(nb_complexes_filtered)
 
+# stats and figures about the meta-data
 plots.make_stats_on_keys(meta, key_names)
 
-
+"""
 plots.make_stats_isotypes_families(isotypes, "Isotypes")
 plots.make_stats_isotypes_families(vh_family, "VH families")
 plots.make_stats_isotypes_families(vl_family, "VL families")
 
 plots.make_fig_ligands_size(ag_size_distrib)
+
+plots.make_stats_common_ligand_names_between_species(lname_count, allowed_species)
+
+
+# bsa = area, stats and figures
+plots.make_stats_table_of_labels_contributions_to_bsa(area_bxp, hierarchical_labels)
+
 plots.make_fig_bsa_per_label_marginalized_over_the_keys(area_bxp, hierarchical_labels, key_names)
 
 plots.make_fig_cdr_area_vs_each_others_marginalized_over_the_key(hcdr1_area, hcdr2_area, hcdr3_area, "H")
@@ -417,69 +434,65 @@ plots.make_fig_cdr_area_vs_each_others_marginalized_over_the_key(lcdr1_area, lcd
 plots.make_fig_and_print_stats_cdr_area_vs_each_others_all_in_one_figure(hcdr1_area, hcdr2_area, hcdr3_area, "H", markers_map)
 plots.make_fig_and_print_stats_cdr_area_vs_each_others_all_in_one_figure(lcdr1_area, lcdr2_area, lcdr3_area, "L", markers_map)
 
-plots.make_fig_2d_heatmap_cdr_length_combinations_all_in_one_figure(hcdr1_size, hcdr2_size, hcdr3_size, "H")
-plots.make_fig_2d_heatmap_cdr_length_combinations_all_in_one_figure(lcdr1_size, lcdr2_size, lcdr3_size, "L")
-
 plots.make_fig_and_print_stats_area_h_vs_l_scatterplot_all_in_one_figure(h_area, l_area, markers_map)
 plots.make_fig_area_h_vs_l_marginalized_over_the_keys(h_area, l_area, key_names)
 
+# cdr lengths stats
+plots.make_fig_2d_heatmap_cdr_length_combinations_all_in_one_figure(hcdr1_size, hcdr2_size, hcdr3_size, "H")
+plots.make_fig_2d_heatmap_cdr_length_combinations_all_in_one_figure(lcdr1_size, lcdr2_size, lcdr3_size, "L")
+
+"""
+# cdr length vs area correlation
+cdr_ag_type_list = plots.get_markers_or_colors_for_cdrs(ag_type_list)
+plots.make_fig_and_stats_general_correlations(all_cdr_bsa, all_cdr_len, r"BSA ($\AA^2$)", 
+                                              "Length in residues",
+                                              "cdr_length_vs_bsa",
+                                              cdr_ag_type_list,
+                                              markers_map=markers_map)
+                                              #colors_map=colors_map)#,
+# sidechains vs backbone contribution
 plots.make_fig_and_print_stats_sidechain_proportion_marginalized_over_the_keys(sidechain_props)
 
-# there is one marker and 6 cdrs per complex
-cdr_markers = []
-# cdr_colors = []
-for elt in markers:
-    cdr_markers.extend([elt]*6)
-# for elt  in colors:
-#    cdr_colors.extend([elt]*6)
-plots.make_fig_and_stats_general_correlations(all_cdr_bsa, all_cdr_len, "BSA in Angstrom^2", 
-                                              "Length in residues",
-                                              "cdr_length_vs_bsa", 
-                                              #colors=cdr_colors,
-                                              markers=cdr_markers)
-
-plots.make_stats_table_of_labels_contributions_to_bsa(area_bxp, hierarchical_labels)
-plots.make_stats_common_ligand_names_between_species(lname_count, allowed_species)
-
-
-# waiting for vorpack to be ready
-
-# fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-# ax = fig.add_subplot("111")
-# ax.scatter(atoms_shelling, atoms_packing, alpha=0.4, c='r', lw=0)
-# ax.set_xlabel("Shelling order of atom")
-# ax.set_ylabel("Volume ratio of atom")
-# fig.tight_layout()
-# fig.savefig("all__shelling_vs_packing_scatter.pdf", type="pdf")
-
-#means = [np.mean(x) for x in atoms_shelling_vs_packing_boxplot]
-#fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-#ax = fig.add_subplot("111")
-#ax.boxplot(atoms_shelling_vs_packing_boxplot)
-#ax.scatter(range(1, len(means) + 1), means)
-#ax.set_xlabel("Shelling_order_of_atom")
-#ax.set_ylabel("Volume ratio of atom")
-#fig.tight_layout()
-#fig.savefig("all__shelling_vs_packing_boxplot.pdf", type="pdf")
-
+# shelling and packing
+fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+ax = plots.prepare_boxplots(atoms_shelling_vs_packing_boxplot, fig, "Shelling_order_of_atom", "Volume ratio of atom")
+fig.tight_layout()
+fig.savefig("all__shelling_vs_packing_boxplot.pdf", type="pdf")
 
 plots.make_fig_shelling_order_by_cdr_marginalized_over_the_keys(shelling_order_by_cdr_at_interface)
-plots.make_fig_proportion_of_atoms_at_interface_marginalized_over_the_keys(atoms_at_interface_ratio, 
-                                                                           hierarchical_labels, 
-                                                                           key_names)
 
-plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(frontiers_lengths_at_interface, 
+# frontier lengths
+plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(frontiers_lengths_at_interface,
+                                                                          "Sum of length of edges at frontier",
                                                                           "_at_interface", key_names)
-plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(frontiers_lengths, "", key_names)
+plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(frontiers_lengths, 
+                                                                          "Sum of length of edges at frontier",
+                                                                          "", key_names)
+plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(frontiers_lengths_ratio, 
+                                                                          "Ratio",
+                                                                          "_ratio", key_names)
 
+# for each pair of labels, plot frontier length vs ag size
+for key in frontiers_lengths_at_interface_all:
+    if sum(frontiers_lengths_at_interface_all[key]) != 0:
+        plots.make_fig_and_stats_general_correlations(ag_size, frontiers_lengths_at_interface_all[key], 
+                                                      "Ligand size (atoms)",
+                                                      "Length of %s-%s frontier ( " % key +  r"$\AA$)", 
+                                                      "frontier_%s-%s_length_at_interface_vs_ag_size" % key)
+    if sum(frontiers_lengths_all[key]) != 0:
+        plots.make_fig_and_stats_general_correlations( ag_size, frontiers_lengths_all[key],
+                                                       "Ligand size (atoms)", 
+                                                      "Length of %s-%s frontier ( " % key +  r"$\AA$)", 
+                                                      "frontier_%s-%s_length_vs_ag_size" % key)
+
+# number of connected components at interface
 plots.make_fig_number_of_connected_components(nb_cc, key_names)
 
-# area per atom
+
+# average area per atom stats and figures
 ratio_IG = map(utils.safediv, area_IG, atoms_IG)
 ratio_Ag = map(utils.safediv, area_Ag, atoms_Ag)
 
-
-# scatterplot of average BSA per atom on each side, in 3D.
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = plots.prepare_3D_scatterplot(ratio_IG, ratio_Ag, ag_size, "", "BSA per atom, IG binding patch", 
                                "BSA per atom, Ag binding patch", "Antigene size (umber of atoms)", 
@@ -487,77 +500,81 @@ ax = plots.prepare_3D_scatterplot(ratio_IG, ratio_Ag, ag_size, "", "BSA per atom
 fig.tight_layout()
 fig.savefig("all__area_per_atom_IGside_vs_Agside_3D.pdf", type="pdf")
 
+
 plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom, IG binding patch", 
                                               "BSA per atom, Ag binding patch", 
                                               "area_per_atom_IGside_vs_Agside", 
-                                              #colors,
-                                              markers=markers)
-minval = min(ag_size)
-maxval = max(ag_size)
-heat_colors = [plots.get_rgba(math.log(minval), math.log(maxval), math.log(x)) for x in ag_size]
-plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom, IG binding patch", 
-                                              "BSA per atom, Ag binding patch", 
-                                              "area_per_atom_IGside_vs_Agside_heatmap", 
-                                              heat_colors)
+                                              ag_type_list,
+                                              markers_map=markers_map)
 
-plots.make_fig_and_stats_general_correlations(area_IG, atoms_IG, "BSA (Angstrom^2)", 
+# FIXME
+#minval = min(ag_size)
+#maxval = max(ag_size)
+#heat_colors = [plots.get_rgba(math.log(minval), math.log(maxval), math.log(x)) for x in ag_size]
+#plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom, IG binding patch", 
+#                                              "BSA per atom, Ag binding patch", 
+#                                              "area_per_atom_IGside_vs_Agside_heatmap", 
+#                                              heat_colors)
+
+# number of atoms at interface vs area of interface
+plots.make_fig_and_stats_general_correlations(area_IG, atoms_IG, r"BSA ($\AA^2$)", 
                                               "number of atoms", "area_vs_atoms_IG_side", 
-                                              #colors,
-                                              markers=markers)
-plots.make_fig_and_stats_general_correlations(area_Ag, atoms_Ag, "BSA (Angstrom^2)", 
+                                              ag_type_list,
+                                              markers_map=markers_map)
+plots.make_fig_and_stats_general_correlations(area_Ag, atoms_Ag, r"BSA ($\AA^2$)", 
                                               "number of atoms", "area_vs_atoms_Ag_side", 
-                                              #colors,
-                                              markers=markers)
-
+                                              ag_type_list,
+                                              markers_map=markers_map)
 area_both = map(add, area_IG, area_Ag)
 atoms_both = map(add, atoms_IG, atoms_Ag)
-plots.make_fig_and_stats_general_correlations(area_both, atoms_both,  "BSA (Angstrom^2)", 
+plots.make_fig_and_stats_general_correlations(area_both, atoms_both, r"BSA ($\AA^2$)", 
                                               "number of atoms", "area_vs_atoms_both_sides", 
-                                              #colors,
-                                              markers=markers)
+                                              ag_type_list,
+                                              markers_map=markers_map)
 
-plots.make_fig_and_stats_general_correlations(ag_size, atoms_both, "Ag size (in atoms)", 
+# extra stats
+plots.make_fig_and_stats_general_correlations(ag_size, atoms_both, "Ag size (atoms)", 
                                               "Number of atoms at interface (IG + Ag)", 
                                               "ligand_size_vs_atoms_both_sides", 
-                                              #colors,
-                                              markers=markers)
-plots.make_fig_and_stats_general_correlations(ag_size, atoms_IG, "Ag size (in atoms)", 
+                                              ag_type_list,
+                                              markers_map=markers_map)
+plots.make_fig_and_stats_general_correlations(ag_size, atoms_IG, "Ag size (atoms)", 
                                               "Number of atoms at interface (IG side)", 
                                               "ligand_size_vs_atoms_IG_side", 
-                                              #colors,
-                                              markers=markers)
-plots.make_fig_and_stats_general_correlations(ag_size, atoms_Ag, "Ag size (in atoms)", 
+                                              ag_type_list,
+                                              markers_map=markers_map)
+plots.make_fig_and_stats_general_correlations(ag_size, atoms_Ag, "Ag size (atoms)", 
                                               "Number of atoms at interface (Ag side)", 
                                               "ligand_size_vs_atoms_Ag_side", 
-                                              #colors,
-                                              markers=markers)
+                                              ag_type_list,
+                                              markers_map=markers_map)
 
-plots.make_fig_and_stats_general_correlations(ag_size, area_both, "Ag size (in atoms)", 
+plots.make_fig_and_stats_general_correlations(ag_size, area_both, "Ag size (atoms)", 
                                               "BSA (IG + Ag)", 
                                               "ligand_size_vs_area_both_sides", 
-                                              #colors,
-                                              markers=markers)
-plots.make_fig_and_stats_general_correlations(ag_size, area_IG, "Ag size (in atoms)", 
+                                              ag_type_list,
+                                              markers_map=markers_map)
+plots.make_fig_and_stats_general_correlations(ag_size, area_IG, "Ag size (atoms)", 
                                               "BSA (IG side)", 
                                               "ligand_size_vs_area_IG_side", 
-                                              #colors,
-                                              markers=markers)
-plots.make_fig_and_stats_general_correlations(ag_size, area_Ag, "Ag size (in atoms)", 
+                                              ag_type_list,
+                                              markers_map=markers_map)
+plots.make_fig_and_stats_general_correlations(ag_size, area_Ag, "Ag size (atoms)", 
                                               "BSA (Ag side)", 
                                               "ligand_size_vs_area_Ag_side", 
-                                              #colors,
-                                              markers=markers)
+                                              ag_type_list,
+                                              markers_map=markers_map)
 
-plots.make_fig_and_stats_general_correlations(ratio_Ag, curvature_Ag, "BSA (Angstrom^2)", 
+plots.make_fig_and_stats_general_correlations(ratio_Ag, curvature_Ag, r"BSA ($\AA^2$)", 
                                               "Average signed curvature", 
                                               "area_vs_curvature_Ag_side", 
-                                              #colors,
-                                              markers=markers)
-plots.make_fig_and_stats_general_correlations(ratio_IG, curvature_IG, "BSA (Angstrom^2)", 
+                                              ag_type_list,
+                                              markers_map=markers_map)
+plots.make_fig_and_stats_general_correlations(ratio_IG, curvature_IG, r"BSA ($\AA^2$)", 
                                               "Average signed curvature", 
                                               "area_vs_curvature_IG_side", 
-                                              #colors,
-                                              markers=markers)
+                                              ag_type_list,
+                                              markers_map=markers_map)
 
 # output for R and classification trees
 print("\ndata.frame:")
