@@ -379,10 +379,11 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     T_Molecular_interface_builder(Molecular_structure_classifier& classifier)
-      : m_classifier(classifier),
-	m_primitive_interfaces(Partner_labels_traits::get_number_of_primitive_labels() * 
+      : m_primitive_interfaces(Partner_labels_traits::get_number_of_primitive_labels() * 
 			       Partner_labels_traits::get_number_of_primitive_labels() * 
-			       (Mediator_labels_traits::get_number_of_primitive_labels()+1))
+			       (Mediator_labels_traits::get_number_of_primitive_labels()+1)),
+	m_classifier(classifier)
+	
     {   
       this->initialize();
     }

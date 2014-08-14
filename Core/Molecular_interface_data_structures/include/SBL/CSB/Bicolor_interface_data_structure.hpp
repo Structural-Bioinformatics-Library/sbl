@@ -119,9 +119,9 @@ namespace SBL
     T_Bicolor_interface_data_structure_base(Partner_label partner_1, Partner_label partner_2, 
 					    InputIterator begin, InputIterator end,
 					    MolecularStructureClassifier& classifier)
-      : m_partner_1(partner_1), 
-	m_partner_2(partner_2), 
-	Base(partner_1, partner_2, begin, end, classifier)
+      : Base(partner_1, partner_2, begin, end, classifier),
+	m_partner_1(partner_1), 
+	m_partner_2(partner_2)
     {
     }
 

@@ -107,7 +107,6 @@ namespace SBL
 	inline void set_options(boost::program_options::options_description& options)
 	{
 	  options.add_options()
-	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+")
 	    ("partners,P",boost::program_options::value<std::vector<std::string> >(&this->m_partners),"Specifying one of the two partners (AB): regexp  [A-Z]+");
 	}
 
@@ -153,8 +152,8 @@ namespace SBL
 	inline std::pair<bool, Label> operator()(const Particle& p)const
 	{
 	  assert(this->m_partners.size() == 2);
-	  // if(p.is_hetatm())
-	  //   return std::make_pair(false, A_LABEL);
+	  if(p.residue_name().compare("HOH") == 0)
+	    return std::make_pair(false, A_LABEL);
 	    
 	  if(this->m_partners[0].find_first_of(p.chain_identifier()) != std::string::npos)
 	    return std::make_pair(true, A_LABEL);

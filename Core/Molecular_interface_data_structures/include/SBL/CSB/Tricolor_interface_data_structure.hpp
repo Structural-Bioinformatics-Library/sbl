@@ -135,10 +135,11 @@ namespace SBL
 					     Mediator_label mediator,
 					     InputIterator begin, InputIterator end,
 					     MolecularStructureClassifier& classifier)
-      : m_partner_1(partner_1), 
+      : Base(partner_1, partner_2, mediator, begin, end, classifier),
+	m_partner_1(partner_1), 
 	m_partner_2(partner_2),
-      m_mediator(mediator), 
-	Base(partner_1, partner_2, mediator, begin, end, classifier)
+	m_mediator(mediator)
+	
     {
     }
 
