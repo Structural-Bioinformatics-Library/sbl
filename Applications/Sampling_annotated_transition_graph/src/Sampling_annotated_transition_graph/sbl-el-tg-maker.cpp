@@ -188,7 +188,8 @@ public:
 
       minima_map.insert(std::make_pair(mins[i],m));
       
-      Traits::Transition_graph_traits::set_weight(G, m, watershed.get_watershed_transform_for_minima().get_basin_size_of(mins[i]));
+      double weight = (double)watershed.get_watershed_transform_for_minima().get_basin_size_of(mins[i]) / (double)mins.size();
+      Traits::Transition_graph_traits::set_weight(G, m, weight);
       
     }
     std::vector<Traits::Nearest_neighbors_graph_vertex> saddles;
