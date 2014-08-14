@@ -61,8 +61,8 @@ public:
       assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
       double distance = m_dist(qnear, qrand);
       assert(distance > 0);
-      typename CGAL::Cartesian_d<double>::Vector_d v = (qrand->get_point()- qnear->get_point())/ (distance / delta);
-      typename CGAL::Cartesian_d<double>::Point_d point_new = qnear->get_point() + v;
+      typename CGAL::Cartesian_d<double>::Vector_d v = ( ELSampleConcept::get_sample(qrand).get_point()- ELSampleConcept::get_sample(qnear).get_point())/ (distance / delta);
+      typename CGAL::Cartesian_d<double>::Point_d point_new = ELSampleConcept::get_sample(qnear).get_point() + v;
 
     //create the sample
     EL_sample p_ext;
