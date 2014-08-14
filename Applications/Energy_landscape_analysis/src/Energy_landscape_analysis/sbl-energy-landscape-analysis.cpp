@@ -23,7 +23,8 @@ public:
   std::vector<char>                m_modes;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager() : Base("sbl-energy-landscape-analysis"), transition_graph_loader("transition_graph", "Load the Transition Graph stored in a XML archive", "transition-graph")
+  My_manager() : Base("sbl-energy-landscape-analysis"),
+		 transition_graph_loader("Transition Graph Loader", "Load the Transition Graph stored in a XML archive", "transition-graph")
   {
 
     Base::get_options()->add_options()
