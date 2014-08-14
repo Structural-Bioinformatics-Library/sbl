@@ -45,6 +45,71 @@
 #include <boost/serialization/list.hpp>
 #endif
 
+
+namespace std
+{
+  inline std::istream& operator>>(std::istream& in, Algorithm_type& algo)
+  {
+    std::string s;
+    in >> s;
+    if(s.compare("reg") == 0)
+      algo = AT_regular;
+    else if(s.compare("star") == 0)
+      algo = AT_star;
+    return in;
+  }
+  inline std::ostream& operator<<(std::ostream& out, const Algorithm_type& algo)
+  {
+    switch(algo)
+      {
+      case AT_none : out << "none"; break;
+      case AT_regular : out << "reg"; break;
+      case AT_star : out << "star"; break;
+      }
+    return out;
+  }
+  inline std::istream& operator>>(std::istream& in, Edge_selection_strategy& edge_sel)
+  {
+    std::string s;
+    in >> s;
+    if(s.compare("one") == 0)
+      edge_sel = ESS_one;
+    else if(s.compare("two") == 0)
+      edge_sel = ESS_two;
+    return in;
+  }
+  inline std::ostream& operator<<(std::ostream& out, const Edge_selection_strategy& edge_sel)
+  {
+    switch(edge_sel)
+      {
+      case ESS_none : out << "none"; break;
+      case ESS_one : out << "one"; break;
+      case ESS_two : out << "two"; break;
+      }
+    return out;
+  }
+  inline std::istream& operator>>(std::istream& in, Recursion_mode& rec_mode)
+  {
+    std::string s;
+    in >> s;
+    if(s.compare("one") == 0)
+      rec_mode = RM_one;
+    else if(s.compare("two") == 0)
+      rec_mode = RM_two;
+    return in;
+  }
+  inline std::ostream& operator<<(std::ostream& out, const Recursion_mode& rec_mode)
+  {
+    switch(rec_mode)
+      {
+      case RM_none : out << "none"; break;
+      case RM_one : out << "one"; break;
+      case RM_two : out << "two"; break;
+      }
+    return out;
+  }
+}
+
 namespace SBL
 {
 
@@ -149,7 +214,7 @@ namespace SBL
       
       Recursion_mode                               m_recursion_mode;
       
-      Recursion_mode                               m_symetric_mode;
+      bool                                         m_symetric_mode;
 
       //! @}
       //! \name Constructors
@@ -243,9 +308,9 @@ namespace SBL
     {
       Base::get_options()->add_options()
 	("is-constrain", boost::program_options::value<bool>(&this->m_is_constrain)->default_value(false)->implicit_value(true),"Connectivity Constraints activated.")
-	("algorithm", boost::program_options::value<unsigned>(&this->m_algo_type)->default_value(1), "Algorithm when constrained: 1 for regular or 2 for star.")
-	("edge-selection", boost::program_options::value<unsigned>(&this->m_edge_selection)->default_value(1), "Edge selection when constrained: 1 or 2.")
-	("recursion-mode", boost::program_options::value<unsigned>(&this->m_recursion_mode)->default_value(2), "When constrained, 1 or 2 -- default is 2")
+	("algorithm", boost::program_options::value<Algorithm_type>(&this->m_algo_type)->default_value(AT_regular), "Algorithm when constrained: reg for regular or star for star.")
+	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&this->m_edge_selection)->default_value(ESS_one), "Edge selection when constrained: one or two.")
+	("recursion-mode", boost::program_options::value<Recursion_mode>(&this->m_recursion_mode)->default_value(RM_two), "When constrained, one or two -- default is two")
 	("symetric-mode", boost::program_options::value<bool>(&this->m_symetric_mode)->default_value(false)->implicit_value(true), "Do also EMD from the target to the source");
     }
 
