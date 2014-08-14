@@ -37,12 +37,12 @@ protected:
   //delta displace parameter
   FT m_displace_delta;
   EL_sample m_init_point;
+  EL_sample m_p_rand;
 
   boost::posix_time::ptime ref_time;
 public:
 
   unsigned debug_index;
-
 public:
 
   
@@ -152,6 +152,11 @@ public:
     return nn;
 
   }
+  
+  inline const EL_sample& get_last_generated_sample(void)const
+  {
+    return this->m_p_rand;
+  }
  
 
 inline EL_sample operator()(){
@@ -163,9 +168,9 @@ inline EL_sample operator()(){
     //return the nearest neighbour restricted to the current bucket of a random sample only if the distance btw the latter two is superior to the stepsize of the bucket
     while (!dist_ok){
       
-      EL_sample p_rand = (*m_sample_gen)();
-      EL_sample p_select = get_nearest_neighbour(p_rand, dist_ok);
-      ELSampleConcept::delete_sample(p_rand);
+      this->m_p_rand = (*m_sample_gen)();
+      EL_sample p_select = get_nearest_neighbour(this->m_p_rand, dist_ok);
+      //ELSampleConcept::delete_sample(this->m_p_rand);
       if(dist_ok)
 	return p_select;
     }
