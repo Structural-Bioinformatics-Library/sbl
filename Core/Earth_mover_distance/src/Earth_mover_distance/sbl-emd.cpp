@@ -10,7 +10,7 @@ namespace boost_po = boost::program_options;
 #include <boost/graph/adjacency_list.hpp>
 #include <boost/graph/connected_components.hpp>
 
-
+#include <boost/filesystem.hpp>
 
 //i===============================================================================
 // 0. Vertex representation
@@ -24,32 +24,6 @@ typedef CGAL::Cartesian_d<double>::Point_d  Point_dD;
 //typedef T_Serialized_point_d<Kernel_dD>     SPoint_dD;
 typedef Kernel_dD::Squared_distance_d       Squared_distance_dD;
 
-/*
-// NB: use namespaces instead of prefixing by namespaces, such as
-//    void boost::serialization::
-namespace boost{
-  namespace serialization{
-    template <class Archive> 
-
-void    serialize(Archive& ar, Point_dD& p, boost::serialization::version_type flags){
-
-      std::list<double> coords(p.cartesian_begin(), p.cartesian_end());
-      ar & boost::serialization::make_nvp("coords", coords);
-      p = Point_dD(coords.size(), coords.begin(), coords.end());
-    }
-  }
-}
-
-
-struct Distance_on_Point_dD{
-  typedef double   Distance_number_type;
-  
-  double operator()(Point_dD a, Point_dD b) {
-    Squared_distance_dD dist;
-    return CGAL::sqrt( dist(a,b) );
-  }
-};
-*/
 
 
 //i===============================================================================
@@ -172,6 +146,37 @@ void parse_command_line(int argc, char *argv[])
 //================================================================================
 // command line
 //================================================================================
+std::string concat_source_demand_fnames(std::string source_fname, std::string demand_fname)
+{
+  assert( source_fname != "" );
+  assert( demand_fname != "" );
+
+  boost::regex xml_suffix_re("\\.xml"); // regular expression for the region to be removed
+  boost::match_results< std::string::const_iterator > matches;
+  
+  // input xml file
+  std::string tmp_source_fn = "";
+  if (boost::regex_search(source_fname, matches, xml_suffix_re)){
+    boost::filesystem::path dfn(source_fname);
+    
+    //tmp_source_fn = dfn.filename().string();
+    //tmp_source_fn = boost::regex_replace(tmp_source_fn, xml_suffix_re, "");
+    tmp_source_fn = dfn.stem().string();
+  }
+
+  std::string tmp_demand_fn = "";
+  if (boost::regex_search(demand_fname, matches, xml_suffix_re)){
+    boost::filesystem::path dfn(demand_fname);
+    tmp_demand_fn = dfn.stem().string();
+  }
+
+  // prefix is: results-samples
+  std::string ofname = tmp_source_fn  + "_" + tmp_demand_fn;
+  return ofname;
+}
+
+
+
 int main(int argc, char *argv[])
 {
   // retrieve names for input files
@@ -216,6 +221,10 @@ int main(int argc, char *argv[])
   // int size_components = 1;
   Transportation_plan tplan = engine.get_transportation_plan();
   Earth_mover_distance_checker checker(graph_source, graph_demand, tplan);
+  
+  std::string ofname = concat_source_demand_fnames(source_fname, demand_fname) + ".xml";
+
+  checker.dump_xml_archive(ofname);
   
   return EXIT_SUCCESS;
 }

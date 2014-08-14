@@ -140,7 +140,7 @@ protected:
 
 
 public:
-#warning ("new graph created but not deleted, waiting a cleaner solution")
+#warning ("TD. new graph created but not deleted, waiting a cleaner solution")
   T_Earth_mover_distance_with_connectivity_constraints()
     : g_source(* new Graph()), g_demand(* new Graph()) {
     algorithm_type = AT_none;

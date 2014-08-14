@@ -6,6 +6,9 @@
 //i===============================================================================
 // Simple class to record statistics
 //i===============================================================================
+// xfc: fix names Flow_cost_NT key, Flow_cost_NT value_flow, int num_edges
+// xfc: record unit cost: key / value_flow???
+
 template<class Flow_cost_NT>
 class T_EMD_CC_stat_triple{
   Flow_cost_NT max_cost;
