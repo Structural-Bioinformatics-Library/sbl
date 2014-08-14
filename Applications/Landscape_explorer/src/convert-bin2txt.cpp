@@ -7,7 +7,7 @@
 typedef CGAL::Interval_nt<> NT;
 typedef CGAL::Cartesian_d<NT>             Kernel_d; 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
-typedef T_EL_sample<Sample_rep>*          EL_sample;
+typedef T_EL_sample<Sample_rep>           EL_sample;
 
 int main(int argv, char** argc)
 {
@@ -18,20 +18,18 @@ int main(int argv, char** argc)
   std::ifstream in(argc[1]);
   std::ofstream out(argc[2]);
 
-  boost::archive::binary_iarchive* bin = new boost::archive::binary_iarchive(in);
+  std::list<EL_sample*> samples;
+  typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<EL_sample, boost::archive::binary_iarchive> Input_archive;
+  Input_archive::get_data(in, std::back_inserter(samples));
 
-  std::list<EL_sample> samples;
-  *bin >> samples;
-
-  for(std::list<EL_sample>::const_iterator it = samples.begin(); it!= samples.end(); it++)
+  for(std::list<EL_sample*>::const_iterator it = samples.begin(); it!= samples.end(); it++)
     {
-      out << (*it)->dimension();
-      for(unsigned i = 0; i < (*it)->dimension(); i++)
+      out << (**it).dimension();
+      for(unsigned i = 0; i < (**it).dimension(); i++)
 	out << " " << CGAL::to_double((**it)[i]);
       out << std::endl;
     }
 
-  delete bin;
   in.close();
   out.close();
 

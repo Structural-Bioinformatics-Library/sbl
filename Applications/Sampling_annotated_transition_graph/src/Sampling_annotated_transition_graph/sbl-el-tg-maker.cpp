@@ -201,7 +201,7 @@ public:
       assert(mins_of_saddle.size() == 2 );
       Traits::Transition_graph_traits::add_transition_state(minima_map[ mins_of_saddle.front() ], minima_map[ mins_of_saddle.back() ], G);
     }
-    dump_transition_graph("transition_graph.xml", G);
+    dump_transition_graph(Base::get_output_prefix() + "_transition_graph.xml", G);
     
   }
 

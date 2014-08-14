@@ -260,7 +260,7 @@ void make_transition_graph(MinContainer& mins, TSContainer& ts, Transition_graph
     vertices.push_back(Transition_graph_traits::add_minimum(mins[i], G));
 
   for(unsigned i = 0; i < ts.size(); i++)
-    Transition_graph_traits::add_transition_state(ts[i].get<0>(), vertices[ts[i].get<1>()], vertices[ts[i].get<2>()], G);
+    Transition_graph_traits::add_transition_state(vertices[ts[i].get<1>()], vertices[ts[i].get<2>()], ts[i].get<0>(), G);
 }
 
 void save_transition_graph(const std::string& filename, Transition_graph& G){
