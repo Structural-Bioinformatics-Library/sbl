@@ -29,7 +29,7 @@ public:
 
   T_BLN_sample_extender(){
     m_dist = new DistanceFunction();
-    m_extend_mode = "a";
+    m_extend_mode = "i";
   }
   ~T_BLN_sample_extender()
   {
@@ -51,21 +51,24 @@ public:
 
     if (m_extend_mode == "g") return get_next_sample_moveset_g(p, m_displace_delta);
     else if (m_extend_mode == "a") return get_next_sample_moveset_a(p, m_displace_delta);
+    else if (m_extend_mode == "i") return get_next_sample_moveset_i(p, m_displace_delta);
+
     else
       assert(false);
   }
 
     inline EL_sample get_next_sample_moveset_i(const EL_sample& qnear, EL_sample&  qrand, const FT& delta){
-  //   assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
-  //   double distance = dist(qnear, qrand);
-  //   assert(distance > 0);
-  // typename CGAL::Cartesian_d<double>::Vector_d v = (qrand->get_point()- qnear->get_point())/ (distance / delta);
-  // typename CGAL::Cartesian_d<double>::Point_d point_new = qnear->get_point() + v;
+      assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
+      double distance = m_dist(qnear, qrand);
+      assert(distance > 0);
+      typename CGAL::Cartesian_d<double>::Vector_d v = (qrand->get_point()- qnear->get_point())/ (distance / delta);
+      typename CGAL::Cartesian_d<double>::Point_d point_new = qnear->get_point() + v;
 
-  // generated_points.push_back(new EL_sample(point_new.dimension(), point_new.cartesian_begin(), point_new.cartesian_end()));
-
-  // //std::cout<<"DistanceFunction : "<<dist(generated_points.back(), qnear)<<" "<<dist(generated_points.back(), qrand)<<" "<<dist(qrand,qnear)<<std::endl;
-
+    //create the sample
+    EL_sample p_ext;
+    ELSampleConcept::default_sample(p_ext);
+    ELSampleConcept::make_sample(point_new.get_dimension(), point_new.cartesian_begin(), point_new.cartesian_end(),p_ext);
+    return p_ext;
     }
   
   // returns the extended sample of qnear: qext; 
