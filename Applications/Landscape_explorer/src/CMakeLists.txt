@@ -42,7 +42,9 @@ endif()
 
 #IPOPT
   include_directories($ENV{IPOPT_ROOT}/include)
+  include_directories($ENV{COINHSL_DIR}/include)
   link_directories($ENV{IPOPT_ROOT}/lib)
+  link_directories($ENV{COINHSL_DIR}/lib)
   link_directories(/usr/local/lib)
 
 if(WITH_STATIC_APPLICATIONS)
