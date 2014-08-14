@@ -42,7 +42,7 @@ struct Energy_landscape_comparison_traits
   };
 
   typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions
-  <EL_sample_rep, int, boost::vecS, boost::vecS>                        Transition_graph_traits;
+  <EL_sample_rep, double, boost::vecS, boost::vecS>                     Transition_graph_traits;
 
   typedef typename Transition_graph_traits::Graph                       EMD_graph;
 
