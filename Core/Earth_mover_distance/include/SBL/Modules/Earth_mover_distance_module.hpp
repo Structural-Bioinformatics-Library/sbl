@@ -289,6 +289,7 @@ namespace SBL
   
       inline FT operator()(Point v_one, Point v_two)
       {
+	std::cout << v_one << " / "  << boost::num_vertices(this->m_g_one) << " ||| " << v_two << " / " <<  boost::num_vertices(this->m_g_two) << std::endl;
 	return EMD_distance_base()(this->m_g_one[v_one], this->m_g_two[v_two]);
       }
     };
@@ -448,10 +449,12 @@ namespace SBL
 
 	  if(this->m_symetric_mode)
 	    {
-	      this->m_emd_engine.emd_wcc_sym = new EMD_WCC_engine(*this->m_info_source, *this->m_info_target, dist);
+	      if(verbose)
+		out << std::endl;
+	      this->m_emd_engine.emd_wcc_sym = new EMD_WCC_engine(*this->m_info_target, *this->m_info_source, dist);
 	
-	      this->m_emd_engine.emd_wcc_sym->dump_LP_into_MPS_file("linear_program_solver_input.mps", 0, out, verbose);
-	      this->m_emd_engine.emd_wcc_sym->process_with_lp_solve("linear_program_solver_input.mps", out, verbose);
+	      this->m_emd_engine.emd_wcc_sym->dump_LP_into_MPS_file("linear_program_solver_input_sym.mps", 0, out, verbose);
+	      this->m_emd_engine.emd_wcc_sym->process_with_lp_solve("linear_program_solver_input_sym.mps", out, verbose);
 	  
 	      Transportation_plan& tplan_sym = this->m_emd_engine.emd_wcc_sym->get_transportation_plan();
 	      Earth_mover_distance_checker checker_sym(input_spe.get_target_graph(), input_spe.get_source_graph(), tplan_sym, out, verbose);
