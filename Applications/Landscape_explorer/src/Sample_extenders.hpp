@@ -25,6 +25,8 @@ protected:
 
   DistanceFunction* m_dist;
 
+  EL_sample q_last_gen;
+
 public:           
 
   T_BLN_sample_extender(){
@@ -43,6 +45,9 @@ public:
     m_displace_delta = delta;
 
   }
+  inline void set_last_generated_sample(const EL_sample& q){
+    q_last_gen = q;
+  }
   inline void update(const FT& delta){
     set_delta(delta);
   }
@@ -51,17 +56,17 @@ public:
 
     if (m_extend_mode == "g") return get_next_sample_moveset_g(p, m_displace_delta);
     else if (m_extend_mode == "a") return get_next_sample_moveset_a(p, m_displace_delta);
-    // else if (m_extend_mode == "i") return get_next_sample_moveset_i(p, m_displace_delta);
+    else if (m_extend_mode == "i") return get_next_sample_moveset_i(p, m_displace_delta);
 
     else
       assert(false);
   }
 
-    inline EL_sample get_next_sample_moveset_i(const EL_sample& qnear, EL_sample&  qrand, const FT& delta){
-      assert(qnear->get_point().dimension() == qrand->get_point().dimension() );
-      double distance = m_dist(qnear, qrand);
+    inline EL_sample get_next_sample_moveset_i(const EL_sample& qnear, const FT& delta){
+      assert(qnear->get_point().dimension() == ELSampleConcept::get_sample(this->q_last_gen).get_point()->get_point().dimension() );
+      double distance = m_dist(qnear, this->q_last_gen);
       assert(distance > 0);
-      typename CGAL::Cartesian_d<double>::Vector_d v = ( ELSampleConcept::get_sample(qrand).get_point()- ELSampleConcept::get_sample(qnear).get_point())/ (distance / delta);
+      typename CGAL::Cartesian_d<double>::Vector_d v = ( ELSampleConcept::get_sample(this->q_last_gen).get_point()- ELSampleConcept::get_sample(qnear).get_point())/ (distance / delta);
       typename CGAL::Cartesian_d<double>::Point_d point_new = ELSampleConcept::get_sample(qnear).get_point() + v;
 
     //create the sample
