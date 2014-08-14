@@ -40,6 +40,11 @@
 #include <ESBTL/default.h>
 #endif
 
+#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
+#endif
+
 #ifndef _ESBTL_LINE_READER_WITH_INFO_H_
 #define _ESBTL_LINE_READER_WITH_INFO_H_
 #include <ESBTL/line_reader_with_info.h>
@@ -84,7 +89,7 @@ namespace SBL
        \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
        }
     */
-    template <class ESBTLMolecularSystem = ESBTL::Default_system, 
+    template <class ESBTLMolecularSystem =  ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3> , 
 	      class PDBLineSelector = ESBTL::PDB_line_selector_chain, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
     class T_PDB_file_loader : public SBL::Modules::Loader_base

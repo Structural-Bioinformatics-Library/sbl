@@ -11,8 +11,7 @@ int main(int argc, char *argv[])
   File_loader loader;
   FT threshold;
   parse_command_line(argc, argv, loader, threshold);
-  loader.build();
-  loader.statistics(std::cout);
+  loader.load();
   assert(loader.get_number_of_data() == 2);
 
   std::set<std::pair<unsigned, unsigned> >  matches;
