@@ -359,14 +359,19 @@ process_with_lp_solve(std::string ifname, std::ostream& out_stats = std::cout, b
 	  float cost = m_dist_calc( m_info_source.get_vertex_descriptor(index_source), 
 				    m_info_demand.get_vertex_descriptor(index_demand) );
 
-	  //std::cerr << cost << "\n";
 	  tplan.record_for_edge(index_source, index_demand, flow, cost);
+	  //std::cerr << cost << "\n";
+
+	  //record triples for serialization 
+#warning ("TD: help me to determine the number of edges when serializing")
+	  tplan.record_triple(cost, flow, 1);
 	}
        }
     }
     //tplan.dump();
     myfile.close();
     //tplan.dump();
+
   }
 }
 
