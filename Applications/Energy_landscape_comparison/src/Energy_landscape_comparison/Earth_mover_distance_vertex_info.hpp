@@ -66,7 +66,7 @@ public:
   }
   
   unsigned get_index(Transition_graph_vertex& v) const{
-    boost::get(boost::vertex_index, *m_g, v);
+    return boost::get(boost::vertex_index, *m_g, v);
   }
   // iff container is vecS; if not, use a map
   Vertex_descriptor get_vertex_descriptor(unsigned index) {
