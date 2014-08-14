@@ -47,6 +47,7 @@ namespace SBL
 
       std::vector<FT>                 m_rmsf;
 
+#warning("TD : saving conformations this will be moved in a more appropriate DS")
       bool                            m_save_conformations;
 
       std::vector<Conformation>       m_duplicata;
