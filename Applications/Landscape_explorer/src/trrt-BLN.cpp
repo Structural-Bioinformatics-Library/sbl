@@ -30,8 +30,8 @@ using namespace ::CADS;
 
 
 
-//typedef double NT;
-typedef CGAL::Interval_nt<> NT;
+typedef double NT;
+//typedef CGAL::Interval_nt<> NT;
 
 namespace boost
 {
