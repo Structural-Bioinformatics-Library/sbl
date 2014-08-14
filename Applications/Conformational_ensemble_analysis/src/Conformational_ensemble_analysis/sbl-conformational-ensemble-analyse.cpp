@@ -27,7 +27,7 @@ public:
     Base::register_loader(conformations_loader);
 
     Base::register_module(sampling_diversity, Sampling_diversity_input(conformations_loader), 
-			  "Sampling diversity analysis...", false);
+			  "Sampling diversity analysis...", true);
     Base::register_module(build_nng, NNG_input(conformations_loader), 
 			  "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
     Base::register_module(mst_of_nng, MST_input(build_nng), 
