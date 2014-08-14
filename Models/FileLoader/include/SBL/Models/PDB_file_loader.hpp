@@ -717,6 +717,9 @@ namespace SBL
 							  Min_occupancy_policy(),
 							  this->m_alternate_selected);
 	  break;
+	case OP_LIST:
+	  reading_ok = false;
+	  break;
 	}
 
       this->m_atm_discarded.push_back(reader.atm_discarded);

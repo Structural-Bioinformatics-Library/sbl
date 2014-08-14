@@ -172,8 +172,6 @@ namespace SBL
       for(InputIterator it = begin; it != end; it++)
 	{
 	  bool compute_area = false;
-	  typename Partner_labels_traits::Label label_1;
-	  typename Partner_labels_traits::Label label_2;
 	  if((*it).get<0>()->is_partner())
 	    {
 	      typename Partner_labels_traits::Label label_1 = (*it).get<0>()->get_partner_label();

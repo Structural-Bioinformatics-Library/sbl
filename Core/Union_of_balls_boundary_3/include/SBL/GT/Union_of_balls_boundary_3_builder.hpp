@@ -677,7 +677,6 @@ namespace SBL
     prepare_union_find_for_halfedges(InputIterator begin, InputIterator end,
 				     Union_find_engine_for_halfedges& ufh)
     {
-      unsigned i = 0;
       for(InputIterator it = begin; it != end; it++)
 	ufh.make_set(it);
     }
@@ -690,7 +689,6 @@ namespace SBL
 				     InputIterator begin, InputIterator end,
 				     Union_find_engine_for_halfedges& ufh)
     {
-      unsigned i = 0;
       for(InputIterator it = begin; it != end; it++)
 	ufh.make_set(*it);
     }
@@ -803,6 +801,11 @@ namespace SBL
 	    {
 	      this->push_back_regular_halfedges(ubb, vertex, edges[i],
 						std::back_inserter(halfedges));
+	      break;
+	    }
+	  default:
+	    {
+	      assert(false);
 	      break;
 	    }
 	  }
@@ -982,6 +985,11 @@ namespace SBL
 	case Weighted_alpha_complex_3::REGULAR  : 
 	  {
 	    this->build_vertex_from_regular_facet(ubb, facet);
+	    break;
+	  }
+	default : 
+	  {
+	    assert(false);
 	    break;
 	  }
 	}
@@ -1231,6 +1239,9 @@ namespace SBL
 	    this->build_halfedges_from_regular_edge(ubb, edge);
 	    break;
 	  }
+	default:
+	  assert(false);
+	  break;
 	}
     }
 
@@ -1624,6 +1635,9 @@ namespace SBL
 	    this->build_faces_from_regular_vertex(ubb, vertex);
 	    break;
 	  }
+	default:
+	  assert(false);
+	  break;
 	}
     }
     

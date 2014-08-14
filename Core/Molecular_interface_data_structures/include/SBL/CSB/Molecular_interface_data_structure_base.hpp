@@ -807,12 +807,12 @@ namespace SBL
       //! Mediator of edge or of vertex.
       Mediator_label m_mediator;
       
+      //! Tag for the use of the predicate (edge or vertex).
+      bool           m_is_contact;
+      
       //! \brief Check that the mediator was set.
       //! \details For a vertex, it means that the vertex is in a mediator. For an edge, it means that the edge is in a mediated interface.
       bool           m_is_mediated;
-      
-      //! Tag for the use of the predicate (edge or vertex).
-      bool           m_is_contact;
       
       //! Pointer to the connected component containing the vertices or edges.
       const T_Molecular_interface_connected_component_data_structure
@@ -828,7 +828,7 @@ namespace SBL
       Have_labels(const T_Molecular_interface_connected_component_data_structure
 		  <ParticleWithSystemLabelTraits, MolecularModel>& cc, 
 		  Partner_label partner)
-	: m_cc_ptr(&cc), m_partner_1(partner), m_is_contact(false), m_is_mediated(false)
+	: m_partner_1(partner), m_partner_2(), m_mediator(), m_is_contact(false), m_is_mediated(false), m_cc_ptr(&cc)
       {
       }
       
@@ -836,23 +836,23 @@ namespace SBL
       Have_labels(const T_Molecular_interface_connected_component_data_structure
 		  <ParticleWithSystemLabelTraits, MolecularModel>& cc, 
 		  Mediator_label mediator)
-	: m_cc_ptr(&cc), m_mediator(mediator), m_is_contact(false), m_is_mediated(true)
+	: m_partner_1(), m_partner_2(), m_mediator(mediator), m_is_contact(false), m_is_mediated(true), m_cc_ptr(&cc)
       {
       }
       
       //! Constructor for edges in a bicolor interface.
       Have_labels(const T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>& cc, 
 		  Partner_label partner_1, Partner_label partner_2)
-	: m_cc_ptr(&cc), m_partner_1(partner_1), m_partner_2(partner_2), 
-	  m_is_contact(true), m_is_mediated(false)
+	: m_partner_1(partner_1), m_partner_2(partner_2), m_mediator(), 
+	  m_is_contact(true), m_is_mediated(false), m_cc_ptr(&cc) 
       {
       }
       
       //! Constructor for edges in a mediated interface.
       Have_labels(const T_Molecular_interface_connected_component_data_structure<ParticleWithSystemLabelTraits, MolecularModel>& cc, 
 		  Partner_label partner, Mediator_label mediator)
-	: m_cc_ptr(&cc), m_partner_1(partner), m_mediator(mediator), 
-	  m_is_contact(true), m_is_mediated(true)
+	: m_partner_1(partner), m_partner_2(), m_mediator(mediator), 
+	  m_is_contact(true), m_is_mediated(true), m_cc_ptr(&cc)
       {
       }
       
@@ -943,7 +943,7 @@ namespace SBL
 
 	    return 
 	      (p_is_partner_descendant_of_1 && q_is_partner_descendant_of_2) || 
-	      (p_is_partner_descendant_of_1 && p_is_partner_descendant_of_2);
+	      (p_is_partner_descendant_of_2 && q_is_partner_descendant_of_1);
 
 	  }
 
