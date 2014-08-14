@@ -320,8 +320,8 @@ namespace SBL
     Module_manager_base::Module_manager_base(const std::string& application_name)
       : Base("General Options"),
 	m_application_name(application_name),
-	m_log_file(NULL),
-	m_is_help(false)
+	m_is_help(false),
+	m_log_file(NULL)
     {
       Base::get_options()->add_options()
 	("help,h",
@@ -532,7 +532,7 @@ namespace SBL
     void Module_manager_base::set_output_prefix(const std::string& prefix)
     {
       std::string p = prefix;
-      int i = p.find_first_of('.');
+      unsigned i = p.find_first_of('.');
       while(i != std::string::npos)
 	{
 	  p.replace(i, 1, "_dot_");
@@ -544,7 +544,7 @@ namespace SBL
     void Module_manager_base::add_output_prefix(const std::string& prefix)
     {
       std::string p = prefix;
-      int i = p.find_first_of('.');
+      unsigned i = p.find_first_of('.');
       while(i != std::string::npos)
 	{
 	  p.replace(i, 1, "_dot_");
@@ -641,7 +641,7 @@ namespace SBL
       if(this->verbose())
 	{
 	  this->log() << "Running: ";
-	  for(unsigned i = 0; i < argc; i++)
+	  for(int i = 0; i < argc; i++)
 	    this->log() << " " << argv[i];
 	  this->log() << std::endl << std::endl;
 	}

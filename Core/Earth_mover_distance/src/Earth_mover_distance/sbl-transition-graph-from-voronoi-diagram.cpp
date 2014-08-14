@@ -245,7 +245,7 @@ sample_in_square(unsigned ns, Point_2d& left_corner, double half_side, std::vect
     Random_points_in_square_2<Point_2d,Creator> square(half_side, toto_rand);
 
   // get the points
-  std:vector<Point_2d> tmp;
+    std::vector<Point_2d> tmp;
   tmp.reserve(ns);
   CGAL::cpp11::copy_n(square, ns, std::back_inserter(tmp));
   
@@ -374,7 +374,7 @@ void Data_gen::dump_xml_archive(std::string ofname){
    Vertex_handle u = (*eib).first->vertex( (opp+1)%3 );
    Vertex_handle v = (*eib).first->vertex( (opp+2)%3 );
    
-   double m_u = masses[u], m_v = masses[v];
+   //double m_u = masses[u], m_v = masses[v];
    //cout << "checking masses " << m_u << " " << m_v << "\n";
    
    //add_edge( delaunay_vertex_to_bgl_vertex[u],  delaunay_vertex_to_bgl_vertex[v], g_source);
@@ -392,7 +392,7 @@ void Data_gen::dump_xml_archive(std::string ofname){
 
 void Data_gen::run()
  {
- std:vector<Point_2d> samples_S, samples_s, probes;
+   std::vector<Point_2d> samples_S, samples_s, probes;
    Point_2d origin(0., 0.), five(5., 5.);
   
   // nb_samples samples in [0,10] x [0, 10] 
@@ -479,7 +479,6 @@ int main(int argc, char *argv[])
  // todo: finalize
 
 
-/*
 /*
 // the samples
  int ns = 20;

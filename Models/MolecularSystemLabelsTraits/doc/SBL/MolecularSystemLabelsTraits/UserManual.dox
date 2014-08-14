@@ -6,6 +6,12 @@
 
 \tableofcontents
 
+\toblue{Important Note about hetero atoms: When dealing with hetero
+atoms, these ones may be associated to a chain. If the chain is
+associated to a partner, these hetero atoms will be also associated to
+this partner.}
+
+
 \section mol-system-label-traits-intro Introduction
 
    This package aims to define a concept for a hierarchical
