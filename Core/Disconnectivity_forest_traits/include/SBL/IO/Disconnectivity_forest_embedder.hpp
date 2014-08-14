@@ -93,10 +93,10 @@ namespace SBL
 	  {
 	    this->layout_x_axis(forest, *it);
 	    
-	    for(typename Coordinates_map::const_iterator it = this->m_coordinates.begin(); it != this->m_coordinates.end(); it++)
-	      if((*it).second.first > this->m_xmin)
-		this->m_xmin = (*it).second.first; 
-	    this->m_xmin + this->m_dx_per_min;
+	    for(typename Coordinates_map::const_iterator jt = this->m_coordinates.begin(); jt != this->m_coordinates.end(); jt++)
+	      if((*jt).second.first > this->m_xmin)
+		this->m_xmin = (*jt).second.first; 
+	    this->m_xmin += this->m_dx_per_min;
 	  }
       }
      

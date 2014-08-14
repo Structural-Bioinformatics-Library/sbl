@@ -345,7 +345,7 @@ namespace SBL
 
       if(intervals.size() < 2)
 	return;
-
+     
       std::string out_filename = prefix + "_persistence_diagram.txt";
       std::ofstream out(out_filename.c_str());
       for(unsigned i = 0; i < intervals.size(); i++)
@@ -394,26 +394,16 @@ namespace SBL
       std::string filename = prefix + "_basins.xml";
       std::ofstream out(filename.c_str());
       boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-      unsigned n;
-      if(MaximumTag)
-	n = this->m_watershed_transform_maxima.get_number_of_maxima();
-      else
-	n = this->m_watershed_transform_minima.get_number_of_minima();
-
+      unsigned n = extrema.size();
       *xml << boost::serialization::make_nvp("persistence_threshold", this->m_persistence_threshold);
       *xml << boost::serialization::make_nvp("number_of_basins", n);
       for(unsigned i = 0; i < extrema.size(); i++)
 	{
 	  std::list<Vertex> basin;
-	  basin.push_back(extrema[i]);
-	  std::vector<Vertex> basin_vector;
 	  if(MaximumTag)
-	    this->m_watershed_transform_maxima.get_basin_of(extrema[i], std::back_inserter(basin_vector));
+	    this->m_watershed_transform_maxima.get_basin_of(extrema[i], std::back_inserter(basin));
 	  else
-	    this->m_watershed_transform_minima.get_basin_of(extrema[i], std::back_inserter(basin_vector));
-	  for(unsigned j = 0; j < basin_vector.size(); j++)
-	    if(basin_vector[j] != extrema[i])
-	      basin.push_back(basin_vector[j]);
+	    this->m_watershed_transform_minima.get_basin_of(extrema[i], std::back_inserter(basin));
 	  *xml << boost::serialization::make_nvp("basin", basin);
 	}
       

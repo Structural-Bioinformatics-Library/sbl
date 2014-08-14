@@ -1023,6 +1023,9 @@ namespace SBL
 	    case AlphaComplex3::REGULAR : 
 	      this->build_from_regular_facet(facet, facet_starting_arc, facet_ending_arc, is_open_arc); 
 	      break;
+	    default:
+	      assert(false);
+	      break;
 	    }
           
 	  it = this->get_next_facet(it);

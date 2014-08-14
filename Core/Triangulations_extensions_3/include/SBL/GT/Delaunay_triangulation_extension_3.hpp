@@ -332,10 +332,12 @@ namespace SBL
 	bool is_infinite;
 	Get_dual_of_edge(*this->m_t_ptr)(edge, is_infinite, std::back_inserter(face));
 	if(is_infinite)
-	  if(std::numeric_limits<FT>::has_infinity)
-	    return std::numeric_limits<FT>::infinity();
-	  else
-	    return std::numeric_limits<double>::max();
+	  {
+	    if(std::numeric_limits<FT>::has_infinity)
+	      return std::numeric_limits<FT>::infinity();
+	    else
+	      return std::numeric_limits<double>::max();
+	  }
 
 	return CGAL::abs(CGAL::polygon_area_2(face.begin(), face.end(), Polygon_traits()));
 
