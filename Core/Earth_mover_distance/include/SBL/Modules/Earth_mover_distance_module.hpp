@@ -423,7 +423,6 @@ namespace SBL
       this->m_info_target = new EMD_vertex_info_accessor();
       this->m_info_target->init(&input_spe.get_target_graph());
 
-      Distance_on_Point_dD_for_graph dist(input_spe.get_source_graph(), input_spe.get_target_graph());
       if(this->m_is_constrain)
 	{
 
@@ -439,6 +438,7 @@ namespace SBL
 	}
       else
 	{
+	  Distance_on_Point_dD_for_graph dist(input_spe.get_source_graph(), input_spe.get_target_graph());
 	  this->m_emd_engine.emd_wcc = new EMD_WCC_engine(*this->m_info_source, *this->m_info_target, dist);
 	
 	  this->m_emd_engine.emd_wcc->dump_LP_into_MPS_file("linear_program_solver_input.mps", 0, out, verbose);
@@ -449,9 +449,10 @@ namespace SBL
 
 	  if(this->m_symetric_mode)
 	    {
+	      Distance_on_Point_dD_for_graph dist_sym(input_spe.get_target_graph(), input_spe.get_source_graph());
 	      if(verbose)
 		out << std::endl;
-	      this->m_emd_engine.emd_wcc_sym = new EMD_WCC_engine(*this->m_info_target, *this->m_info_source, dist);
+	      this->m_emd_engine.emd_wcc_sym = new EMD_WCC_engine(*this->m_info_target, *this->m_info_source, dist_sym);
 	
 	      this->m_emd_engine.emd_wcc_sym->dump_LP_into_MPS_file("linear_program_solver_input_sym.mps", 0, out, verbose);
 	      this->m_emd_engine.emd_wcc_sym->process_with_lp_solve("linear_program_solver_input_sym.mps", out, verbose);
