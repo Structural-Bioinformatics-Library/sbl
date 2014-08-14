@@ -1,5 +1,58 @@
 /**
 
+
+Morse and Tomato
+
+
+-- Morse coalescence tree (MCT) aka Disconnectivity Forest
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+
+We study the life of connected components, in several setting: sub
+level (or super level) sets of a height function, connected components
+of a growing graph, etc.
+
+// maths
+This results in selected connexions between minima and saddles (these
+notions are context dependent, cf the settings above), a subset of
+those seen in a Morse diagram.
+
+// DS  - representation
+In the MCT, minima (resp saddles) correspond to leaves and internal nodes.
+
+Functionalities:
+
+* PD
+* Hasse diagram 
+* cc at a given height
+
+
+
+This representation also codes directly the persistence of c.c. --
+lifetime from creation to death.
+
+// DS - simplification
+
+The rep. can be simplified by canceling pair of minima and saddles.
+
+
+-- Tomato
+%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
+
+A clustering algorithm, based on 2 passes on the data.
+
+The first one computes a MCT
+
+The second one possibly simplifies it
+
+Note that the simplified MCT is obtained by setting tags in the original DS.
+
+The functionalities remain, but are different from those of the father MCT.
+
+
+
+
+
 Vorpatch
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
@@ -8,13 +61,6 @@ file:///tmp/sbl_doc/doc/Space_filling_model_shelling_diagram_surface_encoding/re
 -- file 1:-- -- system 1: 1730 -> \n missing
 -- -- system 2: 1001           -> atoms
 -- -- system 3: 48
-
-
-
-
-
-
-
 
 \section Tools for: distribution and bug tracking
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
