@@ -1,6 +1,6 @@
 #include "BLN_cfortran/MC_toolbox.hpp"
 #include "Energy_landscape_sample.hpp"
-
+#include <CGAL/Cartesian_d.h>
 template <class ELSample, class DistanceFunction>
 class T_BLN_sample_extender{
 
