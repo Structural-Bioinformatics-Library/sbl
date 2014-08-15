@@ -90,7 +90,7 @@ class Energy_landscape_comparison_stats_maker:
             if rem_is_constrain_dir:
                 self.make_statistics_with_constraints(data_base)
             else:
-                self.make_statistics_wihtout_constraint(data_base)
+                self.make_statistics_without_constraint(data_base)
 
 
 ## Parser
