@@ -73,7 +73,7 @@ class Energy_landscape_comparison_runner:
 
 class Energy_landscape_comparison_stats_maker:
 
-    def make_latex_table(self, fp, dictionary, id_value, caption):
+    def make_latex_table(self, fp, dictionary, caption):
 
         fp.write("\\begin{table}[H]\n")
         fp.write("\\begin{tabular}{|c|")
@@ -82,15 +82,14 @@ class Energy_landscape_comparison_stats_maker:
         fp.write("}\n")
 
         fp.write("\\hline\n")
-        for key1 in dictionary.keys():
-            dictionary[key1][key1] = id_value
+        for key1 in sorted(dictionary.keys()):
             fp.write("& %s" % key1)
         fp.write("\\\\\n")
         fp.write("\\hline\n")
 
-        for key1 in dictionary.keys():
+        for key1 in sorted(dictionary.keys()):
             fp.write("%s " % key1)
-            for key2 in dictionary[key1].keys():
+            for key2 in sorted(dictionary[key1].keys()):
                 print "%s vs %s: %.2f" % (key1, key2, dictionary[key1][key2])
                 fp.write("& %s " % dictionary[key1][key2])
             fp.write("\\\\\n")
@@ -130,11 +129,11 @@ class Energy_landscape_comparison_stats_maker:
                 if min1 in flow_dict.keys():
                     flow_dict[min1][min2] = flows[0]
                 else:
-                    flow_dict[min1] = {min2 : flows[0]}
+                    flow_dict[min1] = {min1 : 100., min2 : flows[0]}
                 if min2 in flow_dict.keys():
                     flow_dict[min2][min1] = flows[1]
                 else:
-                    flow_dict[min2] = {min1 : flows[1]}
+                    flow_dict[min2] = {min2 : 100., min1 : flows[1]}
 
             else:
                 connectivities = self.get_statistics_without_constraint(data_base)
@@ -142,19 +141,19 @@ class Energy_landscape_comparison_stats_maker:
                     vertices_dict[min1][min2] = connectivities[0][0]
                     edges_dict[min1][min2] = connectivities[1][0]
                 else:
-                    vertices_dict[min1] = {min2 : connectivities[0][0]}
-                    edges_dict[min1] = {min2 : connectivities[1][0]}
+                    vertices_dict[min1] = {min1 : 1., min2 : connectivities[0][0]}
+                    edges_dict[min1] = {min1 : 1., min2 : connectivities[1][0]}
                 if min2 in vertices_dict.keys():
                     vertices_dict[min2][min1] = connectivities[0][1]
                     edges_dict[min2][min1] = connectivities[1][1]
                 else:
-                    vertices_dict[min2] = {min1 : connectivities[0][1]}
-                    edges_dict[min2] = {min1 : connectivities[1][1]}
+                    vertices_dict[min2] = {min2 : 1., min1 : connectivities[0][1]}
+                    edges_dict[min2] = {min2 : 1., min1 : connectivities[1][1]}
 
         fp = open("elc.tex", "w")
-        self.make_latex_table(fp, vertices_dict, 1., "Pourcentage of valid connectivity of vertices in EMD")
-        self.make_latex_table(fp, edges_dict, 1. , "Pourcentage of valid connectivity of edges in EMD")
-        self.make_latex_table(fp, flow_dict, 100., "Pourcentage of flow  in EMD CC")
+        self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD")
+        self.make_latex_table(fp, edges_dict, "Pourcentage of valid connectivity of edges in EMD")
+        self.make_latex_table(fp, flow_dict, "Pourcentage of flow  in EMD CC")
         fp.close()
 
 
