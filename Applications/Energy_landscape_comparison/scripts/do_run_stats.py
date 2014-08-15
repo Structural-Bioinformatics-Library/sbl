@@ -75,7 +75,7 @@ class Energy_landscape_comparison_stats_maker:
 
     def make_latex_table(self, fp, dictionary, caption):
 
-        fp.write("\\begin{table}[H]")
+        fp.write("\\begin{table}[H]\n")
         fp.write("\\begin{tabular}{|c|")
         for i in range(len(dictionary.keys())):
             fp.write("c|")
