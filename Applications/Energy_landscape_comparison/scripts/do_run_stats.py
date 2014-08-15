@@ -54,7 +54,11 @@ class Energy_landscape_comparison_batch_maker:
         batch.load_dataset(input_directory, regular_expression, False)
         batch.load_run_specification(self.batch_spec_file_name)
 
-        return batch.split_per_NFO()
+        batches = batch.split_per_NFO()
+	all_batches = []
+	for b in batches:
+	    all_batches.extend(b.split_per_IFO())
+        return all_batches
         
 class Energy_landscape_comparison_runner:
 
