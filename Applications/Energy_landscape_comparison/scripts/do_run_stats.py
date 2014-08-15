@@ -73,13 +73,13 @@ class Energy_landscape_comparison_runner:
 
 class Energy_landscape_comparison_stats_maker:
 
-    def make_latex_table(self, fp, dictionary):
+    def make_latex_table(self, fp, dictionary, caption):
 
-        nb_mins = len(dictionary.keys())
-        fp.write("\\begin{tabular}[|c|")
+        fp.write("\\begin{table}[H]")
+        fp.write("\\begin{tabular}{|c|")
         for i in range(len(dictionary.keys())):
             fp.write("c|")
-        fp.write("]\n")
+        fp.write("}\n")
 
         fp.write("\\hline\n")
         for key1 in dictionary.keys():
@@ -89,11 +89,16 @@ class Energy_landscape_comparison_stats_maker:
         for key1 in dictionary.keys():
             fp.write("%s " % key1)
             for key2 in dictionary[key1].keys():
+            if key1 in key2 and key2 in key1:
+                fp.write("& ")
+            else:
                 fp.write("& %s " % dictionary[key1][key2])
             fp.write("\\\\\n")
             fp.write("\\hline\n")
 
-        fp.write("\\end{tabular}")
+        fp.write("\\end{tabular}\n")
+        fp.write("\\caption{%s}\n" % caption)
+        fp.write("\\end{table}\n")
 
     def get_statistics_with_constraints(self, data_base):
 
@@ -147,9 +152,9 @@ class Energy_landscape_comparison_stats_maker:
                     edges_dict[min2] = {min1 : connectivities[1][1]}
 
         fp = open("elc.tex", "w")
-        self.make_latex_table(fp, vertices_dict)
-        self.make_latex_table(fp, edges_dict)
-        self.make_latex_table(fp, flow_dict)
+        self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD")
+        self.make_latex_table(fp, edges_dict, "Pourcentage of valid connectivity of edges in EMD")
+        self.make_latex_table(fp, flow_dict, "Pourcentage of flow  in EMD CC")
         fp.close()
 
 
