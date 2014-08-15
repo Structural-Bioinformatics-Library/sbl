@@ -218,12 +218,12 @@ namespace SBL
       out << "Number of edges: " << this->m_nb_edges << std::endl;
       out << "Number of edges per vertex (min, median, mean, max): "
 	  << this->m_nb_edges_per_vertex.front() << " "  
-	  << this->m_nb_edges_per_vertex[this->m_nb_edges_per_vertex.size()] << " "  
+	  << this->m_nb_edges_per_vertex[this->m_nb_edges_per_vertex.size()/2] << " "  
 	  << mean << " "  
 	  << this->m_nb_edges_per_vertex.back() << " "  << std::endl;
 
-      out << "Number of connected components: " << this->m_betti_numbers_total.get<0>();
-      out << "Number of cycles: " << this->m_betti_numbers_total.get<1>();
+      out << "Number of connected components: " << this->m_betti_numbers_total.get<0>() << std::endl;
+      out << "Number of cycles: " << this->m_betti_numbers_total.get<1>() << std::endl;
       if(this->m_betti_numbers_total.get<0>() > 1)
 	out << "Number of cycles per connected component:";
       for(unsigned i = 0; i < this->m_betti_numbers_total.get<0>(); i++)
