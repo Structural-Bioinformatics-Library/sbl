@@ -117,7 +117,6 @@ namespace SBL
       this->m_nb_edges    = boost::num_edges(G);
       for(typename boost::graph_traits<Transition_graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
 	{
-	  std::cout << *G[*it] << std::endl;
 	  this->m_nb_edges_per_vertex.push_back(boost::out_degree(*it, G));
 	}
       std::sort(this->m_nb_edges_per_vertex.begin(), this->m_nb_edges_per_vertex.end());

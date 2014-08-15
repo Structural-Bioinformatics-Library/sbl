@@ -32,12 +32,12 @@ struct Energy_landscape_analysis_traits
 
   typedef EL_sample*                                                     EL_sample_rep;
 
-  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>                   Distance;
+  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>                    Distance;
 
-  //transition graph transition states on the edges.
-  //TODO: find a way to serialize exactly on the same way the different graphs
-  typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions
-  <EL_sample_rep, double, boost::vecS, boost::vecS>                        Transition_graph_traits;
+  //  typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions
+  //<EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits;
+  typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions
+  <EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits;
   
   //For Watershed Transform Engine
   struct Elevated_graph_traits
