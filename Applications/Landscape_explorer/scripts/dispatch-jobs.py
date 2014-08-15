@@ -23,8 +23,8 @@ class Config_options:
     def __init__(self, machine,app, model, delta, start, lambda_temp, nb_samples, run_nb):
         # load the random starts
         if len(Config_options.random_starts) == 0:
-            #f = open("pathsample-mins-ordered-10-lowest.pointd")
-            f = open("random_quenched_BLN_100.txt")
+            f = open("pathsample-mins-ordered-10-lowest.pointd")
+            #f = open("random_quenched_BLN_100.txt")
             Config_options.random_starts = f.readlines()
             print "Number of random starts: %s " % len(Config_options.random_starts)
         self.start = start
@@ -225,13 +225,13 @@ def run_on_targets_different_applications(options):
     cmd = ""
     ctr = 0
   
-    starts = [options.start]
-
+    #starts = [options.start]
+    starts = [0, 1, 2, 3, 4]
     for app in applications:
         for start in starts:
-            run_on_machine(options.password, machines[ctr], deltas[0], start, lambda_temps[0], nb_samples[0], app)
+            run_on_machine(options.password, machines[ctr], deltas[0], start, lambda_temps[0], nb_samples[0], app, 0)
         
-            cmd += "fab -p %s -H %s  run_%s &\n" % (options.password, machines[ctr], machines[ctr])
+            cmd += "fab -p \"%s\" -H %s  run_%s &\n" % (options.password, machines[ctr], machines[ctr])
 
             # next machine    
             ctr = ctr + 1
@@ -291,4 +291,5 @@ parser.add_option("-f", "--filename-init", dest="fn_init", default = "", help="f
 (options, args) = parser.parse_args()
 
 #run_on_targets(options)
-run_on_targets_from_same_point(options)
+#run_on_targets_from_same_point(options)
+run_on_targets_different_applications(options)
