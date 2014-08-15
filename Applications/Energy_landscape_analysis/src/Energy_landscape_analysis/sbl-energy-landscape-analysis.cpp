@@ -23,7 +23,8 @@ public:
   std::vector<char>                m_modes;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager() : Base("sbl-energy-landscape-analysis"), transition_graph_loader("transition_graph", "Load the Transition Graph stored in a XML archive", "transition-graph")
+  My_manager() : Base("sbl-energy-landscape-analysis"),
+		 transition_graph_loader("Transition Graph Loader", "Load the Transition Graph stored in a XML archive", "transition-graph")
   {
 
     Base::get_options()->add_options()
@@ -33,13 +34,13 @@ public:
     Base::register_loader(transition_graph_loader);
 
     Base::register_module(transition_graph_topology_module, Transition_graph_topology_input(&transition_graph_loader, this->m_modes), 
-			  "Transition Graph topology and paths analysis...", false);
+			  "Transition Graph topology analysis...", true);
     
     Base::register_module(landmark_paths_module, Landmark_paths_input(&transition_graph_loader, this->m_modes), 
 			  "Transition Graph landmark paths analysis...", false);
 
     Base::register_module(tomato_module, Watershed_transform_input(&transition_graph_loader, this->m_modes), 
-			  "Persistence Based Topographical Analysis...", false);
+			  "Persistence Based Topographical Analysis...", true);
 
   }
 };//end My_manager

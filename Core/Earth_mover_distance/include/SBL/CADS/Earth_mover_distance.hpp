@@ -106,8 +106,8 @@ public:
   template<class Archive>
   void serialize(Archive & ar, const unsigned int version)
     {
-      int num_vces_s = num_vertices(*m_info_source.get_graph());
-      int num_vces_d = num_vertices(*m_info_demand.get_graph());
+      int num_vces_s = num_vertices(m_info_source.get_graph());
+      int num_vces_d = num_vertices(m_info_demand.get_graph());
       ar & boost::serialization::make_nvp("num-vertices", num_vces_s);
       ar & boost::serialization::make_nvp("num-vertices", num_vces_d);
       
@@ -323,7 +323,7 @@ process_with_lp_solve(std::string ifname, std::ostream& out_stats = std::cout, b
   
   boost::format fm("lp_solve -fmps %s > %s"); fm % ifname % ofname;
   if(verbose)
-    out_stats << "STEP: solving the LP with lp_solve...";
+    out_stats << "STEP: solving the LP with lp_solve..." << std::endl;
   int code = system(fm.str().c_str());
   if(verbose)
     out_stats << "Done with exit code " << code << "\n\n";
@@ -359,14 +359,19 @@ process_with_lp_solve(std::string ifname, std::ostream& out_stats = std::cout, b
 	  float cost = m_dist_calc( m_info_source.get_vertex_descriptor(index_source), 
 				    m_info_demand.get_vertex_descriptor(index_demand) );
 
-	  //std::cerr << cost << "\n";
 	  tplan.record_for_edge(index_source, index_demand, flow, cost);
+	  //std::cerr << cost << "\n";
+
+	  //record triples for serialization 
+#warning ("TD: help me to determine the number of edges when serializing")
+	  tplan.record_triple(cost, flow, 1);
 	}
        }
     }
     //tplan.dump();
     myfile.close();
     //tplan.dump();
+
   }
 }
 

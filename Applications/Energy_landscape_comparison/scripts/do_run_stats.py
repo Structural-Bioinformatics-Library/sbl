@@ -1,0 +1,173 @@
+#! /usr/bin/python
+
+# script to run sbl-energy-landscape-comparison and making statistics
+
+## example for run then stats (remove option -p for running rather than printing):
+
+#./do_run_stats.py -p -r -s -e ../src/Energy_landscape_comparison/build/sbl-energy-landscape-comparison.exe --regular-expression "bln*" -i $MOLS_ARCHIVES_REF/landscapes/bln/transition_graphs
+
+import os
+import pdb
+import sys
+import re
+from optparse import OptionParser
+from Batch_manager import *
+from PALSE import *
+
+def getenv_or_die(name):
+    if not(name in os.environ.keys()):
+        sys.exit(("The env. %s must be defined. exiting." % name))
+    else:
+        return os.environ.get(name)    
+  
+## Main classes
+#i################################################################################
+
+class Energy_landscape_comparison_batch_maker:
+
+    def __init__(self):
+
+        self.batch_spec_file_name = "elc_batch_spec.txt"
+
+    def prepare_batch_specification_file(self, executable_path):
+
+        fp = open(self.batch_spec_file_name, "w")
+
+        fp.write("EXECUTABLE %s\n\n" % executable_path)
+
+        fp.write("IFO-ASSOC-RULE cartesian-product\n\n")
+
+        fp.write("IFO transition-graph \".xml$\"\n\n")
+        fp.write("IFO transition-graph \".xml$\"\n")
+
+        fp.write("NFO v\n")
+        fp.write("NFO o\n")
+        fp.write("NFO l\n")
+        fp.write("NFO is-constrain 0 1\n")
+
+        fp.close()
+
+    def make_batches(self, executable_path, regular_expression, input_directory):
+        self.prepare_batch_specification_file(executable_path)
+        batch = BM_Batch()
+        batch.load_dataset(input_directory, regular_expression, False)
+        batch.load_run_specification(self.batch_spec_file_name)
+
+        batches = batch.split_per_NFO()
+	all_batches = []
+	for b in batches:
+	    all_batches.extend(b.split_per_IFO())
+        return all_batches
+        
+class Energy_landscape_comparison_runner:
+
+    def run(self, batches, print_mode):
+
+        for b in batches:
+            print "Output directory is: %s" % b.get_output_directory()
+            if print_mode:
+                b.print_batch()
+            else:
+                b.run()
+
+class Energy_landscape_comparison_stats_maker:
+
+    def make_latex_table(self, fp, dictionary, caption):
+
+        fp.write("\\begin{table}[H]\n")
+        fp.write("\\begin{tabular}{|c|")
+        for i in range(len(dictionary.keys())):
+            fp.write("c|")
+        fp.write("}\n")
+
+        fp.write("\\hline\n")
+        for key1 in sorted(dictionary.keys()):
+            fp.write("& %s" % key1)
+        fp.write("\\\\\n")
+        fp.write("\\hline\n")
+
+        for key1 in sorted(dictionary.keys()):
+            fp.write("%s " % key1)
+            for key2 in sorted(dictionary[key1].keys()):
+                fp.write("& %.2f " % dictionary[key1][key2])
+            fp.write("\\\\\n")
+            fp.write("\\hline\n")
+
+        fp.write("\\end{tabular}\n")
+        fp.write("\\caption{%s}\n" % caption)
+        fp.write("\\end{table}\n")
+
+    def get_statistics_with_constraints(self, data_base):
+
+        percentage_of_flows = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/percentage-of-flow", float)
+        return percentage_of_flows
+
+    def get_statistics_without_constraint(self, data_base):
+
+        valid_connectivity_vertices = data_base.get_rightmost_data_values_from_database("*/fraction_of_valid_vertices", float)
+        valid_connectivity_edges = data_base.get_rightmost_data_values_from_database("*/fraction_of_valid_edges", float)
+        return [valid_connectivity_vertices, valid_connectivity_edges]
+
+    def run(self, batches):
+
+        vertices_dict = {}
+        edges_dict = {}
+        flow_dict = {}
+
+        for b in batches:
+            data_base = PALSE_xml_DB()
+            data_base.load_from_directory(b.get_output_directory())
+            rem_min_names = re.search(r'start_([^_]+)_.*start_([^_]+)', b.get_output_directory())
+            min1 = rem_min_names.group(1)
+            min2 = rem_min_names.group(2)
+            rem_is_constrain_dir = re.search(r'is-constrain1', b.get_output_directory())
+
+            if rem_is_constrain_dir:
+                flows = self.get_statistics_with_constraints(data_base)
+                if min1 in flow_dict.keys():
+                    flow_dict[min1][min2] = flows[0]
+                else:
+                    flow_dict[min1] = {min2 : flows[0]}
+            else:
+                connectivities = self.get_statistics_without_constraint(data_base)
+                if min1 in vertices_dict.keys():
+                    vertices_dict[min1][min2] = connectivities[0][0]
+                    edges_dict[min1][min2] = connectivities[1][0]
+                else:
+                    vertices_dict[min1] = {min2 : connectivities[0][0]}
+                    edges_dict[min1] = {min2 : connectivities[1][0]}
+            
+        fp = open("elc.tex", "w")
+        self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        self.make_latex_table(fp, edges_dict, "Pourcentage of valid connectivity of edges in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        self.make_latex_table(fp, flow_dict, "Pourcentage of flow  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        fp.close()
+
+
+## Parser
+#i################################################################################
+
+parser = OptionParser()
+
+parser.add_option("-r", "--run", action="store_true", dest="run_mode", help="Run mode")
+parser.add_option("-p", "--print", action="store_true", dest="print_mode", help="Print instead of Running mode")
+parser.add_option("-s", "--statistics", action="store_true", dest="statistics_mode", help="Statistics mode")
+parser.add_option("-e", "--executable-path", dest="executable_path", default="../src/Energy_landscape_comparison/sbl-energy-landscape-comparison.exe", help="Path to the executable")
+parser.add_option("--regular-expression", dest="regular_expression", default="*.xml", help="Regular expression filtering the input files")
+parser.add_option("-i", "--input-directory", dest="input_directory", default = "data", help="Input directory containing the input files")
+
+## Main
+#i################################################################################
+(options, args) = parser.parse_args()
+
+if options.run_mode or options.statistics_mode:
+    batch_maker = Energy_landscape_comparison_batch_maker()
+    batches = batch_maker.make_batches(options.executable_path, options.regular_expression, options.input_directory)
+
+if options.run_mode:
+    runner = Energy_landscape_comparison_runner()
+    runner.run(batches, options.print_mode)
+
+if options.statistics_mode:
+    stats_maker = Energy_landscape_comparison_stats_maker()
+    stats_maker.run(batches)

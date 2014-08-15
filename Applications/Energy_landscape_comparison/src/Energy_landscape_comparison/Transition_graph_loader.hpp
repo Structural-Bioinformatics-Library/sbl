@@ -173,7 +173,7 @@ namespace SBL
     template <class InputArchive, class TransitionGraphTraits>
     T_Transition_graph_loader<InputArchive, TransitionGraphTraits>::
     T_Transition_graph_loader(const std::string& tag, const std::string& helper, const std::string& option_name)
-      : Base(helper),
+      : Base(tag),
 	m_tag(tag)
     {
       this->get_options()->add_options()

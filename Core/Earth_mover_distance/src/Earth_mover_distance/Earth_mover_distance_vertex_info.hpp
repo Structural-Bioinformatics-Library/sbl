@@ -39,10 +39,10 @@ protected:
   std::map<Transition_graph_vertex, double>   vertex_to_mass;
 
 public:
-  T_EMD_vertex_info() {}
+  T_EMD_vertex_info(): m_g(NULL) {}
   
-  Vertex_iterator vertices_begin() {return boost::vertices(*m_g).first;}
-  Vertex_iterator vertices_end() {return boost::vertices(*m_g).second;}
+  Vertex_iterator vertices_begin() {assert(m_g != NULL);return boost::vertices(*m_g).first;}
+  Vertex_iterator vertices_end() {assert(m_g != NULL);return boost::vertices(*m_g).second;}
   
   // Iterate over the vertices; see the index and static mass
   void init(Transition_graph* g){
@@ -58,7 +58,12 @@ public:
     }
   }
   
+  Transition_graph& get_graph(void)
+  {
+    return *this->m_g;
+  }
   unsigned get_index(Transition_graph_vertex& v) const{
+    assert(m_g != NULL);
     return boost::get(boost::vertex_index, *m_g, v);
   }
   // iff container is vecS; if not, use a map
@@ -77,6 +82,7 @@ public:
   // the static mass is the reference mass each vertex of the input graph comes with
   // we thus retrieve this mass from the transition graph itself
   double get_mass_static(Transition_graph_vertex& v) {
+    assert(m_g != NULL);
     return TransitionGraphTraits::get_weight(*m_g, v);
   }
 
