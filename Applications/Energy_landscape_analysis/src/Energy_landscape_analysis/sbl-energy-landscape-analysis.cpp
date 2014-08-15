@@ -34,13 +34,13 @@ public:
     Base::register_loader(transition_graph_loader);
 
     Base::register_module(transition_graph_topology_module, Transition_graph_topology_input(&transition_graph_loader, this->m_modes), 
-			  "Transition Graph topology and paths analysis...", false);
+			  "Transition Graph topology analysis...", true);
     
     Base::register_module(landmark_paths_module, Landmark_paths_input(&transition_graph_loader, this->m_modes), 
 			  "Transition Graph landmark paths analysis...", false);
 
     Base::register_module(tomato_module, Watershed_transform_input(&transition_graph_loader, this->m_modes), 
-			  "Persistence Based Topographical Analysis...", false);
+			  "Persistence Based Topographical Analysis...", true);
 
   }
 };//end My_manager
