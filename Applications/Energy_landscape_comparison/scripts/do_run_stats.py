@@ -115,14 +115,14 @@ class Energy_landscape_comparison_stats_maker:
                     vertices_dict[min1][min2] = connectivities[0][0]
                     edges_dict[min1][min2] = connectivities[1][0]
                 else:
-                    vertices_dict[min1] = {min2 : connectivites[0][0]}
-                    edges_dict[min1] = {min2 : connectivites[1][0]}
+                    vertices_dict[min1] = {min2 : connectivities[0][0]}
+                    edges_dict[min1] = {min2 : connectivities[1][0]}
                 if min2 in vertices_dict.keys():
                     vertices_dict[min2][min1] = connectivities[0][1]
                     edges_dict[min2][min1] = connectivities[1][1]
                 else:
-                    vertices_dict[min2] = {min1 : connectivites[0][1]}
-                    edges_dict[min2] = {min1 : connectivites[1][1]}
+                    vertices_dict[min2] = {min1 : connectivities[0][1]}
+                    edges_dict[min2] = {min1 : connectivities[1][1]}
 
         print vertices_dict
         print edges_dict
