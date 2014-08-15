@@ -225,12 +225,14 @@ namespace SBL
       out << "Number of connected components: " << this->m_betti_numbers_total.get<0>() << std::endl;
       out << "Number of cycles: " << this->m_betti_numbers_total.get<1>() << std::endl;
       if(this->m_betti_numbers_total.get<0>() > 1)
-	out << "Number of cycles per connected component:";
-      for(unsigned i = 0; i < this->m_betti_numbers_total.get<0>(); i++)
-	out << " " << this->m_nb_cycles_per_ccs[i];
-      out << std::endl;
+	{
+	  out << "Number of cycles per connected component:";
+	  for(unsigned i = 0; i < this->m_betti_numbers_total.get<0>(); i++)
+	    out << " " << this->m_nb_cycles_per_ccs[i];
+	  out << std::endl;
+	}
 
-
+      
       out << "Distances between samples (min / median / max): " << this->m_min_dist << " "  << this->m_med_dist << " "  << this->m_max_dist << std::endl;
     }
 
