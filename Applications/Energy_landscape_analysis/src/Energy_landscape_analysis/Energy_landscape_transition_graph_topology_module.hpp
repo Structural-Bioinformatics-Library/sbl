@@ -116,9 +116,12 @@ namespace SBL
       this->m_nb_vertices = boost::num_vertices(G);
       this->m_nb_edges    = boost::num_edges(G);
       for(typename boost::graph_traits<Transition_graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-	this->m_nb_edges_per_vertex.push_back(boost::out_degree(*it, G));
+	{
+	  std::cout << *G[*it] << std::endl;
+	  this->m_nb_edges_per_vertex.push_back(boost::out_degree(*it, G));
+	}
       std::sort(this->m_nb_edges_per_vertex.begin(), this->m_nb_edges_per_vertex.end());
-	
+	  
       //distances works
       std::vector<FT> distances;
       
@@ -128,8 +131,6 @@ namespace SBL
 	  boost::progress_display show_progress_distances(boost::num_edges(G), out); 
 	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	    {
-	      if(G[boost::target(*it, G)] == NULL)
-		std::cout << "NULL" << std::endl;
 	      distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]),
 					     SBL::Models::get_sample(G[boost::target(*it, G)])));
 	      ++show_progress_distances;
