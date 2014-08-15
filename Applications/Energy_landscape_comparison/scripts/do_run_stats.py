@@ -2,6 +2,10 @@
 
 # script to run sbl-energy-landscape-comparison and making statistics
 
+## example for run then stats (remove option -p for running rather than printing):
+
+#./do_run_stats.py -p -r -s -e ../src/Energy_landscape_comparison/build/sbl-energy-landscape-comparison.exe --regular-expression "bln*" -i $MOLS_ARCHIVES_REF/landscapes/bln/transition_graphs
+
 import os
 import pdb
 import sys
@@ -52,10 +56,13 @@ class Energy_landscape_comparison_runner:
 
         batches = batch.split_per_NFO()
         for b in batches:
+            print "Output directory is: %s" % b.get_output_directory()
             if print_mode:
                 b.print_batch()
             else:
                 b.run()
+
+class Energy_landscape_comparison_stats_maker:
 
 ## Parser
 #i################################################################################
