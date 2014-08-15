@@ -129,6 +129,7 @@ namespace SBL
 	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	    {
 	      std::cout << SBL::Models::get_sample(G[boost::source(*it, G)]) << std::endl;
+	      std::cout << SBL::Models::get_sample(G[boost::target(*it, G)]) << std::endl;
 	      distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]),
 					     SBL::Models::get_sample(G[boost::target(*it, G)])));
 	      ++show_progress_distances;
