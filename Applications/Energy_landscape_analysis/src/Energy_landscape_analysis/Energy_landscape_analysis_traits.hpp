@@ -88,6 +88,7 @@ public:
     for(unsigned i = 0; i < m_modes.size(); i++)
       if(m_modes[i] == 't')
 	return &this->m_loader->get_data();
+    std::cout << "POULPE" << std::endl;
     return NULL;
   }
 }; 
