@@ -19,7 +19,7 @@ def getenv_or_die(name):
     else:
         return os.environ.get(name)    
   
-## Main class
+## Main classes
 #i################################################################################
 
 class Energy_landscape_comparison_runner:
@@ -63,6 +63,9 @@ class Energy_landscape_comparison_runner:
                 b.run()
 
 class Energy_landscape_comparison_stats_maker:
+
+    def __init__(self):
+        a = ""
 
 ## Parser
 #i################################################################################
