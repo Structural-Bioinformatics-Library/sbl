@@ -74,7 +74,7 @@ class Energy_landscape_comparison_stats_maker:
         percentage_of_flows = data_base.get_rightmost_data_values_from_database("percentage-of-flow", float)
         print percentage_of_flows
 
-    def make_statistics_without_constraints(self, data_base):
+    def make_statistics_without_constraint(self, data_base):
 
         valid_connectivity_vertices = data_base.get_rightmost_data_values_from_database("fraction_of_valid_vertices", float)
         valid_connectivity_edges = data_base.get_rightmost_data_values_from_database("fraction_of_valid_edges", float)
