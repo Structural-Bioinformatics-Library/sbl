@@ -43,7 +43,7 @@ class Energy_landscape_comparison_runner:
 
         fp.close()
 
-    def run(self, executable_path, regular_expression, input_directory):
+    def run(self, executable_path, regular_expression, input_directory, print_mode):
 
         self.prepare_batch_specification_file(executable_path)
         batch = BM_Batch()
@@ -52,8 +52,10 @@ class Energy_landscape_comparison_runner:
 
         batches = batch.split_per_NFO()
         for b in batches:
-            b.print_batch()
-#            b.run()
+            if print_mode:
+                b.print_batch()
+            else:
+                b.run()
 
 ## Parser
 #i################################################################################
@@ -61,6 +63,7 @@ class Energy_landscape_comparison_runner:
 parser = OptionParser()
 
 parser.add_option("-r", "--run", action="store_true", dest="run_mode", help="Run mode")
+parser.add_option("-p", "--print", action="store_true", dest="print_mode", help="Print instead of Running mode")
 parser.add_option("-s", "--statistics", action="store_true", dest="statistics_mode", help="Statistics mode")
 parser.add_option("-e", "--executable-path", dest="executable_path", default="../src/Energy_landscape_comparison/sbl-energy-landscape-comparison.exe", help="Path to the executable")
 parser.add_option("--regular_expression", dest="regular_expression", default="*.xml", help="Regular expression filtering the input files")
@@ -72,4 +75,4 @@ parser.add_option("-i", "--input-directory", dest="input_directory", default = "
 
 if options.run_mode:
     runner = Energy_landscape_comparison_runner()
-    runner.run(options.executable_path, options.regular_expression, options.input_directory)
+    runner.run(options.executable_path, options.regular_expression, options.input_directory, options.print_mode)
