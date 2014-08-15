@@ -12,6 +12,7 @@ import sys
 import re
 from optparse import OptionParser
 from Batch_manager import *
+from PALSE import *
 
 def getenv_or_die(name):
     if not(name in os.environ.keys()):
@@ -68,8 +69,29 @@ class Energy_landscape_comparison_runner:
 
 class Energy_landscape_comparison_stats_maker:
 
-    def __init__(self):
-        a = ""
+    def make_statistics_with_constraints(self, data_base):
+
+        percentage_of_flows = data_base.get_rightmost_data_values_from_database("percentage-of-flow", float)
+        print percentage_of_flows
+
+    def make_statistics_without_constraints(self, data_base):
+
+        valid_connectivity_vertices = data_base.get_rightmost_data_values_from_database("fraction_of_valid_vertices", float)
+        valid_connectivity_edges = data_base.get_rightmost_data_values_from_database("fraction_of_valid_edges", float)
+        print valid_connectivity_vertices
+        print valid_connectivity_edges
+
+    def run(self, batches):
+
+        for b in batches:
+            data_base = PALSE_xml_DB()
+            data_base.load_from_directory(b.get_output_directory())
+            rem_is_constrain_dir = re.search(r'is-constrain1', b.get_output_directory())
+            if rem_is_constrain_dir:
+                self.make_statistics_with_constraints(data_base)
+            else:
+                self.make_statistics_wihtout_constraint(data_base)
+
 
 ## Parser
 #i################################################################################
@@ -94,3 +116,7 @@ if options.run_mode or options.statistics_mode:
 if options.run_mode:
     runner = Energy_landscape_comparison_runner()
     runner.run(batches, options.print_mode)
+
+if options.statistics_mode:
+    stats_maker = Energy_landscape_comparison_stats_maker()
+    stats_maker.run(batches)
