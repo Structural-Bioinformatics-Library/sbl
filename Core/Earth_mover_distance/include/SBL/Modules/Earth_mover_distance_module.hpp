@@ -495,39 +495,47 @@ namespace SBL
     T_Earth_mover_distance_module<ModuleInput, ModuleTraits>::
     report(const std::string& prefix)
     {
-      std::ofstream out((prefix + "_emd_engine.xml").c_str());
-      boost::archive::xml_oarchive* poa = new boost::archive::xml_oarchive(out);
       if(this->m_emd_engine.emd_wcc != NULL)
 	{	
+	  std::ofstream out((prefix + "_emd_engine.xml").c_str());
+	  boost::archive::xml_oarchive* poa = new boost::archive::xml_oarchive(out);
 	  *poa << boost::serialization::make_nvp("engine", *this->m_emd_engine.emd_wcc);
 	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc->get_transportation_plan();
 	  Earth_mover_distance_checker checker(this->m_info_source->get_graph(), this->m_info_target->get_graph(), tplan, std::cout, false);
 	  *poa << boost::serialization::make_nvp("connectivity_checker", checker);
+	  delete poa;
+	  out.close();
 	}
       else if(this->m_emd_engine.emd_cc != NULL)
 	{
+	  std::ofstream out((prefix + "_emd_engine.xml").c_str());
+	  boost::archive::xml_oarchive* poa = new boost::archive::xml_oarchive(out);
 	  *poa << boost::serialization::make_nvp("engine", *this->m_emd_engine.emd_cc);
+	  delete poa;
+	  out.close();
 	}
 	
-      delete poa;
-      out.close();
 
-      std::ofstream out_sym((prefix + "_emd_engine_symmetric.xml").c_str());
-      boost::archive::xml_oarchive* poa_sym = new boost::archive::xml_oarchive(out_sym);
       if(this->m_emd_engine.emd_wcc_sym != NULL)
 	{	
+	  std::ofstream out_sym((prefix + "_emd_engine_symmetric.xml").c_str());
+	  boost::archive::xml_oarchive* poa_sym = new boost::archive::xml_oarchive(out_sym);
 	  *poa_sym << boost::serialization::make_nvp("engine", *this->m_emd_engine.emd_wcc_sym);
 	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc_sym->get_transportation_plan();
 	  Earth_mover_distance_checker checker(this->m_info_target->get_graph(), this->m_info_source->get_graph(), tplan, std::cout, false);
 	  *poa_sym << boost::serialization::make_nvp("connectivity_checker", checker);
+	  delete poa_sym;
+	  out_sym.close();
 	}
       else if(this->m_emd_engine.emd_cc_sym != NULL)
 	{
+	  std::ofstream out_sym((prefix + "_emd_engine_symmetric.xml").c_str());
+	  boost::archive::xml_oarchive* poa_sym = new boost::archive::xml_oarchive(out_sym);
 	  *poa_sym << boost::serialization::make_nvp("engine", *this->m_emd_engine.emd_cc_sym);
+	  delete poa_sym;
+	  out_sym.close();
 	}
 	
-      delete poa_sym;
-      out_sym.close();
     }
 
   }//end namespace Modules
