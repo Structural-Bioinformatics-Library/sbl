@@ -122,7 +122,7 @@ namespace SBL
       for(typename boost::graph_traits<Transition_graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
 	{
 	  this->m_nb_edges_per_vertex.push_back(boost::out_degree(*it, G));
-	  this->m_weights.push_back(Transition_graph_traits::get_weight(*it, G));
+	  this->m_weights.push_back(Transition_graph_traits::get_weight(G, *it));
 	}
       std::sort(this->m_nb_edges_per_vertex.begin(), this->m_nb_edges_per_vertex.end());
       std::sort(this->m_weights.begin(), this->m_weights.end());
