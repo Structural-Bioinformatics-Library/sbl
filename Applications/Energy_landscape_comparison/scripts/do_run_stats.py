@@ -89,10 +89,10 @@ class Energy_landscape_comparison_stats_maker:
         for key1 in dictionary.keys():
             fp.write("%s " % key1)
             for key2 in dictionary[key1].keys():
-            if key1 in key2 and key2 in key1:
-                fp.write("& ")
-            else:
-                fp.write("& %s " % dictionary[key1][key2])
+                if key1 in key2 and key2 in key1:
+                    fp.write("& ")
+                else:
+                    fp.write("& %s " % dictionary[key1][key2])
             fp.write("\\\\\n")
             fp.write("\\hline\n")
 
