@@ -90,7 +90,6 @@ class Energy_landscape_comparison_stats_maker:
         for key1 in sorted(dictionary.keys()):
             fp.write("%s " % key1)
             for key2 in sorted(dictionary[key1].keys()):
-                print "%s vs %s: %.2f" % (key1, key2, dictionary[key1][key2])
                 fp.write("& %s " % dictionary[key1][key2])
             fp.write("\\\\\n")
             fp.write("\\hline\n")
