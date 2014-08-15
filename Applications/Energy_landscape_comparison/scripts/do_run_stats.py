@@ -151,9 +151,9 @@ class Energy_landscape_comparison_stats_maker:
                     edges_dict[min2] = {min2 : 1., min1 : connectivities[1][1]}
 
         fp = open("elc.tex", "w")
-        self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD")
-        self.make_latex_table(fp, edges_dict, "Pourcentage of valid connectivity of edges in EMD")
-        self.make_latex_table(fp, flow_dict, "Pourcentage of flow  in EMD CC")
+        self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD (row is source and column is target)")
+        self.make_latex_table(fp, edges_dict, "Pourcentage of valid connectivity of edges in EMD (row is source and column is target)")
+        self.make_latex_table(fp, flow_dict, "Pourcentage of flow  in EMD CC (row is source and column is target)")
         fp.close()
 
 
