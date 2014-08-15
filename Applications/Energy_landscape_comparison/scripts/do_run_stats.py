@@ -73,29 +73,60 @@ class Energy_landscape_comparison_runner:
 
 class Energy_landscape_comparison_stats_maker:
 
-    def make_statistics_with_constraints(self, data_base):
+    def get_statistics_with_constraints(self, data_base):
 
         percentage_of_flows = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/percentage-of-flow", float)
-        print percentage_of_flows
+        return percentage_of_flows
 
-    def make_statistics_without_constraint(self, data_base):
+    def get_statistics_without_constraint(self, data_base):
 
         valid_connectivity_vertices = data_base.get_rightmost_data_values_from_database("*/fraction_of_valid_vertices", float)
         valid_connectivity_edges = data_base.get_rightmost_data_values_from_database("*/fraction_of_valid_edges", float)
-        print valid_connectivity_vertices
-        print valid_connectivity_edges
+        return [valid_connectivity_vertices, valid_connectivity_edges]
 
     def run(self, batches):
+
+        vertices_dict = {}
+        edges_dict = {}
+        flow_dict = {}
 
         for b in batches:
             data_base = PALSE_xml_DB()
             data_base.load_from_directory(b.get_output_directory())
+            rem_min_names = re.search(r'start_([^_]+)_.*start_([^_]+)', b.get_output_directory())
+            min1 = rem_min_names.group(1)
+            min2 = rem_min_names.group(2)
             rem_is_constrain_dir = re.search(r'is-constrain1', b.get_output_directory())
-            if rem_is_constrain_dir:
-                self.make_statistics_with_constraints(data_base)
-            else:
-                self.make_statistics_without_constraint(data_base)
 
+            if rem_is_constrain_dir:
+                flows = self.get_statistics_with_constraints(data_base)
+                if min1 in flow_dict.keys():
+                    flow_dict[min1][min2] = flows[0]
+                else:
+                    flow_dict[min1] = {min2 : flows[0]}
+                if min2 in flow_dict.keys():
+                    flow_dict[min2][min1] = flows[1]
+                else:
+                    flow_dict[min2] = {min1 : flows[1]}
+
+            else:
+                connectivities = self.get_statistics_without_constraint(data_base)
+                if min1 in vertices_dict.keys():
+                    vertices_dict[min1][min2] = connectivities[0][0]
+                    edges_dict[min1][min2] = connectivities[1][0]
+                else:
+                    vertices_dict[min1] = {min2 : connectivites[0][0]}
+                    edges_dict[min1] = {min2 : connectivites[1][0]}
+                if min2 in vertices_dict.keys():
+                    vertices_dict[min2][min1] = connectivities[0][1]
+                    edges_dict[min2][min1] = connectivities[1][1]
+                else:
+                    vertices_dict[min2] = {min1 : connectivites[0][1]}
+                    edges_dict[min2] = {min1 : connectivites[1][1]}
+
+        print vertices_dict
+        print edges_dict
+        print flow_dict
 
 ## Parser
 #i################################################################################
