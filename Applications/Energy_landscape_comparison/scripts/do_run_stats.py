@@ -43,7 +43,6 @@ class Energy_landscape_comparison_batch_maker:
         fp.write("NFO v\n")
         fp.write("NFO o\n")
         fp.write("NFO l\n")
-        fp.write("NFO symetric-mode 1\n")
         fp.write("NFO is-constrain 0 1\n")
 
         fp.close()
