@@ -14,12 +14,19 @@ public:
 
   Transition_graph_loader          transition_graph_loader;
 
+  Energies_loader                  energies_loader;
+
   EMD_module                       emd_module;
 
-  My_manager() : Base("sbl-energy-landscape-comparison"), transition_graph_loader("transition_graph", "Load the Transition Graph stored in a XML archive", "transition-graph")
+  My_manager() :
+    Base("sbl-energy-landscape-comparison"), 
+    transition_graph_loader("Transition Graph Loader", "Load the Transition Graph stored in a XML archive", "transition-graph"), 
+    energies_loader("Energies Loader", "Load the energies stored in a file", "energies")
   {
 
     Base::register_loader(transition_graph_loader);
+
+    Base::register_loader(energies_loader);
 
     Base::register_module(emd_module, EMD_input(&transition_graph_loader), 
 			  "Earth Mover Distance analysis...", true);

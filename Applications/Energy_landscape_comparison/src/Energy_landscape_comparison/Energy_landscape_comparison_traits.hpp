@@ -2,6 +2,7 @@
 #define _ENERGY_LANDSCAPE_COMPARISON_TRAITS_HPP_
 
 #include <SBL/Models/Elevated_sample.hpp>
+#include "Numbers_file_loader.hpp"
 #include "Transition_graph_loader.hpp"
 #include "Earth_mover_distance_vertex_info.hpp"
 
@@ -41,7 +42,7 @@ struct Energy_landscape_comparison_traits
   };
 
   typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions
-  <EL_sample_rep, int, boost::vecS, boost::vecS>                        Transition_graph_traits;
+  <EL_sample_rep, double, boost::vecS, boost::vecS>                     Transition_graph_traits;
 
   typedef typename Transition_graph_traits::Graph                       EMD_graph;
 
@@ -53,6 +54,8 @@ struct Energy_landscape_comparison_traits
 typedef SBL::Models::T_Transition_graph_loader
 <boost::archive::xml_iarchive,
  Energy_landscape_comparison_traits::Transition_graph_traits>  Transition_graph_loader;
+
+typedef SBL::Models::T_Numbers_file_loader< Energy_landscape_comparison_traits::EL_sample::Kernel::FT>  Energies_loader;
 
 // Sampling Diversity Module
 //i===============================================================================

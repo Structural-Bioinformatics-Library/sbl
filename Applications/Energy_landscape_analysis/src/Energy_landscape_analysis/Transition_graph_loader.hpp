@@ -173,7 +173,7 @@ namespace SBL
     template <class InputArchive, class TransitionGraphTraits>
     T_Transition_graph_loader<InputArchive, TransitionGraphTraits>::
     T_Transition_graph_loader(const std::string& tag, const std::string& helper, const std::string& option_name)
-      : Base(helper),
+      : Base(tag),
 	m_tag(tag)
     {
       this->get_options()->add_options()
@@ -297,10 +297,11 @@ namespace SBL
 	      std::ifstream in(this->m_file_names[i].c_str());
 	      InputArchive* ar = new InputArchive(in);
 	      this->m_data.push_back(typename TransitionGraphTraits::Graph());
+	      // *ar & boost::serialization::make_nvp("graph", this->m_data.back());
 	      SBL::IO::load<typename TransitionGraphTraits::Sample_rep, 
-			    typename TransitionGraphTraits::Sample_weight, 
-			    typename TransitionGraphTraits::Vertex_container, 
-			    typename TransitionGraphTraits::Edge_container>(*ar, this->m_data.back());
+	      		    typename TransitionGraphTraits::Sample_weight, 
+	      		    typename TransitionGraphTraits::Vertex_container, 
+	      		    typename TransitionGraphTraits::Edge_container>(*ar, this->m_data.back());
 	      delete ar;
 	      in.close();
 	    }

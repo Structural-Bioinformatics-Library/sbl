@@ -54,7 +54,15 @@ namespace SBL
 
       FT                           m_med_dist;
 
-      FT                           m_max_dist;                    
+      FT                           m_max_dist; 
+
+      std::vector<unsigned>        m_nb_edges_per_vertex;
+
+      unsigned                     m_nb_vertices;
+
+      unsigned                     m_nb_edges;                   
+
+      std::vector<FT>              m_weights;
 
     public:
 
@@ -70,6 +78,9 @@ namespace SBL
       //Reimplement the statistics method of the base class
       inline void statistics(std::ostream& out);
 
+      //Reimplement the report method of the base class
+      inline void report(const std::string& prefix);
+
     };//end T_Energy_landscape_transition_graph_topology_module
 
     //Implementation
@@ -79,7 +90,11 @@ namespace SBL
     T_Energy_landscape_transition_graph_topology_module(void)  
       : m_min_dist(0),
 	m_med_dist(0),
-	m_max_dist(0)
+	m_max_dist(0),
+	m_nb_edges_per_vertex(),
+	m_nb_vertices(0),
+	m_nb_edges(0),
+	m_weights()
     {
     }
   
@@ -89,15 +104,29 @@ namespace SBL
     run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
     {
       this->m_nb_cycles_per_ccs.clear();
+      this->m_nb_edges_per_vertex.clear();
+      this->m_nb_vertices = 0;
+      this->m_nb_edges = 0;
       this->m_min_dist = 0;
       this->m_med_dist = 0;
       this->m_max_dist = 0;
+      this->m_weights.clear();
 
       if(((ModuleInput&)input).get_transition_graph() == NULL)
 	return;
       
       Transition_graph& G = *((ModuleInput&)input).get_transition_graph();
 
+      this->m_nb_vertices = boost::num_vertices(G);
+      this->m_nb_edges    = boost::num_edges(G);
+      for(typename boost::graph_traits<Transition_graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+	{
+	  this->m_nb_edges_per_vertex.push_back(boost::out_degree(*it, G));
+	  this->m_weights.push_back(Transition_graph_traits::get_weight(G, *it));
+	}
+      std::sort(this->m_nb_edges_per_vertex.begin(), this->m_nb_edges_per_vertex.end());
+      std::sort(this->m_weights.begin(), this->m_weights.end());
+	  
       //distances works
       std::vector<FT> distances;
       
@@ -107,7 +136,8 @@ namespace SBL
 	  boost::progress_display show_progress_distances(boost::num_edges(G), out); 
 	  for(typename boost::graph_traits<Transition_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	    {
-	      distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]), SBL::Models::get_sample(G[boost::target(*it, G)])));
+	      distances.push_back(Distance()(SBL::Models::get_sample(G[boost::source(*it, G)]),
+					     SBL::Models::get_sample(G[boost::target(*it, G)])));
 	      ++show_progress_distances;
 	    }
 	}
@@ -185,17 +215,79 @@ namespace SBL
     {
       
       out << "Transition Graph topology and paths statistics..." << std::endl;
+      
+      double mean = 0;
+      for(unsigned i = 0; i < this->m_nb_vertices; i++)
+	mean += this->m_nb_edges_per_vertex[i];
+      mean /= this->m_nb_vertices;
+      out << "Number of vertices: " << this->m_nb_vertices << std::endl;
+      out << "Number of edges: " << this->m_nb_edges << std::endl;
+      out << "Number of edges per vertex (min, median, mean, max): "
+	  << this->m_nb_edges_per_vertex.front() << " "  
+	  << this->m_nb_edges_per_vertex[this->m_nb_edges_per_vertex.size()/2] << " "  
+	  << mean << " "  
+	  << this->m_nb_edges_per_vertex.back() << " "  << std::endl;
 
-      out << "Number of connected components: " << this->m_betti_numbers_total.get<0>();
-      out << "Number of cycles: " << this->m_betti_numbers_total.get<1>();
+      mean = 0;
+      for(unsigned i = 0; i < this->m_nb_vertices; i++)
+	mean += this->m_weights[i];
+      mean /= this->m_nb_vertices;
+      out << "Weights over vertices (min, median, mean, max): "
+	  << this->m_weights.front() << " "  
+	  << this->m_weights[this->m_weights.size()/2] << " "  
+	  << mean << " "  
+	  << this->m_weights.back() << " "  << std::endl;
+
+
+      out << "Number of connected components: " << this->m_betti_numbers_total.get<0>() << std::endl;
+      out << "Number of cycles: " << this->m_betti_numbers_total.get<1>() << std::endl;
       if(this->m_betti_numbers_total.get<0>() > 1)
-	out << "Number of cycles per connected component:";
-      for(unsigned i = 0; i < this->m_betti_numbers_total.get<0>(); i++)
-	out << " " << this->m_nb_cycles_per_ccs[i];
-      out << std::endl;
+	{
+	  out << "Number of cycles per connected component:";
+	  for(unsigned i = 0; i < this->m_betti_numbers_total.get<0>(); i++)
+	    out << " " << this->m_nb_cycles_per_ccs[i];
+	  out << std::endl;
+	}
 
-
+      
       out << "Distances between samples (min / median / max): " << this->m_min_dist << " "  << this->m_med_dist << " "  << this->m_max_dist << std::endl;
+    }
+
+  
+    template<class ModuleInput, class ModuleTraits>
+    void
+    T_Energy_landscape_transition_graph_topology_module<ModuleInput, ModuleTraits>::
+    report(const std::string& prefix)
+    {
+      
+      std::ofstream out((prefix + "_topology.xml").c_str());
+      boost::archive::xml_oarchive* ar = new boost::archive::xml_oarchive(out);
+      
+      double mean = 0;
+      for(unsigned i = 0; i < this->m_nb_vertices; i++)
+	mean += this->m_nb_edges_per_vertex[i];
+      mean /= this->m_nb_vertices;
+      *ar << boost::serialization::make_nvp("number_of_vertices", this->m_nb_vertices);
+      *ar << boost::serialization::make_nvp("number_of_edges", this->m_nb_edges);
+      *ar << boost::serialization::make_nvp("min_edges_per_vertex", this->m_nb_edges_per_vertex.front());
+      *ar << boost::serialization::make_nvp("max_edges_per_vertex", this->m_nb_edges_per_vertex.back());
+      *ar << boost::serialization::make_nvp("median_edges_per_vertex", this->m_nb_edges_per_vertex[this->m_nb_edges_per_vertex.size()]);
+      *ar << boost::serialization::make_nvp("mean_edges_per_vertex", mean); 
+
+      std::list<FT> weights(this->m_weights.begin(), this->m_weights.end());
+      *ar << boost::serialization::make_nvp("weights", weights); 
+      
+      *ar << boost::serialization::make_nvp("number_of_connected_components", this->m_betti_numbers_total.get<0>());
+      *ar << boost::serialization::make_nvp("number_of_cycles", this->m_betti_numbers_total.get<1>());
+      std::list<unsigned> cycles_per_ccs(this->m_nb_cycles_per_ccs.begin(), this->m_nb_cycles_per_ccs.end());
+      *ar << boost::serialization::make_nvp("number_of_cycles_per_connected_component", cycles_per_ccs);
+
+      *ar << boost::serialization::make_nvp("min_distances", this->m_min_dist);
+      *ar << boost::serialization::make_nvp("max_distances", this->m_max_dist);
+      *ar << boost::serialization::make_nvp("median_distances", this->m_med_dist);
+
+      delete ar;
+      out.close();
     }
 
     

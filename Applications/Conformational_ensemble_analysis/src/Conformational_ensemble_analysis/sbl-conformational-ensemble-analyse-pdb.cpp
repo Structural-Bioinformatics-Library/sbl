@@ -1,0 +1,50 @@
+#include "Conformational_ensemble_analysis_traits_for_pdb.hpp"
+#include <SBL/Modules/Module_manager_base.hpp>
+
+// The manager
+//i===============================================================================
+// First, define the manager of this application, which uses a file
+// loader for conformations in a file
+class My_manager : public SBL::Modules::Module_manager_base
+{
+
+public:
+
+  typedef SBL::Modules::Module_manager_base Base;
+
+  // The file loader used for loading integers
+  Conformations_loader        conformations_loader;
+
+  Sampling_diversity_module   sampling_diversity;
+  NNG_module                  build_nng;
+  MST_module                  mst_of_nng;
+  Watershed_transform_module  clustering_engine;
+
+  // Initialize the manager by initializing the input of the MST for NNG _module class
+  My_manager() : Base("sbl-conformational-ensemble-analyse-pdb")
+  {
+    //add the file loader to the manager
+    Base::register_loader(conformations_loader);
+
+    Base::register_module(sampling_diversity, Sampling_diversity_input(conformations_loader), 
+			  "Sampling diversity analysis...", true);
+    Base::register_module(build_nng, NNG_input(conformations_loader), 
+			  "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
+    Base::register_module(mst_of_nng, MST_input(build_nng), 
+			  "Minimal Spanning Tree of the input Nearest Neighbor Graph...", false);
+    Base::register_module(clustering_engine, Watershed_transform_input(build_nng), 
+			  "Clustering Analysis of the NNG using Watershed Transform...", true);
+
+  }
+};//end My_manager
+
+
+// Main
+//i===============================================================================
+int main(int argc, char *argv[])
+{
+  My_manager manager;
+  manager.parse_command_line(argc, argv);
+  manager.run_application();
+  return 0;
+}
