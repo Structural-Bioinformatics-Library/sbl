@@ -22,7 +22,7 @@ def getenv_or_die(name):
 ## Main classes
 #i################################################################################
 
-class Energy_landscape_comparison_runner:
+class Energy_landscape_comparison_batch_maker:
 
     def __init__(self):
 
@@ -47,14 +47,18 @@ class Energy_landscape_comparison_runner:
 
         fp.close()
 
-    def run(self, executable_path, regular_expression, input_directory, print_mode):
-
+    def make_batches(self, executable_path, regular_expression, input_directory):
         self.prepare_batch_specification_file(executable_path)
         batch = BM_Batch()
         batch.load_dataset(input_directory, regular_expression, False)
         batch.load_run_specification(self.batch_spec_file_name)
 
-        batches = batch.split_per_NFO()
+        return batch.split_per_NFO()
+        
+class Energy_landscape_comparison_runner:
+
+    def run(self, batches, print_mode):
+
         for b in batches:
             print "Output directory is: %s" % b.get_output_directory()
             if print_mode:
@@ -83,6 +87,10 @@ parser.add_option("-i", "--input-directory", dest="input_directory", default = "
 #i################################################################################
 (options, args) = parser.parse_args()
 
+if options.run_mode or options.statistics_mode:
+    batch_maker = Energy_landscape_comparison_batch_maker()
+    batches = batch_maker.make_batches(options.executable_path, options.regular_expression, options.input_directory)
+
 if options.run_mode:
     runner = Energy_landscape_comparison_runner()
-    runner.run(options.executable_path, options.regular_expression, options.input_directory, options.print_mode)
+    runner.run(batches, options.print_mode)
