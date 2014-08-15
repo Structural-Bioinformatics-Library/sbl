@@ -58,6 +58,10 @@ public:
     }
   }
   
+  Transition_graph& get_graph(void)
+  {
+    return *this->m_g;
+  }
   unsigned get_index(Transition_graph_vertex& v) const{
     assert(m_g != NULL);
     return boost::get(boost::vertex_index, *m_g, v);

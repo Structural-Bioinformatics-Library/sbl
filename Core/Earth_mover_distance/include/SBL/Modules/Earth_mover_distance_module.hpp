@@ -500,6 +500,9 @@ namespace SBL
       if(this->m_emd_engine.emd_wcc != NULL)
 	{	
 	  *poa << boost::serialization::make_nvp("engine", *this->m_emd_engine.emd_wcc);
+	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc->get_transportation_plan();
+	  Earth_mover_distance_checker checker(this->m_info_source->get_graph(), this->m_info_target->get_graph(), tplan, std::cout, false);
+	  *poa << boost::serialization::make_nvp("connectivity_checker", checker);
 	}
       else if(this->m_emd_engine.emd_cc != NULL)
 	{
@@ -514,6 +517,9 @@ namespace SBL
       if(this->m_emd_engine.emd_wcc_sym != NULL)
 	{	
 	  *poa_sym << boost::serialization::make_nvp("engine", *this->m_emd_engine.emd_wcc_sym);
+	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc_sym->get_transportation_plan();
+	  Earth_mover_distance_checker checker(this->m_info_target->get_graph(), this->m_info_source->get_graph(), tplan, std::cout, false);
+	  *poa_sym << boost::serialization::make_nvp("connectivity_checker", checker);
 	}
       else if(this->m_emd_engine.emd_cc_sym != NULL)
 	{

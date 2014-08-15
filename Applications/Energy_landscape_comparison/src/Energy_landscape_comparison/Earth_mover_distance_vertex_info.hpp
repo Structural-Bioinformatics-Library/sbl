@@ -39,21 +39,10 @@ protected:
   std::map<Transition_graph_vertex, double>   vertex_to_mass;
 
 public:
-  T_EMD_vertex_info() : m_g(NULL) {}
-
-  const Transition_graph* get_graph(void)const{
-    assert(m_g != NULL);
-    return m_g;
-  }
-  Transition_graph* get_graph(void){
-    assert(m_g != NULL);
-    return m_g;
-  }
+  T_EMD_vertex_info(): m_g(NULL) {}
   
-  Vertex_iterator vertices_begin() {
-    assert(m_g != NULL); return boost::vertices(*m_g).first;}
-  Vertex_iterator vertices_end() {
-    assert(m_g != NULL); return boost::vertices(*m_g).second;}
+  Vertex_iterator vertices_begin() {assert(m_g != NULL);return boost::vertices(*m_g).first;}
+  Vertex_iterator vertices_end() {assert(m_g != NULL);return boost::vertices(*m_g).second;}
   
   // Iterate over the vertices; see the index and static mass
   void init(Transition_graph* g){
@@ -69,6 +58,10 @@ public:
     }
   }
   
+  Transition_graph& get_graph(void)
+  {
+    return *this->m_g;
+  }
   unsigned get_index(Transition_graph_vertex& v) const{
     assert(m_g != NULL);
     return boost::get(boost::vertex_index, *m_g, v);
