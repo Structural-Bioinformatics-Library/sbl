@@ -138,9 +138,9 @@ class Energy_landscape_comparison_stats_maker:
                     edges_dict[min1] = {min2 : connectivities[1][0]}
             
         fp = open("elc.tex", "w")
-        self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD (row is source and column is target)")
-        self.make_latex_table(fp, edges_dict, "Pourcentage of valid connectivity of edges in EMD (row is source and column is target)")
-        self.make_latex_table(fp, flow_dict, "Pourcentage of flow  in EMD CC (row is source and column is target)")
+        self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        self.make_latex_table(fp, edges_dict, "Pourcentage of valid connectivity of edges in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        self.make_latex_table(fp, flow_dict, "Pourcentage of flow  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         fp.close()
 
 
