@@ -189,7 +189,10 @@ public:
       minima_map.insert(std::make_pair(mins[i],m));
       
       std::cout << "size of basin: " << watershed.get_watershed_transform_for_minima().get_basin_size_of(mins[i]) << std::endl;
-      double weight = (double)watershed.get_watershed_transform_for_minima().get_basin_size_of(mins[i]) / (double)mins.size();
+      std::vector<Traits::Nearest_neighbors_graph_vertex> basin;
+      watershed.get_watershed_transform_for_minima().get_basin_of(mins[i], std::back_inserter(basin)); 
+      std::cout << "size of basin BIS: " << basin.size() << std::endl;
+      double weight = (double)basin.size() / (double)mins.size();
       Traits::Transition_graph_traits::set_weight(G, m, weight);
       
     }
