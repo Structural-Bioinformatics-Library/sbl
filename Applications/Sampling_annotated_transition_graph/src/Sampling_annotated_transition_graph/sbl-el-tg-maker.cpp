@@ -201,7 +201,7 @@ public:
 
     
     for (unsigned j = 0 ; j < paths.size(); j++)
-      Traits::Transition_graph_traits::add_transition_state(minima_map[ paths[j].get<0>() ], minima_map[ paths[h].get<2>() ],build_nng.get_nearest_neighbors_graph()[ paths[j].get<1>() ], G);
+      Traits::Transition_graph_traits::add_transition_state(minima_map[ paths[j].get<0>() ], minima_map[ paths[j].get<2>() ],build_nng.get_nearest_neighbors_graph()[ paths[j].get<1>() ], G);
     
     dump_transition_graph(Base::get_output_prefix() + "_transition_graph.xml", G);
     
