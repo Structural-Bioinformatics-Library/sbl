@@ -88,7 +88,7 @@ class Energy_landscape_analysis_stats_maker:
         cmd += "cp %s/*persistence_diagram.pdf FIG/ela; " % output_directory
         os.system(cmd)
         PALSE_statistic_handle.Rhist2d(weights, "FIG/ela/%s__weights_histogram.ps" % prefix, "Masses")
-        cmd = "ps2pdf FIG/ela/%s__weights_histogram.ps FIG/ela/%s__weights_histogram.pdf; " % (output_directory, prefix, prefix)
+        cmd = "ps2pdf FIG/ela/%s__weights_histogram.ps FIG/ela/%s__weights_histogram.pdf; " % (prefix, prefix)
         os.system(cmd)
 
 
