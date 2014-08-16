@@ -304,7 +304,7 @@ namespace SBL
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
     void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
-    show_disconnectivity_forest(const std::string& prefix)
+    show_disconnectivity_forest(const std::string& prefix, bool show)
     {
       typename Disconnectivity_forest_traits::Graph* forest;
       if(MaximumTag)
