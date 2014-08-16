@@ -203,6 +203,7 @@ public:
       watershed.get_watershed_transform_for_minima().get_incident_minima_of(saddles[j], std::back_inserter(mins_of_saddle));
       std::cout << mins_of_saddle.size() << std::endl;
       assert(mins_of_saddle.size() == 2 );
+      //are we connecting in the right way ?
       Traits::Transition_graph_traits::add_transition_state(minima_map[ mins_of_saddle.front() ], minima_map[ mins_of_saddle.back() ], G);
     }
 
