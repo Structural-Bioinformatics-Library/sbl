@@ -101,7 +101,7 @@ class Energy_landscape_analysis_stats_maker:
             data_base.load_from_directory(b.get_output_directory())
             rem_min_name = re.search(r'start_([^_]+)_', b.get_output_directory())
             min1 = rem_min_name.group(1)
-            self.make_statistics_and_latex(min1, database, fp)
+            self.make_statistics_and_latex(min1, data_base, fp)
         fp.close()
 
 
