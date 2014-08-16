@@ -132,8 +132,8 @@ struct Watershed_input : public SBL::Modules::Module_input
   inline Watershed_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng)
     : nng_ptr(&nng)
   {}
-  inline Traits::Nearest_neighbors_graph* get_graph()
-  {return &nng_ptr->get_nearest_neighbors_graph();}
+  inline Traits::Nearest_neighbors_graph& get_graph()
+  {return nng_ptr->get_nearest_neighbors_graph();}
 };
 
 
