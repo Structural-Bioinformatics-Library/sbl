@@ -64,7 +64,8 @@ template <class ModuleInput, class Traits>
 T_NNG_quencher_module<ModuleInput, Traits>::
 T_NNG_quencher_module(void) 
   : Base("NNG Quencher"),
-    m_sorted_minima(NULL)
+    m_sorted_minima(NULL),
+    m_graph(NULL)
 {
   Base::get_options()->add_options()
     ("nng-quencher-epsilon", boost::program_options::value<double>(&this->m_epsilon)->default_value(0.01), "Delta Energy Threshold for statuing equality between two minima");
