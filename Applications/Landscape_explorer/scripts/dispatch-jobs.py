@@ -46,7 +46,7 @@ class Config_options:
         self.str_delta = "%s" % self.delta
         self.str_delta = re.sub("\.",'_', self.str_delta)
 
-        self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s_r%s" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start, run_nb)
+        self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s_r%s_extend_i" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start, run_nb)
         self.fails_temp = 10
         self.fails_delta = 10
         self.tau_delta = 1.0001
@@ -81,7 +81,7 @@ class Config_options:
 # list of target machines
 #machines = ["ascot"]
 #machines = ["cabestan""prussik""didgeridoo""dulfer"]
-machines = [ "ascot", "cabestan", "pecheur","machard","prussik"]
+machines = [ "ascot", "cabestan", "pecheur","machard","pecheur"]
 #machines = ["prussik", "windsor", "pecheur","machard", "didgeridoo"]
 # this function creates a command-line such as <fab -H prussik.inria.fr tree_into_tmp>
 # NB the function tree_into_tmp is a python function contained within fabfile.py,
@@ -226,7 +226,9 @@ def run_on_targets_different_applications(options):
     ctr = 0
   
     #starts = [options.start]
-    starts = [0, 1, 2, 3, 4]
+    #starts = [0, 1, 2, 3, 4]
+    starts = [5, 6, 7, 8, 9]
+    #starts = [4, 9]
     for app in applications:
         for start in starts:
             run_on_machine(options.password, machines[ctr], deltas[0], start, lambda_temps[0], nb_samples[0], app, 0)
@@ -242,6 +244,10 @@ def run_on_targets_different_applications(options):
                 os.system(cmd)
                 return
 
+    print cmd
+    os.system(cmd)
+
+
 def run_on_targets_from_same_point(options):
 
     #pdb.set_trace()
@@ -254,6 +260,7 @@ def run_on_targets_from_same_point(options):
     
     for app in applications:
         for i in range(5):
+
             run_on_machine(options.password, machines[ctr], deltas[0], starts[0], lambda_temps[0], nb_samples[0], app, ctr)
         
             cmd += "fab -p %s -H %s  run_%s &\n" % (options.password, machines[ctr], machines[ctr])
@@ -266,7 +273,9 @@ def run_on_targets_from_same_point(options):
                 print cmd
                 os.system(cmd)
                 return
-
+    print cmd
+    os.system(cmd)
+    return
 
 #     # list of targets
 #     targets = "%s" % machines[0]
