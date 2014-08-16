@@ -70,7 +70,7 @@ class Energy_landscape_analysis_runner:
 
 class Energy_landscape_analysis_stats_maker:
 
-    def make_statistics_and_latex(self, name, database, fp):
+    def make_statistics_and_latex(self, name, data_base, fp):
         nb_vertices = data_base.get_leftmost_data_values_from_database("number_of_vertices", int)[0]
         nb_edges = data_base.get_leftmost_data_values_from_database("number_of_edges", int)[0]
         nb_cycles = data_base.get_leftmost_data_values_from_database("number_of_cycles", int)[0]
