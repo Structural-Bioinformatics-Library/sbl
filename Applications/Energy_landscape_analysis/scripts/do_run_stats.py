@@ -43,7 +43,7 @@ class Energy_landscape_analysis_batch_maker:
         fp.write("NFO o\n")
         fp.write("NFO l\n")
         fp.write("NFO run-mode t\n")
-        fp.write("NFO run-mode l\n")
+#        fp.write("NFO run-mode l\n")
         fp.write("NFO run-mode p\n")
         fp.write("NFO no-popup 1\n")
 
