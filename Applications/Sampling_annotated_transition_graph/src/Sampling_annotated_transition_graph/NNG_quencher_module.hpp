@@ -84,7 +84,7 @@ T_NNG_quencher_module<ModuleInput, Traits>::
 run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
 {
   ModuleInput& input_spe = (ModuleInput&)input;
-  if(boost::num_vertices(input.get_nearest_neighbors_graph()) == 0)
+  if(boost::num_vertices(input_spe.get_nearest_neighbors_graph()) == 0)
     return;
 
   if(m_sorted_minima != NULL)
