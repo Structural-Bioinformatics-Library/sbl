@@ -98,7 +98,7 @@ class Energy_landscape_analysis_stats_maker:
         
         for b in batches:
             data_base = PALSE_xml_DB()
-            data_base.load_from_directory(b.get_output_directory())
+            data_base.load_from_directory(b.get_output_directory(), ".*topology.xml")
             rem_min_name = re.search(r'start_([^_]+)_', b.get_output_directory())
             min1 = rem_min_name.group(1)
             self.make_statistics_and_latex(min1, data_base, fp)
