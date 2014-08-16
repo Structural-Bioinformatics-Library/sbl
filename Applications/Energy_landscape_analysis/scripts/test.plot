@@ -1,6 +1,6 @@
-plot "test.txt" 
 set terminal pdf
-unset output
+set output '/dev/null'
+plot "test.txt" 
 minr = GPVAL_DATA_X_MIN
 maxr = GPVAL_DATA_X_MAX
 if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN;
