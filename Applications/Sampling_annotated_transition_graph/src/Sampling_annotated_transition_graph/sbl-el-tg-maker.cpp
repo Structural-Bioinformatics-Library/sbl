@@ -163,7 +163,7 @@ public:
     //add the file loader to the manager
     Base::register_loader(file_loader);
 
-    Base::register_module(build_nng, NNG_builder_input(file_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", false);
+    Base::register_module(build_nng, NNG_builder_input(file_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
     Base::register_module(quencher, NNG_quencher_input(build_nng), "Quenching vertices of NNG and inserting them...", true);
     Base::register_module(watershed, Watershed_input(build_nng), "Making the transition graph from watershed transform...", true);
   }
@@ -188,7 +188,7 @@ public:
 
       minima_map.insert(std::make_pair(mins[i],m));
       
-      std::cout << watershed.get_watershed_transform_for_minima().get_basin_size_of(mins[i]) << std::endl;
+      std::cout << "size of basin: " << watershed.get_watershed_transform_for_minima().get_basin_size_of(mins[i]) << std::endl;
       double weight = (double)watershed.get_watershed_transform_for_minima().get_basin_size_of(mins[i]) / (double)mins.size();
       Traits::Transition_graph_traits::set_weight(G, m, weight);
       
