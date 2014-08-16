@@ -150,6 +150,8 @@ namespace SBL
 
       Vertices_set*                  m_sorted_vertices;
 
+      std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>*  m_saddles_to_minima;
+
       //Output Tree
       Disconnectivity_forest         m_forest;
 
@@ -305,6 +307,15 @@ namespace SBL
 
       template <class OutputIterator>
       inline OutputIterator get_finite_persistence_intervals(OutputIterator out, const FT& threshold);
+        
+      //! @}
+      //! \name Accessors on stored paths
+      //! @{  
+
+    public: 
+
+      template <class OutputIterator>
+      inline OutputIterator get_paths(OutputIterator out);
     
       //! @}
 
@@ -517,6 +528,15 @@ namespace SBL
 
       template <class OutputIterator>
       inline OutputIterator get_finite_persistence_intervals(OutputIterator out, const FT& threshold);
+        
+      //! @}
+      //! \name Accessors on stored paths
+      //! @{  
+
+    public: 
+
+      template <class OutputIterator>
+      inline OutputIterator get_paths(OutputIterator out);
     
       //! @}
 
@@ -529,7 +549,8 @@ namespace SBL
 	m_function(new Morse_function()),
 	m_is_internal_function(true),
 	m_is_lower_vertex(NULL),
-	m_sorted_vertices(NULL)
+	m_sorted_vertices(NULL),
+	m_saddles_to_minima(NULL)
     {
     }
 
@@ -540,7 +561,8 @@ namespace SBL
 	m_function(&function),
 	m_is_internal_function(false),
 	m_is_lower_vertex(NULL),
-	m_sorted_vertices(NULL)
+	m_sorted_vertices(NULL),
+	m_saddles_to_minima(NULL)
     {
     }
 
@@ -551,7 +573,8 @@ namespace SBL
 	m_function(new Morse_function()),
 	m_is_internal_function(true),
 	m_is_lower_vertex(new Is_lower_vertex(&graph, this->m_function)),
-	m_sorted_vertices(new Vertices_set(*this->m_is_lower_vertex))
+	m_sorted_vertices(new Vertices_set(*this->m_is_lower_vertex)),
+	m_saddles_to_minima(new std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>(*this->m_is_lower_vertex))
     {
       this->build(graph);
     }
@@ -563,7 +586,8 @@ namespace SBL
 	m_function(&function),
 	m_is_internal_function(false),
 	m_is_lower_vertex(new Is_lower_vertex(&graph, this->m_function)),
-	m_sorted_vertices(new Vertices_set(*this->m_is_lower_vertex))
+	m_sorted_vertices(new Vertices_set(*this->m_is_lower_vertex)),
+	m_saddles_to_minima(new std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>(*this->m_is_lower_vertex))
     {
       this->build(graph);
     }
@@ -587,6 +611,7 @@ namespace SBL
       this->m_graph = &graph;
       this->m_is_lower_vertex = new Is_lower_vertex(this->m_graph, this->m_function);
       this->m_sorted_vertices = new Vertices_set(*this->m_is_lower_vertex);
+      this->m_saddles_to_minima = new std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>(*this->m_is_lower_vertex);
 
       std::copy(boost::vertices(*this->m_graph).first, boost::vertices(*this->m_graph).second, std::inserter(*this->m_sorted_vertices,
 													     this->m_sorted_vertices->begin()));
@@ -676,8 +701,16 @@ namespace SBL
 	      to_insert.insert(this->m_vertices_map[neighbors[i]].first);
 	    }
 	      
+	  //we record which are the minima really connected by this saddle
+	  for(unsigned i = 0; i < neighbors.size(); i++)
+	    for(unsigned j = i+1; j < neighbors.size(); j++)
+	      this->m_saddles_to_minima->insert(std::make_pair(u, std::make_pair(neighbors[i], neighbors[j])));
 	      
-	  //if only one incident minimum, u is not a saddle
+	  //If only one incident minimum, u is not a saddle. Note that
+	  //the saddle is added to the graph even if the incident
+	  //minima are already connected: in such a case, the saddle
+	  //is set to not persistent and has only one incident edge to
+	  //the saddle that possibly connect the minima just before
 	  if(to_insert.size() > 1)
 	    {
 	      this->m_vertices_map[u] = std::make_pair(Disconnectivity_forest_traits::connect_leaves(to_insert.begin(),
@@ -1009,6 +1042,17 @@ namespace SBL
       return out;
     }
 
+    template <class ElevatedGraphTraits>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_paths(OutputIterator out)
+    {
+      for(typename std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>::const_iterator it = this->m_saddles_to_minima->begin(); it != this->m_saddles_to_minima->end(); it++)
+	*out = boost::make_tuple((*it).second.first, (*it).first, (*it).second.second);
+      return out;
+    }
+
     template <class ElevatedGraphTraitsBase>
     T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
     T_Morse_theory_based_watershed_transform_for_maxima(void)
@@ -1290,6 +1334,16 @@ namespace SBL
 	  out++;
 	}
       return out;
+    }
+
+
+    template <class ElevatedGraphTraitsBase>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_paths(OutputIterator out)
+    {
+      return this->m_transform_base.get_paths(out);
     }
 
 
