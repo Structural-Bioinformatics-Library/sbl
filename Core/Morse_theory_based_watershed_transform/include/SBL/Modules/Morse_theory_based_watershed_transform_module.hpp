@@ -361,7 +361,8 @@ namespace SBL
       out_plot << "replot x with lines" << std::endl;
       out_plot << "set terminal pdf" << std::endl;
       out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
-      out_plot << "replot" << std::endl;
+      if(show)
+	out_plot << "replot" << std::endl;
       out_plot.close();
       if(show)
 	{
