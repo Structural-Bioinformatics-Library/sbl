@@ -190,7 +190,7 @@ public:
       
       std::vector<Traits::Nearest_neighbors_graph_vertex> basin;
       watershed.get_watershed_transform_for_minima().get_basin_of(mins[i], std::back_inserter(basin)); 
-      double weight = (double)basin.size() / (double)mins.size();
+      double weight = (double)basin.size() / (double)boost::num_vertices(build_nng.get_nearest_neighbors_graph());
       Traits::Transition_graph_traits::set_weight(G, m, weight);
       
     }
