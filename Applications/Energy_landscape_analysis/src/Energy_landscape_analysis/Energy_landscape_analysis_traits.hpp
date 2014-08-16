@@ -38,6 +38,8 @@ struct Energy_landscape_analysis_traits
   //<EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits;
   typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions
   <EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits;
+  typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions
+  <EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits_vertex;
   
   //For Watershed Transform Engine
   struct Elevated_graph_traits
@@ -45,7 +47,7 @@ struct Energy_landscape_analysis_traits
 
     typedef EL_sample::Kernel                                                    K;
 
-    typedef Transition_graph_traits::Graph                                       Graph;
+    typedef Transition_graph_traits_vertex::Graph                                       Graph;
 
     struct Get_energy
     {
@@ -134,6 +136,11 @@ public:
 
   Transition_graph_loader* m_loader;
   const std::vector<char>& m_modes;
+  Energy_landscape_analysis_traits::Transition_graph_traits_vertex::Graph m_G;
+
+  SBL::CSB::T_Transition_graph_converter<Energy_landscape_analysis_traits::Transition_graph_traits::Graph,
+					 Energy_landscape_analysis_traits::Transition_graph_traits_vertex::Graph> m_converter;
+
   //Second define the constructor that will initialize these data
   //structures,
   Watershed_transform_input(Transition_graph_loader* loader, const std::vector<char>& modes)
@@ -143,13 +150,16 @@ public:
   }
 
 
-  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
+  inline Energy_landscape_analysis_traits::Transition_graph_traits_vertex::Graph&
   get_graph(void)
   {
     for(unsigned i = 0; i < m_modes.size(); i++)
       if(m_modes[i] == 'p')
-	return this->m_loader->get_data();
-    return this->m_loader->get_data();
+	{
+	  if(boost::num_vertices(this->m_G) == 0)
+	    this->m_convert(this->m_loader->get_data(), this->m_G);
+	}
+    return this->m_G;
   }
 };
 
