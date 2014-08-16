@@ -201,6 +201,7 @@ public:
     for (unsigned j = 0 ; j < saddles.size(); j++) {
       std::vector<Traits::Nearest_neighbors_graph_vertex> mins_of_saddle;
       watershed.get_watershed_transform_for_minima().get_incident_minima_of(saddles[j], std::back_inserter(mins_of_saddle));
+      std::cout << mins_of_saddle.size() << std::endl;
       assert(mins_of_saddle.size() == 2 );
       Traits::Transition_graph_traits::add_transition_state(minima_map[ mins_of_saddle.front() ], minima_map[ mins_of_saddle.back() ], G);
     }
@@ -211,6 +212,13 @@ public:
       {
 	//todo
 #warning("TD: here plug the code for making a graph rather than a tree")
+	//idees:
+
+	//with a double union-find structure in tomato... but this is
+	//not the best solution since it requires to modify tomato in
+	//this particular purpose
+
+	//
       }
 
 
