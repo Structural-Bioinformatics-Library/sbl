@@ -177,7 +177,7 @@ public:
   out.close();
 
 }
-  void save_transition_graph(bool enriched = false){
+  void save_transition_graph(void){
     Traits::Transition_graph G;
     std::vector<Traits::Nearest_neighbors_graph_vertex> mins;
     watershed.get_watershed_transform_for_minima().get_minima(std::back_inserter(mins));
@@ -194,36 +194,15 @@ public:
       Traits::Transition_graph_traits::set_weight(G, m, weight);
       
     }
-    std::vector<Traits::Nearest_neighbors_graph_vertex> saddles;
-    watershed.get_watershed_transform_for_minima().get_saddles(std::back_inserter(saddles));
+    std::vector<boost::tuple<Traits::Nearest_neighbors_graph_vertex, 
+			     Traits::Nearest_neighbors_graph_vertex,
+			     Traits::Nearest_neighbors_graph_vertex> > paths;
+    watershed.get_watershed_transform_for_minima().get_paths(std::back_inserter(paths));
 
     
-    for (unsigned j = 0 ; j < saddles.size(); j++) {
-      std::vector<Traits::Nearest_neighbors_graph_vertex> mins_of_saddle;
-      watershed.get_watershed_transform_for_minima().get_incident_minima_of(saddles[j], std::back_inserter(mins_of_saddle));
-      std::cout << mins_of_saddle.size() << std::endl;
-      assert(mins_of_saddle.size() == 2 );
-      //are we connecting in the right way ?
-      Traits::Transition_graph_traits::add_transition_state(minima_map[ mins_of_saddle.front() ], minima_map[ mins_of_saddle.back() ], G);
-    }
-
-
-
-    if(enriched)
-      {
-	//todo
-#warning("TD: here plug the code for making a graph rather than a tree")
-	//idees:
-
-	//with a double union-find structure in tomato... but this is
-	//not the best solution since it requires to modify tomato in
-	//this particular purpose
-
-	//
-      }
-
-
-
+    for (unsigned j = 0 ; j < paths.size(); j++)
+      Traits::Transition_graph_traits::add_transition_state(minima_map[ paths[j].get<0>() ], minima_map[ paths[h].get<2>() ],build_nng.get_nearest_neighbors_graph()[ paths[j].get<1>() ], G);
+    
     dump_transition_graph(Base::get_output_prefix() + "_transition_graph.xml", G);
     
   }
