@@ -360,10 +360,13 @@ namespace SBL
       if(show)
 	{
 	  out_plot << "plot \"" << out_filename << "\"" << std::endl;
+	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MIN > GOVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
+	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MAX < GOVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
+	  out_plot << "set xrange [minr : maxr]" << std::endl;
+	  out_plot << "set yrange [minr : maxr]" << std::endl;
 	  out_plot << "replot x with lines" << std::endl;
-	  out_plot << "set terminal pdf" << std::endl;
-	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
-	  out_plot << "replot" << std::endl;
 	  out_plot.close();
 	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
 	  std::system(cmd.c_str());
@@ -371,9 +374,17 @@ namespace SBL
       else
 	{
 	  out_plot << "set terminal pdf" << std::endl;
-	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
+	  out_plot << "unset output" << std::endl;
 	  out_plot << "plot \"" << out_filename << "\"" << std::endl;
+	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MIN > GOVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
+	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MAX < GOVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
+	  out_plot << "set xrange [minr : maxr]" << std::endl;
+	  out_plot << "set yrange [minr : maxr]" << std::endl;	  
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "replot x with lines" << std::endl;
+
 	  out_plot.close();
 	  std::string cmd = "gnuplot '" + out_filename_plot + "'" ;
 	  std::system(cmd.c_str());
