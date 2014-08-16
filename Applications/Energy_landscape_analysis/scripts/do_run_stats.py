@@ -117,7 +117,7 @@ class Energy_landscape_analysis_stats_maker:
             min1 = rem_min_name.group(1)
 
             prefix = "no_prefix"
-            for f in os.path.listdir(b.get_output_directory()) if os.path.isfile(os.path.join(b.get_output_directory(),f)):
+            for f in os.path.listdir(b.get_output_directory()):
                 rem_DF = re.search(r'(.*)__disconnectivity_forest.eps', f)
                 if rem_DF:
                     prefix = rem_DF.group(1)
