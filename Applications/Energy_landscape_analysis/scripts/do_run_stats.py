@@ -83,11 +83,11 @@ class Energy_landscape_analysis_stats_maker:
 
 
 
-        cmd = "mkdir -p FIG; "
-        cmd += "cp %s/*disconnectivity_forest.eps FIG; " % output_directory
-        cmd += "cp %s/*persistence_diagram.pdf FIG; " % output_directory
+        cmd = "mkdir -p FIG/ela; "
+        cmd += "cp %s/*disconnectivity_forest.eps FIG/ela; " % output_directory
+        cmd += "cp %s/*persistence_diagram.pdf FIG/ela; " % output_directory
         os.system(cmd)
-        PALSE_statistic_handle.Rhist2d(weights, "FIG/%s__weights_histogram.ps" % prefix, "Masses")
+        PALSE_statistic_handle.Rhist2d(weights, "FIG/ela/%s__weights_histogram.ps" % prefix, "Masses")
 
 
 
@@ -97,7 +97,7 @@ class Energy_landscape_analysis_stats_maker:
         
         fp.write("\\begin{figure}[H]\n")
         fp.write("\\begin{tabular}{c|c|c}\n")
-        fp.write("\\includegraphics[height=4cm]{FIG/%s__disconnectivity_forest.eps} & \\includegraphics[height=4cm]{FIG/%s__persistence_diagram.pdf}  & \\includegraphics[height=4cm]{FIG/%s__weights_histogram.ps}\n" % (prefix, prefix, prefix))
+        fp.write("\\includegraphics[height=4cm]{FIG/ela%s__disconnectivity_forest.eps} & \\includegraphics[height=4cm]{FIG/ela%s__persistence_diagram.pdf}  & \\includegraphics[height=4cm]{FIG/ela/%s__weights_histogram.ps}\n" % (prefix, prefix, prefix))
         fp.write("\\end{tabular}\n")
         fp.write("\\caption{%s}\n" % caption)
         fp.write("\\end{figure}\n\n\n")
