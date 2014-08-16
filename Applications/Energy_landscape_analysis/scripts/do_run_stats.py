@@ -70,20 +70,33 @@ class Energy_landscape_analysis_runner:
 
 class Energy_landscape_analysis_stats_maker:
 
-    def make_statistics_and_latex(self, name, data_base, fp):
+    def make_statistics_and_latex(self, name, data_base, fp, output_directory, prefix):
+
+        
+
+
         nb_vertices = data_base.get_leftmost_data_values_from_database("number_of_vertices", int)[0]
         nb_edges = data_base.get_leftmost_data_values_from_database("number_of_edges", int)[0]
         nb_cycles = data_base.get_leftmost_data_values_from_database("number_of_cycles", int)[0]
         nb_cc = data_base.get_leftmost_data_values_from_database("number_of_connected_components", int)[0]
-
         weights = data_base.get_all_data_values_from_database("weights/item", float)[0]
-        PALSE_statistic_handle.Rhist2d(weights, "sbl-energy-landscape-analysis__weights_histogram.ps", "Masses")
+
+
+
+        cmd = "mkdir -p FIG; "
+        cmd += "cp %s/*disconnectivity_forest.eps FIG; " % output_directory
+        cmd += "cp %s/*persistence_diagram.pdf FIG; " % output_directory
+        PALSE_statistic_handle.Rhist2d(weights, "FIG/%s__weights_histogram.ps" % prefix, "Masses")
+
+
+
+
 
         caption = "Analysis for Energy Landscape using TRRT, with our default parameters, for 10000 points, starting at %s. The three plots are from left to right: the disconnectivity forest, the persistence diagram, and the histogram of weights. There are %d vertices, %d edges, %d connected components and %d cycles. " % (name, nb_vertices, nb_edges, nb_cc, nb_cycles)
         
         fp.write("\\begin{figure}[H]\n")
         fp.write("\\begin{tabular}{c|c|c}\n")
-        fp.write("\\includegraphics[height=4cm]{FIG/sbl-energy-landscape-analysis__disconnectivity_forest.eps} & \\includegraphics[height=4cm]{FIG/sbl-energy-landscape-analysis__persistence_diagram.eps}  & \\includegraphics[height=4cm]{FIG/sbl-energy-landscape-analysis__weights_histogram.ps}\n")
+        fp.write("\\includegraphics[height=4cm]{FIG/%s__disconnectivity_forest.eps} & \\includegraphics[height=4cm]{FIG/%s__persistence_diagram.pdf}  & \\includegraphics[height=4cm]{FIG/%s__weights_histogram.ps}\n" % (prefix, prefix, prefix))
         fp.write("\\end{tabular}\n")
         fp.write("\\caption{%s}\n" % caption)
         fp.write("\\end{figure}\n\n\n")
@@ -99,9 +112,18 @@ class Energy_landscape_analysis_stats_maker:
         for b in batches:
             data_base = PALSE_xml_DB()
             data_base.load_from_directory(b.get_output_directory(), ".*topology.xml")
+
             rem_min_name = re.search(r'start_([^_]+)_', b.get_output_directory())
             min1 = rem_min_name.group(1)
-            self.make_statistics_and_latex(min1, data_base, fp)
+
+            prefix = "no_prefix"
+            for f in os.path.listdir(b.get_output_directory()) if os.path.isfile(os.path.join(b.get_output_directory(),f)):
+                rem_DF = re.search(r'(.*)__disconnectivity_forest.eps', f)
+                if rem_DF:
+                    prefix = rem_DF.group(1)
+
+            self.make_statistics_and_latex(min1, data_base, fp, b.get_output_directory(), prefix)
+
         fp.close()
 
 
