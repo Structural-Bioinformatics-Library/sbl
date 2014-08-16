@@ -117,12 +117,19 @@ public:
 struct NNG_quencher_input : public SBL::Modules::Module_input
 {
   SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_ptr;
-  inline NNG_quencher_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng)
-    : nng_ptr(&nng)
+  File_loader* file_loader_ptr;
+  Traits::Nearest_neighbors_graph G;
+  inline NNG_quencher_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng, File_loader& file_loader)
+    : nng_ptr(&nng), file_loader_ptr(&file_loader)
   {}
   
   inline Traits::Nearest_neighbors_graph& get_nearest_neighbors_graph()
-  { return nng_ptr->get_nearest_neighbors_graph();}
+  { 
+    if(file_loader_ptr->get_number_of_data() == 0)
+      return G;
+    else
+      return nng_ptr->get_nearest_neighbors_graph();
+  }
 };
 
 
@@ -164,7 +171,7 @@ public:
     Base::register_loader(file_loader);
 
     Base::register_module(build_nng, NNG_builder_input(file_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
-    Base::register_module(quencher, NNG_quencher_input(build_nng), "Quenching vertices of NNG and inserting them...", true);
+    Base::register_module(quencher, NNG_quencher_input(build_nng, file_loader), "Quenching vertices of NNG and inserting them...", true);
     Base::register_module(watershed, Watershed_input(build_nng), "Making the transition graph from watershed transform...", true);
   }
 

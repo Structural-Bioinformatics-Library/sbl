@@ -84,6 +84,8 @@ T_NNG_quencher_module<ModuleInput, Traits>::
 run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
 {
   ModuleInput& input_spe = (ModuleInput&)input;
+  if(boost::num_vertices(input.get_nearest_neighbors_graph()) == 0)
+    return;
 
   if(m_sorted_minima != NULL)
     delete m_sorted_minima;
@@ -103,6 +105,9 @@ void
 T_NNG_quencher_module<ModuleInput, Traits>::
 report(const std::string& prefix)
 {
+  if(this->m_graph == NULL)
+    return;
+
   std::string file_name = prefix + "_nng_with_quench.xml";
   std::ofstream out(file_name.c_str());
   boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
@@ -118,6 +123,8 @@ void
 T_NNG_quencher_module<ModuleInput, Traits>::
 init_energies(InputIterator begin, InputIterator end, Graph& G)
 {
+  if(this->m_graph == NULL)
+    return;
   BLN_toolbox toolbox;
   
   for(InputIterator it = begin; it != end; it++)
