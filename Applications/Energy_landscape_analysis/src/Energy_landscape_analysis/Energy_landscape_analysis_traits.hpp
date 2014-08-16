@@ -138,8 +138,8 @@ public:
   const std::vector<char>& m_modes;
   Energy_landscape_analysis_traits::Transition_graph_traits_vertex::Graph m_G;
 
-  SBL::CSB::T_Transition_graph_converter<Energy_landscape_analysis_traits::Transition_graph_traits::Graph,
-					 Energy_landscape_analysis_traits::Transition_graph_traits_vertex::Graph> m_converter;
+  SBL::CSB::T_Transition_graph_converter<Energy_landscape_analysis_traits::Transition_graph_traits,
+					 Energy_landscape_analysis_traits::Transition_graph_traits_vertex> m_converter;
 
   //Second define the constructor that will initialize these data
   //structures,
@@ -157,7 +157,7 @@ public:
       if(m_modes[i] == 'p')
 	{
 	  if(boost::num_vertices(this->m_G) == 0)
-	    this->m_convert(this->m_loader->get_data(), this->m_G);
+	    this->m_converter(this->m_loader->get_data(), this->m_G);
 	}
     return this->m_G;
   }
