@@ -374,7 +374,7 @@ namespace SBL
       else
 	{
 	  out_plot << "set terminal pdf" << std::endl;
-	  out_plot << "unset output" << std::endl;
+	  out_plot << "set output '/dev/null'" << std::endl;
 	  out_plot << "plot \"" << out_filename << "\"" << std::endl;
 	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
 	  out_plot << "if(GPVAL_DATA_X_MIN > GOVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
