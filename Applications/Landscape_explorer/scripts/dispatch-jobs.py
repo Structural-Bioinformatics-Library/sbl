@@ -46,7 +46,8 @@ class Config_options:
         self.str_delta = "%s" % self.delta
         self.str_delta = re.sub("\.",'_', self.str_delta)
 
-        self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s_r%s_extend_i" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start, run_nb)
+        self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
+        #self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s_r%s_extend_i" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start, run_nb)
         self.fails_temp = 10
         self.fails_delta = 10
         self.tau_delta = 1.0001
@@ -227,8 +228,8 @@ def run_on_targets_different_applications(options):
   
     #starts = [options.start]
     #starts = [0, 1, 2, 3, 4]
-    starts = [5, 6, 7, 8, 9]
-    #starts = [4, 9]
+    #starts = [5, 6, 7, 8, 9]
+    starts = [7]
     for app in applications:
         for start in starts:
             run_on_machine(options.password, machines[ctr], deltas[0], start, lambda_temps[0], nb_samples[0], app, 0)
