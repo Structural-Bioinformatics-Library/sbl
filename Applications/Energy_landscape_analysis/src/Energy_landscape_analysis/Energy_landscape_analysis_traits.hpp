@@ -143,13 +143,13 @@ public:
   }
 
 
-  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph*
+  inline Energy_landscape_analysis_traits::Transition_graph_traits::Graph&
   get_graph(void)
   {
     for(unsigned i = 0; i < m_modes.size(); i++)
       if(m_modes[i] == 'p')
-	return &this->m_loader->get_data();
-    return NULL;
+	return this->m_loader->get_data();
+    return this->m_loader->get_data();
   }
 };
 
