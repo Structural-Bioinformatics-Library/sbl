@@ -86,6 +86,7 @@ class Energy_landscape_analysis_stats_maker:
         cmd = "mkdir -p FIG; "
         cmd += "cp %s/*disconnectivity_forest.eps FIG; " % output_directory
         cmd += "cp %s/*persistence_diagram.pdf FIG; " % output_directory
+        os.system(cmd)
         PALSE_statistic_handle.Rhist2d(weights, "FIG/%s__weights_histogram.ps" % prefix, "Masses")
 
 
