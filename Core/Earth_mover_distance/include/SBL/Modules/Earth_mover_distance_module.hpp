@@ -214,7 +214,7 @@ namespace SBL
       
       Recursion_mode                               m_recursion_mode;
       
-      bool                                         m_symetric_mode;
+      bool                                         m_symmetric_mode;
 
       //! @}
       //! \name Constructors
@@ -305,14 +305,14 @@ namespace SBL
 	m_algo_type(AT_regular),
 	m_edge_selection(ESS_one),
 	m_recursion_mode(RM_one),
-	m_symetric_mode(false)
+	m_symmetric_mode(false)
     {
       Base::get_options()->add_options()
 	("is-constrain", boost::program_options::value<bool>(&this->m_is_constrain)->default_value(false)->implicit_value(true),"Connectivity Constraints activated.")
 	("algorithm", boost::program_options::value<Algorithm_type>(&this->m_algo_type)->default_value(AT_regular), "Algorithm when constrained: reg for regular or star for star.")
 	("edge-selection", boost::program_options::value<Edge_selection_strategy>(&this->m_edge_selection)->default_value(ESS_one), "Edge selection when constrained: one or two.")
 	("recursion-mode", boost::program_options::value<Recursion_mode>(&this->m_recursion_mode)->default_value(RM_two), "When constrained, one or two -- default is two")
-	("symetric-mode", boost::program_options::value<bool>(&this->m_symetric_mode)->default_value(false)->implicit_value(true), "Do also EMD from the target to the source");
+	("symmetric-mode", boost::program_options::value<bool>(&this->m_symmetric_mode)->default_value(false)->implicit_value(true), "Do also EMD from the target to the source");
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -326,7 +326,7 @@ namespace SBL
 	m_algo_type(other.m_algo_type),
 	m_edge_selection(other.m_edge_selection),
 	m_recursion_mode(other.m_recursion_mode),
-	m_symetric_mode(other.m_symetric_mode)
+	m_symmetric_mode(other.m_symmetric_mode)
     {
     }
   
@@ -392,8 +392,8 @@ namespace SBL
 	prefix += "_edge_selection_two_";
       if(this->m_recursion_mode == 1)
 	prefix += "_recursion_mode_one_";
-      if(this->m_symetric_mode)
-	prefix += "_symetric_mode_";
+      if(this->m_symmetric_mode)
+	prefix += "_symmetric_mode_";
       return prefix;
     }
 
@@ -430,7 +430,7 @@ namespace SBL
 	  this->m_emd_engine.emd_cc = new EMD_CC_engine(input_spe.get_source_graph(), input_spe.get_target_graph());
 	  this->m_emd_engine.emd_cc->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode, out, verbose);
 
-	  if(this->m_symetric_mode)
+	  if(this->m_symmetric_mode)
 	    {
 	      this->m_emd_engine.emd_cc_sym = new EMD_CC_engine(input_spe.get_target_graph(), input_spe.get_source_graph());
 	      this->m_emd_engine.emd_cc_sym->run_greedy_main(this->m_algo_type, this->m_edge_selection, this->m_recursion_mode, out, verbose);
@@ -447,7 +447,7 @@ namespace SBL
 	  Transportation_plan& tplan = this->m_emd_engine.emd_wcc->get_transportation_plan();
 	  Earth_mover_distance_checker checker(input_spe.get_source_graph(), input_spe.get_target_graph(), tplan, out, verbose);
 
-	  if(this->m_symetric_mode)
+	  if(this->m_symmetric_mode)
 	    {
 	      Distance_on_Point_dD_for_graph dist_sym(input_spe.get_target_graph(), input_spe.get_source_graph());
 	      if(verbose)
@@ -472,7 +472,7 @@ namespace SBL
 	{
 	  out << "EMD without connectivity constraint..." << std::endl;
 	  this->m_emd_engine.emd_wcc->dump_transportation_plan();
-	  if(this->m_symetric_mode)
+	  if(this->m_symmetric_mode)
 	    {
 	      out << "EMD without connectivity constraint, symmetric..." << std::endl;
 	      this->m_emd_engine.emd_wcc_sym->dump_transportation_plan();
@@ -482,7 +482,7 @@ namespace SBL
 	{
 	  out << "EMD with connectivity constraints..." << std::endl;
 	  this->m_emd_engine.emd_cc->dump_transportation_plan();
-	  if(this->m_symetric_mode)
+	  if(this->m_symmetric_mode)
 	    {
 	      out << "EMD with connectivity constraints, symmetric..." << std::endl;
 	      this->m_emd_engine.emd_cc_sym->dump_transportation_plan();
