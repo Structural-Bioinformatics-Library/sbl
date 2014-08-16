@@ -84,10 +84,12 @@ class Energy_landscape_analysis_stats_maker:
 
 
         cmd = "mkdir -p FIG/ela; "
-        cmd += "cp %s/*disconnectivity_forest.eps FIG/ela; " % output_directory
+        cmd += "ps2pdf %s/%s__disconnectivity_forest.eps FIG/ela/%s__disconnectivity_forest.pdf; " % (output_directory, prefix, prefix)
         cmd += "cp %s/*persistence_diagram.pdf FIG/ela; " % output_directory
         os.system(cmd)
         PALSE_statistic_handle.Rhist2d(weights, "FIG/ela/%s__weights_histogram.ps" % prefix, "Masses")
+        cmd = "ps2pdf FIG/ela/%s__weights_histogram.ps FIG/ela/%s__weights_histogram.pdf; " % (output_directory, prefix, prefix)
+        os.system(cmd)
 
 
 
