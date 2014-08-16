@@ -78,7 +78,7 @@ class Energy_landscape_analysis_stats_maker:
 
         weights = data_base.get_all_data_values_from_database("weights/item", float)[0]
         print weights
-        PALSE_statistic_handle.Rhist2d(weights, "sbl-energy-landscape-analysis__weights_histogram.ps", "masses over the vertices")
+        PALSE_statistic_handle.Rhist2d(weights, "sbl-energy-landscape-analysis__weights_histogram.ps", "Masses")
 
         caption = "Analysis for Energy Landscape using TRRT, with our default parameters, for 10000 points, starting at %s. The three plots are from left to right: the disconnectivity forest, the persistence diagram, and the histogram of weights. There are %d vertices, %d edges, %d connected components and %d cycles. " % (name, nb_vertices, nb_edges, nb_cc, nb_cycles)
         
