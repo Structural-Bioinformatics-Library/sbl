@@ -162,9 +162,9 @@ namespace SBL
     private:
 
       //! Print the persistence diagram into a txt file, and run gnuplot for drawing it.
-      inline void show_persistence_diagram(const std::string& prefix);
+      inline void show_persistence_diagram(const std::string& prefix, bool show);
 
-      inline void show_disconnectivity_forest(const std::string& prefix);
+      inline void show_disconnectivity_forest(const std::string& prefix, bool show);
 
       //! @}
 
@@ -283,8 +283,8 @@ namespace SBL
 		      }
 		    if(!this->m_no_popup)
 		      {
-			this->show_persistence_diagram("tmp");
-			this->show_disconnectivity_forest("tmp");
+			this->show_persistence_diagram("tmp", true);
+			this->show_disconnectivity_forest("tmp", true);
 		      }
 		  }
 	      }
@@ -329,13 +329,16 @@ namespace SBL
       
       out.close();
 
-      std::string cmd = "ps2pdf " + out_filename + ".eps; xpdf " + out_filename +  ".pdf&" ;
-      std::system(cmd.c_str());
+      if(show)
+	{
+	  std::string cmd = "ps2pdf " + out_filename + ".eps; xpdf " + out_filename +  ".pdf&" ;
+	  std::system(cmd.c_str());
+	}
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
     void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
-    show_persistence_diagram(const std::string& prefix)
+    show_persistence_diagram(const std::string& prefix, bool show)
     {
       std::vector<std::pair<double, double> > intervals;
       if(MaximumTag)
@@ -360,8 +363,16 @@ namespace SBL
       out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
       out_plot << "replot" << std::endl;
       out_plot.close();
-      std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
-      std::system(cmd.c_str());
+      if(show)
+	{
+	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
+	  std::system(cmd.c_str());
+	}
+      else
+	{
+	  std::string cmd = "gnuplot '" + out_filename_plot + "'" ;
+	  std::system(cmd.c_str());
+	}
     }
 
 
@@ -379,11 +390,8 @@ namespace SBL
     void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     report(const std::string& prefix)
     {
-      if(!this->m_no_popup)
-	{
-	  this->show_persistence_diagram(prefix);
-	  this->show_disconnectivity_forest(prefix);
-	}
+      this->show_persistence_diagram(prefix, !this->m_no_popup);
+      this->show_disconnectivity_forest(prefix, !this->m_no_popup);
 
       std::vector<Vertex> extrema;
       if(MaximumTag)
