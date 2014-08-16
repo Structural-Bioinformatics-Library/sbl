@@ -847,8 +847,7 @@ namespace SBL
     get_basin_size_of(Vertex u)
     {
       return
-	Disconnectivity_forest_traits::get_number_of_leaves_gathered_with(this->m_vertices_map[u].first, this->m_forest) +
-	Disconnectivity_forest_traits::get_number_of_internal_vertices_gathered_with(this->m_vertices_map[u].first, this->m_forest);
+	Disconnectivity_forest_traits::get_number_of_leaves_gathered_with(this->m_vertices_map[u].first, this->m_forest);
     }
 
     template <class ElevatedGraphTraits>
