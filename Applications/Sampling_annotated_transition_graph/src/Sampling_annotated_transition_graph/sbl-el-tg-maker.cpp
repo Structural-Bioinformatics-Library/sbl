@@ -205,9 +205,9 @@ public:
     for (unsigned j = 0 ; j < paths.size(); j++)
       {
 	bool already_added = false;
-	for(Traits::Transition_graph_traits::Incident_transition_states_iterator it = Traits::Transition_graph_traits::transition_states(paths[j].get<0>(), G).first;
-	    it != Traits::Transition_graph_traits::transition_states(paths[j].get<0>(), G).second && !already_added; it++)
-	  if(Traits::Transition_graph_traits::minima(*it, G).first == paths[j].get<2>() || Traits::Transition_graph_traits::minima(*it, G).second == paths[j].get<2>())
+	for(Traits::Transition_graph_traits::Incident_transition_states_iterator it = Traits::Transition_graph_traits::transition_states(minima_map[paths[j].get<0>()], G).first;
+	    it != Traits::Transition_graph_traits::transition_states(minima_map[paths[j].get<0>()], G).second && !already_added; it++)
+	  if(Traits::Transition_graph_traits::minima(*it, G).first == minima_map[paths[j].get<2>()] || Traits::Transition_graph_traits::minima(*it, G).second == minima_map[paths[j].get<2>()])
 	    already_added = true;
 
 	if(!already_added)
