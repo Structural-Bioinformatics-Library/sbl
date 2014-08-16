@@ -357,20 +357,24 @@ namespace SBL
 
       std::string out_filename_plot = prefix + "_persistence_diagram.plot";
       std::ofstream out_plot(out_filename_plot.c_str());
-      out_plot << "plot \"" << out_filename << "\"" << std::endl;
-      out_plot << "replot x with lines" << std::endl;
-      out_plot << "set terminal pdf" << std::endl;
-      out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
-      if(show)
-	out_plot << "replot" << std::endl;
-      out_plot.close();
       if(show)
 	{
+	  out_plot << "plot \"" << out_filename << "\"" << std::endl;
+	  out_plot << "replot x with lines" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
+	  out_plot << "replot" << std::endl;
+	  out_plot.close();
 	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
 	  std::system(cmd.c_str());
 	}
       else
 	{
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
+	  out_plot << "plot \"" << out_filename << "\"" << std::endl;
+	  out_plot << "replot x with lines" << std::endl;
+	  out_plot.close();
 	  std::string cmd = "gnuplot '" + out_filename_plot + "'" ;
 	  std::system(cmd.c_str());
 	}
