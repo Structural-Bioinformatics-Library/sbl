@@ -250,14 +250,10 @@ namespace SBL
 
       // input_spe.elevating_function->set_is_normalized(this->m_normalized_gradient);
       // this->m_watershed_transform.build(*input_spe.graph, *input_spe.elevating_function);
-
-      if(input_spe.get_graph() == NULL)
-	return;
-
       if(MaximumTag)
-	this->m_watershed_transform_maxima.build(*input_spe.get_graph());
+	this->m_watershed_transform_maxima.build(input_spe.get_graph());
       else
-	this->m_watershed_transform_minima.build(*input_spe.get_graph());
+	this->m_watershed_transform_minima.build(input_spe.get_graph());
 
       double threshold;
       if(this->m_interactive)
