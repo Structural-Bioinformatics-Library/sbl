@@ -177,7 +177,7 @@ public:
   out.close();
 
 }
-  void save_transition_graph(){
+  void save_transition_graph(bool enriched = false){
     Traits::Transition_graph G;
     std::vector<Traits::Nearest_neighbors_graph_vertex> mins;
     watershed.get_watershed_transform_for_minima().get_minima(std::back_inserter(mins));
@@ -206,6 +206,17 @@ public:
       assert(mins_of_saddle.size() == 2 );
       Traits::Transition_graph_traits::add_transition_state(minima_map[ mins_of_saddle.front() ], minima_map[ mins_of_saddle.back() ], G);
     }
+
+
+
+    if(enriched)
+      {
+	//todo
+#warning("TD: here plug the code for making a graph rather than a tree")
+      }
+
+
+
     dump_transition_graph(Base::get_output_prefix() + "_transition_graph.xml", G);
     
   }
