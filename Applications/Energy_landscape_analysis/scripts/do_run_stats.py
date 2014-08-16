@@ -97,7 +97,7 @@ class Energy_landscape_analysis_stats_maker:
         
         fp.write("\\begin{figure}[H]\n")
         fp.write("\\begin{tabular}{c|c|c}\n")
-        fp.write("\\includegraphics[height=4cm]{FIG/ela%s__disconnectivity_forest.eps} & \\includegraphics[height=4cm]{FIG/ela%s__persistence_diagram.pdf}  & \\includegraphics[height=4cm]{FIG/ela/%s__weights_histogram.ps}\n" % (prefix, prefix, prefix))
+        fp.write("\\includegraphics[height=4cm]{FIG/ela/%s__disconnectivity_forest.eps} & \\includegraphics[height=4cm]{FIG/ela/%s__persistence_diagram.pdf}  & \\includegraphics[height=4cm]{FIG/ela/%s__weights_histogram.ps}\n" % (prefix, prefix, prefix))
         fp.write("\\end{tabular}\n")
         fp.write("\\caption{%s}\n" % caption)
         fp.write("\\end{figure}\n\n\n")
