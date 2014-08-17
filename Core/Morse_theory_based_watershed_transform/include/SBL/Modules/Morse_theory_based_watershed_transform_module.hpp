@@ -254,14 +254,14 @@ namespace SBL
 	{
 	  this->m_watershed_transform_maxima.build(input_spe.get_graph());
 	  if(this->m_persistence_threshold > 0)
-	    this->m_watershed_transform_maxima.set_persistence_threshold(this->m_persistence_threshold);
+	    this->m_watershed_transform_maxima.update_persistence_threshold(this->m_persistence_threshold);
 	    
 	}
       else
 	{
 	  this->m_watershed_transform_minima.build(input_spe.get_graph());
 	  if(this->m_persistence_threshold > 0)
-	    this->m_watershed_transform_minima.set_persistence_threshold(this->m_persistence_threshold);
+	    this->m_watershed_transform_minima.update_persistence_threshold(this->m_persistence_threshold);
 	}
 
       double threshold;
