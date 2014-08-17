@@ -23,8 +23,8 @@ class Config_options:
     def __init__(self, machine,app, model, delta, start, lambda_temp, nb_samples, run_nb):
         # load the random starts
         if len(Config_options.random_starts) == 0:
-            f = open("pathsample-mins-ordered-10-lowest.pointd")
-            #f = open("random_quenched_BLN_100.txt")
+            #f = open("pathsample-mins-ordered-10-lowest.pointd")
+            f = open("random_quenched_BLN_100.txt")
             Config_options.random_starts = f.readlines()
             print "Number of random starts: %s " % len(Config_options.random_starts)
         self.start = start
@@ -46,8 +46,8 @@ class Config_options:
         self.str_delta = "%s" % self.delta
         self.str_delta = re.sub("\.",'_', self.str_delta)
 
-        self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
-        #self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s_r%s_extend_i" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start, run_nb)
+        #self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
+       	self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s_r%s_extend_g" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start, run_nb)
         self.fails_temp = 10
         self.fails_delta = 10
         self.tau_delta = 1.0001
@@ -82,7 +82,7 @@ class Config_options:
 # list of target machines
 #machines = ["ascot"]
 #machines = ["cabestan""prussik""didgeridoo""dulfer"]
-machines = [ "ascot", "cabestan", "pecheur","machard","pecheur"]
+machines = [ "ascot", "cabestan", "pecheur","machard","mouflage"]
 #machines = ["prussik", "windsor", "pecheur","machard", "didgeridoo"]
 # this function creates a command-line such as <fab -H prussik.inria.fr tree_into_tmp>
 # NB the function tree_into_tmp is a python function contained within fabfile.py,
@@ -301,5 +301,5 @@ parser.add_option("-f", "--filename-init", dest="fn_init", default = "", help="f
 (options, args) = parser.parse_args()
 
 #run_on_targets(options)
-#run_on_targets_from_same_point(options)
-run_on_targets_different_applications(options)
+run_on_targets_from_same_point(options)
+#run_on_targets_different_applications(options)
