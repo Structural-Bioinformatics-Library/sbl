@@ -17,7 +17,7 @@ if (SBL_FOUND)
   create_single_source_sbl_application(sbl-el-tg-maker)
   create_single_source_sbl_application(tg2events)
 
-  target_link_libraries(sbl-el-tg-make.exe pthread)
+  target_link_libraries(sbl-el-tg-maker.exe pthread)
  
 endif()
 
