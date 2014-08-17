@@ -8,7 +8,7 @@
 set(SBL_CMAKE_BUILD_TYPE ${CMAKE_BUILD_TYPE})
 
 if(BUILD_STATIC_SBL)
-  set(CMAKE_EXE_LINKER_FLAGS "-static")
+  set(CMAKE_EXE_LINKER_FLAGS "-static-libgcc -static-libstdc++")
   message(STATUS "Building static executables: ${CMAKE_EXE_LINKER_FLAGS}")
   set(SBL_COMMON_LIBS pthread)
 endif()
