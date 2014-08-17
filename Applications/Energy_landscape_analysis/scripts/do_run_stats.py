@@ -87,13 +87,9 @@ class Energy_landscape_analysis_stats_maker:
         cmd += "ps2pdf %s/%s__disconnectivity_forest.eps FIG/ela/%s__disconnectivity_forest.pdf; " % (output_directory, prefix, prefix)
         cmd += "cp %s/*persistence_diagram.pdf FIG/ela; " % output_directory
         os.system(cmd)
-        PALSE_statistic_handle.Rhist2d(weights, "FIG/ela/%s__weights_histogram.ps" % prefix, "Masses")
+        PALSE_statistic_handle.Rhist2d(weights, "FIG/ela/%s__weights_histogram.ps" % prefix, "Masses", 16, 100)
         cmd = "ps2pdf FIG/ela/%s__weights_histogram.ps FIG/ela/%s__weights_histogram.pdf; " % (prefix, prefix)
         os.system(cmd)
-
-
-
-
 
         caption = "Analysis for Energy Landscape using TRRT, with our default parameters, for 10000 points, starting at %s. The three plots are from left to right: the disconnectivity forest, the persistence diagram, and the histogram of weights. There are %d vertices, %d edges, %d connected components and %d cycles. " % (name, nb_vertices, nb_edges, nb_cc, nb_cycles)
         
