@@ -367,6 +367,12 @@ namespace SBL
 	  out_plot << "set xrange [minr : maxr]" << std::endl;
 	  out_plot << "set yrange [minr : maxr]" << std::endl;
 	  out_plot << "replot x with lines" << std::endl;
+	  if(this->m_persistence_threshold > 0)
+	    {
+	      out_plot << "replot x + " << this->m_persistence_threshold << " with lines" << std::endl;
+	      out_plot << "replot x - " << this->m_persistence_threshold << " with lines" << std::endl;
+	    }
+
 	  out_plot.close();
 	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
 	  std::system(cmd.c_str());
@@ -384,6 +390,11 @@ namespace SBL
 	  out_plot << "set yrange [minr : maxr]" << std::endl;	  
 	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "replot x with lines" << std::endl;
+	  if(this->m_persistence_threshold > 0)
+	    {
+	      out_plot << "replot x + " << this->m_persistence_threshold << " with lines" << std::endl;
+	      out_plot << "replot x - " << this->m_persistence_threshold << " with lines" << std::endl;
+	    }
 
 	  out_plot.close();
 	  std::string cmd = "gnuplot '" + out_filename_plot + "'" ;
