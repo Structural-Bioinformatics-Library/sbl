@@ -707,7 +707,11 @@ namespace SBL
 	  if(sorted_neighbors.size() == 2)
 	    this->m_bifurcations_1_to_minima->insert(std::make_pair(u, std::make_pair(*sorted_neighbors.begin(), *sorted_neighbors.rbegin())));
 	  else if(sorted_neighbors.size() > 2)
-	    std::cout << "nb incident minima to sample: " << sorted_neighbors.size() << std::endl;
+	    {
+	      std::cout << "nb incident minima to sample:"; 
+	      for(typename std::set<Vertex>::const_iterator it = sorted_neighbors.begin(); it != sorted_neighbors.end(); it++)
+	      std::cout << " " << (*this->m_function)(*it, *this->m_graph) << std::endl;
+	    }
 
 	  //If only one incident minimum, u is not a saddle. Note that
 	  //the saddle is added to the graph even if the incident
