@@ -693,6 +693,8 @@ namespace SBL
 	{
 	  std::vector<Vertex> neighbors;
 	  this->get_minima_merging_at(u, std::back_inserter(neighbors));
+	  std::set<Vertex> sorted_neighbors(neighbors.begin(), neighbors.end());
+	  
 	  std::set<typename Disconnectivity_forest_traits::Vertex> to_insert;
 	  for(unsigned i = 0; i < neighbors.size(); i++)
 	    {
@@ -702,8 +704,8 @@ namespace SBL
 	    }
 	      
 	  //we record which are the minima really connected by this saddle
-	  if(neighbors.size() == 2)
-	    this->m_bifurcations_1_to_minima->insert(std::make_pair(u, std::make_pair(neighbors[0], neighbors[1])));
+	  if(sorted_neighbors.size() == 2)
+	    this->m_bifurcations_1_to_minima->insert(std::make_pair(u, std::make_pair(*sorted_neighbors.begin(), *sorted_neighbors.rbegin())));
 	      
 	  //If only one incident minimum, u is not a saddle. Note that
 	  //the saddle is added to the graph even if the incident
