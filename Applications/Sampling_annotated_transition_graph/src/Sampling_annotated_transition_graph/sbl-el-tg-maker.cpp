@@ -135,7 +135,8 @@ struct NNG_quencher_input : public SBL::Modules::Module_input
 
 struct Watershed_input : public SBL::Modules::Module_input
 {
-  SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_ptr;
+  
+   SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_ptr;
   inline Watershed_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng)
     : nng_ptr(&nng)
   {}
