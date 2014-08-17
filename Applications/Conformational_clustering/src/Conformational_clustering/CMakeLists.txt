@@ -8,7 +8,7 @@ find_package(SBL)
 if (SBL_FOUND)
 
   include(${SBL_USE_FILE})
-  create_single_source_sbl_application(sbl-modeclust-euclid) 
+  create_single_source_sbl_application(sbl-modeclust-euclid-2d) 
 
 endif()
 
