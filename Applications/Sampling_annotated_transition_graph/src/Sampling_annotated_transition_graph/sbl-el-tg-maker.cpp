@@ -196,7 +196,7 @@ public:
       minima_map.insert(std::make_pair(mins[i],m));
       
       std::vector<Traits::Nearest_neighbors_graph_vertex> basin;
-      watershed.get_watershed_transform_for_minima().get_basin_of(mins[i], std::back_inserter(basin)); 
+      watershed.get_watershed_transform_for_minima().get_basin_of(mins[i], std::back_inserter(basin));
       double weight = (double)basin.size() / (double)boost::num_vertices(build_nng.get_nearest_neighbors_graph());
       Traits::Transition_graph_traits::set_weight(G, m, weight);
       
@@ -212,13 +212,13 @@ public:
     for (unsigned j = 0 ; j < paths.size(); j++)
       {
 	bool already_added = false;
-	for(Traits::Transition_graph_traits::Incident_transition_states_iterator it = Traits::Transition_graph_traits::transition_states(minima_map[paths[j].get<0>()], G).first;
-	    it != Traits::Transition_graph_traits::transition_states(minima_map[paths[j].get<0>()], G).second && !already_added; it++)
-	  if(Traits::Transition_graph_traits::minima(*it, G).first == minima_map[paths[j].get<2>()] || Traits::Transition_graph_traits::minima(*it, G).second == minima_map[paths[j].get<2>()])
+	for(Traits::Transition_graph_traits::Incident_transition_states_iterator it = Traits::Transition_graph_traits::transition_states(minima_map[watershed.get_watershed_transform_for_minima().get_minimum_of(paths[j].get<0>())], G).first;
+	    it != Traits::Transition_graph_traits::transition_states(minima_map[watershed.get_watershed_transform_for_minima().get_minimum_of(paths[j].get<0>())], G).second && !already_added; it++)
+	  if(Traits::Transition_graph_traits::minima(*it, G).first == minima_map[watershed.get_watershed_transform_for_minima().get_minimum_of(paths[j].get<2>())] || Traits::Transition_graph_traits::minima(*it, G).second == minima_map[watershed.get_watershed_transform_for_minima().get_minimum_of(paths[j].get<2>())])
 	    already_added = true;
 
 	if(!already_added)
-	  Traits::Transition_graph_traits::add_transition_state(minima_map[ paths[j].get<0>() ], minima_map[ paths[j].get<2>() ],build_nng.get_nearest_neighbors_graph()[ paths[j].get<1>() ], G);
+	  Traits::Transition_graph_traits::add_transition_state(minima_map[ watershed.get_watershed_transform_for_minima().get_minimum_of(paths[j].get<0>()) ], minima_map[ watershed.get_watershed_transform_for_minima().get_minimum_of(paths[j].get<2>()) ],build_nng.get_nearest_neighbors_graph()[ paths[j].get<1>() ], G);
 	
       }
 
