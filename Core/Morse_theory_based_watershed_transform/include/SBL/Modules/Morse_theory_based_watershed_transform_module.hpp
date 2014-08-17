@@ -251,9 +251,18 @@ namespace SBL
       // input_spe.elevating_function->set_is_normalized(this->m_normalized_gradient);
       // this->m_watershed_transform.build(*input_spe.graph, *input_spe.elevating_function);
       if(MaximumTag)
-	this->m_watershed_transform_maxima.build(input_spe.get_graph());
+	{
+	  this->m_watershed_transform_maxima.build(input_spe.get_graph());
+	  if(this->m_persistence_threshold > 0)
+	    this->m_watershed_transform_maxima.set_persistence_threshold(this->m_persistence_threshold);
+	    
+	}
       else
-	this->m_watershed_transform_minima.build(input_spe.get_graph());
+	{
+	  this->m_watershed_transform_minima.build(input_spe.get_graph());
+	  if(this->m_persistence_threshold > 0)
+	    this->m_watershed_transform_minima.set_persistence_threshold(this->m_persistence_threshold);
+	}
 
       double threshold;
       if(this->m_interactive)
