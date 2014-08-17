@@ -288,6 +288,12 @@ namespace SBL
       inline OutputIterator get_saddles(OutputIterator out, const FT& threshold);
     
       //u is not a saddle
+      inline Vertex get_minimum_of(Vertex u);
+    
+      //u is not a saddle
+      inline Vertex get_minimum_of(Vertex u, const FT& threshold);
+
+      //u is not a saddle
       template <class OutputIterator>
       inline OutputIterator get_basin_of(Vertex u, OutputIterator out);
     
@@ -507,6 +513,12 @@ namespace SBL
 
       template <class OutputIterator>
       inline OutputIterator get_saddles(OutputIterator out, const FT& threshold); 
+    
+      //u is not a saddle
+      inline Vertex get_maximum_of(Vertex u);
+    
+      //u is not a saddle
+      inline Vertex get_maximum_of(Vertex u, const FT& threshold);
     
       //u is not a saddle
       template <class OutputIterator>
@@ -974,6 +986,28 @@ namespace SBL
     }
 
     template <class ElevatedGraphTraits>
+    typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::Vertex
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_minimum_of(Vertex u)
+    {
+      std::set<Vertex, Is_lower_vertex> basin(*this->m_is_lower_vertex);
+      this->get_basin_of(u, std::inserter(basin, basin.begin()));
+      return *basin.begin();
+    }
+
+    template <class ElevatedGraphTraits>
+    typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::Vertex
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_minimum_of(Vertex u, const FT& threshold)
+    {
+      FT p = this->get_persistence_threshold();
+      this->update_persistence_threshold(threshold);
+      Vertex v = this->get_minimum_of(u);
+      this->update_persistence_threshold(p);
+      return v;
+    }
+
+    template <class ElevatedGraphTraits>
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
@@ -1268,6 +1302,22 @@ namespace SBL
     get_saddles(OutputIterator out, const FT& threshold)
     {
       return this->m_transform_base.get_saddles(out, threshold);
+    }
+
+    template <class ElevatedGraphTraitsBase>
+    typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::Vertex
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_maximum_of(Vertex u)
+    {
+      return this->m_transform_base.get_minimum_of(u);
+    }
+
+    template <class ElevatedGraphTraitsBase>
+    typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::Vertex
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_maximum_of(Vertex u, const FT& threshold)
+    {
+      return this->m_transform_base.get_minimum_of(u, threshold);
     }
 
     template <class ElevatedGraphTraitsBase>
