@@ -925,7 +925,11 @@ namespace SBL
     {
       for(typename Disconnectivity_forest_traits::Leaves_iterator it = Disconnectivity_forest_traits::leaves(this->m_forest).first;
 	  it != Disconnectivity_forest_traits::leaves(this->m_forest).second; it++)
-	*out = Disconnectivity_forest_traits::get_data(*it, this->m_forest).front();
+	{
+	  if(Disconnectivity_forest_traits::get_data(*it, this->m_forest).empty())
+	    std::cerr << "WARNING: leaf without minimum" << std::endl;
+	  *out = Disconnectivity_forest_traits::get_data(*it, this->m_forest).front();
+	}
       return out;
     }
 
