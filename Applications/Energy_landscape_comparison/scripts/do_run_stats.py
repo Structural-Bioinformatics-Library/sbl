@@ -43,7 +43,7 @@ class Energy_landscape_comparison_batch_maker:
         fp.write("NFO v\n")
         fp.write("NFO o\n")
         fp.write("NFO l\n")
-        fp.write("NFO is-constrain 0\n")
+        fp.write("NFO is-constrain 0 1\n")
 
         fp.close()
 
@@ -82,12 +82,12 @@ class Energy_landscape_comparison_stats_maker:
 
         fp.write("\\hline\n")
         for key1 in sorted(dictionary.keys()):
-            fp.write("& %s" % key1)
+            fp.write("& %s" % key1.replace("_", "\\_"))
         fp.write("\\\\\n")
         fp.write("\\hline\n")
 
         for key1 in sorted(dictionary.keys()):
-            fp.write("%s " % key1)
+            fp.write("%s " % key1.replace("_", "\\_"))
             for key2 in sorted(dictionary[key1].keys()):
                 if dictionary[key1][key2] == "nan":
                     fp.write(" & nan ")

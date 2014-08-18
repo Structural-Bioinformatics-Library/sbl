@@ -129,25 +129,17 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
   double cumulative_mass_demand = 0;
 
   sib =  m_info_source.vertices_begin(), sie = m_info_source.vertices_end();
-  std::cerr << "number of vertices in source: " << std::distance(sib, sie) << std::endl;
-  std::cerr << "number of vertices in source: " <<  boost::num_vertices(m_info_source.get_graph()) << std::endl;
   for( ; sib != sie; sib++)
     cumulative_mass_source += m_info_source.get_mass_static(*sib);
-  std::cerr << "total of mass in source: " << cumulative_mass_source << std::endl;
 
   dib =  m_info_demand.vertices_begin(), die = m_info_demand.vertices_end();
-  std::cerr << "number of vertices in demand: " << std::distance(dib, die) << std::endl;
-  std::cerr << "number of vertices in demand: " <<  boost::num_vertices(m_info_demand.get_graph()) << std::endl;
   for( ; dib != die; dib++)
     cumulative_mass_demand+= m_info_demand.get_mass_static(*dib);
-  std::cerr << "total of mass in demand: " << cumulative_mass_demand << std::endl;
 
   if(cumulative_mass_source < cumulative_mass_demand)
     {
-      
-      double delta = cumulative_mass_demand - cumulative_mass_source;
-      std::cerr << "Total of mass in source is lower than total of mass in demand: " << cumulative_mass_source << " " << cumulative_mass_demand << std::endl;
-      exit(EXIT_FAILURE);
+      double epsilon = 2*(cumulative_mass_demand - cumulative_mass_source) / boost::num_vertices(m_info_source.get_graph());
+      m_info_source.correct_static_mass_by_epsilon(epsilon);
     }
 
 

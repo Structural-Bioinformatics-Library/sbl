@@ -298,7 +298,6 @@ namespace SBL
 	      InputArchive* ar = new InputArchive(in);
 	      this->m_data.push_back(typename TransitionGraphTraits::Graph());
 	      *ar & boost::serialization::make_nvp("graph", this->m_data.back());
-	      std::cerr << "number of vertices in LOADED GRAPH: " <<  boost::num_vertices(m_data.back()) << std::endl;
 	      //SBL::IO::load<typename TransitionGraphTraits::Sample_rep, 
 	      //		    typename TransitionGraphTraits::Sample_weight, 
 	      //		    typename TransitionGraphTraits::Vertex_container, 
