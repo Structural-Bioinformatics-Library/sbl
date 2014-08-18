@@ -12,6 +12,11 @@ struct Sample : public K::Point_2
   double height;
   Sample(): K::Point_2(), height() {}
   Sample(double x, double y, double h): K::Point_2(x, y), height(h) {}
+  friend std::ostream& operator<<(std::ostream& out, const Sample& s)
+  {
+    out << s.x() << " " << s.y() << " " << s.height;
+    return out;
+  }
 };
 
 namespace boost { namespace serialization {
@@ -39,8 +44,7 @@ struct Distance_base
   }
 };
 
-typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<K>  Elevating_function;
-struct  ELevating_function
+struct Elevating_function
 {
   typedef double FT;
   template <class Graph>
