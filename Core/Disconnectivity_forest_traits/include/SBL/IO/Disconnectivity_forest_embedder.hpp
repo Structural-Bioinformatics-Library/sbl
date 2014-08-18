@@ -98,7 +98,7 @@ namespace SBL
       {	  
 
 	for(typename DisconnectivityForestTraits::Leaves_iterator it = DisconnectivityForestTraits::leaves(forest).first; it != DisconnectivityForestTraits::leaves(forest).second; it++)
-	  this->m_heights.insert(std::make_pair(*it, forest[*it].date);
+	  this->m_heights.insert(std::make_pair(*it, DisconnectivityForestTraits::get_date(*it, forest)));
 
 	if(this->m_delta_energy_grouping <= 0)
 	  for(typename DisconnectivityForestTraits::Internal_vertices_iterator it = DisconnectivityForestTraits::internal_vertices(forest).first; it != DisconnectivityForestTraits::internal_vertices(forest).second; it++)
@@ -116,7 +116,7 @@ namespace SBL
 	      {
 		typename std::multimap<double, Vertex>::const_iterator end = height_to_vertex.upper_bound(threshold);
 		for(; it != end; it++)
-		  this->m_heights.insert(std::make_pair(*it, threshold));
+		  this->m_heights.insert(std::make_pair((*it).second, threshold));
 		threshold += this->m_delta_energy_grouping;
 	      }
 	    while(it != height_to_vertex.end());
