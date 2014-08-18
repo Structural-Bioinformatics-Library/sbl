@@ -39,8 +39,7 @@ struct Distance_base
   }
 };
 
-typedef T_Conformational_clustering_density_function_from_distance_to_neighbors<K>  Elevating_function;
-struct  ELevating_function
+struct  Elevating_function
 {
   typedef double FT;
   template <class Graph>
