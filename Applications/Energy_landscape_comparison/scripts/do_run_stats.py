@@ -43,7 +43,7 @@ class Energy_landscape_comparison_batch_maker:
         fp.write("NFO v\n")
         fp.write("NFO o\n")
         fp.write("NFO l\n")
-        fp.write("NFO is-constrain 0 1\n")
+        fp.write("NFO is-constrain 0\n")
 
         fp.close()
 
@@ -89,7 +89,10 @@ class Energy_landscape_comparison_stats_maker:
         for key1 in sorted(dictionary.keys()):
             fp.write("%s " % key1)
             for key2 in sorted(dictionary[key1].keys()):
-                fp.write("& %.2f " % dictionary[key1][key2])
+                if dictionary[key1][key2] == "nan":
+                    fp.write(" & nan ")
+                else:
+                    fp.write(" & %.2f " % dictionary[key1][key2])
             fp.write("\\\\\n")
             fp.write("\\hline\n")
 
@@ -99,48 +102,66 @@ class Energy_landscape_comparison_stats_maker:
 
     def get_statistics_with_constraints(self, data_base):
 
-        percentage_of_flows = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/percentage-of-flow", float)
-        return percentage_of_flows
+        total_flows = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/total_flow", float)
+        nb_edges = data_base.get_rightmost_data_values_from_database("engine/stat-triples/count", int)[0]
+        if nb_edges > 0:
+            total_costs = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/total_cost", float)
+            return [total_flows, total_costs]
+        else:
+            return [total_flows, ["nan"] ]
 
     def get_statistics_without_constraint(self, data_base):
 
         valid_connectivity_vertices = data_base.get_rightmost_data_values_from_database("*/fraction_of_valid_vertices", float)
         valid_connectivity_edges = data_base.get_rightmost_data_values_from_database("*/fraction_of_valid_edges", float)
-        return [valid_connectivity_vertices, valid_connectivity_edges]
+        nb_edges = data_base.get_rightmost_data_values_from_database("engine/stat-triples/count", int)[0]
+        if nb_edges > 0:
+            total_costs = data_base.get_rightmost_data_values_from_database("engine/stat-triples/item/total_cost", float)
+            return [valid_connectivity_vertices, valid_connectivity_edges, total_costs]
+        else:
+            return [valid_connectivity_vertices, valid_connectivity_edges, ["nan"] ]
 
     def run(self, batches):
 
         vertices_dict = {}
         edges_dict = {}
         flow_dict = {}
+        cost_dict = {}
+        cost_cc_dict = {}
 
         for b in batches:
             data_base = PALSE_xml_DB()
             data_base.load_from_directory(b.get_output_directory())
-            rem_min_names = re.search(r'start_([^_]+)_.*start_([^_]+)', b.get_output_directory())
+            rem_min_names = re.search(r'_([^_]+_?r?\d?)__tg.*_([^_]+_?r?\d?)__tg', b.get_output_directory())
             min1 = rem_min_names.group(1)
             min2 = rem_min_names.group(2)
             rem_is_constrain_dir = re.search(r'is-constrain1', b.get_output_directory())
 
             if rem_is_constrain_dir:
-                flows = self.get_statistics_with_constraints(data_base)
+                [flows, costs] = self.get_statistics_with_constraints(data_base)
                 if min1 in flow_dict.keys():
                     flow_dict[min1][min2] = flows[0]
+                    cost_cc_dict[min1][min2] = costs[0]
                 else:
                     flow_dict[min1] = {min2 : flows[0]}
+                    cost_cc_dict[min1] = {min2 : costs[0]}
             else:
                 connectivities = self.get_statistics_without_constraint(data_base)
                 if min1 in vertices_dict.keys():
                     vertices_dict[min1][min2] = connectivities[0][0]
                     edges_dict[min1][min2] = connectivities[1][0]
+                    cost_dict[min1][min2] = connectivities[2][0]
                 else:
                     vertices_dict[min1] = {min2 : connectivities[0][0]}
                     edges_dict[min1] = {min2 : connectivities[1][0]}
+                    cost_dict[min1] = {min2 : connectivities[2][0]}
             
         fp = open("elc.tex", "w")
         self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         self.make_latex_table(fp, edges_dict, "Pourcentage of valid connectivity of edges in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
-        self.make_latex_table(fp, flow_dict, "Pourcentage of flow  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        self.make_latex_table(fp, cost_dict, "Total cost  in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        self.make_latex_table(fp, flow_dict, "Total flow  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        self.make_latex_table(fp, cost_cc_dict, "Total cost  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         fp.close()
 
 

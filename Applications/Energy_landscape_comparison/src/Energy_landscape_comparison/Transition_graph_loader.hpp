@@ -297,11 +297,12 @@ namespace SBL
 	      std::ifstream in(this->m_file_names[i].c_str());
 	      InputArchive* ar = new InputArchive(in);
 	      this->m_data.push_back(typename TransitionGraphTraits::Graph());
-	      // *ar & boost::serialization::make_nvp("graph", this->m_data.back());
-	      SBL::IO::load<typename TransitionGraphTraits::Sample_rep, 
-	      		    typename TransitionGraphTraits::Sample_weight, 
-	      		    typename TransitionGraphTraits::Vertex_container, 
-	      		    typename TransitionGraphTraits::Edge_container>(*ar, this->m_data.back());
+	      *ar & boost::serialization::make_nvp("graph", this->m_data.back());
+	      std::cerr << "number of vertices in LOADED GRAPH: " <<  boost::num_vertices(m_data.back()) << std::endl;
+	      //SBL::IO::load<typename TransitionGraphTraits::Sample_rep, 
+	      //		    typename TransitionGraphTraits::Sample_weight, 
+	      //		    typename TransitionGraphTraits::Vertex_container, 
+	      //		    typename TransitionGraphTraits::Edge_container>(*ar, this->m_data.back());
 	      delete ar;
 	      in.close();
 	    }
