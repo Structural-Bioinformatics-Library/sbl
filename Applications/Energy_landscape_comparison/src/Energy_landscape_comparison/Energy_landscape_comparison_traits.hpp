@@ -73,13 +73,11 @@ public:
   inline Energy_landscape_comparison_traits::EMD_graph&
   get_source_graph(void)
   {
-    std::cerr << "source graph vertices: " << boost::num_vertices(this->m_loader->get_data(0)) << std::endl;
     return this->m_loader->get_data(0);
   }
   inline Energy_landscape_comparison_traits::EMD_graph&
   get_target_graph(void)
   {
-    std::cerr << "target graph vertices: " << boost::num_vertices(this->m_loader->get_data(1)) << std::endl;
     return this->m_loader->get_data(1);
   }
 }; 
