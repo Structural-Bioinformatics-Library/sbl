@@ -40,7 +40,7 @@ MUL_FIG_HEIGHT = 7
 # Filling the dataset
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-col = igag.Igag_data_collector(rsp="IMGT-1A")#, aid=True)
+col = igag.Igag_data_collector()#rsp="IMGT-1A")#, aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files (or complete files) found")
@@ -133,8 +133,6 @@ atoms_packing = []
 # one vector containing the packing information for each shelling
 # order
 atoms_shelling_vs_packing_boxplot = []
-# internal path length = sum_SO (SO * #atoms_with_that_SO)
-# ipl =  []
 
 # number of atoms with a given label and a given sheling order
 shelling_order_by_cdr_at_interface = {}
@@ -169,6 +167,7 @@ ag_size = []
 # filling the containers
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
+print("entry.pdb_id ipl avg_packing sum_packing weighted_ipl opposite_weighted_ipl inverse_weighted_ipl")
 for entry in col.dataset.entries:
 
     # print(entry.categories["species"], entry.categories["ag_type"], 
@@ -295,19 +294,15 @@ for entry in col.dataset.entries:
     ###
 
     # packing vs shelling order for individual atoms, all complexes
-    # cpx_ipl = 0
     for atom in entry.packing_shelling_by_atom:
         atoms_shelling.append(atom[0])
         atoms_packing.append(atom[1])
-        # cpx_ipl += atom[0]
         # offset because their is no shelling order 0
         shelling_to_indx = atom[0] - 1
         if shelling_to_indx >= 0:
             while shelling_to_indx >= len(atoms_shelling_vs_packing_boxplot):
                 atoms_shelling_vs_packing_boxplot.append([])
             atoms_shelling_vs_packing_boxplot[shelling_to_indx].append(atom[1])
-    # add ipl of the complex
-    # ipl.append(cpx_ipl)
 
     # shelling order distribution by CDR for atoms at interface
     if not entry_key in shelling_order_by_cdr_at_interface:
@@ -358,7 +353,8 @@ for entry in col.dataset.entries:
         # only compute the ratio if there are frontiers
         if entry.frontiers_between_cdr_lengths[key] != 0:
             frontiers_lengths_ratio[entry_key][key].append(
-                entry.frontiers_between_cdr_lengths_at_interface[key] / entry.frontiers_between_cdr_lengths[key])
+                (entry.frontiers_between_cdr_lengths[key] - entry.frontiers_between_cdr_lengths_at_interface[key]) / \
+                entry.frontiers_between_cdr_lengths[key])
             
 
     # number of connected components per interface.
@@ -400,6 +396,23 @@ for entry in col.dataset.entries:
     if not hierarchical_labels:
         hierarchical_labels = entry.hierarchical_labels
 
+    # output for affinity prediction
+    ipl = sum(atoms_shelling)
+    # print(np.mean(atoms_shelling))
+    avg_packing = np.mean(atoms_packing)
+    sum_packing = sum(atoms_packing)
+    ipl_weighted_by_packing = []
+    ipl_weighted_by_opposite_packing = []
+    ipl_weighted_by_inverse_packing = []
+    for i in range(len(atoms_shelling)):
+        shelling_weighted_by_packing = atoms_shelling[i] * atoms_packing[i]
+        shelling_weighted_by_opposite_packing = atoms_shelling[i] * (1 - atoms_packing[i])
+        shelling_weighted_by_inverse_packing = atoms_shelling[i] * utils.safediv(1, atoms_packing[i])
+    weighted_ipl = np.mean(shelling_weighted_by_packing)
+    opposite_weighted_ipl = np.mean(shelling_weighted_by_opposite_packing)
+    inverse_weighted_ipl = np.mean(shelling_weighted_by_inverse_packing)
+    print("%s %s %s %s %s %s %s" % 
+          (entry.pdb_id, ipl, avg_packing, sum_packing, weighted_ipl, opposite_weighted_ipl, inverse_weighted_ipl))
 
 # output
 #i################################################################################
@@ -413,7 +426,6 @@ print(nb_complexes_filtered)
 # stats and figures about the meta-data
 plots.make_stats_on_keys(meta, key_names)
 
-"""
 plots.make_stats_isotypes_families(isotypes, "Isotypes")
 plots.make_stats_isotypes_families(vh_family, "VH families")
 plots.make_stats_isotypes_families(vl_family, "VL families")
@@ -421,7 +433,6 @@ plots.make_stats_isotypes_families(vl_family, "VL families")
 plots.make_fig_ligands_size(ag_size_distrib)
 
 plots.make_stats_common_ligand_names_between_species(lname_count, allowed_species)
-
 
 # bsa = area, stats and figures
 plots.make_stats_table_of_labels_contributions_to_bsa(area_bxp, hierarchical_labels)
@@ -441,7 +452,6 @@ plots.make_fig_area_h_vs_l_marginalized_over_the_keys(h_area, l_area, key_names)
 plots.make_fig_2d_heatmap_cdr_length_combinations_all_in_one_figure(hcdr1_size, hcdr2_size, hcdr3_size, "H")
 plots.make_fig_2d_heatmap_cdr_length_combinations_all_in_one_figure(lcdr1_size, lcdr2_size, lcdr3_size, "L")
 
-"""
 # cdr length vs area correlation
 cdr_ag_type_list = plots.get_markers_or_colors_for_cdrs(ag_type_list)
 plots.make_fig_and_stats_general_correlations(all_cdr_bsa, all_cdr_len, r"BSA ($\AA^2$)", 
@@ -493,6 +503,7 @@ plots.make_fig_number_of_connected_components(nb_cc, key_names)
 ratio_IG = map(utils.safediv, area_IG, atoms_IG)
 ratio_Ag = map(utils.safediv, area_Ag, atoms_Ag)
 
+
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = plots.prepare_3D_scatterplot(ratio_IG, ratio_Ag, ag_size, "", "BSA per atom, IG binding patch", 
                                "BSA per atom, Ag binding patch", "Antigene size (umber of atoms)", 
@@ -507,14 +518,14 @@ plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom,
                                               ag_type_list,
                                               markers_map=markers_map)
 
-# FIXME
-#minval = min(ag_size)
-#maxval = max(ag_size)
-#heat_colors = [plots.get_rgba(math.log(minval), math.log(maxval), math.log(x)) for x in ag_size]
-#plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom, IG binding patch", 
-#                                              "BSA per atom, Ag binding patch", 
-#                                              "area_per_atom_IGside_vs_Agside_heatmap", 
-#                                              heat_colors)
+fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+minval = min(ag_size)
+maxval = max(ag_size)
+heat_colors = [plots.get_rgba(math.log(minval), math.log(maxval), math.log(val)) for val in ag_size]
+ax = plots.prepare_scatterplot(ratio_IG, ratio_Ag, "", "BSA per atom, IG binding patch", 
+                               "BSA per atom, Ag binding patch", fig, symbol='o', col=heat_colors, lab="")
+fig.tight_layout()
+fig.savefig("all__area_per_atom_IGside_vs_Agside_heatmap.pdf", type="pdf")
 
 # number of atoms at interface vs area of interface
 plots.make_fig_and_stats_general_correlations(area_IG, atoms_IG, r"BSA ($\AA^2$)", 
@@ -576,6 +587,7 @@ plots.make_fig_and_stats_general_correlations(ratio_IG, curvature_IG, r"BSA ($\A
                                               ag_type_list,
                                               markers_map=markers_map)
 
+"""
 # output for R and classification trees
 print("\ndata.frame:")
 print("avg_BSA_Ag_side Avg_BSA_IG_side ligand_type")
@@ -626,3 +638,4 @@ print("r | Pe %s"% confusion_matrix[1])
 print("e | Pr %s" % confusion_matrix[2])
 print("d | Ot %s" % confusion_matrix[3])
 
+"""
