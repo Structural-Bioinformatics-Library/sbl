@@ -368,6 +368,8 @@ namespace SBL
       if(show)
 	{
 	  out_plot << "set nokey" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
 	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
 	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;

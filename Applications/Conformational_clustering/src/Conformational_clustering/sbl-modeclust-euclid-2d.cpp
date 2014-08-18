@@ -44,7 +44,7 @@ struct Distance_base
   }
 };
 
-struct Elevating_function
+struct  Elevating_function
 {
   typedef double FT;
   template <class Graph>
