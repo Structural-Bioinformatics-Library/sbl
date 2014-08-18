@@ -279,7 +279,7 @@ namespace SBL
 	  this->m_points.push_back(Point_vector());
 	  while(!in.eof())
 	    {
-	      double x, y, e;
+	      double x, y, h;
 	      try
 		{
 		  //waiting that a better solution is implemented for checking a line format
@@ -288,8 +288,8 @@ namespace SBL
 		  if(line.size() < 2)
 		    continue;
 		  std::istringstream iss(line);
-		  iss >> x >> y >> e;
-		  this->m_points.back().push_back(Point(x, y, e));
+		  iss >> x >> y >> h;
+		  this->m_points.back().push_back(Point(x, y, h));
 		}
 	      catch(std::exception e)
 		{
