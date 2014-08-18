@@ -103,22 +103,22 @@ namespace SBL
 
 	if(this->m_delta_energy_grouping > 0)
 	  {
-	    std::multimap<double, Vertex> height_to_vertex;
-	    for(typename DisconnectivityForestTraits::Internal_vertices_iterator it = DisconnectivityForestTraits::internal_vertices(forest).first; it != DisconnectivityForestTraits::internal_vertices(forest).second; it++)
-	  height_to_vertex.insert(std::make_pair(forest[*it].date, *it));
+	    //	    std::multimap<double, Vertex> height_to_vertex;
+	    // for(typename DisconnectivityForestTraits::Internal_vertices_iterator it = DisconnectivityForestTraits::internal_vertices(forest).first; it != DisconnectivityForestTraits::internal_vertices(forest).second; it++)
+	    //height_to_vertex.insert(std::make_pair(forest[*it].date, *it));
 
 	    
-	    double threshold = height_to_vertex.begin()->first + this->m_delta_energy_grouping;
-	    typename std::multimap<double, Vertex>::const_iterator it = height_to_vertex.begin(); 
-	    do
-	      {
-		typename std::multimap<double, Vertex>::const_iterator begin = it;
-		typename std::multimap<double, Vertex>::const_iterator end = height_to_vertex.upper_bound(threshold);
-		for(; it != end; it++)
-		  this->m_union_find.union_sets(this->m_union_find[(*begin).second], this->m_union_find[(*it).second]);
-		threshold += this->m_delta_energy_grouping;
-	      }
-	    while(it != height_to_vertex.end());
+	    //double threshold = height_to_vertex.begin()->first + this->m_delta_energy_grouping;
+	    //typename std::multimap<double, Vertex>::const_iterator it = height_to_vertex.begin(); 
+	    //do
+	    //  {
+	    //typename std::multimap<double, Vertex>::const_iterator begin = it;
+	    //	typename std::multimap<double, Vertex>::const_iterator end = height_to_vertex.upper_bound(threshold);
+	    //		for(; it != end; it++)
+	    //		  this->m_union_find.union_sets(this->m_union_find[(*begin).second], this->m_union_find[(*it).second]);
+	    //		threshold += this->m_delta_energy_grouping;
+	    //    }
+	    //  while(it != height_to_vertex.end());
 	  }
 	
 
