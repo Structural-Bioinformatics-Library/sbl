@@ -195,7 +195,7 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
       Flow_cost_NT c = m_dist_calc( *sib, *dib );
       
       // functional
-      std::string var_cost = boost::str(boost::format(" source_%d_demand_%d COST %.4f") % i % j % c);
+      std::string var_cost = boost::str(boost::format(" source_%d_demand_%d COST %.20f") % i % j % c);
       out << var_cost << "\n";
       
       // constraint on this variable wrt source node
@@ -228,7 +228,7 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
     v_s = *sib;
     int i = m_info_source.get_index(v_s);
     double sou = m_info_source.get_mass_static(v_s);
-    std::string bound_production_constraints = boost::str(boost::format(" RHS1 LIM%d %.4f") % i % sou);
+    std::string bound_production_constraints = boost::str(boost::format(" RHS1 LIM%d %.20f") % i % sou);
     out << bound_production_constraints << "\n";
   }
 
@@ -239,14 +239,14 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
     int j = m_info_demand.get_index(v_d);
     double dem = m_info_demand.get_mass_static(v_d);
     if(yesno) {
-      std::string bound_demand_constraints = boost::str(boost::format(" RHS1 EQN%d %.4f") % j % dem);
+      std::string bound_demand_constraints = boost::str(boost::format(" RHS1 EQN%d %.20f") % j % dem);
       out << bound_demand_constraints << "\n";
     } else {
-      std::string bound_demand_constraints = boost::str(boost::format(" RHS1 LIMB%d %.4f") % j % dem);
+      std::string bound_demand_constraints = boost::str(boost::format(" RHS1 LIMB%d %.20f") % j % dem);
       out << bound_demand_constraints << "\n";
-      std::string lower_bound = boost::str(boost::format(" RHS1 LIMC1 %.4f") % lower_bound_parameter);
+      std::string lower_bound = boost::str(boost::format(" RHS1 LIMC1 %.20f") % lower_bound_parameter);
       out << lower_bound << "\n";
-      // std::string upper_bound = boost::str(boost::format(" RHS1 LIMD1 %.4f") % upper_bound_parameter);
+      // std::string upper_bound = boost::str(boost::format(" RHS1 LIMD1 %.20f") % upper_bound_parameter);
       // out << upper_bound << "\n";
     }
   }
