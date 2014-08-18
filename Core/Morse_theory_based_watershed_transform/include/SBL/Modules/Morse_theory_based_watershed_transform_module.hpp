@@ -191,7 +191,7 @@ namespace SBL
 	("normalized-gradient", boost::program_options::value<bool>(&this->m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for elevating function vector field.")
 	("interactive", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.")
 	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Turn off the popups of persistence diagram and disconnectivity forest.")
-	("delta-height", boost::program_options::value<bool>(&this->m_drawer_threshold)->default_value(-1),"Group the saddles in the drawing of the disconnectivity forest by steps of the input delta height.");
+	("delta-height", boost::program_options::value<double>(&this->m_drawer_threshold)->default_value(-1),"Group the saddles in the drawing of the disconnectivity forest by steps of the input delta height.");
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
