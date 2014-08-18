@@ -19,16 +19,18 @@ namespace SBL
 
       typedef typename DisconnectivityForestTraits::Vertex             Vertex;
 
-      typedef std::map<Vertex, std::pair<double, double> >                                 Coordinates_map;
+      typedef std::map<Vertex, std::pair<double, double> >             Coordinates_map;
+
+      typedef std::map<Vertex, double>                                 Height_map;
 
       struct Is_less_subtree
       {
 
       private:
 
-	const Forest* m_forest;
+	const  Forest* m_forest;
 
-	bool m_is_by_weight_ordering;
+	bool   m_is_by_weight_ordering;
 
       public:
 
@@ -64,6 +66,8 @@ namespace SBL
       
       Coordinates_map m_coordinates;
 
+      Height_map      m_heights;
+
       bool            m_is_by_weight_ordering;
 
       double          m_xmin;
@@ -78,17 +82,47 @@ namespace SBL
 
       double          m_y_dilatation;
 
+      double          m_delta_energy_grouping;
+
     public:
       
-      inline T_Disconnectivity_forest_embedder(const Forest& forest, bool is_by_weight_ordering = true)
+      inline T_Disconnectivity_forest_embedder(const Forest& forest, double delta_energy_grouping = -1, bool is_by_weight_ordering = true)
 	: m_is_by_weight_ordering(is_by_weight_ordering),
 	  m_xmin(0),
 	  m_dx_per_min(1),
 	  m_x_shift(0),
 	  m_y_shift(0),
 	  m_x_dilatation(1),
-	  m_y_dilatation(1)
+	  m_y_dilatation(1),
+	  m_delta_energy_grouping(delta_energy_grouping)
       {	  
+
+	for(typename DisconnectivityForestTraits::Leaves_iterator it = DisconnectivityForestTraits::leaves(forest).first; it != DisconnectivityForestTraits::leaves(forest).second; it++)
+	  this->m_heights.insert(std::make_pair(*it, forest[*it].date);
+
+	if(this->m_delta_energy_grouping <= 0)
+	  for(typename DisconnectivityForestTraits::Internal_vertices_iterator it = DisconnectivityForestTraits::internal_vertices(forest).first; it != DisconnectivityForestTraits::internal_vertices(forest).second; it++)
+	    this->m_heights.insert(std::make_pair(*it, forest[*it].date));
+	else
+	  {
+	    std::multimap<double, Vertex> height_to_vertex;
+	    for(typename DisconnectivityForestTraits::Internal_vertices_iterator it = DisconnectivityForestTraits::internal_vertices(forest).first; it != DisconnectivityForestTraits::internal_vertices(forest).second; it++)
+	      height_to_vertex.insert(std::make_pair(forest[*it].date, *it));
+
+	    
+	    double threshold = height_to_vertex.begin()->first + this->m_delta_energy_grouping;
+	    typename std::multimap<double, Vertex>::const_iterator it = height_to_vertex.begin(); 
+	    do
+	      {
+		typename std::multimap<double, Vertex>::const_iterator end = height_to_vertex.upper_bound(threshold);
+		for(; it != end; it++)
+		  this->m_heights.insert(std::make_pair(*it, threshold));
+		threshold += this->m_delta_energy_grouping;
+	      }
+	    while(it != height_to_vertex.end());
+	  }
+	
+
 	for(typename DisconnectivityForestTraits::Roots_iterator it = DisconnectivityForestTraits::roots(forest).first; it != DisconnectivityForestTraits::roots(forest).second; it++)
 	  {
 	    this->layout_x_axis(forest, *it);
@@ -232,7 +266,7 @@ namespace SBL
       {
 	unsigned nminima = Self::number_of_vertices_in_subtree(forest, root);
 	assert(this->m_coordinates.find(root) == this->m_coordinates.end());
-	out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, forest[root].date));
+	out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, this->m_heights.find(root)->second));
 
 	std::multiset<Vertex, Is_less_subtree> subtrees(Is_less_subtree(forest, this->m_is_by_weight_ordering)); 
 	DisconnectivityForestTraits::incident_vertices(root, forest, std::inserter(subtrees, subtrees.begin()));
