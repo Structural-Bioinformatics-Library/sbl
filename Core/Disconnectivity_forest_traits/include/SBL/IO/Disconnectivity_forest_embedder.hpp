@@ -98,17 +98,14 @@ namespace SBL
       {	  
 
 	//initialize the union find engine
-	for(typename DisconnectivityForestTraits::Leaves_iterator it = DisconnectivityForestTraits::leaves(forest).first; it != DisconnectivityForestTraits::leaves(forest).second; it++)
-	  this->m_union_find.make_set();
-	for(typename DisconnectivityForestTraits::Internal_vertices_iterator it = DisconnectivityForestTraits::internal_vertices(forest).first; it != DisconnectivityForestTraits::internal_vertices(forest).second; it++)
+	for(typename boost::graph_traits<Forest>::vertex_iterator it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
 	  this->m_union_find.make_set();
 
-	//union the internal leaves by delta energies
 	if(this->m_delta_energy_grouping > 0)
 	  {
 	    std::multimap<double, Vertex> height_to_vertex;
 	    for(typename DisconnectivityForestTraits::Internal_vertices_iterator it = DisconnectivityForestTraits::internal_vertices(forest).first; it != DisconnectivityForestTraits::internal_vertices(forest).second; it++)
-	      height_to_vertex.insert(std::make_pair(forest[*it].date, *it));
+	  height_to_vertex.insert(std::make_pair(forest[*it].date, *it));
 
 	    
 	    double threshold = height_to_vertex.begin()->first + this->m_delta_energy_grouping;
@@ -296,10 +293,11 @@ namespace SBL
 	  return out;
 
 	//use the union find engine for finding the subtrees to replace by their own subtrees
+	std::cout << root << " VS " << this->m_union_find.get_number_of_vertices() << " VS " << boost::num_vertices(forest) << std::endl;
 	typename Union_find::Vertex* uf_root = this->m_union_find.find_set(this->m_union_find[root]);
 	typename std::list<Vertex>::iterator jt = subtrees.begin();
 	while(jt != subtrees.end())
-	  if(*this->m_union_find.const_find_set(this->m_union_find[*jt]) == *uf_root)
+	  if(*this->m_union_find.find_set(this->m_union_find[*jt]) == *uf_root)
 	    {
 	      typename std::list<Vertex>::iterator next = jt; next++;
 	      DisconnectivityForestTraits::incident_vertices(*jt, forest, std::back_inserter(subtrees));
