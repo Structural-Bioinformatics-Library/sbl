@@ -50,11 +50,12 @@ public:
 
     unsigned index = 0;
     Transition_graph_vertex v;
-    
+
     Vertex_iterator itb = vertices_begin(), ite = vertices_end();
     for(; itb != ite; itb++, index++){
       v = *itb;
       this->set_mass(v, TransitionGraphTraits::get_weight(*m_g, v));
+
     }
   }
   

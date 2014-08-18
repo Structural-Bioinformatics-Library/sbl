@@ -295,22 +295,22 @@ namespace SBL
 	if(subtrees.empty())
 	  return out;
 
-	//use the union find engine for finding the subtrees to replace by their own subtrees
-	typename Union_find::Vertex* uf_root = this->m_union_find.find_set(this->m_union_find[root]);
-	typename std::list<Vertex>::iterator jt = subtrees.begin();
-	while(jt != subtrees.end())
-	  if(*this->m_union_find.const_find_set(this->m_union_find[*jt]) == *uf_root)
-	    {
-	      typename std::list<Vertex>::iterator next = jt; next++;
-	      DisconnectivityForestTraits::incident_vertices(*jt, forest, std::back_inserter(subtrees));
-	      out = std::make_pair(*jt, std::make_pair(xmin + dx_per_min * nminima / 2, forest[root].date));
-	      subtrees.erase(jt);
-	      jt = next;
-	    }
-	  else
-	    {
-	      jt++;
-	    }
+	// //use the union find engine for finding the subtrees to replace by their own subtrees
+	// typename Union_find::Vertex* uf_root = this->m_union_find.find_set(this->m_union_find[root]);
+	// typename std::list<Vertex>::iterator jt = subtrees.begin();
+	// while(jt != subtrees.end())
+	//   if(*this->m_union_find.const_find_set(this->m_union_find[*jt]) == *uf_root)
+	//     {
+	//       typename std::list<Vertex>::iterator next = jt; next++;
+	//       DisconnectivityForestTraits::incident_vertices(*jt, forest, std::back_inserter(subtrees));
+	//       out = std::make_pair(*jt, std::make_pair(xmin + dx_per_min * nminima / 2, forest[root].date));
+	//       subtrees.erase(jt);
+	//       jt = next;
+	//     }
+	//   else
+	//     {
+	//       jt++;
+	//     }
 	  
 	
 	std::vector<Vertex> ordered_subtrees(subtrees.begin(), subtrees.end());

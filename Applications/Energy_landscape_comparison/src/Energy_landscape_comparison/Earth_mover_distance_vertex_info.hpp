@@ -81,13 +81,13 @@ public:
 
   // the static mass is the reference mass each vertex of the input graph comes with
   // we thus retrieve this mass from the transition graph itself
-  double get_mass_static(Transition_graph_vertex& v) {
+  double get_mass_static(Transition_graph_vertex v) {
     assert(m_g != NULL);
     return TransitionGraphTraits::get_weight(*m_g, v);
   }
 
-  void set_mass(Transition_graph_vertex& v, double m)        {vertex_to_mass[v] = m;}
-  double get_mass(Transition_graph_vertex& v) {
+  void set_mass(Transition_graph_vertex v, double m)        {vertex_to_mass[v] = m;}
+  double get_mass(Transition_graph_vertex v) {
     typename std::map<Transition_graph_vertex, double>::iterator it = vertex_to_mass.find(v);
     assert( it != vertex_to_mass.end() );
     return (*it).second;
