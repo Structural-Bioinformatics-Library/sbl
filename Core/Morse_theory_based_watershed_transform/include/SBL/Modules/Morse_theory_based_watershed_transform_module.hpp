@@ -375,8 +375,8 @@ namespace SBL
 	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
 	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
 	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
-	  out_plot << "set xrange [minr : maxr]" << std::endl;
-	  out_plot << "set yrange [minr : maxr]" << std::endl;
+	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
+	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;
 	  out_plot << "replot x with lines notitle" << std::endl;
 	  if(this->m_persistence_threshold > 0)
 	    {
@@ -398,8 +398,8 @@ namespace SBL
 	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
 	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
 	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
-	  out_plot << "set xrange [minr : maxr]" << std::endl;
-	  out_plot << "set yrange [minr : maxr]" << std::endl;	  
+	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
+	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;	  
 	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "replot x with lines notitle" << std::endl;
 	  if(this->m_persistence_threshold > 0)
