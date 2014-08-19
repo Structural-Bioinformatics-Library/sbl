@@ -32,6 +32,7 @@ public:
   
 protected:
   Transition_graph* m_g;
+  double m_epsilon;
 
   // NB: the static mass is used as reference, and is set once for all at the beginning. 
   // the mass is update along the algorithm
@@ -39,7 +40,7 @@ protected:
   std::map<Transition_graph_vertex, double>   vertex_to_mass;
 
 public:
-  T_EMD_vertex_info(): m_g(NULL) {}
+  T_EMD_vertex_info(): m_g(NULL), m_epsilon(0) {}
   
   Vertex_iterator vertices_begin() {assert(m_g != NULL);return boost::vertices(*m_g).first;}
   Vertex_iterator vertices_end() {assert(m_g != NULL);return boost::vertices(*m_g).second;}
@@ -50,11 +51,12 @@ public:
 
     unsigned index = 0;
     Transition_graph_vertex v;
-    
+
     Vertex_iterator itb = vertices_begin(), ite = vertices_end();
     for(; itb != ite; itb++, index++){
       v = *itb;
       this->set_mass(v, TransitionGraphTraits::get_weight(*m_g, v));
+
     }
   }
   
@@ -81,9 +83,13 @@ public:
 
   // the static mass is the reference mass each vertex of the input graph comes with
   // we thus retrieve this mass from the transition graph itself
-  double get_mass_static(Transition_graph_vertex& v) {
+  double get_mass_static(Transition_graph_vertex v) {
     assert(m_g != NULL);
-    return TransitionGraphTraits::get_weight(*m_g, v);
+    return TransitionGraphTraits::get_weight(*m_g, v) + m_epsilon;
+  }
+  void correct_static_mass_by_epsilon(double epsilon)
+  {
+    m_epsilon = epsilon;
   }
 
   void set_mass(Transition_graph_vertex& v, double m)        {vertex_to_mass[v] = m;}
