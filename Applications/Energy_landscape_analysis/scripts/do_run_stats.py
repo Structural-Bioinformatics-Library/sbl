@@ -91,7 +91,8 @@ class Energy_landscape_analysis_stats_maker:
         cmd = "ps2pdf FIG/ela/%s__weights_histogram.ps FIG/ela/%s__weights_histogram.pdf; " % (prefix, prefix)
         os.system(cmd)
 
-        caption = "Analysis for Energy Landscape using TRRT, with our default parameters, for 10000 points, starting at %s. The three plots are from left to right: the disconnectivity forest, the persistence diagram, and the histogram of weights. There are %d vertices, %d edges, %d connected components and %d cycles. " % (name, nb_vertices, nb_edges, nb_cc, nb_cycles)
+	
+        caption = "Analysis for Energy Landscape using TRRT, with our default parameters, for 10000 points, starting at %s. The three plots are from left to right: the disconnectivity forest, the persistence diagram, and the histogram of weights. There are %d vertices, %d edges, %d connected components and %d cycles. " % (name.replace("_", "\\_"), nb_vertices, nb_edges, nb_cc, nb_cycles)
         
         fp.write("\\begin{figure}[H]\n")
         fp.write("\\begin{tabular}{c|c|c}\n")
@@ -112,9 +113,9 @@ class Energy_landscape_analysis_stats_maker:
             data_base = PALSE_xml_DB()
             data_base.load_from_directory(b.get_output_directory(), ".*topology.xml")
 
-            rem_min_name = re.search(r'start_([^_]+)_', b.get_output_directory())
+            rem_min_name = re.search(r'_([^_]+_?r?\d?)__tg', b.get_output_directory())
             min1 = rem_min_name.group(1)
-
+            
             prefix = "no_prefix"
             for f in os.listdir(b.get_output_directory()):
                 rem_DF = re.search(r'(.*)__disconnectivity_forest.eps', f)

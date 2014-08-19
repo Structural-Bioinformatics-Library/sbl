@@ -43,7 +43,7 @@ class Energy_landscape_comparison_batch_maker:
         fp.write("NFO v\n")
         fp.write("NFO o\n")
         fp.write("NFO l\n")
-        fp.write("NFO is-constrain 0 1\n")
+        fp.write("NFO is-constrain 0\n")
 
         fp.close()
 
@@ -82,12 +82,12 @@ class Energy_landscape_comparison_stats_maker:
 
         fp.write("\\hline\n")
         for key1 in sorted(dictionary.keys()):
-            fp.write("& %s" % key1)
+            fp.write("& %s" % key1.replace("_", "\\_"))
         fp.write("\\\\\n")
         fp.write("\\hline\n")
 
         for key1 in sorted(dictionary.keys()):
-            fp.write("%s " % key1)
+            fp.write("%s " % key1.replace("_", "\\_"))
             for key2 in sorted(dictionary[key1].keys()):
                 fp.write("& %.2f " % dictionary[key1][key2])
             fp.write("\\\\\n")
@@ -117,7 +117,8 @@ class Energy_landscape_comparison_stats_maker:
         for b in batches:
             data_base = PALSE_xml_DB()
             data_base.load_from_directory(b.get_output_directory())
-            rem_min_names = re.search(r'start_([^_]+)_.*start_([^_]+)', b.get_output_directory())
+	    print b.get_output_directory()	    
+            rem_min_names = re.search(r'_(g?min\d?)_.*_(g?min\d?)_', b.get_output_directory())
             min1 = rem_min_names.group(1)
             min2 = rem_min_names.group(2)
             rem_is_constrain_dir = re.search(r'is-constrain1', b.get_output_directory())
