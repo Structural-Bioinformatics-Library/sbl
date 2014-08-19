@@ -175,9 +175,9 @@ namespace SBL
       //check that u is a descendant of v
       static inline bool is_descendant_of(Vertex u, Vertex v, const Graph& G);
 
-      static inline Vertex get_root_from_vertex(Vertex u, const Graph& G);
-
     public:
+
+      static inline Vertex get_root_from_vertex(Vertex u, const Graph& G);
 
       static inline Vertex add_new_leaf(const DateType& date, Graph& G);
 

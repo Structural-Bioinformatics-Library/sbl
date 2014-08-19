@@ -103,22 +103,22 @@ namespace SBL
 
 	if(this->m_delta_energy_grouping > 0)
 	  {
-	    //	    std::multimap<double, Vertex> height_to_vertex;
-	    // for(typename DisconnectivityForestTraits::Internal_vertices_iterator it = DisconnectivityForestTraits::internal_vertices(forest).first; it != DisconnectivityForestTraits::internal_vertices(forest).second; it++)
-	    //height_to_vertex.insert(std::make_pair(forest[*it].date, *it));
+	    std::multimap<double, Vertex> height_to_vertex;
+	    for(typename DisconnectivityForestTraits::Internal_vertices_iterator it = DisconnectivityForestTraits::internal_vertices(forest).first; it != DisconnectivityForestTraits::internal_vertices(forest).second; it++)
+	      height_to_vertex.insert(std::make_pair(forest[*it].date, *it));
 
 	    
-	    //double threshold = height_to_vertex.begin()->first + this->m_delta_energy_grouping;
-	    //typename std::multimap<double, Vertex>::const_iterator it = height_to_vertex.begin(); 
-	    //do
-	    //  {
-	    //typename std::multimap<double, Vertex>::const_iterator begin = it;
-	    //	typename std::multimap<double, Vertex>::const_iterator end = height_to_vertex.upper_bound(threshold);
-	    //		for(; it != end; it++)
-	    //		  this->m_union_find.union_sets(this->m_union_find[(*begin).second], this->m_union_find[(*it).second]);
-	    //		threshold += this->m_delta_energy_grouping;
-	    //    }
-	    //  while(it != height_to_vertex.end());
+	    double threshold = height_to_vertex.begin()->first + this->m_delta_energy_grouping;
+	    typename std::multimap<double, Vertex>::const_iterator it = height_to_vertex.begin(); 
+	    do
+	      {
+		typename std::multimap<double, Vertex>::const_iterator begin = it;
+	    	typename std::multimap<double, Vertex>::const_iterator end = height_to_vertex.upper_bound(threshold);
+		for(; it != end; it++)
+		  this->m_union_find.union_sets(this->m_union_find[(*begin).second], this->m_union_find[(*it).second]);
+		threshold += this->m_delta_energy_grouping;
+	      }
+	    while(it != height_to_vertex.end());
 	  }
 	
 
@@ -196,15 +196,28 @@ namespace SBL
 
     private:
 
-      static inline unsigned number_of_vertices_in_subtree(const Forest& forest, Vertex root)
+      inline unsigned number_of_vertices_in_subtree(const Forest& forest, Vertex root)
       {
-	std::vector<Vertex> vertices;
+	std::list<Vertex> vertices;
 	
 	DisconnectivityForestTraits::incident_vertices(root, forest, std::back_inserter(vertices));
+	typename Union_find::Vertex* uf_root = this->m_union_find.find_set(this->m_union_find[root]);
+	typename std::list<Vertex>::iterator jt = vertices.begin();
+	while(jt != vertices.end())
+	  if(*this->m_union_find.find_set(this->m_union_find[*jt]) == *uf_root)
+	    {
+	      typename std::list<Vertex>::iterator next = jt; next++;
+	      DisconnectivityForestTraits::incident_vertices(*jt, forest, std::back_inserter(vertices));
+	      vertices.erase(jt);
+	      jt = next;
+	    }
+	  else
+	    jt++;
+
 	unsigned n = 0;
 	if(!vertices.empty())
-	  for(unsigned i = 0; i < vertices.size(); i++)
-	    n += Self::number_of_vertices_in_subtree(forest, vertices[i]);
+	  for(typename std::list<Vertex>::const_iterator it = vertices.begin(); it != vertices.end(); it++)
+	    n += this->number_of_vertices_in_subtree(forest, *it);
 	    
 	return n + 1;
       };
@@ -223,23 +236,6 @@ namespace SBL
 	    
 	return n;
       };
-
-      template <class InputIterator>
-      inline Vertex get_highest_vertex_in_connected_component(const Forest& forest, Vertex u)const
-      {
-
-	typename Union_find::Vertex* uf_u = this->m_union_find.const_find_set(this->m_union_find[u]);
-	double max = forest[uf_u->get_union_find_index()].date;
-	Vertex u_max = uf_u->get_union_find_index();
-	for(typename Union_find::Independent_set_iterator it = this->m_union_find.independent_set_begin(*uf_u);  
-	    it != this->m_union_find.independent_set_end(*uf_u); it++)
-	  if(forest[(*it)->get_union_find_index()].date > max)
-	    {
-	      max = forest[(*it)->get_union_find_index()].date;
-	      u_max = (*it)->get_union_find_index();
-	    }
-	return u_max;
-      }
 
       template <class InputIterator>
       inline Vertex get_global_minimum(const Forest& forest, InputIterator begin, InputIterator end)const
@@ -282,7 +278,7 @@ namespace SBL
       template <class OutputIterator>
       inline OutputIterator recursive_layout_x_axis(const Forest& forest, Vertex root, double xmin, double dx_per_min, OutputIterator out)
       {
-	unsigned nminima = Self::number_of_vertices_in_subtree(forest, root);
+	unsigned nminima = this->number_of_vertices_in_subtree(forest, root);
 	assert(this->m_coordinates.find(root) == this->m_coordinates.end());
 	out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, forest[root].date));
 
@@ -293,7 +289,6 @@ namespace SBL
 	  return out;
 
 	//use the union find engine for finding the subtrees to replace by their own subtrees
-	std::cout << root << " VS " << this->m_union_find.get_number_of_vertices() << " VS " << boost::num_vertices(forest) << std::endl;
 	typename Union_find::Vertex* uf_root = this->m_union_find.find_set(this->m_union_find[root]);
 	typename std::list<Vertex>::iterator jt = subtrees.begin();
 	while(jt != subtrees.end())
@@ -321,7 +316,7 @@ namespace SBL
 	for(typename std::list<Vertex>::const_iterator it = sorted_subtrees.begin(); it != sorted_subtrees.end(); it++)
 	  {
 	    out = this->recursive_layout_x_axis(forest, *it, x, dx_per_min, out);
-	    unsigned nminima_sub = Self::number_of_vertices_in_subtree(forest, *it);
+	    unsigned nminima_sub = this->number_of_vertices_in_subtree(forest, *it);
 	    total_vertices +=  nminima_sub;
 	    x += dx_per_min * nminima_sub;
 	  }

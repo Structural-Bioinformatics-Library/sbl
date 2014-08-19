@@ -712,7 +712,13 @@ namespace SBL
 	    {
 	      assert(this->get_lowest_neighbor(neighbors[i]) == neighbors[i]);
 	      assert(this->m_vertices_map[neighbors[i]].second);
-	      to_insert.insert(this->m_vertices_map[neighbors[i]].first);
+	      bool is_existing = false;
+	      for(unsigned j = 0; j < i && !is_existing; j++)
+		if(Disconnectivity_forest_traits::get_root_from_vertex(this->m_vertices_map[neighbors[j]].first, this->m_forest) ==
+		   Disconnectivity_forest_traits::get_root_from_vertex(this->m_vertices_map[neighbors[i]].first, this->m_forest))
+		    is_existing = true;
+	      if(!is_existing)
+		to_insert.insert(this->m_vertices_map[neighbors[i]].first);
 	    }
 	      
 	  //we record which are the minima really connected by this saddle
@@ -722,7 +728,7 @@ namespace SBL
 		if(it != jt)
 		  this->m_bifurcations_1_to_minima->insert(std::make_pair(u, std::make_pair(*it, *jt)));
 
-	  //If only one incident minimum, u is not a saddle. Note that
+	  //If only one incident minimum, u is not a saddle_1. Note that
 	  //the saddle is added to the graph even if the incident
 	  //minima are already connected: in such a case, the saddle
 	  //is set to not persistent and has only one incident edge to
