@@ -322,7 +322,7 @@ namespace SBL
 
       std::string out_filename = prefix + "_disconnectivity_forest";
       std::ofstream out((out_filename + ".eps").c_str());
-      Embedder embedder(*forest, this->m_drawer_threshold);
+      Embedder embedder(*forest, this->m_drawer_threshold, true);
       Drawer drawer(embedder, out);
       
       for(typename Disconnectivity_forest_traits::Internal_vertices_iterator
