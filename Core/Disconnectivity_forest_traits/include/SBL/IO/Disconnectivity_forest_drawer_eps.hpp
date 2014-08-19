@@ -151,7 +151,7 @@ namespace SBL
 	    Vertex u = vertices.top();
 	    vertices.pop();
 	    std::vector<Vertex> incident_vertices;
-	    DisconnectivityForestTraits::incident_vertices(u, G, std::back_inserter(incident_vertices));
+	    std::copy(boost::adjacent_vertices(u, G).first, boost::adjacent_vertices(u, G).second, std::back_inserter(incident_vertices));
 	    for(unsigned i = 0; i < incident_vertices.size(); i++)
 	      {
 		if(incident_vertices[i] != v)
