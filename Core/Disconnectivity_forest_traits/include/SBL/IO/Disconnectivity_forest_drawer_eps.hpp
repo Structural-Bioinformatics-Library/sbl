@@ -127,7 +127,7 @@ namespace SBL
 
 	*this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
 	*this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
-	*this->m_out <<"0.1 setlinewidth"<<std::endl;
+	*this->m_out <<"0.2 setlinewidth"<<std::endl;
 	*this->m_out <<"stroke"<<std::endl;
       }
 
