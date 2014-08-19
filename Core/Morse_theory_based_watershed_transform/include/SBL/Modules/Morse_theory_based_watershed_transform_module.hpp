@@ -320,19 +320,23 @@ namespace SBL
       else
 	forest = &this->m_watershed_transform_minima.get_disconnectivity_forest();
 
+      SBL::IO::T_Disconnectivity_forest_to_boost_graph<Disconnectivity_forest_traits> converter;
+      typename Disconnectivity_forest_traits::Graph F;
+      converter(*forest, F, this->m_drawer_threshold);
+
       std::string out_filename = prefix + "_disconnectivity_forest";
       std::ofstream out((out_filename + ".eps").c_str());
-      Embedder embedder(*forest, this->m_drawer_threshold, true);
+      Embedder embedder(F, this->m_drawer_threshold);
       Drawer drawer(embedder, out);
       
-      for(typename Disconnectivity_forest_traits::Internal_vertices_iterator
-	    it = Disconnectivity_forest_traits::internal_vertices(*forest).first; 
-	  it != Disconnectivity_forest_traits::internal_vertices(*forest).second; it++)
-	{
-	  std::vector<typename Disconnectivity_forest_traits::Vertex> vertices;
-	  Disconnectivity_forest_traits::incident_vertices(*it, *forest, std::back_inserter(vertices));
-	  for(unsigned i = 0; i < vertices.size(); i++)
-	    drawer(*it, vertices[i], *forest);
+      for(typename boost::graph_traits<typename Disconnectivity_forest_traits::Graph>::vertex_iterator
+	    it = boost::vertices(F).first; it != boost::vertices(F).second; it++)
+	if(boost::out_degree(*it, F) > 0)
+	  {
+	    std::vector<typename Disconnectivity_forest_traits::Vertex> vertices;
+	    std::copy(boost::adjacent_vertices(*it, F).first, boost::adjacent_vertices(*it, F).second, std::back_inserter(vertices));
+	    for(unsigned i = 0; i < vertices.size(); i++)
+	      drawer(*it, vertices[i], F);
 	}
       
       out.close();
@@ -381,7 +385,7 @@ namespace SBL
 	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;
 	  out_plot << "replot x with lines notitle" << std::endl;
 	  out_plot.close();
-	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
+	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'; xpdf " + prefix + "_persistence_diagram.pdf&";
 	  std::system(cmd.c_str());
 	}
       else

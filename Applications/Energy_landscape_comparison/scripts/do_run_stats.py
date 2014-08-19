@@ -164,11 +164,11 @@ class Energy_landscape_comparison_stats_maker:
                     cost_dict[min1] = {min2 : connectivities[2][0]}
             
         fp = open("elc.tex", "w")
+        self.make_latex_table(fp, cost_dict, "Total cost  in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        self.make_latex_table(fp, cost_cc_dict, "Total cost  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         self.make_latex_table(fp, edges_dict, "Pourcentage of valid connectivity of edges in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
-        self.make_latex_table(fp, cost_dict, "Total cost  in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         self.make_latex_table(fp, flow_dict, "Total flow  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
-        self.make_latex_table(fp, cost_cc_dict, "Total cost  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         fp.close()
 
 
