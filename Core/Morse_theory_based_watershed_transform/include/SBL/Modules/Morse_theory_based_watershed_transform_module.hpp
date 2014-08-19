@@ -116,7 +116,9 @@ namespace SBL
       bool                                            m_interactive;
 
       bool                                            m_no_popup;
-  
+
+      double                                          m_drawer_threshold;
+
       //! The watershed transform engine for persistence.
       Watershed_transform_minima                             m_watershed_transform_minima;
   
@@ -181,13 +183,15 @@ namespace SBL
 	m_watershed_transform_maxima(),
 	m_interactive(false),
 	m_no_popup(false),
-	m_normalized_gradient(false)
+	m_normalized_gradient(false),
+	m_drawer_threshold(-1)
     {
       Base::get_options()->add_options()
 	("persistence-threshold", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
 	("normalized-gradient", boost::program_options::value<bool>(&this->m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for elevating function vector field.")
 	("interactive", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.")
-	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Turn off the popups of persistence diagram and disconnectivity forest.");
+	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Turn off the popups of persistence diagram and disconnectivity forest.")
+	("delta-height", boost::program_options::value<double>(&this->m_drawer_threshold)->default_value(-1),"Group the saddles in the drawing of the disconnectivity forest by steps of the input delta height.");
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
@@ -318,7 +322,7 @@ namespace SBL
 
       std::string out_filename = prefix + "_disconnectivity_forest";
       std::ofstream out((out_filename + ".eps").c_str());
-      Embedder embedder(*forest);
+      Embedder embedder(*forest, this->m_drawer_threshold, true);
       Drawer drawer(embedder, out);
       
       for(typename Disconnectivity_forest_traits::Internal_vertices_iterator
@@ -364,6 +368,8 @@ namespace SBL
       if(show)
 	{
 	  out_plot << "set nokey" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
 	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
 	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;

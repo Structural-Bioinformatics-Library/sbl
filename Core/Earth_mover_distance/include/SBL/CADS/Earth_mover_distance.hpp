@@ -124,6 +124,26 @@ template<class VertexInfoAccessor, class DistanceBetweenVertices>
 void T_Earth_mover_distance<VertexInfoAccessor,DistanceBetweenVertices>::
 dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostream& out_stats = std::cout, bool verbose = true)
 {
+  Vertex_iterator   sib, sie, dib, die; // iterator on the vertices of the source and demand
+  double cumulative_mass_source = 0;
+  double cumulative_mass_demand = 0;
+
+  sib =  m_info_source.vertices_begin(), sie = m_info_source.vertices_end();
+  for( ; sib != sie; sib++)
+    cumulative_mass_source += m_info_source.get_mass_static(*sib);
+
+  dib =  m_info_demand.vertices_begin(), die = m_info_demand.vertices_end();
+  for( ; dib != die; dib++)
+    cumulative_mass_demand+= m_info_demand.get_mass_static(*dib);
+
+  if(cumulative_mass_source < cumulative_mass_demand)
+    {
+      double epsilon = 2*(cumulative_mass_demand - cumulative_mass_source) / boost::num_vertices(m_info_source.get_graph());
+      m_info_source.correct_static_mass_by_epsilon(epsilon);
+    }
+
+
+
   bool yesno = true;
   if(reference_flow > 0) {
     yesno = false;
@@ -135,7 +155,6 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
     out_stats << "STEP: dumping the mps file for the LP i.e. " << ofname << "\n\n";
   
   Vertex_descriptor v_s, v_d; // source and demand
-  Vertex_iterator   sib, sie, dib, die; // iterator on the vertices of the source and demand
   std::ofstream out(ofname.c_str());
 
   out << "NAME TESTPROB" << "\n";
@@ -272,7 +291,6 @@ dump_LP_into_MPS_file(std::string ofname, Flow_cost_NT reference_flow, std::ostr
   
   out << "ENDATA" << "\n";
   out.close();
-
 }
 
 
@@ -340,6 +358,9 @@ process_with_lp_solve(std::string ifname, std::ostream& out_stats = std::cout, b
 
     if(verbose)
       out_stats << "STEP: parsing the result from lp_solve i.e. " << ofname << "\n\n";
+    unsigned nb_edges = 0;
+    float cumulative_flow = 0;
+    float cumulative_cost = 0;
     while ( getline (myfile,line) ) {
       //std::cout << line << '\n';
       // ATT: matches.len() != matches.size() !!!!
@@ -352,19 +373,21 @@ process_with_lp_solve(std::string ifname, std::ostream& out_stats = std::cout, b
 	assert( matches.size() == 4 );
 	int index_source = boost::lexical_cast<int>(matches[1]);
 	int index_demand = boost::lexical_cast<int>(matches[2]);
-        float flow = boost::lexical_cast<float>(matches[3]);
+	float flow = boost::lexical_cast<float>(matches[3]);
 	if (flow>0.){
 
-	  //std::cout << boost::format("Flow along edge %d %d: %.2f\n") % index_source % index_demand % flow;
-	  float cost = m_dist_calc( m_info_source.get_vertex_descriptor(index_source), 
-				    m_info_demand.get_vertex_descriptor(index_demand) );
+	  //std::cout << boost::format("Flow along edge %d %d: %.2f\n") % index_source % index_demand % \cumulative_flow;
+	  float distance = m_dist_calc( m_info_source.get_vertex_descriptor(index_source), 
+					m_info_demand.get_vertex_descriptor(index_demand) );
 
-	  tplan.record_for_edge(index_source, index_demand, flow, cost);
-	  //std::cerr << cost << "\n";
-
+	  nb_edges++;
+	  tplan.record_for_edge(index_source, index_demand, flow, distance);
+	  //std::cerr << distance << "\n";
+	  
 	  //record triples for serialization 
-#warning ("TD: help me to determine the number of edges when serializing")
-	  tplan.record_triple(cost, flow, 1);
+	  cumulative_flow += 100*flow;
+	  cumulative_cost += distance*flow;
+	  tplan.record_triple(cumulative_cost, cumulative_flow, nb_edges);
 	}
        }
     }
