@@ -43,7 +43,7 @@ class Energy_landscape_comparison_batch_maker:
         fp.write("NFO v\n")
         fp.write("NFO o\n")
         fp.write("NFO l\n")
-        fp.write("NFO is-constrain 0\n")
+        fp.write("NFO is-constrain 0 1\n")
 
         fp.close()
 
@@ -71,6 +71,13 @@ class Energy_landscape_comparison_runner:
                 b.run()
 
 class Energy_landscape_comparison_stats_maker:
+
+    def make_txt_table(self, fp, costs_emd, costs_emd_cc, caption):
+
+        for key1 in sorted(costs_emd.keys()):
+            for key2 in sorted(costs_emd[key1].keys()):
+                if key1 < key2:
+                    fp.write("%s %s %.2f %.2f %.2f\n" % (key1, key2, costs_emd[key1][key2], costs_emd_cc[key1][key2], costs_emd_cc[key2][key1]))
 
     def make_latex_table(self, fp, dictionary, caption):
 
@@ -165,6 +172,47 @@ class Energy_landscape_comparison_stats_maker:
         fp.close()
 
 
+    def run_supp(self, batches):
+
+        vertices_dict = {}
+        edges_dict = {}
+        flow_dict = {}
+        cost_dict = {}
+        cost_cc_dict = {}
+
+        for b in batches:
+            data_base = PALSE_xml_DB()
+            data_base.load_from_directory(b.get_output_directory())
+            rem_min_names = re.search(r'_([^_]+_?r?\d?)__tg.*_([^_]+_?r?\d?)__tg', b.get_output_directory())
+            min1 = rem_min_names.group(1)
+            min2 = rem_min_names.group(2)
+            rem_is_constrain_dir = re.search(r'is-constrain1', b.get_output_directory())
+
+            if rem_is_constrain_dir:
+                [flows, costs] = self.get_statistics_with_constraints(data_base)
+                if min1 in flow_dict.keys():
+                    flow_dict[min1][min2] = flows[0]
+                    cost_cc_dict[min1][min2] = costs[0]
+                else:
+                    flow_dict[min1] = {min2 : flows[0]}
+                    cost_cc_dict[min1] = {min2 : costs[0]}
+            else:
+                connectivities = self.get_statistics_without_constraint(data_base)
+                if min1 in vertices_dict.keys():
+                    vertices_dict[min1][min2] = connectivities[0][0]
+                    edges_dict[min1][min2] = connectivities[1][0]
+                    cost_dict[min1][min2] = connectivities[2][0]
+                else:
+                    vertices_dict[min1] = {min2 : connectivities[0][0]}
+                    edges_dict[min1] = {min2 : connectivities[1][0]}
+                    cost_dict[min1] = {min2 : connectivities[2][0]}
+            
+        print cost_dict
+        fp = open("elc-supp.txt", "w")
+        self.make_txt_table(fp, cost_dict, cost_cc_dict, "Comparison of costs in EMD and EMD CC. The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        fp.close()
+
+
 ## Parser
 #i################################################################################
 
@@ -173,6 +221,7 @@ parser = OptionParser()
 parser.add_option("-r", "--run", action="store_true", dest="run_mode", help="Run mode")
 parser.add_option("-p", "--print", action="store_true", dest="print_mode", help="Print instead of Running mode")
 parser.add_option("-s", "--statistics", action="store_true", dest="statistics_mode", help="Statistics mode")
+parser.add_option("--supp", action="store_true", dest="supp_mode", help="Supplemental statistics mode")
 parser.add_option("-e", "--executable-path", dest="executable_path", default="../src/Energy_landscape_comparison/sbl-energy-landscape-comparison.exe", help="Path to the executable")
 parser.add_option("--regular-expression", dest="regular_expression", default="*.xml", help="Regular expression filtering the input files")
 parser.add_option("-i", "--input-directory", dest="input_directory", default = "data", help="Input directory containing the input files")
@@ -181,7 +230,7 @@ parser.add_option("-i", "--input-directory", dest="input_directory", default = "
 #i################################################################################
 (options, args) = parser.parse_args()
 
-if options.run_mode or options.statistics_mode:
+if options.run_mode or options.statistics_mode or options.supp_mode:
     batch_maker = Energy_landscape_comparison_batch_maker()
     batches = batch_maker.make_batches(options.executable_path, options.regular_expression, options.input_directory)
 
@@ -192,3 +241,7 @@ if options.run_mode:
 if options.statistics_mode:
     stats_maker = Energy_landscape_comparison_stats_maker()
     stats_maker.run(batches)
+
+if options.supp_mode:
+    stats_maker = Energy_landscape_comparison_stats_maker()
+    stats_maker.run_supp(batches)

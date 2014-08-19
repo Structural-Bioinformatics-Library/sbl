@@ -371,6 +371,8 @@ namespace SBL
 	  out_plot << "set terminal pdf" << std::endl;
 	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
 	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
 	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
@@ -378,12 +380,6 @@ namespace SBL
 	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
 	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;
 	  out_plot << "replot x with lines notitle" << std::endl;
-	  if(this->m_persistence_threshold > 0)
-	    {
-	      out_plot << "replot x + " << this->m_persistence_threshold << " with lines notitle" << std::endl;
-	      out_plot << "replot x - " << this->m_persistence_threshold << " with lines notitle" << std::endl;
-	    }
-
 	  out_plot.close();
 	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
 	  std::system(cmd.c_str());
@@ -400,14 +396,9 @@ namespace SBL
 	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
 	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
 	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;	  
+	  out_plot << "set terminal pdf" << std::endl;
 	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "replot x with lines notitle" << std::endl;
-	  if(this->m_persistence_threshold > 0)
-	    {
-	      out_plot << "replot x + " << this->m_persistence_threshold << " with lines notitle" << std::endl;
-	      out_plot << "replot x - " << this->m_persistence_threshold << " with lines notitle" << std::endl;
-	    }
-
 	  out_plot.close();
 	  std::string cmd = "gnuplot '" + out_filename_plot + "'" ;
 	  std::system(cmd.c_str());
