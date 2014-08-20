@@ -126,13 +126,13 @@ all_cdr_len = []
 hierarchical_labels = []
 
 # shelling order per atom
-atoms_shelling = []
+atoms_shelling_ig_side = []
 # packing properties per atom
-atoms_packing = []
+atoms_packing_ig_side = []
 
 # one vector containing the packing information for each shelling
 # order
-atoms_shelling_vs_packing_boxplot = []
+atoms_shelling_vs_packing_boxplot_ig_side = []
 
 # number of atoms with a given label and a given sheling order
 shelling_order_by_cdr_at_interface = {}
@@ -167,8 +167,13 @@ ag_size = []
 # filling the containers
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-print("entry.pdb_id ipl avg_packing sum_packing weighted_ipl opposite_weighted_ipl inverse_weighted_ipl")
+print("entry.pdb_id ipl avg_shelling avg_packing sum_packing avg_shelling_weighted_by_packing avg_shelling_weighted_by_opposite_packing avg_shelling_weighted_by_inverse_packing sum_shelling_weighted_by_packing sum_shelling_weighted_by_opposite_packing sum_shelling_weighted_by_inverse_packing")
+
 for entry in col.dataset.entries:
+
+    # for each complex
+    this_atoms_shelling_both_sides = []
+    this_atoms_packing_both_sides = []
 
     # print(entry.categories["species"], entry.categories["ag_type"], 
     #                 utils.get_kappa_lambda(entry.categories["vl_gene"]))
@@ -294,15 +299,22 @@ for entry in col.dataset.entries:
     ###
 
     # packing vs shelling order for individual atoms, all complexes
-    for atom in entry.packing_shelling_by_atom:
-        atoms_shelling.append(atom[0])
-        atoms_packing.append(atom[1])
+    for atom in entry.packing_shelling_by_atom_ig_side:
+        atoms_shelling_ig_side.append(atom[0])
+        atoms_packing_ig_side.append(atom[1])
+        this_atoms_shelling_both_sides.append(atom[0])
+        this_atoms_packing_both_sides.append(atom[1])
         # offset because their is no shelling order 0
         shelling_to_indx = atom[0] - 1
         if shelling_to_indx >= 0:
-            while shelling_to_indx >= len(atoms_shelling_vs_packing_boxplot):
-                atoms_shelling_vs_packing_boxplot.append([])
-            atoms_shelling_vs_packing_boxplot[shelling_to_indx].append(atom[1])
+            while shelling_to_indx >= len(atoms_shelling_vs_packing_boxplot_ig_side):
+                atoms_shelling_vs_packing_boxplot_ig_side.append([])
+            atoms_shelling_vs_packing_boxplot_ig_side[shelling_to_indx].append(atom[1])
+    # add the ag_side if we want the stats for both sides
+    for atom in entry.packing_shelling_by_atom_ag_side:
+        this_atoms_shelling_both_sides.append(atom[0])
+        this_atoms_packing_both_sides.append(atom[1])
+        
 
     # shelling order distribution by CDR for atoms at interface
     if not entry_key in shelling_order_by_cdr_at_interface:
@@ -397,23 +409,28 @@ for entry in col.dataset.entries:
         hierarchical_labels = entry.hierarchical_labels
 
     # output for affinity prediction
-    ipl = sum(atoms_shelling)
-    # print(np.mean(atoms_shelling))
-    avg_packing = np.mean(atoms_packing)
-    sum_packing = sum(atoms_packing)
-    ipl_weighted_by_packing = []
-    ipl_weighted_by_opposite_packing = []
-    ipl_weighted_by_inverse_packing = []
-    for i in range(len(atoms_shelling)):
-        shelling_weighted_by_packing = atoms_shelling[i] * atoms_packing[i]
-        shelling_weighted_by_opposite_packing = atoms_shelling[i] * (1 - atoms_packing[i])
-        shelling_weighted_by_inverse_packing = atoms_shelling[i] * utils.safediv(1, atoms_packing[i])
-    weighted_ipl = np.mean(shelling_weighted_by_packing)
-    opposite_weighted_ipl = np.mean(shelling_weighted_by_opposite_packing)
-    inverse_weighted_ipl = np.mean(shelling_weighted_by_inverse_packing)
-    print("%s %s %s %s %s %s %s" % 
-          (entry.pdb_id, ipl, avg_packing, sum_packing, weighted_ipl, opposite_weighted_ipl, inverse_weighted_ipl))
+    ipl = sum(this_atoms_shelling_both_sides)
+    avg_shelling = np.mean(this_atoms_shelling_both_sides)
+    avg_packing = np.mean(this_atoms_packing_both_sides)
+    sum_packing = sum(this_atoms_packing_both_sides)
+    shelling_weighted_by_packing = []
+    shelling_weighted_by_opposite_packing = []
+    shelling_weighted_by_inverse_packing = []
+    for i in range(len(this_atoms_shelling_both_sides)):
+        shelling_weighted_by_packing.append(this_atoms_shelling_both_sides[i] * this_atoms_packing_both_sides[i])
+        shelling_weighted_by_opposite_packing.append(this_atoms_shelling_both_sides[i] * (1 - this_atoms_packing_both_sides[i]))
+        shelling_weighted_by_inverse_packing.append(this_atoms_shelling_both_sides[i] * utils.safediv(1, this_atoms_packing_both_sides[i]))
+    avg_shelling_weighted_by_packing = np.mean(shelling_weighted_by_packing)
+    avg_shelling_weighted_by_opposite_packing = np.mean(shelling_weighted_by_opposite_packing)
+    avg_shelling_weighted_by_inverse_packing = np.mean(shelling_weighted_by_inverse_packing)
+    sum_shelling_weighted_by_packing = sum(shelling_weighted_by_packing)
+    sum_shelling_weighted_by_opposite_packing = sum(shelling_weighted_by_opposite_packing)
+    sum_shelling_weighted_by_inverse_packing = sum(shelling_weighted_by_inverse_packing)
 
+    print("%s %s %s %s %s %s %s %s %s %s %s" % 
+          (entry.pdb_id, ipl, avg_shelling, avg_packing, sum_packing, avg_shelling_weighted_by_packing, avg_shelling_weighted_by_opposite_packing, avg_shelling_weighted_by_inverse_packing, sum_shelling_weighted_by_packing, sum_shelling_weighted_by_opposite_packing, sum_shelling_weighted_by_inverse_packing))
+
+sys.exit()
 # output
 #i################################################################################
 # total number of complexes
@@ -465,7 +482,7 @@ plots.make_fig_and_print_stats_sidechain_proportion_marginalized_over_the_keys(s
 
 # shelling and packing
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
-ax = plots.prepare_boxplots(atoms_shelling_vs_packing_boxplot, fig, "Shelling_order_of_atom", "Volume ratio of atom")
+ax = plots.prepare_boxplots(atoms_shelling_vs_packing_boxplot_ig_side, fig, "Shelling_order_of_atom", "Volume ratio of atom")
 fig.tight_layout()
 fig.savefig("all__shelling_vs_packing_boxplot.pdf", type="pdf")
 
