@@ -32,12 +32,12 @@
 #include <SBL/IO/Persistence_diagram_drawer_eps.hpp>
 #endif
 
-#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
-#include <SBL/IO/Disconnectivity_forest_embedder.hpp>
-#endif
-
 #ifndef _SBL_IO_DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
 #include <SBL/IO/Disconnectivity_forest_drawer_eps.hpp>
+#endif
+
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
+#include <SBL/IO/Disconnectivity_forest_embedder.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -104,7 +104,7 @@ namespace SBL
 
       typedef typename Disconnectivity_forest_traits::Graph                                 Disconnectivity_forest;
 
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Index_type, 
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, Index_type, 
 				    boost::property<boost::edge_weight_t, FT> >                  Graph;
 
       typedef typename boost::graph_traits<Graph>::vertex_descriptor                             Graph_vertex;
@@ -358,7 +358,7 @@ namespace SBL
 	  else 
 	    is_second_created = false;
 
-	  bool is_merging = Disconnectivity_forest_traits::connect_leaves_if_necessary(find_u->second, find_v->second, (*it2).first, forest).second;
+	  bool is_merging = Disconnectivity_forest_traits::connect_leaves(find_u->second, find_v->second, (*it2).first, forest).second;
 
 	  this->m_cc_sizes.push_back(std::distance(Disconnectivity_forest_traits::leaves(forest).first, 
 						   Disconnectivity_forest_traits::leaves(forest).second));
@@ -483,22 +483,16 @@ namespace SBL
 
       //report the disconnectivity forest
       std::ofstream out4((prefix + "_disconnectivity_forest.eps").c_str());
+      Graph G;
+      Disconnectivity_forest_traits::copy(this->m_forest, G);
       
-      SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest_traits> embedder(this->m_forest);
-      SBL::IO::T_Disconnectivity_forest_drawer_eps<Disconnectivity_forest_traits,
-						   SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest_traits> >
-	drawer_dt(embedder, out4);
-      drawer_dt.set_straight_edges(true);
-
-      for(typename Disconnectivity_forest_traits::Internal_vertices_iterator it = Disconnectivity_forest_traits::internal_vertices(this->m_forest).first; it != Disconnectivity_forest_traits::internal_vertices(this->m_forest).second; it++)
-	{
-	  std::vector<typename Disconnectivity_forest_traits::Vertex> vertices;
-	  Disconnectivity_forest_traits::incident_vertices(*it, this->m_forest, std::back_inserter(vertices));
-	  for(unsigned i = 0; i < vertices.size(); i++)
-	    drawer_dt(*it, vertices[i], this->m_forest);
-	}
+      SBL::IO::T_Disconnectivity_forest_embedder<Graph> embedder(G);
+      SBL::IO::T_Disconnectivity_forest_drawer_eps<Graph, SBL::IO::T_Disconnectivity_forest_embedder<Graph> >drawer_dt(embedder, out4);
+      for(typename boost::graph_traits<Graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+	drawer_dt(boost::source(*it, G), boost::target(*it, G), G);
+     
       out4.close();
-
+      
       std::ofstream out5((prefix + "_connected_components.txt").c_str());
       for(typename Disconnectivity_forest_traits::Anchors_iterator it = Disconnectivity_forest_traits::anchors(this->m_levelset, this->m_forest).first; it != Disconnectivity_forest_traits::anchors(this->m_levelset, this->m_forest).second; it++)
 	for(typename Disconnectivity_forest_traits::Connected_component_iterator jt = Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).first; jt != Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).second; jt++)

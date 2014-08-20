@@ -11,11 +11,9 @@ namespace SBL
   namespace IO
   {
 
-    template <class DisconnectivityForestTraits, class GraphEmbedder>
+    template <class Forest, class GraphEmbedder>
     class T_Disconnectivity_forest_drawer_eps
     {
-
-      typedef typename DisconnectivityForestTraits::Graph Forest;
 
       //Attributes
 
@@ -27,6 +25,8 @@ namespace SBL
 
       bool                 m_is_straight_edge;
 
+      double               m_edge_width;
+
       //Constructors
 
     public:
@@ -35,7 +35,8 @@ namespace SBL
 					       std::ostream& out = std::cout)
 	: m_embedder(embedder),
 	  m_out(&out),
-	  m_is_straight_edge(true)
+	  m_is_straight_edge(true),
+	  m_edge_width(0.1)
       {
 	this->initialize(this->m_embedder.coordinates_begin(), this->m_embedder.coordinates_end());
       }
@@ -52,6 +53,12 @@ namespace SBL
       inline void set_straight_edges(bool b)
       {
 	this->m_is_straight_edge = b;
+      }
+
+      inline void set_edge_width(double w)
+      {
+	assert(w > 0);
+	this->m_edge_width = w;
       }
 
       //Functors
@@ -104,31 +111,15 @@ namespace SBL
       template <class Vertex>
       inline void operator()(Vertex u, Vertex v, Forest& G)const
       {
-	// height = this->m_embedder.get_y_dilatation()*height + this->m_embedder.get_y_shift();
 	*this->m_out <<"newpath"<<std::endl;
 	*this->m_out  << this->m_embedder(u).first << " " << this->m_embedder(u).second << " moveto" << std::endl;
-
-	// if(this->m_is_straight_edge)
-	//   {
-	    // *this->m_out  << (this->m_embedder(v).first + this->m_embedder(u).first)/2 << " " << height << " lineto"<<std::endl;
-	    // *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
-	//   }
-	// else
-	//   {
-	//     *this->m_out  << this->m_embedder(u).first << " " << height << " lineto"<<std::endl;
-	//     *this->m_out  << this->m_embedder(v).first << " " << height << " lineto"<<std::endl;
-	//     *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
-	//   }
-	
 	double x, y;
 	this->get_bounding_box_of_subtrees_on_side_of_v(u, v, G, x, y);
-	*this->m_out  << (x + this->m_embedder(v).first) / 2 << " " << (y + this->m_embedder(u).second) / 2 << " lineto"<<std::endl;
-	
-
-	*this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
-	*this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
-	*this->m_out <<"0.4 setlinewidth"<<std::endl;
-	*this->m_out <<"stroke"<<std::endl;
+	*this->m_out << (x + this->m_embedder(v).first) / 2 << " " << (y + this->m_embedder(u).second) / 2 << " lineto"<<std::endl;
+	*this->m_out << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
+	*this->m_out << "0 0 0 setrgbcolor"<<std::endl;
+	*this->m_out << this->m_edge_width << " setlinewidth"<<std::endl;
+	*this->m_out << "stroke"<<std::endl;
       }
 
     private:   
