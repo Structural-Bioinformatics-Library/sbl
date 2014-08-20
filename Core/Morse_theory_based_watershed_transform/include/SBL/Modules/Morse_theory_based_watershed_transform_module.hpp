@@ -108,22 +108,22 @@ namespace SBL
 
       //! Threshold of persistence used for smoothing the clustering.
       double                                          m_persistence_threshold;
-
-      //! Tag to know if the pseudo-gradient in the nearest neighbors graph has to be normalized or not.
-      bool                                            m_normalized_gradient;
+      //! The watershed transform engine for persistence.
+      Watershed_transform_minima                      m_watershed_transform_minima;
+  
+      //! The watershed transform engine for clustering.
+      Watershed_transform_maxima                      m_watershed_transform_maxima;
 
       //! Tag to know if the program has to be interactive, i.e the user can interactively set the persistence threshold.
       bool                                            m_interactive;
+
+      //! Tag to know if the pseudo-gradient in the nearest neighbors graph has to be normalized or not.
+      bool                                            m_normalized_gradient;
 
       bool                                            m_no_popup;
 
       double                                          m_drawer_threshold;
 
-      //! The watershed transform engine for persistence.
-      Watershed_transform_minima                             m_watershed_transform_minima;
-  
-      //! The watershed transform engine for clustering.
-      Watershed_transform_maxima                             m_watershed_transform_maxima;
   
       //! @}
       //! \name Constructors / Destructors
