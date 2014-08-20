@@ -140,7 +140,7 @@ public:
     : nng_builder_module_ptr(&nng_builder_module)
   {}
 
-  Conformational_ensemble_analysis_traits::Nearest_neighbors_graph* get_graph(){return &this->nng_builder_module_ptr->get_nearest_neighbors_graph();}    
+  Conformational_ensemble_analysis_traits::Nearest_neighbors_graph& get_graph(){return this->nng_builder_module_ptr->get_nearest_neighbors_graph();}    
 };
 
 typedef SBL::Modules::T_Morse_theory_based_watershed_transform_module
