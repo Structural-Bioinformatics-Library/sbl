@@ -48,7 +48,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_va
 	 boost::program_options::value<bool>(&list_values)->default_value(true),
 	 "List individual lrmsd values");
 
-      desc.add(loader.get_options_description());
+      desc.add(*loader.get_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -64,7 +64,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_va
 	}  
       
       std::string message;
-      if(!loader.is_valid_options(message))
+      if(!loader.check_options(message))
 	{
 	  std::cerr << message << std::endl;
 	  exit(EXIT_FAILURE);
@@ -90,7 +90,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
 	 boost::program_options::value<double>(&threshold)->default_value(0.00001),
 	 "Set a threshold for the lrmsd when comparing conformations.");
 
-      desc.add(loader.get_options_description());
+      desc.add(*loader.get_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -106,7 +106,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
 	}  
       
       std::string message;
-      if(!loader.is_valid_options(message))
+      if(!loader.check_options(message))
 	{
 	  std::cerr << message << std::endl;
 	  exit(EXIT_FAILURE);
@@ -274,6 +274,27 @@ void run_first_against_others(InputIterator begin, InputIterator end, bool list_
   std::cout << "mean   lrmsd: " << (sum / std::distance(distances.begin(), distances.end())) << std::endl;
  
   std::cout << std::endl;
+}
+
+template <class InputIterator, class OutputIterator>
+OutputIterator run_all_against_all(InputIterator begin, InputIterator end, 
+				   OutputIterator out)
+{
+  LRMSD lrmsd;
+  std::cout << "Computing all lrmsd..." << std::endl;
+  boost::progress_display show_progress_1(std::distance(begin, end)*(std::distance(begin, end) - 1) / 2);
+  for(InputIterator it = begin; it != end; it++)
+    {
+      std::vector<double> lrmsds;
+      for(InputIterator jt = it; jt != end; jt++)
+	if(it != jt)
+	  {
+	    lrmsds.push_back(lrmsd(*it, *jt));
+	    ++show_progress_1;
+	  }
+      *out = lrmsds;
+    }
+  return out;
 }
 
 template <class InputIterator, class OutputIterator>

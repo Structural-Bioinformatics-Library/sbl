@@ -24,25 +24,31 @@
 #include <boost/graph/kruskal_min_spanning_tree.hpp>
 #endif
 
-#ifndef _SBL_GT_PERSISTENCE_DIAGRAM_FOR_CONNECTED_COMPONENTS_HPP_
-#include <SBL/GT/Persistence_diagram_for_connected_components.hpp>
+#ifndef _SBL_CADS_DISCONNECTIVITY_FOREST_WITH_PERSISTENCE_TRAITS_HPP_
+#include <SBL/CADS/Disconnectivity_forest_with_persistence_traits.hpp>
 #endif
 
 #ifndef _SBL_IO_PERSISTENCE_DIAGRAM_DRAWER_EPS_HPP_
 #include <SBL/IO/Persistence_diagram_drawer_eps.hpp>
 #endif
 
-#ifndef _SBL_IO_DISCONNECTIVITY_TREE_EMBEDDER_HPP_
-#include <SBL/IO/Disconnectivity_tree_embedder.hpp>
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
+#include <SBL/IO/Disconnectivity_forest_drawer_eps.hpp>
 #endif
 
-#ifndef _SBL_IO_DISCONNECTIVITY_TREE_DRAWER_EPS_HPP_
-#include <SBL/IO/Disconnectivity_tree_drawer_eps.hpp>
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
+#include <SBL/IO/Disconnectivity_forest_embedder.hpp>
 #endif
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
 #endif
+
+#ifndef _BOOST_PROGRESS_HPP_
+#define _BOOST_PROGRESS_HPP_
+#include <boost/progress.hpp>
+#endif
+
 
 namespace SBL
 {
@@ -94,19 +100,11 @@ namespace SBL
 
     private:
 
-      typedef SBL::CADS::T_Union_find_contains_with_map<Index_type>                   Union_find;
+      typedef SBL::CADS::T_Disconnectivity_forest_with_persistence_traits<FT, Index_type>   Disconnectivity_forest_traits;
 
-      typedef SBL::GT::T_Persistence_diagram_for_connected_components<FT, true, Union_find> Persistence_diagram_increasing;
+      typedef typename Disconnectivity_forest_traits::Graph                                 Disconnectivity_forest;
 
-      typedef SBL::GT::T_Persistence_diagram_for_connected_components<FT, false, Union_find> Persistence_diagram_decreasing;
-
-      struct Persistence_diagram
-      {
-	Persistence_diagram_increasing increasing;
-	Persistence_diagram_decreasing decreasing;
-      };
-
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Index_type, 
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, Index_type, 
 				    boost::property<boost::edge_weight_t, FT> >                  Graph;
 
       typedef typename boost::graph_traits<Graph>::vertex_descriptor                             Graph_vertex;
@@ -121,14 +119,29 @@ namespace SBL
     private:
 
       //! Output diagram
-      Persistence_diagram                          m_persistence_diagram;
+      Disconnectivity_forest                       m_forest;
 
       std::vector<unsigned>                        m_cc_sizes;
+
+      unsigned                                     m_creations;
+
+      unsigned                                     m_accretions;
+
+      unsigned                                     m_merges;
+
+      unsigned                                     m_sterile_events;
 
       bool                                         m_superlevelset_mode;
 
       bool                                         m_mst_filter;
 
+      FT                                           m_persistence_threshold;
+
+      FT                                           m_levelset;
+
+      std::map<typename Disconnectivity_forest_traits::Vertex, 
+	       std::pair<FT, FT> >                 m_critical_weights;
+      
       //! @}
       //! \name Constructors
       //! @{
@@ -152,10 +165,10 @@ namespace SBL
     public:
 
       //! Const access to the diagram.
-      inline const Persistence_diagram& get_persistence_diagram(void)const;
+      inline const Disconnectivity_forest& get_disconnectivity_forest(void)const;
 
       //! Access to the diagram.
-      inline Persistence_diagram& get_persistence_diagram(void);
+      inline Disconnectivity_forest& get_disconnectivity_forest(void);
 
       //! @}
       //! \name Requirements
@@ -174,8 +187,8 @@ namespace SBL
       template <class InputIterator, class OutputIterator>
       inline OutputIterator filter_edges(InputIterator begin, InputIterator end, OutputIterator out);
 
-      template <class InputIterator1, class InputIterator2, class PersistenceDiagram>
-      inline void run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, PersistenceDiagram& diagram);
+      template <class InputIterator1, class InputIterator2>
+      inline void run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, Disconnectivity_forest& forest, bool verbose, std::ostream& out);
 
       inline void run(Module_input& input, bool verbose, std::ostream& out);
 
@@ -190,11 +203,19 @@ namespace SBL
     T_Persistence_diagram_module(void)
       : Base("Persistence Diagram"),
 	m_superlevelset_mode(false),
-	m_mst_filter(false)
+	m_mst_filter(false),
+	m_persistence_threshold(-1),
+	m_levelset(0)
     {
+      this->m_creations = 0;
+      this->m_accretions = 0;
+      this->m_merges = 0;
+      this->m_sterile_events = 0;
       Base::get_options()->add_options()
 	("superlevelset-mode", boost::program_options::value<bool>(&this->m_superlevelset_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.")
-	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.");
+	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
+	("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.")
+	("levelset", boost::program_options::value<FT>(&this->m_levelset),"Set the levelset (default is 0).");
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -202,6 +223,10 @@ namespace SBL
     T_Persistence_diagram_module(const Self& other)
       : Base()
     {
+      this->m_creations = 0;
+      this->m_accretions = 0;
+      this->m_merges = 0;
+      this->m_sterile_events = 0;
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
@@ -213,19 +238,19 @@ namespace SBL
     //! \endcond
 
     template <class ModuleInput, class ModuleTraits>
-    const typename T_Persistence_diagram_module<ModuleInput, ModuleTraits>::Persistence_diagram&
+    const typename T_Persistence_diagram_module<ModuleInput, ModuleTraits>::Disconnectivity_forest&
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
-    get_persistence_diagram(void)const
+    get_disconnectivity_forest(void)const
     {
-      return this->m_persistence_diagram;
+      return this->m_forest;
     }
 
     template <class ModuleInput, class ModuleTraits>
-    typename T_Persistence_diagram_module<ModuleInput, ModuleTraits>::Persistence_diagram&
+    typename T_Persistence_diagram_module<ModuleInput, ModuleTraits>::Disconnectivity_forest&
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
-    get_persistence_diagram(void)
+    get_disconnectivity_forest(void)
     {
-      return this->m_persistence_diagram;
+      return this->m_forest;
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -277,30 +302,77 @@ namespace SBL
     }
 
     template <class ModuleInput, class ModuleTraits>
-    template <class InputIterator1, class InputIterator2, class PersistenceDiagram>
+    template <class InputIterator1, class InputIterator2>
     void
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
-    run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, PersistenceDiagram& diagram)
+    run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, Disconnectivity_forest& forest, bool verbose, std::ostream& out)
     {
-      diagram.clear();
+      forest.clear();
       this->m_cc_sizes.clear();
+      this->m_creations = 0;
+      this->m_accretions = 0;
+      this->m_merges = 0;
+      this->m_sterile_events = 0;
+
+      boost::progress_display* show_progress;
+      std::map<Index_type, typename Disconnectivity_forest_traits::Vertex> map;
+
+      if(verbose)
+	{
+	  out << "Making the new connected components..." << std::endl;
+	  show_progress = new boost::progress_display(std::distance(begin1, end1), out);
+	}
       for(InputIterator1 it1 = begin1; it1 != end1; it1++)
 	{
-	  diagram.make_new_connected_component((*it1).second, (*it1).first);
-	  this->m_cc_sizes.push_back(diagram.get_number_of_anchors());
+	  typename std::map<Index_type, typename Disconnectivity_forest_traits::Vertex>::iterator find_u = map.find((*it1).second);
+	  if(find_u == map.end())
+	    find_u = map.insert(std::make_pair((*it1).second, Disconnectivity_forest_traits::add_new_leaf((*it1).second, (*it1).first, forest))).first;
+
+	  this->m_cc_sizes.push_back(std::distance(Disconnectivity_forest_traits::leaves(forest).first, 
+						   Disconnectivity_forest_traits::leaves(forest).second));
+
+	  if(verbose)
+	    ++(*show_progress);
 	}
 
+      if(verbose)
+	{
+	  out << "Merging the connected components..." << std::endl;
+	  delete show_progress;
+	  show_progress = new boost::progress_display(std::distance(begin2, end2), out);
+	}
       for(InputIterator2 it2 = begin2; it2 != end2; it2++)
 	{
-	  if(!diagram.is_existing((*it2).second.first))
-	    diagram.make_new_connected_component((*it2).second.first, (*it2).first);
-	    
-	  if(!diagram.is_existing((*it2).second.second))
-	    diagram.make_new_connected_component((*it2).second.second, (*it2).first);
-	  
-	  diagram.merge_connected_components((*it2).second.first, (*it2).second.second, (*it2).first);
+	  bool is_first_created = true;
+	  bool is_second_created = true;
 
-	  this->m_cc_sizes.push_back(diagram.get_number_of_anchors());
+	  typename std::map<Index_type, typename Disconnectivity_forest_traits::Vertex>::iterator find_u = map.find((*it2).second.first);
+	  if(find_u == map.end())
+	    find_u = map.insert(std::make_pair((*it2).second.first, Disconnectivity_forest_traits::add_new_leaf((*it2).second.first, (*it2).first, forest))).first;
+	  else 
+	    is_first_created = false;
+	    
+	  typename std::map<Index_type, typename Disconnectivity_forest_traits::Vertex>::iterator find_v = map.find((*it2).second.second);
+	  if(find_v == map.end())
+	    find_v = map.insert(std::make_pair((*it2).second.second, Disconnectivity_forest_traits::add_new_leaf((*it2).second.second, (*it2).first, forest))).first;
+	  else 
+	    is_second_created = false;
+
+	  bool is_merging = Disconnectivity_forest_traits::connect_leaves(find_u->second, find_v->second, (*it2).first, forest).second;
+
+	  this->m_cc_sizes.push_back(std::distance(Disconnectivity_forest_traits::leaves(forest).first, 
+						   Disconnectivity_forest_traits::leaves(forest).second));
+	  if(verbose)
+	    ++(*show_progress);
+
+	  if(is_first_created && is_second_created)
+	    this->m_creations++;
+	  else if(is_first_created || is_second_created)
+	    this->m_accretions++;
+	  else if(is_merging)
+	    this->m_merges++;
+	  else
+	    this->m_sterile_events++;
 	}
     }
 
@@ -324,9 +396,27 @@ namespace SBL
 	std::copy(sorted_edges.begin(), sorted_edges.end(), std::inserter(filtered_edges, filtered_edges.begin()));
 
       if(this->m_superlevelset_mode)
-	this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_persistence_diagram.decreasing);
+	{
+	  this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_forest, verbose, out);
+	}
       else
-	this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_persistence_diagram.increasing);
+	{
+	  this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_forest, verbose, out);
+	}
+
+      if(this->m_persistence_threshold >= 0)
+	Disconnectivity_forest_traits::set_persistence_threshold(this->m_persistence_threshold, this->m_forest);
+
+      //compute the pair of critical weights for each point, i.e when it appears, and when it is merged to , or accrecated.
+      this->m_critical_weights.clear();
+      for(typename boost::graph_traits<Disconnectivity_forest>::edge_iterator it = boost::edges(this->m_forest).first; 
+	  it != boost::edges(this->m_forest).second; it++)
+	if(boost::out_degree(boost::target(*it, this->m_forest), this->m_forest) == 0)
+	  {
+	    this->m_critical_weights.insert(std::make_pair(boost::source(*it, this->m_forest),
+							   std::make_pair(Disconnectivity_forest_traits::get_date(boost::target(*it, this->m_forest), this->m_forest),
+									  Disconnectivity_forest_traits::get_date(boost::source(*it, this->m_forest), this->m_forest))));
+	  }
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -334,10 +424,38 @@ namespace SBL
     T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
     statistics(std::ostream& out)
     {
-      if(this->m_superlevelset_mode)
-	out << "-- " << this->m_persistence_diagram.decreasing.get_number_of_anchors() << " connected components" << std::endl;
-      else
-	out << "-- " << this->m_persistence_diagram.increasing.get_number_of_anchors() << " connected components" << std::endl;
+      out << "-- " << Disconnectivity_forest_traits::get_number_of_connected_components(this->m_levelset, this->m_forest) << " connected components" << std::endl;
+      out << "-- " << std::distance(Disconnectivity_forest_traits::leaves(this->m_forest).first,
+				    Disconnectivity_forest_traits::leaves(this->m_forest).second)
+	  << " persistent leaves" << std::endl;
+      out << "-- Binary events classification: " << std::endl;
+      out << "-- -- " << this->m_creations << " creations" << std::endl;
+      out << "-- -- " << this->m_accretions << " accretions" << std::endl;
+      out << "-- -- " << this->m_merges << " merges" << std::endl;
+      out << "-- -- " << this->m_sterile_events << " sterile events" << std::endl;
+      out << "-- Critical weights: " << std::endl;
+
+      std::vector<FT> wcreations;
+      std::vector<FT> wmerges;
+      std::vector<FT> wdiff;
+      for(typename std::map<typename Disconnectivity_forest_traits::Vertex, std::pair<FT, FT> >::const_iterator it = this->m_critical_weights.begin(); 
+	  it != this->m_critical_weights.end(); it++)
+	{
+	  wcreations.push_back((*it).second.first);
+	  wmerges.push_back((*it).second.second);
+	  if(wcreations.back() > wmerges.back())
+	    wdiff.push_back(wcreations.back() - wmerges.back());
+	  else
+	    wdiff.push_back(wmerges.back() - wcreations.back());
+	}
+
+      std::sort(wcreations.begin(), wcreations.end());
+      std::sort(wmerges.begin(), wmerges.end());
+      std::sort(wdiff.begin(), wdiff.end());
+      out << "-- -- creation weights (min / median / max): " << wcreations.front() << " " << wcreations[wcreations.size()/2] << " " << wcreations.back() << std::endl;
+      out << "-- -- merge weights (min / median / max): " << wmerges.front() << " " << wmerges[wmerges.size()/2] << " " << wmerges.back() << std::endl;
+      out << "-- -- differences (min / median / max): " << wdiff.front() << " " << wdiff[wdiff.size()/2] << " " << wdiff.back() << std::endl;
+      
 
     }
 
@@ -348,10 +466,7 @@ namespace SBL
     {
 
       std::vector<std::pair<FT, FT> > persistences;
-      if(this->m_superlevelset_mode)
-	this->m_persistence_diagram.decreasing.get_finite_persistence_intervals(std::back_inserter(persistences));
-      else
-	this->m_persistence_diagram.increasing.get_finite_persistence_intervals(std::back_inserter(persistences));
+      Disconnectivity_forest_traits::get_finite_persistence_intervals(this->m_forest, std::back_inserter(persistences));
 
       SBL::IO::Persistence_diagram_drawer_eps drawer;
       std::ofstream out((prefix + "_persistences.eps").c_str());
@@ -366,47 +481,23 @@ namespace SBL
       std::copy(this->m_cc_sizes.begin(), this->m_cc_sizes.end(),std::ostream_iterator<unsigned>(out3, "\n"));
       out3.close();
 
-      //report the disconnectivity tree
-      std::ofstream out4((prefix + "_disconnectivity_tree.eps").c_str());
-      const typename Persistence_diagram_increasing::Disconnectivity_tree* dt;
-      if(this->m_superlevelset_mode)
-	dt = &this->m_persistence_diagram.decreasing.get_disconnectivity_tree();
-      else
-	dt = &this->m_persistence_diagram.increasing.get_disconnectivity_tree();
+      //report the disconnectivity forest
+      std::ofstream out4((prefix + "_disconnectivity_forest.eps").c_str());
+      Graph G;
+      Disconnectivity_forest_traits::copy(this->m_forest, G);
       
-      double maximal_height;
-      for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::edge_iterator it = boost::edges(*dt).first; it != boost::edges(*dt).second; it++)
-	if(it == boost::edges(*dt).first || boost::get(boost::edge_weight, *dt, *it) > maximal_height)
-	  maximal_height = boost::get(boost::edge_weight, *dt, *it);
-
-      SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> embedder(*dt);
-      SBL::IO::T_Disconnectivity_tree_drawer_eps<SBL::IO::T_Disconnectivity_tree_embedder<typename Persistence_diagram_increasing::Disconnectivity_tree> > drawer_dt(embedder, maximal_height, out4);
-      drawer_dt.set_straight_edges(false);
-      for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::vertex_iterator it = boost::vertices(*dt).first; it != boost::vertices(*dt).second; it++)
-	drawer_dt(*it);
-      for(typename boost::graph_traits<typename Persistence_diagram_increasing::Disconnectivity_tree>::edge_iterator it = boost::edges(*dt).first; it != boost::edges(*dt).second; it++)
-	drawer_dt(boost::source(*it, *dt), boost::target(*it, *dt), 
-		  boost::get(boost::edge_weight, *dt, *it));
+      SBL::IO::T_Disconnectivity_forest_embedder<Graph> embedder(G);
+      SBL::IO::T_Disconnectivity_forest_drawer_eps<Graph, SBL::IO::T_Disconnectivity_forest_embedder<Graph> >drawer_dt(embedder, out4);
+      for(typename boost::graph_traits<Graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+	drawer_dt(boost::source(*it, G), boost::target(*it, G), G);
+     
       out4.close();
-
-      std::vector<typename Union_find::Vertex*> anchors;
-      if(this->m_superlevelset_mode)
-	this->m_persistence_diagram.decreasing.get_persistent_anchors(std::back_inserter(anchors));
-      else
-	this->m_persistence_diagram.increasing.get_persistent_anchors(std::back_inserter(anchors));
-
+      
       std::ofstream out5((prefix + "_connected_components.txt").c_str());
-      for(unsigned i = 0; i < anchors.size(); i++)
-	{
-	  std::vector<typename Union_find::Vertex*> connected_component;
-	  if(this->m_superlevelset_mode)
-	    this->m_persistence_diagram.decreasing.get_connected_component(anchors[i], std::back_inserter(connected_component));
-	  else
-	    this->m_persistence_diagram.increasing.get_connected_component(anchors[i], std::back_inserter(connected_component));
-	  
-	  for(unsigned j = 0; j < connected_component.size(); j++)
-	    out5 << connected_component[j]->data() << " " << anchors[i]->data() << std::endl;
-	}
+      for(typename Disconnectivity_forest_traits::Anchors_iterator it = Disconnectivity_forest_traits::anchors(this->m_levelset, this->m_forest).first; it != Disconnectivity_forest_traits::anchors(this->m_levelset, this->m_forest).second; it++)
+	for(typename Disconnectivity_forest_traits::Connected_component_iterator jt = Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).first; jt != Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).second; jt++)
+	  out5 << Disconnectivity_forest_traits::get_data(*jt, this->m_forest) << " " << Disconnectivity_forest_traits::get_data(*it, this->m_forest) << std::endl;
+
       out5.close();
 
     }

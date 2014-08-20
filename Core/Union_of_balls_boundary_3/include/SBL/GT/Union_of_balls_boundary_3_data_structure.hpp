@@ -1390,10 +1390,9 @@ namespace SBL
     
       typename SphericalKernel3::Intersect_3 intersection;
       CGAL::Object obj = intersection(S_1, S_2);
-
       assert(obj.is<typename SphericalKernel3::Circle_3>());
-      return CGAL::object_cast
-	<typename SphericalKernel3::Circle_3>(obj);
+
+      return CGAL::object_cast<typename SphericalKernel3::Circle_3>(obj);
     }
 
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>

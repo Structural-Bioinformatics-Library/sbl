@@ -160,9 +160,9 @@ namespace SBL
 
       Tricolor_interfaces_map      m_tricolor_interfaces;
 
-      Partner_labels_forest        m_partners_forest;
+      Partner_labels_forest*       m_partners_forest;
 
-      Mediator_labels_forest       m_mediators_forest;
+      Mediator_labels_forest*      m_mediators_forest;
       
       Interface_statistics         m_statistics;
 
@@ -574,6 +574,8 @@ namespace SBL
     T_Molecular_interface_builder_module(void)
       : Base("Molecular Interface Builder"),
 	m_interface_builder(NULL),
+	m_partners_forest(NULL),
+	m_mediators_forest(NULL),
 	m_extra_interfaces(false)
     {
       this->get_options()->add_options()
@@ -588,6 +590,8 @@ namespace SBL
     T_Molecular_interface_builder_module(const Self& other)
       : Base(),
 	m_interface_builder(NULL),
+	m_partners_forest(NULL),
+	m_mediators_forest(NULL),
 	m_extra_interfaces(other.m_extra_interfaces),
 	m_interface_shelling(other.m_interface_shelling)
     {
@@ -601,6 +605,14 @@ namespace SBL
       if(this->m_interface_builder != NULL) 
 	delete this->m_interface_builder;
       this->m_interface_builder = NULL;
+
+      if(this->m_partners_forest != NULL) 
+	delete this->m_partners_forest;
+      this->m_partners_forest = NULL;
+
+      if(this->m_mediators_forest != NULL) 
+	delete this->m_mediators_forest;
+      this->m_mediators_forest = NULL;
     }
     //! \endcond
 
@@ -1014,8 +1026,15 @@ namespace SBL
 	delete this->m_interface_builder;
       this->m_interface_builder = new Molecular_interface_builder(*this->get_structure_classifier());
 
-      for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest.labels_begin(); it != this->m_partners_forest.labels_end(); it++)
-	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest.labels_end(); jt++)
+      if(this->m_partners_forest != NULL)
+	delete this->m_partners_forest;
+      this->m_partners_forest =new Partner_labels_forest();
+      if(this->m_mediators_forest != NULL)
+	delete this->m_mediators_forest;
+      this->m_mediators_forest =new Mediator_labels_forest();
+
+      for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest->labels_begin(); it != this->m_partners_forest->labels_end(); it++)
+	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest->labels_end(); jt++)
 	  if(it != jt)
 	    {
 	      Partner_label partner_1 = *it;
@@ -1023,13 +1042,13 @@ namespace SBL
 	      if(partner_2 < partner_1)
 		std::swap(partner_1, partner_2);
 	      
-	      if(this->m_partners_forest.is_ancestor(partner_1, partner_2) || this->m_partners_forest.is_ancestor(partner_2, partner_1))
+	      if(this->m_partners_forest->is_ancestor(partner_1, partner_2) || this->m_partners_forest->is_ancestor(partner_2, partner_1))
 		continue;
 	      
 	      this->m_bicolor_interfaces.insert(std::make_pair(boost::make_tuple(partner_1, partner_2), 
 							       this->m_interface_builder->get_bicolor_interface(partner_1, partner_2)));
 	  
-	      for(typename Mediator_labels_forest::Labels_iterator kt = this->m_mediators_forest.labels_begin(); kt != this->m_mediators_forest.labels_end(); kt++)
+	      for(typename Mediator_labels_forest::Labels_iterator kt = this->m_mediators_forest->labels_begin(); kt != this->m_mediators_forest->labels_end(); kt++)
 		{
 		  Mediator_label mediator = *kt;
 
@@ -1061,8 +1080,8 @@ namespace SBL
 
       out << "Statistics on the interfaces..." << std::endl;
 
-      for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest.labels_begin(); it != this->m_partners_forest.labels_end(); it++)
-	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest.labels_end(); jt++)
+      for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest->labels_begin(); it != this->m_partners_forest->labels_end(); it++)
+	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest->labels_end(); jt++)
 	  if(it != jt)
 	    {
 	      Partner_label partner_1 = *it;
@@ -1090,7 +1109,7 @@ namespace SBL
 	      this->print_bicolor_interface_statistics(this->get_bicolor_interface(partner_1, partner_2), out);
 		
 
-	      for(typename Mediator_labels_forest::Labels_iterator kt = this->m_mediators_forest.labels_begin(); kt != this->m_mediators_forest.labels_end(); kt++)
+	      for(typename Mediator_labels_forest::Labels_iterator kt = this->m_mediators_forest->labels_begin(); kt != this->m_mediators_forest->labels_end(); kt++)
 		{
 		  Mediator_label mediator = *kt;
 
@@ -1118,8 +1137,8 @@ namespace SBL
 
       const Alpha_complex& alpha_complex = this->m_interface_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
 
-      for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest.labels_begin(); it != this->m_partners_forest.labels_end(); it++)
-	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest.labels_end(); jt++)
+      for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest->labels_begin(); it != this->m_partners_forest->labels_end(); it++)
+	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest->labels_end(); jt++)
 	  if(it != jt)
 	    {
 	      Partner_label partner_1 = *it;
@@ -1150,7 +1169,7 @@ namespace SBL
 	      std::list<Tricolor_interface_oserialization> tios;
 	      bool is_existing = !this->get_bicolor_interface(partner_1, partner_2).is_empty();
 
-	      for(typename Mediator_labels_forest::Labels_iterator kt = this->m_mediators_forest.labels_begin(); kt != this->m_mediators_forest.labels_end(); kt++)
+	      for(typename Mediator_labels_forest::Labels_iterator kt = this->m_mediators_forest->labels_begin(); kt != this->m_mediators_forest->labels_end(); kt++)
 		{
 		  Mediator_label mediator = *kt;
 		  

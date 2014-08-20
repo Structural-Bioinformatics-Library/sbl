@@ -36,6 +36,10 @@
 #include <CGAL/Object.h>
 #endif
 
+#ifndef _SBL_GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
+#include <SBL/GT/Trigonometric_interval_kernel.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -120,6 +124,12 @@ namespace SBL
       //! that does not belong to the same side of the plane of the
       //! centers than a given point.
       struct Construct_circular_arc_point_3;
+
+      template <class InexactFT = double>
+      struct T_Construct_circular_arc_oriented_angle_3;
+
+      template <class InexactFT = double>
+      struct T_Construct_circular_arc_squared_length_3;
 
       //! @}
       //! \name Predicates
@@ -339,6 +349,105 @@ namespace SBL
       //! @}
 
     };//end  struct T_Spherical_kernel_extension_3::Construct_circular_arc_point_3
+
+    //! \internal
+    //! \brief Construct the oriented angle of an oriented circular arc.
+    template<class SphericalKernel>
+    template <class InexactFT>
+    struct T_Spherical_kernel_extension_3<SphericalKernel>::T_Construct_circular_arc_oriented_angle_3
+    {
+
+      //! \name Public Types
+      //! @{
+      
+    public:
+
+      typedef InexactFT  result_type;
+
+      //! @}
+      //! \name Functor
+      //! @{
+      
+    public:
+
+      //! \brief Construct the oriented angle of an oriented circular arc C.
+      result_type operator()(const typename SphericalKernel::Circular_arc_3& C)const
+      {
+	Trigonometric_interval_kernel::Get_arc_cosinus acos;
+	Trigonometric_interval_kernel::Multiply_by_pi by_pi;
+
+        if(C.is_full())
+	  return by_pi(2);
+	typename CGAL::NT_converter<typename SphericalKernel::Root_of_2 , InexactFT > converter;
+	InexactFT x1 = converter(C.source().x());
+	InexactFT y1 = converter(C.source().y());
+	InexactFT z1 = converter(C.source().z());
+	InexactFT x2 = converter(C.target().x());
+	InexactFT y2 = converter(C.target().y());
+	InexactFT z2 = converter(C.target().z());
+	InexactFT dx = x2-x1;
+	InexactFT dy = y2-y1;
+	InexactFT dz = z2-z1;
+	InexactFT d_sq = dx*dx + dy*dy + dz*dz;
+	InexactFT r_sq = converter(C.squared_radius());
+
+	InexactFT ac_ang = acos(0.5 * CGAL::sqrt(d_sq / r_sq));
+	InexactFT as_ang = (by_pi(0.5) - ac_ang);
+	InexactFT ap_ang = 2 * as_ang;
+
+      	//Patch considering the orientation of the supporting circle
+      	typename SphericalKernel::Plane_3 P = C.supporting_plane();
+      	CGAL::Sign sign;
+      	if(P.a() > 0 || (P.a() == 0 && P.b() > 0) || (P.a() == 0 && P.b() == 0 && P.c() > 0))
+      	  sign = CGAL::POSITIVE;
+      	else
+      	  sign = CGAL::NEGATIVE;
+
+        if(C.sign_cross_product() == CGAL::NEGATIVE)
+	  return sign*(by_pi(2) - ap_ang);
+        else
+	  return sign*ap_ang;
+
+      }
+
+      //! @}
+
+    };//end  struct T_Spherical_kernel_extension_3::T_Construct_circular_arc_oriented_angle_3
+
+    //! \internal
+    //! \brief Construct the squared length of an oriented circular arc.
+    template<class SphericalKernel>
+    template <class InexactFT>
+    struct T_Spherical_kernel_extension_3<SphericalKernel>::T_Construct_circular_arc_squared_length_3
+    {
+
+      //! \name Public Types
+      //! @{
+      
+    public:
+
+      typedef InexactFT  result_type;
+
+      //! @}
+      //! \name Functor
+      //! @{
+      
+    public:
+
+      //! \brief Construct the oriented angle of an oriented circular arc C.
+      result_type operator()(const typename SphericalKernel::Circular_arc_3& C)const
+      {
+	typename CGAL::NT_converter<typename SphericalKernel::Root_of_2 , InexactFT > converter;
+	Trigonometric_interval_kernel::Multiply_by_pi by_pi;
+	InexactFT angle = T_Construct_circular_arc_oriented_angle_3<InexactFT>()(C);
+	if(angle < 0)
+	  angle = by_pi(2) + angle;
+	return angle * angle * converter(C.squared_radius());
+      }
+
+      //! @}
+
+    };//end  struct T_Spherical_kernel_extension_3::T_Construct_circular_arc_squared_length_3
 
     //! \internal
     //! \brief Return the orientation of a point or a vector w.r.t a plane.

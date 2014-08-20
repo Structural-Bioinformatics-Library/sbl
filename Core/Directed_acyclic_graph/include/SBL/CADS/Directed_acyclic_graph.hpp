@@ -149,7 +149,8 @@ namespace SBL
     */
     template <class VertexProperty = Directed_acyclic_graph_default_property,
 	      class EdgeProperty = Directed_acyclic_graph_default_property>
-    class T_Directed_acyclic_graph{
+    class T_Directed_acyclic_graph
+    {
 
       //Types
 
@@ -1290,10 +1291,12 @@ namespace SBL
 		  is_parent_child = false;
 
 	      if(is_parent_child)
-		if(is_v_1_smaller == this->is_maximal_root_oriented())
-		  this->add_edge(*jt, *it);
-		else 
-		  this->add_edge(*it, *jt);
+		{
+		  if(is_v_1_smaller == this->is_maximal_root_oriented())
+		    this->add_edge(*jt, *it);
+		  else 
+		    this->add_edge(*it, *jt);
+		}
 	    }
 	}//end iterating over pairs of vertices
     
