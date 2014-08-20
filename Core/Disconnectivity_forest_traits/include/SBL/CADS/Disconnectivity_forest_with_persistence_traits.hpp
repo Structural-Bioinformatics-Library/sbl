@@ -177,12 +177,6 @@ namespace SBL
 
       static inline Vertex get_root_from_vertex(Vertex u, const Graph& G);
 
-    public:
-
-      static inline Vertex add_new_leaf(const DateType& date, Graph& G);
-
-      static inline Leaf add_new_leaf(const DataType& data, const DateType& date, Graph& G);
-
       //! Connect all the leaves in the range [begin, end) by adding a
       //! new internal vertex in the Disconnectivity forest. If the
       //! leaves were already connected, the internal vertex is
@@ -196,6 +190,12 @@ namespace SBL
       template <class InputIterator>
       static inline Internal_vertex connect_leaves(InputIterator begin, InputIterator end, const DataType& data, const DateType& date, Graph& G);
 
+    public:
+
+      static inline Vertex add_new_leaf(const DateType& date, Graph& G);
+
+      static inline Leaf add_new_leaf(const DataType& data, const DateType& date, Graph& G);
+
       //! Same as previous, but does not create a new internal vertex
       //! if the leaves were already connected. The returned boolean
       //! indicates if a new internal_vertex was created. If not, the
@@ -205,10 +205,10 @@ namespace SBL
       //! vertex will be created, we do not care to connect more than
       //! two leaves to the same internal vertex. In particular, this
       //! method allows to keep a binary forest data structure.
-      static inline std::pair<Internal_vertex, bool> connect_leaves_if_necessary(Leaf u, Leaf v, const DateType& date, Graph& G);
+      static inline std::pair<Internal_vertex, bool> connect_leaves(Leaf u, Leaf v, const DateType& date, Graph& G);
 
       //! Same as before, but insert data in the internal_vertex if a new one is created.
-      static inline std::pair<Internal_vertex, bool> connect_leaves_if_necessary(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G);
+      static inline std::pair<Internal_vertex, bool> connect_leaves(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G);
 
 
       //! @}
@@ -541,24 +541,6 @@ namespace SBL
       return G[Self::get_root_from_vertex(u, G)].date == date || 
 	(G[Self::get_root_from_vertex(u, G)].date < date) == boost::get_property(G, boost::graph_name).is_increasing_order;
     }
-    
-    template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
-    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    add_new_leaf(const DateType& date, Graph& G)
-    {
-      return Self::add_new_vertex(date, G, true);
-    }
-
-    template <class DateType, class DataType>
-    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
-    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    add_new_leaf(const DataType& data, const DateType& date, Graph& G)
-    {
-      Leaf u = Self::add_new_vertex(date, G, true);
-      G[u].data = data;
-      return u;
-    }
 
     template <class DateType, class DataType>
     template <class InputIterator>
@@ -638,11 +620,29 @@ namespace SBL
       G[u].data = data;
       return u;
     }
+    
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    add_new_leaf(const DateType& date, Graph& G)
+    {
+      return Self::add_new_vertex(date, G, true);
+    }
+
+    template <class DateType, class DataType>
+    typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Leaf
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    add_new_leaf(const DataType& data, const DateType& date, Graph& G)
+    {
+      Leaf u = Self::add_new_vertex(date, G, true);
+      G[u].data = data;
+      return u;
+    }
 
     template <class DateType, class DataType>
     std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Internal_vertex, bool>
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    connect_leaves_if_necessary(Leaf u, Leaf v, const DateType& date, Graph& G)
+    connect_leaves(Leaf u, Leaf v, const DateType& date, Graph& G)
     {
       Self::initialize_order(G[u].date, date, G);
       Self::initialize_order(G[v].date, date, G);
@@ -665,9 +665,9 @@ namespace SBL
     template <class DateType, class DataType>
     std::pair<typename T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::Internal_vertex, bool>
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    connect_leaves_if_necessary(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G)
+    connect_leaves(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G)
     {
-      std::pair<Internal_vertex, bool> internal_vertex = Self::connect_leaves_if_necessary(u, v, date, G);
+      std::pair<Internal_vertex, bool> internal_vertex = Self::connect_leaves(u, v, date, G);
       if(internal_vertex.second)
 	G[internal_vertex.first].data = data;
       return internal_vertex;
