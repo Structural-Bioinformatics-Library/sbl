@@ -14,6 +14,8 @@ public:
 
   Transition_graph_loader          transition_graph_loader;
 
+  Energies_loader                  energies_loader;
+
   Transition_graph_topology_module transition_graph_topology_module;
 
   Landmark_paths_module            landmark_paths_module;
@@ -24,7 +26,8 @@ public:
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
   My_manager() : Base("sbl-energy-landscape-analysis"),
-		 transition_graph_loader("Transition Graph Loader", "Load the Transition Graph stored in a XML archive", "transition-graph")
+		 transition_graph_loader("Transition Graph Loader", "Load the Transition Graph stored in a XML archive", "transition-graph"), 
+		 energies_loader("Energies Loader", "Load the energies stored in a file", "energies")
   {
 
     Base::get_options()->add_options()
@@ -33,7 +36,9 @@ public:
 
     Base::register_loader(transition_graph_loader);
 
-    Base::register_module(transition_graph_topology_module, Transition_graph_topology_input(&transition_graph_loader, this->m_modes), 
+    Base::register_loader(energies_loader);
+
+    Base::register_module(transition_graph_topology_module, Transition_graph_topology_input(&transition_graph_loader, &energies_loader, this->m_modes), 
 			  "Transition Graph topology analysis...", true);
     
     Base::register_module(landmark_paths_module, Landmark_paths_input(&transition_graph_loader, this->m_modes), 
