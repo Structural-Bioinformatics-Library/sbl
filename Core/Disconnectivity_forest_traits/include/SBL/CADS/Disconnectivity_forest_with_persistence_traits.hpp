@@ -210,6 +210,13 @@ namespace SBL
       //! Same as before, but insert data in the internal_vertex if a new one is created.
       static inline std::pair<Internal_vertex, bool> connect_leaves(Leaf u, Leaf v, const DataType& data, const DateType& date, Graph& G);
 
+      //! Copy the Disconnectivity graph in F in another Graph data
+      //! structure, only copying the vertices and edges that are
+      //! persistent. The input parameter allows also to group
+      //! together the internal vertices by range.
+      template <class OtherGraph>
+      static inline void copy(const Graph& F, OtherGraph& G, const DateType& delta = 0);
+
 
       //! @}
       //! \name Accessing Vertices
@@ -352,9 +359,9 @@ namespace SBL
 	Union_find         union_find_ccs;
 
 	inline Graph_property_base(void)
-	  : persistence_threshold(0),
-	    is_initialized_order(false),
-	    is_increasing_order(true)
+	  : is_initialized_order(false),
+	    is_increasing_order(true),
+	    persistence_threshold(0)
 	{
 	}
 
@@ -671,6 +678,83 @@ namespace SBL
       if(internal_vertex.second)
 	G[internal_vertex.first].data = data;
       return internal_vertex;
+    }
+
+    template <class DateType, class DataType>
+    template <class OtherGraph>
+    void
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    copy(const Graph& F, OtherGraph& G, const DateType& delta)
+    {
+      Union_find union_find;
+
+      //initialize the union find engine
+      for(Vertices_iterator it = boost::vertices(F).first; it != boost::vertices(F).second; it++)
+	union_find.make_set();
+
+      //if delta is positive, we group the internal vertices together using union-find
+      if(delta > 0)
+	{
+	  std::multimap<DateType, Vertex> date_to_vertex;
+	  for(Internal_vertices_iterator it = Self::internal_vertices(F).first; it != Self::internal_vertices(F).second; it++)
+	    date_to_vertex.insert(std::make_pair(F[*it].date, *it));
+
+	  DateType threshold = date_to_vertex.begin()->first + delta;
+	  typename std::multimap<DateType, Vertex>::const_iterator it = date_to_vertex.begin(); 
+	  do
+	    {
+	      typename std::multimap<DateType, Vertex>::const_iterator begin = it;
+	      typename std::multimap<DateType, Vertex>::const_iterator end = date_to_vertex.upper_bound(threshold);
+	      for(; it != end; it++)
+		union_find.union_sets(union_find[(*begin).second], union_find[(*it).second]);
+	      threshold += delta;
+	    }
+	  while(it != date_to_vertex.end());
+	}
+
+
+      //now, we construct the output graph
+      std::stack<Vertex> vertices;
+      std::map<Vertex, Vertex> vertices_map;
+
+      //1) add the roots
+      for(Roots_iterator it = Self::roots(F).first; it != Self::roots(F).second; it++)
+	{
+	  Vertex u = *it;
+	  vertices.push(u);
+	  Vertex u_G = boost::add_vertex(G);
+	  G[u_G] = F[u].date;
+	  vertices_map.insert(std::make_pair(u, u_G));
+	}
+	
+      //2) visit recursevely the children, do not record the saddles
+      //that are in the same set as the current internal vertex, but add his
+      //children to the children of the current internal vertex.
+      while(!vertices.empty())
+	{
+	  Vertex v = vertices.top();
+	  vertices.pop();
+	  Vertex v_G = vertices_map[v];
+	  std::list<Vertex> children;
+	  Self::incident_vertices(v, F, std::back_inserter(children));
+	  typename Union_find::Vertex* uf_v = union_find.find_set(union_find[v]);
+	  typename std::list<Vertex>::iterator jt = children.begin();
+	  while(jt != children.end())
+	    if(*union_find.find_set(union_find[*jt]) == *uf_v)
+	      {
+		Self::incident_vertices(*jt, F, std::back_inserter(children));
+		jt++;
+	      }
+	    else
+	      {
+		vertices.push(*jt);
+		Vertex child = boost::add_vertex(G);
+		G[child] = F[*jt].date;
+		vertices_map.insert(std::make_pair(*jt, child));
+		boost::add_edge(v_G, child, G).second;
+		jt++; 
+	      }
+	}
     }
 
 

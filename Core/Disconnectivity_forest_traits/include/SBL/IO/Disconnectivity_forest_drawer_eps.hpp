@@ -11,11 +11,9 @@ namespace SBL
   namespace IO
   {
 
-    template <class DisconnectivityForestTraits, class GraphEmbedder>
+    template <class Forest, class GraphEmbedder>
     class T_Disconnectivity_forest_drawer_eps
     {
-
-      typedef typename DisconnectivityForestTraits::Graph Forest;
 
       //Attributes
 
@@ -27,7 +25,7 @@ namespace SBL
 
       bool                 m_is_straight_edge;
 
-      double               m_is_edge_width;
+      double               m_edge_width;
 
       //Constructors
 
@@ -38,7 +36,7 @@ namespace SBL
 	: m_embedder(embedder),
 	  m_out(&out),
 	  m_is_straight_edge(true),
-	  m_is_edge_width(0.1)
+	  m_edge_width(0.1)
       {
 	this->initialize(this->m_embedder.coordinates_begin(), this->m_embedder.coordinates_end());
       }
@@ -144,7 +142,7 @@ namespace SBL
 	    Vertex u = vertices.top();
 	    vertices.pop();
 	    std::vector<Vertex> incident_vertices;
-	    DisconnectivityForestTraits::incident_vertices(u, G, std::back_inserter(incident_vertices));
+	    std::copy(boost::adjacent_vertices(u, G).first, boost::adjacent_vertices(u, G).second, std::back_inserter(incident_vertices));
 	    for(unsigned i = 0; i < incident_vertices.size(); i++)
 	      {
 		if(incident_vertices[i] != v)

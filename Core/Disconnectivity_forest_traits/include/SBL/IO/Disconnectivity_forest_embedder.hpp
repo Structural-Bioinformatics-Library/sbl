@@ -7,19 +7,19 @@ namespace SBL
   namespace IO
   {
 
-    template <class DisconnectivityForestTraits>
+    template <class Forest>
     class T_Disconnectivity_forest_embedder
     {
 
     public:
 
-      typedef T_Disconnectivity_forest_embedder<DisconnectivityForestTraits> Self;
+      typedef T_Disconnectivity_forest_embedder<Forest>     Self;
 
-      typedef typename DisconnectivityForestTraits::Graph              Forest;
+      typedef boost::graph_traits<Forest>                   Forest_traits;
+      
+      typedef typename Forest_traits::vertex_descriptor     Vertex;
 
-      typedef typename DisconnectivityForestTraits::Vertex             Vertex;
-
-      typedef std::map<Vertex, std::pair<double, double> >             Coordinates_map;
+      typedef std::map<Vertex, std::pair<double, double> >  Coordinates_map;
 
       struct Is_less_subtree
       {
@@ -30,11 +30,14 @@ namespace SBL
 
 	bool   m_is_by_weight_ordering;
 
+	bool   m_is_increasing_weights;
+
       public:
 
-	inline Is_less_subtree(const Forest& forest, bool is_by_weight_ordering = true)
+	inline Is_less_subtree(const Forest& forest, bool is_increasing_weights, bool is_by_weight_ordering = true)
 	  : m_forest(&forest),
-	    m_is_by_weight_ordering(is_by_weight_ordering)
+	    m_is_by_weight_ordering(is_by_weight_ordering),
+	    m_is_increasing_weights(is_increasing_weights)
 	{
 	}
 
@@ -50,7 +53,7 @@ namespace SBL
 
 	inline bool order_by_weight(Vertex u, Vertex v)const
 	{
-	  return ((*this->m_forest)[u].date < (*this->m_forest)[v].date) == boost::get_property(*this->m_forest, boost::graph_name).is_increasing_order;
+	  return ((*this->m_forest)[u] < (*this->m_forest)[v]) == this->m_is_increasing_weights;
 	}
 
 	inline bool order_by_most_leaves(Vertex u, Vertex v)const
@@ -59,8 +62,6 @@ namespace SBL
 	}
 	
       };
-
-      typedef typename DisconnectivityForestTraits::Union_find  Union_find;
 
     private:
       
@@ -80,59 +81,52 @@ namespace SBL
 
       double          m_y_dilatation;
 
-      double          m_delta_energy_grouping;
-
-      Union_find      m_union_find;
+      bool            m_is_increasing_weights;
 
     public:
       
-      inline T_Disconnectivity_forest_embedder(const Forest& forest, double delta_energy_grouping = -1, bool is_by_weight_ordering = true)
+      inline T_Disconnectivity_forest_embedder(const Forest& forest, bool is_by_weight_ordering = true)
 	: m_is_by_weight_ordering(is_by_weight_ordering),
 	  m_xmin(0),
 	  m_dx_per_min(1),
 	  m_x_shift(0),
 	  m_y_shift(0),
 	  m_x_dilatation(1),
-	  m_y_dilatation(1),
-	  m_delta_energy_grouping(delta_energy_grouping)
+	  m_y_dilatation(1)
       {	  
+	bool is_decided = false;
+	typename Forest_traits::edge_iterator it = boost::edges(forest).first;
+	while(!is_decided && it !=  boost::edges(forest).second)
+	  {
+	    if(forest[boost::source(*it, forest)] > forest[boost::target(*it, forest)])
+	      {
+		is_decided = true;
+		this->m_is_increasing_weights = true;
+	      }
+	    if(forest[boost::source(*it, forest)] < forest[boost::target(*it, forest)])
+	      {
+		is_decided = true;
+		this->m_is_increasing_weights = false;
+	      }
+	    it++;
+	  }
+	assert(is_decided);
 
-	//initialize the union find engine
+	std::set<Vertex> not_roots;
+	for(typename boost::graph_traits<Forest>::edge_iterator it = boost::edges(forest).first; it != boost::edges(forest).second; it++)
+	  not_roots.insert(boost::target(*it, forest));
+
 	for(typename boost::graph_traits<Forest>::vertex_iterator it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
-	  this->m_union_find.make_set();
-
-	if(this->m_delta_energy_grouping > 0)
-	  {
-	    //	    std::multimap<double, Vertex> height_to_vertex;
-	    // for(typename DisconnectivityForestTraits::Internal_vertices_iterator it = DisconnectivityForestTraits::internal_vertices(forest).first; it != DisconnectivityForestTraits::internal_vertices(forest).second; it++)
-	    //height_to_vertex.insert(std::make_pair(forest[*it].date, *it));
-
+	  if(not_roots.find(*it) == not_roots.end())
+	    {
+	      this->layout_x_axis(forest, *it);
 	    
-	    //double threshold = height_to_vertex.begin()->first + this->m_delta_energy_grouping;
-	    //typename std::multimap<double, Vertex>::const_iterator it = height_to_vertex.begin(); 
-	    //do
-	    //  {
-	    //typename std::multimap<double, Vertex>::const_iterator begin = it;
-	    //	typename std::multimap<double, Vertex>::const_iterator end = height_to_vertex.upper_bound(threshold);
-	    //		for(; it != end; it++)
-	    //		  this->m_union_find.union_sets(this->m_union_find[(*begin).second], this->m_union_find[(*it).second]);
-	    //		threshold += this->m_delta_energy_grouping;
-	    //    }
-	    //  while(it != height_to_vertex.end());
-	  }
-	
+	      for(typename Coordinates_map::const_iterator jt = this->m_coordinates.begin(); jt != this->m_coordinates.end(); jt++)
+		if((*jt).second.first > this->m_xmin)
+		  this->m_xmin = (*jt).second.first; 
+	      this->m_xmin += this->m_dx_per_min;
+	    }
 
-
-
-	for(typename DisconnectivityForestTraits::Roots_iterator it = DisconnectivityForestTraits::roots(forest).first; it != DisconnectivityForestTraits::roots(forest).second; it++)
-	  {
-	    this->layout_x_axis(forest, *it);
-	    
-	    for(typename Coordinates_map::const_iterator jt = this->m_coordinates.begin(); jt != this->m_coordinates.end(); jt++)
-	      if((*jt).second.first > this->m_xmin)
-		this->m_xmin = (*jt).second.first; 
-	    this->m_xmin += this->m_dx_per_min;
-	  }
       }
      
     public:
@@ -198,13 +192,13 @@ namespace SBL
 
       static inline unsigned number_of_vertices_in_subtree(const Forest& forest, Vertex root)
       {
-	std::vector<Vertex> vertices;
+	std::list<Vertex> vertices;
 	
-	DisconnectivityForestTraits::incident_vertices(root, forest, std::back_inserter(vertices));
+	std::copy(boost::adjacent_vertices(root, forest).first, boost::adjacent_vertices(root, forest).second, std::back_inserter(vertices));
 	unsigned n = 0;
 	if(!vertices.empty())
-	  for(unsigned i = 0; i < vertices.size(); i++)
-	    n += Self::number_of_vertices_in_subtree(forest, vertices[i]);
+	  for(typename std::list<Vertex>::const_iterator it = vertices.begin(); it != vertices.end(); it++)
+	    n += Self::number_of_vertices_in_subtree(forest, *it);
 	    
 	return n + 1;
       };
@@ -213,7 +207,7 @@ namespace SBL
       {
 	std::vector<Vertex> vertices;
 	
-	DisconnectivityForestTraits::incident_vertices(root, forest, std::back_inserter(vertices));
+	std::copy(boost::adjacent_vertices(root, forest).first, boost::adjacent_vertices(root, forest).second, std::back_inserter(vertices));
 	unsigned n = 0;
 	if(vertices.empty())
 	  n = 1;
@@ -225,23 +219,6 @@ namespace SBL
       };
 
       template <class InputIterator>
-      inline Vertex get_highest_vertex_in_connected_component(const Forest& forest, Vertex u)const
-      {
-
-	typename Union_find::Vertex* uf_u = this->m_union_find.const_find_set(this->m_union_find[u]);
-	double max = forest[uf_u->get_union_find_index()].date;
-	Vertex u_max = uf_u->get_union_find_index();
-	for(typename Union_find::Independent_set_iterator it = this->m_union_find.independent_set_begin(*uf_u);  
-	    it != this->m_union_find.independent_set_end(*uf_u); it++)
-	  if(forest[(*it)->get_union_find_index()].date > max)
-	    {
-	      max = forest[(*it)->get_union_find_index()].date;
-	      u_max = (*it)->get_union_find_index();
-	    }
-	return u_max;
-      }
-
-      template <class InputIterator>
       inline Vertex get_global_minimum(const Forest& forest, InputIterator begin, InputIterator end)const
       {
 	assert(begin != end);
@@ -250,13 +227,13 @@ namespace SBL
 	for(InputIterator it = begin; it != end; it++)
 	  {
 	    std::vector<Vertex> vertices;
-	    DisconnectivityForestTraits::incident_vertices(*it, forest, std::back_inserter(vertices));
+	    std::copy(boost::adjacent_vertices(*it, forest).first, boost::adjacent_vertices(*it, forest).second, std::back_inserter(vertices));
 	    Vertex u;
 	    if(vertices.empty())
 	      u = *it;
 	    else
 	      u = this->get_global_minimum(forest, vertices.begin(), vertices.end());
-	    if(it == begin || (forest[u].date < forest[min].date) == boost::get_property(*this->m_forest, boost::graph_name).is_increasing_order)
+	    if(it == begin || (forest[u] < forest[min]) == this->m_is_increasing_weights)
 	      min = u;
 	  }
 
@@ -284,37 +261,17 @@ namespace SBL
       {
 	unsigned nminima = Self::number_of_vertices_in_subtree(forest, root);
 	assert(this->m_coordinates.find(root) == this->m_coordinates.end());
-	out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, forest[root].date));
+	out = std::make_pair(root, std::make_pair(xmin + dx_per_min * nminima / 2, forest[root]));
 
-	std::list<Vertex> subtrees; 
-	DisconnectivityForestTraits::incident_vertices(root, forest, std::back_inserter(subtrees));
+	std::vector<Vertex> subtrees; 
+	std::copy(boost::adjacent_vertices(root, forest).first, boost::adjacent_vertices(root, forest).second, std::back_inserter(subtrees));
 	
 	if(subtrees.empty())
-	  return out;
-
-	//use the union find engine for finding the subtrees to replace by their own subtrees
-	std::cout << root << " VS " << this->m_union_find.get_number_of_vertices() << " VS " << boost::num_vertices(forest) << std::endl;
-	typename Union_find::Vertex* uf_root = this->m_union_find.find_set(this->m_union_find[root]);
-	typename std::list<Vertex>::iterator jt = subtrees.begin();
-	while(jt != subtrees.end())
-	  if(*this->m_union_find.find_set(this->m_union_find[*jt]) == *uf_root)
-	    {
-	      typename std::list<Vertex>::iterator next = jt; next++;
-	      DisconnectivityForestTraits::incident_vertices(*jt, forest, std::back_inserter(subtrees));
-	      out = std::make_pair(*jt, std::make_pair(xmin + dx_per_min * nminima / 2, forest[root].date));
-	      subtrees.erase(jt);
-	      jt = next;
-	    }
-	  else
-	    {
-	      jt++;
-	    }
-	  
+	  return out;	  
 	
-	std::vector<Vertex> ordered_subtrees(subtrees.begin(), subtrees.end());
-	std::sort(ordered_subtrees.begin(), ordered_subtrees.end(), Is_less_subtree(forest, this->m_is_by_weight_ordering));
+	std::sort(subtrees.begin(), subtrees.end(), Is_less_subtree(forest, this->m_is_increasing_weights, this->m_is_by_weight_ordering));
 	std::list<Vertex> sorted_subtrees;
-	this->reorder_subtrees(forest, ordered_subtrees.begin(), ordered_subtrees.end(), sorted_subtrees);
+	this->reorder_subtrees(forest, subtrees.begin(), subtrees.end(), sorted_subtrees);
 	assert(subtrees.size() == sorted_subtrees.size());
 
 	double x = xmin;

@@ -5,9 +5,10 @@
 
 typedef SBL::CADS::T_Disconnectivity_forest_with_persistence_traits<double, int> DFT;
 typedef DFT::Graph   DF;
+typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, double> OutputDF;
 
-typedef SBL::IO::T_Disconnectivity_forest_embedder<DFT> Embedder;
-typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<DFT, Embedder> Drawer;
+typedef SBL::IO::T_Disconnectivity_forest_embedder<OutputDF>             Embedder;
+typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<OutputDF, Embedder> Drawer;
 
 int main(int argc, char**argv)
 {
@@ -51,7 +52,7 @@ int main(int argc, char**argv)
 	v = map.insert(std::make_pair(y, DFT::add_new_leaf(y, date, G))).first->second;
       else
 	v = map[y];
-      DFT::connect_leaves_if_necessary(u, v, date, G);
+      DFT::connect_leaves(u, v, date, G);
     }
 
   if(argc > 2)
@@ -79,17 +80,14 @@ int main(int argc, char**argv)
       out.close();
     }
 
+  OutputDF F;
+  DFT::copy(G, F);
   std::ofstream out("disconnectivity_forest.eps");
-  Embedder embedder(G);
+  Embedder embedder(F);
   Drawer   drawer(embedder, out);
-  for(DFT::Internal_vertices_iterator it = DFT::internal_vertices(G).first; it != DFT::internal_vertices(G).second; it++)
-    {
-      std::vector<DFT::Vertex> vertices;
-      DFT::incident_vertices(*it, G, std::back_inserter(vertices));
-      for(unsigned i = 0; i < vertices.size(); i++)
-	drawer(*it, vertices[i], G);
-    }
-      
+  for(boost::graph_traits<OutputDF>::edge_iterator it = boost::edges(F).first; it != boost::edges(F).second; it++)
+    drawer(boost::source(*it, F), boost::target(*it, F), F);
+          
   out.close();
       
   
