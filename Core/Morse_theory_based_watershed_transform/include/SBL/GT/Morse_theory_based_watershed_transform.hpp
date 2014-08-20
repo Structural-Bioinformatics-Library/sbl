@@ -150,6 +150,8 @@ namespace SBL
 
       Vertices_set*                  m_sorted_vertices;
 
+      std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>*  m_bifurcations_1_to_minima;
+
       //Output Tree
       Disconnectivity_forest         m_forest;
 
@@ -286,6 +288,12 @@ namespace SBL
       inline OutputIterator get_saddles(OutputIterator out, const FT& threshold);
     
       //u is not a saddle
+      inline Vertex get_minimum_of(Vertex u);
+    
+      //u is not a saddle
+      inline Vertex get_minimum_of(Vertex u, const FT& threshold);
+
+      //u is not a saddle
       template <class OutputIterator>
       inline OutputIterator get_basin_of(Vertex u, OutputIterator out);
     
@@ -305,6 +313,15 @@ namespace SBL
 
       template <class OutputIterator>
       inline OutputIterator get_finite_persistence_intervals(OutputIterator out, const FT& threshold);
+        
+      //! @}
+      //! \name Accessors on stored paths
+      //! @{  
+
+    public: 
+
+      template <class OutputIterator>
+      inline OutputIterator get_paths(OutputIterator out);
     
       //! @}
 
@@ -498,6 +515,12 @@ namespace SBL
       inline OutputIterator get_saddles(OutputIterator out, const FT& threshold); 
     
       //u is not a saddle
+      inline Vertex get_maximum_of(Vertex u);
+    
+      //u is not a saddle
+      inline Vertex get_maximum_of(Vertex u, const FT& threshold);
+    
+      //u is not a saddle
       template <class OutputIterator>
       inline OutputIterator get_basin_of(Vertex u, OutputIterator out);
     
@@ -517,6 +540,15 @@ namespace SBL
 
       template <class OutputIterator>
       inline OutputIterator get_finite_persistence_intervals(OutputIterator out, const FT& threshold);
+        
+      //! @}
+      //! \name Accessors on stored paths
+      //! @{  
+
+    public: 
+
+      template <class OutputIterator>
+      inline OutputIterator get_paths(OutputIterator out);
     
       //! @}
 
@@ -529,7 +561,8 @@ namespace SBL
 	m_function(new Morse_function()),
 	m_is_internal_function(true),
 	m_is_lower_vertex(NULL),
-	m_sorted_vertices(NULL)
+	m_sorted_vertices(NULL),
+	m_bifurcations_1_to_minima(NULL)
     {
     }
 
@@ -540,7 +573,8 @@ namespace SBL
 	m_function(&function),
 	m_is_internal_function(false),
 	m_is_lower_vertex(NULL),
-	m_sorted_vertices(NULL)
+	m_sorted_vertices(NULL),
+	m_bifurcations_1_to_minima(NULL)
     {
     }
 
@@ -551,7 +585,8 @@ namespace SBL
 	m_function(new Morse_function()),
 	m_is_internal_function(true),
 	m_is_lower_vertex(new Is_lower_vertex(&graph, this->m_function)),
-	m_sorted_vertices(new Vertices_set(*this->m_is_lower_vertex))
+	m_sorted_vertices(new Vertices_set(*this->m_is_lower_vertex)),
+	m_bifurcations_1_to_minima(new std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>(*this->m_is_lower_vertex))
     {
       this->build(graph);
     }
@@ -563,7 +598,8 @@ namespace SBL
 	m_function(&function),
 	m_is_internal_function(false),
 	m_is_lower_vertex(new Is_lower_vertex(&graph, this->m_function)),
-	m_sorted_vertices(new Vertices_set(*this->m_is_lower_vertex))
+	m_sorted_vertices(new Vertices_set(*this->m_is_lower_vertex)),
+	m_bifurcations_1_to_minima(new std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>(*this->m_is_lower_vertex))
     {
       this->build(graph);
     }
@@ -587,6 +623,7 @@ namespace SBL
       this->m_graph = &graph;
       this->m_is_lower_vertex = new Is_lower_vertex(this->m_graph, this->m_function);
       this->m_sorted_vertices = new Vertices_set(*this->m_is_lower_vertex);
+      this->m_bifurcations_1_to_minima = new std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>(*this->m_is_lower_vertex);
 
       std::copy(boost::vertices(*this->m_graph).first, boost::vertices(*this->m_graph).second, std::inserter(*this->m_sorted_vertices,
 													     this->m_sorted_vertices->begin()));
@@ -668,6 +705,8 @@ namespace SBL
 	{
 	  std::vector<Vertex> neighbors;
 	  this->get_minima_merging_at(u, std::back_inserter(neighbors));
+	  std::set<Vertex> sorted_neighbors(neighbors.begin(), neighbors.end());
+	  
 	  std::set<typename Disconnectivity_forest_traits::Vertex> to_insert;
 	  for(unsigned i = 0; i < neighbors.size(); i++)
 	    {
@@ -676,8 +715,18 @@ namespace SBL
 	      to_insert.insert(this->m_vertices_map[neighbors[i]].first);
 	    }
 	      
-	      
-	  //if only one incident minimum, u is not a saddle
+	  //we record which are the minima really connected by this saddle
+	  if(sorted_neighbors.size() > 1)
+	    for(typename std::set<Vertex>::const_iterator it = sorted_neighbors.begin(); it != sorted_neighbors.end(); it++)
+	      for(typename std::set<Vertex>::const_iterator jt = it; jt != sorted_neighbors.end(); jt++)
+		if(it != jt)
+		  this->m_bifurcations_1_to_minima->insert(std::make_pair(u, std::make_pair(*it, *jt)));
+
+	  //If only one incident minimum, u is not a saddle. Note that
+	  //the saddle is added to the graph even if the incident
+	  //minima are already connected: in such a case, the saddle
+	  //is set to not persistent and has only one incident edge to
+	  //the saddle that possibly connect the minima just before
 	  if(to_insert.size() > 1)
 	    {
 	      this->m_vertices_map[u] = std::make_pair(Disconnectivity_forest_traits::connect_leaves(to_insert.begin(),
@@ -846,9 +895,9 @@ namespace SBL
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
     get_basin_size_of(Vertex u)
     {
-      return
-	Disconnectivity_forest_traits::get_number_of_leaves_gathered_with(this->m_vertices_map[u].first, this->m_forest) +
-	Disconnectivity_forest_traits::get_number_of_internal_vertices_gathered_with(this->m_vertices_map[u].first, this->m_forest);
+      std::list<Vertex> basin;
+      this->get_basin_of(u, std::back_inserter(basin));
+      return basin.size();
     }
 
     template <class ElevatedGraphTraits>
@@ -888,7 +937,11 @@ namespace SBL
     {
       for(typename Disconnectivity_forest_traits::Leaves_iterator it = Disconnectivity_forest_traits::leaves(this->m_forest).first;
 	  it != Disconnectivity_forest_traits::leaves(this->m_forest).second; it++)
-	*out = Disconnectivity_forest_traits::get_data(*it, this->m_forest).front();
+	{
+	  if(Disconnectivity_forest_traits::get_data(*it, this->m_forest).empty())
+	    std::cerr << "WARNING: leaf without minimum" << std::endl;
+	  *out = Disconnectivity_forest_traits::get_data(*it, this->m_forest).front();
+	}
       return out;
     }
 
@@ -930,6 +983,28 @@ namespace SBL
       out = this->get_saddles(out);
       this->update_persistence_threshold(p);
       return out;
+    }
+
+    template <class ElevatedGraphTraits>
+    typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::Vertex
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_minimum_of(Vertex u)
+    {
+      std::set<Vertex, Is_lower_vertex> basin(*this->m_is_lower_vertex);
+      this->get_basin_of(u, std::inserter(basin, basin.begin()));
+      return *basin.begin();
+    }
+
+    template <class ElevatedGraphTraits>
+    typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::Vertex
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_minimum_of(Vertex u, const FT& threshold)
+    {
+      FT p = this->get_persistence_threshold();
+      this->update_persistence_threshold(threshold);
+      Vertex v = this->get_minimum_of(u);
+      this->update_persistence_threshold(p);
+      return v;
     }
 
     template <class ElevatedGraphTraits>
@@ -1006,6 +1081,17 @@ namespace SBL
       this->update_persistence_threshold(threshold);
       out = this->get_finite_persistence_intervals(out);
       this->update_persistence_threshold(p);
+      return out;
+    }
+
+    template <class ElevatedGraphTraits>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_paths(OutputIterator out)
+    {
+      for(typename std::multimap<Vertex, std::pair<Vertex, Vertex>, Is_lower_vertex>::const_iterator it = this->m_bifurcations_1_to_minima->begin(); it != this->m_bifurcations_1_to_minima->end(); it++)
+	*out = boost::make_tuple((*it).second.first, (*it).first, (*it).second.second);
       return out;
     }
 
@@ -1219,6 +1305,22 @@ namespace SBL
     }
 
     template <class ElevatedGraphTraitsBase>
+    typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::Vertex
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_maximum_of(Vertex u)
+    {
+      return this->m_transform_base.get_minimum_of(u);
+    }
+
+    template <class ElevatedGraphTraitsBase>
+    typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::Vertex
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_maximum_of(Vertex u, const FT& threshold)
+    {
+      return this->m_transform_base.get_minimum_of(u, threshold);
+    }
+
+    template <class ElevatedGraphTraitsBase>
     template <class OutputIterator>
     OutputIterator
     T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
@@ -1290,6 +1392,16 @@ namespace SBL
 	  out++;
 	}
       return out;
+    }
+
+
+    template <class ElevatedGraphTraitsBase>
+    template <class OutputIterator>
+    OutputIterator
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_paths(OutputIterator out)
+    {
+      return this->m_transform_base.get_paths(out);
     }
 
 

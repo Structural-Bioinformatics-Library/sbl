@@ -13,6 +13,7 @@
 #ifndef _SBL_MODELS_POINTS_D_FILE_LOADER_HPP_
 #include <SBL/Models/Points_d_file_loader.hpp>
 #endif
+#include "Points_2_with_energy_file_loader.hpp"
 
 #ifndef _SBL_CADS_ELEVATED_GRAPH_TRAITS_HPP_
 #include "SBL/CADS/Elevated_graph_traits.hpp"
@@ -96,7 +97,8 @@ public:
 
   typedef SampleRep                                                              Sample;
 
-  typedef SBL::Models::T_Points_d_file_loader<Sample>                            File_loader;
+  //  typedef SBL::Models::T_Points_d_file_loader<Sample>                            File_loader;
+  typedef SBL::Models::T_Points_2_with_energy_file_loader<Sample>                            File_loader;
 
   typedef DistanceBase                                                           Nearest_neighbors_distance;
 

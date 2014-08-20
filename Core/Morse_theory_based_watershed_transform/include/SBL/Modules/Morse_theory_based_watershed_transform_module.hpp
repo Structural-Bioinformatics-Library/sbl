@@ -108,20 +108,22 @@ namespace SBL
 
       //! Threshold of persistence used for smoothing the clustering.
       double                                          m_persistence_threshold;
-
-      //! Tag to know if the pseudo-gradient in the nearest neighbors graph has to be normalized or not.
-      bool                                            m_normalized_gradient;
+      //! The watershed transform engine for persistence.
+      Watershed_transform_minima                      m_watershed_transform_minima;
+  
+      //! The watershed transform engine for clustering.
+      Watershed_transform_maxima                      m_watershed_transform_maxima;
 
       //! Tag to know if the program has to be interactive, i.e the user can interactively set the persistence threshold.
       bool                                            m_interactive;
 
+      //! Tag to know if the pseudo-gradient in the nearest neighbors graph has to be normalized or not.
+      bool                                            m_normalized_gradient;
+
       bool                                            m_no_popup;
-  
-      //! The watershed transform engine for persistence.
-      Watershed_transform_minima                             m_watershed_transform_minima;
-  
-      //! The watershed transform engine for clustering.
-      Watershed_transform_maxima                             m_watershed_transform_maxima;
+
+      double                                          m_drawer_threshold;
+
   
       //! @}
       //! \name Constructors / Destructors
@@ -162,9 +164,9 @@ namespace SBL
     private:
 
       //! Print the persistence diagram into a txt file, and run gnuplot for drawing it.
-      inline void show_persistence_diagram(const std::string& prefix);
+      inline void show_persistence_diagram(const std::string& prefix, bool show);
 
-      inline void show_disconnectivity_forest(const std::string& prefix);
+      inline void show_disconnectivity_forest(const std::string& prefix, bool show);
 
       //! @}
 
@@ -181,13 +183,15 @@ namespace SBL
 	m_watershed_transform_maxima(),
 	m_interactive(false),
 	m_no_popup(false),
-	m_normalized_gradient(false)
+	m_normalized_gradient(false),
+	m_drawer_threshold(-1)
     {
       Base::get_options()->add_options()
 	("persistence-threshold", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
 	("normalized-gradient", boost::program_options::value<bool>(&this->m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for elevating function vector field.")
 	("interactive", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.")
-	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Turn off the popups of persistence diagram and disconnectivity forest.");
+	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Turn off the popups of persistence diagram and disconnectivity forest.")
+	("delta-height", boost::program_options::value<double>(&this->m_drawer_threshold)->default_value(-1),"Group the saddles in the drawing of the disconnectivity forest by steps of the input delta height.");
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
@@ -251,9 +255,13 @@ namespace SBL
       // input_spe.elevating_function->set_is_normalized(this->m_normalized_gradient);
       // this->m_watershed_transform.build(*input_spe.graph, *input_spe.elevating_function);
       if(MaximumTag)
-	this->m_watershed_transform_maxima.build(input_spe.get_graph());
+	{
+	  this->m_watershed_transform_maxima.build(input_spe.get_graph());
+	}
       else
-	this->m_watershed_transform_minima.build(input_spe.get_graph());
+	{
+	  this->m_watershed_transform_minima.build(input_spe.get_graph());
+	}
 
       double threshold;
       if(this->m_interactive)
@@ -283,8 +291,8 @@ namespace SBL
 		      }
 		    if(!this->m_no_popup)
 		      {
-			this->show_persistence_diagram("tmp");
-			this->show_disconnectivity_forest("tmp");
+			this->show_persistence_diagram("tmp", true);
+			this->show_disconnectivity_forest("tmp", true);
 		      }
 		  }
 	      }
@@ -304,7 +312,7 @@ namespace SBL
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
     void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
-    show_disconnectivity_forest(const std::string& prefix)
+    show_disconnectivity_forest(const std::string& prefix, bool show)
     {
       typename Disconnectivity_forest_traits::Graph* forest;
       if(MaximumTag)
@@ -314,7 +322,7 @@ namespace SBL
 
       std::string out_filename = prefix + "_disconnectivity_forest";
       std::ofstream out((out_filename + ".eps").c_str());
-      Embedder embedder(*forest);
+      Embedder embedder(*forest, this->m_drawer_threshold);
       Drawer drawer(embedder, out);
       
       for(typename Disconnectivity_forest_traits::Internal_vertices_iterator
@@ -329,13 +337,16 @@ namespace SBL
       
       out.close();
 
-      std::string cmd = "ps2pdf " + out_filename + ".eps; xpdf " + out_filename +  ".pdf&" ;
-      std::system(cmd.c_str());
+      if(show)
+	{
+	  std::string cmd = "ps2pdf " + out_filename + ".eps; xpdf " + out_filename +  ".pdf&" ;
+	  std::system(cmd.c_str());
+	}
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
     void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
-    show_persistence_diagram(const std::string& prefix)
+    show_persistence_diagram(const std::string& prefix, bool show)
     {
       std::vector<std::pair<double, double> > intervals;
       if(MaximumTag)
@@ -354,14 +365,53 @@ namespace SBL
 
       std::string out_filename_plot = prefix + "_persistence_diagram.plot";
       std::ofstream out_plot(out_filename_plot.c_str());
-      out_plot << "plot \"" << out_filename << "\"" << std::endl;
-      out_plot << "replot x with lines" << std::endl;
-      out_plot << "set terminal pdf" << std::endl;
-      out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
-      out_plot << "replot" << std::endl;
-      out_plot.close();
-      std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
-      std::system(cmd.c_str());
+      if(show)
+	{
+	  out_plot << "set nokey" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
+	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
+	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
+	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
+	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
+	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;
+	  out_plot << "replot x with lines notitle" << std::endl;
+	  if(this->m_persistence_threshold > 0)
+	    {
+	      out_plot << "replot x + " << this->m_persistence_threshold << " with lines notitle" << std::endl;
+	      out_plot << "replot x - " << this->m_persistence_threshold << " with lines notitle" << std::endl;
+	    }
+
+	  out_plot.close();
+	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
+	  std::system(cmd.c_str());
+	}
+      else
+	{
+	  out_plot << "set nokey" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output '/dev/null'" << std::endl;
+	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
+	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
+	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
+	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
+	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;	  
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
+	  out_plot << "replot x with lines notitle" << std::endl;
+	  if(this->m_persistence_threshold > 0)
+	    {
+	      out_plot << "replot x + " << this->m_persistence_threshold << " with lines notitle" << std::endl;
+	      out_plot << "replot x - " << this->m_persistence_threshold << " with lines notitle" << std::endl;
+	    }
+
+	  out_plot.close();
+	  std::string cmd = "gnuplot '" + out_filename_plot + "'" ;
+	  std::system(cmd.c_str());
+	}
     }
 
 
@@ -379,11 +429,8 @@ namespace SBL
     void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     report(const std::string& prefix)
     {
-      if(!this->m_no_popup)
-	{
-	  this->show_persistence_diagram(prefix);
-	  this->show_disconnectivity_forest(prefix);
-	}
+      this->show_persistence_diagram(prefix, !this->m_no_popup);
+      this->show_disconnectivity_forest(prefix, !this->m_no_popup);
 
       std::vector<Vertex> extrema;
       if(MaximumTag)

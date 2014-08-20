@@ -277,6 +277,27 @@ void run_first_against_others(InputIterator begin, InputIterator end, bool list_
 }
 
 template <class InputIterator, class OutputIterator>
+OutputIterator run_all_against_all(InputIterator begin, InputIterator end, 
+				   OutputIterator out)
+{
+  LRMSD lrmsd;
+  std::cout << "Computing all lrmsd..." << std::endl;
+  boost::progress_display show_progress_1(std::distance(begin, end)*(std::distance(begin, end) - 1) / 2);
+  for(InputIterator it = begin; it != end; it++)
+    {
+      std::vector<double> lrmsds;
+      for(InputIterator jt = it; jt != end; jt++)
+	if(it != jt)
+	  {
+	    lrmsds.push_back(lrmsd(*it, *jt));
+	    ++show_progress_1;
+	  }
+      *out = lrmsds;
+    }
+  return out;
+}
+
+template <class InputIterator, class OutputIterator>
 OutputIterator collect_common_conformations(InputIterator begin1, InputIterator end1, InputIterator begin2, InputIterator end2, 
 					    const FT& threshold, OutputIterator out)
 {
