@@ -2,20 +2,39 @@
 
 #include "sbl_lrmsd.hpp"
 #include <SBL/Models/PDB_file_loader.hpp>
+typedef ESBTL::Molecular_system<ESBTL::Default_system_items, 
+				ESBTL::CGAL::EPIC_kernel_with_atom::Point_3> ESBTL_molecular_system;
+typedef SBL::Models::T_PDB_file_loader<ESBTL_molecular_system>               File_loader;
 
-typedef SBL::Models::T_PDB_file_loader<>                   File_loader;
+
+//In ESBTL, the order of atoms is not the one reading from the PDB
+//File, but the one stored with the maps. For example, if the chains
+//are not in an alphabetical order in the PDB File, the order will not
+//be preserved. To take care of that, we sort the atoms by their
+//atomic serial number.
+typedef ESBTL_molecular_system::Atom                                         Atom;
+struct Is_less_atom
+{
+  bool operator()(const Atom* a1, const Atom* a2)const
+  {
+    return a1->atom_serial_number() < a2->atom_serial_number();
+  }
+};
+typedef std::set<const Atom*, Is_less_atom> Atoms_container;
+typedef Atoms_container::const_iterator     Atoms_iterator;
 
 template <class InputIterator, class OutputIterator>
 OutputIterator copy_coordinates(InputIterator begin, InputIterator end, OutputIterator out)
 {
+  Atoms_container atoms;
   for(InputIterator it = begin; it != end; it++)
+    atoms.insert(&*it);
+
+  for(Atoms_iterator it = atoms.begin(); it != atoms.end(); it++)
     {
-      *out = it->x();
-      out++;
-      *out = it->y();
-      out++;
-      *out = it->z();
-      out++;
+      *out = (*it)->x();
+      *out = (*it)->y();
+      *out = (*it)->z();
     }
   return out;
 }

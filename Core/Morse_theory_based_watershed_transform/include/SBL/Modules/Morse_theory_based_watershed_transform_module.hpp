@@ -83,6 +83,8 @@ namespace SBL
 
       typedef typename Elevated_graph_traits::Graph                    Graph;
 
+      typedef typename Elevated_graph_traits::Elevated_graph_function::FT FT;
+
       typedef SBL::GT::T_Morse_theory_based_watershed_transform_for_minima
       <Elevated_graph_traits>                                          Watershed_transform_minima;
 
@@ -97,9 +99,11 @@ namespace SBL
 
       typedef typename Watershed_transform_minima::Disconnectivity_forest_traits Disconnectivity_forest_traits;
 
-      typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest_traits> Embedder;
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, FT>     Display_graph;
 
-      typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<Disconnectivity_forest_traits, Embedder> Drawer;
+      typedef SBL::IO::T_Disconnectivity_forest_embedder<Display_graph>                      Embedder;
+
+      typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<Display_graph, Embedder>          Drawer;
 
       //! \name Attributes
       //! @{
@@ -320,25 +324,17 @@ namespace SBL
       else
 	forest = &this->m_watershed_transform_minima.get_disconnectivity_forest();
 
-      SBL::IO::T_Disconnectivity_forest_to_boost_graph<Disconnectivity_forest_traits> converter;
-      typename Disconnectivity_forest_traits::Graph F;
-      converter(*forest, F, this->m_drawer_threshold);
+      Display_graph F;
+      Disconnectivity_forest_traits::copy(*forest, F, this->m_drawer_threshold);
 
       std::string out_filename = prefix + "_disconnectivity_forest";
       std::ofstream out((out_filename + ".eps").c_str());
       Embedder embedder(F, this->m_drawer_threshold);
       Drawer drawer(embedder, out);
       
-      for(typename boost::graph_traits<typename Disconnectivity_forest_traits::Graph>::vertex_iterator
-	    it = boost::vertices(F).first; it != boost::vertices(F).second; it++)
-	if(boost::out_degree(*it, F) > 0)
-	  {
-	    std::vector<typename Disconnectivity_forest_traits::Vertex> vertices;
-	    std::copy(boost::adjacent_vertices(*it, F).first, boost::adjacent_vertices(*it, F).second, std::back_inserter(vertices));
-	    for(unsigned i = 0; i < vertices.size(); i++)
-	      drawer(*it, vertices[i], F);
-	}
-      
+      for(typename boost::graph_traits<Display_graph>::edge_iterator it = boost::edges(F).first; it != boost::edges(F).second; it++)
+	drawer(boost::source(*it, F), boost::target(*it, F), F);
+	      
       out.close();
 
       if(show)
