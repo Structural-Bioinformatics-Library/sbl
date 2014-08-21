@@ -9,5 +9,6 @@ if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
   create_single_source_sbl_application(sbl-vorpack-ABW)
+  create_single_source_sbl_application(sbl-vorpack-ABW-one-partner)
 
 endif()

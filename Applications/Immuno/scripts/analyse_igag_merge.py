@@ -34,6 +34,9 @@ MUL_FIG_WIDTH = 9
 MUL_FIG_HEIGHT = 7
 
 
+# NB: all stats are made on the Ig side if not specified otherwise
+
+
 # Gathering data
 #i################################################################################
 
@@ -167,13 +170,14 @@ ag_size = []
 # filling the containers
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-print("entry.pdb_id ipl avg_shelling avg_packing sum_packing avg_shelling_weighted_by_packing avg_shelling_weighted_by_opposite_packing avg_shelling_weighted_by_inverse_packing sum_shelling_weighted_by_packing sum_shelling_weighted_by_opposite_packing sum_shelling_weighted_by_inverse_packing")
+# output for affinity prediction
+# print("entry.pdb_id ipl avg_shelling avg_packing sum_packing avg_shelling_weighted_by_packing avg_shelling_weighted_by_opposite_packing avg_shelling_weighted_by_inverse_packing sum_shelling_weighted_by_packing sum_shelling_weighted_by_opposite_packing sum_shelling_weighted_by_inverse_packing")
 
 for entry in col.dataset.entries:
 
     # for each complex
-    this_atoms_shelling_both_sides = []
-    this_atoms_packing_both_sides = []
+    this_atoms_shelling_ig_side = []
+    this_atoms_packing_ig_side = []
 
     # print(entry.categories["species"], entry.categories["ag_type"], 
     #                 utils.get_kappa_lambda(entry.categories["vl_gene"]))
@@ -302,8 +306,8 @@ for entry in col.dataset.entries:
     for atom in entry.packing_shelling_by_atom_ig_side:
         atoms_shelling_ig_side.append(atom[0])
         atoms_packing_ig_side.append(atom[1])
-        this_atoms_shelling_both_sides.append(atom[0])
-        this_atoms_packing_both_sides.append(atom[1])
+        this_atoms_shelling_ig_side.append(atom[0])
+        this_atoms_packing_ig_side.append(atom[1])
         # offset because their is no shelling order 0
         shelling_to_indx = atom[0] - 1
         if shelling_to_indx >= 0:
@@ -311,9 +315,9 @@ for entry in col.dataset.entries:
                 atoms_shelling_vs_packing_boxplot_ig_side.append([])
             atoms_shelling_vs_packing_boxplot_ig_side[shelling_to_indx].append(atom[1])
     # add the ag_side if we want the stats for both sides
-    for atom in entry.packing_shelling_by_atom_ag_side:
-        this_atoms_shelling_both_sides.append(atom[0])
-        this_atoms_packing_both_sides.append(atom[1])
+    #for atom in entry.packing_shelling_by_atom_ag_side:
+    #    this_atoms_shelling_both_sides.append(atom[0])
+    #    this_atoms_packing_both_sides.append(atom[1])
         
 
     # shelling order distribution by CDR for atoms at interface
@@ -408,18 +412,19 @@ for entry in col.dataset.entries:
     if not hierarchical_labels:
         hierarchical_labels = entry.hierarchical_labels
 
+    """
     # output for affinity prediction
-    ipl = sum(this_atoms_shelling_both_sides)
-    avg_shelling = np.mean(this_atoms_shelling_both_sides)
-    avg_packing = np.mean(this_atoms_packing_both_sides)
-    sum_packing = sum(this_atoms_packing_both_sides)
+    ipl = sum(this_atoms_shelling_ig_side)
+    avg_shelling = np.mean(this_atoms_shelling_ig_side)
+    avg_packing = np.mean(this_atoms_packing_ig_side)
+    sum_packing = sum(this_atoms_packing_ig_side)
     shelling_weighted_by_packing = []
     shelling_weighted_by_opposite_packing = []
     shelling_weighted_by_inverse_packing = []
-    for i in range(len(this_atoms_shelling_both_sides)):
-        shelling_weighted_by_packing.append(this_atoms_shelling_both_sides[i] * this_atoms_packing_both_sides[i])
-        shelling_weighted_by_opposite_packing.append(this_atoms_shelling_both_sides[i] * (1 - this_atoms_packing_both_sides[i]))
-        shelling_weighted_by_inverse_packing.append(this_atoms_shelling_both_sides[i] * utils.safediv(1, this_atoms_packing_both_sides[i]))
+    for i in range(len(this_atoms_shelling_ig_side)):
+        shelling_weighted_by_packing.append(this_atoms_shelling_ig_side[i] * this_atoms_packing_ig_side[i])
+        shelling_weighted_by_opposite_packing.append(this_atoms_shelling_ig_side[i] * (1 - this_atoms_packing_ig_side[i]))
+        shelling_weighted_by_inverse_packing.append(this_atoms_shelling_ig_side[i] * utils.safediv(1, this_atoms_packing_ig_side[i]))
     avg_shelling_weighted_by_packing = np.mean(shelling_weighted_by_packing)
     avg_shelling_weighted_by_opposite_packing = np.mean(shelling_weighted_by_opposite_packing)
     avg_shelling_weighted_by_inverse_packing = np.mean(shelling_weighted_by_inverse_packing)
@@ -431,6 +436,7 @@ for entry in col.dataset.entries:
           (entry.pdb_id, ipl, avg_shelling, avg_packing, sum_packing, avg_shelling_weighted_by_packing, avg_shelling_weighted_by_opposite_packing, avg_shelling_weighted_by_inverse_packing, sum_shelling_weighted_by_packing, sum_shelling_weighted_by_opposite_packing, sum_shelling_weighted_by_inverse_packing))
 
 sys.exit()
+    """
 # output
 #i################################################################################
 # total number of complexes
