@@ -74,7 +74,7 @@
 
 
 //List of classes
-template <class ParticleTraitsBase, class ParticlesBuilder, class GetLabelIdentifier>    
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>    
 struct T_Space_filling_model_interface_finder_traits;
 
 
@@ -92,15 +92,11 @@ struct T_Space_filling_model_interface_finder_traits;
 
    \tparam ParticlesBuilder Build the particles loaded from a file loader (in particular\, allows to construct coarse grain models\, see \refPackage{ParticleTraits}).
 
-   \tparam GetLabelIdentifier Functor returning the identifier of the
-   primitive label of a particle. It takes as argument a particle\, and
-   return the identifier of its primitive label. The type of the
-   identifier is named result_type and has to be a concatenable type
-   (e.g a string).
+   \tparam PartnerLabelTraits ... to do
 
  }
 */
-template <class ParticleTraitsBase, class ParticlesBuilder, class GetLabelIdentifier>
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>
 class T_Space_filling_model_interface_finder_traits
 {
 
@@ -112,8 +108,10 @@ public:
 
   //Loader for primitive labels.
   typedef SBL::Models::T_Primitive_labels_loader
-  <typename GetLabelIdentifier::Partner_labels_traits, SBL::Models::Water_label_traits, 
+  <PartnerLabelTraits, SBL::Models::Water_label_traits, 
    SBL::Models::No_label_traits>                                                  Labels_loader;
+
+  typedef PartnerLabelTraits                                                      Partner_label_traits;
 
   typedef SBL::Models::Water_label_traits                                         Mediator_label_traits;
 
@@ -135,7 +133,7 @@ public:
 
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
-  typedef GetLabelIdentifier                                                      Get_label_identifier;
+  struct Get_label_identifier;
 
   struct Is_in_partner;
   
@@ -143,9 +141,64 @@ public:
 
 //Implementation
 
+
+//! Functor returning the identifier of the primitive label of a
+//! particle. It takes as argument a particle\, and return the
+//! identifier of its primitive label. The type of the identifier is
+//! named result_type and has to be a concatenable type (e.g a
+//! string).
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>
+struct T_Space_filling_model_interface_finder_traits<ParticleTraitsBase, ParticlesBuilder, PartnerLabelTraits>::Get_label_identifier
+{
+
+public:
+
+  typedef Get_label_identifier Self;
+
+  //The result type should have a total ordering and concatenable with the operator +
+  typedef std::string         result_type;
+
+private:
+
+  typename Partner_label_traits::Primitive_label_classifier* m_classifier;
+
+  //Requirements: set the classifier
+
+public:
+
+  inline void set_label_classifier(typename Partner_label_traits::Primitive_label_classifier& classifier)
+  {
+    this->m_classifier = &classifier;
+  }
+  
+public:
+
+  template <class ParticleHandle>
+  inline result_type operator()(ParticleHandle p)const
+  {
+    std::ostringstream oss;
+    std::pair<bool, typename Partner_label_traits::Label> pair = (*this->m_classifier)(*p);
+    if(!pair.first)
+      return "";
+    else
+      {
+	return Partner_label_traits::to_string(pair.second);
+      }
+  }
+
+public:
+
+  template <class ParticleHandle>
+  inline bool is_null_identifier(ParticleHandle p)const
+  {
+    return (*this)(p).compare("") == 0;
+  }  
+
+};//end struct Get_label_identifier
+
 //! Predicate checking that a particle is in a given partner.
-template <class ParticleTraitsBase, class ParticlesBuilder, class GetLabelIdentifier>
-struct T_Space_filling_model_interface_finder_traits<ParticleTraitsBase, ParticlesBuilder, GetLabelIdentifier>::
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelTraits>
+struct T_Space_filling_model_interface_finder_traits<ParticleTraitsBase, ParticlesBuilder, PartnerLabelTraits>::
   Is_in_partner
 {
 
@@ -161,7 +214,7 @@ public:
 private:
 
   //! Access to the partner identifier of a particle.
-  Get_label_identifier                       m_get_identifier;
+  const Get_label_identifier*                m_get_identifier;
 
   //! Type for the identifier of the partner.
   typename Get_label_identifier::result_type m_identifier;
@@ -173,10 +226,20 @@ private:
 public:
 
   //! Constructor initializing the partner identifier to be compared with the particles.
-  inline Is_in_partner(const std::string& identifier = "")
-    : m_get_identifier(),
+  inline Is_in_partner(const Get_label_identifier* get_identifier = NULL, const std::string& identifier = "")
+    : m_get_identifier(get_identifier),
       m_identifier(identifier)
   {
+  }
+
+  inline void set_label_identifier(const Get_label_identifier& get_identifier)
+  {
+    this->m_get_identifier = &get_identifier;
+  }
+
+  inline void set_identifier(const std::string& identifier)
+  {
+    this->m_identifier = identifier;
   }
     
   //! @}
@@ -189,7 +252,8 @@ public:
   template <class ParticleHandle>
   inline bool operator()(ParticleHandle p)const
   {
-    return this->m_identifier == this->m_get_identifier(p);
+    assert(this->m_get_identifier != NULL);
+    return this->m_identifier.compare((*this->m_get_identifier)(p)) == 0;
   }
     
   //! @}

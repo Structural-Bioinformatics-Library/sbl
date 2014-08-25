@@ -143,6 +143,12 @@ namespace SBL
       static std::vector<Label>               s_parents;
 
       static std::vector<std::string>         s_strings;
+
+	//map a residue to a pair <chain, label-domain>
+      static std::multimap<int,  std::pair<std::string, Label> > s_residue_id_to_label;
+
+	//map a chain id to its label
+      static std::map<std::string, Label>                        s_chain_id_to_label;
   
     public:
 
@@ -188,12 +194,6 @@ namespace SBL
       private:
 	
 	std::string m_labels_file_name;
-
-	//map a residue to a pair <chain, label-domain>
-	std::multimap<int,  std::pair<std::string, Label> > m_residue_id_to_label;
-
-	//map a chain id to its label
-	std::map<std::string, Label>                      m_chain_id_to_label;
 
       private:
 
@@ -419,7 +419,7 @@ namespace SBL
 	      {
 		labels.insert(it->first);
 		this->create_hierarchical_label(it->first, name_to_label);
-		this->m_chain_id_to_label.insert(std::make_pair(it->first, name_to_label[it->first]));
+		Self::s_chain_id_to_label.insert(std::make_pair(it->first, name_to_label[it->first]));
 		typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
 		  jt_end = template_to_domains.upper_bound(it->second);
 		for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
@@ -429,7 +429,7 @@ namespace SBL
 	    else
 	      {
 		labels.insert(it->first);
-		this->m_chain_id_to_label.insert(std::make_pair(it->first, name_to_label[it->first]));
+		Self::s_chain_id_to_label.insert(std::make_pair(it->first, name_to_label[it->first]));
 	      }
 	    
 
@@ -459,7 +459,7 @@ namespace SBL
 		  {
 		    std::pair<std::string, std::vector<int> > p = jt->second;
 		    for(unsigned i = 0; i < p.second.size(); i++)
-		      this->m_residue_id_to_label.insert(std::make_pair(p.second[i], std::make_pair(it->first, name_to_label[it->first  + "-" + p.first])));
+		      Self::s_residue_id_to_label.insert(std::make_pair(p.second[i], std::make_pair(it->first, name_to_label[it->first  + "-" + p.first])));
 		  }
 	      }
 	    
@@ -470,8 +470,8 @@ namespace SBL
 	  Self::s_number_of_primitive_labels = 0;
 	  Self::s_parents.clear();
 	  Self::s_strings.clear();
-	  this->m_residue_id_to_label.clear();
-	  this->m_chain_id_to_label.clear();
+	  Self::s_residue_id_to_label.clear();
+	  Self::s_chain_id_to_label.clear();
 
 	  std::multimap<std::string, std::pair<std::string, std::vector<int> > > template_to_domains;
 	  std::map<std::string, std::string>                                     chain_to_template;
@@ -566,23 +566,23 @@ namespace SBL
 	  oss << p.chain_identifier();
 	  std::string chain_id = oss.str();
 	  for(typename std::multimap<int, std::pair<std::string, Label> >::const_iterator
-		it = this->m_residue_id_to_label.lower_bound(res_id);
-	      it != this->m_residue_id_to_label.upper_bound(res_id); it++)
+		it = Self::s_residue_id_to_label.lower_bound(res_id);
+	      it != Self::s_residue_id_to_label.upper_bound(res_id); it++)
 	    if(it->second.first.compare(chain_id) == 0)
 	      return std::make_pair(true, it->second.second);  
 
 	  //if residue id not found, look for complementary of domains
 	  for(typename std::multimap<int, std::pair<std::string, Label> >::const_iterator
-		it = this->m_residue_id_to_label.lower_bound(-1);
-	      it != this->m_residue_id_to_label.upper_bound(-1); it++)
+		it = Self::s_residue_id_to_label.lower_bound(-1);
+	      it != Self::s_residue_id_to_label.upper_bound(-1); it++)
 	    {
 	      if(it->second.first.compare(chain_id) == 0)
 		return std::make_pair(true, it->second.second);
 	    }
       
 	  //if residue id not found at all, look for the chain
-	  if(this->m_chain_id_to_label.find(chain_id) != this->m_chain_id_to_label.end())
-	    return std::make_pair(true, this->m_chain_id_to_label.find(chain_id)->second);
+	  if(Self::s_chain_id_to_label.find(chain_id) != Self::s_chain_id_to_label.end())
+	    return std::make_pair(true, Self::s_chain_id_to_label.find(chain_id)->second);
 
 	  //if not found at all, return false
 	  return std::make_pair(false, 0);
@@ -602,6 +602,14 @@ namespace SBL
     template <class Dummy>
     std::vector<std::string> 
     T_Loaded_label_traits<Dummy>::s_strings;
+
+    template <class Dummy>
+    std::multimap<int,  std::pair<std::string, typename T_Loaded_label_traits<Dummy>::Label> > 
+    T_Loaded_label_traits<Dummy>::s_residue_id_to_label;
+
+    template <class Dummy>
+    std::map<std::string, typename T_Loaded_label_traits<Dummy>::Label>
+    T_Loaded_label_traits<Dummy>::s_chain_id_to_label;
 
     typedef T_Loaded_label_traits<> Loaded_label_traits;
 

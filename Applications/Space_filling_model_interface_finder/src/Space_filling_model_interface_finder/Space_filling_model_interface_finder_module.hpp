@@ -169,6 +169,10 @@ private:
   typedef typename boost::graph_traits<Interfaces_graph>::
   edge_iterator                                                   Interfaces_graph_edges_iterator; 
 
+  struct Is_less_edge;
+
+  typedef std::multiset<Interfaces_graph_edge, Is_less_edge>      Interfaces_graph_edges_set;
+
 
   struct Particle_for_union_find;
 
@@ -195,6 +199,8 @@ private:
 
   FT                    m_added_radius;
 
+  Alpha_complex*        m_alpha_complex;  
+
   unsigned              m_threshold;
 
   //! Output
@@ -211,15 +217,23 @@ public:
 
   inline T_Space_filling_model_interface_finder_module(const Self& other);
 
+  inline ~T_Space_filling_model_interface_finder_module(void);
+
   //! @}
   //! \name Input / Output
   //! @{
     
 public:
 
+  inline Get_label_identifier& get_label_identifier(void);
+
   inline FT& get_added_radius(void);
 
   inline Particles_container& get_particles(void);
+
+  inline Alpha_complex*& get_alpha_complex(void);
+
+  inline const Alpha_complex*& get_alpha_complex(void)const;
 
   inline Interfaces_graph& get_interfaces_graph(void);
 
@@ -233,7 +247,7 @@ public:
 
   //! Functor constructing the interfaces_graph from a range of particles, with a possible added radius to all particles, and a possible threshold on the size of the interfaces to be reported.
   template <class InputIterator>
-  inline void run(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph, unsigned threshold = 0)const;
+  inline void run(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph, unsigned threshold = 0);
 
   //! Print the graph on dot format into an output stream.
   inline void print(const Interfaces_graph& graph, std::ostream& out)const;
@@ -399,12 +413,55 @@ public:
 };//end class  T_Double_label_writer
 
 template <class ModuleTraits>
+struct T_Space_filling_model_interface_finder_module<ModuleTraits>::Is_less_edge
+{
+  //Type
+
+public:
+
+  typedef Is_less_edge Self;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  const Interfaces_graph& m_graph;
+
+  //! @}
+  //! \name Constructors
+  //! @{
+
+public:
+
+  //! Initialize the two properties to the graph item.
+  inline Is_less_edge(const Interfaces_graph& graph)
+    : m_graph(graph)
+  {
+  }
+
+  //! @}
+  //! \name Functors
+  //! @{
+
+public:
+    
+  //! Write in the otuput stream the two properties associated to one graph item.
+  inline bool operator()(Interfaces_graph_edge e, Interfaces_graph_edge f)const 
+  {
+    return  boost::get(boost::edge_weight, this->m_graph, e) < boost::get(boost::edge_weight, this->m_graph, f);
+  }
+
+};//end class Is_less_edge
+
+template <class ModuleTraits>
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(void)
   : Base("Binary Interfaces Finder"),
     m_only_interchains_contacts(false),
     m_added_radius(0),
-    m_threshold(0)
+    m_threshold(0),
+    m_alpha_complex(NULL)
 {
   this->get_options()->add_options()
     ("interchains-contacts-only",
@@ -418,8 +475,26 @@ T_Space_filling_model_interface_finder_module(const Self& other)
   : Base(other),
     m_only_interchains_contacts(other.m_only_interchains_contacts),
     m_added_radius(1.4),
-    m_threshold(0)
+    m_threshold(0),
+    m_alpha_complex(NULL)
 {
+}
+
+template <class ModuleTraits>
+T_Space_filling_model_interface_finder_module<ModuleTraits>::
+~T_Space_filling_model_interface_finder_module(void)
+{
+  if(this->m_alpha_complex != NULL)
+    delete this->m_alpha_complex;
+  this->m_alpha_complex = NULL;
+}
+
+template <class ModuleTraits>
+typename T_Space_filling_model_interface_finder_module<ModuleTraits>::Get_label_identifier&
+T_Space_filling_model_interface_finder_module<ModuleTraits>::
+get_label_identifier(void)
+{
+  return this->m_identifier;
 }
 
 template <class ModuleTraits>
@@ -436,6 +511,22 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 get_particles(void)
 {
   return this->m_particles;
+}
+
+template <class ModuleTraits>
+typename T_Space_filling_model_interface_finder_module<ModuleTraits>::Alpha_complex*&
+T_Space_filling_model_interface_finder_module<ModuleTraits>::
+get_alpha_complex(void)
+{
+  return this->m_alpha_complex;
+}
+
+template <class ModuleTraits>
+const typename T_Space_filling_model_interface_finder_module<ModuleTraits>::Alpha_complex*&
+T_Space_filling_model_interface_finder_module<ModuleTraits>::
+get_alpha_complex(void)const
+{
+  return this->m_alpha_complex;
 }
 
 template <class ModuleTraits>
@@ -458,11 +549,13 @@ template <class ModuleTraits>
 template <class InputIterator>
 void
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
-run(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph , unsigned threshold)const
+run(InputIterator begin, InputIterator end, const FT& added_radius, Interfaces_graph& graph , unsigned threshold)
 {
   Triangulation T(begin, end, added_radius);
-  Alpha_complex A(T);
-  Model_classifier model_classifier(A);
+  if(this->m_alpha_complex!= NULL)
+    delete this->m_alpha_complex;
+  this->m_alpha_complex = new Alpha_complex(T);
+  Model_classifier model_classifier(*this->m_alpha_complex);
   //Step 0: find all the identifiers and mark mediators
   std::multimap<Identifier_type, Particle_handle> identifiers;
   Mediator_classifier mediator_classifier;
@@ -587,7 +680,26 @@ void
 T_Space_filling_model_interface_finder_module<ModuleTraits>::
 statistics(std::ostream& out)
 {
-  assert(false);
+  int n = boost::num_vertices(this->m_graph)*(boost::num_vertices(this->m_graph) - 1)/2 ;
+  out << "Found " << boost::num_edges(this->m_graph) << " non empty binary interfaces over " << n << " pairs."<< std::endl;
+
+  Interfaces_graph_edges_set edges(this->m_graph);
+  for(typename boost::graph_traits<Interfaces_graph>::edge_iterator 
+	it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
+    edges.insert(*it);
+
+  for(typename Interfaces_graph_edges_set::const_iterator it = edges.begin(); it != edges.end(); it++)
+    {
+      out << "-- " << boost::get(boost::edge_name, this->m_graph, *it)
+	  << ": " << boost::get(boost::edge_weight, this->m_graph, *it) << " atoms defining " 
+	  << boost::get(boost::edge_weight2, this->m_graph, *it) << " connected components." 
+	  << std::endl;
+    }
+  out << "-- advanced analysis with AB partners: sbl-intervor-ABW-atomic.exe" 
+      << " -f <PDB file name>"  
+      << " -P <Partner 1> -P <Partner 2>"
+      << " -v -o -l -w" << std::endl;
+
 }
 
 

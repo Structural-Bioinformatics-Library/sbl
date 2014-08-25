@@ -1,8 +1,8 @@
-#ifndef _BURIED_SURFACE_AREA_WITHOUT_LABELS_MODULE_HPP_
-#define _BURIED_SURFACE_AREA_WITHOUT_LABELS_MODULE_HPP_
+#ifndef _BURIED_SURFACE_AREA_WITHOUT_LABEL_MODULE_HPP_
+#define _BURIED_SURFACE_AREA_WITHOUT_LABEL_MODULE_HPP_
 
 /**
-   \file Buried_surface_area_without_labels_module.hpp
+   \file Buried_surface_area_without_label_module.hpp
 
    \brief Application's module for building the buried surface areas from the alpha-complex of a molecular model
 
@@ -25,10 +25,10 @@ namespace SBL
 
     //List of classes
     template <class ModuleTraits> 
-    class T_Buried_surface_area_without_labels_module;
+    class T_Buried_surface_area_without_label_module;
 
     /**
-       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_without_labels_module,
+       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_without_label_module,
        Application's module for building the alpha-complex of a molecular model.,
 
        Builds the alpha-complex of the input 3D balls.
@@ -48,14 +48,14 @@ namespace SBL
        }
     */
     template <class ModuleTraits>
-    class T_Buried_surface_area_without_labels_module : public SBL::Modules::Module_base
+    class T_Buried_surface_area_without_label_module : public SBL::Modules::Module_base
     {
 
       //Types
 
     public:
 
-      typedef T_Buried_surface_area_without_labels_module<ModuleTraits> Self;
+      typedef T_Buried_surface_area_without_label_module<ModuleTraits> Self;
 
       typedef SBL::Modules::Module_base                                               Base;
 
@@ -68,13 +68,15 @@ namespace SBL
       //! Model of the alpha-complpex of a molecular model.
       typedef typename ModuleTraits::Alpha_complex              Alpha_complex;
 
+      typedef typename ModuleTraits::Is_in_partner              Is_in_partner;
+
       //! @}
       //! \name Internal Types
       //! @{
 
     public:
 
-      typedef SBL::CSB::T_Buried_surface_area_without_labels
+      typedef SBL::CSB::T_Buried_surface_area_without_label
       <typename Alpha_complex::Alpha_complex_of_molecular_model_traits::Particle_traits>                   Buried_surface_area;
 
       //! \name Attributes
@@ -82,11 +84,15 @@ namespace SBL
 
     private:
 
+      Is_in_partner        m_is_in_partner;
+
       //! Input
       Alpha_complex*       m_alpha_complex;
 
       //! Output bsa
       Buried_surface_area* m_buried_surface_area;
+
+      bool                 m_is_cloned;
 
       //! @}
       //! \name Constructors
@@ -95,13 +101,13 @@ namespace SBL
     public:
   
       //! Constructs the module.
-      inline T_Buried_surface_area_without_labels_module(void);
+      inline T_Buried_surface_area_without_label_module(void);
   
       //! Constructs the module.
-      inline T_Buried_surface_area_without_labels_module(const Self& other);
+      inline T_Buried_surface_area_without_label_module(const Self& other);
 
       //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
-      inline ~T_Buried_surface_area_without_labels_module(void);
+      inline ~T_Buried_surface_area_without_label_module(void);
       //! \endcond
 
       //! @}
@@ -109,6 +115,8 @@ namespace SBL
       //! @{
     
     public:
+
+      inline Is_in_partner& get_is_in_partner(void);
 
       //! Const access to the alpha-complex.
       inline Alpha_complex*& get_alpha_complex(void);
@@ -137,17 +145,20 @@ namespace SBL
 
       inline void reset(void);
 
+      inline Self* clone(void)const;
+
       //! @}
 
-    };//end class T_Buried_surface_area_without_labels_module
+    };//end class T_Buried_surface_area_without_label_module
   
     //Implementation
 
     template <class ModuleTraits>
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
-    T_Buried_surface_area_without_labels_module(void)
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
+    T_Buried_surface_area_without_label_module(void)
       : Base("Buried Surface Area"),
-	m_buried_surface_area(NULL)
+	m_buried_surface_area(NULL),
+	m_is_cloned(false)
     {
       // this->get_options()->add_options()
       //  	("bsa-intervals",
@@ -155,36 +166,45 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
-    T_Buried_surface_area_without_labels_module(const Self& other)
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
+    T_Buried_surface_area_without_label_module(const Self& other)
       : Base(),
-	m_alpha_complex(NULL),
-	m_buried_surface_area(NULL)
+	m_alpha_complex(other.m_alpha_complex),
+	m_buried_surface_area(other.m_buried_surface_area),
+	m_is_cloned(true)
     {
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
     template <class ModuleTraits>
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
-    ~T_Buried_surface_area_without_labels_module(void)
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
+    ~T_Buried_surface_area_without_label_module(void)
     {
-      if(this->m_buried_surface_area != NULL) 
+      if(!this->m_is_cloned && this->m_buried_surface_area != NULL) 
 	delete this->m_buried_surface_area;
       this->m_buried_surface_area = NULL;
     }
     //! \endcond
 
     template <class ModuleTraits>
-    typename T_Buried_surface_area_without_labels_module<ModuleTraits>::Alpha_complex*&
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
+    typename T_Buried_surface_area_without_label_module<ModuleTraits>::Is_in_partner&
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
+    get_is_in_partner(void)
+    {
+      return this->m_is_in_partner;
+    }
+
+    template <class ModuleTraits>
+    typename T_Buried_surface_area_without_label_module<ModuleTraits>::Alpha_complex*&
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
     get_alpha_complex(void)
     {
       return this->m_alpha_complex;
     }
 
     template <class ModuleTraits>
-    const typename T_Buried_surface_area_without_labels_module<ModuleTraits>::Buried_surface_area&
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
+    const typename T_Buried_surface_area_without_label_module<ModuleTraits>::Buried_surface_area&
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
     get_buried_surface_area(void)const
     {
       assert(this->m_buried_surface_area != NULL);
@@ -192,8 +212,8 @@ namespace SBL
     }
 
     template <class ModuleTraits>
-    typename T_Buried_surface_area_without_labels_module<ModuleTraits>::Buried_surface_area&
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
+    typename T_Buried_surface_area_without_label_module<ModuleTraits>::Buried_surface_area&
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
     get_buried_surface_area(void)
     {
       assert(this->m_buried_surface_area != NULL);
@@ -202,25 +222,25 @@ namespace SBL
 
     template <class ModuleTraits>
     void
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
-      if(this->m_buried_surface_area != NULL)
-	delete this->m_buried_surface_area;
-      this->m_buried_surface_area = new Buried_surface_area(*this->get_alpha_complex());
+      if(this->m_buried_surface_area == NULL)
+	this->m_buried_surface_area = new Buried_surface_area(*this->get_alpha_complex());
     }
 
 
     template <class ModuleTraits>
     void
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
+      out << "Buried Surface Area in squared Angstrom: " << (*this->m_buried_surface_area)(this->m_is_in_partner) << std::endl;
     }
 
     template <class ModuleTraits>
     bool
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
     is_runnable(void)const
     {
       return this->m_alpha_complex != NULL;
@@ -228,17 +248,25 @@ namespace SBL
 
     template <class ModuleTraits>
     void
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
     report(const std::string& prefix)
     {
     }
 
     template <class ModuleTraits>
     void
-    T_Buried_surface_area_without_labels_module<ModuleTraits>::
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
     reset(void)
     {
       this->m_alpha_complex = NULL;
+    }
+
+    template <class ModuleTraits>
+    T_Buried_surface_area_without_label_module<ModuleTraits>*
+    T_Buried_surface_area_without_label_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
     }
 
   }//end namespace Modules

@@ -817,12 +817,19 @@ namespace SBL
 	else if(this->m_self->is_end_vertex(v))
 	  out <<  ">, shape=diamond, fillcolor=gray, style=filled]"; 
 	else if(this->m_self->is_loader_vertex(v))
-	  out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v) << "</font> >, shape=rectangle]";
+	  { 
+	    if(this->m_self->get_option_names_list(v).compare("") == 0)
+	      out << ">, shape=rectangle]";
+	    else
+	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v) << "</font> >, shape=rectangle]";
+	  }
 	else if(this->m_self->is_module_vertex(v))
-	  if(this->m_self->get_module(v).get_options() == NULL)
-	    out << ">]";
-	  else
-	    out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v)  << "</font> >]";
+	  {
+	    if(this->m_self->get_module(v).get_options() == NULL || this->m_self->get_option_names_list(v).compare("") == 0)
+	      out << ">]";
+	    else
+	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v)  << "</font> >]";
+	  }
 	else
 	  assert(false);
       }
@@ -944,7 +951,8 @@ namespace SBL
 	  this->step_begin(u);
 	  if(this->is_loader_vertex(u))
 	    {
-	      this->log() << "\x1b[32;4m" << "Statistics\x1b[0m" << "\x1b[32m:"  << std::endl;
+	      if(verbose)
+		this->log() << "\x1b[32;4m" << "Statistics\x1b[0m" << "\x1b[32m:"  << std::endl;
 	      this->get_loader(u).load(verbose, out);
 	      this->log() << "\x1b[0m" << std::endl;
 	    }

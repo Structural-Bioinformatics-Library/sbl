@@ -469,7 +469,8 @@ namespace SBL
 	  if(a.m_is_fake == b.m_is_fake && a.m_is_fake)
 	    return a.m_index < b.m_index;
 	  else if(a.m_is_fake == b.m_is_fake && !a.m_is_fake)
-	    return a.m_atom_serial_number < b.m_atom_serial_number;
+	    return (a.m_chain_identifier < b.m_chain_identifier) || 
+	      (a.m_chain_identifier == b.m_chain_identifier) && (a.m_atom_serial_number < b.m_atom_serial_number);
 	  else
 	    return b.m_is_fake;
 	}
@@ -479,7 +480,7 @@ namespace SBL
 	  if(a.m_is_fake == b.m_is_fake && a.m_is_fake)
 	    return a.m_index == b.m_index;
 	  else if(a.m_is_fake == b.m_is_fake && !a.m_is_fake)
-	    return a.m_atom_serial_number == b.m_atom_serial_number;
+	    return a.m_chain_identifier == b.m_chain_identifier && a.m_atom_serial_number == b.m_atom_serial_number;
 	  else
 	    return false;
 	}

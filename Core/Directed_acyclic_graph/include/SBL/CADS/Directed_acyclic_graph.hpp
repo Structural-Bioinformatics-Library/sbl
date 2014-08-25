@@ -758,7 +758,7 @@ namespace SBL
 
     public:
 
-      inline Is_minimal_element(const Self* self)
+      inline Is_minimal_element(const Self* self = NULL)
 	: m_self(self)
       {
       }
