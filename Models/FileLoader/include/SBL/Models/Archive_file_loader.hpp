@@ -160,7 +160,7 @@ namespace SBL
       inline bool load(bool verbose = false, std::ostream& out = std::cout);
 
       //! Print high level statistics on the loaded spheres.
-      inline void statistics(std::ostream& out)const;
+      inline void statistics(std::ostream& out);
 
       //! @}
 
