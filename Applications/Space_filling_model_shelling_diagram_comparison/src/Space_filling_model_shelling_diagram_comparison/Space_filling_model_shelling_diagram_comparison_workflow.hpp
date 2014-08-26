@@ -61,8 +61,8 @@ public:
 
   static void set_atom_shelling_forests(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
   {
-    ((Comparison_module&)module).get_source_atom_shelling_forest() = &((typename Traits::File_loader&)loader).get_data(0);
-    ((Comparison_module&)module).get_target_atom_shelling_forest() = &((typename Traits::File_loader&)loader).get_data(1);
+    ((Comparison_module&)module).set_source_atom_shelling_forest(((typename Traits::File_loader&)loader).get_data(0));
+    ((Comparison_module&)module).set_target_atom_shelling_forest(((typename Traits::File_loader&)loader).get_data(1));
   }
   
   //Initializes the workflow by adding the file loader and the  module

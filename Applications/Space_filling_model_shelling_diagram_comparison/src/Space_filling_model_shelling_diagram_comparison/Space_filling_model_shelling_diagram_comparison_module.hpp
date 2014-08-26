@@ -166,9 +166,9 @@ namespace SBL
 
     public:
 
-      inline Atom_shelling_forest*& get_source_atom_shelling_forest(void);
+      inline void set_source_atom_shelling_forest(Atom_shelling_forest& source);
 
-      inline Atom_shelling_forest*& get_target_atom_shelling_forest(void);
+      inline void set_target_atom_shelling_forest(Atom_shelling_forest& target);
 
       //Requirements
 
@@ -610,19 +610,19 @@ namespace SBL
     }
 
     template<class Traits>
-    typename T_Space_filling_model_shelling_diagram_comparison_module<Traits>::Atom_shelling_forest*&
+    void
     T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
-    get_source_atom_shelling_forest(void)
+    set_source_atom_shelling_forest(Atom_shelling_forest& source)
     {
-      return this->m_source;
+      this->m_source = &source;
     }
 
     template<class Traits>
-    typename T_Space_filling_model_shelling_diagram_comparison_module<Traits>::Atom_shelling_forest*&
+    void
     T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
-    get_target_atom_shelling_forest(void)
+    set_target_atom_shelling_forest(Atom_shelling_forest& target)
     {
-      return this->m_target;
+      this->m_target = &target;
     }
 
     template<class Traits>
@@ -634,9 +634,16 @@ namespace SBL
 
       Ordered_forest_edit_distance ofed;
       std::cout << boost::num_vertices(this->m_source->get_graph()) << std::endl;
+
+      std::cout << "vertex index: " << this->m_source->get_graph()[*boost::vertices(this->m_source->get_graph()).first].get_vertex()->get_union_find_index() << std::endl;
+
       std::cout << boost::num_vertices(this->m_target->get_graph()) << std::endl;
+
+      std::cout << "vertex index: " << this->m_target->get_graph()[*boost::vertices(this->m_target->get_graph()).first].get_vertex()->get_union_find_index() << std::endl;
+
       ofed(this->m_source->get_graph(), this->m_target->get_graph(),  std::back_inserter(this->m_path), 
-	   Get_cost(), Is_less_shell(this->m_source), Is_less_shell(this->m_target));
+	   Get_cost(),
+	   Is_less_shell(this->m_source), Is_less_shell(this->m_target));
       
     }
 

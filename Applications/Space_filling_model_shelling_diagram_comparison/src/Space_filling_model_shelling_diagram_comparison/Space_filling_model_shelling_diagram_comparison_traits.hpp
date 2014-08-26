@@ -13,14 +13,14 @@
 
 //Loader
 
-#ifndef _SBL_MODELS_ARCHIVE_FILE_LOADER_HPP_
-#include <SBL/Models/Archive_file_loader.hpp>
-#endif
-
 //Shelling Diagram
 
 #ifndef _SBL_CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
 #include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
+#endif
+
+#ifndef _SBL_MODELS_ARCHIVE_FILE_LOADER_HPP_
+#include <SBL/Models/Archive_file_loader.hpp>
 #endif
 
 //Forest Edit Distance

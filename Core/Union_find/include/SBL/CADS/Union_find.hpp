@@ -1599,7 +1599,7 @@ namespace SBL
     template <class T, class VertexDS, bool InternalVertexTag>
     typename T_Union_find_base<T, VertexDS, InternalVertexTag>::Vertex*
     T_Union_find_base<T, VertexDS, InternalVertexTag>::const_find_set(Vertex* v)const
-    {
+    {	
       if(this->is_leader(v))
 	return v;
       else

@@ -301,6 +301,7 @@ namespace SBL
 	    }
 	  catch(std::exception e)
 	    {
+	      std::cerr << "Error while parsing the input files" << std::endl;
 	      return false;
 	    }
 	}
@@ -316,6 +317,8 @@ namespace SBL
     T_Archive_file_loader<InputArchive, SerializedData>::
     statistics(std::ostream& out)
     {
+      std::cout << "num vertices: " << boost::num_vertices(get_data(0).get_graph()) << std::endl;
+      std::cout << "vertex index: " << get_data(0).get_graph()[*boost::vertices(get_data(0).get_graph()).first].get_vertex()->get_union_find_index() << std::endl;
     }
 
   }//end namespace Models

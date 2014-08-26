@@ -463,7 +463,8 @@ namespace SBL
     T_Shelling_diagram_vertex_property<Cell, IsLowerCell>::
     T_Shelling_diagram_vertex_property(void)
       : m_vertex(NULL),
-	m_has_vertex(false)
+	m_has_vertex(false),
+	m_union_find(NULL)
     {
     }
 
@@ -481,6 +482,7 @@ namespace SBL
     get_vertex(void)const
     {
       assert(this->has_vertex());
+      assert(this->m_union_find != NULL);
       assert(this->m_union_find->const_find_set(this->m_vertex) == this->m_vertex);
       return this->m_vertex;
     }
@@ -1256,13 +1258,19 @@ namespace SBL
 	  ar >> boost::serialization::make_nvp("shelling_order_of_shell", order);
 	  ar >> boost::serialization::make_nvp("cells_of_shell", cells);
 
+	  typename std::list<Cell>::const_iterator jt = cells.begin();
+	  assert(!cells.empty());
+	  assert(this->m_union_find.find_vertex(cells.front()) == NULL);
 	  Union_find_vertex* u = this->m_union_find.make_set(cells.front());
-	  for(typename std::list<Cell>::const_iterator jt = (cells.begin()++); jt != cells.end(); jt++)
+	  jt++;
+	  for(; jt != cells.end(); jt++)
 	    {
+	      assert(this->m_union_find.find_vertex(*jt) == NULL);
 	      Union_find_vertex* v = this->m_union_find.make_set(*jt);
 	      this->m_union_find.union_sets(u, v);
 	    }
 	  (*this)[*it].set_vertex(this->m_union_find.find_set(u));
+	  std::cout << "vertex index: " << get_graph()[*it].get_vertex()->get_union_find_index() << std::endl;
 	}
     
     }
