@@ -202,10 +202,10 @@ namespace SBL
       if(verbose)
 	{
 	  out << "Computing cycles per connected component" << std::endl;
-	  boost::progress_display show_progress_cycles(components.size(), out); 
+	  boost::progress_display show_progress_cycles(subgraphs.size(), out); 
 
-	  for(unsigned i = 0; i < components.size(); i++)
-	    {
+	  for(unsigned i = 0; i < subgraphs.size(); i++)
+	    {  
 	      Betti_numbers_1 betti = Get_Betti_numbers_1()(subgraphs[i]);
 	      assert(betti.get<0>() == 1);
 	      this->m_nb_cycles_per_ccs.push_back(betti.get<1>());
