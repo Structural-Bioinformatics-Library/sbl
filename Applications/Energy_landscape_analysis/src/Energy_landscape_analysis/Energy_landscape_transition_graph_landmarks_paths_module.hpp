@@ -78,12 +78,12 @@ namespace SBL
 
     private:
 
+      //Input Graph
+      Transition_graph* m_G;
+
       Is_landmark* m_is_landmark;
   
       std::string  m_landmarks_file_name;
-
-      //Input Graph
-      Transition_graph* m_G;
 
 
       //Output: lrmsdsd for edges and the paths
