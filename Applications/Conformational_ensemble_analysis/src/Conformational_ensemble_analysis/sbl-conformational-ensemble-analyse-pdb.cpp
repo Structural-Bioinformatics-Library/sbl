@@ -19,6 +19,7 @@ public:
   NNG_module                  build_nng;
   MST_module                  mst_of_nng;
   Watershed_transform_module  clustering_engine;
+  Maxima_to_reference_module  maxima_to_ref;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
   My_manager() : Base("sbl-conformational-ensemble-analyse-pdb")
@@ -34,6 +35,8 @@ public:
 			  "Minimal Spanning Tree of the input Nearest Neighbor Graph...", false);
     Base::register_module(clustering_engine, Watershed_transform_input(build_nng), 
 			  "Clustering Analysis of the NNG using Watershed Transform...", true);
+    Base::register_module(maxima_to_ref, Maxima_to_reference_input(build_nng, clustering_engine), 
+			  "Compares the Maxima from the clustering to reference points...", false);
 
   }
 };//end My_manager
