@@ -35,7 +35,7 @@ namespace SBL
 
       public:
 
-	inline Is_less_subtree(const Forest& forest, bool is_increasing_weights, bool is_by_weight_ordering = true)
+	inline Is_less_subtree(const Forest& forest, bool is_increasing_weights, bool is_by_weight_ordering)
 	  : m_forest(&forest),
 	    m_is_by_weight_ordering(is_by_weight_ordering),
 	    m_is_increasing_weights(is_increasing_weights)

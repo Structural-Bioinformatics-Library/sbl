@@ -352,4 +352,69 @@ OutputIterator collect_common_conformations(InputIterator begin1, InputIterator 
   return out;
 }
 
+// translates p from the centroid and stores the result into M
+template <class InputIterator>
+Conformation compute_centroid_per_atom_without_registration(InputIterator begin, InputIterator end)
+{
+  assert(begin != end);
+  assert(begin->dimension() % 3 == 0);
+  std::list<FT> centroid_coordinates;
+  for(unsigned i = 0; i < begin->dimension(); i+=3)
+    {
+      std::list<Point_3> atom_in_conformations;
+      for(InputIterator it = begin; it != end; it++)
+	atom_in_conformations.push_back(Point_3((*it)[i], (*it)[i+1], (*it)[i+2]));
+      Point_3 centroid = CGAL::centroid(atom_in_conformations.begin(), atom_in_conformations.end());
+      centroid_coordinates.push_back(centroid.x());
+      centroid_coordinates.push_back(centroid.y());
+      centroid_coordinates.push_back(centroid.z());
+    }
+
+  return Conformation(centroid_coordinates.size(), centroid_coordinates.begin(), centroid_coordinates.end());
+}
+
+// translates p from the centroid and stores the result into M
+template <class InputIterator>
+Conformation compute_centroid_per_atom_with_registration(InputIterator begin, InputIterator end)
+{
+  assert(begin != end);
+  assert(begin->dimension() % 3 == 0);
+
+  //compute centered matrices
+  std::list<Matrix> centered_matrices;
+  for(InputIterator it = begin; it != end; it++)
+    {
+      Matrix M(3, (begin->dimension() / 3));
+      compute_centered_matrix(*it, M);
+      centered_matrices.push_back(M);
+    }
+    
+  //compute roated matrices (rigid registration done over the first conformation)
+  std::list<Matrix> rotated_matrices;
+  for(std::list<Matrix>::const_iterator it = centered_matrices.begin(); it != centered_matrices.end(); it++)
+    if(it == centered_matrices.begin())
+      rotated_matrices.push_back(*it);
+    else
+      {
+	Matrix M(3, (begin->dimension() / 3));
+	compute_rotated_matrix(3, *centered_matrices.begin(), *it, M);
+	rotated_matrices.push_back(M);
+      }
+
+  //compute centroid for each atom
+  std::list<FT> centroid_coordinates;
+  for(unsigned i = 0; i < begin->dimension(); i+=3)
+    {
+      std::list<Point_3> atom_in_conformations;
+      for(std::list<Matrix>::const_iterator it = rotated_matrices.begin(); it != rotated_matrices.end(); it++)
+	atom_in_conformations.push_back(Point_3((*it)(0, i/3), (*it)(1, i/3), (*it)(2, i/3)));
+      Point_3 centroid = CGAL::centroid(atom_in_conformations.begin(), atom_in_conformations.end());
+      centroid_coordinates.push_back(centroid.x());
+      centroid_coordinates.push_back(centroid.y());
+      centroid_coordinates.push_back(centroid.z());
+    }
+  
+  return Conformation(centroid_coordinates.size(), centroid_coordinates.begin(), centroid_coordinates.end());
+}
+
 #endif
