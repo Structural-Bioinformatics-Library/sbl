@@ -64,9 +64,10 @@ namespace SBL
 	  m_description = new boost::program_options::options_description(module_display_name);
       }
 
-      inline ~Module_base(void)
+      inline virtual ~Module_base(void)
       {
-	if(m_description != NULL) delete m_description;
+	if(m_description != NULL) 
+	  delete m_description;
       }
 
       //! @}

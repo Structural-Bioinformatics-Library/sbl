@@ -664,29 +664,29 @@ namespace SBL
       Module_loop_name module_loop_name;
 
       inline Vertex_property(void)
-	: module(NULL),
+	: is_internal(false),
+	  module(NULL),
 	  loader(NULL),
-	  is_internal(false),
-	  module_loop_name(),
-	  is_at_start_of_loop(false)
+	  is_at_start_of_loop(false),
+	  module_loop_name()
       {
       }
       
       inline Vertex_property(Module_base* m)
-	: module(m),
+	: is_internal(false),
+	  module(m),
 	  loader(NULL),
-	  is_internal(false),
-	  module_loop_name(),
-	  is_at_start_of_loop(false)
+	  is_at_start_of_loop(false),
+	  module_loop_name()
       {
       }
       
       inline Vertex_property(Loader_base* l)
-	: module(NULL),
+	: is_internal(false),
+	  module(NULL),
 	  loader(l),
-	  is_internal(false),
-	  module_loop_name(),
-	  is_at_start_of_loop(false)
+	  is_at_start_of_loop(false),
+	  module_loop_name()
       {
       }
       
@@ -854,12 +854,14 @@ namespace SBL
 	   !this->m_self->is_end_vertex(boost::target(e, this->m_self->m_graph)))
 	  {
 	    if(!this->m_self->get_edge_name(e).empty())
-	      if(this->m_self->is_loop_edge(e))
-		out << "[label=\"" << this->m_self->get_edge_name(e) << "\", color=\"#000000:#333333:#666666:#999999\"]";
-	      else if(this->m_self->is_conditional_edge(e))
-		out << "[label=\"" << this->m_self->get_edge_name(e) << "\", style=\"dashed\"]";
-	      else
-		out << "[label=\"" << this->m_self->get_edge_name(e) << "\"]";
+	      {
+		if(this->m_self->is_loop_edge(e))
+		  out << "[label=\"" << this->m_self->get_edge_name(e) << "\", color=\"#000000:#333333:#666666:#999999\"]";
+		else if(this->m_self->is_conditional_edge(e))
+		  out << "[label=\"" << this->m_self->get_edge_name(e) << "\", style=\"dashed\"]";
+		else
+		  out << "[label=\"" << this->m_self->get_edge_name(e) << "\"]";
+	      }
 		  
 	  }
       }
@@ -889,14 +891,14 @@ namespace SBL
     template <class Dummy>
     T_Module_based_workflow<Dummy>::T_Module_based_workflow(const std::string& application_name)
       : m_application_name(application_name),
-	m_log_file(NULL),
-	m_default_output_prefix(""),
-	m_output_directory("."),
-	m_verbose(0),
-	m_is_log(false),
+	m_already_parsed(false),
 	m_is_help(false),
 	m_print_workflow(false),
-	m_already_parsed(false)
+	m_verbose(0),
+	m_is_log(false),
+	m_log_file(NULL),
+	m_default_output_prefix(""),
+	m_output_directory(".")
     {
       this->make_start_vertex();
       this->make_end_vertex();
@@ -1221,13 +1223,15 @@ namespace SBL
 	      Base::get_options()->add(*this->m_graph[*it].loader->get_options());
 	    }
 	else if(this->m_graph[*it].module != NULL && this->m_graph[*it].module->get_options() != NULL)
-	  if(Base::get_options() != NULL)
-	    Base::get_options()->add(*this->m_graph[*it].module->get_options());
-	  else
-	    {
-	      Base::get_options() = new boost::program_options::options_description("Automaton");
+	  {
+	    if(Base::get_options() != NULL)
 	      Base::get_options()->add(*this->m_graph[*it].module->get_options());
-	    }
+	    else
+	      {
+		Base::get_options() = new boost::program_options::options_description("Automaton");
+		Base::get_options()->add(*this->m_graph[*it].module->get_options());
+	      }
+	  }
 
     }
 
@@ -1947,11 +1951,13 @@ namespace SBL
       if(!this->is_connected_workflow(n))
 	{
 	  if(verbose)
-	    if(n > 1)
-	      out << "Error: workflow is not connected ! " << n << " vertices are not reachable !" << std::endl;
-	    else
-	      out << "Error: workflow is not connected ! " << n << " vertex is not reachable !" << std::endl;
-	  return false;
+	    {
+	      if(n > 1)
+		out << "Error: workflow is not connected ! " << n << " vertices are not reachable !" << std::endl;
+	      else
+		out << "Error: workflow is not connected ! " << n << " vertex is not reachable !" << std::endl;
+	      return false;
+	    }
 	}
       Vertex v;
       if(!this->is_connected_loaders_to_start_vertex(v))

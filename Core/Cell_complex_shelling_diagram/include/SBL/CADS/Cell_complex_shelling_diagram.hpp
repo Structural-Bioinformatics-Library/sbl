@@ -462,9 +462,9 @@ namespace SBL
     template <class Cell, class IsLowerCell>
     T_Shelling_diagram_vertex_property<Cell, IsLowerCell>::
     T_Shelling_diagram_vertex_property(void)
-      : m_vertex(NULL),
-	m_has_vertex(false),
-	m_union_find(NULL)
+      : m_union_find(NULL),
+	m_vertex(NULL),
+	m_has_vertex(false)
     {
     }
 

@@ -66,9 +66,10 @@ namespace SBL
       }
 
 
-      inline ~Loader_base(void)
+      inline virtual ~Loader_base(void)
       {
-	if(m_description != NULL) delete m_description;
+	if(m_description != NULL)
+	  delete m_description;
       }
 
       //! Const access to the options' description of the module.

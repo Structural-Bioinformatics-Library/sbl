@@ -663,7 +663,8 @@ namespace SBL
 	    {
 	    case Ordered_forest_edit_distance::MORPHING  : nb_morph++; break;
 	    case Ordered_forest_edit_distance::INSERTION : nb_ins++; break;
-	    case Ordered_forest_edit_distance::DELETION : nb_del++; break;
+	    case Ordered_forest_edit_distance::DELETION  : nb_del++; break;
+	    default                                      : assert(false); break;
 	    }
 	}
 
