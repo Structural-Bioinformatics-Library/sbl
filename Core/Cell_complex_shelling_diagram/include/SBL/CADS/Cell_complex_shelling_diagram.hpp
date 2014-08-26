@@ -1231,10 +1231,7 @@ namespace SBL
       for(Shells_iterator it = this->shells_begin(); it != this->shells_end(); it++)
 	{
 	  unsigned order = this->get_shelling_order_of_shell(*it);
-	  std::list<Cell> cells;
-	  for(Cells_of_shell_iterator 
-		jt = this->cells_begin(*it); jt != this->cells_end(*it); jt++)
-	    cells.push_back(*jt);
+	  std::list<Cell> cells(this->cells_begin(*it), this->cells_end(*it));
 	  ar << boost::serialization::make_nvp("shelling_order_of_shell", order);
 	  ar << boost::serialization::make_nvp("cells_of_shell", cells);
 	}
@@ -1257,20 +1254,8 @@ namespace SBL
 	  unsigned order;
 	  ar >> boost::serialization::make_nvp("shelling_order_of_shell", order);
 	  ar >> boost::serialization::make_nvp("cells_of_shell", cells);
-
-	  typename std::list<Cell>::const_iterator jt = cells.begin();
-	  assert(!cells.empty());
-	  assert(this->m_union_find.find_vertex(cells.front()) == NULL);
-	  Union_find_vertex* u = this->m_union_find.make_set(cells.front());
-	  jt++;
-	  for(; jt != cells.end(); jt++)
-	    {
-	      assert(this->m_union_find.find_vertex(*jt) == NULL);
-	      Union_find_vertex* v = this->m_union_find.make_set(*jt);
-	      this->m_union_find.union_sets(u, v);
-	    }
-	  (*this)[*it].set_vertex(this->m_union_find.find_set(u));
-	  std::cout << "vertex index: " << get_graph()[*it].get_vertex()->get_union_find_index() << std::endl;
+	  for(typename std::list<Cell>::const_iterator jt = cells.begin(); jt != cells.end(); jt++)
+	    this->add_cell_to_shell(*jt, *it);
 	}
     
     }

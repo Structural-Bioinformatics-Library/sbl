@@ -633,14 +633,6 @@ namespace SBL
       this->m_path.clear();
 
       Ordered_forest_edit_distance ofed;
-      std::cout << boost::num_vertices(this->m_source->get_graph()) << std::endl;
-
-      std::cout << "vertex index: " << this->m_source->get_graph()[*boost::vertices(this->m_source->get_graph()).first].get_vertex()->get_union_find_index() << std::endl;
-
-      std::cout << boost::num_vertices(this->m_target->get_graph()) << std::endl;
-
-      std::cout << "vertex index: " << this->m_target->get_graph()[*boost::vertices(this->m_target->get_graph()).first].get_vertex()->get_union_find_index() << std::endl;
-
       ofed(this->m_source->get_graph(), this->m_target->get_graph(),  std::back_inserter(this->m_path), 
 	   Get_cost(),
 	   Is_less_shell(this->m_source), Is_less_shell(this->m_target));

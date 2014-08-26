@@ -87,7 +87,7 @@ namespace SBL
       typedef SBL::Modules::Loader_base                             Base;
 
       //! List of serialized data.
-      typedef std::vector<SerializedData>                           Data_vector;
+      typedef std::vector<SerializedData*>                          Data_vector;
 
       //! \name Attributes
       //! @{
@@ -110,6 +110,8 @@ namespace SBL
 
       //! Default constructor
       inline T_Archive_file_loader(const std::string& tag, const std::string& helper = "Archive file name", const std::string& option_name = "filename,f");
+
+      inline ~T_Archive_file_loader(void);
 
       //! @}
       //! \name Options Descriptions
@@ -181,6 +183,15 @@ namespace SBL
     }
 
     template <class InputArchive, class SerializedData>
+    T_Archive_file_loader<InputArchive, SerializedData>::
+    ~T_Archive_file_loader(void)
+    {
+      for(unsigned i = 0; i < this->m_data.size(); i++)
+	delete this->m_data[i];
+      this->m_data.clear();
+    }
+
+    template <class InputArchive, class SerializedData>
     const typename T_Archive_file_loader<InputArchive, SerializedData>::Data_vector&
     T_Archive_file_loader<InputArchive, SerializedData>::
     get_all_data(void)const
@@ -210,7 +221,7 @@ namespace SBL
     get_data(unsigned i)const
     {
       assert(i < this->get_number_of_data());
-      return this->m_data[i];
+      return *this->m_data[i];
     }
 
     template <class InputArchive, class SerializedData>
@@ -219,7 +230,7 @@ namespace SBL
     get_data(unsigned i)
     {
       assert(i < this->get_number_of_data());
-      return this->m_data[i];
+      return *this->m_data[i];
     }
 
     template <class InputArchive, class SerializedData>
@@ -228,7 +239,7 @@ namespace SBL
     get_data(void)const
     {
       assert(this->get_number_of_data() == 1);
-      return this->m_data.front();
+      return *this->m_data.front();
     }
 
     template <class InputArchive, class SerializedData>
@@ -237,7 +248,7 @@ namespace SBL
     get_data(void)
     {
       assert(this->get_number_of_data() == 1);
-      return this->m_data.front();
+      return *this->m_data.front();
     }
 
     template <class InputArchive, class SerializedData>
@@ -287,15 +298,18 @@ namespace SBL
     T_Archive_file_loader<InputArchive, SerializedData>::
     load(bool verbose, std::ostream& out)
     {
+      for(unsigned i = 0; i < this->m_data.size(); i++)
+	delete this->m_data[i];
       this->m_data.clear();
+
       for(unsigned i = 0; i < this->m_file_names.size(); i++)
 	{
 	  try
 	    {
 	      std::ifstream in(this->m_file_names[i].c_str());
 	      InputArchive* ar = new InputArchive(in);
-	      this->m_data.push_back(SerializedData());
-	      *ar >> boost::serialization::make_nvp(this->m_tag.c_str(), this->m_data.back());
+	      this->m_data.push_back(new SerializedData());
+	      *ar >> boost::serialization::make_nvp(this->m_tag.c_str(), *this->m_data.back());
 	      delete ar;
 	      in.close();
 	    }
@@ -317,8 +331,6 @@ namespace SBL
     T_Archive_file_loader<InputArchive, SerializedData>::
     statistics(std::ostream& out)
     {
-      std::cout << "num vertices: " << boost::num_vertices(get_data(0).get_graph()) << std::endl;
-      std::cout << "vertex index: " << get_data(0).get_graph()[*boost::vertices(get_data(0).get_graph()).first].get_vertex()->get_union_find_index() << std::endl;
     }
 
   }//end namespace Models
