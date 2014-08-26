@@ -83,6 +83,8 @@ namespace SBL
 
       typedef typename Elevated_graph_traits::Graph                    Graph;
 
+      typedef typename Elevated_graph_traits::Elevated_graph_function::FT FT;
+
       typedef SBL::GT::T_Morse_theory_based_watershed_transform_for_minima
       <Elevated_graph_traits>                                          Watershed_transform_minima;
 
@@ -97,9 +99,11 @@ namespace SBL
 
       typedef typename Watershed_transform_minima::Disconnectivity_forest_traits Disconnectivity_forest_traits;
 
-      typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest_traits> Embedder;
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS, FT>     Display_graph;
 
-      typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<Disconnectivity_forest_traits, Embedder> Drawer;
+      typedef SBL::IO::T_Disconnectivity_forest_embedder<Display_graph>                      Embedder;
+
+      typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<Display_graph, Embedder>          Drawer;
 
       //! \name Attributes
       //! @{
@@ -320,21 +324,17 @@ namespace SBL
       else
 	forest = &this->m_watershed_transform_minima.get_disconnectivity_forest();
 
+      Display_graph F;
+      Disconnectivity_forest_traits::copy(*forest, F, this->m_drawer_threshold);
+
       std::string out_filename = prefix + "_disconnectivity_forest";
       std::ofstream out((out_filename + ".eps").c_str());
-      Embedder embedder(*forest, this->m_drawer_threshold, true);
+      Embedder embedder(F, this->m_drawer_threshold);
       Drawer drawer(embedder, out);
       
-      for(typename Disconnectivity_forest_traits::Internal_vertices_iterator
-	    it = Disconnectivity_forest_traits::internal_vertices(*forest).first; 
-	  it != Disconnectivity_forest_traits::internal_vertices(*forest).second; it++)
-	{
-	  std::vector<typename Disconnectivity_forest_traits::Vertex> vertices;
-	  Disconnectivity_forest_traits::incident_vertices(*it, *forest, std::back_inserter(vertices));
-	  for(unsigned i = 0; i < vertices.size(); i++)
-	    drawer(*it, vertices[i], *forest);
-	}
-      
+      for(typename boost::graph_traits<Display_graph>::edge_iterator it = boost::edges(F).first; it != boost::edges(F).second; it++)
+	drawer(boost::source(*it, F), boost::target(*it, F), F);
+	      
       out.close();
 
       if(show)
@@ -371,6 +371,8 @@ namespace SBL
 	  out_plot << "set terminal pdf" << std::endl;
 	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
 	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
 	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
@@ -378,14 +380,8 @@ namespace SBL
 	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
 	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;
 	  out_plot << "replot x with lines notitle" << std::endl;
-	  if(this->m_persistence_threshold > 0)
-	    {
-	      out_plot << "replot x + " << this->m_persistence_threshold << " with lines notitle" << std::endl;
-	      out_plot << "replot x - " << this->m_persistence_threshold << " with lines notitle" << std::endl;
-	    }
-
 	  out_plot.close();
-	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
+	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'; xpdf " + prefix + "_persistence_diagram.pdf&";
 	  std::system(cmd.c_str());
 	}
       else
@@ -400,14 +396,9 @@ namespace SBL
 	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
 	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
 	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;	  
+	  out_plot << "set terminal pdf" << std::endl;
 	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
 	  out_plot << "replot x with lines notitle" << std::endl;
-	  if(this->m_persistence_threshold > 0)
-	    {
-	      out_plot << "replot x + " << this->m_persistence_threshold << " with lines notitle" << std::endl;
-	      out_plot << "replot x - " << this->m_persistence_threshold << " with lines notitle" << std::endl;
-	    }
-
 	  out_plot.close();
 	  std::string cmd = "gnuplot '" + out_filename_plot + "'" ;
 	  std::system(cmd.c_str());
