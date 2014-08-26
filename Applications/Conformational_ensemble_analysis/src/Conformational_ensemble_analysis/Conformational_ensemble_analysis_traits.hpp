@@ -15,6 +15,7 @@
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 #include "Conformational_ensemble_MST_module.hpp"
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
+#include "Conformational_ensemble_maxima_to_reference_module.hpp"
 
 //List of classes
 struct Conformational_ensemble_analysis_traits;
@@ -22,6 +23,7 @@ class Sampling_diversity_input;
 class NNG_input;
 class MST_input;
 class Watershed_transform_input;
+class Maxima_to_reference_input;
 
 struct Conformational_ensemble_analysis_traits
 {
@@ -38,6 +40,8 @@ struct Conformational_ensemble_analysis_traits
   typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, Conformation, Edge_property>   Nearest_neighbors_graph;
 
   typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Nearest_neighbors_distance;
+
+  typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>                                                     Distance;
 
   template <class DistanceType>
   struct Nearest_neighbors_query : public SBL::CADS::T_ANN_meta<SBL::CADS::T_ANN_metric_space_proximity_tree<DistanceType> >
@@ -145,6 +149,42 @@ public:
 
 typedef SBL::Modules::T_Morse_theory_based_watershed_transform_module
 <Watershed_transform_input, Conformational_ensemble_analysis_traits, true> Watershed_transform_module;
+
+// The module input and the module itself
+//i===============================================================================
+class Maxima_to_reference_input : public SBL::Modules::Module_input
+{
+  NNG_module* nng_builder_module_ptr;
+  Watershed_transform_module* clustering_module_ptr;
+  std::vector<Conformational_ensemble_analysis_traits::Conformation> maxima;
+
+public:
+
+  //Second define the constructor that will initialize these data
+  //structures,
+  Maxima_to_reference_input(NNG_module& nng_builder_module, Watershed_transform_module& clustering_module)
+    : nng_builder_module_ptr(&nng_builder_module),
+      clustering_module_ptr(&clustering_module)
+  {}
+
+  std::vector<Conformational_ensemble_analysis_traits::Conformation>&
+  get_maxima()
+  {
+    if(maxima.empty())
+      {
+	std::vector<boost::graph_traits<Conformational_ensemble_analysis_traits::Nearest_neighbors_graph>::vertex_descriptor>
+	  maxima_vertices;
+	clustering_module_ptr->get_watershed_transform_for_maxima().get_maxima(std::back_inserter(maxima_vertices));
+	for(unsigned i = 0; i < maxima_vertices.size(); i++)
+	  maxima.push_back(nng_builder_module_ptr->get_nearest_neighbors_graph()[maxima_vertices[i]]);
+      }
+    return maxima;
+  }
+
+};
+
+typedef SBL::Modules::T_Conformational_ensemble_maxima_to_reference_module
+<Maxima_to_reference_input, Conformational_ensemble_analysis_traits> Maxima_to_reference_module;
 
 
 

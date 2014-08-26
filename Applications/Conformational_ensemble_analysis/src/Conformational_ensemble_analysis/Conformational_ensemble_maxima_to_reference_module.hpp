@@ -1,0 +1,224 @@
+#ifndef _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_MAXIMA_TO_REFERENCE_MODULE_HPP_
+#define _SBL_MODULES_CONFORMATIONAL_ENSEMBLE_MAXIMA_TO_REFERENCE_MODULE_HPP_
+
+#include <SBL/Modules/Module_base.hpp>
+
+namespace SBL
+{
+  namespace Modules
+  {
+
+    //List of classes
+    template<class ModuleInput, class ModuleTraits>
+    class T_Conformational_ensemble_maxima_to_reference_module;
+
+    template<class ModuleInput, class ModuleTraits>
+    class T_Conformational_ensemble_maxima_to_reference_module: public SBL::Modules::Module_base
+    {
+
+    public:
+
+      typedef SBL::Modules::Module_base                                                Base;
+  
+    private:
+
+      //Attributes
+
+    private:
+  
+      std::string                m_reference_maxima_file;
+
+      double  m_epsilon;
+
+      //output
+      std::set<std::pair<unsigned, unsigned> >  m_matches;
+
+      unsigned                                  m_nb_maxima;
+
+      unsigned                                  m_nb_references;
+
+    public:
+
+      // Third, re-implement the required functions, which are virtual in the base class
+
+      //Construction by initializing the Base class: there is no argument given to
+      //the constructor of the base class, meaning that there is no command line option associated to this module
+      inline T_Conformational_ensemble_maxima_to_reference_module(void);
+
+    private:
+
+      template <class InputIterator1, class InputIterator2, class OutputIterator>
+      inline OutputIterator collect_common_conformations(InputIterator1 begin1, InputIterator1 end1,
+							 InputIterator2 begin2, InputIterator2 end2,
+							 OutputIterator out, bool verbose, std::ostream& log);
+
+    public:
+
+      inline std::string get_output_prefix(void)const;
+
+      //Reimplement the run method of the base class: the input argument has to be cast to the input type of this module.
+      inline void run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out);
+
+      //Reimplement the statistics method of the base class
+      inline void statistics(std::ostream& out);
+
+    };//end T_Conformational_ensemble_maxima_to_reference_module
+
+    //Implementation
+  
+    template<class ModuleInput, class ModuleTraits>
+    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    T_Conformational_ensemble_maxima_to_reference_module(void)  
+      : Base("Maxima to Reference"), 
+	m_reference_maxima_file(""),
+	m_epsilon(0.00001)
+    {
+      Base::get_options()->add_options()
+	("reference-maxima", boost::program_options::value<std::string>(&this->m_reference_maxima_file), "File listing a collection of samples as D-dimensional points")
+	("comparison-epsilon", boost::program_options::value<double>(&this->m_epsilon)->default_value(0.00001), "Epsilon value under which two conformations are considered equal under the Least-RMSD");
+    }
+
+    template<class ModuleInput, class ModuleTraits>
+    template <class InputIterator1, class InputIterator2, class OutputIterator>
+    OutputIterator 
+    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    collect_common_conformations(InputIterator1 begin1, InputIterator1 end1,
+				 InputIterator2 begin2, InputIterator2 end2,
+				 OutputIterator out, bool verbose, std::ostream& log)
+    {
+      typename ModuleTraits::Distance lrmsd;
+      std::vector<std::vector<double> > lrmsd_map;
+      boost::progress_display* show_progress_1 = NULL;
+      if(verbose)
+	{
+	  log << "Collecting similar conformations..." << std::endl;
+	  show_progress_1 = new boost::progress_display(std::distance(begin1, end1)*std::distance(begin2, end2), log);
+	}
+      for(InputIterator1 it = begin1; it != end1; it++)
+	{
+	  lrmsd_map.push_back(std::vector<double>());
+	  for(InputIterator2 jt = begin2; jt != end2; jt++)
+	    {
+	      lrmsd_map.back().push_back(lrmsd(*it, *jt));
+	      if(verbose)
+		++(*show_progress_1);
+	    }
+	}
+
+      boost::progress_display* show_progress_2 = NULL;
+      if(verbose)
+	{
+	  log << "Collecting similar conformations..." << std::endl;
+	  show_progress_2 = new boost::progress_display(lrmsd_map.size()*lrmsd_map[0].size()*2, log);
+	}
+      for(unsigned i = 0; i < lrmsd_map.size(); i++)
+	{
+	  int min = -1;
+	  for(unsigned j = 0; j < lrmsd_map[i].size(); j++)
+	    {
+	      if(verbose)
+		++(*show_progress_2);
+	      if(lrmsd_map[i][j] < this->m_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[i][min]))
+		min = j;
+	    }
+	  if(min >= 0)
+	    {
+	      *out = std::make_pair(i, min);
+	      out++;	
+	    }
+	}
+
+      for(unsigned j = 0; j < lrmsd_map[0].size(); j++)
+	{
+	  int min = -1;
+	  for(unsigned i = 0; i < lrmsd_map.size(); i++)
+	    {
+	      if(verbose)
+		++(*show_progress_2);
+	      if(lrmsd_map[i][j] < this->m_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[min][j]))
+		min = i;
+	    }
+	  if(min >= 0)
+	    {
+	      *out = std::make_pair(min, j);
+	      out++;	
+	    }
+	}
+  
+      return out;
+
+    }
+    
+    template<class ModuleInput, class ModuleTraits>
+    std::string
+    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      if(this->m_reference_maxima_file.compare("") != 0)
+	{
+	  boost::filesystem::path path(this->m_reference_maxima_file);
+	  std::ostringstream prefix_oss;
+	  prefix_oss << "_reference_maxima_"  << path.stem().string() << "_";
+	  return prefix_oss.str();
+	}
+      else
+	return "";
+    }    
+  
+    template<class ModuleInput, class ModuleTraits>
+    void
+    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    run(SBL::Modules::Module_input& input, bool verbose, std::ostream& out)
+    {
+      if(this->m_reference_maxima_file.compare("") == 0)
+	return;
+
+      this->m_matches.clear();
+
+      ModuleInput& input_spe = (ModuleInput&)input;
+
+      this->m_nb_maxima = input_spe.get_maxima().size();
+
+      std::vector<typename ModuleTraits::Conformation> references;
+      std::ifstream in(this->m_reference_maxima_file.c_str());
+      std::copy(std::istream_iterator<typename ModuleTraits::Conformation>(in), std::istream_iterator<typename ModuleTraits::Conformation>(), std::back_inserter(references));
+      in.close();
+
+      this->m_nb_references = references.size();
+
+      this->collect_common_conformations(input_spe.get_maxima().begin(), input_spe.get_maxima().end(),
+					 references.begin(), references.end(),
+					 std::inserter(this->m_matches, this->m_matches.begin()), verbose, out);
+    }
+  
+    template<class ModuleInput, class ModuleTraits>
+    void
+    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    statistics(std::ostream& out)
+    {
+      if(this->m_reference_maxima_file.compare("") == 0)
+	return;
+
+      std::set<unsigned> first_indices;
+      for(typename std::set<std::pair<unsigned, unsigned> >::const_iterator
+	    it = this->m_matches.begin(); it != this->m_matches.end(); it++)
+	first_indices.insert(it->first);
+      std::set<unsigned> second_indices;
+      for(typename std::set<std::pair<unsigned, unsigned> >::const_iterator 
+	    it = this->m_matches.begin(); it != this->m_matches.end(); it++)
+	second_indices.insert(it->second);
+
+      out << "-- " << this->m_matches.size() << " common conformations between maxima and references."<< std::endl;
+      out << "-- " << (this->m_nb_maxima - first_indices.size()) << " maxima not in references."<< std::endl;
+      out << "-- " << (this->m_nb_references - second_indices.size()) << " references not in maxima."<< std::endl;
+      
+    }
+
+    
+  }//end namespace Modules
+  
+}//end namespace SBL
+
+
+
+#endif
