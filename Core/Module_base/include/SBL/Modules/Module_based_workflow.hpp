@@ -693,10 +693,12 @@ namespace SBL
       inline void clear(void)
       {
 	if(this->is_internal)
-	  if(module != NULL)
-	    delete module;
-	  else if(loader == NULL)
-	    delete loader;
+	  {
+	    if(module != NULL)
+	      delete module;
+	    else if(loader == NULL)
+	      delete loader;
+	  }
 
 	module = NULL;
 	loader = NULL;
