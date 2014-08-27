@@ -487,10 +487,10 @@ namespace SBL
     T_Union_of_balls_medial_axis_3_vertex(void)
       : m_is_Voronoi_center(true),
 	m_is_singular(true),
-	m_v(),
-	m_c(),
 	m_alpha_complex(NULL),
-	m_Delaunay(NULL)
+	m_Delaunay(NULL),
+	m_v(),
+	m_c()
     {
     }
 
@@ -501,10 +501,10 @@ namespace SBL
 					  const WeightedAlphaComplex3& alpha_complex)
       : m_is_Voronoi_center(false),
 	m_is_singular(is_singular),
-	m_v(v),
-	m_c(),
 	m_alpha_complex(&alpha_complex),
-	m_Delaunay(NULL)
+	m_Delaunay(NULL),
+	m_v(v),
+	m_c()
     {
     }
 
@@ -514,10 +514,10 @@ namespace SBL
 					  const DelaunayTriangulation3& Delaunay)
       : m_is_Voronoi_center(true),
 	m_is_singular(false),
-	m_v(),
-	m_c(c),
 	m_alpha_complex(NULL),
-	m_Delaunay(&Delaunay)
+	m_Delaunay(&Delaunay),
+	m_v(),
+	m_c(c)
     {
     }
 
@@ -617,9 +617,9 @@ namespace SBL
     template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
     T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
     T_Union_of_balls_medial_axis_3_face(void)
-      : m_is_singular(false),
-	m_facet(),
+      : m_facet(),
 	m_edge(),
+	m_is_singular(false),
 	m_is_full(true)
     {
     }
@@ -627,9 +627,9 @@ namespace SBL
     template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
     T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
     T_Union_of_balls_medial_axis_3_face(const typename WeightedAlphaComplex3::Facet& facet)
-      : m_is_singular(true),
-	m_facet(facet),
+      : m_facet(facet),
 	m_edge(),
+	m_is_singular(true),
 	m_is_full(true)
     {
     }
@@ -637,9 +637,9 @@ namespace SBL
     template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
     T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
     T_Union_of_balls_medial_axis_3_face(const typename DelaunayTriangulation3::Edge& edge)
-      : m_is_singular(false),
-	m_facet(),
+      : m_facet(),
 	m_edge(edge),
+	m_is_singular(false),
 	m_is_full(true)
     {
     }

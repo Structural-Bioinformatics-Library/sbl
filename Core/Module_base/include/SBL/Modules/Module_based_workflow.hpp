@@ -1740,6 +1740,8 @@ namespace SBL
       this->m_graph[e] = Edge_property(Is_next_from_loader(boost::ref(*new_join)), Loader_transformer(boost::ref(*new_join)));
       this->m_graph[e].is_loop_edge = true;
 
+      if(!name.empty())
+	this->set_edge_name(e, name);
     }
 
     template <class Dummy>     

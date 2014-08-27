@@ -88,15 +88,15 @@ namespace SBL
 
     private:
 
-      //!Input particles
-      Particles_container                          m_particles;
-
-      Triangulation                                m_triangulation;
-
       //! Output alpha-complex
       Alpha_complex*                               m_alpha_complex;
 
       typename Alpha_complex::FT                   m_alpha;
+
+      Triangulation                                m_triangulation;
+
+      //!Input particles
+      Particles_container                          m_particles;
 
       //! @}
       //! \name Constructors

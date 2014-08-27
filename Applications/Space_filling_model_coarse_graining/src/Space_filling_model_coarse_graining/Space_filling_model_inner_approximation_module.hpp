@@ -81,6 +81,10 @@
 #include <boost/serialization/list.hpp>
 #endif
 
+#ifndef  _SPACE_FILLING_MODEL_COARSE_GRAINING_WRITER_VMD_HPP_
+#include "Space_filling_model_coarse_graining_writer_vmd.hpp"
+#endif
+
 namespace SBL
 {
 
@@ -88,7 +92,7 @@ namespace SBL
   {
 
     //List of classes
-    template <class Traits, class UnionOfBallsVolume3> 
+    template <class Traits> 
     class T_Space_filling_model_inner_approximation_module;
 
 
@@ -98,17 +102,19 @@ namespace SBL
 
        } 
     */
-    template <class Traits, class UnionOfBallsVolume3>
+    template <class Traits>
     class T_Space_filling_model_inner_approximation_module : public SBL::Modules::Module_base
     {
 
     public:
 
-      typedef SBL::Modules::T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>      Self;
+      typedef SBL::Modules::T_Space_filling_model_inner_approximation_module<Traits>      Self;
 
       typedef SBL::Modules::Module_base                                                    Base;
 
       typedef typename Traits::Alpha_complex                                              Alpha_complex;
+
+      typedef typename Traits::Union_of_balls_boundary_3                                  Union_of_balls_boundary_3;
 
       typedef typename Alpha_complex::Geom_traits::Kernel                                 AC_kernel;
 
@@ -147,6 +153,20 @@ namespace SBL
       //! Data structure of the triangulation of arrangements.
       typedef CGAL::Regular_triangulation_3
       <Triangulation_of_arrangements_traits, TDS_of_arrangements>                        Triangulation_of_arrangements;
+
+#ifndef NDEBUG
+      typedef CGAL::Exact_spherical_kernel_3                                             Spherical_kernel_3;
+#else
+      typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> >                          Geometric_kernel_interval;
+
+      typedef CGAL::Algebraic_kernel_for_spheres_2_3
+      <typename Geometric_kernel_interval::FT>                                           Algebraic_kernel_interval;
+
+      typedef CGAL::Spherical_kernel_3<Geometric_kernel_interval, 
+				       Algebraic_kernel_interval>                        Spherical_kernel_3;
+#endif
+
+      typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>      Union_of_balls_surface_volume_3;
 
       struct Get_overlapping_spheres;
       
@@ -187,7 +207,9 @@ namespace SBL
 
 
       //input
-      UnionOfBallsVolume3*       m_volume;
+      typename Union_of_balls_surface_volume_3::Output_kernel::FT m_volume;
+
+      Union_of_balls_boundary_3*                                  m_boundary;
 
       //output
 
@@ -213,7 +235,9 @@ namespace SBL
 
     public:
   
-      inline UnionOfBallsVolume3*& get_volume(void);
+      inline typename Union_of_balls_surface_volume_3::Output_kernel::FT& get_volume(void);
+  
+      inline Union_of_balls_boundary_3*& get_boundary(void);
 
 
       //Other methods
@@ -243,8 +267,8 @@ namespace SBL
     //Implementation
 
     //! Data attached to a vertex in the triangulation of arrangements (that is a vertex in the medial-axis)
-    template <class Traits, class UnionOfBallsVolume3>
-    struct T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    template <class Traits>
+    struct T_Space_filling_model_inner_approximation_module<Traits>::
       Info_for_triangulation_of_arrangements
     {
 
@@ -273,8 +297,8 @@ namespace SBL
     };//end struct Info_for_triangulation_of_arrangements
 
     //! Return the set of 3D spheres intersecting a given 3D sphere.
-    template <class Traits, class UnionOfBallsVolume3>
-    struct T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    template <class Traits>
+    struct T_Space_filling_model_inner_approximation_module<Traits>::
       Get_overlapping_spheres
     {
 
@@ -358,12 +382,15 @@ namespace SBL
 	this->m_T.adjacent_vertices(v, std::back_inserter(adjacent_vertices));
 
 	for(unsigned i = 0; i < adjacent_vertices.size(); i++)
-	  if(Compare_weighted_squared_radius_3()(v->point(), adjacent_vertices[i]->point(), 
-						 typename AC_kernel::FT(0)) == CGAL::NEGATIVE)
-	    {
-	      v->info().neighbors.insert(adjacent_vertices[i]->info().v);
-	      vertices.push(adjacent_vertices[i]);
-	    }//end init stack
+	  {
+	    if(!this->m_T.is_infinite(adjacent_vertices[i]) && 
+	       Compare_weighted_squared_radius_3()(v->point(), adjacent_vertices[i]->point(), 
+						   typename AC_kernel::FT(0)) == CGAL::NEGATIVE)
+	      {
+		v->info().neighbors.insert(adjacent_vertices[i]->info().v);
+		vertices.push(adjacent_vertices[i]);
+	      }//end init stack
+	  }
 
 	while(!vertices.empty())
 	  {
@@ -374,7 +401,8 @@ namespace SBL
 	    this->m_T.adjacent_vertices(u, std::back_inserter(adjacent_vertices));
 
 	    for(unsigned i = 0; i < adjacent_vertices.size(); i++)
-	      if(v != adjacent_vertices[i] && 
+	      if(!this->m_T.is_infinite(adjacent_vertices[i]) && 
+		 v != adjacent_vertices[i] && 
 		 Compare_weighted_squared_radius_3()(v->point(), adjacent_vertices[i]->point(), 
 						     typename AC_kernel::FT(0)) == CGAL::NEGATIVE &&
 		 v->info().neighbors.find(adjacent_vertices[i]->info().v) == v->info().neighbors.end())
@@ -392,8 +420,8 @@ namespace SBL
     };//end Get_overlapping_spheres
 
     //! Return the volume of an arrangement.
-    template <class Traits, class UnionOfBallsVolume3>
-    struct T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    template <class Traits>
+    struct T_Space_filling_model_inner_approximation_module<Traits>::
       Get_volume
     {
 
@@ -404,7 +432,7 @@ namespace SBL
       typedef Get_volume                                           Self;
 
       //! Representation of the number type of the output volume. 
-      typedef typename UnionOfBallsVolume3::Output_kernel::FT      FT;
+      typedef typename Union_of_balls_surface_volume_3::Output_kernel::FT      FT;
 
       //! \name Functors
       //! @{
@@ -419,7 +447,7 @@ namespace SBL
 			  (CGAL::Cartesian_converter<Medial_axis_kernel, AC_kernel>()
 			   (v->get_maximal_sphere().center()),
 			   v->get_maximal_sphere().squared_radius()));
-	UnionOfBallsVolume3 volume(spheres.begin(), spheres.end(), 0);
+	Union_of_balls_surface_volume_3 volume(spheres.begin(), spheres.end(), 0);
 	return volume.volume();
       }
 
@@ -433,7 +461,7 @@ namespace SBL
 			    (CGAL::Cartesian_converter<Medial_axis_kernel, AC_kernel>()
 			     ((*it)->get_maximal_sphere().center()),
 			     (*it)->get_maximal_sphere().squared_radius()));
-	UnionOfBallsVolume3 volume(spheres.begin(), spheres.end(), 0);
+	Union_of_balls_surface_volume_3 volume(spheres.begin(), spheres.end(), 0);
 	return volume.volume();
       }
 
@@ -441,8 +469,8 @@ namespace SBL
 
     };// end struct Get_volume
 
-    template<class Traits, class UnionOfBallsVolume3>
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    template<class Traits>
+    T_Space_filling_model_inner_approximation_module<Traits>::
     T_Space_filling_model_inner_approximation_module(void)
       : Base("Inner Selection"),
 	m_cc_enforced(false),
@@ -450,7 +478,8 @@ namespace SBL
 	m_constrained_n_selection(-1),
 	m_s_ratio(-1),
 	m_ratio(-1),
-	m_volume(NULL),
+	m_volume(-1),
+	m_boundary(NULL),
 	m_medial_axis(NULL),
 	m_greedy_selection(NULL)
     {
@@ -462,8 +491,8 @@ namespace SBL
 	("constraint-n-inner-balls",boost::program_options::value<int>(&this->m_constrained_n_selection),"Select balls for inner selection until the input number of balls are selected for the constraints");
     }
 
-    template<class Traits, class UnionOfBallsVolume3>
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    template<class Traits>
+    T_Space_filling_model_inner_approximation_module<Traits>::
     T_Space_filling_model_inner_approximation_module(const Self& other)
       : Base(),
 	m_cc_enforced(other.m_cc_enforced),
@@ -471,17 +500,19 @@ namespace SBL
 	m_constrained_n_selection(other.m_constrained_n_selection),
 	m_s_ratio(other.m_s_ratio),
 	m_ratio(other.m_ratio),
-	m_volume(NULL),
+	m_volume(-1),
+	m_boundary(NULL),
 	m_medial_axis(NULL),
 	m_greedy_selection(NULL)
     {
     }
 
-    template<class Traits, class UnionOfBallsVolume3>
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    template<class Traits>
+    T_Space_filling_model_inner_approximation_module<Traits>::
     ~T_Space_filling_model_inner_approximation_module(void)
     {
-      this->m_volume = NULL;
+      this->m_volume = -1;
+      this->m_boundary = NULL;
 
       if(this->m_medial_axis != NULL)
 	delete this->m_medial_axis;
@@ -492,48 +523,52 @@ namespace SBL
     }
 
   
-    template<class Traits, class UnionOfBallsVolume3>
-    UnionOfBallsVolume3*& 
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    template<class Traits>
+    typename T_Space_filling_model_inner_approximation_module<Traits>::Union_of_balls_surface_volume_3::Output_kernel::FT&
+    T_Space_filling_model_inner_approximation_module<Traits>::
     get_volume(void)
     {
       return this->m_volume;
     }
 
-    template<class Traits, class UnionOfBallsVolume3>
-    void
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
-    print_statistics_during_run(std::ostream& out)
+    template<class Traits>
+    typename T_Space_filling_model_inner_approximation_module<Traits>::Union_of_balls_boundary_3*&
+    T_Space_filling_model_inner_approximation_module<Traits>::
+    get_boundary(void)
     {
-
-      // out << "-- particles, arrangements, selection ratio, volume ratio, ccs: " 
-      // 	  << this->m_file_loader.get_ith_data(i).size()
-      // 	  << ", " << this->m_greedy_selection->size_of_selection()
-      // 	  << "/" << (this->m_greedy_selection->size_of_selection() +
-      // 		     this->m_greedy_selection->number_of_remaining_arrangements())
-      // 	  << ", " << 
-      // 	(double)this->m_greedy_selection->size_of_selection() / 
-      // 	(double)this->m_file_loader.get_ith_data(i).size() 
-      // 	  <<  ", " << (CGAL::to_double(this->m_greedy_selection->weight_of_selection()) /
-      // 		       CGAL::to_double(this->m_volume->volume()))
-      // 	  << ", " << this->m_greedy_selection->number_of_connected_components_in_selection() 
-      // 	  << std::endl;
+      return this->m_boundary;
     }
 
-    template<class Traits, class UnionOfBallsVolume3>
+    template<class Traits>
     void
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    T_Space_filling_model_inner_approximation_module<Traits>::
+    print_statistics_during_run(std::ostream& out)
+    {
+      out << "\33[2K\rparticles, arrangements, selection ratio, volume ratio, ccs: " 
+      	  << this->m_boundary->get_alpha_complex().number_of_vertices()
+      	  << ", " << this->m_greedy_selection->size_of_selection()
+      	  << "/" << (this->m_greedy_selection->size_of_selection() +
+      		     this->m_greedy_selection->number_of_remaining_arrangements())
+      	  << ", " << 
+      	(double)this->m_greedy_selection->size_of_selection() / 
+      	(double)this->m_boundary->get_alpha_complex().number_of_vertices()
+      	  <<  ", " << (CGAL::to_double(this->m_greedy_selection->weight_of_selection()) /
+      		       CGAL::to_double(this->m_volume))
+      	  << ", " << this->m_greedy_selection->number_of_connected_components_in_selection() 
+      	  << std::flush;
+    }
+
+    template<class Traits>
+    void
+    T_Space_filling_model_inner_approximation_module<Traits>::
     run(bool verbose, std::ostream& out)
     {
       this->m_selection.clear();
 
       if(this->m_medial_axis != NULL)
 	delete this->m_medial_axis;
-      if(this->m_volume->exact != NULL)
-	this->m_medial_axis = new Medial_axis(this->m_volume->exact->get_boundary());
-      else
-	this->m_medial_axis = new Medial_axis(this->m_volume->inexact->get_boundary());
-
+      this->m_medial_axis = new Medial_axis(*this->m_boundary);
+      
       Medial_axis_builder builder;
       builder(*this->m_medial_axis);
 
@@ -560,26 +595,19 @@ namespace SBL
 	  }
 
       else if(this->m_ratio > 0)
-	if(this->m_volume->exact != NULL)
-	  while((*this->m_greedy_selection).weight_of_selection() / this->m_volume->exact->volume() < this->m_ratio)
-	    {
-	      this->m_selection.push_back((*this->m_greedy_selection)());
-	      this->print_statistics_during_run(out);
-	    }
-	else
-	  while((*this->m_greedy_selection).weight_of_selection() / this->m_volume->inexact->volume() < this->m_ratio)
-	    {
-	      this->m_selection.push_back((*this->m_greedy_selection)());
-	      this->print_statistics_during_run(out);
-	    }
+	while((*this->m_greedy_selection).weight_of_selection() / this->m_volume < this->m_ratio)
+	  {
+	    this->m_selection.push_back((*this->m_greedy_selection)());
+	    this->print_statistics_during_run(out);
+	  }
 
-      // else if(this->m_s_ratio > 0)
-      // 	while((double)(*this->m_greedy_selection).size_of_selection() / 
-      // 	      (double)(this->m_file_loader.get_ith_data(i).size()) < this->m_s_ratio)
-      // 	  {
-      // 	    this->m_selection.push_back((*this->m_greedy_selection)());
-      // 	    this->print_statistics_during_run(out);
-      // 	  }
+      else if(this->m_s_ratio > 0)
+      	while((double)(*this->m_greedy_selection).size_of_selection() / 
+      	      (double)(this->m_boundary->get_alpha_complex().number_of_vertices()) < this->m_s_ratio)
+      	  {
+      	    this->m_selection.push_back((*this->m_greedy_selection)());
+      	    this->print_statistics_during_run(out);
+      	  }
       
       else 
 	while((*this->m_greedy_selection).number_of_remaining_arrangements() > 0)
@@ -590,11 +618,7 @@ namespace SBL
 
       if(this->m_cc_enforced)
 	{
-	  boost::tuple<unsigned, unsigned, unsigned> Betti;
-	  if(this->m_volume->exact != NULL)
-	    Betti = Get_Betti_numbers()(this->m_volume->exact->get_alpha_complex());	
-	  else
-	    Betti = Get_Betti_numbers()(this->m_volume->inexact->get_alpha_complex());
+	  boost::tuple<unsigned, unsigned, unsigned> Betti = Get_Betti_numbers()(this->m_boundary->get_alpha_complex());	
 
 	  while((*this->m_greedy_selection).number_of_connected_components_in_selection() > Betti.get<0>())
 	    {
@@ -603,80 +627,87 @@ namespace SBL
 	    }
 	}
       
+      if(verbose)
+	out << std::endl;
     }
 
-    template<class Traits, class UnionOfBallsVolume3>
+    template<class Traits>
     bool
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    T_Space_filling_model_inner_approximation_module<Traits>::
     is_runnable(void)const
     {
-      return this->m_volume != NULL;
+      return this->m_volume > 0 && this->m_boundary != NULL;
     }
 
-    template<class Traits, class UnionOfBallsVolume3>
+    template<class Traits>
     void
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    T_Space_filling_model_inner_approximation_module<Traits>::
     statistics(std::ostream& out)
     {
-      // this->m_dapp.log() << "Computing statistics on the inner selection..."<< std::endl;
-      // unsigned n = 0;
-      // for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
-      // 	n += this->m_greedy_selection[i]->size_of_selection();
-      // this->m_dapp.log() << "-- Total size of selection: "  << n << std::endl;
+      this->print_statistics_during_run(out);
+      out << std::endl;
     }
 
-    template<class Traits, class UnionOfBallsVolume3>
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>*
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    template<class Traits>
+    T_Space_filling_model_inner_approximation_module<Traits>*
+    T_Space_filling_model_inner_approximation_module<Traits>::
     clone(void)const
     {
       return new Self(*this);
     }
 
-    template<class Traits, class UnionOfBallsVolume3>
+    template<class Traits>
     bool
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    T_Space_filling_model_inner_approximation_module<Traits>::
     check_options(std::string& message)const
     {
+      return true;
     }
 
-    template<class Traits, class UnionOfBallsVolume3>
+    template<class Traits>
     void
-    T_Space_filling_model_inner_approximation_module<Traits, UnionOfBallsVolume3>::
+    T_Space_filling_model_inner_approximation_module<Traits>::
     report(const std::string& prefix)
     {
-      // std::string f_name = this->m_dapp.get_output_prefix() + "_covers.vmd";
-      // std::ofstream out(f_name.c_str());
+      std::string f_name1 = prefix + "_inner_approximation.txt";
+      std::ofstream out1(f_name1.c_str());
+      for(unsigned i = 0; i < this->m_selection.size(); i++)
+	out1 << this->m_selection[i]->get_maximal_sphere().center().x() << " " 
+	     << this->m_selection[i]->get_maximal_sphere().center().y() << " " 
+	     << this->m_selection[i]->get_maximal_sphere().center().z() << " " 
+	     << this->m_selection[i]->get_maximal_sphere().squared_radius() << std::endl;
+      out1.close();
 
-      // Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_input_balls(out);
-      // Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_simplif_balls(out);
-      // for(unsigned i = 0; i < this->m_file_loader.get_number_of_systems(); i++)
-      // 	this->write_VMD_file(i, out);
-      // std::vector<typename AC_kernel::Sphere_3> input_spheres;
-      // for(typename SpaceFillingModelCoarseGrainingTraits::Alpha_complex::Finite_vertices_iterator
-      // 	    it = this->m_volume->get_alpha_complex()->finite_vertices_begin();
-      // 	  it != this->m_volume->get_alpha_complex()->finite_vertices_end(); it++)
-      // 	input_spheres.push_back(typename AC_kernel::Sphere_3
-      // 				(it->point().point(),
-      // 				 it->point().weight()));
-      // Space_filling_model_coarse_graining_writer_vmd::dump_input_balls(input_spheres.begin(),
-      // 								       input_spheres.end(),
-      // 								       out, i);
+      std::string f_name2 = prefix + "_inner_approximation.vmd";
+      std::ofstream out2(f_name2.c_str());
 
-      // std::vector<typename AC_kernel::Sphere_3> inner_cover;
-      // for(unsigned j = 0; j < this->m_selection[i].size(); j++)
-      // 	inner_cover.push_back
-      // 	  (typename AC_kernel::Sphere_3
-      // 	   (typename AC_kernel::Point_3(this->m_selection[i][j]->get_maximal_sphere().center().x(),
-      // 					this->m_selection[i][j]->get_maximal_sphere().center().y(),
-      // 					this->m_selection[i][j]->get_maximal_sphere().center().z()),
-      // 	    this->m_selection[i][j]->get_maximal_sphere().squared_radius()));
-      // Space_filling_model_coarse_graining_writer_vmd::dump_simplif_balls(inner_cover.begin(),
-      // 									 inner_cover.end(),
-      // 									 out, i);
+      Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_input_balls(out2);
+      Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_simplif_balls(out2);
+
+      std::vector<typename AC_kernel::Sphere_3> input_spheres;
+      for(typename Alpha_complex::Finite_vertices_iterator
+      	    it = this->m_boundary->get_alpha_complex().finite_vertices_begin();
+      	  it != this->m_boundary->get_alpha_complex().finite_vertices_end(); it++)
+      	input_spheres.push_back(typename AC_kernel::Sphere_3(it->point().point(), it->point().weight()));
+      Space_filling_model_coarse_graining_writer_vmd::dump_input_balls(input_spheres.begin(),
+      								       input_spheres.end(),
+      								       out2, 0);
+
+      std::vector<typename AC_kernel::Sphere_3> inner_approximation;
+      for(unsigned j = 0; j < this->m_selection.size(); j++)
+      	inner_approximation.push_back
+      	  (typename AC_kernel::Sphere_3
+      	   (typename AC_kernel::Point_3(this->m_selection[j]->get_maximal_sphere().center().x(),
+      					this->m_selection[j]->get_maximal_sphere().center().y(),
+      					this->m_selection[j]->get_maximal_sphere().center().z()),
+      	    this->m_selection[j]->get_maximal_sphere().squared_radius()));
+      Space_filling_model_coarse_graining_writer_vmd::dump_simplif_balls(inner_approximation.begin(),
+      									 inner_approximation.end(),
+      									 out2, 0);
 
      
-      // Space_filling_model_coarse_graining_writer_vmd::dump_medial_axis(*this->m_medial_axis[i], out, i);
+      Space_filling_model_coarse_graining_writer_vmd::dump_medial_axis(*this->m_medial_axis, out2, 0);
+      out2.close();
     }
 
 

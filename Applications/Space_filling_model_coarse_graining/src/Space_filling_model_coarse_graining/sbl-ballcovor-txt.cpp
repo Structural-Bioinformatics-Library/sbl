@@ -27,10 +27,10 @@ typedef SBL::Models::T_Spheres_3_file_loader<Weighted_point, K::Point_3> File_lo
 struct Alpha_complex_input_builder
 {
   template <class AlphaComplexModule>
-  inline void operator()(File_loader& file_loader, AlphaComplexModule& module)
+  inline void operator()(File_loader& file_loader, unsigned i, AlphaComplexModule& module)
   {
-    std::copy(file_loader.get_data().begin(),
-	      file_loader.get_data().end(),
+    std::copy(file_loader.get_data(i).begin(),
+	      file_loader.get_data(i).end(),
 	      std::back_inserter(module.get_particles()));
   }
 };//end struct Alpha_complex_input_builder

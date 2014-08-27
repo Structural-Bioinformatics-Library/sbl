@@ -33,6 +33,10 @@
 #include "Space_filling_model_inner_approximation_module.hpp"
 #endif
 
+#ifndef _SBL_MODELS_LOADED_DATA_INDEX_LOOP_SPECIFIER_HPP_
+#include <SBL/Models/Loaded_data_index_loop_specifier.hpp>
+#endif
+
 //List of classes
 template <class Traits, class OutputArchive> 
 class T_Space_filling_model_coarse_graining_workflow;
@@ -66,8 +70,7 @@ public:
 
   typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits, OutputArchive>   Surface_volume_module;
 
-  typedef SBL::Modules::T_Space_filling_model_inner_approximation_module
-  <Traits, Surface_volume_module::Union_of_balls_boundary_3>                              Inner_approximation_module;
+  typedef SBL::Modules::T_Space_filling_model_inner_approximation_module<Traits>          Inner_approximation_module;
 
 public:
 
@@ -82,13 +85,7 @@ public:
 
 public:
 
-  static void set_particles_for_acomplex(SBL::Modules::Loader_base& loader, 
-					SBL::Modules::Module_base& module)
-  {
-    typename Traits::Alpha_complex_input_builder()
-      ((typename Traits::File_loader&)loader, 
-       (Alpha_complex_module&)module);
-  }
+  struct Set_particles_for_acomplex;
 
   static void set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
 					SBL::Modules::Module_base& module_out)
@@ -102,10 +99,19 @@ public:
     ((Surface_volume_module&)module_out).get_boundary() = &((Boundary_module&)module_in).get_boundary();
   }
 
+  static void set_boundary_for_inner_approximation(SBL::Modules::Module_base& module_in, 
+						   SBL::Modules::Module_base& module_out)
+  {
+    ((Inner_approximation_module&)module_out).get_boundary() = &((Boundary_module&)module_in).get_boundary();
+  }
+
   static void set_volume_for_inner_approximation(SBL::Modules::Module_base& module_in, 
 						 SBL::Modules::Module_base& module_out)
   {
-    ((Inner_approximation_module&)module_out).get_volume() = &((Surface_volume_module&)module_in).get_surface_volume();
+    if(((Surface_volume_module&)module_in).get_surface_volume().exact != NULL)
+      ((Inner_approximation_module&)module_out).get_volume() = ((Surface_volume_module&)module_in).get_surface_volume().exact->volume();
+    else
+      ((Inner_approximation_module&)module_out).get_volume() = ((Surface_volume_module&)module_in).get_surface_volume().inexact->volume();
   }
 
   //Init workflow
@@ -117,20 +123,37 @@ public:
     Base::Vertex mol_loader = Base::register_loader<typename Traits::File_loader>("Molecule File Loader");
 
     Base::Vertex acomplex = Base::register_module<Alpha_complex_module>("Alpha Complex");
-    Base::make_loader_flow(mol_loader, acomplex, &set_particles_for_acomplex, "particles / spheres");
+    Base::make_loader_loop_flow(mol_loader, acomplex, Set_particles_for_acomplex(), "set particles");
 
     Base::Vertex boundary = Base::register_module<Boundary_module>("Boundary");
     Base::make_module_flow(acomplex, boundary, &set_acomplex_for_boundary, "alpha-complex");
 
     Base::Vertex volume = Base::register_module<Surface_volume_module>("Surface / Volume");
-    Base::make_module_flow(boundary, volume, &set_boundary_for_volume, "boundary");
 
     Base::Vertex inner = Base::register_module<Inner_approximation_module>("Inner Approximation");
+
+    Base::make_module_flow(boundary, inner, &set_boundary_for_inner_approximation, "boundary");
     Base::make_module_flow(volume, inner, &set_volume_for_inner_approximation, "volume");
 
     Base::set_end_module(inner);
+
+    Base::make_module_flow(boundary, volume, &set_boundary_for_volume, "boundary");
+
   }
 
 };
+
+//Implementation
+
+template <class Traits, class OutputArchive>
+struct T_Space_filling_model_coarse_graining_workflow<Traits, OutputArchive>::
+  Set_particles_for_acomplex : SBL::Models::T_Loaded_data_index_loop_specifier<typename Traits::File_loader>
+{
+  inline void update_module(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+  {
+    typename Traits::Alpha_complex_input_builder()
+      ((typename Traits::File_loader&)loader, this->get_index(), (Alpha_complex_module&)module);
+  }
+};//end struct Set_particles_for_acomplex
 
 #endif
