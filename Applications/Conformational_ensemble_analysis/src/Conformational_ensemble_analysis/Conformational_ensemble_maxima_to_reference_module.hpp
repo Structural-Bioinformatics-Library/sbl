@@ -62,6 +62,8 @@ namespace SBL
       //Reimplement the statistics method of the base class
       inline void statistics(std::ostream& out);
 
+      inline void report(const std::string& prefix);
+
     };//end T_Conformational_ensemble_maxima_to_reference_module
 
     //Implementation
@@ -87,7 +89,7 @@ namespace SBL
 				 OutputIterator out, bool verbose, std::ostream& log)
     {
       typename ModuleTraits::Distance lrmsd;
-      std::vector<std::vector<double> > lrmsd_map;
+      std::map<unsigned, std::vector<double> > lrmsd_map;
       boost::progress_display* show_progress_1 = NULL;
       if(verbose)
 	{
@@ -96,10 +98,10 @@ namespace SBL
 	}
       for(InputIterator1 it = begin1; it != end1; it++)
 	{
-	  lrmsd_map.push_back(std::vector<double>());
+	  typename std::map<unsigned, std::vector<double> >::iterator row = lrmsd_map.insert(std::make_pair(it->first, std::vector<double>())).first;
 	  for(InputIterator2 jt = begin2; jt != end2; jt++)
 	    {
-	      lrmsd_map.back().push_back(lrmsd(*it, *jt));
+	      row->second.push_back(lrmsd(it->second, *jt));
 	      if(verbose)
 		++(*show_progress_1);
 	    }
@@ -109,38 +111,38 @@ namespace SBL
       if(verbose)
 	{
 	  log << "Collecting similar conformations..." << std::endl;
-	  show_progress_2 = new boost::progress_display(lrmsd_map.size()*lrmsd_map[0].size()*2, log);
+	  show_progress_2 = new boost::progress_display(lrmsd_map.size()*lrmsd_map.begin()->second.size()*2, log);
 	}
-      for(unsigned i = 0; i < lrmsd_map.size(); i++)
+      for(typename std::map<unsigned, std::vector<double> >::const_iterator it = lrmsd_map.begin(); it != lrmsd_map.end(); it++)
 	{
 	  int min = -1;
-	  for(unsigned j = 0; j < lrmsd_map[i].size(); j++)
+	  for(unsigned j = 0; j < it->second.size(); j++)
 	    {
 	      if(verbose)
 		++(*show_progress_2);
-	      if(lrmsd_map[i][j] < this->m_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[i][min]))
+	      if(it->second[j] < this->m_epsilon && (min < 0 || it->second[j] < it->second[min]))
 		min = j;
 	    }
 	  if(min >= 0)
 	    {
-	      *out = std::make_pair(i, min);
+	      *out = std::make_pair(it->first, min);
 	      out++;	
 	    }
 	}
 
-      for(unsigned j = 0; j < lrmsd_map[0].size(); j++)
+      for(unsigned j = 0; j < lrmsd_map.begin()->second.size(); j++)
 	{
-	  int min = -1;
-	  for(unsigned i = 0; i < lrmsd_map.size(); i++)
+	  typename std::map<unsigned, std::vector<double> >::const_iterator min = lrmsd_map.end();
+	  for(typename std::map<unsigned, std::vector<double> >::const_iterator it = lrmsd_map.begin(); it != lrmsd_map.end(); it++)
 	    {
 	      if(verbose)
 		++(*show_progress_2);
-	      if(lrmsd_map[i][j] < this->m_epsilon && (min < 0 || lrmsd_map[i][j] < lrmsd_map[min][j]))
-		min = i;
+	      if(it->second[j] < this->m_epsilon && (min == lrmsd_map.end() || it->second[j] < min->second[j]))
+		min = it;
 	    }
-	  if(min >= 0)
+	  if(min != lrmsd_map.end())
 	    {
-	      *out = std::make_pair(min, j);
+	      *out = std::make_pair(min->first, j);
 	      out++;	
 	    }
 	}
@@ -211,6 +213,24 @@ namespace SBL
       out << "-- " << this->m_matches.size() << " common conformations between maxima and references."<< std::endl;
       out << "-- " << (this->m_nb_maxima - first_indices.size()) << " maxima not in references."<< std::endl;
       out << "-- " << (this->m_nb_references - second_indices.size()) << " references not in maxima."<< std::endl;
+      
+    }
+  
+    template<class ModuleInput, class ModuleTraits>
+    void
+    T_Conformational_ensemble_maxima_to_reference_module<ModuleInput, ModuleTraits>::
+    report(const std::string& prefix)
+    {
+      if(this->m_reference_maxima_file.compare("") == 0)
+	return;
+
+      std::ofstream out((prefix + "_reference_matches.txt").c_str());
+
+      for(typename std::set<std::pair<unsigned, unsigned> >::const_iterator
+	    it = this->m_matches.begin(); it != this->m_matches.end(); it++)
+	out << (*it).first << " " << (*it).second << std::endl;
+
+      out.close();
       
     }
 

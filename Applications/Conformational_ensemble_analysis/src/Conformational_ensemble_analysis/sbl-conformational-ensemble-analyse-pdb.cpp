@@ -36,7 +36,7 @@ public:
     Base::register_module(clustering_engine, Watershed_transform_input(build_nng), 
 			  "Clustering Analysis of the NNG using Watershed Transform...", true);
     Base::register_module(maxima_to_ref, Maxima_to_reference_input(build_nng, clustering_engine), 
-			  "Compares the Maxima from the clustering to reference points...", false);
+			  "Compares the Maxima from the clustering to reference points...", true);
 
   }
 };//end My_manager
