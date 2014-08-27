@@ -25,10 +25,20 @@ public:
   typedef typename RRTGraphTraits::EL_sample                      EL_sample;
   typedef typename RRTGraphTraits::Vertex                          Vertex;
   typedef typename RRTGraphTraits::Tree                            Tree;
+  typedef typename RRTGraphTraits::Vertex_iterator                 Vertex_iterator;
 
   typedef typename RRTGraphTraits::Edge                            Edge;
   typedef HeightEvaluator                                 Height_evaluator;
 
+  struct Energy_cmp{
+  public:
+    bool operator()(EL_sample s, EL_sample t){
+      return ELSampleConcept::get_sample(s).get_energy() >
+	ELSampleConcept::get_sample(t).get_energy() ;
+      
+    }
+  };
+  typedef std::set<EL_sample, Energy_cmp>                 EL_sample_set_with_energy_cmp;
   typedef typename HeightEvaluator::FT                    FT;
 
 public:
@@ -46,6 +56,9 @@ public:
   unsigned m_failed_quenches;
 
   unsigned m_redundant_quenches;
+
+  EL_sample_set_with_energy_cmp m_ref_minima;
+  
 protected:
   
 
@@ -55,7 +68,7 @@ public:
     m_failed_quenches = 0;
     m_redundant_quenches = 0 ;
   }
-  inline ~T_TRRT_tree(void)
+  inline ~T_TRRT_tree_with_quench(void)
   {
     for (Vertex_iterator it = boost::vertices(tree).first; it != boost::vertices(tree).second; it++)
       ELSampleConcept::delete_sample(tree[*it].sample);
@@ -152,6 +165,28 @@ public:
     //if the point p hasnt been added to the tree than add it now
     if (!ELSampleConcept::get_sample(p).has_secondary_index())  record_sample(p);
 
+    Vertex u,v;
+    //if first node add p to the tree as well
+    if (init() && !select.is_existing(p)){
+      // u = record_sample(p);
+      select.update_query(p);
+
+    }
+
+    //add the q node in the tree
+    v = record_sample(q);
+	
+    //add the edge
+    u = ELSampleConcept::get_sample(p).get_secondary_index();
+    Edge e = boost::add_edge(v,u, tree).first;
+
+
+    //check if p might connect two trees
+    bool dist_ok = true;
+    EL_sample nn = select.get_nearest_neighbour(q, dist_ok);
+
+    Vertex t =  ELSampleConcept::get_sample(nn).get_secondary_index();
+
     if (t != u){
       Edge e = boost::add_edge(v,t, tree).first;
       //  std::cout<<"Merging trees"<<std::endl;
@@ -204,29 +239,12 @@ public:
 	 
  }
   template<class InputIterator>
-  bool set_check_points(InputIterator begin, InputIterator end){
-
-    unsigned layer ;
-
-
-    std::pair<bool, EL_sample> p_quenched = quench(p);
-    
-    if (p_quenched.first ){
-
-      this->set_energy(p_quenched.second);
-
-      typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p_quenched.second);
-
-      if (it != m_ref_minima.end()) return true;
-   
+  void set_check_points(InputIterator begin, InputIterator end){
+    InputIterator it = begin;
+    for (; it!= end; it++){
+      this->set_energy(*it);
+      m_ref_minima.insert(it);
     }
-   
-      else{
-      p_quenched.first = false;
-      m_failed_quenches++;
-    }
-    return false;
-	 
  }
     inline Vertex record_sample(EL_sample& p){
       Vertex u;
@@ -250,7 +268,6 @@ public:
   inline unsigned nb_of_samples(void){
 
     return boost::num_vertices(tree);
-
     }
 
   template <class OutputArchive>

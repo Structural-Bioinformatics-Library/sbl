@@ -34,6 +34,8 @@ private:
   std::string m_landscape_sampler_file_name;
 
   std::string m_multi_init_point_file_name;
+  
+  std::string m_check_point_file_name;
 
   typename LandscapeExplorerTraits::Parameters_loader* m_params_loader;
 
@@ -90,7 +92,8 @@ public:
   template <class Distance>
   void dump_histograms();
   void load_init_points();
-  
+  void load_check_points();
+
 };
 
 
@@ -104,7 +107,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
     ("landscape-filename,L", boost::program_options::value<std::string>(&this->m_landscape_sampler_file_name), "Load a landscape rep from file to perform analysis")
     ("quench,q", boost::program_options::value<std::string>(&this->m_quench), "Quench all points issued from a sampling")
     ("multi-init,m", boost::program_options::value<std::string>(&this->m_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file")
-
+    ("multi-check-point,c", boost::program_options::value<std::string>(&this->m_check_point_file_name), "Stop the algo when the check points basins have been visited")
 ;
 
   boost::program_options::variables_map vm; 
@@ -246,7 +249,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::load_check_points()
 {
 
   File_loader file_loader;
-  file_loader.get_file_names().push_back(m_check_init_point_file_name.c_str());
+  file_loader.get_file_names().push_back(m_check_point_file_name.c_str());
   file_loader.load();
 
   std::vector<typename LandscapeExplorerTraits::EL_sample> samples;

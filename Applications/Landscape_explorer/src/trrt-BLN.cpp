@@ -14,7 +14,7 @@
 #include "Sample_generators.hpp"
 #include "Sample_selectors.hpp"
 #include "Sample_extenders.hpp"
-#include "Stratified_TRRT_tree.hpp"
+#include "TRRT_tree_with_quench.hpp"
 #include "Acceptance_tests.hpp"
 
 #include <CGAL/Cartesian_d.h>
@@ -121,7 +121,7 @@ typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sam
 typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
 
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
-typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;                
+typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;                
 class Stop_criterion{
 
 protected:
