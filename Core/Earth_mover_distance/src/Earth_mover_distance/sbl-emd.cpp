@@ -182,15 +182,27 @@ int main(int argc, char *argv[])
   // retrieve names for input files
   parse_command_line(argc, argv);
   assert( source_fname != "" && demand_fname != "");
+  
+  // http://www.boost.org/doc/libs/1_56_0/libs/filesystem/doc/reference.html
+  boost::filesystem::path fpath_source(source_fname);
+  boost::filesystem::path fpath_demand(demand_fname);
 
+  std::string fname_s = fpath_source.filename().string();
+  std::string fname_d = fpath_demand.filename().string();
+  std::cout << fname_s << " " << fname_d << "\n\n";
+
+  std::string parent_path_s = fpath_source.parent_path().string();
+  std::string parent_path_d = fpath_demand.parent_path().string();
+  
   // replacement subs substitution  
   boost::regex xml_suffix_re("\\.xml");
   std::cout << "Input filenames are:" << source_fname << " " << demand_fname << "\n\n";
   std::string pattern = ".xml", repl = ""; 
-  std::string source_str = boost::regex_replace(source_fname, xml_suffix_re, repl);
-  std::string demand_str = boost::regex_replace(demand_fname, xml_suffix_re, repl);
-  std::string mps_fname = source_str + "_" + demand_str + ".mps";
-  //std::cout << mps_fname << "\n\n";
+  std::string str_s = boost::regex_replace(fname_s, xml_suffix_re, repl);
+  std::string str_d = boost::regex_replace(fname_d, xml_suffix_re, repl);
+  std::string mps_fname = parent_path_s + "/" + str_s + "_" + str_d + ".mps";
+  std::cout << mps_fname << "\n\n";
+  //exit(0);
 
   Graph graph_source, graph_demand;
   load_graph_archive(source_fname, graph_source);
