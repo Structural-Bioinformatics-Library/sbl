@@ -1169,7 +1169,7 @@ namespace SBL
     }
 
     template <class ElevatedGraphTraitsBase>
-    typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::Graph&
+    const typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::Graph&
     T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
     get_graph(void)const
     {
