@@ -61,6 +61,12 @@
 
 //Output
 
+#ifndef _BOOST_REGEX_HPP_
+#define _BOOST_REGEX_HPP_
+#include <boost/regex.hpp>
+#endif
+
+
 #ifndef _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
 #define _BOOST_ARCHIVE_XML_IARCHIVE_HPP_
 #include <boost/archive/xml_iarchive.hpp>
@@ -668,9 +674,17 @@ namespace SBL
     void
     T_Space_filling_model_inner_approximation_module<Traits>::
     report(const std::string& prefix)
-    {
-      std::string f_name1 = prefix + "_inner_approximation.txt";
-      std::ofstream out1(f_name1.c_str());
+    { 
+      boost::regex re("(.*)_(\\d+)$");
+      boost::cmatch matches;
+      bool b = boost::regex_match(prefix.c_str(), matches, re);
+      assert(b);
+      std::string new_prefix(matches[1].first, matches[1].second);
+      std::istringstream iss(std::string(matches[2].first, matches[2].second));
+      unsigned index;
+      iss >> index;
+      std::string f_name1 = new_prefix + "_inner_approximation.txt";
+      std::ofstream out1(f_name1.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
       for(unsigned i = 0; i < this->m_selection.size(); i++)
 	out1 << this->m_selection[i]->get_maximal_sphere().center().x() << " " 
 	     << this->m_selection[i]->get_maximal_sphere().center().y() << " " 
@@ -678,11 +692,14 @@ namespace SBL
 	     << this->m_selection[i]->get_maximal_sphere().squared_radius() << std::endl;
       out1.close();
 
-      std::string f_name2 = prefix + "_inner_approximation.vmd";
-      std::ofstream out2(f_name2.c_str());
+      std::string f_name2 = new_prefix + "_inner_approximation.vmd";
+      std::ofstream out2(f_name2.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
 
-      Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_input_balls(out2);
-      Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_simplif_balls(out2);
+      if(index == 1)
+	{
+	  Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_input_balls(out2);
+	  Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_simplif_balls(out2);
+	}
 
       std::vector<typename AC_kernel::Sphere_3> input_spheres;
       for(typename Alpha_complex::Finite_vertices_iterator
@@ -691,7 +708,7 @@ namespace SBL
       	input_spheres.push_back(typename AC_kernel::Sphere_3(it->point().point(), it->point().weight()));
       Space_filling_model_coarse_graining_writer_vmd::dump_input_balls(input_spheres.begin(),
       								       input_spheres.end(),
-      								       out2, 0);
+      								       out2, index);
 
       std::vector<typename AC_kernel::Sphere_3> inner_approximation;
       for(unsigned j = 0; j < this->m_selection.size(); j++)
@@ -703,7 +720,7 @@ namespace SBL
       	    this->m_selection[j]->get_maximal_sphere().squared_radius()));
       Space_filling_model_coarse_graining_writer_vmd::dump_simplif_balls(inner_approximation.begin(),
       									 inner_approximation.end(),
-      									 out2, 0);
+      									 out2, index);
 
      
       Space_filling_model_coarse_graining_writer_vmd::dump_medial_axis(*this->m_medial_axis, out2, 0);
