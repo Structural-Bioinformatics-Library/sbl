@@ -1185,8 +1185,7 @@ namespace SBL
     T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
     get_graph(void)const
     {
-      assert(this->m_graph != NULL);
-      return *this->m_graph;
+      return this->m_transform_base.get_graph();
     }
 
     template <class ElevatedGraphTraitsBase>
