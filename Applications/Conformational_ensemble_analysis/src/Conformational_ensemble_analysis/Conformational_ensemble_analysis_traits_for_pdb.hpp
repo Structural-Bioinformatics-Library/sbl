@@ -221,7 +221,7 @@ class Maxima_to_reference_input : public SBL::Modules::Module_input
 {
   NNG_module* nng_builder_module_ptr;
   Watershed_transform_module* clustering_module_ptr;
-  std::vector<Conformational_ensemble_analysis_traits_for_pdb::Conformation> maxima;
+  std::map<unsigned, Conformational_ensemble_analysis_traits_for_pdb::Conformation> maxima;
 
 public:
 
@@ -232,7 +232,7 @@ public:
       clustering_module_ptr(&clustering_module)
   {}
 
-  std::vector<Conformational_ensemble_analysis_traits_for_pdb::Conformation>&
+  std::map<unsigned, Conformational_ensemble_analysis_traits_for_pdb::Conformation>&
   get_maxima()
   {
     if(maxima.empty())
@@ -241,7 +241,7 @@ public:
 	  maxima_vertices;
 	clustering_module_ptr->get_watershed_transform_for_maxima().get_maxima(std::back_inserter(maxima_vertices));
 	for(unsigned i = 0; i < maxima_vertices.size(); i++)
-	  maxima.push_back(nng_builder_module_ptr->get_nearest_neighbors_graph()[maxima_vertices[i]]);
+	  maxima.insert(std::make_pair(maxima_vertices[i], nng_builder_module_ptr->get_nearest_neighbors_graph()[maxima_vertices[i]]));
       }
     return maxima;
   }
