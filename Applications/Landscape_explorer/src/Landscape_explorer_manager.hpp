@@ -240,3 +240,25 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::load_init_points()
 
   m_select->set_init_points(samples.begin(), samples.end());
 }
+
+template <class LandscapeExplorerTraits>
+void T_Landscape_explorer_manager<LandscapeExplorerTraits>::load_check_points()
+{
+
+  File_loader file_loader;
+  file_loader.get_file_names().push_back(m_check_init_point_file_name.c_str());
+  file_loader.load();
+
+  std::vector<typename LandscapeExplorerTraits::EL_sample> samples;
+  
+  for(unsigned i = 0; i < file_loader.get_data().size(); i++)
+    {
+      typename LandscapeExplorerTraits::EL_sample p;
+      ELSampleConcept::default_sample(p);
+      ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+      samples.push_back(p);
+    }
+
+
+  m_landscape->set_check_points(samples.begin(), samples.end());
+}
