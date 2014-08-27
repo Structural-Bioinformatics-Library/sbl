@@ -214,6 +214,8 @@ namespace SBL
 
     public: 
 
+      inline const Graph& get_graph(void)const;
+
       inline Disconnectivity_forest& get_disconnectivity_forest(void);
 
       //update the threshold and merge / unmerge basins.
@@ -440,6 +442,8 @@ namespace SBL
       //! @{  
 
     public: 
+
+      inline const Graph& get_graph(void)const;
 
       inline Disconnectivity_forest& get_disconnectivity_forest(void);
 
@@ -786,6 +790,15 @@ namespace SBL
       this->m_is_internal_function = false;
       this->m_function = &function;
       this->build(graph);
+    }
+
+    template <class ElevatedGraphTraits>
+    const typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::Graph&
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_graph(void)const
+    {
+      assert(this->m_graph != NULL);
+      return *this->m_graph;
     }
 
     template <class ElevatedGraphTraits>
@@ -1165,6 +1178,15 @@ namespace SBL
     clear(void)
     {
       this->m_transform_base.clear();
+    }
+
+    template <class ElevatedGraphTraitsBase>
+    typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::Graph&
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_graph(void)const
+    {
+      assert(this->m_graph != NULL);
+      return *this->m_graph;
     }
 
     template <class ElevatedGraphTraitsBase>
