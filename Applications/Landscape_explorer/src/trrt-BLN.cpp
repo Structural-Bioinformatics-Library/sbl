@@ -144,7 +144,11 @@ public:
     m_nb_samples = nb_samples;
   }
   inline void update(bool found){
-    if (found) m_nb_check_points--;
+    if (found)
+      {
+	m_nb_check_points--;
+	std::cerr << "UPDATE: removing one check point, " << m_nb_check_points << " remaining check point(s)." << std::endl;
+      }
   }
   inline void force_stop(){
     m_nb_samples = m_current_nb_samples;

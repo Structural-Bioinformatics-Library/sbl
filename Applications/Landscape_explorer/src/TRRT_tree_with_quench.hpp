@@ -227,8 +227,11 @@ public:
 
       typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p_quenched.second);
 
-      if (it != m_ref_minima.end()) return true;
-   
+      if (it != m_ref_minima.end())
+	{
+	  m_ref_minima.erase(it);
+	  return true;
+	}
     }
    
       else{
