@@ -248,6 +248,7 @@ public:
       this->set_energy(*it);
       m_ref_minima.insert(*it);
     }
+    std::cout <<  "reference minima recorded: " << m_ref_minima.size() << std::endl;
  }
     inline Vertex record_sample(EL_sample& p){
       Vertex u;
