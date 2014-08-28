@@ -265,11 +265,13 @@ namespace SBL
       this->m_infinite_index = -1;
       for(unsigned i = 0; i < this->m_uf.get_number_of_vertices(); i++)
 	if(this->m_Ac_ptr->is_infinite(this->m_uf[i]->data()))
-	  if(this->m_infinite_index < 0)
-	    this->m_infinite_index = i;
-	  else
-	    this->m_uf.union_sets(this->m_uf[this->m_infinite_index], 
-				  this->m_uf[i]);
+	  {
+	    if(this->m_infinite_index < 0)
+	      this->m_infinite_index = i;
+	    else
+	      this->m_uf.union_sets(this->m_uf[this->m_infinite_index], 
+				    this->m_uf[i]);
+	  }
 
       for(typename AlphaComplex3::All_facets_iterator 
 	    it = this->m_Ac_ptr->all_facets_begin();

@@ -12,6 +12,6 @@ if (SBL_FOUND)
   create_sbl_application(sbl-ballcovor-txt)
   create_sbl_application(sbl-ballcovor-pdb-U)
   create_sbl_application(sbl-ballcovor-pdb-A)
-#  create_sbl_application(sbl-ballcovor-pdb-C)
+  create_sbl_application(sbl-ballcovor-pdb-C)
 
 endif()

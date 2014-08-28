@@ -13,32 +13,6 @@
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #endif
 
-//Outer cover
-
-// //Mandatory to put this header here for compiling using both CGAL
-// //mesher and boost dijkstra shortest path
-// #ifndef _SBL_GT_UNION_OF_BALLS_EPSILON_SAMPLER_3_HPP_
-// #include <SBL/GT/Union_of_balls_epsilon_sampler_3.hpp>
-// #endif
-
-// #ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_OUTER_COVER_HPP_
-// #include "Space_filling_model_coarse_graining_outer_cover.hpp"
-// #endif
-
-// #ifndef _CGAL_ALGEBRAIC_KERNEL_FOR_SPHERES_2_3_H_
-// #define _CGAL_ALGEBRAIC_KERNEL_FOR_SPHERES_2_3_H_
-// #include <CGAL/Algebraic_kernel_for_spheres_2_3.h>
-// #endif
-
-// #ifndef _CGAL_SPHERICAL_KERNEL_3_H_
-// #define _CGAL_SPHERICAL_KERNEL_3_H_
-// #include <CGAL/Spherical_kernel_3.h>
-// #endif
-
-// #ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_HPP_
-// #include <SBL/GT/Union_of_balls_volume_3.hpp>
-// #endif
-
 // //Interpolated cover
 
 // #ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_INTERPOLATED_COVER_HPP_

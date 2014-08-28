@@ -244,6 +244,10 @@ namespace SBL
       inline typename Union_of_balls_surface_volume_3::Output_kernel::FT& get_volume(void);
   
       inline Union_of_balls_boundary_3*& get_boundary(void);
+  
+      inline std::vector<typename Medial_axis::Vertex_handle>& get_selection(void);
+  
+      inline const std::vector<typename Medial_axis::Vertex_handle>& get_selection(void)const;
 
 
       //Other methods
@@ -478,7 +482,7 @@ namespace SBL
     template<class Traits>
     T_Space_filling_model_inner_approximation_module<Traits>::
     T_Space_filling_model_inner_approximation_module(void)
-      : Base("Inner Selection"),
+      : Base("Inner Approximation"),
 	m_cc_enforced(false),
 	m_n_selection(-1),
 	m_constrained_n_selection(-1),
@@ -543,6 +547,22 @@ namespace SBL
     get_boundary(void)
     {
       return this->m_boundary;
+    }
+
+    template<class Traits>
+    std::vector<typename T_Space_filling_model_inner_approximation_module<Traits>::Medial_axis::Vertex_handle>&
+    T_Space_filling_model_inner_approximation_module<Traits>::
+    get_selection(void)
+    {
+      return this->m_selection;
+    }
+
+    template<class Traits>
+    const std::vector<typename T_Space_filling_model_inner_approximation_module<Traits>::Medial_axis::Vertex_handle>&
+    T_Space_filling_model_inner_approximation_module<Traits>::
+    get_selection(void)const
+    {
+      return this->m_selection;
     }
 
     template<class Traits>
