@@ -226,7 +226,6 @@ public:
       this->set_energy(p_quenched.second);
 
       typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p_quenched.second);
-      std::cout << this->get_energy(p_quenched.second) << std::endl;
       if (it != m_ref_minima.end())
 	{
 	  m_ref_minima.erase(it);
@@ -246,7 +245,6 @@ public:
     InputIterator it = begin;
     for (; it!= end; it++){
       this->set_energy(*it);
-      std::cout << this->get_energy(*it) << std::endl;
       m_ref_minima.insert(*it);
     }
     std::cout <<  "reference minima recorded: " << m_ref_minima.size() << std::endl;
