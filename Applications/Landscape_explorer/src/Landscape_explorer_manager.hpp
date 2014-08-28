@@ -147,6 +147,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 
   m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);
   if (m_multi_init_point_file_name != "") load_init_points();
+  if(this->m_check_point_file_name != "") load_check_points();
   std::cout << "parameters built"<< std::endl;
   m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_stop, *m_landscape);
   std::cout << "explorer created"<< std::endl;
