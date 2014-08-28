@@ -264,4 +264,5 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::load_check_points()
 
 
   m_landscape->set_check_points(samples.begin(), samples.end());
+  m_stop->set_nb_check_points(samples.size());
 }
