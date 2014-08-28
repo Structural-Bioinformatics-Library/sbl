@@ -121,7 +121,50 @@ typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sam
 typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
 
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
-typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;                
+typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
+
+class Stop_criterion_with_check_points{
+
+protected:
+  unsigned int m_nb_samples;
+  unsigned int m_nb_check_points;
+  unsigned int m_current_nb_samples;
+public:
+
+  inline Stop_criterion_with_check_points(void): m_current_nb_samples(0){}
+  inline ~Stop_criterion_with_check_points(void){}
+
+  inline bool operator ()(){
+   return m_nb_check_points == 0;
+  }
+  inline void set_nb_check_points(unsigned int nb_check_points){
+    m_nb_check_points = nb_check_points;
+  }
+  inline void set_nb_samples(unsigned int nb_samples){
+    m_nb_samples = nb_samples;
+  }
+  inline void update(bool found){
+    if (found) m_nb_check_points--;
+  }
+  inline void force_stop(){
+    m_nb_samples = m_current_nb_samples;
+  }
+
+
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
+
+  }
+
+};         
 class Stop_criterion{
 
 protected:
@@ -135,6 +178,8 @@ public:
   inline bool operator ()(){
     return (m_current_nb_samples >= m_nb_samples);
     
+  }
+  inline void set_nb_check_points(unsigned int nb_check_points){
   }
   inline void set_nb_samples(unsigned int nb_samples){
     m_nb_samples = nb_samples;
@@ -177,6 +222,8 @@ public:
       return m_connected;
     
     }
+  inline void set_nb_check_points(unsigned int nb_check_points){
+  }
   inline void set_nb_samples(unsigned int nb_samples){
     m_current_nb_samples = nb_samples;
   }
@@ -202,7 +249,7 @@ public:
 
 };
 
-typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion_with_check_points, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;
 
 typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager;
