@@ -135,6 +135,7 @@ public:
   inline ~Stop_criterion_with_check_points(void){}
 
   inline bool operator ()(){
+    std::cout << m_nb_check_points << std::endl;
    return m_nb_check_points == 0;
   }
   inline void set_nb_check_points(unsigned int nb_check_points){
