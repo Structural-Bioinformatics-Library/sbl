@@ -240,6 +240,11 @@ public:
     return false;
 	 
  }
+
+  unsigned get_number_of_check_points(void)const
+  { 
+    return m_ref_minima.size();
+  }
   template<class InputIterator>
   void set_check_points(InputIterator begin, InputIterator end){
     InputIterator it = begin;

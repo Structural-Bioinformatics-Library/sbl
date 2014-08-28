@@ -265,6 +265,5 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::load_check_points()
 
 
   m_landscape->set_check_points(samples.begin(), samples.end());
-  std::cout << "number of loaded check points: " << samples.size() << std::endl;
-  m_stop->set_nb_check_points(samples.size());
+  m_stop->set_nb_check_points(m_landscapes->get_number_of_check_points());
 }
