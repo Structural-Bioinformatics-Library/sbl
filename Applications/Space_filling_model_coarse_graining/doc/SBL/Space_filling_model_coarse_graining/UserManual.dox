@@ -193,7 +193,7 @@ approximations.
 <tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
 
 </table>
-<b> Input files for the run described in section \ref sec-ballcovor-using-input .</b>
+<b> Input files for the run described in section \ref sec-ballcovor-using-input-et .</b>
 </center>
 
 \subsection sec-ballcovor-using-input-eu Input of \ballcovorEU : Molecular Structure
@@ -210,7 +210,7 @@ approximations.
 <tr><td><a HREF="../demos/data/1vfb.pdb"> 1vfb.pdb </a></td> <td> IGAg example PDB file </td></tr>
 
 </table>
-<b> Input files for the run described in section \ref sec-ballcovor-using-input .</b>
+<b> Input files for the run described in section \ref sec-ballcovor-using-input-eu .</b>
 </center>
 
 \subsection sec-ballcovor-using-et-output Output: Certified Intervals of Volumes and Areas
@@ -235,7 +235,7 @@ approximations.
 <tr> <td> <a HREF="../demos/results/ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.vmd">ballcovor-txt__f_spheres__selection-ratio_0_dot_02__O_0_dot_5__covers.vmd </a></td> <td> VMD visualization state file of inner, outer and interpolated covers </td></tr>
 
 </table>
-<b> Output files for the runs described in section \ref sec-ballcovor-using-input .</b>
+<b> Output files for the runs described in section \ref sec-ballcovor-using-input-et and \ref sec-ballcovor-using-input-eu .</b>
 </center>
 
 \anchor fig-ballcovor-user-workflow

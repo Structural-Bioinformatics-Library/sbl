@@ -67,7 +67,7 @@ struct T_Space_filling_model_surface_volume_traits_for_spheres;
    Traits class defining the types for computing the surface and the volume of an union of 3D balls.,
 
    \details It is designed such that the input of the application is a
-   molecular structure loaded from a PDB file, that is an ensemble of particles that can be atoms
+   molecular structure loaded from a PDB file\, that is an ensemble of particles that can be atoms
    or pseudo-atoms\, as defined in \refPackage{ParticleTraits}. There are two template
    parameters.
 

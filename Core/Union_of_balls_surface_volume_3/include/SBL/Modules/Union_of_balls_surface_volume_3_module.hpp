@@ -54,31 +54,32 @@ namespace SBL
        \addPackageComponent{Union_of_balls_surface_volume_3, T_Union_of_balls_surface_volume_3_module,
        Application's module for building the alpha-complex of a molecular model.,
 
+       \details
 
        Computes the volumes and surface areas from an \eql{\alpha}-complex.
 
-       As mentioned in section \ref sec-vorlume-using-output,
+       As mentioned in section \ref sec-vorlume-using-output\,
        two computations are required for determining the volume of a
        restriction \eql{R}:
 
        \li computing the volume of a pyramid whose base is a spherical
-       cap, and whose apex is the center of the ball of \eql{R},
+       cap\, and whose apex is the center of the ball of \eql{R}\,
        
        \li computing the volume of a pyramid whose base is the
-       restriction of a Voronoi face bounding \eql{R}, and whose apex is the
+       restriction of a Voronoi face bounding \eql{R}\, and whose apex is the
        center of the ball of \eql{R}.
 
        Adding up the volumes of all pyramids partitioning \eql{R}
        yields the volume of \eql{R}. Note that the computation of the
        volume of pyramids whose base is a spherical cap requires
-       computing the surface area of this cap. In particular, the sum
+       computing the surface area of this cap. In particular\, the sum
        of all surface areas from a restriction defines the surface area
        of this restriction.
        
        The package \refPackage{Union_of_balls_surface_volume_3}
        provides the class
-       SBL::GT::T_Union_of_balls_volume_3<\TParam{AlphaComplex3},
-       \TParam{SphericalKernel3}, \TParam{UnionOfBallsBoundary3}>
+       SBL::GT::T_Union_of_balls_volume_3<\TParam{AlphaComplex3}\,
+       \TParam{SphericalKernel3}\, \TParam{UnionOfBallsBoundary3}>
        computing the volume of all the restrictions of an input set of
        balls. The first parameter is a model of the
        \eql{\alpha}-complex of the input balls. Note that the number
@@ -88,7 +89,7 @@ namespace SBL
        sphere. It defines also the number type used for representing
        the intersection points between the spheres. The last template
        parameter is a representation of the boundary of the union of
-       balls, as defined in T_Space_filling_model_surface_volume_manager::step_3_build_boundary.
+       balls\, as defined in T_Space_filling_model_surface_volume_manager::step_3_build_boundary.
        
        \tparam ModuleTraits Traits class for the module (see \refUserManual{Union_of_balls_surface_volume_3} user's manual).
        

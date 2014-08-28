@@ -45,13 +45,15 @@ namespace SBL
        \addPackageComponent{Molecular_interface_builder, T_Molecular_interface_builder_module,
        Application's module for building the alpha-complex of a molecular model.,
 
+       \details
+
        Builds the alpha-complex of the input 3D balls.
 
-       When using \vorlumeET, the \eql{\alpha}-complex of these
-       spheres is computed, as described in the CGAL
-       documentation. When using \vorlumeEP, the class
+       When using \vorlumeET\, the \eql{\alpha}-complex of these
+       spheres is computed\, as described in the CGAL
+       documentation. When using \vorlumeEP\, the class
        SBL::CSB::T_Molecular_interface_builder<\refPackage{ParticleTraits}>
-       is used instead, allowing to represent each particle without a
+       is used instead\, allowing to represent each particle without a
        vertex of the \eql{\alpha}-complex. The
        \refPackage{ParticleTraits} concept defines the base data
        structure for representing a particle.

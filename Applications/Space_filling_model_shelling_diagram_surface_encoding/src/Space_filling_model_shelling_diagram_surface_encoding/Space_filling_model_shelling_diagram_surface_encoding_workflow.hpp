@@ -213,7 +213,6 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>:
   // 					     typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Alpha_complex&  alpha_complex,
   // 					     typename SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Particle_traits::Partner_labels_traits::Label label,
   // 					     std::ostream& out);
-  // //! \endcond
   
 // template <class SpaceFillingModelShellingDiagramSurfaceEncodingTraits>
 // void T_Space_filling_model_shelling_diagram_surface_encoding_workflow<SpaceFillingModelShellingDiagramSurfaceEncodingTraits>::
@@ -373,7 +372,6 @@ struct T_Space_filling_model_shelling_diagram_surface_encoding_workflow<Traits>:
 //       SpaceFillingModelShellingDiagramSurfaceEncodingTraits::Pymol_writer::print_representation_color(oss.str(), atom_shelling.get_color_of_shell(s), out);
 //     }
 // }
-// //! \endcond
 
 
 #endif

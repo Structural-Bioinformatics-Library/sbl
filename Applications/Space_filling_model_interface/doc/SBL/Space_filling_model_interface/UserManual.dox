@@ -85,7 +85,7 @@ In this section, we introduce the basic application of \sfminterface, used to
 model the interaction between two partners \eql{A} and \eql{B}, mediated
 by interfacial water molecules \eql{W}. The input is assumed to be a
 high resolution crystal structure of the complex, so that the
-particles represent atoms, using their \refdef{def-atomic-group-radii, atomic group radii}.
+particles represent atoms, using their \ref{def-atomic-group-radii, atomic group radii}.
 
 
 We represent this atomic structure by its \refdef{def-SAS-model, solvent accessible model}, that is,

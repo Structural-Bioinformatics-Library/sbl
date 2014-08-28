@@ -30,14 +30,15 @@ namespace SBL
     /**
        \addPackageComponent{Buried_surface_area, T_Buried_surface_area_with_labels_module,
        Application's module for building the alpha-complex of a molecular model.,
+       \details
 
        Builds the alpha-complex of the input 3D balls.
 
-       When using \vorlumeET, the \eql{\alpha}-complex of these
-       spheres is computed, as described in the CGAL
-       documentation. When using \vorlumeEP, the class
+       When using \vorlumeET\, the \eql{\alpha}-complex of these
+       spheres is computed\, as described in the CGAL
+       documentation. When using \vorlumeEP\, the class
        SBL::CSB::T_Buried_surface_area<\refPackage{ParticleTraits}>
-       is used instead, allowing to represent each particle with a
+       is used instead\, allowing to represent each particle with a
        vertex of the \eql{\alpha}-complex. The
        \refPackage{ParticleTraits} concept defines the base data
        structure for representing a particle.

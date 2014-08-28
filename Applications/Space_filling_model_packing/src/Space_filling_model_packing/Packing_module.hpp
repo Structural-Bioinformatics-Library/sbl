@@ -119,7 +119,7 @@ namespace SBL
       {
       }
 
-      friend class boost::serialization::access;
+      friend class access;
 
       template <class Archive>
       void save(Archive& ar, const unsigned BOOST_PFTO int version)const
@@ -157,7 +157,7 @@ namespace SBL
       {
       }
 
-      friend class boost::serialization::access;
+      friend class access;
 
       template <class Archive>
       void save(Archive& ar, const unsigned BOOST_PFTO int version)const

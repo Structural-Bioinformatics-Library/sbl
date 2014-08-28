@@ -69,7 +69,7 @@ namespace SBL
        \li Load of one\, n or a list of PDB files\,
 
        \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded\, see
-       \refdef{def-atomic-group-radii\, atomic group radii}.
+       \ref{def-atomic-group-radii\, atomic group radii}.
 
        \li Possibility to select atoms following their occupancy
        factor. By default\, the atoms are loaded regardless their

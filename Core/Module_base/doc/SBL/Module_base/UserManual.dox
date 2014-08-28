@@ -50,7 +50,7 @@ In the following, we first give examples illustrating how to make a
 module and run it through a sequential application in section \ref
 sec-application-module-base-using. Then we describe more formally the
 modules framework by describing the different involved classes in section \ref 
-sec-application-module-base-code
+sec-application-module-base-impl
 
 
 \section sec-application-module-base-using Using Modules
@@ -416,7 +416,7 @@ a unique option, namely the alpha value of the alpha-complex. This
 means that the module has an attribute storing the alpha value, and a
 system for allocating the value to the attribute from a
 command-line. As discussed in the section \ref
-sec-application-module-base-modules-base, the class
+sec-application-module-base-using-simple, the class
 boost::program_options::options_description is used in that purpose:
 an attribute boost::program_options::options_description of the module
 is constructed with the module by adding all the options. This is done
@@ -437,7 +437,7 @@ default_value method, and an implicit_value method.
 \li a string corresponding to a help message to display commenting the
 option.
 
-As mentioned in section \ref sec-application-module-base-modules-base,
+As mentioned in section \ref sec-application-module-base-using-simple,
 these options are accessible and modifiable through the method
 SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options. Note
 also that it is possible to re-implement the method SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options
@@ -489,7 +489,7 @@ the time took by each run in the order the modules were inserted.
 The following code shows how to write an application computing the
 alpha-complex of a given molecule using this framework:
 
-\include Module_base/example_alpha_complex_module.cpp
+\include Module_base/example_module_alpha_complex.cpp
 
 
 \endPackageUserManual{Module_base}

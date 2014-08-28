@@ -127,17 +127,17 @@ namespace SBL
       //! Representation of a 3D segment.
       typedef typename Kernel::Segment_3                     Segment_3;
 
-      //! \copydoc T_Triangulation_extension_3::Vertex_handle
+      //! \copydoc T_Triangulation_extension_3_base::Vertex_handle
       typedef typename DelaunayTriangulation3::Vertex_handle Vertex_handle;
 
-      //! \copydoc T_Triangulation_extension_3::Cell_handle
+      //! \copydoc T_Triangulation_extension_3_base::Cell_handle
       typedef typename DelaunayTriangulation3::
       Cell_handle                                             Cell_handle;
 
-      //! \copydoc T_Triangulation_extension_3::Edge
+      //! \copydoc T_Triangulation_extension_3_base::Edge
       typedef typename DelaunayTriangulation3::Edge           Edge;
 
-      //! \copydoc T_Triangulation_extension_3::Facet
+      //! \copydoc T_Triangulation_extension_3_base::Facet
       typedef typename DelaunayTriangulation3::Facet          Facet;
 
       //! @}
@@ -160,19 +160,19 @@ namespace SBL
 
     public:
 
-      //! \copydoc T_Triangulation_extension_3::Canonical_edge
+      //! \copydoc T_Triangulation_extension_3_base::Canonical_edge
       typedef typename Base::Canonical_edge      Canonical_edge;
 
-      //! \copydoc T_Triangulation_extension_3::Canonical_facet
+      //! \copydoc T_Triangulation_extension_3_base::Canonical_facet
       typedef typename Base::Canonical_facet     Canonical_facet;
 
-      //! \copydoc T_Triangulation_extension_3::Get_other_two_edges
+      //! \copydoc T_Triangulation_extension_3_base::Get_other_two_edges
       typedef typename Base::Get_other_two_edges Get_other_two_edges;
 
-      //! \copydoc T_Triangulation_extension_3::Get_common_facet 
+      //! \copydoc T_Triangulation_extension_3_base::Get_common_facet 
       typedef typename Base::Get_common_facet    Get_common_facet;
 
-      //! \copydoc T_Triangulation_extension_3::Is_coface
+      //! \copydoc T_Triangulation_extension_3_base::Is_coface
       typedef typename Base::Is_coface           Is_coface;
 
       //! @}

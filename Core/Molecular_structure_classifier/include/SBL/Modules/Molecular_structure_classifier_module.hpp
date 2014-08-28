@@ -42,6 +42,7 @@ namespace SBL
        \addPackageComponent{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
        Application's module for classifying the particles of a molecular structure following their system's labels.,
 
+       \details
        Step 3: Identifies the atoms at the interfaces between the two partners using the \eql{\alpha}-complex classifier.
 
        Classifying atoms and contacts between atoms has two aspects:
@@ -49,15 +50,15 @@ namespace SBL
        \li the geometric models level: one wishes to find all the
        contacts in a molecular model. The
        \refPackage{Molecular_model_classifier} provides different
-       geometric model classifiers. In particular, the
+       geometric model classifiers. In particular\, the
        SBL::CSB::T_Molecular_model_classifier_for_alpha_complex class
        is used when the geometric model is an \eql{\alpha}-complex.
 
        \li the systems level: one wishes to find all the atoms
-       belonging to a given partner, or all contacts between atoms of
+       belonging to a given partner\, or all contacts between atoms of
        two different partners. The
        \refPackage{Molecular_structure_classifier} provides the
-       SBL::CSB::T_Molecular_structure_classifier<\TParam{ParticleWithSystemLabelTraits},
+       SBL::CSB::T_Molecular_structure_classifier<\TParam{ParticleWithSystemLabelTraits}\,
        \TParam{MolecularModelClassifier}> class to classify the atoms
        endowed with a partner's label. The second template parameter
        is a model classifier used to classify the contacts in the

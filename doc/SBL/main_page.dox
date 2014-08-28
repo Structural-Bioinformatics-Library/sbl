@@ -434,7 +434,7 @@ be used:
 
 \li van der Waals radii provided by VMD (based on the element type);
 
-\li group radii,   as defined in section  \ref def-atomic-group-radii;
+\li group radii,   as defined in section  \ref def-atomic-radii;
 
 \li expanded group radii used to represent solvent accessible models, 
 as defined in section \ref def-SAS-model.

@@ -35,27 +35,29 @@ namespace SBL
        \addPackageComponent{Union_of_balls_boundary_3, T_Union_of_balls_boundary_3_module,
        Application's module for building the alpha-complex of a molecular model.,
 
+       \details
+
        Computes the boundary of the union of the input 3D balls / particles.
 
-      The boundary of the union of balls, which consists of
+      The boundary of the union of balls\, which consists of
       spherical polygons bounded by circle arcs themselves bounded by
-      points, is represented using the <a
+      points\, is represented using the <a
       href="http://doc.cgal.org/latest/HalfedgeDS/index.html">Halfedge
       Data Structure</a> of the CGAL library: each spherical cap is
-      represented by a face, each face being possibly bounded by one
+      represented by a face\, each face being possibly bounded by one
       or more oriented edges called the halfedges. When two faces are
-      adjacent, they share a common edge represented by two halfedges
+      adjacent\, they share a common edge represented by two halfedges
       with opposite orientations.
 
       The package \refPackage{Union_of_balls_boundary_3} provides the
       class
-      SBL::GT::T_Union_of_balls_boundary_3_data_structure<\TParam{WeightedAlphaComplex3},
-      \TParam{bool IS_CCW}, \TParam{HalfedgeDSBase}> for
+      SBL::GT::T_Union_of_balls_boundary_3_data_structure<\TParam{WeightedAlphaComplex3}\,
+      \TParam{bool IS_CCW}\, \TParam{HalfedgeDSBase}> for
       representing this halfedge data structure. The first template
       parameter is the representation of the \eql{\alpha}-complex of
       the input data. The second parameter is a tag determining the
-      orientation of all the half-edges around a face (by default, the
-      face lies to the left of the bounding half-edges). Finally, the
+      orientation of all the half-edges around a face (by default\, the
+      face lies to the left of the bounding half-edges). Finally\, the
       third parameter is the base class for the used halfedge data structure
       (a base minimal structure is given by default).
 

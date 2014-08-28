@@ -198,6 +198,7 @@ public:
 
     Base::Vertex interpolated = Base::register_module<Interpolated_approximation_module>("Interpolated Approximation");
     Base::make_module_flow(outer, interpolated, &set_inner_and_outer_approximation_for_interpolated_approximation, "inner and outer approximations");
+#warning("when the volume is set, outer and inner approximations are previous one, but there is a risk that this module is runnable...")
     Base::make_module_flow(volume, interpolated, &set_volume_for_interpolated_approximation, "volume");
 
     Base::set_end_module(interpolated);
