@@ -246,7 +246,7 @@ public:
     InputIterator it = begin;
     for (; it!= end; it++){
       this->set_energy(*it);
-      m_ref_minima.insert(it);
+      m_ref_minima.insert(*it);
     }
  }
     inline Vertex record_sample(EL_sample& p){
