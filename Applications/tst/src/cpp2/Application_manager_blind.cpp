@@ -124,6 +124,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 //      ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
       ("trainEvery,Y", boost_po::value<double>(), "train every. Default:0.1")
       ("svmCostList,C",boost_po::value< vector<double> >(&svmCostList)->multitoken(), "One SVM_PFS will be build for each cost given. Default: --svmCostList=1 100 10000.")
+      ("no-knn","Don't do knn")
+      ("svm","Do svm")
 
       ;
     
@@ -384,7 +386,15 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       svmCostList.push_back(10000);
     }
   
+    if(vm.count("no-knn"))
+      no_knn = true;
+    else
+      no_knn = false;
     
+    if(vm.count("svm"))
+      no_svm = false;
+    else
+      no_svm = true;
     
 /*    if (vm.count("twosample")){  
       twosample = vm["twosample"].as<std::string>(); 
@@ -578,28 +588,48 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 
     
     ///////  KNN STUFF /////////////
-    //typedef K_power_of_N<size_type> Kofn; 
-    //Kofn::setPower(2.0/3.0);
-    Kofn::setPower(2.0);
-    Kofn::setConst(1);
-    Kofn k_of_n;
-    int nTrees=iter_max;
-    ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
-    ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
-    KNN knn(nTrees);
-    LKNN lknn(knn);
-    std::stringstream ss;
-    cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
-    ss<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
+    if(!no_knn){
 
-    lknn.knnParams = ss.str();
-    cout<<"Creating KNN PFS with k(n)="<<k_of_n.toString()<<" "<<ss.str()<<endl;
-    
-    
-    experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard));
-    e.pfs = experts_for_mixture.back();
-    all_experts.push_back(e);
+      Kofn::setPower(2.0);
+      Kofn::setConst(1);
+      Kofn k_of_n;
+      int nTrees=iter_max;
+      ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);
+      ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+      KNN knn(nTrees);
+      LKNN lknn(knn);
+      std::stringstream ss;
+      cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+      ss<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
 
+      lknn.knnParams = ss.str();
+      cout<<"Creating KNN PFS with k(n)="<<k_of_n.toString()<<" "<<ss.str()<<endl;
+      
+      
+      experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard));
+      e.pfs = experts_for_mixture.back();
+      all_experts.push_back(e);
+
+      
+//       KPowofn::setPower(2.0/3.0);
+//       KPowofn k_pow_of_n;
+//       ANN_proximity_tree::set_bucket_maximal_size(k_pow_of_n(pc.get_size())+1);
+//       ANN_proximity_tree::Splitter::set_random_seed(rand_seed2);
+//       LKNN lknnpow(knn);
+//       std::stringstream ss2;
+//       cout<<"random seed for knn_pfs proximity trees: "<<rand_seed2<<endl;
+//       ss2<<"ANN_proximity_tree: nTrees=" << nTrees << " bucket_maximal_size=" << ANN_proximity_tree::get_bucket_maximal_size();
+// 
+//       lknnpow.knnParams = ss2.str();
+//       cout<<"Creating KNN PFS with k(n)="<<k_pow_of_n.toString()<<" "<<ss2.str()<<endl;
+//       
+//       
+//       experts_for_mixture.push_back(new KNNPOWPFS(lknn,alphaCard));
+//       e.pfs = experts_for_mixture.back();
+//       all_experts.push_back(e);
+      
+
+    }
     ///////  END KNN STUFF ////////////
 
 
@@ -607,18 +637,18 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
    
 
     /////// SVM STUFF /////////////////
+    if(!no_svm){
+      size_type train_every = pc.get_size() * trainEvery;
+      
+      for(vector<double>::iterator it=svmCostList.begin();it!=svmCostList.end();it++){
+        cout<<"Creating SVM PFS with C="<<*it<<endl;
+        experts_for_mixture.push_back(new SVMPFS( alphaCard, true, train_every, *it,
+                                        pc.get_begin_point_d(),pc.get_end_point_d()  ));
+        e.pfs = experts_for_mixture.back();
+        all_experts.push_back(e);
 
-    size_type train_every = pc.get_size() * trainEvery;
-    
-    for(vector<double>::iterator it=svmCostList.begin();it!=svmCostList.end();it++){
-      cout<<"Creating SVM PFS with C="<<*it<<endl;
-      experts_for_mixture.push_back(new SVMPFS( alphaCard, true, train_every, *it,
-                                       pc.get_begin_point_d(),pc.get_end_point_d()  ));
-      e.pfs = experts_for_mixture.back();
-      all_experts.push_back(e);
-
-    }
-    
+      }
+    }    
     /////// END SVM STUFF /////////////////
     
     //// MIXTURES

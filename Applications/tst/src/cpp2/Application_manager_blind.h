@@ -109,6 +109,7 @@ protected:
   double startAt;
   double trainEvery;
   vector<double> svmCostList;
+  bool no_svm, no_knn;
 
 public:
 

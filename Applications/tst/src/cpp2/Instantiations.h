@@ -196,7 +196,6 @@ double K_C_power_of_log_of_N<SizeType>::c;
 
 typedef Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> ConstantPFS;
 
-typedef K_C_power_of_log_of_N<size_type> Kofn; 
 
 typedef CADS::T_ANN_metric_space_proximity_tree<Distance<Kernel_d, Pair> >    ANN_proximity_tree;
 //typedef CADS::T_ANN_FLANN_wrapper<Distance<Kernel_d, Pair>, Get_point<Pair> >       KNN;
@@ -206,7 +205,14 @@ typedef Point_cloud::CountVec CountVec;
 
 typedef LabeledKNN<CountVec, KNN> LKNN;
 
+typedef K_C_power_of_log_of_N<size_type> Kofn; 
+
 typedef KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> KNNPFS;
+
+//typedef K_power_of_N<size_type> KPowofn; 
+//typedef KNN_PFS<LKNN, Sym_type, Point_d, WP, KPowofn> KNNPOWPFS;
+
+
 
 typedef SVM_PFS< Sym_type, Point_d, WP> SVMPFS;
 
