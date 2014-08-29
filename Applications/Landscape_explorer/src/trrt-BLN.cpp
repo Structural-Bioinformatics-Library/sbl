@@ -135,7 +135,7 @@ public:
   inline ~Stop_criterion_with_check_points(void){}
 
   inline bool operator ()(){
-   return m_nb_check_points == 0;
+    return m_nb_check_points == 0 || m_nb_samples == m_current_nb_samples;
   }
   inline void set_nb_check_points(unsigned nb_check_points){
     m_nb_check_points = nb_check_points;
@@ -149,6 +149,7 @@ public:
 	m_nb_check_points--;
 	std::cerr << "UPDATE: removing one check point, " << m_nb_check_points << " remaining check point(s)." << std::endl;
       }
+    m_current_nb_samples++;
   }
   inline void force_stop(){
     m_nb_samples = m_current_nb_samples;
