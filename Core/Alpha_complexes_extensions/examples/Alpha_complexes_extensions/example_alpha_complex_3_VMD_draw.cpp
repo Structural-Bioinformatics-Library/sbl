@@ -5,7 +5,10 @@
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
 #include <CGAL/Alpha_shape_3.h>
-#include <SBL/IO/Weighted_alpha_complex_3_VMD_output.hpp>
+#include <SBL/IO/VMD_drawer.hpp>
+#include <SBL/IO/Alpha_complex_3_VMD_draw.hpp>
+//always to put after
+
 
 //Instantiation of the 3D weighted alpha-complex with CGAL, using
 //rational number types.
@@ -43,9 +46,25 @@ int main(int argc, char *argv[])
 
   std::ofstream out("test.vmd");
   SBL::IO::VMD_drawer drawer(out);
-  drawer << std::make_pair("Alpha-Complex", boost::make_tuple(A.finite_vertices_begin(),
-							      A.finite_vertices_end(),
-							      &A));
+
+  drawer.set_transparent(true);
+  drawer.set_color_id(0);
+  drawer << std::make_pair("Alpha-Complex Vertices", std::make_pair(A.finite_vertices_begin(), A.finite_vertices_end()));
+			   
+  drawer.set_transparent(false);
+  drawer.set_color_id(1);
+  drawer << std::make_pair("Alpha-Complex Edges", std::make_pair(A.finite_edges_begin(), A.finite_edges_end()));
+
+  drawer.set_transparent(false);
+  drawer.set_color_id(2);
+  drawer << std::make_pair("Alpha-Complex Facets", std::make_pair(A.finite_facets_begin(), A.finite_facets_end()));
+
+  drawer.set_transparent(false);
+  drawer.set_color_id(0);
+  drawer << std::make_pair("Alpha-complex", &A);
+
+
+
 
   return 0;
 }
