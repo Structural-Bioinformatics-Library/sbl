@@ -51,24 +51,25 @@ class SBL_package_creator:
         if not(name in os.environ.keys()):
             sys.exit("%s is not defined !" % name)
         else:
-            return os.environ.get(name)
-
+            return os.environ.get(name)       
 
 #i################################################################################
-    def list_all_dependencies(self):
+    def list_dependencies_of_package(self, package_name):
 
-        if not self.package_type and not self.package_name:
-            sys.exit("Error: You have to provide a package name and a package list !")
+        if not self.package_type:
+            sys.exit("Error: You have to provide a package type !")
+        if self.package_type in "Models":
+            sys.exit("Error: Models cannot be compiled and cannot be parsed for dependencies !")
             
-        package_dir = self.get_package_directory(self.package_name, self.package_type)
-
+        package_dir = self.get_package_directory(package_name, self.package_type)
         if "Core" in self.package_type:
-            package_dir += "%s/examples/%s" % (package_dir, self.package_name)
+            package_dir = "%s/examples/%s" % (package_dir, package_name)
         elif "Applications" in self.package_type:
-            package_dir = "%s/src/%s" %  (package_dir, self.package_name)
+            package_dir = "%s/src/%s" %  (package_dir, package_name)
 
         
-        os.system("rm -rf build_for_dependencies; mkdir build_for_dependencies") 
+        os.system("rm -rf build_for_dependencies")
+        os.system("mkdir -p build_for_dependencies") 
         os.chdir("build_for_dependencies")
         os.system("cmake %s > out 2> err" % package_dir)
 
@@ -80,9 +81,9 @@ class SBL_package_creator:
                     print "\nDependencies (from %s):\n" % rem_dir.group(1)
 
                     fp = open("output.txt","w")
-                    proc = subprocess.Popen(['make', rem_dir.group(1)], stdout = fp, stderr = fp)
+                    proc = subprocess.Popen(['make', rem_dir.group(1)], stdout = fp, stderr = fp, preexec_fn=os.setsid)
                     while not os.path.isfile("CMakeFiles/%s/depend.internal" % directory):
-                        time.sleep(1)
+                        time.sleep(0.5)
                     os.kill(proc.pid, signal.SIGTERM)
                     fp.close()
 
@@ -109,16 +110,19 @@ class SBL_package_creator:
 
 
                         rem_sbl_core = re.search(r'sbl/Core/(.+)/include/SBL/(.+)/.+\.hpp', line)
-                        if rem_sbl_core:
+                        if rem_sbl_core and (rem_sbl_core.group(1) not in package_name) :
                             dependencies_list_core.append(rem_sbl_core.group(1))
                         rem_sbl_models = re.search(r'sbl/Models/(.+)/include/SBL/Models/.+\.hpp$', line)
-                        if rem_sbl_models:
+                        if rem_sbl_models and (rem_sbl_models.group(1) not in package_name) :
                             dependencies_list_models.append(rem_sbl_models.group(1))
                     dependencies_file.close()
 
                     dependencies_list_core = sorted(set(dependencies_list_core))
                     dependencies_list_models = sorted(set(dependencies_list_models))
                     dependencies_list_external = sorted(set(dependencies_list_external))
+
+                    if(len(dependencies_list_core) == 0 and len(dependencies_list_models) == 0 and len(dependencies_list_external) == 0):
+                        print "No dependency"
 
                     if(len(dependencies_list_core) > 0):
                         print "-- in Core: "
@@ -458,8 +462,11 @@ class SBL_package_creator:
 
     def run(self):
 
-        if self.dependencies:
-            self.list_all_dependencies()
+        if self.dependencies and self.package_name:
+            self.list_dependencies_of_package(self.package_name)
+            return
+#        elif self.dependencies:
+#            self.list_all_dependencies()
             return
         if self.list_packages:
             self.list_all_packages()
@@ -493,7 +500,7 @@ if not options.dependencies and not options.list_packages and not options.packag
     if options.package_type in "Applications" and (not options.application_group or not options.authors):
         sys.exit("For applications, you have to provide a group of applications (-g) and the authors (-a) !")
 
-if (options.package_type and options.package_name) or options.list_packages:
+if (options.package_type and options.package_name) or options.list_packages or options.dependencies:
     manager = SBL_package_creator(options)
     manager.run()
 else:
