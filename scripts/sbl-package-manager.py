@@ -5,7 +5,9 @@ import sys #misc system
 import os
 from optparse import OptionParser
 import pdb
-
+import time
+import subprocess
+import signal
 
 class SBL_package_creator:
 
@@ -22,6 +24,8 @@ class SBL_package_creator:
             self.package_type = options.package_type
         else:
             self.package_type = False
+
+        self.dependencies = options.dependencies
 
         if options.package_rename:
             self.package_rename = options.package_rename
@@ -48,6 +52,89 @@ class SBL_package_creator:
             sys.exit("%s is not defined !" % name)
         else:
             return os.environ.get(name)
+
+
+#i################################################################################
+    def list_all_dependencies(self):
+
+        if not self.package_type and not self.package_name:
+            sys.exit("Error: You have to provide a package name and a package list !")
+            
+        package_dir = self.get_package_directory(self.package_name, self.package_type)
+
+        if "Core" in self.package_type:
+            package_dir += "%s/examples/%s" % (package_dir, self.package_name)
+        elif "Applications" in self.package_type:
+            package_dir = "%s/src/%s" %  (package_dir, self.package_name)
+
+        
+        os.system("rm -rf build_for_dependencies; mkdir build_for_dependencies") 
+        os.chdir("build_for_dependencies")
+        os.system("cmake %s > out 2> err" % package_dir)
+
+        dirs = os.listdir("CMakeFiles")
+        for directory in dirs:
+            if os.path.isdir("CMakeFiles/%s" % directory):
+                rem_dir = re.search(r'(.+)\.dir$', directory)
+                if rem_dir:
+                    print "\nDependencies (from %s):\n" % rem_dir.group(1)
+
+                    fp = open("output.txt","w")
+                    proc = subprocess.Popen(['make', rem_dir.group(1)], stdout = fp, stderr = fp)
+                    while not os.path.isfile("CMakeFiles/%s/depend.internal" % directory):
+                        time.sleep(1)
+                    os.kill(proc.pid, signal.SIGTERM)
+                    fp.close()
+
+                    dependencies_file = open("CMakeFiles/%s/depend.internal" % directory)
+                    dependencies_list_core = []
+                    dependencies_list_models = []
+                    dependencies_list_external = []
+                    for line in dependencies_file:
+
+                        if re.search(r'boost', line):
+                            dependencies_list_external.append("Boost")
+                        if re.search(r'CGAL', line):
+                            dependencies_list_external.append("CGAL")
+                        if re.search(r'mpfi', line):
+                            dependencies_list_external.append("mpfi")
+                        if re.search(r'eigen', line):
+                            dependencies_list_external.append("Eigen")
+                        if re.search(r'ESBTL', line):
+                            dependencies_list_external.append("ESBTL")
+                        if re.search(r'ipopt', line):
+                            dependencies_list_external.append("Ipopt")
+                        if re.search(r'BLN', line):
+                            dependencies_list_external.append("BLN")
+
+
+                        rem_sbl_core = re.search(r'sbl/Core/(.+)/include/SBL/(.+)/.+\.hpp', line)
+                        if rem_sbl_core:
+                            dependencies_list_core.append(rem_sbl_core.group(1))
+                        rem_sbl_models = re.search(r'sbl/Models/(.+)/include/SBL/Models/.+\.hpp$', line)
+                        if rem_sbl_models:
+                            dependencies_list_models.append(rem_sbl_models.group(1))
+                    dependencies_file.close()
+
+                    dependencies_list_core = sorted(set(dependencies_list_core))
+                    dependencies_list_models = sorted(set(dependencies_list_models))
+                    dependencies_list_external = sorted(set(dependencies_list_external))
+
+                    if(len(dependencies_list_core) > 0):
+                        print "-- in Core: "
+                        for dep in dependencies_list_core:
+                            print "      %s" % dep
+
+                    if(len(dependencies_list_models) > 0):
+                        print "-- in Models: "
+                        for dep in dependencies_list_models:
+                            print "      %s" % dep
+
+                    if(len(dependencies_list_external) > 0):
+                        print "-- external: "
+                        for dep in dependencies_list_external:
+                            print "      %s" % dep
+
 
 #i################################################################################
     def list_part_packages(self, part_name):
@@ -92,6 +179,7 @@ class SBL_package_creator:
         print "#Applications packages#"
         print "###########################\n"
         self.list_part_packages("Applications")
+
 
 
 #i################################################################################
@@ -370,6 +458,9 @@ class SBL_package_creator:
 
     def run(self):
 
+        if self.dependencies:
+            self.list_all_dependencies()
+            return
         if self.list_packages:
             self.list_all_packages()
         elif self.package_rename:
@@ -394,9 +485,11 @@ parser.add_option("-l", action="store_true", dest="list_packages", default=False
 
 parser.add_option("-r", dest="package_rename", type="string", help="Rename an existing package")
 
+parser.add_option("-d", dest="dependencies", action="store_true", default=False, help="List the dependencies of a given package")
+
 (options, args) = parser.parse_args()
 
-if not options.list_packages and not options.package_rename:
+if not options.dependencies and not options.list_packages and not options.package_rename:
     if options.package_type in "Applications" and (not options.application_group or not options.authors):
         sys.exit("For applications, you have to provide a group of applications (-g) and the authors (-a) !")
 
