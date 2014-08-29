@@ -128,6 +128,8 @@ namespace SBL
 
       double                                          m_drawer_threshold;
 
+      bool                                            m_report_full_basins;
+
   
       //! @}
       //! \name Constructors / Destructors
@@ -195,14 +197,16 @@ namespace SBL
 	m_interactive(false),
 	m_no_popup(false),
 	m_normalized_gradient(false),
-	m_drawer_threshold(-1)
+	m_drawer_threshold(-1),
+	m_report_full_basins(false)
     {
       Base::get_options()->add_options()
 	("persistence-threshold", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
 	("normalized-gradient", boost::program_options::value<bool>(&this->m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for elevating function vector field.")
 	("interactive", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.")
 	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Turn off the popups of persistence diagram and disconnectivity forest.")
-	("delta-height", boost::program_options::value<double>(&this->m_drawer_threshold)->default_value(-1),"Group the saddles in the drawing of the disconnectivity forest by steps of the input delta height.");
+	("delta-height", boost::program_options::value<double>(&this->m_drawer_threshold)->default_value(-1),"Group the saddles in the drawing of the disconnectivity forest by steps of the input delta height.")
+	("report-full-basins", boost::program_options::value<bool>(&this->m_report_full_basins)->default_value(false)->implicit_value(true),"Report the basins in different files.");
     }
 
     template <class ModuleTraits, bool MaximumTag>
@@ -463,24 +467,47 @@ namespace SBL
       else
 	this->m_watershed_transform_minima.get_minima(std::back_inserter(extrema));
 
-      std::string filename = prefix + "_basins.xml";
-      std::ofstream out(filename.c_str());
-      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-      unsigned n = extrema.size();
-      *xml << boost::serialization::make_nvp("persistence_threshold", this->m_persistence_threshold);
-      *xml << boost::serialization::make_nvp("number_of_basins", n);
-      for(unsigned i = 0; i < extrema.size(); i++)
+      if(this->m_report_full_basins)
 	{
-	  std::list<Vertex> basin;
-	  if(MaximumTag)
-	    this->m_watershed_transform_maxima.get_basin_of(extrema[i], std::back_inserter(basin));
-	  else
-	    this->m_watershed_transform_minima.get_basin_of(extrema[i], std::back_inserter(basin));
-	  *xml << boost::serialization::make_nvp("basin", basin);
+	  for(unsigned i = 0; i < extrema.size(); i++)
+	    {
+	      std::ostringstream filename;
+	      filename << prefix << "_basin_" << extrema[i] << ".txt";
+	      std::ofstream out(filename.str().c_str());
+	      std::vector<Vertex> basin;
+	      if(MaximumTag)
+		this->m_watershed_transform_maxima.get_basin_of(extrema[i], std::back_inserter(basin));
+	      else
+		this->m_watershed_transform_minima.get_basin_of(extrema[i], std::back_inserter(basin));
+	      for(unsigned j = 0; j < basin.size(); j++)
+		if(MaximumTag)
+		  out << this->m_watershed_transform_maxima.get_graph()[basin[j]] << std::endl;
+		else
+		  out << this->m_watershed_transform_minima.get_graph()[basin[j]] << std::endl;
+	      out.close();
+	    }
 	}
+      else
+	{
+	  std::string filename = prefix + "_basins.xml";
+	  std::ofstream out(filename.c_str());
+	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+	  unsigned n = extrema.size();
+	  *xml << boost::serialization::make_nvp("persistence_threshold", this->m_persistence_threshold);
+	  *xml << boost::serialization::make_nvp("number_of_basins", n);
+	  for(unsigned i = 0; i < extrema.size(); i++)
+	    {
+	      std::list<Vertex> basin;
+	      if(MaximumTag)
+		this->m_watershed_transform_maxima.get_basin_of(extrema[i], std::back_inserter(basin));
+	      else
+		this->m_watershed_transform_minima.get_basin_of(extrema[i], std::back_inserter(basin));
+	      *xml << boost::serialization::make_nvp("basin", basin);
+	    }
       
-      delete xml;
-      out.close();
+	  delete xml;
+	  out.close();
+	}
 
     }
 
