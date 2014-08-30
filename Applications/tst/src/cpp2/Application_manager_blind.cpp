@@ -122,10 +122,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("coord_width",boost_po::value<int>(), "Coordinate filter  in [0..dims_in_file]: to. Default: 0 = no filter.")
 
 //      ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
-      ("trainEvery,Y", boost_po::value<double>(), "train every. Default:0.1")
+      ("trainEvery,Y", boost_po::value<double>(), "train every. Default:1 (every sample)")
       ("svmCostList,C",boost_po::value< vector<double> >(&svmCostList)->multitoken(), "One SVM_PFS will be build for each cost given. Default: --svmCostList=1 100 10000.")
       ("no-knn","Don't do knn")
-      ("svm","Do svm")
+      ("no-svm","Don't do svm")
 
       ;
     
@@ -377,7 +377,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     if (vm.count("trainEvery"))  
       trainEvery = vm["trainEvery"].as<double>(); 
     else 
-      trainEvery =  0.1;
+      trainEvery =  1;
 
 
     if (!vm.count("svmCostList")) {
@@ -391,10 +391,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       no_knn = false;
     
-    if(vm.count("svm"))
-      no_svm = false;
-    else
+    if(vm.count("no-svm"))
       no_svm = true;
+    else
+      no_svm = false;
     
 /*    if (vm.count("twosample")){  
       twosample = vm["twosample"].as<std::string>(); 
@@ -605,8 +605,8 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
       lknn.knnParams = ss.str();
       cout<<"Creating KNN PFS with k(n)="<<k_of_n.toString()<<" "<<ss.str()<<endl;
       
-      
-      experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard));
+      ConstantPFS p0PFS(pc.get_P0Dist(),alphaCard);
+      experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard,0.9999,p0PFS,false));
       e.pfs = experts_for_mixture.back();
       all_experts.push_back(e);
 
@@ -638,7 +638,12 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 
     /////// SVM STUFF /////////////////
     if(!no_svm){
-      size_type train_every = pc.get_size() * trainEvery;
+      size_type train_every;
+      train_every = trainEvery;
+      //if(trainEvery>0)
+      //  train_every = pc.get_size() * trainEvery;
+      //else
+      //  train_every = 10;
       
       for(vector<double>::iterator it=svmCostList.begin();it!=svmCostList.end();it++){
         cout<<"Creating SVM PFS with C="<<*it<<endl;

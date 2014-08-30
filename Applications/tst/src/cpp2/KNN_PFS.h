@@ -17,13 +17,14 @@ public:
   typedef typename CountVec::value_type size_type;
   typedef KNN_PFS<LabeledKNN,Sym_type, Point_d, WP, Kofn> Self;
   typedef PFS<Sym_type,Point_d, WP> Parent;
-  
+  typedef Constant_PFS<Sym_type, Point_d, WP, P0Dist_T> ConstPFS;
 protected:
   LabeledKNN knn; // not a reference because cloning would be broken
   size_type n; //seen samples
   Kofn k_of_n;//functor object
   bool kt;//if true use KT estimator otherwise ML
-  
+  WP lambda; //lambda mixture as in Algoet 92 but here with p0pfs
+  ConstPFS p0pfs;
 public:
 
   //be careful: knn structure is kept
@@ -34,7 +35,8 @@ public:
   
   KNN_PFS(){}
   
-  KNN_PFS(LabeledKNN & _knn,Sym_type _alphaCard,bool _kt=true):Parent(_alphaCard),knn(_knn),n(0),kt(_kt){}
+  KNN_PFS(LabeledKNN & _knn,Sym_type _alphaCard,WP _lambda, ConstPFS & _p0pfs,bool _kt=false):Parent(_alphaCard),
+  knn(_knn),n(0),lambda(_lambda),p0pfs(_p0pfs), kt(_kt){}
   
   bool isValid(const Sym_type & x){
     return (x<this->alphaCard) && (x>=0);
@@ -55,8 +57,10 @@ public:
     if(kt)
       return seqKTEstimator<WP>( counts , x);
     else
-      return MLEstimator<WP>( counts , x);
-      
+      if(n>0)
+        return (WP(1)-lambda)*p0pfs.predict(x,c) + lambda*MLEstimator<WP>( counts , x);
+      else
+        return p0pfs.predict(x,c);
   }
 
   void process (const Sym_type & x, const Point_d & c){
