@@ -126,6 +126,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("svmCostList,C",boost_po::value< vector<double> >(&svmCostList)->multitoken(), "One SVM_PFS will be build for each cost given. Default: --svmCostList=1 100 10000.")
       ("no-knn","Don't do knn")
       ("no-svm","Don't do svm")
+      ("lambda,l", boost_po::value<double>(), "lambda for knn. Default:0.9999 ")
 
       ;
     
@@ -395,6 +396,12 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       no_svm = true;
     else
       no_svm = false;
+
+    if (vm.count("lambda"))  
+      lambda = vm["lambda"].as<double>(); 
+    else 
+      lambda =  0.9999;
+
     
 /*    if (vm.count("twosample")){  
       twosample = vm["twosample"].as<std::string>(); 
@@ -604,9 +611,9 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
 
       lknn.knnParams = ss.str();
       cout<<"Creating KNN PFS with k(n)="<<k_of_n.toString()<<" "<<ss.str()<<endl;
-      
+      cout<<"lambda="<<lambda<<endl;
       ConstantPFS p0PFS(pc.get_P0Dist(),alphaCard);
-      experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard,0.9999,p0PFS,false));
+      experts_for_mixture.push_back(new KNNPFS(lknn,alphaCard,lambda,p0PFS,false));
       e.pfs = experts_for_mixture.back();
       all_experts.push_back(e);
 

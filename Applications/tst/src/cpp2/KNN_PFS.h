@@ -73,7 +73,7 @@ public:
   std::string toString(){
 
     std::stringstream ss;
-    ss<<"KNN PFS k(n)="<<Kofn::toString()<<" "<<knn.toString() ;
+    ss<<"KNN PFS k(n)="<<Kofn::toString()<<" "<<knn.toString()<<" kt="<<kt<<" lambda="<<lambda ;
     return ss.str(); 
   }
 
