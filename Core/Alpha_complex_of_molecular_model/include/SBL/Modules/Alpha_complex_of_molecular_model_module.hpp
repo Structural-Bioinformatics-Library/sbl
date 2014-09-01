@@ -145,6 +145,8 @@ namespace SBL
     
     public:
 
+      inline std::string get_name(void)const;
+
       inline std::string get_output_prefix(void)const;
 
       //! Report high-level statistics on the built alpha-complex.
@@ -247,6 +249,14 @@ namespace SBL
     {
       assert(this->m_alpha_complex != NULL);
       return *this->m_alpha_complex;
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "Alpha_complex_of_molecular_model";
     }
 
     template <class ModuleTraits>

@@ -236,6 +236,8 @@ namespace SBL
 
     public:
 
+      inline std::string get_name(void)const;
+
       inline void run(bool verbose, std::ostream& out);
 
       inline bool is_runnable(void)const;
@@ -813,24 +815,23 @@ namespace SBL
       }
       inline void operator()(std::ostream& out, const Vertex& v)const {
 	
-	out << "[label=< <font color=\"black\"><b>" << this->m_self->get_step_name(v) << "</b></font>";	  
+	out << "[fontsize=10, label=< <font color=\"black\"><b>" << this->m_self->get_step_name(v) << "</b></font>";	  
 	if(this->m_self->is_start_vertex(v))
 	  out <<  ">, shape=diamond, fillcolor=gray, style=filled]"; 
 	else if(this->m_self->is_end_vertex(v))
 	  out <<  ">, shape=diamond, fillcolor=gray, style=filled]"; 
 	else if(this->m_self->is_loader_vertex(v))
-	  { 
-	    if(this->m_self->get_option_names_list(v).compare("") == 0)
-	      out << ">, shape=rectangle]";
-	    else
-	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v) << "</font> >, shape=rectangle]";
+	  {  
+	    if(this->m_self->get_option_names_list(v).compare("") != 0)
+	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v) << "</font> ";
+	    
+	    out << ">, shape=rectangle, URL=\"\\ref " << this->m_self->get_loader(v).get_name() << "-package\"]";	
 	  }
 	else if(this->m_self->is_module_vertex(v))
 	  {
-	    if(this->m_self->get_module(v).get_options() == NULL || this->m_self->get_option_names_list(v).compare("") == 0)
-	      out << ">]";
-	    else
-	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v)  << "</font> >]";
+	    if(this->m_self->get_module(v).get_options() != NULL && this->m_self->get_option_names_list(v).compare("") != 0)
+	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v)  << "</font> ";
+	    out << ">, URL=\"\\ref " << this->m_self->get_module(v).get_name() << "-package\"]";	
 	  }
 	else
 	  assert(false);
@@ -856,11 +857,11 @@ namespace SBL
 	    if(!this->m_self->get_edge_name(e).empty())
 	      {
 		if(this->m_self->is_loop_edge(e))
-		  out << "[label=\"" << this->m_self->get_edge_name(e) << "\", color=\"#000000:#333333:#666666:#999999\"]";
+		  out << "[fontsize=10, label=\"" << this->m_self->get_edge_name(e) << "\", color=\"#000000:#333333:#666666:#999999\"]";
 		else if(this->m_self->is_conditional_edge(e))
-		  out << "[label=\"" << this->m_self->get_edge_name(e) << "\", style=\"dashed\"]";
+		  out << "[fontsize=10, label=\"" << this->m_self->get_edge_name(e) << "\", style=\"dashed\"]";
 		else
-		  out << "[label=\"" << this->m_self->get_edge_name(e) << "\"]";
+		  out << "[fontsize=10, label=\"" << this->m_self->get_edge_name(e) << "\"]";
 	      }
 		  
 	  }
@@ -881,7 +882,7 @@ namespace SBL
       }
       inline void operator()(std::ostream& out)const {
 	out << "rankdir=LR;" << std::endl;
-	out << "graph [label=< <font color=\"black\"><b>" << this->m_self->m_application_name << "</b></font> >];" << std::endl;
+	out << "graph [label=< <font color=\"black\"><b>" << this->m_self->m_application_name << "'s workflow</b></font> >];" << std::endl;
 	out << "graph [overlap=false];" << std::endl;
 	out << "graph [ratio=0.5];" << std::endl;
       }
@@ -918,6 +919,12 @@ namespace SBL
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
 	this->m_graph[*it].clear();
       
+    }
+
+    template <class Dummy>
+    std::string  T_Module_based_workflow<Dummy>::get_name(void)const
+    {
+      return "T_Module_based_workflow";
     }
 
     template <class Dummy>

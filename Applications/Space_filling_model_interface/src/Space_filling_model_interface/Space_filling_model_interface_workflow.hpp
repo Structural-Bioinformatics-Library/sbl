@@ -39,14 +39,12 @@ class T_Space_filling_model_interface_workflow;
 
 
 /**
-   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_workflow
-   , 
+   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_workflow, 
    Generic workflow for Space_filling_model_interface.,  
 
-   \tparam Traits Traits class defining
-   the types used in Space_filling_model_interface (see
-   T_Space_filling_model_interface_traits). 
-   } 
+   \tparam Traits Traits class defining the types used in the
+   applications of \refPackage{Space_filling_model_interface} (see
+   T_Space_filling_model_interface_traits).  }
 */
 template <class Traits>
 class T_Space_filling_model_interface_workflow : public SBL::Modules::Module_based_workflow
@@ -80,7 +78,13 @@ public:
 
   static void set_particles_for_acomplex(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
   {
-    typename Traits::Alpha_complex_input_builder()((typename Traits::File_loader&)loader, (Alpha_complex_module&)module);
+    assert(((typename Traits::File_loader&)loader).get_data().has_model(((typename Traits::File_loader&)loader)));
+
+    typename Traits::Particles_builder()(((typename Traits::File_loader&)loader).get_data().
+					 get_model(((typename Traits::File_loader&)loader).get_model_number()),
+					 std::back_inserter(((Alpha_complex_module&)module).get_particles()));
+
+    ((Alpha_complex_module&)module).get_triangulation().set_added_radius(((typename Traits::File_loader&)loader).get_radius_of_water_probe());    
   }
 
   static void set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)

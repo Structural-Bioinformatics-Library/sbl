@@ -93,6 +93,9 @@ namespace SBL
 
     public:
 
+      //! Return the name of the class itself.
+      virtual std::string get_name(void)const = 0;
+
       //! Const access to the options' description of the module.
       virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
 

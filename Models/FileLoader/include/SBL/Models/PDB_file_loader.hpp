@@ -294,6 +294,8 @@ namespace SBL
       //! Container of ESBTL molecular systems (use only if one input file was provided).
       inline ESBTLMolecularSystem& get_data(void);
 
+      inline std::string get_name(void)const;
+
       //! Build two ESBTL systems per file, the first one containing all not water atoms, the second containing all water atoms.
       inline bool load(bool verbose = false, std::ostream& out = std::cout);
 
@@ -772,6 +774,14 @@ namespace SBL
 	}
 
       return reading_ok;
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    std::string
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_name(void)const
+    {
+      return "FileLoader";
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>

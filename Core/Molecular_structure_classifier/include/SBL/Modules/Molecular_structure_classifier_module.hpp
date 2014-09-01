@@ -170,6 +170,8 @@ namespace SBL
     
     public:
 
+      inline std::string get_name(void)const;
+
       //! Report high-level statistics on the module.
       inline void statistics(std::ostream& out);
 
@@ -280,6 +282,14 @@ namespace SBL
     {
       assert(this->m_structure_classifier != NULL);
       return *this->m_structure_classifier;
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Molecular_structure_classifier_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "Molecular_structure_classifier";
     }
 
     template <class ModuleTraits>

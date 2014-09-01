@@ -277,6 +277,8 @@ namespace SBL
     
     public:
 
+      inline std::string get_name(void)const;
+
       inline std::string get_output_prefix(void)const;
 
       //! Report high-level statistics on the built alpha-complex.
@@ -997,6 +999,14 @@ namespace SBL
       out << std::endl;
       out << "-- -- Total: " << n << std::endl;
 
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Molecular_interface_builder_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "Molecular_interface_builder";
     }
 
     template <class ModuleTraits>

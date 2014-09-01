@@ -5,7 +5,7 @@
 /**
 \file Space_filling_model_interface_traits.hpp
 
-   \brief Instantiations of the types in Core with types in Models for using Space_filling_model_interface.
+   \brief  Traits class for instantiating the workflow T_Space_filling_model_interface_workflow.
 
    \author Tom Dreyfus
 
@@ -44,68 +44,74 @@
 #endif
 
 //List of classes
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_interface_traits;
 
 /**
-   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_traits
-   ,
-   Traits class defining the types used in the package,
+   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_traits,
 
-   \tparam ParticleTraitsBase Base traits class defining the types related to a particle (see \refPackage{ParticleTraits}).
+   Traits class for instantiating the workflow T_Space_filling_model_interface_workflow.,
 
-   \tparam PartnerLabelsTraits Traits class defining the partners' labels (see \refPackage{MolecularSystemLabelsTraits}).
+   \details The three main features that are parametrized are:
 
-   \tparam MediatorLabelsTraits Traits class defining the mediators' labels (see \refPackage{MolecularSystemLabelsTraits}).
+   \li the type of the input particles (atoms or pseudo-atoms\, see
+   \refPackage{ParticleTraits})\, defined by the first template
+   argument\,
 
-   \tparam ParticlesBuilder Functor creating the particles (atoms or pseudo-atoms) from a range of atoms (see \refPackage{ParticleTraits}).
+   \li the way to build the input particles from a collection of atoms
+   (in particular when the particles' type is pseudo-atom\, see
+   \refPackage{ParticleTraits})\, defined by the second template
+   argument\,
+
+   \li the types of system's labels for the partners and the mediators
+   (see \refPackage{MolecularSystemLabelsTraits})\, defined by the two last
+   template arguments.
+
+   Note that the extra labels are always represented using the model
+   SBL::Models::Extra_label_traits\, that provides one label for all
+   the extra particles.
+
+   \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
+
+   \tparam ParticlesBuilder functor building the particles to be used in the application from the atoms loaded from a PDB file (see \refPackage{ParticleTraits} for more details).
+
+   \tparam PartnerLabelsTraits Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
+
+   \tparam MediatorLabelsTraits Traits class defining the type of system's labels for the mediators following the concept \refPackage{MolecularSystemLabelsTraits}.
  }
 */
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_interface_traits
 {
      
-  //File loader for PDB files.
+  //! File loader for PDB files used for loading the atoms (used in T_Space_filling_model_interface_workflow).
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
 
-  //Loader for primitive labels.
+  //! Builder for constructing the particles from the loaded atoms (used in T_Space_filling_model_interface_workflow).
+  typedef ParticlesBuilder                                                        Particles_builder;
+
+  //! Loader for the primitive system's labels associated to the particles (used in T_Space_filling_model_interface_workflow).
   typedef SBL::Models::T_Primitive_labels_loader
   <PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
 
-  typedef ParticlesBuilder                                                        Particles_builder;
-
-  //Output of Partner_label_traits_module
+  //! Traits class defining particles enriched by a primitive system's label (used in SBL::Modules::T_Molecular_interface_builder_module).
   typedef SBL::Models::T_Particle_with_system_label_traits
   <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
 
-  //Requirements of Alpha_complex_of_molecular_model module
-  typedef typename Particle_traits::Atom                                          Atom;
+  //! Container for the input particles (used in SBL::Modules::T_Alpha_complex_of_molecular_model_module).
+  typedef std::vector<typename Particle_traits::Atom>                             Particles_container;
 
-  typedef typename std::vector<Atom> Particles_container;
-
-  //Requirements of Alpha_complex_of_molecular_model module
+  //! Output alpha-complex type (used in SBL::Modules::T_Alpha_complex_of_molecular_model_module).
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
 
-  struct Alpha_complex_input_builder
-  {
-    template <class AlphaComplexModule>
-    inline void operator()(File_loader& file_loader, AlphaComplexModule& module)
-    {
-      assert(file_loader.get_data().has_model(file_loader.get_model_number()));
-      ParticlesBuilder()(file_loader.get_data().get_model(file_loader.get_model_number()),
-			 std::back_inserter(module.get_particles()));
-      module.get_triangulation().set_added_radius(file_loader.get_radius_of_water_probe());      
-    }
-  };
-
-  //Requirements of Molecular_structure_classifier module
+  //! Classifier of the input molecular models (used in SBL::Modules::T_Molecular_structure_classifier_module and SBL::Modules::T_Molecular_interface_builder_module).
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
-  //Requirements of Molecular_structure_classifier module
+  //! Classifier of the input molecular structures (used in SBL::Modules::T_Molecular_structure_classifier_module).
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
 						     Molecular_model_classifier>  Molecular_structure_classifier;
 
-};//end traits class 
+};//end struct T_Space_filling_model_interface_traits
 
 #endif

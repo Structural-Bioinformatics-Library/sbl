@@ -14,9 +14,9 @@ typedef SBL::Models::Coarse_atom_with_epick_traits::
 Coarse_atoms_one_barycenter_builder                                        Particles_builder;
 
 typedef T_Space_filling_model_interface_traits<Particle_traits_base,
+					       Particles_builder,
 					       Partner_labels_traits,
-					       Mediator_labels_traits,
-					       Particles_builder>          Traits;
+					       Mediator_labels_traits>      Traits;
 
 
 typedef T_Space_filling_model_interface_workflow<Traits>                    Workflow;
