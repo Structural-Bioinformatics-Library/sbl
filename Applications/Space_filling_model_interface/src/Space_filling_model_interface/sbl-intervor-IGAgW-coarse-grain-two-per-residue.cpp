@@ -24,9 +24,7 @@ typedef T_Space_filling_model_interface_workflow<Traits>                    Work
 int main(int argc, char *argv[])
 {
   Workflow workflow("sbl-intervor-IGAgW-coarse-grain-two-per-residue", "");
-  workflow.init();
-  workflow.parse_command_line(argc, argv);
-  workflow.start();
+  workflow.start(argc, argv);
 
   return 0;
 }
