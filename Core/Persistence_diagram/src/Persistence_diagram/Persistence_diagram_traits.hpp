@@ -6,23 +6,43 @@
 #include <utility>
 #endif
 
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
+#include <SBL/IO/Disconnectivity_forest_drawer_eps.hpp>
+#endif
+
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
+#include <SBL/IO/Disconnectivity_forest_embedder.hpp>
+#endif
+
 //List of classes
-template <class NumberType, class IndexType>
+template <class NumberType, class IndexType, template <class G> class TDisconnectivityForestEmbedder,
+	  template <class G, class DisconnectivityForestEmbedder> class TDisconnectivityForestDrawer>
 struct T_Persistence_diagram_traits;
 
-template <class NumberType, class IndexType>
+template <class NumberType, class IndexType,
+	  template <class G> class TDisconnectivityForestEmbedder = SBL::IO::T_Disconnectivity_forest_embedder,
+	  template <class G, class DisconnectivityForestEmbedder> class TDisconnectivityForestDrawer = SBL::IO::T_Disconnectivity_forest_drawer_eps>
 struct T_Persistence_diagram_traits
 {
 
-  typedef IndexType                                                  Index_type;
+  typedef IndexType                                                          Index_type;
 
-  typedef NumberType                                                 FT;
+  typedef NumberType                                                         FT;
 
-  typedef std::pair<Index_type, Index_type>                          Edge;
+  typedef std::pair<Index_type, Index_type>                                  Edge;
 
-  typedef std::pair<FT, IndexType>                                   Weighted_vertex;
+  typedef std::pair<FT, IndexType>                                           Weighted_vertex;
 
-  typedef std::pair<FT, Edge>                                        Weighted_edge;
+  typedef std::pair<FT, Edge>                                                Weighted_edge;
+
+  typedef boost::adjacency_list<boost::vecS, boost::vecS, 
+				boost::bidirectionalS, Index_type, 
+				boost::property<boost::edge_weight_t, FT> >  Graph;
+
+  typedef TDisconnectivityForestEmbedder<Graph>                              Disconnectivity_forest_embedder;
+
+  typedef TDisconnectivityForestDrawer<Graph, 
+				       Disconnectivity_forest_embedder>      Disconnectivity_forest_drawer;
 
 };//end Persistence_diagram_traits
 

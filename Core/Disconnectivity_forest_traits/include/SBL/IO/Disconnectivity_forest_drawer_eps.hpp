@@ -3,6 +3,14 @@
 
 #include<iostream>
 
+#include<cassert>
+
+#include<stack>
+
+#include<vector>
+
+#include<boost/graph/adjacency_list.hpp>
+
 //how to select colors // how to select labels ???
 
 namespace SBL
