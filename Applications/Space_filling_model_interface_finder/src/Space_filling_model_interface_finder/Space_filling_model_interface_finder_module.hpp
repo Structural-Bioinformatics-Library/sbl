@@ -267,6 +267,8 @@ public:
     
 public:
 
+  inline std::string get_name(void)const {return "Space_filling_model_interface_finder";}
+
   inline std::string get_output_prefix(void)const;
 
   //! Report high-level statistics on the built alpha-complex.
