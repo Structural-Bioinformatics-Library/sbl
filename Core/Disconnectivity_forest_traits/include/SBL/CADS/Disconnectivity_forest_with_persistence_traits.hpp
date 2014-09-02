@@ -72,9 +72,10 @@ namespace SBL
     template <class DateType, class DataType> class  T_Disconnectivity_forest_with_persistence_traits;
  
     /**
-       \addPackageComponent{Disconnectivity_forest_traits,
-       T_Disconnectivity_forest_with_persistence_traits ,
+       \addPackageComponent{Disconnectivity_forest_traits, T_Disconnectivity_forest_with_persistence_traits,
+
        Traits class defining a disconnectivity forest where the persistence of the leaves is considered.,
+
        \details 
        The functionality are related to:
 

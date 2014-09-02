@@ -1,7 +1,7 @@
-#ifndef _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_VMD_DRAW_HPP_
-#define _SBL_GT_IO_WEIGHTED_ALPHA_COMPLEX_3_VMD_DRAW_HPP_
+#ifndef _SBL_IO_ALPHA_COMPLEX_3_VMD_DRAW_HPP_
+#define _SBL_IO_ALPHA_COMPLEX_3_VMD_DRAW_HPP_
 
-/** \file Weighted_alpha_complex_3_VMD_draw.hpp
+/** \file Alpha_complex_3_VMD_draw.hpp
    \brief Enriched 3D Weighted alpha-complex with VMD draw.
    \author Tom Dreyfus
    \details 

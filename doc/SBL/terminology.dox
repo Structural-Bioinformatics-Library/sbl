@@ -244,7 +244,7 @@ other hand, this is critical and also has its place here. also mention
 loading/no loading for H and W atoms/ molecules}
 
 \li The classification of atoms used is such that hydrogen atoms are discarded, see
-\ref{def-atomic-group-radii, atomic group radii} above.
+\refdef{def-atomic-radii, atomic group radii} above.
 
 \li For PDB models, all occupancy factors to be equal to 1. If not and for
 a more elaborate processing, the user should retrieve the binary

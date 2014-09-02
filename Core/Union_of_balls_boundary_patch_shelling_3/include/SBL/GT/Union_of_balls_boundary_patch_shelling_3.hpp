@@ -32,8 +32,7 @@ namespace SBL
 
     
     /**
-       \addPackageComponent{Union_of_balls_boundary_patch_shelling_3, 
-       T_Union_of_balls_boundary_patch_shelling_3,
+       \addPackageComponent{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3,
        Shelling diagram of a patch on the boundary of the union of 3D balls,
 
        \details  Shelling diagram of a patch on the boundary of the union of 3D balls.
@@ -41,7 +40,7 @@ namespace SBL
        \tparam UnionOfBallsBoundary3 Representation of the boundary of a union of 3D balls.
 
        \tparam IsInPatch Simple predicate checking that a face or a halfedge of the boundary is in a patch.
-     
+     }
     */
     template <class UnionOfBallsBoundary3, class IsInPatch> 
     class T_Union_of_balls_boundary_patch_shelling_3

@@ -14,7 +14,7 @@
 
 \section sec-Alpha_complexes_extensions-intro Introduction
 
-The 3D weighted \eql{\alpha}-complex is intensively used in the \sbl
+The 3D weighted \eql{\alpha}-complex is intensively used in the \SBL
 library for modeling molecules. This package provides two major tools
 for:
 
