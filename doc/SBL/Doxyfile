@@ -88,7 +88,7 @@ BRIEF_MEMBER_DESC      = YES
 # Note: if both HIDE_UNDOC_MEMBERS and BRIEF_MEMBER_DESC are set to NO, the
 # brief descriptions will be completely suppressed.
 
-REPEAT_BRIEF           = YES
+REPEAT_BRIEF           = NO
 
 # This tag implements a quasi-intelligent brief description abbreviator
 # that is used to form the text in various listings. Each string
@@ -1862,7 +1862,7 @@ ALIASES                += "addMainClass{3}=\addtogroup \1-package \n @{ \n \li \
 #add a main component into a package (the component will be listed as
 #a main component). The arguments are: the name of the package, the
 #name of the component, a brief and the complete description.
-ALIASES                += "addPackageComponent{4}=\addtogroup \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \2 \3 \n \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
+ALIASES                += "addPackageComponent{4}=\addtogroup \1-ref-manual \n @{ \n \class \2 \"\" \"\" \brief \3 \n \3 \4 \n @} \n \addMainClass{\1,\2,\3} \n \nosubgrouping"
 
 #add an internal component into a package (the component will not be
 #listed as a main component but will be included in the reference

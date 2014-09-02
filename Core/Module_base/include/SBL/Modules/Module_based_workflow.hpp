@@ -216,7 +216,11 @@ namespace SBL
       std::vector<unsigned>                                             m_loop_levels;
 
       std::vector<std::vector<std::string> >                            m_loop_names;
-     
+
+      boost::program_options::options_description*                      m_optional_modules_description;
+
+      std::map<Vertex, bool>                                            m_optional_modules_tags;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -399,6 +403,8 @@ namespace SBL
       //! Registers a module without any input: note that modules are executed in a FIFO manner.
       inline Vertex register_module(Module_base& module, const std::string& name = "");
 
+      //! Registers a module with an input: note that modules are executed in a FIFO manner.
+      inline void make_optional_module(Vertex u, const std::string& option_name, const std::string& option_helper);
 
       //! Duplicate the module in another vertex: useful for avoiding duplication of the input options. 
       inline Vertex copy_module(Vertex u, const std::string& name = "");
@@ -817,9 +823,16 @@ namespace SBL
 	
 	out << "[fontsize=10, label=< <font color=\"black\"><b>" << this->m_self->get_step_name(v) << "</b></font>";	  
 	if(this->m_self->is_start_vertex(v))
-	  out <<  ">, shape=diamond, fillcolor=gray, style=filled]"; 
+	  {
+	    if(this->m_self->m_optional_modules_description != NULL)
+	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(this->m_self->m_optional_modules_description->options().begin(),
+											  this->m_self->m_optional_modules_description->options().end()) << "</font> ";
+	    out <<  ">, shape=diamond, fillcolor=gray, style=filled]"; 
+	  }
+
 	else if(this->m_self->is_end_vertex(v))
 	  out <<  ">, shape=diamond, fillcolor=gray, style=filled]"; 
+
 	else if(this->m_self->is_loader_vertex(v))
 	  {  
 	    if(this->m_self->get_option_names_list(v).compare("") != 0)
@@ -827,11 +840,15 @@ namespace SBL
 	    
 	    out << ">, shape=rectangle, URL=\"\\ref " << this->m_self->get_loader(v).get_name() << "-package\"]";	
 	  }
+
 	else if(this->m_self->is_module_vertex(v))
 	  {
 	    if(this->m_self->get_module(v).get_options() != NULL && this->m_self->get_option_names_list(v).compare("") != 0)
 	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v)  << "</font> ";
-	    out << ">, URL=\"\\ref " << this->m_self->get_module(v).get_name() << "-package\"]";	
+	    out << ">";
+	    if(this->m_self->m_optional_modules_tags.find(v) != this->m_self->m_optional_modules_tags.end())
+	      out << ", style=\"dashed\"";
+	    out << ", URL=\"\\ref " << this->m_self->get_module(v).get_name() << "-package\"]";	
 	  }
 	else
 	  assert(false);
@@ -899,7 +916,8 @@ namespace SBL
 	m_is_log(false),
 	m_log_file(NULL),
 	m_default_output_prefix(""),
-	m_output_directory(".")
+	m_output_directory("."),
+	m_optional_modules_description(NULL)
     {
       this->make_start_vertex();
       this->make_end_vertex();
@@ -918,7 +936,10 @@ namespace SBL
       for(typename Workflow_graph_traits::edge_iterator 
 	    it = boost::edges(this->m_graph).first; it != boost::edges(this->m_graph).second; it++)
 	this->m_graph[*it].clear();
-      
+
+      if(this->m_optional_modules_description != NULL)
+	delete this->m_optional_modules_description;
+     
     }
 
     template <class Dummy>
@@ -1219,6 +1240,9 @@ namespace SBL
     void 
     T_Module_based_workflow<Dummy>::make_options(void)
     { 
+      if(this->m_optional_modules_description != NULL)
+	Base::get_options()->add(*this->m_optional_modules_description);
+
       for(typename Workflow_graph_traits::vertex_iterator
 	    it = boost::vertices(this->m_graph).first; it != boost::vertices(this->m_graph).second; it++)
 	if(this->m_graph[*it].loader != NULL && this->m_graph[*it].loader->get_options() != NULL)
@@ -1564,6 +1588,20 @@ namespace SBL
     }
 
     template <class Dummy> 
+    void
+    T_Module_based_workflow<Dummy>::make_optional_module(Vertex u, const std::string& option_name, const std::string& option_helper)
+    {
+      this->m_optional_modules_tags.insert(std::make_pair(u, false));
+
+      if(this->m_optional_modules_description == NULL)
+	this->m_optional_modules_description = new boost::program_options::options_description("Optional Modules");
+      this->m_optional_modules_description->add_options()
+	(option_name.c_str(),  
+	 boost::program_options::value<bool>(&this->m_optional_modules_tags[u])->implicit_value(true)->default_value(false), 
+	 option_helper.c_str());
+    }
+
+    template <class Dummy> 
     typename T_Module_based_workflow<Dummy>::Vertex 
     T_Module_based_workflow<Dummy>::copy_module(Vertex u, const std::string& name)
     {
@@ -1767,6 +1805,10 @@ namespace SBL
 		  if(this->is_module_vertex(u) && !this->m_graph[*it].is_next(this->get_module(u)))
 		    continue;
 		  if(this->is_loader_vertex(u) && !this->m_graph[*it].is_next(this->get_loader(u)))
+		    continue;
+
+		  if(this->m_optional_modules_tags.find(v) != this->m_optional_modules_tags.end() &&
+		     !this->m_optional_modules_tags.find(v)->second)
 		    continue;
 		}
 

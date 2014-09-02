@@ -135,6 +135,10 @@ namespace SBL
     
     public:
 
+      inline std::string get_name(void)const;
+
+      inline Self* clone(void)const;
+
       //! Report high-level statistics on the built alpha-complex.
       inline void statistics(std::ostream& out);
 
@@ -220,6 +224,21 @@ namespace SBL
       this->m_buried_surface_area = new Buried_surface_area(*this->get_alpha_complex());
     }
 
+    template <class ModuleTraits>
+    std::string
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "Buried_surface_area";
+    }
+
+    template <class ModuleTraits>
+    T_Buried_surface_area_with_labels_module<ModuleTraits>*
+    T_Buried_surface_area_with_labels_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
 
     template <class ModuleTraits>
     void

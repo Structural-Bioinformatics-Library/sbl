@@ -226,6 +226,8 @@ namespace SBL
 
     public:
 
+      inline MolecularModelClassifier& get_model_classifier(void);
+
       inline const MolecularModelClassifier& get_model_classifier(void)const;
 
       //! @}
@@ -634,6 +636,13 @@ namespace SBL
       return out;
     }
 
+    template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
+    MolecularModelClassifier& 
+    T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    get_model_classifier(void)
+    {
+      return this->m_model_classifier;
+    }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     const MolecularModelClassifier& 
