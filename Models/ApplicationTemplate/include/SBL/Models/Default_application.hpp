@@ -19,8 +19,8 @@
 
 */
 
-#ifndef _SBL_MODULES_APPLICATION_MODULE_BASE_HPP_
-#include <SBL/Modules/Application_module_base.hpp>
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
 #endif
 
 #ifndef _CGAL_TIMER_H_
@@ -132,7 +132,7 @@ namespace SBL
       //! Each time the timer is started and stopped, the time is added to this list.
       std::vector<double>                         m_times;
 
-      std::vector<SBL::Modules::Application_module_base*> m_modules;
+      std::vector<SBL::Modules::Module_base*> m_modules;
 
       //! @}
       //! \name Constructors
@@ -281,7 +281,7 @@ namespace SBL
 
     public:
 
-      inline void add_module(SBL::Modules::Application_module_base* module);
+      inline void add_module(SBL::Modules::Module_base* module);
 
       inline void parse_command_line(int argc, char *argv[]);
 
@@ -527,7 +527,7 @@ namespace SBL
       this->m_output_prefix += prefix;
     }
 
-    void Default_application::add_module(SBL::Modules::Application_module_base* module)
+    void Default_application::add_module(SBL::Modules::Module_base* module)
     {
       this->m_modules.push_back(module);
       if(module->get_options() != NULL)
