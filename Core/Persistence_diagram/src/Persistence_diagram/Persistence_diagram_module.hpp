@@ -108,6 +108,12 @@ namespace SBL
 
       typedef std::map<Index_type, Graph_vertex>                                                  Index_to_graph_vertex_map;
 
+      typedef int BinColor; //0,1
+      typedef double InfoSize;
+      
+      typedef std::map<Index_type, std::pair<BinColor,InfoSize> >                                                  Index_to_bincolor_size_map;
+
+      
       //! \name Attributes
       //! @{
 
@@ -137,6 +143,9 @@ namespace SBL
       std::map<typename Disconnectivity_forest_traits::Vertex, 
 	       std::pair<FT, FT> >                 m_critical_weights;
       
+      Index_to_bincolor_size_map                   m_index_2_bincolor_size;
+      std::string                                  m_info_filename;
+               
       //! @}
       //! \name Constructors
       //! @{
@@ -187,6 +196,9 @@ namespace SBL
 
       inline void run(Module_input& input, bool verbose, std::ostream& out);
 
+      void load_info_file();
+
+      
       //! @}
 
     };//end class T_Persistence_diagram_module
@@ -210,7 +222,8 @@ namespace SBL
 	("superlevelset-mode", boost::program_options::value<bool>(&this->m_superlevelset_mode)->default_value(false)->implicit_value(true),"Reverse the order of weights over the edges.")
 	("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
 	("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.")
-	("levelset", boost::program_options::value<FT>(&this->m_levelset),"Set the levelset (default is 0).");
+	("levelset", boost::program_options::value<FT>(&this->m_levelset),"Set the levelset (default is 0).")
+        ("info-file", boost::program_options::value<std::string>(&this->m_info_filename),"Info filename. format: vertex_index binary_color(0/1) size. Size should add up to 1.");
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -412,6 +425,10 @@ namespace SBL
 							   std::make_pair(Disconnectivity_forest_traits::get_date(boost::target(*it, this->m_forest), this->m_forest),
 									  Disconnectivity_forest_traits::get_date(boost::source(*it, this->m_forest), this->m_forest))));
 	  }
+	  
+      if(!m_info_filename.empty())
+        load_info_file();
+      
     }
 
     template <class ModuleInput, class ModuleTraits>
@@ -486,6 +503,11 @@ namespace SBL
       for(typename boost::graph_traits<Graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	drawer_dt(boost::source(*it, G), boost::target(*it, G), G);
      
+      //draw the info associated to the leaves only
+      for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+        if(boost::out_degree(*it, G) == 0)
+          drawer_dt(*it,m_index_2_bincolor_size);
+      
       out4.close();
       
       std::ofstream out5((prefix + "_connected_components.txt").c_str());
@@ -496,6 +518,22 @@ namespace SBL
       out5.close();
 
     }
+    
+    template <class ModuleInput, class ModuleTraits>
+    void
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::load_info_file(){
+      std::ifstream myReadFile;
+      myReadFile.open(m_info_filename.c_str());
+      Index_type i;
+      BinColor c;
+      InfoSize s;
+      if (myReadFile.is_open()) {
+        while (myReadFile >> i >> c >> s) {
+            m_index_2_bincolor_size[i] = std::make_pair(c,s);
+        }
+      }
+      myReadFile.close();
+    } 
 
   }//end namespace Modules
 
