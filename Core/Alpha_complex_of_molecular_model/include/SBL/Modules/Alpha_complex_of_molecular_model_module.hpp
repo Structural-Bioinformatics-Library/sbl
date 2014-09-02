@@ -218,6 +218,9 @@ namespace SBL
 
       //! \copydoc SBL::Modules::Module_base::get_output_prefix
       inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      using Base::get_options;
     
     private:
 
