@@ -72,7 +72,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{Space_filling_model_outer_approximation, T_Space_filling_model_outer_approximation_module,
+       \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_outer_approximation_module,
        Module for running the construction of the atom shelling trees of the binding patches of two input partners,
 
        } 
