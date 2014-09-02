@@ -86,7 +86,9 @@ namespace SBL
       //! @{
       
     public:
-    
+
+      typedef ParticleWithSystemLabelTraits                                Particle_traits;
+
       //! \internal
       //! \brief Alias for the model classifier. 
       typedef MolecularModelClassifier                                     Molecular_model_classifier;

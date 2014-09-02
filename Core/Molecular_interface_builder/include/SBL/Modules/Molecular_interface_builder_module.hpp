@@ -13,10 +13,6 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
-#ifndef _SBL_CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
-#include <SBL/CSB/Molecular_interface_builder.hpp>
-#endif
-
 #ifndef _SBL_CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
 #include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
 #endif
@@ -83,9 +79,7 @@ namespace SBL
     public:
 
       //! Model of the alpha-complex of a molecular model.
-      typedef typename ModuleTraits::Particle_traits             Particle_traits;
-
-      typedef typename ModuleTraits::Molecular_model_classifier  Molecular_model_classifier;
+      typedef typename ModuleTraits::Molecular_interface_builder                       Molecular_interface_builder;
 
       //! @}
       //! \name Internal Types
@@ -93,36 +87,39 @@ namespace SBL
 
     public:
 
-      typedef SBL::CSB::T_Molecular_interface_builder<Particle_traits, Molecular_model_classifier> Molecular_interface_builder;
+      typedef typename Molecular_interface_builder::Molecular_structure_classifier     Molecular_structure_classifier;
 
-      typedef typename Molecular_interface_builder::Molecular_structure_classifier                 Molecular_structure_classifier;
+      //! Model of the alpha-complex of a molecular model.
+      typedef typename Molecular_structure_classifier::Particle_traits                 Particle_traits;
 
-      typedef typename Molecular_interface_builder::Bicolor_interface                              Bicolor_interface;
+      typedef typename Molecular_structure_classifier::Molecular_model_classifier      Molecular_model_classifier;
 
-      typedef typename Molecular_interface_builder::Mediated_interface                             Mediated_interface;
+      typedef typename Molecular_interface_builder::Bicolor_interface                  Bicolor_interface;
 
-      typedef typename Molecular_interface_builder::Tricolor_interface                             Tricolor_interface;
+      typedef typename Molecular_interface_builder::Mediated_interface                 Mediated_interface;
 
-      typedef typename Molecular_interface_builder::Molecular_structure_traits                     Molecular_structure_traits;
+      typedef typename Molecular_interface_builder::Tricolor_interface                 Tricolor_interface;
 
-      typedef typename Molecular_structure_traits::Partner_labels_traits                           Partner_labels_traits;
+      typedef typename Molecular_interface_builder::Molecular_structure_traits         Molecular_structure_traits;
 
-      typedef typename Molecular_structure_traits::Mediator_labels_traits                          Mediator_labels_traits;
+      typedef typename Molecular_structure_traits::Partner_labels_traits               Partner_labels_traits;
 
-      typedef typename Partner_labels_traits::Label                                                Partner_label;
+      typedef typename Molecular_structure_traits::Mediator_labels_traits              Mediator_labels_traits;
 
-      typedef typename Mediator_labels_traits::Label                                               Mediator_label;
+      typedef typename Partner_labels_traits::Label                                    Partner_label;
+
+      typedef typename Mediator_labels_traits::Label                                   Mediator_label;
 
     private:
 
-      typedef typename Molecular_structure_traits::Partner_labels_forest              Partner_labels_forest;
+      typedef typename Molecular_structure_traits::Partner_labels_forest               Partner_labels_forest;
 
-      typedef typename Molecular_structure_traits::Mediator_labels_forest             Mediator_labels_forest;
+      typedef typename Molecular_structure_traits::Mediator_labels_forest              Mediator_labels_forest;
 
-      typedef typename Molecular_model_classifier::Alpha_complex                      Alpha_complex;
+      typedef typename Molecular_model_classifier::Alpha_complex                       Alpha_complex;
 
       typedef SBL::Modules::T_Molecular_interface_builder_module_statistics
-      <Molecular_structure_classifier>                                                Interface_statistics;
+      <Molecular_structure_classifier>                                                 Interface_statistics;
 
       struct Cell_complex_2_traits;
 

@@ -43,6 +43,10 @@
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #endif
 
+#ifndef _SBL_CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
+#include <SBL/CSB/Molecular_interface_builder.hpp>
+#endif
+
 //List of classes
 template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_interface_traits;
@@ -113,6 +117,10 @@ struct T_Space_filling_model_interface_traits
   //! \copydoc SBL::CSB::T_Molecular_structure_classifier
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
 						     Molecular_model_classifier>  Molecular_structure_classifier;
+
+  //! \copydoc SBL::CSB::T_Molecular_interface_builder
+  typedef SBL::CSB::T_Molecular_interface_builder<Particle_traits, 
+						  Molecular_model_classifier>     Molecular_interface_builder;
 
 };//end struct T_Space_filling_model_interface_traits
 

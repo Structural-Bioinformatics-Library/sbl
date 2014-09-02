@@ -76,7 +76,7 @@ namespace SBL
 
     public:
 
-      //! run the model following the input options.
+      //! Run the module following the input options.
       virtual void run(bool verbose = true, std::ostream& out = std::cout) = 0;
 
       //! Check that al the input options were set
