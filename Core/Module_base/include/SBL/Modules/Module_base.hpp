@@ -45,6 +45,9 @@ namespace SBL
     class Module_input
     {
     public:
+      virtual ~Module_input(void)
+      {
+      }
       virtual void build(void)
       {
       }

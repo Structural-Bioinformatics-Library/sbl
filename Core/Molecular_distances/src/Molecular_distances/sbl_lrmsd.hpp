@@ -48,7 +48,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_va
 	 boost::program_options::value<bool>(&list_values)->default_value(true),
 	 "List individual lrmsd values");
 
-      desc.add(loader.get_options_description());
+      desc.add(*loader.get_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -64,7 +64,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_va
 	}  
       
       std::string message;
-      if(!loader.is_valid_options(message))
+      if(!loader.check_options(message))
 	{
 	  std::cerr << message << std::endl;
 	  exit(EXIT_FAILURE);
@@ -90,7 +90,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
 	 boost::program_options::value<double>(&threshold)->default_value(0.00001),
 	 "Set a threshold for the lrmsd when comparing conformations.");
 
-      desc.add(loader.get_options_description());
+      desc.add(*loader.get_options());
       boost::program_options::variables_map vm;        
       boost::program_options::command_line_parser parser(argc,argv);
       parser.allow_unregistered().options(desc);
@@ -106,7 +106,7 @@ void parse_command_line(int argc, char*argv[], FileLoader& loader, FT& threshold
 	}  
       
       std::string message;
-      if(!loader.is_valid_options(message))
+      if(!loader.check_options(message))
 	{
 	  std::cerr << message << std::endl;
 	  exit(EXIT_FAILURE);
@@ -277,6 +277,27 @@ void run_first_against_others(InputIterator begin, InputIterator end, bool list_
 }
 
 template <class InputIterator, class OutputIterator>
+OutputIterator run_all_against_all(InputIterator begin, InputIterator end, 
+				   OutputIterator out)
+{
+  LRMSD lrmsd;
+  std::cout << "Computing all lrmsd..." << std::endl;
+  boost::progress_display show_progress_1(std::distance(begin, end)*(std::distance(begin, end) - 1) / 2);
+  for(InputIterator it = begin; it != end; it++)
+    {
+      std::vector<double> lrmsds;
+      for(InputIterator jt = it; jt != end; jt++)
+	if(it != jt)
+	  {
+	    lrmsds.push_back(lrmsd(*it, *jt));
+	    ++show_progress_1;
+	  }
+      *out = lrmsds;
+    }
+  return out;
+}
+
+template <class InputIterator, class OutputIterator>
 OutputIterator collect_common_conformations(InputIterator begin1, InputIterator end1, InputIterator begin2, InputIterator end2, 
 					    const FT& threshold, OutputIterator out)
 {
@@ -329,6 +350,71 @@ OutputIterator collect_common_conformations(InputIterator begin1, InputIterator 
     }
   
   return out;
+}
+
+// translates p from the centroid and stores the result into M
+template <class InputIterator>
+Conformation compute_centroid_per_atom_without_registration(InputIterator begin, InputIterator end)
+{
+  assert(begin != end);
+  assert(begin->dimension() % 3 == 0);
+  std::list<FT> centroid_coordinates;
+  for(unsigned i = 0; i < begin->dimension(); i+=3)
+    {
+      std::list<Point_3> atom_in_conformations;
+      for(InputIterator it = begin; it != end; it++)
+	atom_in_conformations.push_back(Point_3((*it)[i], (*it)[i+1], (*it)[i+2]));
+      Point_3 centroid = CGAL::centroid(atom_in_conformations.begin(), atom_in_conformations.end());
+      centroid_coordinates.push_back(centroid.x());
+      centroid_coordinates.push_back(centroid.y());
+      centroid_coordinates.push_back(centroid.z());
+    }
+
+  return Conformation(centroid_coordinates.size(), centroid_coordinates.begin(), centroid_coordinates.end());
+}
+
+// translates p from the centroid and stores the result into M
+template <class InputIterator>
+Conformation compute_centroid_per_atom_with_registration(InputIterator begin, InputIterator end)
+{
+  assert(begin != end);
+  assert(begin->dimension() % 3 == 0);
+
+  //compute centered matrices
+  std::list<Matrix> centered_matrices;
+  for(InputIterator it = begin; it != end; it++)
+    {
+      Matrix M(3, (begin->dimension() / 3));
+      compute_centered_matrix(*it, M);
+      centered_matrices.push_back(M);
+    }
+    
+  //compute roated matrices (rigid registration done over the first conformation)
+  std::list<Matrix> rotated_matrices;
+  for(std::list<Matrix>::const_iterator it = centered_matrices.begin(); it != centered_matrices.end(); it++)
+    if(it == centered_matrices.begin())
+      rotated_matrices.push_back(*it);
+    else
+      {
+	Matrix M(3, (begin->dimension() / 3));
+	compute_rotated_matrix(3, *centered_matrices.begin(), *it, M);
+	rotated_matrices.push_back(M);
+      }
+
+  //compute centroid for each atom
+  std::list<FT> centroid_coordinates;
+  for(unsigned i = 0; i < begin->dimension(); i+=3)
+    {
+      std::list<Point_3> atom_in_conformations;
+      for(std::list<Matrix>::const_iterator it = rotated_matrices.begin(); it != rotated_matrices.end(); it++)
+	atom_in_conformations.push_back(Point_3((*it)(0, i/3), (*it)(1, i/3), (*it)(2, i/3)));
+      Point_3 centroid = CGAL::centroid(atom_in_conformations.begin(), atom_in_conformations.end());
+      centroid_coordinates.push_back(centroid.x());
+      centroid_coordinates.push_back(centroid.y());
+      centroid_coordinates.push_back(centroid.z());
+    }
+  
+  return Conformation(centroid_coordinates.size(), centroid_coordinates.begin(), centroid_coordinates.end());
 }
 
 #endif

@@ -45,6 +45,11 @@
 #include <ESBTL/line_reader_with_info.h>
 #endif
 
+#ifndef _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+#define _ESBTL_CGAL_EPIC_KERNEL_WITH_ATOM_H_
+#include <ESBTL/CGAL/EPIC_kernel_with_atom.h>
+#endif
+
 namespace SBL
 {
 
@@ -84,7 +89,7 @@ namespace SBL
        \tparam PDBLineFormat Format of a line in a PDB file\, determining wether a field of a line is mandatory or not (default is  ESBTL::Line_format<>)
        }
     */
-    template <class ESBTLMolecularSystem = ESBTL::Default_system, 
+    template <class ESBTLMolecularSystem = ESBTL::Molecular_system<ESBTL::Default_system_items, ESBTL::CGAL::EPIC_kernel_with_atom::Point_3>, 
 	      class PDBLineSelector = ESBTL::PDB_line_selector_chain, 
 	      class PDBLineFormat = ESBTL::PDB::Line_format<> >
     class T_PDB_file_loader : public SBL::Modules::Loader_base
@@ -344,14 +349,14 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     T_PDB_file_loader(void)
       : Base("PDB loader"),
-	m_model_number(1),
-	m_occupancy_mode(1),
 	m_load_water(false),
 	m_load_hetatms(false),
 	m_load_hydrogens(false),
 	m_alternate_selected(' '),
+	m_occupancy_mode(1),
 	m_water_B_factor_limit(80),
 	m_radius_water(1.4),
+	m_model_number(1),
 	m_loaded_chains("")
     {
       Base::get_options()->add_options()
@@ -716,6 +721,9 @@ namespace SBL
 	  reading_ok = reader.template read<ESBTL::ASCII>(pdb_filename,
 							  Min_occupancy_policy(),
 							  this->m_alternate_selected);
+	  break;
+	case OP_LIST:
+	  reading_ok = false;
 	  break;
 	}
 

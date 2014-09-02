@@ -28,6 +28,14 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_EMBEDDER_HPP_
+#include <SBL/IO/Disconnectivity_forest_embedder.hpp>
+#endif
+
+#ifndef _SBL_IO_DISCONNECTIVITY_FOREST_DRAWER_EPS_HPP_
+#include <SBL/IO/Disconnectivity_forest_drawer_eps.hpp>
+#endif
+
 #ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
 #include <boost/archive/xml_oarchive.hpp>
@@ -87,6 +95,12 @@ namespace SBL
 
       typedef typename Graph_traits::vertex_descriptor                 Vertex;
 
+      typedef typename Watershed_transform_minima::Disconnectivity_forest_traits Disconnectivity_forest_traits;
+
+      typedef SBL::IO::T_Disconnectivity_forest_embedder<Disconnectivity_forest_traits> Embedder;
+
+      typedef SBL::IO::T_Disconnectivity_forest_drawer_eps<Disconnectivity_forest_traits, Embedder> Drawer;
+
       //! \name Attributes
       //! @{
 
@@ -94,18 +108,24 @@ namespace SBL
 
       //! Threshold of persistence used for smoothing the clustering.
       double                                          m_persistence_threshold;
+      //! The watershed transform engine for persistence.
+      Watershed_transform_minima                      m_watershed_transform_minima;
+  
+      //! The watershed transform engine for clustering.
+      Watershed_transform_maxima                      m_watershed_transform_maxima;
+
+      //! Tag to know if the program has to be interactive, i.e the user can interactively set the persistence threshold.
+      bool                                            m_interactive;
 
       //! Tag to know if the pseudo-gradient in the nearest neighbors graph has to be normalized or not.
       bool                                            m_normalized_gradient;
 
-      //! Tag to know if the program has to be interactive, i.e the user can interactively set the persistence threshold.
-      bool                                            m_interactive;
-  
-      //! The watershed transform engine for persistence.
-      Watershed_transform_minima                             m_watershed_transform_minima;
-  
-      //! The watershed transform engine for clustering.
-      Watershed_transform_maxima                             m_watershed_transform_maxima;
+      bool                                            m_no_popup;
+
+      double                                          m_drawer_threshold;
+
+      bool                                            m_report_full_basins;
+
   
       //! @}
       //! \name Constructors / Destructors
@@ -146,7 +166,9 @@ namespace SBL
     private:
 
       //! Print the persistence diagram into a txt file, and run gnuplot for drawing it.
-      inline void show_persistence_diagram(const std::string& prefix);
+      inline void show_persistence_diagram(const std::string& prefix, bool show);
+
+      inline void show_disconnectivity_forest(const std::string& prefix, bool show);
 
       //! @}
 
@@ -162,12 +184,18 @@ namespace SBL
 	m_watershed_transform_minima(),
 	m_watershed_transform_maxima(),
 	m_interactive(false),
-	m_normalized_gradient(false)
+	m_no_popup(false),
+	m_normalized_gradient(false),
+	m_drawer_threshold(-1),
+	m_report_full_basins(false)
     {
       Base::get_options()->add_options()
-	("persistence-threshold,p", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
-	("normalized-gradient,N", boost::program_options::value<bool>(&this->m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for elevating function vector field.")
-	("interactive,i", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.");
+	("persistence-threshold", boost::program_options::value<double>(&this->m_persistence_threshold)->default_value(0),"Persistence threshold (default 0, i.e no persistence).")
+	("normalized-gradient", boost::program_options::value<bool>(&this->m_normalized_gradient)->default_value(false)->implicit_value(true),"Normalized gradient for elevating function vector field.")
+	("interactive", boost::program_options::value<bool>(&this->m_interactive)->default_value(false)->implicit_value(true),"Interactive tunning of the persistence threshold.")
+	("no-popup", boost::program_options::value<bool>(&this->m_no_popup)->default_value(false)->implicit_value(true),"Turn off the popups of persistence diagram and disconnectivity forest.")
+	("delta-height", boost::program_options::value<double>(&this->m_drawer_threshold)->default_value(-1),"Group the saddles in the drawing of the disconnectivity forest by steps of the input delta height.")
+	("report-full-basins", boost::program_options::value<bool>(&this->m_report_full_basins)->default_value(false)->implicit_value(true),"Report the basins in different files.");
     }
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
@@ -231,9 +259,13 @@ namespace SBL
       // input_spe.elevating_function->set_is_normalized(this->m_normalized_gradient);
       // this->m_watershed_transform.build(*input_spe.graph, *input_spe.elevating_function);
       if(MaximumTag)
-	this->m_watershed_transform_maxima.build(input_spe.get_graph());
+	{
+	  this->m_watershed_transform_maxima.build(input_spe.get_graph());
+	}
       else
-	this->m_watershed_transform_minima.build(input_spe.get_graph());
+	{
+	  this->m_watershed_transform_minima.build(input_spe.get_graph());
+	}
 
       double threshold;
       if(this->m_interactive)
@@ -261,7 +293,11 @@ namespace SBL
 			out << "Number of minima: " << this->m_watershed_transform_minima.get_number_of_minima() << std::endl;
 			this->m_watershed_transform_minima.update_persistence_threshold(this->m_persistence_threshold);
 		      }
-		    this->show_persistence_diagram("tmp");
+		    if(!this->m_no_popup)
+		      {
+			this->show_persistence_diagram("tmp", true);
+			this->show_disconnectivity_forest("tmp", true);
+		      }
 		  }
 	      }
 	    catch(std::exception e)
@@ -280,7 +316,41 @@ namespace SBL
 
     template <class ModuleInput, class ModuleTraits, bool MaximumTag>
     void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
-    show_persistence_diagram(const std::string& prefix)
+    show_disconnectivity_forest(const std::string& prefix, bool show)
+    {
+      typename Disconnectivity_forest_traits::Graph* forest;
+      if(MaximumTag)
+	forest = &this->m_watershed_transform_maxima.get_disconnectivity_forest();
+      else
+	forest = &this->m_watershed_transform_minima.get_disconnectivity_forest();
+
+      std::string out_filename = prefix + "_disconnectivity_forest";
+      std::ofstream out((out_filename + ".eps").c_str());
+      Embedder embedder(*forest, this->m_drawer_threshold);
+      Drawer drawer(embedder, out);
+      
+      for(typename Disconnectivity_forest_traits::Internal_vertices_iterator
+	    it = Disconnectivity_forest_traits::internal_vertices(*forest).first; 
+	  it != Disconnectivity_forest_traits::internal_vertices(*forest).second; it++)
+	{
+	  std::vector<typename Disconnectivity_forest_traits::Vertex> vertices;
+	  Disconnectivity_forest_traits::incident_vertices(*it, *forest, std::back_inserter(vertices));
+	  for(unsigned i = 0; i < vertices.size(); i++)
+	    drawer(*it, vertices[i], *forest);
+	}
+      
+      out.close();
+
+      if(show)
+	{
+	  std::string cmd = "ps2pdf " + out_filename + ".eps; xpdf " + out_filename +  ".pdf&" ;
+	  std::system(cmd.c_str());
+	}
+    }
+
+    template <class ModuleInput, class ModuleTraits, bool MaximumTag>
+    void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
+    show_persistence_diagram(const std::string& prefix, bool show)
     {
       std::vector<std::pair<double, double> > intervals;
       if(MaximumTag)
@@ -290,7 +360,7 @@ namespace SBL
 
       if(intervals.size() < 2)
 	return;
-
+     
       std::string out_filename = prefix + "_persistence_diagram.txt";
       std::ofstream out(out_filename.c_str());
       for(unsigned i = 0; i < intervals.size(); i++)
@@ -299,14 +369,53 @@ namespace SBL
 
       std::string out_filename_plot = prefix + "_persistence_diagram.plot";
       std::ofstream out_plot(out_filename_plot.c_str());
-      out_plot << "plot \"" << out_filename << "\"" << std::endl;
-      out_plot << "replot x with lines" << std::endl;
-      out_plot << "set terminal pdf" << std::endl;
-      out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
-      out_plot << "replot" << std::endl;
-      out_plot.close();
-      std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
-      std::system(cmd.c_str());
+      if(show)
+	{
+	  out_plot << "set nokey" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
+	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
+	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
+	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
+	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
+	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;
+	  out_plot << "replot x with lines notitle" << std::endl;
+	  if(this->m_persistence_threshold > 0)
+	    {
+	      out_plot << "replot x + " << this->m_persistence_threshold << " with lines notitle" << std::endl;
+	      out_plot << "replot x - " << this->m_persistence_threshold << " with lines notitle" << std::endl;
+	    }
+
+	  out_plot.close();
+	  std::string cmd = "gnuplot -persist '" + out_filename_plot + "'" ;
+	  std::system(cmd.c_str());
+	}
+      else
+	{
+	  out_plot << "set nokey" << std::endl;
+	  out_plot << "set terminal pdf" << std::endl;
+	  out_plot << "set output '/dev/null'" << std::endl;
+	  out_plot << "plot \"" << out_filename << "\" notitle" << std::endl;
+	  out_plot << "minr = GPVAL_DATA_X_MIN" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MIN > GPVAL_DATA_Y_MIN) minr = GPVAL_DATA_Y_MIN" << std::endl;
+	  out_plot << "maxr = GPVAL_DATA_X_MAX" << std::endl;
+	  out_plot << "if(GPVAL_DATA_X_MAX < GPVAL_DATA_Y_MAX) maxr = GPVAL_DATA_Y_MAX" << std::endl;
+	  out_plot << "set xrange [minr - 10 : maxr + 10]" << std::endl;
+	  out_plot << "set yrange [minr - 10 : maxr + 10]" << std::endl;	  
+	  out_plot << "set output \"" << prefix << "_persistence_diagram.pdf\"" << std::endl;
+	  out_plot << "replot x with lines notitle" << std::endl;
+	  if(this->m_persistence_threshold > 0)
+	    {
+	      out_plot << "replot x + " << this->m_persistence_threshold << " with lines notitle" << std::endl;
+	      out_plot << "replot x - " << this->m_persistence_threshold << " with lines notitle" << std::endl;
+	    }
+
+	  out_plot.close();
+	  std::string cmd = "gnuplot '" + out_filename_plot + "'" ;
+	  std::system(cmd.c_str());
+	}
     }
 
 
@@ -324,7 +433,8 @@ namespace SBL
     void T_Morse_theory_based_watershed_transform_module<ModuleInput, ModuleTraits, MaximumTag>::
     report(const std::string& prefix)
     {
-      this->show_persistence_diagram(prefix);
+      this->show_persistence_diagram(prefix, !this->m_no_popup);
+      this->show_disconnectivity_forest(prefix, !this->m_no_popup);
 
       std::vector<Vertex> extrema;
       if(MaximumTag)
@@ -332,34 +442,47 @@ namespace SBL
       else
 	this->m_watershed_transform_minima.get_minima(std::back_inserter(extrema));
 
-      std::string filename = prefix + "_basins.xml";
-      std::ofstream out(filename.c_str());
-      boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-      unsigned n;
-      if(MaximumTag)
-	n = this->m_watershed_transform_maxima.get_number_of_maxima();
-      else
-	n = this->m_watershed_transform_minima.get_number_of_minima();
-
-      *xml << boost::serialization::make_nvp("persistence_threshold", this->m_persistence_threshold);
-      *xml << boost::serialization::make_nvp("number_of_basins", n);
-      for(unsigned i = 0; i < extrema.size(); i++)
+      if(this->m_report_full_basins)
 	{
-	  std::list<Vertex> basin;
-	  basin.push_back(extrema[i]);
-	  std::vector<Vertex> basin_vector;
-	  if(MaximumTag)
-	    this->m_watershed_transform_maxima.get_basin_of(extrema[i], std::back_inserter(basin_vector));
-	  else
-	    this->m_watershed_transform_minima.get_basin_of(extrema[i], std::back_inserter(basin_vector));
-	  for(unsigned j = 0; j < basin_vector.size(); j++)
-	    if(basin_vector[j] != extrema[i])
-	      basin.push_back(basin_vector[j]);
-	  *xml << boost::serialization::make_nvp("basin", basin);
+	  for(unsigned i = 0; i < extrema.size(); i++)
+	    {
+	      std::ostringstream filename;
+	      filename << prefix << "_basin_" << extrema[i] << ".txt";
+	      std::ofstream out(filename.str().c_str());
+	      std::vector<Vertex> basin;
+	      if(MaximumTag)
+		this->m_watershed_transform_maxima.get_basin_of(extrema[i], std::back_inserter(basin));
+	      else
+		this->m_watershed_transform_minima.get_basin_of(extrema[i], std::back_inserter(basin));
+	      for(unsigned j = 0; j < basin.size(); j++)
+		if(MaximumTag)
+		  out << this->m_watershed_transform_maxima.get_graph()[basin[j]] << std::endl;
+		else
+		  out << this->m_watershed_transform_minima.get_graph()[basin[j]] << std::endl;
+	      out.close();
+	    }
 	}
+      else
+	{
+	  std::string filename = prefix + "_basins.xml";
+	  std::ofstream out(filename.c_str());
+	  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
+	  unsigned n = extrema.size();
+	  *xml << boost::serialization::make_nvp("persistence_threshold", this->m_persistence_threshold);
+	  *xml << boost::serialization::make_nvp("number_of_basins", n);
+	  for(unsigned i = 0; i < extrema.size(); i++)
+	    {
+	      std::list<Vertex> basin;
+	      if(MaximumTag)
+		this->m_watershed_transform_maxima.get_basin_of(extrema[i], std::back_inserter(basin));
+	      else
+		this->m_watershed_transform_minima.get_basin_of(extrema[i], std::back_inserter(basin));
+	      *xml << boost::serialization::make_nvp("basin", basin);
+	    }
       
-      delete xml;
-      out.close();
+	  delete xml;
+	  out.close();
+	}
 
     }
 

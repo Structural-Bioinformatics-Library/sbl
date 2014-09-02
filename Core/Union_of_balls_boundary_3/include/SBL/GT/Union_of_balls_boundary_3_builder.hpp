@@ -677,7 +677,6 @@ namespace SBL
     prepare_union_find_for_halfedges(InputIterator begin, InputIterator end,
 				     Union_find_engine_for_halfedges& ufh)
     {
-      unsigned i = 0;
       for(InputIterator it = begin; it != end; it++)
 	ufh.make_set(it);
     }
@@ -690,7 +689,6 @@ namespace SBL
 				     InputIterator begin, InputIterator end,
 				     Union_find_engine_for_halfedges& ufh)
     {
-      unsigned i = 0;
       for(InputIterator it = begin; it != end; it++)
 	ufh.make_set(*it);
     }
@@ -805,6 +803,10 @@ namespace SBL
 						std::back_inserter(halfedges));
 	      break;
 	    }
+	  default:
+	    {
+	      break;
+	    }
 	  }
       
       this->prepare_union_find_for_halfedges(ubb,
@@ -823,19 +825,21 @@ namespace SBL
 	  HDS_halfedge_handle halfedge_1 = ufh[i]->data();
 	  if(ubb.get_alpha_complex().classify(halfedge_1->get_dual_simplex()) == 
 	     Weighted_alpha_complex_3::REGULAR)
-	    //case when the link is already done
-	    if(halfedge_1->next() != HDS_halfedge_handle())
-	      ufh.union_sets(ufh[i], ufh.find_vertex(halfedge_1->next()));
-	    else
-	      {
-		assert(this->m_not_incident_halfedges_map.count(halfedge_1->vertex()) == 3);
-		HDS_vertex_handle vertex = halfedge_1->vertex();
-		std::pair<Not_incident_halfedge_iterator,
-			  Not_incident_halfedge_iterator> 
-		  equal_range = this->m_not_incident_halfedges_map.equal_range(vertex);
-		for(Not_incident_halfedge_iterator it = equal_range.first; it != equal_range.second; it++)
-		  ufh.union_sets(ufh[i], ufh.find_vertex((*it).second));
-	      }
+	    {
+	      //case when the link is already done
+	      if(halfedge_1->next() != HDS_halfedge_handle())
+		ufh.union_sets(ufh[i], ufh.find_vertex(halfedge_1->next()));
+	      else
+		{
+		  assert(this->m_not_incident_halfedges_map.count(halfedge_1->vertex()) == 3);
+		  HDS_vertex_handle vertex = halfedge_1->vertex();
+		  std::pair<Not_incident_halfedge_iterator,
+			    Not_incident_halfedge_iterator> 
+		    equal_range = this->m_not_incident_halfedges_map.equal_range(vertex);
+		  for(Not_incident_halfedge_iterator it = equal_range.first; it != equal_range.second; it++)
+		    ufh.union_sets(ufh[i], ufh.find_vertex((*it).second));
+		}
+	    }
 	}
     }
 
@@ -980,6 +984,10 @@ namespace SBL
 	case Weighted_alpha_complex_3::REGULAR  : 
 	  {
 	    this->build_vertex_from_regular_facet(ubb, facet);
+	    break;
+	  }
+	default : 
+	  {
 	    break;
 	  }
 	}
@@ -1229,6 +1237,8 @@ namespace SBL
 	    this->build_halfedges_from_regular_edge(ubb, edge);
 	    break;
 	  }
+	default:
+	  break;
 	}
     }
 
@@ -1371,7 +1381,7 @@ namespace SBL
 	    break;
 	  }
 	default:
-	  assert(false);
+	  break;
 	}
 
     }
@@ -1622,6 +1632,8 @@ namespace SBL
 	    this->build_faces_from_regular_vertex(ubb, vertex);
 	    break;
 	  }
+	default:
+	  break;
 	}
     }
     

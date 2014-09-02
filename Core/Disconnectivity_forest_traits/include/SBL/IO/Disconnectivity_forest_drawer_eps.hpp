@@ -3,6 +3,14 @@
 
 #include<iostream>
 
+#include<cassert>
+
+#include<stack>
+
+#include<vector>
+
+#include<boost/graph/adjacency_list.hpp>
+
 //how to select colors // how to select labels ???
 
 namespace SBL
@@ -11,7 +19,7 @@ namespace SBL
   namespace IO
   {
 
-    template <class GraphEmbedder>
+    template <class Forest, class GraphEmbedder>
     class T_Disconnectivity_forest_drawer_eps
     {
 
@@ -25,18 +33,20 @@ namespace SBL
 
       bool                 m_is_straight_edge;
 
+      double               m_edge_width;
+
       //Constructors
 
     public:
 
       inline T_Disconnectivity_forest_drawer_eps(GraphEmbedder& embedder,
-					       double maximal_height,
 					       std::ostream& out = std::cout)
 	: m_embedder(embedder),
 	  m_out(&out),
-	  m_is_straight_edge(true)
+	  m_is_straight_edge(true),
+	  m_edge_width(0.1)
       {
-	this->initialize(this->m_embedder.coordinates_begin(), this->m_embedder.coordinates_end(), maximal_height);
+	this->initialize(this->m_embedder.coordinates_begin(), this->m_embedder.coordinates_end());
       }
 
       inline ~T_Disconnectivity_forest_drawer_eps(void)
@@ -51,6 +61,12 @@ namespace SBL
       inline void set_straight_edges(bool b)
       {
 	this->m_is_straight_edge = b;
+      }
+
+      inline void set_edge_width(double w)
+      {
+	assert(w > 0);
+	this->m_edge_width = w;
       }
 
       //Functors
@@ -100,41 +116,24 @@ namespace SBL
 	*this->m_out <<"fill"<<std::endl;
       }
 
-      template <class Vertex, class Graph>
-      inline void operator()(Vertex u, Vertex v, Graph& G// , double height
-			     )const
+      template <class Vertex>
+      inline void operator()(Vertex u, Vertex v, Forest& G)const
       {
-	// height = this->m_embedder.get_y_dilatation()*height + this->m_embedder.get_y_shift();
 	*this->m_out <<"newpath"<<std::endl;
 	*this->m_out  << this->m_embedder(u).first << " " << this->m_embedder(u).second << " moveto" << std::endl;
-
-	// if(this->m_is_straight_edge)
-	//   {
-	    // *this->m_out  << (this->m_embedder(v).first + this->m_embedder(u).first)/2 << " " << height << " lineto"<<std::endl;
-	    // *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
-	//   }
-	// else
-	//   {
-	//     *this->m_out  << this->m_embedder(u).first << " " << height << " lineto"<<std::endl;
-	//     *this->m_out  << this->m_embedder(v).first << " " << height << " lineto"<<std::endl;
-	//     *this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
-	//   }
-	
 	double x, y;
 	this->get_bounding_box_of_subtrees_on_side_of_v(u, v, G, x, y);
-	*this->m_out  << (x + this->m_embedder(v).first) / 2 << " " << (y + this->m_embedder(u).second) / 2 << " lineto"<<std::endl;
-	
-
-	*this->m_out  << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
-	*this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
-	*this->m_out <<"0.1 setlinewidth"<<std::endl;
-	*this->m_out <<"stroke"<<std::endl;
+	*this->m_out << (x + this->m_embedder(v).first) / 2 << " " << (y + this->m_embedder(u).second) / 2 << " lineto"<<std::endl;
+	*this->m_out << this->m_embedder(v).first << " " << this->m_embedder(v).second << " lineto"<<std::endl;
+	*this->m_out << "0 0 0 setrgbcolor"<<std::endl;
+	*this->m_out << this->m_edge_width << " setlinewidth"<<std::endl;
+	*this->m_out << "stroke"<<std::endl;
       }
 
     private:   
 
-      template <class Vertex, class Graph>
-      inline bool get_bounding_box_of_subtrees_on_side_of_v(Vertex root, Vertex v, Graph& G, double& x, double& y)const
+      template <class Vertex>
+      inline bool get_bounding_box_of_subtrees_on_side_of_v(Vertex root, Vertex v, Forest& G, double& x, double& y)const
       {
 	x = this->m_embedder(v).first; 
 	y = this->m_embedder(v).second;
@@ -150,18 +149,19 @@ namespace SBL
 	  {
 	    Vertex u = vertices.top();
 	    vertices.pop();
-	    for(typename boost::graph_traits<Graph>::adjacency_iterator it = boost::adjacent_vertices(u, G).first;
-		it != boost::adjacent_vertices(u, G).second; it++)
+	    std::vector<Vertex> incident_vertices;
+	    std::copy(boost::adjacent_vertices(u, G).first, boost::adjacent_vertices(u, G).second, std::back_inserter(incident_vertices));
+	    for(unsigned i = 0; i < incident_vertices.size(); i++)
 	      {
-		if(*it != v)
-		  vertices.push(*it);
+		if(incident_vertices[i] != v)
+		  vertices.push(incident_vertices[i]);
 
-		if(is_at_left_of_root == (this->m_embedder(v).first > this->m_embedder(*it).first)  &&
-		   is_at_left_of_root == (this->m_embedder(*it).first > x))
-		  x = this->m_embedder(*it).first;
-		if(is_at_bottom_of_root == (this->m_embedder(root).second > this->m_embedder(*it).second) && 
-		   is_at_bottom_of_root == (this->m_embedder(*it).second > y))
-		  y = this->m_embedder(*it).second;
+		if(is_at_left_of_root == (this->m_embedder(v).first > this->m_embedder(incident_vertices[i]).first)  &&
+		   is_at_left_of_root == (this->m_embedder(incident_vertices[i]).first > x))
+		  x = this->m_embedder(incident_vertices[i]).first;
+		if(is_at_bottom_of_root == (this->m_embedder(root).second > this->m_embedder(incident_vertices[i]).second) && 
+		   is_at_bottom_of_root == (this->m_embedder(incident_vertices[i]).second > y))
+		  y = this->m_embedder(incident_vertices[i]).second;
 	      }
 	  }
 
@@ -189,21 +189,11 @@ namespace SBL
 	    if((*it).second.second > y_max)
 	      y_max = (*it).second.second;
 	  }
-
-	assert(x_max > x_min);
-	assert(y_max > y_min);
       }
 
       template <class InputIterator>
-      inline void initialize(InputIterator begin, InputIterator end, double maximal_height)
+      inline void initialize(InputIterator begin, InputIterator end)
       {
-	double x_min, x_max, y_min, y_max;
-	this->get_bounding_box(begin, end, x_min, x_max, y_min, y_max);
-	this->m_embedder.set_x_dilatation(500/(x_max - x_min));
-	this->m_embedder.set_x_shift(-x_min*this->m_embedder.get_x_dilatation() + 50);
-	this->m_embedder.set_y_dilatation(500/(maximal_height - y_min));
-	this->m_embedder.set_y_shift(-y_min*this->m_embedder.get_y_dilatation() + 50);
-
 	*this->m_out << "%%PS-Adobe-3.0 EPSF-3.0" << std::endl;
 	*this->m_out << "%%Creator: someone or something" << std::endl;
 	*this->m_out << "%%BoundingBox: 0 0 600 600" << std::endl;
@@ -211,9 +201,21 @@ namespace SBL
 	*this->m_out << "%%Pages: 1" << std::endl;
 	*this->m_out << "%%DocumentData: Clean7Bit" << std::endl;
 
+	double x_min, x_max, y_min, y_max;
+	this->get_bounding_box(begin, end, x_min, x_max, y_min, y_max);
+
+	if(x_max == x_min)
+	  return;
+
+	this->m_embedder.set_x_dilatation(500/(x_max - x_min));
+	this->m_embedder.set_x_shift(-x_min*this->m_embedder.get_x_dilatation() + 50);
+	this->m_embedder.set_y_dilatation(500/(y_max - y_min));
+	this->m_embedder.set_y_shift(-y_min*this->m_embedder.get_y_dilatation() + 50);
+
+
 	//draw y axis
 	double new_y_min = y_min*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
-	double new_y_max = maximal_height*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
+	double new_y_max = y_max*this->m_embedder.get_y_dilatation() + this->m_embedder.get_y_shift();
 	*this->m_out <<"newpath"<<std::endl;
 	*this->m_out  << 1 << " " << new_y_min << " moveto" << std::endl;
 	*this->m_out  << 1 << " " << new_y_max << " lineto"<<std::endl;

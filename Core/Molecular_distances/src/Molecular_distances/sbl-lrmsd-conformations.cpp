@@ -11,9 +11,10 @@ int main(int argc, char *argv[])
   File_loader loader;
   bool list_values = true;
   parse_command_line(argc, argv, loader, list_values);
-  loader.build();
+  loader.load();
   loader.statistics(std::cout);
   run_first_against_others(loader.get_data().begin(), loader.get_data().end(), list_values);
   compute_bounding_box(loader.get_data().begin(), loader.get_data().end());
+    
   return 0;
 }
