@@ -125,8 +125,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       ("trainEvery,Y", boost_po::value<double>(), "train every. Default:1 (every sample)")
       ("svmCostList,C",boost_po::value< vector<double> >(&svmCostList)->multitoken(), "One SVM_PFS will be build for each cost given. Default: --svmCostList=1 100 10000.")
       ("no-knn","Don't do knn")
-      ("no-svm","Don't do svm")
+      ("svm","Do svm")
       ("lambda,l", boost_po::value<double>(), "lambda for knn. Default:0.9999 ")
+      ("const-k-of-n,c", boost_po::value<double>(), "constant C for k(n)=ceil(C log(n)^P). Default:1 ")
+      ("power-k-of-n,p", boost_po::value<double>(), "power P for k(n)=ceil(C log(n)^P). Default:2 ")
 
       ;
     
@@ -392,16 +394,26 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       no_knn = false;
     
-    if(vm.count("no-svm"))
-      no_svm = true;
-    else
+    if(vm.count("svm"))
       no_svm = false;
+    else
+      no_svm = true;
 
     if (vm.count("lambda"))  
       lambda = vm["lambda"].as<double>(); 
     else 
       lambda =  0.9999;
 
+    if (vm.count("const-k-of-n"))  
+      const_k_of_n = vm["const-k-of-n"].as<double>(); 
+    else 
+      const_k_of_n =  1.0;
+    
+    if (vm.count("power-k-of-n"))  
+      power_k_of_n = vm["power-k-of-n"].as<double>(); 
+    else 
+      power_k_of_n =  2.0;
+    
     
 /*    if (vm.count("twosample")){  
       twosample = vm["twosample"].as<std::string>(); 
@@ -597,8 +609,9 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     ///////  KNN STUFF /////////////
     if(!no_knn){
 
-      Kofn::setPower(2.0);
-      Kofn::setConst(1);
+      Kofn::setPower(power_k_of_n);
+      Kofn::setConst(const_k_of_n);
+      
       Kofn k_of_n;
       int nTrees=iter_max;
       ANN_proximity_tree::set_bucket_maximal_size(k_of_n(pc.get_size())+1);

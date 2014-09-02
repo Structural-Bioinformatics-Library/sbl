@@ -168,7 +168,7 @@ public:
   static void setConst(double _const){c=_const;}
 
   SizeType operator()(SizeType n){
-    SizeType ret = ceil(pow(log(n),power));
+    SizeType ret = c * ceil(pow(log(n),power));
     if(ret==0)
       return 1;
     else

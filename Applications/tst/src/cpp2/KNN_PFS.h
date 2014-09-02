@@ -47,10 +47,9 @@ public:
     
     CountVec counts(this->alphaCard);
     
-    size_type k=k_of_n(n);
-    //size_type k=ceil(pow(n,9.0/10.0));
-    //size_type k=ceil(pow(log(n),2));
-    //std::cout<<k<<std::endl;
+    size_type k=min(k_of_n(n),n);
+    //std::cerr<<k<<std::endl;
+    
     
     knn.get_knn_counts(counts, &c,k);
     

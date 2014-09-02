@@ -112,7 +112,10 @@ protected:
   bool no_svm, no_knn;
   
   double lambda; //lambda for knn
-
+  double const_k_of_n;
+  double power_k_of_n;
+  
+  
 public:
 
   Application_manager_blind() {}
