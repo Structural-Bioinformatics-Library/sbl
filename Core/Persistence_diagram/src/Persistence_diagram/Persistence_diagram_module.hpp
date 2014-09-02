@@ -111,7 +111,8 @@ namespace SBL
       typedef int BinColor; //0,1
       typedef double InfoSize;
       
-      typedef std::map<Index_type, std::pair<BinColor,InfoSize> >                                                  Index_to_bincolor_size_map;
+      //replace pair by a struct and add std::list<Index_type>
+      typedef std::map<Index_type, std::pair<BinColor,InfoSize> >                                                  Index_to_bincolor_size_list_map;
 
       
       //! \name Attributes
@@ -143,7 +144,7 @@ namespace SBL
       std::map<typename Disconnectivity_forest_traits::Vertex, 
 	       std::pair<FT, FT> >                 m_critical_weights;
       
-      Index_to_bincolor_size_map                   m_index_2_bincolor_size;
+      Index_to_bincolor_size_list_map              m_index_2_bincolor_size_list;
       std::string                                  m_info_filename;
                
       //! @}
@@ -196,7 +197,7 @@ namespace SBL
 
       inline void run(Module_input& input, bool verbose, std::ostream& out);
 
-      void load_info_file();
+      void load_map();
 
       
       //! @}
@@ -427,7 +428,7 @@ namespace SBL
 	  }
 	  
       if(!m_info_filename.empty())
-        load_info_file();
+        load_map();
       
     }
 
@@ -506,7 +507,7 @@ namespace SBL
       //draw the info associated to the leaves only
       for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
         if(boost::out_degree(*it, G) == 0)
-          drawer_dt(*it,m_index_2_bincolor_size);
+          drawer_dt(*it,m_index_2_bincolor_size_list);
       
       out4.close();
       
@@ -521,7 +522,7 @@ namespace SBL
     
     template <class ModuleInput, class ModuleTraits>
     void
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::load_info_file(){
+    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::load_map(){
       std::ifstream myReadFile;
       myReadFile.open(m_info_filename.c_str());
       Index_type i;
@@ -529,12 +530,20 @@ namespace SBL
       InfoSize s;
       if (myReadFile.is_open()) {
         while (myReadFile >> i >> c >> s) {
-            m_index_2_bincolor_size[i] = std::make_pair(c,s);
+            m_index_2_bincolor_size_list[i] = std::make_pair(c,s);
         }
       }
       myReadFile.close();
+
+///TODO
+//       for(typename Disconnectivity_forest_traits::Leaves_iterator it = Disconnectivity_forest_traits::leaves(this->m_forest).first; it != Disconnectivity_forest_traits::leaves(this->m_forest).second; it++)
+//         Disconnectivity_forest_traits::get_leaves_gathered_with(*it,this->m_forest,output_iterator);
+//iterate over the structure loaded with the output_iterator using it2
+      //         map[Disconnectivity_forest_traits::get_data(*it,this->m_forest)].push_back(Disconnectivity_forest_traits::get_data(*it2,this->m_forest));
+
     } 
 
+    
   }//end namespace Modules
 
 }//end namespace SBL
