@@ -37,7 +37,7 @@ namespace SBL
     class T_System_labels_loop_specifier;
     
     /**
-       \addPackageComponent{System_labels_loop_specifier, T_System_labels_loop_specifier, 
+       \addPackageComponent{LoopSpecifierForWorkflows, T_System_labels_loop_specifier, 
        
        Model of a loop specifier over specified system's labels,  
 
