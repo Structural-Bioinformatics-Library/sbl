@@ -52,6 +52,15 @@
 #define _BOOST_GRAPH_GRAPHVIZ_HPP_
 #include <boost/graph/graphviz.hpp>
 #endif
+
+#ifndef _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#define _BOOST_ARCHIVE_XML_OARCHIVE_HPP_
+#include <boost/archive/xml_oarchive.hpp>
+#endif
+#ifndef _BOOST_GRAPH_ADJ_LIST_SERIALIZE_HPP_
+#define _BOOST_GRAPH_ADJ_LIST_SERIALIZE_HPP_
+#include <boost/graph/adj_list_serialize.hpp>
+#endif
  
 //List of classes
 template <class ModuleTraits> 
@@ -716,6 +725,12 @@ report(const std::string& prefix)
 			this->make_double_label_writer(boost::get(boost::edge_weight, this->m_graph),
 						       boost::get(boost::edge_weight2, this->m_graph)));
   out.close();
+
+  std::ofstream out_xml((prefix + "_interfaces_graph.xml").c_str());
+  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out_xml);
+  *xml  << boost::serialization::make_nvp("interfaces_graph", this->m_graph);
+  delete xml;
+  out_xml.close();
 
 }
 
