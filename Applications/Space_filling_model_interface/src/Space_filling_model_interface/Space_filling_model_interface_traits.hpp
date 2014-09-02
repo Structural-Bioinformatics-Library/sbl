@@ -73,7 +73,7 @@ struct T_Space_filling_model_interface_traits;
 
    \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
 
-   \tparam ParticlesBuilder functor building the particles to be used in the application from the atoms loaded from a PDB file (see \refPackage{ParticleTraits} for more details).
+   \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \refPackage{ParticleTraits} for more details).
 
    \tparam PartnerLabelsTraits Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
 
@@ -84,49 +84,33 @@ template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsT
 struct T_Space_filling_model_interface_traits
 {
      
-  //! \brief File loader for PDB files used for loading the atoms.
-  //! \details Used in :
-  //! \li T_Space_filling_model_interface_workflow 
+  //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
 
-  //! \brief Builder for constructing the particles from the loaded atoms.
-  //! \details Used in :
-  //! \li T_Space_filling_model_interface_workflow 
+  //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
+  //! \details See \refPackage{ParticleTraits} for more details.
   typedef ParticlesBuilder                                                        Particles_builder;
 
-  //! \brief Loader for the primitive system's labels associated to the particles.
-  //! \details Used in :
-  //! \li T_Space_filling_model_interface_workflow
+  //! \copydoc SBL::Models::T_Primitive_labels_loader
   typedef SBL::Models::T_Primitive_labels_loader
   <PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
 
-  //! \brief Traits class defining particles enriched by a primitive system's label.
-  //! \details Used in :
-  //! \li SBL::Modules::T_Molecular_interface_builder_module
+  //! \copydoc SBL::Models::T_Particle_with_system_label_traits
   typedef SBL::Models::T_Particle_with_system_label_traits
   <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
 
-  //! \brief Container for the input particles.
-  //! \details Used in :
-  //! \li SBL::Modules::T_Alpha_complex_of_molecular_model_module 
+  //! \brief Container for the input particles (atoms or pseudo-atoms).
+  //! \details See \refPackage{ParticleTraits} for more details.
   typedef std::vector<typename Particle_traits::Atom>                             Particles_container;
 
-  //! \brief Output alpha-complex type 
-  //! \details Used in :
-  //! \li SBL::Modules::T_Alpha_complex_of_molecular_model_module
-  //! \li SBL::Modules::T_Buried_surface_area_with_labels_module.
+  //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
 
-  //! \brief Classifier of the input molecular models.
-  //! \details Used in : 
-  //! \li SBL::Modules::T_Molecular_structure_classifier_module
-  //! \li  SBL::Modules::T_Molecular_interface_builder_module
+  //! \copydoc SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
-  //! \brief Classifier of the input molecular structures.
-  //! \details Used in :
-  //! \li SBL::Modules::T_Molecular_structure_classifier_module
+  //! \copydoc SBL::CSB::T_Molecular_structure_classifier
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
 						     Molecular_model_classifier>  Molecular_structure_classifier;
 

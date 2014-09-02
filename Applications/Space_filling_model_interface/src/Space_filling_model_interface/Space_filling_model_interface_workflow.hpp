@@ -4,7 +4,7 @@
 /**
    \file Space_filling_model_interface_workflow.hpp
 
-   \brief Generic workflow for reading arguments of the program and running the calculations.
+   \brief Generic workflow of \refPackage{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.
    \author Tom Dreyfus
 
 */
@@ -40,11 +40,23 @@ class T_Space_filling_model_interface_workflow;
 
 /**
    \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_workflow, 
-   Generic workflow for Space_filling_model_interface.,  
+    Generic workflow of \refPackage{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.,  
 
-   \tparam Traits Traits class defining the types used in the
-   applications of \refPackage{Space_filling_model_interface} (see
-   T_Space_filling_model_interface_traits).  
+    This workflow instantiates two loaders and four modules:
+
+    \li T_Space_filling_model_interface_workflow::File_loader : loads the input particles from a given file.
+
+    \li T_Space_filling_model_interface_workflow::Labels_loader: sets the partners'\, mediators' and extras labels.
+
+    \li T_Space_filling_model_interface_workflow::Alpha_complex_module: builds the \eql{\alpha}-complex of the input particles.
+
+    \li T_Space_filling_model_interface_workflow::Structure_classifier_module: classifies the particles following their system's labels.
+
+    \li T_Space_filling_model_interface_workflow::BSA_module (optional): computes the Buried Surface Area of each input partner.
+
+    \li T_Space_filling_model_interface_workflow::Interfaces_builder_module: builds the binary interfaces between  each pair of partners having an interface.
+
+    \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_interface} (see T_Space_filling_model_interface_traits).  
 
    }
 */

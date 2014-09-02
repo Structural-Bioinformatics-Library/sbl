@@ -490,7 +490,7 @@ namespace SBL
       SBL::IO::T_Disconnectivity_forest_drawer_eps<Graph, SBL::IO::T_Disconnectivity_forest_embedder<Graph> >drawer_dt(embedder, out4);
       for(typename boost::graph_traits<Graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	drawer_dt(boost::source(*it, G), boost::target(*it, G), G);
-     
+
       out4.close();
       
       std::ofstream out5((prefix + "_connected_components.txt").c_str());

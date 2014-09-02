@@ -56,6 +56,15 @@ namespace SBL
 
        \details
 
+       When using \vorlumeET\, the \eql{\alpha}-complex of these
+       spheres is computed\, as described in the CGAL
+       documentation. When using \vorlumeEP\, the class
+       SBL::CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>
+       is used instead\, allowing to represent each particle with a
+       vertex of the \eql{\alpha}-complex. The
+       \refPackage{ParticleTraits} concept defines the base data
+       structure for representing a particle.
+
        Computes the volumes and surface areas from an \eql{\alpha}-complex.
 
        As mentioned in section \ref sec-vorlume-using-output\,

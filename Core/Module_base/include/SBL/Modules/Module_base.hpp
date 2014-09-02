@@ -85,16 +85,17 @@ namespace SBL
       //! Report high-level statistics on the module.
       virtual void statistics(std::ostream& out) = 0;
 
+      //! Clone the object using the copy constructor.
       virtual Self* clone(void)const = 0;
+
+      //! Return the name of the package.
+      virtual std::string get_name(void)const = 0;
 
       //! @}
       //! \name Optional Requirements
       //! @{
 
     public:
-
-      //! Return the name of the class itself.
-      virtual std::string get_name(void)const = 0;
 
       //! Const access to the options' description of the module.
       virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
@@ -105,6 +106,7 @@ namespace SBL
       //! Check that the input options' values are coherent.
       virtual bool check_options(std::string& message)const {return true;}
 
+      //! Return a prefix that concatains the input line options used when running the module.
       virtual std::string get_output_prefix(void)const {return "";}
 
       //! Report the output and statistics in output files.

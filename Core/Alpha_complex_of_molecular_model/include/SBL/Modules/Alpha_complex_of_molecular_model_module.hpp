@@ -32,22 +32,46 @@ namespace SBL
 
     /**
        \addPackageComponent{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model_module,
-       Application's module for building the alpha-complex of a molecular model.,
 
-       \details
+       Module building the alpha-complex of an input set of particles.,
 
-       Builds the alpha-complex of the input 3D balls.
+       \details It is designed such that the input can be either a
+       collection of 3D spheres representing the particles\, or a
+       collection of particles with the type derived from
+       \refPackage{ParticleTraits}\, depending on the type of the
+       output \eql{\alpha}-complex:
 
-       When using \vorlumeET\, the \eql{\alpha}-complex of these
-       spheres is computed\, as described in the CGAL
-       documentation. When using \vorlumeEP\, the class
-       SBL::CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>
-       is used instead\, allowing to represent each particle with a
-       vertex of the \eql{\alpha}-complex. The
-       \refPackage{ParticleTraits} concept defines the base data
-       structure for representing a particle.
+       \li <a
+       href="http://doc.cgal.org/latest/Alpha_shapes_3/classCGAL_1_1Alpha__shape__3.html">Alpha_shape_3</a>
+       or <a
+       href="http://doc.cgal.org/latest/Alpha_shapes_3/classCGAL_1_1Fixed__alpha__shape__3.html">Fixed_alpha_shape_3</a>
+       : the input is a collection of particles represented by
+       weighted points (<a
+       href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html">Weighted_point</a>)\,
+       that is a 3D point (the center of a particle represented as a
+       3D sphere) with an associated weight (the squared radius of the
+       3D sphere).
 
-       \tparam ModuleTraits Traits class for the module (see \refUserManual{Alpha_complex_of_molecular_model} user's manual).
+       \li
+       SBL::CSB::T_Alpha_complex_of_molecular_model<\refPackage{ParticleTraits}>:
+       the input is a collection of particles represented by the class
+       Particle_base defined in \refPackage{ParticleTraits}.
+
+       The input collection of particles can be set using the method
+       T_Alpha_complex_of_molecular_model_module::get_particles\, that
+       return a reference over the container of particles. Note also
+       that the 3D triangulation underlying the output
+       \eql{\alpha}-complex can be parametrized using the method
+       T_Alpha_complex_of_molecular_model_module::get_triangulation. This
+       is particularly useful when an additional radius has to be set
+       to all the particles when using the class
+       SBL::CSB::T_Alpha_complex_of_molecular_model\, for example in
+       the case of the \refdef{def-SAS-model\,solvent accessible model}.
+      
+
+       \tparam ModuleTraits Traits class defining the types
+       T_Alpha_complex_of_molecular_model_module::Alpha_complex and
+       T_Alpha_complex_of_molecular_model_module::Particles_container.
        }
     */
     template <class ModuleTraits>
@@ -62,16 +86,35 @@ namespace SBL
 
       typedef SBL::Modules::Module_base                               Base;
 
-      //! @}
       //! \name Traits Requirements
       //! @{
 
     public:
 
-      //! Model of the alpha-complpex of a molecular model.
-      typedef typename ModuleTraits::Alpha_complex              Alpha_complex;
-
+      //! \brief Representation of the input collection of particles.
+      //! \details It could be any of the stl container having the
+      //! begin(), end() and size() methods. The value type of the
+      //! elements of the container is the particle type and can be
+      //! either:
+      //! \li <a
+      //!     href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html">Weighted_point</a>
+      //! \li the Particle_base structure defined in
+      //!     \refPackage{ParticleTraits}.
       typedef typename ModuleTraits::Particles_container        Particles_container;
+
+
+      //! \brief Representation of the output \eql{\alpha}-complex.
+      //! \details Its type is partially determined by the type of particles:
+      //! \li when using <a
+      //!     href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html">Weighted_point</a>,
+      //!     it should be <a
+      //!     href="http://doc.cgal.org/latest/Alpha_shapes_3/classCGAL_1_1Alpha__shape__3.html">Alpha_shape_3</a>
+      //!     or <a
+      //!     href="http://doc.cgal.org/latest/Alpha_shapes_3/classCGAL_1_1Fixed__alpha__shape__3.html">Fixed_alpha_shape_3</a>
+      //! \li when using the Particle_base structure defined in
+      //!     \refPackage{ParticleTraits}, it should be the class
+      //!     SBL::CSB::T_Alpha_complex_of_molecular_model
+      typedef typename ModuleTraits::Alpha_complex              Alpha_complex;
       
       //! @}
       //! \name Internal Types
@@ -79,143 +122,118 @@ namespace SBL
 
     private:
 
-      //! Underlaying triangulation of the alpha-complex.
+      //! Underlaying triangulation of the \eql{\alpha}-complex.
       typedef typename Alpha_complex::Triangulation                             Triangulation;
 
-      //! Functor computing the Betti numbers of the union of 3D balls.
+      //! Functor computing the Betti numbers of the union of 3D balls from their \eql{\alpha}-complex.
       typedef SBL::GT::T_Betti_numbers_2<Alpha_complex>                         Betti_numbers_2;
 
+      //! @}
       //! \name Attributes
       //! @{
 
     private:
 
-      //! Output alpha-complex
-      Alpha_complex*                               m_alpha_complex;
-
-      typename Alpha_complex::FT                   m_alpha;
-
-      Triangulation                                m_triangulation;
-
-      //!Input particles
+      //! Input container of particles.
       Particles_container                          m_particles;
 
-      //! @}
-      //! \name Constructors
-      //! @{
-    
-    public:
-  
-      //! Constructs the module.
-      inline T_Alpha_complex_of_molecular_model_module(void);
-  
-      //! Constructs the module.
-      inline T_Alpha_complex_of_molecular_model_module(const Self& other);
+      //! Underlaying triangulation of the \eql{\alpha}-complex.
+      Triangulation                                m_triangulation;
 
-      //! \cond INTERNAL_PUBLIC_METHODS \brief Destructs the alpha-complex.
-      inline ~T_Alpha_complex_of_molecular_model_module(void);
-      //! \endcond
+      //! Output alpha-complex.
+      Alpha_complex*                               m_alpha_complex;
 
-      inline Self* clone(void)const;
+      //! \eql{\alpha} value of the \eql{\alpha}-complex (default is 0).
+      typename Alpha_complex::FT                   m_alpha;
 
       //! @}
-      //! \name Accessors
+      //! \name Input Accessors
       //! @{
     
     public:
 
-      //! Access to the particles iterator.
+      //! Reference to the input particles container.
       inline Particles_container& get_particles(void);
 
-      //! Access to the triangulation under the alpha-complex.
+      //! Reference to the underlying triangulation of the output \eql{\alpha}-complex.
       inline Triangulation& get_triangulation(void);
 
-
-
-
-      //! Const access to the alpha-complex.
-      inline const Alpha_complex& get_alpha_complex(void)const;
-
-      //! Access to the alpha-complex.
-      inline Alpha_complex& get_alpha_complex(void);
-
       //! @}
-      //! \name Requirements
+      //! \name Output Accessors
       //! @{
     
     public:
 
-      inline std::string get_name(void)const;
+      //! Const access to the \eql{\alpha}-complex.
+      inline const Alpha_complex& get_alpha_complex(void)const;
 
-      inline std::string get_output_prefix(void)const;
+      //! Access to the \eql{\alpha}-complex.
+      inline Alpha_complex& get_alpha_complex(void);
 
-      //! Report high-level statistics on the built alpha-complex.
-      inline void statistics(std::ostream& out);
+      //! \cond INTERNAL_PUBLIC_METHODS
 
-      //! Report the alpha-complex in an output file.
-      inline void report(const std::string& prefix);
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+    
+    public:
+  
+      //! Constructs the module with default parameters, and no input / output..
+      inline T_Alpha_complex_of_molecular_model_module(void);
+  
+      //! Constructs the module by cloning the parameters but not the input / output.
+      inline T_Alpha_complex_of_molecular_model_module(const Self& other);
 
+      //! Destructs the \eql{\alpha}-complex.
+      inline ~T_Alpha_complex_of_molecular_model_module(void);
+
+      //! \endcond
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
 
-      //! \brief Run the module by building the alpha-complex from an existing triangulation.
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+    
+    private:
+
+      //! \brief Builds the \eql{\alpha}-complex from the input triangulation.
       inline void run(Triangulation& T);
 
-      //! \brief Run the module by building the alpha-complex of the input particles.
+      //! \brief Builds the \eql{\alpha}-complex of the particles in between [begin, end).
       //! \pre There is at least one particle.
       template <class InputIterator>
       inline void run(InputIterator begin, InputIterator end, Triangulation& T);
-
-      inline void run(bool verbose, std::ostream& out);
-
-      inline void reset(void);
 
       //! @}
 
     };//end class T_Alpha_complex_of_molecular_model_module
   
     //Implementation
-
-    template <class ModuleTraits>
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    T_Alpha_complex_of_molecular_model_module(void)
-      : Base("Alpha-complex"),
-	m_alpha_complex(NULL),
-	m_alpha(0)
-    {
-      this->get_options()->add_options()
-	("alpha",
-	 boost::program_options::value<typename Alpha_complex::FT>(&this->m_alpha)->default_value(0), "alpha value for the alpha-complex");
-    }
-
-    template <class ModuleTraits>
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    T_Alpha_complex_of_molecular_model_module(const Self& other)
-      : Base(),
-	m_alpha_complex(NULL),
-	m_alpha(((Self&)other).m_alpha),
-	m_triangulation(),
-	m_particles()
-    {
-    }
-  
-    //! \cond INTERNAL_PUBLIC_METHODS
-    template <class ModuleTraits>
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    ~T_Alpha_complex_of_molecular_model_module(void)
-    {
-      if(this->m_alpha_complex != NULL) 
-	delete this->m_alpha_complex;
-      this->m_alpha_complex = NULL;
-    }
-    //! \endcond
-
-    template <class ModuleTraits>
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>*
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    clone(void)const
-    {
-      return new Self(*this);
-    }
 
     template <class ModuleTraits>
     typename T_Alpha_complex_of_molecular_model_module<ModuleTraits>::Particles_container&
@@ -251,62 +269,40 @@ namespace SBL
       return *this->m_alpha_complex;
     }
 
+    //! \cond INTERNAL_PUBLIC_METHODS
+
     template <class ModuleTraits>
-    std::string
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    get_name(void)const
+    T_Alpha_complex_of_molecular_model_module(void)
+      : Base("Alpha-complex"),
+	m_alpha_complex(NULL),
+	m_alpha(0)
     {
-      return "Alpha_complex_of_molecular_model";
+      this->get_options()->add_options()
+	("alpha",
+	 boost::program_options::value<typename Alpha_complex::FT>(&this->m_alpha)->default_value(0), "alpha value for the alpha-complex");
     }
 
     template <class ModuleTraits>
-    std::string
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    get_output_prefix(void)const
+    T_Alpha_complex_of_molecular_model_module(const Self& other)
+      : Base(),
+	m_alpha_complex(NULL),
+	m_alpha(((Self&)other).m_alpha)
+	
     {
-      if(Base::get_options() == NULL)
-	return "";
-      else
-	{
-	  std::ostringstream oss;
-	  oss << this->m_alpha;
-	  std::string alpha = oss.str();
-	  int i = alpha.find_first_of('.');
-	  if(i != std::string::npos)
-	    alpha = alpha.replace(i, 1, "_dot_");
-	  return "_alpha_"  + alpha + "_";
-	}
     }
-
+  
     template <class ModuleTraits>
-    bool
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    is_runnable(void)const
+    ~T_Alpha_complex_of_molecular_model_module(void)
     {
-      return this->m_triangulation.number_of_vertices() > 0 || !this->m_particles.empty();
-    }
-
-    template <class ModuleTraits>
-    void
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    run(Triangulation& T)
-    {
-      if(this->m_alpha_complex != NULL)
+      if(this->m_alpha_complex != NULL) 
 	delete this->m_alpha_complex;
       this->m_alpha_complex = NULL;
-
-      this->m_alpha_complex = new Alpha_complex(T, this->m_alpha);
     }
 
-    template <class ModuleTraits>
-    template <class InputIterator>
-    void
-    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-      run(InputIterator begin, InputIterator end, Triangulation& T)
-    {
-      T.insert(begin, end);
-      this->run(T);
-    }
+    //! \endcond
 
     template <class ModuleTraits>
     void
@@ -319,14 +315,12 @@ namespace SBL
 	this->run(this->get_particles().begin(), this->get_particles().end(), this->get_triangulation());
     }
 
-
     template <class ModuleTraits>
-    void
+    bool
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    reset(void)
+    is_runnable(void)const
     {
-      this->m_triangulation.clear();
-      this->m_particles.clear();
+      return this->m_triangulation.number_of_vertices() > 0 || !this->m_particles.empty();
     }
 
     template <class ModuleTraits>
@@ -376,12 +370,60 @@ namespace SBL
     }
 
     template <class ModuleTraits>
+    T_Alpha_complex_of_molecular_model_module<ModuleTraits>*
+    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "Alpha_complex_of_molecular_model";
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      if(Base::get_options() == NULL)
+	return "";
+      else
+	{
+	  std::ostringstream oss;
+	  oss << this->m_alpha;
+	  std::string alpha = oss.str();
+	  int i = alpha.find_first_of('.');
+	  if(i != std::string::npos)
+	    alpha = alpha.replace(i, 1, "_dot_");
+	  return "_alpha_"  + alpha + "_";
+	}
+    }
+
+    template <class ModuleTraits>
     void
     T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
-    report(const std::string& prefix)
+    run(Triangulation& T)
     {
-      //nothing to report for the moment
-      assert(false);
+      if(this->m_alpha_complex != NULL)
+	delete this->m_alpha_complex;
+      this->m_alpha_complex = NULL;
+
+      this->m_alpha_complex = new Alpha_complex(T, this->m_alpha);
+    }
+
+    template <class ModuleTraits>
+    template <class InputIterator>
+    void
+    T_Alpha_complex_of_molecular_model_module<ModuleTraits>::
+      run(InputIterator begin, InputIterator end, Triangulation& T)
+    {
+      T.insert(begin, end);
+      this->run(T);
     }
 
   }//end namespace Modules
