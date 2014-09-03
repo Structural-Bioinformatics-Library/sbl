@@ -133,6 +133,9 @@ atoms_shelling_ig_side = []
 # packing properties per atom
 atoms_packing_ig_side = []
 
+# packing of atoms at interface of the IG without Ag
+packing_without_ag = []
+
 # one vector containing the packing information for each shelling
 # order
 atoms_shelling_vs_packing_boxplot_ig_side = []
@@ -303,7 +306,7 @@ for entry in col.dataset.entries:
     ###
 
     # packing vs shelling order for individual atoms, all complexes
-    for atom in entry.packing_shelling_by_atom_ig_side:
+    for atom in entry.packing_shelling_volume_by_atom_ig_side:
         atoms_shelling_ig_side.append(atom[0])
         atoms_packing_ig_side.append(atom[1])
         this_atoms_shelling_ig_side.append(atom[0])
@@ -318,7 +321,12 @@ for entry in col.dataset.entries:
     #for atom in entry.packing_shelling_by_atom_ag_side:
     #    this_atoms_shelling_both_sides.append(atom[0])
     #    this_atoms_packing_both_sides.append(atom[1])
-        
+
+    # compute the ratio of the volume of interface atoms on the ig side when the 
+    # ag is there and when it has been removed
+    # NB: atoms are ordered by serial number. If not this would not make sense
+    for atom_vol in entry.volume_by_atom_ig_side:
+        packing_without_ag.append(atom_vol)
 
     # shelling order distribution by CDR for atoms at interface
     if not entry_key in shelling_order_by_cdr_at_interface:
@@ -492,6 +500,19 @@ ax = plots.prepare_boxplots(atoms_shelling_vs_packing_boxplot_ig_side, fig, "She
 fig.tight_layout()
 fig.savefig("all__shelling_vs_packing_boxplot.pdf", type="pdf")
 
+volume_ratio_with_without_ag = [x / y for x, y in zip(atoms_packing_ig_side, packing_without_ag)]
+# ratio of atom volumes before and after removal of the ligand
+fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
+ax = plots.prepare_hist(volume_ratio_with_without_ag,"", "Ratio", fig)
+fig.tight_layout()
+fig.savefig("all__packing_at_interface_with_and_without_ag_ratio_hist.pdf", type="pdf")
+
+# boube
+plots.make_fig_and_stats_general_correlations(atoms_packing_ig_side, packing_without_ag, "packing with ag", 
+                                        "packing without ag", "packing_at_interface_with_ag_vs_without_ag")
+    
+
+# shelling order by cdr
 plots.make_fig_shelling_order_by_cdr_marginalized_over_the_keys(shelling_order_by_cdr_at_interface)
 
 # frontier lengths
@@ -599,12 +620,12 @@ plots.make_fig_and_stats_general_correlations(ag_size, area_Ag, "Ag size (atoms)
                                               ag_type_list,
                                               markers_map=markers_map)
 
-plots.make_fig_and_stats_general_correlations(ratio_Ag, curvature_Ag, r"BSA ($\AA^2$)", 
+plots.make_fig_and_stats_general_correlations(ratio_Ag, curvature_Ag, r"Average BSA per atom ($\AA^2$)", 
                                               "Average signed curvature", 
                                               "area_vs_curvature_Ag_side", 
                                               ag_type_list,
                                               markers_map=markers_map)
-plots.make_fig_and_stats_general_correlations(ratio_IG, curvature_IG, r"BSA ($\AA^2$)", 
+plots.make_fig_and_stats_general_correlations(ratio_IG, curvature_IG, r"Average BSA per atom ($\AA^2$)", 
                                               "Average signed curvature", 
                                               "area_vs_curvature_IG_side", 
                                               ag_type_list,

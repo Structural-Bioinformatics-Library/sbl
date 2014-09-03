@@ -54,6 +54,7 @@ private:
   SBL::Modules::T_Union_of_balls_boundary_3_module<T_Boundary_input<Traits>, Traits>                  boundary_module;
   SBL::Modules::T_Union_of_balls_surface_volume_3_module<T_Surface_volume_input<Traits>, Traits>            surface_volume_module;
 
+
 public:
 
   //Initializes the manager by adding the file loader and the  module
