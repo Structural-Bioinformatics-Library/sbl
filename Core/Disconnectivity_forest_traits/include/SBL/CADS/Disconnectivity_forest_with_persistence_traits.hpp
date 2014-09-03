@@ -856,14 +856,14 @@ namespace SBL
 	{
 	  if(boost::get_property(G, boost::graph_name).is_increasing_order)
 	    {
-	      if(std::numeric_limits<DateType>.has_infinity)
-		return std::numeric_limits<DateType>.infinity();
+	      if(std::numeric_limits<DateType>::has_infinity)
+		return std::numeric_limits<DateType>::infinity();
 	      else
-		return std::numeric_limits<DateType>.max();
+		return std::numeric_limits<DateType>::max();
 	    }
 	  else
 	    {
-	      return std::numeric_limits<DateType>.min();
+	      return std::numeric_limits<DateType>::min();
 	    }
 	    
 	}
