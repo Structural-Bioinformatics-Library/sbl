@@ -555,8 +555,9 @@ namespace SBL
       for(typename Disconnectivity_forest_traits::Leaves_iterator it = Disconnectivity_forest_traits::leaves(this->m_forest).first; it != Disconnectivity_forest_traits::leaves(this->m_forest).second; it++){
         std::vector<Graph_vertex> gathered;
         Disconnectivity_forest_traits::get_leaves_gathered_with(*it,this->m_forest,std::back_inserter(gathered));
+        Index_type ind= Disconnectivity_forest_traits::get_data(*it,this->m_forest);
         for(typename std::vector<Graph_vertex>::iterator itg=gathered.begin(); itg!=gathered.end();itg++)
-          m_index_2_bincolor_size_list[Disconnectivity_forest_traits::get_data(*it,this->m_forest)].indexlist.push_back(Disconnectivity_forest_traits::get_data(*itg,this->m_forest));
+          m_index_2_bincolor_size_list[ind].indexlist.push_back(Disconnectivity_forest_traits::get_data(*itg,this->m_forest));
       }
     } 
 
