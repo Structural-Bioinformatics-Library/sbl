@@ -946,7 +946,8 @@ namespace SBL
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
     get_persistence_of_minimum(Vertex u)
     {
-      return  Disconnectivity_forest_traits::get_persistence_of_leaf(this->m_vertices_map[u], this->m_forest);
+      assert(this->m_vertices_map[u].second);
+      return  Disconnectivity_forest_traits::get_persistence_of_leaf(this->m_vertices_map[u].first, this->m_forest);
     }
 
     template <class ElevatedGraphTraits>
