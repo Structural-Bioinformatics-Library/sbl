@@ -622,6 +622,7 @@ namespace SBL
     std::map<std::string, typename T_Loaded_label_traits<Dummy>::Label>
     T_Loaded_label_traits<Dummy>::s_chain_id_to_label;
 
+    //!\copydoc SBL::Models::T_Loaded_label_traits
     typedef T_Loaded_label_traits<> Loaded_label_traits;
 
   }//end namespace Models
