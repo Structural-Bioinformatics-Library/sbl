@@ -521,9 +521,10 @@ namespace SBL
      
       //draw the info associated to the leaves only
       for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
-        if(boost::out_degree(*it, G) == 0)
-          drawer_dt(*it,m_index_2_bincolor_size_list,G);
-      
+        if(boost::out_degree(*it, G) == 0){
+          Index_type idx = Disconnectivity_forest_traits::get_data(vertices_map[*it], this->m_forest);
+          drawer_dt(*it, m_index_2_bincolor_size_list,idx);
+        }
       out4.close();
       
       std::ofstream out5((prefix + "_connected_components.txt").c_str());

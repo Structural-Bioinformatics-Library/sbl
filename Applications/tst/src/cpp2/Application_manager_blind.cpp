@@ -610,7 +610,7 @@ void Application_manager_blind::switching_application(boost::archive::xml_oarchi
     if(!no_knn){
 
       Kofn::setPower(power_k_of_n);
-      Kofn::setConst(const_k_of_n);
+      //Kofn::setConst(const_k_of_n);
       
       Kofn k_of_n;
       int nTrees=iter_max;

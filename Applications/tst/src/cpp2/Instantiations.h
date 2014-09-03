@@ -205,7 +205,8 @@ typedef Point_cloud::CountVec CountVec;
 
 typedef LabeledKNN<CountVec, KNN> LKNN;
 
-typedef K_C_power_of_log_of_N<size_type> Kofn; 
+//typedef K_C_power_of_log_of_N<size_type> Kofn; 
+typedef K_power_of_N<size_type> Kofn; 
 
 typedef KNN_PFS<LKNN, Sym_type, Point_d, WP, Kofn> KNNPFS;
 

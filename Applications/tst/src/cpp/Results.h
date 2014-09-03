@@ -61,7 +61,7 @@ public:
 };
 
 
-class RP_MDL_result{
+class MDL_result{
 public:
   std::string file0, file1;
   int split_size_threshold;
@@ -106,7 +106,7 @@ public:
   
   RP_KS rp_ks;
 
-  RP_MDL_result():theta0(-1),cts2_pvalue_bound(999),ctw2_pvalue_bound(999),knn_switch_pvalue_bound(999),knn_bma_pvalue_bound(999),knn_pvalue_bound(999),
+  MDL_result():theta0(-1),cts2_pvalue_bound(999),ctw2_pvalue_bound(999),knn_switch_pvalue_bound(999),knn_bma_pvalue_bound(999),knn_pvalue_bound(999),
   cts2_conditional_cost(-1),ctw2_conditional_cost(-1),knn_switch_conditional_cost(-1),knn_bma_conditional_cost(-1),knn_conditional_cost(-1){}
   
 };

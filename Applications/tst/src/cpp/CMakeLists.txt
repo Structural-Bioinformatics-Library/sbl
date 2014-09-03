@@ -34,9 +34,9 @@ message(CGAL_DIR: $ENV{CGAL_DIR})
 #option(CGAL_DISABLE_ROUNDING_MATH_CHECK "Disable rounding math check in CGAL. This permits Valgrind to run." ON)
  
  
-message($ENV{BOOST_ROOT})
-message($ENV{BOOST_INCLUDEDIR})
-message($ENV{BOOST_LIBRARYDIR})
+#message($ENV{BOOST_ROOT})
+#message($ENV{BOOST_INCLUDEDIR})
+#message($ENV{BOOST_LIBRARYDIR})
 
 message($ENV{LD_LIBRARY_PATH})
 

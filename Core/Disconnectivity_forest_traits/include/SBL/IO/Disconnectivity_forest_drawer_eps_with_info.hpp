@@ -103,15 +103,14 @@ namespace SBL
       // height: should represent total divergence (mass and divergence per point) or just mass?
       // these infos are in the map passed as parameter
       // this map is indexed by vertex index not vertex id
-      // get_data(v,graph) : returns vertex index
-      template <class Vertex, class BincolorSizeListMap, class Graph>
-      inline void operator()(Vertex v ,BincolorSizeListMap & bincolSizeListMap, Graph & graph )const
+      // idx: index of v
+      template <class Vertex, class BincolorSizeListMap>
+      inline void operator()(Vertex v ,BincolorSizeListMap & bincolSizeListMap, typename BincolorSizeListMap::key_type idx)const
       {		
    
         typedef typename BincolorSizeListMap::mapped_type BSL;
         typedef typename BincolorSizeListMap::key_type index_T;
-        index_T ind = graph[v];
-        BSL bsl= bincolSizeListMap[graph[v]];
+        BSL bsl= bincolSizeListMap[idx];
         
         typedef typename BSL::IndexList_T IndexList;
         //typedef typename BSL::BinColor_T BinColor;
@@ -130,8 +129,8 @@ namespace SBL
         p/=(double)bsl.indexlist.size()+1.; //+1 because of v itself
         size/=(double)bsl.indexlist.size()+1.; //+1 because of v itself
 
-        p=(double)rand()/RAND_MAX;
-        size=(double)rand()/RAND_MAX;
+        //p=(double)rand()/RAND_MAX;
+        //size=(double)rand()/RAND_MAX;
 
         
         //get the interpolated color from 
@@ -139,11 +138,11 @@ namespace SBL
         bwr_interpolate(p,r,g,b);
         
         
-        double width = this->m_embedder.get_delta_x();
+        double width = this->m_embedder.get_delta_x() - this->m_embedder.get_x_shift();
         double x = this->m_embedder(v).first - width/2.;
         double y = m_info_y;
 
-        double h=500. * size ;
+        double h=5000. * size ;
         
         double xr=x+width/2.;
         double yu=y+h;
