@@ -525,6 +525,7 @@ namespace SBL
           Index_type idx = Disconnectivity_forest_traits::get_data(vertices_map[*it], this->m_forest);
           drawer_dt(*it, m_index_2_bincolor_size_list,idx);
         }
+
       out4.close();
       
       std::ofstream out5((prefix + "_connected_components.txt").c_str());

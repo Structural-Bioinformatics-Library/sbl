@@ -138,7 +138,7 @@ namespace SBL
         bwr_interpolate(p,r,g,b);
         
         
-        double width = this->m_embedder.get_delta_x() - this->m_embedder.get_x_shift();
+        double width = this->m_embedder.get_delta_x() ;
         double x = this->m_embedder(v).first - width/2.;
         double y = m_info_y;
 

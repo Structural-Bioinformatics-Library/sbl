@@ -36,7 +36,7 @@ struct T_Persistence_diagram_traits
   typedef std::pair<FT, Edge>                                                Weighted_edge;
 
   typedef boost::adjacency_list<boost::vecS, boost::vecS, 
-				boost::bidirectionalS, Index_type, 
+				boost::bidirectionalS, FT, 
 				boost::property<boost::edge_weight_t, FT> >  Graph;
 
   typedef TDisconnectivityForestEmbedder<Graph>                              Disconnectivity_forest_embedder;
