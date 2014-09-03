@@ -523,15 +523,17 @@ namespace SBL
    
       //first I need to compute the maximum size of a box
       double maxSize=0;
+      double totalSize=0;
       for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
         if(boost::out_degree(*it, G) == 0){
           Index_type idx = Disconnectivity_forest_traits::get_data(vertices_map[*it], this->m_forest);
           double size;
           double dummy;
           drawer_dt.getSizeAndP(m_index_2_bincolor_size_list,idx,size,dummy);
+          totalSize+=size;
           maxSize = std::max(maxSize,size);
         }
-      
+      //maxSize*=totalSize; //normalize max size (totalSize<=1)
       
       //draw the info associated to the leaves only
       for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
