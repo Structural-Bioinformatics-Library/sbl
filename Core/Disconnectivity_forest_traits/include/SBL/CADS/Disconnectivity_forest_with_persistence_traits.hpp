@@ -812,13 +812,13 @@ namespace SBL
 	    G[u].is_persistent_leaf = false;
 	    G[w].is_persistent_internal_vertex = false;
 	    boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[u],
-									    boost::get_property(G, boost::graph_name).union_find_persistences[w]);
+											 boost::get_property(G, boost::graph_name).union_find_persistences[w]);
 	    if(boost::get_property(G, boost::graph_name).is_increasing_order)
 	      boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[u],
-									      boost::get_property(G, boost::graph_name).union_find_persistences[leaves.begin()->second]);
+											   boost::get_property(G, boost::graph_name).union_find_persistences[leaves.begin()->second]);
 	    else
 	      boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[u],
-									      boost::get_property(G, boost::graph_name).union_find_persistences[leaves.rbegin()->second]);
+											   boost::get_property(G, boost::graph_name).union_find_persistences[leaves.rbegin()->second]);
 	  }	
 
       else if(persistence < boost::get_property(G, boost::graph_name).persistence_threshold)
@@ -833,7 +833,7 @@ namespace SBL
 	    G[w].is_persistent_internal_vertex = true;
 
 	    boost::get_property(G, boost::graph_name).union_find_persistences.rewind_before_union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[u],
-											  boost::get_property(G, boost::graph_name).union_find_persistences[w]);
+												       boost::get_property(G, boost::graph_name).union_find_persistences[w]);
 	  }	
 
       boost::get_property(G, boost::graph_name).persistence_threshold = persistence;
