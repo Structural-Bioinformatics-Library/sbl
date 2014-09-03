@@ -483,8 +483,8 @@ namespace SBL
 	  persistences.insert(std::make_pair(this->m_watershed_transform_minima.get_persistence_of_minimum(extrema[i]), extrema[i]));
 
       std::string filename = prefix + "_persistences.txt";
-      std::ofstream out(filename.str().c_str());
-      for(typename std::multimap<double, Vertex>::const_iterator it = persistences.begin(); it != persistences.end(); it++)
+      std::ofstream out(filename.c_str());
+      for(typename std::multimap<double, Vertex>::const_reverse_iterator it = persistences.rbegin(); it != persistences.rend(); it++)
 	out << (*it).second << " " << (*it).first << std::endl;
       out.close();
     }
