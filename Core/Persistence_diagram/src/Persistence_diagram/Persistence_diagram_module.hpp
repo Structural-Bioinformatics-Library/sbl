@@ -88,6 +88,8 @@ namespace SBL
 
       typedef typename ModuleTraits::Graph                           Graph;
 
+      typedef typename ModuleTraits::Simplified_graph                Simplified_graph;
+
       typedef typename ModuleTraits::Disconnectivity_forest_embedder Disconnectivity_forest_embedder;
 
       typedef typename ModuleTraits::Disconnectivity_forest_drawer   Disconnectivity_forest_drawer;
@@ -478,16 +480,16 @@ namespace SBL
 
       //report the disconnectivity forest
       std::ofstream out4((prefix + "_disconnectivity_forest.eps").c_str());
-      Graph G;
+      Simplified_graph G;
       std::vector<typename Disconnectivity_forest_traits::Vertex> vertices_map;
       Disconnectivity_forest_traits::copy(this->m_forest, G, 0, std::back_inserter(vertices_map));
       
       Disconnectivity_forest_embedder embedder(G);
       Disconnectivity_forest_drawer drawer_dt(embedder, out4);
-      for(typename boost::graph_traits<Graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+      for(typename boost::graph_traits<Simplified_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	drawer_dt(boost::source(*it, G), boost::target(*it, G), G);
      
-      for(typename boost::graph_traits<Graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
+      for(typename boost::graph_traits<Simplified_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	std::cout << G[boost::source(*it, G)] << " " << G[boost::target(*it, G)] << std::endl;
       out4.close();
       
