@@ -39,24 +39,53 @@ namespace SBL
 
     /**
        \addPackageComponent{Molecular_interface_builder, T_Molecular_interface_builder_module,
-       Application's module for building the alpha-complex of a molecular model.,
 
-       \details
+       Module building the bicolor\, mediated and tricolor interfaces of a molecular structure.,
 
-       Builds the alpha-complex of the input 3D balls.
+       \details It builds from a given structure classifier an object
+       SBL::Modules::T_Molecular_interface_builder_module::Molecular_interface_builder
+       that groups into data structures the contacts between two given
+       partners\, and possibly contacts mediated by a mediator:
 
-       When using \vorlumeET\, the \eql{\alpha}-complex of these
-       spheres is computed\, as described in the CGAL
-       documentation. When using \vorlumeEP\, the class
-       SBL::CSB::T_Molecular_interface_builder<\refPackage{ParticleTraits}>
-       is used instead\, allowing to represent each particle without a
-       vertex of the \eql{\alpha}-complex. The
-       \refPackage{ParticleTraits} concept defines the base data
-       structure for representing a particle.
+       \li SBL::Modules::T_Molecular_interface_builder_module::Bicolor_interface accessible from SBL::Modules::T_Molecular_interface_builder_module::get_bicolor_interface\,
 
-       \tparam ModuleTraits Traits class for the module (see \refUserManual{Molecular_interface_builder} user's manual).
+       \li SBL::Modules::T_Molecular_interface_builder_module::Mediated_interface accessible from SBL::Modules::T_Molecular_interface_builder_module::get_mediated_interface\,
 
-       \tparam ModuleInput should define get_structure_classifier
+       \li SBL::Modules::T_Molecular_interface_builder_module::Tricolor_interface accessible from SBL::Modules::T_Molecular_interface_builder_module::get_tricolor_interface.
+
+       These data structures offer iterators over the different
+       components of the interfaces (particles of a partner or a
+       mediator\, contacts between two given partners\, or mediated
+       contacts\, connected components of adjacent contacts\,
+       etc...). Note that while the primitive interfaces are computed
+       at the construction of the
+       SBL::Modules::T_Molecular_interface_builder_module::Molecular_interface_builder
+       object\, the hierarchical interfaces are computed when one wants
+       to access them.
+
+       Various statistics on the interfaces are dumped:
+
+       \li the particles: number of connected components\, number of particles per connected component\,
+
+       \li the contacts: number of contacts per connected component\, surface area\, perimeter and curvature of the interface\,
+
+       \li the interface shelling (optional): integer representing how much a contact is buried in the interface.
+
+       When reporting the results into files\, three files are created for each pair of partners:
+
+       \li an XML file containing the full description of all the
+       interfaces involving the two given partners\,
+
+       \li a VMD file for visualizing the interfaces involving the two
+       given partners; note that when the interface shelling is
+       computed\, the interfaces are colored following the burying of
+       the contacts\,
+
+       \li when computing the interface shelling\, a XML file
+       describing the shelling of the interfaces of the two given
+       partners with all possible mediators.
+
+       \tparam ModuleTraits Traits class defining the type T_Molecular_interface_builder_module::Molecular_interface_builder.
 
        }
     */
@@ -68,74 +97,89 @@ namespace SBL
 
     public:
 
-      typedef T_Molecular_interface_builder_module<ModuleTraits> Self;
+      typedef T_Molecular_interface_builder_module<ModuleTraits>                      Self;
 
       typedef SBL::Modules::Module_base                                               Base;
 
-      //! @}
       //! \name Traits Requirements
       //! @{
 
     public:
 
-      //! Model of the alpha-complex of a molecular model.
+      //! \copydoc SBL::CSB::T_Molecular_interface_builder
       typedef typename ModuleTraits::Molecular_interface_builder                       Molecular_interface_builder;
 
       //! @}
-      //! \name Internal Types
+      //! \name Other Types
       //! @{
 
     public:
 
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier
       typedef typename Molecular_interface_builder::Molecular_structure_classifier     Molecular_structure_classifier;
 
-      //! Model of the alpha-complex of a molecular model.
-      typedef typename Molecular_structure_classifier::Particle_traits                 Particle_traits;
-
-      typedef typename Molecular_structure_classifier::Molecular_model_classifier      Molecular_model_classifier;
-
+      //! \copydoc SBL::CSB::T_Molecular_interface_builder::Bicolor_interface
       typedef typename Molecular_interface_builder::Bicolor_interface                  Bicolor_interface;
 
+      //! \copydoc SBL::CSB::T_Molecular_interface_builder::Mediated_interface
       typedef typename Molecular_interface_builder::Mediated_interface                 Mediated_interface;
 
+      //! \copydoc SBL::CSB::T_Molecular_interface_builder::Tricolor_interface
       typedef typename Molecular_interface_builder::Tricolor_interface                 Tricolor_interface;
 
+    private:
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Particle_traits
+      typedef typename Molecular_structure_classifier::Particle_traits                 Particle_traits;
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model_classifier
+      typedef typename Molecular_structure_classifier::Molecular_model_classifier      Molecular_model_classifier;
+
+      //! \copydoc SBL::CSB::T_Molecular_interface_builder::Molecular_structure_traits
       typedef typename Molecular_interface_builder::Molecular_structure_traits         Molecular_structure_traits;
 
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Partner_labels_traits
       typedef typename Molecular_structure_traits::Partner_labels_traits               Partner_labels_traits;
 
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Mediator_labels_traits
       typedef typename Molecular_structure_traits::Mediator_labels_traits              Mediator_labels_traits;
 
       typedef typename Partner_labels_traits::Label                                    Partner_label;
 
       typedef typename Mediator_labels_traits::Label                                   Mediator_label;
 
-    private:
-
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Partner_labels_forest 
       typedef typename Molecular_structure_traits::Partner_labels_forest               Partner_labels_forest;
 
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Mediator_labels_forest 
       typedef typename Molecular_structure_traits::Mediator_labels_forest              Mediator_labels_forest;
 
+      //! \copydoc SBL::CSB::T_Molecular_model_classifier_for_alpha_complex::Alpha_complex
       typedef typename Molecular_model_classifier::Alpha_complex                       Alpha_complex;
 
+      //! \copydoc SBL::Modules::T_Molecular_interface_builder_module_statistics
       typedef SBL::Modules::T_Molecular_interface_builder_module_statistics
       <Molecular_structure_classifier>                                                 Interface_statistics;
 
       struct Cell_complex_2_traits;
 
-      //! Directed acyclic graph representing the shelling diagram of an interface (see \refPackage{Cell_complex_shelling_diagram}).
+      //! \copydoc SBL::CADS::T_Cell_complex_shelling_diagram
       typedef SBL::CADS::T_Cell_complex_shelling_diagram
       <typename Cell_complex_2_traits::Cell>                                          Interface_shelling_forest;
     
+      //! Map recording the bicolor interfaces for each pair of partners.
       typedef std::map<boost::tuple<Partner_label, Partner_label>,
 		       Bicolor_interface>                                             Bicolor_interfaces_map;
     
+      //! Map recording the mediated interfaces for each pair of partners with a given mediator.
       typedef std::map<boost::tuple<Partner_label, Partner_label, Mediator_label>,
 		       Mediated_interface>                                            Mediated_interfaces_map;
     
+      //! Map recording the tricolor interfaces for each pair of partners with a given mediator.
       typedef std::map<boost::tuple<Partner_label, Partner_label, Mediator_label>,
 		       Tricolor_interface>                                            Tricolor_interfaces_map;
 
+      //! Serialization of bicolor interfaces with high level statistics.
       typedef SBL::Modules::T_Bicolor_interface_oserialization<Molecular_interface_builder> Bicolor_interface_oserialization;
 
       typedef SBL::Modules::T_Mediated_interface_oserialization<Molecular_interface_builder> Mediated_interface_oserialization;

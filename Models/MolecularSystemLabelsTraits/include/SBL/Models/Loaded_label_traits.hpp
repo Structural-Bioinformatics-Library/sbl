@@ -123,6 +123,17 @@ namespace SBL
        following arguments are the name of specified chains or other
        existing hierarchical labels to be grouped under the first hierarchical
        label.
+
+       Note that the following conventions are adopted for the name of
+       the labels:
+
+       \li if a label is composed by more than one character, it is
+       always representd in parenthesis;
+
+       \li for a composed label name, each component is separated by a
+       slash, showing the hierarchy of the composition.
+
+       \li a domain name must contain only alphanumerical characters.
        
        }
     */
@@ -366,9 +377,12 @@ namespace SBL
 					   std::map<std::string, int>& name_to_label)
 	{
 	  Self::s_number_of_primitive_labels++;
-	  Self::s_strings.push_back(label);
+	  if(label.size() > 1)
+	    Self::s_strings.push_back("(" + label + ")");
+	  else
+	    Self::s_strings.push_back(label);
 	  Self::s_parents.push_back(Self::s_number_of_primitive_labels);
-	  name_to_label.insert(std::make_pair(label, Self::s_number_of_primitive_labels));
+	  name_to_label.insert(std::make_pair(Self::s_strings.back(), Self::s_number_of_primitive_labels));
 	}
 
 	inline void create_primitive_labels(const std::map<std::string, std::string>& chain_to_template,
@@ -387,7 +401,7 @@ namespace SBL
 		  jt_end = template_to_domains.upper_bound(it->second);
 		for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
 		      jt = template_to_domains.lower_bound(it->second);  jt != jt_end; jt++)
-		  this->create_primitive_label(it->first + "-" + jt->second.first, name_to_label);
+		  this->create_primitive_label(it->first + "/" + jt->second.first, name_to_label);
 	      }
 	
 	}
@@ -395,9 +409,12 @@ namespace SBL
 	inline void create_hierarchical_label(const std::string& label,
 					      std::map<std::string, int>& name_to_label)
 	{
-	  Self::s_strings.push_back(label);
+	  if(label.size() > 1)
+	    Self::s_strings.push_back("(" + label + ")");
+	  else
+	    Self::s_strings.push_back(label);
 	  Self::s_parents.push_back(Self::s_strings.size());
-	  name_to_label.insert(std::make_pair(label, Self::s_strings.size()));
+	  name_to_label.insert(std::make_pair(Self::s_strings.back(), Self::s_strings.size()));
 	}
 
 	inline void make_hierarchy(const std::string& parent, const std::string& child,
@@ -424,7 +441,7 @@ namespace SBL
 		  jt_end = template_to_domains.upper_bound(it->second);
 		for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
 		      jt = template_to_domains.lower_bound(it->second);  jt != jt_end; jt++)
-		  this->make_hierarchy(it->first, it->first  + "-" + jt->second.first, name_to_label);
+		  this->make_hierarchy(it->first, it->first  + "/" + jt->second.first, name_to_label);
 	      }
 	    else
 	      {
@@ -459,7 +476,7 @@ namespace SBL
 		  {
 		    std::pair<std::string, std::vector<int> > p = jt->second;
 		    for(unsigned i = 0; i < p.second.size(); i++)
-		      Self::s_residue_id_to_label.insert(std::make_pair(p.second[i], std::make_pair(it->first, name_to_label[it->first  + "-" + p.first])));
+		      Self::s_residue_id_to_label.insert(std::make_pair(p.second[i], std::make_pair(it->first, name_to_label[it->first  + "/" + p.first])));
 		  }
 	      }
 	    

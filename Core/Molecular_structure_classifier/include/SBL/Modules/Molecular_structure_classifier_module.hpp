@@ -91,8 +91,7 @@ namespace SBL
 
     public:
 
-      //! \brief Functor classifying the particles of a molecular structure following their system's labels
-      //! \details SBL::CSB::T_Molecular_structure_classifier is a model of such a classifier
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier
       typedef typename ModuleTraits::Molecular_structure_classifier  Molecular_structure_classifier;
 
       //! @}
@@ -101,19 +100,19 @@ namespace SBL
 
     public:
 
-      //! \brief Functor classifying the particles of a geometric model following their contacts.
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model_classifier
       typedef typename Molecular_structure_classifier::Molecular_model_classifier          Molecular_model_classifier;
 
       //! \brief Type of molecular model for the model classifier.
       typedef typename Molecular_model_classifier::Molecular_model                         Molecular_model;
 
-      //! \brief Functor returning the primitive partner's label of a particle, if it is in a partner.
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Partner_label_classifier
       typedef typename Molecular_structure_classifier::Partner_label_classifier            Partner_label_classifier;
 
-      //! \brief Functor returning the primitive mediator's label of a particle, if it is in a mediator.
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Mediator_label_classifier
       typedef typename Molecular_structure_classifier::Mediator_label_classifier           Mediator_label_classifier;
 
-      //! \brief Functor returning the primitive extra's label of a particle, if it is an extra particle.
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Extra_label_classifier
       typedef typename Molecular_structure_classifier::Extra_label_classifier              Extra_label_classifier;
       
       //! @}
