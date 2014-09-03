@@ -87,20 +87,22 @@ this partner.}
 
 \section mol-system-label-traits-requirements Requirements
 
-  The MolecularSystemLabelsTraits concept defines all the features
-  common to a system's labels forest of one of the three
-  aforementioned semantic (partner, mediator or extra). It has four
-  requirements:
+Conceptually, one may see a set of labels as a directed graph --
+possibly not connected, representing the systems label forest of this
+set.
 
-  \li the <em> System_label </em> enum type: it enumerates all the
+The MolecularSystemLabelsTraits concept defines all the requirements
+  common to a system's labels forest. These requirements are:
+
+  \li the <em> Label </em> type: it enumerates all the
   labels of the forest; in particular, it enumerates first the
   primitive labels, and then the hierarchical labels, with consecutive
   increasing integers starting at 1,
 
-  \li the <em> get_number_of_systems_labels </em> static method: it
+  \li the <em> get_number_of_labels </em> static method: it
   returns the number of labels in the forest,
 
-  \li the <em> get_number_of_primitive_systems_labels </em> static
+  \li the <em> get_number_of_primitive_labels </em> static
   method: it returns the number of primitive labels in the forest,
 
   \li the <em> get_parent_of </em> static method: given a label of the
@@ -108,6 +110,116 @@ this partner.}
 
   \li the <em> to_string </em> static method: given a label of the
   forest, it returns its string version.
+
+  \li \toblue{the <em> Primitive_label_classifier </em> structure: it
+  is a functor that, given a particle, returns a pair (boolean, Label)
+  stating if the input particle has one of the primitive label defined
+  in this class, and if it is the case, this primitive label. Note
+  that the classification of particles following the labels may depend
+  on user-defined data : the Primitive_label_classifier structure
+  follows the <b>Loader</b> concept, as explained in the package
+  \refPackage{Module_base}.}
+
+
+\section mol-system-label-traits-examples Examples
+
+This section aims to provide three different examples of models of
+\refPackage{MolecularSystemLabelsTraits} to show how to make such a
+model.
+
+
+\subsection mol-system-label-traits-examples-one-label One label
+
+The model SBL::Models::One_label_traits provides one simple label:
+
+
+
+\todo{Tom: dispatch into the refs of the models}
+
+Example implementations of this concept:
+
+\li The simplest one: Extra_label_traits
+
+\li  Hierarchical labels to represent an immunoglobulin: IG_label_traits
+
+\todo{mention 2 things: code + example}
+
+\li Labels corresponding to domains in a protein, loaded from a file: 
+
+
+Primitive labels can be specified in two ways.
+
+<b>Specification by chain</b>. This is the default mode. One label is
+created for each chain, so that \intervorEbif reports all contacts
+observed between any two chains.
+
+<b>Specification by domain</b>. Let a <em>split template</em> of a chain be
+ specification of a partitioning of this chain  into domains. This template
+can be used to split several chains using the same pattern. 
+
+
+\tored{Example 1: contacts within chains.}
+
+The example 1 GGI used in immuno with Simon.
+
+\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
+
+
+\tored{Example 2: contacts within domains within a homo-trimer.}
+
+The example EFF-1 from Felix Rey
+
+\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
+ 
+We define a template splitting a chain into 5 domains, and apply it to a list of chains:
+
+\verbatim
+# split template specification
+resid-template-begin template-one
+domain1 10-50 70-100
+etc
+end
+
+# splitting a list of chains: yields 10 labels here
+template-one A,C,E
+label-by-chain D,E
+\endverbatim
+
+
+
+The following comments are in order:
+
+\li There are 3 ways to instantiate a split pattern:
+\verbatim
+# splitting every chain in a list possibly reduced to a singleton
+split-template A, D, E
+
+# splitting all chains: yields 5n labels if n chains
+split-template *
+\endverbatim
+
+
+\li  For a chain instantiated using a split template: 
+
+-- a label is created for each domain of that chain.
+
+-- a default label for  residues not covered by the specification (typically: coil loops).
+
+-- NB: if a specified domain is absent from a chain (this happens if
+the crystallographer could not reconstruct that region), the label is
+created. But the absence of particle means that no interface using
+this label will be found.
+
+\li If a model contains a chain for which no split template is provided, 
+a label is created for the whole chain.
+
+
+
+
+<b> Specification by atom serial number</b>. The serial numbers are
+unique within a model.  Thus, one label is created for each list of
+ranges of atoms -- no need to specify the chains.
+
 
 \endPackageUserManual{MolecularSystemLabelsTraits}
 */

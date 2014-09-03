@@ -36,11 +36,9 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits,
-
-       \struct No_label_traits
-
-       \brief Traits class defining no system's label.
+       \addPackageComponent{MolecularSystemLabelsTraits, No_label_traits,
+       Traits class defining no system's label.,
+       Traits class defining no system's label.
        }
     */
     struct No_label_traits
