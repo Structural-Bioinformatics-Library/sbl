@@ -488,9 +488,7 @@ namespace SBL
       Disconnectivity_forest_drawer drawer_dt(embedder, out4);
       for(typename boost::graph_traits<Simplified_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	drawer_dt(boost::source(*it, G), boost::target(*it, G), G);
-     
-      for(typename boost::graph_traits<Simplified_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
-	std::cout << G[boost::source(*it, G)] << " " << G[boost::target(*it, G)] << std::endl;
+
       out4.close();
       
       std::ofstream out5((prefix + "_connected_components.txt").c_str());
