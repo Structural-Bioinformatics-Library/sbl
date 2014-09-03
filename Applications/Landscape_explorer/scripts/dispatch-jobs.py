@@ -24,7 +24,9 @@ class Config_options:
         # load the random starts
         if len(Config_options.random_starts) == 0:
             #f = open("pathsample-mins-ordered-10-lowest.pointd")
-            f = open("random_quenched_BLN_100.txt")
+          #  f = open("random_quenched_BLN_100.txt")
+            f = open("../demos/cluster1-init.txt")
+
             Config_options.random_starts = f.readlines()
             print "Number of random starts: %s " % len(Config_options.random_starts)
         self.start = start
@@ -38,7 +40,7 @@ class Config_options:
         self.str_lambda_temp = re.sub("\.",'_', self.str_lambda_temp)
         print start
         if int(start) == 0:
-            self.str_start = "gmin"
+            self.str_start = "centroid1"
 
         else:
             self.str_start = "min%s" % start
@@ -120,6 +122,9 @@ nb_samples = [10000]
 def run_on_machine(password, machine, delta, start, lambda_temp, nb_samples, app, run_nb):
     # copy static exe onto the target machine
     cmd = "scp %s/%s %s:/tmp" % (getenv_or_die("HOME"), app , machine)
+   # cmd+ = "scp %s/%s %s:/tmp" % (getenv_or_die("HOME"), app , machine)
+
+    
     os.system(cmd)
 
     fp_fab = open("fabfile.py", "a")
@@ -157,7 +162,8 @@ def run_on_machine(password, machine, delta, start, lambda_temp, nb_samples, app
   #  elif app == "trrt-BLN.exe":
 #	cmd_on_remote = "./%s -f %s -m ~/mols_archives/landscapes/bln_sampler/wales_10_ss.txt" %(app, machine_run_spec_fnames[0])
     else:	
-        cmd_on_remote = "./%s -f %s "%(app, machine_run_spec_fnames[0])
+        #with checkpoints and centroid
+        cmd_on_remote = "./%s -f %s -c $MOLS_ARCHIVES_REF/landscapes/bln/oakley_wales_data/cluster1_full.txt"%(app, machine_run_spec_fnames[0])
 
     print cmd_on_remote
 
