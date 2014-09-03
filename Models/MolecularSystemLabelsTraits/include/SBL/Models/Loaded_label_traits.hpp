@@ -183,7 +183,7 @@ namespace SBL
       static std::string to_string(Label label)
       {
 	assert(0 < label && label <=  Self::get_number_of_labels());
-	return Self::s_strings[label - 1];
+	return "(" + Self::s_strings[label - 1] + ")";
       }
 
       //! \brief Functor returning a pair classifying a particle.
@@ -377,10 +377,7 @@ namespace SBL
 					   std::map<std::string, int>& name_to_label)
 	{
 	  Self::s_number_of_primitive_labels++;
-	  if(label.size() > 1)
-	    Self::s_strings.push_back("(" + label + ")");
-	  else
-	    Self::s_strings.push_back(label);
+	  Self::s_strings.push_back(label);
 	  Self::s_parents.push_back(Self::s_number_of_primitive_labels);
 	  name_to_label.insert(std::make_pair(Self::s_strings.back(), Self::s_number_of_primitive_labels));
 	}
@@ -409,10 +406,7 @@ namespace SBL
 	inline void create_hierarchical_label(const std::string& label,
 					      std::map<std::string, int>& name_to_label)
 	{
-	  if(label.size() > 1)
-	    Self::s_strings.push_back("(" + label + ")");
-	  else
-	    Self::s_strings.push_back(label);
+	  Self::s_strings.push_back(label);
 	  Self::s_parents.push_back(Self::s_strings.size());
 	  name_to_label.insert(std::make_pair(Self::s_strings.back(), Self::s_strings.size()));
 	}
