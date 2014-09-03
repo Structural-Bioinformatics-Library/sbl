@@ -96,27 +96,19 @@ namespace SBL
       
     public:
 
-      // here I draw the rectangle associated to the corresponfing vertex
-      // x : m_embedder(v) returns (x,y)
-      // y : around the hardcoded 600
-      // width: get_delta_x
-      // height: should represent total divergence (mass and divergence per point) or just mass?
-      // these infos are in the map passed as parameter
-      // this map is indexed by vertex index not vertex id
-      // idx: index of v
-      template <class Vertex, class BincolorSizeListMap>
-      inline void operator()(Vertex v ,BincolorSizeListMap & bincolSizeListMap, typename BincolorSizeListMap::key_type idx)const
-      {		
-   
+      template <class BincolorSizeListMap>
+      void getSizeAndP(BincolorSizeListMap & bincolSizeListMap,typename BincolorSizeListMap::key_type idx,
+                      double & size, double & p)const{
         typedef typename BincolorSizeListMap::mapped_type BSL;
         typedef typename BincolorSizeListMap::key_type index_T;
-        BSL bsl= bincolSizeListMap[idx];
         
         typedef typename BSL::IndexList_T IndexList;
         //typedef typename BSL::BinColor_T BinColor;
         //typedef typename BSL::InfoSize_T InfoSize;
-        double p=bsl.bincolor;
-        double size=bsl.size;
+
+        BSL bsl= bincolSizeListMap[idx];
+        size=bsl.size;
+        p=bsl.bincolor;
         
         //iterate over gathered vertices
         //add all the bin colors and normalize
@@ -128,9 +120,28 @@ namespace SBL
         }
         p/=(double)bsl.indexlist.size()+1.; //+1 because of v itself
         size/=(double)bsl.indexlist.size()+1.; //+1 because of v itself
-
-        //p=(double)rand()/RAND_MAX;
-        //size=(double)rand()/RAND_MAX;
+      }
+        
+      
+      
+      // here I draw the rectangle associated to the corresponfing vertex
+      // x : m_embedder(v) returns (x,y)
+      // y : around the hardcoded 600
+      // width: get_delta_x
+      // height: should represent total divergence (mass and divergence per point) or just mass?
+      // these infos are in the map passed as parameter
+      // this map is indexed by vertex index not vertex id
+      // idx: index of v
+      template <class Vertex, class BincolorSizeListMap>
+      inline void operator()(Vertex v ,BincolorSizeListMap & bincolSizeListMap, 
+                             typename BincolorSizeListMap::key_type idx, double maxSize)const
+      {		
+   
+        
+        double p;
+        double size;
+        
+        getSizeAndP(bincolSizeListMap,idx,size,p);
 
         
         //get the interpolated color from 
@@ -142,7 +153,7 @@ namespace SBL
         double x = this->m_embedder(v).first - width/2.;
         double y = m_info_y;
 
-        double h=5000. * size ;
+        double h=500. * size/maxSize ;
         
         double xr=x+width/2.;
         double yu=y+h;

@@ -520,12 +520,24 @@ namespace SBL
       Disconnectivity_forest_drawer drawer_dt(embedder, out4);
       for(typename boost::graph_traits<Simplified_graph>::edge_iterator it = boost::edges(G).first; it != boost::edges(G).second; it++)
 	drawer_dt(boost::source(*it, G), boost::target(*it, G), G);
-     
+   
+      //first I need to compute the maximum size of a box
+      double maxSize=0;
+      for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
+        if(boost::out_degree(*it, G) == 0){
+          Index_type idx = Disconnectivity_forest_traits::get_data(vertices_map[*it], this->m_forest);
+          double size;
+          double dummy;
+          drawer_dt.getSizeAndP(m_index_2_bincolor_size_list,idx,size,dummy);
+          maxSize = std::max(maxSize,size);
+        }
+      
+      
       //draw the info associated to the leaves only
       for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
         if(boost::out_degree(*it, G) == 0){
           Index_type idx = Disconnectivity_forest_traits::get_data(vertices_map[*it], this->m_forest);
-          drawer_dt(*it, m_index_2_bincolor_size_list,idx);
+          drawer_dt(*it, m_index_2_bincolor_size_list,idx,maxSize);
         }
 
       out4.close();
