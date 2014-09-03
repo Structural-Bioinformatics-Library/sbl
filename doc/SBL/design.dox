@@ -81,6 +81,7 @@ in capital and all words attached; the name of a model of a concept is
 written with minuscule characters except for the first letter of the
 first word, and all words are separated by an underscore.
 
+
 \subsection subsec-definitions-template Templates
 
 Components of the \SBLC library are designed so as to be generic: we
@@ -136,6 +137,102 @@ utility for the applications defined in \SBLA.
 \refPackage{Space_filling_model_interface}): such packages are
 applications solving a given problem in structural biological.
 
+
+
+\section doc-architecture Documentation Architecture
+
+\subsection sec-generating-doc Generating the documentation
+
+
+\subsection sec-structure-doc Documentation Structure
+
+The documentation is split into user and reference manuals.  Broadly,
+each package has its user manual, and each class its reference manual.
+
+Different parts  of the library have specific structures, namely:
+
+<ol>
+<li> Package from Core. The user manual provides a description of
+algorithms and data structures, plus application examples.
+
+<li> Package from Models. A package corresponds to one concept, and has
+one user manual. The user manual defines the requirements of the
+concept, and provides example models.
+
+The models correspond to classes within this package, each class
+being documented in its reference manual.
+
+<li> Package from Applications. The user manual features the following sections:
+
+<ol>
+<li> <em>Goals</em>: goals pursued by the application.</li>
+
+<li> <em>Using</em>: presents the the-requisites, together with the input and output file types.</li>
+
+<li> <em>Algorithms and Methods</em>: discusses the key steps of the algorithms involved.</li>
+
+<li> <em>Programmer's Workflow</em>: a clickable graph representing the
+workflow together with the template parameters required to instantiate
+the classes involved in this workflow.</li>
+
+<li> <em>External dependencies</em>: this section is absent if no specific
+dependency is involved.</li> 
+</ol>
+
+</li>
+</ol>
+
+
+
+\subsection sec-developing-doc Managing the documentation
+
+There are two levels of documentation described in section \ref
+subsubsec-library-doc. The script <em> sbl-doc-manager.py </em>
+allows generating the documentation at the package or global levels.
+
+For a package documentation:
+\verbatim
+> sbl-doc-manager.py -p Intervor [-w /path/to/sbl/directory] [-b]
+\endverbatim
+
+For the overall documentation:
+\verbatim
+> sbl-doc-manager.py [-w /path/to/sbl/directory] [-b]
+\endverbatim
+
+<p> At the package level, the script:
+
+\li creates a new directory where the package and the Doxygen
+configuration files are copied.
+
+\li runs doxygen on the doc sub-directory for creating the html
+documentation.
+
+Note that at the package level, the cross-references with the other packages are broken.
+
+<p> At the library level, the script:
+
+\li creates a new directory where a released version of the library is
+constructed using cmake. After this step, the new directory contains a
+sub-directory called doc that groups all the user manuals and doxygen
+configuration files.
+
+\li runs doxygen on the doc sub-directory for creating the html
+documentation.
+
+\li modifies the output html so as to add logos to the packages.
+
+<p> Additional remarks:
+
+\li The directory of \SBL containing the documentation directory can be
+specified with the option -w. As an alternative, one can specify the
+"SBL_DIR" environment variable.
+
+\li  The -d /path/to/doc option specifies where to build the documentation (by default, on the /tmp/sbl_doc directory).
+
+\li  The -b pops up a  browser with the main page opened.
+
+todo: internal doc ????
 
 \section sec-architecture Library Architecture
 
@@ -691,53 +788,4 @@ the package, but not renaming the package in the content of the files
 
 Finally, the command -l will list all available packages.
 
-\subsection sec-developing-doc Managing the documentation
-
-There are two levels of documentation described in section \ref
-subsubsec-library-doc. The script <em> sbl-doc-manager.py </em>
-allows generating the documentation at the package or global levels.
-
-For a package documentation:
-\verbatim
-> sbl-doc-manager.py -p Intervor [-w /path/to/sbl/directory] [-b]
-\endverbatim
-
-For the overall documentation:
-\verbatim
-> sbl-doc-manager.py [-w /path/to/sbl/directory] [-b]
-\endverbatim
-
-<p> At the package level, the script:
-
-\li creates a new directory where the package and the Doxygen
-configuration files are copied.
-
-\li runs doxygen on the doc sub-directory for creating the html
-documentation.
-
-Note that at the package level, the cross-references with the other packages are broken.
-
-<p> At the library level, the script:
-
-\li creates a new directory where a released version of the library is
-constructed using cmake. After this step, the new directory contains a
-sub-directory called doc that groups all the user manuals and doxygen
-configuration files.
-
-\li runs doxygen on the doc sub-directory for creating the html
-documentation.
-
-\li modifies the output html so as to add logos to the packages.
-
-<p> Additional remarks:
-
-\li The directory of \SBL containing the documentation directory can be
-specified with the option -w. As an alternative, one can specify the
-"SBL_DIR" environment variable.
-
-\li  The -d /path/to/doc option specifies where to build the documentation (by default, on the /tmp/sbl_doc directory).
-
-\li  The -b pops up a  browser with the main page opened.
-
-todo: internal doc ????
 */

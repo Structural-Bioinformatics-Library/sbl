@@ -511,7 +511,8 @@ namespace SBL
       //report the disconnectivity forest
       std::ofstream out4((prefix + "_disconnectivity_forest.eps").c_str());
       Graph G;
-      Disconnectivity_forest_traits::copy(this->m_forest, G);
+      std::vector<typename Disconnectivity_forest_traits::Vertex> vertices_map;
+      Disconnectivity_forest_traits::copy(this->m_forest, G, 0, std::back_inserter(vertices_map));
       
       Disconnectivity_forest_embedder embedder(G);
       Disconnectivity_forest_drawer drawer_dt(embedder, out4);

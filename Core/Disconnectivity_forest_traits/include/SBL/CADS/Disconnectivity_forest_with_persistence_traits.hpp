@@ -217,6 +217,10 @@ namespace SBL
       template <class OtherGraph>
       static inline void copy(const Graph& F, OtherGraph& G, const DateType& delta = 0);
 
+      //! Same as before, but store the vertices of F in their order of insertion in G, and return them in the output iterator.
+      template <class OtherGraph, class OutputIterator>
+      static inline OutputIterator copy(const Graph& F, OtherGraph& G, const DateType& delta, OutputIterator out);
+
 
       //! @}
       //! \name Accessing Vertices
@@ -285,6 +289,8 @@ namespace SBL
 
       static inline void set_persistence_threshold(const DateType& persistence, Graph& G);
 
+      static inline DateType get_persistence_of_leaf(Leaf u, Graph& G);
+
       template <class OutputIterator>
       static inline OutputIterator get_finite_persistence_intervals(const Graph& G, OutputIterator out);
 
@@ -316,6 +322,8 @@ namespace SBL
 
 	bool               is_available;
 
+	bool               has_internal_vertex_merge;
+
 	Internal_vertex    internal_vertex_merge;
 
 	bool               is_persistent_leaf;
@@ -326,6 +334,7 @@ namespace SBL
 	  : data(),
 	    date(de),
 	    is_available(true),
+	    has_internal_vertex_merge(false),
 	    is_persistent_leaf(false),
 	    is_persistent_internal_vertex(false)	    
 	{
@@ -335,6 +344,7 @@ namespace SBL
 	  : data(da),
 	    date(de),
 	    is_available(true),
+	    has_internal_vertex_merge(false),
 	    is_persistent_leaf(false),
 	    is_persistent_internal_vertex(false)	    
 	{
@@ -590,6 +600,7 @@ namespace SBL
 	  boost::get_property(G, boost::graph_name).leaves_by_persistence.insert(std::make_pair(persistence, l));
 	  G[l].is_available = false;
 	  G[l].internal_vertex_merge = w;
+	  G[l].has_internal_vertex_merge = true;
 
 	  if(persistence <= boost::get_property(G, boost::graph_name).persistence_threshold)
 	    {
@@ -681,10 +692,10 @@ namespace SBL
     }
 
     template <class DateType, class DataType>
-    template <class OtherGraph>
-    void
+    template <class OtherGraph, class OutputIterator>
+    OutputIterator
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    copy(const Graph& F, OtherGraph& G, const DateType& delta)
+    copy(const Graph& F, OtherGraph& G, const DateType& delta, OutputIterator out)
     {
       Union_find union_find;
 
@@ -724,6 +735,7 @@ namespace SBL
 	  vertices.push(u);
 	  Vertex u_G = boost::add_vertex(G);
 	  G[u_G] = F[u].date;
+	  *out = u;
 	  vertices_map.insert(std::make_pair(u, u_G));
 	}
 	
@@ -750,11 +762,24 @@ namespace SBL
 		vertices.push(*jt);
 		Vertex child = boost::add_vertex(G);
 		G[child] = F[*jt].date;
+		*out = *jt;
 		vertices_map.insert(std::make_pair(*jt, child));
 		boost::add_edge(v_G, child, G).second;
 		jt++; 
 	      }
 	}
+
+      return out;
+    }
+
+    template <class DateType, class DataType>
+    template <class OtherGraph>
+    void
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    copy(const Graph& F, OtherGraph& G, const DateType& delta)
+    {
+      std::vector<Vertex> vertex_map;
+      Self::copy(F, G, delta, std::back_inserter(vertex_map));
     }
 
 
@@ -805,16 +830,16 @@ namespace SBL
 	    G[u].is_persistent_leaf = false;
 	    G[w].is_persistent_internal_vertex = false;
 	    boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[u],
-									    boost::get_property(G, boost::graph_name).union_find_persistences[w]);
+											 boost::get_property(G, boost::graph_name).union_find_persistences[w]);
 	    if(boost::get_property(G, boost::graph_name).is_increasing_order)
 	      boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[u],
-									      boost::get_property(G, boost::graph_name).union_find_persistences[leaves.begin()->second]);
+											   boost::get_property(G, boost::graph_name).union_find_persistences[leaves.begin()->second]);
 	    else
 	      boost::get_property(G, boost::graph_name).union_find_persistences.union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[u],
-									      boost::get_property(G, boost::graph_name).union_find_persistences[leaves.rbegin()->second]);
+											   boost::get_property(G, boost::graph_name).union_find_persistences[leaves.rbegin()->second]);
 	  }	
 
-      else
+      else if(persistence < boost::get_property(G, boost::graph_name).persistence_threshold)
 	for(typename std::multimap<DateType, Leaf>::const_iterator 
 	      it = boost::get_property(G, boost::graph_name).leaves_by_persistence.lower_bound(persistence);
 	    it != boost::get_property(G, boost::graph_name).leaves_by_persistence.upper_bound(boost::get_property(G, boost::graph_name).persistence_threshold); it++)
@@ -826,10 +851,40 @@ namespace SBL
 	    G[w].is_persistent_internal_vertex = true;
 
 	    boost::get_property(G, boost::graph_name).union_find_persistences.rewind_before_union_sets(boost::get_property(G, boost::graph_name).union_find_persistences[u],
-											  boost::get_property(G, boost::graph_name).union_find_persistences[w]);
+												       boost::get_property(G, boost::graph_name).union_find_persistences[w]);
 	  }	
 
       boost::get_property(G, boost::graph_name).persistence_threshold = persistence;
+    }
+
+    template <class DateType, class DataType>
+    DateType
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    get_persistence_of_leaf(Leaf u, Graph& G)
+    {
+      assert(Self::is_leaf(u, G));
+      if(G[u].has_internal_vertex_merge)
+	{
+	  if(boost::get_property(G, boost::graph_name).is_increasing_order)
+	    return Self::get_date(G[u].internal_vertex_merge, G) - Self::get_date(u, G);
+	  else
+	    return Self::get_date(u, G) - Self::get_date(G[u].internal_vertex_merge, G);
+	}
+      else
+	{
+	  if(boost::get_property(G, boost::graph_name).is_increasing_order)
+	    {
+	      if(std::numeric_limits<DateType>::has_infinity)
+		return std::numeric_limits<DateType>::infinity();
+	      else
+		return std::numeric_limits<DateType>::max();
+	    }
+	  else
+	    {
+	      return std::numeric_limits<DateType>::min();
+	    }
+	    
+	}
     }
 
     template <class DateType, class DataType>
