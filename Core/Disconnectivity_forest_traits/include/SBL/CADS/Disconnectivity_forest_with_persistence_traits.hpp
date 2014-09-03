@@ -217,6 +217,10 @@ namespace SBL
       template <class OtherGraph>
       static inline void copy(const Graph& F, OtherGraph& G, const DateType& delta = 0);
 
+      //! Same as before, but store the vertices of F in their order of insertion in G, and return them in the output iterator.
+      template <class OtherGraph, class OutputIterator>
+      static inline OutputIterator copy(const Graph& F, OtherGraph& G, const DateType& delta, OutputIterator out);
+
 
       //! @}
       //! \name Accessing Vertices
@@ -688,10 +692,10 @@ namespace SBL
     }
 
     template <class DateType, class DataType>
-    template <class OtherGraph>
-    void
+    template <class OtherGraph, class OutputIterator>
+    OutputIterator
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
-    copy(const Graph& F, OtherGraph& G, const DateType& delta)
+    copy(const Graph& F, OtherGraph& G, const DateType& delta, OutputIterator out)
     {
       Union_find union_find;
 
@@ -731,6 +735,7 @@ namespace SBL
 	  vertices.push(u);
 	  Vertex u_G = boost::add_vertex(G);
 	  G[u_G] = F[u].date;
+	  *out = u;
 	  vertices_map.insert(std::make_pair(u, u_G));
 	}
 	
@@ -757,11 +762,24 @@ namespace SBL
 		vertices.push(*jt);
 		Vertex child = boost::add_vertex(G);
 		G[child] = F[*jt].date;
+		*out = *jt;
 		vertices_map.insert(std::make_pair(*jt, child));
 		boost::add_edge(v_G, child, G).second;
 		jt++; 
 	      }
 	}
+
+      return out;
+    }
+
+    template <class DateType, class DataType>
+    template <class OtherGraph>
+    void
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    copy(const Graph& F, OtherGraph& G, const DateType& delta)
+    {
+      std::vector<Vertex> vertex_map;
+      Self::copy(F, G, delta, std::back_inserter(vertex_map));
     }
 
 
