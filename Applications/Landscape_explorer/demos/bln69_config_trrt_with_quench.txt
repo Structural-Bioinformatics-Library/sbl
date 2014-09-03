@@ -1,5 +1,5 @@
-nb_samples 100
-prefix bln69_100
+nb_samples 10000
+prefix bln69_10000
 BoltzK 1
 FailsMin 10
 FailsTrans 100

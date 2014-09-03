@@ -44,7 +44,8 @@ struct Energy_comparator{
 typedef std::map<EL_sample_rep, int ,Energy_comparator>  Energy_order_samples_to_mass_map;
 
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int, boost::listS, boost::listS> Transition_graph_traits;
+typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int> Transition_graph_traits;
+// typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int, boost::listS, boost::listS> Transition_graph_traits;
 typedef Transition_graph_traits::Graph                                                        Transition_graph;
 
 typedef SBL::IO::T_Hierarchical_serialization_xml_iarchive<EL_sample,
@@ -88,9 +89,9 @@ void parse_command_line(int argc, char *argv[], Options& options)
   boost::program_options::options_description description("Options");
 
   description.add_options()
-    ("samples-filename,s", boost::program_options::value<std::string>(&options.samples_fn)->default_value(""), "Input xml file containing the samples")
-    ("reference_minima,m", boost::program_options::value<std::string>(&options.reference_minima_fn)->default_value(""), "Input xml file containing the reference minima")
-    ("reference_ts,t", boost::program_options::value<std::string>(&options.reference_ts_fn)->default_value(""), "Input xml file containing the reference transition states")
+    ("samples-filename,s", boost::program_options::value<std::string>(&options.samples_fn)->default_value(""), "Input binary file containing the samples")
+    ("reference_minima,m", boost::program_options::value<std::string>(&options.reference_minima_fn)->default_value(""), "Input plain txt file containing on the first line the name of the file containing the conformations and the energies starting from the second line")
+    ("reference_ts,t", boost::program_options::value<std::string>(&options.reference_ts_fn)->default_value(""), "Input plain txt file containing on the first line the name of the file containing the conformations and the indices of the minima the saddle point links and energies of the saddle starting from the second line")
     ;
 
   boost::program_options::variables_map vm; 
@@ -267,7 +268,8 @@ void save_transition_graph(const std::string& filename, Transition_graph& G){
 
   std::ofstream out(filename.c_str());
   boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
-  SBL::IO::save<EL_sample_rep, int, boost::listS, boost::listS>(*archive, G);
+  SBL::IO::save<EL_sample_rep, int, boost::vecS, boost::vecS>(*archive, G);
+  // SBL::IO::save<EL_sample_rep, int, boost::listS, boost::listS>(*archive, G);
   delete archive;
   out.close();
 
@@ -389,19 +391,22 @@ void dump_stats_on_tg(Transition_graph& G)
 	it = Transition_graph_traits::minima(G).first; it != Transition_graph_traits::minima(G).second; it++)
     if(Transition_graph_traits::get_sample(G, *it)->get_height() < -104)
       {
+	out << std::setprecision(2);
+	double energy_min = Transition_graph_traits::get_sample(G, *it)->get_height() ;
 	std::map<double, EL_sample_rep> distances;
-	out << *it << ": ";
+	unsigned index = *it;
+	out << index+1 << " & " <<std::distance(Transition_graph_traits::transition_states(*it, G).first,Transition_graph_traits::transition_states(*it, G).second)<<" ";
 	for(Transition_graph_traits::Incident_transition_states_iterator 
 	      jt = Transition_graph_traits::transition_states(*it, G).first; jt != Transition_graph_traits::transition_states(*it, G).second; jt++)
 	  distances.insert(std::make_pair(Distance()(Transition_graph_traits::get_sample(G, *it), 
 						     Transition_graph_traits::get_sample(G, *jt)),
 					  Transition_graph_traits::get_sample(G, *jt)));
 
-	out << "min (" << distances.begin()->first << ", " << distances.begin()->second->get_height() << ") ";
+	out << "& (" << distances.begin()->first << ", " << distances.begin()->second->get_height()- energy_min << ") ";
 	std::map<double, EL_sample_rep>::const_iterator median_dist = distances.begin();
 	std::advance(median_dist, distances.size() / 2);
-	out << "median (" << median_dist->first << ", " << median_dist->second->get_height() << ") ";
-	out << "max (" << distances.rbegin()->first << ", " << distances.rbegin()->second->get_height() << ") ";
+	out << "& (" << median_dist->first << ", " << median_dist->second->get_height()- energy_min << ") ";
+	out << "& (" << distances.rbegin()->first << ", " << distances.rbegin()->second->get_height()- energy_min << ") "<<"\\";
 	out << std::endl;
       }
   out.close();
@@ -457,7 +462,7 @@ int main(int argv, char** argc){
 
   dump_stats_on_tg(G);
   if (options.samples_fn == "") {
-    save_transition_graph("all_transition_graph.xml", G);
+    // save_transition_graph("all_transition_graph.xml", G);
     return 0;
   }
   
