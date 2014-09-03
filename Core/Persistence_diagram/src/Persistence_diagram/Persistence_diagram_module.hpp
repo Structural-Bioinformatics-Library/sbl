@@ -41,6 +41,7 @@
 #include <boost/progress.hpp>
 #endif
 
+#include <boost/tuple/tuple.hpp>
 
 namespace SBL
 {
@@ -111,8 +112,21 @@ namespace SBL
       typedef int BinColor; //0,1
       typedef double InfoSize;
       
-      //replace pair by a struct and add std::list<Index_type>
-      typedef std::map<Index_type, std::pair<BinColor,InfoSize> >                                                  Index_to_bincolor_size_list_map;
+      typedef std::list<Index_type> IndexList;
+      
+      
+      struct BincolorSizeIndexlist{
+        BinColor bincolor;
+        InfoSize size;
+        IndexList indexlist;
+        
+        typedef BinColor BinColor_T;
+        typedef InfoSize InfoSize_T;
+        typedef IndexList IndexList_T;
+        
+      };
+      
+      typedef std::map<Index_type, BincolorSizeIndexlist >               Index_to_bincolor_size_list_map;
 
       
       //! \name Attributes
@@ -507,7 +521,7 @@ namespace SBL
       //draw the info associated to the leaves only
       for(typename boost::graph_traits<Graph>::vertex_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
         if(boost::out_degree(*it, G) == 0)
-          drawer_dt(*it,m_index_2_bincolor_size_list);
+          drawer_dt(*it,m_index_2_bincolor_size_list,G);
       
       out4.close();
       
@@ -530,17 +544,20 @@ namespace SBL
       InfoSize s;
       if (myReadFile.is_open()) {
         while (myReadFile >> i >> c >> s) {
-            m_index_2_bincolor_size_list[i] = std::make_pair(c,s);
+            BincolorSizeIndexlist bc;
+            bc.bincolor = c;
+            bc.size = s;
+            m_index_2_bincolor_size_list[i] = bc;
         }
       }
       myReadFile.close();
 
-///TODO
-//       for(typename Disconnectivity_forest_traits::Leaves_iterator it = Disconnectivity_forest_traits::leaves(this->m_forest).first; it != Disconnectivity_forest_traits::leaves(this->m_forest).second; it++)
-//         Disconnectivity_forest_traits::get_leaves_gathered_with(*it,this->m_forest,output_iterator);
-//iterate over the structure loaded with the output_iterator using it2
-      //         map[Disconnectivity_forest_traits::get_data(*it,this->m_forest)].push_back(Disconnectivity_forest_traits::get_data(*it2,this->m_forest));
-
+      for(typename Disconnectivity_forest_traits::Leaves_iterator it = Disconnectivity_forest_traits::leaves(this->m_forest).first; it != Disconnectivity_forest_traits::leaves(this->m_forest).second; it++){
+        std::vector<Graph_vertex> gathered;
+        Disconnectivity_forest_traits::get_leaves_gathered_with(*it,this->m_forest,std::back_inserter(gathered));
+        for(typename std::vector<Graph_vertex>::iterator itg=gathered.begin(); itg!=gathered.end();itg++)
+          m_index_2_bincolor_size_list[Disconnectivity_forest_traits::get_data(*it,this->m_forest)].indexlist.push_back(Disconnectivity_forest_traits::get_data(*itg,this->m_forest));
+      }
     } 
 
     
