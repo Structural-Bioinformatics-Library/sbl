@@ -821,7 +821,7 @@ namespace SBL
 									      boost::get_property(G, boost::graph_name).union_find_persistences[leaves.rbegin()->second]);
 	  }	
 
-      else
+      else if(persistence < boost::get_property(G, boost::graph_name).persistence_threshold)
 	for(typename std::multimap<DateType, Leaf>::const_iterator 
 	      it = boost::get_property(G, boost::graph_name).leaves_by_persistence.lower_bound(persistence);
 	    it != boost::get_property(G, boost::graph_name).leaves_by_persistence.upper_bound(boost::get_property(G, boost::graph_name).persistence_threshold); it++)
