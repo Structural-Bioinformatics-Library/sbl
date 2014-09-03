@@ -484,6 +484,18 @@ namespace SBL
 	  out.close();
 	}
 
+      std::multimap<double, Vertex> persistences;
+      for(unsigned i = 0; i < extrema.size(); i++)
+	if(MaximumTag)
+	  persistences.insert(std::make_pair(this->m_watershed_transform_maxima.get_persistence_of_maximum(extrema[i]), extrema[i]));
+	else
+	  persistences.insert(std::make_pair(this->m_watershed_transform_minima.get_persistence_of_minimum(extrema[i]), extrema[i]));
+
+      std::string filename = prefix + "_persistences.txt";
+      std::ofstream out(filename.str().c_str());
+      for(typename std::multimap<double, Vertex>::const_iterator it = persistences.begin(); it != persistences.end(); it++)
+	out << (*it).second << " " << (*it).first << std::endl;
+      out.close();
     }
 
   }//end Modules
