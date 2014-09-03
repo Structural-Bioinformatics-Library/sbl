@@ -94,16 +94,15 @@ set.
 The MolecularSystemLabelsTraits concept defines all the requirements
   common to a system's labels forest. These requirements are:
 
-
-  \li the <em> System_label </em> enum type: it enumerates all the
+  \li the <em> Label </em> type: it enumerates all the
   labels of the forest; in particular, it enumerates first the
   primitive labels, and then the hierarchical labels, with consecutive
   increasing integers starting at 1,
 
-  \li the <em> get_number_of_systems_labels </em> static method: it
+  \li the <em> get_number_of_labels </em> static method: it
   returns the number of labels in the forest,
 
-  \li the <em> get_number_of_primitive_systems_labels </em> static
+  \li the <em> get_number_of_primitive_labels </em> static
   method: it returns the number of primitive labels in the forest,
 
   \li the <em> get_parent_of </em> static method: given a label of the
@@ -112,8 +111,27 @@ The MolecularSystemLabelsTraits concept defines all the requirements
   \li the <em> to_string </em> static method: given a label of the
   forest, it returns its string version.
 
+  \li \toblue{the <em> Primitive_label_classifier </em> structure: it
+  is a functor that, given a particle, returns a pair (boolean, Label)
+  stating if the input particle has one of the primitive label defined
+  in this class, and if it is the case, this primitive label. Note
+  that the classification of particles following the labels may depend
+  on user-defined data : the Primitive_label_classifier structure
+  follows the <b>Loader</b> concept, as explained in the package
+  \refPackage{Module_base}.}
+
 
 \section mol-system-label-traits-examples Examples
+
+This section aims to provide three different examples of models of
+\refPackage{MolecularSystemLabelsTraits} to show how to make such a
+model.
+
+
+\subsection mol-system-label-traits-examples-one-label One label
+
+The model SBL::Models::One_label_traits provides one simple label:
+
 
 
 \todo{Tom: dispatch into the refs of the models}
