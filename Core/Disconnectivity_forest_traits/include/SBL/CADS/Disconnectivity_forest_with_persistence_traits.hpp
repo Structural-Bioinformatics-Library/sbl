@@ -285,7 +285,7 @@ namespace SBL
 
       static inline void set_persistence_threshold(const DateType& persistence, Graph& G);
 
-      static inline const DateType& get_persistence_of_leaf(Leaf u, Graph& G);
+      static inline DateType get_persistence_of_leaf(Leaf u, Graph& G);
 
       template <class OutputIterator>
       static inline OutputIterator get_finite_persistence_intervals(const Graph& G, OutputIterator out);
@@ -840,7 +840,7 @@ namespace SBL
     }
 
     template <class DateType, class DataType>
-    const DateType& 
+    DateType
     T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
     get_persistence_of_leaf(Leaf u, Graph& G)
     {
