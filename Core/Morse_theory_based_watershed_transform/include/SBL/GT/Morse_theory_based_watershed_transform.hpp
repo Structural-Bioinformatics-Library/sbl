@@ -265,6 +265,8 @@ namespace SBL
       //Return the number of vertices in the basin containing u for the
       //given threshold.
       inline unsigned get_basin_size_of(Vertex u, const FT& threshold);
+
+      inline FT get_persistence_of_minimum(Vertex u);
         
       //! @}
       //! \name Accessors on data of the tree
@@ -494,6 +496,8 @@ namespace SBL
       //Return the number of vertices in the basin containing u for the
       //given threshold.
       inline unsigned get_basin_size_of(Vertex u, const FT& threshold);
+
+      inline FT get_persistence_of_maximum(Vertex u);
         
       //! @}
       //! \name Accessors on data of the tree
@@ -938,6 +942,14 @@ namespace SBL
     }
 
     template <class ElevatedGraphTraits>
+    typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::FT
+    T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
+    get_persistence_of_minimum(Vertex u)
+    {
+      return  Disconnectivity_forest_traits::get_persistence_of(this->m_vertices_map[u], this->m_forest);
+    }
+
+    template <class ElevatedGraphTraits>
     const typename T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::FT&
     T_Morse_theory_based_watershed_transform_for_minima<ElevatedGraphTraits>::
     get_persistence_threshold(void)const
@@ -1282,6 +1294,14 @@ namespace SBL
     get_basin_size_of(Vertex u, const FT& threshold)
     {
       return this->m_transform_base.get_basin_size_of(u, threshold);
+    }
+
+    template <class ElevatedGraphTraitsBase>
+    typename T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::FT
+    T_Morse_theory_based_watershed_transform_for_maxima<ElevatedGraphTraitsBase>::
+    get_persistence_of_maximum(Vertex u)
+    {
+      return this->m_transform_base.get_persistence_of_minimum(u);
     }
 
     template <class ElevatedGraphTraitsBase>
