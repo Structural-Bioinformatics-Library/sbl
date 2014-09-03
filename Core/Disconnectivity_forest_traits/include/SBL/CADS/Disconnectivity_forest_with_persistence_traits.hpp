@@ -284,6 +284,8 @@ namespace SBL
 
       static inline void set_persistence_threshold(const DateType& persistence, Graph& G);
 
+      static inline DateType get_persistence_of_leaf(Leaf u, Graph& G);
+
       template <class OutputIterator>
       static inline OutputIterator get_finite_persistence_intervals(const Graph& G, OutputIterator out);
 
@@ -315,6 +317,8 @@ namespace SBL
 
 	bool               is_available;
 
+	bool               has_internal_vertex_merge;
+
 	Internal_vertex    internal_vertex_merge;
 
 	bool               is_persistent_leaf;
@@ -325,6 +329,7 @@ namespace SBL
 	  : data(),
 	    date(de),
 	    is_available(true),
+	    has_internal_vertex_merge(false),
 	    is_persistent_leaf(false),
 	    is_persistent_internal_vertex(false)	    
 	{
@@ -334,6 +339,7 @@ namespace SBL
 	  : data(da),
 	    date(de),
 	    is_available(true),
+	    has_internal_vertex_merge(false),
 	    is_persistent_leaf(false),
 	    is_persistent_internal_vertex(false)	    
 	{
@@ -589,6 +595,7 @@ namespace SBL
 	  boost::get_property(G, boost::graph_name).leaves_by_persistence.insert(std::make_pair(persistence, l));
 	  G[l].is_available = false;
 	  G[l].internal_vertex_merge = w;
+	  G[l].has_internal_vertex_merge = true;
 
 	  if(persistence <= boost::get_property(G, boost::graph_name).persistence_threshold)
 	    {
@@ -829,6 +836,36 @@ namespace SBL
 	  }	
 
       boost::get_property(G, boost::graph_name).persistence_threshold = persistence;
+    }
+
+    template <class DateType, class DataType>
+    DateType
+    T_Disconnectivity_forest_with_persistence_traits<DateType, DataType>::
+    get_persistence_of_leaf(Leaf u, Graph& G)
+    {
+      assert(Self::is_leaf(u, G));
+      if(G[u].has_internal_vertex_merge)
+	{
+	  if(boost::get_property(G, boost::graph_name).is_increasing_order)
+	    return Self::get_date(G[u].internal_vertex_merge, G) - Self::get_date(u, G);
+	  else
+	    return Self::get_date(u, G) - Self::get_date(G[u].internal_vertex_merge, G);
+	}
+      else
+	{
+	  if(boost::get_property(G, boost::graph_name).is_increasing_order)
+	    {
+	      if(std::numeric_limits<DateType>::has_infinity)
+		return std::numeric_limits<DateType>::infinity();
+	      else
+		return std::numeric_limits<DateType>::max();
+	    }
+	  else
+	    {
+	      return std::numeric_limits<DateType>::min();
+	    }
+	    
+	}
     }
 
     template <class DateType, class DataType>
