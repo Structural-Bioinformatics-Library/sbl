@@ -148,6 +148,11 @@ namespace SBL
 	return this->m_coordinates.end();
       }
 
+      inline double get_delta_x(void)const
+      {
+	return this->m_x_dilatation*this->m_dx_per_min + this->m_x_shift;
+      }
+
       inline double get_x_dilatation(void)const
       {
 	return this->m_x_dilatation;

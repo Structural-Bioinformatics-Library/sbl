@@ -601,6 +601,7 @@ namespace SBL
     std::vector<std::string> 
     T_Loaded_label_traits<Dummy>::s_strings;
 
+    //!\copydoc SBL::Models::T_Loaded_label_traits
     typedef T_Loaded_label_traits<> Loaded_label_traits;
 
   }//end namespace Models

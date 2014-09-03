@@ -58,16 +58,37 @@ average 10 squared Angstroms \cite jbc-ppiqs-08.}
 
 Consider a model in a PDB file. This model consists of chains, and the
 residues within a chain are unique. We assume (details below), that each
-particle has been assigned a primitive label. 
+particle has been assigned a primitive label, 
+as defined in \refPackage{MolecularSystemLabelsTraits}.
 
 Consider the \eql{\alpha}-complex of the solvent accessible
 representation of the atoms of the model, and term an edge <em>
-bicolor</em> provided that its endpoints carry two different labels.
+bicolor</em> provided that its endpoints carry two different primitive
+labels.
+
+In the case of \intervorEbif, the labels are defined from the class
+SBL::Models::T_Loaded_label_traits, which allows a user to specify his
+own labels. These labels typically define domains within a protein.
+
+
+See the class SBL::Moldesl::T_Loaded_label_traits for the detailed
+specification of such labels.
+
 
 \intervorEbif collects all bicolor edges, groups them by pair of
 labels. Such a group defines an interface, for which two parameters
 are reported: first, the number of atoms involved, and second, the
 number of connected components.
+
+
+\Remark{The bicolor edges correspond to bicolor interfaces as defined 
+\refPackage{Space_filling_model_interfaces}}
+
+\todo{check that only tricolor interfaces are reported, not bicolor ones; if so, change above to bicolor and mediated}
+
+\todo{move the next doc to loaded labels; there, insist on the fact that COIL * is recommended to avoid interfaces involving unlabeled atoms}
+
+
 
 Primitive labels can be specified in two ways.
 

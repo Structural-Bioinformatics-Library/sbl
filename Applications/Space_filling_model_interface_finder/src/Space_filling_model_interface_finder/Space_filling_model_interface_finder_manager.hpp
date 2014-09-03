@@ -223,7 +223,7 @@ void T_Space_filling_model_interface_finder_manager<SpaceFillingModelInterfaceFi
       ("partners,P",boost::program_options::value<std::string>(&this->m_partners_filename),"Partner's Labels Specification File (only for sbl-bif-loaded-labels-atomic.exe)")
       ("extra-interfaces-only,E",boost::program_options::value<bool>(&this->m_extra_interface_only)->implicit_value(true)->default_value(false),"Compute only interfaces between partners with no common ancestor label");
     description.
-      add(this->m_file_loader.get_options_description()).
+      add(this->m_file_loader.get_options()).
       add(options_desc);
 
     boost::program_options::variables_map vm;        
