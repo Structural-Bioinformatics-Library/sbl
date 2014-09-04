@@ -68,7 +68,7 @@ class Trunkated_transition_graph_maker:
         for line in fp:
             rem_indices_energy = re.search(r'(\d+)\s+(\d+)\s+(-?\d+\.?\d*)\n', line)
             if rem_indices_energy:
-                transitions_minima.append([int(rem_indices_energy.group(1))-1, int(rem_indices_energy.group(2))-1])
+                transitions_minima.append([int(rem_indices_energy.group(1)), int(rem_indices_energy.group(2))])
                 transitions_energies.append(float(rem_indices_energy.group(3)))
             elif filename == "":
                 rem_file = re.search(r'(.+)\n', line)
@@ -116,7 +116,7 @@ class Trunkated_transition_graph_maker:
                 for x in transitions[i]:
                     fp_conformations.write(" %.10f" % x)
                 fp_conformations.write("\n")
-                fp_energies.write("%d %d %.10f\n" % (new_indices[transitions_minima[i][0]]+1, new_indices[transitions_minima[i][1]]+1, transitions_energies[i]))
+                fp_energies.write("%d %d %.10f\n" % (new_indices[transitions_minima[i][0]], new_indices[transitions_minima[i][1]], transitions_energies[i]))
         fp_conformations.close()
         fp_energies.close()
 
