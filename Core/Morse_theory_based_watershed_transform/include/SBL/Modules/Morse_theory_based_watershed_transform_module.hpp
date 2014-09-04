@@ -477,10 +477,16 @@ namespace SBL
 
       std::multimap<double, Vertex> persistences;
       for(unsigned i = 0; i < extrema.size(); i++)
-	if(MaximumTag)
-	  persistences.insert(std::make_pair(this->m_watershed_transform_maxima.get_persistence_of_maximum(extrema[i]), extrema[i]));
-	else
-	  persistences.insert(std::make_pair(this->m_watershed_transform_minima.get_persistence_of_minimum(extrema[i]), extrema[i]));
+	{
+	  if(MaximumTag)
+	    {
+	      if(extrema[i] >= boost::num_vertices(this->m_watershed_transform_maxima.get_graph()))
+		std::cerr << "Wrong Vertex Number: " << extrema[i] << std::endl;
+	      persistences.insert(std::make_pair(this->m_watershed_transform_maxima.get_persistence_of_maximum(extrema[i]), extrema[i]));
+	    }
+	  else
+	    persistences.insert(std::make_pair(this->m_watershed_transform_minima.get_persistence_of_minimum(extrema[i]), extrema[i]));
+	}
 
       std::string filename = prefix + "_persistences.txt";
       std::ofstream out(filename.c_str());
