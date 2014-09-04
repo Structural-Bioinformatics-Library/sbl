@@ -127,20 +127,25 @@ This section aims to provide three different examples of models of
 \refPackage{MolecularSystemLabelsTraits} to show how to make such a
 model.
 
-
 \subsection mol-system-label-traits-examples-one-label One label
 
 The model SBL::Models::One_label_traits provides one simple label:
 
+\snippet "SBL/Models/One_label_traits.hpp" MolecularSystemLabelsTraits
+
+\subsection mol-system-label-traits-examples-ig-label Hierarchy of labels
+
+The model SBL::Models::IG_label_traits provides a simple decomposition of an immunoglobulin onto its heavy and light chains:
+
+\snippet "SBL/Models/IG_label_traits.hpp" MolecularSystemLabelsTraits
+
+\subsection mol-system-label-traits-examples-loaded-label Loaded labels
+
+The model SBL::Models::Loaded_label_traits provides a way to load from
+a file user-defined labels corresponding to domains in a protein. The structure SBL::Models::T_Loaded_label_traits::Primitive_label_classifier 
 
 
 \todo{Tom: dispatch into the refs of the models}
-
-Example implementations of this concept:
-
-\li The simplest one: Extra_label_traits
-
-\li  Hierarchical labels to represent an immunoglobulin: IG_label_traits
 
 \todo{mention 2 things: code + example}
 

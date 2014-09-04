@@ -96,23 +96,26 @@ namespace SBL
   
     public:
 
+      //! Total number of system's labels.
       inline static unsigned get_number_of_labels(void)
       {
 	return Self::s_strings.size();
       }
 
+      //! Number of primitive system's labels.
       inline static unsigned get_number_of_primitive_labels(void)
       {
 	return Self::s_number_of_primitive_labels;
       }
   
+      //! Return the parent label of the input label.
       inline static Label get_parent_of(Label label)
       {
 	assert(0 < label && label <=  Self::get_number_of_labels());
 	return Self::s_parents[label - 1];
       }
 
-      //! \brief Return the string representation of the labels.
+      //! Return the string representation of the label.
       static std::string to_string(Label label)
       {
 	assert(0 < label && label <=  Self::get_number_of_labels());
