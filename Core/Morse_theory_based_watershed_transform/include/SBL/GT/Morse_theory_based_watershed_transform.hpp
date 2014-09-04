@@ -978,6 +978,8 @@ namespace SBL
 	{
 	  if(Disconnectivity_forest_traits::get_data(*it, this->m_forest).empty())
 	    std::cerr << "WARNING: leaf without minimum" << std::endl;
+	  if(Disconnectivity_forest_traits::get_data(*it, this->m_forest).front() >= boost::num_vertices(*this->m_graph))
+	    std::cerr << "WARNING: Out Of Range Index" << std::endl;
 	  *out = Disconnectivity_forest_traits::get_data(*it, this->m_forest).front();
 	}
       return out;
