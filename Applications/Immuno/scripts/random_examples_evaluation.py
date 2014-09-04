@@ -7,25 +7,31 @@ import math
 import random
 
 
-# square euclidian distance between points with cartesian coordinates 
-def get_square_dist(p1, p2):
+# euclidean distance between points with cartesian coordinates 
+def get_dist(p1, p2):
     cur_sum = 0
+    # for each coordinate
     for i in range(len(p1)):
         cur_sum += (p1[i] - p2[i]) ** 2
-    return cur_sum
+    return math.sqrt(cur_sum)
 
 # internal distance RMSD between two point clouds
 def compute_rmsd_d(c1, c2):
     cur_sum = 0
+    # for each pair of points in a partner
     for i in range(len(c1)):
-        cur_sum += get_square_dist(c1[i], c2[i])
-    cur_sum /= len(c1)
+        for j in range(i + 1, len(c1)):
+            # internal distances
+            dist1 = get_dist(c1[i], c1[j])
+            dist2 = get_dist(c2[i], c2[j])
+            cur_sum += (dist1 - dist2) ** 2
+    cur_sum /= 0.5 * len(c1) * (len(c1) - 1)
     return math.sqrt(cur_sum)
 
 grid_size = 1000
-nb_examples = 1000000
+nb_examples = 50000
 # 3: short cdrs, 1000: ~90th percentile of proteins size
-nb_atom_lims = (3, 1500)
+nb_atom_lims = (3, 1000)
 fn_both = "both.txt"
 res_fn = "results.txt"
 dummy_fn = "lrmsd_std_out.txt"
@@ -40,6 +46,10 @@ for i in range(nb_examples):
     mol2 = []
     fh_both = open(fn_both, "w")
     nb_atoms = random.randint(nb_atom_lims[0], nb_atom_lims[1])
+    
+    sys.stdout.write("Current conformation (%s points): %s\r" % (nb_atoms, i))
+    sys.stdout.flush()
+
     for j in range(nb_atoms):
         coords1 = tuple([random.random() * grid_size for x in range(3)])
         coords2 = tuple([random.random() * grid_size for x in range(3)])
