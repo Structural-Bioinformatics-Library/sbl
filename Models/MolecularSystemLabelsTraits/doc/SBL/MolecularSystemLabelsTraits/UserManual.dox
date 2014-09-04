@@ -129,13 +129,17 @@ model.
 
 \subsection mol-system-label-traits-examples-one-label One label
 
-The model SBL::Models::One_label_traits provides one simple label:
+The model SBL::Models::One_label_traits provides one simple label. It
+does not call for any comment.
 
 \snippet "SBL/Models/One_label_traits.hpp" MolecularSystemLabelsTraits
 
 \subsection mol-system-label-traits-examples-ig-label Hierarchy of labels
 
-The model SBL::Models::IG_label_traits provides a simple decomposition of an immunoglobulin onto its heavy and light chains:
+The model SBL::Models::IG_label_traits provides a simple decomposition
+of an immunoglobulin onto its heavy and light chains. You will notice
+that the enumeration of the labels starts with the two primitive
+labels with consecutive numbers starting at 1.
 
 \snippet "SBL/Models/IG_label_traits.hpp" MolecularSystemLabelsTraits
 
