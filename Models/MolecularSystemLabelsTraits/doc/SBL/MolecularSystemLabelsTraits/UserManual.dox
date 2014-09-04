@@ -121,6 +121,8 @@ The MolecularSystemLabelsTraits concept defines all the requirements
   \refPackage{Module_base}.}
 
 
+\todo{Explain the Loader Role and the class SBL::Models::T_Primitive_labels_loader}
+
 \section mol-system-label-traits-examples Examples
 
 This section aims to provide three different examples of models of
