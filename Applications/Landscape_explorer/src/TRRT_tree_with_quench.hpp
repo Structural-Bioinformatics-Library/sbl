@@ -58,12 +58,14 @@ public:
   unsigned m_redundant_quenches;
 
   EL_sample_set_with_energy_cmp m_ref_minima;
+
+  unsigned m_nb_fails_exploration;
   
 protected:
   
 
 public:
-  inline T_TRRT_tree_with_quench(void):m_nb_quench_fails(0), m_multi_tree(false)
+  inline T_TRRT_tree_with_quench(void):m_nb_quench_fails(0), m_multi_tree(false),m_nb_fails_exploration(0)
   {
     m_failed_quenches = 0;
     m_redundant_quenches = 0 ;
@@ -194,7 +196,7 @@ public:
 	int nb_ccs = nb_cc();
 	//	std::cout<<"Merging trees; nb cc: "<<nb_ccs<<std::endl;
 	if (nb_ccs == 1 && m_multi_tree) stop.force_stop();
-
+	
 
       }
 
@@ -209,8 +211,21 @@ public:
     else
       tree[e].delta_energy = get_energy(tree[u].sample) - get_energy(tree[v].sample); 
 
-    stop.update(check_quenched_sample(q));
+    unsigned nb_fails_refinement = 100;
+    unsigned nb_fails_exploration = 10;
+    bool check_point_reached =  check_quenched_sample(q);
+    stop.update(check_point_reached);
 
+    if (m_nb_fails_exploration != 0){
+      if ( m_nb_fails_exploration < 300) m_nb_fails_exploration++;
+      else accept.update(nb_fails_exploration);
+      
+    } 
+
+    if (check_point_reached) {
+      accept.update(nb_fails_refinement);
+      m_nb_fails_exploration++;
+    }
     return true;
   }
 
