@@ -268,7 +268,8 @@ void save_transition_graph(const std::string& filename, Transition_graph& G){
 
   std::ofstream out(filename.c_str());
   boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
-  SBL::IO::save<EL_sample_rep, int, boost::vecS, boost::vecS>(*archive, G);
+  *archive << boost::serialization::make_nvp("transition_graph", G);
+  // SBL::IO::save<EL_sample_rep, int, boost::vecS, boost::vecS>(*archive, G);
   // SBL::IO::save<EL_sample_rep, int, boost::listS, boost::listS>(*archive, G);
   delete archive;
   out.close();
@@ -391,23 +392,49 @@ void dump_stats_on_tg(Transition_graph& G)
 	it = Transition_graph_traits::minima(G).first; it != Transition_graph_traits::minima(G).second; it++)
     if(Transition_graph_traits::get_sample(G, *it)->get_height() < -104)
       {
-	out << std::setprecision(2);
+
+	out << std::setprecision(3);
 	double energy_min = Transition_graph_traits::get_sample(G, *it)->get_height() ;
 	std::map<double, EL_sample_rep> distances;
+	std::map<double, double> delta_energies_to_distances;
+
 	unsigned index = *it;
-	out << index+1 << " & " <<std::distance(Transition_graph_traits::transition_states(*it, G).first,Transition_graph_traits::transition_states(*it, G).second)<<" ";
+	index++;
+	boost::format name("deltaE_min%s.txt");
+	name % index;
+	std::set<double> delta_energies;
+	  
+	out << index << " & " <<std::distance(Transition_graph_traits::transition_states(*it, G).first,Transition_graph_traits::transition_states(*it, G).second)<<" ";
 	for(Transition_graph_traits::Incident_transition_states_iterator 
-	      jt = Transition_graph_traits::transition_states(*it, G).first; jt != Transition_graph_traits::transition_states(*it, G).second; jt++)
+	      jt = Transition_graph_traits::transition_states(*it, G).first; jt != Transition_graph_traits::transition_states(*it, G).second; jt++){
 	  distances.insert(std::make_pair(Distance()(Transition_graph_traits::get_sample(G, *it), 
 						     Transition_graph_traits::get_sample(G, *jt)),
 					  Transition_graph_traits::get_sample(G, *jt)));
+	  delta_energies.insert(Transition_graph_traits::get_sample(G, *jt)->get_height() - energy_min);
+	  delta_energies_to_distances.insert(std::make_pair(Transition_graph_traits::get_sample(G, *jt)->get_height() - energy_min,
+							    Distance()(Transition_graph_traits::get_sample(G, *it), 
+								       Transition_graph_traits::get_sample(G, *jt))));
 
+	}
+	
 	out << "& (" << distances.begin()->first << ", " << distances.begin()->second->get_height()- energy_min << ") ";
 	std::map<double, EL_sample_rep>::const_iterator median_dist = distances.begin();
 	std::advance(median_dist, distances.size() / 2);
 	out << "& (" << median_dist->first << ", " << median_dist->second->get_height()- energy_min << ") ";
-	out << "& (" << distances.rbegin()->first << ", " << distances.rbegin()->second->get_height()- energy_min << ") "<<"\\";
-	out << std::endl;
+	out << "& (" << distances.rbegin()->first << ", " << distances.rbegin()->second->get_height()- energy_min << ") ";
+	out << "& (" << delta_energies_to_distances.begin()->first << ", " << delta_energies_to_distances.begin()->second << ") ";
+	std::map<double, double>::const_iterator median_delta_energy = delta_energies_to_distances.begin();
+	std::advance(median_delta_energy, delta_energies_to_distances.size() / 2);
+	out << "& (" << median_delta_energy->first << ", " << median_delta_energy->second << ") ";
+	out << "& (" << delta_energies_to_distances.rbegin()->first << ", " << delta_energies_to_distances.rbegin()->second << ") "<<"\\\\";
+
+	out << std::endl<<"\\hline"<<std::endl;
+
+	std::ofstream out_delta(name.str().c_str());
+	std::copy(delta_energies.begin() , delta_energies.end(), std::ostream_iterator<double>(out_delta, " "));
+	out_delta.close();
+
+
       }
   out.close();
 
@@ -462,7 +489,7 @@ int main(int argv, char** argc){
 
   dump_stats_on_tg(G);
   if (options.samples_fn == "") {
-    // save_transition_graph("all_transition_graph.xml", G);
+    //    save_transition_graph("all_transition_graph.xml", G);
     return 0;
   }
   

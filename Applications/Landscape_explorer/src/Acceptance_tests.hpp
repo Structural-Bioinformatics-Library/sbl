@@ -34,6 +34,7 @@ protected:
   long int m_nb_fails;    
   // num of consecutive failures to increase T
   long int m_nb_fails_max; 
+
   // temp. multiplicative factor
   FT m_lambda_Tmf;    
   
@@ -84,6 +85,9 @@ public:
   }
   inline void set_lambda(const FT& lambda){
     m_lambda_Tmf = lambda;
+  }
+  inline void update(unsigned nb_fails_max){
+    m_nb_fails_max =  nb_fails_max;
   }
   template<class ELSample>
   inline bool operator()(const ELSample& p, const ELSample& q){
@@ -139,6 +143,8 @@ public:
   return res;
 
   }
+
+  
 
 
     //Serialization

@@ -31,7 +31,7 @@ public:
 
   T_BLN_sample_extender(){
     m_dist = new DistanceFunction();
-    m_extend_mode = "g";
+    m_extend_mode = "i";
   }
   ~T_BLN_sample_extender()
   {
