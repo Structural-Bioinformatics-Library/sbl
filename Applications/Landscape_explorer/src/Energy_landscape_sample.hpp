@@ -83,6 +83,17 @@ namespace ELSampleConcept
     sample = NULL;
   }
 
+  template <class SampleRep>
+  static double& get_delta_energy_threshold(const T_EL_sample<SampleRep>& sample)
+  {
+    return T_EL_sample<SampleRep>::s_delta_energy_threshold;
+  }
+  template <class SampleRep>
+  static double& get_delta_energy_threshold(T_EL_sample<SampleRep>* sample)
+  {
+    return T_EL_sample<SampleRep>::s_delta_energy_threshold;
+  }
+
 }//end namespace
 
 template <class SampleRep>
@@ -102,6 +113,10 @@ protected:
   //!Function value associated with the sample
   FT m_energy;
   bool m_has_energy;
+
+public:
+
+  static double s_delta_energy_threshold;
 
 public:
   T_EL_sample(): Base(), m_has_energy(false){}
@@ -156,6 +171,9 @@ public:
   }
 
 };//end class T_EL_sample
+
+template <class SampleRep>
+double T_EL_sample<SampleRep>::s_delta_energy_threshold = 0.01;
 
 
 #endif
