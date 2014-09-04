@@ -23,8 +23,9 @@ def compute_rmsd_d(c1, c2):
     return math.sqrt(cur_sum)
 
 grid_size = 1000
-nb_examples = 50000
-nb_atom_lims = (30, 300)
+nb_examples = 1000000
+# 3: short cdrs, 1000: ~90th percentile of proteins size
+nb_atom_lims = (3, 1500)
 fn_both = "both.txt"
 res_fn = "results.txt"
 dummy_fn = "lrmsd_std_out.txt"
