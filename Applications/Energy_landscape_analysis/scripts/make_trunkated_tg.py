@@ -4,7 +4,8 @@
 
 ## example for run then stats (remove option -p for running rather than printing):
 
-#./make_trunkated_tg.py -m $MOLS_ARCHIVE_REF/landscapes/bln/oakckley.../pathsamples-min-all_energies.txt -t $MOLS_ARCHIVE_REF/landscapes/bln/oakckley.../pathsamples-ts-all_energies.txt -e -97
+#./make_trunkated_tg.py -m $MOLS_ARCHIVES_REF/landscapes/bln/oakley_wales_data/pathsample-min-all_energies.txt -t $MOLS_ARCHIVES_REF/landscapes/bln/oakley_wales_data/pathsample-ts-all_energies.txt -e -97 
+
 
 import os
 import pdb
@@ -25,8 +26,8 @@ class Trunkated_transition_graph_maker:
 
         new_minima_stem = re.search(r'/?([^/]+)\.[^\.]+$', minima_filename).group(1)
         new_minima_extension = re.search(r'/?([^/]+)\.([^\.]+)$', minima_filename).group(2)
-        new_minima_filename = "%s/%s_trunkated./%s" % (directory, new_minima_stem, new_minima_extension)
-        new_minima_energies_filename = "%s/%s_energies_trunkated./%s" % (directory, new_minima_stem, new_minima_extension)
+        new_minima_filename = "%s/%s_trunkated.%s" % (directory, new_minima_stem, new_minima_extension)
+        new_minima_energies_filename = "%s/%s_energies_trunkated.%s" % (directory, new_minima_stem, new_minima_extension)
 
         new_transitions_stem = re.search(r'/?([^/]+)\.[^\.]+$', transitions_filename).group(1)
         new_transitions_extension = re.search(r'/?([^/]+)\.([^\.]+)$', transitions_filename).group(2)
