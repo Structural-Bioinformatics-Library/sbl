@@ -123,9 +123,9 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
 //      ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
       ("trainEvery,Y", boost_po::value<double>(), "train every. Default:1 (every sample)")
-      ("svmCostList,C",boost_po::value< vector<double> >(&svmCostList)->multitoken(), "One SVM_PFS will be build for each cost given. Default: --svmCostList=1 100 10000.")
+      ("svmCostList,C",boost_po::value< vector<double> >(&svmCostList)->multitoken(), "One SVM_PFS will be build for each cost given. Default: --svmCostList=empty:no svm.")
       ("no-knn","Don't do knn")
-      ("svm","Do svm")
+      //("svm","Do svm")
       ("lambda,l", boost_po::value<double>(), "lambda for knn. Default:0.9999 ")
       ("const-k-of-n,c", boost_po::value<double>(), "constant C for k(n)=ceil(C log(n)^P). Default:1 ")
       ("power-k-of-n,p", boost_po::value<double>(), "power P for k(n)=ceil(C log(n)^P). Default:2 ")
@@ -384,9 +384,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
 
     if (!vm.count("svmCostList")) {
-      svmCostList.push_back(1);
-      svmCostList.push_back(10);
-      svmCostList.push_back(10000);
+//       svmCostList.push_back(1);
+//       svmCostList.push_back(10);
+//       svmCostList.push_back(10000);
+        no_svm = true;
     }
   
     if(vm.count("no-knn"))
@@ -394,10 +395,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       no_knn = false;
     
-    if(vm.count("svm"))
-      no_svm = false;
-    else
-      no_svm = true;
+//     if(vm.count("svm"))
+//       no_svm = false;
+//     else
+//       no_svm = true;
 
     if (vm.count("lambda"))  
       lambda = vm["lambda"].as<double>(); 
