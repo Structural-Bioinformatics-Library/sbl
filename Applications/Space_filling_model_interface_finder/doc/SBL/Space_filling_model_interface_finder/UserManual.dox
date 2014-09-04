@@ -71,7 +71,7 @@ SBL::Models::T_Loaded_label_traits, which allows a user to specify his
 own labels. These labels typically define domains within a protein.
 
 
-See the class SBL::Moldesl::T_Loaded_label_traits for the detailed
+See the class SBL::Models::T_Loaded_label_traits for the detailed
 specification of such labels.
 
 
