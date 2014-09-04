@@ -10,6 +10,7 @@ import os
 import pdb
 import sys
 import re
+import rpy2.robjects as robjects
 from optparse import OptionParser
 
 def getenv_or_die(name):
@@ -45,6 +46,20 @@ class Energy_vs_persistence_stats_maker:
 
         return vertices_per_persistence
 
+    ##Plots energy vs persistence
+    def plot_evsp(self, l1, l2, ofilename, name1='l1', name2='l2', fontsize = 16):
+        #setting up R object
+        rcommand1 = "postscript(\""+ofilename+"\")"
+        robjects.r(rcommand1)
+        robjects.r("par(ps=%d)" % fontsize)
+        x_R = robjects.FloatVector(l1)
+        y_R = robjects.FloatVector(l2)
+        robjects.globalenv[name1] = x_R
+        robjects.globalenv[name2] = y_R
+        string_plot = "plot("+name1+","+name2+", pch=4)"
+        robjects.r(string_plot)
+        robjects.r("dev.off()")
+
     def run(self, energy_file, persistence_file, threshold):
 
         print "Load energies"
@@ -56,14 +71,20 @@ class Energy_vs_persistence_stats_maker:
                
         fp = open("energy_vs_persistence.txt", "w")
 
+        energies = []
+        persistences = []
         for pair in vertices_per_persistence:
             if pair[1] >= len(energies_per_vertex):
                 print "Warning, index out of range found: %d" % pair[1]
             elif energies_per_vertex[pair[1]] <= float(threshold):
                 fp.write("%d %.5f %.5f\n" % (pair[1]+1, pair[0], energies_per_vertex[pair[1]]))
+                energies.append(energies_per_vertex[pair[1]])
+                persistences.append(pair[0])
 
         fp.close()
 
+        print "Plotting"
+        self.plot_evsp(energies, persistences, "energy_vs_persistence.ps", "Energies", "Persistences")
 
 ## Parser
 #i################################################################################
