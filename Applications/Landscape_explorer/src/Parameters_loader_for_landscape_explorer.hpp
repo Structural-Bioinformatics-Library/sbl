@@ -166,7 +166,7 @@ Parameters_loader_for_TRRT<NumberType>::
       m_delta(0.1),
       m_Boltz_K(3.297*pow(10, -27)),
       m_output_prefix("test"),
-      m_extend_mode("g")
+      m_extend_mode("i")
   {
     this->m_description.add_options()
       ("filename,f",
