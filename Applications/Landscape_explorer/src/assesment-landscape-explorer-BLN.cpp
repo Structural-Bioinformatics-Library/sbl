@@ -22,8 +22,7 @@
 #include "Sample_generators.hpp"
 #include "Energy_landscape_sample.hpp"
 #include <boost/filesystem/path.hpp> 
-
-#include "lrmsd.h"
+#include <SBL/CSB/Least_RMSD_cartesian.hpp>
 
 using namespace SBL;
 using namespace Models;
@@ -57,6 +56,7 @@ typedef T_EL_sample<Sample_rep>*          EL_sample;
 
 typedef Kernel_d::Squared_distance_d      Squared_distance;      
 
+typedef SBL::CSB::T_Least_RMSD_cartesian<Sample_rep>            LRMSD;
 
 
                      
@@ -78,35 +78,35 @@ public:
 						ELSampleConcept::get_sample(q).get_point()));
   }
 };
-struct Lrmsd_distance{
-public:
+// struct Lrmsd_distance{
+// public:
 
-  typedef Kernel_d::FT                                             FT;
-  typedef typename CGAL::Cartesian<FT>                             Kernel_3;
-  typedef typename Kernel_3::Point_3                               Point_3;
-  typedef std::list<Point_3>                                       Point_3_list;
-  typedef T_lRMSD<Kernel_d,Point_3_list,Kernel_3>                  L_rmsd;
-  typedef EL_sample                                            Point;
+//   typedef Kernel_d::FT                                             FT;
+//   typedef typename CGAL::Cartesian<FT>                             Kernel_3;
+//   typedef typename Kernel_3::Point_3                               Point_3;
+//   typedef std::list<Point_3>                                       Point_3_list;
+//   typedef T_lRMSD<Kernel_d,Point_3_list,Kernel_3>                  L_rmsd;
+//   typedef EL_sample                                            Point;
 
   
-  L_rmsd lrmsd;
-  //computes the lrmsd distance btw to samples
-  FT operator()(const EL_sample& p1, const EL_sample& p2)const{
+//   L_rmsd lrmsd;
+//   //computes the lrmsd distance btw to samples
+//   FT operator()(const EL_sample& p1, const EL_sample& p2)const{
 
-    Point_3_list struct_3n1, struct_3n2;
-    for( unsigned int i=0; i < ELSampleConcept::get_sample(p1).dimension(); i+=3)
-      struct_3n1.push_back(Point_3(ELSampleConcept::get_sample(p1).cartesian(i),
-				   ELSampleConcept::get_sample(p1).cartesian(i+1),
-				   ELSampleConcept::get_sample(p1).cartesian(i+2)));
+//     Point_3_list struct_3n1, struct_3n2;
+//     for( unsigned int i=0; i < ELSampleConcept::get_sample(p1).dimension(); i+=3)
+//       struct_3n1.push_back(Point_3(ELSampleConcept::get_sample(p1).cartesian(i),
+// 				   ELSampleConcept::get_sample(p1).cartesian(i+1),
+// 				   ELSampleConcept::get_sample(p1).cartesian(i+2)));
 
-    for( unsigned int i=0; i < ELSampleConcept::get_sample(p2).dimension(); i+=3)
-      struct_3n2.push_back(Point_3(ELSampleConcept::get_sample(p2).cartesian(i),
-				   ELSampleConcept::get_sample(p2).cartesian(i+1),
-				   ELSampleConcept::get_sample(p2).cartesian(i+2))); 
+//     for( unsigned int i=0; i < ELSampleConcept::get_sample(p2).dimension(); i+=3)
+//       struct_3n2.push_back(Point_3(ELSampleConcept::get_sample(p2).cartesian(i),
+// 				   ELSampleConcept::get_sample(p2).cartesian(i+1),
+// 				   ELSampleConcept::get_sample(p2).cartesian(i+2))); 
 
-    return lrmsd(struct_3n1,struct_3n2);
-  }
-};
+//     return lrmsd(struct_3n1,struct_3n2);
+//   }
+// };
 // struct Lrmsd_distance{
 // public:
 
@@ -138,9 +138,9 @@ typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN
 typedef SBL::CADS::T_NN_naive<Euclidean_distance>                            NNG_query;
 
 
-typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Lrmsd_distance>     ANN_lrmsd;
+typedef SBL::CADS::T_ANN_metric_space_proximity_tree<LRMSD>     ANN_lrmsd;
 //typedef SBL::CADS::T_ANN_meta<ANN_lrmsd>                                 NNG_query_lrmsd;
-typedef SBL::CADS::T_NN_naive<Lrmsd_distance>                            NNG_query_lrmsd;
+typedef SBL::CADS::T_NN_naive<LRMSD>                            NNG_query_lrmsd;
 
 
 //typedef T_File_loader_for_points_d<BLN_conformation>                         File_loader;
@@ -325,7 +325,7 @@ OutputIterator load_from_samples(const Options& options, OutputIterator out)
 
   File_loader file_loader;
   file_loader.m_file_names.push_back(options.wales_filename_sample.c_str());
-  file_loader.build();
+  file_loader.load();
 
   std::vector<EL_sample> samples;
   
@@ -381,7 +381,7 @@ int main(int argc, char *argv[])
 
   if(options.wales_filename_sample.compare("") != 0){
 
-    Lrmsd_distance dist;
+    LRMSD dist;
 
     boost::filesystem::path wales_path(options.wales_filename_sample);
     boost::filesystem::path sample_path(options.filename_sample);

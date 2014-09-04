@@ -36,6 +36,8 @@ typedef Point_d                                              Conformation;
 
 typedef SBL::CSB::T_Least_RMSD_cartesian<Conformation>            LRMSD;
 
+
+
 template <class FileLoader>
 void parse_command_line(int argc, char*argv[], FileLoader& loader, bool& list_values)
 {
@@ -310,6 +312,69 @@ OutputIterator collect_common_conformations(InputIterator begin1, InputIterator 
       for(InputIterator jt = begin2; jt != end2; jt++)
 	{
 	  lrmsd_map.back().push_back(lrmsd(*it, *jt));
+	  ++show_progress_1;
+	}
+    }
+
+  std::cout << "Collecting similar conformations..." << std::endl;
+  boost::progress_display show_progress_2(lrmsd_map.size()*lrmsd_map[0].size()*2);
+  for(unsigned i = 0; i < lrmsd_map.size(); i++)
+    {
+      int min = -1;
+      for(unsigned j = 0; j < lrmsd_map[i].size(); j++)
+	{
+	  ++show_progress_2;
+	  if(lrmsd_map[i][j] < threshold && (min < 0 || lrmsd_map[i][j] < lrmsd_map[i][min]))
+	    min = j;
+	}
+      if(min >= 0)
+	{
+	  *out = std::make_pair(i, min);
+	  out++;	
+	}
+    }
+
+  for(unsigned j = 0; j < lrmsd_map[0].size(); j++)
+    {
+      int min = -1;
+      for(unsigned i = 0; i < lrmsd_map.size(); i++)
+	{
+	  ++show_progress_2;
+	  if(lrmsd_map[i][j] < threshold && (min < 0 || lrmsd_map[i][j] < lrmsd_map[min][j]))
+	    min = i;
+	}
+      if(min >= 0)
+	{
+	  *out = std::make_pair(min, j);
+	  out++;	
+	}
+    }
+  
+  return out;
+}
+
+template <class InputIterator, class OutputIterator>
+OutputIterator collect_common_conformations_with_achirality(InputIterator begin1, InputIterator end1, InputIterator begin2, InputIterator end2, 
+							    const FT& threshold, OutputIterator out)
+{
+  LRMSD lrmsd;
+  std::vector<std::vector<FT> > lrmsd_map;
+  std::cout << "Computing all lrmsd..." << std::endl;
+  boost::progress_display show_progress_1(std::distance(begin1, end1)*std::distance(begin2, end2));
+  for(InputIterator it = begin1; it != end1; it++)
+    {
+      lrmsd_map.push_back(std::vector<FT>());
+      for(InputIterator jt = begin2; jt != end2; jt++)
+	{
+	  FT d = lrmsd(*it, *jt);
+	  typename K::Vector_d V((*jt).dimension(), (*jt).cartesian_begin(), (*jt).cartesian_end());
+	  Conformation mirror = *jt - 2*V;
+	  FT d_mirror = lrmsd(*it, mirror);
+	  if(d_mirror < d)
+	    lrmsd_map.back().push_back(d_mirror);
+	  else
+	    lrmsd_map.back().push_back(d);
+
 	  ++show_progress_1;
 	}
     }
