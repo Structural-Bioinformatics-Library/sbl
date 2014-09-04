@@ -425,7 +425,7 @@ namespace SBL
     report(const std::string& prefix)
     {
       this->show_persistence_diagram(prefix, !this->m_no_popup);
-      this->show_disconnectivity_forest(prefix, !this->m_no_popup);
+      //      this->show_disconnectivity_forest(prefix, !this->m_no_popup);
 
       std::vector<Vertex> extrema;
       if(MaximumTag)

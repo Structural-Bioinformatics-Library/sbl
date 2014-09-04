@@ -59,7 +59,7 @@ average 10 squared Angstroms \cite jbc-ppiqs-08.}
 Consider a model in a PDB file. This model consists of chains, and the
 residues within a chain are unique. We assume (details below), that each
 particle has been assigned a primitive label, 
-as defined in \refPackage{MolecularSystemLabelsTraits}.
+as defined in the concept \refPackage{MolecularSystemLabelsTraits}.
 
 Consider the \eql{\alpha}-complex of the solvent accessible
 representation of the atoms of the model, and term an edge <em>
@@ -89,81 +89,6 @@ number of connected components.
 \todo{move the next doc to loaded labels; there, insist on the fact that COIL * is recommended to avoid interfaces involving unlabeled atoms}
 
 
-
-Primitive labels can be specified in two ways.
-
-<b>Specification by chain</b>. This is the default mode. One label is
-created for each chain, so that \intervorEbif reports all contacts
-observed between any two chains.
-
-<b>Specification by domain</b>. Let a <em>split template</em> of a chain be
- specification of a partitioning of this chain  into domains. This template
-can be used to split several chains using the same pattern. 
-
-
-
-
-\tored{Example 1: contacts within chains.}
-
-The example 1 GGI used in immuno with Simon.
-
-\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
-
-
-\tored{Example 2: contacts within domains within a homo-trimer.}
-
-The example EFF-1 from Felix Rey
-
-\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
- 
-We define a template splitting a chain into 5 domains, and apply it to a list of chains:
-
-\verbatim
-# split template specification
-resid-template-begin template-one
-domain1 10-50 70-100
-etc
-end
-
-# splitting a list of chains: yields 10 labels here
-template-one A,C,E
-label-by-chain D,E
-\endverbatim
-
-
-
-The following comments are in order:
-
-\li There are 3 ways to instantiate a split pattern:
-\verbatim
-# splitting every chain in a list possibly reduced to a singleton
-split-template A, D, E
-
-# splitting all chains: yields 5n labels if n chains
-split-template *
-\endverbatim
-
-
-\li  For a chain instantiated using a split template: 
-
--- a label is created for each domain of that chain.
-
--- a default label for  residues not covered by the specification (typically: coil loops).
-
--- NB: if a specified domain is absent from a chain (this happens if
-the crystallographer could not reconstruct that region), the label is
-created. But the absence of particle means that no interface using
-this label will be found.
-
-\li If a model contains a chain for which no split template is provided, 
-a label is created for the whole chain.
-
-
-
-
-<b> Specification by atom serial number</b>. The serial numbers are
-unique within a model.  Thus, one label is created for each list of
-ranges of atoms -- no need to specify the chains.
 
 
 
