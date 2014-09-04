@@ -60,7 +60,117 @@ class Energy_vs_persistence_stats_maker:
         robjects.r(string_plot)
         robjects.r("dev.off()")
 
-    def run(self, energy_file, persistence_file, threshold):
+    def save(self, energy_file, vertices_per_persistence, energies_per_vertex, threshold):
+
+        filename = ""
+        fp = open(energy_file, "r")
+        for line in fp:
+            rem_file = re.search(r'(.+)\n', line)
+            if rem_file:
+                filename = rem_file.group(1)
+            break
+
+        fp.close()
+
+        print "Loading conformations"
+        conformations = []
+        fp =  open(filename, "r")
+        for line in fp:
+            numbers = line.split()
+            conformation = []
+            for i in range(len(numbers)):
+                if i > 0:
+                    conformation.append(float(numbers[i]))
+            conformations.append(conformation)
+        fp.close()
+
+        print "Saving persistent conformations + gmin"
+        fp = open("persistent_conformations.txt", "w")
+        conformation = conformations[0]
+        fp.write("207")
+        for coordinate in conformation:
+            fp.write(" %.10f" % coordinate)
+        fp.write("\n")
+            
+        for pair in vertices_per_persistence:
+            if pair[1] >= len(conformations):
+                print "Warning, index out of range found: %d" % pair[1]
+            elif energies_per_vertex[pair[1]] <= float(threshold):
+                conformation = conformations[pair[1]]
+                fp.write("207")
+                for coordinate in conformation:
+                    fp.write(" %.10f" % coordinate)
+                fp.write("\n")
+        fp.close()
+
+        print "Saving top 10 conformations"
+        fp = open("top_10_conformations.txt", "w")
+        #1 6 8 142 311 1974 7305 11134 12760 33250
+        #for threshold at -100, over 5446 conformations, indices found at position:
+        #0:     0
+        #6:     1450
+        #8:     3727
+        #142:   2750
+        #311:   164
+        #1974:  157
+        #11134: 173
+        #12760: 1298
+        #33250: 175
+
+        #for threshold at -101, over 2596 conformations, indices found at position:
+        #0:     0
+        #6:     681
+        #8:     1824
+        #142:   1361
+        #311:   49
+        #1974:  46
+        #11134: 52
+        #12760: 595
+        #33250: 53
+
+        #for threshold at -102, over 980 conformations, indices found at position:
+        #0:     0
+        #6:     284
+        #8:     718
+        #142:   553
+        #311:   9
+        #1974:  8
+        #11134: 11
+        #12760: 240
+        #33250: 12
+
+        #for threshold at -103, over 251 conformations, indices found at position:
+        #0:     0
+        #6:     93
+        #8:     192
+        #142:   154
+        #311:   2
+        #1974:  1
+        #11134: 3
+        #12760: 80
+        #33250: 4
+
+        #for threshold at -104, over 40 conformations, indices found at position:
+        #0:     0
+        #6:     19      1.55007 -104.94285
+        #8:     33      0.34783 -104.66559
+        #142:   25      0.66741 -104.65951
+        #311:   2       7.29158 -104.56203
+        #1974:  1       7.42378 -104.95363
+        #11134: 3       7.15115 -104.89577
+        #12760: 17      1.72863 -104.48697
+        #33250: 4       7.10919 -104.77594
+        top_10_indices = [0, 5, 7, 141, 310, 1973, 7304, 11133, 12759, 33249]
+        for i in top_10_indices:
+            conformation = conformations[i]
+            fp.write("207")
+            for coordinate in conformation:
+                fp.write(" %.10f" % coordinate)
+            fp.write("\n")
+        fp.close()
+        
+
+    def run(self, energy_file, persistence_file, threshold, save):
 
         print "Load energies"
         energies_per_vertex = self.get_energies(energy_file)
@@ -86,6 +196,9 @@ class Energy_vs_persistence_stats_maker:
         print "Plotting"
         self.plot_evsp(energies, persistences, "energy_vs_persistence.ps", "Energies", "Persistences")
 
+        if save:
+            self.save(energy_file, vertices_per_persistence, energies_per_vertex, threshold)
+
 ## Parser
 #i################################################################################
 
@@ -93,6 +206,7 @@ parser = OptionParser()
 
 parser.add_option("-e", "--energy-file", dest="energy_file", help="File listing the energies with first the path to the coordinates")
 parser.add_option("-p", "--persistence-file", dest="persistence_file", help="File listing the minima with their persistence")
+parser.add_option("-s", "--save", dest="save", action="store_true", help="Store the coordinates of the most persistent conformations in a separate file by decreasing persistence")
 parser.add_option("-t", "--threshold", dest="threshold", help="Threshold on the energy")
 
 ## Main
@@ -101,5 +215,5 @@ parser.add_option("-t", "--threshold", dest="threshold", help="Threshold on the 
 
 if options.energy_file and options.persistence_file and options.threshold:
     stats_maker = Energy_vs_persistence_stats_maker()
-    stats_maker.run(options.energy_file, options.persistence_file, options.threshold)
+    stats_maker.run(options.energy_file, options.persistence_file, options.threshold, options.save)
 
