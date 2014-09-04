@@ -569,7 +569,7 @@ namespace SBL
 	template <class Particle>
 	inline std::pair<bool, Label> operator()(const Particle& p)const
 	{
-	  if(p.is_fake() || !p.is_atom())
+	  if(p.is_fake())
 	    return std::make_pair(false, 0);
 	
 	  int res_id = p.residue_sequence_number();
