@@ -171,8 +171,9 @@ namespace SBL
 	*this->m_out << r << " " << g << " " << b << " setrgbcolor"<<std::endl;
 	*this->m_out <<"fill"<<std::endl;
 	*this->m_out <<"grestore"<<std::endl;
-	*this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
-	*this->m_out <<"2 setlinewidth"<<std::endl;
+	//*this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
+        *this->m_out << r << " " << g << " " << b << " setrgbcolor"<<std::endl;
+	*this->m_out <<"0 setlinewidth"<<std::endl;
 	*this->m_out <<"stroke"<<std::endl;
 
       }
