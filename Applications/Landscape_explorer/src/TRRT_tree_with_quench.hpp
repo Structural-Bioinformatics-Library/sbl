@@ -33,7 +33,7 @@ public:
   struct Energy_cmp{
   public:
     bool operator()(EL_sample s, EL_sample t){
-      return ELSampleConcept::get_sample(s).get_energy() - 0.01 >
+      return ELSampleConcept::get_sample(s).get_energy() - 0.001 >
 	ELSampleConcept::get_sample(t).get_energy() ;
       
     }
