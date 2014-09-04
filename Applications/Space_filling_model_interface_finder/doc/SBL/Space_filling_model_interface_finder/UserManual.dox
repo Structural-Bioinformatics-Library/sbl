@@ -88,6 +88,22 @@ number of connected components.
 
 \todo{move the next doc to loaded labels; there, insist on the fact that COIL * is recommended to avoid interfaces involving unlabeled atoms}
 
+\todo{Tom: dispatch into the refs of the models}
+
+\todo{mention 2 things: code + example}
+
+\li Labels corresponding to domains in a protein, loaded from a file: 
+
+
+Primitive labels can be specified in two ways.
+
+<b>Specification by chain</b>. This is the default mode. One label is
+created for each chain, so that \intervorEbif reports all contacts
+observed between any two chains.
+
+<b>Specification by domain</b>. Let a <em>split template</em> of a chain be
+ specification of a partitioning of this chain  into domains. This template
+can be used to split several chains using the same pattern. 
 
 
 

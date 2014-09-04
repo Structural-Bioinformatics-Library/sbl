@@ -605,6 +605,12 @@ namespace SBL
        following arguments are the name of specified chains or other
        existing hierarchical labels to be grouped under the first hierarchical
        label.
+
+       The next example shows a configuration file for representing
+       the contacts within the domains within a homo-trimer (EFF-1):
+
+       \include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
+       
        }
     */
     struct Loaded_label_traits : public T_Loaded_label_traits<>
