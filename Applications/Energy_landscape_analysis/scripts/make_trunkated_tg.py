@@ -119,11 +119,16 @@ class Trunkated_transition_graph_maker:
         fp_energies.write("%s\n" % new_transitions_filename)
         for i in range(len(transitions)):
             if transitions_energies[i] <= energy_threshold:
-                fp_conformations.write("207")
-                for x in transitions[i]:
-                    fp_conformations.write(" %.10f" % x)
-                fp_conformations.write("\n")
-                fp_energies.write("%d %d %.10f\n" % (new_indices[transitions_minima[i][0]], new_indices[transitions_minima[i][1]], transitions_energies[i]))
+                if minima_energies[transitions_minima[i][0]] > energy_threshold:
+                    print "Warning: minimum has a higher energy than transition ! %d %.5f > %.5f" % (transitions_minima[i][0], minima_energies[transitions_minima[i][0]], transitions_energies[i])
+                elif minima_energies[transitions_minima[i][1]] > energy_threshold:
+                    print "Warning: minimum has a higher energy than transition ! %d %.5f > %.5f" % (transitions_minima[i][1], minima_energies[transitions_minima[i][1]], transitions_energies[i])
+                else:
+                    fp_energies.write("%d %d %.10f\n" % (new_indices[transitions_minima[i][0]], new_indices[transitions_minima[i][1]], transitions_energies[i]))
+                    fp_conformations.write("207")
+                    for x in transitions[i]:
+                        fp_conformations.write(" %.10f" % x)
+                    fp_conformations.write("\n")
         fp_conformations.close()
         fp_energies.close()
 
