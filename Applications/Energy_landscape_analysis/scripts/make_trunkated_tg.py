@@ -172,6 +172,7 @@ class Trunkated_transition_graph_maker:
         [new_minima_filename, new_minima_energies_filename] = self.get_trunkated_filenames(minma_filename, minima_energies_filename, directory)
         [new_transition_filename, new_transitions_energies_filename] = self.get_trunkated_filenames(transition_filename, transitions_energies_filename, directory)
 
+        #here, before, remove the minima with no incident transitions
         new_indices = self.save_trunkated_minima(minima_energies, minima, energy_threshold, new_minima_filename, new_minima_energies_filename)
         self.save_trunkated_transitions(transitions_energies, transitions_minima, transitions, new_indices, energy_threshold, new_transition_filename, new_transitions_energies_filename)
 
