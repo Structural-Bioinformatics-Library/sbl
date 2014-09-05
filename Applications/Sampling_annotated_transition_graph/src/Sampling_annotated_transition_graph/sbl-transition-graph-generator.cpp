@@ -261,7 +261,19 @@ void make_transition_graph(MinContainer& mins, TSContainer& ts, Transition_graph
     vertices.push_back(Transition_graph_traits::add_minimum(mins[i], G));
 
   for(unsigned i = 0; i < ts.size(); i++)
-    Transition_graph_traits::add_transition_state(vertices[ts[i].get<1>()], vertices[ts[i].get<2>()], ts[i].get<0>(), G);
+    {
+      if(SBL::Models::get_sample(Transition_graph_traits::get_sample(G, vertices[ts[i].get<1>()])).get_weight() >=
+	 SBL::Models::get_sample(ts[i].get<0>()).get_weight())
+	std::cerr << "WARNING: transition state under minimum !!! (" 
+		  << vertices[ts[i].get<1>()] << ", " 
+		  << SBL::Models::get_sample(Transition_graph_traits::get_sample(G, vertices[ts[i].get<1>()])).get_weight()
+		  << ") AND (" 
+		  << vertices[ts[i].get<2>()] << ", " 
+		  << SBL::Models::get_sample(Transition_graph_traits::get_sample(G, vertices[ts[i].get<2>()])).get_weight()
+		  << ") JOINED AT "
+		  << SBL::Models::get_sample(ts[i].get<0>()).get_weight() << std::endl;
+      Transition_graph_traits::add_transition_state(vertices[ts[i].get<1>()], vertices[ts[i].get<2>()], ts[i].get<0>(), G);
+    }
 }
 
 void save_transition_graph(const std::string& filename, Transition_graph& G){
