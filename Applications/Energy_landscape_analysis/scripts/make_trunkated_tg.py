@@ -137,7 +137,7 @@ class Trunkated_transition_graph_maker:
         return new_indices
 
 
-    def save_trunkated_transitions(self, transitions_energies, transitions_minima, transitions, new_indices, energy_threshold, new_transition_filename, new_transition_energies_filename):
+    def save_trunkated_transitions(self, minima_energies, transitions_energies, transitions_minima, transitions, new_indices, energy_threshold, new_transition_filename, new_transition_energies_filename):
 
         print "Saving trunkated transitions"
         fp_conformations = open(new_transition_filename, "w")
@@ -170,7 +170,7 @@ class Trunkated_transition_graph_maker:
         [new_transition_filename, new_transition_energies_filename] = self.get_trunkated_filenames(transition_filename, transitions_energies_filename, directory)
 
         new_indices = self.save_trunkated_minima(minima_energies, minima, energy_threshold, new_minima_filename, new_minima_energies_filename)
-        self.save_trunkated_transitions(transitions_energies, transitions_minima, transitions, new_indices, energy_threshold, new_transition_filename, new_transition_energies_filename)
+        self.save_trunkated_transitions(minima_energies, transitions_energies, transitions_minima, transitions, new_indices, energy_threshold, new_transition_filename, new_transition_energies_filename)
 
 ## Parser
 #i################################################################################
