@@ -262,16 +262,16 @@ void make_transition_graph(MinContainer& mins, TSContainer& ts, Transition_graph
 
   for(unsigned i = 0; i < ts.size(); i++)
     {
-      if(SBL::Models::get_sample(Transition_graph_traits::get_sample(G, vertices[ts[i].get<1>()])).get_weight() >=
-	 SBL::Models::get_sample(ts[i].get<0>()).get_weight())
+      if(SBL::Models::get_sample(Transition_graph_traits::get_sample(G, vertices[ts[i].get<1>()])).get_height() >=
+	 SBL::Models::get_sample(ts[i].get<0>()).get_height())
 	std::cerr << "WARNING: transition state under minimum !!! (" 
 		  << vertices[ts[i].get<1>()] << ", " 
-		  << SBL::Models::get_sample(Transition_graph_traits::get_sample(G, vertices[ts[i].get<1>()])).get_weight()
+		  << SBL::Models::get_sample(Transition_graph_traits::get_sample(G, vertices[ts[i].get<1>()])).get_height()
 		  << ") AND (" 
 		  << vertices[ts[i].get<2>()] << ", " 
-		  << SBL::Models::get_sample(Transition_graph_traits::get_sample(G, vertices[ts[i].get<2>()])).get_weight()
+		  << SBL::Models::get_sample(Transition_graph_traits::get_sample(G, vertices[ts[i].get<2>()])).get_height()
 		  << ") JOINED AT "
-		  << SBL::Models::get_sample(ts[i].get<0>()).get_weight() << std::endl;
+		  << SBL::Models::get_sample(ts[i].get<0>()).get_height() << std::endl;
       Transition_graph_traits::add_transition_state(vertices[ts[i].get<1>()], vertices[ts[i].get<2>()], ts[i].get<0>(), G);
     }
 }
