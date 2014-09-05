@@ -68,7 +68,7 @@ class Trunkated_transition_graph_maker:
 
         return minima
 
-    def load_transition_energies(self, transition_filename, minima_energies):
+    def load_transition_energies(self, transition_filename):
 
         print "Loading transition states energies"
         filename = ""
@@ -88,10 +88,6 @@ class Trunkated_transition_graph_maker:
                 e = float(rem_indices_energy.group(3))
                 transitions_minima.append([min1, min2])
                 transitions_energies.append(e)
-                if minima_energies[min1] > e:
-                    print "Warning: minimum has a higher energy than transition ! %d %.5f > %.5f" % (min1, minima_energies[min1], e)
-                if minima_energies[min2] > e:
-                    print "Warning: minimum has a higher energy than transition ! %d %.5f > %.5f" % (min2, minima_energies[min2], e)
             elif filename == "":
                 rem_file = re.search(r'(.+)\n', line)
                 if rem_file:
@@ -166,7 +162,7 @@ class Trunkated_transition_graph_maker:
         [minima_energies, minima_filename] = self.load_minima_energies(minima_energies_filename)
         minima = self.load_minima_conformations(minima_filename)
 
-        [transitions_energies, transitions_minima, transition_filename] = self.load_transition_energies(transitions_energies_filename, minima_energies)
+        [transitions_energies, transitions_minima, transition_filename] = self.load_transition_energies(transitions_energies_filename)
         transitions = self.load_transition_conformations(transition_filename)
             
         [new_minima_filename, new_minima_energies_filename] = self.get_trunkated_filenames(minma_filename, minima_energies_filename, directory)
