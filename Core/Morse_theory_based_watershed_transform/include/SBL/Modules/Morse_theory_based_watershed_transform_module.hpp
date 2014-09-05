@@ -438,7 +438,7 @@ namespace SBL
 	  for(unsigned i = 0; i < extrema.size(); i++)
 	    {
 	      std::ostringstream filename;
-	      filename << prefix << "_basin_" << extrema[i] << ".txt";
+	      filename << prefix << "_basin_" << this->m_watershed_transform_maxima.get_graph()[extrema[i]] << ".txt";
 	      std::ofstream out(filename.str().c_str());
 	      std::vector<Vertex> basin;
 	      if(MaximumTag)
