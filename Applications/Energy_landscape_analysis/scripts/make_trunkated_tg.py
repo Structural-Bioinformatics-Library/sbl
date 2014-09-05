@@ -26,13 +26,11 @@ class Trunkated_transition_graph_maker:
 
         new_minima_stem = re.search(r'/?([^/]+)\.[^\.]+$', minima_filename).group(1)
         new_minima_extension = re.search(r'/?([^/]+)\.([^\.]+)$', minima_filename).group(2)
-        new_minima_filename = "%s/%s_trunkated.%s" % (directory, new_minima_stem, new_minima_extension)
-        new_minima_energies_filename = "%s/%s_energies_trunkated.%s" % (directory, new_minima_stem, new_minima_extension)
+        new_minima_energies_filename = "%s/%s_trunkated.%s" % (directory, new_minima_stem, new_minima_extension)
 
         new_transitions_stem = re.search(r'/?([^/]+)\.[^\.]+$', transitions_filename).group(1)
         new_transitions_extension = re.search(r'/?([^/]+)\.([^\.]+)$', transitions_filename).group(2)
-        new_transitions_filename = "%s/%s_trunkated.%s" % (directory, new_transitions_stem, new_transitions_extension)
-        new_transitions_energies_filename = "%s/%s_energies_trunkated.%s" % (directory, new_transitions_stem, new_transitions_extension)
+        new_transitions_energies_filename = "%s/%s_trunkated.%s" % (directory, new_transitions_stem, new_transitions_extension)
 
         print "Loading minima energies"
         filename = ""
@@ -47,6 +45,11 @@ class Trunkated_transition_graph_maker:
                 if rem_file:
                     filename = rem_file.group(1)
         fp.close()
+
+        new_minima_stem = re.search(r'/?([^/]+)\.[^\.]+$', filename).group(1)
+        new_minima_extension = re.search(r'/?([^/]+)\.([^\.]+)$', filename).group(2)
+        new_minima_filename = "%s/%s_trunkated.%s" % (directory, new_minima_stem, new_minima_extension)
+        
 
         print "Loading minima conformations"
         minima = []
@@ -75,6 +78,10 @@ class Trunkated_transition_graph_maker:
                 if rem_file:
                     filename = rem_file.group(1)
         fp.close()
+
+        new_transitions_stem = re.search(r'/?([^/]+)\.[^\.]+$', filename).group(1)
+        new_transitions_extension = re.search(r'/?([^/]+)\.([^\.]+)$', filename).group(2)
+        new_transitions_filename = "%s/%s_trunkated.%s" % (directory, new_minima_stem, new_minima_extension)
 
         print "Loading transition conformations"
         transitions = []
@@ -136,6 +143,6 @@ parser.add_option("-d", "--directory", dest="directory", default=".", help="Outp
 
 if options.minima_filename and options.transitions_filename and options.energy_threshold:
     tg_maker = Trunkated_transition_graph_maker()
-    tg_maker.run(options.minima_filename, options.transitions_filename, options.energy_threshold, options.directory)
+    tg_maker.run(options.minima_filename, options.transitions_filename, float(options.energy_threshold), options.directory)
 
 
