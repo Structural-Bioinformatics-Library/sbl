@@ -118,7 +118,7 @@ namespace SBL
 	  not_roots.insert(boost::target(*it, forest));
 
 	for(typename boost::graph_traits<Forest>::vertex_iterator it = boost::vertices(forest).first; it != boost::vertices(forest).second; it++)
-	  if(not_roots.find(*it) == not_roots.end())
+	  if(not_roots.find(*it) == not_roots.end() && boost::out_degree(*it, forest) > 0)
 	    {
 	      this->layout_x_axis(forest, *it);
 	    
