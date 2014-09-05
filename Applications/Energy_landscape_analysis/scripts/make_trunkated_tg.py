@@ -136,11 +136,11 @@ class Trunkated_transition_graph_maker:
         return new_indices
 
 
-    def save_trunkated_transitions(self, transitions_energies, transitions_minima, transitions, new_indices, energy_threshold, transition_filename, transitions_energies_filename):
+    def save_trunkated_transitions(self, transitions_energies, transitions_minima, transitions, new_indices, energy_threshold, new_transition_filename, new_transition_energies_filename):
 
         print "Saving trunkated transitions"
         fp_conformations = open(new_transition_filename, "w")
-        fp_energies = open(new_transitions_energies_filename, "w")
+        fp_energies = open(new_transition_energies_filename, "w")
         fp_energies.write("%s\n" % new_transition_filename)
         for i in range(len(transitions)):
             if transitions_energies[i] <= energy_threshold:
@@ -166,11 +166,11 @@ class Trunkated_transition_graph_maker:
         transitions = self.load_transition_conformations(transition_filename)
             
         [new_minima_filename, new_minima_energies_filename] = self.get_trunkated_filenames(minima_filename, minima_energies_filename, directory)
-        [new_transition_filename, new_transitions_energies_filename] = self.get_trunkated_filenames(transition_filename, transitions_energies_filename, directory)
+        [new_transition_filename, new_transition_energies_filename] = self.get_trunkated_filenames(transition_filename, transitions_energies_filename, directory)
 
         #here, before, remove the minima with no incident transitions
         new_indices = self.save_trunkated_minima(minima_energies, minima, energy_threshold, new_minima_filename, new_minima_energies_filename)
-        self.save_trunkated_transitions(transitions_energies, transitions_minima, transitions, new_indices, energy_threshold, new_transition_filename, new_transitions_energies_filename)
+        self.save_trunkated_transitions(transitions_energies, transitions_minima, transitions, new_indices, energy_threshold, new_transition_filename, new_transition_energies_filename)
 
 ## Parser
 #i################################################################################
