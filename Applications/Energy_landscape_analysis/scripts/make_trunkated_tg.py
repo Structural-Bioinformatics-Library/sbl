@@ -81,7 +81,7 @@ class Trunkated_transition_graph_maker:
 
         new_transitions_stem = re.search(r'/?([^/]+)\.[^\.]+$', filename).group(1)
         new_transitions_extension = re.search(r'/?([^/]+)\.([^\.]+)$', filename).group(2)
-        new_transitions_filename = "%s/%s_trunkated.%s" % (directory, new_minima_stem, new_minima_extension)
+        new_transitions_filename = "%s/%s_trunkated.%s" % (directory, new_transitions_stem, new_transitions_extension)
 
         print "Loading transition conformations"
         transitions = []
