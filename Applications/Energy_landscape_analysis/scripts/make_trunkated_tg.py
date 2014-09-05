@@ -113,7 +113,7 @@ class Trunkated_transition_graph_maker:
         fp.close()
         print "%d transition conformations loaded" % len(transitions)
 
-    def save_trunkated_minima(self, minima_energies, minima, energy_threshold, minima_filename, minma_energies_filename):
+    def save_trunkated_minima(self, minima_energies, minima, energy_threshold, minima_filename, minima_energies_filename):
 
         print "Saving trunkated minima"
         fp_conformations = open(minima_filename, "w")
@@ -165,7 +165,7 @@ class Trunkated_transition_graph_maker:
         [transitions_energies, transitions_minima, transition_filename] = self.load_transition_energies(transitions_energies_filename)
         transitions = self.load_transition_conformations(transition_filename)
             
-        [new_minima_filename, new_minima_energies_filename] = self.get_trunkated_filenames(minma_filename, minima_energies_filename, directory)
+        [new_minima_filename, new_minima_energies_filename] = self.get_trunkated_filenames(minima_filename, minima_energies_filename, directory)
         [new_transition_filename, new_transitions_energies_filename] = self.get_trunkated_filenames(transition_filename, transitions_energies_filename, directory)
 
         #here, before, remove the minima with no incident transitions
