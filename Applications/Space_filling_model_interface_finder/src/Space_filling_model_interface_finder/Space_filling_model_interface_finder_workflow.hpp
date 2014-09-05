@@ -108,6 +108,7 @@ public:
     Base::make_loader_flow(labels_loader, bif, &set_label_identifier, "label identifier");
 
     typename Base::Vertex bsa = Base::register_module<BSA_module>("BSA");
+    Base::make_optional_module(bsa, "bsa", "Run BSA calculations");
     Base::make_module_loop_flow(bif, bsa, Set_label_identifier_for_BSA(), "alpha-complex and partner's labels");
 
     Base::set_end_module(bif);

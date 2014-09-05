@@ -1403,6 +1403,8 @@ namespace SBL
       for(typename Workflow_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
 	  it != boost::vertices(this->m_graph).second; it++)
 	if(!this->is_start_vertex(*it) && !this->is_end_vertex(*it))
+	  if(this->m_optional_modules_tags.find(*it) == this->m_optional_modules_tags.end() || 
+	     this->m_optional_modules_tags.find(*it)->second)
 	  t += this->get_time(*it);
       return t;
     }
@@ -1415,7 +1417,9 @@ namespace SBL
       for(typename Workflow_graph_traits::vertex_iterator it = boost::vertices(this->m_graph).first;
 	  it != boost::vertices(this->m_graph).second; it++)
 	if(!this->is_start_vertex(*it) && !this->is_end_vertex(*it))
-	  this->log() << "-- " << this->get_step_name(*it) << ": " << this->get_time(*it) << std::endl;
+	  if(this->m_optional_modules_tags.find(*it) == this->m_optional_modules_tags.end() || 
+	     this->m_optional_modules_tags.find(*it)->second)
+	    this->log() << "-- " << this->get_step_name(*it) << ": " << this->get_time(*it) << std::endl;
       this->log() << "Total: " <<  this->get_total_time() << std::endl;
     }
 
