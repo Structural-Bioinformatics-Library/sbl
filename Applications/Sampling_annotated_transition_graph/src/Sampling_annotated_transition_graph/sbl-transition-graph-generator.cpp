@@ -272,7 +272,9 @@ void make_transition_graph(MinContainer& mins, TSContainer& ts, Transition_graph
 		  << SBL::Models::get_sample(Transition_graph_traits::get_sample(G, vertices[ts[i].get<2>()])).get_height()
 		  << ") JOINED AT "
 		  << SBL::Models::get_sample(ts[i].get<0>()).get_height() << std::endl;
-      Transition_graph_traits::add_transition_state(vertices[ts[i].get<1>()], vertices[ts[i].get<2>()], ts[i].get<0>(), G);
+      std::cerr << "Not inserting this transition state !!!"  << std::endl;
+      else
+	Transition_graph_traits::add_transition_state(vertices[ts[i].get<1>()], vertices[ts[i].get<2>()], ts[i].get<0>(), G);
     }
 }
 
