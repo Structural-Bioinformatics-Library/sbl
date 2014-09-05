@@ -29,7 +29,7 @@ def compute_rmsd_d(c1, c2):
     return math.sqrt(cur_sum)
 
 grid_size = 1000
-nb_examples = 50000
+nb_examples = 907790
 # 3: short cdrs, 1000: ~90th percentile of proteins size
 nb_atom_lims = (3, 1000)
 fn_both = "both.txt"
@@ -38,7 +38,7 @@ dummy_fn = "lrmsd_std_out.txt"
 lrmsd_c_fn = "all_distances.txt"
 lrmsd_c_exec = "/user/smarille/home/projects/proj-soft/sbl/Core/Molecular_distances/src/Molecular_distances/sbl-lrmsd-all-distances.exe --points-file "
 
-res_fh = open(res_fn, "w")
+res_fh = open(res_fn, "a")
 
 res_fh.write("rmsd_d lrmsd_c\n")
 for i in range(nb_examples):

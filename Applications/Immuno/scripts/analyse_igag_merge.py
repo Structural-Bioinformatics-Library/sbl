@@ -43,7 +43,7 @@ MUL_FIG_HEIGHT = 7
 # Filling the dataset
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-col = igag.Igag_data_collector()#rsp="IMGT-1A")#, aid=True)
+col = igag.Igag_data_collector(aid=True)#rsp="IMGT-1A")#, aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files (or complete files) found")
@@ -191,7 +191,7 @@ for entry in col.dataset.entries:
     entry_key = (entry.categories["species"], entry.categories["ag_type"], 
                  utils.get_kappa_lambda(entry.categories["vl_gene"]))
     nb_complexes_filtered += 1
-    
+   
     # meta data
     if entry_key not in meta:
         meta[entry_key] = 0
@@ -380,7 +380,6 @@ for entry in col.dataset.entries:
                 (entry.frontiers_between_cdr_lengths[key] - entry.frontiers_between_cdr_lengths_at_interface[key]) / \
                 entry.frontiers_between_cdr_lengths[key])
             
-
     # number of connected components per interface.
     if not entry_key in nb_cc:
         nb_cc[entry_key] = []
@@ -443,7 +442,6 @@ for entry in col.dataset.entries:
     print("%s %s %s %s %s %s %s %s %s %s %s" % 
           (entry.pdb_id, ipl, avg_shelling, avg_packing, sum_packing, avg_shelling_weighted_by_packing, avg_shelling_weighted_by_opposite_packing, avg_shelling_weighted_by_inverse_packing, sum_shelling_weighted_by_packing, sum_shelling_weighted_by_opposite_packing, sum_shelling_weighted_by_inverse_packing))
 
-sys.exit()
     """
 # output
 #i################################################################################
@@ -507,7 +505,6 @@ ax = plots.prepare_hist(volume_ratio_with_without_ag,"", "Ratio", fig)
 fig.tight_layout()
 fig.savefig("all__packing_at_interface_with_and_without_ag_ratio_hist.pdf", type="pdf")
 
-# boube
 plots.make_fig_and_stats_general_correlations(atoms_packing_ig_side, packing_without_ag, "packing with ag", 
                                         "packing without ag", "packing_at_interface_with_ag_vs_without_ag")
     
@@ -541,7 +538,6 @@ for key in frontiers_lengths_at_interface_all:
 
 # number of connected components at interface
 plots.make_fig_number_of_connected_components(nb_cc, key_names)
-
 
 # average area per atom stats and figures
 ratio_IG = map(utils.safediv, area_IG, atoms_IG)
