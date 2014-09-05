@@ -9,6 +9,11 @@ int main(int argv, char* argc[])
   if(argv < 1)
     return 0;
 
+  std::cout.precision(20);
+
+  if(argv > 1)
+    std::cout.precision(atoi(argc[2]));
+
   BLN_toolbox toolbox;
   const double rk_r = 231.2;
   const double rk_theta = 20.0;
