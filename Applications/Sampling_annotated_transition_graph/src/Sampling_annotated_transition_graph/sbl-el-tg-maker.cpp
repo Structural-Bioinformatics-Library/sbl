@@ -48,7 +48,8 @@ struct Traits
   {
     typedef NT                          FT;
     typedef EL_sample_rep               Point;
-    typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>          lRMSD;
+    typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<EL_sample> lRMSD;
+    //    typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>          lRMSD;
     inline FT operator()(const Point& p, const Point& q)const
     {    
       return lRMSD()(SBL::Models::get_sample(p), SBL::Models::get_sample(q));
