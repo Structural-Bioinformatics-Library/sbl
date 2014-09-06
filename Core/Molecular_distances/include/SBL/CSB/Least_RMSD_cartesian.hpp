@@ -115,7 +115,7 @@ namespace SBL
     template <class Conformation, 
 	      class GetParticle = T_Get_particle_default<Conformation, CGAL::Cartesian<double>::Point_3 >,
 	      class MolecularAlignment = Molecular_alignment_default>
-    struct T_Least_RMSD_cartesian_with_chirality : public T_Least_RMSD_cartesian<Conformation. GetParticle, MolecularAlignment>
+    struct T_Least_RMSD_cartesian_with_chirality : public T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>
     {
 
     public:
@@ -125,8 +125,6 @@ namespace SBL
       typedef T_Least_RMSD_cartesian<Conformation, MolecularAlignment, GetParticle>                    Base;
 
       typedef typename Base::Point                                                                     Point;
-
-      typedef typename Base::Particle_rep                                                              Particle_rep;
 
       typedef typename Base::FT                                                                        FT;
 
