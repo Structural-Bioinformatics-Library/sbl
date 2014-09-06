@@ -35,6 +35,8 @@ namespace SBL
     //List of classes 
     template <class Conformation, class GetParticle, class MolecularAlignment>
     struct T_Least_RMSD_cartesian;
+    template <class Conformation, class GetParticle, class MolecularAlignment>
+    struct T_Least_RMSD_cartesian_with_chirality;
 
     /**
        \addPackageComponent{Molecular_distances,
@@ -97,6 +99,40 @@ namespace SBL
       inline FT operator()(const Conformation& p, const Conformation& q)const;
   
     };//end struct T_Least_RMSD_cartesian
+
+    /**
+       \addPackageComponent{Molecular_distances,
+
+       \struct T_Least_RMSD_cartesian_with_chirality
+
+       \brief  Model of Distances for defining distance between two conformations
+
+       NT: should be (double\, float\, or even complex)
+
+
+       }
+    */
+    template <class Conformation, 
+	      class GetParticle = T_Get_particle_default<Conformation, CGAL::Cartesian<double>::Point_3 >,
+	      class MolecularAlignment = Molecular_alignment_default>
+    struct T_Least_RMSD_cartesian_with_chirality : public T_Least_RMSD_cartesian<Conformation. GetParticle, MolecularAlignment>
+    {
+
+    public:
+    
+      typedef T_Least_RMSD_cartesian_with_chirality<Conformation, MolecularAlignment, GetParticle>     Self;
+    
+      typedef T_Least_RMSD_cartesian<Conformation, MolecularAlignment, GetParticle>                    Base;
+
+      typedef typename Base::Point                                                                     Point;
+
+      typedef typename Base::Particle_rep                                                              Particle_rep;
+
+      typedef typename Base::FT                                                                        FT;
+
+      inline FT operator()(const Conformation& p, const Conformation& q)const;
+  
+    };//end struct T_Least_RMSD_cartesian_with_chirality
 
     //Implementation
   
@@ -169,6 +205,23 @@ namespace SBL
       return this->m_registration(points_1, points_2);
     }
   
+    template <class Conformation, class GetParticle, class MolecularAlignment>
+    typename T_Least_RMSD_cartesian_with_chirality<Conformation, GetParticle, MolecularAlignment>::FT
+    T_Least_RMSD_cartesian_with_chirality<Conformation, GetParticle, MolecularAlignment>::
+    operator()(const Conformation& p, const Conformation& q)const
+    {
+      FT d = Base::operator()(p, q);
+
+      std::vector<FT> coordinates;
+      for(unsigned i = 0; i < q.dimension(); i++)
+	coordinates.push_back(q[i]);
+      Conformation q_mirror(coordinates.size(), coordinates.begin(), coordinates.end());
+
+      FT d_mirror = Base::operator()(p, q_mirror);
+
+      return std::min(d, d_mirror);
+    }
+    
   }//end namespace CSB
   
 }//end namespace SBL
