@@ -58,7 +58,7 @@ namespace SBL
 
     public:
     
-      typedef T_Least_RMSD_cartesian<Conformation, MolecularAlignment, GetParticle>     Self;
+      typedef T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>     Self;
 
       typedef Conformation                                                              Point;
 
@@ -120,9 +120,9 @@ namespace SBL
 
     public:
     
-      typedef T_Least_RMSD_cartesian_with_chirality<Conformation, MolecularAlignment, GetParticle>     Self;
+      typedef T_Least_RMSD_cartesian_with_chirality<Conformation, GetParticle, MolecularAlignment>     Self;
     
-      typedef T_Least_RMSD_cartesian<Conformation, MolecularAlignment, GetParticle>                    Base;
+      typedef T_Least_RMSD_cartesian<Conformation, GetParticle, MolecularAlignment>                    Base;
 
       typedef typename Base::Point                                                                     Point;
 
