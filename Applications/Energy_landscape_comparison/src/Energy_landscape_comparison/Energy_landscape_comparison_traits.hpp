@@ -27,7 +27,8 @@ struct Energy_landscape_comparison_traits
 
   typedef EL_sample*                                                     EL_sample_rep;
 
-  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>                    Least_RMSD;
+  typedef SBL::CSB::T_Least_RMSD_cartesian_with_chirality<EL_sample>     Least_RMSD;
+  //  typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>                    Least_RMSD;
 
   struct EMD_distance_base
   {
