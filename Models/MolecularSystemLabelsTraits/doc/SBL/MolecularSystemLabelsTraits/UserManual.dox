@@ -121,105 +121,48 @@ The MolecularSystemLabelsTraits concept defines all the requirements
   \refPackage{Module_base}.}
 
 
+\todo{Explain the Loader Role and the class SBL::Models::T_Primitive_labels_loader}
+
 \section mol-system-label-traits-examples Examples
 
 This section aims to provide three different examples of models of
 \refPackage{MolecularSystemLabelsTraits} to show how to make such a
 model.
 
-
 \subsection mol-system-label-traits-examples-one-label One label
 
-The model SBL::Models::One_label_traits provides one simple label:
+The model SBL::Models::One_label_traits provides one simple label. It
+does not call for any comment.
 
+\snippet "SBL/Models/One_label_traits.hpp" MolecularSystemLabelsTraits
 
+\subsection mol-system-label-traits-examples-ig-label Hierarchy of labels
 
-\todo{Tom: dispatch into the refs of the models}
+The model SBL::Models::IG_label_traits provides a simple decomposition
+of an immunoglobulin onto its heavy and light chains. Note that the
+enumeration of the labels starts with the two primitive labels with
+consecutive numbers starting at 1. Note also that the attribution of a
+primitive label to a particle is depending on the input
+immunoglobulin, since the light and heavy chains may be named
+differently in different PDB files: in such a case, the structure
+SBL::Models::IG_label_traits::Primitive_label_classifier defines the
+requirements of the Loader concept, as explained in the package
+\refPackage{Module_base}, allowing to define command line options for
+defining which are the chains in the input PDB file corresponding to
+the light and heavy chains.
 
-Example implementations of this concept:
+\snippet "SBL/Models/IG_label_traits.hpp" MolecularSystemLabelsTraits
 
-\li The simplest one: Extra_label_traits
+\subsection mol-system-label-traits-examples-loaded-label Loaded labels
 
-\li  Hierarchical labels to represent an immunoglobulin: IG_label_traits
-
-\todo{mention 2 things: code + example}
-
-\li Labels corresponding to domains in a protein, loaded from a file: 
-
-
-Primitive labels can be specified in two ways.
-
-<b>Specification by chain</b>. This is the default mode. One label is
-created for each chain, so that \intervorEbif reports all contacts
-observed between any two chains.
-
-<b>Specification by domain</b>. Let a <em>split template</em> of a chain be
- specification of a partitioning of this chain  into domains. This template
-can be used to split several chains using the same pattern. 
-
-
-\tored{Example 1: contacts within chains.}
-
-The example 1 GGI used in immuno with Simon.
-
-\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
-
-
-\tored{Example 2: contacts within domains within a homo-trimer.}
-
-The example EFF-1 from Felix Rey
-
-\include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
- 
-We define a template splitting a chain into 5 domains, and apply it to a list of chains:
-
-\verbatim
-# split template specification
-resid-template-begin template-one
-domain1 10-50 70-100
-etc
-end
-
-# splitting a list of chains: yields 10 labels here
-template-one A,C,E
-label-by-chain D,E
-\endverbatim
-
-
-
-The following comments are in order:
-
-\li There are 3 ways to instantiate a split pattern:
-\verbatim
-# splitting every chain in a list possibly reduced to a singleton
-split-template A, D, E
-
-# splitting all chains: yields 5n labels if n chains
-split-template *
-\endverbatim
-
-
-\li  For a chain instantiated using a split template: 
-
--- a label is created for each domain of that chain.
-
--- a default label for  residues not covered by the specification (typically: coil loops).
-
--- NB: if a specified domain is absent from a chain (this happens if
-the crystallographer could not reconstruct that region), the label is
-created. But the absence of particle means that no interface using
-this label will be found.
-
-\li If a model contains a chain for which no split template is provided, 
-a label is created for the whole chain.
-
-
-
-
-<b> Specification by atom serial number</b>. The serial numbers are
-unique within a model.  Thus, one label is created for each list of
-ranges of atoms -- no need to specify the chains.
-
+The model SBL::Models::Loaded_label_traits provides a way to load from
+a file user-defined labels corresponding to domains in a protein. In
+this case, the structure
+SBL::Models::T_Loaded_label_traits::Primitive_label_classifier allows
+to load a configuration file defining the domains of the chains of the
+protein to label. See the reference manual of
+SBL::Models::Loaded_label_traits for more details on these
+configuration files.
 
 \endPackageUserManual{MolecularSystemLabelsTraits}
 */
