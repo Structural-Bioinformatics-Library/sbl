@@ -29,9 +29,9 @@ def compute_rmsd_d(c1, c2):
     return math.sqrt(cur_sum)
 
 grid_size = 1000
-nb_examples = 907790
+nb_examples = 1000000
 # 3: short cdrs, 1000: ~90th percentile of proteins size
-nb_atom_lims = (3, 1000)
+nb_atom_lims = (3, 1500)
 fn_both = "both.txt"
 res_fn = "results.txt"
 dummy_fn = "lrmsd_std_out.txt"
@@ -47,7 +47,7 @@ for i in range(nb_examples):
     fh_both = open(fn_both, "w")
     nb_atoms = random.randint(nb_atom_lims[0], nb_atom_lims[1])
     
-    sys.stdout.write("Current conformation (%s points): %s\r" % (nb_atoms, i))
+    sys.stdout.write("Current conformation (%s points): %s   \r" % (nb_atoms, i))
     sys.stdout.flush()
 
     for j in range(nb_atoms):

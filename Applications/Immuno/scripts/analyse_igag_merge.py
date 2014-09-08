@@ -43,7 +43,7 @@ MUL_FIG_HEIGHT = 7
 # Filling the dataset
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-col = igag.Igag_data_collector(aid=True)#rsp="IMGT-1A")#, aid=True)
+col = igag.Igag_data_collector()# rsp="IMGT-1A")#, aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files (or complete files) found")
@@ -537,7 +537,7 @@ for key in frontiers_lengths_at_interface_all:
                                                       "frontier_%s-%s_length_vs_ag_size" % key)
 
 # number of connected components at interface
-plots.make_fig_number_of_connected_components(nb_cc, key_names)
+plots.make_fig_number_of_connected_components_marginalized_over_the_key(nb_cc, key_names)
 
 # average area per atom stats and figures
 ratio_IG = map(utils.safediv, area_IG, atoms_IG)
