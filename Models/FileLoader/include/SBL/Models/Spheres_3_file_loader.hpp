@@ -109,6 +109,8 @@ namespace SBL
     
     public:
 
+      inline std::string get_name(void)const;
+
       //! Access to the output prefix of this loader.
       inline std::string get_output_prefix(void)const;
 
@@ -220,6 +222,14 @@ namespace SBL
     {
       assert(this->get_number_of_data() == 1);
       return this->m_spheres.front();
+    }
+
+    template <class Sphere3, class Point3>
+    std::string
+    T_Spheres_3_file_loader<Sphere3, Point3>::
+    get_name(void)const
+    {
+      return "FileLoader";
     }
 
     template <class Sphere3, class Point3>

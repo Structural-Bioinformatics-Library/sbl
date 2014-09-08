@@ -111,6 +111,8 @@ namespace SBL
     
     public:
 
+      inline std::string get_name(void)const;
+
       //! Access to the output prefix of this loader.
       inline std::string get_output_prefix(void)const;
 
@@ -222,6 +224,14 @@ namespace SBL
     {
       assert(this->get_number_of_data() == 1);
       return this->m_points[0];
+    }
+
+    template <class PointD>
+    std::string
+    T_Points_d_file_loader<PointD>::
+    get_name(void)const
+    {
+      return "FileLoader";
     }
 
     template <class PointD>

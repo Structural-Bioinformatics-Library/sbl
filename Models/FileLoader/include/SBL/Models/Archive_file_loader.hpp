@@ -158,6 +158,8 @@ namespace SBL
       //! Container of spheres (use only if one input file was provided).
       inline SerializedData& get_data(void);
 
+      inline std::string get_name(void)const;
+
       //! Once the command line options were parsed, build the containers of spheres from the input files.
       inline bool load(bool verbose = false, std::ostream& out = std::cout);
 
@@ -291,6 +293,14 @@ namespace SBL
 	}
 
       return true;
+    }
+
+    template <class InputArchive, class SerializedData>
+    std::string
+    T_Archive_file_loader<InputArchive, SerializedData>::
+    get_name(void)const
+    {
+      return "FileLoader";
     }
 
     template <class InputArchive, class SerializedData>
