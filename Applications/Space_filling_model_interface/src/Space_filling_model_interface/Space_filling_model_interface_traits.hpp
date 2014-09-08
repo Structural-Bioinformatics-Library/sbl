@@ -7,7 +7,7 @@
 
    \brief  Traits class for instantiating the workflow T_Space_filling_model_interface_workflow.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
 
  */
 
@@ -53,7 +53,6 @@ struct T_Space_filling_model_interface_traits;
 
 /**
    \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_traits,
-
    Traits class for instantiating the workflow T_Space_filling_model_interface_workflow.,
 
    \details The three main features that are parametrized are:

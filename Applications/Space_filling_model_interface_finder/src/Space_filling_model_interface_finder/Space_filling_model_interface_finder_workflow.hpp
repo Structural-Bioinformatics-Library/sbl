@@ -4,9 +4,9 @@
 /**
    \file Space_filling_model_interface_finder_workflow.hpp
 
-   \brief Workflow for finding all the mediated interfaces within a molecular complex.
+   \brief Generic workflow of \refPackage{Space_filling_model_interface_finder} for reading the command line options of the applications and running the calculations.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
 
  */
 
@@ -17,6 +17,7 @@
 #endif
 
 //Modules
+
 #ifndef _SBL_MODULES_BURIED_SURFACE_AREA_WITHOUT_LABEL_MODULE_HPP_
 #include <SBL/Modules/Buried_surface_area_without_label_module.hpp>
 #endif
@@ -31,103 +32,204 @@
 
 
 //List of classes
-template <class SpaceFillingModelInterfaceFinderTraits>
+template <class Traits>
 class T_Space_filling_model_interface_finder_workflow;
 
   /**
      \addPackageComponent{Space_filling_model_interface_finder, T_Space_filling_model_interface_finder_workflow, 
-     Workflow for finding all the mediated interfaces within a molecular complex.,
+     Generic workflow of \refPackage{Space_filling_model_interface_finder} for reading the command line options of the applications and running the calculations.,
 
-   \details The class is designed such that the engine looks for
-   interfaces on molecular complexes made of atoms or
-   pseudo-atoms.
+   \details This workflow instantiates two loaders and two modules:
 
-   \tparam Traits Traits class defining
-   the main data structures and algorithms used in the application (see T_Space_filling_model_interface_finder_traits).    
+   \li T_Space_filling_model_interface_finder_workflow::File_loader : loads the input particles from a given file.
+   
+   \li T_Space_filling_model_interface_finder_workflow::Labels_loader: sets the partners'\, mediators' and extras labels.
+
+    \li T_Space_filling_model_interface_finder_workflow::BIF_module: computes the Interfaces Graph of the input molecule\, w.r.t the input labels.
+
+    \li T_Space_filling_model_interface_finder_workflow::BSA_module (optional): computes the Buried Surface Area of each input partner.
+   
+
+    \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_interface_finder} (see T_Space_filling_model_interface_finder_traits).  
      } 
   */
 template <class Traits>
-class T_Space_filling_model_interface_finder_workflow : public SBL::Modules::Module_based_workflow
+class T_Space_filling_model_interface_finder_workflow
 {
 
   //Types
 
 public:
 
-  //All workflows should inherit from this base.
-  typedef SBL::Modules::Module_based_workflow                                Base;
+  //! \copydoc T_Space_filling_model_interface_finder_traits::File_loader  
+  typedef typename Traits::File_loader                                     File_loader;
 
-  typedef T_Space_filling_model_interface_finder_module<Traits>              BIF_module;
+  //! \copydoc T_Space_filling_model_interface_finder_traits::Labels_loader  
+  typedef typename Traits::Labels_loader                                   Labels_loader;
 
-  typedef SBL::Modules::T_Buried_surface_area_without_label_module<Traits>  BSA_module;
+  //! \copydoc T_Space_filling_model_interface_finder_module 
+  typedef T_Space_filling_model_interface_finder_module<Traits>            BIF_module;
 
+  //! \copydoc SBL::Modules::T_Buried_surface_area_without_label_module
+  typedef SBL::Modules::T_Buried_surface_area_without_label_module<Traits> BSA_module;
+
+private:
+
+  //! \cond INTERNAL_PUBLIC_METHODS
   struct Set_label_identifier_for_BSA;
+  //! \endcond
+
+  //! \copydoc SBL::Modules::Module_based_workflow::Vertex
+  typedef typename SBL::Modules::Module_based_workflow::Vertex             Workflow_vertex;
+
+  //! \copydoc T_Space_filling_model_interface_finder_traits::Particles_builder
+  typedef typename Traits::Particles_builder                               Particles_builder;
+
+  //! \copydoc T_Space_filling_model_interface_finder_traits::Partner_label_traitse
+  typedef typename Traits::Partner_label_traits                            Partner_label_traits;
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! Instance of the workflow representing this generic application.
+  SBL::Modules::Module_based_workflow         m_workflow;
+
+  //! \cond INTERNAL_PUBLIC_METHODS
+
+  //! @}
+  // \name Constructor
+  //! @{
 
 public:
 
-  //Initializes the workflow by adding the file loader and the  module
-  inline T_Space_filling_model_interface_finder_workflow(const std::string& application_name, const std::string& specific_help): 
-    Base(application_name)
-  {
-    Base::add_helper("Space_filling_model_interface_finder is an application to model interfaces within a macro-molecular assembly,\nat atomic or coarse grain resolution. The interface particles are reported,\ntogether with a number of geometric, topological and bio-physical statistics describing the interfaces.\n" + specific_help);
-  }
+  //! Initializes the workflow by setting the application name, the help, and building the workflow graph.
+  inline T_Space_filling_model_interface_finder_workflow(const std::string& application_name, const std::string& specific_help);
 
-  //Joiners
+  //! \endcond
 
-public:
-
-  static void set_particles(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-  {
-    typename Traits::Particles_builder()(((typename Traits::File_loader&)loader).get_data().get_model(((typename Traits::File_loader&)loader).get_model_number()),
-					 std::back_inserter(((BIF_module&)module).get_particles()));
-  }
-
-  static void set_added_radius(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-  {
-    ((BIF_module&)module).get_added_radius() = ((typename Traits::File_loader&)loader).get_radius_of_water_probe();
-  }
-
-
-  static void set_label_identifier(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
-  {
-    ((BIF_module&)module).get_label_identifier().set_label_classifier(((typename Traits::Labels_loader&)loader).get_partner_classifier());
-  }
-
-  //Init workflow
+  //! @}
+  //! \name Workflow
+  //! @{
 
 public:
 
-  void init(void)
-  {
-    typename Base::Vertex pdb_loader = Base::register_loader<typename Traits::File_loader>("PDB File Loader");
-    typename Base::Vertex labels_loader = Base::register_loader<typename Traits::Labels_loader>("Labels Loader");
+  //! Start the workflow by reading the command line options, and pushing on the stack the start vertex.
+  inline void start(int argc, char *argv[]);
 
-    typename Base::Vertex bif = Base::register_module<BIF_module>("BIF");
-    Base::make_loader_flow(pdb_loader, bif, &set_particles, "particles");
-    Base::make_loader_flow(pdb_loader, bif, &set_added_radius, "water probe radius");
-    Base::make_loader_flow(labels_loader, bif, &set_label_identifier, "label identifier");
+private :
 
-    typename Base::Vertex bsa = Base::register_module<BSA_module>("BSA");
-    Base::make_optional_module(bsa, "bsa", "Run BSA calculations");
-    Base::make_module_loop_flow(bif, bsa, Set_label_identifier_for_BSA(), "alpha-complex and partner's labels");
+  //! Set the input particles for the alpha-complex.
+  static inline void set_particles(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
 
-    Base::set_end_module(bif);
-    //    Base::set_end_module(bsa);
-  }
-};
+  //! Set the water probe radius.
+  static inline void set_added_radius(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
 
+  //! Set the label identifier of the BIF module.
+  static inline void set_label_identifier(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
+
+  //! Initializes the workflow by adding loaders, modules, and flows.
+  inline void initialize(void);
+
+  //! @}
+
+};//end class T_Space_filling_model_interface_finder_workflow
+
+//Implementation
+
+//! \cond INTERNAL_PUBLIC_METHODS
+//! \brief Module loop specifier for iterating over primitive labels, and setting the input of the BSA_module.
 template <class Traits>
 struct T_Space_filling_model_interface_finder_workflow<Traits>::
   Set_label_identifier_for_BSA : SBL::Models::T_System_primitive_labels_loop_specifier<BSA_module, typename Traits::Partner_label_traits>
 {
   inline void update_module(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
   {
-    ((BSA_module&)module_out).get_alpha_complex() = ((BIF_module&)module_in).get_alpha_complex();
-    ((BSA_module&)module_out).get_is_in_partner().set_label_identifier(((BIF_module&)module_in).get_label_identifier());
-    ((BSA_module&)module_out).get_is_in_partner().set_identifier(Traits::Partner_label_traits::to_string(this->get_system_label()));
+    BIF_module&  bif_module  = (BIF_module&)module_in;
+    BSA_module&  bsa_module  = (BSA_module&)module_out;
+
+    bsa_module.get_alpha_complex() = bif_module.get_alpha_complex();
+    bsa_module.get_is_in_partner().set_label_identifier(bif_module.get_label_identifier());
+    bsa_module.get_is_in_partner().set_identifier(Traits::Partner_label_traits::to_string(this->get_system_label()));
   }
 };//end struct Set_label_identifier_for_BSA
 
+
+template <class Traits>
+T_Space_filling_model_interface_finder_workflow<Traits>::
+T_Space_filling_model_interface_finder_workflow(const std::string& application_name, const std::string& specific_help)
+  : m_workflow(application_name)
+{
+    this->m_workflow.add_helper(application_name + " is an application to model interfaces within a macro-molecular assembly,\nat atomic or coarse grain resolution. The interface particles are reported,\ntogether with a number of geometric, topological and bio-physical statistics describing the interfaces.\n" + specific_help);
+
+  this->initialize(); 
+}
+//! \endcond
+
+template <class Traits>
+void
+T_Space_filling_model_interface_finder_workflow<Traits>::
+start(int argc, char *argv[])
+{
+  this->m_workflow.parse_command_line(argc, argv);  
+  this->m_workflow.start();  
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_finder_workflow<Traits>::
+set_particles(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+{
+  File_loader& file_loader = (File_loader&)loader;
+  BIF_module&  bif_module  = (BIF_module&)module;
+
+  Particles_builder()(file_loader.get_data().get_model(file_loader.get_model_number()),
+		      std::back_inserter(bif_module.get_particles()));
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_finder_workflow<Traits>::
+set_added_radius(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+{
+  File_loader& file_loader = (File_loader&)loader;
+  BIF_module&  bif_module  = (BIF_module&)module;
+
+  bif_module.get_added_radius() = file_loader.get_radius_of_water_probe();
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_finder_workflow<Traits>::
+set_label_identifier(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+{
+  Labels_loader& labels_loader = (Labels_loader&)loader;
+  BIF_module&  bif_module  = (BIF_module&)module;
+
+  bif_module.get_label_identifier().set_label_classifier(labels_loader.get_partner_classifier());
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_finder_workflow<Traits>::
+initialize(void)
+{
+  Workflow_vertex pdb_loader = this->m_workflow.template register_loader<File_loader>("PDB File Loader");
+  Workflow_vertex labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
+
+  Workflow_vertex bif = this->m_workflow.template register_module<BIF_module>("BIF");
+  this->m_workflow.make_loader_flow(pdb_loader, bif, &set_particles, "particles");
+  this->m_workflow.make_loader_flow(pdb_loader, bif, &set_added_radius, "water probe radius");
+  this->m_workflow.make_loader_flow(labels_loader, bif, &set_label_identifier, "label identifier");
+
+  Workflow_vertex bsa = this->m_workflow.template register_module<BSA_module>("BSA");
+  this->m_workflow.make_optional_module(bsa, "bsa", "Run BSA calculations");
+  this->m_workflow.make_module_loop_flow(bif, bsa, Set_label_identifier_for_BSA(), "alpha-complex and partner's labels");
+
+  this->m_workflow.set_end_module(bif);
+  this->m_workflow.set_end_module(bsa);
+}
 
 
 

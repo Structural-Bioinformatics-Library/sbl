@@ -5,7 +5,7 @@
    \file Space_filling_model_interface_workflow.hpp
 
    \brief Generic workflow of \refPackage{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
 
 */
 
@@ -103,6 +103,8 @@ private:
   //! Instance of the workflow representing this generic application.
   SBL::Modules::Module_based_workflow         m_workflow;
 
+  //! \cond INTERNAL_PUBLIC_METHODS
+
   //! @}
   // \name Constructor
   //! @{
@@ -112,8 +114,10 @@ public:
   //! Initializes the workflow by setting the application name, the help, and building the workflow graph.
   inline T_Space_filling_model_interface_workflow(const std::string& application_name, const std::string& specific_help);
 
+  //! \endcond
+
   //! @}
-  // \name Workflow
+  //! \name Workflow
   //! @{
 
 public:
@@ -139,7 +143,7 @@ private :
   static inline void set_classifier_for_interfaces(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   //! Initializes the workflow by adding loaders, modules, and flows.
-  void initialize(void);
+  inline void initialize(void);
 
   //! @}
 
@@ -147,15 +151,19 @@ private :
 
 //Implementation
 
+//! \cond INTERNAL_PUBLIC_METHODS
+
 template <class Traits>
 T_Space_filling_model_interface_workflow<Traits>::
 T_Space_filling_model_interface_workflow(const std::string& application_name, const std::string& specific_help)
   : m_workflow(application_name)
 {
-  this->m_workflow.add_helper("Space_filling_model_interface is an application to model interfaces within a macro-molecular assembly,\nat atomic or coarse grain resolution. The interface particles are reported,\ntogether with a number of geometric, topological and bio-physical statistics describing the interfaces.\n" + specific_help);
+  this->m_workflow.add_helper(application_name + " is an application to model interfaces within a macro-molecular assembly,\nat atomic or coarse grain resolution. The interface particles are reported,\ntogether with a number of geometric, topological and bio-physical statistics describing the interfaces.\n" + specific_help);
   
   this->initialize();    
 }
+
+//! \endcond
 
 template <class Traits>
 void
