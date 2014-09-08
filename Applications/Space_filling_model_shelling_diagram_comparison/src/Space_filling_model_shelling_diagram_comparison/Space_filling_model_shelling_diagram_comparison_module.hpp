@@ -174,6 +174,8 @@ namespace SBL
 
     public:
 
+      inline std::string get_name(void)const;
+
       inline void run(bool verbose, std::ostream& out);
 
       inline bool is_runnable(void)const;
@@ -623,6 +625,14 @@ namespace SBL
     set_target_atom_shelling_forest(Atom_shelling_forest& target)
     {
       this->m_target = &target;
+    }
+
+    template<class Traits>
+    std::string
+    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    get_name(void)const
+    {
+      return "Space_filling_model_shelling_diagram_comparison";
     }
 
     template<class Traits>
