@@ -124,6 +124,12 @@ sbl-bif-chains-atomic.exe -f data/1vfb.pdb -w -v -o -l -d results
 <b> Output files for the runs described in section \ref sec-bif-using-chains-output .</b>
 </center>
 
+For visualizing the Interfaces Graph, we recommend you to install
+Graphviz (see the <a HREF="http://www.graphviz.org"> Graphviz web
+site</a>), and using the circo software for drawing the graph from a
+.dot file. Note that there are other software from the Graphviz
+library for drawing the graphs with different embedding.
+
 
 \section sec-bif-using-domains Using \bifED
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -243,15 +249,6 @@ T_Space_filling_model_interface_finder_workflow:
 T_Space_filling_model_interface_finder_traits:
 
 \copydetails T_Space_filling_model_interface_finder_traits
-
-\section sec-bif-depend  External dependencies
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
-
-For visualizing the Interfaces Graph, we recommend you to install
-Graphviz (see the <a HREF="http://www.graphviz.org"> Graphviz web
-site</a>), and using the circo software for drawing the graph from a
-.dot file. Note that there are other software from the Graphviz
-library for drawing the graphs with different embedding.
 
 \endPackageUserManual{Space_filling_model_interface_finder}
 */
