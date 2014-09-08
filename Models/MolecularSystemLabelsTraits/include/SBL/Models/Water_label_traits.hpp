@@ -36,11 +36,9 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits,
-   
-       \struct Water_label_traits
-
-       \brief Traits class defining mediators' labels for water.
+       \addPackageComponent{MolecularSystemLabelsTraits, Water_label_traits,
+       Traits class defining mediators' labels for water.,
+       Traits class defining mediators' labels for water.
        }
     */
     struct Water_label_traits

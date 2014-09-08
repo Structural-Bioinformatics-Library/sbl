@@ -36,11 +36,9 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits,
-   
-       \struct Extra_label_traits
-
-       \brief Traits class defining one extra's label.
+       \addPackageComponent{MolecularSystemLabelsTraits, Extra_label_traits,
+       Traits class defining one extra's label.,
+       Traits class defining one extra's label.
        }
     */
     struct Extra_label_traits

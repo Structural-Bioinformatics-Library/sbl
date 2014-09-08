@@ -41,11 +41,9 @@ namespace SBL
   {
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits,
-
-       \struct AB_label_traits
-
-       \brief Traits class defining partners' labels for binary molecular complexes A and B.
+       \addPackageComponent{MolecularSystemLabelsTraits, AB_label_traits,
+       Traits class defining partners' labels for binary molecular complexes A and B.,
+       Traits class defining partners' labels for binary molecular complexes A and B.
        }
     */
     struct AB_label_traits

@@ -50,6 +50,10 @@ Note that the simplified MCT is obtained by setting tags in the original DS.
 The functionalities remain, but are different from those of the father MCT.
 
 
+-- En landscapes and transition graphs, cf ELAnalysis.pdf:
+
+Transition_graph : saddles a are present as vertices
+Transition_graph_compressed:   info on saddles attached on  edges
 
 
 
