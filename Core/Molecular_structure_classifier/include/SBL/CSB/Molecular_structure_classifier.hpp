@@ -89,9 +89,11 @@ namespace SBL
 
       typedef ParticleWithSystemLabelTraits                                Particle_traits;
 
-      //! \internal
       //! \brief Alias for the model classifier. 
       typedef MolecularModelClassifier                                     Molecular_model_classifier;
+
+      //! \brief Type of molecular model for the model classifier.
+      typedef typename MolecularModelClassifier::Molecular_model           Molecular_model;
 
       typedef CSB::T_Molecular_structure_traits
       <ParticleWithSystemLabelTraits,
@@ -109,15 +111,12 @@ namespace SBL
       //! \brief Model of \refPackage{MolecularSystemLabelsTraits} extra. 
       typedef typename Molecular_structure_traits::Extra_labels_traits       Extra_labels_traits;
     
-      //! \internal
       //! \brief Model of \refPackage{MolecularSystemLabelsTraits} partners. 
       typedef typename Partner_labels_traits::Primitive_label_classifier     Partner_label_classifier;
 
-      //! \internal
       //! \brief Model of \refPackage{MolecularSystemLabelsTraits} mediators. 
       typedef typename Mediator_labels_traits::Primitive_label_classifier    Mediator_label_classifier;
 
-      //! \internal
       //! \brief Model of \refPackage{MolecularSystemLabelsTraits} extra. 
       typedef typename Extra_labels_traits::Primitive_label_classifier       Extra_label_classifier;
 

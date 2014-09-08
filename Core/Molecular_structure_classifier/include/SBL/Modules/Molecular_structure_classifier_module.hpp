@@ -103,7 +103,7 @@ namespace SBL
       //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model_classifier
       typedef typename Molecular_structure_classifier::Molecular_model_classifier          Molecular_model_classifier;
 
-      //! \brief Type of molecular model for the model classifier.
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model
       typedef typename Molecular_model_classifier::Molecular_model                         Molecular_model;
 
       //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Partner_label_classifier

@@ -82,7 +82,7 @@ number of connected components.
 
 
 \Remark{The bicolor edges correspond to bicolor interfaces as defined 
-\refPackage{Space_filling_model_interfaces}}
+\refPackage{Space_filling_model_interface}}
 
 \todo{check that only tricolor interfaces are reported, not bicolor ones; if so, change above to bicolor and mediated}
 
