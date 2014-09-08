@@ -221,6 +221,8 @@ namespace SBL
 
       std::map<Vertex, bool>                                            m_optional_modules_tags;
 
+      bool                                                              m_is_colored_log;
+
       //! @}
       //! \name Constructors
       //! @{
@@ -917,7 +919,9 @@ namespace SBL
 	m_log_file(NULL),
 	m_default_output_prefix(""),
 	m_output_directory("."),
-	m_optional_modules_description(NULL)
+	m_optional_modules_description(NULL),
+	m_is_colored_log(false)
+
     {
       this->make_start_vertex();
       this->make_end_vertex();
@@ -984,23 +988,50 @@ namespace SBL
 	  if(this->is_loader_vertex(u))
 	    {
 	      if(verbose)
-		this->log() << "\x1b[32;4m" << "Statistics\x1b[0m" << "\x1b[32m:"  << std::endl;
+		{
+		  if(this->m_is_colored_log)
+		    this->log() << "\x1b[32;4m";
+		  this->log() << "Statistics";
+		  if(this->m_is_colored_log)
+		    this->log() << "\x1b[0m" << "\x1b[32m";
+		  this->log() << ":"  << std::endl;
+		  
+		}
 	      this->get_loader(u).load(verbose, out);
-	      this->log() << "\x1b[0m" << std::endl;
+	      if(verbose)
+		{
+		  if(this->m_is_colored_log)
+		    this->log() << "\x1b[0m";
+		  this->log() << std::endl;
+		}
 	    }
 	  else if(this->is_module_vertex(u))
 	    {
 	      this->get_module(u).run(verbose, out);
 	      if(this->verbose())
 		{
-		  this->log() << "\x1b[32;4m" << "Statistics\x1b[0m" << "\x1b[32m:"  << std::endl;
+		  if(this->m_is_colored_log)
+		    this->log() << "\x1b[32;4m";
+		  this->log() << "Statistics";
+		  if(this->m_is_colored_log)
+		    this->log() << "\x1b[0m" << "\x1b[32m";
+		  this->log() << ":"  << std::endl;
 		  this->get_module(u).statistics(this->log());
-		  this->log() << "\x1b[0m" << std::endl;
+		  if(this->m_is_colored_log)
+		    this->log() << "\x1b[0m";
+		  this->log() << std::endl;
 		}
 	      if(this->is_to_be_reported(u))
 		{
 		  if(this->verbose())
-		    this->log() << "\x1b[34m" << "Report\x1b[0m" << "\x1b[0m..."  << std::endl << std::endl;
+		    {
+		      if(this->m_is_colored_log)
+			this->log() << "\x1b[34m";
+		      this->log() << "Report";
+		      if(this->m_is_colored_log)
+			this->log() << "\x1b[0m" << "\x1b[0m";
+		      this->log() << "..."  << std::endl << std::endl;
+		    }
 		  std::string loop_names_conc = "";
 		  if(!this->m_loop_names[u].empty())
 		    loop_names_conc = this->m_loop_names[u][0];
@@ -1025,9 +1056,21 @@ namespace SBL
 
       if(this->verbose())
 	{
-	  this->log() << "\x1b[31;1mEnd Run\x1b[0m" << std::endl << std::endl;
+	  if(this->m_is_colored_log)
+	    this->log() << "\x1b[31;1m";
+	  this->log() << "End Run";
+	  if(this->m_is_colored_log)
+	    this->log() << "\x1b[0m";
+	  this->log() << std::endl << std::endl;
 	  if(num_not_runnable > 0)
-	    this->log() << "\x1b[31;1mWarning: " << num_not_runnable << " step(s) were not runnable\x1b[0m" << std::endl << std::endl;
+	    {
+	      if(this->m_is_colored_log)
+		this->log() << "\x1b[31;1m";
+	      this->log() << "Warning: " << num_not_runnable << " step(s) were not runnable";
+	      if(this->m_is_colored_log)
+		this->log() << "\x1b[0m";
+	      this->log() << std::endl << std::endl;
+	    }
 	}
     }
 
@@ -1044,9 +1087,16 @@ namespace SBL
     {   
       if(this->verbose())
 	{
-	  out << "\x1b[32;4mGeneral Statistics\x1b[0m\x1b[32m:"  << std::endl;
+	  if(this->m_is_colored_log)
+	    out << "\x1b[32;4m";
+	  out << "General Statistics";
+	  out << "\x1b[0m\x1b[32m";
+	  if(this->m_is_colored_log)
+	    out << ":"  << std::endl;
 	  this->print_time_summary();
-	  out  << "\x1b[0m" << std::endl;
+	  if(this->m_is_colored_log)
+	    out << "\x1b[0m";
+	  out << std::endl;
 	}
     }
 
@@ -1227,6 +1277,9 @@ namespace SBL
 	("verbose,v", 
 	 boost::program_options::value<unsigned>(&this->m_verbose)->implicit_value(1)->default_value(0), 
 	 "The application speaks a lot")
+	("colored-log,c", 
+	 boost::program_options::value<bool>(&this->m_is_colored_log)->implicit_value(1)->default_value(0), 
+	 "The log is colored")
 	("directory-output,d",
 	 boost::program_options::value<std::string>(&this->m_output_directory)->default_value("."),
 	 "Output directory containing the output files (default is current)")
@@ -1340,14 +1393,18 @@ namespace SBL
     {
       if(this->verbose() && !this->is_start_vertex(u) && !this->is_end_vertex(u))
 	{
-	  this->log() << "\x1b[31;1m" << this->get_step_name(u);
+	  if(this->m_is_colored_log)
+	    this->log() << "\x1b[31;1m";
+	  this->log() << this->get_step_name(u);
 	  if(!this->m_loop_names[u].empty())
 	    this->log() << "(" << this->m_loop_names[u][0];
 	  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
 	    this->log() << ", " << this->m_loop_names[u][i];
 	  if(!this->m_loop_names[u].empty())
 	    this->log() << ")";
-	  this->log() << "\x1b[0m" << std::endl;
+	  if(this->m_is_colored_log)
+	    this->log() << "\x1b[0m";
+	  this->log() << std::endl;
 	}
       this->start_timer(u);
     }

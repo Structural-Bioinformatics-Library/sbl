@@ -1,6 +1,6 @@
 digraph G {
 rankdir=LR;
-graph [label=< <font color="black"><b>sbl-bif-loaded-labels-label's workflow</b></font> >];
+graph [label=< <font color="black"><b>sbl-bif-domains-atomic's workflow</b></font> >];
 graph [overlap=false];
 graph [ratio=0.5];
 0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--bsa<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];

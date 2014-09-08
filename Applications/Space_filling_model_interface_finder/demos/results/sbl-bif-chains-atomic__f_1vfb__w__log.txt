@@ -1,10 +1,10 @@
 Running:  ../src/Space_filling_model_interface_finder/build/sbl-bif-chains-atomic.exe -f data/1vfb.pdb -w -v -o -l -d results
 
-[31;1mLabels Loader[0m
-[32;4mStatistics[0m[32m:
-[0m
-[31;1mPDB File Loader[0m
-[32;4mStatistics[0m[32m:
+Labels Loader
+Statistics:
+
+PDB File Loader
+Statistics:
 Number of loaded PDB files: 1
 Details for each file:
 -- file 1:
@@ -13,23 +13,22 @@ Details for each file:
 -- -- Number of discarded waters: 0
 -- -- Number of discarded hydrogens: 677
 -- -- Number of other discarded hetatoms: 0
-[0m
-[31;1mBIF[0m
-[32;4mStatistics[0m[32m:
+
+BIF
+Statistics:
 Found 3 non empty binary interfaces over 3 pairs.
 -- AC: 147 atoms defining 1 connected components.
 -- BC: 183 atoms defining 1 connected components.
 -- AB: 238 atoms defining 3 connected components.
 -- advanced analysis with AB partners: sbl-intervor-ABW-atomic.exe -f <PDB file name> -P <Partner 1> -P <Partner 2> -v -o -l -w
-[0m
-[34mReport[0m[0m...
 
-[31;1mEnd Run[0m
+Report...
 
-[32;4mGeneral Statistics[0m[32m:
-Times elapsed for computations (in seconds):
--- PDB File Loader: 0.029
+End Run
+
+General Statistics[0m[32mTimes elapsed for computations (in seconds):
+-- PDB File Loader: 0.034
 -- Labels Loader: 0
--- BIF: 0.234
-Total: 0.263
-[0m
+-- BIF: 0.238
+Total: 0.272
+
