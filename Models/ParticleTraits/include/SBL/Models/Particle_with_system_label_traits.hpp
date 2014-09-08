@@ -123,12 +123,12 @@ namespace SBL
       private:
       
 	System_label    m_label;
-
-	bool            m_is_init;
       
 	bool            m_is_partner;
             
 	bool            m_is_mediator;
+
+	bool            m_is_init;
 
       public:
 

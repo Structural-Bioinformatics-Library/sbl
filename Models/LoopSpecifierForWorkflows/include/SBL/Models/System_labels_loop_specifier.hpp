@@ -61,10 +61,10 @@ namespace SBL
       //Attributes
       
     private:
-      
-      Label                 m_label;
 
       System_labels_forest* m_forest;
+      
+      Label                 m_label;
       
       Root_labels_iterator  m_label_it;
       

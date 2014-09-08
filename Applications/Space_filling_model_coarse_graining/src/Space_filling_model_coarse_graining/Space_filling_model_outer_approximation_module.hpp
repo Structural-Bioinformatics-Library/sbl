@@ -144,6 +144,8 @@ namespace SBL
 
     public:
 
+      inline std::string get_name(void)const;
+
       inline void run(bool verbose, std::ostream& out);
 
       inline bool is_runnable(void)const;
@@ -216,6 +218,14 @@ namespace SBL
     get_outer_approximation(void)const
     {
       return this->m_outer_approximation;
+    }
+
+    template<class Traits>
+    std::string
+    T_Space_filling_model_outer_approximation_module<Traits>::
+    get_name(void)const
+    {
+      return "Space_filling_model_coarse_graining";
     }
 
     template<class Traits>

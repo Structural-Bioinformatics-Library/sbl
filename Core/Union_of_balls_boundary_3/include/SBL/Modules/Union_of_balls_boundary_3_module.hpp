@@ -151,6 +151,8 @@ namespace SBL
     
     public:
 
+      inline std::string get_name(void)const;
+
       //! Report high-level statistics on the built alpha-complex.
       inline void statistics(std::ostream& out);
 
@@ -266,6 +268,14 @@ namespace SBL
     reset(void)
     {
       this->m_alpha_complex = NULL;
+    }
+
+    template <class ModuleTraits, class ExactNT>
+    std::string
+    T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
+    get_name(void)const
+    {
+      return "Union_of_balls_boundary_3";
     }
 
     template <class ModuleTraits, class ExactNT>

@@ -51,6 +51,10 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
+#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
+#endif
+
 #ifndef _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
 #define _BOOST_SERIALIZATION_SPLIT_FREE_HPP_
 #include <boost/serialization/split_free.hpp>

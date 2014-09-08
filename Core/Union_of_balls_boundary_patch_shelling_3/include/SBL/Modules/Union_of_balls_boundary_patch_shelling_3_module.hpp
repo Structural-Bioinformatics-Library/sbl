@@ -256,6 +256,8 @@ namespace SBL
     
     public:
 
+      inline std::string get_name(void)const;
+
       inline std::string get_output_prefix(void)const;
 
       //! Report high-level statistics on the built shelling forest.
@@ -368,6 +370,14 @@ namespace SBL
     get_ball_shelling_forest(void)
     {
       return this->m_ball_shelling_forest;
+    }
+
+    template <class ModuleTraits, class Archive>
+    std::string
+    T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, Archive>::
+    get_name(void)const
+    {
+      return "Union_of_balls_boundary_patch_shelling_3";
     }
 
     template <class ModuleTraits, class Archive>

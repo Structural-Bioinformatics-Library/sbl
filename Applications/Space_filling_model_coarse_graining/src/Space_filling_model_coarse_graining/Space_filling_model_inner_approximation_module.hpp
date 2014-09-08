@@ -260,6 +260,8 @@ namespace SBL
 
     public:
 
+      inline std::string get_name(void)const;
+
       inline void run(bool verbose, std::ostream& out);
 
       inline bool is_runnable(void)const;
@@ -582,6 +584,14 @@ namespace SBL
       		       CGAL::to_double(this->m_volume))
       	  << ", " << this->m_greedy_selection->number_of_connected_components_in_selection() 
       	  << std::flush;
+    }
+
+    template<class Traits>
+    std::string
+    T_Space_filling_model_inner_approximation_module<Traits>::
+    get_name(void)const
+    {
+      return "Space_filling_model_coarse_graining";
     }
 
     template<class Traits>

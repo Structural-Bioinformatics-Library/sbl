@@ -236,6 +236,8 @@ namespace SBL
     
     public:
 
+      inline std::string get_name(void)const;
+
       inline std::string get_output_prefix(void)const;
 
       //! Report high-level statistics on the built shelling forest.
@@ -381,6 +383,14 @@ namespace SBL
     get_surface_volume(void)
     {
       return this->m_surface_volume;
+    }
+
+    template <class ModuleTraits, class OutputArchive>
+    std::string
+    T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>::
+    get_name(void)const
+    {
+      return "Union_of_balls_surface_volume_3";
     }
 
     template <class ModuleTraits, class OutputArchive>
