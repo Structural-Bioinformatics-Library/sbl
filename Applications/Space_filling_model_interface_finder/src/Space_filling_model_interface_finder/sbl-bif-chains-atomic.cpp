@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-bif-atomic.exe, List all water mediated binary interfaces between chains of an input molecular complex, Space_filling_model_interface_finder}
+//! \addExecutableToApplications{sbl-bif-chains-atomic.exe, List all water mediated binary interfaces between chains of an input molecular complex, Space_filling_model_interface_finder}
 
 #include "Space_filling_model_interface_finder_traits.hpp"
 #include "Space_filling_model_interface_finder_workflow.hpp"
@@ -15,7 +15,7 @@ typedef T_Space_filling_model_interface_finder_workflow<Traits>                 
 int main(int argc, char *argv[])
 {
   std::string specific_help = "This application is designed for the atomic level, and each chain is considerated as a partner.";
-  Workflow workflow("sbl-bif-atomic", specific_help);
+  Workflow workflow("sbl-bif-chains-atomic", specific_help);
   workflow.init();
   workflow.parse_command_line(argc, argv);
   workflow.start();

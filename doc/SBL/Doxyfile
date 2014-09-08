@@ -1925,32 +1925,31 @@ ALIASES                += vvnorm{1}="\mid\mid~{\1}~\mid\mid"
 ALIASES                += sfminterface="\refPackage{Space_filling_model_interface}"
 ALIASES                += intervorEabwatomic="intervor-ABW-atomic.exe"
 ALIASES                += intervorEigagwatomic="intervor-IGAgW-atomic.exe"
-ALIASES                += intervorEbif="sbl-bif-loaded-labels-atomic.exe"
 
+# bif
+########################################
+ALIASES                += sfmbif="\refPackage{Space_filling_model_interface_finder}"
+ALIASES                += bifEC="sbl-bif-chains-atomic.exe"
+ALIASES                += bifED="sbl-bif-domains-atomic.exe"
+
+# vorlume
+########################################
 ALIASES                += sfmvolume="\refPackage{Space_filling_model_surface_volume}"
 ALIASES                += "vorlumeEP=sbl-vorlume-pdb.exe"
 ALIASES                += "vorlumeET=sbl-vorlume-txt.exe"
 
+# vorshell
+########################################
 ALIASES                += sfmsdencoding="\refPackage{Space_filling_model_shelling_diagram_surface_encoding}"
 ALIASES                += "vorshellE=sbl-vorshell-bp.exe"
 
+# compatch
+########################################
 ALIASES                += sfmsdcomparison="\refPackage{Space_filling_model_shelling_diagram_comparison}"
 ALIASES                += "compatchE=sbl-compatch.exe"
 
-ALIASES                += confclust="\refPackage{Conformational_clustering}"
-
-
-
-ALIASES                += palseP="\refPackage{PALSE}"
-ALIASES                += palse="\refPackage{PALSE}"
-
 # ballcovor
 ########################################
-
-# ALIASES                += dtvs="DTV^{*}"
-# ALIASES                += dtb="DTB"
-# ALIASES                += dtbs="DTB^{*}"
-# ALIASES                += dtv="DTV"
 
 ALIASES                += sfmcoarsegrain="\refPackage{Space_filling_model_coarse_graining}"
 ALIASES                += ballcovorET="ballcovor-txt.exe"
@@ -1958,3 +1957,8 @@ ALIASES                += ballcovorEM="ballcovor-pdb-M.exe"
 ALIASES                += ballcovorEU="ballcovor-pdb-U.exe"
 ALIASES                += ballcovorEA="ballcovor-pdb-A.exe"
 ALIASES                += ballcovorEC="ballcovor-pdb-C.exe"
+
+# PALSE
+########################################
+ALIASES                += palseP="\refPackage{PALSE}"
+ALIASES                += palse="\refPackage{PALSE}"

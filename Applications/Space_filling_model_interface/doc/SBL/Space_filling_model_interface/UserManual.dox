@@ -601,7 +601,7 @@ Voronoi edges, the absolute value of the curvature is considered).
 
 
 
-\section sec-code-workflow Programmer's Workflow
+\section sec-intervor-code-workflow Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The applications of \sfminterface described above are based upon generic C++
@@ -610,7 +610,7 @@ protein or nucleic acids, both at atomic or coarse-grain resolution.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
-\subsection sec-code-workflow-class The Workflow Class
+\subsection sec-intervor-code-workflow-class The Workflow Class
 
 T_Space_filling_model_interface_workflow:
 
@@ -618,7 +618,7 @@ T_Space_filling_model_interface_workflow:
 
 \dotfile "sbl-intervor-ABW-atomic__workflow.dot" 
 
-\subsection sec-code-workflow-traits The Traits Class
+\subsection sec-intervor-code-workflow-traits The Traits Class
 
 T_Space_filling_model_interface_traits:
 

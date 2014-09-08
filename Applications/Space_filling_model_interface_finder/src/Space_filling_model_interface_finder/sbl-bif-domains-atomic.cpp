@@ -1,4 +1,4 @@
-//! \addExecutableToApplications{sbl-bif-loaded-labels-atomic.exe, List all binary interfaces in an input molecular complex induced by loaded labels from an input file, Space_filling_model_interface_finder}
+//! \addExecutableToApplications{sbl-bif-domains-atomic.exe, List all binary interfaces in an input molecular complex induced by loaded labels from an input file, Space_filling_model_interface_finder}
 
 #include "Space_filling_model_interface_finder_traits.hpp"
 #include "Space_filling_model_interface_finder_workflow.hpp"
@@ -15,7 +15,7 @@ typedef T_Space_filling_model_interface_finder_workflow<Traits>                 
 int main(int argc, char *argv[])
 {
   std::string specific_help = "This application is designed for the atomic level and loaded primitive labels.";
-  Workflow workflow("sbl-bif-loaded-labels-label", specific_help);
+  Workflow workflow("sbl-bif-domains-label", specific_help);
   workflow.init();
   workflow.parse_command_line(argc, argv);
   workflow.start();
