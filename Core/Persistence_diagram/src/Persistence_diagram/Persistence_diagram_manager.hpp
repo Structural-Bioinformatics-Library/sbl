@@ -1,47 +1,46 @@
 
 #include "Persistence_diagram_module.hpp"
 
-#include <SBL/Modules/Module_manager_base.hpp>
+#include <SBL/Modules/Module_based_workflow.hpp>
 
 #include "Events_file_loader.hpp"
 
 typedef SBL::Models::T_Events_file_loader<Traits::Index_type, Traits::FT>                Events_loader;
+typedef SBL::Modules::T_Persistence_diagram_module<Traits>  Persistence_module;
 
-struct Persistence_input : public SBL::Modules::Module_input
+void set_events(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
 {
-  Events_loader* events_loader_ptr;
-  Persistence_input(Events_loader& events_loader):events_loader_ptr(&events_loader){}
-  Persistence_input():events_loader_ptr(NULL) {assert(false);}
-  std::vector<Traits::Weighted_vertex>::iterator new_events_begin()
-  {return events_loader_ptr->get_new_events().begin();}
-  std::vector<Traits::Weighted_vertex>::iterator new_events_end()
-  {return events_loader_ptr->get_new_events().end();}
-  std::vector<Traits::Weighted_edge>::iterator union_events_begin()
-  {return events_loader_ptr->get_union_events().begin();}
-  std::vector<Traits::Weighted_edge>::iterator union_events_end()
-  {return events_loader_ptr->get_union_events().end();}
+  
+  Events_loader& events_loader = (Events_loader&)loader;
+  Persistence_module& persistence_module = (Persistence_module&)module;
+  std::copy(events_loader.get_new_events().begin(),
+	    events_loader.get_new_events().end(), 
+	    std::inserter(persistence_module.get_sorted_vertices(), 
+			  persistence_module.get_sorted_vertices().begin()));
+  std::copy(events_loader.get_union_events().begin(),
+	    events_loader.get_union_events().end(), 
+	    std::inserter(persistence_module.get_sorted_edges(), 
+			  persistence_module.get_sorted_edges().begin()));
 };
 
-typedef SBL::Modules::T_Persistence_diagram_module<Persistence_input, Traits>  Persistence_module;
 
-class Persistence_diagram_manager : public SBL::Modules::Module_manager_base
+class Persistence_diagram_manager : public SBL::Modules::Module_based_workflow
 {
 
 public:
 
-  typedef SBL::Modules::Module_manager_base Base;
-
-  // The file loader used for loading integers
-  Events_loader                       events_loader;
-  Persistence_module                  persistence;
+  typedef SBL::Modules::Module_based_workflow Base;
   
   Persistence_diagram_manager() : Base("sbl-persistence-diagram")
   {
     //add the file loader to the manager
-    Base::register_loader(events_loader);
+    typename Base::Vertex loader = Base::register_loader<Events_loader>("Events Loader");
 
-    Base::register_module(persistence, Persistence_input(events_loader), 
-			  "Building the persistence diagram incrementally...", true);
+    typename Base::Vertex persistence = Base::register_module<Persistence_module>("Persistence");
+
+    Base::make_loader_flow(loader, persistence, &set_events, "new and union events");
+    
+    Base::set_end_module(persistence);
 
   }
 };//end Manager

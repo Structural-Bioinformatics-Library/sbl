@@ -50,18 +50,16 @@ namespace SBL
   {
 
     //List of classes
-    template <class ModuleInput, class ModuleTraits> class T_Persistence_diagram_module;
+    template <class ModuleTraits> class T_Persistence_diagram_module;
 
     /**
        \addPackageComponent{Persistence_diagram, T_Persistence_diagram_module,
        Application's module for building the alpha-complex of a molecular model.,
 
        \tparam ModuleTraits Traits class for the module (see \refUserManual{Persistence_diagram} user's manual).
-
-       \tparam ModuleInput should define weighted_edges_begin and weighted_edges_end
        }
     */
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     class T_Persistence_diagram_module : public SBL::Modules::Module_base
     {
 
@@ -69,7 +67,7 @@ namespace SBL
 
     public:
 
-      typedef T_Persistence_diagram_module<ModuleInput, ModuleTraits> Self;
+      typedef T_Persistence_diagram_module<ModuleTraits> Self;
 
       typedef SBL::Modules::Module_base                                                           Base;
 
@@ -136,6 +134,12 @@ namespace SBL
 
     private:
 
+      //Input new events
+      std::multimap<FT, Index_type>                m_sorted_vertices;
+
+      //Input union events
+      std::multimap<FT, Edge>                      m_sorted_edges;
+
       //! Output diagram
       Disconnectivity_forest                       m_forest;
 
@@ -185,6 +189,10 @@ namespace SBL
     
     public:
 
+      inline std::multimap<FT, Index_type>& get_sorted_vertices(void);
+
+      inline std::multimap<FT, Edge>& get_sorted_edges(void);
+
       //! Const access to the diagram.
       inline const Disconnectivity_forest& get_disconnectivity_forest(void)const;
 
@@ -211,7 +219,13 @@ namespace SBL
       template <class InputIterator1, class InputIterator2>
       inline void run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, Disconnectivity_forest& forest, bool verbose, std::ostream& out);
 
-      inline void run(Module_input& input, bool verbose, std::ostream& out);
+      inline void run(bool verbose, std::ostream& out);
+
+      inline bool is_runnable(void)const;
+
+      inline std::string get_name(void)const;
+
+      inline Self* clone(void)const;
 
       void load_map();
 
@@ -222,8 +236,8 @@ namespace SBL
   
     //Implementation
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Persistence_diagram_module<ModuleTraits>::
     T_Persistence_diagram_module(void)
       : Base("Persistence Diagram"),
 	m_superlevelset_mode(false),
@@ -243,8 +257,8 @@ namespace SBL
         ("info-file", boost::program_options::value<std::string>(&this->m_info_filename),"Info filename. format: vertex_index binary_color(0/1) size. Size should add up to 1.");
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Persistence_diagram_module<ModuleTraits>::
     T_Persistence_diagram_module(const Self& other)
       : Base()
     {
@@ -255,32 +269,51 @@ namespace SBL
     }
   
     //! \cond INTERNAL_PUBLIC_METHODS
-    template <class ModuleInput, class ModuleTraits>
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Persistence_diagram_module<ModuleTraits>::
     ~T_Persistence_diagram_module(void)
     {
     }
     //! \endcond
 
-    template <class ModuleInput, class ModuleTraits>
-    const typename T_Persistence_diagram_module<ModuleInput, ModuleTraits>::Disconnectivity_forest&
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+
+    template <class ModuleTraits>
+    std::multimap<typename T_Persistence_diagram_module<ModuleTraits>::FT,
+		  typename T_Persistence_diagram_module<ModuleTraits>::Index_type>&
+    T_Persistence_diagram_module<ModuleTraits>::
+    get_sorted_vertices(void)
+    {
+      return this->m_sorted_vertices;
+    }
+
+    template <class ModuleTraits>
+    std::multimap<typename T_Persistence_diagram_module<ModuleTraits>::FT,
+		  typename T_Persistence_diagram_module<ModuleTraits>::Edge>&
+    T_Persistence_diagram_module<ModuleTraits>::
+    get_sorted_edges(void)
+    {
+      return this->m_sorted_edges;
+    }
+
+    template <class ModuleTraits>
+    const typename T_Persistence_diagram_module<ModuleTraits>::Disconnectivity_forest&
+    T_Persistence_diagram_module<ModuleTraits>::
     get_disconnectivity_forest(void)const
     {
       return this->m_forest;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    typename T_Persistence_diagram_module<ModuleInput, ModuleTraits>::Disconnectivity_forest&
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Persistence_diagram_module<ModuleTraits>::Disconnectivity_forest&
+    T_Persistence_diagram_module<ModuleTraits>::
     get_disconnectivity_forest(void)
     {
       return this->m_forest;
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     std::string
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    T_Persistence_diagram_module<ModuleTraits>::
     get_output_prefix(void)const
     {
       std::string prefix = "";
@@ -291,10 +324,10 @@ namespace SBL
       return prefix;
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    T_Persistence_diagram_module<ModuleTraits>::
     filter_edges(InputIterator begin, InputIterator end, OutputIterator out)
     {
       Graph G;
@@ -326,10 +359,10 @@ namespace SBL
       return out;
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class InputIterator1, class InputIterator2>
     void
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    T_Persistence_diagram_module<ModuleTraits>::
     run(InputIterator1 begin1, InputIterator1 end1, InputIterator2 begin2, InputIterator2 end2, Disconnectivity_forest& forest, bool verbose, std::ostream& out)
     {
       forest.clear();
@@ -401,32 +434,24 @@ namespace SBL
 	}
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
-    run(Module_input& input, bool verbose, std::ostream& out)
+    T_Persistence_diagram_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
     {
-
-      ModuleInput& input_spe = (ModuleInput&)input;    
-      std::multimap<FT, Index_type> sorted_vertices;
-      std::copy(input_spe.new_events_begin(), input_spe.new_events_end(), std::inserter(sorted_vertices, sorted_vertices.begin()));
-
-      std::multimap<FT, Edge> sorted_edges;
-      std::copy(input_spe.union_events_begin(), input_spe.union_events_end(), std::inserter(sorted_edges, sorted_edges.begin()));
-
       std::multimap<FT, Edge> filtered_edges;
       if(this->m_mst_filter)
-	this->filter_edges(sorted_edges.begin(), sorted_edges.end(), std::inserter(filtered_edges, filtered_edges.begin()));
+	this->filter_edges(this->m_sorted_edges.begin(), this->m_sorted_edges.end(), std::inserter(filtered_edges, filtered_edges.begin()));
       else
-	std::copy(sorted_edges.begin(), sorted_edges.end(), std::inserter(filtered_edges, filtered_edges.begin()));
+	std::copy(this->m_sorted_edges.begin(), this->m_sorted_edges.end(), std::inserter(filtered_edges, filtered_edges.begin()));
 
       if(this->m_superlevelset_mode)
 	{
-	  this->run(sorted_vertices.rbegin(), sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_forest, verbose, out);
+	  this->run(this->m_sorted_vertices.rbegin(), this->m_sorted_vertices.rend(), filtered_edges.rbegin(), filtered_edges.rend(), this->m_forest, verbose, out);
 	}
       else
 	{
-	  this->run(sorted_vertices.begin(), sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_forest, verbose, out);
+	  this->run(this->m_sorted_vertices.begin(), this->m_sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_forest, verbose, out);
 	}
 
       if(this->m_persistence_threshold >= 0)
@@ -448,9 +473,33 @@ namespace SBL
       
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
+    bool
+    T_Persistence_diagram_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return !this->m_sorted_vertices.empty() || !this->m_sorted_edges.empty();
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Persistence_diagram_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Persistence_diagram_module";
+    }
+
+    template <class ModuleTraits>
+    T_Persistence_diagram_module<ModuleTraits>*
+    T_Persistence_diagram_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
     void
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    T_Persistence_diagram_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       out << "-- " << Disconnectivity_forest_traits::get_number_of_connected_components(this->m_levelset, this->m_forest) << " connected components" << std::endl;
@@ -488,9 +537,9 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::
+    T_Persistence_diagram_module<ModuleTraits>::
     report(const std::string& prefix)
     {
 
@@ -553,9 +602,9 @@ namespace SBL
 
     }
     
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     void
-    T_Persistence_diagram_module<ModuleInput, ModuleTraits>::load_map(){
+    T_Persistence_diagram_module<ModuleTraits>::load_map(){
       std::ifstream myReadFile;
       myReadFile.open(m_info_filename.c_str());
       Index_type i;

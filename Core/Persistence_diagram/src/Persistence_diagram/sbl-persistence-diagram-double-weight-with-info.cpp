@@ -14,7 +14,7 @@ int main(int argc, char *argv[])
 {
   Persistence_diagram_manager manager;
   manager.parse_command_line(argc, argv);
-  manager.run_application();
+  manager.start();
   return 0;
 }
 

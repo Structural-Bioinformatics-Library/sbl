@@ -158,6 +158,8 @@ namespace SBL
       //! Container of events (use only if one input file was provided).
       inline Weighted_edge_vector& get_union_events(void);
 
+      inline std::string get_name(void)const {return "T_Events_file_loader";}
+
       //! Once the command line options were parsed, build the containers of events from the input files.
       inline bool load(bool verbose = false, std::ostream& out = std::cout);
 
