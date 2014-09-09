@@ -3,9 +3,9 @@
 
 /** \file Alpha_complex_3_VMD_draw.hpp
    \brief Enriched 3D Weighted alpha-complex with VMD draw.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details 
-   <b>Namespace</b>: GT\n
+   <b>Namespace</b>: IO\n
 
    <b>Dependency level</b>: 4\n
 

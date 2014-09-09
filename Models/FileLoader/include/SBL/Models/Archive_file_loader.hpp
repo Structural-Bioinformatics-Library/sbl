@@ -300,7 +300,7 @@ namespace SBL
     T_Archive_file_loader<InputArchive, SerializedData>::
     get_name(void)const
     {
-      return "FileLoader";
+      return "SBL::Models::T_Archive_file_loader";
     }
 
     template <class InputArchive, class SerializedData>

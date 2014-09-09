@@ -781,7 +781,7 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_name(void)const
     {
-      return "FileLoader";
+      return "SBL::Models::T_PDB_file_loader";
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>

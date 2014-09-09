@@ -229,7 +229,7 @@ namespace SBL
     T_Spheres_3_file_loader<Sphere3, Point3>::
     get_name(void)const
     {
-      return "FileLoader";
+      return "SBL::Models::T_Spheres_3_file_loader";
     }
 
     template <class Sphere3, class Point3>

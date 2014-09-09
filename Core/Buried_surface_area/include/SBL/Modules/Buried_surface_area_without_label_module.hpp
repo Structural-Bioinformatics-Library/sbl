@@ -133,7 +133,7 @@ namespace SBL
     
     public:
 
-      inline std::string get_name(void)const {return "Buried_surface_area";}
+      inline std::string get_name(void)const {return "SBL::Modules::T_Buried_surface_area_without_label_module";}
 
       //! Report high-level statistics on the built alpha-complex.
       inline void statistics(std::ostream& out);

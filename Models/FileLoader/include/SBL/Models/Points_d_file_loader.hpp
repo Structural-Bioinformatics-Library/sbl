@@ -231,7 +231,7 @@ namespace SBL
     T_Points_d_file_loader<PointD>::
     get_name(void)const
     {
-      return "FileLoader";
+      return "SBL::Models::T_Points_d_file_loader";
     }
 
     template <class PointD>

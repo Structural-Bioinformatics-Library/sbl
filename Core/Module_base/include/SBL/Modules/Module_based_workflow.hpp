@@ -840,7 +840,7 @@ namespace SBL
 	    if(this->m_self->get_option_names_list(v).compare("") != 0)
 	      out << "<br/><font color=\"black\">" << this->m_self->get_option_names_list(v) << "</font> ";
 	    
-	    out << ">, shape=rectangle, URL=\"\\ref " << this->m_self->get_loader(v).get_name() << "-package\"]";	
+	    out << ">, shape=rectangle, URL=\"\\ref " << this->m_self->get_loader(v).get_name() << "\"]";	
 	  }
 
 	else if(this->m_self->is_module_vertex(v))
@@ -850,7 +850,7 @@ namespace SBL
 	    out << ">";
 	    if(this->m_self->m_optional_modules_tags.find(v) != this->m_self->m_optional_modules_tags.end())
 	      out << ", style=\"dashed\"";
-	    out << ", URL=\"\\ref " << this->m_self->get_module(v).get_name() << "-package\"]";	
+	    out << ", URL=\"\\ref " << this->m_self->get_module(v).get_name() << "\"]";	
 	  }
 	else
 	  assert(false);

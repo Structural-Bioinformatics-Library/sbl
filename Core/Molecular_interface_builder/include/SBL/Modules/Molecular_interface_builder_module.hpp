@@ -25,6 +25,14 @@
 #include <SBL/Modules/Molecular_interface_builder_module_oserialization.hpp>
 #endif
 
+#ifndef _SBL_IO_VMD_DRAWER_HPP_
+#include <SBL/IO/VMD_drawer.hpp>
+#endif
+
+#ifndef _SBL_IO_MOLECULAR_INTERFACE_DATA_STRUCTURES_VMD_DRAW_HPP_
+#include <SBL/IO/Molecular_interface_data_structures_VMD_draw.hpp>
+#endif
+
 //TODO: visualisation files for VMD and output for shelling, but almost everything is already done for shelling.
 
 namespace SBL
@@ -1046,7 +1054,7 @@ namespace SBL
     T_Molecular_interface_builder_module<ModuleTraits>::
     get_name(void)const
     {
-      return "Molecular_interface_builder";
+      return "SBL::Modules::T_Molecular_interface_builder_module";
     }
 
     template <class ModuleTraits>
@@ -1246,6 +1254,15 @@ namespace SBL
 		    {
 		      std::string bio_name = Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) + "_interface_output";
 		      *xml << boost::serialization::make_nvp(bio_name.c_str(), bio);
+		      
+		      std::string f_name_vmd =
+			prefix + "_" + 
+			Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) +
+			"__interfaces.vmd";
+		      std::ofstream vmd_out(f_name_vmd.c_str());
+		      SBL::IO::VMD_drawer drawer(vmd_out);
+		      std::string vmd_label = Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) + " Interface";
+		      drawer << std::make_pair(vmd_label.c_str(), this->get_bicolor_interface(partner_1, partner_2));
 		    }
 
 		  typename std::list<Mediated_interface_oserialization>::const_iterator mios_it = mios.begin();

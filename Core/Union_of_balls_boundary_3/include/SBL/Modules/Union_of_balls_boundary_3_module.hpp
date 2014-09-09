@@ -275,7 +275,7 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     get_name(void)const
     {
-      return "Union_of_balls_boundary_3";
+      return "SBL::Modules::T_Union_of_balls_boundary_3_module";
     }
 
     template <class ModuleTraits, class ExactNT>
