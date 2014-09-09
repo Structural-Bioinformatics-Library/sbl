@@ -38,8 +38,7 @@ namespace SBL
     template <class ModuleTraits> class T_Alpha_complex_of_molecular_model_module;
 
     /**
-       \addPackageComponent{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model_module,
-
+       \addModule{Alpha_complex_of_molecular_model, T_Alpha_complex_of_molecular_model_module,
        Module building the alpha-complex of an input set of particles.,
 
        \details It is designed such that the input can be either a

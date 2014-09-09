@@ -37,7 +37,7 @@ namespace SBL
     class T_System_primitive_labels_loop_specifier;
     
     /**
-       \addPackageComponent{LoopSpecifierForWorkflows, T_System_primitive_labels_loop_specifier, 
+       \addLoopSpecifier{LoopSpecifierForWorkflows, T_System_primitive_labels_loop_specifier, 
        
        Model of a loop specifier over specified system's labels,  
 

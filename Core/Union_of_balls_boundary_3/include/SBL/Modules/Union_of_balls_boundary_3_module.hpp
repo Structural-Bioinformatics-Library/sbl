@@ -32,7 +32,7 @@ namespace SBL
     template <class ModuleTraits, class ExactNT> class T_Union_of_balls_boundary_3_module;
 
     /**
-       \addPackageComponent{Union_of_balls_boundary_3, T_Union_of_balls_boundary_3_module,
+       \addModule{Union_of_balls_boundary_3, T_Union_of_balls_boundary_3_module,
        Application's module for building the alpha-complex of a molecular model.,
 
        \details

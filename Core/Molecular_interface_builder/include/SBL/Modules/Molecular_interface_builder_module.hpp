@@ -6,7 +6,7 @@
 
    \brief Application's module for building the molecular interfaces defined the labels over a molecular structure.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
  */
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -38,8 +38,7 @@ namespace SBL
     class T_Molecular_interface_builder_module;
 
     /**
-       \addPackageComponent{Molecular_interface_builder, T_Molecular_interface_builder_module,
-
+       \addModule{Molecular_interface_builder, T_Molecular_interface_builder_module,
        Module building the bicolor\, mediated and tricolor interfaces of a molecular structure.,
 
        \details It builds from a given structure classifier an object

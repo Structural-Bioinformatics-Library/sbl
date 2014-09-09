@@ -3,7 +3,7 @@
 
 /** \file Molecular_structure_classifier_module.hpp
    \brief Module classifying the particles of a molecular structure following their system's labels.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: Modules\n
 
@@ -30,8 +30,7 @@ namespace SBL
     class T_Molecular_structure_classifier_module;
 
     /**
-       \addPackageComponent{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
-
+       \addModule{Molecular_structure_classifier, T_Molecular_structure_classifier_module,
        Module classifying the particles of a molecular structure following their system's labels.,
 
        \details Classifying atoms and contacts between atoms has two aspects:       

@@ -37,7 +37,7 @@ namespace SBL
     class T_Bicolor_interface_labels_loop_specifier;
     
     /**
-       \addPackageComponent{LoopSpecifierForWorkflows, T_Bicolor_interface_labels_loop_specifier, 
+       \addLoopSpecifier{LoopSpecifierForWorkflows, T_Bicolor_interface_labels_loop_specifier, 
        
        Model of a loop specifier over specified partner's labels,  
 
