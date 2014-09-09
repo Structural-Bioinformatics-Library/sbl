@@ -36,6 +36,8 @@ namespace SBL
       double               m_edge_width;
 
       double               m_info_y;
+
+      double               m_width;
       
       //Constructors
 
@@ -73,9 +75,9 @@ namespace SBL
 
     private:
       void bwr_interpolate(double p,float & r,float & g, float & b)const{
-        float rcolor[]={1., 1., 0.};
-        float gcolor[]={0., 1., 0.};
-        float bcolor[]={0., 1., 1.};
+        float rcolor[]={1., .9, 0.};
+        float gcolor[]={0., .9, 0.};
+        float bcolor[]={0., .9, 1.};
         
         int i;
         if(p<0.5){
@@ -148,14 +150,15 @@ namespace SBL
         float r,g,b;
         bwr_interpolate(p,r,g,b);
         
+
         
-        double width = this->m_embedder.get_delta_x() ;
+        double width = std::min(this->m_embedder.get_delta_x(),10.0 );
         double x = this->m_embedder(v).first - width/2.;
         double y = m_info_y;
 
         double h=500. * size/maxSize ;
         
-        double xr=x+width/2.;
+        double xr=x+width;
         double yu=y+h;
         
 	//int c = 9;
@@ -176,6 +179,48 @@ namespace SBL
 	*this->m_out <<"0 setlinewidth"<<std::endl;
 	*this->m_out <<"stroke"<<std::endl;
 
+        
+        y = this->m_embedder(v).second;
+        yu = y+width;
+        
+        //colorbox of the node
+        *this->m_out << "newpath"<<std::endl;
+        *this->m_out << x << " " << y << " moveto"<<std::endl;
+        *this->m_out << x << " " << yu << " lineto"<<std::endl;
+        *this->m_out << xr << " "   << yu << " lineto"<<std::endl;
+        *this->m_out << xr << " "   << y << " lineto"<<std::endl;
+        *this->m_out <<"closepath"<<std::endl;
+        *this->m_out <<"gsave"<<std::endl;
+        //*this->m_out << r << " " << g << " " << b << " setrgbcolor"<<std::endl;
+         *this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
+       *this->m_out <<"fill"<<std::endl;
+        *this->m_out <<"grestore"<<std::endl;
+        *this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
+        //*this->m_out << r << " " << g << " " << b << " setrgbcolor"<<std::endl;
+        *this->m_out <<"0 setlinewidth"<<std::endl;
+        *this->m_out <<"stroke"<<std::endl;
+
+        y = m_info_y-1.;
+        double yb = this->m_embedder(v).second+width+1;
+        x = x + width/2.;
+        //colorbox of the node
+        *this->m_out << "newpath"<<std::endl;
+        *this->m_out << x << " " << y << " moveto"<<std::endl;
+        *this->m_out << x << " " << yb << " lineto"<<std::endl;
+        //*this->m_out <<"closepath"<<std::endl;
+        *this->m_out <<"gsave"<<std::endl;
+        //*this->m_out << r << " " << g << " " << b << " setrgbcolor"<<std::endl;
+        // *this->m_out <<"0 0 0 setrgbcolor"<<std::endl;
+        //*this->m_out <<"fill"<<std::endl;
+        *this->m_out <<"grestore"<<std::endl;
+        *this->m_out <<"0.2 0.5 0.2 setrgbcolor"<<std::endl;
+        //*this->m_out << r << " " << g << " " << b << " setrgbcolor"<<std::endl;
+        *this->m_out << this->m_edge_width <<" setlinewidth"<<std::endl;
+        *this->m_out << "[20 10] 10 setdash"<<std::endl;
+        *this->m_out <<"stroke"<<std::endl;
+        
+        
+        
       }
 
       template <class Vertex>
@@ -259,8 +304,9 @@ namespace SBL
 	*this->m_out << "%%PS-Adobe-3.0 EPSF-3.0" << std::endl;
 	*this->m_out << "%%Creator: someone or something" << std::endl;
 //	*this->m_out << "%%BoundingBox: 0 0 600 600" << std::endl;
+        m_width = 600;
         m_info_y = 600;
-        *this->m_out << "%%BoundingBox: 0 0 600 "<< m_info_y + 600<< std::endl;
+        *this->m_out << "%%BoundingBox: 0 0 "<< m_width <<" "<< m_info_y + 600<< std::endl;
 	*this->m_out << "%%LanguageLevel: 2" << std::endl;
 	*this->m_out << "%%Pages: 1" << std::endl;
 	*this->m_out << "%%DocumentData: Clean7Bit" << std::endl;
