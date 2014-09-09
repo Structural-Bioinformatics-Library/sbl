@@ -4,7 +4,7 @@
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 
 #include "Space_filling_model_surface_volume_traits.hpp"
-#include "Space_filling_model_surface_volume_manager.hpp"
+#include "Space_filling_model_surface_volume_workflow.hpp"
 
 //TODO: move it to alpha complex extensions
 //serializing vertices of the alpha-complex
@@ -46,14 +46,15 @@ namespace boost
 //Alpha complex definition
 typedef CGAL::Exact_predicates_inexact_constructions_kernel   K;
 
-typedef T_Space_filling_model_surface_volume_traits_for_spheres<K> Traits;
-typedef T_Space_filling_model_surface_volume_manager<Traits>       Manager;
+typedef T_Space_filling_model_surface_volume_traits_for_spheres<K>                          Traits;
+typedef T_Space_filling_model_surface_volume_workflow<Traits, boost::archive::xml_oarchive> Workflow;
 
 int main(int argc, char *argv[])
 {
-  Manager manager("sbl-vorlume-txt", "This executable takes as input a txt file listing 3D spheres.");
-  manager.parse_command_line(argc, argv);
-  manager.run_application();
+  Workflow workflow("sbl-vorlume-txt", "This executable takes as input a txt file listing 3D spheres.");
+  workflow.init();
+  workflow.parse_command_line(argc, argv);
+  workflow.start();
 
   return 0;
 }

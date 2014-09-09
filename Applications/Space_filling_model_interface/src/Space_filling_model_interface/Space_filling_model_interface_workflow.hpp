@@ -1,0 +1,267 @@
+#ifndef _SPACE_FILLING_MODEL_INTERFACE_WORKFLOW_HPP_
+#define _SPACE_FILLING_MODEL_INTERFACE_WORKFLOW_HPP_
+
+/**
+   \file Space_filling_model_interface_workflow.hpp
+
+   \brief Generic workflow of \refPackage{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.
+   \author Frederic Cazals and Tom Dreyfus
+
+*/
+
+#define VERSION "0.1047-3.6-Ic-107"
+
+#ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
+#include <SBL/Modules/Module_based_workflow.hpp>
+#endif
+
+//Modules
+
+#ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
+#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
+#include <SBL/Modules/Molecular_structure_classifier_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_BURIED_SURFACE_AREA_WITH_LABELS_MODULE_HPP_
+#include <SBL/Modules/Buried_surface_area_with_labels_module.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MOLECULAR_INTERFACE_BUILDER_MODULE_HPP_
+#include <SBL/Modules/Molecular_interface_builder_module.hpp>
+#endif
+
+//List of classes
+template <class Traits> 
+class T_Space_filling_model_interface_workflow;
+
+
+/**
+   \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_workflow, 
+    Generic workflow of \refPackage{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.,  
+
+    This workflow instantiates two loaders and four modules:
+
+    \li T_Space_filling_model_interface_workflow::File_loader : loads the input particles from a given file.
+
+    \li T_Space_filling_model_interface_workflow::Labels_loader: sets the partners'\, mediators' and extras labels.
+
+    \li T_Space_filling_model_interface_workflow::Alpha_complex_module: builds the \eql{\alpha}-complex of the input particles.
+
+    \li T_Space_filling_model_interface_workflow::Structure_classifier_module: classifies the particles following their system's labels.
+
+    \li T_Space_filling_model_interface_workflow::BSA_module (optional): computes the Buried Surface Area of each input partner.
+
+    \li T_Space_filling_model_interface_workflow::Interfaces_builder_module: builds the binary interfaces between  each pair of partners having an interface.
+
+    \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_interface} (see T_Space_filling_model_interface_traits).  
+
+   }
+*/
+template <class Traits>
+class T_Space_filling_model_interface_workflow
+{
+
+  //Types
+
+public:
+
+  //! \copydoc T_Space_filling_model_interface_traits::File_loader  
+  typedef typename Traits::File_loader                                    File_loader;
+
+  //! \copydoc T_Space_filling_model_interface_traits::Labels_loader  
+  typedef typename Traits::Labels_loader                                  Labels_loader;
+
+  //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module
+  typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits> Alpha_complex_module;
+
+  //! \copydoc SBL::Modules::T_Molecular_structure_classifier_module
+  typedef SBL::Modules::T_Molecular_structure_classifier_module<Traits>   Structure_classifier_module;
+
+  //! \copydoc SBL::Modules::T_Buried_surface_area_with_labels_module
+  typedef SBL::Modules::T_Buried_surface_area_with_labels_module<Traits>  BSA_module;
+
+  //! \copydoc SBL::Modules::T_Molecular_interface_builder_module
+  typedef SBL::Modules::T_Molecular_interface_builder_module<Traits>      Interfaces_builder_module;
+
+private:
+
+  //! \copydoc SBL::Modules::Module_based_workflow::Vertex
+  typedef typename SBL::Modules::Module_based_workflow::Vertex            Workflow_vertex;
+
+  //! \copydoc SBL::Modules::Module_based_workflow::Vertex
+  typedef typename Traits::Particles_builder                              Particles_builder;
+
+
+  //! \name Attributes
+  //! @{
+
+private:
+
+  //! Instance of the workflow representing this generic application.
+  SBL::Modules::Module_based_workflow         m_workflow;
+
+  //! \cond INTERNAL_PUBLIC_METHODS
+
+  //! @}
+  // \name Constructor
+  //! @{
+
+public:
+
+  //! Initializes the workflow by setting the application name, the help, and building the workflow graph.
+  inline T_Space_filling_model_interface_workflow(const std::string& application_name, const std::string& specific_help);
+
+  //! \endcond
+
+  //! @}
+  //! \name Workflow
+  //! @{
+
+public:
+
+  //! Start the workflow by reading the command line options, and pushing on the stack the start vertex.
+  inline void start(int argc, char *argv[]);
+
+private :
+
+  //! Set the input particles for the alpha-complex (and if any, the water probe radius).
+  static inline void set_particles_for_acomplex(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
+
+  //! Set the alpha-complex for the structure classifier.
+  static inline void set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
+  //! Set the partners, mediators and extra labels classifiers for the structure classifier.
+  static inline void set_label_classifiers_for_structure_classifier(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
+
+  //! Set the alpha-complex with labels over the particles for BSA calculations.
+  static inline void set_molecular_structure_for_bsa(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
+  //! Set the structure classifier for the interfaces builder.
+  static inline void set_classifier_for_interfaces(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
+
+  //! Initializes the workflow by adding loaders, modules, and flows.
+  inline void initialize(void);
+
+  //! @}
+
+};//end class T_Space_filling_model_interface_workflow
+
+//Implementation
+
+//! \cond INTERNAL_PUBLIC_METHODS
+
+template <class Traits>
+T_Space_filling_model_interface_workflow<Traits>::
+T_Space_filling_model_interface_workflow(const std::string& application_name, const std::string& specific_help)
+  : m_workflow(application_name)
+{
+  this->m_workflow.add_helper(application_name + " is an application to model interfaces within a macro-molecular assembly,\nat atomic or coarse grain resolution. The interface particles are reported,\ntogether with a number of geometric, topological and bio-physical statistics describing the interfaces.\n" + specific_help);
+  
+  this->initialize();    
+}
+
+//! \endcond
+
+template <class Traits>
+void
+T_Space_filling_model_interface_workflow<Traits>::
+start(int argc, char *argv[])
+{
+  this->m_workflow.parse_command_line(argc, argv);  
+  this->m_workflow.start();  
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_workflow<Traits>::
+set_particles_for_acomplex(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+{
+  File_loader& file_loader = (File_loader&)loader;
+  Alpha_complex_module& ac_module = (Alpha_complex_module&)module;
+
+  assert(file_loader.get_data().has_model(file_loader));
+  
+  Particles_builder()(file_loader.get_data().get_model(file_loader.get_model_number()),
+		      std::back_inserter(ac_module.get_particles()));
+  
+  ac_module.get_triangulation().set_added_radius(file_loader.get_radius_of_water_probe());    
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_workflow<Traits>::
+set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Alpha_complex_module& ac_module = (Alpha_complex_module&)module_in;
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_out;
+
+  classifier_module.get_molecular_model() = &ac_module.get_alpha_complex();
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_workflow<Traits>::
+set_label_classifiers_for_structure_classifier(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+{
+  Labels_loader& labels_loader = (Labels_loader&)loader;
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module;
+
+  classifier_module.get_partner_classifier() = &labels_loader.get_partner_classifier();
+  classifier_module.get_mediator_classifier() = &labels_loader.get_mediator_classifier();
+  classifier_module.get_extra_classifier() = &labels_loader.get_extra_classifier();
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_workflow<Traits>::
+set_molecular_structure_for_bsa(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
+  BSA_module& bsa_module = (BSA_module&)module_out;
+
+  bsa_module.get_alpha_complex() = &classifier_module.get_classifier().get_model_classifier().get_geometric_model();
+}
+
+template <class Traits>
+void
+T_Space_filling_model_interface_workflow<Traits>::
+set_classifier_for_interfaces(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+{
+  Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
+  Interfaces_builder_module& interfaces_module = (Interfaces_builder_module&)module_out;
+
+  interfaces_module.get_structure_classifier() = &classifier_module.get_classifier();
+}
+
+
+template <class Traits>
+void
+T_Space_filling_model_interface_workflow<Traits>::
+initialize(void)
+{
+  Workflow_vertex pdb_loader = this->m_workflow.template register_loader<File_loader>("PDB File Loader");
+  Workflow_vertex labels_loader = this->m_workflow.template register_loader<Labels_loader>("Labels Loader");
+
+  Workflow_vertex acomplex = this->m_workflow.template register_module<Alpha_complex_module>("Alpha Complex");
+  this->m_workflow.make_loader_flow(pdb_loader, acomplex, &set_particles_for_acomplex, "particles and water probe radius");
+
+  Workflow_vertex sclassifier = this->m_workflow.template register_module<Structure_classifier_module>("Structure Classifier");
+  this->m_workflow.make_loader_flow(labels_loader, sclassifier, &set_label_classifiers_for_structure_classifier, "labels classifier");
+  this->m_workflow.make_module_flow(acomplex, sclassifier, &set_geometric_model_for_structure_classifier, "molecular model");
+
+  Workflow_vertex bsa = this->m_workflow.template register_module<BSA_module>("Buried Surface Area");
+  this->m_workflow.make_optional_module(bsa, "bsa", "Run BSA calculations");
+  this->m_workflow.make_module_flow(sclassifier, bsa, &set_molecular_structure_for_bsa, "molecular structure");
+
+  this->m_workflow.set_end_module(bsa);
+
+  Workflow_vertex interfaces = this->m_workflow.template register_module<Interfaces_builder_module>("Molecular Interfaces Builder");
+  this->m_workflow.make_module_flow(sclassifier, interfaces, &set_classifier_for_interfaces, "classifier");
+
+  this->m_workflow.set_end_module(interfaces);
+}
+
+#endif

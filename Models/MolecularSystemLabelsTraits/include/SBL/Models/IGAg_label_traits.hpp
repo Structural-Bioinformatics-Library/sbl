@@ -107,12 +107,13 @@ namespace SBL
 
       public:
 
-	inline void set_options(boost::program_options::options_description& options)
+	inline bool set_options(boost::program_options::options_description& options)
 	{
 	  options.add_options()
 	    ("igL",boost::program_options::value<std::string>(&this->m_igL),"Specifying the light chains of IG: regexp  [A-Z]+")
 	    ("igH",boost::program_options::value<std::string>(&this->m_igH),"Specifying the heavy chains of IG: regexp  [A-Z]+")
 	    ("ag",boost::program_options::value<std::string>(&this->m_ag),"Specifying Ag: regexp  [A-Z]+");
+	  return true;
 	}
 
 	inline bool check_options(std::string& message)const
@@ -148,6 +149,7 @@ namespace SBL
 	{
 	  if(verbose)
 	    {
+	      out << "Attribution of labels:" << std::endl;
 	      out << "-- chains in light chains of IG:";
 	      for(unsigned i = 0; i < this->m_igL.size(); i++)
 		out << " " << this->m_igL.at(i);

@@ -666,13 +666,15 @@ namespace SBL
 	bool is_center = false;
 	for(unsigned i = 0; i < vertices.size(); i++)
 	  if(this->is_Voronoi_vertex_of(delaunay, vertices[i], c))
-	    if(!is_center)
-	      {
-		v = vertices[i];
-		is_center = true;
-	      }
-	    else
-	      return false;
+	    {
+	      if(!is_center)
+		{
+		  v = vertices[i];
+		  is_center = true;
+		}
+	      else
+		return false;
+	    }
     
 	return is_center;
       }
@@ -1020,7 +1022,7 @@ namespace SBL
 							   const Weighted_alpha_complex_3& alpha_complex)
       {
     
-	Weighted_alpha_complex_cell_handle c; int i, j;
+	// Weighted_alpha_complex_cell_handle c; int i, j;
 	for(InputIterator it = begin; it != end; it++)
 	  {
 	    Weighted_alpha_complex_vertex_handle_vector common_vertices;

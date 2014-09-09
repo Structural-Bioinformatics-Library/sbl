@@ -16,6 +16,7 @@
    \li ESBTL
 */
 
+
 #ifndef _SBL_MODULES_LOADER_BASE_HPP_
 #include <SBL/Modules/Loader_base.hpp>
 #endif
@@ -40,9 +41,27 @@ namespace SBL
 
     /**
        \addPackageComponent{MolecularSystemLabelsTraits, T_Primitive_labels_loader,
-       Application's loader for constructing the hierarchy of system's labels.,
 
-       \tparam PartnerLabelsTraits Traits class defining types for building the system's labels hierarchy.
+       Loader for constructing the hierarchy of molecular system's labels.,
+       
+       \details 
+
+       The molecular systems's labels are defined by the concept
+       \refPackage{MolecularSystemLabelsTraits}. That is\, a model of
+       \refPackage{MolecularSystemLabelsTraits} defines the type \em
+       System_label which enumerates all the different labels of one
+       category (partners or mediators or extras). A model of
+       \refPackage{MolecularSystemLabelsTraits} describing the
+       partners (resp. mediators or extras) is said to follows the \em
+       \TParam{PartnerLabelsTraits} concept
+       (resp. \TParam{MediatorLabelsTraits} or
+       \TParam{ExtraLabelsTraits} concept).
+
+       \tparam PartnerLabelsTraits Traits class defining the partners' labels hierarchy.
+
+       \tparam MediatorLabelsTraits Traits class defining the mediators' labels hierarchy (by default\, it is SBL::Models::No_label_traits).
+
+       \tparam ExtraLabelsTraits Traits class defining the extras' labels hierarchy (by default\, it is SBL::Models::No_label_traits).
        }
     */
     template <class PartnerLabelsTraits,
@@ -115,6 +134,8 @@ namespace SBL
     
     public:
 
+      inline std::string get_name(void)const;
+
       inline bool check_options(std::string& message)const;
 
       inline bool load(bool verbose, std::ostream& out);
@@ -132,9 +153,14 @@ namespace SBL
     T_Primitive_labels_loader(void)
       : Base("System's Labels Loader")
     {
-      this->m_partner_classifier.set_options(*Base::get_options());
-      this->m_mediator_classifier.set_options(*Base::get_options());
-      this->m_extra_classifier.set_options(*Base::get_options());
+      bool b1 = this->m_partner_classifier.set_options(*Base::get_options());
+      bool b2 = this->m_mediator_classifier.set_options(*Base::get_options());
+      bool b3 = this->m_extra_classifier.set_options(*Base::get_options());
+      if(!b1 && !b2 && !b3)
+	{
+	  delete  Base::get_options();
+	  Base::get_options() = NULL;
+	}
     }
 
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
@@ -186,6 +212,14 @@ namespace SBL
     }
 
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
+    std::string
+    T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
+    get_name(void)const
+    {
+      return "MolecularSystemLabelsTraits";
+    }
+
+    template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     bool
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
     check_options(std::string& message)const
@@ -205,8 +239,6 @@ namespace SBL
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
     load(bool verbose, std::ostream& out)
     {
-      if(verbose)
-	out << "Primitive Label Loader statistics: " << std::endl;
       if(!this->m_partner_classifier.load(verbose, out))
 	return false;
       if(!this->m_mediator_classifier.load(verbose, out))

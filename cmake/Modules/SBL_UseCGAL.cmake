@@ -1,4 +1,4 @@
-find_package(CGAL)
+find_package(CGAL QUIET COMPONENTS Core)
 if(CGAL_FOUND)
   if(CMAKE_BUILD_TYPE)
     set(SBL_CMAKE_BUILD_TYPE ${CMAKE_BUILD_TYPE})

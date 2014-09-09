@@ -88,8 +88,9 @@ namespace SBL
       struct Primitive_label_classifier
       {
 
-	inline void set_options(boost::program_options::options_description& options)
+	inline bool set_options(boost::program_options::options_description& options)
 	{
+	  return false;
 	}
 
 	inline bool check_options(std::string& message)const

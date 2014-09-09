@@ -1,0 +1,19 @@
+digraph G {
+rankdir=LR;
+graph [label=< <font color="black"><b>sbl-bif-domains-atomic's workflow</b></font> >];
+graph [overlap=false];
+graph [ratio=0.5];
+0[fontsize=10, label=< <font color="black"><b>Start</b></font><br/><font color="black">--bsa<br align="left"/></font> >, shape=diamond, fillcolor=gray, style=filled];
+1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+2[fontsize=10, label=< <font color="black"><b>PDB File Loader</b></font><br/><font color="black">--filename<br align="left"/>--filename-list<br align="left"/>--water<br align="left"/>--hetatoms<br align="left"/>--hydrogens<br align="left"/>--alternate<br align="left"/>--occupancy-policy<br align="left"/>--B-factor-limit<br align="left"/>--radius-water<br align="left"/>--model-number<br align="left"/>--atomic-group-radii<br align="left"/>--load-chains<br align="left"/></font> >, shape=rectangle, URL="\ref FileLoader-package"];
+3[fontsize=10, label=< <font color="black"><b>Labels Loader</b></font><br/><font color="black">--loaded-labels<br align="left"/></font> >, shape=rectangle, URL="\ref MolecularSystemLabelsTraits-package"];
+4[fontsize=10, label=< <font color="black"><b>BIF</b></font><br/><font color="black">--interchains-contacts-only<br align="left"/>--bif-threshold<br align="left"/></font> >, URL="\ref Space_filling_model_interface_finder-package"];
+5[fontsize=10, label=< <font color="black"><b>BSA</b></font>>, style="dashed", URL="\ref Buried_surface_area-package"];
+0->2 ;
+0->3 ;
+2->4 [fontsize=10, label="particles"];
+2->4 [fontsize=10, label="water probe radius"];
+3->4 [fontsize=10, label="label identifier"];
+4->5 [fontsize=10, label="alpha-complex and partner's labels", color="#000000:#333333:#666666:#999999"];
+4->1 ;
+}

@@ -81,9 +81,9 @@ provides a function to load a set of atomic radii.
 
 In ESBTL, various sets of radii are provided:
 
-<li> From \cite cj-pppr-75 : include/ESBTL/properties/default_atom_properties.h : 
+\li From \cite cj-pppr-75 : include/ESBTL/properties/default_atom_properties.h : 
 
-<li> From \cite gerstein-packing-99: include/ESBTL/properties/Tsai_jmb_99_radii.h : 
+\li From \cite gerstein-packing-99: include/ESBTL/properties/Tsai_jmb_99_radii.h : 
 
 <b> Group radii</b>
 In general, a crystal structure does not contain all the hydrogen
@@ -244,7 +244,7 @@ other hand, this is critical and also has its place here. also mention
 loading/no loading for H and W atoms/ molecules}
 
 \li The classification of atoms used is such that hydrogen atoms are discarded, see
-\refdef{def-atomic-group-radii, atomic group radii} above.
+\refdef{def-atomic-radii, atomic group radii} above.
 
 \li For PDB models, all occupancy factors to be equal to 1. If not and for
 a more elaborate processing, the user should retrieve the binary

@@ -59,11 +59,11 @@ namespace SBL
 
     private:
 
-      //! Vertex associated to the restriction.
-      typename UnionOfBallsVolume3::Vertex_handle  m_v;
-
       //! Access to the volume of the restriction.
       const UnionOfBallsVolume3*                   m_volume;
+
+      //! Vertex associated to the restriction.
+      typename UnionOfBallsVolume3::Vertex_handle  m_v;
 
       //! Tag checking that the resulting volume has to be serialized as an interval.
       bool                               m_is_interval;
@@ -128,11 +128,11 @@ namespace SBL
 
     private:
 
-      //! Index of the cavity in the volume accessor.
-      unsigned         m_index;
-
       //! Access to the volume of the cavity.
       const UnionOfBallsVolume3* m_volume;
+
+      //! Index of the cavity in the volume accessor.
+      unsigned         m_index;
 
       //! Tag checking that the resulting volume has to be serialized as an interval.
       bool             m_is_interval;

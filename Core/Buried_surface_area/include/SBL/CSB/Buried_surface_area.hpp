@@ -256,8 +256,6 @@ namespace SBL
 				const Particles_map& particles_map_partner)const
     {
       FT area = 0;
-      FT area_partner = 0;
-      FT area_total = 0;
       for(typename Alpha_complex::Finite_vertices_iterator 
 	    it = volume_partner.get_alpha_complex().finite_vertices_begin(); 
 	  it != volume_partner.get_alpha_complex().finite_vertices_end(); it++)
@@ -266,8 +264,6 @@ namespace SBL
 	    Particle_handle v = it;
 	    assert(particles_map_partner.find(v) != particles_map_partner.end());
 	    Particle_handle v_all = particles_map_partner.find(v)->second;
-	    area_partner += volume_partner.area(v);
-	    area_total += this->m_volume->area(v_all);
 	    area += volume_partner.area(v) - this->m_volume->area(v_all);
 	  }
     
@@ -360,7 +356,6 @@ namespace SBL
 	m_volume(new Union_of_balls_volume_3(alpha_complex)),
 	m_is_internal_alpha_complex(false)
     {
-      this->build();
     }
 
     template <class ParticleTraits, class FT>
@@ -421,11 +416,12 @@ namespace SBL
 	  }
 
       Alpha_complex alpha_complex_partner(T_partner, this->m_alpha_complex->get_alpha());
+      if(alpha_complex_partner.number_of_vertices() == 0)
+	return 0;
+	
       Union_of_balls_volume_3 volume_partner(alpha_complex_partner);
 
       FT area = 0;
-      FT area_partner = 0;
-      FT area_total = 0;
       for(typename Alpha_complex::Finite_vertices_iterator 
 	    it = volume_partner.get_alpha_complex().finite_vertices_begin(); 
 	  it != volume_partner.get_alpha_complex().finite_vertices_end(); it++)
@@ -433,10 +429,11 @@ namespace SBL
 	  Particle_handle v = it;
 	  assert(particles_map_partner.find(v) != particles_map_partner.end());
 	  Particle_handle v_all = particles_map_partner.find(v)->second;
-	  area_partner += volume_partner.area(v);
-	  area_total += this->m_volume->area(v_all);
+	  CGAL::Uncertain<bool> b = volume_partner.area(v) >= this->m_volume->area(v_all);
+	  assert(!b.is_certain() || b);
 	  area += volume_partner.area(v) - this->m_volume->area(v_all);
 	}
+	
     
       assert(area >= 0);
       return area;

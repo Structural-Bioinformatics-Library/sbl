@@ -593,7 +593,8 @@ namespace SBL
       FT squared_radius_of_sphere = this->m_ft_converter
 	(this->m_boundary.template get_supporting_sphere<SphericalKernel3>(face).squared_radius());
 
-      assert(this->multiply_by_pi(2) >= sum_of_angles + sum_of_geodesic_curvatures);
+      CGAL::Uncertain<bool> b = (this->multiply_by_pi(2) >= sum_of_angles + sum_of_geodesic_curvatures);
+      assert(!b.is_certain() || b);
       return squared_radius_of_sphere * 
 	(this->multiply_by_pi(2) - sum_of_angles - sum_of_geodesic_curvatures);
     }

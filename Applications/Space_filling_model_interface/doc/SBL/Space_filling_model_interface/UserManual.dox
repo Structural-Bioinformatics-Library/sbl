@@ -74,9 +74,8 @@ binary complexes which may involve interfacial water molecules.
 immunoglobulin - antigen complexes (IG-Ag), the IG being decomposed
 hierarchically into its heavy and light chains.
 
-An example applications of \sfminterface for a coarse-grain model is described
-in section \ref sec-intervor-workflow-particles-and-labels.
-
+Applications of \sfminterface for coarse-grain models with one or two
+pseudo-atoms per residue is also provided.
 
 \section sec-intervor-binary Using intervor-ABW-atomic.exe: Dissecting the Interface of a Binary Complex
 
@@ -85,7 +84,7 @@ In this section, we introduce the basic application of \sfminterface, used to
 model the interaction between two partners \eql{A} and \eql{B}, mediated
 by interfacial water molecules \eql{W}. The input is assumed to be a
 high resolution crystal structure of the complex, so that the
-particles represent atoms, using their \refdef{def-atomic-group-radii, atomic group radii}.
+particles represent atoms, using their \refdef{def-atomic-radii, atomic group radii}.
 
 
 We represent this atomic structure by its \refdef{def-SAS-model, solvent accessible model}, that is,
@@ -602,61 +601,76 @@ Voronoi edges, the absolute value of the curvature is considered).
 
 
 
-\section sec-code-workflow Programmer's Workflow
+\section sec-intervor-code-workflow Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The applications of \sfminterface described above are based upon generic C++
 classes, so that additional versions can easily be developed for
 protein or nucleic acids, both at atomic or coarse-grain resolution.
 
-In this section, we show how to derive such versions, by sketching the
-six steps which are involved -- see Fig. \reffig{fig-intervor-workflow,
-User's workflow}. These steps are:
+In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
+
+\subsection sec-intervor-code-workflow-class The Workflow Class
+
+T_Space_filling_model_interface_workflow:
+
+\anchor fig-intervor-workflow 
+
+\dotfile "sbl-intervor-ABW-atomic__workflow.dot" 
+
+\subsection sec-intervor-code-workflow-traits The Traits Class
+
+T_Space_filling_model_interface_traits:
+
+\copydetails T_Space_filling_model_interface_traits
+
+"The rectangles are the loaders while the ellipses are the modules, both being decorated by the available command line options. The two gray rhombuses indicate where the workflow starts, and where it ends (the output of the modules incident to the end rhombus are reported into files). The labels over the edges indicate which data is passed from a loader (or a module) to another module."
+
+- T_Space_filling_model_interface_workflow : it is a data structure
+defining the how the main operations of the application are
+combined. Two loaders and three modules are involved -- see
+Fig. \reffig{fig-intervor-workflow, Programmer's workflow}:
+
+   - SBL::Models::T_Primitive_labels_loader: loads the definitions of
+     the system's labels associated to the particles (see
+     \refPackage{MolecularSystemLabelsTraits}).
+
+   - SBL::Models::T_PDB_file_loader: parses a PDB file and loads the
+     atoms defined in the input file.
+
+   - SBL::Modules::T_Alpha_complex_of_molecular_model_module:
+     constructs (\eql{\alpha}-complex) associated to an input list of
+     particles.
+
+   - SBL::Modules::T_Molecular_structure_classifier_module: classifies
+     particles and contacts regarding their geometry and their
+     system's labels.
+
+   - SBL::Modules::T_Molecular_interface_builder_module: constructs
+     all possible primitive and hierarchical interfaces (bicolor,
+     mediated and tricolor).
 
 
-\li (1) Defining the type of particles (atoms or pseudo-atoms), and the
-   molecular systems' labels (partners, mediators and extras).
+- T_Space_filling_model_interface_traits : it is a traits class defining
+the types used in the application. It is parametrized by four template
+arguments:
 
-\li (2) Parsing a PDB file and grouping the particles following their
-  associated primitive molecular system.
+   - \TParam{ParticleTraitsBase}: a traits class defining the type of
+     particles (atoms or pseudo-atoms) following the concept
+     \refPackage{ParticleTraits}.
 
-\li (3) Building the geometric model (\eql{\alpha}-complex) associated
-   to the list of all particles.
+   - \TParam{PartnerLabelTraits}: a traits class defining the type of
+     system's labels for the partners following the concept
+     \refPackage{MolecularSystemLabelsTraits}.
 
-\li (4) Classifying particles and contacts regarding their geometry and
-   their system's labels.
+   - \TParam{MediatorLabelTraits}: a traits class defining the type of
+     system's labels for the mediators following the concept
+     \refPackage{MolecularSystemLabelsTraits}.
 
-\li (5) Constructing all possible primitive interfaces (bicolor,
-   mediated and tricolor).
+   - \TParam{ParticlesBuilder}: a functor building the particles to be
+     used in the application from the atoms loaded from a PDB file
+     (see \refPackage{ParticleTraits} for more details).
 
-\li (6) Accessing the interfaces (primitive and hierarchical) and
-   computing statistics over them.
-
-
-\tored{tom: put back the pdf of that fig under git}
-
-\anchor fig-intervor-workflow
-<center>
-<table  border="1" class="image">
-<tr><td>
-<IMG align="MIDDLE" src="../fig/intervor-workflow.jpg" height="300"/>
-</td></tr>
-<tr><td class="caption"> 
-<b> Programmers's workflow</b>
-</td></tr>
-</table>
-</center>
-
-
-
-
-The blue dashed boxes indicate the six main steps of the applications
-of \sfminterface. The gray-filled boxes indicate the Input / Output
-files, the black boxes indicate the processed data structures, and the
-ellipses indicate the steps of the process.
-
-\subsection sec-intervor-workflow-particles-and-labels Defining Particles and Labels
-   
 The molecular systems' labels are defined by the concept
 \refPackage{MolecularSystemLabelsTraits}. That is, a model of
 \refPackage{MolecularSystemLabelsTraits} defines the type \em
@@ -665,14 +679,12 @@ System_label which enumerates all the different labels of one category
 \refPackage{MolecularSystemLabelsTraits} describing the partners
 (resp. mediators or extras) is said to follows the \em
 PartnerLabelsTraits concept (resp. \em MediatorLabelsTraits or \em
-ExtraLabelsTraits concept).
+ExtraLabelsTraits concept). 
 
-\toblue{
-The type of particle is defined by the concept
+\toblue{ The type of particle is defined by the concept
 \refPackage{ParticleTraits} : a model of \refPackage{ParticleTraits}
-provides the \em Particle_base class representing the particle,
-without any system or model information. Two categories of models of
-\refPackage{ParticleTraits} are provided:
+provides the \em Particle_base class representing the particle. Two
+categories of models of \refPackage{ParticleTraits} are provided:
 
 \li for atoms (e.g Default_atom_with_epick_traits),
 

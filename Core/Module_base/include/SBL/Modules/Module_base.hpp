@@ -31,27 +31,7 @@ namespace SBL
   {
 
     //List of classes
-    class Module_input;
     class Module_base;
-
-    /**
-       \addPackageComponent{Module_base, Module_input,
-       An empty class from each any input should be inherited,
-       
-       The input data should be defined in the inherited classes and accessible via accessors.
-       A virtual biuld method allows to build the input if necessary before a run
-       }
-    */
-    class Module_input
-    {
-    public:
-      virtual ~Module_input(void)
-      {
-      }
-      virtual void build(void)
-      {
-      }
-    };
 
     /**
        \addPackageComponent{Module_base, Module_base,
@@ -84,30 +64,50 @@ namespace SBL
 	  m_description = new boost::program_options::options_description(module_display_name);
       }
 
-      inline ~Module_base(void)
+      inline virtual ~Module_base(void)
       {
-	if(m_description != NULL) delete m_description;
+	if(m_description != NULL) 
+	  delete m_description;
       }
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+
+    public:
+
+      //! Run the module following the input options.
+      virtual void run(bool verbose = true, std::ostream& out = std::cout) = 0;
+
+      //! Check that al the input options were set
+      virtual bool is_runnable(void)const = 0;
+
+      //! Report high-level statistics on the module.
+      virtual void statistics(std::ostream& out) = 0;
+
+      //! Clone the object using the copy constructor.
+      virtual Self* clone(void)const = 0;
+
+      //! Return the name of the package.
+      virtual std::string get_name(void)const = 0;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+
+    public:
 
       //! Const access to the options' description of the module.
       virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
 
       //! Access to the options' description of the module.
-      virtual boost::program_options::options_description* get_options(void) {return this->m_description;}
+      virtual boost::program_options::options_description*& get_options(void) {return this->m_description;}
 
       //! Check that the input options' values are coherent.
       virtual bool check_options(std::string& message)const {return true;}
 
-      //! run the model following the input options.
-      virtual void run(Module_input& input, bool verbose = true, std::ostream& out = std::cout) {}
-
-      //! run the model following the input options.
-      virtual void run(bool verbose = true, std::ostream& out = std::cout) {}
-
+      //! Return a prefix that concatains the input line options used when running the module.
       virtual std::string get_output_prefix(void)const {return "";}
-
-      //! Report high-level statistics on the module.
-      virtual void statistics(std::ostream& out) {}
 
       //! Report the output and statistics in output files.
       virtual void report(const std::string& prefix) {}

@@ -74,7 +74,7 @@ namespace SBL
 
 
     //List of classes
-    template <class ModuleInput, class ModuleTraits> class T_Nearest_neighbors_graph_builder_module;
+    template <class ModuleTraits> class T_Nearest_neighbors_graph_builder_module;
 
 
     /**
@@ -89,7 +89,7 @@ namespace SBL
        \tparam ModuleInput should define points_begin and points_end
        }
     */
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     class T_Nearest_neighbors_graph_builder_module : public SBL::Modules::Module_base
     {
 
@@ -97,7 +97,7 @@ namespace SBL
 
     public:
 
-      typedef T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>  Self;
+      typedef T_Nearest_neighbors_graph_builder_module<ModuleTraits>  Self;
 
       typedef SBL::Modules::Module_base                         Base;
 
@@ -106,6 +106,8 @@ namespace SBL
       typedef typename ModuleTraits::Nearest_neighbors_distance       Nearest_neighbors_distance;
 
       typedef typename Nearest_neighbors_distance::Point        Point;
+
+      typedef typename std::vector<Point>                       Points_vector;
 
       struct Distance;
 
@@ -119,6 +121,10 @@ namespace SBL
       //! @{
 
     private:
+
+      //Input
+
+      Points_vector*                 m_points;
 
       //! Number of nearest neighbors to search for building the neaerst neighbors graph.
       unsigned                       m_number_of_neighbors;
@@ -158,8 +164,12 @@ namespace SBL
       //! Check that the input options' values are coherent.
       inline bool check_options(std::string& message)const;
 
+      inline bool is_runnable(void)const;
+
       //! run the model following the input options.
-      inline void run(Module_input& input, bool verbose, std::ostream& out);
+      inline void run(bool verbose, std::ostream& out);
+
+      inline void reset(void);
 
       inline std::string get_output_prefix(void)const;
 
@@ -175,6 +185,8 @@ namespace SBL
     
     
     public:
+
+      inline Points_vector*& get_points(void);
 
       inline Nearest_neighbors_graph& get_nearest_neighbors_graph(void);
 
@@ -202,8 +214,8 @@ namespace SBL
 
     //Implementation
 
-    template <class ModuleInput, class ModuleTraits>
-    struct T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    struct T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
       Distance : public Nearest_neighbors_distance
     {
 
@@ -233,8 +245,8 @@ namespace SBL
 
     };//end class Distance
 
-    template <class ModuleInput, class ModuleTraits>
-    T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     T_Nearest_neighbors_graph_builder_module(void)
       : Base("Nearest Neighbors Graph"),
 	m_graph(),
@@ -245,7 +257,8 @@ namespace SBL
 	m_graph_file_name(""),
 	m_distance(&this->m_graph),
 	m_nn_query(this->m_distance),
-	m_is_full_nn_query(false)
+	m_is_full_nn_query(false),
+	m_points(NULL)
     {
       Base::get_options()->add_options()
 	("number-neighbors", boost::program_options::value<unsigned>(&this->m_number_of_neighbors),"Number of neighbors in the Nearest Neighbor Graph")
@@ -254,8 +267,8 @@ namespace SBL
 	("nng-file", boost::program_options::value<std::string>(&this->m_graph_file_name),"Skip calculations by loading the Nearest Neighbor Graph from a file.");
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    bool T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    bool T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     check_options(std::string& message)const
     {
       if(this->m_number_of_neighbors > 0 && this->m_range_of_neighbors > 0)
@@ -288,8 +301,8 @@ namespace SBL
       return true;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    std::string T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    std::string T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     get_output_prefix(void)const
     {
       std::string prefix;
@@ -324,9 +337,17 @@ namespace SBL
       return prefix;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
-    run(Module_input& input, bool verbose, std::ostream& out)
+    template <class ModuleTraits>
+    bool 
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return this->get_points() != NULL || this->m_graph_file_name.compare("") != 0;
+    }
+
+    template <class ModuleTraits>
+    void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
     {
       if(this->m_number_of_neighbors <= 0 && this->m_range_of_neighbors <= 0  && this->m_graph_file_name.compare("") == 0)
 	return;
@@ -339,8 +360,7 @@ namespace SBL
 	this->load_nng();
       else
 	{
-	  ModuleInput& input_spe = (ModuleInput&)input;
-	  this->build_nng(input_spe.points_begin(), input_spe.points_end(), verbose, out);
+	  this->build_nng(this->get_points()->begin(), this->get_points()->end(), verbose, out);
 	}
 
       if(this->m_is_connected > 0)
@@ -397,8 +417,17 @@ namespace SBL
 	}
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    void
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    reset(void)
+    {
+      this->get_points() = NULL;
+      this->m_graph_file_name = "";
+    }
+
+    template <class ModuleTraits>
+    void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       if(this->m_number_of_neighbors <= 0 && this->m_range_of_neighbors <= 0  && this->m_graph_file_name.compare("") == 0)
@@ -406,8 +435,8 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       if(this->m_number_of_neighbors <= 0 && this->m_range_of_neighbors <= 0  && this->m_graph_file_name.compare("") == 0)
@@ -421,40 +450,48 @@ namespace SBL
 
     }    
 
-    template <class ModuleInput, class ModuleTraits>
-    typename T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::Nearest_neighbors_graph&
-    T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Nearest_neighbors_graph_builder_module<ModuleTraits>::Points_vector*&
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
+    get_points(void)
+    {
+      return this->m_points;
+    }
+
+    template <class ModuleTraits>
+    typename T_Nearest_neighbors_graph_builder_module<ModuleTraits>::Nearest_neighbors_graph&
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     get_nearest_neighbors_graph(void)
     {
       return this->m_graph;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    const typename T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::Nearest_neighbors_graph&
-    T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    const typename T_Nearest_neighbors_graph_builder_module<ModuleTraits>::Nearest_neighbors_graph&
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     get_nearest_neighbors_graph(void)const
     {
       return this->m_graph;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    typename T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::Nearest_neighbors_query&
-    T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    typename T_Nearest_neighbors_graph_builder_module<ModuleTraits>::Nearest_neighbors_query&
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     get_nearest_neighbors_query(void)
     {
       return this->m_nn_query;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    const typename T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::Nearest_neighbors_query&
-    T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    const typename T_Nearest_neighbors_graph_builder_module<ModuleTraits>::Nearest_neighbors_query&
+    T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     get_nearest_neighbors_query(void)const
     {
       return this->m_nn_query;
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     load_nng(void)
     {
       std::ifstream in(this->m_graph_file_name.c_str());
@@ -464,9 +501,9 @@ namespace SBL
       in.close();
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class InputIterator>
-    void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     build_nn_query(InputIterator begin, InputIterator end, bool verbose, std::ostream& out)
     {
       if(this->m_is_full_nn_query)
@@ -488,9 +525,9 @@ namespace SBL
 	this->m_nn_query.insert(begin, end);
     }
 
-    template <class ModuleInput, class ModuleTraits>
+    template <class ModuleTraits>
     template <class InputIterator>
-    void T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    void T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     build_nng(InputIterator begin, InputIterator end, bool verbose, std::ostream& out)
     {
       if(verbose)
@@ -531,8 +568,8 @@ namespace SBL
 
     }
 
-    template <class ModuleInput, class ModuleTraits>
-    bool T_Nearest_neighbors_graph_builder_module<ModuleInput, ModuleTraits>::
+    template <class ModuleTraits>
+    bool T_Nearest_neighbors_graph_builder_module<ModuleTraits>::
     is_nng_connected(void)const
     {
       std::vector<int> component(boost::num_vertices(this->m_graph));

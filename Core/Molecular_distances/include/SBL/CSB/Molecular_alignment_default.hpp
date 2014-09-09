@@ -26,12 +26,9 @@ namespace SBL
     struct Molecular_alignment_default;
 
     /**
-       \addPackageComponent{Molecular_distances,
-
-       \struct Molecular_alignment_default
-
-       \brief  Make an alignment between two molecules with the same numbers of atoms, with the same order.
-
+       \addPackageComponent{Molecular_distances, Molecular_alignment_default,
+       Make an alignment between two molecules with the same numbers of atoms\, with the same order.,
+       \details Make an alignment between two molecules with the same numbers of atoms\, with the same order.
        }
     */
     struct Molecular_alignment_default

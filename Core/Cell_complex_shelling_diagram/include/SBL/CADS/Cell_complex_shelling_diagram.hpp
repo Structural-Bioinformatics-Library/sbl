@@ -462,7 +462,8 @@ namespace SBL
     template <class Cell, class IsLowerCell>
     T_Shelling_diagram_vertex_property<Cell, IsLowerCell>::
     T_Shelling_diagram_vertex_property(void)
-      : m_vertex(NULL),
+      : m_union_find(NULL),
+	m_vertex(NULL),
 	m_has_vertex(false)
     {
     }
@@ -481,6 +482,7 @@ namespace SBL
     get_vertex(void)const
     {
       assert(this->has_vertex());
+      assert(this->m_union_find != NULL);
       assert(this->m_union_find->const_find_set(this->m_vertex) == this->m_vertex);
       return this->m_vertex;
     }
@@ -685,7 +687,9 @@ namespace SBL
       std::vector<int> d;
       d.reserve(boost::num_vertices(G)); 
       d.resize(boost::num_vertices(G));
-      boost::dijkstra_shortest_paths(G, border, boost::predecessor_map(&p[0]).distance_map(&d[0]));
+      boost::dijkstra_shortest_paths(G, border, 
+				     boost::predecessor_map(boost::make_iterator_property_map(p.begin(), boost::get(boost::vertex_index, G))).
+				     distance_map(boost::make_iterator_property_map(d.begin(), boost::get(boost::vertex_index, G))));
 
       //--set shelling order in Union-Find
       for(unsigned i = 0; i < this->m_union_find.get_number_of_vertices(); i++)
@@ -1227,10 +1231,7 @@ namespace SBL
       for(Shells_iterator it = this->shells_begin(); it != this->shells_end(); it++)
 	{
 	  unsigned order = this->get_shelling_order_of_shell(*it);
-	  std::list<Cell> cells;
-	  for(Cells_of_shell_iterator 
-		jt = this->cells_begin(*it); jt != this->cells_end(*it); jt++)
-	    cells.push_back(*jt);
+	  std::list<Cell> cells(this->cells_begin(*it), this->cells_end(*it));
 	  ar << boost::serialization::make_nvp("shelling_order_of_shell", order);
 	  ar << boost::serialization::make_nvp("cells_of_shell", cells);
 	}
@@ -1253,14 +1254,8 @@ namespace SBL
 	  unsigned order;
 	  ar >> boost::serialization::make_nvp("shelling_order_of_shell", order);
 	  ar >> boost::serialization::make_nvp("cells_of_shell", cells);
-
-	  Union_find_vertex* u = this->m_union_find.make_set(cells.front());
-	  for(typename std::list<Cell>::const_iterator jt = (cells.begin()++); jt != cells.end(); jt++)
-	    {
-	      Union_find_vertex* v = this->m_union_find.make_set(*jt);
-	      this->m_union_find.union_sets(u, v);
-	    }
-	  (*this)[*it].set_vertex(this->m_union_find.find_set(u));
+	  for(typename std::list<Cell>::const_iterator jt = cells.begin(); jt != cells.end(); jt++)
+	    this->add_cell_to_shell(*jt, *it);
 	}
     
     }

@@ -42,61 +42,20 @@
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #endif
 
-#ifndef _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
-#define _BOOST_ITERATOR_INDIRECT_ITERATOR_HPP_
-#include <boost/iterator/indirect_iterator.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
+#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
 #endif
 
-//Modules
-
-#ifndef _SBL_MODULES_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_MODULE_HPP_
-#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_UNION_OF_BALLS_SURFACE_VOLUME_3_MODULE_HPP_
-#include <SBL/Modules/Union_of_balls_surface_volume_3_module.hpp>
-#endif
-
-#ifndef _SBL_MODULES_MOLECULAR_STRUCTURE_CLASSIFIER_MODULE_HPP_
-#include <SBL/Modules/Molecular_structure_classifier_module.hpp>
-#endif
-
-#ifndef _PARTNER_SHELLER_MODULE_HPP_
-#include "Partner_sheller_module.hpp"
-#endif
-
-#ifndef _SBL_MODULES_MODULE_MULTIPLE_BASE_HPP_
-#include <SBL/Modules/Module_multiple_base.hpp>
-#endif
-
-//Output
-
-#ifndef _SBL_IO_HIERARCHICAL_SERIALIZATION_XML_ARCHIVE_HPP_
-#include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
-#endif
-
-#ifndef _STL_IOSTREAM_
-#define _STL_IOSTREAM_
-#include <iostream>
-#endif
-
-#ifndef _STL_FSTREAM_
-#define _STL_FSTREAM_
-#include <fstream>
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
+#include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
 
 //List of classes
 template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
 struct T_Space_filling_model_packing_traits;
 
-
-template <class Traits> struct T_Alpha_complex_input;
-template <class Traits> struct T_Volume_input;
-template <class Traits> struct T_Structure_classifier_input;
-template <class Traits> struct T_Partner_sheller_input;
-
-template <class Traits> struct T_Packing_particle_oserialization;
-template <class Traits> struct T_Packing_oserialization;
+// template <class Traits> struct T_Packing_particle_oserialization;
+// template <class Traits> struct T_Packing_oserialization;
 
 /**
    \addPackageComponent{Space_filling_model_packing, T_Space_filling_model_packing_traits
@@ -127,7 +86,7 @@ struct T_Space_filling_model_packing_traits
   <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
 
   //Requirements of Alpha_complex_of_molecular_model module
-  typedef typename Particle_traits::Atom                                          Alpha_complex_point;
+  typedef typename std::vector<typename Particle_traits::Atom>                    Particles_container;
 
   //Requirements of Alpha_complex_of_molecular_model module
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
@@ -156,12 +115,14 @@ struct T_Space_filling_model_packing_traits<ParticleTraitsBase, PartnerLabelsTra
   Is_in_patch
 {
 private:
-
+  
   typename PartnerLabelsTraits::Label    m_label;
   
   typename PartnerLabelsTraits::Label    m_label_other;
   
   std::set<typename Molecular_structure_classifier::Particle_handle_with_order> m_interface;
+
+  typename Molecular_structure_classifier::Partner_labels_forest m_partner_forest;
 
 public:
 
@@ -188,260 +149,15 @@ public:
   
   inline bool operator()(typename Union_of_balls_boundary_3::Face_handle face)const
   {
+    if(!face->get_dual_simplex()->is_partner() || 
+       (face->get_dual_simplex()->get_partner_label() != this->m_label &&
+	this->m_partner_forest.is_ancestor(this->m_label, face->get_dual_simplex()->get_partner_label())))
+      return false;
+
     return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();
   }
-  
+    
 };//end struct Is_in_patch
-
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of Alpha_complex_of_molecular_model module
-template <class Traits>
-struct T_Alpha_complex_input : public SBL::Modules::Module_input
-{ 
-  typename Traits::File_loader*                             file_loader_ptr;    
-  typename Traits::Alpha_complex::Triangulation             triangulation;
-  std::list<typename Traits::Particle_traits::Atom>         particles;
-
-  inline T_Alpha_complex_input(typename Traits::File_loader& file_loader)
-    : file_loader_ptr(&file_loader)
-  {
-  }
-
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_begin(void)const{return this->particles.begin();}
-
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_end(void)const{return this->particles.end();}
-
-  inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
-  
-  //Before running the module, the input is constructed: at this step, the file loader is assumed to be full of atoms.
-  inline void build(void)
-  {
-    assert(file_loader_ptr != NULL);
-    assert(this->file_loader_ptr->get_data().has_model(this->file_loader_ptr->get_model_number()));
-    this->triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
-    typename Traits::Particles_builder()(this->file_loader_ptr->get_data().get_model(this->file_loader_ptr->get_model_number()),
-					 std::back_inserter(this->particles));
-  }
-};//end struct Module_input
-
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of  Volume module
-template <class Traits>
-struct T_Volume_input : public SBL::Modules::Module_input
-{
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>* alpha_complex_module_ptr;
-  inline T_Volume_input( SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>& alpha_complex_module)
-    : alpha_complex_module_ptr(&alpha_complex_module)
-  {
-  }
-  inline typename Traits::Alpha_complex& get_volume_input(void){return alpha_complex_module_ptr->get_alpha_complex();}
-};//end struct Module_input
-
-
-///////////////////////////////////////////////////////////////////////////////////////////////////:::
-//Input of  Molecular_structure_classifier module
-template <class Traits>
-struct T_Structure_classifier_input : public SBL::Modules::Module_input
-{
-  SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>* alpha_complex_module_ptr;
-  typename Traits::Labels_loader*        labels_loader_ptr;
-  inline T_Structure_classifier_input(std::pair<typename Traits::Labels_loader*, SBL::Modules::T_Alpha_complex_of_molecular_model_module<T_Alpha_complex_input<Traits>, Traits>*> entry)
-    : alpha_complex_module_ptr(entry.second),
-      labels_loader_ptr(entry.first)
-  {
-    assert(entry.first != NULL && entry.second != NULL);
-  }
-
-  inline typename Traits::Alpha_complex& get_model(void) {return this->alpha_complex_module_ptr->get_alpha_complex();}
-
-  inline typename Traits::Labels_loader::Primitive_partner_classifier& get_partner_classifier(void) {return this->labels_loader_ptr->get_partner_classifier();}
-
-  inline typename Traits::Labels_loader::Primitive_mediator_classifier& get_mediator_classifier(void) {return this->labels_loader_ptr->get_mediator_classifier();}
-
-  inline typename Traits::Labels_loader::Primitive_extra_classifier& get_extra_classifier(void) {return this->labels_loader_ptr->get_extra_classifier();}
-
-};//end struct Module_input
-
-///////////////////////////////////////////////////////////////////////////////////////////////////
-//Input of Alpha_complex_of_molecular_model module for each partner
-template <class Traits>
-struct T_Partner_sheller_input : public SBL::Modules::Module_input
-{ 
- 
-  typename Traits::File_loader*                   file_loader_ptr;    
-  SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>*          structure_classifier_module_ptr;
-
-  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator label_it;
-  typename Traits::Molecular_structure_classifier::Partner_labels_forest::Root_labels_iterator label_jt;
-
-  typename Traits::Alpha_complex::Triangulation             triangulation;
-  std::list<typename Traits::Particle_traits::Atom>         particles;
-
-  bool is_init;
-    
-  inline T_Partner_sheller_input(std::pair<typename Traits::File_loader*, SBL::Modules::T_Molecular_structure_classifier_module<T_Structure_classifier_input<Traits>, Traits>*> entry)
-    : file_loader_ptr(entry.first),
-      structure_classifier_module_ptr(entry.second),
-      label_it(),
-      label_jt(),
-      is_init(false)
-  {
-  }
-
-  inline typename Traits::Molecular_structure_classifier::Partner_labels_traits::Label get_first_partner_label(void){return *label_it;}
-
-  inline typename Traits::Molecular_structure_classifier::Partner_labels_traits::Label get_second_partner_label(void){return *label_jt;}
-
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_begin(void){return this->particles.begin();}
-
-  inline typename std::list<typename Traits::Particle_traits::Atom>::const_iterator particles_end(void){return this->particles.end();}
-
-  inline typename Traits::Alpha_complex::Triangulation& get_triangulation(void){return this->triangulation;}
-
-  inline typename Traits::Molecular_structure_classifier& get_structure_classifier(void){return this->structure_classifier_module_ptr->get_classifier();}
-
-  inline unsigned get_number_of_inputs(void)const{
-    unsigned n = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().get_number_of_roots();
-    return n*(n-1);
-  }
-
-  inline std::string get_name(void)const
-  {
-    return Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_it) + Traits::Molecular_structure_classifier::Partner_labels_traits::to_string(*label_jt);
-  }
-   
-
-  inline void build(void)
-  {
-    if(!is_init)
-      {
-	label_it = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_begin();
-	label_jt = label_it;
-	label_jt++;
-	is_init = true;
-      }
-    else
-      {
-	label_jt++;
-	if(label_jt == this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_end())
-	  {
-	    label_jt = this->structure_classifier_module_ptr->get_classifier().get_partners_forest().root_labels_begin();
-	    label_it++;
-	  }
-	else if(label_jt == label_it)
-	  label_jt++;
-      }
-    
-    this->triangulation.clear();
-    this->triangulation.set_added_radius(this->file_loader_ptr->get_radius_of_water_probe());
-    
-    std::vector<typename Traits::Molecular_structure_classifier::Particle_handle> vertices;
-    this->structure_classifier_module_ptr->get_classifier().get_particles(*label_it, std::back_inserter(vertices));
-    for(unsigned i = 0; i < vertices.size(); i++)
-      {
-	typename Traits::Alpha_complex::Vertex_handle v = this->triangulation.insert(*vertices[i]);
-	if(this->triangulation.is_vertex(v))
-	  v->set_partner_label(*label_it);
-      }
-  }
-    
-};//end struct Module_input
-
-
-
-
-///////////////////////////////////////////////////////////////////////////////////////////////////
-//Serialization Output
-template <class Traits>
-class T_Packing_particle_oserialization
-{
-  typename Traits::Alpha_complex::Vertex_handle m_vertex;
-  double                                        m_volume; 
-  double                                        m_radius;
-  unsigned                                      m_shelling;
-
-public:
-
-  inline T_Packing_particle_oserialization(typename Traits::Alpha_complex::Vertex_handle vertex, double volume, unsigned shelling)
-    : m_vertex(vertex),
-      m_volume(volume),
-      m_shelling(shelling),
-      m_radius(CGAL::sqrt(CGAL::to_double(vertex->point().weight())))
-  {
-  }
-
-  friend class boost::serialization::access;
-
-  template <class Archive>
-  void save(Archive& ar, const unsigned BOOST_PFTO int version)const
-  {
-    ar & boost::serialization::make_nvp("particle", *this->m_vertex);
-    ar & boost::serialization::make_nvp("volume", this->m_volume);
-    double d = this->m_volume / (4./3.*CGAL_PI*this->m_radius*this->m_radius*this->m_radius);
-    ar & boost::serialization::make_nvp("volume_ratio", d);
-    ar & boost::serialization::make_nvp("shelling_order", this->m_shelling);
-  }
-
-  template <class Archive>
-  void load(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    assert(false);
-  }
-
-  BOOST_SERIALIZATION_SPLIT_MEMBER();
-
-};//end class Packing_particle_oserialization
-
-template <class Traits>
-class T_Packing_oserialization
-{
-  typedef typename SBL::Modules::T_Partner_sheller_module<T_Partner_sheller_input<Traits>, Traits>::Sheller_module Packing_module;
-
-  Packing_module* m_packing;
-  SBL::Modules::T_Union_of_balls_surface_volume_3_module<T_Volume_input<Traits>, Traits>*          m_volume;
-
-public:
-
-  inline T_Packing_oserialization(Packing_module& packing, SBL::Modules::T_Union_of_balls_surface_volume_3_module<T_Volume_input<Traits>, Traits>& volume)
-    : m_packing(&packing),
-      m_volume(&volume)
-  {
-
-  }
-
-  friend class boost::serialization::access;
-
-  template <class Archive>
-  void save(Archive& ar, const unsigned BOOST_PFTO int version)const
-  {
-    for(typename Packing_module::Ball_shelling_forest::Shells_iterator it = this->m_packing->get_ball_shelling_forest().shells_begin(); 
-	it != this->m_packing->get_ball_shelling_forest().shells_end(); it++)
-      for(typename Packing_module::Ball_shelling_forest::Cells_of_shell_iterator jt = this->m_packing->get_ball_shelling_forest().cells_begin(*it); 
-	  jt != this->m_packing->get_ball_shelling_forest().cells_end(*it); jt++)
-	{
-	  double d;
-	  if(this->m_volume->get_surface_volume().inexact == NULL)
-	    d = CGAL::to_double(this->m_volume->get_surface_volume().exact->volume(**jt));
-	  else
-	    d = CGAL::to_double(this->m_volume->get_surface_volume().inexact->volume(**jt));
-	  unsigned i = this->m_packing->get_ball_shelling_forest().get_shelling_order_of_shell(*it);
-	  T_Packing_particle_oserialization<Traits> ppo(**jt, d, i);
-	  ar << boost::serialization::make_nvp("particle_packing", ppo);
-	}
-  }
-  
-  template <class Archive>
-  void load(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    assert(false);
-  }
-  
-  BOOST_SERIALIZATION_SPLIT_MEMBER();
-  
-};//end class Packing_oserialization
-
 
 
 #endif

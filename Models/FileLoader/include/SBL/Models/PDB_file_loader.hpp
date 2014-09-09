@@ -69,7 +69,7 @@ namespace SBL
        \li Load of one\, n or a list of PDB files\,
 
        \li Possibility to discard or not the hydrogen atoms (discarded by default) are discarded\, see
-       \refdef{def-atomic-group-radii\, atomic group radii}.
+       \refdef{def-atomic-radii\, atomic group radii}.
 
        \li Possibility to select atoms following their occupancy
        factor. By default\, the atoms are loaded regardless their
@@ -293,6 +293,8 @@ namespace SBL
 
       //! Container of ESBTL molecular systems (use only if one input file was provided).
       inline ESBTLMolecularSystem& get_data(void);
+
+      inline std::string get_name(void)const;
 
       //! Build two ESBTL systems per file, the first one containing all not water atoms, the second containing all water atoms.
       inline bool load(bool verbose = false, std::ostream& out = std::cout);
@@ -775,6 +777,14 @@ namespace SBL
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    std::string
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    get_name(void)const
+    {
+      return "FileLoader";
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
     bool
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     load(bool verbose, std::ostream& out)
@@ -792,10 +802,7 @@ namespace SBL
 	  return false;
 	}
       if(verbose)
-	{
-	  out << "PDB File Loader statistics: " << std::endl;
-	  this->statistics(out);
-	}
+	this->statistics(out);
       return true;
     }
 
@@ -820,7 +827,7 @@ namespace SBL
 	  out << "-- -- Number of discarded atoms: " << this->m_atm_discarded[i] << std::endl;
 	  out << "-- -- Number of discarded waters: " << this->m_hoh_discarded[i] << std::endl;
 	  out << "-- -- Number of discarded hydrogens: " << this->m_h_discarded[i] << std::endl;
-	  out << "-- -- Number of other discarded hetatoms: " << this->m_htm_discarded[i] << std::endl << std::endl;
+	  out << "-- -- Number of other discarded hetatoms: " << this->m_htm_discarded[i] << std::endl;
 	}
 
     }

@@ -93,30 +93,39 @@ namespace SBL
       static std::vector<Label>               s_parents;
 
       static std::vector<std::string>         s_strings;
+
+	//map a residue to a pair <chain, label-domain>
+      static std::multimap<int,  std::pair<std::string, Label> > s_residue_id_to_label;
+
+	//map a chain id to its label
+      static std::map<std::string, Label>                        s_chain_id_to_label;
   
     public:
 
+      //! Total number of system's labels.
       inline static unsigned get_number_of_labels(void)
       {
 	return Self::s_strings.size();
       }
 
+      //! Number of primitive system's labels.
       inline static unsigned get_number_of_primitive_labels(void)
       {
 	return Self::s_number_of_primitive_labels;
       }
   
+      //! Return the parent label of the input label.
       inline static Label get_parent_of(Label label)
       {
 	assert(0 < label && label <=  Self::get_number_of_labels());
 	return Self::s_parents[label - 1];
       }
 
-      //! \brief Return the string representation of the labels.
+      //! Return the string representation of the label.
       static std::string to_string(Label label)
       {
 	assert(0 < label && label <=  Self::get_number_of_labels());
-	return Self::s_strings[label - 1];
+	return "(" + Self::s_strings[label - 1] + ")";
       }
 
       //! \brief Functor returning a pair classifying a particle.
@@ -138,12 +147,6 @@ namespace SBL
       private:
 	
 	std::string m_labels_file_name;
-
-	//map a residue to a pair <chain, label-domain>
-	std::multimap<int,  std::pair<std::string, Label> > m_residue_id_to_label;
-
-	//map a chain id to its label
-	std::map<std::string, Label>                      m_chain_id_to_label;
 
       private:
 
@@ -318,7 +321,7 @@ namespace SBL
 	  Self::s_number_of_primitive_labels++;
 	  Self::s_strings.push_back(label);
 	  Self::s_parents.push_back(Self::s_number_of_primitive_labels);
-	  name_to_label.insert(std::make_pair(label, Self::s_number_of_primitive_labels));
+	  name_to_label.insert(std::make_pair(Self::s_strings.back(), Self::s_number_of_primitive_labels));
 	}
 
 	inline void create_primitive_labels(const std::map<std::string, std::string>& chain_to_template,
@@ -337,7 +340,7 @@ namespace SBL
 		  jt_end = template_to_domains.upper_bound(it->second);
 		for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
 		      jt = template_to_domains.lower_bound(it->second);  jt != jt_end; jt++)
-		  this->create_primitive_label(it->first + "-" + jt->second.first, name_to_label);
+		  this->create_primitive_label(it->first + "/" + jt->second.first, name_to_label);
 	      }
 	
 	}
@@ -347,7 +350,7 @@ namespace SBL
 	{
 	  Self::s_strings.push_back(label);
 	  Self::s_parents.push_back(Self::s_strings.size());
-	  name_to_label.insert(std::make_pair(label, Self::s_strings.size()));
+	  name_to_label.insert(std::make_pair(Self::s_strings.back(), Self::s_strings.size()));
 	}
 
 	inline void make_hierarchy(const std::string& parent, const std::string& child,
@@ -369,17 +372,17 @@ namespace SBL
 	      {
 		labels.insert(it->first);
 		this->create_hierarchical_label(it->first, name_to_label);
-		this->m_chain_id_to_label.insert(std::make_pair(it->first, name_to_label[it->first]));
+		Self::s_chain_id_to_label.insert(std::make_pair(it->first, name_to_label[it->first]));
 		typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
 		  jt_end = template_to_domains.upper_bound(it->second);
 		for(typename std::multimap<std::string, std::pair<std::string, std::vector<int> > >::const_iterator
 		      jt = template_to_domains.lower_bound(it->second);  jt != jt_end; jt++)
-		  this->make_hierarchy(it->first, it->first  + "-" + jt->second.first, name_to_label);
+		  this->make_hierarchy(it->first, it->first  + "/" + jt->second.first, name_to_label);
 	      }
 	    else
 	      {
 		labels.insert(it->first);
-		this->m_chain_id_to_label.insert(std::make_pair(it->first, name_to_label[it->first]));
+		Self::s_chain_id_to_label.insert(std::make_pair(it->first, name_to_label[it->first]));
 	      }
 	    
 
@@ -409,7 +412,7 @@ namespace SBL
 		  {
 		    std::pair<std::string, std::vector<int> > p = jt->second;
 		    for(unsigned i = 0; i < p.second.size(); i++)
-		      this->m_residue_id_to_label.insert(std::make_pair(p.second[i], std::make_pair(it->first, name_to_label[it->first  + "-" + p.first])));
+		      Self::s_residue_id_to_label.insert(std::make_pair(p.second[i], std::make_pair(it->first, name_to_label[it->first  + "/" + p.first])));
 		  }
 	      }
 	    
@@ -420,8 +423,8 @@ namespace SBL
 	  Self::s_number_of_primitive_labels = 0;
 	  Self::s_parents.clear();
 	  Self::s_strings.clear();
-	  this->m_residue_id_to_label.clear();
-	  this->m_chain_id_to_label.clear();
+	  Self::s_residue_id_to_label.clear();
+	  Self::s_chain_id_to_label.clear();
 
 	  std::multimap<std::string, std::pair<std::string, std::vector<int> > > template_to_domains;
 	  std::map<std::string, std::string>                                     chain_to_template;
@@ -462,10 +465,11 @@ namespace SBL
 
       public:
 
-	inline void set_options(boost::program_options::options_description& options)
+	inline bool set_options(boost::program_options::options_description& options)
 	{
 	  options.add_options()
 	    ("loaded-labels",boost::program_options::value<std::string>(&this->m_labels_file_name),"Specification file name for loaded labels");
+	  return true;
 	}
 
 	inline bool check_options(std::string& message)const
@@ -494,6 +498,7 @@ namespace SBL
 	  this->load_labels_from_file(this->m_labels_file_name);
 	  if(verbose)
 	    {
+	      out << "Attribution of labels:" << std::endl;
 	      out << "-- number of loaded primitive labels:" << Self::get_number_of_primitive_labels() << std::endl;
 	      out << "-- number of loaded labels:" << Self::get_number_of_labels() << std::endl;
 	      out << "-- loaded labels with their parents:" << std::endl;
@@ -506,7 +511,7 @@ namespace SBL
 	template <class Particle>
 	inline std::pair<bool, Label> operator()(const Particle& p)const
 	{
-	  if(p.is_fake() || !p.is_atom())
+	  if(p.is_fake())
 	    return std::make_pair(false, 0);
 	
 	  int res_id = p.residue_sequence_number();
@@ -514,23 +519,23 @@ namespace SBL
 	  oss << p.chain_identifier();
 	  std::string chain_id = oss.str();
 	  for(typename std::multimap<int, std::pair<std::string, Label> >::const_iterator
-		it = this->m_residue_id_to_label.lower_bound(res_id);
-	      it != this->m_residue_id_to_label.upper_bound(res_id); it++)
+		it = Self::s_residue_id_to_label.lower_bound(res_id);
+	      it != Self::s_residue_id_to_label.upper_bound(res_id); it++)
 	    if(it->second.first.compare(chain_id) == 0)
 	      return std::make_pair(true, it->second.second);  
 
 	  //if residue id not found, look for complementary of domains
 	  for(typename std::multimap<int, std::pair<std::string, Label> >::const_iterator
-		it = this->m_residue_id_to_label.lower_bound(-1);
-	      it != this->m_residue_id_to_label.upper_bound(-1); it++)
+		it = Self::s_residue_id_to_label.lower_bound(-1);
+	      it != Self::s_residue_id_to_label.upper_bound(-1); it++)
 	    {
 	      if(it->second.first.compare(chain_id) == 0)
 		return std::make_pair(true, it->second.second);
 	    }
       
 	  //if residue id not found at all, look for the chain
-	  if(this->m_chain_id_to_label.find(chain_id) != this->m_chain_id_to_label.end())
-	    return std::make_pair(true, this->m_chain_id_to_label.find(chain_id)->second);
+	  if(Self::s_chain_id_to_label.find(chain_id) != Self::s_chain_id_to_label.end())
+	    return std::make_pair(true, Self::s_chain_id_to_label.find(chain_id)->second);
 
 	  //if not found at all, return false
 	  return std::make_pair(false, 0);
@@ -551,6 +556,13 @@ namespace SBL
     std::vector<std::string> 
     T_Loaded_label_traits<Dummy>::s_strings;
 
+    template <class Dummy>
+    std::multimap<int,  std::pair<std::string, typename T_Loaded_label_traits<Dummy>::Label> > 
+    T_Loaded_label_traits<Dummy>::s_residue_id_to_label;
+
+    template <class Dummy>
+    std::map<std::string, typename T_Loaded_label_traits<Dummy>::Label>
+    T_Loaded_label_traits<Dummy>::s_chain_id_to_label;
 
     /**
        \addPackageComponent{MolecularSystemLabelsTraits, Loaded_label_traits,
@@ -602,6 +614,12 @@ namespace SBL
        following arguments are the name of specified chains or other
        existing hierarchical labels to be grouped under the first hierarchical
        label.
+
+       The next example shows a configuration file for representing
+       the contacts within the domains within a homo-trimer (EFF-1):
+
+       \include "../demos/data/secret-C_elegans-EFF-1-partners.txt"
+       
        }
     */
     struct Loaded_label_traits : public T_Loaded_label_traits<>

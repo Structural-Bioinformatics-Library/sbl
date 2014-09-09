@@ -86,10 +86,14 @@ namespace SBL
       //! @{
       
     public:
-    
-      //! \internal
+
+      typedef ParticleWithSystemLabelTraits                                Particle_traits;
+
       //! \brief Alias for the model classifier. 
       typedef MolecularModelClassifier                                     Molecular_model_classifier;
+
+      //! \brief Type of molecular model for the model classifier.
+      typedef typename MolecularModelClassifier::Molecular_model           Molecular_model;
 
       typedef CSB::T_Molecular_structure_traits
       <ParticleWithSystemLabelTraits,
@@ -107,15 +111,12 @@ namespace SBL
       //! \brief Model of \refPackage{MolecularSystemLabelsTraits} extra. 
       typedef typename Molecular_structure_traits::Extra_labels_traits       Extra_labels_traits;
     
-      //! \internal
       //! \brief Model of \refPackage{MolecularSystemLabelsTraits} partners. 
       typedef typename Partner_labels_traits::Primitive_label_classifier     Partner_label_classifier;
 
-      //! \internal
       //! \brief Model of \refPackage{MolecularSystemLabelsTraits} mediators. 
       typedef typename Mediator_labels_traits::Primitive_label_classifier    Mediator_label_classifier;
 
-      //! \internal
       //! \brief Model of \refPackage{MolecularSystemLabelsTraits} extra. 
       typedef typename Extra_labels_traits::Primitive_label_classifier       Extra_label_classifier;
 
@@ -225,6 +226,8 @@ namespace SBL
       //! @{
 
     public:
+
+      inline MolecularModelClassifier& get_model_classifier(void);
 
       inline const MolecularModelClassifier& get_model_classifier(void)const;
 
@@ -634,6 +637,13 @@ namespace SBL
       return out;
     }
 
+    template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
+    MolecularModelClassifier& 
+    T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    get_model_classifier(void)
+    {
+      return this->m_model_classifier;
+    }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     const MolecularModelClassifier& 
@@ -1002,9 +1012,9 @@ namespace SBL
       found = this->m_particles_to_contacts_map[i_p].find(p);
       assert(found != this->m_particles_to_contacts_map[i_p].end());
 
-      Contact c(p, q);
-      if(q < p)
-	c = Contact(q, p);
+      Contact_with_order c(p, q);
+      if(c.get<1>() < c.get<0>())
+	c = Contact_with_order(q, p);
 
       assert(found->second[i_q].find(c) == found->second[i_q].end());
       found->second[i_q].insert(c);

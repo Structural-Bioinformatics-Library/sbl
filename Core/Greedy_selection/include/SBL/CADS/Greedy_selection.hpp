@@ -234,15 +234,15 @@ namespace SBL
 
       Arrangement             m_A;
 
-      bool                    m_is_selected;
-
-      std::list<Arrangement>  m_selected_neighbors;
-
       FT                      m_weight;
 
       GetWeightOfArrangement* m_get_weight;
+
+      bool                    m_is_selected;
     
       bool                    m_has_new_neighbors;
+
+      std::list<Arrangement>  m_selected_neighbors;
 
     public:
 
@@ -382,8 +382,8 @@ namespace SBL
 		       GetWeightOfArrangement* get_weight = NULL, 
 		       GetOverlappingArrangements* get_overlap = NULL)
       : m_get_weight((get_weight == NULL) ? new GetWeightOfArrangement() : get_weight),
-	m_is_internal_get_weight(get_weight == NULL),
 	m_get_overlap((get_overlap == NULL) ? new GetOverlappingArrangements(begin, end) : get_overlap),
+	m_is_internal_get_weight(get_weight == NULL),
 	m_is_internal_get_overlap(get_overlap == NULL),
 	m_priority_queue(this->m_graph),
 	m_selection_weight(0)
@@ -469,7 +469,9 @@ namespace SBL
 	      d.resize(boost::num_vertices(this->m_graph));
 	    
 	      boost::dijkstra_shortest_paths(this->m_graph, (*it)->get_union_find_index(), 
-					     boost::predecessor_map(&p[0]).distance_map(&d[0]));
+					     boost::predecessor_map(boost::make_iterator_property_map(p.begin(), boost::get(boost::vertex_index, this->m_graph))).
+					     distance_map(boost::make_iterator_property_map(d.begin(), boost::get(boost::vertex_index, this->m_graph))));
+
 	      
 	      for(typename Union_find::Leaders_iterator
 		    leader_jt = leader_it; 

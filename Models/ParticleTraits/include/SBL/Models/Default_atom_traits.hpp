@@ -178,6 +178,19 @@ namespace SBL
 	{
 	}
 
+	inline Particle_base(const Atom& particle) : 
+	  m_is_fake(false),
+	  m_is_built(false),
+	  m_x(0),
+	  m_y(0),
+	  m_z(0),
+	  m_occupancy(0),
+	  m_temperature_factor(0),
+	  m_index(s_count++)
+	{
+	  this->build(particle);
+	}
+
       public:
 
 	bool is_fake(void)const
@@ -469,7 +482,8 @@ namespace SBL
 	  if(a.m_is_fake == b.m_is_fake && a.m_is_fake)
 	    return a.m_index < b.m_index;
 	  else if(a.m_is_fake == b.m_is_fake && !a.m_is_fake)
-	    return a.m_atom_serial_number < b.m_atom_serial_number;
+	    return (a.m_chain_identifier < b.m_chain_identifier) || 
+	      ((a.m_chain_identifier == b.m_chain_identifier) && (a.m_atom_serial_number < b.m_atom_serial_number));
 	  else
 	    return b.m_is_fake;
 	}
@@ -479,7 +493,7 @@ namespace SBL
 	  if(a.m_is_fake == b.m_is_fake && a.m_is_fake)
 	    return a.m_index == b.m_index;
 	  else if(a.m_is_fake == b.m_is_fake && !a.m_is_fake)
-	    return a.m_atom_serial_number == b.m_atom_serial_number;
+	    return a.m_chain_identifier == b.m_chain_identifier && a.m_atom_serial_number == b.m_atom_serial_number;
 	  else
 	    return false;
 	}

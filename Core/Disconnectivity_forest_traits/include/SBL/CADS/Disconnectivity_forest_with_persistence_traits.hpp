@@ -72,21 +72,20 @@ namespace SBL
     template <class DateType, class DataType> class  T_Disconnectivity_forest_with_persistence_traits;
  
     /**
-       \addPackageComponent{Disconnectivity_forest_traits,
-     
-       \class T_Disconnectivity_forest_with_persistence_traits
-     
-       \brief Traits class defining a disconnectivity forest where the persistence of the leaves is considered.
+       \addPackageComponent{Disconnectivity_forest_traits, T_Disconnectivity_forest_with_persistence_traits,
 
+       Traits class defining a disconnectivity forest where the persistence of the leaves is considered.,
+
+       \details 
        The functionality are related to:
 
-       \li manipulating the disconnectivity forest, or DF for short (access to leaves, what are in the basins, lowest values, etc...)
+       \li manipulating the disconnectivity forest\, or DF for short (access to leaves\, what are in the basins\, lowest values\, etc...)
 
        \li modifying the persistence of the DF
 
        \li modifying the Date threshold of the DF
 
-       \tparam DataType blabla (default is bool, cannot be void)
+       \tparam DataType blabla (default is bool\, cannot be void)
 
        \tparam DateType blabla
        }

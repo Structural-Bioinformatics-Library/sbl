@@ -607,12 +607,12 @@ namespace SBL
       
       template<class Archive> inline void save(Archive& ar, const unsigned version)const
       {
-	ar & boost::serialization::make_nvp("vertex", *this->m_u);
+	boost::serialization::serialize(ar, *this->m_u, version);
       }
       
       template<class Archive> inline void load(Archive& ar, const unsigned version)
       {
-	ar & boost::serialization::make_nvp("vertex", *this->m_u);
+	boost::serialization::serialize(ar, *this->m_u, version);
       }
             
       BOOST_SERIALIZATION_SPLIT_MEMBER();

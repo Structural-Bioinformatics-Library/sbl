@@ -9,43 +9,6 @@
 
 \tableofcontents
 
-PROPOSITION:
-
-We decompose an application onto its workflow, that is a directed
-graph where the nodes are the modules, and the edges indicate from
-which module the input of another module is inferred. The different
-objects to be manipulated are:
-
--- the start node: a special node with no incident edge and no
-   associated module; it lists the input data loaders.
-
--- the end node: a special node with no out edge and no associated module.
-
--- the other nodes: each of them represents one module; the incident
-   edges indicate how the input of the module is inferred from the
-   other modules, and the out edges indicate which are the modules
-   that require the output of this module.
-
--- the edges: an edge can be seen as a transformer, inferring the
-   input of the target module from the output of the source module. 
-
-Running an application consists on
-
--- 1) Pushing in a queue the start node
-
--- 2) Popping the queue until it is empty and processing the popped node:
-
--- -- a) if the start node, load the input data
-
--- -- b) if not the start node, load the input data
-
-
-An application can be decomposed in it
-
-A module is an independent generic piece of an application
-
-
-
 TODO:
 
 The applications are defined by a traits class and a manager. While
@@ -71,39 +34,28 @@ shelf. A module is characterized by three main features:
 and outputs.
 
 \li A module is a generic independent block of instructions, occurring
-  in a sequential application. Within such an application, modules are
-  sequentially registered, and are then executed in a FIFO fashion.
+  in an application represented by a directed graph called the
+  <em>workflow</em>. Within such an application, the modules are
+  recursively executed by visiting the graph using a depth-first
+  search algorithm, starting at a source vertex called the <em>Start
+  vertex</em>.
 
-NB: if an application does not match this sequential requirement,
-then, its development should be based on C++ classes from the Core.
-
-\li A module uses a SBL::Modules::Module_base::Module_input class, which contains the data used in
-the computation, and files / archives names to build these data.
-These data will be attributes of a class named Module_input, and can
-be objects (i.e. instances) or pointers.
-
-The main functions to be implemented to create a module are:
-
-\li SBL::Modules::Module_base::run : This function takes an argument of type
-     Module_input, so as to access the input data.  It then runs the
-     algorithm.
-
-\li SBL::Modules::Module_base::statistics : reports the stats.
-
+\li The modules are connected in the workflow using directed edges,
+each edge representing a method passing the desired input data of the
+target module from the output data of the source module. These data
+will be attributes of the modules, and can be objects (i.e. instances)
+or pointers.
 
 In the following, we first give examples illustrating how to make a
 module and run it through a sequential application in section \ref
 sec-application-module-base-using. Then we describe more formally the
 modules framework by describing the different involved classes in section \ref 
-sec-application-module-base-code
-
-
-
+sec-application-module-base-impl
 
 
 \section sec-application-module-base-using Using Modules
 
-In this section, we provide four examples: the three first ones aims
+In this section, we provide five examples: the four first ones aims
 to compute the factorial of an input number, and the last one is a
 practical example computing the alpha-complex of a molecular model
 defined by a collection of balls. While the first example shows the
@@ -126,43 +78,85 @@ functionality. To do so, two ingredients are required:
 
 \li the creation of a module computing the factorial of an input number
 
-\li the creation of a module's manager assembling sequentially the
-different modules in a FIFO manner (even if there is only one) and
+\li the creation of the workflow of the application by assembling the
+different modules in a graph (even if there is only one module) and
 running them.
 
 For creating the factorial module, one should create a class
 Factorial_module that specializes a base class
 SBL::Modules::Module_base that implements all the base functionality
-required by a module. Then, there are three steps:
+required by a module. The class SBL::Modules::Module_base is virtual,
+and has a number of pure virtual methods:
+
+\li SBL::Modules::Module_base::run : it is the main method of the
+module ; running a module means calling the method run.
+
+\li SBL::Modules::Module_base::is_runnable : it checks that all the
+inputs of the module are set correctly, allowing the call of the method run. 
+
+\li SBL::Modules::Module_base::statistics : it dumps on the standard
+output some statistics on the run of the module.
+
+\li SBL::Modules::Module_base::clone : it returns a copy of the
+current module with clear input and clear output. This is used when a
+module has to be duplicated, to avoid the duplication of the command
+line options.
+
+The class SBL::Modules::Module_base has also a number of virtual
+methods that are related to the  command-line options (by default, a
+module has no command-line option):
+
+\li SBL::Modules::Module_base::get_options : it returns a pointer on the command line options of the module (if no one, it is NULL).
+
+\li SBL::Modules::Module_base::check_options : it checks that the
+values of all the command line options are coherent, meaning that the
+input values will not make an error during the run of the module.
+
+\li SBL::Modules::Module_base::get_output_prefix : when command line
+options are specified, this method allows to add a special prefix to
+output file names. Note that this method is called at the run iff the
+command line option <b>-o</b> is specified without any argument.
+
+\li SBL::Modules::Module_base::report : after a run, if the output
+data requires to be stored, it is in this method that the
+implementation of the report should be done.
+
+
+Then, there are three steps:
 
 \li defining the input and output types,
 
-\li defining the command line options, if any,
+\li defining the command line options, if any,	
 
 \li re-implementing the virtual methods of SBL::Modules::Module_base.
 
 \include Factorial_module.hpp
 
-For creating the module manager, one should create a class My_manager
-that specializes a base class SBL::Modules::Module_manager_base that
-implements all the base functionality required by an application. The
-only requirement is to define a constructor that will register
-sequentially the different modules of the application: this is done
-with the method SBL::Modules::Module_manager_base::register_module
-. Note that this method takes as argument a reference to a module, so
-the module needs to be declared outside of the constructor. 
-
 Then running the application consists on three steps in the main method:
 
-\li creating the application by instantiating the manager,
+\li creating the workflow by instantiating an object of the class SBL::Modules::Module_based_workflow,
 
-\li reading the command line options with the method SBL::Modules::Module_manager_base::parse_command_line,
+\li reading the command line options with the method SBL::Modules::Module_based_workflow::parse_command_line,
 
-\li running sequentially the registered modules with the method SBL::Modules::Module_manager_base::run_application .
-
+\li running the created workflow with the method SBL::Modules::Module_based_workflow::run_application .
 
 \include example_module_simple.cpp
 
+Once compiled, six default options are available when running the executable:
+
+\li <b>--help</b> : it prints on the standard output all the available commands of the application, with a brief description.
+
+\li <b>--workflow</b> : it prints into a .dot file the workflow as a
+directed graph. The command for converting the .dot file onto a .pdf
+file is printed on the standard output.
+
+\li <b>--log</b> : it redirects the standard output on a log file (except for the help and the workflow).
+
+\li <b>--verbose</b> : the evolution of the workflow and the statistics for each module are printed on the standard output.
+
+\li <b>--directory-output</b> : all the output files are created in the specified directory (the directory must exist).
+
+\li <b>--output-prefix</b> : if specified with an argument, it will put the specified prefix to all output files; if not specified, it will generate an output prefix based on the SBL::Modules::Module_base::get_output_prefix method of each registered module.
 
 \subsection sec-application-module-base-using-loader Example with a File Loader
 
@@ -181,101 +175,185 @@ somebody would like to set the input of a module (from a file, from a
 command line option, from another module, etc...).
 
 For these two reasons, the module's framework offers the possibility
-to:
-
-\li gather all the input data in a class specializing
-SBL::Modules::Module_base::Module_input .
-
-\li define how these input data are built depending on the context the module is used.
-
-To do so, let see the module computing the factorial modified with
-this new feature:
-
-\include Factorial_module_with_input.hpp
-
-Three differences should be denoted:
-
-\li the attribute <b> m_number </b> is not anymore a member of the
-module class, but an attribute of the class Factorial_input that
-gather all the input data of the module.
-
-\li the constructor does not declare options anymore since the input
-data is set outside of the class.
-
-\li the run method now takes as argument an object of type
-SBL::Modules::Module_base::Module_input : this argument will be cast
-onto the type Factorial_input and its attributes will be used as input
-for the calculations.
-
-Now that we redefined our factorial module, we can rewrite our main
-source file such that we load the input number from a file. This is
-done on three steps:
+to define free methods (or functors) inferring the input of a module
+from another module or from a loader. Rewriting the last example with
+a loader is done on three steps:
 
 \li define the number loader: the module's framework provides a base
 class SBL::Modules::Loader_base that implements base functionality for
 loader classes.
 
-\li redefine the factorial module: we just specializes the module's
-input such that we can infer the value of the input number from the
-loader. Note that the value of the input number is not known at the
-construction of the module's input, but only after the input number
-was loaded from a file: the use of the virtual method build allows to
-set the input data just before the module is run. 
+\li define a free method joining the loader to the module; the
+signature of such a method should always be :
 
-\li define the module's manager: the two differences are that (i) we
-also register the file loader and (ii) we give the input of the
-factorial module when we register it.
+\verbatim
+void join(SBL::Modules::Loader_base& loader_in, SBL::Modules::Module_base& module_out)
+\endverbatim
+
+or (in the case of joining a module to another one) :
+
+\verbatim
+void join(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
+\endverbatim
+
+\li joining the loader to the module in the workflow: this is done
+using the method
+SBL::Modules::Module_based_workflow::make_loader_flow , or in the
+case of joining a module to another one,
+SBL::Modules::Module_based_workflow::make_module_flow .
 
 \include example_module_with_file_loader.cpp
 
+\subsection sec-application-module-base-using-conditional Example with a condition on the flow
 
-\subsection sec-application-module-base-using-repeated Example with a Repeated Module
+We will see now how to put a condition on the flow, such that the
+executed modules depend on the command-line options.
+
+Creating a condition on an edge consists on setting a predicate that
+will allow or not to visit the next vertex. Two ingredients are
+required:
+
+\li (i) checking whether the condition is fulfill or not,
+
+\li (ii) if it is, updating the input of the module,
+
+The class SBL::Modules::Module_based_workflow defines the methods
+SBL::Modules::Module_based_workflow::make_loader_conditional_flow and
+SBL::Modules::Module_based_workflow::make_module_conditional_flow for
+creating such conditions. In particular, it takes as argument a functor
+that implements the two conditions mentioned just before.
+
+In this example, we added a second module computing the combinatorial
+of two positive integers: if only one number was loaded, we compute
+the factorial; if two numbers were loaded, we compute the
+combinatorial.
+
+\include example_module_with_conditional_flow.cpp
+
+\subsection sec-application-module-base-using-repeated Example with a loop
 
 We will see now how to repeat the calculations of one module with
-different input data. A first idea to do so is to register different
-copies of a module into the module's manager. However, two remarks are important:
+different input data. 
 
-\li if the module have some command line options, these command line
-options will be duplicated: even if the program compiles, it will not
-work properly.
+Remind that the workflow is a directed graph where the vertices are
+visited with a depth-first search algorithm. Given a vertex that we
+visit, first its module / loader is run, then the adjacent vertices
+are pushed in a stack. At the next step, the top vertex on the stack
+is popped and we process this one.
 
-\li if the module has a module's input, implementing the module's
-input build such that each registered module has a different input may
-be heavy and not clear.
+Creating a loop consists on pushing again into the stack the vertex
+that was just popped, with updating its input. Three ingredients are
+required:
 
-For these two reasons, the module's framework provides the class
-SBL::Modules::T_Module_multiple_base\<\TParam{ModuleSingle}\> allowing
-to create one module that runs the calculations and statistics of a
-number of modules of type \TParam{ModuleSingle} equal to the number of
-different inputs.
+\li (i) checking whether the loop is beginning or is terminated,
 
-The only difference with the last example is the re-implementation of
-the module's input class : instead of re-implementing the method
-SBL::Modules::Module_base::Module_input::build, a method template
-\<class OutputIterator\> build(OutputIterator out) is used: this
-method just fill a container of pairs (string, module's input) that
-associates a name to a module's input. Then, when running the module
-SBL::Modules::T_Module_multiple_base, one instance of
-\TParam{ModuleSingle} is created for each module's input and
-associated to the given name.
+\li (ii) updating the input of the module, and updating the increment of the loop,
 
-\include example_module_with_multiples.cpp
+\li (iii) characterizing a step of the loop with a name.
 
+The class SBL::Modules::Module_based_workflow defines the methods
+SBL::Modules::Module_based_workflow::make_loader_loop_flow and
+SBL::Modules::Module_based_workflow::make_module_loop_flow for
+creating such loops. In particular, it takes as argument a functor
+that implements the three conditions mentioned just before.
 
+In addition, the class SBL::Modules::Module_based_workflow provides
+two helper structures
+SBL::Modules::Module_based_workflow::Module_loop_specifier and
+SBL::Modules::Module_based_workflow::Loader_loop_specifier for
+specifying the different steps in the loop (the name, the continue
+condition, the initialization of the loop, the updating of the input
+and the iteration over the loop)
+
+In this example, the method
+SBL::Modules::Module_based_workflow::make_loader_flow was just
+replace by SBL::Modules::Module_based_workflow::make_loader__loop_flow,
+with a new functor.
+
+\include example_module_with_loop_flow.cpp
 
 \subsection sec-application-module-base-using-alpha-complex Example with the alpha-complex
 
 The following example is a more practical case where the alpha-complex
 of a molecular model is constructed. It first uses the
 SBL::Models::T_PDB_file_loader class for loading a PDB file, then
+build its alpha-complex. Finally, the volume of the input molecule is
+computed, and reported in a XML file.
+
+An important note in this example is the creation of two edges from
+the PDB file loader to the module computing the alpha-complex: one is
+updating the radius to add to all the particles that we insert in the
+alpha-complex, the other one updates the container of particles to
+insert in the alpha-complex. While the alpha-complex cannot be
+computed without particle, this is not the case for the radius:
+updating the radius is optional.
+
+However, if we first update the particles in the alpha-complex, the
+workflow will run the calculations of the alpha-complex without
+updating the radius. Then, after updating the radius, it will restart
+again the calculations on the alpha-complex. 
+
+This motivates the following remark: when several edges are incident
+to a module, first insert the ones corresponding to optional input,
+then insert the ones corresponding to mandatory input.
 
 \include example_module_alpha_complex.cpp
 
+\section sec-application-module-base-tricks Other tricks on the workflow
+
+\subsection sec-application-module-base-tricks-loop More on the loops
+
+Let a module M in the workflow with two incident edges:
+
+\li the first one is a simple edge,
+
+\li the second one is also a normal edge, but its source has an incident loop edge.
+
+If we first visit M through the first edge, it will not be run until
+the second edge is visited. But since the source of the second edge
+will be executed several times, M will be executed several times.
+
+Now, if we first visit M through the second edge, it will not be run
+until the first edge is visited. But this time, M will be visited only
+once through the first edge, and will be executed only once.
+
+When inserting the edges in the workflow, all these tricks should be
+considered.
+
+Fixed: each vertex is associated to a loop level corresponding to t he
+number of loops he is in. Then, the module in a vertex will be pushed
+in the stack iff it comes from the flow with the right number of
+loops.
+
+Furthermore, if a module is not runnable, instead of being removing,
+the deepest vertex in the stack is run instead. In such a way, we do
+not break the flow.
 
 
 
+\subsection sec-application-module-base-tricks-input More on the input
+
+It is possible that a module is executed several times, in particular
+when using loops: in such a case, if all the input is not set at once
+before executing again a module, all the non-updated input will be
+reused for the execution. If this is not the desired behavior, it is
+possible to ... (what to do here ?)
+
+Fixed: now, vertices are ensured to be inserted only once in the
+stack, with a correction corresponding to their loop level, if any.
 
 
+\subsection sec-application-module-base-tricks-input More on the output
+
+Generally, the output of a module is cleared at the beginning of its
+run method: this allows to avoid issues when executing again a module.
+If one needs the output of a module, he could:
+
+\li link it to the End vertex, so as to report the output in a file,
+
+\li duplicate the modules using the method
+SBL::Modules::Module_based_workflow::copy_module, so as to be able to
+use in parallel the different outputs of the modules,
 
 \section sec-application-module-base-impl Implementation
 
@@ -301,13 +379,7 @@ output prefix,
 
 \li Module_base::report : for reporting the output on files.
 
-
-
-\subsection sec-application-module-base-modules-example Example: the alpha-complex of Molecular Models Module
-
-
-
-
+\subsection sec-application-module-base-impl-modules-base Loader Base Class
 
 \subsection sec-application-module-base-modules-traits Module Traits
 
@@ -344,7 +416,7 @@ a unique option, namely the alpha value of the alpha-complex. This
 means that the module has an attribute storing the alpha value, and a
 system for allocating the value to the attribute from a
 command-line. As discussed in the section \ref
-sec-application-module-base-modules-base, the class
+sec-application-module-base-using-simple, the class
 boost::program_options::options_description is used in that purpose:
 an attribute boost::program_options::options_description of the module
 is constructed with the module by adding all the options. This is done
@@ -365,10 +437,13 @@ default_value method, and an implicit_value method.
 \li a string corresponding to a help message to display commenting the
 option.
 
-As mentioned in section \ref sec-application-module-base-modules-base,
+As mentioned in section \ref sec-application-module-base-using-simple,
 these options are accessible and modifiable through the method
 SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options. Note
 also that it is possible to re-implement the method SBL::Modules::T_Alpha_complex_of_molecular_model_module::get_options
+
+
+\subsection sec-application-module-base-impl-modules-base Workflow Class
 
 \section sec-application-module-base-applications Writing an Application using Modules
 
@@ -414,7 +489,7 @@ the time took by each run in the order the modules were inserted.
 The following code shows how to write an application computing the
 alpha-complex of a given molecule using this framework:
 
-\include Module_base/example_alpha_complex_module.cpp
+\include Module_base/example_module_alpha_complex.cpp
 
 
 \endPackageUserManual{Module_base}
