@@ -52,7 +52,7 @@ namespace SBL
 
 
     /**
-       \addPackageComponent{FileLoader, T_Points_d_file_loader,
+       \addLoader{FileLoader, T_Points_d_file_loader,
        Loader for one or more txt files listing dD points,
 
        \tparam PointD  Representation of a points in dimension D.
@@ -231,7 +231,7 @@ namespace SBL
     T_Points_d_file_loader<PointD>::
     get_name(void)const
     {
-      return "FileLoader";
+      return "SBL::Models::T_Points_d_file_loader";
     }
 
     template <class PointD>

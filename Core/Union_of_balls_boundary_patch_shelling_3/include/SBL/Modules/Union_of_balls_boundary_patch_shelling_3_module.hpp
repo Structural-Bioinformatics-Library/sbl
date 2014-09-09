@@ -33,7 +33,7 @@ namespace SBL
     class T_Union_of_balls_boundary_patch_shelling_3_module;
 
     /**
-       \addPackageComponent{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3_module,
+       \addModule{Union_of_balls_boundary_patch_shelling_3, T_Union_of_balls_boundary_patch_shelling_3_module,
        Application's module for building the alpha-complex of a molecular model.,
 
        \details
@@ -377,7 +377,7 @@ namespace SBL
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, Archive>::
     get_name(void)const
     {
-      return "Union_of_balls_boundary_patch_shelling_3";
+      return "SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module";
     }
 
     template <class ModuleTraits, class Archive>

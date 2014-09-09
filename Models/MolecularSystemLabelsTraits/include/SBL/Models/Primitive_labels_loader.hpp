@@ -40,8 +40,7 @@ namespace SBL
     class T_Primitive_labels_loader;
 
     /**
-       \addPackageComponent{MolecularSystemLabelsTraits, T_Primitive_labels_loader,
-
+       \addLoader{MolecularSystemLabelsTraits, T_Primitive_labels_loader,
        Loader for constructing the hierarchy of molecular system's labels.,
        
        \details 
@@ -216,7 +215,7 @@ namespace SBL
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
     get_name(void)const
     {
-      return "MolecularSystemLabelsTraits";
+      return "SBL::Models::T_Primitive_labels_loader";
     }
 
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>

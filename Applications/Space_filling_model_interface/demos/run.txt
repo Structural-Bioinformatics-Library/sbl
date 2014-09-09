@@ -1,2 +1,2 @@
-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -o -l
-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -w -d results -o -l
+sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l
+sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -w -d results -v -o -l

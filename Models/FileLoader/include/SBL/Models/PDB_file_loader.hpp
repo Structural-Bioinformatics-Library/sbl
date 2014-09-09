@@ -61,7 +61,7 @@ namespace SBL
     class T_PDB_file_loader;
 
     /**
-       \addPackageComponent{FileLoader, T_PDB_file_loader,
+       \addLoader{FileLoader, T_PDB_file_loader,
         Generic application allowing to load one or more PDB files into molecular systems.,
 
         The different options are:
@@ -781,7 +781,7 @@ namespace SBL
     T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
     get_name(void)const
     {
-      return "FileLoader";
+      return "SBL::Models::T_PDB_file_loader";
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>

@@ -55,7 +55,7 @@ namespace SBL
     template <class SecondaryArchive, class SecondaryData, class SerializedData> class T_Hierarchical_xml_archive_file_loader;
 
     /**
-       \addPackageComponent{FileLoader, T_Hierarchical_xml_archive_file_loader,  
+       \addLoader{FileLoader, T_Hierarchical_xml_archive_file_loader,  
         Loader for one or more boost archive files,     
        
        \tparam Sphere3  Representation of a 3D sphere.

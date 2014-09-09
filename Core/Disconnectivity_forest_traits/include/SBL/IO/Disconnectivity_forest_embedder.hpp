@@ -138,6 +138,35 @@ namespace SBL
 			      this->m_y_dilatation*this->m_coordinates.find(u)->second.second + this->m_y_shift);
       }
 
+
+      //return the bounding box of the subtree rooted at u
+      inline boost::tuple<double, double, double, double> get_bounding_box_of_subtree_rooted_at(Vertex u, const Forest& forest)const
+      {
+	boost::tuple<double, double, double, double> bbox = boost::make_tuple((*this)(u).first, (*this)(u).second, (*this)(u).first, (*this)(u).second);
+	
+	std::stack<Vertex> vertices;
+	vertices.push(u);
+	while(!vertices.empty())
+	  {
+	    Vertex v = vertices.top();
+	    vertices.pop();
+	    
+	    if(bbox.get<0>() > (*this)(v).first)
+	      bbox.get<0>() = (*this)(v).first;
+	    if(bbox.get<2>() < (*this)(v).first)
+	      bbox.get<2>() = (*this)(v).first;
+	    if(bbox.get<1>() > (*this)(v).second)
+	      bbox.get<1>() = (*this)(v).second;
+	    if(bbox.get<3>() > (*this)(v).secondirst)
+	      bbox.get<3>() = (*this)(v).second;
+
+	    for(typename boost::graph_traits<Forest>::out_edge_iterator it = boost::out_edges(v, forest).first; it != boost::out_edges(v, forest).second; it++)
+	      vertices.push(boost::target(*it, forest));
+	  }
+	
+	return bbox;
+      }
+
       inline typename Coordinates_map::const_iterator coordinates_begin(void)const
       {
 	return this->m_coordinates.begin();

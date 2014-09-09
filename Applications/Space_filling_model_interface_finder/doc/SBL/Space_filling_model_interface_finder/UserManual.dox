@@ -121,7 +121,7 @@ sbl-bif-chains-atomic.exe -f data/1vfb.pdb -w -v -o -l -d results
 <tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__f_1vfb__w__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
 
 </table>
-<b> Output files for the runs described in section \ref sec-bif-using-chains-output .</b>
+<b> Output files for the runs described in section \ref sec-bif-using-chains-input .</b>
 </center>
 
 For visualizing the Interfaces Graph, we recommend you to install
@@ -235,6 +235,20 @@ classes, so that additional versions can easily be developed for
 protein or nucleic acids, both at atomic or coarse-grain resolution.
 
 In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
+
+\subsection sec-bif-code-prereqs Pre-requisites
+
+These applications require the following libraries to be installed:
+
+\li <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+: for using interval arithmetic, used for the computation of the
+buried surface area. Note that the <a
+href="http://www.cgal.org">CGAL</a> library should be installed with
+the <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+library, see the <a
+href="http://doc.cgal.org/latest/Manual/installation.html#title24">Installation guide</a>.
 
 \subsection sec-bif-code-workflow-class The Workflow Class
 

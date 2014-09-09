@@ -28,7 +28,7 @@ namespace SBL
     class T_Buried_surface_area_without_label_module;
 
     /**
-       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_without_label_module,
+       \addModule{Buried_surface_area, T_Buried_surface_area_without_label_module,
        Application's module for building the alpha-complex of a molecular model.,
 
        \details Builds the alpha-complex of the input 3D balls.
@@ -133,7 +133,7 @@ namespace SBL
     
     public:
 
-      inline std::string get_name(void)const {return "Buried_surface_area";}
+      inline std::string get_name(void)const {return "SBL::Modules::T_Buried_surface_area_without_label_module";}
 
       //! Report high-level statistics on the built alpha-complex.
       inline void statistics(std::ostream& out);

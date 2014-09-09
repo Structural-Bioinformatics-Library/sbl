@@ -197,6 +197,12 @@ namespace SBL
 	return drawer;
       }
 
+      friend inline Self& operator<<(Self& drawer, char c)
+      {
+	drawer.m_out << c;
+	return drawer;
+      }
+
       friend inline Self& operator<<(Self& drawer, int i)
       {
 	drawer.m_out << i;

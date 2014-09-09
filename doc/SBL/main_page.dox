@@ -46,7 +46,8 @@ of the library, organized into four sub-sections:
 
 <li> \ref sbl-core-csb : Computational Structural Biology</li>
 
-<li> \ref sbl-core-stats : Statistics</li>
+<li> \ref sbl-core-io : Input / Output </li>
+
 </ul>
 
 </li>
@@ -54,7 +55,10 @@ of the library, organized into four sub-sections:
 
 
 
-Three important resources are the following ones:
+Four important resources are the following ones:
+
+
+\li The \ref sbl-workflow : Components for defining a workflow.
 
 \li The \ref sbl-terminology "Terminology and Concepts page" presents basic concepts and terms used throughout the library;
 

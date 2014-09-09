@@ -28,7 +28,7 @@ namespace SBL
     class T_Buried_surface_area_with_labels_module;
 
     /**
-       \addPackageComponent{Buried_surface_area, T_Buried_surface_area_with_labels_module,
+       \addModule{Buried_surface_area, T_Buried_surface_area_with_labels_module,
        Application's module for building the alpha-complex of a molecular model.,
        \details
 
@@ -229,7 +229,7 @@ namespace SBL
     T_Buried_surface_area_with_labels_module<ModuleTraits>::
     get_name(void)const
     {
-      return "Buried_surface_area";
+      return "SBL::Modules::T_Buried_surface_area_with_labels_module";
     }
 
     template <class ModuleTraits>

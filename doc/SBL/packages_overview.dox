@@ -3,13 +3,16 @@
 
 \defgroup sbl-models Models
 
-\defgroup sbl-modules Modules
-
 \defgroup sbl-applications Applications
 
 \brief Applications of the SBL libary.
 
 \defgroup sbl-ref-manuals Reference Manuals
+
+\defgroup sbl-workflow Workflow Components
+
+\brief Components for defining a workflow.
+
 */
 
 /**
@@ -35,6 +38,26 @@
 \defgroup sbl-core-io IO
 
 \brief Input / Output.
+
+@}
+
+*/
+
+/**
+\addtogroup sbl-workflow
+@{
+
+\defgroup sbl-workflow-modules Modules
+
+\brief Modules for workflow.
+
+\defgroup sbl-workflow-loaders Loaders
+
+\brief Loaders for workflow.
+
+\defgroup sbl-workflow-loop Loop Specifiers
+
+\brief Loop Specifiers for workflow.
 
 @}
 

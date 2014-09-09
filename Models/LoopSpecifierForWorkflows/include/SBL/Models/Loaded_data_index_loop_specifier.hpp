@@ -32,7 +32,7 @@ namespace SBL
     class T_Loaded_data_index_loop_specifier;
     
     /**
-       \addPackageComponent{LoopSpecifierForWorkflows, T_Loaded_data_index_loop_specifier, 
+       \addLoopSpecifier{LoopSpecifierForWorkflows, T_Loaded_data_index_loop_specifier, 
        
        Model of a loop specifier over specified system's labels,  
 

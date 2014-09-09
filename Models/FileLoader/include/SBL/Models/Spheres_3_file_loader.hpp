@@ -51,7 +51,7 @@ namespace SBL
     template <class Sphere3, class Point3> class T_Spheres_3_file_loader;
 
     /**
-       \addPackageComponent{FileLoader, T_Spheres_3_file_loader,       
+       \addLoader{FileLoader, T_Spheres_3_file_loader,       
        Loader for one or more txt files listing 3D spheres,
 
        \tparam Sphere3  Representation of a 3D sphere.
@@ -229,7 +229,7 @@ namespace SBL
     T_Spheres_3_file_loader<Sphere3, Point3>::
     get_name(void)const
     {
-      return "FileLoader";
+      return "SBL::Models::T_Spheres_3_file_loader";
     }
 
     template <class Sphere3, class Point3>
