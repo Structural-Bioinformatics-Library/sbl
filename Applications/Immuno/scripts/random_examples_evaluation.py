@@ -3,6 +3,7 @@
 from __future__ import division
 import sys
 import os
+import signal
 import math
 import random
 
@@ -28,6 +29,18 @@ def compute_rmsd_d(c1, c2):
     cur_sum /= 0.5 * len(c1) * (len(c1) - 1)
     return math.sqrt(cur_sum)
 
+def print_res():
+    res_fh.write("MAX:\n %s %s %s %s\n  %s\n  %s\n\n" % (max_ratio, max_rmsd_d, max_l_rmsd_c, len(max_mol_1), max_mol_1, max_mol_2))
+    res_fh.write("MIN:\n %s %s %s %s\n  %s\n  %s\n\n" % (min_ratio, min_rmsd_d, min_l_rmsd_c, len(min_mol_1), min_mol_1, min_mol_2))
+    res_fh.close()
+
+def signal_handler(signal, frame):
+        print("Ending program ...")
+        print_res()
+        sys.exit(0)
+
+signal.signal(signal.SIGINT, signal_handler)
+
 grid_size = 1000
 nb_examples = 1000000
 # 3: short cdrs, 1000: ~90th percentile of proteins size
@@ -38,9 +51,21 @@ dummy_fn = "lrmsd_std_out.txt"
 lrmsd_c_fn = "all_distances.txt"
 lrmsd_c_exec = "/user/smarille/home/projects/proj-soft/sbl/Core/Molecular_distances/src/Molecular_distances/sbl-lrmsd-all-distances.exe --points-file "
 
-res_fh = open(res_fn, "a")
+res_fh = open(res_fn, "w")
 
-res_fh.write("rmsd_d lrmsd_c\n")
+min_ratio = 100000
+max_ratio = 0
+
+max_rmsd_d = 0
+max_l_rmsd_c = 0
+min_rmsd_d = 0
+min_l_rmsd_c = 0
+
+max_mol_1 = []
+max_mol_2 = []
+min_mol_1 = []
+min_mol_2 = []
+
 for i in range(nb_examples):
     mol1 = []
     mol2 = []
@@ -74,10 +99,23 @@ for i in range(nb_examples):
     l_rmsd_c = lrmsd_c_fh.readline().strip().split(" ")[2]
     lrmsd_c_fh.close()
 
-    res_fh.write("%s %s\n" % (rmsd_d, l_rmsd_c))
-res_fh.close()        
-            
-            
+    ratio = rmsd_d / float(l_rmsd_c)
+    if ratio > max_ratio:
+        max_ratio = ratio
+        max_rmsd_d = rmsd_d
+        max_l_rmsd_c = l_rmsd_c
+        max_mol_1 = mol1
+        max_mol_2 = mol2
+        #res_fh.write("MAX: %s %s %s\n  %s\n  %s\n" % (ratio, rmsd_d, l_rmsd_c, mol1, mol2))
+    elif ratio < min_ratio:
+        min_ratio = ratio
+        min_rmsd_d = rmsd_d
+        min_l_rmsd_c = l_rmsd_c
+        min_mol_1 = mol1
+        min_mol_2 = mol2
+        #res_fh.write("MIN: %s %s %s\n  %s\n  %s\n" % (ratio, rmsd_d, l_rmsd_c, mol1, mol2))
+
+print_res()
             
         
     
