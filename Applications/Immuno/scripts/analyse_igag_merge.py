@@ -118,7 +118,7 @@ sidechain_props = {}
 # outliers for sidechain props
 sp_outliers_bb = [] # many backbone contacts
 
-# ligand names cout and overlap between Mouse and Human
+# ligand names count and overlap between Mouse and Human
 lname_count = {}
 
 # for the correlation between CDR length and BSA
@@ -196,6 +196,9 @@ for entry in col.dataset.entries:
     if entry_key not in meta:
         meta[entry_key] = 0
     meta[entry_key] += 1        
+
+    #boube
+    """
 
     # H vs L area 
     # only one check because they are updated together
@@ -351,7 +354,9 @@ for entry in col.dataset.entries:
         # fill the remaining with 0 if necessary
         for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr_at_interface[entry_key][key])):
             shelling_order_by_cdr_at_interface[entry_key][key][i].append(0)
-    
+    # boube
+    """
+
     # frontiers
     if not entry_key in frontiers_lengths_at_interface: # or frontiers_lengths, same stuff
         frontiers_lengths_at_interface[entry_key] = {}
@@ -379,7 +384,9 @@ for entry in col.dataset.entries:
             frontiers_lengths_ratio[entry_key][key].append(
                 (entry.frontiers_between_cdr_lengths[key] - entry.frontiers_between_cdr_lengths_at_interface[key]) / \
                 entry.frontiers_between_cdr_lengths[key])
-            
+
+    #boube
+    """
     # number of connected components per interface.
     if not entry_key in nb_cc:
         nb_cc[entry_key] = []
@@ -405,6 +412,9 @@ for entry in col.dataset.entries:
     curvature_Ag.append(cag)
     curvature_IG.append(cig)
 
+    # boube
+    """
+    
     area_Ag.append(entry.hierarchical_data_area["Ag"])
     atoms_Ag.append(entry.hierarchical_data_atom_nb["Ag"])
     ag_size.append(entry.global_data["ag_size"])
@@ -414,10 +424,15 @@ for entry in col.dataset.entries:
     ag_type = entry.categories["ag_type"]
     ag_type_list.append(ag_type)
 
+    # boube
+    """
     ###
 
     if not hierarchical_labels:
         hierarchical_labels = entry.hierarchical_labels
+
+    #boube
+    """
 
     """
     # output for affinity prediction
@@ -459,6 +474,7 @@ plots.make_stats_isotypes_families(isotypes, "Isotypes")
 plots.make_stats_isotypes_families(vh_family, "VH families")
 plots.make_stats_isotypes_families(vl_family, "VL families")
 
+"""
 plots.make_fig_ligands_size(ag_size_distrib)
 
 plots.make_stats_common_ligand_names_between_species(lname_count, allowed_species)
@@ -522,6 +538,12 @@ plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(fronti
 plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(frontiers_lengths_ratio, 
                                                                           "Ratio",
                                                                           "_ratio", key_names)
+"""
+plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths_at_interface)
+plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths)
+
+# boube
+"""
 
 # for each pair of labels, plot frontier length vs ag size
 for key in frontiers_lengths_at_interface_all:
@@ -539,14 +561,25 @@ for key in frontiers_lengths_at_interface_all:
 # number of connected components at interface
 plots.make_fig_number_of_connected_components_marginalized_over_the_key(nb_cc, key_names)
 
+# boube
+"""
+
 # average area per atom stats and figures
 ratio_IG = map(utils.safediv, area_IG, atoms_IG)
 ratio_Ag = map(utils.safediv, area_Ag, atoms_Ag)
 
 
+# print for classification
+print("# Dataset for classification for R")
+print("Avg_BSA_per_atom_IG_side Avg_BSA_per_atom_Ag_side ligand_type")
+for rig, rag, ltype in zip(ratio_IG, ratio_Ag, ag_type_list):
+    print("%s %s %s" % (rig, rag, ltype))
+print("")
+sys.exit()
+
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = plots.prepare_3D_scatterplot(ratio_IG, ratio_Ag, ag_size, "", "BSA per atom, IG binding patch", 
-                               "BSA per atom, Ag binding patch", "Antigene size (umber of atoms)", 
+                               "BSA per atom, Ag binding patch", "Antigene size (number of atoms)", 
                                 fig)
 fig.tight_layout()
 fig.savefig("all__area_per_atom_IGside_vs_Agside_3D.pdf", type="pdf")
