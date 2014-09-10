@@ -72,12 +72,37 @@ class Energy_landscape_comparison_runner:
 
 class Energy_landscape_comparison_stats_maker:
 
+    def get_real_name(self, name):
+
+        if name == "gmin":
+            return "1(gmin)"
+        elif name == "min1":
+            return "6      "
+        elif name == "min2":
+            return "8      "
+        elif name == "min3":
+            return "142    "
+        elif name == "min4":
+            return "311    "
+        elif name == "min5":
+            return "1974   "
+        elif name == "min6":
+            return "7305   "
+        elif name == "min7":
+            return "11134  "
+        elif name == "min8":
+            return "12760  "
+        elif name == "min9":
+            return "33250  "
+        else:
+            return name
+
     def make_txt_table(self, fp, costs_emd, costs_emd_cc, caption):
 
         for key1 in sorted(costs_emd.keys()):
             for key2 in sorted(costs_emd[key1].keys()):
                 if key1 < key2:
-                    fp.write("%s %s %.2f %.2f %.2f\n" % (key1, key2, costs_emd[key1][key2], costs_emd_cc[key1][key2], costs_emd_cc[key2][key1]))
+                    fp.write("%s %s %.2f %.2f %.2f\n" % (self.get_real_name(key1), self.get_real_name(key2), costs_emd[key1][key2], costs_emd_cc[key1][key2], costs_emd_cc[key2][key1]))
 
     def make_latex_table(self, fp, dictionary, caption):
 
@@ -89,12 +114,12 @@ class Energy_landscape_comparison_stats_maker:
 
         fp.write("\\hline\n")
         for key1 in sorted(dictionary.keys()):
-            fp.write("& %s" % key1.replace("_", "\\_"))
+            fp.write("& %s" % self.get_real_name(key1.replace("_", "\\_")))
         fp.write("\\\\\n")
         fp.write("\\hline\n")
 
         for key1 in sorted(dictionary.keys()):
-            fp.write("%s " % key1.replace("_", "\\_"))
+            fp.write("%s " % self.get_real_name(key1.replace("_", "\\_")))
             for key2 in sorted(dictionary[key1].keys()):
                 if dictionary[key1][key2] == "nan":
                     fp.write(" & nan ")
