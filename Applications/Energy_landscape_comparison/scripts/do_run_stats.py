@@ -100,21 +100,22 @@ class Energy_landscape_comparison_stats_maker:
     def get_min_max_keys(self, dictionary):
         min_keys = []
         max_keys = []
-        for key1 in dictionary.keys():
-            for key2 in dictionary[key1].keys():
-                min_key1 = key1
-                min_key2 = key2
-                if dictionary[key1][key2] > dictionary[key2][key1]:
-                    min_key1 = key2
-                    min_key2 = key1
-                if len(min_keys) == 0:
-                    min_keys.extend([min_key1, min_key2])
-                    max_keys.extend([min_key2, min_key1])
-                else:
-                    if dictionary[min_key1][min_key2] < dictionary[min_keys[0]][min_keys[1]]:
-                        min_keys = [min_key1, min_key2]
-                    if dictionary[min_key2][min_key1] > dictionary[max_keys[0]][max_keys[1]]:
-                        max_keys = [min_key2, min_key1]
+        for key1 in sorted(dictionary.keys()):
+            for key2 in sorted(dictionary[key1].keys()):
+                if key1 < key2:
+                    min_key1 = key1
+                    min_key2 = key2
+                    if dictionary[key1][key2] > dictionary[key2][key1]:
+                        min_key1 = key2
+                        min_key2 = key1
+                    if len(min_keys) == 0:
+                        min_keys.extend([min_key1, min_key2])
+                        max_keys.extend([min_key2, min_key1])
+                    else:
+                        if dictionary[min_key1][min_key2] < dictionary[min_keys[0]][min_keys[1]]:
+                            min_keys = [min_key1, min_key2]
+                        if dictionary[min_key2][min_key1] > dictionary[max_keys[0]][max_keys[1]]:
+                            max_keys = [min_key2, min_key1]
 
         return [min_keys, max_keys]
 
