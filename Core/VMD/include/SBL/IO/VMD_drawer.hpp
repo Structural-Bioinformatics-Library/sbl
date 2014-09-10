@@ -44,6 +44,8 @@ namespace SBL
       
       bool           m_is_visible;
       
+      bool           m_is_cloning;
+      
       unsigned       m_vertex_resolution;
       
       double         m_vertex_radius;
@@ -60,6 +62,7 @@ namespace SBL
 	  m_color_id(0),
 	  m_is_transparent(false),
 	  m_is_visible(true),
+	  m_is_cloning(false),
 	  m_out(out),
 	  m_vertex_resolution(20),
 	  m_vertex_radius(0.05),
@@ -110,6 +113,16 @@ namespace SBL
       {
 	this->m_is_visible = is_visible;
       }
+
+      inline bool is_cloning(void)const
+      {
+	return this->m_is_cloning;
+      }
+      
+      inline void set_cloning(bool is_cloning)
+      {
+	this->m_is_cloning = is_cloning;
+      }
       
       inline unsigned get_vertex_resolution(void)const
       {
@@ -143,16 +156,18 @@ namespace SBL
 
     public:
 
-      //init a new molecule corresponding to the input pair (object
-      //name, object value). The object type should be drawable,
-      //meaning that it should be an argument of the method
-      //VMD_draw(drawer, object).
       template <class DrawableObject>
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, DrawableObject> object)
       {
-	drawer.m_out << "mol new" << std::endl;
-	drawer.m_out << "mol delrep 0 top" << std::endl;
-	drawer.m_out << "mol rename top { " << object.first << "}" << std::endl;
+	if(drawer.m_is_cloning) 
+	  {
+	    drawer.m_out << "lassign [molinfo top get filename] fname" << std::endl;
+	    drawer.m_out << "mol load pdb $fname" << std::endl;
+	  }
+	else
+	  drawer.m_out << "mol new" << std::endl;
+
+	drawer.m_out << "mol rename top {" << object.first << "}" << std::endl;
 	drawer.m_out << "set mol" << drawer.m_mol_id << " [molinfo top]" << std::endl;
 	drawer.m_out << "set molid(" << drawer.m_mol_id << ") $mol" << drawer.m_mol_id << "" << std::endl;
 	drawer.m_out << "graphics $mol" << drawer.m_mol_id << " color " << drawer.m_color_id << std::endl;
@@ -160,10 +175,15 @@ namespace SBL
 	  drawer.m_out << "graphics top material Transparent" << std::endl;
 	if(!drawer.m_is_visible) 
 	  drawer.m_out << "mol off $mol" << drawer.m_mol_id << std::endl;
-
-	drawer.m_mol_id++;
-
+	drawer.m_out << "mol rename top { " << object.first << "}" << std::endl;
 	SBL::IO::VMD_draw<Self, DrawableObject>(drawer, object.second);
+	return drawer;
+      }
+      
+      template <class DrawableObject>
+      friend inline Self& operator<<(Self& drawer, const DrawableObject& object)
+      {
+	SBL::IO::VMD_draw<Self, DrawableObject>(drawer, object);
 	return drawer;
       }
 
@@ -192,6 +212,12 @@ namespace SBL
     public:
 
       friend inline Self& operator<<(Self& drawer, const std::string& str)
+      {
+	drawer.m_out << str;
+	return drawer;
+      }
+
+      friend inline Self& operator<<(Self& drawer, const char* str)
       {
 	drawer.m_out << str;
 	return drawer;

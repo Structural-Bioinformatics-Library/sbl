@@ -1194,7 +1194,7 @@ namespace SBL
     {
       if(this->m_interface_builder == NULL)
 	return;
-
+      
       const Alpha_complex& alpha_complex = this->m_interface_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
 
       for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest->labels_begin(); it != this->m_partners_forest->labels_end(); it++)
@@ -1205,6 +1205,13 @@ namespace SBL
 	      Partner_label partner_2 = *jt;
 	      if(partner_2 < partner_1)
 		std::swap(partner_1, partner_2);
+
+	      std::string f_name_vmd =
+		prefix + "_" + 
+		Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) +
+		"__interfaces.vmd";
+	      std::ofstream* vmd_out = NULL;
+	      SBL::IO::VMD_drawer* drawer = NULL;
 
 	      Partner_label it_root = partner_1;
 	      while(Partner_labels_traits::get_parent_of(it_root) != it_root && it_root != partner_2)
@@ -1255,14 +1262,11 @@ namespace SBL
 		      std::string bio_name = Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) + "_interface_output";
 		      *xml << boost::serialization::make_nvp(bio_name.c_str(), bio);
 		      
-		      std::string f_name_vmd =
-			prefix + "_" + 
-			Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) +
-			"__interfaces.vmd";
-		      std::ofstream vmd_out(f_name_vmd.c_str());
-		      SBL::IO::VMD_drawer drawer(vmd_out);
+		      vmd_out = new std::ofstream(f_name_vmd.c_str());
+		      drawer = new SBL::IO::VMD_drawer(*vmd_out);
+		      drawer->set_cloning(true);
 		      std::string vmd_label = Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) + " Interface";
-		      drawer << std::make_pair(vmd_label.c_str(), this->get_bicolor_interface(partner_1, partner_2));
+		      *drawer << std::make_pair(vmd_label.c_str(), this->get_bicolor_interface(partner_1, partner_2));
 		    }
 
 		  typename std::list<Mediated_interface_oserialization>::const_iterator mios_it = mios.begin();
@@ -1276,6 +1280,17 @@ namespace SBL
 			    Partner_labels_traits::to_string(partner_2) + Mediator_labels_traits::to_string(mios_it->interface.get_mediator()) +
 			    "_interface_output";
 			  *xml << boost::serialization::make_nvp(mio_name.c_str(), *mios_it);
+
+			  if(vmd_out == NULL)
+			    {
+			      vmd_out = new std::ofstream(f_name_vmd.c_str());
+			      drawer = new SBL::IO::VMD_drawer(*vmd_out);
+			      drawer->set_cloning(true);
+			    }
+			  std::string vmd_label = 
+			    Partner_labels_traits::to_string(partner_1) + Mediator_labels_traits::to_string(mios_it->interface.get_mediator()) + "-" +
+			    Partner_labels_traits::to_string(partner_2) + Mediator_labels_traits::to_string(mios_it->interface.get_mediator()) + " Interface";
+			  *drawer << std::make_pair(vmd_label.c_str(), mios_it->interface);
 			}
 		      if(!tios_it->interface.is_empty())
 			{
@@ -1284,6 +1299,16 @@ namespace SBL
 			    Mediator_labels_traits::to_string(tios_it->interface.get_mediator());
 			  std::string tio_name = ti_name + "_interface_output";
 			  *xml << boost::serialization::make_nvp(tio_name.c_str(), *tios_it);
+
+			  if(vmd_out == NULL)
+			    {
+			      vmd_out = new std::ofstream(f_name_vmd.c_str());
+			      drawer = new SBL::IO::VMD_drawer(*vmd_out);
+			      drawer->set_cloning(true);
+			    }
+			  std::string vmd_label = 
+			    Partner_labels_traits::to_string(partner_1) +  Partner_labels_traits::to_string(partner_2) + Mediator_labels_traits::to_string(mios_it->interface.get_mediator()) + " Interface";
+			  *drawer << std::make_pair(vmd_label.c_str(), mios_it->interface);
 
 			  if(this->m_interface_shelling)
 			    {
@@ -1304,6 +1329,8 @@ namespace SBL
 			}
 		    }
 
+		  delete vmd_out;
+		  delete drawer;
 		  delete xml;
 		  xml_out.close();
 		}

@@ -54,6 +54,10 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
 
+#ifndef _SBL_IO_VMD_DRAW_HPP_
+#include <SBL/IO/VMD_draw.hpp>
+#endif
+
 //! \cond
 using namespace boost::serialization;
 //! \endcond
@@ -662,6 +666,30 @@ namespace SBL
     };
 
   }//end namespace Models
+
+  namespace IO
+  {
+
+    template <class Drawer>
+    struct VMD_draw<Drawer, SBL::Models::Default_atom_with_epick_traits::Particle_base>
+    {
+      inline VMD_draw(Drawer& drawer, const SBL::Models::Default_atom_with_epick_traits::Particle_base& p)
+      {
+	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+      }
+    };
+
+    template <class Drawer>
+    struct VMD_draw<Drawer, SBL::Models::Default_atom_with_epeck_traits::Particle_base>
+    {
+      inline VMD_draw(Drawer& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
+      {
+	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+      }
+    };
+    
+
+  }//end namespace IO
 
 }//end namespace SBL
 
