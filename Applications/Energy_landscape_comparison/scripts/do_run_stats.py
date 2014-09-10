@@ -72,12 +72,37 @@ class Energy_landscape_comparison_runner:
 
 class Energy_landscape_comparison_stats_maker:
 
+    def get_real_name(self, name):
+
+        if name == "gmin":
+            return "1(gmin)"
+        elif name == "min1":
+            return "6      "
+        elif name == "min2":
+            return "8      "
+        elif name == "min3":
+            return "142    "
+        elif name == "min4":
+            return "311    "
+        elif name == "min5":
+            return "1974   "
+        elif name == "min6":
+            return "7305   "
+        elif name == "min7":
+            return "11134  "
+        elif name == "min8":
+            return "12760  "
+        elif name == "min9":
+            return "33250  "
+        else:
+            return name
+
     def make_txt_table(self, fp, costs_emd, costs_emd_cc, caption):
 
         for key1 in sorted(costs_emd.keys()):
             for key2 in sorted(costs_emd[key1].keys()):
                 if key1 < key2:
-                    fp.write("%s %s %.2f %.2f %.2f\n" % (key1, key2, costs_emd[key1][key2], costs_emd_cc[key1][key2], costs_emd_cc[key2][key1]))
+                    fp.write("%s %s %.2f %.2f %.2f\n" % (self.get_real_name(key1), self.get_real_name(key2), costs_emd[key1][key2], costs_emd_cc[key1][key2], costs_emd_cc[key2][key1]))
 
     def make_latex_table(self, fp, dictionary, caption):
 
@@ -89,12 +114,12 @@ class Energy_landscape_comparison_stats_maker:
 
         fp.write("\\hline\n")
         for key1 in sorted(dictionary.keys()):
-            fp.write("& %s" % key1.replace("_", "\\_"))
+            fp.write("& %s" % self.get_real_name(key1.replace("_", "\\_")))
         fp.write("\\\\\n")
         fp.write("\\hline\n")
 
         for key1 in sorted(dictionary.keys()):
-            fp.write("%s " % key1.replace("_", "\\_"))
+            fp.write("%s " % self.get_real_name(key1.replace("_", "\\_")))
             for key2 in sorted(dictionary[key1].keys()):
                 if dictionary[key1][key2] == "nan":
                     fp.write(" & nan ")
@@ -162,7 +187,26 @@ class Energy_landscape_comparison_stats_maker:
                     vertices_dict[min1] = {min2 : connectivities[0][0]}
                     edges_dict[min1] = {min2 : connectivities[1][0]}
                     cost_dict[min1] = {min2 : connectivities[2][0]}
-            
+
+        min_keys = []
+        max_keys = []
+        for key1 in cost_cc_dict.keys():
+            for key2 in cost_cc_dict[key1].keys():
+                min_key1 = key1
+                min_key2 = key2
+                if cost_cc_dict[key1][key2] > cost_cc_dict[key2][key1]:
+                    min_key1 = key2
+                    min_key2 = key1
+                if len(min_keys) == 0:
+                    min_keys.extend([min_key1, min_key2])
+                    max_keys.extend([min_key2, min_key1])
+                else:
+                    if cost_cc_dict[min_key1][min_key2] < cost_cc_dict[min_keys[0]][min_keys[1]]:
+                        min_keys = [min_key1, min_key2]
+                    if cost_cc_dict[min_key2][min_key1] > cost_cc_dict[max_keys[0]][max_keys[1]]:
+                        max_keys = [min_key2, min_key1]
+
+                    
         fp = open("elc.tex", "w")
         self.make_latex_table(fp, cost_dict, "Total cost  in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         self.make_latex_table(fp, cost_cc_dict, "Total cost  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
