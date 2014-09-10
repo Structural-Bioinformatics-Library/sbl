@@ -120,6 +120,8 @@ namespace SBL
       struct Particle_base : public ParticleTraitsBase::Particle_base
       {
 
+	typedef typename ParticleTraitsBase::Particle_base Base;
+
       private:
       
 	System_label    m_label;

@@ -677,6 +677,18 @@ namespace SBL
       {
 	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
       }
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, InputIterator begin, InputIterator end)
+      {
+	drawer << "set numr [molinfo top get numreps]\n";
+	drawer << "set n [expr $numr -1]\n";
+
+	InputIterator it = begin;
+	drawer << "mol modselect $n top  { " << (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	it++;
+	for(; it != end; it++)
+	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+      }
     };
 
     template <class Drawer>

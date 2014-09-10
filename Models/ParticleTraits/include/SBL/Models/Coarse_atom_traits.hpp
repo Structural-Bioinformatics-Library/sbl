@@ -542,6 +542,40 @@ namespace SBL
 
   }//end namespace Models
 
+  namespace IO
+  {
+
+    template <class Drawer>
+    struct VMD_draw<Drawer, SBL::Models::Coarse_atom_with_epick_traits::Particle_base>
+    {
+      inline VMD_draw(Drawer& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_base& p)
+      {
+	double x = CGAL::to_double(p.x());
+	double y = CGAL::to_double(p.y());
+	double z = CGAL::to_double(p.z());
+	drawer << "graphics top sphere {" << x << " " << y << " " << z 
+	       << "} radius " << CGAL::to_double(p.radius()) << " resolution " << drawer.get_vertex_resolution()
+	       << "\n";
+      }
+    };
+
+    template <class Drawer>
+    struct VMD_draw<Drawer, SBL::Models::Coarse_atom_with_epeck_traits::Particle_base>
+    {
+      inline VMD_draw(Drawer& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_base& p)
+      {
+	double x = CGAL::to_double(p.x());
+	double y = CGAL::to_double(p.y());
+	double z = CGAL::to_double(p.z());
+	drawer << "graphics top sphere {" << x << " " << y << " " << z 
+	       << "} radius " << CGAL::to_double(p.radius()) << " resolution " << drawer.get_vertex_resolution()
+	       << "\n";
+      }
+    };
+    
+
+  }//end namespace IO
+
 }//end namespace SBL
 
 #endif
