@@ -97,12 +97,33 @@ class Energy_landscape_comparison_stats_maker:
         else:
             return name
 
-    def make_txt_table(self, fp, costs_emd, costs_emd_cc, caption):
+    def get_min_max_keys(self, dictionary):
+        min_keys = []
+        max_keys = []
+        for key1 in dictionary.keys():
+            for key2 in dictionary[key1].keys():
+                min_key1 = key1
+                min_key2 = key2
+                if dictionary[key1][key2] > dictionary[key2][key1]:
+                    min_key1 = key2
+                    min_key2 = key1
+                if len(min_keys) == 0:
+                    min_keys.extend([min_key1, min_key2])
+                    max_keys.extend([min_key2, min_key1])
+                else:
+                    if dictionary[min_key1][min_key2] < dictionary[min_keys[0]][min_keys[1]]:
+                        min_keys = [min_key1, min_key2]
+                    if dictionary[min_key2][min_key1] > dictionary[max_keys[0]][max_keys[1]]:
+                        max_keys = [min_key2, min_key1]
+
+        return [min_keys, max_keys]
+
+    def make_txt_table(self, fp, costs_emd, costs_emd_cc, flow_dict, caption):
 
         for key1 in sorted(costs_emd.keys()):
             for key2 in sorted(costs_emd[key1].keys()):
                 if key1 < key2:
-                    fp.write("%s %s %.2f %.2f %.2f\n" % (self.get_real_name(key1), self.get_real_name(key2), costs_emd[key1][key2], costs_emd_cc[key1][key2], costs_emd_cc[key2][key1]))
+                    fp.write("%s %s %.2f %.2f %.2f %.2f %.2f\n" % (self.get_real_name(key1), self.get_real_name(key2), costs_emd[key1][key2], costs_emd_cc[key1][key2], costs_emd_cc[key2][key1], flow_dict[key1][key2], flow_dict[key2][key1]))
 
     def make_latex_table(self, fp, dictionary, caption):
 
@@ -188,26 +209,16 @@ class Energy_landscape_comparison_stats_maker:
                     edges_dict[min1] = {min2 : connectivities[1][0]}
                     cost_dict[min1] = {min2 : connectivities[2][0]}
 
-        min_keys = []
-        max_keys = []
-        for key1 in cost_cc_dict.keys():
-            for key2 in cost_cc_dict[key1].keys():
-                min_key1 = key1
-                min_key2 = key2
-                if cost_cc_dict[key1][key2] > cost_cc_dict[key2][key1]:
-                    min_key1 = key2
-                    min_key2 = key1
-                if len(min_keys) == 0:
-                    min_keys.extend([min_key1, min_key2])
-                    max_keys.extend([min_key2, min_key1])
-                else:
-                    if cost_cc_dict[min_key1][min_key2] < cost_cc_dict[min_keys[0]][min_keys[1]]:
-                        min_keys = [min_key1, min_key2]
-                    if cost_cc_dict[min_key2][min_key1] > cost_cc_dict[max_keys[0]][max_keys[1]]:
-                        max_keys = [min_key2, min_key1]
+        min_max_cost_keys = self.get_min_max_keys(cost_cc_dict)
+        min_max_flow_keys = self.get_min_max_keys(flow_dict)
 
                     
         fp = open("elc.tex", "w")
+        fp.write("min of max of costs: %s %s %.2f" % (self.get_real_name(min_max_cost_keys[0][0]), self.get_real_name(min_max_cost_keys[0][1]), cost_cc_dict[min_max_cost_keys[0][0]][min_max_cost_keys[0][1]]))
+        fp.write("max of min of costs: %s %s %.2f" % (self.get_real_name(min_max_cost_keys[1][0]), self.get_real_name(min_max_cost_keys[1][1]), cost_cc_dict[min_max_cost_keys[1][0]][min_max_cost_keys[1][1]]))
+        fp.write("min of max of flows: %s %s %.2f" % (self.get_real_name(min_max_flow_keys[0][0]), self.get_real_name(min_max_flow_keys[0][1]), flow_dict[min_max_flow_keys[0][0]][min_max_flow_keys[0][1]]))
+        fp.write("max of min of flows: %s %s %.2f" % (self.get_real_name(min_max_flow_keys[1][0]), self.get_real_name(min_max_flow_keys[1][1]), flow_dict[min_max_flow_keys[1][0]][min_max_flow_keys[1][1]]))
+
         self.make_latex_table(fp, cost_dict, "Total cost  in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         self.make_latex_table(fp, cost_cc_dict, "Total cost  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         self.make_latex_table(fp, vertices_dict, "Pourcentage of valid connectivity of vertices in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
@@ -253,7 +264,7 @@ class Energy_landscape_comparison_stats_maker:
             
         print cost_dict
         fp = open("elc-supp.txt", "w")
-        self.make_txt_table(fp, cost_dict, cost_cc_dict, "Comparison of costs in EMD and EMD CC. The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
+        self.make_txt_table(fp, cost_dict, cost_cc_dict, flow_dict, "Comparison of costs in EMD and EMD CC. The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         fp.close()
 
 
