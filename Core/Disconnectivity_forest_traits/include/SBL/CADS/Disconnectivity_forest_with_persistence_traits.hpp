@@ -623,7 +623,9 @@ namespace SBL
 
       //eliminate the persistence of saddles that do not connect different ccs.
       if(boost::out_degree(w, G) == 1)
-	G[w].is_persistent_internal_vertex = false;
+	{
+	  G[w].is_persistent_internal_vertex = false;
+	}
       return w;
     }
 
