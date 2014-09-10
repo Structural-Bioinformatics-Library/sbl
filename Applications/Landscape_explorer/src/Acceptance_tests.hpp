@@ -8,7 +8,7 @@
 
 #include "boost/random.hpp"
 #include "boost/generator_iterator.hpp"
-
+#include <limits>
 template <bool PROTECTED>
 CGAL::Interval_nt<PROTECTED> exp(const CGAL::Interval_nt<PROTECTED>& x)
 {
@@ -139,6 +139,182 @@ public:
       res = true;
       m_decrease_energy++;
     }
+
+  return res;
+
+  }
+
+  
+
+
+    //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("nb_rejected", m_nb_rejected);
+    ar & boost::serialization::make_nvp("T", m_T);
+    ar & boost::serialization::make_nvp("LambdaTmf", m_lambda_Tmf);
+    ar & boost::serialization::make_nvp("Tmf_multiplications",Tmf_multiplications);
+    ar & boost::serialization::make_nvp("Tmf_divisions",Tmf_divisions);
+    ar & boost::serialization::make_nvp("nb_fails_max", m_nb_fails_max);
+    ar & boost::serialization::make_nvp("nb_decrease", m_decrease_energy);
+
+      
+  }
+  
+};
+template <class NumberType = double>
+class Metropolis_test_with_temperature_tuning_based_on_energy_range{
+
+public:
+  typedef NumberType FT;
+typedef boost::mt19937 RNGType;
+  
+protected:
+  
+  // Boltzmann constant
+  FT m_Boltz_K;
+
+  //Parameters for temperature manipulation scheme//
+
+  // number of consecutive failures
+  FT m_T;
+  long int m_nb_fails;    
+  // num of consecutive failures to increase T
+  long int m_nb_fails_max; 
+
+  FT m_curr_max_energy, m_curr_min_energy;
+
+  // temp. multiplicative factor
+  FT m_lambda_Tmf;    
+  
+  // counters
+  long int Tmf_multiplications, Tmf_divisions;
+
+  // nb of rejected points during a run
+  long int m_nb_rejected;
+
+  long m_decrease_energy;
+
+  RNGType* rng;
+  boost::uniform_real<>* distribution;
+  boost::variate_generator< RNGType, boost::uniform_real<> >*
+  dice;
+    
+public:
+
+
+  Metropolis_test_with_temperature_tuning_based_on_energy_range(): m_nb_fails(0), m_nb_rejected(0), m_decrease_energy(0),  Tmf_multiplications(0), Tmf_divisions(0),m_curr_min_energy(std::numeric_limits<double>::min()) ,m_curr_max_energy(std::numeric_limits<double>::max())
+  {
+    rng = new RNGType(time(NULL));
+
+    distribution = new boost::uniform_real<>(0,1);
+    dice = new boost::variate_generator< RNGType, boost::uniform_real<> >(*rng, *distribution);
+  }
+
+  ~Metropolis_test_with_temperature_tuning_based_on_energy_range()
+  {
+    delete rng;
+    delete distribution;
+    delete dice;
+  }
+
+  inline std::string  get_params_string(void){
+    boost::format ft("Temp:  %s;  Lambda :%s ; kB : %s; ");
+    ft % m_T % m_lambda_Tmf %  m_Boltz_K;
+    return ft.str();
+  }
+  inline void set_kB(const FT& kB){
+    m_Boltz_K = kB;
+  }
+  inline void set_nb_fails_max(long int nb_fails_max){
+    m_nb_fails_max =  nb_fails_max;
+  }
+  inline void set_T_init(const FT& T){
+    m_T = T;
+  }
+  inline void set_lambda(const FT& lambda){
+    m_lambda_Tmf = lambda;
+  }
+
+  inline void update(unsigned nb_fails_max){
+    m_nb_fails_max =  nb_fails_max;
+  }
+
+  inline void update_bounds(FT energy){
+
+    if  (m_curr_max_energy == std::numeric_limits<double>::max()){
+       m_curr_min_energy =  energy;
+       m_curr_max_energy =  energy;
+    }
+    else {  
+      if (energy < m_curr_min_energy ) m_curr_min_energy =  energy;
+      if (energy > m_curr_max_energy ) m_curr_max_energy =  energy;
+    }
+  }
+  template<class ELSample>
+  inline bool operator()(const ELSample& p, const ELSample& q){
+
+    assert(ELSampleConcept::get_sample(p).has_energy());
+    assert(ELSampleConcept::get_sample(q).has_energy());
+    
+    bool res = false; // result
+
+    FT h_p = ELSampleConcept::get_sample(p).get_energy();
+    FT h_q = ELSampleConcept::get_sample(q).get_energy();
+    //
+    if  (m_curr_max_energy == std::numeric_limits<double>::max()) update_bounds(h_p);
+    std::cout<<"Energy range: "<<m_curr_max_energy << " " << m_curr_min_energy<<std::endl;
+    std::cout<<"energies p & q: "<<h_p<<" " <<h_q<<std::endl;
+
+
+  if (h_q > h_p){
+    //FT expo = (h_new - h_near) / (m_Boltz_K*m_T);
+
+    FT delta_h = h_q - h_p;
+    FT expo = delta_h / (m_Boltz_K*m_T);
+    FT metro = exp ( -expo );
+
+    assert(metro >= 0 && metro <= 1);
+    FT random  = (*dice)();
+    // std::cout<< "Random accept: "<<random<<std::endl;
+    bool accept_metro = metro > random;
+
+    // energy increases, but moderate climb accepted
+    if (accept_metro){
+
+      FT cost_range = m_curr_max_energy - m_curr_min_energy;
+      if (cost_range == 0) cost_range = 10;
+				    
+      // decrease temp
+      m_T  = m_T / pow(2, (h_q - h_p)/0.1 * cost_range); 
+      // reset failure counter
+      m_nb_fails = 0;              
+      Tmf_divisions += 1;
+      res = true;
+    }
+    // climb faile: increase the temperature
+    else{
+      // increment the failure counter and the overall rejection counter
+      m_nb_rejected++;
+	m_T = m_T * pow(2, m_lambda_Tmf); // increase temp	  
+	  Tmf_multiplications += 1;
+	}
+    }
+    
+    // energy decreases: always accept
+    else 
+      {
+	res = true;
+	m_decrease_energy++;
+      }
+
+  if (res) update_bounds(h_q);
 
   return res;
 
