@@ -299,6 +299,34 @@ OutputIterator all_against_all(InputIterator begin1, InputIterator end1, InputIt
 }
 
 template <class InputIterator, class OutputIterator>
+OutputIterator all_against_all_with_achirality(InputIterator begin1, InputIterator end1, InputIterator begin2, InputIterator end2, 
+			       OutputIterator out)
+{
+  LRMSD lrmsd;
+  std::cout << "Computing all lrmsd..." << std::endl;
+  boost::progress_display show_progress(std::distance(begin1, end1)*std::distance(begin2, end2));
+  for(InputIterator it = begin1; it != end1; it++)
+    {
+      std::vector<FT> dists;
+      for(InputIterator jt = begin2; jt != end2; jt++)
+	{
+	  FT d = lrmsd(*it, *jt);
+	  typename K::Vector_d V((*jt).dimension(), (*jt).cartesian_begin(), (*jt).cartesian_end());
+	  Conformation mirror = *jt - 2*V;
+	  FT d_mirror = lrmsd(*it, mirror);
+	  std::cout<<"d: "<<d<<"d_mirror: "<<d_mirror<<std::endl;
+	  if(d_mirror < d)
+	    dists.push_back(d_mirror);
+	  else
+	    dists.push_back(d);
+	  ++show_progress;
+	}
+      *out = dists;;
+    }
+  return out;
+}
+
+template <class InputIterator, class OutputIterator>
 OutputIterator collect_common_conformations(InputIterator begin1, InputIterator end1, InputIterator begin2, InputIterator end2, 
 					    const FT& threshold, OutputIterator out)
 {

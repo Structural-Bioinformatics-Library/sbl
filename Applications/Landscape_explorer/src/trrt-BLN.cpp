@@ -14,7 +14,9 @@
 #include "Sample_generators.hpp"
 #include "Sample_selectors.hpp"
 #include "Sample_extenders.hpp"
-#include "TRRT_tree_with_quench.hpp"
+//#include "TRRT_tree_with_quench.hpp"
+#include "TRRT_tree.hpp"
+
 #include "Acceptance_tests.hpp"
 
 #include <CGAL/Cartesian_d.h>
@@ -118,10 +120,10 @@ typedef T_BLN_quencher<EL_sample, NT>                                           
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_RRT<Sample_generator, NNG_query>     Sample_selector;
 typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
-typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
-
+//typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
+typedef Metropolis_test_with_temperature_tuning_based_on_energy_range<NT>                                          Acceptance_test;
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
-typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
+typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
 
 class Stop_criterion_with_check_points{
 
@@ -254,7 +256,7 @@ public:
 
 };
 
-typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion_with_check_points, Landscape_rep, Output_archive> 
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;
 
 typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager;

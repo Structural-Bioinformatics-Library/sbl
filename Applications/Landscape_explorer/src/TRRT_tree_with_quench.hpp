@@ -238,9 +238,9 @@ public:
     std::pair<bool, EL_sample> p_quenched = quench(p);
     
     if (p_quenched.first ){
-
+      std::cout<<"Minimized sample of energy "<< ELSampleConcept::get_sample(p).get_energy()
       this->set_energy(p_quenched.second);
-
+      
       typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p_quenched.second);
       if (it != m_ref_minima.end())
 	{
