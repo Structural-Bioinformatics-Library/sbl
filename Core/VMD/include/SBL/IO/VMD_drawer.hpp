@@ -51,22 +51,25 @@ namespace SBL
       double         m_vertex_radius;
       
       double         m_edge_radius;
+      
+      double         m_added_radius;
 
       //Constructors
 
     public:
 
       inline VMD_drawer(std::ostream& out = std::cout)
-	: m_mol_id(0),
+	: m_out(out),
+	  m_mol_id(0),
 	  m_mol_name("noname"),
 	  m_color_id(0),
 	  m_is_transparent(false),
 	  m_is_visible(true),
 	  m_is_cloning(false),
-	  m_out(out),
 	  m_vertex_resolution(20),
 	  m_vertex_radius(0.05),
-	  m_edge_radius(0.05)
+	  m_edge_radius(0.05),
+	  m_added_radius(0)
       {
       }
 
@@ -153,8 +156,43 @@ namespace SBL
       {
 	this->m_edge_radius = radius;
       }
+      
+      inline double get_added_radius(void)const
+      {
+	return this->m_added_radius;
+      }
+      
+      inline void set_added_radius(double radius)
+      {
+	this->m_added_radius = radius;
+      }
 
     public:
+      
+      inline void add_new_representation(void)
+      {
+	this->m_out << "mol addrep top" << std::endl;
+      }
+      
+      inline void delete_first_representation(void)
+      {
+	this->m_out << "mol delrep 0 top" << std::endl;
+      }
+      
+      inline void set_default_representation(const std::string& rep)
+      {
+	this->m_out << "mol representation vdw" << std::endl;
+      }
+      
+      inline void set_default_color_id(unsigned color_id)
+      {
+	this->m_out << "mol color \"ColorID " << color_id << "\"" << std::endl;
+      }
+      
+      inline void set_graphics_color_id(unsigned color_id)
+      {
+	this->m_out << "graphics top color " << color_id << std::endl;
+      }
 
       template <class DrawableObject>
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, DrawableObject> object)
@@ -167,10 +205,8 @@ namespace SBL
 	else
 	  drawer.m_out << "mol new" << std::endl;
 
-	drawer.m_out << "mol rename top {" << object.first << "}" << std::endl;
 	drawer.m_out << "set mol" << drawer.m_mol_id << " [molinfo top]" << std::endl;
 	drawer.m_out << "set molid(" << drawer.m_mol_id << ") $mol" << drawer.m_mol_id << "" << std::endl;
-	drawer.m_out << "graphics $mol" << drawer.m_mol_id << " color " << drawer.m_color_id << std::endl;
 	if(drawer.m_is_transparent) 
 	  drawer.m_out << "graphics top material Transparent" << std::endl;
 	if(!drawer.m_is_visible) 
@@ -188,6 +224,13 @@ namespace SBL
 	SBL::IO::VMD_draw<Self, DrawableObject>(drawer, object);
 	return drawer;
       }
+      
+      template <class InputIterator>
+      friend inline Self& operator<<(Self& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	SBL::IO::VMD_draw<Self, typename InputIterator::value_type>(drawer, range);
+	return drawer;
+      }
 
       //same as before, but init and draw a collection of objects gathered in one molecule.
       template <class InputIterator>
@@ -201,7 +244,6 @@ namespace SBL
 	else
 	  drawer.m_out << "mol new" << std::endl;
 
-	drawer.m_out << "mol rename top {" << object.first << "}" << std::endl;
 	drawer.m_out << "set mol" << drawer.m_mol_id << " [molinfo top]" << std::endl;
 	drawer.m_out << "set molid(" << drawer.m_mol_id << ") $mol" << drawer.m_mol_id << "" << std::endl;
 	drawer.m_out << "graphics $mol" << drawer.m_mol_id << " color " << drawer.m_color_id << std::endl;
@@ -209,10 +251,11 @@ namespace SBL
 	  drawer.m_out << "graphics top material Transparent" << std::endl;
 	if(!drawer.m_is_visible) 
 	  drawer.m_out << "mol off $mol" << drawer.m_mol_id << std::endl;
-	drawer.m_out << "mol rename top { " << object.first << "}" << std::endl;
+	drawer.m_out << "mol rename top {" << object.first << "}" << std::endl;
 	drawer.m_mol_id++;
 
-	SBL::IO::VMD_draw<Self, typename InputIterator::value_type>(drawer, std::make_pair(object.second.first, object.second.second));
+	for(InputIterator it = object.second.first; it != object.second.second; it++)
+	  SBL::IO::VMD_draw<Self, typename InputIterator::value_type>(drawer, *it);
 	return drawer;
       }
 

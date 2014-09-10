@@ -182,7 +182,7 @@ set_particles_for_acomplex(SBL::Modules::Loader_base& loader, SBL::Modules::Modu
   File_loader& file_loader = (File_loader&)loader;
   Alpha_complex_module& ac_module = (Alpha_complex_module&)module;
 
-  assert(file_loader.get_data().has_model(file_loader));
+  assert(file_loader.get_data().has_model(file_loader.get_model_number()));
   
   Particles_builder()(file_loader.get_data().get_model(file_loader.get_model_number()),
 		      std::back_inserter(ac_module.get_particles()));

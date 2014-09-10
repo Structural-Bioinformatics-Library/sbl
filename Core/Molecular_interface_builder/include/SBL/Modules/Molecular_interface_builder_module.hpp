@@ -1265,6 +1265,7 @@ namespace SBL
 		      vmd_out = new std::ofstream(f_name_vmd.c_str());
 		      drawer = new SBL::IO::VMD_drawer(*vmd_out);
 		      drawer->set_cloning(true);
+		      drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 		      std::string vmd_label = Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) + " Interface";
 		      *drawer << std::make_pair(vmd_label.c_str(), this->get_bicolor_interface(partner_1, partner_2));
 		    }
@@ -1286,6 +1287,7 @@ namespace SBL
 			      vmd_out = new std::ofstream(f_name_vmd.c_str());
 			      drawer = new SBL::IO::VMD_drawer(*vmd_out);
 			      drawer->set_cloning(true);
+			      drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
 			    }
 			  std::string vmd_label = 
 			    Partner_labels_traits::to_string(partner_1) + Mediator_labels_traits::to_string(mios_it->interface.get_mediator()) + "-" +
@@ -1307,8 +1309,8 @@ namespace SBL
 			      drawer->set_cloning(true);
 			    }
 			  std::string vmd_label = 
-			    Partner_labels_traits::to_string(partner_1) +  Partner_labels_traits::to_string(partner_2) + Mediator_labels_traits::to_string(mios_it->interface.get_mediator()) + " Interface";
-			  *drawer << std::make_pair(vmd_label.c_str(), mios_it->interface);
+			    Partner_labels_traits::to_string(partner_1) +  Partner_labels_traits::to_string(partner_2) + Mediator_labels_traits::to_string(tios_it->interface.get_mediator()) + " Interface";
+			  *drawer << std::make_pair(vmd_label.c_str(), tios_it->interface);
 
 			  if(this->m_interface_shelling)
 			    {

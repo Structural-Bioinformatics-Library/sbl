@@ -678,16 +678,26 @@ namespace SBL
 	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
       }
       template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, InputIterator begin, InputIterator end)
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
+        std::map<std::pair<std::string, std::string>, double> name_to_radius;
+        for(InputIterator it = range.first; it != range.second; it++)
+          if(!(*it).is_fake())
+            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).radius())));
+	
+        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
+	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
+	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
+
 	drawer << "set numr [molinfo top get numreps]\n";
 	drawer << "set n [expr $numr -1]\n";
 
-	InputIterator it = begin;
+	InputIterator it = range.first;
 	drawer << "mol modselect $n top  { " << (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
 	it++;
-	for(; it != end; it++)
+	for(; it != range.second; it++)
 	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	drawer << " } \n";
       }
     };
 
@@ -697,6 +707,29 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, const SBL::Models::Default_atom_with_epeck_traits::Particle_base& p)
       {
 	drawer << "(chain " << p.chain_identifier() << " and resid " << p.residue_sequence_number() << " and name " << p.atom_name() << ")";
+      }
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+        std::map<std::pair<std::string, std::string>, double> name_to_radius;
+        for(InputIterator it = range.first; it != range.second; it++)
+          if(!(*it).is_fake())
+            name_to_radius.insert(std::make_pair(std::make_pair((*it).element(), (*it).atom_name()), CGAL::to_double((*it).radius())));
+	
+        for(typename std::map<std::pair<std::string, std::string>, double>::const_iterator 
+	      it = name_to_radius.begin(); it != name_to_radius.end(); it++)
+	  drawer << "set sel [atomselect top \"element " << it->first.first << " and name "  << it->first.second << "\"]\n$sel set radius " << CGAL::to_double(it->second + drawer.get_added_radius()) << "\n";
+
+
+	drawer << "set numr [molinfo top get numreps]\n";
+	drawer << "set n [expr $numr -1]\n";
+
+	InputIterator it = range.first;
+	drawer << "mol modselect $n top  { " << (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	it++;
+	for(; it != range.second; it++)
+	  drawer << " or " <<  (const SBL::Models::Default_atom_with_epick_traits::Particle_base&)(*it);
+	drawer << " } \n";
       }
     };
     
