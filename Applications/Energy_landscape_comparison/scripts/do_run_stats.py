@@ -254,6 +254,7 @@ class Energy_landscape_comparison_stats_maker:
 
         for b in batches:
             data_base = PALSE_xml_DB()
+            print b.get_output_directory()
             data_base.load_from_directory(b.get_output_directory())
             rem_min_names = re.search(r'_([^_]+_?r?\d?)__tg.*_([^_]+_?r?\d?)__tg', b.get_output_directory())
             min1 = rem_min_names.group(1)
