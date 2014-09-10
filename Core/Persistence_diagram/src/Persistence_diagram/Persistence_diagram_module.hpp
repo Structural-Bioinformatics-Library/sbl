@@ -440,6 +440,9 @@ namespace SBL
     run(bool verbose, std::ostream& out)
     {
       std::multimap<FT, Edge> filtered_edges;
+
+      Disconnectivity_forest_traits::set_persistence_threshold(this->m_persistence_threshold, this->m_forest);
+
       if(this->m_mst_filter)
 	this->filter_edges(this->m_sorted_edges.begin(), this->m_sorted_edges.end(), std::inserter(filtered_edges, filtered_edges.begin()));
       else
@@ -453,9 +456,6 @@ namespace SBL
 	{
 	  this->run(this->m_sorted_vertices.begin(), this->m_sorted_vertices.end(), filtered_edges.begin(), filtered_edges.end(), this->m_forest, verbose, out);
 	}
-
-      if(this->m_persistence_threshold >= 0)
-	Disconnectivity_forest_traits::set_persistence_threshold(this->m_persistence_threshold, this->m_forest);
 
       //compute the pair of critical weights for each point, i.e when it appears, and when it is merged to , or accrecated.
       this->m_critical_weights.clear();
