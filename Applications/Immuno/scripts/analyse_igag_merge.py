@@ -539,8 +539,8 @@ plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(fronti
                                                                           "Ratio",
                                                                           "_ratio", key_names)
 """
-plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths_at_interface)
-plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths)
+plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths_at_interface, "Interface")
+plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths, "All")
 
 # boube
 """
