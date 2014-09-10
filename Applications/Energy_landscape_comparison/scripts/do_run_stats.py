@@ -230,11 +230,11 @@ class Energy_landscape_comparison_stats_maker:
 
                     
         fp = open("elc.tex", "w")
-        fp.write("min of costs ratio: %s %s %.2f\n" % (self.get_real_name(min_med_max_cost_keys[0][0]), self.get_real_name(min_med_max_cost_keys[0][1]), cost_cc_dict[min_med_max_cost_keys[0][0]][min_med_max_cost_keys[0][1]]/cost_cc_dict[min_med_max_cost_keys[0][1]][min_med_max_cost_keys[0][0]]))
+        fp.write("min of costs ratio   : %s %s %.2f\n" % (self.get_real_name(min_med_max_cost_keys[0][0]), self.get_real_name(min_med_max_cost_keys[0][1]), cost_cc_dict[min_med_max_cost_keys[0][0]][min_med_max_cost_keys[0][1]]/cost_cc_dict[min_med_max_cost_keys[0][1]][min_med_max_cost_keys[0][0]]))
         fp.write("median of costs ratio: %s %s %.2f\n" % (self.get_real_name(min_med_max_cost_keys[1][0]), self.get_real_name(min_med_max_cost_keys[1][1]), cost_cc_dict[min_med_max_cost_keys[1][0]][min_med_max_cost_keys[1][1]]/cost_cc_dict[min_med_max_cost_keys[1][1]][min_med_max_cost_keys[1][0]]))
-        fp.write("max of costs ratio: %s %s %.2f\n" % (self.get_real_name(min_med_max_cost_keys[2][0]), self.get_real_name(min_med_max_cost_keys[2][1]), cost_cc_dict[min_med_max_cost_keys[2][0]][min_med_max_cost_keys[2][1]]/cost_cc_dict[min_med_max_cost_keys[2][1]][min_med_max_cost_keys[2][0]]))
-        fp.write("min of max of flows: %s %s %.2f\n" % (self.get_real_name(min_max_flow_keys[0][0]), self.get_real_name(min_max_flow_keys[0][1]), flow_dict[min_max_flow_keys[0][0]][min_max_flow_keys[0][1]]))
-        fp.write("max of min of flows: %s %s %.2f\n" % (self.get_real_name(min_max_flow_keys[1][0]), self.get_real_name(min_max_flow_keys[1][1]), flow_dict[min_max_flow_keys[1][0]][min_max_flow_keys[1][1]]))
+        fp.write("max of costs ratio   : %s %s %.2f\n" % (self.get_real_name(min_med_max_cost_keys[2][0]), self.get_real_name(min_med_max_cost_keys[2][1]), cost_cc_dict[min_med_max_cost_keys[2][0]][min_med_max_cost_keys[2][1]]/cost_cc_dict[min_med_max_cost_keys[2][1]][min_med_max_cost_keys[2][0]]))
+        fp.write("min of max of flows  : %s %s %.2f\n" % (self.get_real_name(min_max_flow_keys[0][0]), self.get_real_name(min_max_flow_keys[0][1]), flow_dict[min_max_flow_keys[0][0]][min_max_flow_keys[0][1]]))
+        fp.write("max of min of flows  : %s %s %.2f\n" % (self.get_real_name(min_max_flow_keys[1][0]), self.get_real_name(min_max_flow_keys[1][1]), flow_dict[min_max_flow_keys[1][0]][min_max_flow_keys[1][1]]))
 
         self.make_latex_table(fp, cost_dict, "Total cost  in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         self.make_latex_table(fp, cost_cc_dict, "Total cost  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
