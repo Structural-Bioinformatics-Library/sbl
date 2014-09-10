@@ -187,7 +187,26 @@ class Energy_landscape_comparison_stats_maker:
                     vertices_dict[min1] = {min2 : connectivities[0][0]}
                     edges_dict[min1] = {min2 : connectivities[1][0]}
                     cost_dict[min1] = {min2 : connectivities[2][0]}
-            
+
+        min_keys = []
+        max_keys = []
+        for key1 in cost_cc_dict.keys():
+            for key2 in cost_cc_dict[key1].keys():
+                min_key1 = key1
+                min_key2 = key2
+                if cost_cc_dict[key1][key2] > cost_cc_dict[key2][key1]:
+                    min_key1 = key2
+                    min_key2 = key1
+                if len(min_keys) == 0:
+                    min_keys.extend([min_key1, min_key2])
+                    max_keys.extend([min_key2, min_key1])
+                else:
+                    if cost_cc_dict[min_key1][min_key2] < cost_cc_dict[min_keys[0]][min_keys[1]]:
+                        min_keys = [min_key1, min_key2]
+                    if cost_cc_dict[min_key2][min_key1] > cost_cc_dict[max_keys[0]][max_keys[1]]:
+                        max_keys = [min_key2, min_key1]
+
+                    
         fp = open("elc.tex", "w")
         self.make_latex_table(fp, cost_dict, "Total cost  in EMD (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
         self.make_latex_table(fp, cost_cc_dict, "Total cost  in EMD CC (row is source and column is target). The names correspond to the starting minimum of the sampling using TRRT, with our default parameters, for 10000 points.")
