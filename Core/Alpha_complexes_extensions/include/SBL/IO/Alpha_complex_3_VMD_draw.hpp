@@ -98,7 +98,36 @@ namespace SBL
       }
     };
 
+    //drawing the dual of edges
+    template <class Drawer, class Dt>
+    struct VMD_draw<Drawer, std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Edge> >
+    {
+      inline VMD_draw(Drawer& drawer, 
+		      const std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Edge>& edge_dual)
+      {	
+	std::vector<typename CGAL::Fixed_alpha_shape_3<Dt>::Gt::Point_3> dual_of_edge;
+	bool is_infinite;
+	typename SBL::GT::T_Weighted_alpha_complex_extension_3<CGAL::Fixed_alpha_shape_3<Dt> >::Get_dual_of_edge
+	  (edge_dual.first)(edge_dual.second, is_infinite, std::back_inserter(dual_of_edge));
 
+	if(!is_infinite)
+	  for(unsigned i = 2; i < dual_of_edge.size(); i++)
+	    drawer << "graphics top triangle {" 
+		   << CGAL::to_double(dual_of_edge[0].x()) << " " << CGAL::to_double(dual_of_edge[0].y()) << " " << CGAL::to_double(dual_of_edge[0].z())
+		   << "} {"
+		   << CGAL::to_double(dual_of_edge[i-1].x()) << " " << CGAL::to_double(dual_of_edge[i-1].y()) << " " << CGAL::to_double(dual_of_edge[i-1].z())
+		   << "} {"
+		   << CGAL::to_double(dual_of_edge[i].x()) << " " << CGAL::to_double(dual_of_edge[i].y()) << " " << CGAL::to_double(dual_of_edge[i].z())
+		   << "}\n"
+      }
+      
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
+      {	
+	for(InputIterator it = range.first; it != range.second; it++)
+	  drawer << *it;
+      }
+    };
 
     template <class Drawer, class Gt, class Vb, class ExactAlphaComparisonTag, class Weight_tag>
     struct VMD_draw<Drawer, CGAL::Alpha_shape_vertex_base_3<Gt, Vb, ExactAlphaComparisonTag, Weight_tag> >
@@ -149,6 +178,37 @@ namespace SBL
 	    it != A->finite_facets_end(); it++)
      	  if(A->classify(*it) != CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::EXTERIOR)
 	    VMD_draw<Drawer, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet>(drawer, *it);
+      }
+    };
+
+    //drawing the dual of edges
+    template <class Drawer, class Dt, class ExactAlphaComparisonTag>
+    struct VMD_draw<Drawer, std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge> >
+    {
+      inline VMD_draw(Drawer& drawer, 
+		      const std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge>& edge_dual)
+      {	
+	std::vector<typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Gt::Point_3> dual_of_edge;
+	bool is_infinite;
+	typename SBL::GT::T_Weighted_alpha_complex_extension_3<CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag> >::Get_dual_of_edge
+	  (edge_dual.first)(edge_dual.second, is_infinite, std::back_inserter(dual_of_edge));
+
+	if(!is_infinite)
+	  for(unsigned i = 2; i < dual_of_edge.size(); i++)
+	    drawer << "graphics top triangle {" 
+		   << CGAL::to_double(dual_of_edge[0].x()) << " " << CGAL::to_double(dual_of_edge[0].y()) << " " << CGAL::to_double(dual_of_edge[0].z())
+		   << "} {"
+		   << CGAL::to_double(dual_of_edge[i-1].x()) << " " << CGAL::to_double(dual_of_edge[i-1].y()) << " " << CGAL::to_double(dual_of_edge[i-1].z())
+		   << "} {"
+		   << CGAL::to_double(dual_of_edge[i].x()) << " " << CGAL::to_double(dual_of_edge[i].y()) << " " << CGAL::to_double(dual_of_edge[i].z())
+		   << "}\n"
+      }
+      
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	for(InputIterator it = range.first; it != range.second; it++)
+	  drawer << *it;
       }
     };
 

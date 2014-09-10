@@ -592,10 +592,6 @@ namespace SBL
       template <class InputIterator>
       inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
-
-	drawer << "set numr [molinfo top get numreps]\n";
-	drawer << "set n [expr $numr -1]\n";
-	drawer << "mol modselect $n top none\n";
 	for(InputIterator it = range.first; it != range.second; it++)
 	  drawer << *it;
       }

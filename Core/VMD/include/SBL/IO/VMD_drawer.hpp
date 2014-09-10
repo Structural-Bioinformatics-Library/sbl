@@ -76,6 +76,78 @@ namespace SBL
       //Parameters
 
     public:
+
+      inline unsigned get_color_id(const std::string& color)const
+      {
+	if(color.compare("blue") == 0)
+	  return 0;
+	else if(color.compare("red") == 0)
+	  return 1;
+	else if(color.compare("gray") == 0)
+	  return 2;
+	else if(color.compare("orange") == 0)
+	  return 3;
+	else if(color.compare("yellow") == 0)
+	  return 4;
+	else if(color.compare("tan") == 0)
+	  return 5;
+	else if(color.compare("silver") == 0)
+	  return 6;
+	else if(color.compare("green") == 0)
+	  return 7;
+	else if(color.compare("white") == 0)
+	  return 8;
+	else if(color.compare("pink") == 0)
+	  return 9;
+	else if(color.compare("cyan") == 0)
+	  return 10;
+	else if(color.compare("purple") == 0)
+	  return 11;
+	else if(color.compare("lime") == 0)
+	  return 12;
+	else if(color.compare("mauve") == 0)
+	  return 13;
+	else if(color.compare("ochre") == 0)
+	  return 14;
+	else if(color.compare("iceblue") == 0)
+	  return 15;
+	else if(color.compare("black") == 0)
+	  return 16;
+	else if(color.compare("yellow2") == 0)
+	  return 17;
+	else if(color.compare("yellow3") == 0)
+	  return 18;
+	else if(color.compare("green2") == 0)
+	  return 19;
+	else if(color.compare("green3") == 0)
+	  return 20;
+	else if(color.compare("cyan2") == 0)
+	  return 21;
+	else if(color.compare("cyan3") == 0)
+	  return 22;
+	else if(color.compare("blue2") == 0)
+	  return 23;
+	else if(color.compare("blue3") == 0)
+	  return 24;
+	else if(color.compare("violet") == 0)
+	  return 25;
+	else if(color.compare("violet2") == 0)
+	  return 26;
+	else if(color.compare("magenta") == 0)
+	  return 27;
+	else if(color.compare("magenta2") == 0)
+	  return 28;
+	else if(color.compare("red2") == 0)
+	  return 29;
+	else if(color.compare("red3") == 0)
+	  return 30;
+	else if(color.compare("orange2") == 0)
+	  return 31;
+	else if(color.compare("orange3") == 0)
+	  return 32;
+	else
+	  return 0;
+      }
       
       inline unsigned get_color_id(void)const
       {
@@ -172,6 +244,9 @@ namespace SBL
       inline void add_new_representation(void)
       {
 	this->m_out << "mol addrep top" << std::endl;
+	this->m_out << "set numr [molinfo top get numreps]\n";
+	this->m_out << "set n [expr $numr -1]\n";
+	this->m_out << "mol modselect $n top  none" << std::endl;
       }
       
       inline void delete_first_representation(void)
@@ -184,14 +259,14 @@ namespace SBL
 	this->m_out << "mol representation vdw" << std::endl;
       }
       
-      inline void set_default_color_id(unsigned color_id)
+      inline void set_default_color(const std::string& color)
       {
-	this->m_out << "mol color \"ColorID " << color_id << "\"" << std::endl;
+	this->m_out << "mol color \"ColorID " << this->get_color_id(color) << "\"" << std::endl;
       }
       
-      inline void set_graphics_color_id(unsigned color_id)
+      inline void set_graphics_color(const std::string& color)
       {
-	this->m_out << "graphics top color " << color_id << std::endl;
+	this->m_out << "graphics top color " << this->get_color_id(color) << std::endl;
       }
 
       template <class DrawableObject>
