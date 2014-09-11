@@ -8,7 +8,7 @@ import re
 import PDB
 
 
-if len(sys.argv) < 1:
+if len(sys.argv) < 2:
     sys.exit("Usage: %s ids_and_chains.txt" % \
              os.path.basename(sys.argv[0]))
 

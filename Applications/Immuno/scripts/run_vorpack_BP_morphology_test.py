@@ -17,7 +17,7 @@ with open(sys.argv[1], "r") as fh:
             continue
         elts = line.split("\t")
         pdb_id = elts[0].upper()
-        pdb_path = "/run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/test_proteins_paper/structures/"+ pdb_id + ".pdb"
+        pdb_path = "/run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"+ pdb_id + ".pdb"
         partner_a = elts[1]
         partner_b = elts[2]
         out_dir = pdb_id +  "_results"
