@@ -33,8 +33,8 @@
 #include <SBL/IO/Molecular_interface_data_structures_VMD_draw.hpp>
 #endif
 
-#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
 #endif
 
 //TODO: visualisation files for VMD and output for shelling, but almost everything is already done for shelling.
@@ -392,13 +392,13 @@ namespace SBL
 
       //Reporting the interfaces
 
-      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Bicolor_interface& interface)const;
+      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Bicolor_interface& interface);
 
-      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Mediated_interface& interface)const;
+      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Mediated_interface& interface);
 
-      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface)const;
+      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface);
 
-      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling)const;
+      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling);
       
       //! @}
 
@@ -971,7 +971,7 @@ namespace SBL
     template <class ModuleTraits>
     bool
     T_Molecular_interface_builder_module<ModuleTraits>::
-    check_options(std::string& message)
+    check_options(std::string& message)const
     {
       return Base::check_options(message);
     }
@@ -1429,7 +1429,7 @@ namespace SBL
     template <class ModuleTraits>
     void
     T_Molecular_interface_builder_module<ModuleTraits>::
-    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Bicolor_interface& interface)const
+    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Bicolor_interface& interface)
     {
       std::string vmd_label =
 	Partner_labels_traits::to_string(interface.get_first_partner()) + 
@@ -1437,72 +1437,76 @@ namespace SBL
 	" Interface";
       drawer << std::make_pair(vmd_label.c_str(), interface);
 		      
-      std::list<typename Alpha_complex::Edge> contacts;
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
       for(typename Bicolor_interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j;
 	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
-	  contacts.push_back(typename Alpha_complex::Edge(c, i, j));
+	  contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Edge(c, i, j)));
 	}
 
-      std::list<typename Alpha_complex::Facet> frontier;
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
       for(typename Bicolor_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j ,k;
 	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
-	  frontier.push_back(typename Alpha_complex::Facet(c, 6 - (i + j + k)));
+	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
 	}
       
-      //to convert to the new VMD drawer
-      drawer->add_new_representation();
-      drawer->set_graphics_color("green");
-      this->get_structure_classifier()->get_model_classifier().get_geometric_model().print_VMD_Voronoi_facets(contacts.begin(), contacts.end(), *vmd_out);	      
-      drawer->set_graphics_color("gray");
-      this->get_structure_classifier()->get_model_classifier().get_geometric_model().print_VMD_Voronoi_edges(frontier.begin(), frontier.end(), *vmd_out);	       
+      drawer.add_new_representation();
+      drawer.set_graphics_color("green");
+      drawer << std::make_pair(contacts.begin(), contacts.end());
+      
+      drawer.set_graphics_color("gray");
+      drawer << std::make_pair(frontier.begin(), frontier.end());
     }
       
     template <class ModuleTraits>
     void
     T_Molecular_interface_builder_module<ModuleTraits>::
-    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Mediated_interface& interface)const
+    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Mediated_interface& interface)
     {
       std::string vmd_label = 
 	Partner_labels_traits::to_string(interface.get_first_partner()) + Mediator_labels_traits::to_string(interface.get_mediator()) + "-" +
 	Partner_labels_traits::to_string(interface.get_second_partner()) + Mediator_labels_traits::to_string(interface.get_mediator()) + " Interface";
       drawer << std::make_pair(vmd_label.c_str(), interface);
 		      
-      std::list<typename Alpha_complex::Edge> contacts;
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
       for(typename Mediated_interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j;
 	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
-	  contacts.push_back(typename Alpha_complex::Edge(c, i, j));
+	  contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Edge(c, i, j)));
 	}
 
-      std::list<typename Alpha_complex::Facet> frontier;
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
       for(typename Mediated_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j ,k;
 	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
-	  frontier.push_back(typename Alpha_complex::Facet(c, 6 - (i + j + k)));
+	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
 	}
       
-      //to convert to the new VMD drawer
-      drawer->add_new_representation();
-      drawer->set_graphics_color("green");
-      this->get_structure_classifier()->get_model_classifier().get_geometric_model().print_VMD_Voronoi_facets(contacts.begin(), contacts.end(), *vmd_out);	      
-      drawer->set_graphics_color("gray");
-      this->get_structure_classifier()->get_model_classifier().get_geometric_model().print_VMD_Voronoi_edges(frontier.begin(), frontier.end(), *vmd_out);	       
+      drawer.add_new_representation();
+      drawer.set_graphics_color("green");
+      drawer << std::make_pair(contacts.begin(), contacts.end());
+
+      drawer.set_graphics_color("gray");
+      drawer << std::make_pair(frontier.begin(), frontier.end());
     }
       
     template <class ModuleTraits>
     void
     T_Molecular_interface_builder_module<ModuleTraits>::
-    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface)const
+    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface)
     {
       std::string vmd_label = 
 	Partner_labels_traits::to_string(interface.get_first_partner()) + 
@@ -1510,71 +1514,75 @@ namespace SBL
 	Mediator_labels_traits::to_string(interface.get_mediator()) + " Interface";
       drawer << std::make_pair(vmd_label.c_str(), interface);
 		      
-      std::list<typename Alpha_complex::Edge> contacts;
-      for(typename Mediated_interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
+      for(typename Tricolor_interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j;
 	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
-	  contacts.push_back(typename Alpha_complex::Edge(c, i, j));
+	  contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Edge(c, i, j)));
 	}
 
-      std::list<typename Alpha_complex::Facet> frontier;
-      for(typename Mediated_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
-	{
-	  typename Alpha_complex::Cell_handle c;
-	  int i, j ,k;
-	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
-	  frontier.push_back(typename Alpha_complex::Facet(c, 6 - (i + j + k)));
-	}
-      
-      //to convert to the new VMD drawer
-      drawer->add_new_representation();
-      drawer->set_graphics_color("green");
-      this->get_structure_classifier()->get_model_classifier().get_geometric_model().print_VMD_Voronoi_facets(contacts.begin(), contacts.end(), *vmd_out);	      
-      drawer->set_graphics_color("gray");
-      this->get_structure_classifier()->get_model_classifier().get_geometric_model().print_VMD_Voronoi_edges(frontier.begin(), frontier.end(), *vmd_out);	       
-    }
-      
-    template <class ModuleTraits>
-    void
-    T_Molecular_interface_builder_module<ModuleTraits>::
-    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling)const
-    {
-      std::string vmd_label = 
-	Partner_labels_traits::to_string(interface.get_first_partner()) + 
-	Partner_labels_traits::to_string(interface.get_second_partner()) +
-	Mediator_labels_traits::to_string(interface.get_mediator()) + " Interface";
-      drawer << std::make_pair(vmd_label.c_str(), interface);
-		      
-      drawer->add_new_representation();
-      //drawing Voronoi interface with shelling colors
-      for(typename Interface_shelling_forest::Shells_iterator it = shelling.shells_begin(); it != shelling.shells_end(); it++)
-	{
-	  //drawing Voronoi interface
-	  std::list<typename Alpha_complex::Edge> contacts;
-	  for(typename Interface_shelling_forest::Cells_of_shell_iterator jt = shelling.cells_begin(*it); jt != shelling.cells_end(*it); jt++)
-	    {
-	      typename Alpha_complex::Cell_handle c;
-	      int i, j;
-	      this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge(cells_it->contact.get<0>(),
-												     jt->contact.get<1>(), c, i, j);
-	      contacts.push_back(typename Alpha_complex::Edge(c, i, j));
-	    }
-	  drawer->set_graphics_color(shelling.get_color_of_shell(*it));
-	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().print_VMD_Voronoi_facets(contacts.begin(), contacts.end(), *vmd_out);	      				  
-	}
-
-      std::list<typename Alpha_complex::Facet> frontier;
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
       for(typename Tricolor_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
 	{
 	  typename Alpha_complex::Cell_handle c;
 	  int i, j ,k;
 	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
-	  frontier.push_back(typename Alpha_complex::Facet(c, 6 - (i + j + k)));
+	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
 	}
-      drawer->set_graphics_color("gray");
-      this->get_structure_classifier()->get_model_classifier().get_geometric_model().print_VMD_Voronoi_edges(frontier.begin(), frontier.end(), *vmd_out);	    
+      
+      drawer.add_new_representation();
+      drawer.set_graphics_color("green");
+      drawer << std::make_pair(contacts.begin(), contacts.end());
+
+      drawer.set_graphics_color("gray");
+      drawer << std::make_pair(frontier.begin(), frontier.end());      
+    }
+      
+    template <class ModuleTraits>
+    void
+    T_Molecular_interface_builder_module<ModuleTraits>::
+    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling)
+    {
+      std::string vmd_label = 
+	Partner_labels_traits::to_string(interface.get_first_partner()) + 
+	Partner_labels_traits::to_string(interface.get_second_partner()) +
+	Mediator_labels_traits::to_string(interface.get_mediator()) + " Interface";
+      drawer << std::make_pair(vmd_label.c_str(), interface);
+		      
+      drawer.add_new_representation();
+      //drawing Voronoi interface with shelling colors
+      for(typename Interface_shelling_forest::Shells_iterator it = shelling.shells_begin(); it != shelling.shells_end(); it++)
+	{
+	  //drawing Voronoi interface
+	  std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
+	  for(typename Interface_shelling_forest::Cells_of_shell_iterator jt = shelling.cells_begin(*it); jt != shelling.cells_end(*it); jt++)
+	    {
+	      typename Alpha_complex::Cell_handle c;
+	      int i, j;
+	      this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge(jt->contact.get<0>(),
+												     jt->contact.get<1>(), c, i, j);
+	      contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+						typename Alpha_complex::Edge(c, i, j)));
+	    }
+	  drawer.set_graphics_color(shelling.get_color_of_shell(*it));
+	  drawer << std::make_pair(contacts.begin(), contacts.end());
+	}
+
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
+      for(typename Tricolor_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
+	{
+	  typename Alpha_complex::Cell_handle c;
+	  int i, j ,k;
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
+	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
+	}
+      drawer.set_graphics_color("gray");
+      drawer << std::make_pair(frontier.begin(), frontier.end());  
     }
 
   }//end namespace Modules

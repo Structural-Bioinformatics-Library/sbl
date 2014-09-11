@@ -110,20 +110,27 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Edge>& edge_dual)
       {	
-	std::vector<typename CGAL::Fixed_alpha_shape_3<Dt>::Gt::Point_3> dual_of_edge;
-	bool is_infinite;
-	typename SBL::GT::T_Weighted_alpha_complex_extension_3<CGAL::Fixed_alpha_shape_3<Dt> >::Get_dual_of_edge
-	  (edge_dual.first)(edge_dual.second, is_infinite, std::back_inserter(dual_of_edge));
+	typename Dt::Cell_handle c(&*edge_dual.second.first);
+	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, CGAL::make_triple(c, edge_dual.second.second, edge_dual.second.third)));
+      }
+      
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer,  const std::pair<InputIterator, InputIterator>& range)
+      {	
+	for(InputIterator it = range.first; it != range.second; it++)
+	  drawer << *it;
+      }
+    };
 
-	if(!is_infinite)
-	  for(unsigned i = 2; i < dual_of_edge.size(); i++)
-	    drawer << "graphics top triangle {" 
-		   << CGAL::to_double(dual_of_edge[0].x()) << " " << CGAL::to_double(dual_of_edge[0].y()) << " " << CGAL::to_double(dual_of_edge[0].z())
-		   << "} {"
-		   << CGAL::to_double(dual_of_edge[i-1].x()) << " " << CGAL::to_double(dual_of_edge[i-1].y()) << " " << CGAL::to_double(dual_of_edge[i-1].z())
-		   << "} {"
-		   << CGAL::to_double(dual_of_edge[i].x()) << " " << CGAL::to_double(dual_of_edge[i].y()) << " " << CGAL::to_double(dual_of_edge[i].z())
-		   << "}\n";
+    //drawing the dual of facets
+    template <class Drawer, class Dt>
+    struct VMD_draw<Drawer, std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Facet> >
+    {
+      inline VMD_draw(Drawer& drawer, 
+		      const std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Facet>& facet_dual)
+      {	
+	typename Dt::Cell_handle c(&*facet_dual.second.first);
+	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
       }
       
       template <class InputIterator>
@@ -194,20 +201,27 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge>& edge_dual)
       {	
-	std::vector<typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Gt::Point_3> dual_of_edge;
-	bool is_infinite;
-	typename SBL::GT::T_Weighted_alpha_complex_extension_3<CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag> >::Get_dual_of_edge
-	  (edge_dual.first)(edge_dual.second, is_infinite, std::back_inserter(dual_of_edge));
+	typename Dt::Cell_handle c(&*edge_dual.second.first);
+	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, CGAL::make_triple(c, edge_dual.second.second, edge_dual.second.third)));
+      }
+      
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	for(InputIterator it = range.first; it != range.second; it++)
+	  drawer << *it;
+      }
+    };
 
-	if(!is_infinite)
-	  for(unsigned i = 2; i < dual_of_edge.size(); i++)
-	    drawer << "graphics top triangle {" 
-		   << CGAL::to_double(dual_of_edge[0].x()) << " " << CGAL::to_double(dual_of_edge[0].y()) << " " << CGAL::to_double(dual_of_edge[0].z())
-		   << "} {"
-		   << CGAL::to_double(dual_of_edge[i-1].x()) << " " << CGAL::to_double(dual_of_edge[i-1].y()) << " " << CGAL::to_double(dual_of_edge[i-1].z())
-		   << "} {"
-		   << CGAL::to_double(dual_of_edge[i].x()) << " " << CGAL::to_double(dual_of_edge[i].y()) << " " << CGAL::to_double(dual_of_edge[i].z())
-		   << "}\n";
+    //drawing the dual of facets
+    template <class Drawer, class Dt, class ExactAlphaComparisonTag>
+    struct VMD_draw<Drawer, std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet> >
+    {
+      inline VMD_draw(Drawer& drawer, 
+		      const std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet>& facet_dual)
+      {	
+	typename Dt::Cell_handle c(&*facet_dual.second.first);
+	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
       }
       
       template <class InputIterator>

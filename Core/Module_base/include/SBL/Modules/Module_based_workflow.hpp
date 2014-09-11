@@ -1090,9 +1090,9 @@ namespace SBL
 	  if(this->m_is_colored_log)
 	    out << "\x1b[32;4m";
 	  out << "General Statistics";
-	  out << "\x1b[0m\x1b[32m";
 	  if(this->m_is_colored_log)
-	    out << ":"  << std::endl;
+	    out << "\x1b[0m\x1b[32m";
+	  out << ":"  << std::endl;
 	  this->print_time_summary();
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";

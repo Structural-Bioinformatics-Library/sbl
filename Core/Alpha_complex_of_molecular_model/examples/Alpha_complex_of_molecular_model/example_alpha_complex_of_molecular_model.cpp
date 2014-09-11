@@ -63,6 +63,7 @@ int main(int argc, char *argv[]){
   drawer << *A->finite_facets_begin();
   drawer << *A->finite_edges_begin();
   drawer << std::make_pair(A, *A->finite_edges_begin());
+  drawer << std::make_pair(A, *A->finite_facets_begin());
   drawer << *A->finite_vertices_begin();
 
   delete A;

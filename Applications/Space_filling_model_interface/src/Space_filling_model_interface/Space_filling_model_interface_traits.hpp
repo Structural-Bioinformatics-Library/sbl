@@ -47,6 +47,12 @@
 #include <SBL/CSB/Molecular_interface_builder.hpp>
 #endif
 
+//VMD Output for molecular alpha-complex
+
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#endif
+
 //List of classes
 template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_interface_traits;

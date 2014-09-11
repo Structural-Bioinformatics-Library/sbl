@@ -53,6 +53,8 @@ namespace SBL
       double         m_edge_radius;
       
       double         m_added_radius;
+      
+      double         m_infinite_factor;
 
       //Constructors
 
@@ -69,7 +71,8 @@ namespace SBL
 	  m_vertex_resolution(20),
 	  m_vertex_radius(0.05),
 	  m_edge_radius(0.05),
-	  m_added_radius(0)
+	  m_added_radius(0),
+	  m_infinite_factor(1000)
       {
       }
 
@@ -229,6 +232,7 @@ namespace SBL
 	this->m_edge_radius = radius;
       }
       
+      
       inline double get_added_radius(void)const
       {
 	return this->m_added_radius;
@@ -237,6 +241,16 @@ namespace SBL
       inline void set_added_radius(double radius)
       {
 	this->m_added_radius = radius;
+      }
+
+      inline double get_infinite_factor(void)const
+      {
+	return this->m_infinite_factor;
+      }
+      
+      inline void set_infinite_factor(double factor)
+      {
+	this->m_infinite_factor = factor;
       }
 
     public:
