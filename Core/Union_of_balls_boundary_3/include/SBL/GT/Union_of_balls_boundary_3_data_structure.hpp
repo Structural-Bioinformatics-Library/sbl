@@ -523,6 +523,7 @@ namespace SBL
 
       typedef HalfedgeDSBase                                          Base;
 
+      //! \eql{\alpha}-complex representing the input set of 3D balls.
       typedef WeightedAlphaComplex3                                   Weighted_alpha_complex_3;
 
       typedef typename WeightedAlphaComplex3::Geom_traits::Kernel     Geometric_kernel;

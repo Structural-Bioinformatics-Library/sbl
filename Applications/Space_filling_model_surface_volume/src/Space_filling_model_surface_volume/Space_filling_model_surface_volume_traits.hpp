@@ -67,10 +67,10 @@ struct T_Space_filling_model_surface_volume_traits
   //! Representation of a particle.
   typedef ParticleType                                                             Particle;
 
-  //! Container for the input particles.
+  //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module::Particles_container
   typedef std::vector<Particle>                                                    Particles_container;
 
-  //! Representation of the \eql{alpha}-complex of the input particles.
+  //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module::Alpha_complex
   typedef AlphaComplex                                                             Alpha_complex;
 
   //! Functor filling the container of input particles of the module SBL::Modules::T_Alpha_complex_of_molecular_model_module

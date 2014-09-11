@@ -64,7 +64,7 @@ namespace SBL
        \addLoader{FileLoader, T_PDB_file_loader,
        Loader for one or more PDB files\, even listed in a file.,
 
-        The different options are:
+       \details The different options are:
 
        \li Load of one\, n or a list of PDB files\,
 

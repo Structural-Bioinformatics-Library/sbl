@@ -6,7 +6,7 @@
 
    \brief Module building the alpha-complex of an input set of particles.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
 
    \details 
 
