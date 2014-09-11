@@ -58,6 +58,8 @@ private:
   
   double                                 m_landscape_explore_time;
 
+
+
 public:
 
   T_Landscape_explorer_manager() : Default_application("Landscape_explorer"),
@@ -72,6 +74,7 @@ public:
 				   m_quench("mins"),
 				   m_landscape_sampler_file_name(""),
 				   m_multi_init_point_file_name("")
+
   {
 
   }
@@ -108,8 +111,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
     ("quench,q", boost::program_options::value<std::string>(&this->m_quench), "Quench all points issued from a sampling")
     ("multi-init,m", boost::program_options::value<std::string>(&this->m_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file")
     ("multi-check-point,c", boost::program_options::value<std::string>(&this->m_check_point_file_name), "Stop the algo when the check points basins have been visited")
-    ("delta-energy-threshold", boost::program_options::value<double>(&ELSampleConcept::get_delta_energy_threshold(typename LandscapeExplorerTraits::EL_sample()))->default_value(0.01), "Threshold under which two energies are compared equal")
-;
+    ("delta-energy-threshold", boost::program_options::value<double>(&ELSampleConcept::get_delta_energy_threshold(typename LandscapeExplorerTraits::EL_sample()))->default_value(0.01), "Threshold under which two energies are compared equal");
 
   boost::program_options::variables_map vm; 
 
@@ -142,6 +144,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   m_select = new typename LandscapeExplorerTraits::Sample_selector();
   m_select->set_sample_gen(*m_sample_gen);
   m_extend = new typename LandscapeExplorerTraits::Sample_extender();
+  
   m_accept = new typename LandscapeExplorerTraits::Acceptance_test();
   m_landscape = new typename LandscapeExplorerTraits::Landscape_rep();
   m_stop = new typename LandscapeExplorerTraits::Stop_criterion();

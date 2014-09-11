@@ -269,8 +269,8 @@ public:
     FT h_q = ELSampleConcept::get_sample(q).get_energy();
     //
     if  (m_curr_max_energy == std::numeric_limits<double>::max()) update_bounds(h_p);
-    std::cout<<"Energy range: "<<m_curr_max_energy << " " << m_curr_min_energy<<std::endl;
-    std::cout<<"energies p & q: "<<h_p<<" " <<h_q<<std::endl;
+    //  std::cout<<"Energy range: "<<m_curr_max_energy << " " << m_curr_min_energy<<std::endl;
+    // std::cout<<"energies p & q: "<<h_p<<" " <<h_q<<std::endl;
 
 
   if (h_q > h_p){
@@ -283,16 +283,18 @@ public:
     assert(metro >= 0 && metro <= 1);
     FT random  = (*dice)();
     // std::cout<< "Random accept: "<<random<<std::endl;
-    bool accept_metro = metro > random;
+    bool accept_metro = metro > 0.5;
 
     // energy increases, but moderate climb accepted
     if (accept_metro){
 
       FT cost_range = m_curr_max_energy - m_curr_min_energy;
-      if (cost_range == 0) cost_range = 10;
+      if (cost_range == 0) cost_range = 1;
 				    
       // decrease temp
-      m_T  = m_T / pow(2, (h_q - h_p)/0.1 * cost_range); 
+
+      FT cost_var = (h_q - h_p)/(0.1 * cost_range);
+      m_T  = m_T / pow(2,  cost_var); 
       // reset failure counter
       m_nb_fails = 0;              
       Tmf_divisions += 1;

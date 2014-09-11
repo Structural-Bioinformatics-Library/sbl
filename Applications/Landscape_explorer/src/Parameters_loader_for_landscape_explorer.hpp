@@ -171,7 +171,8 @@ Parameters_loader_for_TRRT<NumberType>::
     this->m_description.add_options()
       ("filename,f",
        boost::program_options::value<std::string >(&this->m_config_file_name), 
-       "Input text file containing the parameters for the Landscape explorer");
+       "Input text file containing the parameters for the Landscape explorer")
+      ("extend-mode,e", boost::program_options::value<std::string>(&this->m_extend_mode), "Extend mode: interpolation vs moveset")    ;
   }
 
 template <class NumberType>
@@ -197,6 +198,7 @@ template <class NumberType>
   set_params_for_the_extender(Sample_extender& extender){
     //set the delta of the layer of the initial point; the delta parameter will be updated at each iteration when changing the layer
     extender.set_delta(m_delta);
+    std::cout<<"Extend mode "<<m_extend_mode<<std::endl;
     extender.set_extend_mode(m_extend_mode);
 
   }
