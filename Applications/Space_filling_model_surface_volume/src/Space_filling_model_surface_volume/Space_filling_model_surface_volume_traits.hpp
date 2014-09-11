@@ -35,7 +35,7 @@ struct T_Space_filling_model_surface_volume_traits;
    or pseudo-atoms\, as defined in \refPackage{ParticleTraits}. There are two template
    parameters.
 
-   \tparam ParticleTraits Traits class defining a particle  (see \refPackage{ParticleTraits})
+   \tparam FileLoader Traits class defining a particle  (see \refPackage{ParticleTraits})
 
    \tparam AlphaComplexInputBuilder Functor creating atoms or pseudo-atoms for the PDB file loader  (see \refPackage{ParticleTraits})
 
