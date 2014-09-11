@@ -115,18 +115,18 @@ public:
 
 public:
 
-  //! Start the workflow by reading the command line options, and pushing on the stack the start vertex.
+  //! Starts the workflow by reading the command line options, and pushing on the stack the start vertex.
   inline void start(int argc, char *argv[]);
 
 private :
 
-  //! Set the input particles for the alpha-complex.
+  //! Sets the input particles for the alpha-complex.
   static inline void set_particles(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
 
-  //! Set the water probe radius.
+  //! Sets the water probe radius.
   static inline void set_added_radius(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
 
-  //! Set the label identifier of the BIF module.
+  //! Sets the label identifier of the BIF module.
   static inline void set_label_identifier(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
 
   //! Initializes the workflow by adding loaders, modules, and flows.

@@ -122,24 +122,24 @@ public:
 
 public:
 
-  //! Start the workflow by reading the command line options, and pushing on the stack the start vertex.
+  //! Starts the workflow by reading the command line options, and pushing on the stack the start vertex.
   inline void start(int argc, char *argv[]);
 
 private :
 
-  //! Set the input particles for the alpha-complex (and if any, the water probe radius).
+  //! Sets the input particles for the alpha-complex (and if any, the water probe radius).
   static inline void set_particles_for_acomplex(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
 
-  //! Set the alpha-complex for the structure classifier.
+  //! Sets the alpha-complex for the structure classifier.
   static inline void set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
-  //! Set the partners, mediators and extra labels classifiers for the structure classifier.
+  //! Sets the partners, mediators and extra labels classifiers for the structure classifier.
   static inline void set_label_classifiers_for_structure_classifier(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
 
-  //! Set the alpha-complex with labels over the particles for BSA calculations.
+  //! Sets the alpha-complex with labels over the particles for BSA calculations.
   static inline void set_molecular_structure_for_bsa(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
-  //! Set the structure classifier for the interfaces builder.
+  //! Sets the structure classifier for the interfaces builder.
   static inline void set_classifier_for_interfaces(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   //! Initializes the workflow by adding loaders, modules, and flows.

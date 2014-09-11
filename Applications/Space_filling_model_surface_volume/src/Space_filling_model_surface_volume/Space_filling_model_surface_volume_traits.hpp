@@ -28,16 +28,32 @@ struct T_Space_filling_model_surface_volume_traits;
 
 /**
    \addPackageComponent{Space_filling_model_surface_volume, T_Space_filling_model_surface_volume_traits ,
-   Traits class defining the types for computing the surface and the volume of an union of 3D balls.,
+   Traits class for instantiating the workflow T_Space_filling_model_surface_volume_workflow.,
 
-   \details It is designed such that the input of the application is a
-   molecular structure loaded from a PDB file\, that is an ensemble of particles that can be atoms
-   or pseudo-atoms\, as defined in \refPackage{ParticleTraits}. There are two template
-   parameters.
+   \details It is designed such that the workflow works when the input
+   is a molecular structure loaded from a PDB file\, that is an
+   ensemble of particles that can be atoms or pseudo-atoms\, as
+   defined in \refPackage{ParticleTraits}\, or when the input is a
+   collection of spheres loaded from a text file. In order to do so\,
+   we need to define:
 
-   \tparam FileLoader Traits class defining a particle  (see \refPackage{ParticleTraits})
+   \li how to load the input data (\TParam{FileLoader})
 
-   \tparam AlphaComplexInputBuilder Functor creating atoms or pseudo-atoms for the PDB file loader  (see \refPackage{ParticleTraits})
+   \li how to represent the input data (\TParam{ParticleType})
+
+   \li how to represent the \eql{\alpha}-complex used for computing
+   the volume (\TParam{AlphaComplex}).
+
+   \li how to fill the input container of particles of the
+   \eql{\alpha}-complex (\TParam{AlphaComplexInputBuilder}).
+
+   \tparam FileLoader It follows the concept \refPackage{FileLoader} and it can be either SBL::Models::T_PDB_file_loader when the input is a PDB file\, or SBL::Models::T_Spheres_3_file_loader when the input is a file listing spheres.
+
+   \tparam ParticleType It can be either the Particle_base type defined in the concept of \refPackage{ParticleTraits}\, or a pure geometric type such as the class <a href="http://doc.cgal.org/latest/Triangulation_2/classCGAL_1_1Weighted__point.html"> Weighted_point </a> from the <a href="http://www.cgal.org">CGAL</a> library.
+
+   \tparam AlphaComplex It can be either the class SBL::CSB::T_Alpha_complex_of_molecular_model\, or one of the models following the concept <a href="http://doc.cgal.org/latest/Alpha_shapes_3/index.html">AlphaShape3</a> of the <a href="http://www.cgal.org">CGAL</a> library.
+   
+   \tparam AlphaComplexInputBuilder Functor building the input of the \eql{\alpha}-complex\, typically used when the input is a PDB file\, and one wants to use a coarse grained model derived from this PDB file; in particular\, it takes as input a file loader and a module of type SBL::Modules::T_Alpha_complex_of_molecular_model_module\, and fill the input container of particles of the module with the particles of the file loader.
 
  }
 */
@@ -45,21 +61,24 @@ template <class FileLoader, class ParticleType, class AlphaComplex, class AlphaC
 struct T_Space_filling_model_surface_volume_traits
 {
      
-  //File loader for particles files.
+  //! Loader for the input particles.
   typedef FileLoader                                                              File_loader;
 
-  //Requirements of Alpha_complex_of_molecular_model module
+  //! Representation of a particle.
   typedef ParticleType                                                             Particle;
 
+  //! Container for the input particles.
   typedef std::vector<Particle>                                                    Particles_container;
 
+  //! Representation of the \eql{alpha}-complex of the input particles.
   typedef AlphaComplex                                                             Alpha_complex;
 
+  //! Functor filling the container of input particles of the module SBL::Modules::T_Alpha_complex_of_molecular_model_module
   typedef AlphaComplexInputBuilder                                                 Alpha_complex_input_builder;
 
-  //Requirements of Union_of_balls_boundary_3_module
+  //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure
   typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>       Union_of_balls_boundary_3;
 
-};//end traits class 
+};//end Traits class 
 
 #endif

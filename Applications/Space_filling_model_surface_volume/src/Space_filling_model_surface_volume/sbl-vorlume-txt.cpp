@@ -68,8 +68,8 @@ struct Alpha_complex_input_builder
   template <class AlphaComplexModule>
   void operator()(File_loader& loader, AlphaComplexModule& module)const
   {
-    return std::copy(loader.get_data().begin(), loader.get_data().end(), 
-		     std::back_inserter(module.get_particles()));
+     std::copy(loader.get_data().begin(), loader.get_data().end(), 
+	       std::back_inserter(module.get_particles()));
   }
 };
 
@@ -80,9 +80,7 @@ typedef T_Space_filling_model_surface_volume_workflow<Traits, boost::archive::xm
 int main(int argc, char *argv[])
 {
   Workflow workflow("sbl-vorlume-txt", "This executable takes as input a txt file listing 3D spheres.");
-  workflow.init();
-  workflow.parse_command_line(argc, argv);
-  workflow.start();
+  workflow.start(argc, argv);
 
   return 0;
 }
