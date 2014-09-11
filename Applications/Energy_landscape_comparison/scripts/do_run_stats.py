@@ -98,8 +98,7 @@ class Energy_landscape_comparison_stats_maker:
             return name
 
     def get_min_max_keys(self, dictionary):
-        min_keys = []
-        max_keys = []
+        keys_dict = {}
         for key1 in sorted(dictionary.keys()):
             for key2 in sorted(dictionary[key1].keys()):
                 if key1 < key2:
@@ -108,16 +107,10 @@ class Energy_landscape_comparison_stats_maker:
                     if dictionary[key1][key2] > dictionary[key2][key1]:
                         min_key1 = key2
                         min_key2 = key1
-                    if len(min_keys) == 0:
-                        min_keys.extend([min_key1, min_key2])
-                        max_keys.extend([min_key2, min_key1])
-                    else:
-                        if dictionary[min_key1][min_key2] < dictionary[min_keys[0]][min_keys[1]]:
-                            min_keys = [min_key1, min_key2]
-                        if dictionary[min_key2][min_key1] > dictionary[max_keys[0]][max_keys[1]]:
-                            max_keys = [min_key2, min_key1]
+                    keys_dict[dictionary[min_key1][min_key2]/dictionary[min_key2][min_key1]] = [min_key1, min_key2]
 
-        return [min_keys, max_keys]
+        keys = sorted(keys_dict.keys())
+        return [keys_dict[min(keys)], keys_dict[max(keys)]]
 
     def get_min_med_max_ratio_keys(self, dictionary):
         keys_dict = {}
