@@ -130,6 +130,19 @@ class Energy_landscape_comparison_stats_maker:
         keys = sorted(keys_dict.keys())
         return [keys_dict[min(keys)], keys_dict[keys[len(keys)/2]], keys_dict[max(keys)]]
 
+    def get_min_med_max_keys(self, dictionary):
+        keys_dict = {}
+        for key1 in sorted(dictionary.keys()):
+            for key2 in sorted(dictionary[key1].keys()):
+                if key1 < key2:
+                    min_key1 = key1
+                    min_key2 = key2
+                    keys_dict[dictionary[min_key1][min_key2]] = [min_key1, min_key2]
+                    keys_dict[dictionary[min_key2][min_key1]] = [min_key2, min_key1]
+
+        keys = sorted(keys_dict.keys())
+        return [keys_dict[min(keys)], keys_dict[keys[len(keys)/2]], keys_dict[max(keys)]]
+
     def make_txt_table(self, fp, costs_emd, costs_emd_cc, flow_dict, caption):
 
         for key1 in sorted(costs_emd.keys()):
@@ -222,10 +235,22 @@ class Energy_landscape_comparison_stats_maker:
                     edges_dict[min1] = {min2 : connectivities[1][0]}
                     cost_dict[min1] = {min2 : connectivities[2][0]}
 
+        
         min_med_max_cost_keys = self.get_min_med_max_ratio_keys(cost_cc_dict)
         min_max_flow_keys = self.get_min_max_keys(flow_dict)
 
+        min_med_max_vcon_keys = self.get_min_med_max_keys(vertices_dict)
+        min_med_max_econ_keys = self.get_min_med_max_keys(edges_dict)
                     
+        print "min of vertex connectivity   : %s %s %.2f\n" % (self.get_real_name(min_med_max_vcon_keys[0][0]), self.get_real_name(min_med_max_vcon_keys[0][1]), vertices_dict[min_med_max_vcon_keys[0][0]][min_med_max_vcon_keys[0][1]])
+        print "median of vertex connectivity: %s %s %.2f\n" % (self.get_real_name(min_med_max_vcon_keys[1][0]), self.get_real_name(min_med_max_vcon_keys[1][1]), vertices_dict[min_med_max_vcon_keys[1][0]][min_med_max_vcon_keys[1][1]])
+        print "max of vertex connectivity   : %s %s %.2f\n" % (self.get_real_name(min_med_max_vcon_keys[2][0]), self.get_real_name(min_med_max_vcon_keys[2][1]), vertices_dict[min_med_max_vcon_keys[2][0]][min_med_max_vcon_keys[2][1]])
+                    
+        print "min of edge connectivity     : %s %s %.2f\n" % (self.get_real_name(min_med_max_econ_keys[0][0]), self.get_real_name(min_med_max_econ_keys[0][1]), edges_dict[min_med_max_econ_keys[0][0]][min_med_max_econ_keys[0][1]])
+        print "median of edge connectivity  : %s %s %.2f\n" % (self.get_real_name(min_med_max_econ_keys[1][0]), self.get_real_name(min_med_max_econ_keys[1][1]), edges_dict[min_med_max_econ_keys[1][0]][min_med_max_econ_keys[1][1]])
+        print "max of edge connectivity     : %s %s %.2f\n" % (self.get_real_name(min_med_max_econ_keys[2][0]), self.get_real_name(min_med_max_econ_keys[2][1]), edges_dict[min_med_max_econ_keys[2][0]][min_med_max_econ_keys[2][1]])
+        
+
         fp = open("elc.tex", "w")
         fp.write("min of costs ratio   : %s %s %.2f\n" % (self.get_real_name(min_med_max_cost_keys[0][0]), self.get_real_name(min_med_max_cost_keys[0][1]), cost_cc_dict[min_med_max_cost_keys[0][0]][min_med_max_cost_keys[0][1]]/cost_cc_dict[min_med_max_cost_keys[0][1]][min_med_max_cost_keys[0][0]]))
         fp.write("median of costs ratio: %s %s %.2f\n" % (self.get_real_name(min_med_max_cost_keys[1][0]), self.get_real_name(min_med_max_cost_keys[1][1]), cost_cc_dict[min_med_max_cost_keys[1][0]][min_med_max_cost_keys[1][1]]/cost_cc_dict[min_med_max_cost_keys[1][1]][min_med_max_cost_keys[1][0]]))
