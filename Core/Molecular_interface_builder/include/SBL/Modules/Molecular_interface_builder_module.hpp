@@ -4,9 +4,16 @@
 /**
    \file Molecular_interface_builder_module.hpp
 
-   \brief Application's module for building the molecular interfaces defined the labels over a molecular structure.
+   \brief Module building the bicolor\, mediated and tricolor interfaces of a molecular structure.,
 
    \author Frederic Cazals and Tom Dreyfus
+   <b>Namespace</b>: Modules\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
  */
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
@@ -36,8 +43,6 @@
 #ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
 #include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
 #endif
-
-//TODO: visualisation files for VMD and output for shelling, but almost everything is already done for shelling.
 
 namespace SBL
 {
@@ -96,7 +101,7 @@ namespace SBL
        describing the shelling of the interfaces of the two given
        partners with all possible mediators.
 
-       \tparam ModuleTraits Traits class defining the type T_Molecular_interface_builder_module::Molecular_interface_builder.
+       \tparam ModuleTraits Traits class defining the type SBL::Modules::T_Molecular_interface_builder_module::Molecular_interface_builder.
 
        }
     */
@@ -350,54 +355,64 @@ namespace SBL
 
     private:
 
-      //Printing the statistics
-
+      //! Prints the number of particles per connected component of the input interface.
       template <class Interface>
       inline void print_interface_particles_statistics(const Interface& interface, std::ostream& out)const;
 
+      //! Prints the number of contacts, and the surface area of their dual, per connected component of the input interface.
       template <class Interface>
       inline void print_interface_area_statistics(const Interface& interface, std::ostream& out)const;
 
+      //! \copybrief print_interface_area_statistics(const Interface& interface, std::ostream& out)const
+      //! \details Same as previous, but for mediated and tricolor interfaces, and only for contacts incident to the first input partner's label.
       template <class Interface>
       inline void  print_interface_area_statistics(const Interface& interface, 
 						   Partner_label partner_1, Partner_label partner_2, Mediator_label mediator, 
 						   std::ostream& out)const;
       
+      //! \copybrief print_interface_area_statistics(const Interface& interface, std::ostream& out)const
+      //! \details Same as previous, but for mediated and tricolor interfaces.
       template <class Interface>
       inline void print_interface_area_statistics(const Interface& interface, Mediator_label mediator, std::ostream& out)const;
     
-
+      //! Prints the perimeter of the connected components of the input interface.
       template <class Interface>
       inline void print_interface_perimeter_statistics(const Interface& interface, std::ostream& out)const;
 
+      //! Prints the curvatures (signed or unsigned) of the connected components of the input interface.
       template <class Interface>
       inline void print_interface_curvature_statistics(const Interface& interface, std::ostream& out, bool is_signed)const;
 
+      //! Prints the signed curvatures of the connected components of the input interface.
       template <class Interface>
       inline void print_interface_signed_curvature_statistics(const Interface& interface, std::ostream& out)const;
 
+      //! Prints the unsigned curvatures of the connected components of the input interface.
       template <class Interface>
       inline void print_interface_unsigned_curvature_statistics(const Interface& interface, std::ostream& out)const;
 
-      //! Print high level statistics on the input bicolor interface.
+      //! Prints all high level statistics over the input bicolor interface.
       inline void print_bicolor_interface_statistics(const Bicolor_interface& bi, std::ostream& out)const;
       
-      //! Print high level statistics on the input mediated interface.
+      //! Prints all high level statistics over the input mediated interface.
       inline void print_mediated_interface_statistics(const Mediated_interface& mi, std::ostream& out)const;
       
-      //! Print high level statistics on the input tricolor interface.
+      //! Prints all high level statistics over the input tricolor interface.
       inline void print_tricolor_interface_statistics(const Tricolor_interface& ti, std::ostream& out)const;
 
+      //! Prints all high level statistics over the input interface's shelling.
       inline void print_interface_shelling_statistics(const Interface_shelling_forest& shelling, std::ostream& out)const;
 
-      //Reporting the interfaces
-
+      //! Draw in a file the input bicolor interface (particles and Voronoi interface).
       inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Bicolor_interface& interface);
 
+      //! Draw in a file the input mediated interface (particles and Voronoi interface).
       inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Mediated_interface& interface);
 
+      //! Draw in a file the input tricolor interface (particles and Voronoi interface).
       inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface);
 
+      //! Draw in a file the input tricolor interface (particles and Voronoi interface colored by the shelling order of its Voronoi faces).
       inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling);
       
       //! @}

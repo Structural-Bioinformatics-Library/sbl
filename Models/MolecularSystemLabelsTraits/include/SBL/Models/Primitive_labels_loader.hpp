@@ -2,8 +2,8 @@
 #define _SBL_MODELS_PRIMITIVE_LABELS_LOADER_HPP_
 
 /** \file Primitive_labels_loader.hpp
-   \brief Application's loader for constructing the hierarchy of system's labels.
-   \author Tom Dreyfus
+   \brief  Loader for systems' labels specification.
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: None\n
 
@@ -41,7 +41,7 @@ namespace SBL
 
     /**
        \addLoader{MolecularSystemLabelsTraits, T_Primitive_labels_loader,
-       Loader for constructing the hierarchy of molecular system's labels.,
+       Loader for systems' labels specification.,
        
        \details 
 
@@ -55,6 +55,8 @@ namespace SBL
        \TParam{PartnerLabelsTraits} concept
        (resp. \TParam{MediatorLabelsTraits} or
        \TParam{ExtraLabelsTraits} concept).
+
+       This loader allows to load the specifications for each label's category.
 
        \tparam PartnerLabelsTraits Traits class defining the partners' labels hierarchy.
 
@@ -77,36 +79,46 @@ namespace SBL
   
       typedef SBL::Modules::Loader_base                                                                 Base;
 
-      //! @}
       //! \name Other Types
       //! @{
 
     public:
 
+      //! Functor checking that a particle is in a partner, and returns the corresponding label if it is.
       typedef typename PartnerLabelsTraits::Primitive_label_classifier       Primitive_partner_classifier;
 
+      //! Functor checking that a particle is in a mediator, and returns the corresponding label if it is.
       typedef typename MediatorLabelsTraits::Primitive_label_classifier      Primitive_mediator_classifier;
 
+      //! Functor checking that a particle is in an extra, and returns the corresponding label if it is.
       typedef typename ExtraLabelsTraits::Primitive_label_classifier         Primitive_extra_classifier;
 
+      //! @}
       //! \name Attributes
       //! @{
 
     private:
 
+      //! Classifier for the partners.
       Primitive_partner_classifier  m_partner_classifier;
 
+      //! Classifier for the mediators.
       Primitive_mediator_classifier m_mediator_classifier;
 
+      //! Classifier for the extra.
       Primitive_extra_classifier    m_extra_classifier;
 
+      //! \cond INTERNAL_PUBLIC_METHODS
+
       //! @}
-      //! \name Constructors
+      //! \name Constructors / Destructors
       //! @{
     
     public:
     
       inline T_Primitive_labels_loader(void);
+
+      //! \endcond
 
       //! @}
       //! \name Accessors
@@ -114,38 +126,62 @@ namespace SBL
     
     public:
 
+      //! Classifier for the partners (const).
       inline const Primitive_partner_classifier& get_partner_classifier(void)const;
 
+      //! Classifier for the partners.
       inline Primitive_partner_classifier& get_partner_classifier(void);
 
+      //! Classifier for the mediators (const).
       inline const Primitive_mediator_classifier& get_mediator_classifier(void)const;
 
+      //! Classifier for the mediators.
       inline Primitive_mediator_classifier& get_mediator_classifier(void);
 
+      //! Classifier for the extra (const).
       inline const Primitive_extra_classifier& get_extra_classifier(void)const;
 
+      //! Classifier for the extra.
       inline Primitive_extra_classifier& get_extra_classifier(void);
 
 
       //! @}
-      //! \name Requirements
+      //! \name Mandatory Requirements
       //! @{
     
     public:
 
-      inline std::string get_name(void)const;
-
-      inline bool check_options(std::string& message)const;
-
+      //! \copydoc SBL::Modules::Loader_base::load
       inline bool load(bool verbose, std::ostream& out);
 
+      //! \copydoc SBL::Modules::Loader_base::check_options
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Loader_base::get_output_prefix
       inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Loader_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+
+    public:
+
+      //! \copydoc SBL::Modules::Loader_base::get_options(void)const
+      inline const boost::program_options::options_description* get_options(void)const;
+
+      //! \copydoc SBL::Modules::Loader_base::get_options(void)
+      inline boost::program_options::options_description*& get_options(void);
 
       //! @}
       
     };//end class T_Primitive_labels_loader
 
     //Implementation
+
+    //! \cond INTERNAL_PUBLIC_METHODS
 
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
@@ -161,6 +197,8 @@ namespace SBL
 	  Base::get_options() = NULL;
 	}
     }
+
+    //! \endcond
 
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     const typename T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::Primitive_partner_classifier&
@@ -211,11 +249,17 @@ namespace SBL
     }
 
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
-    std::string
+    bool
     T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
-    get_name(void)const
+    load(bool verbose, std::ostream& out)
     {
-      return "SBL::Models::T_Primitive_labels_loader";
+      if(!this->m_partner_classifier.load(verbose, out))
+	return false;
+      if(!this->m_mediator_classifier.load(verbose, out))
+	return false;
+      if(!this->m_extra_classifier.load(verbose, out))
+	return false;
+      return true;
     }
 
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
@@ -232,20 +276,6 @@ namespace SBL
 
       return true;
     }
-
-    template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
-    bool
-    T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
-    load(bool verbose, std::ostream& out)
-    {
-      if(!this->m_partner_classifier.load(verbose, out))
-	return false;
-      if(!this->m_mediator_classifier.load(verbose, out))
-	return false;
-      if(!this->m_extra_classifier.load(verbose, out))
-	return false;
-      return true;
-    }
   
     template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
     std::string 
@@ -253,6 +283,30 @@ namespace SBL
     get_output_prefix(void)const
     {
       return this->m_partner_classifier.get_output_prefix() + this->m_mediator_classifier.get_output_prefix() + this->m_extra_classifier.get_output_prefix();
+    }
+
+    template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
+    std::string
+    T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
+    get_name(void)const
+    {
+      return "SBL::Models::T_Primitive_labels_loader";
+    }
+  
+    template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
+    const boost::program_options::options_description*  
+    T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
+    get_options(void)const
+    {
+      return Base::get_options();
+    }
+  
+    template <class PartnerLabelsTraits, class MediatorLabelsTraits, class ExtraLabelsTraits>
+    boost::program_options::options_description*&
+    T_Primitive_labels_loader<PartnerLabelsTraits, MediatorLabelsTraits, ExtraLabelsTraits>::
+    get_options(void)
+    {
+      return Base::get_options();
     }
 
   }//end namespace Models

@@ -325,35 +325,42 @@ The two types of pyramides
 The computation of Betti numbers is performed using the incremental algorithm from
 \cite de-iabns-93 , on the \eql{\alpha}-complex of the union of balls.
 
-\section sec-vorlume-code Programmer's Workflow
+
+\section sec-volume-code-workflow Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
 The applications of \sfmvolume described above are based upon generic C++
-classes, so that additional versions can easily be developed for...
+classes, so that additional versions can easily be developed.
 
-In this section, we show how to derive such versions, by sketching the
-four steps which are involved. These steps are:
+In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
-\li T_Space_filling_model_surface_volume_manager::step_1_load_data_from_file: loads the data (3D balls or particles) from the input file. 
+\subsection sec-volume-code-prereqs Pre-requisites
 
-\li T_Space_filling_model_surface_volume_manager::step_2_build_alpha_complex: builds the alpha-complex of the input 3D balls.
+These applications require the following libraries to be installed:
 
-\li T_Space_filling_model_surface_volume_manager::step_3_build_boundary: computes the boundary of the union of the input 3D balls / particles.
+\li <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+: for using interval arithmetic, used for the computation of the
+buried surface area. Note that the <a
+href="http://www.cgal.org">CGAL</a> library should be installed with
+the <a
+href="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI</a>
+library, see the <a
+href="http://doc.cgal.org/latest/Manual/installation.html#title24">Installation guide</a>.
 
-\li T_Space_filling_model_surface_volume_manager::step_4_compute_volumes: computes the volumes and surface areas from the \eql{\alpha}-complex.
+\subsection sec-vorlume-code-workflow-class The Workflow Class
 
+T_Space_filling_model_surface_volume_workflow:
 
-\section sec-depend  External dependencies
-\comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
+\anchor fig-vorlume-workflow 
 
-The applications of \sfmvolume is using interval arithmetic and requires the MPFI library
-(see the <a
-HREF="http://perso.ens-lyon.fr/nathalie.revol/software.html">MPFI web
-site</a>). Note that interval arithmetic is also used in the CGAL
-library, meaning that CGAL has to be installed with MPFI. This is done
-by turning ON the installation option WITH_MPFI of CGAL, see the <a
-HREF="http://doc.cgal.org/latest/Manual/installation.html">
-installation guide of CGAL </a>.
+\dotfile "sbl-vorlume-pdb__workflow.dot" 
+
+\subsection sec-vorlume-code-workflow-traits The Traits Class
+
+T_Space_filling_model_surface_volume_traits:
+
+\copydetails T_Space_filling_model_surface_volume_traits
 
 
 \endPackageUserManual{Space_filling_model_surface_volume}

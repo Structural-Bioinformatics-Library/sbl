@@ -1,12 +1,12 @@
-#ifndef _LOADER_BASE_HPP_
-#define _LOADER_BASE_HPP_
+#ifndef _SBL_MODULES_LOADER_BASE_HPP_
+#define _SBL_MODULES_LOADER_BASE_HPP_
 
 /**
    \file Loader_base.hpp
 
-   \brief Application's module base declaring requirements for modules.
+   \brief Base loader from which any loader should inherit.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
  */
 
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
@@ -30,7 +30,7 @@ namespace SBL
 
     /**
        \addPackageComponent{Module_base, Loader_base,
-       Application's module base declaring requirements for modules.,
+       Base loader from which any loader should inherit.,
        
        Requirements are...
        }
@@ -72,22 +72,34 @@ namespace SBL
 	  delete m_description;
       }
 
+      //! \name Mandatory Requirements
+      //! @{
+
+    public:
+
+      //! Loads the data.
+      virtual bool load(bool verbose, std::ostream& out) = 0;
+
+      //! Checks that the input options' values are coherent.
+      virtual bool check_options(std::string& message)const = 0;
+
+      //! Returns a prefix that concatains the input line options used when running the module.
+      virtual std::string get_output_prefix(void)const = 0;
+
       //! Return the name of the class itself.
       virtual std::string get_name(void)const = 0;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+
+    public:
 
       //! Const access to the options' description of the module.
       virtual const boost::program_options::options_description* get_options(void)const {return this->m_description;}
 
       //! Access to the options' description of the module.
       virtual boost::program_options::options_description*& get_options(void) {return this->m_description;}
-
-      //! Check that the input options' values are coherent.
-      virtual bool check_options(std::string& message)const {return true;}
-
-      //! run the model following the input options.
-      virtual bool load(bool verbose, std::ostream& out) {return true;}
-
-      virtual std::string get_output_prefix(void)const {return "";}
 
       //! @}
 

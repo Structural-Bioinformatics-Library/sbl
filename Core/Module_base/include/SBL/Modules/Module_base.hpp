@@ -4,9 +4,9 @@
 /**
    \file Module_base.hpp
 
-   \brief Application's module base declaring requirements for modules.
+   \brief Base module from which any module should inherit.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
  */
 
 #ifndef _BOOST_PROGRAM_OPTIONS_HPP_
@@ -35,7 +35,7 @@ namespace SBL
 
     /**
        \addPackageComponent{Module_base, Module_base,
-       Application's module base declaring requirements for modules.,
+       Base module from which any module should inherit.,
        
        Requirements are...
        }
@@ -70,25 +70,24 @@ namespace SBL
 	  delete m_description;
       }
 
-      //! @}
       //! \name Mandatory Requirements
       //! @{
 
     public:
 
-      //! Run the module following the input options.
+      //! Runs the module following the input options.
       virtual void run(bool verbose = true, std::ostream& out = std::cout) = 0;
 
-      //! Check that al the input options were set
+      //! Checks that al the input options were set
       virtual bool is_runnable(void)const = 0;
 
-      //! Report high-level statistics on the module.
+      //! Reports high-level statistics on the module.
       virtual void statistics(std::ostream& out) = 0;
 
-      //! Clone the object using the copy constructor.
+      //! Clones the object using the copy constructor.
       virtual Self* clone(void)const = 0;
 
-      //! Return the name of the package.
+      //! Returns the name of the package.
       virtual std::string get_name(void)const = 0;
 
       //! @}
@@ -103,13 +102,13 @@ namespace SBL
       //! Access to the options' description of the module.
       virtual boost::program_options::options_description*& get_options(void) {return this->m_description;}
 
-      //! Check that the input options' values are coherent.
+      //! Checks that the input options' values are coherent.
       virtual bool check_options(std::string& message)const {return true;}
 
-      //! Return a prefix that concatains the input line options used when running the module.
+      //! Returns a prefix that concatains the input line options used when running the module.
       virtual std::string get_output_prefix(void)const {return "";}
 
-      //! Report the output and statistics in output files.
+      //! Reports the output and statistics in output files.
       virtual void report(const std::string& prefix) {}
 
       //! @}

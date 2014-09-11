@@ -1,0 +1,17 @@
+digraph G {
+rankdir=LR;
+graph [label=< <font color="black"><b>sbl-vorlume-pdb: Workflow</b></font> >];
+graph [overlap=false];
+graph [ratio=0.5];
+0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+2[fontsize=10, label=< <font color="black"><b>Molecule File Loader</b></font><br/><font color="black">--filename<br align="left"/>--filename-list<br align="left"/>--water<br align="left"/>--hetatoms<br align="left"/>--hydrogens<br align="left"/>--alternate<br align="left"/>--occupancy-policy<br align="left"/>--B-factor-limit<br align="left"/>--radius-water<br align="left"/>--model-number<br align="left"/>--atomic-group-radii<br align="left"/>--load-chains<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_PDB_file_loader"];
+3[fontsize=10, label=< <font color="black"><b>Alpha Complex</b></font><br/><font color="black">--alpha<br align="left"/></font> >, URL="\ref SBL::Modules::T_Alpha_complex_of_molecular_model_module"];
+4[fontsize=10, label=< <font color="black"><b>Boundary</b></font>>, URL="\ref SBL::Modules::T_Union_of_balls_boundary_3_module"];
+5[fontsize=10, label=< <font color="black"><b>Surface / Volume</b></font><br/><font color="black">--interval<br align="left"/>--precision<br align="left"/></font> >, URL="\ref SBL::Modules::T_Union_of_balls_surface_volume_3_module"];
+0->2 ;
+2->3 [fontsize=10, label="particles / spheres"];
+3->4 [fontsize=10, label="alpha-complex"];
+4->5 [fontsize=10, label="boundary"];
+5->1 ;
+}
