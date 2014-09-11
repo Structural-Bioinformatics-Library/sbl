@@ -72,18 +72,6 @@
 #include <SBL/GT/Triangulation_extension_3.hpp>
 #endif
 
-#ifndef _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_SERIALIZED_HPP_
-#include <SBL/IO/Weighted_alpha_complex_3_serialized.hpp>
-#endif
-
-#ifndef _SBL_IO_WEIGHTED_ALPHA_COMPLEX_3_WITH_VMD_OUTPUT_HPP_
-#include <SBL/IO/Weighted_alpha_complex_3_with_VMD_output.hpp>
-#endif
-
-#ifndef _SBL_IO_REGULAR_TRIANGULATION_3_WITH_VMD_OUTPUT_HPP_
-#include <SBL/IO/Regular_triangulation_3_with_VMD_output.hpp>
-#endif
-
 namespace SBL
 {
 
@@ -91,6 +79,9 @@ namespace SBL
   {
 
     //List of classes
+
+    template <class ParticleTraits, class GT, class Vb>
+    struct T_Particle_vertex_base;
     template <class Dt, class AlphaExactComparisonTag>
     struct T_Alpha_complex_base_3;
     template <class Traits, class Vb, class ExactAlphaComparisonTag, class WeightedTag>
@@ -110,6 +101,58 @@ namespace SBL
 	      template <class Traits, class Cb, class ExactAlphaComparisonTag, class WeightedTag> class TAlphaComplexCellBase,
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase>
     class T_Alpha_complex_of_molecular_model;
+
+    
+    /**
+       \addPackageInternalComponent{Alpha_complex_of_molecular_model,
+     
+       \struct T_Particle_vertex_base
+
+       \brief It requires a rebind structure as mentionned in the CGAL library.
+
+       }
+    */
+    template <class ParticleTraits, class GT, class Vb = CGAL::Triangulation_ds_vertex_base_3<> >
+    struct T_Particle_vertex_base : public Vb, public ParticleTraits::Particle_base
+    {
+    public:
+      typedef T_Particle_vertex_base<ParticleTraits, GT, Vb> Self;
+      template < class TDS2 >
+      struct Rebind_TDS {
+	typedef typename Vb::template Rebind_TDS<TDS2>::Other  Vb2;
+	typedef T_Particle_vertex_base<ParticleTraits, GT, Vb2>Other;
+      };
+
+      inline bool operator<(const Self& other)const
+      {
+	return ((const typename ParticleTraits::Particle_base&)*this) < (const typename ParticleTraits::Particle_base&)other;
+      }
+
+      inline bool operator>(const Self& other)const
+      {
+	return other < *this;
+      }
+
+      inline bool operator<=(const Self& other)const
+      {
+	return !(other < *this); 
+      }
+
+      inline bool operator>=(const Self& other)const
+      {
+	return !(*this < other); 
+      }
+
+      inline bool operator==(const Self& other)const
+      {
+	return !(*this < other) && !(other < *this); 
+      }
+
+      inline bool operator!=(const Self& other)const
+      {
+	return *this < other || other < *this;
+      }
+    };//end struct T_Particle_vertex_base
     
     /**
        \addPackageInternalComponent{Alpha_complex_of_molecular_model,
@@ -218,99 +261,28 @@ namespace SBL
       <Geometric_kernel>                                      Triangulation_traits;
 
       //! \internal
-      //! \brief Base class for the representation of a vertex in the \f$\alpha\f$-complex
-      typedef TAlphaComplexVertexBase
-      <Triangulation_traits,
-       CGAL::Triangulation_vertex_base_3<Triangulation_traits>,
-       CGAL::Tag_false, CGAL::Tag_true>                       Vertex_base;
-
-
-      //! \internal
-      //! \brief Base vertex specialized into a particle.
-      //! \details It requires a rebind structure as mentionned in the CGAL library.
-      template < class GT, class Vb = CGAL::Triangulation_ds_vertex_base_3<> >
-      class T_Particle_vertex_base : public Vb, public Particle_base
-      {
-      public:
-	typedef T_Particle_vertex_base<GT, Vb> Self;
-	template < class TDS2 >
-	struct Rebind_TDS {
-	  typedef typename Vb::template Rebind_TDS<TDS2>::Other  Vb2;
-	  typedef T_Particle_vertex_base<GT, Vb2>                Other;
-	};
-
-	inline bool operator<(const Self& other)const
-	{
-	  return ((const Particle_base&)*this) < (const Particle_base&)other;
-	}
-
-	inline bool operator>(const Self& other)const
-	{
-	  return other < *this;
-	}
-
-	inline bool operator<=(const Self& other)const
-	{
-	  return !(other < *this); 
-	}
-
-	inline bool operator>=(const Self& other)const
-	{
-	  return !(*this < other); 
-	}
-
-	inline bool operator==(const Self& other)const
-	{
-	  return !(*this < other) && !(other < *this); 
-	}
-
-	inline bool operator!=(const Self& other)const
-	{
-	  return *this < other || other < *this;
-	}
-      };
-
-      //! \internal
       //! \brief Instantiation of the base vertex specialized into a particle.
       typedef T_Particle_vertex_base
-      <Triangulation_traits, Vertex_base>                       Particle_vertex_base;
+      <ParticleTraits, Triangulation_traits, CGAL::Triangulation_vertex_base_3<Triangulation_traits> > Particle_vertex_base;
+
+      //! \internal
+      //! \brief Base class for the representation of a vertex in the \f$\alpha\f$-complex
+      typedef TAlphaComplexVertexBase
+      <Triangulation_traits, Particle_vertex_base, CGAL::Tag_false, CGAL::Tag_true>    Vertex_base;
 
       //! \internal
       //! \brief Base class for the representation of a cell in the \f$\alpha\f$-complex.
       typedef TAlphaComplexCellBase
       <Triangulation_traits,
        CGAL::Triangulation_cell_base_3<Triangulation_traits>,
-       CGAL::Tag_false, CGAL::Tag_true>                         Cell_base;
+       CGAL::Tag_false, CGAL::Tag_true>                                               Cell_base;
 
-      typedef CGAL::Triangulation_data_structure_3<Particle_vertex_base, Cell_base>   Triangulation_DS;
+      typedef CGAL::Triangulation_data_structure_3<Vertex_base, Cell_base>   Triangulation_DS;
 
       //! \internal
       //! \brief Base regular triangulation of the \f$\alpha\f$-complex.
       typedef CGAL::Regular_triangulation_3
-      <Triangulation_traits, Triangulation_DS>                  Regular_triangulation_3_base_base;
-
-      //! \internal
-      //! \brief Base serialized vertex of regular triangulation.
-      typedef GT::T_Regular_triangulation_3_serialized_vertex
-      <Regular_triangulation_3_base_base>                        Regular_triangulation_3_serialized_vertex_base;   
-
-      //! \internal
-      //! \brief Serialized vertex of regular triangulation.
-      typedef GT::T_Triangulation_3_serialized_vertex_with_base
-      <Regular_triangulation_3_base_base,
-       Particle_base, 
-       Regular_triangulation_3_serialized_vertex_base>         Regular_triangulation_3_serialized_vertex;
-
-      //! \internal
-      //! \brief Serialized regular triangulation.
-      typedef GT::T_Regular_triangulation_3_serialized
-      <Regular_triangulation_3_base_base, 
-       Regular_triangulation_3_serialized_vertex>              Regular_triangulation_3_serialized;
-
-      //! \internal
-      //! \brief Serialized regular triangulation with VMD output.
-      typedef GT::T_Regular_triangulation_3_with_VMD_output
-      <Regular_triangulation_3_serialized>                     Regular_triangulation_3_base;
+      <Triangulation_traits, Triangulation_DS>                  Regular_triangulation_3_base;
     
     };//end struct T_Alpha_complex_of_molecular_model_traits
         
@@ -412,22 +384,24 @@ namespace SBL
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase = T_Alpha_complex_base_3>  
     class T_Alpha_complex_of_molecular_model : 
       public 
-    GT::T_Weighted_alpha_complex_3_with_VMD_output
-    <GT::T_Weighted_alpha_complex_3_serialized
+    // GT::T_Weighted_alpha_complex_3_with_VMD_output
+    // <
+     //  GT::T_Weighted_alpha_complex_3_serialized
    
-     <TAlphaComplexBase<T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>, CGAL::Tag_false>,
+     // <
+      TAlphaComplexBase<T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>, CGAL::Tag_false>// ,
 
-      GT::T_Triangulation_3_serialized_vertex_with_base
+      // GT::T_Triangulation_3_serialized_vertex_with_base
     
-      <TAlphaComplexBase<T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>, CGAL::Tag_false>,
+      // <TAlphaComplexBase<T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>, CGAL::Tag_false>,
      
-       typename ParticleTraits::Particle_base,
+      //  typename ParticleTraits::Particle_base,
 
-       GT::T_Weighted_alpha_complex_3_serialized_vertex
-       <TAlphaComplexBase<T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>, CGAL::Tag_false> >
-       >
-      >
-     >
+      //  GT::T_Weighted_alpha_complex_3_serialized_vertex
+      //  <TAlphaComplexBase<T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>, CGAL::Tag_false> >
+      //  >
+      // >
+     // >
     {
 
     public:
@@ -444,22 +418,7 @@ namespace SBL
       <ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>   Triangulation_of_molecular_model;
 
       typedef TAlphaComplexBase
-      <Triangulation_of_molecular_model, CGAL::Tag_false>                Alpha_complex_3_base_base;
-
-      typedef GT::T_Weighted_alpha_complex_3_serialized_vertex
-      <Alpha_complex_3_base_base>                                        Alpha_complex_3_serialized_vertex_base;
-
-      typedef GT::T_Triangulation_3_serialized_vertex_with_base
-      <Alpha_complex_3_base_base,
-       typename ParticleTraits::Particle_base,
-       Alpha_complex_3_serialized_vertex_base>                           Alpha_complex_3_serialized_vertex;
-
-      typedef GT::T_Weighted_alpha_complex_3_serialized
-      <Alpha_complex_3_base_base,
-       Alpha_complex_3_serialized_vertex>                                Alpha_complex_3_serialized;
-
-      typedef GT::T_Weighted_alpha_complex_3_with_VMD_output
-      <Alpha_complex_3_serialized>                                       Base;
+      <Triangulation_of_molecular_model, CGAL::Tag_false>                Base;
 
       typedef typename Alpha_complex_of_molecular_model_traits::FT       FT;
 

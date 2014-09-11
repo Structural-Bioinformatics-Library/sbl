@@ -92,7 +92,7 @@ namespace SBL
     template <class Drawer, class Gt, class Tds>
     struct VMD_draw<Drawer, CGAL::Regular_triangulation_3<Gt, Tds>*>
     {
-      inline VMD_draw(Drawer& drawer, CGAL::Regular_triangulation_3<Gt, Tds>* triangulation)
+      inline VMD_draw(Drawer& drawer, const CGAL::Regular_triangulation_3<Gt, Tds>* triangulation)
       {
 	for(typename CGAL::Regular_triangulation_3<Gt, Tds>::Finite_edges_iterator it = triangulation->finite_edges_begin();
 	    it != triangulation->finite_edges_end(); it++)
@@ -101,6 +101,23 @@ namespace SBL
 	for(typename CGAL::Regular_triangulation_3<Gt, Tds>::Finite_facets_iterator it = triangulation->finite_facets_begin();
 	    it != triangulation->finite_facets_end(); it++)
 	  VMD_draw<Drawer, typename CGAL::Regular_triangulation_3<Gt, Tds>::Facet>(drawer, *it);
+      }
+    };
+
+    //drawing the dual of edges
+    template <class Drawer, class Gt, class Tds>
+    struct VMD_draw<Drawer, std::pair<CGAL::Regular_triangulation_3<Gt, Tds>*, typename CGAL::Regular_triangulation_3<Gt, Tds>::Edge> >
+    {
+      inline VMD_draw(Drawer& drawer, 
+		      const std::pair<CGAL::Regular_triangulation_3<Gt, Tds>*, typename CGAL::Regular_triangulation_3<Gt, Tds>::Edge>& edge_dual)
+      {	
+      }
+      
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {	
+	for(InputIterator it = range.first; it != range.second; it++)
+	  drawer << *it;
       }
     };
 

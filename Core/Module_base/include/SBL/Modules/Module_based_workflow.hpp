@@ -901,7 +901,7 @@ namespace SBL
       }
       inline void operator()(std::ostream& out)const {
 	out << "rankdir=LR;" << std::endl;
-	out << "graph [label=< <font color=\"black\"><b>" << this->m_self->m_application_name << "'s workflow</b></font> >];" << std::endl;
+	out << "graph [label=< <font color=\"black\"><b>" << this->m_self->m_application_name << ": Workflow</b></font> >];" << std::endl;
 	out << "graph [overlap=false];" << std::endl;
 	out << "graph [ratio=0.5];" << std::endl;
       }
