@@ -42,7 +42,7 @@ class T_Space_filling_model_surface_volume_workflow;
   
    \li T_Space_filling_model_surface_volume_workflow::File_loader : loads the input particles from a given file.
    
-   \li T_Space_filling_model_surface_volume_workflow::Alpha_complex+module: computes the \eql{\alpha}-complex of an input set of particles.
+   \li T_Space_filling_model_surface_volume_workflow::Alpha_complex_module: computes the \eql{\alpha}-complex of an input set of particles.
 
     \li T_Space_filling_model_surface_volume_workflow::Boundary_module: computes the boundary of the union of the balls in the input \eql{\alpha}-complex.
 

@@ -67,8 +67,7 @@ namespace SBL
 
        Computes the volumes and surface areas from an \eql{\alpha}-complex.
 
-       As mentioned in section \ref sec-vorlume-using-output\,
-       two computations are required for determining the volume of a
+       Two computations are required for determining the volume of a
        restriction \eql{R}:
 
        \li computing the volume of a pyramid whose base is a spherical

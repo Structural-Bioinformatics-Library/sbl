@@ -1,0 +1,39 @@
+Running:  ../src/Space_filling_model_surface_volume/build/sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l
+
+Molecule File Loader
+Statistics:
+Spheres 3 File Loader statistics: 
+Number of loaded data: 1
+-- Number of loaded spheres: 718
+
+Alpha Complex
+Statistics:
+Triangulation: 
+-- number of finite simplices (from vertices to tetrahedra): 718 5238 8994 4473
+Alpha-complex: 
+-- number of finite simplices (from vertices to tetrahedra): 718 1928 1471 311
+-- Betti numbers (d=0, 1, 2): 8 58 0
+-- Euler characteristic: -50
+
+Boundary
+Statistics:
+Number of items on the boundary: 
+-- (vertices / halfedges / faces): 1698 5278 912
+
+Surface / Volume
+Statistics:
+Total volume      : 8585.5
+Total surface area: 10002
+
+Report...
+
+End Run
+
+General Statistics:
+Times elapsed for computations (in seconds):
+-- Molecule File Loader: 0.001
+-- Alpha Complex: 0.043
+-- Boundary: 0.067
+-- Surface / Volume: 1.136
+Total: 1.247
+
