@@ -146,6 +146,14 @@ namespace SBL
 	{
 	}
 
+	inline Particle_base(const typename ParticleTraitsBase::Atom& particle)
+	  : ParticleTraitsBase::Particle_base(particle),
+	    m_is_partner(false),
+	    m_is_mediator(false),
+	    m_is_init(false)
+	{
+	}
+
 	inline bool is_partner(void)const
 	{
 	  return this->m_is_partner;

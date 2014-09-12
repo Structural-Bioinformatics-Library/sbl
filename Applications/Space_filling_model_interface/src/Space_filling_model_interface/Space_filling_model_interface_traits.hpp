@@ -111,7 +111,7 @@ struct T_Space_filling_model_interface_traits
 
   //! \brief Container for the input particles (atoms or pseudo-atoms).
   //! \details See \refPackage{ParticleTraits} for more details.
-  typedef std::vector<typename Particle_traits::Atom>                             Particles_container;
+  typedef std::vector<typename Particle_traits::Particle_base>                    Particles_container;
 
   //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;

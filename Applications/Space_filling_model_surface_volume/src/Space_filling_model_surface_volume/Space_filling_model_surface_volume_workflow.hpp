@@ -63,13 +63,13 @@ class T_Space_filling_model_surface_volume_workflow
 public:
 
   //! \copydoc T_Space_filling_model_surface_volume_traits::File_loader  
-  typedef typename Traits::File_loader                                     File_loader;
+  typedef typename Traits::File_loader                                                    File_loader;
 
   //! \copydoc SBL::Modules::T_Alpha_complex_of_molecular_model_module
-  typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>  Alpha_complex_module;
+  typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>                 Alpha_complex_module;
 
   //! \copydoc SBL::Modules::T_Union_of_balls_boundary_3_module
-  typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>         Boundary_module;
+  typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>                        Boundary_module;
 
   //! \copydoc SBL::Modules::T_Union_of_balls_surface_volume_3_module
   typedef SBL::Modules::T_Union_of_balls_surface_volume_3_module<Traits, OutputArchive>   Surface_volume_module;
@@ -78,6 +78,9 @@ private:
 
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex             Workflow_vertex;
+
+  //! \copydoc T_Space_filling_model_surface_volume_traits::Alpha_complex_input_builder
+  typedef typename Traits::Alpha_complex_input_builder                     Alpha_complex_input_builder;
 
   //! \name Attributes
   //! @{
@@ -160,9 +163,10 @@ T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 set_particles_for_acomplex(SBL::Modules::Loader_base& loader, 
 			   SBL::Modules::Module_base& module)
 {
-  typename Traits::Alpha_complex_input_builder()
-    ((typename Traits::File_loader&)loader, 
-     (Alpha_complex_module&)module);
+  File_loader& file_loader = (File_loader&)loader;
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module;
+
+  Alpha_complex_input_builder()(file_loader, alpha_complex_module);
 }
 
 template <class Traits, class OutputArchive>
@@ -171,7 +175,10 @@ T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 set_acomplex_for_boundary(SBL::Modules::Module_base& module_in, 
 			  SBL::Modules::Module_base& module_out)
 {
-  ((Boundary_module&)module_out).get_alpha_complex() = &((Alpha_complex_module&)module_in).get_alpha_complex();
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
+  Boundary_module& boundary_module = (Boundary_module&)module_out;
+
+  boundary_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
 }
 
 template <class Traits, class OutputArchive>
@@ -180,7 +187,9 @@ T_Space_filling_model_surface_volume_workflow<Traits, OutputArchive>::
 set_boundary_for_volume(SBL::Modules::Module_base& module_in, 
 			SBL::Modules::Module_base& module_out)
 {
-  ((Surface_volume_module&)module_out).get_boundary() = &((Boundary_module&)module_in).get_boundary();
+  Boundary_module& boundary_module = (Boundary_module&)module_in;
+  Surface_volume_module& surface_volume_module = (Surface_volume_module&)module_out;
+  surface_volume_module.get_boundary() = &boundary_module.get_boundary();
 }
 
 template <class Traits, class OutputArchive>

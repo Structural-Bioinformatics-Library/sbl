@@ -170,6 +170,19 @@ namespace SBL
 	{
 	}
 
+	Particle_base(const Atom& particle)
+	  : m_instance_index(Particle_base::s_count++),
+	    m_is_fake(false),
+	    m_is_built(false),
+	    m_x(0),
+	    m_y(0),
+	    m_z(0),
+	    m_radius(0),
+	    m_is_hetatm(false)
+	{
+	  this->build(particle);
+	}
+
       public:
 
 	bool is_fake(void)const

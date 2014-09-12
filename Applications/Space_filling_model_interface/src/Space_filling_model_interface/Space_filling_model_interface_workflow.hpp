@@ -91,7 +91,7 @@ private:
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex            Workflow_vertex;
 
-  //! \copydoc SBL::Modules::Module_based_workflow::Vertex
+  //! \copydoc T_Space_filling_model_interface_traits::Particles_builder
   typedef typename Traits::Particles_builder                              Particles_builder;
 
 
@@ -127,10 +127,10 @@ public:
 
 private :
 
-  //! Sets the input particles for the alpha-complex (and if any, the water probe radius).
+  //! Sets the input particles for the \eql{\alpha}-complex (and if any, the water probe radius).
   static inline void set_particles_for_acomplex(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
 
-  //! Sets the alpha-complex for the structure classifier.
+  //! Sets the \eql{\alpha}-complex for the structure classifier.
   static inline void set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   //! Sets the partners, mediators and extra labels classifiers for the structure classifier.
