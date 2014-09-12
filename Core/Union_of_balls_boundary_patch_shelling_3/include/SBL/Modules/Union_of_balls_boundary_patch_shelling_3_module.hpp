@@ -21,6 +21,10 @@
 #include <SBL/Modules/Module_base.hpp>
 #endif
 
+#ifndef _SBL_IO_VMD_DRAWER_HPP_
+#include <SBL/IO/VMD_drawer.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -532,7 +536,42 @@ namespace SBL
       delete xml_balls;
       out_xml_balls.close();
 
+      std::ostringstream f_name_balls_vmd;
+      f_name_balls_vmd << prefix << "_ball_shelling_forest.vmd";
+      std::ofstream out_vmd_balls(f_name_balls_vmd.str().c_str());
+      SBL::IO::VMD_drawer drawer(out_vmd_balls);
+      drawer.set_cloning(true);
 	
+      for(unsigned i = 1; i <= this->m_ball_shelling_forest.get_maximal_shelling_order(); i++)
+	{
+	  //drawing particles with same shelling color
+	  for(typename Ball_shelling_forest::Shells_of_same_order_iterator 
+		it = this->m_ball_shelling_forest.shells_of_same_order_begin(i); it != this->m_ball_shelling_forest.shells_of_same_order_end(i); it++)
+	    {
+	      std::list<typename Union_of_balls_boundary_3::Weighted_alpha_complex_3::Vertex> particles;
+	      for(typename Ball_shelling_forest::Cells_of_shell_iterator 
+		    jt = this->m_ball_shelling_forest.cells_begin(*it); jt != this->m_ball_shelling_forest.cells_end(*it); jt++)
+		particles.push_back(***jt);
+
+	      if(it != this->m_ball_shelling_forest.shells_of_same_order_begin(i))
+		{
+		  drawer.add_new_representation();
+		}
+	      else
+		{
+		  std::ostringstream oss;
+		  oss << "Shells order " << i;
+		  drawer.make_new_molecule(oss.str());
+		  drawer.set_default_representation("vdw");
+		  drawer.set_default_color(this->m_ball_shelling_forest.get_color_of_shell(*it));
+		  drawer.set_graphics_color(this->m_ball_shelling_forest.get_color_of_shell(*it));
+		  drawer.set_added_radius(CGAL::to_double(this->get_boundary()->get_alpha_complex().get_added_radius()));
+		  drawer.delete_first_representation();
+		  drawer.add_new_representation();
+		}
+	      drawer << std::make_pair(particles.begin(), particles.end());
+	    }
+	}
 
     }
 

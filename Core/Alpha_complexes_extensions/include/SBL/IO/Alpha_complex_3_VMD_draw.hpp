@@ -60,6 +60,12 @@ namespace SBL
       {
     	VMD_draw<Drawer, Vb>(drawer, v);
       }
+
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+    	VMD_draw<Drawer, Vb>(drawer, range);
+      }
     };
 
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
@@ -148,6 +154,12 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, const CGAL::Alpha_shape_vertex_base_3<Gt, Vb, ExactAlphaComparisonTag, Weight_tag>& v)
       {
 	VMD_draw<Drawer, Vb>(drawer, v);
+      }
+
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+    	VMD_draw<Drawer, Vb>(drawer, range);
       }
 
     };

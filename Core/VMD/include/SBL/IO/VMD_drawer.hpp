@@ -270,7 +270,7 @@ namespace SBL
       
       inline void set_default_representation(const std::string& rep)
       {
-	this->m_out << "mol representation vdw" << std::endl;
+	this->m_out << "mol representation " << rep << std::endl;
       }
       
       inline void set_default_color(const std::string& color)
@@ -282,27 +282,32 @@ namespace SBL
       {
 	this->m_out << "graphics top color " << this->get_color_id(color) << std::endl;
       }
+      
+      inline void make_new_molecule(const std::string& mol_name)
+      {
+	if(this->m_is_cloning) 
+	  {
+	    this->m_out << "lassign [molinfo top get filename] fname" << std::endl;
+	    this->m_out << "mol load pdb $fname" << std::endl;
+	  }
+	else
+	  this->m_out << "mol new" << std::endl;
+
+	this->m_out << "set mol" << this->m_mol_id << " [molinfo top]" << std::endl;
+	this->m_out << "set molid(" << this->m_mol_id << ") $mol" << this->m_mol_id << "" << std::endl;
+	if(this->m_is_transparent) 
+	  this->m_out << "graphics top material Transparent" << std::endl;
+	if(!this->m_is_visible) 
+	  this->m_out << "mol off $mol" << this->m_mol_id << std::endl;
+	this->m_out << "mol rename top { " << mol_name << "}" << std::endl;
+	this->m_mol_id++;
+
+      }
 
       template <class DrawableObject>
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, DrawableObject> object)
       {
-	if(drawer.m_is_cloning) 
-	  {
-	    drawer.m_out << "lassign [molinfo top get filename] fname" << std::endl;
-	    drawer.m_out << "mol load pdb $fname" << std::endl;
-	  }
-	else
-	  drawer.m_out << "mol new" << std::endl;
-
-	drawer.m_out << "set mol" << drawer.m_mol_id << " [molinfo top]" << std::endl;
-	drawer.m_out << "set molid(" << drawer.m_mol_id << ") $mol" << drawer.m_mol_id << "" << std::endl;
-	if(drawer.m_is_transparent) 
-	  drawer.m_out << "graphics top material Transparent" << std::endl;
-	if(!drawer.m_is_visible) 
-	  drawer.m_out << "mol off $mol" << drawer.m_mol_id << std::endl;
-	drawer.m_out << "mol rename top { " << object.first << "}" << std::endl;
-	drawer.m_mol_id++;
-
+	drawer.make_new_molecule(object.first);
 	SBL::IO::VMD_draw<Self, DrawableObject>(drawer, object.second);
 	return drawer;
       }
@@ -325,26 +330,8 @@ namespace SBL
       template <class InputIterator>
       friend inline Self& operator<<(Self& drawer, std::pair<const char*, std::pair<InputIterator, InputIterator> > object)
       {
-	if(drawer.m_is_cloning) 
-	  {
-	    drawer.m_out << "lassign [molinfo top get filename] fname" << std::endl;
-	    drawer.m_out << "mol load pdb $fname" << std::endl;
-	  }
-	else
-	  drawer.m_out << "mol new" << std::endl;
-
-	drawer.m_out << "set mol" << drawer.m_mol_id << " [molinfo top]" << std::endl;
-	drawer.m_out << "set molid(" << drawer.m_mol_id << ") $mol" << drawer.m_mol_id << "" << std::endl;
-	drawer.m_out << "graphics $mol" << drawer.m_mol_id << " color " << drawer.m_color_id << std::endl;
-	if(drawer.m_is_transparent) 
-	  drawer.m_out << "graphics top material Transparent" << std::endl;
-	if(!drawer.m_is_visible) 
-	  drawer.m_out << "mol off $mol" << drawer.m_mol_id << std::endl;
-	drawer.m_out << "mol rename top {" << object.first << "}" << std::endl;
-	drawer.m_mol_id++;
-
-	for(InputIterator it = object.second.first; it != object.second.second; it++)
-	  SBL::IO::VMD_draw<Self, typename InputIterator::value_type>(drawer, *it);
+	drawer.make_new_molecule(object.first);
+	SBL::IO::VMD_draw<Self, typename InputIterator::value_type>(drawer, object.second);
 	return drawer;
       }
 

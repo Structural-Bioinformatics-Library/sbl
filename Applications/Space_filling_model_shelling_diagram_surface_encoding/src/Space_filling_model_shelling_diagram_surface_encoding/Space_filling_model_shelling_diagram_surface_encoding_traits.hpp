@@ -30,7 +30,7 @@
 
 //Requirements for modules
 
-#ifndef _SBL_CSB_ALPHA_COMPLEX8OF_MOLECULAR_MODEL_HPP_
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
@@ -49,6 +49,11 @@
 #ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
+
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#endif
+
 
 //List of classes
 template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>

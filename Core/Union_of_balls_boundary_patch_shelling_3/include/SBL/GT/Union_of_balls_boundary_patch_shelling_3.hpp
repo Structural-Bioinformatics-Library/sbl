@@ -177,7 +177,7 @@ namespace SBL
 	friend class access;
 
 	template <class Archive>
-	inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+	inline void serialize(Archive& ar, const BOOST_PFTO unsigned int version)
 	{
 	  ar & boost::serialization::make_nvp("face_representation", *this->m_face->get_dual_simplex());
 	}

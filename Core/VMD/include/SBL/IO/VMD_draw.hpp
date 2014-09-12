@@ -19,8 +19,12 @@ namespace SBL
     {
       inline VMD_draw(Drawer& drawer, DrawableObject object)
       {
-	object.VMD_draw_is_not_implemented_for_this_type();
-	assert(false);
+	DrawableObject::VMD_draw(drawer, object);
+      }
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	DrawableObject::VMD_draw(drawer, range);
       }
     };
 

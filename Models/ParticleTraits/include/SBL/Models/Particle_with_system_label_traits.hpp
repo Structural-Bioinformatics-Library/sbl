@@ -43,6 +43,10 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
 
+#ifndef _SBL_IO_VMD_DRAW_HPP_
+#include <SBL/IO/VMD_draw.hpp>
+#endif
+
 //! \cond
 using namespace boost::serialization;
 //! \endcond 
@@ -281,7 +285,20 @@ namespace SBL
 	  //   }
 	  // else
 	  //   ar & boost::serialization::make_nvp("label_str", label_str);
+
 	    
+	}
+
+	template <class Drawer>
+	static inline void VMD_draw(Drawer& drawer, Particle_base& p)
+	{
+	  SBL::IO::VMD_draw<Drawer, Base>(drawer, p);
+	}
+
+	template <class Drawer, class InputIterator>
+	static inline void VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+	{
+	  SBL::IO::VMD_draw<Drawer, Base>(drawer, range);
 	}
 
       };//end struct Particle_base

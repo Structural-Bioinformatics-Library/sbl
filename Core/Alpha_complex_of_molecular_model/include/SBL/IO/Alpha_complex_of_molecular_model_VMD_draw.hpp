@@ -36,7 +36,13 @@ namespace SBL
 
       inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Particle_vertex_base<ParticleTraits, GT, Vb>& v)
       {
-	VMD_draw<Drawer, Vb>(drawer, v);
+	VMD_draw<Drawer, typename ParticleTraits::Particle_base>(drawer, v);
+      }
+
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator , InputIterator>& range)
+      {
+	VMD_draw<Drawer, typename ParticleTraits::Particle_base>(drawer, range);
       }
 
     };
@@ -48,6 +54,12 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, const SBL::CSB::T_Alpha_complex_vertex_base_3<Traits, Vb, ExactAlphaComparisonTag, WeightedTag>& v)
       {
 	VMD_draw<Drawer, Vb>(drawer, v);
+      }
+
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator , InputIterator>& range)
+      {
+	VMD_draw<Drawer, Vb>(drawer, range);
       }
 
     };

@@ -54,7 +54,7 @@ namespace SBL
 
        The input molecular model can be set using the method
        T_Molecular_structure_classifier_module::get_molecular_model\,
-       that return a reference over a pointer on the input geometric
+       that returns a reference over a pointer on the input geometric
        moel. 
 
        The system's label of a particle is determined by a system's

@@ -1037,7 +1037,7 @@ namespace SBL
 		    loop_names_conc = this->m_loop_names[u][0];
 		  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
 		    loop_names_conc += "_" + this->m_loop_names[u][i];
-		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
+		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc + "_");
 		}
 		
 	    }
