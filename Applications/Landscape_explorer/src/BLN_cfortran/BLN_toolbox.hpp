@@ -205,6 +205,8 @@ void get_randombln(
   // Call BLN.f90 routine - ignore bad 1xN arrays that will be removed
   double dist_prev[NATOMS], bond_angle[NATOMS], tor_angle[NATOMS];
   myga_bln_random(NATOMS, myga_ic, dist_prev, bond_angle, tor_angle, qo);
+
+  std::cout<<get_energy_c(qo)<<std::endl;
 }
 
 void read_coords(char* filename, double q[])

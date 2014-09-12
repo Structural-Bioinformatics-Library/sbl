@@ -33,6 +33,8 @@ protected:
 
   boost::posix_time::time_duration m_diff;
   RNGType                          m_rng;
+  boost::uniform_real<>            m_distribution;
+  boost::variate_generator< RNGType, boost::uniform_real<> > m_dice;
   
 
 public:
@@ -41,7 +43,9 @@ public:
     m_bbox(false),
     m_is_init_bbox(0),
     m_diff(boost::posix_time::microsec_clock::local_time().time_of_day()),
-    m_rng(m_diff.total_microseconds()){
+    m_rng(m_diff.total_microseconds()),
+    m_distribution(0, 1),
+    m_dice(this->m_rng, this->m_distribution){
   }
   ~T_BLN_sample_with_energy_generator()
   {
@@ -58,20 +62,22 @@ public:
     this->m_is_init_bbox++;
   }
   
-  inline EL_sample get_random_sample_in_bbox(void)const
+  inline EL_sample get_random_sample_in_bbox(void)
   {
     std::vector<FT> coords;
     for(unsigned i = 0; i < 3*n; i++)
       {
-	FT center = (this->m_bbox.max_coord(i) + this->m_bbox.min_coord(i))/2;
 	FT radius = (this->m_bbox.max_coord(i) - this->m_bbox.min_coord(i))/2;
-	boost::uniform_real<> distribution(center - 2*radius, center + 2*radius);
-	boost::variate_generator< RNGType, boost::uniform_real<> > dice(this->m_rng, distribution);
-	coords.push_back(dice());  
+	FT a = this->m_bbox.min_coord(i) - radius;
+	FT b = this->m_bbox.max_coord(i) + radius;
+	FT x = m_dice();
+	coords.push_back((b - a + 1)*x + a);  
       }
     EL_sample p;
     ELSampleConcept::default_sample(p);
     ELSampleConcept::make_sample(3*n, coords.begin(), coords.end(), p);
+
+    //  std::cout<<"First coord of sample"<<*coords.begin()<<std::endl;
     return p;
   }
 

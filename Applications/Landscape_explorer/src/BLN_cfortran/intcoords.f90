@@ -30,9 +30,11 @@ SUBROUTINE MYGA_BLN_RANDOM(natoms, myga_ic, dist_prev, bond_angle, tor_angle, qo
 ! Set up torsion angles
    DO J=4,NATOMS
       ! CHR expediently uses call to intrinsic function -- not investigated further
-      call random_number(sprand)
-      DPRAND = dble(sprand)
-      myga_ic(3*J)=(DPRAND-0.5D0)*2.0D0*PI
+      !!call random_number(sprand)
+      !!DPRAND = dble(sprand)
+      !!myga_ic(3*J)=(DPRAND()-0.5D0)*2.0D0*PI
+      !!Now use the original GMIN DPRAND function
+      myga_ic(3*J)=(DPRAND()-0.5D0)*2.0D0*PI
    ENDDO
    call IC2CART(natoms, myga_ic, qo)
    ! correspondences from CART2IC
