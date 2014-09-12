@@ -131,7 +131,7 @@ namespace SBL
        module\, the other attribute being set to the NULL pointer. This
        structure is accessible with the method SBL::Modules::T_Union_of_balls_surface_volume_3_module::get_surface_volume
 
-       \tparam ModuleTraits Traits class defining the types
+       \tparam ModuleTraits Traits class defining the type
        SBL::Modules::T_Union_of_balls_surface_volume_3_module::Alpha_complex.
        
        \tparam OutputArchive <a href="http://www.boost.org/doc/libs/1_39_0/libs/serialization/doc/archives.html">Archive</a> concept from the <a href="http://www.boost.org">Boost</a> library\, allowing to switch between a full serialization of the output data with for example the class <a href="http://www.boost.org/doc/libs/1_39_0/boost/archive/xml_oarchive.hpp"> boost::archive::xml_oarchive</a>\, or a hierarchical serialization with the class SBL::IO::T_Hierarchical_serialization_xml_oarchive. 
