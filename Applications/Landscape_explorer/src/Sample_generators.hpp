@@ -6,6 +6,8 @@
 #include "optimization/Unconstrained_optimization_algo.hpp"
 #include "Energy_landscape_sample.hpp"
 
+#include "boost/date_time/posix_time/posix_time.hpp" //include all types plus i/o
+
 template <class ELSample, class NumberType = double>
 
 class T_BLN_sample_with_energy_generator{
@@ -14,45 +16,88 @@ public:
   typedef NumberType        FT;
   bool m_initialize;
   const static int n = NATOMS;
+  typedef CGAL::Box_intersection_d::Box_d<FT, BLN_DIMENSION> Bounding_box_d;
+  typedef boost::mt19937 RNGType;
+
+             
 
 protected: 
   //an instance of BLN toolbox, (BLN.cpp wrapped in a class)
   BLN_toolbox m_bln_toolbox;
   //an instance of MC toolbox, (MC.cpp wrapped in a class)
   MC_toolbox m_mc_toolbox;
+
+  Bounding_box_d m_bbox;
+  unsigned       m_is_init_bbox;
+
+  boost::posix_time::time_duration m_diff;
+  RNGType                          m_rng;
   
 
 public:
 
-  T_BLN_sample_with_energy_generator(){
+  T_BLN_sample_with_energy_generator():
+    m_bbox(false),
+    m_is_init_bbox(0),
+    m_diff(boost::posix_time::microsec_clock::local_time().time_of_day())
+    m_rng(m_diff.total_microseconds()){
   }
   ~T_BLN_sample_with_energy_generator()
   {
   }
   
+  template <class InputIterator>
+  void update(InputIterator begin, InputIterator end)
+  {
+    std::vector<FT> coords;
+    for(InputIterator it = begin; it != end; it++)
+      coords.push_back(*it);
+    this->m_bbox.extend(coords);
+    this->m_is_init_bbox++;
+  }
+  
+  inline const EL_sample& get_random_sample_in_bbox(void)const
+  {
+    std::vector<FT> coords;
+    for(unsigned i = 0; i < 3*n; i++)
+      {
+	FT center = (this->m_bbox.max_coord(i) + this->m_bbox.min_coord(i))/2;
+	FT radius = (this->m_bbox.max_coord(i) - this->m_bbox.min_coord(i))/2;
+	boost::uniform_double<> distribution(center - 2*radius, center + 2*radius);
+	boost::variate_generator< RNGType, boost::uniform_double<> > dice(this->m_rng, distribution);
+	coords.push_back(dice());  
+      }
+    EL_sample p;
+    ELSampleConcept::default_sample(p);
+    ELSampleConcept::make_sample(3*n, coords.begin(), coords.end(), p);
+    return p;
+  }
 
   //returns a new random sample and its energy
   EL_sample operator()(){
 
-
-  // cartesian coords
-  double q[3*n];
-
-  // internal coords
-  double myga_ic[3*n];
+    if(this->m_is_init_bbox > 1)
+      return this->get_random_sample_in_bbox();
+    
+    
+    // cartesian coords
+    double q[3*n];
+    
+    // internal coords
+    double myga_ic[3*n];
   
-  m_bln_toolbox.get_randombln(myga_ic, q);
+    m_bln_toolbox.get_randombln(myga_ic, q);
 
-  std::vector<FT> coords;
+    std::vector<FT> coords;
 
-  for(unsigned i = 0; i < 3*n; i++ ) { 
-    coords.push_back(q[i]);
-  }
+    for(unsigned i = 0; i < 3*n; i++ ) { 
+      coords.push_back(q[i]);
+    }
   
-  EL_sample p;
-  ELSampleConcept::default_sample(p);
-  ELSampleConcept::make_sample(3*n, coords.begin(), coords.end(), p);
-  return p;
+    EL_sample p;
+    ELSampleConcept::default_sample(p);
+    ELSampleConcept::make_sample(3*n, coords.begin(), coords.end(), p);
+    return p;
   }
 
 };
