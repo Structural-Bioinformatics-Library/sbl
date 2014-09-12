@@ -499,7 +499,7 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
     // ATTENTION: this will use the last gains recorded in 6th record of tuples
     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
         ofs <<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<" "<<it->get<8>()<<endl;
-        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl;
+        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
     }
 
 }

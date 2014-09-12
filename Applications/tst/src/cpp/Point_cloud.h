@@ -309,7 +309,7 @@ public:
 template <class Kernel>
 void T_point_cloud<Kernel>::assign_id_to_points(){
   for(size_type i=0;i<points.size();i++){
-    points[i].template get<7>() = i;
+    points[i].template get<7>() = i; 
   }
 }
 
