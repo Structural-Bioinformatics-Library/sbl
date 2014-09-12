@@ -3,6 +3,7 @@
 #include "Energy_landscape_sample.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
+#include <CGAL/Box_intersection_d/Box_d.h>
 //#include <BLN_sample_generator.hpp>
 
 
@@ -27,7 +28,6 @@ public:
   typedef typename Sample_generator::EL_sample        EL_sample;
   typedef typename NN_query::Distance::FT             FT;
   typedef boost::mt19937 RNGType;
-             
 
 protected: 
   
@@ -93,6 +93,7 @@ public:
     assert(m_nn_query != NULL);
     assert(!this->is_existing(p));
     m_nn_query->insert(p);
+    m_sample_gen->update(ELSampleConcept::get_sample(p).cartesian_begin(), ELSampleConcept::get_sample(p).cartesian_end());
   }
     // inline void set_query(NN_query& nn_query){
   //   m_nn_query = &nn_query;}
@@ -111,13 +112,14 @@ public:
     if(!coords.empty())
       {
 	m_nn_query->insert(m_init_point);
+	m_sample_gen->update(coords.begin(), coords.end());
       }
   } 
   template<class InputIterator>
   inline void set_init_points(InputIterator begin, InputIterator end){
     for (InputIterator it = begin; it != end; it++ ){
-      	m_nn_query->insert(*it);
-
+      m_nn_query->insert(*it);
+      m_sample_gen->update(ELSampleConcept::get_sample(*it).cartesian_begin(), ELSampleConcept::get_sample(*it).cartesian_end());
     } 
     
   }
