@@ -40,7 +40,7 @@ public:
   T_BLN_sample_with_energy_generator():
     m_bbox(false),
     m_is_init_bbox(0),
-    m_diff(boost::posix_time::microsec_clock::local_time().time_of_day())
+    m_diff(boost::posix_time::microsec_clock::local_time().time_of_day()),
     m_rng(m_diff.total_microseconds()){
   }
   ~T_BLN_sample_with_energy_generator()
@@ -57,7 +57,7 @@ public:
     this->m_is_init_bbox++;
   }
   
-  inline const EL_sample& get_random_sample_in_bbox(void)const
+  inline EL_sample get_random_sample_in_bbox(void)const
   {
     std::vector<FT> coords;
     for(unsigned i = 0; i < 3*n; i++)
