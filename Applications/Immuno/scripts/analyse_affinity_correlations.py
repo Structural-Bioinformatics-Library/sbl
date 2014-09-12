@@ -2,23 +2,33 @@
 from __future__ import division
 import sys 
 import os
+import math
 from PALSE import *
 import numpy as np
 
 # values in {"first partner", "second partner", "both overall", "both averaged"}
-computation_mode = "both averaged"
+computation_mode = "both overall"
 
 infos = {}
 # split by partner
 infos_p1 = {}
 infos_p2 = {}
 
+
+
 def mean(a, b):
     return (a + b) / 2
 
 
-print("pdb_id ipl packing-weighted_SO opposite_packing-weighted_SO inverse_packing-weighted_SO")
+#print("pdb_id ipl packing-weighted_SO opposite_packing-weighted_SO inverse_packing-weighted_SO")
+print("pdb_id ipwso sq_ipwso ipwso_sq sqrt_ipwso ipwso_sqrt")
 for res_dir in sorted(os.listdir(".")):
+    
+    sq_ipwso = 0
+    ipwso_sq = 0
+    sqrt_ipwso = 0
+    ipwso_sqrt = 0 
+
     if not os.path.isdir(res_dir):
         continue
     infos[res_dir] = [0, 0, 0, 0]
@@ -50,6 +60,12 @@ for res_dir in sorted(os.listdir(".")):
         infos[res_dir][3] += (1 / volume_ratio) * shelling_order
         infos_p1[res_dir][3] += (1 / volume_ratio) * shelling_order
 
+        ### experiemental
+        sq_ipwso += shelling_order * (1 / volume_ratio)**2
+        ipwso_sq += shelling_order * (1 / volume_ratio)
+        sqrt_ipwso += shelling_order * math.sqrt((1 / volume_ratio))
+        ipwso_sqrt += shelling_order * (1 / volume_ratio)
+
     for part in particles_packing_p2:
         shelling_order = int(part.find("shelling_order").text)
         volume_ratio = float(part.find("volume_ratio").text)
@@ -65,6 +81,19 @@ for res_dir in sorted(os.listdir(".")):
         # SO weigthed by inverse packing 
         infos[res_dir][3] += (1 / volume_ratio) * shelling_order
         infos_p2[res_dir][3] += (1 / volume_ratio) * shelling_order
+
+        ### experimental
+        sq_ipwso += shelling_order * (1 / volume_ratio)**2
+        ipwso_sq += shelling_order * (1 / volume_ratio)
+        sqrt_ipwso += shelling_order * math.sqrt((1 / volume_ratio))
+        ipwso_sqrt += shelling_order * (1 / volume_ratio)
+
+        
+    # experimental
+    print("%s %s %s %s %s %s" % (res_dir, infos[res_dir][3], sq_ipwso, 
+                              ipwso_sq**2, sqrt_ipwso, math.sqrt(ipwso_sqrt)))
+    continue
+    # end experimental
         
     # all particles are in the same bag
     if  computation_mode == "first partner":
