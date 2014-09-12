@@ -50,9 +50,10 @@ public:
   template <class InputIterator>
   void update(InputIterator begin, InputIterator end)
   {
-    std::vector<FT> coords;
-    for(InputIterator it = begin; it != end; it++)
-      coords.push_back(*it);
+    FT[BLN_DIMENSION] coords;
+    unsigned i = 0;
+    for(InputIterator it = begin; it != end; it++, i++)
+      coords[i] = *it;
     this->m_bbox.extend(coords);
     this->m_is_init_bbox++;
   }
