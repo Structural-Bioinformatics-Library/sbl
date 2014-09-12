@@ -18,8 +18,17 @@
    \li CGAL
 */
 
-#define _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
+#ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_DATA_STRUCTURE_HPP_
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
+#endif
+
+#ifndef _SBL_IO_TRIANGULAIOTN_3_VMD_DRAW_HPP_
+#include <SBL/IO/Triangulation_3_VMD_draw.hpp>
+#endif
+
+#ifndef  _CGAL_EXACT_SPHERICAL_KERNEL_3_H_
+#define  _CGAL_EXACT_SPHERICAL_KERNEL_3_H_
+#include <CGAL/Exact_spherical_kernel_3.h>
 #endif
 
 namespace SBL
@@ -33,30 +42,76 @@ namespace SBL
 				      typename SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Halfedge_handle> >
     {
 
+    private:
+
+      //! 3D geometric kernel with interval arithmetics.
+      typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> > K;
+
+      //! Kernel for algebraic computations over a 3D sphere with interval arithmetics.
+      typedef CGAL::Algebraic_kernel_for_spheres_2_3<K>     AK;
+
+      //! Geometric kernel for computations over a 3D sphere with interval arithmetics.
+      //      typedef CGAL::Spherical_kernel_3<K, AK>               Spherical_kernel;
+      typedef CGAL::Exact_spherical_kernel_3                Spherical_kernel;
+
+      typedef typename Spherical_kernel::Circular_arc_3 Circular_arc_3;
+
+      typedef typename K::FT                            FT;
+
+      typedef typename K::Point_3                       Point_3;
+
+      typedef typename K::Vector_3                      Vector_3;        
+    public:
+
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<const SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>*,
 		      typename SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Halfedge_handle>& p)
       {
-	unsigned resolution = 10;
-
+	
 	Circular_arc_3 C = p.first->template get_circular_arc<Spherical_kernel>(p.second);
 
-	Plane_3 P = C.supporting_plane();
-	Point_3 center = C.center();
-	Point_3 source = C.source();
-	Point_3 target = C.target();
-	double r = CGAL::sqrt(C.squared_radius());
+	Point_3 s(CGAL::to_double(C.source().x()), CGAL::to_double(C.source().y()), CGAL::to_double(C.source().z()));
+	Point_3 t(CGAL::to_double(C.target().x()), CGAL::to_double(C.target().y()), CGAL::to_double(C.target().z()));
+	Point_3 c(CGAL::to_double(C.center().x()), CGAL::to_double(C.center().y()), CGAL::to_double(C.center().z()));
 
-	//calculer le vecteur unitaire perpendiculaire a P
+      //angle between the two vectors defining the circular arc
+	FT cosine = (s.x() - c.x())*(t.x() - c.x()) + (s.y() - c.y())*(t.y() - c.y()) + (s.z() - c.z())*(t.z() - c.z());
+       	cosine /= CGAL::to_double(C.supporting_circle().squared_radius());
+	FT angle = std::acos(CGAL::to_double(cosine));
 
-	//calculer l'angle entre cs et tc en faisant le dot product
+	//Vector normal to the plane containing the circular arc
+	Vector_3 V(CGAL::to_double(C.supporting_plane().a()),
+		   CGAL::to_double(C.supporting_plane().b()),
+		   CGAL::to_double(C.supporting_plane().c()));
+	V = V / CGAL::sqrt(V.squared_length());
 
+	FT new_cos = std::cos(CGAL::to_double(angle)/drawer.get_circle_resolution());
+	FT new_sin = std::sin(CGAL::to_double(angle)/drawer.get_circle_resolution());
+      
+	//Rotation matrix on the circular arc
+	CGAL::Aff_transformation_3<K> 
+	  R(V.x()*V.x() + new_cos*(1 - V.x()*V.x()), 
+	    V.x()*V.y()*(1 - new_cos) - V.z()*new_sin,
+	    V.x()*V.z()*(1 - new_cos) + V.y()*new_sin,
+	    0.,
+	    V.x()*V.y()*(1 - new_cos) + V.z()*new_sin,
+	    V.y()*V.y() + new_cos*(1 - V.y()*V.y()), 
+	    V.y()*V.z()*(1 - new_cos) - V.x()*new_sin,
+	    0.,
+	    V.x()*V.z()*(1 - new_cos) - V.y()*new_sin,
+	    V.y()*V.z()*(1 - new_cos) + V.x()*new_sin,
+	    V.z()*V.z() + new_cos*(1 - V.z()*V.z()), 
+	    0.);
 
-	//calculer la matrice de rotation pour un angle divise pa r la resolution
-
-	//faire la rotation a partir de source pour tracer les angles
-	for(unsigned i = 0; i < resolution; i++)
+	//generate n points using the rotation matrix of the circular arc,
+	//from the source to the target
+	Point_3 source = s;
+	Point_3 target = R(source - Vector_3(c.x(), c.y(), c.z())) + Vector_3(c.x(), c.y(), c.z());
+	for(unsigned i = 0; i < drawer.get_circle_resolution(); i++)
 	  {
+	    VMD_draw<Drawer, std::pair<Point_3, Point_3> >(drawer, std::make_pair(source, target));
+	    source = target; 
+	    target = R(source - Vector_3(c.x(), c.y(), c.z())) + Vector_3(c.x(), c.y(), c.z());
 	  }
 
       }
@@ -65,7 +120,7 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
 	for(InputIterator it = range.first; it != range.second; it++)
-	  draawer << *it;
+	  drawer << *it;
       }
     };
 

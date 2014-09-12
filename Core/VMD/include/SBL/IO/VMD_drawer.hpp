@@ -48,6 +48,8 @@ namespace SBL
       
       unsigned       m_vertex_resolution;
       
+      unsigned       m_circle_resolution;
+      
       double         m_vertex_radius;
       
       double         m_edge_radius;
@@ -69,6 +71,7 @@ namespace SBL
 	  m_is_visible(true),
 	  m_is_cloning(false),
 	  m_vertex_resolution(20),
+	  m_circle_resolution(20),
 	  m_vertex_radius(0.05),
 	  m_edge_radius(0.05),
 	  m_added_radius(0),
@@ -210,6 +213,16 @@ namespace SBL
       inline void set_vertex_resolution(unsigned resolution)
       {
 	this->m_vertex_resolution = resolution;
+      }
+      
+      inline unsigned get_circle_resolution(void)const
+      {
+	return this->m_circle_resolution;
+      }
+      
+      inline void set_circle_resolution(unsigned resolution)
+      {
+	this->m_circle_resolution = resolution;
       }
       
       inline double get_vertex_radius(void)const

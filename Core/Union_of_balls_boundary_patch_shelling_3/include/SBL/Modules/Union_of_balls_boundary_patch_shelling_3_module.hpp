@@ -23,7 +23,7 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
 
-#ifndef  _UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
+#ifndef  _SBL_GT_UNION_OF_BALLS_BOUNDARY_PATCH_SHELLING_3_HPP_
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
 
@@ -33,6 +33,10 @@
 
 #ifndef _SBL_IO_VMD_DRAWER_HPP_
 #include <SBL/IO/VMD_drawer.hpp>
+#endif
+
+#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_VMD_DRAW_HPP_
+#include <SBL/IO/Union_of_balls_boundary_3_VMD_draw.hpp>
 #endif
 
 namespace SBL
@@ -573,8 +577,32 @@ namespace SBL
 	    }
 	}
 
+      drawer.make_new_molecule("Boundary");
+      drawer.set_graphics_color("red");
+      drawer.delete_first_representation();
+      drawer.add_new_representation();
+      for(typename Face_shelling_forest::Shells_of_same_order_iterator 
+	    it = this->m_face_shelling_forest.shells_of_same_order_begin(i); it != this->m_face_shelling_forest.shells_of_same_order_end(i); it++)
+	{
+	  std::list<std::pair<const Union_of_balls_boundary_3*, typename Union_of_balls_boundary_3::Halfedge_handle> > boundaries;
+	  for(typename Face_shelling_forest::Cells_of_shell_iterator 
+		jt = this->m_face_shelling_forest.cells_begin(*it); jt != this->m_face_shelling_forest.cells_end(*it); jt++)
+	    {
+	      typename Union_of_balls_boundary_3::Halfedge_handle h = (*jt)->halfedge();
+	      typename Union_of_balls_boundary_3::Halfedge_handle end = h;
+	      do
+		{
+		  if((*this->m_is_in_patch)(h->opposite()->face()) ||
+		     this->m_face_shelling_forest.get_shelling_order_of_cell(h->opposite()->face() != this->m_face_shelling_forest.get_shelling_order_of_cell(*it)))
+		    drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+					     h);
+		  h = h->next();
+		}
+	      while(h != end);
+	    }
+	}
     }
-
+    
     template <class ModuleTraits, class OutputArchive>
     void
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::

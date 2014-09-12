@@ -32,6 +32,14 @@
 #include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
 #endif
 
+#ifndef _SBL_IO_UNION_OF_BALLS_BOUNDARY_3_VMD_DRAW_HPP_
+#include <SBL/IO/Union_of_balls_boundary_3_VMD_draw.hpp>
+#endif
+
+#ifndef _SBL_IO_VMD_DRAWER_HPP_
+#include <SBL/IO/VMD_drawer.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -367,7 +375,16 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     report(const std::string& prefix)
     {
-      Base::report(prefix);
+      std::ofstream out((prefix + "_boundary").c_str());
+      SBL::IO::VMD_drawer drawer(out);
+      drawer.make_new_molecule("Boundary Edges");
+      drawer.set_graphics_color("red");
+      drawer.delete_first_representation();
+      drawer.add_new_representation();
+      for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
+	  it != this->m_boundary->halfedges_end(); (it++)++)
+	drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
+				 (typename Union_of_balls_boundary_3::Halfedge_handle)it);
     }
 
     template <class ModuleTraits, class ExactNT>

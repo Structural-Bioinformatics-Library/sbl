@@ -21,6 +21,7 @@ namespace SBL
       {
 	DrawableObject::VMD_draw(drawer, object);
       }
+
       template <class InputIterator>
       inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
       {
