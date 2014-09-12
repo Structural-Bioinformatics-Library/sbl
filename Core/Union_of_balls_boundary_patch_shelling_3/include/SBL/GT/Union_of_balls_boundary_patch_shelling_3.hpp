@@ -353,49 +353,6 @@ namespace SBL
 
     };//end struct Face_complex_traits
 
-    // //! Wrapper for the vertices of the alpha-complex in the cell complex shelling diagram.
-    // template <class UnionOfBallsBoundary3, class IsInPatch>
-    // struct 
-    // T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
-    // Ball_representation
-    // {
-
-    // private:
-    //   typedef typename GT::T_Triangulation_extension_3<UnionOfBallsBoundary3::Weighted_alpha_complex_3>::Vertex_handle_with_order Vertex_handle_with_order;
-
-    //   Vertex_handle_with_order m_vertex;
-
-    // public:
-
-    //   inline Ball_representation(typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle vertex)
-    // 	: m_vertex(vertex)
-    //   {
-    //   }
-
-    //   inline Vertex_handle_with_order operator*(void)
-    //   {
-    // 	return this->m_vertex;
-    //   }
-
-    //   inline const Vertex_handle_with_order operator*(void)const
-    //   {
-    // 	return this->m_vertex;
-    //   }
-
-    //   friend inline bool operator<(const Ball_representation& B1, const Ball_representation& B2)
-    //   {
-    // 	return B1.m_vertex < B2.m_vertex;
-    //   }
-
-    //   friend class boost::serialization::access;
-    //   template <class Archive>
-    //   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-    //   {
-    // 	ar & boost::serialization::make_nvp("ball_representation", *this->m_vertex);
-    //   }
-
-    // };//end struct Ball_representation
-
     template <class UnionOfBallsBoundary3, class IsInPatch>
     struct 
     T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
@@ -657,6 +614,9 @@ namespace SBL
 	  it != boundary.halfedges_end(); it++)
 	if(is_in_patch(it->face()) && is_in_patch(it->opposite()->face()))
 	  uf_faces.union_sets(it->face(), it->opposite()->face());
+
+#warning("TD: with water on 1vfb, we observe two CCS, but 3 are found... bug ?")
+      std::cerr << "number of ccs: " << uf_faces.get_number_of_independent_sets() << std::endl;
     }
     template <class UnionOfBallsBoundary3, class IsInPatch>
     template <class OutputIterator>

@@ -462,7 +462,7 @@ namespace SBL
     }
 
     template <class ModuleTraits, class OutputArchive>
-    const boost::program_options::options_description*&
+    boost::program_options::options_description*&
     T_Union_of_balls_boundary_patch_shelling_3_module<ModuleTraits, OutputArchive>::
     get_options(void)
     {
