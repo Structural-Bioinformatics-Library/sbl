@@ -59,7 +59,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("classify,y", boost_po::value<std::string>(), "File containing the points to be classified.")
       //("classify1,z", boost_po::value<std::string>(), "File containing the points of pop1 to be classified.")
-      ("learn_global,L","Learn proportion with KT (otherwise use P0Dist instead(ML from the input files or given by theta0)) and use it in the mixtures as it is normally done in CTW and CTS. Default: don't learn it")
+      ("dont_learn_global,L","Don't learn proportion with KT (use P0Dist instead(ML from the input files or given by theta0)) (otherwise learn it and use it in the mixtures as it is normally done in CTW and CTS.) Default: learn it")
       ("remove_global,U","The unconditional model is removed from the CTW and CTS mixtures (in CTS, only the no switch unconditional model). Default: not removed")
 
 
@@ -156,10 +156,10 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       removeGlobal=false;
 
-     if (vm.count("learn_global"))  
-       knownroot=false; 
-     else
+     if (vm.count("dont_learn_global"))  
        knownroot=true; 
+     else
+       knownroot=false; 
 
 
     if (vm.count("switch"))  
@@ -476,8 +476,8 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
         if(do_switch)
             ofs<<"cts2_pvalue="<<res.cts2_pvalue_bound;
         else
-            ofs<<"ctw2_pvalue_bound="<<res.ctw2_pvalue_bound;
-        //<<", " <<"ctw2_perm_pvalue="<<res.perm_pvalue<<", nperm="<<nperm ;
+            ofs<<"ctw2_pvalue_bound="<<res.ctw2_pvalue_bound
+        <<", " <<"ctw2_perm_pvalue="<<res.ctw2_perm_pvalue<<", nperm="<<nperm ;
     } else {
         ofs<<header<<res.knn_switch_pvalue_bound;
     }
@@ -727,13 +727,13 @@ void Application_manager_blind::CTW_regressor_application(){
   
   if(!sequential){
     
-//     std::string persistencefilename =(boost::filesystem::path(xml_path) / 
-// 			     boost::filesystem::path( ss.str()+".persistence.csv" )).string();
+    std::string persistencefilename =(boost::filesystem::path(xml_path) / 
+ 			     boost::filesystem::path( ss.str()+".persistence.csv" )).string();
 			     
     //let's start the timer, point cloud loading doesn't count
     timerMDL.start();
     ctw2.train_and_stattest(res,pc,split_size_threshold,  iter_max,nperm, rand_seed2,delta, 
-				  do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, compute_expectedGain);
+				  do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, compute_expectedGain, persistencefilename);
     timerMDL.stop();
     
     if(compute_expectedGain)
@@ -1538,13 +1538,13 @@ void Application_manager_blind::run_application()
     if(0)
       nonSeqMutInfo_application();
 
-    if(1){
+    if(0){
       cout<<"shuffling point cloud (required for switching)..." <<endl;
       pc.full_shuffle(gen);
       switching_application();
     }
       
-    if(0)       
+    if(1)       
       CTW_regressor_application();
     
     //switching_application2(oss.str());

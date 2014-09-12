@@ -27,12 +27,13 @@ protected:
     tabletype table;
 //     //this flag indicates whether getIndex can be called or not (after sorting by total_prob it no longer works)
     bool indexingValid;
-    //this flag indicates whether aposteriori are used
-    //if aposteriori weights are not used, there is no need to store cond probs 
-    bool aposteriori_weights;
     //number of nodes in the graph
     NodeIdType n_nodes;
     unsigned int n_trees;
+
+    //this flag indicates whether aposteriori are used
+    //if aposteriori weights are not used, there is no need to store cond probs 
+    bool aposteriori_weights;
     
     typedef typename tabletype::size_type size_type;
     typedef typename tabletype::iterator iterator;
@@ -101,11 +102,11 @@ public:
 	os<< it->node1 <<" "
 		 << it->node2 <<" ";
 	
-	for(prob_vector_iterator itp=it->tree_cond_prob.begin();itp!=it->tree_cond_prob.end();itp++)
-	  os<<*itp<<" ";
-	os<< it->total_prob <<" " 
+	////for(prob_vector_iterator itp=it->tree_cond_prob.begin();itp!=it->tree_cond_prob.end();itp++)
+	////  os<<*itp<<" ";
+	os<< it->total_prob <<" " << std::endl;
 	//<<  it->normalizer << " " 
-	<< it->connected_comp << std::endl;
+	////<< it->connected_comp << std::endl;
       }
       
     }

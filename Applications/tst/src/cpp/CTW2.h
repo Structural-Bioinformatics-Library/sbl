@@ -278,7 +278,7 @@ public:
     ///projections_pvalue: pvalue obtained for each tree
     ///posterior model is a vector containing the trained rptrees  and the posterior probability for each rptree
     ///pc is used for geometry and for CTW (and for permutation test), rptree orders it so, another order (pcSEQ) should be used for CTS.
-    void train_and_stattest(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,  int iter_max, int nperm, int seed_for_permutations, double delta,bool do_switch, bool projections_test,double projections_alpha, bool removeGlobal , bool knownroot, bool comp_expectedGain) { // std::string persistencefname
+    void train_and_stattest(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,  int iter_max, int nperm, int seed_for_permutations, double delta,bool do_switch, bool projections_test,double projections_alpha, bool removeGlobal , bool knownroot, bool comp_expectedGain, std::string persistencefname){
 
         //, double &  perm_pvalue, double &  ctw2_pvalue , double &  cts2_pvalue , double & uncond_cost, double &  ctw2_cost,double &  cts2_cost, unsigned & rp_ks_accepted_hypothesis, multiset<double> & projections_pvalues,PosteriorType  & mixture_model){
 
@@ -340,16 +340,16 @@ public:
 
         cout  <<fixed;
 
-        ///Let's create the table where probabilities are accumulated (conditioned on each tree)
-        /*   cout<<"Initializing Complete graph's structure"<<endl;
-           bool apost_weights= false;//false=uniform weighting
+        /////////////Let's create the table where probabilities are accumulated (conditioned on each tree)
+           cout<<"Initializing Complete graph's structure"<<endl;
+           bool apost_weights= true;//false=uniform weighting
            if(apost_weights)
              cout<<"USING A POSTERIORI TREE WEIGHTS FOR PERSISTENCE"<<endl;
            else
              cout<<"USING EXPECTED GAIN WEIGHTS FOR PERSISTENCE"<<endl;
 
            Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> cwg(pc.get_size(),iter_max,apost_weights);
-        */
+        ///////////////////////////////////////////////////////////////
 
         cout<<"Using HISTOGRAM estimation"<<endl;
 
@@ -381,11 +381,9 @@ public:
             WP nonseq_prob_CTW = mixture_model[i].tree.CTW_prob();
 
             //after CTW_prob, aposteriori probs are computed and can be used for computing the graph's weights
-            //mixture_model[i].tree.compute_CTW_apost_CondProbs(cwg,i);
-
-            /*
-             *      mixture_model[i].tree.compute_CTW_apost_CondProbs_weighted_by_expecGain(cwg, removeGlobal, knownroot);
-              */
+            mixture_model[i].tree.compute_CTW_apost_CondProbs(cwg,i);
+            //mixture_model[i].tree.compute_CTW_apost_CondProbs_weighted_by_expecGain(cwg, removeGlobal, knownroot);
+            
 
             //DEBUG
             //cwg.print(std::cout);
@@ -550,26 +548,27 @@ public:
         for(int i=0; i<iter_max; i++)
             mixture_model[i].posterior_weight[CTW]/=acc;
 
-        /*   //PERSISTENCE with CTW
-           if(apost_weights){
-             //now posterior weights are computed we can finish the graph's weight computation
-             vector<WP> weights(iter_max);
-             for(int i=0;i<iter_max;i++)
-        weights[i]=mixture_model[i].posterior_weight[CTW];
-        //weights[i]= WP(1)/WP(iter_max);//uniform weighting
-             cwg.computeTotalProb(weights);
-           }else
-             cwg.normalize();
+        ////////////////PERSISTENCE with CTW
+        if(apost_weights) {
+            //now posterior weights are computed we can finish the graph's weight computation
+            vector<WP> weights(iter_max);
+            for(int i=0; i<iter_max; i++)
+                weights[i]=mixture_model[i].posterior_weight[CTW];
+            //weights[i]= WP(1)/WP(iter_max);//uniform weighting
+            cwg.computeTotalProb(weights);
+        } else
+            cwg.normalize();
 
 
-           //WP threshold=0.05; // discard edges with weight(probability) lower than 0.5
-           //std::cout<<"DISCARDING EDGES WITH WEIGHT LOWER THAN "<<threshold<<std::endl;
-           //cwg.computePersistence(threshold);
-           cwg.computePersistence();
-           //cwg.print(std::cout);
-           std::ofstream ofs(persistencefname.c_str());
-           cwg.print(ofs);
-        */
+        //WP threshold=0.05; // discard edges with weight(probability) lower than 0.5
+        //std::cout<<"DISCARDING EDGES WITH WEIGHT LOWER THAN "<<threshold<<std::endl;
+        //cwg.computePersistence(threshold);
+        //cwg.computePersistence();
+        //cwg.print(std::cout);
+        std::ofstream ofs(persistencefname.c_str());
+        cwg.print(ofs);
+        //////////////////////////////////
+        
 
         if(do_switch) {
             cout<<"CTS2 weights for each tree"<<endl;
@@ -799,10 +798,10 @@ protected:
                     // posterior has been updated to be consistent with this option
                     WP sym_prob=mixture_model[i].tree.CT_prob_symbol(do_switch,false, it->template get<0>(),sym);
                     sym_prob_trees_mixture+=sym_prob*mixture_model[i].posterior_weight[do_switch];
-                    if(sym==0)
-                      pcond0 = sym_prob_trees_mixture;
 
                 }
+                if(sym==0)
+                  pcond0 = sym_prob_trees_mixture;
 
                 WP P0prob_sym=P0Dist[sym];
 
