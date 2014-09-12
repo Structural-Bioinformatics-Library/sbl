@@ -5,6 +5,7 @@
 #include "BLN_cfortran/BLN_toolbox.hpp"
 #include "optimization/Unconstrained_optimization_algo.hpp"
 #include "Energy_landscape_sample.hpp"
+#include <CGAL/Box_intersection_d/Box_d.h>
 
 #include "boost/date_time/posix_time/posix_time.hpp" //include all types plus i/o
 

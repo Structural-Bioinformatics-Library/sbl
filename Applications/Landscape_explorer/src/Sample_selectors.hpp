@@ -3,7 +3,6 @@
 #include "Energy_landscape_sample.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
-#include <CGAL/Box_intersection_d/Box_d.h>
 //#include <BLN_sample_generator.hpp>
 
 
