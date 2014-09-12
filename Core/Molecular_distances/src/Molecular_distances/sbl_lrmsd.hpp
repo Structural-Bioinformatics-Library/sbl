@@ -18,6 +18,9 @@
 
 #ifndef _CSB_LEAST_RMSD_CARTESIAN_HPP_
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
+
+#include<iostream>
+#include<fstream>
 #endif
 
 typedef Eigen::Matrix<double, Eigen::Dynamic, Eigen::Dynamic>  Matrix;
@@ -258,13 +261,20 @@ void run_first_against_others(InputIterator begin, InputIterator end, bool list_
   
   std::multiset<double> distances;
   double sum = 0.;
+  std::ofstream out("distances_firs_againts_all.txt");
+
   for(unsigned i = 1; it != end; i++, it++){
     double d = lrmsd(*begin, *it); sum += d;
-    if (list_values)
+    if (list_values){
       std::cout << "LRMSD between first and " << (i+1) << "th conformations: " << d << std::endl;
+      out << d << " "; 
+    }
     else ++show_progress;
     distances.insert(d);
   }
+  out.close();
+
+  
   typename std::multiset<double>::const_iterator median = distances.begin();
   std::advance(median, distances.size() / 2);
 
