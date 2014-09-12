@@ -64,8 +64,8 @@ public:
       {
 	FT center = (this->m_bbox.max_coord(i) + this->m_bbox.min_coord(i))/2;
 	FT radius = (this->m_bbox.max_coord(i) - this->m_bbox.min_coord(i))/2;
-	boost::uniform_double<> distribution(center - 2*radius, center + 2*radius);
-	boost::variate_generator< RNGType, boost::uniform_double<> > dice(this->m_rng, distribution);
+	boost::uniform_real<> distribution(center - 2*radius, center + 2*radius);
+	boost::variate_generator< RNGType, boost::uniform_real<> > dice(this->m_rng, distribution);
 	coords.push_back(dice());  
       }
     EL_sample p;
