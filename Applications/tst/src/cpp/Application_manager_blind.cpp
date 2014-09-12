@@ -112,6 +112,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
       
+      ("makeGraph,G","Make weighted graph por persistence")
 
       ;
     
@@ -261,6 +262,11 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       compute_expectedGain = false;
 
     
+    if (vm.count("makeGraph"))  
+      makeGraph=true; 
+    else
+      makeGraph=false;
+
     
     if (vm.count("color_opt"))  
       color_optimized=true; 
@@ -462,8 +468,13 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
   std::string ofilename1 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path(  prefix + fname_base+".expec_gains.csv" )).string();
 
+  std::string ofilename2 =(boost::filesystem::path(xml_path) /
+                             boost::filesystem::path(  prefix + fname_base+".vertices" )).string();
+                             
+                             
     //feedback: expected gain in each location stored in 6th element of point tuple
     std::ofstream ofs(ofilename1.c_str());
+    std::ofstream ofs2(ofilename2.c_str());
 
     //first line shows no-hypercompression and perm p_value for CTW2
     //res.cts2_pvalue_bound
@@ -487,7 +498,8 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
     //DO THIS FOR EACH SYMBOL: SHOWING ALL a posteriori probs GAINS :
     // ATTENTION: this will use the last gains recorded in 6th record of tuples
     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
-        ofs<<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<" "<<it->get<8>()<<endl;
+        ofs <<it->get<0>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<" "<<it->get<8>()<<endl;
+        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl;
     }
 
 }
@@ -727,8 +739,8 @@ void Application_manager_blind::CTW_regressor_application(){
   
   if(!sequential){
     
-    std::string persistencefilename =(boost::filesystem::path(xml_path) / 
- 			     boost::filesystem::path( ss.str()+".persistence.csv" )).string();
+    std::string persistencefilename = (makeGraph? (boost::filesystem::path(xml_path) / 
+ 			     boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
 			     
     //let's start the timer, point cloud loading doesn't count
     timerMDL.start();

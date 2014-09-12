@@ -102,6 +102,7 @@ protected:
   MutInfo_result mutinfo_res;
   
   bool compute_expectedGain;
+  bool makeGraph;
 
   double startAt;
   
