@@ -50,7 +50,7 @@ public:
   template <class InputIterator>
   void update(InputIterator begin, InputIterator end)
   {
-    FT[BLN_DIMENSION] coords;
+    FT coords[BLN_DIMENSION];
     unsigned i = 0;
     for(InputIterator it = begin; it != end; it++, i++)
       coords[i] = *it;
