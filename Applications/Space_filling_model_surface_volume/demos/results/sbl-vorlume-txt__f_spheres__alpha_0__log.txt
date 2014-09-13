@@ -20,6 +20,8 @@ Statistics:
 Number of items on the boundary: 
 -- (vertices / halfedges / faces): 1698 5278 912
 
+Report...
+
 Surface / Volume
 Statistics:
 Total volume      : 8585.5
@@ -31,9 +33,9 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Molecule File Loader: 0.001
--- Alpha Complex: 0.043
--- Boundary: 0.067
--- Surface / Volume: 1.136
-Total: 1.247
+-- Molecule File Loader: 0
+-- Alpha Complex: 0.044
+-- Boundary: 0.71
+-- Surface / Volume: 1.128
+Total: 1.882
 

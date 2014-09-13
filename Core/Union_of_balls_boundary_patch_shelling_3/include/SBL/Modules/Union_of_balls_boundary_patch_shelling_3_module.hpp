@@ -577,19 +577,20 @@ namespace SBL
 	    }
 
 	  drawer.set_graphics_color("red");
-	  for(typename Face_shelling_forest::Shells_of_same_order_iterator 
-		it = this->m_face_shelling_forest.shells_of_same_order_begin(i); it != this->m_face_shelling_forest.shells_of_same_order_end(i); it++)
+	  for(typename Face_shelling_forest::Shells_iterator 
+		it = this->m_face_shelling_forest.shells_begin(); it != this->m_face_shelling_forest.shells_end(); it++)
 	    {
-	      std::list<std::pair<const Union_of_balls_boundary_3*, typename Union_of_balls_boundary_3::Halfedge_handle> > boundaries;
 	      for(typename Face_shelling_forest::Cells_of_shell_iterator 
 		    jt = this->m_face_shelling_forest.cells_begin(*it); jt != this->m_face_shelling_forest.cells_end(*it); jt++)
 		{
 		  typename Union_of_balls_boundary_3::Halfedge_handle h = (**jt)->halfedge();
 		  typename Union_of_balls_boundary_3::Halfedge_handle end = h;
+		  if(this->m_ball_shelling_forest.get_shelling_order_of_cell(h->face()->get_dual_simplex()) != i)
+		    continue;
 		  do
 		    {
 		      if(!(*this->m_is_in_patch)(h->opposite()->face()) ||
-			 this->m_face_shelling_forest.get_shelling_order_of_cell(h->opposite()->face()) < this->m_face_shelling_forest.get_shelling_order_of_shell(*it))
+			 this->m_ball_shelling_forest.get_shelling_order_of_cell(h->opposite()->face()->get_dual_simplex()) < i)
 			drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
 						 h);
 		      h = h->next();

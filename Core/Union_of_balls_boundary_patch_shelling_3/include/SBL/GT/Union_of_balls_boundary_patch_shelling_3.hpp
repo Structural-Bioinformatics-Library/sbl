@@ -616,13 +616,12 @@ namespace SBL
 	  uf_faces.union_sets(it->face(), it->opposite()->face());
 
       //connect them by balls (two faces of the same ball will be in the same CC ??)
+#warning("TD: here, uncertain behaviour: faces of a same ball are in the same CC ???")
       for(typename UnionOfBallsBoundary3::Face_iterator it = boundary.faces_begin(); it != boundary.faces_end(); it++)
 	for(typename UnionOfBallsBoundary3::Face_iterator jt = it; jt != boundary.faces_end(); jt++)
 	  if(it != jt && *it->get_dual_simplex() == *jt->get_dual_simplex())
 	    uf_faces.union_sets(it, jt);
 
-#warning("TD: with water on 1vfb, we observe two CCS, but 3 are found... bug ?")
-      std::cerr << "number of ccs: " << uf_faces.get_number_of_independent_sets() << std::endl;
     }
     template <class UnionOfBallsBoundary3, class IsInPatch>
     template <class OutputIterator>

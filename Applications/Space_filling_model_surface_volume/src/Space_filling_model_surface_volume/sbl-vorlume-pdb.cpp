@@ -5,6 +5,7 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
 
 #include "Space_filling_model_surface_volume_traits.hpp"
 #include "Space_filling_model_surface_volume_workflow.hpp"

@@ -377,12 +377,12 @@ namespace SBL
     {
       std::ofstream out((prefix + "_boundary.vmd").c_str());
       SBL::IO::VMD_drawer drawer(out);
-      drawer.make_new_molecule("Boundary Edges");
+      drawer.make_new_molecule("Boundary Halfedges");
       drawer.set_graphics_color("red");
       drawer.delete_first_representation();
       drawer.add_new_representation();
       for(typename Union_of_balls_boundary_3::Halfedge_iterator it = this->m_boundary->halfedges_begin(); 
-	  it != this->m_boundary->halfedges_end(); (it++)++)
+	  it != this->m_boundary->halfedges_end(); it++)
 	drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
 				 (typename Union_of_balls_boundary_3::Halfedge_handle)it);
     }

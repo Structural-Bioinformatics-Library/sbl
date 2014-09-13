@@ -45,14 +45,14 @@ namespace SBL
     private:
 
       //! 3D geometric kernel with interval arithmetics.
-      typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> > K;
+      typedef CGAL::Simple_cartesian<double > K;
 
       //! Kernel for algebraic computations over a 3D sphere with interval arithmetics.
-      typedef CGAL::Algebraic_kernel_for_spheres_2_3<K>     AK;
+      typedef CGAL::Algebraic_kernel_for_spheres_2_3<typename K::FT>     AK;
 
       //! Geometric kernel for computations over a 3D sphere with interval arithmetics.
-      //      typedef CGAL::Spherical_kernel_3<K, AK>               Spherical_kernel;
-      typedef CGAL::Exact_spherical_kernel_3                Spherical_kernel;
+      typedef CGAL::Spherical_kernel_3<K, AK>               Spherical_kernel;
+      //typedef CGAL::Exact_spherical_kernel_3                Spherical_kernel;
 
       typedef typename Spherical_kernel::Circular_arc_3 Circular_arc_3;
 
@@ -67,7 +67,9 @@ namespace SBL
 		      const std::pair<const SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>*,
 		      typename SBL::GT::T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::Halfedge_handle>& p)
       {
-	
+	if(p.second->is_degenerated())
+	  return;
+
 	Circular_arc_3 C = p.first->template get_circular_arc<Spherical_kernel>(p.second);
 
 	Point_3 s(CGAL::to_double(C.source().x()), CGAL::to_double(C.source().y()), CGAL::to_double(C.source().z()));
@@ -78,16 +80,23 @@ namespace SBL
 	FT cosine = (s.x() - c.x())*(t.x() - c.x()) + (s.y() - c.y())*(t.y() - c.y()) + (s.z() - c.z())*(t.z() - c.z());
        	cosine /= CGAL::to_double(C.supporting_circle().squared_radius());
 	FT angle = std::acos(CGAL::to_double(cosine));
+	if(p.second->is_full_circle() || p.second->is_degenerated_full_circle())
+	  angle = 2*CGAL_PI;
+
+	if(angle == 0)
+	  return;
 
 	//Vector normal to the plane containing the circular arc
 	Vector_3 V(CGAL::to_double(C.supporting_plane().a()),
 		   CGAL::to_double(C.supporting_plane().b()),
 		   CGAL::to_double(C.supporting_plane().c()));
+	if(V.squared_length() == 0)
+	  return;
 	V = V / CGAL::sqrt(V.squared_length());
 
 	FT new_cos = std::cos(CGAL::to_double(angle)/drawer.get_circle_resolution());
 	FT new_sin = std::sin(CGAL::to_double(angle)/drawer.get_circle_resolution());
-      
+	
 	//Rotation matrix on the circular arc
 	CGAL::Aff_transformation_3<K> 
 	  R(V.x()*V.x() + new_cos*(1 - V.x()*V.x()), 
