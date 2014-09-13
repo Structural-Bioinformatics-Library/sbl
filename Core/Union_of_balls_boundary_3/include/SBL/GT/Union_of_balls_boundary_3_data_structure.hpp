@@ -590,7 +590,7 @@ namespace SBL
       inline T_Union_of_balls_boundary_3_data_structure(void);
 
       template<class InputIterator>
-      inline T_Union_of_balls_boundary_3_data_structure(InputIterator begin, InputIterator end, const FT& alpha);
+      inline T_Union_of_balls_boundary_3_data_structure(InputIterator begin, InputIterator end, const FT& alpha = 0);
 
       inline T_Union_of_balls_boundary_3_data_structure(WeightedAlphaComplex3& Ac);
 
@@ -999,7 +999,7 @@ namespace SBL
     template<class WeightedAlphaComplex3, bool IS_CCW, class HalfedgeDSBase>
     template<class InputIterator>
     T_Union_of_balls_boundary_3_data_structure<WeightedAlphaComplex3, IS_CCW, HalfedgeDSBase>::
-    T_Union_of_balls_boundary_3_data_structure(InputIterator begin, InputIterator end, const FT& alpha = 0.)
+    T_Union_of_balls_boundary_3_data_structure(InputIterator begin, InputIterator end, const FT& alpha)
       : m_Ac_ptr(new WeightedAlphaComplex3
 		 (boost::transform_iterator
 		  <Get_weighted_point_from_sphere, 
@@ -1097,19 +1097,21 @@ namespace SBL
       for(typename WeightedAlphaComplex3::Finite_vertices_iterator 
 	    it = this->m_Ac_ptr->finite_vertices_begin();
 	  it != this->m_Ac_ptr->finite_vertices_end(); it++)
-	bbox += CGAL::Bbox_3(CGAL::to_double(it->point().point().x()) - 
-			     CGAL::sqrt(CGAL::to_double(it->point().weight())),
-			     CGAL::to_double(it->point().point().y()) - 
-			     CGAL::sqrt(CGAL::to_double(it->point().weight())),
-			     CGAL::to_double(it->point().point().z()) - 
-			     CGAL::sqrt(CGAL::to_double(it->point().weight())),
-			     CGAL::to_double(it->point().point().x()) + 
-			     CGAL::sqrt(CGAL::to_double(it->point().weight())),
-			     CGAL::to_double(it->point().point().y()) + 
-			     CGAL::sqrt(CGAL::to_double(it->point().weight())),
-			     CGAL::to_double(it->point().point().z()) + 
-			     CGAL::sqrt(CGAL::to_double(it->point().weight())));
-
+	{ 
+	  CGAL::Bbox_3 bbox_vertex(CGAL::to_double(it->point().point().x()) - 
+				   CGAL::sqrt(CGAL::to_double(it->point().weight())),
+				   CGAL::to_double(it->point().point().y()) - 
+				   CGAL::sqrt(CGAL::to_double(it->point().weight())),
+				   CGAL::to_double(it->point().point().z()) - 
+				   CGAL::sqrt(CGAL::to_double(it->point().weight())),
+				   CGAL::to_double(it->point().point().x()) + 
+				   CGAL::sqrt(CGAL::to_double(it->point().weight())),
+				   CGAL::to_double(it->point().point().y()) + 
+				   CGAL::sqrt(CGAL::to_double(it->point().weight())),
+				   CGAL::to_double(it->point().point().z()) + 
+				   CGAL::sqrt(CGAL::to_double(it->point().weight())));
+	  bbox = bbox + bbox_vertex;
+	}
       int x  = (rand() % 2)*2 - 1;
       int y  = (rand() % 2)*2 - 1;
       int z  = (rand() % 2)*2 - 1;

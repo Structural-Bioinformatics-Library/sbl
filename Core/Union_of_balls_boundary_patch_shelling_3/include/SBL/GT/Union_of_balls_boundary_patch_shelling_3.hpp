@@ -609,11 +609,17 @@ namespace SBL
 	if(is_in_patch(it))
 	  uf_faces.make_set(it);
 
-      //connect them
+      //connect them by halfedges
       for(typename UnionOfBallsBoundary3::Halfedge_iterator it = boundary.halfedges_begin();
 	  it != boundary.halfedges_end(); it++)
 	if(is_in_patch(it->face()) && is_in_patch(it->opposite()->face()))
 	  uf_faces.union_sets(it->face(), it->opposite()->face());
+
+      //connect them by balls (two faces of the same ball will be in the same CC ??)
+      for(typename UnionOfBallsBoundary3::Face_iterator it = boundary.faces_begin(); it != boundary.faces_end(); it++)
+	for(typename UnionOfBallsBoundary3::Face_iterator jt = it; jt != boundary.faces_end(); jt++)
+	  if(it != jt && *it->get_dual_simplex() == *jt->get_dual_simplex())
+	    uf_faces.union_sets(it, jt);
 
 #warning("TD: with water on 1vfb, we observe two CCS, but 3 are found... bug ?")
       std::cerr << "number of ccs: " << uf_faces.get_number_of_independent_sets() << std::endl;
