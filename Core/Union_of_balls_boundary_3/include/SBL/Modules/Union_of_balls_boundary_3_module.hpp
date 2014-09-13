@@ -375,7 +375,7 @@ namespace SBL
     T_Union_of_balls_boundary_3_module<ModuleTraits, ExactNT>::
     report(const std::string& prefix)
     {
-      std::ofstream out((prefix + "_boundary").c_str());
+      std::ofstream out((prefix + "_boundary.vmd").c_str());
       SBL::IO::VMD_drawer drawer(out);
       drawer.make_new_molecule("Boundary Edges");
       drawer.set_graphics_color("red");
