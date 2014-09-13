@@ -151,7 +151,7 @@ text file listing the balls. A basic calculation is launched as
 follows:
 
 \verbatim
-> sbl-vorlume-txt.exe -f data/spheres.txt -v -o -l
+> sbl-vorlume-txt.exe -f data/spheres.txt -d results -v -o -l
 \endverbatim
 
 \Remark{The option <em>-E</em> switches to a computation mode using an
@@ -230,7 +230,7 @@ the class SBL::Models::T_PDB_file_loader). A basic calculation is
 launched as follows:
 
 \verbatim
-> sbl-vorlume-pdb.exe -f data/1vfb.pdb -v -o -l
+> sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l
 \endverbatim
 
 \Remark{In this case, the option <em>-r \<value\></em> adds a fixed

@@ -70,6 +70,7 @@ namespace SBL
       typedef T_Ordered_forest_edit_distance<Forest, GetCost, 
 					     IsLowerSiblingVertex>  Self;
 
+      //! Number type of the cost.
       typedef typename GetCost::FT                                  FT;
 
       typedef boost::graph_traits<Forest>                           Forest_traits;
@@ -84,6 +85,7 @@ namespace SBL
 	  MORPHING
 	};
 
+      //! Representation of a unitary edition: type of edition, source vertex, target vertex, cost.
       typedef boost::tuple<Edition_type, Vertex, Vertex, FT>        Edit_unit_path;
 
     private:

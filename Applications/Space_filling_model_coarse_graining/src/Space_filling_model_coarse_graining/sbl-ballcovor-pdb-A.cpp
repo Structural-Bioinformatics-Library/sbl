@@ -98,17 +98,16 @@ struct Alpha_complex_input_builder
   }
 };//end struct Alpha_complex_input_builder
 
-typedef T_Space_filling_model_coarse_graining_traits<std::vector<Particle_traits::Particle_base>,
-						     Alpha_complex, File_loader, Alpha_complex_input_builder>  Traits;
+typedef T_Space_filling_model_coarse_graining_traits<File_loader,
+						     Particle_traits::Particle_base,
+						     Alpha_complex, Alpha_complex_input_builder>  Traits;
 typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                   Workflow;
 
 int main(int argc, char *argv[])
 {
   std::string specific_help = "";
   Workflow workflow("sbl-ballcovor-pdb-A", specific_help);
-  workflow.init();
-  workflow.parse_command_line(argc, argv);
-  workflow.start();
+  workflow.start(argc, argv);
 
   return 0;
 }

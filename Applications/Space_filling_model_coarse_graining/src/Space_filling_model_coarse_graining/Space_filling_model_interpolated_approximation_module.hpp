@@ -232,7 +232,7 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<Traits>::
     get_name(void)const
     {
-      return "Space_filling_model_coarse_graining";
+      return "SBL::Modules::T_Space_filling_model_interpolated_approximation_module";
     }
 
     template<class Traits>

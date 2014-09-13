@@ -42,7 +42,7 @@ class T_Space_filling_model_interface_workflow;
    \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_workflow, 
     Generic workflow of \refPackage{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.,  
 
-    This workflow instantiates two loaders and four modules:
+    \details This workflow instantiates two loaders and four modules:
 
     \li T_Space_filling_model_interface_workflow::File_loader : loads the input particles from a given file.
 
@@ -93,7 +93,6 @@ private:
 
   //! \copydoc T_Space_filling_model_interface_traits::Particles_builder
   typedef typename Traits::Particles_builder                              Particles_builder;
-
 
   //! \name Attributes
   //! @{

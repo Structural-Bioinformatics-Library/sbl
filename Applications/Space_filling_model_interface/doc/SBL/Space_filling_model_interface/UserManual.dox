@@ -475,11 +475,9 @@ tricolor under the matrix).
 
 We use again the 1vfb immunoglobulin, but now, in addition to the
 previous results, we want to investigate the interfaces between the
-heavy and light chains of 1vfb, as shown on
-Fig. \reffig{fig-intervor-workflow, Workflow}. The syntax is almost
-identical to the one we saw before, except that the heavy and light
-chains have to be specified separately, namely: <em> -igL A -igH B -ag
-C</em>).
+heavy and light chains of 1vfb. The syntax is almost identical to the
+one we saw before, except that the heavy and light chains have to be
+specified separately, namely: <em> -igL A -igH B -ag C</em>).
 
 \verbatim
 > sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -w -d results -v -o -l

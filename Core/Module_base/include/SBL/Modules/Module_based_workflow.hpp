@@ -1034,10 +1034,10 @@ namespace SBL
 		    }
 		  std::string loop_names_conc = "";
 		  if(!this->m_loop_names[u].empty())
-		    loop_names_conc = this->m_loop_names[u][0];
+		    loop_names_conc = this->m_loop_names[u][0] + "_";
 		  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
-		    loop_names_conc += "_" + this->m_loop_names[u][i];
-		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc + "_");
+		    loop_names_conc += this->m_loop_names[u][i] + "_";
+		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
 		}
 		
 	    }

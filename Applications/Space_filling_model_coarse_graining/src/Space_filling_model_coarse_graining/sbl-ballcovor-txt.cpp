@@ -74,16 +74,14 @@ namespace boost
 
 
 //Instantiation of the application
-typedef T_Space_filling_model_coarse_graining_traits<std::vector<Weighted_point>, Alpha_complex, File_loader, Alpha_complex_input_builder> Traits;
+typedef T_Space_filling_model_coarse_graining_traits<File_loader, Weighted_point, Alpha_complex, Alpha_complex_input_builder> Traits;
 typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                                               Workflow;
 
 int main(int argc, char *argv[])
 {
   std::string specific_help = "";
   Workflow workflow("sbl-ballcovor-txt", specific_help);
-  workflow.init();
-  workflow.parse_command_line(argc, argv);
-  workflow.start();
+  workflow.start(argc, argv);
 
   return 0;
 }

@@ -243,6 +243,7 @@ namespace SBL
       typedef T_Directed_acyclic_graph_with_layers
       <Shelling_diagram_vertex_property>                                Base;
 
+      //! Underlaying graph representing the shellign diagram. 
       typedef typename Base::Graph                                     Graph;
 
       typedef typename Base::Vertex                                   Shell;
