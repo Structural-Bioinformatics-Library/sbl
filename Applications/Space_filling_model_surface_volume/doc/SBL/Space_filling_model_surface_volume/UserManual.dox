@@ -197,11 +197,21 @@ balls, the Betti numbers, etc..).
 
 <tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeET </td></tr>
 
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__boundary.vmd"> Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D balls </td></tr>
+
 <tr> <td> <a HREF="../demos/results/sbl-vorlume-txt__f_spheres__alpha_0__surface_volumes.xml"> Surfaces-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input txt file </td></tr>
 
 </table>
 <b> Output files for the runs described in section \ref sec-vorlume-using-txt-input .</b>
 </center>
+
+For visualizing the halfedges of the boundary, we recommend you to install
+VMD (see the <a HREF="http://www.ks.uiuc.edu/Research/vmd"> VMD web
+site</a>): first load the input PDB file, then load the output
+visualization state files. The loading of visualization state files
+may be long, but is a lot faster using the fastload VMD script
+delivered with the library (in the scripts/vmd directory).
+
 
 \section sec-using-vorlume-pdb Using \vorlumeEP
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
@@ -255,6 +265,8 @@ classified by particle.
 <tr><td>File Name </td> <td> Description </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \vorlumeEP </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__alpha_0__boundary.vmd">  Boundary vmd file </a></td> <td> Visualization state file of VMD for halfedges of the boundary of the input 3D particles </td></tr>
 
 <tr> <td> <a HREF="../demos/results/sbl-vorlume-pdb__f_1vfb__alpha_0__surface_volumes.xml"> Surface-Volumes XML file </a></td> <td> Description of volumes and surface areas of the input PDB file </td></tr>
 
