@@ -122,6 +122,7 @@ namespace SBL
       //!     SBL::CSB::T_Alpha_complex_of_molecular_model
       typedef typename ModuleTraits::Alpha_complex              Alpha_complex;
 
+      //! @}
       //! \name Other Types
       //! @{
 
@@ -150,7 +151,7 @@ namespace SBL
       //! Output alpha-complex.
       Alpha_complex*                               m_alpha_complex;
 
-      //! \eql{\alpha} value of the \eql{\alpha}-complex (default is 0).
+      //! Parameter \eql{\alpha} of the \eql{\alpha}-complex (default is 0).
       typename Alpha_complex::FT                   m_alpha;
 
       //! \cond INTERNAL_PUBLIC_METHODS

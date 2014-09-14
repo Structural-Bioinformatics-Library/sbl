@@ -4,10 +4,19 @@
 /**
    \file Space_filling_model_interpolated_approximation_module.hpp
 
-   \brief Module for running the construction of the atom shelling trees of the binding patches of two partners forming a complex.
+   \brief Module building the interpolated approximation of an input set of particles from their inner and outer approximations,
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
 
+   \details 
+
+   <b>Namespace</b>: Modules\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
 */
 
 
@@ -71,102 +80,199 @@ namespace SBL
   {
 
     //List of classes
-    template <class Traits> 
+    template <class ModuleTraits> 
     class T_Space_filling_model_interpolated_approximation_module;
 
 
     /**
        \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_interpolated_approximation_module,
-       Module for running the construction of the atom shelling trees of the binding patches of two input partners,
+       Module building the interpolated approximation of an input set of particles from their inner and outer approximations,
+       
+       \details It uses the algorithm described in
+       T_Space_filling_model_coarse_graining_interpolated_cover
+       for building the interpolated approximation. 
 
-       } 
+       The input are the nested inner and outer approximations of an input set
+       of particles, together with the volume of the union of these
+       input particles.
+       
+       The input inner and outer approximations can be set using the
+       methods
+       SBL::Modules::T_Space_filling_model_interpolated_approximation_module::get_inner_approximation
+       and
+       SBL::Modules::T_Space_filling_model_interpolated_approximation_module::get_outer_approximation
+       that return respectively a reference to the container of the
+       balls defining the input inner and the outer approximations.
+
+       The input volume can be set using the method
+       SBL::Modules::T_Space_filling_model_interpolated_approximation_module::get_volume
+       that returns a reference to the input volume.
+
+       The output interpolated approximation is accessible via the
+       method
+       SBL::Modules::T_Space_filling_model_interpolated_approximation_module::get_interpolated_approximation.
+
+       \tparam ModuleTraits Traits class defining the type
+       SBL::Modules::T_Space_filling_model_interpolated_approximation_module::Alpha_complex
+       }
     */
-    template <class Traits>
+    template <class ModuleTraits>
     class T_Space_filling_model_interpolated_approximation_module : public SBL::Modules::Module_base
     {
 
+      //Types
+
     public:
 
-      typedef SBL::Modules::T_Space_filling_model_interpolated_approximation_module<Traits>      Self;
+      typedef SBL::Modules::T_Space_filling_model_interpolated_approximation_module<ModuleTraits>  Self;
 
-      typedef SBL::Modules::Module_base                                                          Base;
+      typedef SBL::Modules::Module_base                                                            Base;
 
-      typedef typename Traits::Alpha_complex                                                     Alpha_complex;
+      //! \name Traits Requirements
+      //! @{
 
-      typedef typename Alpha_complex::Geom_traits::Kernel                                        AC_kernel;
-      
-      //! Builder of the interpolated cover of a set of balls from their inner cover.
+    public:
+
+      //! \eql{\alpha}-complex type used for computing the volumes of the interpolated approximations built during the algorithm.
+      typedef typename ModuleTraits::Alpha_complex                                                Alpha_complex;
+
+      //! @}
+      //! \name Other Types
+      //! @{
+
+    public:
+
+
+      //! \copydoc T_Space_filling_model_coarse_graining_interpolated_cover
       typedef T_Space_filling_model_coarse_graining_interpolated_cover<Alpha_complex>            Interpolated_approximation_builder;
 
-      //Attributes
+      //! \copydoc T_Space_filling_model_coarse_graining_interpolated_cover::Sphere_3
+      typedef typename Interpolated_approximation_builder::Sphere_3                              Sphere_3;
 
     private:
 
-      double            m_epsilon_interpolation;
+      //! \copydoc T_Space_filling_model_coarse_graining_interpolated_cover::Point_3
+      typedef typename Interpolated_approximation_builder::Point_3                               Point_3;
 
+      //! Representation of a ball used for drawing a ball in VMD.
+      typedef CGAL::Weighted_point<Point_3, double>                                              Weighted_point;
 
-      //input
+      //! @}
+      //! \name Attributes
+      //! @{
 
-      std::vector<typename AC_kernel::Sphere_3> m_inner_approximation;
+    private:
 
-      std::vector<typename AC_kernel::Sphere_3> m_outer_approximation;
+      //! Input inner approximation as a set of 3D spheres.
+      std::vector<Sphere_3> m_inner_approximation;
 
-      double                                    m_volume;
+      //! Input outer approximation as a set of 3D spheres.
+      std::vector<Sphere_3> m_outer_approximation;
 
-      //output
+      //! Input volume to match of the union of all input particles.
+      double                m_volume;
 
-      std::vector<typename AC_kernel::Sphere_3> m_interpolated_approximation;
-      
+      //! Output interpolated approximation as a set of 3D spheres.
+      std::vector<Sphere_3> m_interpolated_approximation;
 
-      //Constructors
+      //! Parameter for controlling the precision of the volume matching.
+      double                m_epsilon_interpolation;
 
+      //! \cond INTERNAL_PUBLIC_METHODS
+
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+    
     public:
 
+      //! Constructs the module with default parameters, and no input / output..
       inline T_Space_filling_model_interpolated_approximation_module(void);
 
+      //! Constructs the module by cloning the parameters but not the input / output.
       inline T_Space_filling_model_interpolated_approximation_module(const Self& other);
 
-      inline ~T_Space_filling_model_interpolated_approximation_module(void);
+      //! \endcond
 
-
-      //Accessors
-
-    public:
-  
-      inline std::vector<typename AC_kernel::Sphere_3>& get_inner_approximation(void);
-  
-      inline std::vector<typename AC_kernel::Sphere_3>& get_outer_approximation(void);
+      //! @}
+      //! \name Input Accessors
+      //! @{
     
+    public:
+  
+      //! Reference to the container of spheres of the input inner approximation.
+      inline std::vector<Sphere_3>& get_inner_approximation(void);
+  
+      //! Reference to the container of spheres of the input outer approximation.
+      inline std::vector<Sphere_3>& get_outer_approximation(void);
+    
+      //! Reference to the volume of the union of the input particles.
       inline double& get_volume(void);
-  
-      inline std::vector<typename AC_kernel::Sphere_3>& get_interpolated_approximation(void);
-  
-      inline const std::vector<typename AC_kernel::Sphere_3>& get_interpolated_approximation(void)const;
 
-      //Requirements
+      //! @}
+      //! \name Output Accessors
+      //! @{
+    
+    public:
+  
+      //! Const reference to the output interpolated approximation.
+      inline const std::vector<Sphere_3>& get_interpolated_approximation(void)const;
+  
+      //! Reference to the output interpolated approximation.
+      inline std::vector<Sphere_3>& get_interpolated_approximation(void);
 
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
     public:
 
-      inline std::string get_name(void)const;
-
+      //! \copydoc SBL::Modules::Module_base::run
       inline void run(bool verbose, std::ostream& out);
 
+      //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
 
+      //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
+      //! \copydoc SBL::Modules::Module_base::clone
       inline Self* clone(void)const;
 
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      inline const boost::program_options::options_description* get_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)
+      inline boost::program_options::options_description*& get_options(void);
+
+      //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
 
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
+
+      //! @}
 
     };//end struct T_Space_filling_model_interpolated_approximation_module
 
     //Implementation
 
-    template<class Traits>
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    //! \cond INTERNAL_PUBLIC_METHODS
+
+    template<class ModuleTraits>
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     T_Space_filling_model_interpolated_approximation_module(void)
       : Base("Interpolated Approximation"),
 	m_epsilon_interpolation(0.00001),
@@ -176,8 +282,8 @@ namespace SBL
 	("epsilon-interpolation",boost::program_options::value<double>(&this->m_epsilon_interpolation)->default_value(0.00001),"epsilon value for the interpolation");
     }
 
-    template<class Traits>
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    template<class ModuleTraits>
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     T_Space_filling_model_interpolated_approximation_module(const Self& other)
       : Base(),
 	m_epsilon_interpolation(other.m_epsilon_interpolation),
@@ -185,63 +291,51 @@ namespace SBL
     {
     }
 
-    template<class Traits>
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
-    ~T_Space_filling_model_interpolated_approximation_module(void)
-    {
-    }
+    //! \endcond
 
-    template<class Traits>
-    std::vector<typename T_Space_filling_model_interpolated_approximation_module<Traits>::AC_kernel::Sphere_3>&
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    template<class ModuleTraits>
+    std::vector<typename T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::Sphere_3>&
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     get_inner_approximation(void)
     {
       return this->m_inner_approximation;
     }
 
-    template<class Traits>
-    std::vector<typename T_Space_filling_model_interpolated_approximation_module<Traits>::AC_kernel::Sphere_3>&
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    template<class ModuleTraits>
+    std::vector<typename T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::Sphere_3>&
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     get_outer_approximation(void)
     {
       return this->m_outer_approximation;
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
     double&
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     get_volume(void)
     {
       return this->m_volume;
     }
 
-    template<class Traits>
-    std::vector<typename T_Space_filling_model_interpolated_approximation_module<Traits>::AC_kernel::Sphere_3>&
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
-    get_interpolated_approximation(void)
-    {
-      return this->m_interpolated_approximation;
-    }
-
-    template<class Traits>
-    const std::vector<typename T_Space_filling_model_interpolated_approximation_module<Traits>::AC_kernel::Sphere_3>&
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    template<class ModuleTraits>
+    const std::vector<typename T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::Sphere_3>&
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     get_interpolated_approximation(void)const
     {
       return this->m_interpolated_approximation;
     }
 
-    template<class Traits>
-    std::string
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
-    get_name(void)const
+    template<class ModuleTraits>
+    std::vector<typename T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::Sphere_3>&
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
+    get_interpolated_approximation(void)
     {
-      return "SBL::Modules::T_Space_filling_model_interpolated_approximation_module";
+      return this->m_interpolated_approximation;
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
     void
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
 
@@ -255,40 +349,72 @@ namespace SBL
 	      std::back_inserter(this->m_interpolated_approximation));
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
     bool
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     is_runnable(void)const
     {
       return !this->m_inner_approximation.empty() && !this->m_outer_approximation.empty() && this->m_volume > 0;
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
     void
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
     }
 
-    template<class Traits>
-    T_Space_filling_model_interpolated_approximation_module<Traits>*
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    template<class ModuleTraits>
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>*
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     clone(void)const
     {
       return new Self(*this);
     }
 
-    template<class Traits>
-    bool
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
-    check_options(std::string& message)const
+    template<class ModuleTraits>
+    std::string
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
+    get_name(void)const
     {
-      return true;
+      return "SBL::Modules::T_Space_filling_model_interpolated_approximation_module";
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
+    const boost::program_options::options_description*
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
+    get_options(void)const
+    {
+      return Base::get_options();
+    }
+
+    template<class ModuleTraits>
+    boost::program_options::options_description*&
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
+    get_options(void)
+    {
+      return Base::get_options();
+    }
+
+    template<class ModuleTraits>
+    bool
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
+    check_options(std::string& message)const
+    {
+      return Base::check_options(message);
+    }
+
+    template<class ModuleTraits>
+    std::string
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      return Base::get_output_prefix();
+    }
+
+    template<class ModuleTraits>
     void
-    T_Space_filling_model_interpolated_approximation_module<Traits>::
+    T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     report(const std::string& prefix)
     { 
       boost::regex re("(.*)_(\\d+)_$");
@@ -299,7 +425,7 @@ namespace SBL
       std::istringstream iss(std::string(matches[2].first, matches[2].second));
       unsigned index;
       iss >> index;
-      std::string f_name1 = new_prefix + "_interpolated_approximation.txt";
+      std::string f_name1 = new_prefix + "__interpolated_approximation.txt";
       std::ofstream out1(f_name1.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
       for(unsigned i = 0; i < this->m_interpolated_approximation.size(); i++)
 	out1 << this->m_interpolated_approximation[i] << std::endl;
@@ -318,18 +444,17 @@ namespace SBL
       drawer.set_graphics_transparent(true);
       
       for(unsigned j = 0; j < this->m_interpolated_approximation.size(); j++)
-      	drawer << typename Alpha_complex::Point
-	  (typename AC_kernel::Point_3(this->m_interpolated_approximation[j].center().x(),
-				       this->m_interpolated_approximation[j].center().y(),
-				       this->m_interpolated_approximation[j].center().z()),
+      	drawer << Weighted_point
+	  (Point_3(this->m_interpolated_approximation[j].center().x(),
+		   this->m_interpolated_approximation[j].center().y(),
+		   this->m_interpolated_approximation[j].center().z()),
 	   this->m_interpolated_approximation[j].squared_radius());
-        
+      
       out2.close();
     }
     
-  }
-
-}
+  }//end namespace Modules
+}//end namespace SBL
 
 
 #endif
