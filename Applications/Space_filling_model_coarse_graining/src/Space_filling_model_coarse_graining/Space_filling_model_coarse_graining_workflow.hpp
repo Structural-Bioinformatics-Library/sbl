@@ -349,13 +349,6 @@ initialize(void)
 
   Workflow_vertex inner = this->m_workflow. template register_module<Inner_approximation_module>("Inner Approximation");
 
-  this->m_workflow.make_module_flow(boundary, inner, &set_boundary_for_inner_approximation, "boundary");
-  this->m_workflow.make_module_flow(volume, inner, &set_volume_for_inner_approximation, "volume");
-
-  this->m_workflow.set_end_module(inner);
-
-  this->m_workflow.make_module_flow(boundary, volume, &set_boundary_for_volume, "boundary");
-
   Workflow_vertex outer = this->m_workflow. template register_module<Outer_approximation_module>("Outer Approximation");
   this->m_workflow.make_optional_module(outer, "outer", "Run the outer approximation");
   this->m_workflow.make_module_flow(inner, outer, &set_boundary_and_inner_approximation_for_outer_approximation, "boundary and inner approximation");
@@ -369,6 +362,13 @@ initialize(void)
   this->m_workflow.make_module_flow(volume, interpolated, &set_volume_for_interpolated_approximation, "volume");
 
   this->m_workflow.set_end_module(interpolated);
+
+  this->m_workflow.make_module_flow(boundary, inner, &set_boundary_for_inner_approximation, "boundary");
+  this->m_workflow.make_module_flow(volume, inner, &set_volume_for_inner_approximation, "volume");
+
+  this->m_workflow.set_end_module(inner);
+
+  this->m_workflow.make_module_flow(boundary, volume, &set_boundary_for_volume, "boundary");
 }
 
 #endif

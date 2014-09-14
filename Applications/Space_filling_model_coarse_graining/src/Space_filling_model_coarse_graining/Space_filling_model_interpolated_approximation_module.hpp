@@ -56,8 +56,12 @@
 #include <boost/serialization/list.hpp>
 #endif
 
-#ifndef  _SPACE_FILLING_MODEL_COARSE_GRAINING_WRITER_VMD_HPP_
-#include "Space_filling_model_coarse_graining_writer_vmd.hpp"
+#ifndef  _SBL_IO_VMD_DRAWER_HPP_
+#include <SBL/IO/VMD_drawer.hpp>
+#endif
+
+#ifndef  _SBL_IO_REGULAR_TRIANGULATION_3_VMD_DRAW_HPP_
+#include <SBL/IO/Regular_triangulation_3_VMD_draw.hpp>
 #endif
 
 namespace SBL
@@ -287,7 +291,7 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<Traits>::
     report(const std::string& prefix)
     { 
-      boost::regex re("(.*)_(\\d+)$");
+      boost::regex re("(.*)_(\\d+)_$");
       boost::cmatch matches;
       bool b = boost::regex_match(prefix.c_str(), matches, re);
       assert(b);
@@ -301,16 +305,28 @@ namespace SBL
 	out1 << this->m_interpolated_approximation[i] << std::endl;
       out1.close();
 
-      std::string f_name2 = new_prefix + "_interpolated_approximation.vmd";
-      std::ofstream out2(f_name2.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
+      std::string f_name2 = new_prefix + "__approximations.vmd";
+      std::ofstream out2(f_name2.c_str(), std::ios_base::app);
 
-      Space_filling_model_coarse_graining_writer_vmd::dump_dichotomic_cover(this->m_interpolated_approximation.begin(),
-									    this->m_interpolated_approximation.end(),
-									    out2, index);
+      SBL::IO::VMD_drawer drawer(out2);
+      if(index == 1)
+	drawer.make_new_molecule("Interpolated Approximation");
+      else
+	drawer.set_top_molecule("Interpolated Approximation");
+
+      drawer.set_graphics_color("cyan");
+      drawer.set_graphics_transparent(true);
+      
+      for(unsigned j = 0; j < this->m_interpolated_approximation.size(); j++)
+      	drawer << typename Alpha_complex::Point
+	  (typename AC_kernel::Point_3(this->m_interpolated_approximation[j].center().x(),
+				       this->m_interpolated_approximation[j].center().y(),
+				       this->m_interpolated_approximation[j].center().z()),
+	   this->m_interpolated_approximation[j].squared_radius());
+        
       out2.close();
     }
-
-
+    
   }
 
 }

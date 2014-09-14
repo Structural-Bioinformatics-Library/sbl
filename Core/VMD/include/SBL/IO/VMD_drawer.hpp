@@ -17,24 +17,26 @@ namespace SBL
   {
 
     //List of classes
+    template <class Dummy> class T_VMD_drawer;
     class VMD_drawer;
 
-    class VMD_drawer
+    template <class Dummy = void>
+    class T_VMD_drawer
     {
 
       //Types
 
     public:
 
-      typedef VMD_drawer Self;
+      typedef T_VMD_drawer<Dummy> Self;
 
       //Attributes
       
     private:
 
-      std::ostream&  m_out;
+      std::ostream&   m_out;
 
-      unsigned       m_mol_id;
+      static unsigned s_mol_id;
 
       std::string    m_mol_name;
 
@@ -62,9 +64,8 @@ namespace SBL
 
     public:
 
-      inline VMD_drawer(std::ostream& out = std::cout)
+      inline T_VMD_drawer(std::ostream& out = std::cout)
 	: m_out(out),
-	  m_mol_id(0),
 	  m_mol_name("noname"),
 	  m_color_id(0),
 	  m_is_transparent(false),
@@ -296,6 +297,21 @@ namespace SBL
 	this->m_out << "graphics top color " << this->get_color_id(color) << std::endl;
       }
       
+      inline void set_graphics_transparent(bool is_transparent)
+      {
+	if(is_transparent)
+	  this->m_out << "graphics top material Transparent" << std::endl;
+	else
+	  this->m_out << "graphics top material Opaque" << std::endl;
+      }
+      
+      inline void set_top_molecule(const std::string& mol_name)
+      {
+	this->m_out << "for {set id 0} {$id < [molinfo num]} {incr id} "
+		    << "{ if {[string compare [molinfo [molinfo index $id] get name] \"\\{" << mol_name << "\\}\"] == 0} "
+		    << "{mol top [molinfo index $id]} }" << std::endl;
+      }
+      
       inline void make_new_molecule(const std::string& mol_name)
       {
 	if(this->m_is_cloning) 
@@ -305,15 +321,15 @@ namespace SBL
 	  }
 	else
 	  this->m_out << "mol new" << std::endl;
-
-	this->m_out << "set mol" << this->m_mol_id << " [molinfo top]" << std::endl;
-	this->m_out << "set molid(" << this->m_mol_id << ") $mol" << this->m_mol_id << "" << std::endl;
+	
+	this->m_out << "set mol" << this->s_mol_id << " [molinfo top]" << std::endl;
+	this->m_out << "set molid(" << this->s_mol_id << ") $mol" << this->s_mol_id << "" << std::endl;
 	if(this->m_is_transparent) 
 	  this->m_out << "graphics top material Transparent" << std::endl;
 	if(!this->m_is_visible) 
-	  this->m_out << "mol off $mol" << this->m_mol_id << std::endl;
-	this->m_out << "mol rename top { " << mol_name << "}" << std::endl;
-	this->m_mol_id++;
+	  this->m_out << "mol off $mol" << this->s_mol_id << std::endl;
+	this->m_out << "mol rename top {" << mol_name << "}" << std::endl;
+	this->s_mol_id++;
 
       }
 
@@ -388,7 +404,20 @@ namespace SBL
 
       //todo: the other simple ones
 
-    };//end class VMD_drawer;
+    };//end class T_VMD_drawer;
+
+    template <class Dummy>
+    unsigned T_VMD_drawer<Dummy>::s_mol_id = 0;
+
+    class VMD_drawer : public T_VMD_drawer<>
+    {
+    public:
+      typedef T_VMD_drawer<> Base;
+      inline VMD_drawer(std::ostream& out = std::cout)
+	: Base(out)
+      {
+      }
+    };//end class VMD_drawer
 
   }//end namespace IO
 

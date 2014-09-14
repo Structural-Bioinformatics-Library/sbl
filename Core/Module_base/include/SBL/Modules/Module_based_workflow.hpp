@@ -965,8 +965,16 @@ namespace SBL
 	{
 	  Vertex u = vertices.back();
 
-	  //Here: find a way to back track
-	  //if the top vertex is a not-runnable module, take the one at the bottom of the stack and restart with it	  
+	  //not runnable modules, how to update the stack ???
+
+
+	  //1) we tag the edges that were visited after a run. 
+
+	  //2) If the module was run, we untag the incident edges to
+	  //this module.
+
+	  //3) If a module is not runnable, we have to backtrack the
+	  //necessary modules for updating its input.
 	  if(this->is_module_vertex(u) && !this->get_module(u).is_runnable())
 	    {
 	      num_not_runnable++;

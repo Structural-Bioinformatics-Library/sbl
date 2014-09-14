@@ -60,6 +60,14 @@
 #include "Space_filling_model_coarse_graining_writer_vmd.hpp"
 #endif
 
+#ifndef  _SBL_IO_VMD_DRAWER_HPP_
+#include <SBL/IO/VMD_drawer.hpp>
+#endif
+
+#ifndef  _SBL_IO_REGULAR_TRIANGULATION_3_VMD_DRAW_HPP_
+#include <SBL/IO/Regular_triangulation_3_VMD_draw.hpp>
+#endif
+
 namespace SBL
 {
 
@@ -288,7 +296,7 @@ namespace SBL
     T_Space_filling_model_outer_approximation_module<Traits>::
     report(const std::string& prefix)
     { 
-      boost::regex re("(.*)_(\\d+)$");
+      boost::regex re("(.*)_(\\d+)_$");
       boost::cmatch matches;
       bool b = boost::regex_match(prefix.c_str(), matches, re);
       assert(b);
@@ -296,18 +304,31 @@ namespace SBL
       std::istringstream iss(std::string(matches[2].first, matches[2].second));
       unsigned index;
       iss >> index;
-      std::string f_name1 = new_prefix + "_outer_approximation.txt";
+      std::string f_name1 = new_prefix + "__outer_approximation.txt";
       std::ofstream out1(f_name1.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
       for(unsigned i = 0; i < this->m_outer_approximation.size(); i++)
 	out1 << this->m_outer_approximation[i] << std::endl;
       out1.close();
 
-      std::string f_name2 = new_prefix + "_outer_approximation.vmd";
-      std::ofstream out2(f_name2.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
+      std::string f_name2 = new_prefix + "__approximations.vmd";
+      std::ofstream out2(f_name2.c_str(), std::ios_base::app);
 
-      Space_filling_model_coarse_graining_writer_vmd::dump_outer_cover(this->m_outer_approximation.begin(),
-								       this->m_outer_approximation.end(),
-								       out2, index);
+      SBL::IO::VMD_drawer drawer(out2);
+      if(index == 1)
+	drawer.make_new_molecule("Outer Approximation");
+      else
+	drawer.set_top_molecule("Outer Approximation");
+      
+      drawer.set_graphics_transparent(true);
+      drawer.set_graphics_color("green");
+
+      for(unsigned j = 0; j < this->m_outer_approximation.size(); j++)
+      	drawer << typename Alpha_complex::Point
+	  (typename AC_kernel::Point_3(this->m_outer_approximation[j].center().x(),
+				       this->m_outer_approximation[j].center().y(),
+				       this->m_outer_approximation[j].center().z()),
+	   this->m_outer_approximation[j].squared_radius());
+   
       out2.close();
     }
 

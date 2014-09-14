@@ -6,7 +6,7 @@
 
    \brief Module for running the construction of the atom shelling trees of the binding patches of two partners forming a complex.
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
 
 */
 
@@ -87,8 +87,12 @@
 #include <boost/serialization/list.hpp>
 #endif
 
-#ifndef  _SPACE_FILLING_MODEL_COARSE_GRAINING_WRITER_VMD_HPP_
-#include "Space_filling_model_coarse_graining_writer_vmd.hpp"
+#ifndef  _SBL_IO_VMD_DRAWER_HPP_
+#include <SBL/IO/VMD_drawer.hpp>
+#endif
+
+#ifndef  _SBL_IO_REGULAR_TRIANGULATION_3_VMD_DRAW_HPP_
+#include <SBL/IO/Regular_triangulation_3_VMD_draw.hpp>
 #endif
 
 namespace SBL
@@ -705,7 +709,7 @@ namespace SBL
     T_Space_filling_model_inner_approximation_module<Traits>::
     report(const std::string& prefix)
     { 
-      boost::regex re("(.*)_(\\d+)$");
+      boost::regex re("(.*)_(\\d+)_$");
       boost::cmatch matches;
       bool b = boost::regex_match(prefix.c_str(), matches, re);
       assert(b);
@@ -713,7 +717,7 @@ namespace SBL
       std::istringstream iss(std::string(matches[2].first, matches[2].second));
       unsigned index;
       iss >> index;
-      std::string f_name1 = new_prefix + "_inner_approximation.txt";
+      std::string f_name1 = new_prefix + "__inner_approximation.txt";
       std::ofstream out1(f_name1.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
       for(unsigned i = 0; i < this->m_selection.size(); i++)
 	out1 << this->m_selection[i]->get_maximal_sphere().center().x() << " " 
@@ -722,38 +726,25 @@ namespace SBL
 	     << this->m_selection[i]->get_maximal_sphere().squared_radius() << std::endl;
       out1.close();
 
-      std::string f_name2 = new_prefix + "_inner_approximation.vmd";
+      std::string f_name2 = new_prefix + "__approximations.vmd";
       std::ofstream out2(f_name2.c_str(), index == 1 ? std::ios_base::out : std::ios_base::app);
 
+      SBL::IO::VMD_drawer drawer(out2);
       if(index == 1)
-	{
-	  Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_input_balls(out2);
-	  Space_filling_model_coarse_graining_writer_vmd::prepare_vmd_simplif_balls(out2);
-	}
+	drawer.make_new_molecule("Inner Approximation");
+      else
+	drawer.set_top_molecule("Inner Approximation");
 
-      std::vector<typename AC_kernel::Sphere_3> input_spheres;
-      for(typename Alpha_complex::Finite_vertices_iterator
-      	    it = this->m_boundary->get_alpha_complex().finite_vertices_begin();
-      	  it != this->m_boundary->get_alpha_complex().finite_vertices_end(); it++)
-      	input_spheres.push_back(typename AC_kernel::Sphere_3(it->point().point(), it->point().weight()));
-      Space_filling_model_coarse_graining_writer_vmd::dump_input_balls(input_spheres.begin(),
-      								       input_spheres.end(),
-      								       out2, index);
-
-      std::vector<typename AC_kernel::Sphere_3> inner_approximation;
+      drawer.set_graphics_color("blue");
+      drawer.set_graphics_transparent(false);
+      
       for(unsigned j = 0; j < this->m_selection.size(); j++)
-      	inner_approximation.push_back
-      	  (typename AC_kernel::Sphere_3
-      	   (typename AC_kernel::Point_3(this->m_selection[j]->get_maximal_sphere().center().x(),
-      					this->m_selection[j]->get_maximal_sphere().center().y(),
-      					this->m_selection[j]->get_maximal_sphere().center().z()),
-      	    this->m_selection[j]->get_maximal_sphere().squared_radius()));
-      Space_filling_model_coarse_graining_writer_vmd::dump_simplif_balls(inner_approximation.begin(),
-      									 inner_approximation.end(),
-      									 out2, index);
-
+      	drawer << typename Alpha_complex::Point
+	  (typename AC_kernel::Point_3(this->m_selection[j]->get_maximal_sphere().center().x(),
+				       this->m_selection[j]->get_maximal_sphere().center().y(),
+				       this->m_selection[j]->get_maximal_sphere().center().z()),
+	   this->m_selection[j]->get_maximal_sphere().squared_radius());
      
-      Space_filling_model_coarse_graining_writer_vmd::dump_medial_axis(*this->m_medial_axis, out2, 0);
       out2.close();
     }
 
