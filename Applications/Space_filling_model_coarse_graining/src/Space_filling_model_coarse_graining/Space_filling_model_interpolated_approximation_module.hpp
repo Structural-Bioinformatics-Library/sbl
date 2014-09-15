@@ -4,7 +4,7 @@
 /**
    \file Space_filling_model_interpolated_approximation_module.hpp
 
-   \brief Module building the interpolated approximation of an input set of particles from their inner and outer approximations,
+   \brief Module building the interpolated approximation of an input set of particles from their inner and outer approximations.
 
    \author Frederic Cazals and Tom Dreyfus
 
@@ -20,17 +20,8 @@
 */
 
 
-#define VERSION "0.1047-3.6-Ic-107"
-
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
-#endif
-
-
-//Mandatory to put this header here for compiling using both CGAL
-//mesher and boost dijkstra shortest path
-#ifndef _SBL_GT_UNION_OF_BALLS_EPSILON_SAMPLER_3_HPP_
-#include <SBL/GT/Union_of_balls_epsilon_sampler_3.hpp>
 #endif
 
 #ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_INTERPOLATED_COVER_HPP_
@@ -93,7 +84,7 @@ namespace SBL
        for building the interpolated approximation. 
 
        The input are the nested inner and outer approximations of an input set
-       of particles, together with the volume of the union of these
+       of particles\, together with the volume of the union of these
        input particles.
        
        The input inner and outer approximations can be set using the
@@ -175,7 +166,7 @@ namespace SBL
       //! Output interpolated approximation as a set of 3D spheres.
       std::vector<Sphere_3> m_interpolated_approximation;
 
-      //! Parameter for controlling the precision of the volume matching.
+      //! Parameter controlling the precision of the volume matching.
       double                m_epsilon_interpolation;
 
       //! \cond INTERNAL_PUBLIC_METHODS
@@ -275,8 +266,8 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     T_Space_filling_model_interpolated_approximation_module(void)
       : Base("Interpolated Approximation"),
-	m_epsilon_interpolation(0.00001),
-	m_volume(-1)
+	m_volume(-1),
+	m_epsilon_interpolation(0.00001)
     {
       Base::get_options()->add_options()
 	("epsilon-interpolation",boost::program_options::value<double>(&this->m_epsilon_interpolation)->default_value(0.00001),"epsilon value for the interpolation");
@@ -286,8 +277,8 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     T_Space_filling_model_interpolated_approximation_module(const Self& other)
       : Base(),
-	m_epsilon_interpolation(other.m_epsilon_interpolation),
-	m_volume(-1)
+	m_volume(-1),
+	m_epsilon_interpolation(other.m_epsilon_interpolation)
     {
     }
 
@@ -409,7 +400,19 @@ namespace SBL
     T_Space_filling_model_interpolated_approximation_module<ModuleTraits>::
     get_output_prefix(void)const
     {
-      return Base::get_output_prefix();
+      std::string prefix = Base::get_output_prefix();
+      if(this->m_epsilon_interpolation != 0.00001)
+	{
+	  std::ostringstream oss;
+	  oss << "_epsilon_interpolation_" << this->m_epsilon_interpolation << "_";
+	  std::string str = oss.str();
+	  std::size_t pos = str.find_first_of('.');
+	  if(pos != std::string::npos)
+	    str.replace(pos, 1, "_dot_");
+	  prefix += str;
+	}
+
+      return prefix;
     }
 
     template<class ModuleTraits>

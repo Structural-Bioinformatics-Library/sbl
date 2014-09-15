@@ -4,37 +4,24 @@
 /**
    \file Space_filling_model_inner_approximation_module.hpp
 
-   \brief Module for running the construction of the atom shelling trees of the binding patches of two partners forming a complex.
+   \brief Module building the inner approximation of a set of particles using their medial-axis and a greedy selection algorithm.
 
    \author Frederic Cazals and Tom Dreyfus
 
+   \details 
+
+   <b>Namespace</b>: Modules\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
+
 */
-
-
-#define VERSION "0.1047-3.6-Ic-107"
 
 #ifndef _SBL_MODULES_MODULE_BASE_HPP_
 #include <SBL/Modules/Module_base.hpp>
-#endif
-
-//Forest Edit Distance
-
-#ifndef _SBL_CADS_ORDERED_FOREST_EDIT_DISTANCE_HPP_
-#include <SBL/CADS/Ordered_forest_edit_distance.hpp>
-#endif
-
-//Geometric Cost
-
-#ifndef _SBL_CADS_PRODUCT_GRAPH_TRAITS_HPP_
-#include <SBL/CADS/Product_graph_traits.hpp>
-#endif
-
-#ifndef _SBL_CADS_PRODUCT_GRAPH_BUILDER_HPP_
-#include <SBL/CADS/Product_graph_builder.hpp>
-#endif
-
-#ifndef _SBL_CADS_MAXIMAL_CLIQUE_FINDER_HPP_
-#include <SBL/CADS/Maximal_clique_finder.hpp>
 #endif
 
 //Medial Axis
@@ -102,37 +89,88 @@ namespace SBL
   {
 
     //List of classes
-    template <class Traits> 
+    template <class ModuleTraits> 
     class T_Space_filling_model_inner_approximation_module;
 
 
     /**
        \addPackageComponent{Space_filling_model_coarse_graining, T_Space_filling_model_inner_approximation_module,
-       Module for running the construction of the atom shelling trees of the binding patches of two input partners,
+       Module building the inner approximation of a set of particles using their medial-axis and a greedy selection algorithm.,
 
+       \details It uses the algorithm described in
+       T_Space_filling_model_coarse_graining_inner_cover for building
+       the inner approximation: from the boundary of the input set of
+       particles, it:
+
+       \li computes the medial axis of the union of particles,
+
+       \li selects the maximal balls centered on the vertices of the
+       medial axis using a greedy strategy weighted by the volume increment of each ball.
+
+       The input boundary can be set using the method
+       SBL::Modules::T_Space_filling_model_inner_approximation_module::get_boundary
+       that returns a reference over a pointer to the input boundary.
+
+       It is also necessary to set the input volume of the union of
+       the particles using the methods
+       SBL::Modules::T_Space_filling_model_inner_approximation_module::get_volume,
+       that returns a reference over the input volume.
+
+       The output inner approximation is accessible via the method
+       SBL::Modules::T_Space_filling_model_inner_approximation_module::get_selection.
+
+       \tparam ModuleTraits Traits class defining the type
+       SBL::Modules::T_Space_filling_model_inner_approximation_module::Union_of_balls_boundary_3.
+              
        } 
     */
-    template <class Traits>
+    template <class ModuleTraits>
     class T_Space_filling_model_inner_approximation_module : public SBL::Modules::Module_base
     {
 
+      //Types
+
     public:
 
-      typedef SBL::Modules::T_Space_filling_model_inner_approximation_module<Traits>      Self;
+      typedef SBL::Modules::T_Space_filling_model_inner_approximation_module<ModuleTraits>      Self;
 
-      typedef SBL::Modules::Module_base                                                    Base;
+      typedef SBL::Modules::Module_base                                                         Base;
 
-      typedef typename Traits::Alpha_complex                                              Alpha_complex;
+      //! \name Traits Requirements
+      //! @{
 
-      typedef typename Traits::Union_of_balls_boundary_3                                  Union_of_balls_boundary_3;
+    public:
 
+      //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure
+      typedef typename ModuleTraits::Union_of_balls_boundary_3                                  Union_of_balls_boundary_3;
+
+      //! @}
+      //! \name Other Types
+      //! @{
+
+    public:
+
+      //! \cond INTERNAL_PUBLIC_METHODS
+
+      struct Info_for_triangulation_of_arrangements;
+
+      struct Get_overlapping_spheres;
+      
+      struct Get_volume;
+
+      //! \endcond
+
+      //! \eql{\alpha}-complex type used for computing the boundary.
+      typedef typename Union_of_balls_boundary_3::Weighted_alpha_complex_3                Alpha_complex;
+
+      //! Geoemtric kernel used for representing basic 3D objects.
       typedef typename Alpha_complex::Geom_traits::Kernel                                 AC_kernel;
 
-      //! Representation of the medial-axis of the union of 3D balls (see \refPackage{Union_of_balls_medial_axis_3}).
+      //! \copydoc SBL::GT::T_Union_of_balls_medial_axis_3_data_structure
       typedef SBL::GT::T_Union_of_balls_medial_axis_3_data_structure
       <Alpha_complex, typename Alpha_complex::FT>                                         Medial_axis;
 
-      //! Algorithm building the medial-axis of the union of 3D balls (see \refPackage{Union_of_balls_medial_axis_3}).
+      //! \copydoc SBL::GT::T_Union_of_balls_medial_axis_3_builder
       typedef SBL::GT::T_Union_of_balls_medial_axis_3_builder<Medial_axis>               Medial_axis_builder;
       
       //! 3D geometric kernel used for representing the objects in the medial-axis (see \refPackage{Union_of_balls_medial_axis_3}).
@@ -144,8 +182,6 @@ namespace SBL
       //! Compare the radius of the smallest orthogonal sphere of input spheres to a given  radius.
       typedef typename Triangulation_of_arrangements_traits::
       Compare_weighted_squared_radius_3                                                  Compare_weighted_squared_radius_3;
-
-      struct Info_for_triangulation_of_arrangements;
 
       //! Base representation of a vertex in the triangulation of arrangements.
       typedef CGAL::Triangulation_vertex_base_with_info_3
@@ -178,113 +214,164 @@ namespace SBL
 
       typedef SBL::GT::T_Union_of_balls_volume_3<Alpha_complex, Spherical_kernel_3>      Union_of_balls_surface_volume_3;
 
-      struct Get_overlapping_spheres;
-      
-      struct Get_volume;
-
 #ifdef SBL_INCREMENTAL_GREEDY
       //! Incremental version of the greedy selection algorithm (use \#define SBL_INCREMENTAL_GREEDY) (see \refPackage{Greedy_selection}).
       typedef SBL::CADS::T_Greedy_selection_incremental
       <typename Medial_axis::Vertex_handle, Get_volume,
        Get_overlapping_spheres>                                                         Greedy_selection;
 #else
+      //! \brief Greedy selection algorithm where the arrangements are 3D balls, and weights are volume of the arrangements (see \refPackage{Greedy_selection}).
+      //!
+      //! \details for an incremental version of the greedy selection
+      //! algorithm, defines SBL_INCREMENTAL_GREEDY .
       typedef SBL::CADS::T_Greedy_selection
-      //! Greedy selection algorithm where the arrangements are 3D balls, and weights are volume of the arrangements (see \refPackage{Greedy_selection}).
       <typename Medial_axis::Vertex_handle, Get_volume,
        Get_overlapping_spheres>                                                         Greedy_selection;
 #endif
 
+      //! \copydoc SBL::GT::T_Betti_numbers_3
       typedef SBL::GT::T_Betti_numbers_2<Alpha_complex>                                 Get_Betti_numbers;
 
-      //Attributes
+      //! @}
+      //! \name Attributes
+      //! @{
 
     private:
 
-      //! Tag checking that the number of connected components in the inner cover has to be at most the one in the input domain.
-      bool              m_cc_enforced;
-
-      //! When selected, number of balls to be selected in the inner cover.
-      int               m_n_selection;
-
-      //! For the constrained version, set the number of balls to be selected in the inner cover of the constraints.
-      int               m_constrained_n_selection;
-
-      //! When selected, ratio of the number of balls to be selected in the inner cover, w.r.t the number of input balls.
-      double            m_s_ratio;
-
-      //! When selected, ratio of the volume of the inner cover to reach until we stop to select the balls, w.r.t the volume of the input domain.
-      double            m_ratio;
-
-
-      //input
+      //! Input volume of the union of the input particles.
       typename Union_of_balls_surface_volume_3::Output_kernel::FT m_volume;
 
+      //! Input boundary of the union of the input particles.
       Union_of_balls_boundary_3*                                  m_boundary;
 
-      //output
-
+      //! Output medial axis of the union of the input particles.
       Medial_axis*               m_medial_axis;
 
+      //! Output greedy selection engine selecting the maximal balls cenetered on the vertices of the output medial axis.
       Greedy_selection*          m_greedy_selection;
 
+      //! Output inner approximation that is a selection of balls given by the greedy selection engine.
       std::vector<typename Medial_axis::Vertex_handle> m_selection;
       
+      //! Parameter checkign that the number of connected components in the inner approximation has to be at most the one in the input domain.
+      bool              m_cc_enforced;
 
-      //Constructors
+      //! Parameter controlling the number of balls to be selected in the inner approximation.
+      int               m_n_selection;
+
+      //! Parameter controlling the number of balls to be selected in the inner approximation when using constraints.
+      int               m_constrained_n_selection;
+
+      //! Parameter controlling the number of balls to be selected by the ratio of the number of selected balls.
+      double            m_s_ratio;
+
+      //! Parameter controlling the number of balls to be selected by the volume ratio of the number of selected balls.
+      double            m_ratio;
+
+      //! \cond INTERNAL_PUBLIC_METHODS
+
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
 
     public:
 
+      //! Constructs the module with default parameters, and no input / output..
       inline T_Space_filling_model_inner_approximation_module(void);
 
+      //! Constructs the module by cloning the parameters but not the input / output.
       inline T_Space_filling_model_inner_approximation_module(const Self& other);
 
+      //! Destructs the medial-axis and the greedy selection engine.
       inline ~T_Space_filling_model_inner_approximation_module(void);
 
+      //! \endcond
 
-      //Accessors
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+  
+      //! Reference to the input volume of the union of particles.
+      inline typename Union_of_balls_surface_volume_3::Output_kernel::FT& get_volume(void);
+  
+      //! Reference to a pointer over the input boundary.
+      inline Union_of_balls_boundary_3*& get_boundary(void);
+
+      //! @}
+      //! \name Output Accessors
+      //! @{
 
     public:
   
-      inline typename Union_of_balls_surface_volume_3::Output_kernel::FT& get_volume(void);
-  
-      inline Union_of_balls_boundary_3*& get_boundary(void);
-  
-      inline std::vector<typename Medial_axis::Vertex_handle>& get_selection(void);
-  
+      //! Const reference to the inner approximation as a container of maximal balls centered on the medial axis. 
       inline const std::vector<typename Medial_axis::Vertex_handle>& get_selection(void)const;
+  
+      //! Reference to the inner approximation as a container of maximal balls centered on the medial axis.
+      inline std::vector<typename Medial_axis::Vertex_handle>& get_selection(void);
 
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
 
-      //Other methods
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      inline const boost::program_options::options_description* get_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)
+      inline boost::program_options::options_description*& get_options(void);
+
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix);
+
+      //! @}
+      //! \name Internal methods
+      //! @}
 
     private:
 
       inline void print_statistics_during_run(std::ostream& out);
 
-      //Requirements
-
-    public:
-
-      inline std::string get_name(void)const;
-
-      inline void run(bool verbose, std::ostream& out);
-
-      inline bool is_runnable(void)const;
-
-      inline void statistics(std::ostream& out);
-
-      inline Self* clone(void)const;
-
-      inline bool check_options(std::string& message)const;
-
-      inline void report(const std::string& prefix);
+      //! @}
 
     };//end struct T_Space_filling_model_inner_approximation_module
 
     //Implementation
 
+    //! \cond INTERNAL_PUBLIC_METHODS
+
     //! Data attached to a vertex in the triangulation of arrangements (that is a vertex in the medial-axis)
-    template <class Traits>
-    struct T_Space_filling_model_inner_approximation_module<Traits>::
+    template <class ModuleTraits>
+    struct T_Space_filling_model_inner_approximation_module<ModuleTraits>::
       Info_for_triangulation_of_arrangements
     {
 
@@ -313,8 +400,8 @@ namespace SBL
     };//end struct Info_for_triangulation_of_arrangements
 
     //! Return the set of 3D spheres intersecting a given 3D sphere.
-    template <class Traits>
-    struct T_Space_filling_model_inner_approximation_module<Traits>::
+    template <class ModuleTraits>
+    struct T_Space_filling_model_inner_approximation_module<ModuleTraits>::
       Get_overlapping_spheres
     {
 
@@ -436,8 +523,8 @@ namespace SBL
     };//end Get_overlapping_spheres
 
     //! Return the volume of an arrangement.
-    template <class Traits>
-    struct T_Space_filling_model_inner_approximation_module<Traits>::
+    template <class ModuleTraits>
+    struct T_Space_filling_model_inner_approximation_module<ModuleTraits>::
       Get_volume
     {
 
@@ -485,19 +572,19 @@ namespace SBL
 
     };// end struct Get_volume
 
-    template<class Traits>
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    template<class ModuleTraits>
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     T_Space_filling_model_inner_approximation_module(void)
       : Base("Inner Approximation"),
+	m_volume(-1),
+	m_boundary(NULL),
+	m_medial_axis(NULL),
+	m_greedy_selection(NULL),
 	m_cc_enforced(false),
 	m_n_selection(-1),
 	m_constrained_n_selection(-1),
 	m_s_ratio(-1),
-	m_ratio(-1),
-	m_volume(-1),
-	m_boundary(NULL),
-	m_medial_axis(NULL),
-	m_greedy_selection(NULL)
+	m_ratio(-1)
     {
       Base::get_options()->add_options()
 	("n-inner-balls",boost::program_options::value<int>(&this->m_n_selection),"Select balls for inner selection until the input number of balls are selected")
@@ -507,24 +594,24 @@ namespace SBL
 	("constraint-n-inner-balls",boost::program_options::value<int>(&this->m_constrained_n_selection),"Select balls for inner selection until the input number of balls are selected for the constraints");
     }
 
-    template<class Traits>
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    template<class ModuleTraits>
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     T_Space_filling_model_inner_approximation_module(const Self& other)
       : Base(),
+	m_volume(-1),
+	m_boundary(NULL),
+	m_medial_axis(NULL),
+	m_greedy_selection(NULL),
 	m_cc_enforced(other.m_cc_enforced),
 	m_n_selection(other.m_n_selection),
 	m_constrained_n_selection(other.m_constrained_n_selection),
 	m_s_ratio(other.m_s_ratio),
-	m_ratio(other.m_ratio),
-	m_volume(-1),
-	m_boundary(NULL),
-	m_medial_axis(NULL),
-	m_greedy_selection(NULL)
+	m_ratio(other.m_ratio)
     {
     }
 
-    template<class Traits>
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    template<class ModuleTraits>
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     ~T_Space_filling_model_inner_approximation_module(void)
     {
       this->m_volume = -1;
@@ -538,69 +625,43 @@ namespace SBL
       this->m_greedy_selection = NULL;
     }
 
-  
-    template<class Traits>
-    typename T_Space_filling_model_inner_approximation_module<Traits>::Union_of_balls_surface_volume_3::Output_kernel::FT&
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    //! \endcond
+
+    template<class ModuleTraits>
+    typename T_Space_filling_model_inner_approximation_module<ModuleTraits>::Union_of_balls_surface_volume_3::Output_kernel::FT&
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     get_volume(void)
     {
       return this->m_volume;
     }
 
-    template<class Traits>
-    typename T_Space_filling_model_inner_approximation_module<Traits>::Union_of_balls_boundary_3*&
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    template<class ModuleTraits>
+    typename T_Space_filling_model_inner_approximation_module<ModuleTraits>::Union_of_balls_boundary_3*&
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     get_boundary(void)
     {
       return this->m_boundary;
     }
 
-    template<class Traits>
-    std::vector<typename T_Space_filling_model_inner_approximation_module<Traits>::Medial_axis::Vertex_handle>&
-    T_Space_filling_model_inner_approximation_module<Traits>::
-    get_selection(void)
-    {
-      return this->m_selection;
-    }
-
-    template<class Traits>
-    const std::vector<typename T_Space_filling_model_inner_approximation_module<Traits>::Medial_axis::Vertex_handle>&
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    template<class ModuleTraits>
+    const std::vector<typename T_Space_filling_model_inner_approximation_module<ModuleTraits>::Medial_axis::Vertex_handle>&
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     get_selection(void)const
     {
       return this->m_selection;
     }
 
-    template<class Traits>
-    void
-    T_Space_filling_model_inner_approximation_module<Traits>::
-    print_statistics_during_run(std::ostream& out)
+    template<class ModuleTraits>
+    std::vector<typename T_Space_filling_model_inner_approximation_module<ModuleTraits>::Medial_axis::Vertex_handle>&
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
+    get_selection(void)
     {
-      out << "\33[2K\rparticles, arrangements, selection ratio, volume ratio, ccs: " 
-      	  << this->m_boundary->get_alpha_complex().number_of_vertices()
-      	  << ", " << this->m_greedy_selection->size_of_selection()
-      	  << "/" << (this->m_greedy_selection->size_of_selection() +
-      		     this->m_greedy_selection->number_of_remaining_arrangements())
-      	  << ", " << 
-      	(double)this->m_greedy_selection->size_of_selection() / 
-      	(double)this->m_boundary->get_alpha_complex().number_of_vertices()
-      	  <<  ", " << (CGAL::to_double(this->m_greedy_selection->weight_of_selection()) /
-      		       CGAL::to_double(this->m_volume))
-      	  << ", " << this->m_greedy_selection->number_of_connected_components_in_selection() 
-      	  << std::flush;
+      return this->m_selection;
     }
 
-    template<class Traits>
-    std::string
-    T_Space_filling_model_inner_approximation_module<Traits>::
-    get_name(void)const
-    {
-      return "SBL::Modules::T_Space_filling_model_inner_approximation_module";
-    }
-
-    template<class Traits>
+    template<class ModuleTraits>
     void
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
       this->m_selection.clear();
@@ -671,42 +732,113 @@ namespace SBL
 	out << std::endl;
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
     bool
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     is_runnable(void)const
     {
       return this->m_volume > 0 && this->m_boundary != NULL;
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
     void
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       this->print_statistics_during_run(out);
       out << std::endl;
     }
 
-    template<class Traits>
-    T_Space_filling_model_inner_approximation_module<Traits>*
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    template<class ModuleTraits>
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>*
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     clone(void)const
     {
       return new Self(*this);
     }
 
-    template<class Traits>
-    bool
-    T_Space_filling_model_inner_approximation_module<Traits>::
-    check_options(std::string& message)const
+    template<class ModuleTraits>
+    std::string
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
+    get_name(void)const
     {
-      return true;
+      return "SBL::Modules::T_Space_filling_model_inner_approximation_module";
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
+    const boost::program_options::options_description*
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
+    get_options(void)const
+    {
+      return Base::get_options();
+    }
+
+    template<class ModuleTraits>
+    boost::program_options::options_description*&
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
+    get_options(void)
+    {
+      return Base::get_options();
+    }
+
+    template<class ModuleTraits>
+    bool
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
+    check_options(std::string& message)const
+    {
+      if(this->m_n_selection == 0)
+	{
+	  message = "Error: the number of selected balls inthe inner approximation should be strictely positive";
+	  return false;
+	}
+      if(this->m_s_ratio > 1)
+	{
+	  message = "Error: the ratio of selected balls should be in between 0 and 1";
+	  return false;
+	}
+      if(this->m_ratio > 1)
+	{
+	  message = "Error: the volume ratio should be in between 0 and 1";
+	  return false;
+	}
+      if((this->m_ratio >= 0) + (this->m_s_ratio >= 0) + (this->m_n_selection >= 0) > 1)
+	{
+	  message = "Error: only one method is allowed for limiting the number of selected balls";
+	  return false;
+	}
+      if(this->m_constrained_n_selection == 0)
+	{
+	  message = "Error: number of selected balls in constraints should be strictely positive.";
+	  return false;
+	}
+      return Base::check_options(message);
+    }
+
+    template<class ModuleTraits>
+    std::string
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      std::string prefix = Base::get_output_prefix();
+      std::ostringstream oss;
+      if(this->m_cc_enforced)
+	oss << "_cc_inner_balls_";
+      if(this->m_n_selection > 0)
+	oss << "_n_inner_balls_" << this->m_n_selection << "_";
+      if(this->m_s_ratio > 0)
+	oss << "_r_inner_balls_" << this->m_s_ratio << "_";
+      if(this->m_ratio > 0)
+	oss << "_v_inner_balls_" << this->m_ratio << "_";
+      if(this->m_constrained_n_selection > 0)
+	oss << "_constraint_n_inner_balls_" << this->m_constrained_n_selection << "_";
+	
+      prefix += oss.str();
+      return prefix;
+    }
+
+    template<class ModuleTraits>
     void
-    T_Space_filling_model_inner_approximation_module<Traits>::
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
     report(const std::string& prefix)
     { 
       boost::regex re("(.*)_(\\d+)_$");
@@ -748,10 +880,28 @@ namespace SBL
       out2.close();
     }
 
+    template<class ModuleTraits>
+    void
+    T_Space_filling_model_inner_approximation_module<ModuleTraits>::
+    print_statistics_during_run(std::ostream& out)
+    {
+      out << "\33[2K\rparticles, arrangements, selection ratio, volume ratio, ccs: " 
+      	  << this->m_boundary->get_alpha_complex().number_of_vertices()
+      	  << ", " << this->m_greedy_selection->size_of_selection()
+      	  << "/" << (this->m_greedy_selection->size_of_selection() +
+      		     this->m_greedy_selection->number_of_remaining_arrangements())
+      	  << ", " << 
+      	(double)this->m_greedy_selection->size_of_selection() / 
+      	(double)this->m_boundary->get_alpha_complex().number_of_vertices()
+      	  <<  ", " << (CGAL::to_double(this->m_greedy_selection->weight_of_selection()) /
+      		       CGAL::to_double(this->m_volume))
+      	  << ", " << this->m_greedy_selection->number_of_connected_components_in_selection() 
+      	  << std::flush;
+    }
 
-  }
 
-}
+  }//end namespace Modules
+}//end namespace SBL
 
 
 #endif
