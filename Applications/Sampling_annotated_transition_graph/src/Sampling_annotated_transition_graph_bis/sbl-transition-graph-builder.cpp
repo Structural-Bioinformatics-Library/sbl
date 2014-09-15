@@ -157,7 +157,7 @@ public:
   SBL::Modules::T_Morse_theory_based_watershed_transform_module<Watershed_input, Traits, false>   watershed;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager() : Base("experimental-tg-builder"), energy_loader("energies", "File listing energies", "energies")
+  My_manager() : Base("experimental-tg-builder"), energy_loader("Energy Loader", "File listing energies", "energies")
   {
     //add the file loader to the manager
     Base::register_loader(file_loader);
