@@ -18,6 +18,7 @@
 #include "TRRT_tree.hpp"
 
 #include "Acceptance_tests.hpp"
+#include "Stop_criterions.hpp"
 
 #include <CGAL/Cartesian_d.h>
 #include <CGAL/Cartesian.h>
@@ -109,8 +110,8 @@ public:
 
 typedef SBL::CADS::T_ANN_metric_space_proximity_tree<Euclidean_distance>     ANN_proximity_tree;
 
-//typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
-typedef SBL::CADS::T_NN_naive<Euclidean_distance>                            NNG_query;
+typedef SBL::CADS::T_ANN_meta<ANN_proximity_tree>                            NNG_query;
+//typedef SBL::CADS::T_NN_naive<Euclidean_distance>                            NNG_query;
 
 typedef Parameters_loader_for_TRRT<NT>                                Parameters_loader;
 
@@ -120,143 +121,17 @@ typedef T_BLN_quencher<EL_sample, NT>                                           
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_RRT<Sample_generator, NNG_query>     Sample_selector;
 typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
-//typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;   
+
+
+#ifdef ACCEPT_METROPOLIS_WITH_RANGE
 typedef Metropolis_test_with_temperature_tuning_based_on_energy_range<NT>                                          Acceptance_test;
+#else 
+typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;  
+#endif 
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
 typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
-
-class Stop_criterion_with_check_points{
-
-protected:
-  unsigned int m_nb_samples;
-  unsigned int m_nb_check_points;
-  unsigned int m_current_nb_samples;
-public:
-
-  inline Stop_criterion_with_check_points(void): m_current_nb_samples(0){}
-  inline ~Stop_criterion_with_check_points(void){}
-
-  inline bool operator ()(){
-    return m_nb_check_points == 0 || m_nb_samples == m_current_nb_samples;
-  }
-  inline void set_nb_check_points(unsigned nb_check_points){
-    m_nb_check_points = nb_check_points;
-  }
-  inline void set_nb_samples(unsigned int nb_samples){
-    m_nb_samples = nb_samples;
-  }
-  inline void update(bool found){
-    if (found)
-      {
-	m_nb_check_points--;
-	std::cerr << "UPDATE: removing one check point, " << m_nb_check_points << " remaining check point(s)." << std::endl;
-      }
-    m_current_nb_samples++;
-  }
-  inline void force_stop(){
-    m_nb_samples = m_current_nb_samples;
-  }
-
-
-    //Serialization
-      
-  public:
-
-  friend class access;
-
-  template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
-
-  }
-
-};         
-class Stop_criterion{
-
-protected:
-  unsigned int m_nb_samples;
-  unsigned int m_current_nb_samples;
-public:
-
-  inline Stop_criterion(void): m_current_nb_samples(0){}
-  inline ~Stop_criterion(void){}
-
-  inline bool operator ()(){
-    return (m_current_nb_samples >= m_nb_samples);
-    
-  }
-  inline void set_nb_check_points(unsigned int nb_check_points){
-  }
-  inline void set_nb_samples(unsigned int nb_samples){
-    m_nb_samples = nb_samples;
-  }
-  inline void update(unsigned nb_samples){
-    m_current_nb_samples = nb_samples;
-  }
-  inline void force_stop(){
-    m_nb_samples = m_current_nb_samples;
-  }
-
-
-    //Serialization
-      
-  public:
-
-  friend class access;
-
-  template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
-
-  }
-
-};
-
-class Stop_connected_tree_criterion{
-  
-  protected:
-  
-  bool m_connected;
-  unsigned int m_current_nb_samples;
-public:
-    
-  inline Stop_connected_tree_criterion(void): m_current_nb_samples(0), m_connected(false){}
-    inline ~Stop_connected_tree_criterion(void){}
-
-    inline bool operator ()(){
-      return m_connected;
-    
-    }
-  inline void set_nb_check_points(unsigned int nb_check_points){
-  }
-  inline void set_nb_samples(unsigned int nb_samples){
-    m_current_nb_samples = nb_samples;
-  }
-  inline void update(unsigned nb_samples){
-    m_current_nb_samples = nb_samples;
-  }
-  inline void force_stop(){
-    m_connected = true;
-    std::cout<<"Number of samples for which the tree is connected:"<< m_current_nb_samples<< std::endl;
-  }
-    //Serialization
-      
-  public:
-
-  friend class access;
-
-  template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    ar & boost::serialization::make_nvp("nb_samples", m_current_nb_samples);
-
-  }
-
-};
-
-typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
+   
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion_nb_samples, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;
 
 typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager;

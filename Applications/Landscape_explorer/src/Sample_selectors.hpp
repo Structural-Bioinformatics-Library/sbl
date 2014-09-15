@@ -375,6 +375,11 @@ public:
     
   }
 
+   
+  inline const EL_sample& get_last_generated_sample(void)const
+  {
+  }
+
   inline void update(EL_sample& p){
     m_last_sample = p;
   }
