@@ -1,0 +1,13 @@
+cmake_minimum_required(VERSION 2.6)
+
+find_package(SBL)
+set(SBL_USE_LIBS CGAL)
+
+if (SBL_FOUND)
+
+  include( ${SBL_USE_FILE} )
+  
+  create_single_source_sbl_application(sbl-transition-graph-txt-to-xml)
+ 
+endif()
+

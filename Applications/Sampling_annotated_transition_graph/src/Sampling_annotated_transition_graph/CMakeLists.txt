@@ -12,7 +12,6 @@ if (SBL_FOUND)
   include_directories($ENV{COINHSL_DIR}/include)
   link_directories($ENV{COINHSL_DIR}/lib)
 
-  
   create_single_source_sbl_application(sbl-transition-graph-generator)
   create_single_source_sbl_application(sbl-el-tg-maker)
   create_single_source_sbl_application(tg2events)
