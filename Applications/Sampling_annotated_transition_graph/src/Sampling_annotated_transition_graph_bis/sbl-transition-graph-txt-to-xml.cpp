@@ -191,16 +191,19 @@ int main(int argv, char** argc){
   std::cout << "Loading minima energies..." << std::endl;
   std::vector<NT> energies_minima;
   load_energies_of_minima(options.energies_minima_fn, std::back_inserter(energies_minima));
+  std::cout << energies_minima.size() << "energies loaded" << std::endl;
 
   std::cout << "Loading transition states energies..." << std::endl;
   std::vector<boost::tuple<unsigned, unsigned, NT> > energies_transitions;
   load_energies_of_transitions(options.energies_transitions_fn, std::back_inserter(energies_transitions));
+  std::cout << energies_transitions.size() << "energies loaded" << std::endl;
 
   std::vector<EL_sample_rep> minima;
   if(options.minima_fn.compare("") != 0)
     {
       std::cout << "Loading minima ensemble..." << std::endl;
       load_conformations(options.minima_fn, std::back_inserter(minima));
+      std::cout << minima.size() << "minima loaded" << std::endl;
     }
 
   std::vector<EL_sample_rep> transitions;
@@ -208,6 +211,7 @@ int main(int argv, char** argc){
     {
       std::cout << "Loading transition states ensemble..." << std::endl;
       load_conformations(options.transitions_fn, std::back_inserter(transitions));
+      std::cout << minima.size() << "transitions loaded" << std::endl;
     }
     
   Transition_graph G;
