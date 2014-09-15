@@ -1,8 +1,8 @@
 #include "Conformational_clustering_density_functions.hpp"
 #include <SBL/CADS/ANN_metric_space_proximity_tree.hpp>
 #include <SBL/CADS/ANN_meta.hpp>
-#include <SBL/Models/BLN_conformation.hpp>
 #include <SBL/Models/Elevated_sample.hpp>
+#include <SBL/Models/Sample_manipulators.hpp>
 #include <SBL/CADS/Elevated_graph_traits.hpp>
 #include <SBL/Models/Points_d_file_loader.hpp>
 #include "Numbers_file_loader.hpp"
@@ -12,7 +12,6 @@
 #include <SBL/Modules/Module_manager_base.hpp>
 #include <SBL/Modules/Nearest_neighbors_graph_builder_module.hpp>
 #include <SBL/Modules/Morse_theory_based_watershed_transform_module.hpp>
-#include "NNG_quencher_module.hpp"
 #include <CGAL/Cartesian_d.h>
 #include <SBL/CSB/Least_RMSD_cartesian.hpp>
 #include <boost/iterator/counting_iterator.hpp>
@@ -85,6 +84,8 @@ typedef SBL::Models::T_Numbers_file_loader<Traits::NT>         Energy_loader;
 class NNG_builder_input : public SBL::Modules::Module_input
 {
   File_loader* file_loader_ptr;
+  Energy_loader* energy_loader_ptr;
+  bool init;
   struct Iterator_to_pointer
   {typedef Traits::EL_sample_rep result_type;
     template <class Iterator> inline Traits::EL_sample_rep operator()(Iterator it)const{return &*it;}};
@@ -93,40 +94,35 @@ public:
 
   //Second define the constructor that will initialize these data
   //structures,
-  NNG_builder_input(File_loader& file_loader)
-    : file_loader_ptr(&file_loader)
+  NNG_builder_input(File_loader& file_loader, Energy_loader& energy_loader)
+    : file_loader_ptr(&file_loader), energy_loader_ptr(&energy_loader), init(false)
   {}
+
+  void initialize()
+  {
+    for(unsigned i = 0; i < file_loader_ptr->get_data().size(); i++)
+      SBL::Models::get_sample(file_loader_ptr->get_data()[i]).set_height(energy_loader_ptr->get_data()[i]);
+      
+    init = true;
+  }
 
   boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
   points_begin()
-  {return boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().begin()), 
-					 Iterator_to_pointer());}
+  {
+    if(!init)
+      this->initialize();
+    return boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().begin()), 
+					  Iterator_to_pointer());}
   
   boost::transform_iterator<Iterator_to_pointer, boost::counting_iterator<std::vector<Traits::EL_sample>::iterator> > 
   points_end()
-  {return boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().end()), 
+  {
+    if(!init)
+      this->initialize();
+    return boost::make_transform_iterator(boost::make_counting_iterator(file_loader_ptr->get_data().end()), 
 					 Iterator_to_pointer());}
     
 };
-
-struct NNG_quencher_input : public SBL::Modules::Module_input
-{
-  SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_ptr;
-  File_loader* file_loader_ptr;
-  Traits::Nearest_neighbors_graph G;
-  inline NNG_quencher_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng, File_loader& file_loader)
-    : nng_ptr(&nng), file_loader_ptr(&file_loader)
-  {}
-  
-  inline Traits::Nearest_neighbors_graph& get_nearest_neighbors_graph()
-  { 
-    if(file_loader_ptr->get_number_of_data() == 0)
-      return G;
-    else
-      return nng_ptr->get_nearest_neighbors_graph();
-  }
-};
-
 
 struct Watershed_input : public SBL::Modules::Module_input
 {
@@ -154,20 +150,20 @@ public:
   typedef SBL::Modules::Module_manager_base Base;
 
   // The file loader used for loading integers
-  File_loader file_loader;
+  File_loader        file_loader;
+  Energy_loader      energy_loader;
 
   SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits> build_nng;
-  T_NNG_quencher_module<NNG_quencher_input, Traits>  quencher;
   SBL::Modules::T_Morse_theory_based_watershed_transform_module<Watershed_input, Traits, false>   watershed;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager() : Base("experimental-tg-builder")
+  My_manager() : Base("experimental-tg-builder"), energy_loader("energies", "File listing energies", "energies")
   {
     //add the file loader to the manager
     Base::register_loader(file_loader);
+    Base::register_loader(energy_loader);
 
-    Base::register_module(build_nng, NNG_builder_input(file_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
-    Base::register_module(quencher, NNG_quencher_input(build_nng, file_loader), "Quenching vertices of NNG and inserting them...", true);
+    Base::register_module(build_nng, NNG_builder_input(file_loader, energy_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
     Base::register_module(watershed, Watershed_input(build_nng), "Making the transition graph from watershed transform...", true);
   }
 
