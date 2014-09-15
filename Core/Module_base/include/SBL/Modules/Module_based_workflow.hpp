@@ -1147,6 +1147,8 @@ namespace SBL
       else  
 	{
 	  std::string prefix = this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
+	  
+
 	  for(typename Workflow_graph_traits::vertex_iterator
 		it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)
 	    if(this->m_graph[*it].loader != NULL)

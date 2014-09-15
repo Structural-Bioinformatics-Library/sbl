@@ -100,9 +100,9 @@ namespace SBL
        \details It uses the algorithm described in
        T_Space_filling_model_coarse_graining_inner_cover for building
        the inner approximation: from the boundary of the input set of
-       particles, it:
+       particles\, it:
 
-       \li computes the medial axis of the union of particles,
+       \li computes the medial axis of the union of particles\,
 
        \li selects the maximal balls centered on the vertices of the
        medial axis using a greedy strategy weighted by the volume increment of each ball.
@@ -113,7 +113,7 @@ namespace SBL
 
        It is also necessary to set the input volume of the union of
        the particles using the methods
-       SBL::Modules::T_Space_filling_model_inner_approximation_module::get_volume,
+       SBL::Modules::T_Space_filling_model_inner_approximation_module::get_volume\,
        that returns a reference over the input volume.
 
        The output inner approximation is accessible via the method
@@ -229,7 +229,7 @@ namespace SBL
        Get_overlapping_spheres>                                                         Greedy_selection;
 #endif
 
-      //! \copydoc SBL::GT::T_Betti_numbers_3
+      //! \copydoc SBL::GT::T_Betti_numbers_2
       typedef SBL::GT::T_Betti_numbers_2<Alpha_complex>                                 Get_Betti_numbers;
 
       //! @}
