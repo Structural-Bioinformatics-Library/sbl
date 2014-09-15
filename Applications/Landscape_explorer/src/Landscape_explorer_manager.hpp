@@ -37,6 +37,8 @@ private:
   
   std::string m_check_point_file_name;
 
+  std::string m_mode;
+
   typename LandscapeExplorerTraits::Parameters_loader* m_params_loader;
 
   typename LandscapeExplorerTraits::Sample_generator* m_sample_gen;
@@ -109,7 +111,8 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
   description.add_options()
     ("landscape-filename,L", boost::program_options::value<std::string>(&this->m_landscape_sampler_file_name), "Load a landscape rep from file to perform analysis")
     ("quench,q", boost::program_options::value<std::string>(&this->m_quench), "Quench all points issued from a sampling")
-    ("multi-init,m", boost::program_options::value<std::string>(&this->m_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file")
+    ("multi-init,i", boost::program_options::value<std::string>(&this->m_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file")
+    ("mode,m", boost::program_options::value<std::string>(&this->m_mode), "Operating mode: explore or connect")
     ("multi-check-point,c", boost::program_options::value<std::string>(&this->m_check_point_file_name), "Stop the algo when the check points basins have been visited")
     ("delta-energy-threshold", boost::program_options::value<double>(&ELSampleConcept::get_delta_energy_threshold(typename LandscapeExplorerTraits::EL_sample()))->default_value(0.01), "Threshold under which two energies are compared equal");
 
