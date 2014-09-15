@@ -22,6 +22,7 @@ struct Options
 {
   bool help;
 
+  std::string graph_fn;
   std::string energies_minima_fn;
   std::string energies_transitions_fn;
   std::string minima_fn;
@@ -30,6 +31,7 @@ struct Options
   
   inline Options(void)
     : help(false),
+      graph_fn(""),
       energies_minima_fn(""),
       energies_transitions_fn(""),
       minima_fn(""),
@@ -45,8 +47,9 @@ void parse_command_line(int argc, char *argv[], Options& options)
 
   description.add_options()
     ("help,h", boost::program_options::value<bool>(&options.help)->implicit_value(true)->default_value(false), "Print this help message")
-    ("energies-minima,e", boost::program_options::value<std::string>(&options.energies_minima_fn), "List of energies by minimum (Mandatory)")
-    ("energies-transition-states,E", boost::program_options::value<std::string>(&options.energies_transitions_fn), "List of energies by transition state (Mandatory)")
+    ("graph,g", boost::program_options::value<std::string>(&options.graph_fn), "List of transitions between minima (Mandatory)")
+    ("energies-minima,e", boost::program_options::value<std::string>(&options.energies_minima_fn), "List of energies by minimum (Optional)")
+    ("energies-transition-states,E", boost::program_options::value<std::string>(&options.energies_transitions_fn), "List of energies by transition state (Optional)")
     ("minima,m", boost::program_options::value<std::string>(&options.minima_fn), "Conformation ensemble of minima (Optional)")
     ("transition-states,t", boost::program_options::value<std::string>(&options.transitions_fn), "Conformation ensemble of transitions (Optional)")
     ("output-filename,o", boost::program_options::value<std::string>(&options.output_fn), "Name of the output XML file containing the transition graph.");
@@ -83,23 +86,14 @@ OutputIterator load_conformations(const std::string& file_name, OutputIterator o
 }
 
 template <class OutputIterator>
-OutputIterator load_energies_of_minima(const std::string& file_name, OutputIterator out)
+OutputIterator load_energies(const std::string& file_name, OutputIterator out)
 {
   std::ifstream in(file_name.c_str());
   assert(in.is_open());
   while(!in.eof())
     {
       NT energy;
-      //skip the first line if it was not an energy
-      try
-	{
-	  in >> energy;
-	}
-      catch(std::exception e)
-	{
-	  std::string line;
-	  std::getline(in, line);
-	}
+      in >> energy;
       if(!in.eof())
 	*out = energy;
     }
@@ -109,37 +103,38 @@ OutputIterator load_energies_of_minima(const std::string& file_name, OutputItera
 }
 
 template <class OutputIterator>
-OutputIterator load_energies_of_transitions(const std::string& file_name, OutputIterator out)
+OutputIterator load_graph(const std::string& file_name, OutputIterator out)
 {
   std::ifstream in(file_name.c_str());
   assert(in.is_open());
   while(!in.eof())
     {
-      NT energy;
       unsigned i, j;
-      //skip the first line if it was not an energy with its two minima
-      try
-	{
-	  in >> i;
-	  in >> j;
-	  in >> energy;
-	}
-      catch(std::exception e)
-	{
-	  std::string line;
-	  std::getline(in, line);
-	}
-      if(!in.eof())
-	*out = boost::make_tuple(i, j, energy);
+      in >> i;
+      in >> j;
+      *out = std::make_pair(i, j);
     }
   in.close();
   
   return out;
 }
 
-void build_minima(const std::vector<NT>& energies, std::vector<EL_sample_rep>& samples, Transition_graph& G){
+template <class InputIterator>
+unsigned get_number_of_vertices(InputIterator begin, InputIterator end)
+{  
+  std::set<unsigned> vertices;
+  for(InputIterator it = begin; it != end; it++)
+    {
+      vertices.insert((*it).first);
+      vertices.insert((*it).second);
+    }
+  return vertices.size();
+}
 
-  for(unsigned i = 0; i < energies.size(); i++)
+void build_minima(unsigned n, const std::vector<NT>& energies, std::vector<EL_sample_rep>& samples, Transition_graph& G)
+{
+
+  for(unsigned i = 0; i < n; i++)
     if(samples.empty())
       Transition_graph_traits::add_minimum(G);
     else
@@ -149,15 +144,16 @@ void build_minima(const std::vector<NT>& energies, std::vector<EL_sample_rep>& s
       }
 }
 
-void build_transitions(const std::vector<boost::tuple<unsigned, unsigned, NT> >& energies, std::vector<EL_sample_rep>& samples, Transition_graph& G){
+void build_transitions(const std::vector<std::pair<unsigned, unsigned> >& graph, 
+		       const std::vector<NT>& energies, std::vector<EL_sample_rep>& samples, Transition_graph& G){
 
-  for(unsigned i = 0; i < energies.size(); i++)
+  for(unsigned i = 0; i < graph.size(); i++)
     if(samples.empty())
-      Transition_graph_traits::add_transition_state(energies[i].get<0>(), energies[i].get<1>(), G);
+      Transition_graph_traits::add_transition_state(graph[i].first, graph[i].second, G);
     else
       {
-	SBL::Models::get_sample(samples[i]).set_height(energies[i].get<2>());
-	Transition_graph_traits::add_transition_state(energies[i].get<0>(), energies[i].get<1>(), samples[i], G);
+	SBL::Models::get_sample(samples[i]).set_height(energies[i]);
+	Transition_graph_traits::add_transition_state(graph[i].first, graph[i].second, samples[i], G);
       }
 }
 
@@ -176,27 +172,32 @@ int main(int argv, char** argc){
   Options options;
   parse_command_line(argv, argc, options);
 
-  if(options.energies_minima_fn.compare("") == 0)
+  if(options.graph_fn.compare("") == 0)
     {
-      std::cerr << "Error: File listing the energies for the minima is mandatory" << std::endl;
+      std::cerr << "Error: Graph txt file is mandatory" << std::endl;
       return EXIT_FAILURE;
     }
 
-  if(options.energies_transitions_fn.compare("") == 0)
-    {
-      std::cerr << "Error: File listing the energies for the transition states is mandatory" << std::endl;
-      return EXIT_FAILURE;
-    }
+  std::cout << "Loading the graph..." << std::endl;
+  std::vector<std::pair<unsigned, unsigned> > graph;
+  load_graph(options.graph_fn, std::back_inserter(graph));
+  std::cout << graph.size() << "edges loaded" << std::endl;
 
-  std::cout << "Loading minima energies..." << std::endl;
   std::vector<NT> energies_minima;
-  load_energies_of_minima(options.energies_minima_fn, std::back_inserter(energies_minima));
-  std::cout << energies_minima.size() << "energies loaded" << std::endl;
+  if(options.energies_minima_fn.compare("") != 0)
+    {
+      std::cout << "Loading minima energies..." << std::endl;
+      load_energies(options.energies_minima_fn, std::back_inserter(energies_minima));
+      std::cout << energies_minima.size() << "energies loaded" << std::endl;
+    }
 
-  std::cout << "Loading transition states energies..." << std::endl;
-  std::vector<boost::tuple<unsigned, unsigned, NT> > energies_transitions;
-  load_energies_of_transitions(options.energies_transitions_fn, std::back_inserter(energies_transitions));
-  std::cout << energies_transitions.size() << "energies loaded" << std::endl;
+  std::vector<NT> energies_transitions;
+  if(options.energies_transitions_fn.compare("") != 0)
+    {
+      std::cout << "Loading transition states energies..." << std::endl;
+      load_energies(options.energies_transitions_fn, std::back_inserter(energies_transitions));
+      std::cout << energies_transitions.size() << "energies loaded" << std::endl;
+    }
 
   std::vector<EL_sample_rep> minima;
   if(options.minima_fn.compare("") != 0)
@@ -216,9 +217,9 @@ int main(int argv, char** argc){
     
   Transition_graph G;
   std::cout << "Building vertices of the transition graph..." << std::endl;
-  build_minima(energies_minima, minima, G);
+  build_minima(get_number_of_vertices(graph.begin(), graph.end()), energies_minima, minima, G);
   std::cout << "Building edges of the transition graph..." << std::endl;
-  build_transitions(energies_transitions, transitions, G);
+  build_transitions(graph, energies_transitions, transitions, G);
 
   std::cout << "Saving the transition graph..." << std::endl;
   save_transition_graph(options.output_fn, G);
