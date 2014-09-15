@@ -2,7 +2,6 @@
 #define _ENERGY_LANDSCAPE_ANALYSIS_TRAITS_HPP_
 
 #include <SBL/Models/Elevated_sample.hpp>
-#include "Numbers_file_loader.hpp"
 #include <SBL/Models/Points_d_file_loader.hpp>
 #include "Transition_graph_loader.hpp"
 
@@ -69,8 +68,6 @@ typedef SBL::Models::T_Transition_graph_loader
 <boost::archive::xml_iarchive,
  Energy_landscape_analysis_traits::Transition_graph_traits>  Transition_graph_loader;
 
-typedef SBL::Models::T_Numbers_file_loader< Energy_landscape_analysis_traits::EL_sample::Kernel::FT>  Energies_loader;
-
 // Sampling Diversity Module
 //i===============================================================================
 class Transition_graph_topology_input : public SBL::Modules::Module_input
@@ -78,12 +75,10 @@ class Transition_graph_topology_input : public SBL::Modules::Module_input
 
 public:
   Transition_graph_loader* m_loader;
-  Energies_loader*         m_energies_loader;
   const std::vector<char>& m_modes;
   
-  inline Transition_graph_topology_input(Transition_graph_loader* loader, Energies_loader* energies_loader, const std::vector<char>& modes)
+  inline Transition_graph_topology_input(Transition_graph_loader* loader, const std::vector<char>& modes)
     : m_loader(loader),
-      m_energies_loader(energies_loader),
       m_modes(modes)
   {
   }
