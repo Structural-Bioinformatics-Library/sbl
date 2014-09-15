@@ -8,6 +8,7 @@ if (SBL_FOUND)
   include( ${SBL_USE_FILE} )
   
   create_single_source_sbl_application(sbl-transition-graph-txt-to-xml)
+  create_single_source_sbl_application(sbl-transition-graph-builder)
  
 endif()
 
