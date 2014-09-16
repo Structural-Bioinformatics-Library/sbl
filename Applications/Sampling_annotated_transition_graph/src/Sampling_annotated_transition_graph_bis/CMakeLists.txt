@@ -9,6 +9,7 @@ if (SBL_FOUND)
   
   create_single_source_sbl_application(sbl-transition-graph-txt-to-xml)
   create_single_source_sbl_application(sbl-transition-graph-builder)
+  create_single_source_sbl_application(sbl-bln-quencher)
  
 endif()
 

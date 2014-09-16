@@ -79,6 +79,13 @@ struct Traits
 typedef SBL::Models::T_Points_d_file_loader<Traits::EL_sample> File_loader;
 typedef SBL::Models::T_Numbers_file_loader<Traits::NT>         Energy_loader;
 
+void operator>>(std::istream& in, std::pair<unsigned, unsigned>& p)
+{
+  in >> p.first;
+  in >> p.second;
+}
+typedef SBL::Models::T_Numbers_file_loader<std::pair<unsigned, unsigned> >  Pair_indices_loader;
+
 // The module input and the module itself
 //i===============================================================================
 class NNG_builder_input : public SBL::Modules::Module_input
@@ -127,12 +134,66 @@ public:
 struct Watershed_input : public SBL::Modules::Module_input
 {
   
-   SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_ptr;
-  inline Watershed_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng)
-    : nng_ptr(&nng)
+   SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>* nng_ptr; 
+  File_loader* file_loader_ptr;
+  Energy_loader* energy_loader_ptr;
+  Pair_indices_loader* sample_to_quench_loader_ptr;
+  bool init;
+  inline Watershed_input(SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits>& nng,
+			 File_loader& file_loader, Energy_loader& energy_loader, Pair_indices_loader& sample_to_quench_loader)
+    : nng_ptr(&nng), file_loader_ptr(&file_loader), energy_loader_ptr(&energy_loader), sample_to_quench_loader_ptr(&sample_to_quench_loader), init(false)
   {}
+  inline void initialize()
+  {
+    if(!sample_to_quench_loader_ptr->get_data().empty() &&
+       (file_loader_ptr->get_number_of_data() != 2 || energy_loader_ptr->get_number_of_data() != 2))
+      {
+	std::cerr << "Error: you must provide conformations and energies for quenched samples." << std::endl;
+	exit(EXIT_FAILURE);
+      }
+    if(sample_to_quench_loader_ptr->get_data().empty() &&
+       (file_loader_ptr->get_number_of_data() == 2 || energy_loader_ptr->get_number_of_data() == 2))
+      {
+	std::cerr << "Error: you must provide the correspondency between samples andquenched samples." << std::endl;
+	exit(EXIT_FAILURE);
+      }
+
+    std::map<unsigned , unsigned> sample_to_quench(sample_to_quench_loader_ptr->get_data().begin(),
+						   sample_to_quench_loader_ptr->get_data().end());
+
+    unsigned nb_samples = boost::num_vertices(nng_ptr->get_nearest_neighbors_graph());
+    boost::graph_traits<Traits::Nearest_neighbors_graph>::vertex_iterator end = boost::vertices(nng_ptr->get_nearest_neighbors_graph()).second;
+    for(boost::graph_traits<Traits::Nearest_neighbors_graph>::vertex_iterator 
+	  it = boost::vertices(nng_ptr->get_nearest_neighbors_graph()).first; it != end; it++)
+      {
+	boost::graph_traits<Traits::Nearest_neighbors_graph>::vertex_descriptor v;
+	if(boost::num_vertices(nng_ptr->get_nearest_neighbors_graph()) > sample_to_quench[*it] + nb_samples)
+	  v = sample_to_quench[*it] + nb_samples;
+	else
+	  {
+	    Traits::EL_sample_rep s;
+	    SBL::Models::default_sample(s);
+	    SBL::Models::make_sample(file_loader_ptr->get_data(1)[sample_to_quench[*it]].dimension(),
+				     file_loader_ptr->get_data(1)[sample_to_quench[*it]].cartesian_begin(),
+				     file_loader_ptr->get_data(1)[sample_to_quench[*it]].cartesian_end(), s);
+	    SBL::Models::get_sample(s).set_height(energy_loader_ptr->get_data(1)[sample_to_quench[*it]]);
+	    v = boost::add_vertex(s, nng_ptr->get_nearest_neighbors_graph());
+	  }
+	boost::add_edge(*it, v,
+			Traits::Nearest_neighbors_distance()(nng_ptr->get_nearest_neighbors_graph()[*it], 
+							     nng_ptr->get_nearest_neighbors_graph()[v]),
+			nng_ptr->get_nearest_neighbors_graph());
+	
+      }
+    init = true;
+  }
+
   inline Traits::Nearest_neighbors_graph& get_graph()
-  {return nng_ptr->get_nearest_neighbors_graph();}
+  {
+    if(!init)
+      this->initialize();
+    return nng_ptr->get_nearest_neighbors_graph();
+  }
 };
 
 
@@ -150,21 +211,23 @@ public:
   typedef SBL::Modules::Module_manager_base Base;
 
   // The file loader used for loading integers
-  File_loader        file_loader;
-  Energy_loader      energy_loader;
+  File_loader         file_loader;
+  Energy_loader       energy_loader;
+  Pair_indices_loader sample_to_quench_loader;
 
   SBL::Modules::T_Nearest_neighbors_graph_builder_module<NNG_builder_input, Traits> build_nng;
   SBL::Modules::T_Morse_theory_based_watershed_transform_module<Watershed_input, Traits, false>   watershed;
 
   // Initialize the manager by initializing the input of the MST for NNG _module class
-  My_manager() : Base("experimental-tg-builder"), energy_loader("Energy Loader", "File listing energies", "energies")
+  My_manager() : Base("experimental-tg-builder"), energy_loader("Energy Loader", "File listing energies", "energies"), sample_to_quench_loader("Samples to Quenched Loader", "File listing the pairs of indices of (sample_i, quenched_i)", "quenched-pairs")
   {
     //add the file loader to the manager
     Base::register_loader(file_loader);
     Base::register_loader(energy_loader);
+    Base::register_loader(sample_to_quench_loader);
 
     Base::register_module(build_nng, NNG_builder_input(file_loader, energy_loader), "Building the Nearest Neighbor Graph of the Conformation Ensemble...", true);
-    Base::register_module(watershed, Watershed_input(build_nng), "Making the transition graph from watershed transform...", true);
+    Base::register_module(watershed, Watershed_input(build_nng, file_loader, energy_loader, sample_to_quench_loader), "Making the transition graph from watershed transform...", true);
   }
 
   void dump_transition_graph(const std::string& filename, const Traits::Transition_graph& G){
