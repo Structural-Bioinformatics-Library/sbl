@@ -15,8 +15,8 @@ typedef SBL::Models::T_Elevated_sample<Sample>     EL_sample;
 typedef Sample*                                    Sample_rep;
 typedef EL_sample*                                 EL_sample_rep;
 
-typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, int> Transition_graph_traits;
-typedef Transition_graph_traits::Graph                                                Transition_graph;
+typedef SBL::CSB::T_Transition_graph_traits_with_edge_transitions<EL_sample_rep, double> Transition_graph_traits;
+typedef Transition_graph_traits::Graph                                                   Transition_graph;
 
 struct Options
 {
@@ -28,6 +28,7 @@ struct Options
   std::string minima_fn;
   std::string transitions_fn;
   std::string output_fn;
+  bool        discard_loops;
   
   inline Options(void)
     : help(false),
@@ -36,7 +37,8 @@ struct Options
       energies_transitions_fn(""),
       minima_fn(""),
       transitions_fn(""),
-      output_fn("output_transition_graph.xml")
+      output_fn("output_transition_graph.xml"),
+      discard_loops(false)
   {
   }
 };
@@ -52,7 +54,8 @@ void parse_command_line(int argc, char *argv[], Options& options)
     ("energies-transition-states,E", boost::program_options::value<std::string>(&options.energies_transitions_fn), "List of energies by transition state (Optional)")
     ("minima,m", boost::program_options::value<std::string>(&options.minima_fn), "Conformation ensemble of minima (Optional)")
     ("transition-states,t", boost::program_options::value<std::string>(&options.transitions_fn), "Conformation ensemble of transitions (Optional)")
-    ("output-filename,o", boost::program_options::value<std::string>(&options.output_fn), "Name of the output XML file containing the transition graph.");
+    ("output-filename,o", boost::program_options::value<std::string>(&options.output_fn), "Name of the output XML file containing the transition graph.")
+    ("discard-loops,d", boost::program_options::value<bool>(&options.discard_loops)->default_value(false)->implicit_value(true), "Discard all the transition states incident to only one minimum.");
 
   boost::program_options::variables_map vm; 
   boost::program_options::store(boost::program_options::parse_command_line(argc, argv, description), vm);
@@ -145,16 +148,17 @@ void build_minima(unsigned n, const std::vector<NT>& energies, std::vector<EL_sa
 }
 
 void build_transitions(const std::vector<std::pair<unsigned, unsigned> >& graph, 
-		       const std::vector<NT>& energies, std::vector<EL_sample_rep>& samples, Transition_graph& G){
+		       const std::vector<NT>& energies, std::vector<EL_sample_rep>& samples, Transition_graph& G, bool discard_loops){
 
   for(unsigned i = 0; i < graph.size(); i++)
-    if(samples.empty())
-      Transition_graph_traits::add_transition_state(graph[i].first, graph[i].second, G);
-    else
-      {
-	SBL::Models::get_sample(samples[i]).set_height(energies[i]);
-	Transition_graph_traits::add_transition_state(graph[i].first, graph[i].second, samples[i], G);
-      }
+    if(!discard_loops || graph[i].first != graph[i].second)
+      if(samples.empty())
+	Transition_graph_traits::add_transition_state(graph[i].first, graph[i].second, G);
+      else
+	{
+	  SBL::Models::get_sample(samples[i]).set_height(energies[i]);
+	  Transition_graph_traits::add_transition_state(graph[i].first, graph[i].second, samples[i], G);
+	}
 }
 
 void save_transition_graph(const std::string& filename, Transition_graph& G){
@@ -219,7 +223,8 @@ int main(int argv, char** argc){
   std::cout << "Building vertices of the transition graph..." << std::endl;
   build_minima(get_number_of_vertices(graph.begin(), graph.end()), energies_minima, minima, G);
   std::cout << "Building edges of the transition graph..." << std::endl;
-  build_transitions(graph, energies_transitions, transitions, G);
+  build_transitions(graph, energies_transitions, transitions, G, options.discard_loops);
+  std::cout <<  (graph.size() - Transition_graph_traits::num_transition_states(G)) << " loop(s) discarded." << std::endl;
 
   std::cout << "Saving the transition graph..." << std::endl;
   save_transition_graph(options.output_fn, G);
