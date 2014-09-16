@@ -12,12 +12,6 @@
  
    <b>Dependency list</b> : 
 
-   \li SBL/IO/Weighted_alpha_complex_3_serialized.hpp
-
-   \li SBL/IO/Weighted_alpha_complex_3_with_VMD_output.hpp
-
-   \li SBL/IO/Regular_triangulation_3_with_VMD_output.hpp
- 
    <b>External Dependency list</b> : 
 
    \li CGAL
@@ -384,24 +378,7 @@ namespace SBL
 	      template <class Dt, class AlphaExactComparisonTag> class TAlphaComplexBase = T_Alpha_complex_base_3>  
     class T_Alpha_complex_of_molecular_model : 
       public 
-    // GT::T_Weighted_alpha_complex_3_with_VMD_output
-    // <
-     //  GT::T_Weighted_alpha_complex_3_serialized
-   
-     // <
-      TAlphaComplexBase<T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>, CGAL::Tag_false>// ,
-
-      // GT::T_Triangulation_3_serialized_vertex_with_base
-    
-      // <TAlphaComplexBase<T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>, CGAL::Tag_false>,
-     
-      //  typename ParticleTraits::Particle_base,
-
-      //  GT::T_Weighted_alpha_complex_3_serialized_vertex
-      //  <TAlphaComplexBase<T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>, CGAL::Tag_false> >
-      //  >
-      // >
-     // >
+      TAlphaComplexBase<T_Triangulation_of_molecular_model<ParticleTraits, TAlphaComplexVertexBase, TAlphaComplexCellBase>, CGAL::Tag_false>
     {
 
     public:
