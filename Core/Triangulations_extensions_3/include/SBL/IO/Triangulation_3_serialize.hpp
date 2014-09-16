@@ -2,7 +2,7 @@
 #define _SBL_IO_TRIANGULATION_3_SERIALIZE_HPP_
 
 /** \file Triangulation_3_serialize.hpp
-   \brief Enriched 3D Weighted alpha-complex with VMD draw.
+   \brief Enriched 3Diangulation with serialization.
    \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: IO\n
