@@ -172,7 +172,7 @@ public:
   }
 
   const Chain& get_chain(char id) const {
-    typename Chain_container::iterator itch=chain_container_.find(id);
+    typename Chain_container::const_iterator itch=chain_container_.find(id);
     assert (itch!=chain_container_.end());
     return itch->second;    
   }
