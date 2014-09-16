@@ -125,8 +125,8 @@ public:
       if(aposteriori_weights)
 	table[indx].tree_cond_prob[treeIndx] += prob;
       else
-	table[indx].total_prob += prob;// * ProbType(1)/ProbType(n_trees); //uniform weighting
-      
+	table[indx].total_prob += prob/ProbType(n_trees);// * ProbType(1)/ProbType(n_trees); //uniform weighting
+        //table[indx].total_prob = std::max(prob,table[indx].total_prob); // this doesnt work
     }
 
     void addNormalizer(NodeIdType node1, NodeIdType node2, ProbType increment){

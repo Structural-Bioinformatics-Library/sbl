@@ -350,7 +350,7 @@ public:
            if(apost_weights)
              cout<<"USING A POSTERIORI TREE WEIGHTS FOR PERSISTENCE"<<endl;
            else
-             cout<<"USING EXPECTED GAIN WEIGHTS FOR PERSISTENCE"<<endl;
+             cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
 
            cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
         }
@@ -565,8 +565,9 @@ public:
                   weights[i]=mixture_model[i].posterior_weight[CTW];
               //weights[i]= WP(1)/WP(iter_max);//uniform weighting
               cwg->computeTotalProb(weights);
-          } else
-              cwg->normalize();
+          } 
+          //else
+          //    cwg->normalize();
         
 
           //WP threshold=0.05; // discard edges with weight(probability) lower than 0.5
