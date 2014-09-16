@@ -9,9 +9,7 @@
 //Types
 typedef double                                     NT;
 typedef SBL::Models::T_Sample_as_point_d<NT>       Sample;
-typedef SBL::Models::T_Elevated_sample<Sample>     EL_sample;
 typedef Sample*                                    Sample_rep;
-typedef EL_sample*                                 EL_sample_rep;
 
 struct Options
 {
@@ -58,7 +56,7 @@ OutputIterator load_conformations(const std::string& file_name, OutputIterator o
   assert(in.is_open());
   while(!in.eof())
     {
-      EL_sample_rep s;
+      Sample_rep s;
       SBL::Models::default_sample(s); 
       SBL::Models::make_sample(s);
       in >> (Sample&)SBL::Models::get_sample(s);
@@ -83,7 +81,7 @@ int main(int argv, char** argc){
       return EXIT_FAILURE;
     }
 
-  std::vector<EL_sample_rep> conformations;
+  std::vector<Sample_rep> conformations;
   if(options.conformations_fn.compare("") != 0)
     {
       std::cout << "Loading conformations ensemble:" << options.conformations_fn << std::endl;
@@ -100,19 +98,18 @@ int main(int argv, char** argc){
   for(unsigned i = 0; i < conformations.size(); i++)
     {
       double energy;
-      std::pair<bool, EL_sample_rep> q = quench(conformations[i], energy);
+      std::pair<bool, Sample_rep> q = quench(conformations[i], energy);
       if(q.first)
 	{
-	  SBL::Models::get_sample(q.second).set_height(energy);
-	  std::cout << "Conformation " << i << " / " << conformations.size() << ", energy quenched: "
-		    << SBL::Models::get_sample(q.second).get_height() << std::endl;
+	  std::cout << "Conformation " << i << " / " << conformations.size() << ", energy quenched: " << energy << std::endl;
 
 	  std::map<double, unsigned>::iterator find = energy_to_index.find(energy);
 	  if(find == energy_to_index.end()) 
-	    find = energy_to_index.insert(std::make_pair(energy, energy_to_index.size())).first;
-	  
-	  out_conformations << SBL::Models::get_sample(q.second) << std::endl;
-	  out_energies << energy << std::endl;
+	    {
+	      find = energy_to_index.insert(std::make_pair(energy, energy_to_index.size())).first;
+	      out_conformations << SBL::Models::get_sample(q.second) << std::endl;
+	      out_energies << energy << std::endl;
+	    }
 	  out_s2q << i << " " << find->second << std::endl;
 	  
 	}
