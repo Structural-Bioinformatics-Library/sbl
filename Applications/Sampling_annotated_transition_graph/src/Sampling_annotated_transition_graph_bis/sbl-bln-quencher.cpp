@@ -11,6 +11,20 @@ typedef double                                     NT;
 typedef SBL::Models::T_Sample_as_point_d<NT>       Sample;
 typedef Sample*                                    Sample_rep;
 
+struct Is_lower_energy
+{
+  double m_epsilon;
+  inline Is_lower_energy(double epsilon)
+    : m_epsilon(epsilon)
+  {
+  }
+
+  inline bool operator()(double e1, double e2)const
+  {
+    return e1 + this->m_epsilon < e2;
+  }
+};
+
 struct Options
 {
   bool help;
@@ -93,7 +107,7 @@ int main(int argv, char** argc){
   std::ofstream out_energies((options.output_prefix + "_energies.txt").c_str());
   std::ofstream out_s2q((options.output_prefix + "_samples_to_quench.txt").c_str());
 
-  std::map<double, unsigned> energy_to_index;
+  std::map<double, unsigned, Is_lower_energy> energy_to_index(options.epsilon);
   SBL::Models::BLN_quencher_with_unconstrained_optimization quench;
   for(unsigned i = 0; i < conformations.size(); i++)
     {
