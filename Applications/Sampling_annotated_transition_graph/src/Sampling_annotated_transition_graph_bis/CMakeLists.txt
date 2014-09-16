@@ -1,7 +1,7 @@
 cmake_minimum_required(VERSION 2.6)
 
 find_package(SBL)
-set(SBL_USE_LIBS CGAL)
+set(SBL_USE_LIBS CGAL BLN Ipopt)
 
 if (SBL_FOUND)
 

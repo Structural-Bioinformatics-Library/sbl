@@ -114,7 +114,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
     ("multi-init,i", boost::program_options::value<std::string>(&this->m_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file")
     ("mode,m", boost::program_options::value<std::string>(&this->m_mode), "Operating mode: explore or connect")
     ("multi-check-point,c", boost::program_options::value<std::string>(&this->m_check_point_file_name), "Stop the algo when the check points basins have been visited")
-    ("delta-energy-threshold", boost::program_options::value<double>(&ELSampleConcept::get_delta_energy_threshold(typename LandscapeExplorerTraits::EL_sample()))->default_value(0.01), "Threshold under which two energies are compared equal");
+    ("delta-energy-threshold,d", boost::program_options::value<double>(&ELSampleConcept::get_delta_energy_threshold(typename LandscapeExplorerTraits::EL_sample()))->default_value(0.01), "Threshold under which two energies are compared equal");
 
   boost::program_options::variables_map vm; 
 
@@ -154,7 +154,14 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 
   m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);
   if (m_multi_init_point_file_name != "") load_init_points();
-  // if(this->m_check_point_file_name != "") //load_check_points();
+
+#ifdef WITH_QUENCH
+  
+  if(this->m_check_point_file_name != || m_mode == "connect") load_check_points();
+
+#endif 
+
+  
   std::cout << "parameters built"<< std::endl;
   m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_stop, *m_landscape);
   std::cout << "explorer created"<< std::endl;
