@@ -40,7 +40,9 @@ struct Energy_landscape_analysis_traits
   <EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits;
   typedef SBL::CSB::T_Transition_graph_traits_with_vertex_transitions
   <EL_sample_rep, double, boost::vecS, boost::vecS>                      Transition_graph_traits_vertex;
-  
+
+  typedef typename Transition_graph_traits::Graph                        Transition_graph;
+
   //For Watershed Transform Engine
   struct Elevated_graph_traits
   {
