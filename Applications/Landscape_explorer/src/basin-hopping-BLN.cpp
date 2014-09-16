@@ -13,6 +13,7 @@
 #include "Sample_generators.hpp"
 #include "Sample_selectors.hpp"
 #include "Sample_extenders.hpp"
+#inclide "Stop_criterions.hpp"
 #include "Basins_hopping_pool.hpp"
 #include "Acceptance_tests.hpp"
 
@@ -116,42 +117,7 @@ typedef BH_Metropolis_test_with_temperature_tuning<NT>                          
 
 typedef T_BHGraphTraits<EL_sample, NT>                                         BH_representation_graph_traits;
 typedef T_Basin_hopping_pool< BH_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;                
-class Stop_criterion{
 
-protected:
-  unsigned int m_nb_samples;
-  unsigned int m_current_nb_samples;
-public:
-
-  inline Stop_criterion(void): m_current_nb_samples(0){}
-  inline ~Stop_criterion(void){}
-
-  inline bool operator ()(){
-    return (m_current_nb_samples >= m_nb_samples);
-    
-  }
-  inline void set_nb_samples(unsigned int nb_samples){
-    m_nb_samples = nb_samples;
-  }
-  inline void update(unsigned nb_samples){
-    m_current_nb_samples = nb_samples;
-  }
-  
-
-    //Serialization
-      
-  public:
-
-  friend class access;
-
-  template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-  {
-    ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
-
-  }
-
-};
 
 typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;

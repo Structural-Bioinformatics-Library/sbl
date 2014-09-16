@@ -129,9 +129,20 @@ typedef Metropolis_test_with_temperature_tuning_based_on_energy_range<NT>       
 typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;  
 #endif 
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
+
+#ifdef WITH_QUENCH
+typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
+
+#else
 typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
-   
-typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion_nb_samples, Landscape_rep, Output_archive> 
+#endif 
+
+#ifdef WITH_QUENCH
+typedef Stop_criterion_with_check_points  Stop_criterion;
+#else
+typedef Stop_criterion_nb_samples  Stop_criterion;
+#endif
+typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;
 
 typedef T_Landscape_explorer_manager<Landscape_explorer_traits>                             Landscape_explorer_manager;
