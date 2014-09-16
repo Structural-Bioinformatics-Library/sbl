@@ -1,7 +1,11 @@
 cmake_minimum_required(VERSION 2.6)
 
 find_package(SBL)
-set(SBL_USE_LIBS CGAL BLN Ipopt)
+if(BLN_QUENCHER)
+  set(SBL_USE_LIBS CGAL BLN Ipopt)
+else()
+  set(SBL_USE_LIBS CGAL)
+endif()
 
 if (SBL_FOUND)
 
@@ -9,7 +13,9 @@ if (SBL_FOUND)
   
   create_single_source_sbl_application(sbl-transition-graph-txt-to-xml)
   create_single_source_sbl_application(sbl-transition-graph-builder)
-  create_single_source_sbl_application(sbl-bln-quencher)
+  if(BLN_QUENCHER)
+    create_single_source_sbl_application(sbl-bln-quencher)
+  endif()
  
 endif()
 
