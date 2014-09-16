@@ -3,7 +3,7 @@
 #include <SBL/Models/Sample_manipulators.hpp>
 #include <SBL/Models/Elevated_sample.hpp>
 #include <SBL/CSB/Transition_graph_traits_with_edge_transitions.hpp>
-#include <SBL/IO/Transition_graph_serialize.hpp>
+// #include <SBL/IO/Transition_graph_serialize.hpp>
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #include <boost/graph/adj_list_serialize.hpp>
 #include <boost/serialization/list.hpp>
@@ -69,22 +69,23 @@ void parse_command_line(int argc, char *argv[], Options& options)
 } 
 
 template <class OutputIterator>
-OutputIterator load_conformations(const std::string& file_name, OutputIterator out)
+OutputIterator load_graph(const std::string& file_name, OutputIterator out)
 {
   std::ifstream in(file_name.c_str());
   assert(in.is_open());
   while(!in.eof())
     {
-      EL_sample_rep s;
-      SBL::Models::make_sample(s);
-      in >> (Sample&)SBL::Models::get_sample(s);
+      unsigned i, j;
+      in >> i;
       if(in.eof())
-	SBL::Models::delete_sample(s);
-      else
-	*out = s;
+	continue;
+      in >> j;
+      if(in.eof())
+	continue;
+      *out = std::make_pair(i, j);
     }
   in.close();
-
+  
   return out;
 }
 
@@ -106,19 +107,23 @@ OutputIterator load_energies(const std::string& file_name, OutputIterator out)
 }
 
 template <class OutputIterator>
-OutputIterator load_graph(const std::string& file_name, OutputIterator out)
+OutputIterator load_conformations(const std::string& file_name, OutputIterator out)
 {
   std::ifstream in(file_name.c_str());
   assert(in.is_open());
   while(!in.eof())
     {
-      unsigned i, j;
-      in >> i;
-      in >> j;
-      *out = std::make_pair(i, j);
+      EL_sample_rep s;
+      SBL::Models::default_sample(s); 
+      SBL::Models::make_sample(s);
+      in >> (Sample&)SBL::Models::get_sample(s);
+      if(in.eof())
+	SBL::Models::delete_sample(s);
+      else
+	*out = s;
     }
   in.close();
-  
+
   return out;
 }
 
@@ -131,20 +136,26 @@ unsigned get_number_of_vertices(InputIterator begin, InputIterator end)
       vertices.insert((*it).first);
       vertices.insert((*it).second);
     }
-  return vertices.size();
+  return *vertices.rbegin() + 1;
 }
 
 void build_minima(unsigned n, const std::vector<NT>& energies, std::vector<EL_sample_rep>& samples, Transition_graph& G)
 {
-
   for(unsigned i = 0; i < n; i++)
-    if(samples.empty())
-      Transition_graph_traits::add_minimum(G);
-    else
-      {
-	SBL::Models::get_sample(samples[i]).set_height(energies[i]);
-	Transition_graph_traits::add_minimum(samples[i], G);
-      }
+    {
+      Transition_graph_traits::Minimum m;
+      if(samples.empty())
+	{
+	  m = Transition_graph_traits::add_minimum(G);
+	  SBL::Models::default_sample(G[m]); 
+	}
+      else
+	{
+	  SBL::Models::get_sample(samples[i]).set_height(energies[i]);
+	  m = Transition_graph_traits::add_minimum(samples[i], G);
+	}
+      Transition_graph_traits::set_weight(G, m, 1./n);
+    }
 }
 
 void build_transitions(const std::vector<std::pair<unsigned, unsigned> >& graph, 
@@ -153,7 +164,9 @@ void build_transitions(const std::vector<std::pair<unsigned, unsigned> >& graph,
   for(unsigned i = 0; i < graph.size(); i++)
     if(!discard_loops || graph[i].first != graph[i].second)
       if(samples.empty())
-	Transition_graph_traits::add_transition_state(graph[i].first, graph[i].second, G);
+	{
+	  SBL::Models::default_sample(G[Transition_graph_traits::add_transition_state(graph[i].first, graph[i].second, G).first]);
+	}
       else
 	{
 	  SBL::Models::get_sample(samples[i]).set_height(energies[i]);
@@ -164,6 +177,11 @@ void build_transitions(const std::vector<std::pair<unsigned, unsigned> >& graph,
 void save_transition_graph(const std::string& filename, Transition_graph& G){
 
   std::ofstream out(filename.c_str());
+  if(!out.is_open())
+    {
+      std::cerr << "Error: cannot open output file." << std::endl;
+      exit(EXIT_FAILURE);
+    }
   boost::archive::xml_oarchive* archive = new boost::archive::xml_oarchive(out);
   *archive << boost::serialization::make_nvp("transition_graph", G);
   delete archive;
@@ -182,49 +200,52 @@ int main(int argv, char** argc){
       return EXIT_FAILURE;
     }
 
-  std::cout << "Loading the graph..." << std::endl;
+  std::cout << "Loading the graph: " << options.graph_fn << std::endl;
   std::vector<std::pair<unsigned, unsigned> > graph;
   load_graph(options.graph_fn, std::back_inserter(graph));
-  std::cout << graph.size() << "edges loaded" << std::endl;
+  std::cout << graph.size() << " edges loaded" << std::endl;
 
   std::vector<NT> energies_minima;
   if(options.energies_minima_fn.compare("") != 0)
     {
-      std::cout << "Loading minima energies..." << std::endl;
+      std::cout << "Loading minima energies: " << options.energies_minima_fn << std::endl;
       load_energies(options.energies_minima_fn, std::back_inserter(energies_minima));
-      std::cout << energies_minima.size() << "energies loaded" << std::endl;
+      std::cout << energies_minima.size() << " energies loaded" << std::endl;
     }
 
   std::vector<NT> energies_transitions;
   if(options.energies_transitions_fn.compare("") != 0)
     {
-      std::cout << "Loading transition states energies..." << std::endl;
+      std::cout << "Loading transition states energies: " << options.energies_transitions_fn << std::endl;
       load_energies(options.energies_transitions_fn, std::back_inserter(energies_transitions));
-      std::cout << energies_transitions.size() << "energies loaded" << std::endl;
+      std::cout << energies_transitions.size() << " energies loaded" << std::endl;
     }
 
   std::vector<EL_sample_rep> minima;
   if(options.minima_fn.compare("") != 0)
     {
-      std::cout << "Loading minima ensemble..." << std::endl;
+      std::cout << "Loading minima ensemble:" << options.minima_fn << std::endl;
       load_conformations(options.minima_fn, std::back_inserter(minima));
-      std::cout << minima.size() << "minima loaded" << std::endl;
+      std::cout << minima.size() << " minima loaded" << std::endl;
     }
 
   std::vector<EL_sample_rep> transitions;
   if(options.transitions_fn.compare("") != 0)
     {
-      std::cout << "Loading transition states ensemble..." << std::endl;
+      std::cout << "Loading transition states ensemble:" << options.transitions_fn << std::endl;
       load_conformations(options.transitions_fn, std::back_inserter(transitions));
-      std::cout << minima.size() << "transitions loaded" << std::endl;
+      std::cout << transitions.size() << " transitions loaded" << std::endl;
     }
-    
+
   Transition_graph G;
   std::cout << "Building vertices of the transition graph..." << std::endl;
   build_minima(get_number_of_vertices(graph.begin(), graph.end()), energies_minima, minima, G);
+  std::cout << Transition_graph_traits::num_minima(G) << " minima in graph." << std::endl;
   std::cout << "Building edges of the transition graph..." << std::endl;
   build_transitions(graph, energies_transitions, transitions, G, options.discard_loops);
+  std::cout << Transition_graph_traits::num_transition_states(G) << " transition states in graph." << std::endl;
   std::cout <<  (graph.size() - Transition_graph_traits::num_transition_states(G)) << " loop(s) discarded." << std::endl;
+
 
   std::cout << "Saving the transition graph..." << std::endl;
   save_transition_graph(options.output_fn, G);
