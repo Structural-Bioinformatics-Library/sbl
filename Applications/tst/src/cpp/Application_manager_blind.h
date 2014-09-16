@@ -103,7 +103,9 @@ protected:
   
   bool compute_expectedGain;
   bool makeGraph;
-
+  bool makeProbGraph;
+  double power;
+  
   double startAt;
   
 

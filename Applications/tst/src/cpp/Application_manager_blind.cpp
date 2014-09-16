@@ -112,7 +112,11 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("startAt,A", boost_po::value<double>(), "Learn until index<n*A and use P0, then start using learned stuff.")
       
-      ("makeGraph,G","Make weighted graph por persistence")
+      ("makeProbGraph,P","Make weighted graph using probs")
+
+      ("makeGraph,G","Make weighted graph using product of expected gains divided by power of distance")
+
+      ("power,w", boost_po::value<double>(), "power for makeGraph. default: 0.5")
 
       ;
     
@@ -266,6 +270,18 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
       makeGraph=true; 
     else
       makeGraph=false;
+
+    
+    if (vm.count("power"))  
+      power = vm["power"].as<double>(); 
+    else 
+      power =  0.5;
+
+    
+    if (vm.count("makeProbGraph"))  
+      makeProbGraph=true; 
+    else
+      makeProbGraph=false;
 
     
     if (vm.count("color_opt"))  
@@ -509,7 +525,7 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
       for(typename Point_cloud::iterator p=pc.get_begin(); p!=pc.get_end(); p++)
         for(typename Point_cloud::iterator p2=p+1; p2!=pc.get_end(); p2++){
           ofs3 << p->get<7>() << " " << p2->get<7>() << " "
-                << p->get<6>()[0] * p2->get<6>()[0] / sq_dist(p->get<0>(),p2->get<0>()) << endl;
+                << p->get<6>()[0] * p2->get<6>()[0] / std::pow(CGAL::sqrt(sq_dist(p->get<0>(),p2->get<0>())),power) << endl;
         }
     }    
 }
@@ -749,10 +765,9 @@ void Application_manager_blind::CTW_regressor_application(){
   
   if(!sequential){
     
- //   std::string persistencefilename = (makeGraph? (boost::filesystem::path(xml_path) / 
- //			     boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
-//		     
-    std::string persistencefilename = "";//dont generate it
+    std::string persistencefilename   = (makeProbGraph? (boost::filesystem::path(xml_path) / 
+ 			     boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
+     
     
     std::string graphfilename = (makeGraph? (boost::filesystem::path(xml_path) / 
                              boost::filesystem::path( ss.str()+".graph.csv" )).string() : "");
