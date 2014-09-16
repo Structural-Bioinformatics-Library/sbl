@@ -455,7 +455,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
 
 // ATTENTION: this will use the last gains
-void Application_manager_blind::generate_output_expec_gain(string fname_base, bool rp, string header,bool nonseq) {
+void Application_manager_blind::generate_output_expec_gain(string fname_base, bool rp, string header,bool nonseq, string graphFname) {
     //    std::string ofilename1 =(boost::filesystem::path(xml_path) /
 //                           boost::filesystem::path( ss.str()+".a_posteriori_probs.csv" )).string();
     
@@ -502,6 +502,16 @@ void Application_manager_blind::generate_output_expec_gain(string fname_base, bo
         ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<it->get<6>()[0]<<endl; 
     }
 
+    if(!graphFname.empty()){
+      std::ofstream ofs3(graphFname.c_str());
+      
+      typename Point_cloud::K::Squared_distance_d sq_dist;
+      for(typename Point_cloud::iterator p=pc.get_begin(); p!=pc.get_end(); p++)
+        for(typename Point_cloud::iterator p2=p+1; p2!=pc.get_end(); p2++){
+          ofs3 << p->get<7>() << " " << p2->get<7>() << " "
+                << p->get<6>()[0] * p2->get<6>()[0] / sq_dist(p->get<0>(),p2->get<0>()) << endl;
+        }
+    }    
 }
 
 //get some info in res and add the rest
@@ -739,17 +749,26 @@ void Application_manager_blind::CTW_regressor_application(){
   
   if(!sequential){
     
-    std::string persistencefilename = (makeGraph? (boost::filesystem::path(xml_path) / 
- 			     boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
-			     
+ //   std::string persistencefilename = (makeGraph? (boost::filesystem::path(xml_path) / 
+ //			     boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
+//		     
+    std::string persistencefilename = "";//dont generate it
+    
+    std::string graphfilename = (makeGraph? (boost::filesystem::path(xml_path) / 
+                             boost::filesystem::path( ss.str()+".graph.csv" )).string() : "");
+    
     //let's start the timer, point cloud loading doesn't count
     timerMDL.start();
     ctw2.train_and_stattest(res,pc,split_size_threshold,  iter_max,nperm, rand_seed2,delta, 
-				  do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, compute_expectedGain, persistencefilename);
+				  do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, 
+                            compute_expectedGain, persistencefilename);
     timerMDL.stop();
     
+    
+
+    
     if(compute_expectedGain)
-      generate_output_expec_gain(ss.str(),true);
+      generate_output_expec_gain(ss.str(),true, "", false, graphfilename);
 
     generate_output(ss.str());//,typestr);
   }
@@ -1371,7 +1390,7 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     stringstream ss;//create a stringstream for the base name
     ss<< "_nperm" <<nperm;//
     generate_mutinfo_output(file_base.str() + ss.str() );
-    generate_output_expec_gain(file_base.str() +  "KNN_NONSEQ",false, "nonseqKNN_perm_pvalue=", true);
+    generate_output_expec_gain(file_base.str() +  "KNN_NONSEQ",false, "nonseqKNN_perm_pvalue=", true,"");
 
     
     

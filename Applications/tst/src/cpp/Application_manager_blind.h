@@ -146,7 +146,7 @@ public:
 
   void generate_output(std::string fname_base,bool rp=true);//, std::string typestr);
   void generate_mutinfo_output(std::string fname_base);//, std::string typestr);
-  void generate_output_expec_gain(std::string fname_base, bool rp, std::string header="", bool nonseq=false);
+  void generate_output_expec_gain(std::string fname_base, bool rp, std::string header, bool nonseq, std::string graphFname);
 
   
 
