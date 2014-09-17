@@ -6,16 +6,23 @@ import os
 from optparse import OptionParser
 import pdb
 
+#example of run: ./sbl-prepare-new-release --print -r , will just compute the dependencies and print the commands for a new release
+
+#example of run: ./sbl-prepare-new-release -r -v, will compute the dependencies of applications listed in input file and run the new release
+
+#example of run: ./sbl-prepare-new-release -p -v, will add the new packages listed in input file to the release
+
+#example of run: ./sbl-prepare-new-release -m -v, will modify the listed packages listed in input file in the new release
 
 class New_release_maker:
 
     def __init__(self, options):
 
-        self.run_release = options.run_release 
-        self.verbose =     options.verbose 
+        self.printing    = options.printing 
+        self.verbose     = options.verbose 
 
     def execute(self, cmd):
-        if self.run_release:
+        if not self.printing:
             if self.verbose:
                 print cmd
             os.system(cmd)
@@ -116,34 +123,31 @@ class New_release_maker:
         self.get_back_unreleased_packages(unreleased_packages)
         self.execute("git commit -m \"merge the new release and save unreleased\"")
 
-    def run_from_file(self, filename):
-
-        applications = []
-        fp = open(filename, "r")
-        for line in fp:
-            applications.append(re.search(r'([^\s]+)\s*\n', line).group(1))
-        fp.close()
-
-        self.run(applications)
-
-    def run_for_all(self):
-
-        applications = os.listdir("%s/Applications" % self.get_sbl_dir())
-        self.run(applications)
+    def run_release(self, filename):
+        
+        if filename in "all":
+            applications = os.listdir("%s/Applications" % self.get_sbl_dir())
+            self.run(applications)
+        else:
+            applications = []
+            fp = open(filename, "r")
+            for line in fp:
+                applications.append(re.search(r'([^\s]+)\s*\n', line).group(1))
+            fp.close()
+            self.run(applications)
 
 # main
 #i################################################################################
 
 parser = OptionParser()
-parser.add_option("-r", dest="run_release", action="store_true", help="Run the release rather than printing the commands")
-parser.add_option("-f", dest="filename", type="string", help="File listing the applications to release")
+parser.add_option("--print", dest="printing", action="store_true", help="Just print the commands")
+parser.add_option("-r", dest="run_release", type="string", default="all", help="Run a new release (if a file is given, includes only the applications in the file)")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 
 
 (options, args) = parser.parse_args()
 
-if options.filename:
-    New_release_maker(options).run_from_file(options.filename)
-else:
-    New_release_maker(options).run_for_all()
+if options.run:
+    New_release_maker(options).run_release(options.run)
+
 
