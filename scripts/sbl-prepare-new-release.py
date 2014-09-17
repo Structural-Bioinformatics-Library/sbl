@@ -12,9 +12,12 @@ class New_release_maker:
     def __init__(self, options):
 
         self.run_release = options.run_release 
+        self.verbose =     options.verbose 
 
     def execute(self, cmd):
         if self.run_release:
+            if self.verbose:
+                print cmd
             os.system(cmd)
         else:
             print cmd
@@ -35,7 +38,7 @@ class New_release_maker:
             released_packages.append("Applications/%s" % package)
             if os.path.isdir("%s/Applications/%s/src" % (self.get_sbl_dir(), package)):
                 print "Looking for  dependencies of %s..." % package
-                self.execute("%s/scripts/sbl-package-manager.py -t Applications -p %s -D > dependencies.txt" % (self.get_sbl_dir(), package))
+                os.system("%s/scripts/sbl-package-manager.py -t Applications -p %s -D > dependencies.txt" % (self.get_sbl_dir(), package))
                 dependencies_file = open("dependencies.txt", 'r')
                 
                 for line in dependencies_file:
@@ -91,7 +94,7 @@ class New_release_maker:
         #2: find packages to release and not to release
         released_packages = self.get_released_packages(applications)
         all_packages = self.get_all_packages()
-        unreleased_packages = all_packages.difference(released_packages)
+        unreleased_packages = set(all_packages).difference(released_packages)
 
         #3: save in tmp the unreleased packages.
         self.copy_unreleased_packages(unreleased_packages)
@@ -134,6 +137,7 @@ class New_release_maker:
 parser = OptionParser()
 parser.add_option("-r", dest="run_release", action="store_true", help="Run the release rather than printing the commands")
 parser.add_option("-f", dest="filename", type="string", help="File listing the applications to release")
+parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 
 
 (options, args) = parser.parse_args()
