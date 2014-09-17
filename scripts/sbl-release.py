@@ -8,13 +8,13 @@ import pdb
 
 #todo: add versioning
 
-#example of run: ./sbl-prepare-new-release --print -r , will just compute the dependencies and print the commands for a new release
+#example of run: ./sbl-release --print -r , will just compute the dependencies and print the commands for a new release
 
-#example of run: ./sbl-prepare-new-release -r -v, will compute the dependencies of applications listed in input file and run the new release
+#example of run: ./sbl-release -r -v, will compute the dependencies of applications listed in input file and run the new release
 
-#example of run: ./sbl-prepare-new-release -p -v, will add the new packages listed in input file to the release
+#example of run: ./sbl-release -p -v, will add the new packages listed in input file to the release
 
-#example of run: ./sbl-prepare-new-release -m -v, will modify the listed packages listed in input file in the new release
+#example of run: ./sbl-release -m -v, will modify the listed packages listed in input file in the new release
 
 class New_release_maker:
 
@@ -208,13 +208,16 @@ class New_release_maker:
         #first, check the packages under master, and add them to the release
         #then, add the new packages to add, and make a new release in mode 'p'
         packages = self.get_already_released_packages()
-        sys.exit("do packages part")
+        fp = open(filename, 'r')
+        for line in fp:
+            rem_package = re.search(r'([^\s]+)\s*\n', line)
+            if rem_package and  os.path.isdir("%s/%s" % (self.get_sbl_dir(), rem_package.group(1))):
+                if rem_package.group(1) not in packages:
+                    packages.add(rem_package.group(1))
+        fp.close()
         self.run(packages, 'p')
 
-    def run_modifications(self, filename):
-
-        if filename in "":
-            sys.exit("Error: you have to provide a file listing the packages to modify")
+    def run_modifications(self):
 
         #check the packages under master, and add them to the release
         #then make a new release in mode 'm'
@@ -239,6 +242,6 @@ if options.release:
 if options.packages:
     New_release_maker(options).run_packages(options.packages)
 if options.modifications:
-    New_release_maker(options).run_modifications(options.modifications)
+    New_release_maker(options).run_modifications()
 
 
