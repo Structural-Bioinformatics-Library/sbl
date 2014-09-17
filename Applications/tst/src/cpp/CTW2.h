@@ -278,7 +278,7 @@ public:
     ///projections_pvalue: pvalue obtained for each tree
     ///posterior model is a vector containing the trained rptrees  and the posterior probability for each rptree
     ///pc is used for geometry and for CTW (and for permutation test), rptree orders it so, another order (pcSEQ) should be used for CTS.
-    void train_and_stattest(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,  int iter_max, int nperm, int seed_for_permutations, double delta,bool do_switch, bool projections_test,double projections_alpha, bool removeGlobal , bool knownroot, bool comp_expectedGain, std::string persistencefname){
+    void train_and_stattest(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,  int iter_max, int nperm, int seed_for_permutations, double delta,bool do_switch, bool projections_test,double projections_alpha, bool removeGlobal , bool knownroot, bool comp_expectedGain, std::string persistencefname, bool unif_weighting){
 
         //, double &  perm_pvalue, double &  ctw2_pvalue , double &  cts2_pvalue , double & uncond_cost, double &  ctw2_cost,double &  cts2_cost, unsigned & rp_ks_accepted_hypothesis, multiset<double> & projections_pvalues,PosteriorType  & mixture_model){
 
@@ -343,7 +343,7 @@ public:
         cout  <<fixed;
 
         /////////////Let's create the table where probabilities are accumulated (conditioned on each tree)
-        bool apost_weights= true;//false=uniform weighting
+        bool apost_weights= !unif_weighting;//false=uniform weighting
         Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> *cwg;
         if(makeGraph){
           cout<<"Initializing Complete graph's structure"<<endl;

@@ -118,6 +118,8 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("power,w", boost_po::value<double>(), "power for makeGraph. default: 0.5")
 
+      ("unifWeighting,u","Use uniform tree weighting for makeProbGraph")
+
       ;
     
     //transfer command line to variable vm
@@ -283,6 +285,13 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else
       makeProbGraph=false;
 
+    if (vm.count("unifWeighting"))  
+      unifWeighting=true; 
+    else
+      unifWeighting=false;
+
+    
+    
     
     if (vm.count("color_opt"))  
       color_optimized=true; 
@@ -776,7 +785,7 @@ void Application_manager_blind::CTW_regressor_application(){
     timerMDL.start();
     ctw2.train_and_stattest(res,pc,split_size_threshold,  iter_max,nperm, rand_seed2,delta, 
 				  do_switch, do_rp_ks,rp_ks_alpha,removeGlobal, knownroot, 
-                            compute_expectedGain, persistencefilename);
+                            compute_expectedGain, persistencefilename,unifWeighting);
     timerMDL.stop();
     
     

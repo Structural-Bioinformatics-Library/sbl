@@ -105,6 +105,8 @@ protected:
   bool makeGraph;
   bool makeProbGraph;
   double power;
+ 
+  bool unifWeighting;
   
   double startAt;
   
