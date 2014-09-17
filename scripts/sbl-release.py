@@ -103,7 +103,7 @@ class New_release_maker:
 
     def copy_unreleased_packages(self, unreleased_packages):
         self.execute("rm -rf %s" % self.get_tmp_dir())
-        self.execute("cp -r %s/administration %s/administration" % (self.get_sbl_dir(), self.get_tmp_dir()))
+        self.execute("cp -r %s/administration %s" % (self.get_sbl_dir(), self.get_tmp_dir()))
         self.execute("mkdir -p %s/Core" % self.get_tmp_dir())
         self.execute("mkdir -p %s/Models" % self.get_tmp_dir())
         self.execute("mkdir -p %s/Applications" % self.get_tmp_dir())
@@ -111,7 +111,7 @@ class New_release_maker:
             self.execute("cp -r %s/%s %s/%s" % (self.get_sbl_dir(), package, self.get_tmp_dir(), package))
 
     def remove_unreleased_packages(self, unreleased_packages):
-        self.execute("git rm -r administration" % self.get_sbl_dir())
+        self.execute("git rm -r administration")
         for package in unreleased_packages:
             self.execute("git rm -r %s" % package)
 
