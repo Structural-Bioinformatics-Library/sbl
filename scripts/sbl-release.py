@@ -49,7 +49,6 @@ class New_release_maker:
         os.system("git status > %s/sbl_release_git_status.txt" % self.get_tmp_dir())
         fp = open("%s/sbl_release_git_status.txt" % self.get_tmp_dir())
         for line in fp:
-            print line
             if re.search(r'nothing\ to\ commit,\ working\ directory\ clean', line):
                 return True
         fp.close()
