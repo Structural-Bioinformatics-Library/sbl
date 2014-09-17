@@ -14,6 +14,13 @@ include(${CMAKE_ROOT}/Modules/FindPkgConfig.cmake)
 pkg_search_module(EIGEN eigen2 eigen3)
 if ( CGAL_FOUND AND SBL_FOUND AND EIGEN_FOUND)
 
+  if(ACCEPT_METROPOLIS_WITH_RANGE)
+    add_definitions(-DACCEPT_METROPOLIS_WITH_RANGE)
+  endif()
+  if(WITH_QUENCH)
+    add_definitions(-DWITH_QUENCH)
+  endif()
+
   include( ${CGAL_USE_FILE} )
   include( ${SBL_USE_FILE} )
 
