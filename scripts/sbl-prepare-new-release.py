@@ -9,6 +9,19 @@ import pdb
 
 class New_release_maker:
 
+    def __init__(self, options):
+
+        self.run_release = options.run_release 
+
+    def execute(self, cmd):
+        if self.run_release:
+            os.system(cmd)
+        else:
+            print cmd
+
+    def get_tmp_dir(self):
+        return "/tmp/sbl_unreleased_packages"
+
     def get_sbl_dir(self):
         if not("SBL_DIR" in os.environ.keys()):
             sys.exit("environment variable SBL_DIR is not defined !")
@@ -16,14 +29,13 @@ class New_release_maker:
             return os.environ.get("SBL_DIR")
 
     def get_released_packages(self, applications):
-
         released_packages = []
 
         for package in applications:
             released_packages.append("Applications/%s" % package)
             if os.path.isdir("%s/Applications/%s/src" % (self.get_sbl_dir(), package)):
                 print "Looking for  dependencies of %s..." % package
-                os.system("%s/scripts/sbl-package-manager.py -t Applications -p %s -D > dependencies.txt" % (self.get_sbl_dir(), package))
+                self.execute("%s/scripts/sbl-package-manager.py -t Applications -p %s -D > dependencies.txt" % (self.get_sbl_dir(), package))
                 dependencies_file = open("dependencies.txt", 'r')
                 
                 for line in dependencies_file:
@@ -37,7 +49,6 @@ class New_release_maker:
         return sorted(set(released_packages))
 
     def get_all_packages(self):
-
         all_packages = []
 
         for package in os.listdir("%s/Applications" % self.get_sbl_dir()):
@@ -51,30 +62,31 @@ class New_release_maker:
 
 
     def copy_unreleased_packages(self, unreleased_packages):
-        os.system("mkdir -p /tmp/sbl_unreleased_packages")
+        self.execute("rm -rf %s" % self.get_tmp_dir())
+        self.execute("mkdir -p %s" % self.get_tmp_dir())
         for package in unreleased_packages:
-            os.system("cp -r %s/%s /tmp/sbl_unreleased_packages/%s" % (self.get_sbl_dir(), package, package))
+            self.execute("cp -r %s/%s %s/%s" % (self.get_sbl_dir(), package, self.get_tmp_dir(), package))
 
     def remove_unreleased_packages(self, unreleased_packages):
-        os.system("git rm -r %s/administration" % self.get_sbl_dir())
+        self.execute("git rm -r %s/administration" % self.get_sbl_dir())
         for package in unreleased_packages:
-            os.system("git rm -r %s" % package)
+            self.execute("git rm -r %s" % package)
 
     def get_back_unreleased_packages(self, unreleased_packages):
-        os.system("rm -rt %s/administration" % self.get_sbl_dir())
-        os.system("cp -r /tmp/sbl_unreleased_packages/administration administration")
-        os.system("git add administration")
+        self.execute("rm -rf %s/administration" % self.get_sbl_dir())
+        self.execute("cp -r %s/administration administration" % self.get_tmp_dir())
+        self.execute("git add administration")
         for package in unreleased_packages:
-            os.system("rm -rf %s" % package)
-            os.system("cp -r /tmp/sbl_unreleased_packages/%s %s" % (package, package))
-            os.system("git add %s" % package)
+            self.execute("rm -rf %s" % package)
+            self.execute("cp -r %s/%s %s" % (self.get_tmp_dir(), package, package))
+            self.execute("git add %s" % package)
 
     def run(self, applications):
 
         #1: move on branch develop and make a pull
         os.chdir(self.get_sbl_dir())     
-        os.system("git checkout develop")  
-        os.system("git pull")  
+        self.execute("git checkout develop")  
+        self.execute("git pull")  
 
         #2: find packages to release and not to release
         released_packages = self.get_released_packages(applications)
@@ -85,21 +97,21 @@ class New_release_maker:
         self.copy_unreleased_packages(unreleased_packages)
 
         #4: move on branch master, make a pull and merge with develop
-        os.system("git checkout master")  
-        os.system("git pull")  
-        os.system("git merge develop")
+        self.execute("git checkout master")  
+        self.execute("git pull")  
+        self.execute("git merge develop")
 
         #5: remove all unrelease packages, and commit
         self.remove_unreleased_packages(unreleased_packages)
-        os.system("git commit -m \"new release\"")
+        self.execute("git commit -m \"new release\"")
 
         #6: move on branch develop and merge with master
-        os.system("git checkout develop")  
-        os.system("git merge master")
+        self.execute("git checkout develop")  
+        self.execute("git merge master")
 
         #7: keep back all removed packages and add them again
         self.get_back_unreleased_packages(unreleased_packages)
-        os.system("git commit -m \"merge the new release and save unreleased\"")
+        self.execute("git commit -m \"merge the new release and save unreleased\"")
 
     def run_from_file(self, filename):
 
@@ -120,13 +132,14 @@ class New_release_maker:
 #i################################################################################
 
 parser = OptionParser()
+parser.add_option("-r", dest="run_release", action="store_true", help="Run the release rather than printing the commands")
 parser.add_option("-f", dest="filename", type="string", help="File listing the applications to release")
 
 
 (options, args) = parser.parse_args()
 
 if options.filename:
-    New_release_maker().run_from_file(options.filename)
+    New_release_maker(options).run_from_file(options.filename)
 else:
-    New_release_maker().run_for_all()
+    New_release_maker(options).run_for_all()
 
