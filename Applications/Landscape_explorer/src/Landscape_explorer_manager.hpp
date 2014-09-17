@@ -78,7 +78,7 @@ public:
 				   m_multi_init_point_file_name("")
 
   {
-
+    m_accept = new typename LandscapeExplorerTraits::Acceptance_test();
   }
   ~T_Landscape_explorer_manager()
   {
@@ -117,7 +117,9 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
     ("delta-energy-threshold,d", boost::program_options::value<double>(&ELSampleConcept::get_delta_energy_threshold(typename LandscapeExplorerTraits::EL_sample()))->default_value(0.01), "Threshold under which two energies are compared equal");
 
   boost::program_options::variables_map vm; 
-
+  if(m_accept->get_options() != NULL)
+    description.add(*m_accept->get_options());
+    
   m_params_loader = new typename LandscapeExplorerTraits::Parameters_loader();
   description.add(m_params_loader->get_options_description());
 
@@ -148,7 +150,6 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   m_select->set_sample_gen(*m_sample_gen);
   m_extend = new typename LandscapeExplorerTraits::Sample_extender();
   
-  m_accept = new typename LandscapeExplorerTraits::Acceptance_test();
   m_landscape = new typename LandscapeExplorerTraits::Landscape_rep();
   m_stop = new typename LandscapeExplorerTraits::Stop_criterion();
 
