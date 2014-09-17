@@ -123,11 +123,10 @@ typedef T_Sample_selector_for_RRT<Sample_generator, NNG_query>     Sample_select
 typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
 
 
-#ifdef ACCEPT_METROPOLIS_WITH_RANGE
-typedef Metropolis_test_with_temperature_tuning_based_on_energy_range<NT>                    Acceptance_test;
-#else 
-typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test;  
-#endif 
+typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test_1; 
+typedef Metropolis_test_with_temperature_tuning_based_on_energy_range<NT>                    Acceptance_test_2; 
+typedef T_Multitple_acceptance_tests<Acceptance_test_1, Acceptance_test_2>                   Acceptance_test;
+
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
 
 #ifdef WITH_QUENCH
