@@ -105,6 +105,7 @@ class New_release_maker:
         self.execute("rm -rf %s" % self.get_tmp_dir())
         self.execute("mkdir -p %s/Core" % self.get_tmp_dir())
         self.execute("mkdir -p %s/Models" % self.get_tmp_dir())
+        self.execute("mkdir -p %s/Applications" % self.get_tmp_dir())
         for package in unreleased_packages:                
             self.execute("cp -r %s/%s %s/%s" % (self.get_sbl_dir(), package, self.get_tmp_dir(), package))
 
@@ -170,10 +171,10 @@ class New_release_maker:
 
         #4: move on branch master, make a pull and merge with develop
         self.execute("git checkout master")  
-        if not self.printing:
-            self.make_new_version_number(mode)
         self.execute("git pull")  
         self.execute("git merge develop")
+        if not self.printing:
+            self.make_new_version_number(mode)
 
         #5: remove all unrelease packages, and commit
         self.remove_unreleased_packages(unreleased_packages)
