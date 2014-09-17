@@ -1,35 +1,43 @@
 \documentclass{article}
 
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \usepackage{amssymb}
 \usepackage{amsmath}
-%\usepackage{amsthm}
+%%\usepackage{amsthm}
 \usepackage{algorithm}
 \usepackage[noend]{algorithmic}
 
-\usepackage{nicefrac}
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
 \usepackage{boxedminipage}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{rotating}
-\usepackage{xspace}
-\usepackage{underscore}
 
-\usepackage{hyperref}
-\usepackage{url}
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{lineno}
+%\usepackage{underscore}
 
 \usepackage{comment}
 \usepackage{soul}
 \usepackage{verbatim}%%block comment
-
 %% writing in French!
 %\usepackage[latin1]{inputenc}
 %warning:  Missing \endcsname inserted + \unhbox
-%\setmainfont[Ligatures=TeX]{Linux Libertine O}
+\usepackage[utf8]{inputenc}
 %\usepackage[french]{babel}
+\usepackage{csquotes} % 	extquote{}
 
-% beamer
-\usepackage[usenames,dvipsnames]{color} % beamer: no
-%\usepackage{multimedia} % beamer: yes
+%% Misc 
+\usepackage{xcolor}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{eurosym}  % \euro symbol
+
+
 
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -270,7 +278,7 @@ one month of medical leave in May (broken elbows), and two weeks of
 holidays in August. Thus, the total amount of works was done over 8
 PM. The packages designed during this period are shown on
 Fig. \ref{fig:absss-tree}. Note that the ones with the mention
-"Under_development" are not yet integrated to the \absssuite.
+"Under\_development" are not yet integrated to the \absssuite.
 
 
 \subsection{Task 0: preparation of the tools}
@@ -621,7 +629,7 @@ of the users will be the key point of this
 \caption{Tree representing the \absssuite packages. It is composed of
   three main libraries: \abscore, \absmodels and \absapplis. The
   packages not yet integrated but partially repacked are mentioned
-  with the tag Under_development.}
+  with the tag Under\_development.}
 \label{fig:absss-tree}
 \end{figure}
 %% For journals like Proteins etc
