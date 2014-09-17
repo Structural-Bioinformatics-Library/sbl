@@ -284,6 +284,38 @@ def run_on_targets_from_same_point(options):
     os.system(cmd)
     return
 
+def run_on_targets_explore(options):
+
+    #pdb.set_trace()
+
+    os.system("rm -rf fabfile.py")
+    cmd = ""
+    ctr = 0
+  
+    starts = [1,3,5,7,9]
+#    starts = [31,33,35,37,39]
+
+    
+    for app in applications:
+        for i in range(5):
+
+            run_on_machine(options.password, machines[ctr], deltas[0], starts[0], lambda_temps[0], nb_samples[0], app, ctr)
+        
+            cmd += "fab -p %s -H %s  run_%s &\n" % (options.password, machines[ctr], machines[ctr])
+
+            # next machine    
+            ctr = ctr + 1
+            if ctr >= len(machines):
+                        # run the calculation on the remote machine + generate prefix/{raw-data,stats-trrt,stats-tomato}
+                print "Machine list exhausted. exiting...\n"
+                print cmd
+                os.system(cmd)
+                return
+    print cmd
+    os.system(cmd)
+    return
+
+
 #     # list of targets
 #     targets = "%s" % machines[0]
 #     for m in range(1, len(machines)):
