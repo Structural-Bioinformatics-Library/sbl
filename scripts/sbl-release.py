@@ -118,7 +118,7 @@ class New_release_maker:
 
     def get_back_unreleased_packages(self, unreleased_packages):
         self.execute("rm -rf %s/administration" % self.get_sbl_dir())
-        self.execute("cp -r %s/administration administration" % self.get_tmp_dir())
+        self.execute("cp -r %s/administration ." % self.get_tmp_dir())
         self.execute("git add administration")
         for package in unreleased_packages:
             self.execute("rm -rf %s" % package)
@@ -174,7 +174,7 @@ class New_release_maker:
         #4: move on branch master, make a pull and merge with develop
         self.execute("git checkout master")  
         self.execute("git pull")  
-        self.execute("git merge develop")
+        self.execute("git merge develop -m \"merging for preparing the new release\"")
         if not self.printing:
             self.make_new_version_number(mode)
 
@@ -184,7 +184,7 @@ class New_release_maker:
 
         #6: move on branch develop and merge with master
         self.execute("git checkout develop")  
-        self.execute("git merge master")
+        self.execute("git merge master -m \"merging the new release\"")
 
         #7: keep back all removed packages and add them again
         self.get_back_unreleased_packages(unreleased_packages)
