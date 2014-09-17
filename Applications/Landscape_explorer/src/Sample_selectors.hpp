@@ -27,9 +27,13 @@ public:
   typedef typename Sample_generator::EL_sample        EL_sample;
   typedef typename NN_query::Distance::FT             FT;
   typedef boost::mt19937 RNGType;
+  typedef SBL::Models::T_Points_d_file_loader<EL_sample>  File_loader; 
 
 protected: 
   
+  std::string m_multi_init_point_file_name;
+  bool        m_is_initialized;
+
   Sample_generator* m_sample_gen;
   //the query for nearest neighbour
   NN_query*  m_nn_query;
@@ -46,7 +50,9 @@ public:
 
   
   T_Sample_selector_for_RRT()
-    : m_sample_gen(NULL),
+    : m_multi_init_point_file_name(""),
+      m_is_initialized(false),
+      m_sample_gen(NULL),
       m_nn_query(new NN_query()),
       m_displace_delta(0)
   {
@@ -63,7 +69,15 @@ public:
   }
 
 
+  inline void set_options(boost::program_options::options_description& options)
+  {
+    options.add_options()
+      ("multi-init,i", boost::program_options::value<std::string>(&this->m_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file");
+  }
+
   inline bool is_existing(EL_sample& p)const{
+    if(!this->m_is_initialized)
+      this->load_init_points();
 
     if(m_nn_query->get_number_of_points() == 0)
       return false;
@@ -91,6 +105,10 @@ public:
   inline void update_query(EL_sample& p){
     assert(m_nn_query != NULL);
     assert(!this->is_existing(p));
+
+    if(!this->m_is_initialized)
+      this->load_init_points();
+
     m_nn_query->insert(p);
     m_sample_gen->update(ELSampleConcept::get_sample(p).cartesian_begin(), ELSampleConcept::get_sample(p).cartesian_end());
   }
@@ -114,14 +132,6 @@ public:
 	m_sample_gen->update(coords.begin(), coords.end());
       }
   } 
-  template<class InputIterator>
-  inline void set_init_points(InputIterator begin, InputIterator end){
-    for (InputIterator it = begin; it != end; it++ ){
-      m_nn_query->insert(*it);
-      m_sample_gen->update(ELSampleConcept::get_sample(*it).cartesian_begin(), ELSampleConcept::get_sample(*it).cartesian_end());
-    } 
-    
-  }
   inline const FT& get_delta()const{
     // std::cout<<"get delta: " <<m_displace_delta<<std::endl;
     return m_displace_delta;
@@ -133,6 +143,10 @@ public:
 
   inline EL_sample get_nearest_neighbour(EL_sample& p_rand, bool& dist_ok){
     assert(m_nn_query != NULL);
+
+    if(!this->m_is_initialized)
+      this->load_init_points();
+
     EL_sample nn = (*m_nn_query)(p_rand);
 
     std::vector<EL_sample> neighbours;
@@ -161,6 +175,10 @@ public:
  
 
 inline EL_sample operator()(){
+
+    if(!this->m_is_initialized)
+      this->load_init_points();
+
     assert(m_sample_gen != NULL);
    
     
@@ -204,6 +222,28 @@ inline EL_sample operator()(){
   
 // }
 
+
+  inline void load_init_points(void)
+  {
+    this->m_is_initialized = true;
+
+    if(this->m_multi_init_point_file_name.compare("") == 0)
+      return;
+
+    File_loader file_loader;
+    file_loader.get_file_names().push_back(this->m_multi_init_point_file_name.c_str());
+    file_loader.load();
+  
+    for(unsigned i = 0; i < file_loader.get_data().size(); i++)
+      {
+	EL_sample p;
+	ELSampleConcept::default_sample(p);
+	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+	m_nn_query->insert(p);
+	m_sample_gen->update(ELSampleConcept::get_sample(p).cartesian_begin(), ELSampleConcept::get_sample(p).cartesian_end());
+      }
+
+  }
 
     //Serialization
       
@@ -271,9 +311,9 @@ public:
     m_sample_gen = &sample_gen;
     for (unsigned i = 0; i < m_sample_selectors.size(); i++) m_sample_selectors[i]->set_sample_gen(*m_sample_gen);
   }
-  template<class InputIterator>
-  inline void set_init_points(InputIterator begin, InputIterator end){
-    m_sample_selectors[0]->set_init_points(begin, end);
+  inline void set_options(boost::program_options::options_description& options)
+  {
+    m_sample_selectors[0]->set_options(options);
   }
   // inline void update(EL_sample& p_quenched, unsigned layer  EL_sample& p){
   //   assert(m_current_layer < m_sample_selectors.size());
@@ -370,12 +410,9 @@ public:
     initialized = true;
   } 
 
-  template<class InputIterator>
-  inline void set_init_points(InputIterator begin, InputIterator end){
-    
-  }
-
-   
+  inline void set_options(boost::program_options::options_description& options)
+  {
+  }   
   inline const EL_sample& get_last_generated_sample(void)const
   {
   }
@@ -470,11 +507,10 @@ public:
     Base_RRT::set_init_point(coords);
 
   }
-  template<class InputIterator>
-  inline void set_init_points(InputIterator begin, InputIterator end){
-    Base_RRT::set_init_points(begin, end);
+  inline void set_options(boost::program_options::options_description& options)
+  {
+    Base_RRT::set_options(options);
   }
-
   inline bool is_existing(EL_sample& p){
     if(m_current_mode == RRT)
       return Base_RRT::is_existing(p);
