@@ -96,7 +96,10 @@ namespace SBL
 	  angle = 2*CGAL_PI - angle;
 
 	if(angle == 0)
-	  return;
+	  {
+	    std::cout << "angle is 0 !!!" << std::endl;
+	    return;
+	  }
 
 	//Vector normal to the plane containing the circular arc
 	Vector_3 V(CGAL::to_double(C.supporting_plane().a()),

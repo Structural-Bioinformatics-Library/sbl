@@ -576,47 +576,20 @@ namespace SBL
 	      drawer << std::make_pair(particles.begin(), particles.end());
 	    }
 
-	  for(typename Face_shelling_forest::Shells_iterator 
-		it = this->m_face_shelling_forest.shells_begin(); it != this->m_face_shelling_forest.shells_end(); it++)
+	  for(typename Face_shelling_forest::Shells_of_same_order_iterator 
+		it = this->m_face_shelling_forest.shells_of_same_order_begin(i); it != this->m_face_shelling_forest.shells_of_same_order_end(i); it++)
 	    {
 	      for(typename Face_shelling_forest::Cells_of_shell_iterator 
 		    jt = this->m_face_shelling_forest.cells_begin(*it); jt != this->m_face_shelling_forest.cells_end(*it); jt++)
 		{
-		  if((**jt)->is_full_sphere())
-		    continue;
 		  typename Union_of_balls_boundary_3::Halfedge_handle h = (**jt)->halfedge();
 		  typename Union_of_balls_boundary_3::Halfedge_handle end = h;
-		  // if(this->m_face_shelling_forest.get_shelling_order_of_cell(*jt) != i)
-		  //   continue; 
-		  //		  if(this->m_ball_shelling_forest.get_shelling_order_of_cell(h->face()->get_dual_simplex()) != i)
-		  //    continue;
+		  drawer.set_graphics_color("green");
+
 		  do
 		    {
-		      if((i == 1 && !(*this->m_is_in_patch)(h->opposite()->face())) ||
-			 ((*this->m_is_in_patch)(h->opposite()->face()) &&
-			  this->m_face_shelling_forest.get_shelling_order_of_cell(h->opposite()->face()) + 1 == i))
-		      // if(!(*this->m_is_in_patch)(h->opposite()->face()) ||
-		      // 	 this->m_ball_shelling_forest.get_shelling_order_of_cell(h->opposite()->face()->get_dual_simplex()) < i)
-			{
-			  drawer.set_graphics_color("red");
-			  drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
-						   h);
-			}
-		      else if((i > 1 && !(*this->m_is_in_patch)(h->opposite()->face())) ||
-			      ((*this->m_is_in_patch)(h->opposite()->face()) &&
-			       this->m_face_shelling_forest.get_shelling_order_of_cell(h->opposite()->face()) == i + 1))
-		      // if(!(*this->m_is_in_patch)(h->opposite()->face()) ||
-		      // 	 this->m_ball_shelling_forest.get_shelling_order_of_cell(h->opposite()->face()->get_dual_simplex()) > i)
-			{
-			  drawer.set_graphics_color("blue");
-			  drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, 
-						   h->opposite());
-			}
-		      else if(this->m_face_shelling_forest.get_shelling_order_of_cell(h->opposite()->face()) != i)
-			{
-			  assert(false);
-			}
-
+		      drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h);
+		      drawer << std::make_pair((const Union_of_balls_boundary_3*)this->m_boundary, h->opposite());
 		      h = h->next();
 		    }
 		  while(h != end);
