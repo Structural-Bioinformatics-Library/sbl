@@ -103,8 +103,9 @@ class New_release_maker:
 
     def copy_unreleased_packages(self, unreleased_packages):
         self.execute("rm -rf %s" % self.get_tmp_dir())
-        self.execute("mkdir -p %s" % self.get_tmp_dir())
-        for package in unreleased_packages:
+        self.execute("mkdir -p %s/Core" % self.get_tmp_dir())
+        self.execute("mkdir -p %s/Models" % self.get_tmp_dir())
+        for package in unreleased_packages:                
             self.execute("cp -r %s/%s %s/%s" % (self.get_sbl_dir(), package, self.get_tmp_dir(), package))
 
     def remove_unreleased_packages(self, unreleased_packages):
