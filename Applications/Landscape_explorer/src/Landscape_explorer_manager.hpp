@@ -98,7 +98,6 @@ public:
   template <class Distance>
   void dump_histograms();
   void load_init_points();
-  void load_check_points();
 
 };
 
@@ -114,8 +113,13 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
     ("quench,q", boost::program_options::value<std::string>(&this->m_quench), "Quench all points issued from a sampling")
     ("multi-init,i", boost::program_options::value<std::string>(&this->m_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file")
     ("mode,m", boost::program_options::value<std::string>(&this->m_mode), "Operating mode: explore or connect")
-    ("multi-check-point,c", boost::program_options::value<std::string>(&this->m_check_point_file_name), "Stop the algo when the check points basins have been visited")
     ("delta-energy-threshold,d", boost::program_options::value<double>(&ELSampleConcept::get_delta_energy_threshold(typename LandscapeExplorerTraits::EL_sample()))->default_value(0.01), "Threshold under which two energies are compared equal");
+
+  
+  boost::program_options::options_description stop_options("Stop Criterion");
+  this->m_stop->set_options(stop_options);
+  description.add(stop_options);
+
 
   boost::program_options::variables_map vm; 
   if(m_accept->get_options() != NULL)

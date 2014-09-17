@@ -80,6 +80,19 @@ public:
 
   typedef typename HeightEvaluator::FT                     FT;
 
+  struct Energy_cmp{
+  public:
+    bool operator()(EL_sample s, EL_sample t){
+      return ELSampleConcept::get_sample(s).get_energy() - ELSampleConcept::get_delta_energy_threshold(s) >
+
+	ELSampleConcept::get_sample(t).get_energy() ;
+      
+    }
+  };
+
+  typedef std::set<EL_sample, Energy_cmp>                 EL_sample_set_with_energy_cmp;
+
+
 public:
 
   Basin_hopping_graph m_minima_graph ;         //the graph of minima
@@ -88,6 +101,7 @@ public:
   
   Quencher quench;
 
+  EL_sample_set_with_energy_cmp m_ref_minima;
 
 
 protected:
@@ -177,12 +191,37 @@ public:
       m_minima_graph[e].delta_energy = get_energy(m_minima_graph[u].sample) - get_energy(m_minima_graph[v].sample); 
 
     select.update(q);
-    stop.update(nb_of_samples());
+    stop.update(*this);
     
 
     return true;
   }
- 
+
+   bool check_quenched_sample(EL_sample& p){
+
+    unsigned layer ;
+    
+      
+    typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p);
+    if (it != m_ref_minima.end())
+      {
+	m_ref_minima.erase(it);
+	  return true;
+      }
+    
+    
+    return false;
+	 
+ }
+  template<class InputIterator>
+  void set_check_points(InputIterator begin, InputIterator end){
+    InputIterator it = begin;
+    for (; it!= end; it++){
+      this->set_energy(*it);
+      m_ref_minima.insert(*it);
+    }
+    std::cout <<  "reference minima recorded: " << m_ref_minima.size() << std::endl;
+ }
   
   inline Vertex record_sample(EL_sample& p){
       Vertex u = boost::add_vertex(m_minima_graph);
@@ -195,7 +234,14 @@ public:
     return m_minima_graph[u].sample;
 
     }
-  
+  inline EL_sample& get_last_sample(void){
+    return m_minima_graph[nb_of_samples() - 1].sample;
+
+    }
+  inline unsigned nb_of_samples(void){
+
+    return boost::num_vertices(m_minima_graph);
+    }
   template <class OutputArchive>
   inline void dump_xml(OutputArchive& ar)
   {    

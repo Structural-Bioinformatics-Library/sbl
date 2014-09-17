@@ -214,8 +214,7 @@ public:
 
     unsigned nb_fails_refinement = 100;
     unsigned nb_fails_exploration = 10;
-    bool check_point_reached =  check_quenched_sample(q);
-    stop.update(check_point_reached);
+    stop.update(landscape);
 
     if (m_nb_fails_exploration != 0){
       if ( m_nb_fails_exploration < 300) m_nb_fails_exploration++;
@@ -282,6 +281,10 @@ public:
   inline EL_sample& get_sample(unsigned i){
     assert(i < nb_of_samples());
     return tree[i].sample;
+
+    }
+  inline EL_sample& get_last_sample(void){
+    return tree[nb_of_samples() - 1].sample;
 
     }
   inline unsigned number_of_samples(void)const{

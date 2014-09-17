@@ -14,11 +14,11 @@ class Never_stop_criterion{
 public:
 
   inline bool operator ()(){return false;}
-  inline boost::program_options::options_description* get_options(void){return NULL;}
+  inline void set_options(boost::program_options::options_description& options){}
   inline std::string get_name(void)const{return "none";}
-  inline void set_nb_check_points(unsigned int nb_check_points){}
   inline void set_nb_samples(unsigned int nb_samples){}
-  inline void update(unsigned nb_samples){}
+  template <class LandscapeRep>
+  inline void update(LandscapeRep& landscape){}
   inline void force_stop(){}
   friend class access;
   template <class Archive>
@@ -53,6 +53,10 @@ public:
       m_number_of_criteria(0),
       m_options("Stop Criteria")      
   {
+  }
+
+  inline void set_options(boost::program_options::options_description& options)
+  {
     std::string option_names = "Number of the stop criterion:\n";
     unsigned nb_criteria = 0;
     if(this->m_criterion_1.get_name().compare("none") != 0)
@@ -80,13 +84,13 @@ public:
 	option_names += "5: " + this->m_criterion_5.get_name() + "\n";
 	this->m_number_of_criteria++;
       }
-    this->m_options.add_options()
+    options.add_options()
       ("criterion-number", boost::program_options::value<unsigned>(&this->m_criterion_number)->default_value(1), option_names.c_str());
-  }
-
-  inline boost::program_options::options_description* get_options(void)
-  {
-    return &this->m_options;
+    this->m_criterion_1.set_options(options);
+    this->m_criterion_2.set_options(options);
+    this->m_criterion_3.set_options(options);
+    this->m_criterion_4.set_options(options);
+    this->m_criterion_5.set_options(options);
   }
   
   inline bool operator()()
@@ -103,18 +107,6 @@ public:
       }
   }
 
-  inline void set_nb_check_points(unsigned int nb_check_points){
-    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
-    switch(this->m_criterion_number)
-      {
-      case 1: return this->m_criterion_1.set_nb_check_points(nb_check_points);
-      case 2: return this->m_criterion_2.set_nb_check_points(nb_check_points);
-      case 3: return this->m_criterion_3.set_nb_check_points(nb_check_points);
-      case 4: return this->m_criterion_4.set_nb_check_points(nb_check_points);
-      case 5: return this->m_criterion_5.set_nb_check_points(nb_check_points);
-      default: assert(false);
-      }
-  }
   inline void set_nb_samples(unsigned int nb_samples){
     assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
@@ -128,15 +120,16 @@ public:
       }
   }
 
-  inline void  update(unsigned nb_samples){
+  template <class LandscapeRep>
+  inline void  update(LandscapeRep& landscape){
     assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
-      case 1: this->m_criterion_1.update(nb_samples);
-      case 2: this->m_criterion_2.update(nb_samples);
-      case 3: this->m_criterion_3.update(nb_samples);
-      case 4: this->m_criterion_4.update(nb_samples);
-      case 5: this->m_criterion_5.update(nb_samples);
+      case 1: this->m_criterion_1.update(landscape);
+      case 2: this->m_criterion_2.update(landscape);
+      case 3: this->m_criterion_3.update(landscape);
+      case 4: this->m_criterion_4.update(landscape);
+      case 5: this->m_criterion_5.update(landscape);
       default: assert(false);
       }
   }
@@ -185,10 +178,7 @@ public:
   inline Stop_criterion_nb_samples(void): m_current_nb_samples(0){}
   inline ~Stop_criterion_nb_samples(void){}
 
-  inline boost::program_options::options_description* get_options(void)
-  {
-    return NULL;
-  }
+  inline void set_options(boost::program_options::options_description& options){}
   
 
   inline std::string get_name(void)const
@@ -200,13 +190,12 @@ public:
     return (m_current_nb_samples >= m_nb_samples);
     
   }
-  inline void set_nb_check_points(unsigned int nb_check_points){
-  }
   inline void set_nb_samples(unsigned int nb_samples){
     m_nb_samples = nb_samples;
   }
-  inline void update(unsigned nb_samples){
-    m_current_nb_samples = nb_samples;
+  template <class LandscapeRep>
+  inline void update(LandscapeRep& landscape){
+    m_current_nb_samples = landscape.number_of_samples();
   }
   inline void force_stop(){
     m_nb_samples = m_current_nb_samples;
@@ -226,58 +215,128 @@ public:
   }
 
 };
+
+template<ELSample>
 class Stop_criterion_with_check_points{
 
+public:
+  typedef Stop_criterion_with_check_points<ELSample> Self;
+
+private:
+  typedef SBL::Models::T_Points_d_file_loader<ELSample>  File_loader; 
+  typedef std::set<ELSample, Energy_cmp>                 EL_sample_set_with_energy_cmp;
+
+ struct Energy_cmp{
+  public:
+    bool operator()(EL_sample s, EL_sample t){
+      return ELSampleConcept::get_sample(s).get_energy() - ELSampleConcept::get_delta_energy_threshold(s) >
+
+	ELSampleConcept::get_sample(t).get_energy() ;
+      
+    }
+  };
+
 protected:
-  unsigned int m_nb_samples;
-  unsigned int m_nb_check_points;
-  unsigned int m_current_nb_samples;
+
+  std::string                   m_check_point_file_name;
+  bool                          m_is_initialized;
+
+  EL_sample_set_with_energy_cmp m_check_points;
+
+  unsigned int                  m_nb_samples;
+  unsigned int                  m_nb_check_points;
+  unsigned int                  m_current_nb_samples;
+
 public:
 
-  inline Stop_criterion_with_check_points(void): m_current_nb_samples(0){}
-  inline ~Stop_criterion_with_check_points(void){}
-
-  inline boost::program_options::options_description* get_options(void)
+  inline Stop_criterion_with_check_points(void): 
+    m_is_initialized(false),
+    m_nb_samples(std::numeric_limits<unsigned>::max()),
+    m_nb_check_points(0),
+    m_current_nb_samples(0)
   {
-    return NULL;
   }
-  
+
+  inline ~Stop_criterion_with_check_points(void)
+  {
+  }
+
+  inline void set_options(boost::program_options::options_description& options)
+  {
+    options.add_options()
+      ("multi-check-point,c", boost::program_options::value<std::string>(&this->m_check_point_file_name), 
+       "Stop the algo when the check points basins have been visited");
+  }
 
   inline std::string get_name(void)const
   {
     return "Criterion with check points";
   }
 
-  inline bool operator ()(){
+  inline bool operator()()
+  {
+    if(!this->m_is_initialized)
+      this->load_check_points();
     return m_nb_check_points == 0 || m_nb_samples == m_current_nb_samples;
   }
-  inline void set_nb_check_points(unsigned nb_check_points){
-    m_nb_check_points = nb_check_points;
-  }
-  inline void set_nb_samples(unsigned int nb_samples){
+
+  inline void set_nb_samples(unsigned int nb_samples)
+  {
     m_nb_samples = nb_samples;
   }
-  inline void update(bool found){
-    if (found)
+
+  template <class LandscapeExplorer>
+    inline void update(LandscapeExplorer& landscape)
+  {
+    if(!this->m_is_initialized)
+      this->load_check_points();
+
+    typename EL_sample_set_with_energy_cmp::iterator it = this->m_check_points.find(landscape.get_last_sample());
+      
+    if (it != this->m_check_points.end())
       {
 	m_nb_check_points--;
 	std::cerr << "UPDATE: removing one check point, " << m_nb_check_points << " remaining check point(s)." << std::endl;
+	this->m_check_points.erase(it);
       }
     m_current_nb_samples++;
   }
-  inline void force_stop(){
+
+  inline void force_stop()
+  {
     m_nb_samples = m_current_nb_samples;
   }
 
+  //Internal Method: loading the check points
 
-    //Serialization
+  private:
+
+  inline void load_check_points(void)
+  {
+    File_loader file_loader;
+    file_loader.get_file_names().push_back(m_check_point_file_name.c_str());
+    file_loader.load();
+  
+    for(unsigned i = 0; i < file_loader.get_data().size(); i++)
+      {
+	EL_sample p;
+	ELSampleConcept::default_sample(p);
+	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+	this->m_check_points.insert(p);
+      }
+
+    this->m_nb_check_points = this->m_check_points.size();
+    this->m_is_initialized = true;
+  }
+
+  //Serialization
       
   public:
 
   friend class access;
 
   template <class Archive>
-  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+    inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
     ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
 
@@ -297,9 +356,9 @@ public:
   inline Stop_connected_tree_criterion(void): m_current_nb_samples(0), m_connected(false){}
     inline ~Stop_connected_tree_criterion(void){}
 
-  inline boost::program_options::options_description* get_options(void)
+
+  inline void set_options(boost::program_options::options_description& options)
   {
-    return NULL;
   }
   
 
@@ -312,13 +371,12 @@ public:
       return m_connected;
     
     }
-  inline void set_nb_check_points(unsigned int nb_check_points){
-  }
   inline void set_nb_samples(unsigned int nb_samples){
     m_current_nb_samples = nb_samples;
   }
-  inline void update(unsigned nb_samples){
-    m_current_nb_samples = nb_samples;
+  template <class LandscapeExplorer>
+  inline void update(LandscapeExplorer& landscape){
+    m_connected = (landscape.nb_cc() == 1);
   }
   inline void force_stop(){
     m_connected = true;
