@@ -11,6 +11,8 @@
 
 class Never_stop_criterion{
 
+public:
+
   inline bool operator ()(){return false;}
   inline boost::program_options::options_description* get_options(void){return NULL;}
   inline std::string get_name(void)const{return "none";}
