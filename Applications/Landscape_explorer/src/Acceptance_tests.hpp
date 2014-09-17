@@ -11,7 +11,7 @@
 
 
 //List of classes
-class T_Always_accept_test;
+class Always_accept_test;
 template <class AcceptanceTest1, class AcceptanceTest2, 
 	  class AcceptanceTest3, class AcceptanceTest4, 
 	  class AcceptanceTest5>
@@ -25,8 +25,11 @@ class Stratified_metropolis_test_with_temperature_tuning;
 template <class NumberType>
 class BH_Metropolis_test_with_temperature_tuning;
 
-class Always_acceptance_test
-{
+class Always_accept_test
+{ 
+ public:
+
+  typedef double FT;
 
   template <class ELSample> inline bool operator()(const ELSample& p, const ELSample& q){return true;}
 
@@ -45,11 +48,14 @@ class Always_acceptance_test
 
 template <class AcceptanceTest1, 
 	  class AcceptanceTest2,
-	  class AcceptanceTest3 = Always_acceptance_test,
-	  class AcceptanceTest4 = Always_acceptance_test,
-	  class AcceptanceTest5 = Always_acceptance_test>
+	  class AcceptanceTest3 = Always_accept_test,
+	  class AcceptanceTest4 = Always_accept_test,
+	  class AcceptanceTest5 = Always_accept_test>
 class T_Multitple_acceptance_tests
 {
+public:
+
+ typedef typename AcceptanceTest1::FT FT;
 
 private:
 
@@ -110,7 +116,7 @@ public:
   template <class ELSample>
   inline bool operator()(const ELSample& p, const ELSample& q)
   {
-    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
       case 1: return this->m_test_1(p, q);
@@ -123,7 +129,7 @@ public:
   }
 
   inline std::string  get_params_string(void){
-    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
       case 1: return this->m_test_1.get_params_string();
@@ -135,7 +141,7 @@ public:
       }
   }
   inline void set_kB(const FT& kB){
-    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
       case 1: this->m_test_1.set_kB(kB);
@@ -147,7 +153,7 @@ public:
       }
   }
   inline void set_nb_fails_max(long int nb_fails_max){
-    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
       case 1: this->m_test_1.set_nb_fails_max(nb_fails_max);
@@ -159,7 +165,7 @@ public:
       }
   }
   inline void set_T_init(const FT& T){
-    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
       case 1: this->m_test_1.set_T_init(T);
@@ -171,7 +177,7 @@ public:
       }
   }
   inline void set_lambda(const FT& lambda){
-    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
       case 1: this->m_test_1.set_lambda(lambda);
@@ -183,7 +189,7 @@ public:
       }
   }
   inline void update(unsigned nb_fails_max){
-    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
       case 1: this->m_test_1.update();
@@ -198,7 +204,7 @@ public:
   template <class Archive>
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
-    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
       case 1: boost::serialization::serialize(ar, this->m_test_1, version);
