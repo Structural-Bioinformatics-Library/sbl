@@ -207,7 +207,7 @@ class New_release_maker:
 
         #first, check the packages under master, and add them to the release
         #then, add the new packages to add, and make a new release in mode 'p'
-        packages = []
+        packages = self.get_already_released_packages()
         sys.exit("do packages part")
         self.run(packages, 'p')
 
@@ -218,8 +218,7 @@ class New_release_maker:
 
         #check the packages under master, and add them to the release
         #then make a new release in mode 'm'
-        packages = []
-        sys.exit("do modifications part")
+        packages = self.get_already_released_packages()
         self.run(packages, 'm')
 
 # main
