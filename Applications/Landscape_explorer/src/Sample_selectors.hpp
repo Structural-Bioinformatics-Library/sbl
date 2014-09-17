@@ -12,12 +12,12 @@
 
 //List of classes
 
-template <class Sample_generator, class NN_query> class T_Sample_selector_for_RRT;
-template <class Sample_generator, class NN_query> class T_Sample_selector_for_Stratified_RRT;
+template <class PointD, class Sample_generator, class NN_query> class T_Sample_selector_for_RRT;
+template <class PointD, class Sample_generator, class NN_query> class T_Sample_selector_for_Stratified_RRT;
 template <class Sample_generator> class T_Sample_selector_for_BH;
-template <class SampleGenerator,class NNQuery> class T_Sample_selector_for_RRT_BH;
+template <class PointD, class SampleGenerator,class NNQuery> class T_Sample_selector_for_RRT_BH;
 
-template <class SampleGenerator, class NNQuery>
+template <class PointD, class SampleGenerator, class NNQuery>
 class T_Sample_selector_for_RRT{
 
 public:
@@ -27,7 +27,7 @@ public:
   typedef typename Sample_generator::EL_sample        EL_sample;
   typedef typename NN_query::Distance::FT             FT;
   typedef boost::mt19937 RNGType;
-  typedef SBL::Models::T_Points_d_file_loader<EL_sample>  File_loader; 
+  typedef SBL::Models::T_Points_d_file_loader<PointD>  File_loader; 
 
 protected: 
   
@@ -76,8 +76,6 @@ public:
   }
 
   inline bool is_existing(EL_sample& p)const{
-    if(!this->m_is_initialized)
-      this->load_init_points();
 
     if(m_nn_query->get_number_of_points() == 0)
       return false;
@@ -261,13 +259,13 @@ inline EL_sample operator()(){
 
 
 };
-template <class SampleGenerator, class NNQuery>
+template <class PointD, class SampleGenerator, class NNQuery>
 class T_Sample_selector_for_stratified_RRT{
 public:
   typedef NNQuery                                           NN_query;
   typedef SampleGenerator                                   Sample_generator;
   typedef typename Sample_generator::EL_sample          EL_sample;
-  typedef T_Sample_selector_for_RRT<Sample_generator, NN_query>            Sample_selector_for_RRT;
+  typedef T_Sample_selector_for_RRT<PointD, Sample_generator, NN_query>            Sample_selector_for_RRT;
              
   typedef typename NNQuery::Distance::FT                 FT;
 
@@ -453,15 +451,15 @@ return false;
  
 };
 
-template <class SampleGenerator,class NNQuery>
+template <class PointD, class SampleGenerator,class NNQuery>
 class T_Sample_selector_for_RRT_BH : public T_Sample_selector_for_BH<SampleGenerator>,
-				     public T_Sample_selector_for_RRT<SampleGenerator, NNQuery>
+				     public T_Sample_selector_for_RRT<PointD, SampleGenerator, NNQuery>
 {
 
 public:
   
   typedef T_Sample_selector_for_BH<SampleGenerator>    Base_BH;
-  typedef T_Sample_selector_for_RRT<SampleGenerator, NNQuery>    Base_RRT;
+  typedef T_Sample_selector_for_RRT<PointD, SampleGenerator, NNQuery>    Base_RRT;
   typedef NNQuery                                           NN_query;
   typedef SampleGenerator                                   Sample_generator;
   typedef typename Sample_generator::EL_sample        EL_sample;

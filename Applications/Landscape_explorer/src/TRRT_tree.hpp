@@ -260,6 +260,10 @@ public:
     return tree[i].sample;
 
     }
+  inline EL_sample& get_last_sample(void){
+    return get_sample(nb_of_samples() - 1);
+
+    }
   inline unsigned number_of_samples(void)const{
 
     return boost::num_vertices(tree);

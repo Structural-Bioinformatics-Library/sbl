@@ -32,11 +32,7 @@ private:
   std::string m_output_prefix;
 
   std::string m_landscape_sampler_file_name;
-
-  std::string m_multi_init_point_file_name;
   
-  std::string m_check_point_file_name;
-
   std::string m_mode;
 
   typename LandscapeExplorerTraits::Parameters_loader* m_params_loader;
@@ -74,12 +70,12 @@ public:
 				   m_stop(NULL),
 				   m_landscape_explore_time(0),
 				   m_quench("mins"),
-				   m_landscape_sampler_file_name(""),
-				   m_multi_init_point_file_name("")
+				   m_landscape_sampler_file_name("")
 
   {
     m_accept = new typename LandscapeExplorerTraits::Acceptance_test();
     m_stop = new typename LandscapeExplorerTraits::Stop_criterion();
+    m_select = new typename LandscapeExplorerTraits::Sample_selector();
   }
   ~T_Landscape_explorer_manager()
   {
@@ -111,7 +107,6 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
   description.add_options()
     ("landscape-filename,L", boost::program_options::value<std::string>(&this->m_landscape_sampler_file_name), "Load a landscape rep from file to perform analysis")
     ("quench,q", boost::program_options::value<std::string>(&this->m_quench), "Quench all points issued from a sampling")
-    ("multi-init,i", boost::program_options::value<std::string>(&this->m_multi_init_point_file_name), "Start from a set of initial points instead of one: provide the file")
     ("mode,m", boost::program_options::value<std::string>(&this->m_mode), "Operating mode: explore or connect")
     ("delta-energy-threshold,d", boost::program_options::value<double>(&ELSampleConcept::get_delta_energy_threshold(typename LandscapeExplorerTraits::EL_sample()))->default_value(0.01), "Threshold under which two energies are compared equal");
 
@@ -119,13 +114,15 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
   boost::program_options::options_description stop_options("Stop Criterion");
   this->m_stop->set_options(stop_options);
   description.add(stop_options);
+  
+  boost::program_options::options_description select_options("Sample Selector");
+  this->m_select->set_options(select_options);
+  description.add(select_options);
 
 
   boost::program_options::variables_map vm; 
   if(m_accept->get_options() != NULL)
     description.add(*m_accept->get_options());
-  if(m_stop->get_options() != NULL)
-    description.add(*m_stop->get_options());
     
   m_params_loader = new typename LandscapeExplorerTraits::Parameters_loader();
   description.add(m_params_loader->get_options_description());
@@ -160,14 +157,6 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   m_landscape = new typename LandscapeExplorerTraits::Landscape_rep();
 
   m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);
-  if (m_multi_init_point_file_name != "") load_init_points();
-
-//#ifdef WITH_QUENCH
-  
-//  if(this->m_check_point_file_name != || m_mode == "connect") load_check_points();
-
-//#endif 
-
   
   std::cout << "parameters built"<< std::endl;
   m_landscape_explorer = new typename LandscapeExplorerTraits::Landscape_explorer(*m_select, *m_extend, *m_accept,*m_stop, *m_landscape);
@@ -243,48 +232,4 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::make_compare_distanc
   // 						    m_landscape->get_tree()[boost::target(*it, m_landscape->get_tree())].sample);
   
 
-}
-template <class LandscapeExplorerTraits>
-void T_Landscape_explorer_manager<LandscapeExplorerTraits>::load_init_points()
-{
-
-  File_loader file_loader;
-  file_loader.get_file_names().push_back(m_multi_init_point_file_name.c_str());
-  file_loader.load();
-
-  std::vector<typename LandscapeExplorerTraits::EL_sample> samples;
-  
-  for(unsigned i = 0; i < file_loader.get_data().size(); i++)
-    {
-      typename LandscapeExplorerTraits::EL_sample p;
-      ELSampleConcept::default_sample(p);
-      ELSampleConcept::make_sample(file_loader.get_data()[i], p);
-      samples.push_back(p);
-    }
-
-
-  m_select->set_init_points(samples.begin(), samples.end());
-}
-
-template <class LandscapeExplorerTraits>
-void T_Landscape_explorer_manager<LandscapeExplorerTraits>::load_check_points()
-{
-
-  File_loader file_loader;
-  file_loader.get_file_names().push_back(m_check_point_file_name.c_str());
-  file_loader.load();
-
-  std::vector<typename LandscapeExplorerTraits::EL_sample> samples;
-  
-  for(unsigned i = 0; i < file_loader.get_data().size(); i++)
-    {
-      typename LandscapeExplorerTraits::EL_sample p;
-      ELSampleConcept::default_sample(p);
-      ELSampleConcept::make_sample(file_loader.get_data()[i], p);
-      samples.push_back(p);
-    }
-
-
-  m_landscape->set_check_points(samples.begin(), samples.end());
-  m_stop->set_nb_check_points(m_landscape->get_number_of_check_points());
 }
