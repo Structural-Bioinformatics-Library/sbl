@@ -240,7 +240,7 @@ public:
     else
       tree[e].delta_energy = get_energy(tree[u].sample) - get_energy(tree[v].sample); 
 
-    stop.update(nb_of_samples());
+    stop.update(*this);
 
     return true;
   }

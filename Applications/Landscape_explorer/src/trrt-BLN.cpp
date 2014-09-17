@@ -138,7 +138,8 @@ typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator, Quencher>
 
 typedef Stop_criterion_nb_samples         Stop_criterion_1;
 typedef Stop_criterion_with_check_points  Stop_criterion_2;
-typedef T_Multitple_stop_criteria<Stop_criterion_1, Stop_criterion_2> Stop_criterion;
+//typedef T_Multitple_stop_criteria<Stop_criterion_1, Stop_criterion_2> Stop_criterion;
+typedef Stop_criterion_nb_samples         Stop_criterion;
 
 typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;
