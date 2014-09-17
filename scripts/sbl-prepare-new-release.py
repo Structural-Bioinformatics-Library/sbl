@@ -125,6 +125,8 @@ parser.add_option("-f", dest="filename", type="string", help="File listing the a
 
 (options, args) = parser.parse_args()
 
+if options.filename:
+    New_release_maker().run_from_file(options.filename)
+else:
+    New_release_maker().run_for_all()
 
-
-New_release_maker().run_for_all()

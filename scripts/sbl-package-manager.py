@@ -143,12 +143,12 @@ class SBL_package_creator:
                         if(len(dependencies_list_core) > 0):
                             print "-- in Core: "
                             for dep in dependencies_list_core:
-                                print "      %s" % dep
+                                print "      Core/%s" % dep
 
                         if(len(dependencies_list_models) > 0):
                             print "-- in Models: "
                             for dep in dependencies_list_models:
-                                print "      %s" % dep
+                                print "      Models/%s" % dep
 
                         if(len(dependencies_list_external) > 0):
                             print "-- external: "
@@ -167,12 +167,12 @@ class SBL_package_creator:
             if(len(total_dependencies_list_core) > 0):
                 print "-- in Core: "
                 for dep in total_dependencies_list_core:
-                    print "      %s" % dep
+                    print "      Core/%s" % dep
 
             if(len(total_dependencies_list_models) > 0):
                 print "-- in Models: "
                 for dep in total_dependencies_list_models:
-                    print "      %s" % dep
+                    print "      Models/%s" % dep
 
             if(len(total_dependencies_list_external) > 0):
                 print "-- external: "
@@ -537,9 +537,9 @@ parser.add_option("-l", action="store_true", dest="list_packages", default=False
 
 parser.add_option("-r", dest="package_rename", type="string", help="Rename an existing package")
 
-parser.add_option("-d", dest="dependencies", action="store_true", default=False, help="List the dependencies of a given package, listing them for the whole")
+parser.add_option("-d", dest="dependencies", action="store_true", default=False, help="List the dependencies of a given package, listing them for each executable")
 
-parser.add_option("-D", dest="Dependencies", action="store_true", default=False, help="List the dependencies of a given package, listing them for each executable")
+parser.add_option("-D", dest="Dependencies", action="store_true", default=False, help="List the dependencies of a given package, listing them for the whole")
 
 (options, args) = parser.parse_args()
 
