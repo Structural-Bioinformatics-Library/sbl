@@ -129,12 +129,12 @@ typedef T_Multitple_acceptance_tests<Acceptance_test_1, Acceptance_test_2>      
 
 typedef T_RRTGraphTraits<EL_sample, NT>                                         RRT_representation_graph_traits;
 
-#ifdef WITH_QUENCH
-typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
+//#ifdef WITH_QUENCH
+//typedef T_TRRT_tree_with_quench< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
 
-#else
+//#else
 typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator, Quencher>                                                Landscape_rep;   
-#endif 
+//#endif 
 
 #ifdef WITH_QUENCH
 typedef Stop_criterion_with_check_points  Stop_criterion;
