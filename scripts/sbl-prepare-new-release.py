@@ -6,6 +6,8 @@ import os
 from optparse import OptionParser
 import pdb
 
+#todo: add versioning
+
 #example of run: ./sbl-prepare-new-release --print -r , will just compute the dependencies and print the commands for a new release
 
 #example of run: ./sbl-prepare-new-release -r -v, will compute the dependencies of applications listed in input file and run the new release
@@ -20,6 +22,9 @@ class New_release_maker:
 
         self.printing    = options.printing 
         self.verbose     = options.verbose 
+
+        if not self.check_clean_repository():
+            exit("Error: SBL repository is not clean !")
 
     def execute(self, cmd):
         if not self.printing:
@@ -37,6 +42,17 @@ class New_release_maker:
             sys.exit("environment variable SBL_DIR is not defined !")
         else:
             return os.environ.get("SBL_DIR")
+
+    def check_clean_repository(self):
+        os.chdir(self.get_sbl_dir())
+        os.system("mkdir -p %s" % self.get_tmp_dir())
+        os.system("git status > %s/sbl_release_git_status.txt" % self.get_tmp_dir())
+        fp = open("%s/sbl_release_git_status.txt" % self.get_tmp_dir())
+        for line in fp:
+            if re.search(r'nothing to commit, working directory clean', line):
+                return True
+        fp.close()
+        return False
 
     def get_released_packages(self, applications):
         released_packages = []
@@ -141,13 +157,13 @@ class New_release_maker:
 
 parser = OptionParser()
 parser.add_option("--print", dest="printing", action="store_true", help="Just print the commands")
-parser.add_option("-r", dest="run_release", type="string", default="all", help="Run a new release (if a file is given, includes only the applications in the file)")
+parser.add_option("-r", dest="release", type="string", default="all", help="Run a new release (if a file is given, includes only the applications in the file)")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 
 
 (options, args) = parser.parse_args()
 
-if options.run:
-    New_release_maker(options).run_release(options.run)
+if options.release:
+    New_release_maker(options).run_release(options.release)
 
 
