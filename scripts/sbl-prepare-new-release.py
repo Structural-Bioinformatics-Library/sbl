@@ -24,7 +24,7 @@ class New_release_maker:
         self.verbose     = options.verbose 
 
         if not self.check_clean_repository():
-            exit("Error: SBL repository is not clean !")
+            sys.exit("Error: SBL repository is not clean !")
 
     def execute(self, cmd):
         if not self.printing:
@@ -53,6 +53,21 @@ class New_release_maker:
                 return True
         fp.close()
         return False
+
+    def get_already_released_packages(self):
+        released_packages = []
+        self.execute("git checkout master")
+        for package in os.path.listdir("%s/Applications" % self.get_sbl_dir()):
+            if os.path.isdir("%s/Applications/%s" % (self.get_sbl_dir(), package)):
+                released_packages.append("Applications/%s" % package)
+        for package in os.path.listdir("%s/Core" % self.get_sbl_dir()):
+            if os.path.isdir("%s/Core/%s" % (self.get_sbl_dir(), package)):
+                released_packages.append("Core/%s" % package)
+        for package in os.path.listdir("%s/Models" % self.get_sbl_dir()):
+            if os.path.isdir("%s/Models/%s" % (self.get_sbl_dir(), package)):
+                released_packages.append("Models/%s" % package)
+
+        return sorted(set(released_packages))
 
     def get_released_packages(self, applications):
         released_packages = []
@@ -127,24 +142,26 @@ class New_release_maker:
             first = first + 1
         elif mode is 'p':
             second = second + 1
-        elif mode is 'f':
+        elif mode is 'm':
             third = third + 1
-        
+        else:
+            sys.exit("Error: unknown mode parsed when creating the version number")
+
         fp = open("%s/VERSION" % self.get_sbl_dir(), "w")
         fp.write("%d.%d.%d\n" % (first, second, third))
         fp.close()
         
         self.execute("git add VERSION")
 
-    def run(self, applications):
+    def run(self, released_packages, mode):
 
         #1: move on branch develop and make a pull
         os.chdir(self.get_sbl_dir())     
         self.execute("git checkout develop")  
         self.execute("git pull")  
 
-        #2: find packages to release and not to release
-        released_packages = self.get_released_packages(applications)
+        if mode is 'r':
+            released_packages = self.get_released_packages(released_packages)
         all_packages = self.get_all_packages()
         unreleased_packages = set(all_packages).difference(released_packages)
 
@@ -153,7 +170,8 @@ class New_release_maker:
 
         #4: move on branch master, make a pull and merge with develop
         self.execute("git checkout master")  
-        self.make_new_version_number('r')
+        if not self.printing:
+            self.make_new_version_number(mode)
         self.execute("git pull")  
         self.execute("git merge develop")
 
@@ -173,14 +191,36 @@ class New_release_maker:
         
         if filename in "all":
             applications = os.listdir("%s/Applications" % self.get_sbl_dir())
-            self.run(applications)
+            self.run(applications, 'r')
         else:
             applications = []
             fp = open(filename, "r")
             for line in fp:
                 applications.append(re.search(r'([^\s]+)\s*\n', line).group(1))
             fp.close()
-            self.run(applications)
+            self.run(applications, 'r')
+
+    def run_packages(self, filename):
+
+        if filename in "":
+            sys.exit("Error: you have to provide a file listing the packages to add")
+
+        #first, check the packages under master, and add them to the release
+        #then, add the new packages to add, and make a new release in mode 'p'
+        packages = []
+        sys.exit("do packages part")
+        self.run(packages, 'p')
+
+    def run_modifications(self, filename):
+
+        if filename in "":
+            sys.exit("Error: you have to provide a file listing the packages to modify")
+
+        #check the packages under master, and add them to the release
+        #then make a new release in mode 'm'
+        packages = []
+        sys.exit("do modifications part")
+        self.run(packages, 'm')
 
 # main
 #i################################################################################
@@ -188,6 +228,8 @@ class New_release_maker:
 parser = OptionParser()
 parser.add_option("--print", dest="printing", action="store_true", help="Just print the commands")
 parser.add_option("-r", dest="release", type="string", default="all", help="Run a new release (if a file is given, includes only the applications in the file)")
+parser.add_option("-p", dest="packages", type="string", default="", help="Add new packages listed in the input file to the release")
+parser.add_option("-m", dest="modifications", type="string", default="", help="Modify the packages listed in the input file in the release")
 parser.add_option("-v", dest="verbose", action="store_true", help="Each command is also printed")
 
 
@@ -195,5 +237,9 @@ parser.add_option("-v", dest="verbose", action="store_true", help="Each command 
 
 if options.release:
     New_release_maker(options).run_release(options.release)
+if options.packages:
+    New_release_maker(options).run_packages(options.packages)
+if options.modifications:
+    New_release_maker(options).run_modifications(options.modifications)
 
 
