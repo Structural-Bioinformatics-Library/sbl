@@ -1,4 +1,3 @@
-
 #ifndef _ACCEPTANCE_TESTS_HPP_
 #define _ACCEPTANCE_TESTS_HPP_
 
@@ -9,6 +8,213 @@
 #include "boost/random.hpp"
 #include "boost/generator_iterator.hpp"
 #include <limits>
+
+
+//List of classes
+class T_Always_accept_test;
+template <class AcceptanceTest1, class AcceptanceTest2, 
+	  class AcceptanceTest3, class AcceptanceTest4, 
+	  class AcceptanceTest5>
+class T_Multitple_acceptance_tests;
+template <class NumberType>
+class Metropolis_test_with_temperature_tuning;
+template <class NumberType>
+class Metropolis_test_with_temperature_tuning_based_on_energy_range;
+template <class NumberType>
+class Stratified_metropolis_test_with_temperature_tuning;
+template <class NumberType>
+class BH_Metropolis_test_with_temperature_tuning;
+
+class Always_acceptance_test
+{
+
+  template <class ELSample> inline bool operator()(const ELSample& p, const ELSample& q){return true;}
+
+  inline boost::program_options::options_description* get_options(void){return NULL;}
+  inline std::string get_name(void)const{return "none";}
+  inline std::string  get_params_string(void){return "";}
+  inline void set_kB(const FT& kB){}
+  inline void set_nb_fails_max(long int nb_fails_max){}
+  inline void set_T_init(const FT& T){}
+  inline void set_lambda(const FT& lambda){}
+  inline void update(unsigned nb_fails_max){}
+  friend class access;
+  template <class Archive>inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version){}
+
+};
+
+template <class AcceptanceTest1, 
+	  class AcceptanceTest2,
+	  class AcceptanceTest3 = Always_acceptance_test,
+	  class AcceptanceTest4 = Always_acceptance_test,
+	  class AcceptanceTest5 = Always_acceptance_test>
+class T_Multitple_acceptance_tests
+{
+
+private:
+
+  AcceptanceTest1                             m_test_1;
+  AcceptanceTest2                             m_test_2;
+  AcceptanceTest3                             m_test_3;
+  AcceptanceTest4                             m_test_4;
+  AcceptanceTest5                             m_test_5;
+
+  unsigned                                    m_test_number;
+  unsigned                                    m_number_of_tests;
+
+  boost::program_options::options_description m_options;
+
+public:
+
+  inline T_Multitple_acceptance_tests(void)
+    : m_test_number(1),
+      m_number_of_tests(0),
+      m_options("Acceptance Tests")      
+  {
+    std::string option_names = "Number of the acceptance test:\n";
+    unsigned nb_tests = 0;
+    if(this->m_test_1.get_name().compare("none") != 0)
+      {
+	option_names += "1: " + this->m_test_1.get_name() + " (default)\n";
+	this->m_number_of_tests++;
+      }
+    if(this->m_test_2.get_name().compare("none") != 0)
+      {
+	option_names += "2: " + this->m_test_2.get_name() + "\n";
+	this->m_number_of_tests++;
+      }
+    if(this->m_test_3.get_name().compare("none") != 0)
+      {
+	option_names += "3: " + this->m_test_3.get_name() + "\n";
+	this->m_number_of_tests++;
+      }
+    if(this->m_test_4.get_name().compare("none") != 0)
+      {
+	option_names += "4: " + this->m_test_4.get_name() + "\n";
+	this->m_number_of_tests++;
+      }
+    if(this->m_test_5.get_name().compare("none") != 0)
+      {
+	option_names += "5: " + this->m_test_5.get_name() + "\n";
+	this->m_number_of_tests++;
+      }
+    this->m_options.add_options()
+      ("test-number", boost::program_options::value<unsigned>(&this->m_test_number)->default_value(1), option_names.c_str());
+  }
+
+  inline boost::program_options::options_description* get_options(void)
+  {
+    return &this->m_options;
+  }
+  
+  template <class ELSample>
+  inline bool operator()(const ELSample& p, const ELSample& q)
+  {
+    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    switch(this->m_test_number)
+      {
+      case 1: return this->m_test_1(p, q);
+      case 2: return this->m_test_2(p, q);
+      case 3: return this->m_test_3(p, q);
+      case 4: return this->m_test_4(p, q);
+      case 5: return this->m_test_5(p, q);
+      default: assert(false);
+      }
+  }
+
+  inline std::string  get_params_string(void){
+    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    switch(this->m_test_number)
+      {
+      case 1: return this->m_test_1.get_params_string();
+      case 2: return this->m_test_2.get_params_string();
+      case 3: return this->m_test_3.get_params_string();
+      case 4: return this->m_test_4.get_params_string();
+      case 5: return this->m_test_5.get_params_string();
+      default: assert(false);
+      }
+  }
+  inline void set_kB(const FT& kB){
+    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    switch(this->m_test_number)
+      {
+      case 1: this->m_test_1.set_kB(kB);
+      case 2: this->m_test_2.set_kB(kB);
+      case 3: this->m_test_3.set_kB(kB);
+      case 4: this->m_test_4.set_kB(kB);
+      case 5: this->m_test_5.set_kB(kB);
+      default: assert(false);
+      }
+  }
+  inline void set_nb_fails_max(long int nb_fails_max){
+    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    switch(this->m_test_number)
+      {
+      case 1: this->m_test_1.set_nb_fails_max(nb_fails_max);
+      case 2: this->m_test_2.set_nb_fails_max(nb_fails_max);
+      case 3: this->m_test_3.set_nb_fails_max(nb_fails_max);
+      case 4: this->m_test_4.set_nb_fails_max(nb_fails_max);
+      case 5: this->m_test_5.set_nb_fails_max(nb_fails_max);
+      default: assert(false);
+      }
+  }
+  inline void set_T_init(const FT& T){
+    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    switch(this->m_test_number)
+      {
+      case 1: this->m_test_1.set_T_init(T);
+      case 2: this->m_test_2.set_T_init(T);
+      case 3: this->m_test_3.set_T_init(T);
+      case 4: this->m_test_4.set_T_init(T);
+      case 5: this->m_test_5.set_T_init(T);
+      default: assert(false);
+      }
+  }
+  inline void set_lambda(const FT& lambda){
+    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    switch(this->m_test_number)
+      {
+      case 1: this->m_test_1.set_lambda(lambda);
+      case 2: this->m_test_2.set_lambda(lambda);
+      case 3: this->m_test_3.set_lambda(lambda);
+      case 4: this->m_test_4.set_lambda(lambda);
+      case 5: this->m_test_5.set_lambda(lambda);
+      default: assert(false);
+      }
+  }
+  inline void update(unsigned nb_fails_max){
+    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    switch(this->m_test_number)
+      {
+      case 1: this->m_test_1.update();
+      case 2: this->m_test_2.update();
+      case 3: this->m_test_3.update();
+      case 4: this->m_test_4.update();
+      case 5: this->m_test_5.update();
+      default: assert(false);
+      }
+  }
+  friend class access;
+  template <class Archive>
+  inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    assert(this->test_number > 0 && this->m_test_number <= this->m_number_of_tests);
+    switch(this->m_test_number)
+      {
+      case 1: boost::serialization::serialize(ar, this->m_test_1, version);
+      case 2: boost::serialization::serialize(ar, this->m_test_2, version);
+      case 3: boost::serialization::serialize(ar, this->m_test_3, version);
+      case 4: boost::serialization::serialize(ar, this->m_test_4, version);
+      case 5: boost::serialization::serialize(ar, this->m_test_5, version);
+      default: assert(false);
+      }
+  }
+
+};
+
+//////////////////////////////////////////////////////////////////////
+
+
 template <bool PROTECTED>
 CGAL::Interval_nt<PROTECTED> exp(const CGAL::Interval_nt<PROTECTED>& x)
 {
@@ -67,6 +273,17 @@ public:
     delete rng;
     delete distribution;
     delete dice;
+  }
+
+  inline boost::program_options::options_description* get_options(void)
+  {
+    return NULL;
+  }
+  
+
+  inline std::string get_name(void)const
+  {
+    return "Metropolis with temperature tunning";
   }
 
   inline std::string  get_params_string(void){
@@ -224,6 +441,16 @@ public:
     delete dice;
   }
 
+  inline boost::program_options::options_description* get_options(void)
+  {
+    return NULL;
+  }
+
+  inline std::string get_name(void)const
+  {
+    return "Metropolis with temperature tunning based on energy range";
+  }
+
   inline std::string  get_params_string(void){
     boost::format ft("Temp:  %s;  Lambda :%s ; kB : %s; ");
     ft % m_T % m_lambda_Tmf %  m_Boltz_K;
@@ -378,6 +605,17 @@ public:
   }
 
 public:
+
+  inline boost::program_options::options_description* get_options(void)
+  {
+    return NULL;
+  }
+
+  inline std::string get_name(void)const
+  {
+    return "Metropolis with temperature tunning for stratified";
+  }
+
   inline Metropolis_T& operator[](unsigned i){
     assert(i < m_metropolis_tests.size());
     return *m_metropolis_tests[i];
@@ -474,6 +712,16 @@ public:
     delete rng;
     delete distribution;
     delete dice;
+  }
+
+  inline boost::program_options::options_description* get_options(void)
+  {
+    return NULL;
+  }
+
+  inline std::string get_name(void)const
+  {
+    return "Metropolis with temperature tunning for Basin hoping";
   }
 
   inline std::string  get_params_string(void){
