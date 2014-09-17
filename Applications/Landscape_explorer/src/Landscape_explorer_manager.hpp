@@ -79,6 +79,7 @@ public:
 
   {
     m_accept = new typename LandscapeExplorerTraits::Acceptance_test();
+    m_stop = new typename LandscapeExplorerTraits::Stop_criterion();
   }
   ~T_Landscape_explorer_manager()
   {
@@ -119,6 +120,8 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
   boost::program_options::variables_map vm; 
   if(m_accept->get_options() != NULL)
     description.add(*m_accept->get_options());
+  if(m_stop->get_options() != NULL)
+    description.add(*m_stop->get_options());
     
   m_params_loader = new typename LandscapeExplorerTraits::Parameters_loader();
   description.add(m_params_loader->get_options_description());
@@ -151,7 +154,6 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
   m_extend = new typename LandscapeExplorerTraits::Sample_extender();
   
   m_landscape = new typename LandscapeExplorerTraits::Landscape_rep();
-  m_stop = new typename LandscapeExplorerTraits::Stop_criterion();
 
   m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);
   if (m_multi_init_point_file_name != "") load_init_points();
