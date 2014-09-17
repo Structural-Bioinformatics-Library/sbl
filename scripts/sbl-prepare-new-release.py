@@ -107,6 +107,35 @@ class New_release_maker:
             self.execute("cp -r %s/%s %s" % (self.get_tmp_dir(), package, package))
             self.execute("git add %s" % package)
 
+    def make_new_version_number(self, mode):
+
+
+        first  = 0
+        second = 0
+        third  = 0
+        if os.path.isfile("%s/VERSION" % self.get_sbl_dir()):
+            fp = open("%s/VERSION" % self.get_sbl_dir(), "r")
+            for line in fp:
+                rem_version = re.search(r'(\d+)\.(\d+)\.(\d+)', line)
+                if rem_version:
+                    first  = int(rem_version.group(1))
+                    second = int(rem_version.group(2))
+                    third  = int(rem_version.group(3))
+            fp.close()
+
+        if mode is 'r':
+            first = first + 1
+        elif mode is 'p':
+            second = second + 1
+        elif mode is 'f':
+            third = third + 1
+        
+        fp = open("%s/VERSION" % self.get_sbl_dir(), "w")
+        fp.write("%d.%d.%d\n" % (first, second, third))
+        fp.close()
+        
+        self.execute("git add VERSION")
+
     def run(self, applications):
 
         #1: move on branch develop and make a pull
@@ -124,6 +153,7 @@ class New_release_maker:
 
         #4: move on branch master, make a pull and merge with develop
         self.execute("git checkout master")  
+        self.make_new_version_number('r')
         self.execute("git pull")  
         self.execute("git merge develop")
 
