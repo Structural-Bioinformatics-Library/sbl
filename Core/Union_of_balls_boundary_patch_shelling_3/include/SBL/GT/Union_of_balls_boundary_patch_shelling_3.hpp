@@ -616,7 +616,6 @@ namespace SBL
 	  uf_faces.union_sets(it->face(), it->opposite()->face());
 
       //connect them by balls (two faces of the same ball will be in the same CC ??)
-#warning("TD: here, uncertain behaviour: faces of a same ball are in the same CC ???")
       for(typename UnionOfBallsBoundary3::Face_iterator it = boundary.faces_begin(); it != boundary.faces_end(); it++)
 	for(typename UnionOfBallsBoundary3::Face_iterator jt = it; jt != boundary.faces_end(); jt++)
 	  if(it != jt && *it->get_dual_simplex() == *jt->get_dual_simplex())
