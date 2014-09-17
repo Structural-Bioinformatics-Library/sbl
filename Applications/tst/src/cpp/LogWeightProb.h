@@ -151,6 +151,7 @@ public:
       ret.zero=false;
       ret.log_wp=this->log_wp + y.log_wp;
     }
+
     return ret;
   }
 

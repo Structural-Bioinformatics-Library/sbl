@@ -2442,7 +2442,9 @@ typename T_RPTree<TreeTraits>::WP T_RPTree<TreeTraits>::recursive_CTW_prob(Tree_
     */
 
     weighted_prob= leaf_prob*(node_ptr->no_split_prob) + left_prob*right_prob*(WP(1.0)-node_ptr->no_split_prob);
-
+    double w =weighted_prob.getWeightProb(); 
+    if((w<0)||(w>1))
+      std::cerr<<"something's wrong"<<std::endl;
     //cout << "level: "<<level<<" weighted_prob: "<<weighted_prob<<"leaf prob: "<<leaf_prob<<endl;
 
   }
