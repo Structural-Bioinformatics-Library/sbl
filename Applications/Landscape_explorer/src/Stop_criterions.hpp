@@ -179,7 +179,7 @@ public:
   inline ~Stop_criterion_nb_samples(void){}
 
   inline void set_options(boost::program_options::options_description& options){}
-  
+
 
   inline std::string get_name(void)const
   {
@@ -216,25 +216,25 @@ public:
 
 };
 
-template<ELSample>
-class Stop_criterion_with_check_points{
+template<class PointD, class ELSample>
+class T_Stop_criterion_with_check_points{
 
 public:
-  typedef Stop_criterion_with_check_points<ELSample> Self;
+  typedef T_Stop_criterion_with_check_points<PointD, ELSample> Self;
 
 private:
-  typedef SBL::Models::T_Points_d_file_loader<ELSample>  File_loader; 
-  typedef std::set<ELSample, Energy_cmp>                 EL_sample_set_with_energy_cmp;
+  typedef SBL::Models::T_Points_d_file_loader<PointD>  File_loader; 
 
  struct Energy_cmp{
   public:
-    bool operator()(EL_sample s, EL_sample t){
+    bool operator()(ELSample s, ELSample t){
       return ELSampleConcept::get_sample(s).get_energy() - ELSampleConcept::get_delta_energy_threshold(s) >
 
 	ELSampleConcept::get_sample(t).get_energy() ;
       
     }
   };
+  typedef std::set<ELSample, Energy_cmp>                 EL_sample_set_with_energy_cmp;
 
 protected:
 
@@ -249,7 +249,7 @@ protected:
 
 public:
 
-  inline Stop_criterion_with_check_points(void): 
+  inline T_Stop_criterion_with_check_points(void): 
     m_is_initialized(false),
     m_nb_samples(std::numeric_limits<unsigned>::max()),
     m_nb_check_points(0),
@@ -257,7 +257,7 @@ public:
   {
   }
 
-  inline ~Stop_criterion_with_check_points(void)
+  inline ~T_Stop_criterion_with_check_points(void)
   {
   }
 
@@ -319,7 +319,7 @@ public:
   
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
-	EL_sample p;
+	ELSample p;
 	ELSampleConcept::default_sample(p);
 	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
 	this->m_check_points.insert(p);
@@ -360,7 +360,7 @@ public:
   inline void set_options(boost::program_options::options_description& options)
   {
   }
-  
+
 
   inline std::string get_name(void)const
   {

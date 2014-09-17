@@ -119,7 +119,7 @@ typedef T_BLN_energy_evaluator<EL_sample, NT>                                   
 typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
 
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
-typedef T_Sample_selector_for_RRT<Sample_generator, NNG_query>     Sample_selector;
+typedef T_Sample_selector_for_RRT<Kernel_d::Point_d, Sample_generator, NNG_query>     Sample_selector;
 typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
 
 
@@ -137,9 +137,9 @@ typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator, Quencher>
 //#endif 
 
 typedef Stop_criterion_nb_samples         Stop_criterion_1;
-typedef Stop_criterion_with_check_points  Stop_criterion_2;
-//typedef T_Multitple_stop_criteria<Stop_criterion_1, Stop_criterion_2> Stop_criterion;
-typedef Stop_criterion_nb_samples         Stop_criterion;
+typedef T_Stop_criterion_with_check_points<Kernel_d::Point_d, EL_sample>  Stop_criterion_2;
+typedef T_Multitple_stop_criteria<Stop_criterion_1, Stop_criterion_2> Stop_criterion;
+//typedef Stop_criterion_nb_samples         Stop_criterion;
 
 typedef T_Landscape_explorer_traits<Parameters_loader, Sample_generator, Sample_selector, Sample_extender, Acceptance_test, Stop_criterion, Landscape_rep, Output_archive> 
 Landscape_explorer_traits;
