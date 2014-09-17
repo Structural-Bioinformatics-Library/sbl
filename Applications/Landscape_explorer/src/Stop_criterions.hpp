@@ -89,7 +89,7 @@ public:
   
   inline bool operator()()
   {
-    assert(this->criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
+    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
       case 1: return this->m_criterion_1();
@@ -102,7 +102,7 @@ public:
   }
 
   inline void set_nb_check_points(unsigned int nb_check_points){
-    assert(this->criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
+    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
       case 1: return this->m_criterion_1.set_nb_check_points(nb_check_points);
@@ -114,7 +114,7 @@ public:
       }
   }
   inline void set_nb_samples(unsigned int nb_samples){
-    assert(this->criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
+    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
       case 1: this->m_criterion_1.set_nb_samples(nb_samples);
@@ -127,7 +127,7 @@ public:
   }
 
   inline void  update(unsigned nb_samples){
-    assert(this->criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
+    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
       case 1: this->m_criterion_1.update(nb_samples);
@@ -140,7 +140,7 @@ public:
   }
 
   inline void force_stop(){
-    assert(this->criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
+    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
       case 1: this->m_criterion_1.force_stop();
@@ -155,7 +155,7 @@ public:
   template <class Archive>
   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
   {
-    assert(this->criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
+    assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
       case 1: boost::serialization::serialize(ar, this->m_criterion_1, version);
