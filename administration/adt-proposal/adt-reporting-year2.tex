@@ -329,7 +329,7 @@ connecting the pre-existing modules.
 
 \item Each module generates its own documentation. Thanks to this
   feature, the workflow of the application is automatically
-  generated. Moreover, since the documentation is handled via doxygen,
+  generated --- see Fig. \ref{fig:vorshell-workflow}. Moreover, since the documentation is handled via doxygen,
   this means that a user can click on the automatically generated
   flowchart presenting the workflow to directly access the C++
   documentation!
@@ -415,10 +415,9 @@ The three major goals for the third year will be as follows:
 \bibliography{\wmybib/abs,\wmybib/biogeom,\wmybib/mcs}
 
 \newpage
+
 \begin{figure}
-\begin{center}
-\includegraphics[height=12.5cm]{FIG/dependencies-space-filling-model}
-\end{center}
+\centerline{\includegraphics[height=12cm]{FIG/dependencies-space-filling-model}}
 \caption{Components involved in the Space Filling Models
   group of applications: (red) Applications; (purple) Modules (from
   Applications and Core); (blue) Core; (orange) Models.}
@@ -426,14 +425,15 @@ The three major goals for the third year will be as follows:
 \end{figure}
 
 \begin{figure}
-\begin{center}
-\input{abs-soft-suite-tree}
-\end{center}
-\caption{Tree representing the \absssuite packages. It is composed of
-  three main libraries: \abscore, \absmodels and \absapplis. The
-  packages not yet integrated but partially repacked are mentioned
-  with the tag Under\_development.}
-\label{fig:absss-tree}
+\centerline{\includegraphics[height=12.5cm]{FIG/sbl-vorlume-pdb__workflow}}
+\caption{Workflow of the application sbl-vorlume-pdb.exe : in the
+  executable name, pdb stands for PDB file name, meaning that the
+  application is designed for molecules loaded from PDB files. The
+  rectangle corresponds to a file loader, and the ellipses to
+  modules. The start rhombus denotes where the workflow begins, and
+  the modules incident to the end rhombus have outputs reported into
+  files.}
+\label{fig:vorshell-workflow}
 \end{figure}
 %% For journals like Proteins etc
 %\renewcommand{\figurename}{Figure S\hspace{-.05cm}~}
