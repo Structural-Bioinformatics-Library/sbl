@@ -5,9 +5,16 @@ set(SBL_USE_LIBS CGAL)
 find_package(SBL)
 
 if(SBL_FOUND)
-
   include(${SBL_USE_FILE})
+
+  add_library(BaseLib Emboss_needle_alignment_wrapper.cpp Emboss_needle_markx10_alignment_loader.cpp)
+
+  #SET(${SBL_COMMON_LIBS} "${SBL_COMMON_LIBS} BaseLib")
   SET(CMAKE_CXX_FLAGS_DEBUG "${CMAKE_CXX_FLAGS_DEBUG} -W -Wall -Wextra")
-  create_single_source_sbl_application(read_align_output)
+  #create_single_source_sbl_application(main)
+  #target_link_libraries(main.exe, BaseLib)
+
+  add_executable(main.exe main.cpp) 
+  target_link_libraries(main.exe ${SBL_COMMON_LIBS} BaseLib) 
 
 endif()

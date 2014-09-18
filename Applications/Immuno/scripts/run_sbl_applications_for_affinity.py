@@ -57,6 +57,9 @@ with open(sys.argv[1], "r") as fh:
                                 "-d", sub_out_dir])
             print(command)
             subprocess.call(command, shell=True)
+
+        # get the atom matchings between bound and unbound form
+        for i in length
     
     
 
