@@ -1,41 +1,44 @@
 \documentclass[11pt]{article}
 
-
+%% packages
+%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \usepackage{amssymb}
 \usepackage{amsmath}
 %%\usepackage{amsthm}
 \usepackage{algorithm}
 \usepackage[noend]{algorithmic}
 
-\usepackage{nicefrac}
+\usepackage{hyperref} %% inclusion after algorithm: mandatory
+\usepackage{url}
+
 \usepackage{boxedminipage}
 \usepackage{graphicx}
 \usepackage{float}
 \usepackage{rotating}
-\usepackage{xspace}
-%\usepackage{underscore}
 
-\usepackage{hyperref}
-\usepackage{url}
+\usepackage{xspace}
+\usepackage{nicefrac}
+%\usepackage{lineno}
+%\usepackage{underscore}
 
 \usepackage{comment}
 \usepackage{soul}
 \usepackage{verbatim}%%block comment
-
 %% writing in French!
 %\usepackage[latin1]{inputenc}
 %warning:  Missing \endcsname inserted + \unhbox
 \usepackage[utf8]{inputenc}
 %\usepackage[french]{babel}
+\usepackage{csquotes} % 	extquote{}
 
-% beamer
-\usepackage[usenames,dvipsnames]{color} % beamer: no
-%\usepackage{multimedia} % beamer: yes
+%% Misc 
+%\usepackage{color}
+\usepackage[usenames,dvipsnames,svgnames,table]{xcolor}
+%\usepackage{fp}       % floating point calculations: cf macro GanttLine
+\usepackage{xparse}   % \NewDocumentCommand
+%\usepackage{eurosym}  % \euro symbol
 
 
-\usepackage{eurosym}
-
-% \usepackage{lineno}
  \usepackage{bibtopic}
 
 
