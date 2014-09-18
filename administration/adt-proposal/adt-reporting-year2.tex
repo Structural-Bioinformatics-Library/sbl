@@ -64,7 +64,7 @@
 \restylefloat{figure}
 \restylefloat{table}
 
-\title{\absssuite: Activity Report}
+\title{\absssuite: Activity Report, Second Year}
 \author{Tom.Dreyfus@inria.fr}
 \date{17/09/2014}
 
@@ -263,7 +263,7 @@ Naturally, every single branch contains directories for
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
 
 While preparing the release, we changed the working name of the
-library, namely
+library from
 %%
 \begin{itemize}
 \item The {\em ABS Software Suite} (\abssuite)
@@ -272,7 +272,7 @@ library, namely
 to a more generic name, namely:
 %%
 \begin{itemize}
-\item The Structural Bioinformatics Library \toblue (SBL) \toblack.
+\item The Structural Bioinformatics Library (SBL).
 \end{itemize}
 
 The corresponding domain name, namely
@@ -285,12 +285,12 @@ The corresponding domain name, namely
 Two unexpected difficulties were faced while we were preparing the
 release for March 2014. To understand them, recall that applications
 from the SBL are clubbed into thematic groups. For example,
-applications from the {\em Space filling models} group deals with
-molecular models defined by union of balls (Fig. \ref{fig:sfm-dependencies}).
-The difficulties are:
+applications from the \codec{Space filling models} group deal with
+molecular models defined by union of balls
+(Fig. \ref{fig:sfm-dependencies}).  The difficulties are:
 
 \begin{itemize}
-\item While developing applications from a group, we realized that we
+\item While developing applications within a group, we realized that we
   were repeatedly instantiating classes from the core with the same
   biophysical models, yielding code duplication.
 
@@ -304,41 +304,41 @@ the library, that of {\bf modules}.  In a nutshell, a module is
 specified as follows:
 
 \begin{itemize}
-\item A module performs a given processing to instances of classes
-  from the SBL. It may be seen as a black box transforming an input
-  into an output.
+\item A module processes instances of classes from the SBL. It may be
+  seen as a black box transforming an input into an output.
 
-\item A module is a template C++ class instantiating \toblue template
-  classes from the Core with specific biophysical models from Models
-  (e.g. an atomic or a coarse grain protein model). A module can also
-  have template arguments such as a Traits class defining the
-  biophysical models to use: this architecture allows to use the
-  modules in different contexts, as for the C++ classes in the
-  Core.\toblack
+\item A module is a template C++ class instantiating template classes
+  from the \codec{Core} with specific biophysical models from
+  \codec{Models} (e.g. an atomic or a coarse grain protein model). A
+  module can also have template arguments such as a Traits class
+  defining the biophysical models to use: this architecture allows to
+  use the modules in different contexts, as for the C++ classes in the
+  \codec{Core}.
 
-\item \fc{more key facts on units}
+\fc{Give an exple: alpha-complex?}
 
-\item  Equipped with the appropriate modules, an application boils
-  down to a graph connecting these modules. That is, designing the
-  applications boils down to connecting modules, the output of one
-  module becoming the input of the module it is connected to.
+\item Equipped with the appropriate modules, designing an application
+  boils down to connecting modules, the output of one module becoming
+  the input of the module it is connected to.
 %%
-NB: practically, modules are stored as nodes in a BOOST graph, so that
-building the application actually consists of creating the graph
-connecting the pre-existing modules.
+Practically,  the application is stored as a 
+BOOST graph, whose nodes are the modules, and whose edges
+correspond to the workflow.
 
 \item Each module generates its own documentation. Thanks to this
-  feature, the workflow of the application is automatically
-  generated --- see Fig. \ref{fig:vorshell-workflow}. Moreover, since the documentation is handled via doxygen,
-  this means that a user can click on the automatically generated
-  flowchart presenting the workflow to directly access the C++
-  documentation!
+  feature, the workflow of the application is automatically generated
+  --- see one example on Fig. \ref{fig:vorshell-workflow}. Moreover,
+  since the documentation is handled via doxygen, a user can click on
+  the automatically generated flowchart presenting the workflow to
+  directly access the C++ documentation!
 \end{itemize}
+\medskip
 
-Modules answer the two difficulties faced above, and reduce the
-development of an application to a {\em plumbing} game, if one may
-say, since one only has to \toblue instantiate the modules and connect
-them. \toblack
+The concept of module answers the two difficulties faced above, and
+reduce the development of an application to a {\em plumbing} game, if
+one may say, since one only has to instantiate the modules and connect 
+them. Naturally, an already intantiated module can be re-used in a
+variety of contexts.
 
 \subsection{Incidence on Year Two}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
@@ -347,8 +347,11 @@ The design and the  development of modules took about four months,
 which was not initially planned.
 
 Modules were also incorporated into parts of the SBL, in particular in
-the group of applications {\em Conformational analysis}. This took
-another 2 months. 
+the group of applications \codec{Conformational analysis}. This took
+another 2 months.  The idea in doing so is that we wanted to challenge
+modules with applications from another group, namely
+\codec{Conformational analysis}. 
+\medskip
 
 One point is worth noticing: as mentioned when we applied for a 3rd
 year (section \ref{sec:side-effect}), the whole ABS project-team is
@@ -364,13 +367,11 @@ SBL:
 \item PhD thesis of Deepesh Agarwal, branch assemblies
 \end{itemize}
 %%
-This practice will naturally ease the integration of other
-contributions into SBL.
+This practice will naturally ease the integration of novel components 
+into the SBL.
 \medskip
 
-Thus, to confirm that the concept of modules was the right one, we
-challenged it with applications from another group, namely {\em
-  Conformational analysis}.
+
 
 
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
@@ -395,16 +396,22 @@ The three major goals for the third year will be as follows:
 \item Exploit the feedback from users and animate the community. This
   point was detailed in the application for a renewal.
 
-\item Release the application of the {\em Conformational
+\item Release the application of the \codec{Conformational
   analysis}. Because, as explained above, these applications have
   already been designed with modules, we expect this endeavor to
   require 3 months. In fact, this second release should be almost
   ready by the end of 2014. The hierarchy of components involved in
-  {\em Conformational analysis} is shown on Fig. \ref{fig:ca-dependencies}
+  \codec{Conformational analysis} is shown on
+  Fig. \ref{fig:ca-dependencies}.
 
-\item Release the applications from the {\em Large assemblies group}.
-  For that group, no redesign has been done, and as detailed in
-  XXXXXXX, we anticipate a budget of XXXX man months.
+
+\fc{XXXX below}
+
+\tored
+\item Release the applications from the \codec{Large assemblies}
+  group.  For that group, no redesign has been done, and as detailed
+  in XXXXXXX, we anticipate a budget of XXXX man months.
+\toblack
 
 \item Optimize the technological transfer. This point has also been
   detailed in the application for a renewal.
@@ -417,11 +424,15 @@ The three major goals for the third year will be as follows:
 
 \newpage
 
+\fc{do not forget to count lines etc}
+
+\fc{recall the difference between pacakge and component???}
+
 \begin{figure}
 \centerline{\includegraphics[height=12cm]{FIG/dependencies-space-filling-model}}
-\caption{Components involved in the Space Filling Models
+\caption{Components involved in the \codec{Space Filling Models}
   group of applications: (red) Applications; (purple) Modules (from
-  Applications and Core); (blue) Core; (orange) Models.}
+  \codec{Applications} and \codec{Core}); (blue) \codec{Core}; (orange) \codec{Models}.}
 \label{fig:sfm-dependencies}
 \end{figure}
 
@@ -441,7 +452,7 @@ The three major goals for the third year will be as follows:
 \centerline{\includegraphics[height=12cm]{FIG/dependencies-conformational-analysis}}
 \caption{Components involved in the Conformational analysis
   group of applications: (red) Applications; (purple) Modules (from
-  Applications and Core); (blue) Core; (orange) Models.}
+  Applications and \codec{Core}); (blue) \codec{Core}; (orange) \codec{Models}.}
 \label{fig:ca-dependencies}
 \end{figure}
 %% For journals like Proteins etc
