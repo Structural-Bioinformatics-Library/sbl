@@ -313,9 +313,15 @@ specified as follows:
   module can also have template arguments such as a Traits class
   defining the biophysical models to use: this architecture allows to
   use the modules in different contexts, as for the C++ classes in the
-  \codec{Core}.
-
-\fc{Give an exple: alpha-complex?}
+  \codec{Core}. \toblue For example, the module
+  \codec{Alpha\_complex\_of\_molecular\_model} computes the
+  $\alpha$-complex of an input set of particles: the input is the set
+  of particles, that can be either atoms, pseudo-atoms or 3D spheres,
+  and it computes the $\alpha$-complex of their union. In addition, it
+  offers functionality such as the possibility to add command-line
+  options such as the value $\alpha$, to dump high level statistics on
+  the $\alpha$-complex, and to report selected outputs into
+  files.\toblack
 
 \item Equipped with the appropriate modules, designing an application
   boils down to connecting modules, the output of one module becoming
