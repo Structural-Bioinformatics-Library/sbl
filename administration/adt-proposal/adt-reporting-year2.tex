@@ -411,13 +411,11 @@ The three major goals for the third year will be as follows:
   Fig. \ref{fig:ca-dependencies}.
 
 
-\fc{XXXX below}
-
-\tored
+\toblue
 \item Release the applications from the \codec{Large assemblies}
-  group.  For that group, no redesign has been done, and as detailed
-  in XXXXXXX, we anticipate a budget of XXXX man months.
-\toblack
+  group. For that group, no redesign has been done, and as detailed in
+  the report after year one, we anticipate a budget of 3.5 man months.
+  \toblack
 
 \item Optimize the technological transfer. This point has also been
   detailed in the application for a renewal.
@@ -430,9 +428,9 @@ The three major goals for the third year will be as follows:
 
 \newpage
 
-\fc{do not forget to count lines etc}
-
-\fc{component becomes classes}
+\td{problem with classes: there are duplicates , for example for
+  templates with dummy argument (for static), there are components in
+  IO without class (for serialization for example)}
 
 \begin{figure}
 \centerline{\includegraphics[height=12cm]{FIG/dependencies-space-filling-model}}
@@ -445,7 +443,7 @@ The three major goals for the third year will be as follows:
 
 \begin{figure}
 \centerline{\includegraphics[height=12.5cm]{FIG/sbl-vorlume-pdb__workflow}}
-\caption{Workflow of the application sbl-vorlume-pdb.exe : in the
+\caption{{\bf Workflow of the application sbl-vorlume-pdb.exe}. In the
   executable name, pdb stands for PDB file name, meaning that the
   application is designed for molecules loaded from PDB files. The
   rectangle corresponds to a file loader, and the ellipses to
@@ -457,9 +455,10 @@ The three major goals for the third year will be as follows:
 
 \begin{figure}
 \centerline{\includegraphics[height=12cm]{FIG/dependencies-conformational-analysis}}
-\caption{Components involved in the Conformational analysis
-  group of applications: (red) Applications; (purple) Modules (from
-  Applications and \codec{Core}); (blue) \codec{Core}; (orange) \codec{Models}.}
+\caption{{\bf Components involved in the \codec{Conformational
+      analysis} group of applications.} The components are displayed
+  as follows: (red) Applications; (purple) Modules (from Applications
+  and \codec{Core}); (blue) \codec{Core}; (orange) \codec{Models}.}
 \label{fig:ca-dependencies}
 \end{figure}
 %% For journals like Proteins etc
