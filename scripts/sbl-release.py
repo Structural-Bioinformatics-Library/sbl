@@ -200,7 +200,7 @@ class New_release_maker:
             applications = []
             fp = open(filename, "r")
             for line in fp:
-                rem_package = re.search(r'([^\s]+)\s*\n', line)
+                rem_package = re.search(r'([^\s]+)\s*', line)
                 if rem_package:
                     applications.append(rem_package.group(1))
             fp.close()
