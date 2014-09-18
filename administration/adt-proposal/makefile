@@ -13,7 +13,7 @@ one:
 	pdflatex adt-reporting-year1.tex 
 
 two:
-	pdflatex adt-reporting-year1.tex 
+	pdflatex adt-reporting-year2.tex 
 
 
 send:
