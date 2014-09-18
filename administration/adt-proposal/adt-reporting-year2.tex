@@ -313,23 +313,8 @@ specified as follows:
   module can also have template arguments such as a Traits class
   defining the biophysical models to use: this architecture allows to
   use the modules in different contexts, as for the C++ classes in the
-  \codec{Core}. \toblue For example, the module
-  \codec{Alpha\_complex\_of\_molecular\_model} computes the
-  $\alpha$-complex of an input set of particles: the input is the set
-  of particles, that can be either atoms, pseudo-atoms or 3D spheres,
-  and it computes the $\alpha$-complex of their union. In addition, it
-  offers functionality such as the possibility to add command-line
-  options such as the value $\alpha$, to dump high level statistics on
-  the $\alpha$-complex, and to report selected outputs into
-  files.\toblack
+  \codec{Core}. 
 
-\item Equipped with the appropriate modules, designing an application
-  boils down to connecting modules, the output of one module becoming
-  the input of the module it is connected to.
-%%
-Practically,  the application is stored as a 
-BOOST graph, whose nodes are the modules, and whose edges
-correspond to the workflow.
 
 \item Each module generates its own documentation. Thanks to this
   feature, the workflow of the application is automatically generated
@@ -339,6 +324,30 @@ correspond to the workflow.
   directly access the C++ documentation!
 \end{itemize}
 \medskip
+
+Here is an example. The \codec{Alpha\_complex\_of\_molecular\_model}
+computes the $\alpha$-complex of an input set of particles: the input
+is the set of particles, that can be either atoms, pseudo-atoms or 3D
+spheres, and it computes the $\alpha$-complex of their union. In
+addition, it offers functionalities such as the possibility to add
+command-line options (e.g. the value $\alpha$), to dump high level
+statistics on the $\alpha$-complex, and to report selected outputs
+into files, \dots. 
+%%
+This particular module is used in all applications from the group
+\codec{Space filling models}.
+\medskip
+
+
+Equipped with the appropriate modules, designing an application boils
+down to connecting modules, the output of one module becoming the
+input of the module it is connected to.
+%%
+Practically,  the application is stored as a 
+BOOST graph, whose nodes are the modules, and whose edges
+correspond to the workflow.
+
+
 
 The concept of module answers the two difficulties faced above, and
 reduce the development of an application to a {\em plumbing} game, if
@@ -392,6 +401,13 @@ We are now ready for the first release. The architecture to be
 released before the end of October {\bf (Hard deadline)} is presented
 on Fig. \ref{fig:sfm-dependencies}.
 
+The statistics are:
+\begin{itemize}
+\item \# classes: 151
+\item \# lines of C++/python: 65,000
+\item \# pages of documentation: $\sim$ 1000
+\end{itemize}
+
 
 \subsection{Year Three}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
@@ -409,16 +425,22 @@ The three major goals for the third year will be as follows:
   ready by the end of 2014. The hierarchy of components involved in
   \codec{Conformational analysis} is shown on
   Fig. \ref{fig:ca-dependencies}.
+%%
+The corresponding  statistics are:
+\begin{itemize}
+\item \# classes: 110
+\item \# lines of C++/python: 49,000
+\item \# pages of documentation: $\sim$ 800
+\end{itemize}
 
 
-\toblue
 \item Release the applications from the \codec{Large assemblies}
   group. For that group, no redesign has been done, and as detailed in
   the report after year one, we anticipate a budget of 3.5 man months.
-  \toblack
 
 \item Optimize the technological transfer. This point has also been
-  detailed in the application for a renewal.
+  detailed in the application for a renewal. At this stage, we foresee
+  a budget of 6 months for this task.
 \end{enumerate}
 
 
@@ -428,6 +450,7 @@ The three major goals for the third year will be as follows:
 
 \newpage
 
+\begin{comment}
 \td{problem with classes: there are duplicates , for example for
   templates with dummy argument (for static), there are components in
   IO without class (for serialization for example)}
@@ -437,6 +460,8 @@ The three major goals for the third year will be as follows:
 
 \td{recount of classes for SFM based on script: CADS (84),
   GT(178), CSB(80), IO(114), Modules(88), Models(92), Others(80), Total(716)}
+\end{comment}
+
 
 \begin{figure}
 \centerline{\includegraphics[height=12cm]{FIG/dependencies-space-filling-model}}
@@ -451,11 +476,10 @@ The three major goals for the third year will be as follows:
 \centerline{\includegraphics[height=12.5cm]{FIG/sbl-vorlume-pdb__workflow}}
 \caption{{\bf Workflow of the application sbl-vorlume-pdb.exe}. In the
   executable name, pdb stands for PDB file name, meaning that the
-  application is designed for molecules loaded from PDB files. The
-  rectangle corresponds to a file loader, and the ellipses to
-  modules. The start rhombus denotes where the workflow begins, and
-  the modules incident to the end rhombus have outputs reported into
-  files.}
+  application is designed for molecular models with PDB file
+  format. The rectangle corresponds to a file loader, and the ellipses
+  to modules. The start rhombus denotes the workflow origin; the
+  modules incident to the terminal (end) dump the results into files.}
 \label{fig:vorshell-workflow}
 \end{figure}
 
