@@ -73,7 +73,6 @@ class New_release_maker:
         released_packages = []
 
         for package in applications:
-            print package
             released_packages.append("Applications/%s" % package)
             if os.path.isfile("%s/Applications/%s/dependencies.txt" % (self.get_sbl_dir(), package)):
                 print "Looking for  dependencies of %s..." % package
