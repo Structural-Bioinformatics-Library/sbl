@@ -73,20 +73,10 @@
 
 \begin{abstract}
 This document summarizes the development of the \absssuite carried out
-during the first year of my position as engineer, within the \abs project-team.
-\end{abstract}
+during the first year of my position as engineer, within the \abs
+project-team.
 
-
-\begin{comment}
-Todolist:
-
-- Context: project-team, underlying scientific aspects and objectives of the ADT ( 1 to 2 pages max)
-\end{comment}
-
-
-\begin{abstract}
 To report on year 2 of the ADT, we proceed as follows:
-
 \begin{itemize}
 \item Sections \ref{sec:intro} and \ref{sec:context} respectively
   recall the goal of the ADT, and the status by the time of the
@@ -101,6 +91,14 @@ To report on year 2 of the ADT, we proceed as follows:
 \end{itemize}
 \end{abstract}
 
+
+\begin{comment}
+Todolist:
+
+- Context: project-team, underlying scientific aspects and objectives of the ADT ( 1 to 2 pages max)
+\end{comment}
+
+
 {\small
 \tableofcontents}
 
@@ -113,6 +111,14 @@ To report on year 2 of the ADT, we proceed as follows:
 \label{sec:intro}
 %%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
+\HLine
+\tored
+\begin{center}
+NB: this section is a copy-paste of the proposal posted to obtain a
+third year.
+\end{center}
+\toblack
+\HLine
 
 The {\em ABS Software Suite} (\abssuite), developed by the \abs
 project-team, is a library dedicated to the modeling of
@@ -260,13 +266,13 @@ While preparing the release, we changed the working name of the
 library, namely
 %%
 \begin{itemize}
-\item The {\em ABS Software Suite} (\abssuite
+\item The {\em ABS Software Suite} (\abssuite)
 \end{itemize}
 %%
 to a more generic name, namely:
 %%
 \begin{itemize}
-\item The Structural Bioinformatics Library.
+\item The Structural Bioinformatics Library \toblue (SBL) \toblack.
 \end{itemize}
 
 The corresponding domain name, namely
@@ -280,7 +286,7 @@ Two unexpected difficulties were faced while we were preparing the
 release for March 2014. To understand them, recall that applications
 from the SBL are clubbed into thematic groups. For example,
 applications from the {\em Space filling models} group deals with
-molecular models defined by union of balls (Fig. \ref{new-fig}).
+molecular models defined by union of balls (Fig. \ref{fig:sfm-dependencies}).
 The difficulties are:
 
 \begin{itemize}
@@ -298,13 +304,17 @@ the library, that of {\bf modules}.  In a nutshell, a module is
 specified as follows:
 
 \begin{itemize}
-\item A module is a  C++ class instantiating classes for the Core with
-  a specific biophysical model (e.g. an atomic or a coarse grain
-  protein model).
+\item A module performs a given processing to instances of classes
+  from the SBL. It may be seen as a black box transforming an input
+  into an output.
 
-\item A module performs  a given processing to instances of
-  classes from the SBL. It may be seen as a black box transforming an
-  input into an output.
+\item A module is a template C++ class instantiating \toblue template
+  classes from the Core with specific biophysical models from Models
+  (e.g. an atomic or a coarse grain protein model). A module can also
+  have template arguments such as a Traits class defining the
+  biophysical models to use: this architecture allows to use the
+  modules in different contexts, as for the C++ classes in the
+  Core.\toblack
 
 \item \fc{more key facts on units}
 
@@ -327,7 +337,8 @@ connecting the pre-existing modules.
 
 Modules answer the two difficulties faced above, and reduce the
 development of an application to a {\em plumbing} game, if one may
-say, since one only has to connect modules.
+say, since one only has to \toblue instantiate the modules and connect
+them. \toblack
 
 \subsection{Incidence on Year Two}
 %%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%
@@ -339,10 +350,11 @@ Modules were also incorporated into parts of the SBL, in particular in
 the group of applications {\em Conformational analysis}. This took
 another 2 months. 
 
-On point is worth noticing: as mentioned when we applied for a 3rd
+One point is worth noticing: as mentioned when we applied for a 3rd
 year (section \ref{sec:side-effect}), the whole ABS project-team is
 now using SBL for research projects, using specific branches of the
-git repository. More precisely, five PhD thesis now contribute to the SBL:
+git repository. More precisely, five PhD thesis now contribute to the
+SBL:
 %%
 \begin{itemize}
 \item PhD thesis of Simon Marillet, branch immuno
@@ -403,6 +415,16 @@ The three major goals for the third year will be as follows:
 \bibliography{\wmybib/abs,\wmybib/biogeom,\wmybib/mcs}
 
 \newpage
+\begin{figure}
+\begin{center}
+\includegraphics[height=13cm]{FIG/dependencies-space-filling-model}
+\end{center}
+\caption{Components involved in the Space Filling Models
+  group of applications: (red) Applications; (purple) Modules (from
+  Applications and Core); (blue) Core; (orange) Models.}
+\label{fig:sfm-dependencies}
+\end{figure}
+
 \begin{figure}
 \begin{center}
 \input{abs-soft-suite-tree}
