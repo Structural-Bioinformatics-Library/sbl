@@ -10,12 +10,46 @@ if len(sys.argv) < 2:
 
 exec_dir = "/user/smarille/home/projects/proj-soft/sbl/sbl_bin/"
 pdb_dir = "/user/smarille/home/projects/proj-research/simon-papers/trunk/scripts/IMGT/affinity_flexibility/affinity/structures/"
-execs = ("sbl-vorpack-ABW.exe",
+sbl_execs = ("sbl-vorpack-ABW.exe",
          "sbl-vorlume-pdb-whole-output.exe")#,
          #"sbl-intervor-ABW-atomic.exe")
+align_exec = "align_PDB_sequences.exe"
+needle_path = "/run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/src/protein_sequence_alignment/EMBOSS-6.6.0/emboss/needle"
+id_matrix_path = "/run/netsop/u/sop-nas2a/vol/home_abs/smarille/projects/proj-soft/sbl/Applications/Immuno/src/protein_sequence_alignment/id_matrix.txt"
 options = ("-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -w -l", 
            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -w -l")#,
            #"-P _PARTS1_ -P _PARTS2_ --extra-interfaces --hetatoms -v -w -l")
+
+def run_align(pdb_id1, pdb_id2, chain1, chain2, fname):
+    pdb_path_b = pdb_dir + pdb_id1 + ".pdb"
+    pdb_path_u = pdb_dir + pdb_id2 + ".pdb"
+    command = " ".join(align_exec, "-f", pdb_path_b, "-f", pdb_path_u,
+                       "-c", chain1, "-c", chain2, "-x", needle_path,
+                       "-d", id_matrix_path, ">", fname)
+    print(command)
+    subprocess.call(command, shell=True)
+    
+def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, fname):
+    identities = {}
+    # try all combinations of chains
+    for c1 in chains1:
+        for c2 in chains2:
+            tmp_fname = "_tmp_%s_%s.txt" % (c1, c2)
+            run_align(pdb_id1, pdb_id2, c1, c2, fname)
+            # get the identity
+            with open(fname) as fh:
+                for line in fh:
+                    if line[0] == '#':
+                        identities[line.strip().split(" ")[1]] = fname
+                        break
+            # rename and keep file with highest identities
+            max_id = max(identities.keys())
+            max_fname = identities[max_id]
+            os.rename(max_fname, "receptor_matchings.txt")
+            for fn in os.listdir():
+                if "_tmp_" in fn:
+                    os.remove(fn)
+
 
 # affinity_correspondance.tsv
 with open(sys.argv[1], "r") as fh:
@@ -25,41 +59,75 @@ with open(sys.argv[1], "r") as fh:
 
         elts = line.split("\t")
         complex_pdb_id = elts[0].upper()
-        bound_partner_a_chains = elts[1]
-        bound_partner_b_chains = elts[3]
+        bound_partner_r_chains = elts[1]
+        bound_partner_l_chains = elts[3]
+        # (receptor, ligand)
         unbound_partners_pdb_ids = (elts[6], elts[9])
         unbound_partners_chains = (elts[7], elts[10])
 
         # process complex
         complex_pdb_path = pdb_dir + complex_pdb_id + ".pdb"
         
-        out_dir = "%s_%s_%s" % (complex_pdb_id, bound_partner_a_chains, bound_partner_b_chains)
+        out_dir = "%s_%s_%s" % (complex_pdb_id, bound_partner_r_chains, bound_partner_l_chains)
         if os.path.exists(out_dir):
             print("Directory %s already_exists. Skipped." % out_dir)
             continue
         else:
             #pass
             os.makedirs(out_dir)
-        for (ex, opts) in zip(execs, options):
-            options_instance = opts.replace("_PARTS1_", bound_partner_a_chains).replace("_PARTS2_", bound_partner_b_chains)
+
+        # multiple program on the bound complex
+        for (ex, opts) in zip(sbl_execs, options):
+            options_instance = opts.replace("_PARTS1_", bound_partner_r_chains).replace("_PARTS2_", bound_partner_l_chains)
             command = " ".join([exec_dir + ex, "-f", complex_pdb_path, options_instance, "-d", out_dir])
             print(command)
             subprocess.call(command, shell=True)
 
-        # process unbound forms
+        # process unbound forms ("receptor" + "ligand")
         for (pdb_id, chains) in zip(unbound_partners_pdb_ids, unbound_partners_chains):
             pdb_path = pdb_dir + pdb_id + ".pdb"
             options_instance = options[1].replace("_PARTS1_", chains).replace("_PARTS2_", "")
             sub_out_dir = "%s/%s_%s" % (out_dir, pdb_id, chains)
             if not os.path.isdir(sub_out_dir):
                 os.makedirs(sub_out_dir)
-            command = " ".join([exec_dir + execs[1], "-f", pdb_path, options_instance, 
+            command = " ".join([exec_dir + sbl_execs[1], "-f", pdb_path, options_instance, 
                                 "-d", sub_out_dir])
             print(command)
             subprocess.call(command, shell=True)
 
         # get the atom matchings between bound and unbound form
-        for i in length
+        # receptor
+        # easy case: only one chain in both bound and unbound files
+        if len(bound_partner_r_chains) == len(unbound_partners_chains[0]):
+            if len(bound_partner_r_chains) == 1:
+                run_align(complex_pdb_id, unbound_partners_pdb_ids[0], 
+                          bound_partner_r_chains[0], unbound_partners_chains[0][0], 
+                          "receptor_matchings.txt")
+            # medium case, several chains but same number in bound and unbound files
+            else:
+                run_combinations_align(complex_pdb_id, unbound_partners_pdb_ids[0], 
+                                       bound_partner_r_chains, unbound_partners_chains[0], 
+                                       "receptor_matchings.txt")
+                    
+        # ligand
+        # easy case: only one chain in both bound and unbound files
+        if len(bound_partner_l_chains) == len(unbound_partners_chains[1]) and \
+           len(bound_partner_l_chains) == 1::
+            run_align(complex_pdb_id, unbound_partners_pdb_ids[1], 
+                      bound_partner_l_chains[0], unbound_partners_chains[1][0],
+                      "ligand_matchings.txt")
+        # medium case, several chains but same number in bound and unbound files
+        else:
+            run_combinations_align(complex_pdb_id, unbound_partners_pdb_ids[1], 
+                                   bound_partner_l_chains, unbound_partners_chains[1], 
+                                   "ligand_matchings.txt")
+
+        
+        
+        # tough case: different numbers of chains in the bound and unbound pdb
+        
+
+
     
     
 

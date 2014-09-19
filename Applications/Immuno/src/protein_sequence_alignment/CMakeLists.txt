@@ -14,7 +14,7 @@ if(SBL_FOUND)
   #create_single_source_sbl_application(main)
   #target_link_libraries(main.exe, BaseLib)
 
-  add_executable(main.exe main.cpp) 
-  target_link_libraries(main.exe ${SBL_COMMON_LIBS} BaseLib) 
+  add_executable(align_PDB_sequences.exe align_PDB_sequences.cpp) 
+  target_link_libraries(align_PDB_sequences.exe ${SBL_COMMON_LIBS} BaseLib) 
 
 endif()
