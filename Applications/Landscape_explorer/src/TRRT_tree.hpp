@@ -190,13 +190,17 @@ public:
       
     }
     //if the point p hasnt been added to the tree than add it now
-    if (!ELSampleConcept::get_sample(p).has_secondary_index())  record_sample(p);
+    if (!ELSampleConcept::get_sample(p).has_secondary_index()){
+      record_sample(p);
+      stop.update(*this);
+    }
 
     Vertex u,v;
     //if first node add p to the tree as well
     if (init() && !select.is_existing(p)){
-      // u = record_sample(p);
+      //u = record_sample(p);
       select.update_query(p);
+      stop.update(*this);
 
     }
 

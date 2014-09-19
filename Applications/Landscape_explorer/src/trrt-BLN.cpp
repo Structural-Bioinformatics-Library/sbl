@@ -137,7 +137,7 @@ typedef T_TRRT_tree< RRT_representation_graph_traits,Height_evaluator, Quencher>
 //#endif 
 
 typedef Stop_criterion_nb_samples         Stop_criterion_1;
-typedef T_Stop_criterion_with_check_points<Kernel_d::Point_d, EL_sample>  Stop_criterion_2;
+typedef T_Stop_criterion_with_check_points_with_quench<Kernel_d::Point_d, EL_sample, Quencher>  Stop_criterion_2;
 typedef T_Multitple_stop_criteria<Stop_criterion_1, Stop_criterion_2> Stop_criterion;
 //typedef Stop_criterion_nb_samples         Stop_criterion;
 

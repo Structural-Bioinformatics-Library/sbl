@@ -111,11 +111,11 @@ public:
     assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
-      case 1: this->m_criterion_1.set_nb_samples(nb_samples);
-      case 2: this->m_criterion_2.set_nb_samples(nb_samples);
-      case 3: this->m_criterion_3.set_nb_samples(nb_samples);
-      case 4: this->m_criterion_4.set_nb_samples(nb_samples);
-      case 5: this->m_criterion_5.set_nb_samples(nb_samples);
+      case 1: this->m_criterion_1.set_nb_samples(nb_samples); break;
+      case 2: this->m_criterion_2.set_nb_samples(nb_samples); break;
+      case 3: this->m_criterion_3.set_nb_samples(nb_samples); break;
+      case 4: this->m_criterion_4.set_nb_samples(nb_samples); break;
+      case 5: this->m_criterion_5.set_nb_samples(nb_samples); break;
       default: assert(false);
       }
   }
@@ -125,11 +125,11 @@ public:
     assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
-      case 1: this->m_criterion_1.update(landscape);
-      case 2: this->m_criterion_2.update(landscape);
-      case 3: this->m_criterion_3.update(landscape);
-      case 4: this->m_criterion_4.update(landscape);
-      case 5: this->m_criterion_5.update(landscape);
+      case 1: this->m_criterion_1.update(landscape); break;
+      case 2: this->m_criterion_2.update(landscape); break;
+      case 3: this->m_criterion_3.update(landscape); break;
+      case 4: this->m_criterion_4.update(landscape); break;
+      case 5: this->m_criterion_5.update(landscape); break;
       default: assert(false);
       }
   }
@@ -138,11 +138,11 @@ public:
     assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
-      case 1: this->m_criterion_1.force_stop();
-      case 2: this->m_criterion_2.force_stop();
-      case 3: this->m_criterion_3.force_stop();
-      case 4: this->m_criterion_4.force_stop();
-      case 5: this->m_criterion_5.force_stop();
+      case 1: this->m_criterion_1.force_stop(); break;
+      case 2: this->m_criterion_2.force_stop(); break;
+      case 3: this->m_criterion_3.force_stop(); break;
+      case 4: this->m_criterion_4.force_stop(); break;
+      case 5: this->m_criterion_5.force_stop(); break;
       default: assert(false);
       }
   }
@@ -153,11 +153,11 @@ public:
     assert(this->m_criterion_number > 0 && this->m_criterion_number <= this->m_number_of_criteria);
     switch(this->m_criterion_number)
       {
-      case 1: boost::serialization::serialize(ar, this->m_criterion_1, version);
-      case 2: boost::serialization::serialize(ar, this->m_criterion_2, version);
-      case 3: boost::serialization::serialize(ar, this->m_criterion_3, version);
-      case 4: boost::serialization::serialize(ar, this->m_criterion_4, version);
-      case 5: boost::serialization::serialize(ar, this->m_criterion_5, version);
+      case 1: boost::serialization::serialize(ar, this->m_criterion_1, version); break;
+      case 2: boost::serialization::serialize(ar, this->m_criterion_2, version); break;
+      case 3: boost::serialization::serialize(ar, this->m_criterion_3, version); break;
+      case 4: boost::serialization::serialize(ar, this->m_criterion_4, version); break;
+      case 5: boost::serialization::serialize(ar, this->m_criterion_5, version); break;
       default: assert(false);
       }
   }
@@ -216,6 +216,7 @@ public:
 
 };
 
+
 template<class PointD, class ELSample>
 class T_Stop_criterion_with_check_points{
 
@@ -246,6 +247,8 @@ protected:
   unsigned int                  m_nb_samples;
   unsigned int                  m_nb_check_points;
   unsigned int                  m_current_nb_samples;
+
+
 
 public:
 
@@ -292,7 +295,10 @@ public:
       this->load_check_points();
 
     typename EL_sample_set_with_energy_cmp::iterator it = this->m_check_points.find(landscape.get_last_sample());
-      
+    std::cout<<landscape.get_energy(landscape.get_last_sample())<<std::endl;
+
+
+    
     if (it != this->m_check_points.end())
       {
 	m_nb_check_points--;
@@ -322,11 +328,162 @@ public:
 	ELSample p;
 	ELSampleConcept::default_sample(p);
 	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+
+	std::cout<<"Loading check point: "<<std::endl;
+
 	this->m_check_points.insert(p);
       }
 
     this->m_nb_check_points = this->m_check_points.size();
     this->m_is_initialized = true;
+
+  }
+
+  //Serialization
+      
+  public:
+
+  friend class access;
+
+  template <class Archive>
+    inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+  {
+    ar & boost::serialization::make_nvp("nb_samples", m_nb_samples);
+
+  }
+
+}; 
+
+template<class PointD, class ELSample, class Quencher>
+class T_Stop_criterion_with_check_points_with_quench{
+
+public:
+  typedef T_Stop_criterion_with_check_points_with_quench<PointD, ELSample, Quencher> Self;
+
+private:
+  typedef SBL::Models::T_Points_d_file_loader<PointD>  File_loader; 
+
+ struct Energy_cmp{
+  public:
+    bool operator()(ELSample s, ELSample t){
+      return ELSampleConcept::get_sample(s).get_energy() - ELSampleConcept::get_delta_energy_threshold(s) >
+
+	ELSampleConcept::get_sample(t).get_energy() ;
+      
+    }
+  };
+  typedef std::set<ELSample, Energy_cmp>                 EL_sample_set_with_energy_cmp;
+
+protected:
+
+  std::string                   m_check_point_file_name;
+  bool                          m_is_initialized;
+
+  EL_sample_set_with_energy_cmp m_check_points;
+
+  unsigned int                  m_nb_samples;
+  unsigned int                  m_nb_check_points;
+  unsigned int                  m_current_nb_samples;
+  Quencher quench;
+
+
+
+public:
+
+  inline T_Stop_criterion_with_check_points_with_quench(void): 
+    m_is_initialized(false),
+    m_nb_samples(std::numeric_limits<unsigned>::max()),
+    m_nb_check_points(0),
+    m_current_nb_samples(0)
+  {
+  }
+
+  inline ~T_Stop_criterion_with_check_points_with_quench(void)
+  {
+  }
+
+  inline void set_options(boost::program_options::options_description& options)
+  {
+    options.add_options()
+      ("multi-check-point,c", boost::program_options::value<std::string>(&this->m_check_point_file_name), 
+       "Stop the algo when the check points basins have been visited");
+  }
+
+  inline std::string get_name(void)const
+  {
+    return "Criterion with check points";
+  }
+
+  inline bool operator()()
+  {
+    // if(!this->m_is_initialized)
+    //   this->load_check_points(landscape);
+    return m_nb_check_points == 0 || m_nb_samples == m_current_nb_samples;
+  }
+
+  inline void set_nb_samples(unsigned int nb_samples)
+  {
+    m_nb_samples = nb_samples;
+  }
+
+  template <class LandscapeRep>
+    inline void update(LandscapeRep& landscape)
+  {
+    if(!this->m_is_initialized){
+      this->load_check_points(landscape);
+    }
+    std::pair<bool, ELSample> p_quenched = quench(landscape.get_last_sample());
+    
+    if (p_quenched.first ){
+      landscape.set_energy(p_quenched.second);
+
+    typename EL_sample_set_with_energy_cmp::iterator it = this->m_check_points.find(p_quenched.second);
+
+    std::cout<<landscape.get_energy(p_quenched.second)<<std::endl;
+
+
+    
+    if (it != this->m_check_points.end())
+      {
+	m_nb_check_points--;
+	std::cerr << "UPDATE: removing one check point, " << m_nb_check_points << " remaining check point(s)." << std::endl;
+	this->m_check_points.erase(it);
+      }
+
+    }
+    m_current_nb_samples++;
+  }
+
+  inline void force_stop()
+  {
+    m_nb_samples = m_current_nb_samples;
+  }
+
+  //Internal Method: loading the check points
+
+  private:
+  template <class LandscapeRep>
+
+  inline void load_check_points(LandscapeRep& landscape)
+  {
+    File_loader file_loader;
+    file_loader.get_file_names().push_back(m_check_point_file_name.c_str());
+    file_loader.load();
+  
+    for(unsigned i = 0; i < file_loader.get_data().size(); i++)
+      {
+	ELSample p;
+	ELSampleConcept::default_sample(p);
+	ELSampleConcept::make_sample(file_loader.get_data()[i], p);
+	landscape.set_energy(p);
+	std::cout<<"Loading check point: "<<std::endl;
+
+	this->m_check_points.insert(p);
+      }
+
+    this->m_nb_check_points = this->m_check_points.size();
+    this->m_is_initialized = true;
+
   }
 
   //Serialization

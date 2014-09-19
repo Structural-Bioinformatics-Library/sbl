@@ -90,7 +90,6 @@ public:
     }
   };
 
-  typedef std::set<EL_sample, Energy_cmp>                 EL_sample_set_with_energy_cmp;
 
 
 public:
@@ -101,7 +100,6 @@ public:
   
   Quencher quench;
 
-  EL_sample_set_with_energy_cmp m_ref_minima;
 
 
 protected:
@@ -174,7 +172,6 @@ public:
     //if first node add p to the minima graph as well
     if (init()){
       u = record_sample(p);
-
     }
     
     //add the q node in the minima graph
@@ -197,32 +194,6 @@ public:
     return true;
   }
 
-   bool check_quenched_sample(EL_sample& p){
-
-    unsigned layer ;
-    
-      
-    typename EL_sample_set_with_energy_cmp::iterator it = m_ref_minima.find(p);
-    if (it != m_ref_minima.end())
-      {
-	m_ref_minima.erase(it);
-	  return true;
-      }
-    
-    
-    return false;
-	 
- }
-  template<class InputIterator>
-  void set_check_points(InputIterator begin, InputIterator end){
-    InputIterator it = begin;
-    for (; it!= end; it++){
-      this->set_energy(*it);
-      m_ref_minima.insert(*it);
-    }
-    std::cout <<  "reference minima recorded: " << m_ref_minima.size() << std::endl;
- }
-  
   inline Vertex record_sample(EL_sample& p){
       Vertex u = boost::add_vertex(m_minima_graph);
       ELSampleConcept::get_sample(p).set_secondary_index(u);

@@ -144,11 +144,11 @@ public:
     assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
-      case 1: this->m_test_1.set_kB(kB);
-      case 2: this->m_test_2.set_kB(kB);
-      case 3: this->m_test_3.set_kB(kB);
-      case 4: this->m_test_4.set_kB(kB);
-      case 5: this->m_test_5.set_kB(kB);
+      case 1: this->m_test_1.set_kB(kB); break;
+      case 2: this->m_test_2.set_kB(kB); break;
+      case 3: this->m_test_3.set_kB(kB); break;
+      case 4: this->m_test_4.set_kB(kB); break;
+      case 5: this->m_test_5.set_kB(kB); break;
       default: assert(false);
       }
   }
@@ -156,11 +156,11 @@ public:
     assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
-      case 1: this->m_test_1.set_nb_fails_max(nb_fails_max);
-      case 2: this->m_test_2.set_nb_fails_max(nb_fails_max);
-      case 3: this->m_test_3.set_nb_fails_max(nb_fails_max);
-      case 4: this->m_test_4.set_nb_fails_max(nb_fails_max);
-      case 5: this->m_test_5.set_nb_fails_max(nb_fails_max);
+      case 1: this->m_test_1.set_nb_fails_max(nb_fails_max); break;
+      case 2: this->m_test_2.set_nb_fails_max(nb_fails_max); break;
+      case 3: this->m_test_3.set_nb_fails_max(nb_fails_max); break;
+      case 4: this->m_test_4.set_nb_fails_max(nb_fails_max); break;
+      case 5: this->m_test_5.set_nb_fails_max(nb_fails_max); break;
       default: assert(false);
       }
   }
@@ -168,11 +168,11 @@ public:
     assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
-      case 1: this->m_test_1.set_T_init(T);
-      case 2: this->m_test_2.set_T_init(T);
-      case 3: this->m_test_3.set_T_init(T);
-      case 4: this->m_test_4.set_T_init(T);
-      case 5: this->m_test_5.set_T_init(T);
+      case 1: this->m_test_1.set_T_init(T); break;
+      case 2: this->m_test_2.set_T_init(T); break;
+      case 3: this->m_test_3.set_T_init(T); break;
+      case 4: this->m_test_4.set_T_init(T); break;
+      case 5: this->m_test_5.set_T_init(T); break;
       default: assert(false);
       }
   }
@@ -180,11 +180,11 @@ public:
     assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
-      case 1: this->m_test_1.set_lambda(lambda);
-      case 2: this->m_test_2.set_lambda(lambda);
-      case 3: this->m_test_3.set_lambda(lambda);
-      case 4: this->m_test_4.set_lambda(lambda);
-      case 5: this->m_test_5.set_lambda(lambda);
+      case 1: this->m_test_1.set_lambda(lambda); break;
+      case 2: this->m_test_2.set_lambda(lambda); break;
+      case 3: this->m_test_3.set_lambda(lambda); break;
+      case 4: this->m_test_4.set_lambda(lambda); break;
+      case 5: this->m_test_5.set_lambda(lambda); break;
       default: assert(false);
       }
   }
@@ -192,11 +192,11 @@ public:
     assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
-      case 1: this->m_test_1.update();
-      case 2: this->m_test_2.update();
-      case 3: this->m_test_3.update();
-      case 4: this->m_test_4.update();
-      case 5: this->m_test_5.update();
+      case 1: this->m_test_1.update(); break;
+      case 2: this->m_test_2.update(); break;
+      case 3: this->m_test_3.update(); break;
+      case 4: this->m_test_4.update(); break;
+      case 5: this->m_test_5.update(); break;
       default: assert(false);
       }
   }
@@ -207,11 +207,11 @@ public:
     assert(this->m_test_number > 0 && this->m_test_number <= this->m_number_of_tests);
     switch(this->m_test_number)
       {
-      case 1: boost::serialization::serialize(ar, this->m_test_1, version);
-      case 2: boost::serialization::serialize(ar, this->m_test_2, version);
-      case 3: boost::serialization::serialize(ar, this->m_test_3, version);
-      case 4: boost::serialization::serialize(ar, this->m_test_4, version);
-      case 5: boost::serialization::serialize(ar, this->m_test_5, version);
+      case 1: boost::serialization::serialize(ar, this->m_test_1, version); break;
+      case 2: boost::serialization::serialize(ar, this->m_test_2, version); break;
+      case 3: boost::serialization::serialize(ar, this->m_test_3, version); break;
+      case 4: boost::serialization::serialize(ar, this->m_test_4, version); break;
+      case 5: boost::serialization::serialize(ar, this->m_test_5, version); break;
       default: assert(false);
       }
   }

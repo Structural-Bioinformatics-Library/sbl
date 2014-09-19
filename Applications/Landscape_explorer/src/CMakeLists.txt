@@ -68,8 +68,9 @@ endif()
   add_executable(stratified-trrt-BLN.exe stratified-trrt-BLN.cpp)
   add_executable(bh-BLN.exe basin-hopping-BLN.cpp)
   add_executable(hybrid-trrt-bh-BLN.exe hybrid-TRRT-BH-BLN.cpp)
-  add_executable(assesment-landscape-explorer-BLN.exe assesment-landscape-explorer-BLN.cpp)
+  add_executable(generate-energy-profiles.exe generate-energy-neighborhood-profiles.cpp)
 #  add_executable(convert-cartesian-to-internal.exe convert-cartesian-to-internal.cpp)
+ # add_executable(assesment-landscape-explorer-BLN.exe assesment-landscape-explorer-BLN.cpp)
 
   target_link_libraries(convert-bin2txt.exe boost_serialization)
 
@@ -77,7 +78,9 @@ endif()
   target_link_libraries(stratified-trrt-BLN.exe ${LOCALLIBS})
   target_link_libraries(bh-BLN.exe ${LOCALLIBS})
   target_link_libraries(hybrid-trrt-bh-BLN.exe ${LOCALLIBS})
-  target_link_libraries(assesment-landscape-explorer-BLN.exe ${LOCALLIBS})
+#  target_link_libraries(assesment-landscape-explorer-BLN.exe ${LOCALLIBS})
+target_link_libraries(generate-energy-profiles.exe ${LOCALLIBS})
+
 #  target_link_libraries(convert-cartesian-to-internal.exe ${LOCALLIBS})
 
 

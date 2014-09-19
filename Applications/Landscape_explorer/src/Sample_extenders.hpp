@@ -56,7 +56,7 @@ public:
 
     if (m_extend_mode == "g") return get_next_sample_moveset_g(p, m_displace_delta);
     else if (m_extend_mode == "a") return get_next_sample_moveset_a(p, m_displace_delta);
-    else if (m_extend_mode == "i") return get_next_sample_moveset_i(p, m_displace_delta);
+    //  else if (m_extend_mode == "i") return get_next_sample_moveset_i(p, m_displace_delta);
 
     else
       assert(false);
@@ -287,7 +287,13 @@ public:
     unsigned i = 0;
     while(!quenched_q.first)
       {
-	ELSample q = Base::get_next_sample_moveset_g(p, Base::m_displace_delta);
+	std::cout<< "Displace delta" <<Base::m_displace_delta<<std::endl;
+	unsigned nb_atoms = ELSampleConcept::get_sample(p).get_point().dimension()/3 ;
+	double nb_atoms_norm = sqrt(nb_atoms);
+	//	std::cout<<"rmsd at distance : "<<nb_atoms_norm*Base::m_displace_delta<<std::endl;
+	ELSample q = Base::get_next_sample_moveset_a(p,Base::m_displace_delta);
+	//	ELSample q2 = Base::get_next_sample_moveset_g(p,Base::m_displace_delta);
+
 	EnergyEvaluator eval_energy;
 	//	FT energy_q = eval_energy(q.second);
 
@@ -296,7 +302,7 @@ public:
 	//	std::cout << "try to quench with: " << Base::m_displace_delta  << std::endl;
 	quenched_q = m_quench(q);
 
-	//	std::cout<< (*Base::m_dist)(p, quenched_q.second) <<std::endl;
+	std::cout<<"Distance: p, q"<<(*Base::m_dist)(p, q)<< (*Base::m_dist)(p, q)/nb_atoms_norm <<std::endl;
 	if(!quenched_q.first)
 	  {
 	    //std::cout << "bad quench" << std::endl;
