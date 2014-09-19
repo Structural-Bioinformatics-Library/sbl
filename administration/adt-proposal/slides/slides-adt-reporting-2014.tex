@@ -325,21 +325,45 @@ within a single C++ library.
 %%startslide
 \begin{frame}
   \frametitle{Modules and Workflows (1/2)}
+  \small
 
-  \centerline{\includegraphics[height=7cm]{FIG/sbl-vorlume-pdb-workflow}}
+
+  \begin{columns}[t]
+    \column{.55\textwidth}
+
+    \sred{Problems:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf duplication}: applications using the same workflow\\
+      \> {\bf maintainability}: repeated pieces of documentation\\
+      \> {\bf usability}: hard to guess the templates
+    \end{tabbing}
+    %%
+    \sred{Solution:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf Modules}: acts like a black box with in /out\\
+      \> {\bf Workflow}: defines a graph\\
+      \> \> vertices $\rightarrow$ modules\\
+      \> \> edges $\rightarrow$ from out to in of modules\\
+      \> {\bf Traits}: uses models for instantiating modules
+    \end{tabbing}
+
+    \column{.35\textwidth}
+
+    \centerline{\includegraphics[height=7cm]{FIG/sbl-hierarchy}}
+
+  \end{columns}
 
 \end{frame}
 %%endslide
 
+
 %%startslide
 \begin{frame}
   \frametitle{Modules and Workflows (2/2)}
-  \small
 
-  \includegraphics[height=2.8cm]{FIG/sbl-modules}\\
-  \vspace{-0.5cm}
-  \HLine
-  \includegraphics[height=4cm]{FIG/sbl-workflows}
+  \centerline{\includegraphics[height=7cm]{FIG/sbl-vorlume-pdb-workflow}}
 
 \end{frame}
 %%endslide
@@ -622,6 +646,19 @@ within a single C++ library.
       \> All mentioned software will be redesigned\\
       \> Right after, release of \absssuite and wait for feedback.
     \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%startslide
+\begin{frame}
+  \frametitle{Supplemental: Modules and Workflows}
+  \small
+
+  \includegraphics[height=2.8cm]{FIG/sbl-modules}\\
+  \vspace{-0.5cm}
+  \HLine
+  \includegraphics[height=4cm]{FIG/sbl-workflows}
 
 \end{frame}
 %%endslide
