@@ -16,10 +16,8 @@ endif()
 configure_file ("${SBL_DIR}/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
 include_directories("${PROJECT_BINARY_DIR}")
 
-set(SBL_CMAKE_BUILD_TYPE ${CMAKE_BUILD_TYPE})
-
 if(BUILD_STATIC_SBL)
-  message(STATUS "Building static executables...")
+  message(STATUS "Building STATIC executables...")
 endif()
 
 include(${SBL_CMAKE_DIR}/SBL_UseLibraries.cmake)
