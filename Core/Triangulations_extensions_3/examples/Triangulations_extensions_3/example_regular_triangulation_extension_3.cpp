@@ -1,7 +1,6 @@
 #include <iostream>
 #include <fstream>
 
-// #include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
 #include <SBL/GT/Spherical_kernel_extension_3.hpp>
 #include <CGAL/Exact_predicates_exact_constructions_kernel.h>
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>

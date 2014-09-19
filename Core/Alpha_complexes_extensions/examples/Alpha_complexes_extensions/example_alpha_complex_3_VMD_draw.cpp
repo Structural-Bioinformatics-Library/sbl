@@ -7,8 +7,6 @@
 #include <CGAL/Alpha_shape_3.h>
 #include <SBL/IO/VMD_drawer.hpp>
 #include <SBL/IO/Alpha_complex_3_VMD_draw.hpp>
-//always to put after
-
 
 //Instantiation of the 3D weighted alpha-complex with CGAL, using
 //rational number types.
@@ -39,28 +37,16 @@ int main(int argc, char *argv[])
   }
   in.close();
   Alpha_complex_3 A(weighted_points.begin(), weighted_points.end());
-  std::cout << "number of vertices: "  << A.number_of_vertices() << std::endl;
-  std::cout << "number of edges: "  << A.number_of_finite_edges() << std::endl;
-  std::cout << "number of facets: "  << A.number_of_finite_facets() << std::endl;
-  std::cout << "number of cells: "  << A.number_of_finite_cells() << std::endl;
 
-  std::ofstream out("test.vmd");
+  std::ofstream out("alpha_complex.vmd");
   SBL::IO::VMD_drawer drawer(out);
 
-  drawer.set_transparent(true);
-  drawer.set_color_id(0);
+  drawer.set_graphics_transparent(true);
+  drawer.set_graphics_color("red");
   drawer << std::make_pair("Alpha-Complex Vertices", std::make_pair(A.finite_vertices_begin(), A.finite_vertices_end()));
 			   
-  drawer.set_transparent(false);
-  drawer.set_color_id(1);
-  drawer << std::make_pair("Alpha-Complex Edges", std::make_pair(A.finite_edges_begin(), A.finite_edges_end()));
-
-  drawer.set_transparent(false);
-  drawer.set_color_id(2);
-  drawer << std::make_pair("Alpha-Complex Facets", std::make_pair(A.finite_facets_begin(), A.finite_facets_end()));
-
-  drawer.set_transparent(false);
-  drawer.set_color_id(0);
+  drawer.set_graphics_transparent(false);
+  drawer.set_graphics_color("green");
   drawer << std::make_pair("Alpha-complex", &A);
 
 

@@ -11,8 +11,6 @@
 
    <b>Dependency list</b>:
 
-   \li SBL/GT/Weighted_alpha_complex_extension_3.hpp
- 
    <b>External Dependency list</b> : 
 
    \li CGAL
@@ -40,10 +38,6 @@
 
 #ifndef _SBL_IO_REGULAR_TRIANGULATION_3_VMD_DRAW_HPP_
 #include <SBL/IO/Regular_triangulation_3_VMD_draw.hpp>
-#endif
-
-#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
 #endif
 
 namespace SBL
@@ -74,9 +68,8 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int>& e)
       {
-	Cb* c = &*e.first;
-	CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const> cc(c);
-	VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const>, int, int> >(drawer, CGAL::make_triple(cc, e.second, e.third));
+	VMD_draw<Drawer, std::pair<typename Gt::Point, typename Gt::Point> >(drawer, std::make_pair(e.first->vertex(e.second)->point(),
+												    e.first->vertex(e.third)->point()));
       }
     };
 
@@ -86,9 +79,10 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Fixed_alpha_shape_cell_base_3<Gt, Cb>, Allocator>, Const>, int>& f)
       {
-	Cb* c = &*f.first;
-	CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const> cc(c);
-	VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const>, int> >(drawer, std::make_pair(cc, f.second));
+	VMD_draw<Drawer, CGAL::Triple<typename Gt::Point, typename Gt::Point, typename Gt::Point> >
+	  (drawer, CGAL::make_triple(f.first->vertex((f.second + 1) % 4)->point(),
+				     f.first->vertex((f.second + 2) % 4)->point(),
+				     f.first->vertex((f.second + 3) % 4)->point()));
       }
     };
 
@@ -116,8 +110,7 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Edge>& edge_dual)
       {	
-	typename Dt::Cell_handle c(&*edge_dual.second.first);
-	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, CGAL::make_triple(c, edge_dual.second.second, edge_dual.second.third)));
+	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, edge_dual.second));
       }
       
       template <class InputIterator>
@@ -135,8 +128,7 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Fixed_alpha_shape_3<Dt>*, typename CGAL::Fixed_alpha_shape_3<Dt>::Facet>& facet_dual)
       {	
-	typename Dt::Cell_handle c(&*facet_dual.second.first);
-	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
+	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, facet_dual.second));
       }
       
       template <class InputIterator>
@@ -170,9 +162,8 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int, int>& e)
       {
-	Cb* c = &*e.first;
-	CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const> cc(c);
-	VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const>, int, int> >(drawer, CGAL::make_triple(cc, e.second, e.third));
+	VMD_draw<Drawer, std::pair<typename Gt::Point, typename Gt::Point> >(drawer, std::make_pair(e.first->vertex(e.second)->point(),
+												    e.first->vertex(e.third)->point()));
       }
     };
 
@@ -182,9 +173,10 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Alpha_shape_cell_base_3<Gt, Cb, ExactAlphaComparisonTag, Weight_tag>, Allocator>, Const>, int>& f)
       {
-	Cb* c = &*f.first;
-	CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const> cc(c);
-	VMD_draw<Drawer, std::pair<CGAL::internal::CC_iterator<CGAL::Compact_container<Cb, Allocator>, Const>, int> >(drawer, std::make_pair(cc, f.second));
+	VMD_draw<Drawer, CGAL::Triple<typename Gt::Point, typename Gt::Point, typename Gt::Point> >
+	  (drawer, CGAL::make_triple(f.first->vertex((f.second + 1) % 4)->point(),
+				     f.first->vertex((f.second + 2) % 4)->point(),
+				     f.first->vertex((f.second + 3) % 4)->point()));
       }
     };
 
@@ -213,8 +205,7 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge>& edge_dual)
       {	
-	typename Dt::Cell_handle c(&*edge_dual.second.first);
-	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, CGAL::make_triple(c, edge_dual.second.second, edge_dual.second.third)));
+	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Edge> >(drawer, std::make_pair(edge_dual.first, edge_dual.second));
       }
       
       template <class InputIterator>
@@ -232,8 +223,7 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const std::pair<const CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>*, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Facet>& facet_dual)
       {	
-	typename Dt::Cell_handle c(&*facet_dual.second.first);
-	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, std::make_pair(c, facet_dual.second.second)));
+	VMD_draw<Drawer, std::pair<const Dt*, typename Dt::Facet> >(drawer, std::make_pair(facet_dual.first, facet_dual.second));
       }
       
       template <class InputIterator>
