@@ -9,8 +9,6 @@
    \author Frederic Cazals and Tom Dreyfus
  */
 
-#define VERSION "0.1047-3.6-Ic-107"
-
 #ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
 #include <SBL/Modules/Module_based_workflow.hpp>
 #endif

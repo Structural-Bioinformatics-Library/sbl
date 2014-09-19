@@ -72,6 +72,9 @@
 #include <sstream>
 #endif
 
+//Version numbers
+#include "SBLConfig.h"
+
 #include<boost/function.hpp>
 
 namespace SBL
@@ -1187,9 +1190,10 @@ namespace SBL
       std::time_t rawtime;
       std::time(&rawtime);
       std::ostringstream oss;
-      oss << this->m_helper << std::endl << std::endl
+      oss << this->m_helper << std::endl
 	  << "Copyright Inria / Algorithms - Biology - Structure, "
-	  << (std::gmtime(&rawtime)->tm_year+1900) << "." << std::endl;
+	  << (std::gmtime(&rawtime)->tm_year+1900) << "." << std::endl
+	  << "Version: " << SBL_VERSION << std::endl;
       return oss.str();
     }
 

@@ -1,15 +1,6 @@
 project(sbl)
 
-cmake_minimum_required(VERSION 2.4.5)
-
-set (sbl_VERSION_MINOR 0)
-set (sbl_VERSION_MAJOR 1)
-
-set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
-
-if ( COMMAND cmake_policy )
-  cmake_policy( SET CMP0003 NEW )
-endif()
+cmake_minimum_required(VERSION 2.6)
 
 #--------------------------------------------------------------------#
 #                            Installing Documentation                #
@@ -129,6 +120,11 @@ install(DIRECTORY ${CMAKE_CURRENT_SOURCE_DIR}/cmake DESTINATION share)
 
 include(InstallRequiredSystemLibraries)
 set(CPACK_GENERATOR "TGZ" "ZIP")
+if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION) 
+   file (STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION CPACK_PACKAGE_VERSION)
+else()
+   set(CPACK_PACKAGE_VERSION "1.0.0")
+endif()
 include(CPack) 
 
 #-------------------------------------------------#

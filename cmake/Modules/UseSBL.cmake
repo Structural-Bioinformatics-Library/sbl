@@ -5,6 +5,17 @@
 #  SBL_USE_FILE - CMake file to use SBL.
 # 
 
+#set the version number to add to all applications
+
+if (EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION) 
+   file (STRINGS ${CMAKE_CURRENT_SOURCE_DIR}/VERSION SBL_VERSION)
+else()
+   set(SBL_VERSION "\"1.0.0\"")
+endif()
+
+configure_file ("${SBL_DIR}/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
+include_directories("${PROJECT_BINARY_DIR}")
+
 set(SBL_CMAKE_BUILD_TYPE ${CMAKE_BUILD_TYPE})
 
 if(BUILD_STATIC_SBL)
