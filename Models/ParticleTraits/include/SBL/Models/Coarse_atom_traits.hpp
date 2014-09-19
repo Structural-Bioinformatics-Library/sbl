@@ -126,11 +126,23 @@ namespace SBL
 
       private:
 
-	bool            m_is_built;
+	static unsigned s_count;
+
+	unsigned        m_instance_index;
 
 	bool            m_is_fake;
 
+	bool            m_is_built;
+
 	unsigned        m_index;
+
+	FT              m_x;
+
+	FT              m_y;
+
+	FT              m_z;
+
+	FT              m_radius;
 
 	bool            m_is_hetatm;
 
@@ -144,18 +156,6 @@ namespace SBL
 
 	int             m_system_index;
 
-	FT              m_x;
-
-	FT              m_y;
-
-	FT              m_z;
-
-	FT              m_radius;
-
-	static unsigned s_count;
-
-	unsigned        m_instance_index;
-
       public:
 
 	Particle_base(void)
@@ -165,8 +165,22 @@ namespace SBL
 	    m_x(0),
 	    m_y(0),
 	    m_z(0),
-	    m_radius(0)
+	    m_radius(0),
+	    m_is_hetatm(false)
 	{
+	}
+
+	Particle_base(const Atom& particle)
+	  : m_instance_index(Particle_base::s_count++),
+	    m_is_fake(false),
+	    m_is_built(false),
+	    m_x(0),
+	    m_y(0),
+	    m_z(0),
+	    m_radius(0),
+	    m_is_hetatm(false)
+	{
+	  this->build(particle);
 	}
 
       public:
@@ -180,7 +194,7 @@ namespace SBL
 	bool is_hetatm(void)const
 	{
 	  assert(this->m_is_built && !this->m_is_fake);
-	  return this->is_hetatm();
+	  return this->m_is_hetatm;
 	}
 
 	unsigned index(void)const
@@ -378,12 +392,19 @@ namespace SBL
 	{
 	  if(a.is_fake() == b.is_fake() && !a.is_fake())
 	    {
-	      if(a.residue_sequence_number() < b.residue_sequence_number())
+	      if(a.chain_identifier() < b.chain_identifier())
 		return true;
-	      else if(a.residue_sequence_number() > b.residue_sequence_number())
+	      else if(a.chain_identifier() > b.chain_identifier())
 		return false;
 	      else
-		return a.index() < b.index();
+		{
+		  if(a.residue_sequence_number() < b.residue_sequence_number())
+		    return true;
+		  else if(a.residue_sequence_number() > b.residue_sequence_number())
+		    return false;
+		  else
+		    return a.index() < b.index();
+		}
 	    }
 	  else if(a.is_fake() == b.is_fake() && a.is_fake())
 	    return a.get_instance_index() < b.get_instance_index();
@@ -477,7 +498,8 @@ namespace SBL
 	  for(typename Molecular_system::Model::Residues_iterator 
 		it = model.residues_begin();
 	      it != model.residues_end(); it++)
-	    it->create_coarse_atoms(creator);
+	    if(it->residue_name().compare("HOH") != 0)
+	      it->create_coarse_atoms(creator);
 	  out = std::copy(ESBTL::coarse_atoms_begin(model), ESBTL::coarse_atoms_end(model), out);
 	  return out;
 	}
@@ -541,6 +563,55 @@ namespace SBL
     };
 
   }//end namespace Models
+
+  namespace IO
+  {
+
+    template <class Drawer>
+    struct VMD_draw<Drawer, SBL::Models::Coarse_atom_with_epick_traits::Particle_base>
+    {
+      inline VMD_draw(Drawer& drawer, const SBL::Models::Coarse_atom_with_epick_traits::Particle_base& p)
+      {
+	double x = CGAL::to_double(p.x());
+	double y = CGAL::to_double(p.y());
+	double z = CGAL::to_double(p.z());
+	drawer << "graphics top sphere {" << x << " " << y << " " << z 
+	       << "} radius " << CGAL::to_double(p.radius()) + drawer.get_added_radius() << " resolution " << drawer.get_vertex_resolution()
+	       << "\n";
+      }
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	drawer << "set numr [molinfo top get numreps]\n";
+	drawer << "set n [expr $numr -1]\n";
+	drawer << "mol modselect $n top none\n";
+	for(InputIterator it = range.first; it != range.second; it++)
+	  drawer << *it;
+      }
+    };
+
+    template <class Drawer>
+    struct VMD_draw<Drawer, SBL::Models::Coarse_atom_with_epeck_traits::Particle_base>
+    {
+      inline VMD_draw(Drawer& drawer, const SBL::Models::Coarse_atom_with_epeck_traits::Particle_base& p)
+      {
+	double x = CGAL::to_double(p.x());
+	double y = CGAL::to_double(p.y());
+	double z = CGAL::to_double(p.z());
+	drawer << "graphics top sphere {" << x << " " << y << " " << z 
+	       << "} radius " << CGAL::to_double(p.radius()) + drawer.get_added_radius() << " resolution " << drawer.get_vertex_resolution()
+	       << "\n";
+      }
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	for(InputIterator it = range.first; it != range.second; it++)
+	  drawer << *it;
+      }
+    };
+    
+
+  }//end namespace IO
 
 }//end namespace SBL
 

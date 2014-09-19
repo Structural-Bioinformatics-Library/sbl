@@ -72,6 +72,9 @@
 #include <sstream>
 #endif
 
+//Version numbers
+#include "SBLConfig.h"
+
 #include<boost/function.hpp>
 
 namespace SBL
@@ -901,7 +904,7 @@ namespace SBL
       }
       inline void operator()(std::ostream& out)const {
 	out << "rankdir=LR;" << std::endl;
-	out << "graph [label=< <font color=\"black\"><b>" << this->m_self->m_application_name << "'s workflow</b></font> >];" << std::endl;
+	out << "graph [label=< <font color=\"black\"><b>" << this->m_self->m_application_name << ": Workflow</b></font> >];" << std::endl;
 	out << "graph [overlap=false];" << std::endl;
 	out << "graph [ratio=0.5];" << std::endl;
       }
@@ -965,8 +968,16 @@ namespace SBL
 	{
 	  Vertex u = vertices.back();
 
-	  //Here: find a way to back track
-	  //if the top vertex is a not-runnable module, take the one at the bottom of the stack and restart with it	  
+	  //not runnable modules, how to update the stack ???
+
+
+	  //1) we tag the edges that were visited after a run. 
+
+	  //2) If the module was run, we untag the incident edges to
+	  //this module.
+
+	  //3) If a module is not runnable, we have to backtrack the
+	  //necessary modules for updating its input.
 	  if(this->is_module_vertex(u) && !this->get_module(u).is_runnable())
 	    {
 	      num_not_runnable++;
@@ -1034,9 +1045,9 @@ namespace SBL
 		    }
 		  std::string loop_names_conc = "";
 		  if(!this->m_loop_names[u].empty())
-		    loop_names_conc = this->m_loop_names[u][0];
+		    loop_names_conc = this->m_loop_names[u][0] + "_";
 		  for(unsigned i = 1; i < this->m_loop_names[u].size(); i++)
-		    loop_names_conc += "_" + this->m_loop_names[u][i];
+		    loop_names_conc += this->m_loop_names[u][i] + "_";
 		  this->get_module(u).report(this->get_output_prefix() + loop_names_conc);
 		}
 		
@@ -1090,9 +1101,9 @@ namespace SBL
 	  if(this->m_is_colored_log)
 	    out << "\x1b[32;4m";
 	  out << "General Statistics";
-	  out << "\x1b[0m\x1b[32m";
 	  if(this->m_is_colored_log)
-	    out << ":"  << std::endl;
+	    out << "\x1b[0m\x1b[32m";
+	  out << ":"  << std::endl;
 	  this->print_time_summary();
 	  if(this->m_is_colored_log)
 	    out << "\x1b[0m";
@@ -1139,6 +1150,8 @@ namespace SBL
       else  
 	{
 	  std::string prefix = this->get_output_directory() + "/" + this->m_application_name + "_" + this->m_output_prefix;
+	  
+
 	  for(typename Workflow_graph_traits::vertex_iterator
 		it = boost::vertices(this->m_graph).first;  it != boost::vertices(this->m_graph).second; it++)
 	    if(this->m_graph[*it].loader != NULL)
@@ -1177,9 +1190,10 @@ namespace SBL
       std::time_t rawtime;
       std::time(&rawtime);
       std::ostringstream oss;
-      oss << this->m_helper << std::endl << std::endl
+      oss << this->m_helper << std::endl
 	  << "Copyright Inria / Algorithms - Biology - Structure, "
-	  << (std::gmtime(&rawtime)->tm_year+1900) << "." << std::endl;
+	  << (std::gmtime(&rawtime)->tm_year+1900) << "." << std::endl
+	  << "Version: " << SBL_VERSION << std::endl;
       return oss.str();
     }
 

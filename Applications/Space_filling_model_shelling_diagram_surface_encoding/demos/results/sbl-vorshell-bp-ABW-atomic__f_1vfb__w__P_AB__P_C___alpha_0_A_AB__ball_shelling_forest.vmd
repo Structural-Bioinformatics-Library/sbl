@@ -1,0 +1,251 @@
+lassign [molinfo top get filename] fname
+mol load pdb $fname
+set mol0 [molinfo top]
+set molid(0) $mol0
+mol rename top { Shells order 1}
+mol representation vdw
+mol color "ColorID 11"
+graphics top color 11
+mol delrep 0 top
+mol addrep top
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  none
+set sel [atomselect top "element C and name CA"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CB"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CD"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CE3"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CZ3"]
+$sel set radius 3.16
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  { (chain B and resid 98 and name CD) or (chain B and resid 98 and name CB) or (chain B and resid 52 and name CZ3) or (chain B and resid 33 and name CA) or (chain B and resid 52 and name CE3) } 
+mol addrep top
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  none
+set sel [atomselect top "element C and name CA"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CB"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CD"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CE1"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CG"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CG2"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CZ"]
+$sel set radius 3.16
+set sel [atomselect top "element N and name ND2"]
+$sel set radius 3.05
+set sel [atomselect top "element N and name NE1"]
+$sel set radius 3.05
+set sel [atomselect top "element N and name NE2"]
+$sel set radius 3.05
+set sel [atomselect top "element N and name NH1"]
+$sel set radius 2.9
+set sel [atomselect top "element N and name NH2"]
+$sel set radius 2.9
+set sel [atomselect top "element O and name O"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OD1"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OD2"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OG"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OG1"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OH"]
+$sel set radius 2.8
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  { (chain B and resid 102 and name NH2) or (chain B and resid 99 and name NH1) or (chain B and resid 99 and name CD) or (chain B and resid 97 and name NH2) or (chain B and resid 58 and name OD2) or (chain B and resid 56 and name OD1) or (chain B and resid 56 and name CG) or (chain B and resid 56 and name CB) or (chain B and resid 54 and name CB) or (chain B and resid 54 and name CA) or (chain B and resid 53 and name O) or (chain B and resid 32 and name OH) or (chain B and resid 32 and name CE1) or (chain B and resid 30 and name OG1) or (chain B and resid 30 and name CB) or (chain B and resid 28 and name CB) or (chain B and resid 27 and name CB) or (chain B and resid 27 and name CA) or (chain B and resid 26 and name O) or (chain A and resid 94 and name OG1) or (chain A and resid 93 and name OG) or (chain A and resid 93 and name CB) or (chain A and resid 92 and name NE1) or (chain A and resid 53 and name CG2) or (chain A and resid 53 and name OG1) or (chain A and resid 53 and name CB) or (chain A and resid 52 and name CG2) or (chain A and resid 52 and name OG1) or (chain A and resid 49 and name OH) or (chain A and resid 49 and name CZ) or (chain A and resid 31 and name ND2) or (chain A and resid 31 and name OD1) or (chain A and resid 30 and name NE2) or (chain A and resid 30 and name CA) or (chain A and resid 28 and name OD1) or (chain A and resid 28 and name ND2) } 
+mol addrep top
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  none
+set sel [atomselect top "element O and name OD2"]
+$sel set radius 2.8
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  { (chain A and resid 56 and name OD2) } 
+lassign [molinfo top get filename] fname
+mol load pdb $fname
+set mol1 [molinfo top]
+set molid(1) $mol1
+mol rename top { Shells order 2}
+mol representation vdw
+mol color "ColorID 0"
+graphics top color 0
+mol delrep 0 top
+mol addrep top
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  none
+set sel [atomselect top "element C and name C"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CA"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CB"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CD1"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CD2"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CE1"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CE2"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CG"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CG2"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CH2"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CZ"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CZ2"]
+$sel set radius 3.16
+set sel [atomselect top "element N and name N"]
+$sel set radius 3.05
+set sel [atomselect top "element N and name ND1"]
+$sel set radius 3.05
+set sel [atomselect top "element N and name NE"]
+$sel set radius 2.9
+set sel [atomselect top "element N and name NE1"]
+$sel set radius 3.05
+set sel [atomselect top "element N and name NH1"]
+$sel set radius 2.9
+set sel [atomselect top "element N and name NH2"]
+$sel set radius 2.9
+set sel [atomselect top "element O and name O"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OD1"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OD2"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OE2"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OH"]
+$sel set radius 2.8
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  { (chain B and resid 102 and name NH1) or (chain B and resid 101 and name OH) or (chain B and resid 101 and name CZ) or (chain B and resid 100 and name OD2) or (chain B and resid 100 and name CB) or (chain B and resid 99 and name NH2) or (chain B and resid 99 and name CZ) or (chain B and resid 99 and name NE) or (chain B and resid 98 and name OE2) or (chain B and resid 98 and name CG) or (chain B and resid 54 and name OD2) or (chain B and resid 54 and name OD1) or (chain B and resid 54 and name CG) or (chain B and resid 54 and name N) or (chain B and resid 53 and name C) or (chain B and resid 53 and name N) or (chain B and resid 52 and name CH2) or (chain B and resid 52 and name CZ2) or (chain B and resid 52 and name CE2) or (chain B and resid 52 and name NE1) or (chain B and resid 52 and name CD2) or (chain B and resid 52 and name CD1) or (chain B and resid 52 and name CG) or (chain B and resid 52 and name CB) or (chain B and resid 33 and name N) or (chain B and resid 32 and name CZ) or (chain B and resid 32 and name CE2) or (chain B and resid 31 and name O) or (chain B and resid 31 and name CA) or (chain B and resid 31 and name N) or (chain B and resid 30 and name O) or (chain B and resid 30 and name C) or (chain A and resid 94 and name CG2) or (chain A and resid 94 and name N) or (chain A and resid 93 and name CA) or (chain A and resid 93 and name N) or (chain A and resid 92 and name CZ2) or (chain A and resid 92 and name CE2) or (chain A and resid 50 and name CE2) or (chain A and resid 50 and name CD2) or (chain A and resid 50 and name CB) or (chain A and resid 50 and name O) or (chain A and resid 49 and name CE2) or (chain A and resid 31 and name CG) or (chain A and resid 31 and name CB) or (chain A and resid 30 and name CE1) or (chain A and resid 30 and name ND1) or (chain A and resid 30 and name C) or (chain A and resid 30 and name CB) } 
+lassign [molinfo top get filename] fname
+mol load pdb $fname
+set mol2 [molinfo top]
+set molid(2) $mol2
+mol rename top { Shells order 3}
+mol representation vdw
+mol color "ColorID 10"
+graphics top color 10
+mol delrep 0 top
+mol addrep top
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  none
+set sel [atomselect top "element C and name C"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CA"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CD1"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CD2"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CE1"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CE2"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CE3"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CG"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CH2"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CZ"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CZ3"]
+$sel set radius 3.16
+set sel [atomselect top "element N and name N"]
+$sel set radius 3.05
+set sel [atomselect top "element N and name NE"]
+$sel set radius 2.9
+set sel [atomselect top "element N and name NH2"]
+$sel set radius 2.9
+set sel [atomselect top "element O and name O"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OD1"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OH"]
+$sel set radius 2.8
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  { (chain B and resid 101 and name CE2) or (chain B and resid 101 and name CE1) or (chain B and resid 101 and name N) or (chain B and resid 100 and name OD1) or (chain B and resid 100 and name CG) or (chain B and resid 100 and name O) or (chain B and resid 100 and name CA) or (chain B and resid 100 and name N) or (chain B and resid 99 and name CG) or (chain B and resid 98 and name O) or (chain B and resid 53 and name CA) or (chain B and resid 32 and name CD2) or (chain B and resid 32 and name C) or (chain B and resid 32 and name CA) or (chain B and resid 31 and name C) or (chain A and resid 96 and name NH2) or (chain A and resid 96 and name NE) or (chain A and resid 93 and name O) or (chain A and resid 93 and name C) or (chain A and resid 92 and name CH2) or (chain A and resid 92 and name CZ3) or (chain A and resid 92 and name CE3) or (chain A and resid 92 and name CD2) or (chain A and resid 92 and name CA) or (chain A and resid 91 and name O) or (chain A and resid 50 and name OH) or (chain A and resid 50 and name CZ) or (chain A and resid 50 and name CD1) or (chain A and resid 50 and name CG) or (chain A and resid 50 and name N) or (chain A and resid 49 and name CD2) or (chain A and resid 32 and name CE2) or (chain A and resid 30 and name O) or (chain A and resid 30 and name CG) } 
+lassign [molinfo top get filename] fname
+mol load pdb $fname
+set mol3 [molinfo top]
+set molid(3) $mol3
+mol rename top { Shells order 4}
+mol representation vdw
+mol color "ColorID 7"
+graphics top color 7
+mol delrep 0 top
+mol addrep top
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  none
+set sel [atomselect top "element C and name CB"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CD"]
+$sel set radius 3.27
+set sel [atomselect top "element C and name CD1"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CD2"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CE1"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CG"]
+$sel set radius 3.16
+set sel [atomselect top "element C and name CZ"]
+$sel set radius 3.16
+set sel [atomselect top "element O and name O"]
+$sel set radius 2.8
+set sel [atomselect top "element O and name OH"]
+$sel set radius 2.8
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  { (chain B and resid 102 and name CD) or (chain B and resid 101 and name CD2) or (chain B and resid 101 and name CD1) or (chain B and resid 101 and name CB) or (chain B and resid 101 and name O) or (chain A and resid 50 and name CE1) or (chain A and resid 49 and name CB) or (chain A and resid 32 and name OH) or (chain A and resid 32 and name CZ) or (chain A and resid 32 and name CE1) or (chain A and resid 32 and name CD2) or (chain A and resid 32 and name CG) or (chain A and resid 32 and name CD1) } 
+mol addrep top
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  none
+set sel [atomselect top "element C and name CA"]
+$sel set radius 3.27
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  { (chain B and resid 99 and name CA) } 
+lassign [molinfo top get filename] fname
+mol load pdb $fname
+set mol4 [molinfo top]
+set molid(4) $mol4
+mol rename top { Shells order 5}
+mol representation vdw
+mol color "ColorID 5"
+graphics top color 5
+mol delrep 0 top
+mol addrep top
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  none
+set sel [atomselect top "element C and name CB"]
+$sel set radius 3.27
+set numr [molinfo top get numreps]
+set n [expr $numr -1]
+mol modselect $n top  { (chain A and resid 91 and name CB) } 

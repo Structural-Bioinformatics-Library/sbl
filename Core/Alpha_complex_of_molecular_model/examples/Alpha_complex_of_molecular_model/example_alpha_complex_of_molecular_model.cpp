@@ -9,6 +9,8 @@
 //that we need to instantiate the functor for constructing the
 //alpha-complex.
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
+#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#include <SBL/IO/VMD_drawer.hpp>
 
 typedef SBL::CSB::T_Alpha_complex_of_molecular_model
 <SBL::Models::Default_atom_with_epick_traits>                                    Alpha_complex;
@@ -54,7 +56,18 @@ int main(int argc, char *argv[]){
         
   delete xml;
   out.close();
+
+  std::ofstream out_vmd("model.vmd");
+  SBL::IO::VMD_drawer drawer(out_vmd);
+  drawer << A;
+  drawer << *A->finite_facets_begin();
+  drawer << *A->finite_edges_begin();
+  drawer << std::make_pair(A, *A->finite_edges_begin());
+  drawer << std::make_pair(A, *A->finite_facets_begin());
+  drawer << *A->finite_vertices_begin();
+
   delete A;
+
   return 0;
 }
 

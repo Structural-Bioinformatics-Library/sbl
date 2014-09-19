@@ -95,6 +95,13 @@ namespace SBL
       {
 	VMD_draw<Drawer, typename Gt::Point_3>(drawer, v.point());
       }
+
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	for(InputIterator it = range.first; it != range.second; it++)
+	  VMD_draw<Drawer, typename InputIterator::value_type>(drawer, *it);
+      }
     };
 
     template <class Drawer, class Info, class Gt, class Vb>
@@ -103,6 +110,13 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, const CGAL::Triangulation_vertex_base_with_info_3<Info, Gt, Vb>& v)
       {
 	VMD_draw<Drawer, Vb>(drawer, v.point());
+      }
+
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	for(InputIterator it = range.first; it != range.second; it++)
+	  VMD_draw<Drawer, typename InputIterator::value_type>(drawer, *it);
       }
     };
  

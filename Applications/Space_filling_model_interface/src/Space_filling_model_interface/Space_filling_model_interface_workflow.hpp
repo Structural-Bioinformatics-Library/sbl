@@ -42,7 +42,7 @@ class T_Space_filling_model_interface_workflow;
    \addPackageComponent{Space_filling_model_interface, T_Space_filling_model_interface_workflow, 
     Generic workflow of \refPackage{Space_filling_model_interface} for reading the command line options of the applications and running the calculations.,  
 
-    This workflow instantiates two loaders and four modules:
+    \details This workflow instantiates two loaders and four modules:
 
     \li T_Space_filling_model_interface_workflow::File_loader : loads the input particles from a given file.
 
@@ -91,9 +91,8 @@ private:
   //! \copydoc SBL::Modules::Module_based_workflow::Vertex
   typedef typename SBL::Modules::Module_based_workflow::Vertex            Workflow_vertex;
 
-  //! \copydoc SBL::Modules::Module_based_workflow::Vertex
+  //! \copydoc T_Space_filling_model_interface_traits::Particles_builder
   typedef typename Traits::Particles_builder                              Particles_builder;
-
 
   //! \name Attributes
   //! @{
@@ -122,24 +121,24 @@ public:
 
 public:
 
-  //! Start the workflow by reading the command line options, and pushing on the stack the start vertex.
+  //! Starts the workflow by reading the command line options, and pushing on the stack the start vertex.
   inline void start(int argc, char *argv[]);
 
 private :
 
-  //! Set the input particles for the alpha-complex (and if any, the water probe radius).
+  //! Sets the input particles for the \eql{\alpha}-complex (and if any, the water probe radius).
   static inline void set_particles_for_acomplex(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
 
-  //! Set the alpha-complex for the structure classifier.
+  //! Sets the \eql{\alpha}-complex for the structure classifier.
   static inline void set_geometric_model_for_structure_classifier(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
-  //! Set the partners, mediators and extra labels classifiers for the structure classifier.
+  //! Sets the partners, mediators and extra labels classifiers for the structure classifier.
   static inline void set_label_classifiers_for_structure_classifier(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module);
 
-  //! Set the alpha-complex with labels over the particles for BSA calculations.
+  //! Sets the alpha-complex with labels over the particles for BSA calculations.
   static inline void set_molecular_structure_for_bsa(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
-  //! Set the structure classifier for the interfaces builder.
+  //! Sets the structure classifier for the interfaces builder.
   static inline void set_classifier_for_interfaces(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out);
 
   //! Initializes the workflow by adding loaders, modules, and flows.
@@ -182,7 +181,7 @@ set_particles_for_acomplex(SBL::Modules::Loader_base& loader, SBL::Modules::Modu
   File_loader& file_loader = (File_loader&)loader;
   Alpha_complex_module& ac_module = (Alpha_complex_module&)module;
 
-  assert(file_loader.get_data().has_model(file_loader));
+  assert(file_loader.get_data().has_model(file_loader.get_model_number()));
   
   Particles_builder()(file_loader.get_data().get_model(file_loader.get_model_number()),
 		      std::back_inserter(ac_module.get_particles()));

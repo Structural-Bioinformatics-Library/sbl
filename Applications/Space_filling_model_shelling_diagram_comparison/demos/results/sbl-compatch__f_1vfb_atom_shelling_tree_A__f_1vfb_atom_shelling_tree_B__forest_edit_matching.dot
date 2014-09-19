@@ -1,0 +1,29 @@
+digraph Matching {
+rankdir=TB
+subgraph cluster_B {
+label="target"
+V0[rank=1,label="1",shape=box,style=filled,fillcolor="blue"];
+V1[rank=2,label="3",shape=box,style=filled,fillcolor="cyan"];
+V2[rank=1,label="32",shape=box,style=filled,fillcolor="blue"];
+V3[rank=0,label="47",shape=box,style=filled,fillcolor="purple"];
+V2 -> V1[label=""];
+V3 -> V0[label=""];
+V3 -> V2[label=""];
+}
+subgraph cluster_A {
+label="source"
+U0[rank=1,label="1",shape=box,style=filled,fillcolor="blue"];
+U1[rank=2,label="4",shape=box,style=filled,fillcolor="cyan"];
+U2[rank=1,label="7",shape=box,style=filled,fillcolor="blue"];
+U3[rank=1,label="22",shape=box,style=filled,fillcolor="blue"];
+U4[rank=0,label="52",shape=box,style=filled,fillcolor="purple"];
+U3 -> U1[label=""];
+U4 -> U0[label=""];
+U4 -> U2[label=""];
+U4 -> U3[label=""];
+}
+U4 -> V3[constraint=false, style=dashed, label="95"]
+U1 -> V2[constraint=false, style=dashed, label="34"]
+U2 -> V1[constraint=false, style=dashed, label="8"]
+U0 -> V0[constraint=false, style=dashed, label="0"]
+}

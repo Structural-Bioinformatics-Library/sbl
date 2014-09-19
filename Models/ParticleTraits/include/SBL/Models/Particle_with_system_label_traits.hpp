@@ -43,6 +43,10 @@
 #include <SBL/IO/Hierarchical_serialization_xml_archive.hpp>
 #endif
 
+#ifndef _SBL_IO_VMD_DRAW_HPP_
+#include <SBL/IO/VMD_draw.hpp>
+#endif
+
 //! \cond
 using namespace boost::serialization;
 //! \endcond 
@@ -120,6 +124,8 @@ namespace SBL
       struct Particle_base : public ParticleTraitsBase::Particle_base
       {
 
+	typedef typename ParticleTraitsBase::Particle_base Base;
+
       private:
       
 	System_label    m_label;
@@ -134,6 +140,14 @@ namespace SBL
 
 	inline Particle_base(void)
 	  : ParticleTraitsBase::Particle_base(),
+	    m_is_partner(false),
+	    m_is_mediator(false),
+	    m_is_init(false)
+	{
+	}
+
+	inline Particle_base(const typename ParticleTraitsBase::Atom& particle)
+	  : ParticleTraitsBase::Particle_base(particle),
 	    m_is_partner(false),
 	    m_is_mediator(false),
 	    m_is_init(false)
@@ -279,7 +293,20 @@ namespace SBL
 	  //   }
 	  // else
 	  //   ar & boost::serialization::make_nvp("label_str", label_str);
+
 	    
+	}
+
+	template <class Drawer>
+	static inline void VMD_draw(Drawer& drawer, Particle_base& p)
+	{
+	  SBL::IO::VMD_draw<Drawer, Base>(drawer, p);
+	}
+
+	template <class Drawer, class InputIterator>
+	static inline void VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+	{
+	  SBL::IO::VMD_draw<Drawer, Base>(drawer, range);
 	}
 
       };//end struct Particle_base

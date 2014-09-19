@@ -242,7 +242,7 @@ of the Voronoi interface.
 
 \tored{fc:we shall make a pass on this together}
 
-\subsection intervor-abw-input Input: Molecular Systems and Geometric Model
+\subsection intervor-abw-input  Input: Specifications and File Types
 
 The IG found in file 1vfb.pdb consists of two chains tagged as A and B
 in the PDB file, while the antigen (lysozyme) is chain C. The main
@@ -255,7 +255,7 @@ that one could also decide to discard them, e.g. if their temperature
 factors are to high.) Thus, the calculation is launched as follows:
 
 \verbatim
-> intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -r 1.4 -w
+> sbl-intervor-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l
 \endverbatim
 
 \anchor table-intervor-abw-input-files
@@ -272,28 +272,28 @@ factors are to high.) Thus, the calculation is launched as follows:
 
 \subsection intervor-abw-output Output: Interface Particles and Voronoi Interfaces
 
+\anchor table-intervor-abw-output-files
+<center>
+<table  border="1" class="image">
 
-\toblue{Consider all the bicolor, mediated and tricolor interfaces involving
-the two partners A and B --- these interfaces are called the AB
-interface set for short.
+<tr><td>File Name </td> <td> Description </td></tr>
 
-The execution of the previous command creates three files:
+<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \intervorEabwatomic </td></tr>
 
-\li intervor-AB-interfaces.xml: this file describes all the interface
-statistics for all interfaces in the AB interface set.
+<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__AB__interfaces.xml"> AB Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between A and B </td></tr>
 
+<tr> <td> <a HREF="../demos/results/sbl-intervor-ABW-atomic__f_1vfb__w__P_AB__P_C___alpha_0__AB__interfaces.vmd"> AB  Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between A and B for the VMD software</tr>
 
-\li intervor-AB-interfaces.vmd: this file provides a VMD
-representation for all interfaces in the AB interface set.
+</table>
+<b> Output files for the runs described in section \ref intervor-abw-input.</b>
+</center>
 
-
-\li intervor-AB-interfaces.pdb: this file lists all the particles involved
-in the interfaces of the AB interface set, in PDB format.
-
-Note that the option <em>--log</em> creates a text log file featuring
-all high level interface statistics. As an illustration, the log file
-of the previous execution is available <a href="../Space_filling_model_interface/intervor.log">here</a>.
-}
+For visualizing the Voronoi Interfaces, we recommend you to install
+VMD (see the <a HREF="http://www.ks.uiuc.edu/Research/vmd"> VMD web
+site</a>): first load the input PDB file, then load the output
+visualization state files. The loading of visualization state files
+may be long, but is a lot faster using the fastload VMD script
+delivered with the library (in the scripts/vmd directory).
 
 \subsection intervor-sbl-stats Analysis: Interface Statistics with \palseP
 
@@ -331,14 +331,19 @@ script uses \palseP over the generated xml files to get these
 statistics:
 
 \verbatim
+from PALSE import *
+
 data_base = PALSE_xml_DB()
 data_base.load_from_directory(".")
-
-number_of_atoms_at_AB = data_base.get_leftmost_data_value_from_database("AB_interface_output/AB_interface_statistics/number_of_particles", int)
+number_of_atoms_at_AB = data_base.get_leftmost_data_values_from_database("AB_interface_output/AB_interface_statistics/number_of_particles", int)
 PALSE_statistic_handle.Rhist2d(number_of_atoms_at_AB, "hist-interface-atoms-AB.eps")
 
-surface_areas_at_AB_str = data_base.get_leftmost_data_value_from_database("AB_interface_output/total_area")
-surface_areas_at_AB = PALSE_DS_manipulator.convert_strlist_to_floatlist(surface_areas_at_AB_str)
+surface_areas_at_AB_with_A = data_base.get_leftmost_data_values_from_database("AB_interface_output/total_area_with_A", float)
+surface_areas_at_AB_with_B = data_base.get_leftmost_data_values_from_database("AB_interface_output/total_area_with_B", float)
+
+surface_areas_at_AB = []
+for i in range(len(surface_areas_at_AB_with_A)):
+    surface_areas_at_AB.append(surface_areas_at_AB_with_A[i] + surface_areas_at_AB_with_B[i])
 PALSE_statistic_handle.Rhist2d(surface_areas_at_AB, "hist-interface-areas-AB.eps")
 \endverbatim
 
@@ -466,18 +471,16 @@ tricolor under the matrix).
 </center>
 
 
-\subsection intervor-hierarchical-input Input: Molecular System's Labels Forest
+\subsection intervor-hierarchical-input Input: Specifications and File Types
 
 We use again the 1vfb immunoglobulin, but now, in addition to the
 previous results, we want to investigate the interfaces between the
-heavy and light chains of 1vfb, as shown on
-Fig. \reffig{fig-intervor-workflow, Workflow}. The syntax is almost
-identical to the one we saw before, except that the heavy and light
-chains have to be specified separately, namely: <em> -igL A -igH B -ag
-C</em>).
+heavy and light chains of 1vfb. The syntax is almost identical to the
+one we saw before, except that the heavy and light chains have to be
+specified separately, namely: <em> -igL A -igH B -ag C</em>).
 
 \verbatim
-> intervor-IGAgW-atomic.exe -f data/1vfb.pdb -igL A -igH B -ag C -r 1.4 -w
+> sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -w -d results -v -o -l
 \endverbatim
 
 \anchor table-intervor-igagw-input-files
@@ -500,17 +503,27 @@ C</em>).
 
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__f_1vfb__w__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \bifEC </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__f_1vfb__w__igL_A__igH_B__ag_C__alpha_0__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \b \intervorEigagwatomic </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__f_1vfb__w__interfaces_graph.xml"> Interfaces Graph xml file </a></td> <td> XML archive containing the serialized binary interfaces graph </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__f_1vfb__w__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces.xml"> AgIG Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between Ag and IG </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-bif-chains-atomic__f_1vfb__w__interfaces_graph.dot"> Interfaces Graph dot file </a></td> <td> dot file for visualizing the binary interfaces graph using Graphviz</tr>
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__f_1vfb__w__igL_A__igH_B__ag_C__alpha_0__AgIG__interfaces.vmd"> AgIG  Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between Ag and IG for the VMD software</tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__f_1vfb__w__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.xml"> HAg Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the heavy chain of IG and Ag </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__f_1vfb__w__igL_A__igH_B__ag_C__alpha_0__HAg__interfaces.vmd"> HAg Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the heavy chain of IG and Ag for the VMD software</tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__f_1vfb__w__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.xml"> LAg Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the light chain of IG and Ag </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__f_1vfb__w__igL_A__igH_B__ag_C__alpha_0__LAg__interfaces.vmd"> LAg Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the light chain of IG and Ag for the VMD software</tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__f_1vfb__w__igL_A__igH_B__ag_C__alpha_0__LH__interfaces.xml"> LH Voronoi Interfaces xml file </a></td> <td> XML archive containing the serialized Voronoi interfaces between the light and heavy chains of IG </td></tr>
+
+<tr> <td> <a HREF="../demos/results/sbl-intervor-IGAgW-atomic__f_1vfb__w__igL_A__igH_B__ag_C__alpha_0__LH__interfaces.vmd"> LH Voronoi Interfaces VMD file </a></td> <td> Visualization state file of the Voronoi interfaces between the light and heavy chains of IG for the VMD software</tr>
 
 </table>
 <b> Output files for the runs described in section \ref intervor-hierarchical-input.</b>
 </center>
-
-
 
 The generated log is identical to that generated by  <em> \intervorEabwatomic </em>,
 except that there are statistics for each non-empty (bicolor,

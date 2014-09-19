@@ -1,0 +1,15 @@
+/**
+\newIOPackage{VMD, Here you should put an abstract of your package}
+*/
+
+/**
+\startPackageUserManual{VMD}
+
+\addLogoLegend{VMD}
+
+\tableofcontents
+
+Here, you should provide the User Manual of your package.
+
+\endPackageUserManual{VMD}
+*/

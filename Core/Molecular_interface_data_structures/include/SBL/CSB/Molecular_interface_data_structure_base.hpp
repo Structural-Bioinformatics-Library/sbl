@@ -495,6 +495,8 @@ namespace SBL
       //! Alias for the template parameter
       typedef MolecularInterfaceConnectedComponent                           Connected_component;
 
+      typedef typename Connected_component::Molecular_structure_traits       Molecular_structure_traits;
+
       typedef typename Connected_component::Contact                          Contact;
 
 

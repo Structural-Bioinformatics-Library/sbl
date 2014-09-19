@@ -1,12 +1,19 @@
 
+
+pro:
+
+	pdflatex adt-proposal.tex
+
+
+ext:
+	pdflatex adt-proposal-year3.tex  
+
+
 one:
-	pdflatex adt-year3.tex; bibtex adt-year31; bibtex adt-year32; pdflatex adt-year3
+	pdflatex adt-reporting-year1.tex 
 
-prev:
-	pdflatex adt
-
-all:
-	pdflatex adt; bibtex adt1; bibtex adt2; pdflatex adt
+two:
+	pdflatex adt-reporting-year2.tex 
 
 
 send:

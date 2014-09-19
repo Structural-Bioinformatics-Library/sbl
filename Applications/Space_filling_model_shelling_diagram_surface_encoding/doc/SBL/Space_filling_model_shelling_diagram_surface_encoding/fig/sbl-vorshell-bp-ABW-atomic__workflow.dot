@@ -1,0 +1,26 @@
+digraph G {
+rankdir=LR;
+graph [label=< <font color="black"><b>sbl-vorshell-bp-ABW-atomic: Workflow</b></font> >];
+graph [overlap=false];
+graph [ratio=0.5];
+0[fontsize=10, label=< <font color="black"><b>Start</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+1[fontsize=10, label=< <font color="black"><b>End</b></font>>, shape=diamond, fillcolor=gray, style=filled];
+2[fontsize=10, label=< <font color="black"><b>PDB File Loader</b></font><br/><font color="black">--filename<br align="left"/>--filename-list<br align="left"/>--water<br align="left"/>--hetatoms<br align="left"/>--hydrogens<br align="left"/>--alternate<br align="left"/>--occupancy-policy<br align="left"/>--B-factor-limit<br align="left"/>--radius-water<br align="left"/>--model-number<br align="left"/>--atomic-group-radii<br align="left"/>--load-chains<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_PDB_file_loader"];
+3[fontsize=10, label=< <font color="black"><b>Labels Loader</b></font><br/><font color="black">--partners<br align="left"/></font> >, shape=rectangle, URL="\ref SBL::Models::T_Primitive_labels_loader"];
+4[fontsize=10, label=< <font color="black"><b>Alpha Complex</b></font><br/><font color="black">--alpha<br align="left"/></font> >, URL="\ref SBL::Modules::T_Alpha_complex_of_molecular_model_module"];
+5[fontsize=10, label=< <font color="black"><b>Structure Classifier</b></font>>, URL="\ref SBL::Modules::T_Molecular_structure_classifier_module"];
+6[fontsize=10, label=< <font color="black"><b>Alpha Complex of Partner</b></font>>, URL="\ref SBL::Modules::T_Alpha_complex_of_molecular_model_module"];
+7[fontsize=10, label=< <font color="black"><b>Boundary of Partner</b></font>>, URL="\ref SBL::Modules::T_Union_of_balls_boundary_3_module"];
+8[fontsize=10, label=< <font color="black"><b>Shelling of Patch at Interface</b></font><br/><font color="black">--no-boundary-shell<br align="left"/>--is-tree<br align="left"/>--minimal-shell-size<br align="left"/>--report-face-shelling-forest<br align="left"/></font> >, URL="\ref SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3_module"];
+0->2 ;
+0->3 ;
+2->4 [fontsize=10, label="water probe radius"];
+2->4 [fontsize=10, label="particles"];
+3->5 [fontsize=10, label="labels classifier"];
+4->5 [fontsize=10, label="molecular model"];
+5->6 [fontsize=10, label="root partners", color="#000000:#333333:#666666:#999999"];
+6->7 [fontsize=10, label="alpha-complex of partner"];
+7->8 [fontsize=10, label="boundary of partner"];
+5->8 [fontsize=10, label="interfaces", color="#000000:#333333:#666666:#999999"];
+8->1 ;
+}

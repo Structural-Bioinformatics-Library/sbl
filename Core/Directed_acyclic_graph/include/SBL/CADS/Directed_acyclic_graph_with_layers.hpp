@@ -379,10 +379,10 @@ namespace SBL
 
       //! \copydoc SBL::CADS::T_Directed_acyclic_graph::print_in_dot_format(OutputStream& out)const
       template <class OutputStream>
-      inline void print_in_dot_format(OutputStream& out, bool enforced_rank)const;
+      inline void print_in_dot_format(OutputStream& out, bool enforced_rank = true)const;
 
       //! \copydoc SBL::CADS::T_Directed_acyclic_graph::print_in_dot_format(void)const
-      inline void print_in_dot_format(bool enforced_rank)const;
+      inline void print_in_dot_format(bool enforced_rank = true)const;
 
       //! @}
       //! \name Serialization
@@ -954,7 +954,7 @@ namespace SBL
     template <class OutputStream>
     void
     T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
-    print_in_dot_format(OutputStream& out, bool enforce_rank = true)const
+    print_in_dot_format(OutputStream& out, bool enforce_rank)const
     {
       out << "digraph H{" << std::endl;
       out << "splines=false" << std::endl;
@@ -1008,7 +1008,7 @@ namespace SBL
     template <class VertexProperty, class EdgeProperty>
     void
     T_Directed_acyclic_graph_with_layers<VertexProperty, EdgeProperty>::
-    print_in_dot_format(bool enforced_rank = true)const
+    print_in_dot_format(bool enforced_rank)const
     {
       this->print_in_dot_format<std::ostream>(std::cout, enforced_rank);
     }

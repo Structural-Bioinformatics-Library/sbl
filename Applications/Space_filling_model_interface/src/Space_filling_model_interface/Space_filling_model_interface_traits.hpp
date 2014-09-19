@@ -47,6 +47,12 @@
 #include <SBL/CSB/Molecular_interface_builder.hpp>
 #endif
 
+//VMD Output for molecular alpha-complex
+
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#endif
+
 //List of classes
 template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_interface_traits;
@@ -105,7 +111,7 @@ struct T_Space_filling_model_interface_traits
 
   //! \brief Container for the input particles (atoms or pseudo-atoms).
   //! \details See \refPackage{ParticleTraits} for more details.
-  typedef std::vector<typename Particle_traits::Atom>                             Particles_container;
+  typedef std::vector<typename Particle_traits::Particle_base>                    Particles_container;
 
   //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;

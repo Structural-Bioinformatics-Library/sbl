@@ -4,10 +4,17 @@
 /**
    \file Space_filling_model_shelling_diagram_comparison_module.hpp
 
-   \brief Module for running the construction of the atom shelling trees of the binding patches of two partners forming a complex.
 
-   \author Tom Dreyfus
+   \brief Module comparing two input shelling forests using the ordered forest edit distance.
 
+   \author Frederic Cazals and Tom Dreyfus
+   <b>Namespace</b>: Modules\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
 */
 
 
@@ -66,66 +73,80 @@ namespace SBL
   {
 
     //List of classes
-    template <class Traits> 
+    template <class ModuleTraits> 
     class T_Space_filling_model_shelling_diagram_comparison_module;
 
 
     /**
        \addPackageComponent{Space_filling_model_shelling_diagram_comparison, T_Space_filling_model_shelling_diagram_comparison_module,
-       Module for running the construction of the atom shelling trees of the binding patches of two input partners,
+       Module comparing two input shelling forests using the ordered forest edit distance,
 
+       \details It computes the ordered forest edit distance from the
+       input source shelling forest to the input target shelling
+       forest. It offers two modes of comparison:
+
+       \li topological : only the number of particles in shells is used for comparing two shells.
+
+       \li geometrical : pairwise distances between particles in a
+       shell are also used for comparing the shells.
+
+       The input shelling forests can be set using the methods
+       SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module::get_source_atom_shelling_forest
+       and
+       SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module::get_target_atom_shelling_forest
+       that return references to pointers over the input source and
+       target shelling forests.
+       
+       The output is a edit script that lists unitary editions
+       (deletion\, insertion and morphing) with their unitary cost for
+       transforming the source shelling forest to the target shelling
+       forest. Summing all the unitary costs give the total cost of
+       the comparison. 
+
+       The output edit script is accessible using the method
+       SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module::get_edit_script
+       that returns a reference over a container of unitary editions
+       of type
+       SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module::Edit_unit_path.
+       
+       
+       \tparam ModuleTraits Traits class defining the types SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module::Particle_traits and SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module::Atom_shelling_forest.
        } 
     */
-    template <class Traits>
+    template <class ModuleTraits>
     class T_Space_filling_model_shelling_diagram_comparison_module : public SBL::Modules::Module_base
     {
 
+      //Types
+
     public:
 
-      typedef SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module<Traits>      Self;
+      typedef SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>      Self;
 
-      typedef SBL::Modules::Module_base                                                           Base;
+      typedef SBL::Modules::Module_base                                                                 Base;
+
+      //! \name Traits Requirements
+      //! @{
+
+    public:
+
+      //! \copydoc T_Space_filling_model_shelling_diagram_comparison_traits::Particle_traits
+      typedef typename ModuleTraits::Particle_traits                                                    Particle_traits;
+
+      //! \copydoc SBL::CADS::T_Cell_complex_shelling_diagram
+      typedef typename ModuleTraits::Atom_shelling_forest                                               Atom_shelling_forest;
+
+      //! @}
+      //! \name Other Types
+      //! @{
 
     private:
 
-      typedef typename Traits::Atom_shelling_forest                                               Atom_shelling_forest;
-
-      //! Representation of a shell of an atom shelling forest (see \refPackage{Cell_complex_shelling_diagram}).
-      typedef typename Atom_shelling_forest::Shell                                                Shell;
-
-      //! Iterator over the shells of an atom shelling forest (see \refPackage{Cell_complex_shelling_diagram}).
-      typedef typename Atom_shelling_forest::Shells_iterator                                      Shells_iterator;
-
-      //! Underlaying graph of the atom shelling forest (see \refPackage{Cell_complex_shelling_diagram}).
-      typedef typename Atom_shelling_forest::Base::Graph                                          Graph;
+    //! \cond INTERNAL_PUBLIC_METHODS
 
       struct Get_topological_cost;
 
-      typedef typename Traits::Particle_traits::Particle_base                                     Particle;
-
-      //! 3D Geometric kernel used for representing the particles (see \refPackage{ParticleTraits}).
-      typedef typename Traits::Particle_traits::Geometric_kernel                                  Input_kernel;
-
-      //! Complete graph where vertices are particles, and edges are weighted by the distance between the incident particles.
-      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
-				    Particle, boost::property<boost::edge_weight_t, 
-							      typename Input_kernel::FT> >        Distance_graph;
-
-      //! Traits class defining types for a vertex product graph of two distance graphes (see \refPackage{Product_graph}).
-      typedef SBL::CADS::T_Vertex_product_graph_traits<Distance_graph>                            Product_graph_traits;
-
-      //! Vertex product graph of two distance graphes (see \refPackage{Product_graph}).
-      typedef typename Product_graph_traits::Product_graph                                        Product_graph;
-
       struct Is_product_edge;
-
-      //! Builder for a vertex product graph of two distance graphes, using predicates for inserting product vertices and product edges (see \refPackage{Product_graph}).
-      typedef SBL::CADS::T_Vertex_product_graph_builder<Product_graph_traits,
-							SBL::CADS::Is_product_vertex_default,
-							Is_product_edge>                          Product_graph_builder;
-
-      //! Solver of maximal clique over a vertex product graph (see \refPackage{Maximal_clique_finder}).
-      typedef SBL::CADS::T_Maximal_clique_finder<Product_graph>                                   Maximal_clique_finder;
 
       struct Get_geometric_cost;
 
@@ -133,69 +154,164 @@ namespace SBL
 
       struct Is_less_shell;
 
-      //! Tree edit distance algorithm over the underlaying graphes of atom shelling forests (see \refPackage{Ordered_forest_edit_distance}).
+      struct Serialized_edit_unit_path;
+
+      //! \endcond
+
+      //! \copydoc SBL::CADS::T_Cell_complex_shelling_diagram::Shell
+      typedef typename Atom_shelling_forest::Shell                                                Shell;
+
+      //! \copydoc SBL::CADS::T_Cell_complex_shelling_diagram::Shells_iterator
+      typedef typename Atom_shelling_forest::Shells_iterator                                      Shells_iterator;
+
+      //! Representation of a particle .
+      typedef typename Particle_traits::Particle_base                                             Particle;
+
+      //! 3D Geometric kernel used for representing the particles (see \refPackage{ParticleModuleTraits}).
+      typedef typename Particle_traits::Geometric_kernel                                          Input_kernel;
+
+      //! Complete graph where vertices are particles, and edges are weighted by the distance between their incident particles.
+      typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::undirectedS, 
+				    Particle, boost::property<boost::edge_weight_t, 
+							      typename Input_kernel::FT> >        Distance_graph;
+
+      //! \copydoc SBL::CADS::T_Vertex_product_graph_traits
+      typedef SBL::CADS::T_Vertex_product_graph_traits<Distance_graph>                            Product_graph_traits;
+
+      //! \copydoc SBL::CADS::T_Vertex_product_graph_traits::Product_graph
+      typedef typename Product_graph_traits::Product_graph                                        Product_graph;
+
+      //! \copydoc SBL::CADS::T_Vertex_product_graph_builder
+      typedef SBL::CADS::T_Vertex_product_graph_builder<Product_graph_traits,
+							SBL::CADS::Is_product_vertex_default,
+							Is_product_edge>                          Product_graph_builder;
+
+      //! \copydoc SBL::CADS::T_Maximal_clique_finder
+      typedef SBL::CADS::T_Maximal_clique_finder<Product_graph>                                   Maximal_clique_finder;
+
+    public:
+
+      //! \copydoc SBL::CADS::T_Cell_complex_shelling_diagram::Graph
+      typedef typename Atom_shelling_forest::Graph                                                Graph;
+
+      //! \copydoc SBL::CADS::T_Ordered_forest_edit_distance
       typedef SBL::CADS::T_Ordered_forest_edit_distance<Graph, Get_cost, Is_less_shell>           Ordered_forest_edit_distance;
 
-      //! Number type of the cost of the tree edit distance (see \refPackage{Ordered_forest_edit_distance}).
+      //! \copydoc SBL::CADS::T_Ordered_forest_edit_distance::FT
       typedef typename Ordered_forest_edit_distance::FT                                           FT;
 
-      //! Data structure representing a single step in the output edition of the tree edit distance (see \refPackage{Ordered_forest_edit_distance}).
+      //! \copydoc SBL::CADS::T_Ordered_forest_edit_distance::Edit_unit_path
       typedef typename Ordered_forest_edit_distance::Edit_unit_path                               Edit_unit_path;
-
-      struct Serialized_edit_unit_path;
-  
-      //Attributes
+    
+      //! @}
+      //! \name Attributes
+      //! @{
 
     private:
 
-      Atom_shelling_forest* m_source;
+      //! Input source atom shelling forest to compare.
+      Atom_shelling_forest*       m_source;
 
-      Atom_shelling_forest* m_target;
+      //! Input target atom shelling forest to compare.
+      Atom_shelling_forest*       m_target;
 
+      //! Output path from the source to the target.
       std::vector<Edit_unit_path> m_path;
 
-      //Constructors
-
+      //! \cond INTERNAL_PUBLIC_METHODS
+      
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+    
     public:
 
+      //! Constructs the module with default parameters, and no input / output..
       inline T_Space_filling_model_shelling_diagram_comparison_module(void);
 
+      //! Constructs the module by cloning the parameters but not the input / output.
       inline T_Space_filling_model_shelling_diagram_comparison_module(const Self& other);
 
-      //Accessors
+      //! \endcond
 
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
     public:
 
-      inline void set_source_atom_shelling_forest(Atom_shelling_forest& source);
+      //! Reference to a pointer to the input source atom shelling forest.
+      inline Atom_shelling_forest*& get_source_atom_shelling_forest(void);
 
-      inline void set_target_atom_shelling_forest(Atom_shelling_forest& target);
+      //! Reference to a pointer to the input taret atom shelling forest.
+      inline Atom_shelling_forest*& get_target_atom_shelling_forest(void);
 
-      //Requirements
+      //! @}
+      //! \name Output Accessors
+      //! @{
+    
+    public:
+      
+      //! Const reference to the output edit script.
+      inline const std::vector<Edit_unit_path>& get_edit_script(void)const;
+      
+      //! Reference to the output edit script.
+      inline std::vector<Edit_unit_path>& get_edit_script(void);
 
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
     public:
 
-      inline std::string get_name(void)const;
-
+      //! \copydoc SBL::Modules::Module_base::run
       inline void run(bool verbose, std::ostream& out);
 
+      //! \copydoc SBL::Modules::Module_base::is_runnable
       inline bool is_runnable(void)const;
 
+      //! \copydoc SBL::Modules::Module_base::statistics
       inline void statistics(std::ostream& out);
 
+      //! \copydoc SBL::Modules::Module_base::clone
       inline Self* clone(void)const;
 
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      inline const boost::program_options::options_description* get_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)
+      inline boost::program_options::options_description*& get_options(void);
+
+      //! \copydoc SBL::Modules::Module_base::check_options
       inline bool check_options(std::string& message)const;
 
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::report
       inline void report(const std::string& prefix);
+
+      //! @}
 
     };//end struct T_Space_filling_model_shelling_diagram_comparison_module
 
     //Implementation
 
+    //! \cond INTERNAL_PUBLIC_METHODS
+
     //! \brief Simple less comparator between the shells of an atom shelling forest (requirement of SBL::CADS::T_Ordered_forest_edit_distance)
     //! \details It simply compares the number of cells in the shells.
-    template<class Traits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    template<class ModuleTraits>
+    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Is_less_shell
     {
 
@@ -238,8 +354,8 @@ namespace SBL
     };//end struct Is_less_shell
 
     //! Topological cost that just compares the number of cells in shells of two atom shelling forests (see section \ref sec-compatch-spec-topo-cmp of user manual).
-    template<class Traits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    template<class ModuleTraits>
+    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Get_topological_cost
     {
 
@@ -277,8 +393,8 @@ namespace SBL
     };//end struct Get_topological_cost
 
     //! Predicate checking if two product vertices are linked by a product edge by comparing the distances between the pair of vertices of each product vertex.
-    template<class Traits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    template<class ModuleTraits>
+    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Is_product_edge
     {
 
@@ -323,13 +439,13 @@ namespace SBL
 
     };//end struct Is_product_edge
 
-    template<class Traits>
-    typename T_Space_filling_model_shelling_diagram_comparison_module<Traits>::Input_kernel::FT
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::Is_product_edge::epsilon = 0.00001;
+    template<class ModuleTraits>
+    typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Input_kernel::FT
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Is_product_edge::epsilon = 0.00001;
 
     //! Geometric cost that compares the distances between particles within a shell with another shell (see section \ref sec-compatch-spec-geom-cmp of user manual).
-    template<class Traits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    template<class ModuleTraits>
+    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Get_geometric_cost
     {
 
@@ -437,8 +553,8 @@ namespace SBL
     };//end struct  Get_geometric_cost
 
     //! Wrapper for the cost allowing to switch between topological and geometric cost (see section \ref sec-compatch-goals of user manual).
-    template<class Traits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    template<class ModuleTraits>
+    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Get_cost
     {
 
@@ -500,12 +616,12 @@ namespace SBL
 
     };//end struct Get_cost
 
-    template<class Traits>
-    char T_Space_filling_model_shelling_diagram_comparison_module<Traits>::Get_cost::mode = 't';
+    template<class ModuleTraits>
+    char T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Get_cost::mode = 't';
 
     //! Serialized data structure for the Edit_unit_path.
-    template<class Traits>
-    struct T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    template<class ModuleTraits>
+    struct T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
       Serialized_edit_unit_path
     {
 
@@ -582,16 +698,16 @@ namespace SBL
 
     };//end struct Serialized_edit_unit_path
 
-    template<class Traits>
-    const typename T_Space_filling_model_shelling_diagram_comparison_module<Traits>::Atom_shelling_forest*
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::Serialized_edit_unit_path::m_forest_A = NULL;
+    template<class ModuleTraits>
+    const typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Atom_shelling_forest*
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Serialized_edit_unit_path::m_forest_A = NULL;
 
-    template<class Traits>
-    const typename T_Space_filling_model_shelling_diagram_comparison_module<Traits>::Atom_shelling_forest*
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::Serialized_edit_unit_path::m_forest_B = NULL;
-
-    template<class Traits>
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    template<class ModuleTraits>
+    const typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Atom_shelling_forest*
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Serialized_edit_unit_path::m_forest_B = NULL;
+      
+    template<class ModuleTraits>
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     T_Space_filling_model_shelling_diagram_comparison_module(void)
       : Base("Atom Shelling Forests Comparison"),
 	m_source(NULL),
@@ -602,8 +718,8 @@ namespace SBL
 	("comparison-epsilon",boost::program_options::value<double>(&Is_product_edge::epsilon)->default_value(Get_geometric_cost::get_equal_distance_threshold()),"For geometric comparisons, error on the distance comparison");
     }
 
-    template<class Traits>
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    template<class ModuleTraits>
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     T_Space_filling_model_shelling_diagram_comparison_module(const Self& other)
       : Base(),
 	m_source(NULL),
@@ -611,33 +727,41 @@ namespace SBL
     {
     }
 
-    template<class Traits>
-    void
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
-    set_source_atom_shelling_forest(Atom_shelling_forest& source)
+    //! \endcond
+
+    template<class ModuleTraits>
+    typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Atom_shelling_forest*&
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    get_source_atom_shelling_forest(void)
     {
-      this->m_source = &source;
+      return this->m_source;
     }
 
-    template<class Traits>
-    void
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
-    set_target_atom_shelling_forest(Atom_shelling_forest& target)
+    template<class ModuleTraits>
+    typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Atom_shelling_forest*&
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    get_target_atom_shelling_forest(void)
     {
-      this->m_target = &target;
+      return this->m_target;
     }
 
-    template<class Traits>
-    std::string
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
-    get_name(void)const
+    template<class ModuleTraits>
+    const std::vector<typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Edit_unit_path>&
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::get_edit_script(void)const
     {
-      return "Space_filling_model_shelling_diagram_comparison";
+      return this->m_path;
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
+    std::vector<typename T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::Edit_unit_path>&
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::get_edit_script(void)
+    {
+      return this->m_path;
+    }
+
+    template<class ModuleTraits>
     void
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     run(bool verbose, std::ostream& out)
     {
       this->m_path.clear();
@@ -649,17 +773,17 @@ namespace SBL
       
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
     bool
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     is_runnable(void)const
     {
       return this->m_source != NULL && this->m_target != NULL;
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
     void
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     statistics(std::ostream& out)
     {
       FT cost = 0;
@@ -695,17 +819,41 @@ namespace SBL
 
     }
 
-    template<class Traits>
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>*
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    template<class ModuleTraits>
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>*
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     clone(void)const
     {
       return new Self(*this);
     }
+      
+    template<class ModuleTraits>
+    std::string
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Space_filling_model_shelling_diagram_comparison_module";
+    }
 
-    template<class Traits>
+    template<class ModuleTraits>
+    const boost::program_options::options_description*
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    get_options(void)const
+    {
+      return Base::get_options();
+    }
+
+    template<class ModuleTraits>
+    boost::program_options::options_description*&
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    get_options(void)
+    {
+      return Base::get_options();
+    }
+
+    template<class ModuleTraits>
     bool
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     check_options(std::string& message)const
     {
       if(Get_cost::mode != 't' && Get_cost::mode != 'g')
@@ -721,9 +869,17 @@ namespace SBL
       return true;
     }
 
-    template<class Traits>
+    template<class ModuleTraits>
+    std::string
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      return Base::get_output_prefix();
+    }
+
+    template<class ModuleTraits>
     void
-    T_Space_filling_model_shelling_diagram_comparison_module<Traits>::
+    T_Space_filling_model_shelling_diagram_comparison_module<ModuleTraits>::
     report(const std::string& prefix)
     {
       std::string xml_file_name = prefix + "_forest_edit_script.xml";

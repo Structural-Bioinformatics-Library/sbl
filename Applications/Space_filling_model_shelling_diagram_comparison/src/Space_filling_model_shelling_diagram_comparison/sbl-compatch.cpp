@@ -15,9 +15,7 @@ int main(int argc, char *argv[])
 {
   std::string helper = "";
   Workflow workflow("sbl-compatch", helper);
-  workflow.init();
-  workflow.parse_command_line(argc, argv);
-  workflow.start();
+  workflow.start(argc, argv);
 
   return 0;
 }

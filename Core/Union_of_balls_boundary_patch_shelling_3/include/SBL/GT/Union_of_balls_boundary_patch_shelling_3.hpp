@@ -177,7 +177,7 @@ namespace SBL
 	friend class access;
 
 	template <class Archive>
-	inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
+	inline void serialize(Archive& ar, const BOOST_PFTO unsigned int version)
 	{
 	  ar & boost::serialization::make_nvp("face_representation", *this->m_face->get_dual_simplex());
 	}
@@ -352,49 +352,6 @@ namespace SBL
       //! @}
 
     };//end struct Face_complex_traits
-
-    // //! Wrapper for the vertices of the alpha-complex in the cell complex shelling diagram.
-    // template <class UnionOfBallsBoundary3, class IsInPatch>
-    // struct 
-    // T_Union_of_balls_boundary_patch_shelling_3<UnionOfBallsBoundary3, IsInPatch>::
-    // Ball_representation
-    // {
-
-    // private:
-    //   typedef typename GT::T_Triangulation_extension_3<UnionOfBallsBoundary3::Weighted_alpha_complex_3>::Vertex_handle_with_order Vertex_handle_with_order;
-
-    //   Vertex_handle_with_order m_vertex;
-
-    // public:
-
-    //   inline Ball_representation(typename UnionOfBallsBoundary3::Weighted_alpha_complex_3::Vertex_handle vertex)
-    // 	: m_vertex(vertex)
-    //   {
-    //   }
-
-    //   inline Vertex_handle_with_order operator*(void)
-    //   {
-    // 	return this->m_vertex;
-    //   }
-
-    //   inline const Vertex_handle_with_order operator*(void)const
-    //   {
-    // 	return this->m_vertex;
-    //   }
-
-    //   friend inline bool operator<(const Ball_representation& B1, const Ball_representation& B2)
-    //   {
-    // 	return B1.m_vertex < B2.m_vertex;
-    //   }
-
-    //   friend class boost::serialization::access;
-    //   template <class Archive>
-    //   inline void serialize(Archive& ar, const unsigned BOOST_PFTO int version)
-    //   {
-    // 	ar & boost::serialization::make_nvp("ball_representation", *this->m_vertex);
-    //   }
-
-    // };//end struct Ball_representation
 
     template <class UnionOfBallsBoundary3, class IsInPatch>
     struct 
@@ -652,11 +609,18 @@ namespace SBL
 	if(is_in_patch(it))
 	  uf_faces.make_set(it);
 
-      //connect them
+      //connect them by halfedges
       for(typename UnionOfBallsBoundary3::Halfedge_iterator it = boundary.halfedges_begin();
 	  it != boundary.halfedges_end(); it++)
 	if(is_in_patch(it->face()) && is_in_patch(it->opposite()->face()))
 	  uf_faces.union_sets(it->face(), it->opposite()->face());
+
+      //connect them by balls (two faces of the same ball will be in the same CC ??)
+      for(typename UnionOfBallsBoundary3::Face_iterator it = boundary.faces_begin(); it != boundary.faces_end(); it++)
+	for(typename UnionOfBallsBoundary3::Face_iterator jt = it; jt != boundary.faces_end(); jt++)
+	  if(it != jt && *it->get_dual_simplex() == *jt->get_dual_simplex())
+	    uf_faces.union_sets(it, jt);
+
     }
     template <class UnionOfBallsBoundary3, class IsInPatch>
     template <class OutputIterator>

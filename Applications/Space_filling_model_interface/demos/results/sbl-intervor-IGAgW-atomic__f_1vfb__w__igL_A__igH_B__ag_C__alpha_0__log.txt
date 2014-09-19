@@ -1,0 +1,301 @@
+Running:  ../src/Space_filling_model_interface/build/sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -w -d results -v -o -l
+
+Labels Loader
+Statistics:
+Attribution of labels:
+-- chains in light chains of IG: A
+-- chains in heavy chains of IG: B
+-- chains in AG: C
+
+PDB File Loader
+Statistics:
+Number of loaded PDB files: 1
+Details for each file:
+-- file 1:
+-- -- Number of loaded atoms: 2779
+-- -- Number of discarded atoms: 0
+-- -- Number of discarded waters: 0
+-- -- Number of discarded hydrogens: 677
+-- -- Number of other discarded hetatoms: 0
+
+Alpha Complex
+Statistics:
+Triangulation: 
+-- number of finite simplices (from vertices to tetrahedra): 2779 21162 36685 18301
+Alpha-complex: 
+-- number of finite simplices (from vertices to tetrahedra): 2779 18725 30359 14405
+-- Betti numbers (d=0, 1, 2): 1 7 14
+-- Euler characteristic: 8
+
+Structure Classifier
+Statistics:
+interface LHW : 
+-- contacts (bicolor + mediated): 459 = 381 + 78
+-- particles: (L) 117 / 826              (H) 121 / 904              (W) 7 / 48
+interface LAgW : 
+-- contacts (bicolor + mediated): 337 = 102 + 235
+-- particles: (L) 67 / 826              (Ag) 80 / 1001              (W) 20 / 48
+interface HAgW : 
+-- contacts (bicolor + mediated): 457 = 138 + 319
+-- particles: (H) 88 / 904              (Ag) 95 / 1001              (W) 25 / 48
+interface AgIGW : 
+-- contacts (bicolor + mediated): 751 = 240 + 511
+-- particles: (Ag) 135 / 1001              (IG) 155 / 1730              (W) 39 / 48
+
+Molecular Interfaces Builder
+Statistics:
+Statistics on the interfaces...
+
+Bicolor interface LH statistics:
+-- number of connected components: 2
+-- number of particles per connected component
+-- -- 205 4
+-- -- Total: 209
+-- number of contacts per connected component with interface area (in squared Angstrom): 
+-- -- (378, 486.343) (3, 25.2631)
+-- -- Total: (381, 511.606)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (164, 202.073) (12, 29.2969)
+-- -- Total: (176, 231.37)
+-- mean signed curvature per connected component (both sides): 
+-- --  (27.2594, -27.2594) (0, 0)
+-- -- Total: (27.2594, -27.2594)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (470.768, 470.768) (0, 0)
+-- -- Total: (470.768, 470.768)
+
+Mediated interface LW-HW statistics:
+-- number of connected components: 4
+-- number of particles per connected component
+-- -- 31 6 22 5
+-- -- Total: 61
+-- number of contacts (L side) per connected component with interface area (in squared Angstrom): 
+-- -- (29, 27.4936) (3, 1.23231) (18, 23.8468) (1, 6.24045)
+-- -- Total: (51, 58.8131)
+-- number of contacts (H side) per connected component with interface area (in squared Angstrom): 
+-- -- (15, 20.0519) (2, 2.60861) (7, 7.81283) (3, 2.51358)
+-- -- Total: (27, 32.9869)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (19, 17.7016) (15, 15.3828) (22, 20.7643) (17, 26.556)
+-- -- Total: (73, 80.4047)
+-- mean signed curvature per connected component (both sides): 
+-- --  (-30.4414, -8.94061) (-0.795924, -0.211218) (-19.9198, -1.36827) (0, -2.81889)
+-- -- Total: (-51.1572, -13.339)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (44.1997, 19.516) (0.795924, 0.211218) (26.7948, 4.59752) (0, 2.81889)
+-- -- Total: (71.7905, 27.1436)
+
+Tricolor interface LHW statistics:
+-- number of connected components: 3
+-- number of particles per connected component
+-- -- 5 4 236
+-- -- Total: 245
+-- number of contacts (L side) per connected component with interface area (in squared Angstrom): 
+-- -- (1, 6.24045) (3, 25.2631) (428, 538.915)
+-- -- Total: (432, 570.419)
+-- number of contacts (H side) per connected component with interface area (in squared Angstrom): 
+-- -- (3, 2.51358) (3, 25.2631) (402, 516.816)
+-- -- Total: (408, 544.592)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (17, 26.556) (12, 29.2969) (194, 225.203)
+-- -- Total: (223, 281.056)
+-- mean signed curvature per connected component (both sides): 
+-- --  (0, -2.81889) (0, 0) (2.41939, -8.42239)
+-- -- Total: (2.41939, -11.2413)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (0, 2.81889) (0, 0) (568.876, 524.45)
+-- -- Total: (568.876, 527.269)
+
+Bicolor interface LAg statistics:
+-- number of connected components: 3
+-- number of particles per connected component
+-- -- 6 40 24
+-- -- Total: 70
+-- number of contacts per connected component with interface area (in squared Angstrom): 
+-- -- (6, 11.2645) (65, 52.1151) (31, 37.9676)
+-- -- Total: (102, 101.347)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (15, 18.1046) (57, 67.6847) (44, 48.2695)
+-- -- Total: (116, 134.059)
+-- mean signed curvature per connected component (both sides): 
+-- --  (-0.614567, 0.614567) (-10.3074, 10.3074) (-8.706, 8.706)
+-- -- Total: (-19.628, 19.628)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (1.99511, 1.99511) (72.6157, 72.6157) (34.0712, 34.0712)
+-- -- Total: (108.682, 108.682)
+
+Mediated interface LW-AgW statistics:
+-- number of connected components: 5
+-- number of particles per connected component
+-- -- 78 18 47 26 8
+-- -- Total: 156
+-- number of contacts (L side) per connected component with interface area (in squared Angstrom): 
+-- -- (59, 74.4868) (3, 1.23231) (22, 93.1685) (18, 23.8468) (2, 29.3757)
+-- -- Total: (104, 222.11)
+-- number of contacts (Ag side) per connected component with interface area (in squared Angstrom): 
+-- -- (63, 105.472) (14, 15.4504) (37, 78.8751) (12, 14.3318) (5, 30.4069)
+-- -- Total: (131, 244.536)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (56, 68.5629) (8, 6.58532) (83, 167.029) (20, 24.161) (19, 40.6808)
+-- -- Total: (186, 307.019)
+-- mean signed curvature per connected component (both sides): 
+-- --  (-25.4997, -50.0268) (-0.795924, -28.5833) (-3.35926, -29.0754) (-19.9198, -6.48572) (0, -3.70858)
+-- -- Total: (-49.5747, -117.88)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (74.6279, 103.944) (0.795924, 28.5833) (11.362, 44.8107) (26.7948, 10.4201) (0, 3.70858)
+-- -- Total: (113.581, 191.467)
+
+Tricolor interface LAgW statistics:
+-- number of connected components: 1
+-- number of particles per connected component
+-- -- 167
+-- -- Total: 167
+-- number of contacts (L side) per connected component with interface area (in squared Angstrom): 
+-- -- (206, 323.457)
+-- -- Total: (206, 323.457)
+-- number of contacts (Ag side) per connected component with interface area (in squared Angstrom): 
+-- -- (233, 345.884)
+-- -- Total: (233, 345.884)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (210, 334.528)
+-- -- Total: (210, 334.528)
+-- mean signed curvature per connected component (both sides): 
+-- --  (9.66717, -24.2929)
+-- -- Total: (9.66717, -24.2929)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (301.133, 374.108)
+-- -- Total: (301.133, 374.108)
+
+Bicolor interface HAg statistics:
+-- number of connected components: 2
+-- number of particles per connected component
+-- -- 82 9
+-- -- Total: 90
+-- number of contacts per connected component with interface area (in squared Angstrom): 
+-- -- (130, 155.097) (8, 4.77627)
+-- -- Total: (138, 159.873)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (125, 126.646) (19, 15.6212)
+-- -- Total: (144, 142.267)
+-- mean signed curvature per connected component (both sides): 
+-- --  (-1.21861, 1.21861) (2.90962, -2.90962)
+-- -- Total: (1.691, -1.691)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (145.802, 145.802) (3.12189, 3.12189)
+-- -- Total: (148.924, 148.924)
+
+Mediated interface HW-AgW statistics:
+-- number of connected components: 6
+-- number of particles per connected component
+-- -- 16 50 96 18 21 17
+-- -- Total: 195
+-- number of contacts (H side) per connected component with interface area (in squared Angstrom): 
+-- -- (7, 7.81283) (34, 84.4753) (91, 105.543) (13, 25.9584) (12, 14.277) (2, 2.60861)
+-- -- Total: (159, 240.675)
+-- number of contacts (Ag side) per connected component with interface area (in squared Angstrom): 
+-- -- (12, 14.3318) (34, 99.1923) (85, 101.71) (4, 11.6161) (11, 10.1246) (14, 15.4504)
+-- -- Total: (160, 252.425)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (22, 23.0914) (59, 121.237) (28, 48.9848) (16, 22.3128) (22, 23.4208) (11, 10.8741)
+-- -- Total: (158, 249.921)
+-- mean signed curvature per connected component (both sides): 
+-- --  (-1.36827, -6.48572) (-18.8473, -25.4695) (-53.964, -65.915) (-8.40563, -2.41414) (-10.0457, -10.3839) (-0.211218, -28.5833)
+-- -- Total: (-92.8421, -139.252)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (4.59752, 10.4201) (37.3777, 45.8094) (144.875, 132.808) (8.40563, 2.41414) (14.8512, 13.3206) (0.211218, 28.5833)
+-- -- Total: (210.318, 233.356)
+
+Tricolor interface HAgW statistics:
+-- number of connected components: 1
+-- number of particles per connected component
+-- -- 208
+-- -- Total: 208
+-- number of contacts (H side) per connected component with interface area (in squared Angstrom): 
+-- -- (297, 400.548)
+-- -- Total: (297, 400.548)
+-- number of contacts (Ag side) per connected component with interface area (in squared Angstrom): 
+-- -- (298, 412.298)
+-- -- Total: (298, 412.298)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (186, 272.065)
+-- -- Total: (186, 272.065)
+-- mean signed curvature per connected component (both sides): 
+-- --  (1.62634, -48.1578)
+-- -- Total: (1.62634, -48.1578)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (452.019, 475.064)
+-- -- Total: (452.019, 475.064)
+
+Bicolor interface AgIG statistics:
+-- number of connected components: 3
+-- number of particles per connected component
+-- -- 9 6 140
+-- -- Total: 154
+-- number of contacts per connected component with interface area (in squared Angstrom): 
+-- -- (8, 4.77627) (6, 11.2645) (226, 245.179)
+-- -- Total: (240, 261.22)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (19, 15.6212) (15, 18.1046) (196, 214.49)
+-- -- Total: (230, 248.216)
+-- mean signed curvature per connected component (both sides): 
+-- --  (-2.90962, 2.90962) (0.614567, -0.614567) (32.5579, -32.5579)
+-- -- Total: (30.2629, -30.2629)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (3.12189, 3.12189) (1.99511, 1.99511) (264.815, 264.815)
+-- -- Total: (269.932, 269.932)
+
+Mediated interface AgW-IGW statistics:
+-- number of connected components: 7
+-- number of particles per connected component
+-- -- 50 18 87 20 134 31 8
+-- -- Total: 305
+-- number of contacts (Ag side) per connected component with interface area (in squared Angstrom): 
+-- -- (34, 99.1923) (4, 11.6161) (74, 115.597) (28, 30.9008) (122, 180.585) (24, 28.6635) (5, 30.4069)
+-- -- Total: (291, 496.961)
+-- number of contacts (IG side) per connected component with interface area (in squared Angstrom): 
+-- -- (34, 84.4753) (13, 25.9584) (71, 88.7637) (5, 3.84092) (113, 198.711) (25, 31.6596) (2, 29.3757)
+-- -- Total: (263, 462.785)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (59, 121.237) (16, 22.3128) (43, 56.7982) (0, 0) (88, 173.893) (0, 0) (19, 40.6808)
+-- -- Total: (225, 414.922)
+-- mean signed curvature per connected component (both sides): 
+-- --  (-25.4695, -18.8473) (-2.41414, -8.40563) (-50.0268, -42.9598) (-28.5833, -2.13188) (-88.1304, -57.3232) (-6.48572, -33.9871) (-3.70858, 0)
+-- -- Total: (-204.818, -163.655)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (45.8094, 37.3777) (2.41414, 8.40563) (103.944, 96.8934) (28.5833, 2.13188) (174.77, 156.237) (10.4201, 44.0913) (3.70858, 0)
+-- -- Total: (369.65, 345.137)
+
+Tricolor interface AgIGW statistics:
+-- number of connected components: 1
+-- number of particles per connected component
+-- -- 329
+-- -- Total: 329
+-- number of contacts (Ag side) per connected component with interface area (in squared Angstrom): 
+-- -- (531, 758.181)
+-- -- Total: (531, 758.181)
+-- number of contacts (IG side) per connected component with interface area (in squared Angstrom): 
+-- -- (503, 724.005)
+-- -- Total: (503, 724.005)
+-- size of frontier per connected component with perimeter (in Angstrom): 
+-- -- (245, 436.429)
+-- -- Total: (245, 436.429)
+-- mean signed curvature per connected component (both sides): 
+-- --  (-7.81183, -22.2705)
+-- -- Total: (-7.81183, -22.2705)
+-- mean unsigned curvature per connected component (both sides): 
+-- --  (806.325, 786.716)
+-- -- Total: (806.325, 786.716)
+
+Report...
+
+End Run
+
+General Statistics:
+Times elapsed for computations (in seconds):
+-- PDB File Loader: 0.028
+-- Labels Loader: 0
+-- Alpha Complex: 0.181
+-- Structure Classifier: 0.051
+-- Molecular Interfaces Builder: 0.884
+Total: 1.144
+

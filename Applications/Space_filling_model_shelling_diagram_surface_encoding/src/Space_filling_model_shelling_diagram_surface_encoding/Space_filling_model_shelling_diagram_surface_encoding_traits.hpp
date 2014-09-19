@@ -4,9 +4,9 @@
 /**
    \file Space_filling_model_shelling_diagram_surface_encoding_traits.hpp
 
-   \brief Traits class defining the types for encoding the shelling diagram of the binding patches at the interface between two partners.
+   \brief  Traits class for instantiating the workflow T_Space_filling_model_shelling_diagram_surface_encoding_workflow.
 
-   \author Tom Dreyfus
+   \author  Frederic Cazals and Tom Dreyfus
 
 */
 
@@ -30,7 +30,7 @@
 
 //Requirements for modules
 
-#ifndef _SBL_CSB_ALPHA_COMPLEX8OF_MOLECULAR_MODEL_HPP_
+#ifndef _SBL_CSB_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_HPP_
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
@@ -50,66 +50,102 @@
 #include <SBL/GT/Union_of_balls_boundary_patch_shelling_3.hpp>
 #endif
 
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#endif
+
+
 //List of classes
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits;
 
 /**
-   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits
-   ,
-   Traits class defining the types used in the package,
+   \addPackageComponent{Space_filling_model_shelling_diagram_surface_encoding, T_Space_filling_model_shelling_diagram_surface_encoding_traits,
+   Traits class for instantiating the workflow T_Space_filling_model_shelling_diagram_surface_encoding_workflow.,
 
-   \tparam ParticleTraitsBase Traits class defining a particle (see \refPackage{ParticleTraits}).
+   \details The three main features that are parametrized are:
 
-   \tparam PartnerLabelsTraits Traits class defining the partners' labels (see \refPackage{MolecularSystemLabelsTraits}).
+   \li the type of the input particles (atoms or pseudo-atoms\, see
+   \refPackage{ParticleTraits})\, defined by the first template
+   argument\,
+
+   \li the way to build the input particles from a collection of atoms
+   (in particular when the particles' type is pseudo-atom\, see
+   \refPackage{ParticleTraits})\, defined by the second template
+   argument\,
+
+   \li the types of system's labels for the partners and the mediators
+   (see \refPackage{MolecularSystemLabelsTraits})\, defined by the two last
+   template arguments.
+
+   Note that the extra labels are always represented using the model
+   SBL::Models::Extra_label_traits\, that provides one label for all
+   the extra particles.
+
+   \tparam ParticleTraitsBase Traits class defining the type of particles (atoms or pseudo-atoms) following the concept \refPackage{ParticleTraits}.
+
+   \tparam ParticlesBuilder Functor building the particles to be used in the application from the atoms loaded from a PDB file (see \refPackage{ParticleTraits} for more details).
+
+   \tparam PartnerLabelsTraits Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
+
+   \tparam MediatorLabelsTraits Traits class defining the type of system's labels for the mediators following the concept \refPackage{MolecularSystemLabelsTraits}.
    }
 */
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
 struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 {
      
-  //File loader for PDB files.
+  //! \copydoc SBL::Models::T_PDB_file_loader
   typedef SBL::Models::T_PDB_file_loader
   <typename ParticleTraitsBase::Molecular_system>                                 File_loader;
 
-  //Loader for primitive labels.
+  //! \brief Functor building the particles to be used in the application from the atoms loaded from a PDB file.
+  //! \details See \refPackage{ParticleTraits} for more details.
+  typedef ParticlesBuilder                                                        Particles_builder;
+
+  //! \copydoc SBL::Models::T_Primitive_labels_loader
   typedef SBL::Models::T_Primitive_labels_loader
   <PartnerLabelsTraits, MediatorLabelsTraits>                                     Labels_loader;
 
-  typedef ParticlesBuilder                                                        Particles_builder;
-
+  //! Traits class defining the type of system's labels for the partners following the concept \refPackage{MolecularSystemLabelsTraits}.
   typedef PartnerLabelsTraits                                                     Partner_labels_traits;
 
-  //Output of Partner_label_traits_module
+  //! \copydoc SBL::Models::T_Particle_with_system_label_traits
   typedef SBL::Models::T_Particle_with_system_label_traits
   <ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits>                 Particle_traits;
 
-  //Requirements of Alpha_complex_of_molecular_model module
-  typedef typename std::vector<typename Particle_traits::Atom>                    Particles_container;
+  //! \brief Container for the input particles (atoms or pseudo-atoms).
+  //! \details See \refPackage{ParticleTraits} for more details.
+  typedef typename std::vector<typename Particle_traits::Particle_base>           Particles_container;
 
-  //Requirements of Alpha_complex_of_molecular_model module
+  //! \copydoc SBL::CSB::T_Alpha_complex_of_molecular_model
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
 
-  //Requirements of Molecular_structure_classifier module
+  //! \copydoc SBL::CSB::T_Molecular_model_classifier_for_alpha_complex
   typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
 
-  //Requirements of Molecular_structure_classifier module
+  //! \copydoc SBL::CSB::T_Molecular_structure_classifier
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
 						     Molecular_model_classifier>  Molecular_structure_classifier;
 
-  //Requirements for Partner_boundaries_module
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>     Union_of_balls_boundary_3;
+  //! \copydoc SBL::GT::T_Union_of_balls_boundary_3_data_structure
+  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>      Union_of_balls_boundary_3;
 
-  //Requirements of Shelling_module
   struct Is_in_patch;
 
   //! @}
   
 };//end struct T_Space_filling_model_shelling_diagram_surface_encoding_traits
 
+//Implementation
 
-template <class ParticleTraitsBase, class PartnerLabelsTraits, class MediatorLabelsTraits, class ParticlesBuilder>
-struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, PartnerLabelsTraits, MediatorLabelsTraits, ParticlesBuilder>::
+//! \brief Predicate checking that an input particle is in a given patch.
+//! \details It is used for defining binding patches for the module
+//! SBL::Modules::T_Union_of_balls_boundary_patch_shelling_3 : a
+//! binding patch is defined as the particles in a partner that are at
+//! the interface with another partner.
+template <class ParticleTraitsBase, class ParticlesBuilder, class PartnerLabelsTraits, class MediatorLabelsTraits>
+struct T_Space_filling_model_shelling_diagram_surface_encoding_traits<ParticleTraitsBase, ParticlesBuilder, PartnerLabelsTraits, MediatorLabelsTraits>::
   Is_in_patch
 {
 private:

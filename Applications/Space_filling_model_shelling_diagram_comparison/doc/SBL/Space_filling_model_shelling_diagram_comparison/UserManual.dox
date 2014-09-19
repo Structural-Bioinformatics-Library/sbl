@@ -267,7 +267,7 @@ than \eql{\varepsilon}.
 
 This section describes the application's options and file formats.
 
-\subsection sec-compatch-using-input Input
+\subsection sec-compatch-using-input Input: Specifications and File Types
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 Given the atom shelling trees of two binding patches (XML file
@@ -277,33 +277,30 @@ tree-edit-script (the sequence of tree-edit operations). An example
 run of \compatchE is given as follows:
 
 \verbatim
-> sbl-compatch.exe -s data/1vfb_atom_shelling_tree_A.xml -t data/1vfb_atom_shelling_tree_B.xml -m g -v -o -l
+> sbl-compatch.exe --shelling-forest data/1vfb_atom_shelling_tree_A.xml --shelling-forest data/1vfb_atom_shelling_tree_B.xml -d results --comparison-mode g -v -o -l
 \endverbatim
 
-The three options are as follows:
-<em>-v</em> for verbose;
-<em>-o</em>  sets an implicit prefix for the output files based on the command line options;
-<em>-l</em>  redirects the standard output into a log file.
-
-The two options <em> -s data/1vfb_atom_shelling_tree_A.xml </em> and
-<em> -t data/1vfb_atom_shelling_tree_B.xml </em> determine the source
-tree and the target tree for the tree edit distance. The option <em>
--m g </em> is the mode used for the cost (g for geometric).
+The two options <em> --shelling-forest
+data/1vfb_atom_shelling_tree_A.xml </em> and <em> --shelling-forest
+data/1vfb_atom_shelling_tree_B.xml </em> determine the source tree and
+the target tree for the tree edit distance. The option <em> --comparison-mode g </em>
+is the mode used for the cost (g for geometric).
 
 \anchor table-compatch-input-files
+
 <center>
 <table  border="1" class="image">
 
 <tr><td>File Name </td> <td> Description </td> </tr>
 
-<tr><td><a HREF="../demos/data/1vfb_atom_shelling_tree_A.xml"> 1vfb_atom_shelling_tree_A.xml </a></td> <td> Atom shelling tree of the binding patch of the partner A of the IGAg complex 1vfb </td></tr>
-<tr><td><a HREF="../demos/data/1vfb_atom_shelling_tree_B.xml"> 1vfb_atom_shelling_tree_B.xml </a></td> <td> Atom shelling tree of the binding patch of the partner B of the IGAg complex 1vfb </td></tr>
+<tr><td><a HREF="../demos/data/1vfb_atom_shelling_tree_A.xml"> Source Atom Shelling Forest xml file </a></td> <td> Atom shelling tree of the binding patch of the partner A of the IGAg complex 1vfb </td></tr>
+<tr><td><a HREF="../demos/data/1vfb_atom_shelling_tree_B.xml"> Target Atom Shelling Forest xml file </a></td> <td> Atom shelling tree of the binding patch of the partner B of the IGAg complex 1vfb </td></tr>
 
 </table>
 <b> Input files for the run described in section \ref sec-compatch-using-input .</b>
 </center>
 
-\subsection sec-compatch-using-output Output
+\subsection sec-compatch-using-output Output: Comparison and Edit Script
 \comment{%%ii-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%-%}
 
 There are two output files that are created from the last command line:
@@ -326,32 +323,21 @@ with the option <em> -l </em>.
 <table  border="1" class="image">
 <tr><td>File Name </td> <td> Description </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__log.txt"> sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__log.txt </a></td> <td> Log file containing high level information on the run of \compatchE </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__log.txt"> Log file </a></td> <td> Log file containing high level information on the run of \compatchE </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_script.xml">sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_script.xml </a></td> <td> XML file describing how to move from the source tree to the target tree </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_script.xml"> Comparison xml file </a></td> <td> XML file describing how to move from the source tree to the target tree </td></tr>
 
-<tr> <td> <a HREF="../demos/results/sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_matching.dot">sbl-compatch__s_1vfb_atom_shelling_tree_A__t_1vfb_atom_shelling_tree_B__g__e_1e-05__forest_edit_matching.dot  </a></td> <td> dot file for visualizing the matching between the two input trees </td></tr>
+<tr> <td> <a HREF="../demos/results/sbl-compatch__f_1vfb_atom_shelling_tree_A__f_1vfb_atom_shelling_tree_B__forest_edit_matching.dot"> Comparison dot file  </a></td> <td> dot file for visualizing the matching between the two input trees using GraphViz </td></tr>
 
 </table>
 <b> Output files for the run described in section \ref sec-compatch-using-input .</b>
 </center>
 
-\anchor fig-compatch-workflow
-\htmlonly
-<center>
-<table border>
-<th Align=center>
-<IMG align="MIDDLE" src="../fig/compatch-workflow.jpg" width="400"/>
-</th>
-</table>
-
-<caption> 
-<b>User's workflow: sbl-compatch.exe</b>
-</caption>
-
-
-</center>
-\endhtmlonly
+For visualizing the shelling forests comparison, we recommend you to install
+Graphviz (see the <a HREF="http://www.graphviz.org"> Graphviz web
+site</a>), and using the dot software for drawing the graph from a
+.dot file. Note that there are other software from the Graphviz
+library for drawing the graphs with different embedding.
 
 \comment{If the comparison was done with \eql{\text{TED}_g}, then the
   mapping operations are followed by the corresponding lists of atom
@@ -393,16 +379,25 @@ thus easing the maximum clique solving process.
 \section sec-compatch-code-workflow Programmer's Workflow
 \comment{%%i%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%}
 
-The applications of \sfmsdcomparison described above are based upon generic C++
-classes, so that additional versions can easily be developed for...
+The applications of \sfmsdcomparison described above are based upon
+generic C++ classes, so that additional versions can easily be
+developed.
 
-In this section, we show how to derive such versions, by sketching the
-two steps which are involved. These steps are:
+In order to derive such versions, there are two important ingredients, that are the workflow class, and its traits class.
 
-\li T_Space_filling_model_shelling_diagram_comparison_manager::step_1_loading_atom_shelling_forests: loads the atom shelling trees. 
+\subsection sec-compatch-code-workflow-class The Workflow Class
 
-\li T_Space_filling_model_shelling_diagram_comparison_manager::step_2_compare_atom_shelling_forests: compares the two atom shelling forests using the Tree Edit Distance.
+T_Space_filling_model_shelling_diagram_comparison_workflow:
 
+\anchor fig-compatch-workflow 
+
+\dotfile "sbl-compatch__workflow.dot" 
+
+\subsection sec-compatch-code-workflow-traits The Traits Class
+
+T_Space_filling_model_shelling_diagram_comparison_traits:
+
+\copydetails T_Space_filling_model_shelling_diagram_comparison_traits
 
 \endPackageUserManual{Space_filling_model_shelling_diagram_comparison}
 */

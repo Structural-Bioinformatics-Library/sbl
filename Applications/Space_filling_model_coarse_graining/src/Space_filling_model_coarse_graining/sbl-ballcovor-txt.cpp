@@ -6,6 +6,7 @@
 #include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
 #include <CGAL/Fixed_alpha_shape_cell_base_3.h>
 #include <CGAL/Fixed_alpha_shape_3.h>
+#include <SBL/IO/Alpha_complex_3_serialize.hpp>
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 #include "Space_filling_model_coarse_graining_traits.hpp"
 #include "Space_filling_model_coarse_graining_workflow.hpp"
@@ -35,55 +36,15 @@ struct Alpha_complex_input_builder
   }
 };//end struct Alpha_complex_input_builder
 
-//TODO: move it to alpha complex extensions
-//serializing vertices of the alpha-complex
-namespace boost
-{
-  namespace serialization
-  {
-    template <class Archive, class Traits, class Vb>
-    void save(Archive& ar, 
-	      const typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
-	      typename boost::serialization::version_type version)
-    {
-      double x = CGAL::to_double(v.point().point().x());
-      double y = CGAL::to_double(v.point().point().y());
-      double z = CGAL::to_double(v.point().point().z());
-      double w = CGAL::to_double(v.point().weight());
-      ar & make_nvp("x", x);
-      ar & make_nvp("y", y);
-      ar & make_nvp("z", z);
-      ar & make_nvp("w", w);
-    }
-    template <class Archive, class Traits, class Vb>
-    void load(Archive& ar, 
-	      typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
-	      typename boost::serialization::version_type version)
-    {
-      assert(false);
-    }
-    template <class Archive, class Traits, class Vb>
-    void serialize(Archive& ar, 
-		   typename CGAL::Fixed_alpha_shape_vertex_base_3<Traits, Vb>& v, 
-		   typename boost::serialization::version_type version)
-    {
-      split_free(ar, v, version);
-    }
-  }
-}
-
-
 //Instantiation of the application
-typedef T_Space_filling_model_coarse_graining_traits<std::vector<Weighted_point>, Alpha_complex, File_loader, Alpha_complex_input_builder> Traits;
+typedef T_Space_filling_model_coarse_graining_traits<File_loader, Weighted_point, Alpha_complex, Alpha_complex_input_builder> Traits;
 typedef T_Space_filling_model_coarse_graining_workflow<Traits, boost::archive::xml_oarchive>                                               Workflow;
 
 int main(int argc, char *argv[])
 {
   std::string specific_help = "";
   Workflow workflow("sbl-ballcovor-txt", specific_help);
-  workflow.init();
-  workflow.parse_command_line(argc, argv);
-  workflow.start();
+  workflow.start(argc, argv);
 
   return 0;
 }
