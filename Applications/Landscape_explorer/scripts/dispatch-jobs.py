@@ -7,6 +7,7 @@ import os
 import pdb
 import sys
 import re
+from Batch_manager import *
 from optparse import OptionParser
 
 def getenv_or_die(name):
@@ -132,6 +133,7 @@ def run_on_machine(password, machine, delta, start, lambda_temp, nb_samples, app
     # prepare the config file on one target machine
     config_opt = Config_options(machine,app, model[0], delta, start, lambda_temp, nb_samples,run_nb)
     machine_run_spec_fnames.append(config_opt.dump_config_file())
+
 
     if (app == "stratified-trrt-BLN.exe"):     
 
@@ -294,7 +296,6 @@ def run_on_targets_explore(options):
   
     starts = [1,3,5,7,9]
 #    starts = [31,33,35,37,39]
-
     
     for app in applications:
         for i in range(5):
@@ -315,6 +316,7 @@ def run_on_targets_explore(options):
     os.system(cmd)
     return
 
+    
 
 #     # list of targets
 #     targets = "%s" % machines[0]

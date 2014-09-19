@@ -75,7 +75,9 @@ public:
   {
     m_accept = new typename LandscapeExplorerTraits::Acceptance_test();
     m_stop = new typename LandscapeExplorerTraits::Stop_criterion();
+    m_sample_gen = new typename LandscapeExplorerTraits::Sample_generator();
     m_select = new typename LandscapeExplorerTraits::Sample_selector();
+    m_select->set_sample_gen(*m_sample_gen);
   }
   ~T_Landscape_explorer_manager()
   {
@@ -149,11 +151,7 @@ void T_Landscape_explorer_manager<LandscapeExplorerTraits>::parse_command_line(i
 template <class LandscapeExplorerTraits>
 void T_Landscape_explorer_manager<LandscapeExplorerTraits>::run_application()
 {
-  m_sample_gen = new typename LandscapeExplorerTraits::Sample_generator();
-  m_select = new typename LandscapeExplorerTraits::Sample_selector();
-  m_select->set_sample_gen(*m_sample_gen);
   m_extend = new typename LandscapeExplorerTraits::Sample_extender();
-  
   m_landscape = new typename LandscapeExplorerTraits::Landscape_rep();
 
   m_params_loader->build(*m_select, *m_extend, *m_accept, *m_stop);

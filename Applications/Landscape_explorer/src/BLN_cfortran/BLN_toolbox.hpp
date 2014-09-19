@@ -206,7 +206,7 @@ void get_randombln(
   double dist_prev[NATOMS], bond_angle[NATOMS], tor_angle[NATOMS];
   myga_bln_random(NATOMS, myga_ic, dist_prev, bond_angle, tor_angle, qo);
 
-  std::cout<<get_energy_c(qo)<<std::endl;
+  // std::cout<<get_energy_c(qo)<<std::endl;
 }
 
 void read_coords(char* filename, double q[])
