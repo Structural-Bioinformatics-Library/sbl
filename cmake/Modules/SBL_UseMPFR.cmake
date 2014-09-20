@@ -1,6 +1,6 @@
 message(STATUS "Looking for MPFR library...")
 
-if($ENV{MPFR_DIR} STREQUAL "")
+if("$ENV{MPFI_DIR}" STREQUAL "")
   if(EXISTS /usr/include/mpfr.h)
      set(MPFR_DIR /usr)
   else()

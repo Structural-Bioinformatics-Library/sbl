@@ -11,7 +11,7 @@
  
    <b>Dependency list</b> :
 
-   \li SBL/GT/Weighted_alpha_complex_extension_3.hpp
+   \li SBL/GT/Triangulation_extension_3.hpp
  
    <b>External Dependency list</b> :
 
@@ -75,8 +75,8 @@
 #include <CGAL/Cartesian_converter.h>
 #endif
 
-#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
+#ifndef _SBL_GT_TRIANGULATION_EXTENSION_3_HPP_
+#include <SBL/GT/Triangulation_extension_3.hpp>
 #endif
 
 namespace SBL
@@ -555,11 +555,11 @@ namespace SBL
     private:
 
       typedef 
-      T_Weighted_alpha_complex_extension_3<WeightedAlphaComplex3>     Weighted_alpha_complex_extension_3;
+      T_Triangulation_extension_3<WeightedAlphaComplex3>              Alpha_complex_extension_3;
 
       struct Get_weighted_point_from_sphere;
 
-      typedef typename Weighted_alpha_complex_extension_3::
+      typedef typename Alpha_complex_extension_3::
       Is_counter_clockwise_oriented                                   Is_counter_clockwise_oriented;
 
       typedef std::vector<unsigned>                                   Index_vector;

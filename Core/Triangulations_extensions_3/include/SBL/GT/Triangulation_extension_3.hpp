@@ -113,6 +113,8 @@ namespace SBL
 
       struct Is_coface;
 
+      struct Is_counter_clockwise_oriented;
+
       template <class IsLessVertex>
       struct T_Vertex_handle_with_order;
 
@@ -518,6 +520,49 @@ namespace SBL
       //! @}
 
     };//end struct Is_coface
+
+    //! \brief Predicate checking that a facet of the 3D triangulation is counter-clockwise oriented.
+    template<class Triangulation3>
+    struct 
+    T_Triangulation_extension_3_base<Triangulation3>::
+    Is_counter_clockwise_oriented
+    {
+
+      //! \name Functors
+      //! @{
+
+    public:
+
+      //! \brief Checks that a facet of the 3D triangulation is counter-clockwise oriented.
+      //! \details Note that the vertices of a cell of the 3D triangulation-complex are sorted such that all the cells have
+      //! the same orientation: checking the order of vertices is
+      //! sufficient for checking the orientation of a facet.
+      //! \pre the cell (v_1, v_2, v_3, v_4) exists
+      inline bool operator()(Vertex_handle v_1, 
+			     Vertex_handle v_2,
+			     Vertex_handle v_3,
+			     Vertex_handle v_4,
+			     const Triangulation3& T)const
+      {
+	Cell_handle c;
+	int i, j, k, l;
+	bool is_cell = T.is_cell(v_1, v_2, v_3, v_4, c, i, j, k, l);
+	assert(is_cell);
+
+	if(i < j && j < k)
+	  return true;
+	if(j < k && k < i)
+	  return true;
+	if(k < i && i < j)
+	  return true;
+
+	return false;
+      }
+
+
+      //! @}
+
+    };//end struct Is_counter_clockwise_oriented
 
 
     //! \brief Check that a simplex is the coface of a second simplex.

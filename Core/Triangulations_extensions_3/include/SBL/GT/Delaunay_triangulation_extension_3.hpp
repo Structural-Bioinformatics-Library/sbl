@@ -175,6 +175,9 @@ namespace SBL
       //! \copydoc T_Triangulation_extension_3_base::Is_coface
       typedef typename Base::Is_coface           Is_coface;
 
+      //! \copydoc T_Triangulation_extension_3_base::Is_counter_clockwise_oriented
+      typedef typename Base::Is_counter_clockwise_oriented           Is_counter_clockwise_oriented;
+
       //! @}
 
     };//end class T_Delaunay_triangulation_extension_3
