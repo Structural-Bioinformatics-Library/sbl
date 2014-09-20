@@ -26,7 +26,7 @@ int main(int argc, char *argv[]){
   //system, with an expanded radius of 1.4 A, corresponding to the
   //Solvent Accessible Surface model.
   Triangulation T;
-  T.set_added_radius(loader.get_water_probe_radius());
+  T.set_added_radius(loader.get_radius_of_water_probe());
   T.insert(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
 	   loader.get_data().get_model(loader.get_model_number()).atoms_end());
   Alpha_complex A(T);
