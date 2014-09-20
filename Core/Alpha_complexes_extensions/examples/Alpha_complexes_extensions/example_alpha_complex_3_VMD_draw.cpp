@@ -11,23 +11,18 @@
 //Instantiation of the 3D weighted alpha-complex with CGAL, using
 //rational number types.
 typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
-typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits_3;
-typedef CGAL::Alpha_shape_cell_base_3<RTraits_3>                           Cb;
-typedef CGAL::Alpha_shape_vertex_base_3<RTraits_3>                         Vb;
+typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits;
+typedef CGAL::Alpha_shape_cell_base_3<RTraits>                             Cb;
+typedef CGAL::Alpha_shape_vertex_base_3<RTraits>                           Vb;
 typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                       Tds;
-typedef CGAL::Regular_triangulation_3<RTraits_3, Tds>                      Regular_triangulation_3;
+typedef CGAL::Regular_triangulation_3<RTraits, Tds>                        Regular_triangulation_3;
 typedef CGAL::Alpha_shape_3<Regular_triangulation_3>                       Alpha_complex_3;
 
 
 int main(int argc, char *argv[])
 {
 
-  //Read 3D weighted point from an input file and insert them in the
-  //regular triangulation.
   if(argc < 2) return -1;
-
-  //read 3D weighted points from a file and insert them in the
-  //regular triangulation.
   std::ifstream in(argv[1]);
   std::vector<CGAL::Weighted_point<K::Point_3, K::FT> > weighted_points;
   unsigned n; in >> n;
@@ -38,19 +33,21 @@ int main(int argc, char *argv[])
   in.close();
   Alpha_complex_3 A(weighted_points.begin(), weighted_points.end());
 
-  std::ofstream out("alpha_complex.vmd");
+  std::ofstream out("alpha_complex_3.vmd");
   SBL::IO::VMD_drawer drawer(out);
 
-  drawer.set_graphics_transparent(true);
-  drawer.set_graphics_color("red");
-  drawer << std::make_pair("Alpha-Complex Vertices", std::make_pair(A.finite_vertices_begin(), A.finite_vertices_end()));
-			   
   drawer.set_graphics_transparent(false);
   drawer.set_graphics_color("green");
   drawer << std::make_pair("Alpha-complex", &A);
-
-
-
+		   
+  drawer.set_graphics_transparent(true);
+  drawer.set_graphics_color("blue");
+  for(Alpha_complex_3::Finite_edges_iterator it = A.finite_edges_begin(); it != A.finite_edges_end(); it++)
+    if(A.classify(*it) != Alpha_complex_3::EXTERIOR)
+      drawer << std::make_pair((const Alpha_complex_3*)&A, *it);
+  for(Alpha_complex_3::Finite_facets_iterator it = A.finite_facets_begin(); it != A.finite_facets_end(); it++)
+    if(A.classify(*it) != Alpha_complex_3::EXTERIOR)
+      drawer << std::make_pair((const Alpha_complex_3*)&A, *it);
 
   return 0;
 }

@@ -36,16 +36,18 @@ int main(int argc, char *argv[])
   std::ofstream out("alpha_complex_3.vmd");
   SBL::IO::VMD_drawer drawer(out);
 
-  drawer.set_graphics_transparent(true);
-  drawer.set_graphics_color("red");
-  drawer << std::make_pair("Alpha-Complex Vertices", std::make_pair(A.finite_vertices_begin(), A.finite_vertices_end()));
-			   
   drawer.set_graphics_transparent(false);
   drawer.set_graphics_color("green");
   drawer << std::make_pair("Alpha-complex", &A);
-
-
-
+		   
+  drawer.set_graphics_transparent(true);
+  drawer.set_graphics_color("blue");
+  for(Alpha_complex_3::Finite_edges_iterator it = A.finite_edges_begin(); it != A.finite_edges_end(); it++)
+    if(A.classify(*it) != Alpha_complex_3::EXTERIOR)
+      drawer << std::make_pair((const Alpha_complex_3*)&A, *it);
+  for(Alpha_complex_3::Finite_facets_iterator it = A.finite_facets_begin(); it != A.finite_facets_end(); it++)
+    if(A.classify(*it) != Alpha_complex_3::EXTERIOR)
+      drawer << std::make_pair((const Alpha_complex_3*)&A, *it);
 
   return 0;
 }
