@@ -233,6 +233,9 @@ namespace SBL
       //! \pre there are at least (i+1) loaded PDB files.
       inline const std::string& get_input_file_name(unsigned i)const;
 
+      //! \brief Add manually the name of an input PDB file.
+      inline void add_input_file_name(const std::string& file_name);
+
       //! Number of the model used in the PDB files.
       inline unsigned get_model_number(void)const;
 
@@ -499,6 +502,14 @@ namespace SBL
     {
       assert(i < this->m_files_names.size());
       return this->m_file_names[i];
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    add_input_file_name(const std::string& file_name)
+    {
+      this->m_file_names.push_back(file_name);
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
