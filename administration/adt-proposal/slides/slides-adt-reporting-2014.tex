@@ -307,17 +307,17 @@ within a single C++ library.
       \> \> $\rightarrow$ \voratom software: \codec{Large Assemblies}\\
       \> {\bf Time spent}: 1 week.\\
     %%
-    \sred{Modules' Framework:}\\
-      \> {\bf Design} and {\bf Implementation} of the framework\\
-      \> \> $\rightarrow$ threshold between generic code and easy use\\
-      \> \> $\rightarrow$ usability tests with PhD students\\
-      \> \> $\rightarrow$ two full reorganizations of the applications\\
+    \sred{Modules and Workflow:}\\
+      \> {\bf Framework} for code re-usability and maintenance:\\
+      \> \> $\rightarrow$ Module: black box with in / out\\
+      \> \> $\rightarrow$ Workflow: directed graph $G$: $\mid V\mid = $ modules, $\mid E\mid = $ joints\\
+      \> {\bf Tested} internally with PhD students\\
       \> {\bf Time spent}: 4 PM.\\
     %%
     \sred{\codec{Conformational Analysis} group of applications:}\\
       \> {\bf Seven new applications} with major impact on
       bioinformatics community\\
-      \> \> $\rightarrow$ already designed with the Module's framework\\
+      \> \> $\rightarrow$ already designed with the Module framework\\
       \> \> $\rightarrow$ integration in the next release instead of \voratom\\
       \> {\bf Time spent}: 2 PM.
     \end{tabbing}
@@ -345,100 +345,6 @@ within a single C++ library.
 
 \end{frame}
 %%endslide
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Year 3}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{frame}
-  \frametitle{Outline}
-  \tableofcontents[currentsection]
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Schedule}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%startslide
-\begin{frame}
-  \frametitle{Year 3:\\ Schedule}
-  \small
-
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \sred{Three Releases:}\\
-      \> \codec{Space Filling Models}:\\
-      \> \> $\rightarrow$ End of {\bf October 2014}\\
-      \> \codec{Conformational Analysis}:\\
-      \> \> $\rightarrow$ {\bf December 2014, January 2015}\\ 
-      \> \codec{Large Assemblies}:\\
-      \> \> $\rightarrow$  {\bf June 2015}\\
-      %%
-      \sred{Inria Licence:}\\
-      \> Open Source for Research and Academic\\
-      \> Rights for entreprises...\\
-      %%
-      \sred{APP Deposition:}\\
-      \> One per application in \codec{Applications}\\
-      \> One for all models in \codec{Models}\\
-      \> One per part in \codec{Core} (5)
-    \end{tabbing}
-
-\end{frame}
-%%endslide
-
-%%speak about releases, licence
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Technological transfer}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\section{Software Development: Methodology}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-\begin{frame}
-  \frametitle{Outline}
-  \tableofcontents[currentsection]
-\end{frame}
-
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-\subsection{Development Strategy}
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-
-%%startslide
-\begin{frame}
-  \frametitle{Development Strategy}
-  \small
-
-  \sred{Methodology in-between predictive and adaptive sides:}
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> {\bf predictive}: precise schedule for developing the various   parts\\
-      \> {\bf adaptive}: package based library\\
-      \> \> $\rightarrow$ easy integration of a variety of new functionality\\
-    \end{tabbing}
-
-    \sred{Non linear development of the different parts of \absssuite:}
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> $\rightarrow$ internal use of packages before the release\\
-      \> $\rightarrow$ possible completions of already designed packages\\
-    \end{tabbing}
-
-\end{frame}
-%%endslide
-
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 \subsection{Modules and Workflows}
@@ -447,7 +353,7 @@ within a single C++ library.
 
 %%startslide
 \begin{frame}
-  \frametitle{Modules and Workflows (1/2)}
+  \frametitle{Status after year 2:\\Modules and Workflows (1/2)}
   \small
 
 
@@ -485,9 +391,94 @@ within a single C++ library.
 
 %%startslide
 \begin{frame}
-  \frametitle{Modules and Workflows (2/2)}
+  \frametitle{Status after year 2:\\Modules and Workflows (2/2)}
 
   \centerline{\includegraphics[height=7cm]{FIG/sbl-vorlume-pdb-workflow}}
+
+\end{frame}
+%%endslide
+
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\section{Year 3}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\begin{frame}
+  \frametitle{Outline}
+  \tableofcontents[currentsection]
+\end{frame}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Schedule}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Year 3:\\ Schedule}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \sred{Three Releases:}\\
+      \> \codec{Space Filling Models}:\\
+      \> \> $\rightarrow$ {\bf October 2014}\\
+      \> \codec{Conformational Analysis}:\\
+      \> \> $\rightarrow$ {\bf December 2014 - January 2015}\\ 
+      \> \codec{Large Assemblies}:\\
+      \> \> $\rightarrow$  {\bf June 2015}\\
+      %%
+      \sred{Software Licence:}\\
+      \> {\bf Research and Academic} uses:\\
+      \> \> $\rightarrow$ free use of source code\\
+      \> {\bf Commercial} uses:\\
+      \> \> $\rightarrow$ pass through Inria\\
+      %%
+      \sred{APP Deposition:}\\
+      \> \codec{Applications}: one per application\\
+      \> \codec{Models}: one for all\\
+      \> \codec{Core}: three, one per part (\codec{CADS}, \codec{GT}, \codec{CSB})
+    \end{tabbing}
+
+\end{frame}
+%%endslide
+
+%%speak about releases, licence
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\subsection{Technological Transfer / After the ADT}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%startslide
+\begin{frame}
+  \frametitle{Year 3:\\ Technological Transfer / After the ADT}
+  \small
+
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \sred{Technological transfer to industries.}\\
+      \> {\bf Sobios, Dassault Systemes:}\\
+      \> \> $\rightarrow$ BioIntelligence project, drug design.\\
+      \> \> $\rightarrow$ Dassault Systemes purchased accelrys.\\
+      \> {\bf Certara:}\\
+      \> \> $\rightarrow$ SYBYL, pharmaceutical industry.\\
+      \> {\bf Schrodinger:}\\
+      \> \> $\rightarrow$ contender of Certara.\\
+      %%
+      \sred{Start-up.}\\
+      \> {\bf Managements} of:\\
+      \> \> $\rightarrow$ relationships with industries\\
+      \> \> $\rightarrow$ customer specific developments\\
+      \> \> $\rightarrow$ consulting\\
+      %%
+      \sred{One more year ?}\\
+      \> \> $\rightarrow$ founded by EU project.
+    \end{tabbing}
 
 \end{frame}
 %%endslide
@@ -508,23 +499,26 @@ within a single C++ library.
   \frametitle{Conclusion and Perspectives}
   \small
 
-  \sred{Points to be stressed.}
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> Creation of the Module's Framework.\\
+      \sred{Points to be stressed.}\\
+      \> Creation of the Module Framework.\\
       \> Development of the \codec{Conformational Analysis} group of applications.\\
-      \> Organization of the releases.
-    \end{tabbing}
-
-    \sred{Perspectives for the next year.}
-    \begin{tabbing}
-      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \> First release (end of October):\\
-      \> \> $\rightarrow$ \codec{Space Filling Model}.\\
-      \> Second release (end of year, January 2015):\\
-      \> \>  $\rightarrow$ \codec{Conformational Analysis}.\\
-      \> Third release (June 2015):\\
-      \> \> $\rightarrow$  \codec{Large Assemblies}.
+      %%
+    \sred{Perspectives for the next year.}\\
+      \> {\bf Three releases}:\\
+      \> \> $\rightarrow$ October 2014, \codec{Space Filling Model}.\\
+      \> \>  $\rightarrow$ December 2014 - January 2015, \codec{Conformational Analysis}.\\
+      \> \> $\rightarrow$ June 2015, \codec{Large Assemblies}.\\
+      \> {\bf Community feedback} expected on three levels :\\
+      \> \> $\rightarrow$ the applications.\\
+      \> \> $\rightarrow$ new biophysical models.\\
+      \> \> $\rightarrow$ low-level C++.\\
+      %%
+      \> {\bf Technological transfer} to industry / start-up :\\
+      \> \> $\rightarrow$ transferring selected applications.\\
+      \> \> $\rightarrow$ selling the library as a whole.
+      %%
     \end{tabbing}
 
 \end{frame}
@@ -540,6 +534,29 @@ within a single C++ library.
   \frametitle{Outline}
   \tableofcontents[currentsection]
 \end{frame}
+
+%%startslide
+\begin{frame}
+  \frametitle{Development Strategy}
+  \small
+
+  \sred{Methodology in-between predictive and adaptive sides:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> {\bf predictive}: precise schedule for developing the various   parts\\
+      \> {\bf adaptive}: package based library\\
+      \> \> $\rightarrow$ easy integration of a variety of new functionality\\
+    \end{tabbing}
+
+    \sred{Non linear development of the different parts of \absssuite:}
+    \begin{tabbing}
+      \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
+      \> $\rightarrow$ internal use of packages before the release\\
+      \> $\rightarrow$ possible completions of already designed packages\\
+    \end{tabbing}
+
+\end{frame}
+%%endslide
 
 %%startslide
 \begin{frame}
