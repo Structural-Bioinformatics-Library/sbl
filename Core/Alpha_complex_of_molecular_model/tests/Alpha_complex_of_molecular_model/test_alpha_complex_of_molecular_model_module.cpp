@@ -15,7 +15,10 @@ struct Traits
 {
   typedef SBL::Models::Default_atom_with_epick_traits                       Particle_traits;
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
-  typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
+typedef SBL::CSB::T_Alpha_complex_of_molecular_model
+<SBL::Models::Default_atom_with_epick_traits, 
+ CGAL::Alpha_shape_vertex_base_3, CGAL::Alpha_shape_cell_base_3, 
+ CGAL::Alpha_shape_3>                                                       Alpha_complex;
   typedef std::vector<Particle_traits::Particle_base>                       Particles_container;
 };
 typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>     Alpha_complex_module;

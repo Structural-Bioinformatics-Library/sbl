@@ -16,15 +16,15 @@ struct Traits
   typedef SBL::Models::Default_atom_with_epick_traits                       Particle_traits;
   typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system> File_loader;
   typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>     Alpha_complex;
-  typedef std::vector<Particle_traits::Particle_base>                       Particles_container
+  typedef std::vector<Particle_traits::Particle_base>                       Particles_container;
 };
 typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>     Alpha_complex_module;
 
 //Joints
-void set_particles_for_acomplex(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+void set_particles_and_radius(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
 {
   Traits::File_loader& file_loader = (Traits::File_loader&)loader;
-  Traits::Alpha_complex_module& alpha_complex_module = (Traits::Alpha_complex_module&)module;
+  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module;
   
   std::copy(file_loader.get_data().get_model(file_loader.get_model_number()).atoms_begin(),
 	    file_loader.get_data().get_model(file_loader.get_model_number()).atoms_end(),
@@ -37,13 +37,13 @@ int main(int argc, char *argv[]){
 
   SBL::Modules::Module_based_workflow workflow;
   SBL::Modules::Module_based_workflow::Vertex file_loader = workflow.register_loader<Traits::File_loader>("File Loader");
-  SBL::Modules::Module_based_workflow::Vertex alpha_complex = workflow.register_module<Alpha_complex_module>("Alpha Complex");
-  workflow.make_loader_flow(file_loader, alpha_complex, &set_particles_and_radius);
+  SBL::Modules::Module_based_workflow::Vertex alpha_complex_module = workflow.register_module<Alpha_complex_module>("Alpha Complex");
+  workflow.make_loader_flow(file_loader, alpha_complex_module, &set_particles_and_radius);
 
   workflow.set_end_module(alpha_complex_module);
 
   workflow.parse_command_line(argc, argv);
-  workflow.run();
+  workflow.start();
 
   return 0;
 }

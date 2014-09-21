@@ -19,7 +19,9 @@ struct Particle_traits : public SBL::Models::Default_atom_with_epick_traits
 };
 
 typedef SBL::CSB::T_Alpha_complex_of_molecular_model
-<Particle_traits>                                    Alpha_complex;
+<SBL::Models::Default_atom_with_epick_traits, 
+ CGAL::Alpha_shape_vertex_base_3, CGAL::Alpha_shape_cell_base_3, 
+ CGAL::Alpha_shape_3>                                Alpha_complex;
 typedef Alpha_complex::Triangulation                 Triangulation;
 
 int main(int argc, char *argv[]){
