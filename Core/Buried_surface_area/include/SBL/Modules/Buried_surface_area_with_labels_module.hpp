@@ -112,9 +112,6 @@ namespace SBL
       //! Parameter checking that the output number type is interval.
       bool                 m_is_interval;
 
-      //! Partners' labels hierarchy for iterating over the partners.
-      Partner_labels_forest m_partners_forest;
-
       //! \cond INTERNAL_PUBLIC_METHODS
 
       //! @}
@@ -289,10 +286,12 @@ namespace SBL
     {
       if(this->m_buried_surface_area == NULL)
 	return;
+
+      Partner_labels_forest partners_forest;
       
       out << "Buried Surface Areas for each partner (in squared Angstrom): " << std::endl;
       for(typename Partner_labels_forest::Labels_iterator 
-	    it = this->m_partners_forest.labels_begin(); it != this->m_partners_forest.labels_end(); it++)
+	    it = partners_forest.labels_begin(); it != partners_forest.labels_end(); it++)
 	if(this->m_is_interval)
 	  out << Partner_labels_traits::to_string(*it) << ": " << (*this->m_buried_surface_area)(*it) << std::endl;
 	else
@@ -356,8 +355,10 @@ namespace SBL
       std::ofstream out((prefix + "_buried_surface_area.xml").c_str());
       boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
 
+      Partner_labels_forest partners_forest;
+
       for(typename Partner_labels_forest::Labels_iterator 
-	    it = this->m_partners_forest.labels_begin(); it != this->m_partners_forest.labels_end(); it++)
+	    it = partners_forest.labels_begin(); it != partners_forest.labels_end(); it++)
 	{
 	  if(this->m_is_interval)
 	    {
