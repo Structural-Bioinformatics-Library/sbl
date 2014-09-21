@@ -49,7 +49,9 @@ namespace SBL
       
     private:
 
-      std::set<char>      m_chains;
+      std::set<char>                 m_chains;
+
+      char                           m_chain;
 
       std::set<char>::const_iterator m_it;
 
@@ -59,7 +61,8 @@ namespace SBL
       
       inline T_Chains_loop_specifier(void)
 	: m_chains(),
-	  m_it(this->m_chains.end())
+	  m_it(this->m_chains.end()),
+	  m_chain(' ')
       {
       }
       
@@ -77,14 +80,14 @@ namespace SBL
       //Name associated to this step of the loop
       inline std::string name(void)const
       {
-	std::ostringstream oss; oss << *this->m_it;
+	std::ostringstream oss; oss << this->m_chain;
 	return oss.str();
       }
       
       //Condition for starting and staying in the loop
       inline bool is_continuing(SBL::Modules::Loader_base&)const
       {
-	return this->m_chains.empty() || this->m_it != this->m_chains.end();
+	return this->m_it != this->m_chains.end();
       }
       
       template <class InputIterator, class OutputIterator>
@@ -102,10 +105,12 @@ namespace SBL
 			 file_loader.get_data().get_model(file_loader.get_model_number()).chains_end(),
 			 std::inserter(this->m_chains, this->m_chains.begin()));
 	this->m_it = this->m_chains.begin();
+	this->m_chain = *this->m_it;
       }
 
       inline void increment(SBL::Modules::Loader_base&)
-      {  
+      { 
+	this->m_chain = *this->m_it;
 	this->m_it++;
       }
 
