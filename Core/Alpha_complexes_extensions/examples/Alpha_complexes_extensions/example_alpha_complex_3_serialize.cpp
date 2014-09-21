@@ -26,11 +26,13 @@ int main(int argc, char *argv[])
   if(argc < 2) return -1;
   std::ifstream in(argv[1]);
   std::vector<CGAL::Weighted_point<K::Point_3, K::FT> > weighted_points;
-  unsigned n; in >> n;
-  for(unsigned i = 0; i < n; i++){
-    K::Point_3 p; K::FT w; in >> p >> w;
-    weighted_points.push_back(CGAL::Weighted_point<K::Point_3, K::FT>(p, (w+1.4)*(w+1.4)));
-  }
+  while(!in.eof())
+    {
+      CGAL::Weighted_point<K::Point_3, K::FT> wp;
+      in >> wp;
+      if(!in.eof())
+	weighted_points.push_back(wp);
+    }
   in.close();
   Alpha_complex_3 A(weighted_points.begin(), weighted_points.end());
 
