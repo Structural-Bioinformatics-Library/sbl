@@ -2,12 +2,10 @@
 #include <fstream>
 
 #include <SBL/GT/Betti_numbers_2.hpp>
-#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/Regular_triangulation_euclidean_traits_3.h>
 #include <CGAL/Regular_triangulation_3.h>
 #include <CGAL/Alpha_shape_3.h>
-#include <CGAL/Spherical_kernel_3.h>
-#include <CGAL/Algebraic_kernel_for_spheres_2_3.h>
 
 //Instantiation of the 3D weighted alpha-complex with CGAL, using
 //rational number types.
@@ -29,8 +27,6 @@ int main(int argc, char *argv[])
   //regular triangulation.
   if(argc < 2) return -1;
 
-  //read 3D weighted points from a file and insert them in the
-  //regular triangulation.
   std::ifstream in(argv[1]);
   std::vector<CGAL::Weighted_point<K::Point_3, K::FT> > weighted_points;
   unsigned n; in >> n;
