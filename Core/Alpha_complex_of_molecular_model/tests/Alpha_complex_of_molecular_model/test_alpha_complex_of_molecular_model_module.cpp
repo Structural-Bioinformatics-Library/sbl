@@ -41,7 +41,7 @@ int main(int argc, char *argv[]){
   SBL::Modules::Module_based_workflow workflow;
   SBL::Modules::Module_based_workflow::Vertex file_loader = workflow.register_loader<Traits::File_loader>("File Loader");
   SBL::Modules::Module_based_workflow::Vertex alpha_complex_module = workflow.register_module<Alpha_complex_module>("Alpha Complex");
-  workflow.make_loader_flow(file_loader, alpha_complex_module, &set_particles_and_radius);
+  workflow.make_loader_flow(file_loader, alpha_complex_module, &set_particles_and_radius, "particles and radius");
 
   workflow.set_end_module(alpha_complex_module);
 

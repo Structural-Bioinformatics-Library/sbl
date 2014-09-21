@@ -79,11 +79,11 @@ namespace SBL
 
       typedef typename Partner_labels_traits::Label                             Partner_label;
 
+      typedef typename Molecular_structure_traits::Molecular_structure          Alpha_complex;
+
     private:
 
       typedef typename Molecular_structure_traits::Partner_labels_forest        Partner_labels_forest;
-
-      typedef typename Molecular_structure_traits::Molecular_structure          Alpha_complex;
 
       typedef typename Molecular_structure_traits::Particle                     Particle;
 
