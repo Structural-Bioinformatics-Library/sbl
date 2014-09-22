@@ -304,7 +304,7 @@ within a single C++ library.
   \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \hspace{0.03\linewidth} \= \kill
   \sred{Software re-usability and software documentation.}\\
   \> Code duplication between applications.\\
-  \> Workflow for complex (of the order of 10 steps) applications..\\\\
+  \> Workflow for complex (of the order of 10 steps) applications.\\\\
   \> {\bf Solution : modules}\\
   \> \> $\rightarrow$ black box transforming an input onto an output,\\
   \> \> $\rightarrow$ workflow connecting the modules within an application.\\\\
@@ -327,7 +327,7 @@ within a single C++ library.
 
 %%startslide
 \begin{frame}
-  \frametitle{Status After Year Two:\\Modules and Workflows (1/2)}
+  \frametitle{First major deviation:\\Modules and Workflows}
   \small
 
 
@@ -346,6 +346,7 @@ within a single C++ library.
       \> \> \> -- from output of a module\\
       \> \> \> -- to input of another module\\\\
       \> {\bf Traits}:\\
+      \> \> $\rightarrow$ defines the context\\
       \> \> $\rightarrow$ uses models for instantiating modules\\
     \end{tabbing}
 
@@ -361,10 +362,11 @@ within a single C++ library.
 
 %%startslide
 \begin{frame}
-  \frametitle{Status After Year Two:\\Modules and Workflows (2/2)}
+  \frametitle{First major deviation:\\Modules and Workflows}
 
   \centerline{\includegraphics[height=7cm]{FIG/sbl-vorlume-pdb-workflow}}
-
+  \centerline{N.B: Vertices are clickable $\rightarrow$ C++ reference
+    manuals }
 \end{frame}
 %%endslide
 
@@ -376,13 +378,15 @@ within a single C++ library.
 
 %%startslide
 \begin{frame}
-  \frametitle{Status After Year Two:\\ Conformational Analysis}
+  \frametitle{Second major deviation:\\ Conformational Analysis}
   \small
 
     %%
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
     \sred{New group of applications}\\
+      \> {\bf Topic}: sampling and comparing macro-molecular
+      conformations.\\
       \> {\bf Major impact} on bioinformatics community:\\
       \> \>  $\rightarrow$ combinatorial and topological algorithms like\\
       \> \> \> -- Watershed Transform (Morse Theory)\\
@@ -391,7 +395,7 @@ within a single C++ library.
       \> \> \> -- classic robotic algorithms (RRT)\\
       \> \> \> -- biophysics criteria (Metropolis test)\\
       %%
-      \sred{Partially integrated in SBL}\\
+      \sred{Partially integrated in the library}\\
       \> Developed with the {\bf Module framework} except one application.\\
       \> Integration in the {\bf next release}:\\
       \> \> $\rightarrow$ instead of \voratom.\\
@@ -517,7 +521,7 @@ within a single C++ library.
       \> {\bf Research and Academic} uses:\\
       \> \> $\rightarrow$ free use of source code\\
       \> {\bf Commercial} uses:\\
-      \> \> $\rightarrow$ pass through Inria\\
+      \> \> $\rightarrow$ dedicated licence\\
       %%
       \sred{APP Deposition:}\\
       \> \codec{Applications}: one per application\\
@@ -560,8 +564,8 @@ within a single C++ library.
       \> \> $\rightarrow$ relationships with industries\\
       \> \> $\rightarrow$ customer specific developments\\
       %%
-      \sred{One more year ?}\\
-      \> \> $\rightarrow$ founded by EU project.
+      \sred{One more year.}\\
+      \> \> $\rightarrow$ funded by EU project ?
     \end{tabbing}
 
 \end{frame}
