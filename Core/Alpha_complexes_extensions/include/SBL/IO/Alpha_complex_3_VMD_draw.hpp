@@ -190,7 +190,7 @@ namespace SBL
 	    it != A->finite_edges_end(); it++)
      	  if(A->classify(*it) != CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::EXTERIOR)
 	    VMD_draw<Drawer, typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Edge>(drawer, *it);
-	
+
 	for(typename CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::Finite_facets_iterator it = A->finite_facets_begin();
 	    it != A->finite_facets_end(); it++)
      	  if(A->classify(*it) != CGAL::Alpha_shape_3<Dt, ExactAlphaComparisonTag>::EXTERIOR)

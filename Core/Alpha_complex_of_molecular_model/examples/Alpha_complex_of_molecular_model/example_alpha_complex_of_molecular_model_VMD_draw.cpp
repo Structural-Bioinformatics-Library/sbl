@@ -41,6 +41,7 @@ int main(int argc, char *argv[]){
   drawer.set_default_color("blue");
   drawer.delete_first_representation();
   drawer << std::make_pair("Particles", std::make_pair(A.finite_vertices_begin(), A.finite_vertices_end()));
+  drawer << std::make_pair("Alpha-Complex", &A);
 		   
   return 0;
 }

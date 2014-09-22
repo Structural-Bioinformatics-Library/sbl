@@ -33,23 +33,29 @@ int main(int argc, char *argv[])
 	weighted_points.push_back(wp);
     }
   in.close();
-  Alpha_complex_3 A(weighted_points.begin(), weighted_points.end());
+  K::FT alpha = 0;
+  if(argc > 2) 
+    alpha = atof(argv[2]);
+  Alpha_complex_3 A(weighted_points.begin(), weighted_points.end(), alpha);
 
   std::ofstream out("alpha_complex_3.vmd");
   SBL::IO::VMD_drawer drawer(out);
 
-  drawer.set_graphics_transparent(false);
-  drawer.set_graphics_color("green");
-  drawer << std::make_pair("Alpha-complex", &A);
-		   
+  drawer.make_new_molecule("Alpha-complex");
   drawer.set_graphics_transparent(true);
   drawer.set_graphics_color("blue");
+  drawer << &A;
+		   
+
+  drawer.make_new_molecule("Dual");
+  drawer.set_graphics_transparent(false);
+  drawer.set_graphics_color("red");
   for(Alpha_complex_3::Finite_edges_iterator it = A.finite_edges_begin(); it != A.finite_edges_end(); it++)
-    if(A.classify(*it) != Alpha_complex_3::EXTERIOR)
+    if(A.classify(*it) == Alpha_complex_3::INTERIOR)
       drawer << std::make_pair((const Alpha_complex_3*)&A, *it);
-  for(Alpha_complex_3::Finite_facets_iterator it = A.finite_facets_begin(); it != A.finite_facets_end(); it++)
-    if(A.classify(*it) != Alpha_complex_3::EXTERIOR)
-      drawer << std::make_pair((const Alpha_complex_3*)&A, *it);
+  // for(Alpha_complex_3::Finite_facets_iterator it = A.finite_facets_begin(); it != A.finite_facets_end(); it++)
+  //   if(A.classify(*it) == Alpha_complex_3::INTERIOR)
+  //     drawer << std::make_pair((const Alpha_complex_3*)&A, *it);
 
   return 0;
 }

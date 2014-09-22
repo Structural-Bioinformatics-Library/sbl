@@ -161,6 +161,7 @@ namespace SBL
     template <class Dt, class AlphaExactComparisonTag>  
     struct T_Alpha_complex_base_3 : public CGAL::Fixed_alpha_shape_3<Dt>
     {
+      typedef CGAL::Fixed_alpha_shape_3<Dt> Base;
       inline T_Alpha_complex_base_3(const typename Dt::FT& alpha = 0.):CGAL::Fixed_alpha_shape_3<Dt>(alpha){}
       inline T_Alpha_complex_base_3(Dt& T, const typename Dt::FT& alpha = 0.):CGAL::Fixed_alpha_shape_3<Dt>(T, alpha){}
     };//end struct T_Alpha_complex_base_3

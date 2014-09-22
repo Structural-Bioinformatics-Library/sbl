@@ -227,12 +227,12 @@ namespace SBL
 	    x2 = CGAL::to_double(D.segment.target().x());
 	    y2 = CGAL::to_double(D.segment.target().y());
 	    z2 = CGAL::to_double(D.segment.target().z());
+	      
 	  }
 	drawer << "graphics top cylinder {" 
 	       << x1 << " " << y1 << " " << z1 << "} {" 
 	       << x2 << " " << y2 << " " << z2 
 	       << "} radius " << drawer.get_edge_radius() << "\n";
-	
       }
       
       template <class InputIterator>

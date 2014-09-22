@@ -102,6 +102,7 @@ namespace SBL
       inline VMD_draw(Drawer& drawer, 
 		      const SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>* A)
       {
+	std::cout << "Here" << std::endl;
 	VMD_draw<Drawer, typename SBL::CSB::T_Alpha_complex_base_3<Dt, AlphaExactComparisonTag>::Base*>(drawer, A);
       }
     };
