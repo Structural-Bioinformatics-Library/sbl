@@ -2,68 +2,64 @@
 #include <fstream>
 
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
-#include <CGAL/Regular_triangulation_3.h>
+#include <CGAL/Delaunay_triangulation_2.h>
 
 #include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
 #include <boost/iterator/counting_iterator.hpp>
 #include <boost/iterator/transform_iterator.hpp>
 #include <boost/iterator/filter_iterator.hpp>
 
-//Computes the shelling diagram of the cell complex where cells are
-//dual of finite vertices of a triangulation, and boundaries of cells
-//are defined by the dual of edges of this triangulation.
-
-//Instantiation of the 3D regulartriangulation with CGAL
-typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
-typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits;
-typedef CGAL::Triangulation_vertex_base_3<RTraits>                         Vb;
-typedef CGAL::Regular_triangulation_cell_base_3<RTraits>                   Cb;
-typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                       Tds;
-typedef CGAL::Regular_triangulation_3<RTraits, Tds>                        Regular_triangulation_3;
+//Instantiation of the 2D Delaunay triangulation with CGAL
+typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
+typedef CGAL::Delaunay_triangulation_2<K>                   Triangulation;
 
 struct Cell_complex_2_traits
 {
-  typedef Regular_triangulation_3                                                     Cell_complex;
+  typedef Triangulation                                                    Cell_complex;
 
-  typedef Regular_triangulation_3::Vertex_handle                                      Cell_handle;
+  typedef Triangulation::Vertex_handle                                     Cell_handle;
 
   struct Get_cell_handle_from_iterator
   {
     typedef Cell_handle result_type;
-    inline result_type operator()(const Regular_triangulation_3::Finite_vertices_iterator& it)const{return it;}
+    inline result_type operator()(const Triangulation::Finite_vertices_iterator& it)const{return it;}
   };
 
   //Iterate over finite Cell_handle.
     typedef boost::transform_iterator
     <Get_cell_handle_from_iterator,
-     boost::counting_iterator<Regular_triangulation_3::Finite_vertices_iterator> >    Cells_iterator;
+     boost::counting_iterator<Triangulation::Finite_vertices_iterator> >   Cells_iterator;
 
   //Iterate only over facets between finite Cell_handle.
   struct Is_cell_boundary
   {
     const Cell_complex* m_complex;
     inline Is_cell_boundary(const Cell_complex* complex = NULL) : m_complex(complex) {}
-    inline bool operator()(const Regular_triangulation_3::Edge& edge)const
-    {return !this->m_complex->is_infinite(edge.first->vertex(edge.second)) && !this->m_complex->is_infinite(edge.first->vertex(edge.third));}
+    inline bool operator()(const Triangulation::Edge& edge)const
+    {return !this->m_complex->is_infinite(edge.first->vertex((edge.second + 1) % 3)) && !this->m_complex->is_infinite(edge.first->vertex((edge.second + 2) % 3));}
   };
   typedef boost::filter_iterator<Is_cell_boundary,
-				 Regular_triangulation_3::Finite_edges_iterator>     Cell_boundaries_iterator_base;
+				 Triangulation::Finite_edges_iterator>     Cell_boundaries_iterator_base;
   //Iterate over pairs of Cell_handle rather than facets.
   struct Get_cell_boundary_from_edge
   {
     typedef std::pair<Cell_handle, Cell_handle> result_type;
-    inline result_type operator()(const Regular_triangulation_3::Edge& edge)const
-    {return std::make_pair(edge.first->vertex(edge.second), edge.first->vertex(edge.third));}
+    inline result_type operator()(const Triangulation::Edge& edge)const
+    {return std::make_pair(edge.first->vertex((edge.second + 1) % 3), edge.first->vertex((edge.second + 2) % 3));}
   };
   typedef boost::transform_iterator
   <Get_cell_boundary_from_edge, Cell_boundaries_iterator_base>                       Cell_boundaries_iterator;
 
   static inline bool is_at_boundary(const Cell_complex& complex, Cell_handle cell){
-    std::vector<Cell_handle> vertices; complex.adjacent_vertices(cell, std::back_inserter(vertices));
-    for(unsigned i = 0; i < vertices.size(); i++)
-      if(complex.is_infinite(vertices[i]))
-	return true;
+    Cell_complex::Vertex_circulator it = complex.incident_vertices(cell);
+    Cell_complex::Vertex_circulator end = it;
+    do
+      {
+	if(complex.is_infinite(it))
+	  return true;
+	it++;
+      }
+    while(it != end);
     return false;
   }
   static inline Cells_iterator cells_begin(const Cell_complex& complex)
@@ -87,10 +83,10 @@ int main(int argc, char *argv[])
   Cell_complex_2_traits::Cell_complex complex;
   while(!in.eof())
     {
-      CGAL::Weighted_point<K::Point_3, K::FT> wp;
-      in >> wp;
+      K::Point_2 p;
+      in >> p;
       if(!in.eof())
-	complex.insert(wp);
+	complex.insert(p);
     }
   in.close();
 
