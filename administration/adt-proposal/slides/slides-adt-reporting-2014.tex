@@ -457,26 +457,25 @@ within a single C++ library.
 
 %%startslide
 \begin{frame}
-  \frametitle{Status After Year Two:\\  Used Libraries}
+  \frametitle{Status After Year Two:\\  Dependencies}
   \small
 
     \begin{tabbing}
       \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \hspace{0.05\linewidth} \= \kill
-      \sred{Diverse Algorithms.}\\
-      \> {\bf Boost}.\\
-      \> \> $\rightarrow$ Graph, Serialization ...\\
-      \sred{Geometry and Topology.}\\
-      \> {\bf CGAL}.\\
-      \> \> $\rightarrow$ $\alpha$-complex, Spherical Kernel ...\\
-      \sred{Arithmetics.}\\
-      \> {\bf GMP, MPFR, MPFI}.\\
-      \> \> $\rightarrow$ Multi-precision, Intervals ...\\
-      \sred{Bioinformatics.}\\
-      \> {\bf ESBTL}.\\
+      \sred{Third Party Libraries.}\\
+      \> {\bf ESBTL} (bioinformatics)\\
       \> \> $\rightarrow$ PDB parser.\\
-      \sred{Others.}\\
-      \> {\bf Eigen} $\rightarrow$ Eigen values.\\
-      \> {\bf Ipopt} $\rightarrow$ Optimization.
+      \sred{External.}\\
+      \> {\bf Boost} (combinatorial, diverse)\\
+      \> \> $\rightarrow$ Graph, Serialization ...\\
+      \> {\bf CGAL} (geometry, topology)\\
+      \> \> $\rightarrow$ $\alpha$-complex, Spherical Kernel ...\\
+      \> {\bf GMP, MPFR, MPFI} (arithmetics)\\
+      \> \> $\rightarrow$ interval arithmetics.\\
+      \> {\bf Eigen} (linear algebra)\\
+      \> \> $\rightarrow$ Eigen values.\\
+      \> {\bf Ipopt} (optimization)\\
+      \> \> $\rightarrow$ Non-linear optimization.
     \end{tabbing}
 
 \end{frame}
