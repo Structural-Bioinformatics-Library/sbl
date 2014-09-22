@@ -43,8 +43,11 @@ run_alignment(std::vector<std::string> &sequences)
   std::string command(this->executable_path + " -asequence " + tmp_fnames[0] + 
 		      " -bsequence " + tmp_fnames[1] + params);
   // DEBUG
-  std::cout << "Running: " << command << std::endl;
+  std::cerr << "Running: " << command << std::endl;
   // run the commands line
   system(command.c_str());
+  // cleanup
+  std::remove(tmp_fnames[0].c_str());
+  std::remove(tmp_fnames[1].c_str());
 }
 

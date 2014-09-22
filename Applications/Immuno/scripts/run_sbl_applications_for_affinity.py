@@ -20,38 +20,51 @@ options = ("-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -w -l",
            "--load-chains _PARTS1__PARTS2_ --hetatoms -v -w -l")#,
            #"-P _PARTS1_ -P _PARTS2_ --extra-interfaces --hetatoms -v -w -l")
 
-def run_align(pdb_id1, pdb_id2, chain1, chain2, fname):
+def run_align(pdb_id1, pdb_id2, chain1, chain2, outdir, fname):
     pdb_path_b = pdb_dir + pdb_id1 + ".pdb"
     pdb_path_u = pdb_dir + pdb_id2 + ".pdb"
-    command = " ".join(align_exec, "-f", pdb_path_b, "-f", pdb_path_u,
+    command = " ".join([exec_dir + "/" + align_exec, "-f", pdb_path_b, "-f", pdb_path_u,
                        "-c", chain1, "-c", chain2, "-x", needle_path,
-                       "-d", id_matrix_path, ">", fname)
+                        "-d", id_matrix_path, ">", outdir + "/" + fname])
     print(command)
     subprocess.call(command, shell=True)
     
-def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, fname):
-    identities = {}
+def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, fname):
+    fname_nb = 0
     # try all combinations of chains
     for c1 in chains1:
+        identities = {}
         for c2 in chains2:
             tmp_fname = "_tmp_%s_%s.txt" % (c1, c2)
-            run_align(pdb_id1, pdb_id2, c1, c2, fname)
+            tmp_fpath = outdir + "/" + tmp_fname
+            print(tmp_fpath)
+
+            run_align(pdb_id1, pdb_id2, c1, c2, outdir, tmp_fname)
             # get the identity
-            with open(fname) as fh:
+            with open(tmp_fpath) as fh:
                 for line in fh:
                     if line[0] == '#':
-                        identities[line.strip().split(" ")[1]] = fname
+                        print(line.strip().split(" "))
+                        identities[float(line.strip().split(" ")[2])] = tmp_fpath
                         break
-            # rename and keep file with highest identities
-            max_id = max(identities.keys())
-            max_fname = identities[max_id]
-            os.rename(max_fname, "receptor_matchings.txt")
-            for fn in os.listdir():
-                if "_tmp_" in fn:
-                    os.remove(fn)
+        # rename and keep file with highest identities
+        print(identities)
+        max_id = max(identities.keys())
+        max_fpath = identities[max_id]
+        print("\nMAX: %s\n " % max_fpath)
+        
+        out_fpath = out_dir + "/" + fname
+        while os.path.isfile(out_fpath):
+            out_fpath = out_dir + "/" + fname[:-4] + "_" + str(fname_nb) + fname[-4:]
+            fname_nb += 1
+        print("\nPATH: %s\n" % out_fpath)
+
+        os.rename(max_fpath, out_fpath)
+        for fn in os.listdir(outdir):
+            if "_tmp_" in fn:
+                os.remove(outdir + "/" + fn)
 
 
-# affinity_correspondance.tsv
 with open(sys.argv[1], "r") as fh:
     for line in fh:
         if line.strip() == "" or  line[0] == "#":
@@ -80,7 +93,7 @@ with open(sys.argv[1], "r") as fh:
         for (ex, opts) in zip(sbl_execs, options):
             options_instance = opts.replace("_PARTS1_", bound_partner_r_chains).replace("_PARTS2_", bound_partner_l_chains)
             command = " ".join([exec_dir + ex, "-f", complex_pdb_path, options_instance, "-d", out_dir])
-            print(command)
+            # print(command)
             subprocess.call(command, shell=True)
 
         # process unbound forms ("receptor" + "ligand")
@@ -92,7 +105,7 @@ with open(sys.argv[1], "r") as fh:
                 os.makedirs(sub_out_dir)
             command = " ".join([exec_dir + sbl_execs[1], "-f", pdb_path, options_instance, 
                                 "-d", sub_out_dir])
-            print(command)
+            # print(command)
             subprocess.call(command, shell=True)
 
         # get the atom matchings between bound and unbound form
@@ -102,29 +115,25 @@ with open(sys.argv[1], "r") as fh:
             if len(bound_partner_r_chains) == 1:
                 run_align(complex_pdb_id, unbound_partners_pdb_ids[0], 
                           bound_partner_r_chains[0], unbound_partners_chains[0][0], 
-                          "receptor_matchings.txt")
+                          out_dir, "%s_matchings.txt" % unbound_partners_pdb_ids[0] )
             # medium case, several chains but same number in bound and unbound files
             else:
                 run_combinations_align(complex_pdb_id, unbound_partners_pdb_ids[0], 
                                        bound_partner_r_chains, unbound_partners_chains[0], 
-                                       "receptor_matchings.txt")
+                                       out_dir, "%s_matchings.txt" % unbound_partners_pdb_ids[0])
                     
         # ligand
         # easy case: only one chain in both bound and unbound files
         if len(bound_partner_l_chains) == len(unbound_partners_chains[1]) and \
-           len(bound_partner_l_chains) == 1::
+           len(bound_partner_l_chains) == 1:
             run_align(complex_pdb_id, unbound_partners_pdb_ids[1], 
                       bound_partner_l_chains[0], unbound_partners_chains[1][0],
-                      "ligand_matchings.txt")
+                      out_dir, "%s_matchings.txt" % unbound_partners_pdb_ids[1])
         # medium case, several chains but same number in bound and unbound files
         else:
             run_combinations_align(complex_pdb_id, unbound_partners_pdb_ids[1], 
                                    bound_partner_l_chains, unbound_partners_chains[1], 
-                                   "ligand_matchings.txt")
-
-        
-        
-        # tough case: different numbers of chains in the bound and unbound pdb
+                                   out_dir, "%s_matchings.txt"  % unbound_partners_pdb_ids[1])
         
 
 

@@ -227,7 +227,7 @@ T_PDB_sequence_alignment<Alignment_traits>::_match_atoms_serial_numbers(Molecula
 
   if (! (rit1->number_of_atoms() == rit2->number_of_atoms()))
     {
-      std::cout << "WARNING: Number of atoms mismatch between residues " 
+      std::cerr << "WARNING: Number of atoms mismatch between residues " 
 		<< rit1->residue_sequence_number() << " and " 
 		<< rit2->residue_sequence_number() << " (" 
 		<< this->_three_letters_to_one_letter_aa_code(rit1->residue_name()) << " and " 
