@@ -473,7 +473,7 @@ namespace SBL
       std::copy(persistences.begin(), persistences.end(),std::ostream_iterator<std::pair<FT, FT> >(out2, "\n"));
       out2.close();
 
-      std::ofstream out3((prefix + "_connected_components_sizes.txt").c_str());
+      std::ofstream out3((prefix + "_beta0_evolution.txt").c_str());
       std::copy(this->m_cc_sizes.begin(), this->m_cc_sizes.end(),std::ostream_iterator<unsigned>(out3, "\n"));
       out3.close();
 
