@@ -25,25 +25,35 @@ class Landscape_explorer_configuration_file_builder:
         
     def write_init_point(self, fp, point):
 
-        fp.write("%d" % len(point))
-        for coordinate in point:
-            fp.write(" %.5f" % coordinate)
-        fp.write("\n")
+        fp.write("InitPoint %s" % point)
 
     def run(self, options):
-
-        fp = open("config_file.txt", "w")
 
         prefix = ""
 
         if options.model:
             prefix += "%s" % options.model
         if options.nb_samples:
-            fp.write("nb_samples %d\n" % options.nb_samples)
             prefix += "_%dsamples" % options.nb_samples
         if options.delta:
+            prefix += "_delta_%s" % self.ftoa(options.delta)      
+        if options.lambda_temp:
+            prefix += "_lambda_%s" % self.ftoa(options.lambda_temp)
+        if options.init_points:
+            init_points_file = open(options.init_points, "r")
+            init_points = init_points_file.readlines()
+            if options.num_init_point:
+                prefix += "_start_%d" % options.num_init_point
+            init_points_file.close()
+
+        fp = open("config_%s.txt" % prefix, "w")
+
+        fp.write("prefix %s\n" % prefix)
+
+        if options.nb_samples:
+            fp.write("nb_samples %d\n" % options.nb_samples)
+        if options.delta:
             fp.write("Delta %.5f\n" % options.delta)
-            prefix += "_delta_%s" % self.ftoa(options.delta)
         if options.boltzk:
             fp.write("BoltzK %.5f\n" % options.boltzk)
         if options.itemp:
@@ -52,7 +62,6 @@ class Landscape_explorer_configuration_file_builder:
             fp.write("FailsTemp %d\n" % options.fails_temp)
         if options.lambda_temp:
             fp.write("LambdaTmf %.5f\n" % options.lambda_temp)
-            prefix += "_lambda_%s" % self.ftoa(options.lambda_temp)
         if options.fails_delta:
             fp.write("FailsDelta %d\n" % options.fails_delta)
         if options.tau_delta:
@@ -60,16 +69,13 @@ class Landscape_explorer_configuration_file_builder:
             
         if options.init_points:
             init_points_file = open(options.init_points, "r")
-            init_points = f.readlines()
+            init_points = init_points_file.readlines()
             if options.num_init_point:
                 self.write_init_point(fp, init_points[options.num_init_point])
-                prefix += "_start_%d" % options.num_init_point
             else:
                 self.write_init_point(fp, init_points[0])
 
-        fp.write("prefix %s\n" % prefix)
         fp.close()
-            
 
   ## parsing the command line
  #i################################################################################
