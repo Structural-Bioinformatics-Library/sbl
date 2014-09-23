@@ -42,8 +42,8 @@ class Build_and_run_explorer:
 
     def run_on_machine(self, machine, password, cmd):
         
-        fp_fab = open("fabfile.py", "w")
-        func_name = "run_%s" % machine
+        fp_fab = open("fabfile_%s.py" % machine, "w")
+        func_name = "run"
         
         cmd_fabric = "from fabric.api import run\n"
         cmd_fabric += "from fabric.context_managers import cd\n\n"
@@ -52,7 +52,7 @@ class Build_and_run_explorer:
         fp_fab.write(cmd_fabric)
         fp_fab.close()
         
-        os.system("fab -p \"%s\" -H %s  run_%s &\n" % (password, machine, machine)
+        os.system("fab -f fabile_%s.py -p \"%s\" -H %s  run &\n" % (machine, password, machine)
 
     def run_on_machines(self, config_spec, run_spec, machines, password, running = True):
 
