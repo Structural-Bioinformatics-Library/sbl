@@ -11,7 +11,7 @@
  
    <b>Dependency list</b> :
 
-   \li SBL/GT/Weighted_alpha_complex_extension_3.hpp
+   \li SBL/GT/Triangulation_extension_3.hpp
 
    \li SBL/CADS/Union_find.hpp
  
@@ -37,8 +37,8 @@
 #include <SBL/CADS/Union_find.hpp>
 #endif
 
-#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
+#ifndef _SBL_GT_TRIANGULATION_EXTENSION_3_HPP_
+#include <SBL/GT/Triangulation_extension_3.hpp>
 #endif
 
 namespace SBL
@@ -165,7 +165,7 @@ namespace SBL
 
       typedef typename Weighted_alpha_complex_3::Cell_circulator          Cell_circulator;
 
-      typedef T_Weighted_alpha_complex_extension_3
+      typedef T_Triangulation_extension_3
       <Weighted_alpha_complex_3>                                          Alpha_complex_extension;
 
       typedef typename Alpha_complex_extension::Get_common_facet          Get_common_facet;

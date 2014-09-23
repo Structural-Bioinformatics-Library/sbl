@@ -16,10 +16,6 @@ endif()
 configure_file ("${SBL_DIR}/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
 include_directories("${PROJECT_BINARY_DIR}")
 
-if(BUILD_STATIC_SBL)
-  message(STATUS "Building STATIC executables...")
-endif()
-
 include(${SBL_CMAKE_DIR}/SBL_UseLibraries.cmake)
 include(${SBL_CMAKE_DIR}/SBL_UseCore.cmake)
 include(${SBL_CMAKE_DIR}/SBL_UseModels.cmake)
@@ -30,11 +26,8 @@ if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
 add_definitions(-Wall -Wno-unused-local-typedefs)
 endif()
 
-if(BUILD_STATIC_SBL AND "${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
-  message(STATUS "WARNING: you are trying to compile a static executable while cmake is set to Debug mode")
-endif()
-
 if(BUILD_STATIC_SBL)
+  message(STATUS "Building STATIC executables...")
   set(CMAKE_EXE_LINKER_FLAGS "-static")
   set(SBL_COMMON_LIBS ${SBL_COMMON_LIBS} pthread)
 endif()

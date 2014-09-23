@@ -179,10 +179,10 @@ namespace SBL
       MolecularModelClassifier&                m_model_classifier;
 
       //! The forest of partners.
-      Partner_labels_forest                    m_partner_labels_forest;
+      Partner_labels_forest*                   m_partner_labels_forest;
 
       //! The forest of mediators.
-      Mediator_labels_forest                   m_mediator_labels_forest;
+      Mediator_labels_forest*                  m_mediator_labels_forest;
 
       Particle_to_contacts_map_by_labels       m_particles_to_contacts_map;
 
@@ -198,6 +198,8 @@ namespace SBL
 					      Partner_label_classifier& partners_classifier,
 					      Mediator_label_classifier& mediators_classifier,
 					      Extra_label_classifier& extras_classifier);
+
+      inline ~T_Molecular_structure_classifier(void);
 
       //! @}
       //! \name Accessors
@@ -401,9 +403,23 @@ namespace SBL
 				    Mediator_labels_traits::get_number_of_primitive_labels()),
 	m_contacts_counter_map(Partner_labels_traits::get_number_of_primitive_labels() * 
 			       Partner_labels_traits::get_number_of_primitive_labels() * 
-			       (Mediator_labels_traits::get_number_of_primitive_labels()+1))
+			       (Mediator_labels_traits::get_number_of_primitive_labels()+1)),
+      m_partner_labels_forest(NULL),
+      m_mediator_labels_forest(NULL)
     {
       this->initialize(partners_classifier, mediators_classifier, extras_classifier);
+    }
+
+ 
+
+    template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
+    T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    ~T_Molecular_structure_classifier(void)
+    {
+      if(this->m_partner_labels_forest != NULL)
+	delete this->m_partner_labels_forest;
+      if(this->m_mediator_labels_forest != NULL)
+	delete this->m_mediator_labels_forest;
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -424,9 +440,9 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_index(Partner_label partner)const
     {
-      assert(this->m_partner_labels_forest.is_primitive_label(partner));
+      assert((*this->m_partner_labels_forest).is_primitive_label(partner));
 
-      return this->m_partner_labels_forest.get_num_of_primitive_label(partner);
+      return (*this->m_partner_labels_forest).get_num_of_primitive_label(partner);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -434,10 +450,10 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_index(Mediator_label mediator)const
     {
-      assert(this->m_mediator_labels_forest.is_primitive_label(mediator));
+      assert((*this->m_mediator_labels_forest).is_primitive_label(mediator));
 
       return Partner_labels_traits::get_number_of_primitive_labels() +
-	this->m_mediator_labels_forest.get_num_of_primitive_label(mediator);
+	(*this->m_mediator_labels_forest).get_num_of_primitive_label(mediator);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -445,7 +461,7 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_index(Partner_label partner_1, Partner_label partner_2)const
     {
-      assert(this->m_partner_labels_forest.is_primitive_label(partner_2));
+      assert((*this->m_partner_labels_forest).is_primitive_label(partner_2));
 
       return this->get_index(partner_1) + 
 	Partner_labels_traits::get_number_of_primitive_labels()*this->get_index(partner_2);
@@ -457,11 +473,11 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_index(Partner_label partner_1, Partner_label partner_2, Mediator_label mediator)const
     {
-      assert(this->m_mediator_labels_forest.is_primitive_label(mediator));
+      assert((*this->m_mediator_labels_forest).is_primitive_label(mediator));
 
       return this->get_index(partner_1, partner_2) + 
 	Partner_labels_traits::get_number_of_primitive_labels()*Partner_labels_traits::get_number_of_primitive_labels()*
-	(this->m_mediator_labels_forest.get_num_of_primitive_label(mediator) + 1);
+	((*this->m_mediator_labels_forest).get_num_of_primitive_label(mediator) + 1);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -471,8 +487,8 @@ namespace SBL
     get_particles(Partner_label partner, OutputIterator out)const
     {
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	    it = this->m_partner_labels_forest.primitive_labels_begin(partner);
-	  it != this->m_partner_labels_forest.primitive_labels_end(partner);
+	    it = (*this->m_partner_labels_forest).primitive_labels_begin(partner);
+	  it != (*this->m_partner_labels_forest).primitive_labels_end(partner);
 	  it++)
 	{
 	  unsigned i = this->get_index(*it);
@@ -495,8 +511,8 @@ namespace SBL
     get_particles(Mediator_label mediator, OutputIterator out)const
     {
       for(typename Mediator_labels_forest::Descendant_primitive_labels_iterator
-	    it = this->m_mediator_labels_forest.primitive_labels_begin(mediator);
-	  it != this->m_mediator_labels_forest.primitive_labels_end(mediator);
+	    it = (*this->m_mediator_labels_forest).primitive_labels_begin(mediator);
+	  it != (*this->m_mediator_labels_forest).primitive_labels_end(mediator);
 	  it++)
 	{
 	  unsigned i = this->get_index(*it);
@@ -519,18 +535,18 @@ namespace SBL
     get_particles_at_interface(Partner_label partner_1, Partner_label partner_2,
 			       OutputIterator out)const
     {
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_1, partner_2));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_2, partner_1));
     
       std::set<Particle_handle_with_order> particles;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
-	  p1_it != this->m_partner_labels_forest.primitive_labels_end(partner_1);
+	    p1_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_1);
+	  p1_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_1);
 	  p1_it++)
 	for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	      p2_it = this->m_partner_labels_forest.primitive_labels_begin(partner_2);
-	    p2_it != this->m_partner_labels_forest.primitive_labels_end(partner_2);
+	      p2_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_2);
+	    p2_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_2);
 	    p2_it++)
 	  {
 	    unsigned i_1 = this->get_index(*p1_it);
@@ -554,22 +570,22 @@ namespace SBL
     get_particles_at_interface(Partner_label partner_1, Partner_label partner_2, 
 			       Mediator_label mediator, OutputIterator out)const
     {
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_1, partner_2));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_2, partner_1));
 
       std::set<Particle_handle_with_order> particles;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
-	  p1_it != this->m_partner_labels_forest.primitive_labels_end(partner_1);
+	    p1_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_1);
+	  p1_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_1);
 	  p1_it++)
 	for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	      p2_it = this->m_partner_labels_forest.primitive_labels_begin(partner_2);
-	    p2_it != this->m_partner_labels_forest.primitive_labels_end(partner_2);
+	      p2_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_2);
+	    p2_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_2);
 	    p2_it++)
 	  for(typename Mediator_labels_forest::Descendant_primitive_labels_iterator
-		m_it = this->m_mediator_labels_forest.primitive_labels_begin(mediator);
-	      m_it != this->m_mediator_labels_forest.primitive_labels_end(mediator);
+		m_it = (*this->m_mediator_labels_forest).primitive_labels_begin(mediator);
+	      m_it != (*this->m_mediator_labels_forest).primitive_labels_end(mediator);
 	      m_it++)
 	    {
 	      unsigned i_1 = this->get_index(*p1_it);
@@ -604,22 +620,22 @@ namespace SBL
     get_particles_at_interface(Mediator_label mediator, Partner_label partner_1, 
 			       Partner_label partner_2, OutputIterator out)const
     {
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_1, partner_2));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_2, partner_1));
 
       std::set<Particle_handle_with_order> particles;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
-	  p1_it != this->m_partner_labels_forest.primitive_labels_end(partner_1);
+	    p1_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_1);
+	  p1_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_1);
 	  p1_it++)
 	for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	      p2_it = this->m_partner_labels_forest.primitive_labels_begin(partner_2);
-	    p2_it != this->m_partner_labels_forest.primitive_labels_end(partner_2);
+	      p2_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_2);
+	    p2_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_2);
 	    p2_it++)
 	  for(typename Mediator_labels_forest::Descendant_primitive_labels_iterator
-		m_it = this->m_mediator_labels_forest.primitive_labels_begin(mediator);
-	      m_it != this->m_mediator_labels_forest.primitive_labels_end(mediator);
+		m_it = (*this->m_mediator_labels_forest).primitive_labels_begin(mediator);
+	      m_it != (*this->m_mediator_labels_forest).primitive_labels_end(mediator);
 	      m_it++)
 	    {
 	      unsigned i_1 = this->get_index(*p1_it);
@@ -658,7 +674,7 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_partners_forest(void)const
     {
-      return this->m_partner_labels_forest;
+      return (*this->m_partner_labels_forest);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -666,7 +682,7 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_mediators_forest(void)const
     {
-      return this->m_mediator_labels_forest;
+      return (*this->m_mediator_labels_forest);
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
@@ -676,8 +692,8 @@ namespace SBL
     {
       unsigned k = 0;
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	    it = this->m_partner_labels_forest.primitive_labels_begin(partner);
-	  it != this->m_partner_labels_forest.primitive_labels_end(partner);
+	    it = (*this->m_partner_labels_forest).primitive_labels_begin(partner);
+	  it != (*this->m_partner_labels_forest).primitive_labels_end(partner);
 	  it++)
 	{
 	  unsigned i = this->get_index(*it);
@@ -694,8 +710,8 @@ namespace SBL
     {
       unsigned k = 0;
       for(typename Mediator_labels_forest::Descendant_primitive_labels_iterator
-	    it = this->m_mediator_labels_forest.primitive_labels_begin(mediator);
-	  it != this->m_mediator_labels_forest.primitive_labels_end(mediator);
+	    it = (*this->m_mediator_labels_forest).primitive_labels_begin(mediator);
+	  it != (*this->m_mediator_labels_forest).primitive_labels_end(mediator);
 	  it++)
 	{
 	  unsigned i = this->get_index(*it);
@@ -744,18 +760,18 @@ namespace SBL
     get_contacts_at_interface(Partner_label partner_1, Partner_label partner_2,
 			      OutputIterator out)const
     {
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_1, partner_2));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_2, partner_1));
 
       std::set<Contact_with_order> contacts;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
-	  p1_it != this->m_partner_labels_forest.primitive_labels_end(partner_1);
+	    p1_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_1);
+	  p1_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_1);
 	  p1_it++)
 	for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	      p2_it = this->m_partner_labels_forest.primitive_labels_begin(partner_2);
-	    p2_it != this->m_partner_labels_forest.primitive_labels_end(partner_2);
+	      p2_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_2);
+	    p2_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_2);
 	    p2_it++)
 	  {
 	    unsigned i_1 = this->get_index(*p1_it);
@@ -781,22 +797,22 @@ namespace SBL
     get_contacts_at_interface(Partner_label partner_1, Partner_label partner_2, 
 			      Mediator_label mediator, OutputIterator out)const
     {
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_1, partner_2));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_2, partner_1));
 
       std::set<Contact_with_order> contacts;
 
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
-	  p1_it != this->m_partner_labels_forest.primitive_labels_end(partner_1);
+	    p1_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_1);
+	  p1_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_1);
 	  p1_it++)
 	for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	      p2_it = this->m_partner_labels_forest.primitive_labels_begin(partner_2);
-	    p2_it != this->m_partner_labels_forest.primitive_labels_end(partner_2);
+	      p2_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_2);
+	    p2_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_2);
 	    p2_it++)
 	  for(typename Mediator_labels_forest::Descendant_primitive_labels_iterator
-		m_it = this->m_mediator_labels_forest.primitive_labels_begin(mediator);
-	      m_it != this->m_mediator_labels_forest.primitive_labels_end(mediator);
+		m_it = (*this->m_mediator_labels_forest).primitive_labels_begin(mediator);
+	      m_it != (*this->m_mediator_labels_forest).primitive_labels_end(mediator);
 	      m_it++)
 	    {
 	      unsigned i_1 = this->get_index(*p1_it);
@@ -826,17 +842,17 @@ namespace SBL
     T_Molecular_structure_classifier<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_number_of_contacts_at_interface(Partner_label partner_1, Partner_label partner_2)const
     {
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_1, partner_2));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_2, partner_1));
 
       unsigned n = 0;
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
-	  p1_it != this->m_partner_labels_forest.primitive_labels_end(partner_1);
+	    p1_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_1);
+	  p1_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_1);
 	  p1_it++)
 	for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	      p2_it = this->m_partner_labels_forest.primitive_labels_begin(partner_2);
-	    p2_it != this->m_partner_labels_forest.primitive_labels_end(partner_2);
+	      p2_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_2);
+	    p2_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_2);
 	    p2_it++)
 	  {
 	    unsigned i = this->get_index(*p1_it, *p2_it);
@@ -851,21 +867,21 @@ namespace SBL
     get_number_of_contacts_at_interface
     (Partner_label partner_1, Partner_label partner_2, Mediator_label mediator)const
     {
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_1, partner_2));
-      assert(!this->m_partner_labels_forest.is_ancestor(partner_2, partner_1));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_1, partner_2));
+      assert(!(*this->m_partner_labels_forest).is_ancestor(partner_2, partner_1));
 
       std::set<Contact_with_order> contacts;
       for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	    p1_it = this->m_partner_labels_forest.primitive_labels_begin(partner_1);
-	  p1_it != this->m_partner_labels_forest.primitive_labels_end(partner_1);
+	    p1_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_1);
+	  p1_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_1);
 	  p1_it++)
 	for(typename Partner_labels_forest::Descendant_primitive_labels_iterator
-	      p2_it = this->m_partner_labels_forest.primitive_labels_begin(partner_2);
-	    p2_it != this->m_partner_labels_forest.primitive_labels_end(partner_2);
+	      p2_it = (*this->m_partner_labels_forest).primitive_labels_begin(partner_2);
+	    p2_it != (*this->m_partner_labels_forest).primitive_labels_end(partner_2);
 	    p2_it++)
 	  for(typename Mediator_labels_forest::Descendant_primitive_labels_iterator
-		m_it = this->m_mediator_labels_forest.primitive_labels_begin(mediator);
-	      m_it != this->m_mediator_labels_forest.primitive_labels_end(mediator);
+		m_it = (*this->m_mediator_labels_forest).primitive_labels_begin(mediator);
+	      m_it != (*this->m_mediator_labels_forest).primitive_labels_end(mediator);
 	      m_it++)
 	    this->get_contacts_at_interface(*p1_it, *p2_it, *m_it, std::inserter(contacts, contacts.begin()));
       
@@ -1042,13 +1058,13 @@ namespace SBL
     initialize_contacts_counter_map(void)
     {
       for(typename Partner_labels_forest::Primitive_labels_iterator
-	    it = this->m_partner_labels_forest.primitive_labels_begin();
-	  it != this->m_partner_labels_forest.primitive_labels_end();
+	    it = (*this->m_partner_labels_forest).primitive_labels_begin();
+	  it != (*this->m_partner_labels_forest).primitive_labels_end();
 	  it++)
 	{
 	  typename Partner_labels_forest::Primitive_labels_iterator jt = it;
 	  jt++;
-	  for(; jt != this->m_partner_labels_forest.primitive_labels_end(); jt++)
+	  for(; jt != (*this->m_partner_labels_forest).primitive_labels_end(); jt++)
 	    {
 	      Contact_vector pp_contacts;
 	      this->get_contacts_at_interface(*it, *jt, std::back_inserter(pp_contacts));
@@ -1057,8 +1073,8 @@ namespace SBL
 	      i = this->get_index(*jt, *it);
 	      this->m_contacts_counter_map[i] = pp_contacts.size();
 	      for(typename Mediator_labels_forest::Primitive_labels_iterator
-		    kt = this->m_mediator_labels_forest.primitive_labels_begin();
-		  kt != this->m_mediator_labels_forest.primitive_labels_end();
+		    kt = (*this->m_mediator_labels_forest).primitive_labels_begin();
+		  kt != (*this->m_mediator_labels_forest).primitive_labels_end();
 		  kt++)
 		{
 		  unsigned i_1 = 
@@ -1091,11 +1107,24 @@ namespace SBL
       this->m_model_classifier.get_particles(std::back_inserter(particles));
 
       for(unsigned i = 0; i < particles.size(); i++)
-	{
-	  particles[i]->set_system_label(partners_classifier, mediators_classifier, extras_classifier);
-	  this->add_particle(particles[i]);
-	}
-      
+	particles[i]->set_system_label(partners_classifier, mediators_classifier, extras_classifier);
+	
+      this->m_partner_labels_forest = new Partner_labels_forest();
+      this->m_mediator_labels_forest = new Mediator_labels_forest();
+      this->m_particles_to_contacts_map.reserve(Partner_labels_traits::get_number_of_primitive_labels() + 
+						Mediator_labels_traits::get_number_of_primitive_labels());
+      this->m_particles_to_contacts_map.resize(Partner_labels_traits::get_number_of_primitive_labels() + 
+					       Mediator_labels_traits::get_number_of_primitive_labels());
+      this->m_contacts_counter_map.reserve(Partner_labels_traits::get_number_of_primitive_labels() * 
+					   Partner_labels_traits::get_number_of_primitive_labels() * 
+					   (Mediator_labels_traits::get_number_of_primitive_labels()+1));
+      this->m_contacts_counter_map.resize(Partner_labels_traits::get_number_of_primitive_labels() * 
+					  Partner_labels_traits::get_number_of_primitive_labels() * 
+					  (Mediator_labels_traits::get_number_of_primitive_labels()+1));
+
+      for(unsigned i = 0; i < particles.size(); i++)
+	this->add_particle(particles[i]);
+		      
       Contact_vector contacts;
       this->m_model_classifier.get_contacts_order_2(std::back_inserter(contacts));
     

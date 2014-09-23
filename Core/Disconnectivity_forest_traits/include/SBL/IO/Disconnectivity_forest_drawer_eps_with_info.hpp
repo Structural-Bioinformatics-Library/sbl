@@ -109,10 +109,10 @@ namespace SBL
         //typedef typename BSL::InfoSize_T InfoSize;
 
         BSL bsl= bincolSizeListMap[idx];
-        size=bsl.size;
-        p=bsl.bincolor;
+        size = 0.;
+        p = 0.;
         
-        //iterate over gathered vertices
+        //iterate over gathered vertices: idx is contained there
         //add all the bin colors and normalize
         //add all the contributions and normalize
         for(typename IndexList::iterator it=bsl.indexlist.begin();it!=bsl.indexlist.end();it++){
@@ -120,8 +120,8 @@ namespace SBL
           p+=bsl2.bincolor;
           size+=bsl2.size;
         }
-        p/=(double)bsl.indexlist.size()+1.; //+1 because of v itself
-        size/=(double)bsl.indexlist.size()+1.; //+1 because of v itself
+        p/=(double)bsl.indexlist.size(); 
+        size/=(double)bsl.indexlist.size(); 
       }
         
       

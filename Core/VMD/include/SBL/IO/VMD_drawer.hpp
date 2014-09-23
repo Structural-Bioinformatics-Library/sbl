@@ -76,7 +76,7 @@ namespace SBL
 	  m_vertex_radius(0.05),
 	  m_edge_radius(0.05),
 	  m_added_radius(0),
-	  m_infinite_factor(1000)
+	  m_infinite_factor(10)
       {
       }
 

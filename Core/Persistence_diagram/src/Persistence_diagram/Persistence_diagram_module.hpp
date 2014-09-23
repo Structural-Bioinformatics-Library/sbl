@@ -167,6 +167,8 @@ private:
     Index_to_bincolor_size_list_map              m_index_2_bincolor_size_list;
     typedef typename Index_to_bincolor_size_list_map::size_type size_type;
     std::string                                  m_info_filename;
+    
+    bool                                        m_cc_prob_estimation;
 
     //! @}
     //! \name Constructors
@@ -256,6 +258,7 @@ T_Persistence_diagram_module(void)
     ("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.")
     ("levelset", boost::program_options::value<FT>(&this->m_levelset),"Set the levelset (default is 0).")
     ("info-file", boost::program_options::value<std::string>(&this->m_info_filename),"Info filename. format: vertex_index binary_color(0/1) size. Size should add up to 1.");
+    ("cc_prob_estimation", boost::program_options::value<bool>(&this->m_cc_prob_estimation),"Don't use the size provided in the info file. Compute it per connected components using average binary_color and compare (KL) to the global binary_color");
 }
 
 template <class ModuleTraits>
@@ -637,36 +640,35 @@ T_Persistence_diagram_module<ModuleTraits>::load_map() {
             m_index_2_bincolor_size_list[ind].indexlist.push_back(Disconnectivity_forest_traits::get_data(*itg,this->m_forest));
     }
 
-    bool cc_prob_estimation=true;
-    if(cc_prob_estimation) {
+    if(m_cc_prob_estimation) {
 
+        std::set<Graph_vertex> vertices;
         //compute proportions and KL for each cc and save it in the size corresponding to each index contained in the cc
         for(typename Disconnectivity_forest_traits::Anchors_iterator it = Disconnectivity_forest_traits::anchors(this->m_levelset, this->m_forest).first; it != Disconnectivity_forest_traits::anchors(this->m_levelset, this->m_forest).second; it++) {
             double condTheta = 0;
+            size_type n_of_cc = 0; 
+            
             for(typename Disconnectivity_forest_traits::Connected_component_iterator jt = Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).first; jt != Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).second; jt++) {
                 Index_type ind = Disconnectivity_forest_traits::get_data(*jt, this->m_forest);
-                condTheta += m_index_2_bincolor_size_list[ind].color;
-                for(typename std::vector<Graph_vertex>::iterator itg=gathered.begin(); itg!=gathered.end(); itg++) {
-                    Index_type indg = Disconnectivity_forest_traits::get_data(*itg,this->m_forest);
-                    condTheta += m_index_2_bincolor_size_list[indg].color;
-                }
+                condTheta += m_index_2_bincolor_size_list[ind].bincolor;
+                n_of_cc++;
+                if(vertices.find(*jt) != vertices.end())
+                      std::cout <<  "WARNING 1: duplicated vertex !!!"<< std::endl;
+                vertices.insert(*jt);
             }
             //normalize condTheta
-            double n_of_cc = Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).second -
-                         Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).first; 
+
             condTheta /= n_of_cc;
             
-            double KL_of_the_cc = (n_of_cc / n) * (condTheta * (log2(condTheta)-log2(theta0)) + 
-                                                   (1-condTheta) *  (log2(1-condTheta)-log2(1-theta0)));
+            double KL_of_the_cc = (n_of_cc / n) * (  (condTheta>0?condTheta * (log2(condTheta)-log2(theta0)):0) + 
+                                                     ((1-condTheta)>0?(1-condTheta) *  (log2(1-condTheta)-log2(1-theta0)):0) 
+                                                  );
 
             //now assign it to every index of the cc as size
             for(typename Disconnectivity_forest_traits::Connected_component_iterator jt = Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).first; jt != Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).second; jt++) {
                 Index_type ind = Disconnectivity_forest_traits::get_data(*jt, this->m_forest);
                 m_index_2_bincolor_size_list[ind].size = KL_of_the_cc;
-                for(typename std::vector<Graph_vertex>::iterator itg=gathered.begin(); itg!=gathered.end(); itg++) {
-                    Index_type indg = Disconnectivity_forest_traits::get_data(*itg,this->m_forest);
-                    m_index_2_bincolor_size_list[indg].size = KL_of_the_cc;
-                }
+                
             }
 
 

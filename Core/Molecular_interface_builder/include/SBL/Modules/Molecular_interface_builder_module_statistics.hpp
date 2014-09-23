@@ -6,11 +6,11 @@
 
    \brief Statistics over components of a molecular interface:
 
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
  */
 
-#ifndef _SBL_GT_WEIGHTED_ALPHA_COMPLEX_EXTENSION_3_HPP_
-#include <SBL/GT/Weighted_alpha_complex_extension_3.hpp>
+#ifndef _SBL_GT_DELAUNAY_TRIANGULATION_EXTENSION_3_HPP_
+#include <SBL/GT/Delaunay_triangulation_extension_3.hpp>
 #endif
 
 namespace SBL
@@ -44,7 +44,7 @@ namespace SBL
 
       typedef typename Molecular_model_classifier::Alpha_complex                            Alpha_complex;
 
-      typedef SBL::GT::T_Weighted_alpha_complex_extension_3<Alpha_complex>                  Alpha_complex_extension;
+      typedef SBL::GT::T_Delaunay_triangulation_extension_3<Alpha_complex>                  Alpha_complex_extension;
 
       typedef typename Alpha_complex_extension::Get_area_of_dual_of_edge                    Get_area;
 

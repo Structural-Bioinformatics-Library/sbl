@@ -11,8 +11,6 @@
 
    <b>Dependency list</b>:
 
-   \li SBL/GT/Weighted_alpha_complex_extension_3.hpp
- 
    <b>External Dependency list</b> : 
 
    \li CGAL
