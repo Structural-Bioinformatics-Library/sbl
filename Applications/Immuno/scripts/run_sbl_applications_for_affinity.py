@@ -23,41 +23,62 @@ options = ("-P _PARTS1_ -P _PARTS2_ --hetatoms --no-boundary-shell -v -w -l",
 def run_align(pdb_id1, pdb_id2, chain1, chain2, outdir, fname):
     pdb_path_b = pdb_dir + pdb_id1 + ".pdb"
     pdb_path_u = pdb_dir + pdb_id2 + ".pdb"
-    command = " ".join([exec_dir + "/" + align_exec, "-f", pdb_path_b, "-f", pdb_path_u,
+    command = " ".join([exec_dir + align_exec, "-f", pdb_path_b, "-f", pdb_path_u,
                        "-c", chain1, "-c", chain2, "-x", needle_path,
                         "-d", id_matrix_path, ">", outdir + "/" + fname])
+    print("")
     print(command)
+    print("")
     subprocess.call(command, shell=True)
     
 def run_combinations_align(pdb_id1, pdb_id2, chains1, chains2, outdir, fname):
     fname_nb = 0
+    # which chains have already been put together
+    used_complex_chains = set()
+    # kept_chains_2 = set()
+
     # try all combinations of chains
     for c1 in chains1:
         identities = {}
         for c2 in chains2:
             tmp_fname = "_tmp_%s_%s.txt" % (c1, c2)
             tmp_fpath = outdir + "/" + tmp_fname
-            print(tmp_fpath)
+            # DEBUG
+            # print(tmp_fpath)
 
             run_align(pdb_id1, pdb_id2, c1, c2, outdir, tmp_fname)
             # get the identity
             with open(tmp_fpath) as fh:
                 for line in fh:
                     if line[0] == '#':
-                        print(line.strip().split(" "))
-                        identities[float(line.strip().split(" ")[2])] = tmp_fpath
+                        identity = float(line.strip().split(" ")[2])
+                        identities[(identity, tmp_fpath)] = (c1, c2)
                         break
+
+        # it's OK to match several chains of the complex to the same
+        # unbound chain but not to match several unbound chains to the
+        # same complex (because different binding modes may yield
+        # different changes)
+
         # rename and keep file with highest identities
-        print(identities)
-        max_id = max(identities.keys())
-        max_fpath = identities[max_id]
-        print("\nMAX: %s\n " % max_fpath)
+        identities_sorted = sorted([(x, identities[x]) for x in identities], 
+                                   key=lambda x: x[0][0], reverse=True)
+        for elt in identities_sorted:
+            if elt[1][0] not in used_complex_chains:
+                used_complex_chains.add(elt[1][0])
+                max_fpath = elt[0][1]
+                # DEBUG
+                # print(used_complex_chains)
+                break
+        print(identities_sorted)
+        print("MATCHED CHAINS: %s " % max_fpath)
         
         out_fpath = out_dir + "/" + fname
         while os.path.isfile(out_fpath):
             out_fpath = out_dir + "/" + fname[:-4] + "_" + str(fname_nb) + fname[-4:]
             fname_nb += 1
-        print("\nPATH: %s\n" % out_fpath)
+        # DEBUG
+        # print("PATH: %s" % out_fpath)
 
         os.rename(max_fpath, out_fpath)
         for fn in os.listdir(outdir):
@@ -70,6 +91,10 @@ with open(sys.argv[1], "r") as fh:
         if line.strip() == "" or  line[0] == "#":
             continue
 
+        # DEBUG
+        #if not "1ezu" in line:
+        #    continue
+
         elts = line.split("\t")
         complex_pdb_id = elts[0].upper()
         bound_partner_r_chains = elts[1]
@@ -79,8 +104,7 @@ with open(sys.argv[1], "r") as fh:
         unbound_partners_chains = (elts[7], elts[10])
 
         # process complex
-        complex_pdb_path = pdb_dir + complex_pdb_id + ".pdb"
-        
+        complex_pdb_path = pdb_dir + complex_pdb_id + ".pdb"        
         out_dir = "%s_%s_%s" % (complex_pdb_id, bound_partner_r_chains, bound_partner_l_chains)
         if os.path.exists(out_dir):
             print("Directory %s already_exists. Skipped." % out_dir)
@@ -88,6 +112,10 @@ with open(sys.argv[1], "r") as fh:
         else:
             #pass
             os.makedirs(out_dir)
+
+        print("#i################################################################################")
+        print(complex_pdb_id)
+
 
         # multiple program on the bound complex
         for (ex, opts) in zip(sbl_execs, options):
@@ -134,6 +162,7 @@ with open(sys.argv[1], "r") as fh:
             run_combinations_align(complex_pdb_id, unbound_partners_pdb_ids[1], 
                                    bound_partner_l_chains, unbound_partners_chains[1], 
                                    out_dir, "%s_matchings.txt"  % unbound_partners_pdb_ids[1])
+        print("\n")
         
 
 

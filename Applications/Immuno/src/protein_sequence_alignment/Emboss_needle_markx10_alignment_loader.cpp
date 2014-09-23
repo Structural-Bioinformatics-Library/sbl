@@ -86,5 +86,5 @@ read_alignment_and_statistics(std::vector<std::string> &aligned_sequences,
   aligned_sequences.push_back(current_seq);  
   align_fs.close();
   // cleanup
-  std::remove(this->alignment_file_path.c_str());
+  //  std::remove(this->alignment_file_path.c_str());
 }

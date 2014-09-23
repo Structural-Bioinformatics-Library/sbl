@@ -47,7 +47,7 @@ run_alignment(std::vector<std::string> &sequences)
   // run the commands line
   system(command.c_str());
   // cleanup
-  std::remove(tmp_fnames[0].c_str());
-  std::remove(tmp_fnames[1].c_str());
+  //std::remove(tmp_fnames[0].c_str());
+  //std::remove(tmp_fnames[1].c_str());
 }
 
