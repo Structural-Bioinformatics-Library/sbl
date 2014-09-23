@@ -163,11 +163,12 @@ OutputIterator load_points(const Options& options, OutputIterator out)
 	ELSampleConcept::get_sample(p).set_energy(energy);
 	*out = p;
 	out++;
-	std::cout<<"Loading point: "<<std::endl;
+	std::cout<<"Loading point: "<<ELSampleConcept::get_sample(p).get_point()<<std::endl;
       }
 
 
   }
+  return out;
 }
 
 
@@ -185,9 +186,9 @@ int main(int argc, char *argv[])
   if (options.filename_points.compare("")!= 0 ) load_points(options, std::back_inserter(samples));
 
   for (unsigned i = 0 ; i < samples.size(); i++){
-    boost::format fp_a("energy_profile_min_%s_extend_a.txt");
+    boost::format fp_a("near_point_min_%s_extend_a.txt");
     fp_a % i;
-    boost::format fp_g("energy_profile_min_%s_extend_g.txt");
+    boost::format fp_g("near_point_min_%s_extend_g.txt");
     fp_g % i;
 
     std::ofstream out_a(fp_a.str().c_str());
@@ -200,16 +201,17 @@ int main(int argc, char *argv[])
       extend.set_extend_mode(options.extend_mode);
       extend.set_delta(options.delta_displace);
       EL_sample q_a = extend(samples[i]);
-      out_a <<  e_eval(q_a) <<std::endl;
+      out_a << ELSampleConcept::get_sample(q_a).get_point()<<std::endl;
 
       double nb_atoms_norm = sqrt(ELSampleConcept::get_sample(samples[i]).dimension()/3);
       options.extend_mode = "g";
 
       extend.set_extend_mode(options.extend_mode);
-      extend.set_delta(options.delta_displace);
+      extend.set_delta(nb_atoms_norm*options.delta_displace);
       
       EL_sample q_g = extend(samples[i]);
-      out_g <<  e_eval(q_g) <<std::endl;
+      out_g << ELSampleConcept::get_sample(q_g).get_point()<<std::endl;
+	//e_eval(q_g) <<std::endl;
 
 
     }

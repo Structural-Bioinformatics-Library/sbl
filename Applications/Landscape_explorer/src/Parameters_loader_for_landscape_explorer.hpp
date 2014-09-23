@@ -133,6 +133,7 @@ public:
   void load_nb_samples(const std::string& str);
 
   void load_lambda_tmf(const std::string& str);
+  //Attention: it s distance in terms of RMSD(since we multiply by sqrt(n) to get the extension in the case of  moveset and interpolation)
 
   void load_delta(const std::string& str);
 
