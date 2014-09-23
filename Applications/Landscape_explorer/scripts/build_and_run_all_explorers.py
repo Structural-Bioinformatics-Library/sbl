@@ -13,7 +13,7 @@ class Build_and_run_all_explorers:
 
         batch_run = BM_Batch()
         batch_run.load_dataset(directory)
-        batch_run.load_run_specification(run_spec)
+        batch_run.load_run_specification(spec)
         for b in batch_run.split_per_IFO():
             b.print_batch()
             if running:
@@ -26,6 +26,7 @@ class Build_and_run_all_explorers:
 parser = OptionParser()
 
 parser.add_option("-s", "--spec", dest="spec", type="string", help="Load a specification file for running all specifications")
+parser.add_option("-d", "--directory", dest="directory", type="string", default=".", help="Directory containing the specification files")
 parser.add_option("-r", "--run", dest="run", action="store_true", default=False, help="Run the calculations")
 parser.add_option("-p", "--print", dest="print_only", action="store_true", default=False, help="Print instead of running")
 
@@ -41,4 +42,4 @@ if options.run and (not options.spec):
 engine = Build_and_run_all_explorers()
 
 if options.run:
-    engine.run(options.spec, options.print_only)
+    engine.run(options.directory, options.spec, not options.print_only)

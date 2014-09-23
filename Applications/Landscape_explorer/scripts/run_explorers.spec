@@ -9,4 +9,5 @@ IFO e "run.*spec"
 
 NFO g
 NFO r
+NFO print
 
