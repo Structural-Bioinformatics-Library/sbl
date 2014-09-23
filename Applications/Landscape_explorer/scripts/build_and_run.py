@@ -47,11 +47,11 @@ class Build_and_run_explorer:
             self.batch_run.repeat(num_repeat)
 
 
-    def run_fabric_on_machine(self, machine, password, batch, num, rep):
-
+    def prepare_fabfile_for_machine(self, machine, batch, rep):
+        
         print "Output directory: %s_instance_%d" % (batch.get_output_directory(), rep)
         executable_name = re.search(r'/([^/\.-]+)[^/]+$', batch.executable_path).group(1)
-        fp_fab = open("fabfile_%s_%s_%d.py" % (executable_name, machine, num), "w")
+        fp_fab = open("fabfile_%s_%s.py" % (executable_name, machine), "w")
 
         func_name = "run_%s" % executable_name
         cmd_fabric = "from fabric.api import run\n"
@@ -59,13 +59,19 @@ class Build_and_run_explorer:
         cmd_fabric += "from fabric.context_managers import cd\n\n"
         cmd_fabric += "def %s():\n" % func_name
         cmd_fabric += "\tcmd=\"mkdir -p %s_instance_%d\"\n\trun(cmd)\n\n" % (batch.get_output_directory(), rep)
-        cmd_fabric += "\twith cd(\"%s_instance_%d\"):\n \t\trun(\"pwd\")\n\n" % (batch.get_output_directory(), rep)
-        cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (batch.build_run_commands()[0])
+
+        fp_fab.write(cmd_fabric)
+        fp_fab.close()
+
+    def run_fabric_on_machine(self, machine, password, batch, rep):
+
+        executable_name = re.search(r'/([^/\.-]+)[^/]+$', batch.executable_path).group(1)
+        fp_fab = open("fabfile_%s_%s_%d.py" % (executable_name, machine), "a")
+
+        cmd_fabric = "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (batch.build_run_commands()[0])
         fp_fab.write(cmd_fabric)
 
         fp_fab.close()
-        
-        os.system("fab -f fabfile_%s_%s_%d.py -p \"%s\" -H %s  run_%s &\n" % (executable_name, machine, num, password, machine, executable_name))
 
     def run_on_machines(self, config_spec, run_spec, machines, password, num_repeat, running = True):
 
@@ -81,13 +87,19 @@ class Build_and_run_explorer:
         num = 1
         for b in all_batches:
             for rep in range(num_repeat):
-                self.run_fabric_on_machine(machines[i], password, b, num, rep)
+                if num == 1:
+                    self.prepare_fabfile_for_machine(machine, b, rep)
+                self.run_fabric_on_machine(machines[i], password, b, rep)
                 i += 1
                 if i >= len(machines):
                     i = 0
                     num += 1
 
-        
+
+        executable_name = re.search(r'/([^/\.-]+)[^/]+$', self.batch_run.executable_path).group(1)
+        for machine in machines:
+            os.system("fab -f fabfile_%s_%s.py -p \"%s\" -H %s  run_%s &\n" % (executable_name, machine, password, machine, executable_name))
+                    
 
 ## parsing the command line
  #i################################################################################
