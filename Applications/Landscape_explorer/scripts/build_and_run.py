@@ -58,7 +58,6 @@ class Build_and_run_explorer:
         cmd_fabric += "import os\n\n"
         cmd_fabric += "from fabric.context_managers import cd\n\n"
         cmd_fabric += "def %s():\n" % func_name
-        cmd_fabric += "\tcmd=\"mkdir -p %s_instance_%d\"\n\trun(cmd)\n\n" % (batch.get_output_directory(), rep)
 
         fp_fab.write(cmd_fabric)
         fp_fab.close()
@@ -68,7 +67,8 @@ class Build_and_run_explorer:
         executable_name = re.search(r'/([^/\.-]+)[^/]+$', batch.executable_path).group(1)
         fp_fab = open("fabfile_%s_%s.py" % (executable_name, machine), "a")
 
-        cmd_fabric = "\tcmd=\" %s \"\n\trun(cmd)\n\n" % (batch.build_run_commands()[0])
+        cmd_fabric = "\tcmd=\"mkdir -p %s_instance_%d\"\n\trun(cmd)\n\n" % (batch.get_output_directory(), rep)
+        cmd_fabric += "\tcmd=\" %s \"\n\trun(cmd)\n\n" % (batch.build_run_commands()[0])
         fp_fab.write(cmd_fabric)
 
         fp_fab.close()
