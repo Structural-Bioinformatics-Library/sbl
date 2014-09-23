@@ -1295,7 +1295,7 @@ namespace SBL
 	    ccs[(*jt)->get_union_find_index()] = l;
 	}
 
-	
+	std::cout << uf.get_number_of_independent_sets() << std::endl;
       return std::make_pair(Connected_component_iterator(Is_in_connected_component(G, u, ccs.begin(), ccs.end()), Self::all_leaves(G).first, Self::all_leaves(G).second),
 			    Connected_component_iterator(Is_in_connected_component(G, u, ccs.begin(), ccs.end()), Self::all_leaves(G).second, Self::all_leaves(G).second));
     }

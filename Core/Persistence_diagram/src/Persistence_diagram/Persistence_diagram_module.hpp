@@ -656,6 +656,10 @@ T_Persistence_diagram_module<ModuleTraits>::load_map() {
                       std::cout <<  "WARNING 1: duplicated vertex !!!"<< std::endl;
                 vertices.insert(*jt);
             }
+            for(typename Disconnectivity_forest_traits::Leaves_iterator jt = Disconnectivity_forest_traits::leaves(this->m_forest).first; jt != Disconnectivity_forest_traits::leaves(this->m_forest).second; jt++) {
+              if(vertices.find(*jt) == vertices.end())
+                std::cout <<  "Not in cc: " << Disconnectivity_forest_traits::get_data(*jt,this->m_forest) << std::endl;
+            }
             //normalize condTheta
 
             condTheta /= n_of_cc;
