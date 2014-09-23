@@ -1,5 +1,5 @@
 #The executable.
-EXECUTABLE trrt-bln.exe
+EXECUTABLE ../src/trrt-BLN.exe
 
 #There is no Input File Option.
 IFO-ASSOC-RULE unary

@@ -1,5 +1,8 @@
 #!/usr/bin/python
 
+#example: ./build_and_run.py -c example_specifications/config_file_builder_explorer_trrt.spec -g -e example_specifications/run_explorer_trrt.spec -r -p
+
+
 import os
 import pdb
 import sys
@@ -21,13 +24,13 @@ class Build_and_run_explorer:
         self.batch_data.load_run_specification(config_spec)
         if running:
             self.batch_data.run()
-        output_dir = self.batch_data.get_output_directory()
+        self.output_dir = self.batch_data.get_output_directory()
 
     def run(self, config_spec, run_spec, running = True):
 
         self.generate(config_spec, False)
         self.batch_run = BM_Batch()
-        self.batch_run.load_dataset(self.output_directory)
+        self.batch_run.load_dataset(self.output_dir)
         self.batch_run.load_run_specification(run_spec)
         self.batch_run.print_batch()
         if running:
@@ -61,4 +64,4 @@ engine = Build_and_run_explorer()
 if options.generate:
     engine.generate(options.config_spec)
 if options.run:
-    engine.run(options.config_spec, options.run_spec, options.print_only)
+    engine.run(options.config_spec, options.run_spec, not options.print_only)
