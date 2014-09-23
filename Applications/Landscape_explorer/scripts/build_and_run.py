@@ -88,7 +88,7 @@ class Build_and_run_explorer:
         for b in all_batches:
             for rep in range(num_repeat):
                 if num == 1:
-                    self.prepare_fabfile_for_machine(machine, b, rep)
+                    self.prepare_fabfile_for_machine(machines[i], b, rep)
                 self.run_fabric_on_machine(machines[i], password, b, rep)
                 i += 1
                 if i >= len(machines):
