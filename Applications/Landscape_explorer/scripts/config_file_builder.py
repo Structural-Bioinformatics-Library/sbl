@@ -44,7 +44,10 @@ class Landscape_explorer_configuration_file_builder:
             init_points = init_points_file.readlines()
             if options.num_init_point:
                 prefix += "_start_%d" % options.num_init_point
-            init_points_file.close()
+            init_points_file.close()       
+        if options.extend_mode:
+            prefix += "_extend_%s" % options.extend_mode
+
 
         fp = open("config_%s.txt" % prefix, "w")
 
@@ -66,7 +69,6 @@ class Landscape_explorer_configuration_file_builder:
             fp.write("FailsDelta %d\n" % options.fails_delta)
         if options.tau_delta:
             fp.write("TauDmf %.5f\n" % options.tau_delta)
-            
         if options.init_points:
             init_points_file = open(options.init_points, "r")
             init_points = init_points_file.readlines()
@@ -93,6 +95,8 @@ parser.add_option("--fails-delta", dest="fails_delta", type=int, help="Number of
 parser.add_option("--tau-delta", dest="tau_delta", type=float, help="Multiplicative factor for increasing delta")
 parser.add_option("--points-file", dest="init_points", type=str, help="File listing initial dD-points")
 parser.add_option("--num-point", dest="num_init_point", type=int, help="Index of the init point to take in the points file.")
+parser.add_option("-e", "--extend-mode", dest="extend_mode", type=str, default="g", help="Extend mode: g or i.")
+
 
 
 ## Main

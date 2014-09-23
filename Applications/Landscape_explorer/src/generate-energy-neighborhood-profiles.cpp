@@ -43,6 +43,9 @@ typedef Kernel_d::Squared_distance_d      Squared_distance;
 typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>            LRMSD;
 
 typedef T_BLN_sample_extender<EL_sample, LRMSD>                 Sample_extender;
+typedef double NT;
+
+typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
 
 
 
@@ -87,6 +90,15 @@ typedef SBL::CADS::T_NN_naive<LRMSD>                            NNG_query_lrmsd;
 //typedef T_File_loader_for_points_d<BLN_conformation>                         File_loader;
 typedef T_Points_d_file_loader<Kernel_d::Point_d>                             File_loader; 
 
+struct Energy_cmp{
+  public:
+   bool operator()(EL_sample s, EL_sample t){
+      return ELSampleConcept::get_sample(s).get_energy() - 0.01 >
+
+	ELSampleConcept::get_sample(t).get_energy() ;
+      
+   }
+  };
 struct Options
 {
   std::string filename_points;
@@ -179,7 +191,7 @@ int main(int argc, char *argv[])
 
   Sample_extender extend;
   BLN_energy_evaluator e_eval;
-
+  Quencher quench;
   parse_command_line(argc, argv, options);
   std::vector<EL_sample> samples;
 
@@ -201,6 +213,24 @@ int main(int argc, char *argv[])
       extend.set_extend_mode(options.extend_mode);
       extend.set_delta(options.delta_displace);
       EL_sample q_a = extend(samples[i]);
+      bool same_basin_cond = false;
+
+      double energy_min = e_eval(samples[i]);
+
+				 
+      same_basin_cond =  e_eval(quench(q_a).second) - energy_min < 0.01 ;
+				
+      while(!same_basin_cond){
+
+	q_a = extend(samples[i]);
+	
+	if (!quench(q_a).first) continue;
+	EL_sample quench_a = quench(q_a).second;
+	same_basin_cond =  e_eval(quench_a) - energy_min < 0.01;
+	std::cout<<"Energy a : "<<e_eval(quench_a)<<std::endl;
+		  
+	}
+
       out_a << ELSampleConcept::get_sample(q_a).get_point()<<std::endl;
 
       double nb_atoms_norm = sqrt(ELSampleConcept::get_sample(samples[i]).dimension()/3);
@@ -210,7 +240,20 @@ int main(int argc, char *argv[])
       extend.set_delta(nb_atoms_norm*options.delta_displace);
       
       EL_sample q_g = extend(samples[i]);
+      
+      same_basin_cond =  e_eval(quench(q_g).second) - energy_min  < 0.01 ;
+				 
+      while(!same_basin_cond){
+	  q_g = extend(samples[i]);
+	  if (!quench(q_g).first) continue;
+	  EL_sample quench_g = quench(q_g).second;
+	  std::cout<<"Energy g : "<<e_eval(quench_g)<<std::endl;
+	  same_basin_cond =  e_eval(quench_g) - energy_min < 0.01;
+	  
+	}
       out_g << ELSampleConcept::get_sample(q_g).get_point()<<std::endl;
+
+      
 	//e_eval(q_g) <<std::endl;
 
 
