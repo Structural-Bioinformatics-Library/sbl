@@ -1272,16 +1272,20 @@ namespace SBL
 	  {
 	    std::vector<Vertex> vertices;
 	    Self::incident_vertices(*it, G, std::back_inserter(vertices));
-	    for(unsigned i = 0; i < vertices.size(); i++)
-	      uf.union_sets(uf[*it], uf[vertices[i]]);
+	    for(typename std::vector<Vertex>::const_iterator jt = vertices.begin(); jt != vertices.end(); jt++)
+	      {
+		uf.union_sets(uf[*it], uf[*jt]);
+	      }
 	  }
 
       //union by persistence
-      for(typename Union_find::Leaders_iterator it = boost::get_property(G, boost::graph_name).union_find_persistences.leaders_begin(); 
-	  it != boost::get_property(G, boost::graph_name).union_find_persistences.leaders_end(); it++)
-	for(typename Union_find::Independent_set_iterator jt = boost::get_property(G, boost::graph_name).union_find_persistences.independent_set_begin(*it);
-	    jt != boost::get_property(G, boost::graph_name).union_find_persistences.independent_set_end(*it); jt++)
-	  uf.union_sets(uf[(*it)->get_union_find_index()], uf[(*jt)->get_union_find_index()]);
+      for(Leaves_iterator it = Self::leaves(G).first; it != Self::leaves(G).second; it++)
+	{
+	  std::vector<Vertex> vertices;
+	  Self::get_leaves_gathered_with(*it, G, std::back_inserter(vertices));
+	  for(unsigned i = 0; i < vertices.size(); i++)
+	    uf.union_sets(uf[*it], uf[vertices[i]]);
+	}
 
       std::vector<Vertex> ccs;
       ccs.reserve(boost::num_vertices(G));
@@ -1292,10 +1296,11 @@ namespace SBL
 	  if(uf.find_set(uf[u]) == uf.find_set(*it))
 	    l = u;
 	  for(typename Union_find::Independent_set_iterator jt = uf.independent_set_begin(*it); jt != uf.independent_set_end(*it); jt++)
-	    ccs[(*jt)->get_union_find_index()] = l;
+	    {
+	      ccs[(*jt)->get_union_find_index()] = l;
+	    }
 	}
 
-	std::cout << uf.get_number_of_independent_sets() << std::endl;
       return std::make_pair(Connected_component_iterator(Is_in_connected_component(G, u, ccs.begin(), ccs.end()), Self::all_leaves(G).first, Self::all_leaves(G).second),
 			    Connected_component_iterator(Is_in_connected_component(G, u, ccs.begin(), ccs.end()), Self::all_leaves(G).second, Self::all_leaves(G).second));
     }
