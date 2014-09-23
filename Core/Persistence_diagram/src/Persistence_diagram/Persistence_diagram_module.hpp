@@ -257,8 +257,8 @@ T_Persistence_diagram_module(void)
     ("mst-filter", boost::program_options::value<bool>(&this->m_mst_filter)->default_value(false)->implicit_value(true),"Filter edges by keeping only the ones remaining in the MST of input edges.")
     ("persistence", boost::program_options::value<FT>(&this->m_persistence_threshold),"Filter persistences less than input value.")
     ("levelset", boost::program_options::value<FT>(&this->m_levelset),"Set the levelset (default is 0).")
-    ("info-file", boost::program_options::value<std::string>(&this->m_info_filename),"Info filename. format: vertex_index binary_color(0/1) size. Size should add up to 1.");
-    ("cc_prob_estimation", boost::program_options::value<bool>(&this->m_cc_prob_estimation),"Don't use the size provided in the info file. Compute it per connected components using average binary_color and compare (KL) to the global binary_color");
+    ("info-file", boost::program_options::value<std::string>(&this->m_info_filename),"Info filename. format: vertex_index binary_color(0/1) size. Size should add up to 1.")
+    ("cc_prob_estimation", boost::program_options::value<bool>(&this->m_cc_prob_estimation)->default_value(false)->implicit_value(true),"Don't use the size provided in the info file. Compute it per connected components using average binary_color and compare (KL) to the global binary_color");
 }
 
 template <class ModuleTraits>
