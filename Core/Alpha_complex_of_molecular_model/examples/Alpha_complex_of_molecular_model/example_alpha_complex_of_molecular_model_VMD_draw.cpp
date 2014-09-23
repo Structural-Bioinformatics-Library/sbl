@@ -37,6 +37,7 @@ int main(int argc, char *argv[]){
   std::ofstream out("alpha_complex_3.vmd");
   SBL::IO::VMD_drawer drawer(out);
   drawer.set_cloning(true);
+  drawer.set_added_radius(loader.get_radius_of_water_probe());
   drawer.set_default_representation("vdw");
   drawer.set_default_color("blue");
   drawer.delete_first_representation();
