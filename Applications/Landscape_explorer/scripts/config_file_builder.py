@@ -82,17 +82,17 @@ class Landscape_explorer_configuration_file_builder:
 
 parser = OptionParser()
 
-parser.add_option("-m", "--model", dest="model", type="string", default="noname", help="Biological model name (ex: bln69)")
-parser.add_option("-n", "--number-samples", dest="nb_samples", type="int", default=10000, help="Number of samples to generate")
-parser.add_option("-d", "--delta", dest="delta", type="float", default=0.5, help="Step between two samples")
-parser.add_option("-B", "--Boltzmann", dest="boltzk", type="float", default=1., help="Boltzmann constant")
-parser.add_option("-t", "--temp-init", dest="itemp", type="float", default=1., help="Initial temperature")
-parser.add_option("-f", "--fails-temp", dest="fails_temp", type="int", default=10, help="Number of fails before increasing the temperature")
-parser.add_option("-l", "--lambda-temp", dest="lambda_temp", type="float", default=1.001, help="Multiplicative factor for increasing the temperature")
-parser.add_option("--fails-delta", dest="fails_delta", type="int", help="Number of fails before increasing delta")
-parser.add_option("--tau-delta", dest="tau_delta", type="float", help="Multiplicative factor for increasing delta")
-parser.add_option("--points-file", dest="init_points", type="string", help="File listing initial dD-points")
-parser.add_option("--num-point", dest="num_init_point", type="int", help="Index of the init point to take in the points file.")
+parser.add_option("-m", "--model", dest="model", type=str, default="noname", help="Biological model name (ex: bln69)")
+parser.add_option("-n", "--number-samples", dest="nb_samples", type=int, default=10000, help="Number of samples to generate")
+parser.add_option("-d", "--delta", dest="delta", type=float, default=0.5, help="Step between two samples")
+parser.add_option("-B", "--Boltzmann", dest="boltzk", type=float, default=1., help="Boltzmann constant")
+parser.add_option("-t", "--temp-init", dest="itemp", type=float, default=1., help="Initial temperature")
+parser.add_option("-f", "--fails-temp", dest="fails_temp", type=int, default=10, help="Number of fails before increasing the temperature")
+parser.add_option("-l", "--lambda-temp", dest="lambda_temp", type=float, default=1.001, help="Multiplicative factor for increasing the temperature")
+parser.add_option("--fails-delta", dest="fails_delta", type=int, help="Number of fails before increasing delta")
+parser.add_option("--tau-delta", dest="tau_delta", type=float, help="Multiplicative factor for increasing delta")
+parser.add_option("--points-file", dest="init_points", type=str, help="File listing initial dD-points")
+parser.add_option("--num-point", dest="num_init_point", type=int, help="Index of the init point to take in the points file.")
 
 
 ## Main
