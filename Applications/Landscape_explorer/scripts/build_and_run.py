@@ -46,6 +46,7 @@ class Build_and_run_explorer:
         if running:
             self.batch_run.repeat(num_repeat)
 
+
     def run_fabric_on_machine(self, machine, password, batch, num, rep):
 
         print "Output directory: %s_instance_%d" % (batch.get_output_directory(), rep)
