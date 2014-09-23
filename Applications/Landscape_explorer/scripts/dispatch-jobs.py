@@ -25,8 +25,8 @@ class Config_options:
         # load the random starts
         if len(Config_options.random_starts) == 0:
             #f = open("pathsample-mins-ordered-10-lowest.pointd")
-          #  f = open("random_quenched_BLN_100.txt")
-            f = open("../demos/cluster1-init.txt")
+            f = open("near_minima_extend_a.txt")
+            #f = open("../demos/cluster1-init.txt")
 
             Config_options.random_starts = f.readlines()
             print "Number of random starts: %s " % len(Config_options.random_starts)
@@ -44,20 +44,20 @@ class Config_options:
             self.str_start = "centroid1"
 
         else:
-            self.str_start = "min%s" % start
+            self.str_start = "nearmin%s" % start
 
         self.str_delta = "%s" % self.delta
         self.str_delta = re.sub("\.",'_', self.str_delta)
 
         #self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start)
-       	self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s_r%s_extend_g" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start, run_nb)
+       	self.prefix = "%s_%ssamples_delta_%s_lambda_%s_start_%s_r%s_extend_a" % (self.model,self.nb_samples,self.str_delta,self.str_lambda_temp,self.str_start, run_nb)
         self.fails_temp = 10
         self.fails_delta = 10
         self.tau_delta = 1.0001
         self.app = app
-    def dump_config_file(self):
+    def dump_config_file(self, run_nb):
 
-        ofname = "config_%s_%s_%s.txt" % (self.machine,self.model,self.app)
+        ofname = "config_%s_%s_%s_%s.txt" % (self.machine,self.model,self.app, run_nb)
         fp = open(ofname, "w")
         fp.write("nb_samples %s\n" % self.nb_samples)
         fp.write("prefix %s\n" % self.prefix)
@@ -132,7 +132,7 @@ def run_on_machine(password, machine, delta, start, lambda_temp, nb_samples, app
     machine_run_spec_fnames =[]
     # prepare the config file on one target machine
     config_opt = Config_options(machine,app, model[0], delta, start, lambda_temp, nb_samples,run_nb)
-    machine_run_spec_fnames.append(config_opt.dump_config_file())
+    machine_run_spec_fnames.append(config_opt.dump_config_file(run_nb))
 
 
     if (app == "stratified-trrt-BLN.exe"):     
@@ -165,7 +165,7 @@ def run_on_machine(password, machine, delta, start, lambda_temp, nb_samples, app
 #	cmd_on_remote = "./%s -f %s -m ~/mols_archives/landscapes/bln_sampler/wales_10_ss.txt" %(app, machine_run_spec_fnames[0])
     else:	
         #with checkpoints and centroid
-        cmd_on_remote = "./%s -f %s -c $MOLS_ARCHIVES_REF/landscapes/bln/oakley_wales_data/cluster1_full.txt"%(app, machine_run_spec_fnames[0])
+        cmd_on_remote = "./%s -f %s -c $MOLS_ARCHIVES_REF/landscapes/bln/oakley_wales_data/checkpoint_gm.txt"%(app, machine_run_spec_fnames[0])
 
     print cmd_on_remote
 
@@ -256,6 +256,24 @@ def run_on_targets_different_applications(options):
     print cmd
     os.system(cmd)
 
+def run_on_targets_from_same_point_just_config(options):
+
+    #pdb.set_trace()
+
+    os.system("rm -rf fabfile.py")
+    cmd = ""
+    ctr = 0
+  
+    starts = [options.start]
+    
+    for app in applications:
+        for i in range(5):
+
+            run_on_machine(options.password, machines[0], deltas[0], starts[0], lambda_temps[0], nb_samples[0], app, ctr)
+            ctr = ctr + 1
+
+    return
+
 
 def run_on_targets_from_same_point(options):
 
@@ -300,7 +318,7 @@ def run_on_targets_explore(options):
     for app in applications:
         for i in range(5):
 
-            run_on_machine(options.password, machines[ctr], deltas[0], starts[0], lambda_temps[0], nb_samples[0], app, ctr)
+            run_on_machine(options.password, machines[0], deltas[0], starts[0], lambda_temps[0], nb_samples[0], app, ctr)
         
             cmd += "fab -p %s -H %s  run_%s &\n" % (options.password, machines[ctr], machines[ctr])
 
@@ -341,5 +359,5 @@ parser.add_option("-f", "--filename-init", dest="fn_init", default = "", help="f
 (options, args) = parser.parse_args()
 
 #run_on_targets(options)
-run_on_targets_from_same_point(options)
+run_on_targets_from_same_point_just_config(options)
 #run_on_targets_different_applications(options)
