@@ -1,5 +1,7 @@
 #! /usr/bin/python
 
+#example:  ./build_and_run_all_explorers.py -s run_explorers.spec -p -r -d specification_files
+
 import os
 import pdb
 import sys
