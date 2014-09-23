@@ -41,21 +41,14 @@ int main(int argc, char *argv[])
   std::ofstream out("alpha_complex_3.vmd");
   SBL::IO::VMD_drawer drawer(out);
 
-  drawer.make_new_molecule("Alpha-complex");
+  drawer.set_added_radius(CGAL::sqrt(CGAL::to_double(alpha)));
+  drawer.make_new_molecule("Balls");
   drawer.set_graphics_transparent(true);
   drawer.set_graphics_color("blue");
-  drawer << &A;
-		   
-
-  drawer.make_new_molecule("Dual");
+  drawer << std::make_pair(A.finite_vertices_begin(), A.finite_vertices_end());
+  drawer.make_new_molecule("Alpha-complex");
   drawer.set_graphics_transparent(false);
   drawer.set_graphics_color("red");
-  for(Alpha_complex_3::Finite_edges_iterator it = A.finite_edges_begin(); it != A.finite_edges_end(); it++)
-    if(A.classify(*it) == Alpha_complex_3::INTERIOR)
-      drawer << std::make_pair((const Alpha_complex_3*)&A, *it);
-  // for(Alpha_complex_3::Finite_facets_iterator it = A.finite_facets_begin(); it != A.finite_facets_end(); it++)
-  //   if(A.classify(*it) == Alpha_complex_3::INTERIOR)
-  //     drawer << std::make_pair((const Alpha_complex_3*)&A, *it);
-
+  drawer << &A;
   return 0;
 }
