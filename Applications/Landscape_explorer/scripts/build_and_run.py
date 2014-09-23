@@ -25,12 +25,18 @@ class Build_and_run_explorer:
         if running:
             self.batch_data.run()
         self.output_dir = self.batch_data.get_output_directory()
+        print "OUTPUT DIR CONFIGS " + self.output_dir
 
-    def generate_on_machines(self, config_spec, machines, running = True):
+    def generate_on_machines(self, config_spec, machines, password, running = True):
 
-        print machines
+        self.batch_data = BM_Batch()
+        self.batch_data.load_run_specification(config_spec)
+        if running:
+            self.batch_data.run()
+        self.output_dir = self.batch_data.get_output_directory()
+        print "OUTPUT DIR CONFIGS " + self.output_dir
 
-    def run(self, config_spec, run_spec, running = True):
+    def run(self, config_spec, run_spec, num_repeat, running = True):
 
         self.generate(config_spec, False)
         self.batch_run = BM_Batch()
@@ -38,23 +44,29 @@ class Build_and_run_explorer:
         self.batch_run.load_run_specification(run_spec)
         self.batch_run.print_batch()
         if running:
-            self.batch_run.run()
+            self.batch_run.repeat(num_repeat)
 
-    def run_on_machine(self, machine, password, cmd):
-        
-        fp_fab = open("fabfile.py", "w")
-        func_name = "run_%s" % machine
-        
+    def run_fabric_on_machine(self, machine, password, batch, num, rep):
+
+        print "Output directory: %s_instance_%d" % (batch.get_output_directory(), rep)
+        executable_name = re.search(r'/([^/\.-]+)[^/]+$', batch.executable_path).group(1)
+        fp_fab = open("fabfile_%s_%s_%d.py" % (executable_name, machine, num), "w")
+
+        func_name = "run_%s" % executable_name
         cmd_fabric = "from fabric.api import run\n"
+        cmd_fabric += "import os\n\n"
         cmd_fabric += "from fabric.context_managers import cd\n\n"
-        cmd_fabric += "def %s():\n \twith cd(\"/tmp\"):\n \t\trun(\"pwd\")\n\n" % (func_name)
-        cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (cmd)
+        cmd_fabric += "def %s():\n" % func_name
+        cmd_fabric += "\tcmd=\"mkdir -p %s_instance_%d\"\n\trun(cmd)\n\n" % (batch.get_output_directory(), rep)
+        cmd_fabric += "\twith cd(\"%s_instance_%d\"):\n \t\trun(\"pwd\")\n\n" % (batch.get_output_directory(), rep)
+        cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (batch.build_run_commands()[0])
         fp_fab.write(cmd_fabric)
+
         fp_fab.close()
         
-        os.system("fab -p \"%s\" -H %s  run_%s &\n" % (password, machine, machine)
+        os.system("fab -f fabfile_%s_%s_%d.py -p \"%s\" -H %s  run_%s &\n" % (executable_name, machine, num, password, machine, executable_name))
 
-    def run_on_machines(self, config_spec, run_spec, machines, password, running = True):
+    def run_on_machines(self, config_spec, run_spec, machines, password, num_repeat, running = True):
 
         self.batch_run = BM_Batch()
         self.batch_run.load_dataset(self.output_dir)
@@ -65,12 +77,14 @@ class Build_and_run_explorer:
             all_batches.extend(b.split_per_IFO())
 
         i = 0
+        num = 1
         for b in all_batches:
-            print b.build_run_commands()[0]
-            self.run_on_machine(machines[i], password, b.build_run_commands()[0])
-            i += 1
-            if i >= len(machines):
-                i = 0
+            for rep in range(num_repeat):
+                self.run_fabric_on_machine(machines[i], password, b, num, rep)
+                i += 1
+                if i >= len(machines):
+                    i = 0
+                    num += 1
 
         
 
@@ -86,6 +100,7 @@ parser.add_option("-r", "--run", dest="run", action="store_true", default=False,
 parser.add_option("-p", "--print", dest="print_only", action="store_true", default=False, help="Print instead of running")
 parser.add_option("-m", "--machines", dest="machines", type=str, help="List of machines where to run (default, run on the local machine only)")
 parser.add_option("--password", dest="password", type=str, help="Password for connecting to other machines")
+parser.add_option("-n", "--num-repeat", dest="num_repeat", type=int, default=1, help="Number of times a run is repeated (default 1)")
 
 
 ## Main
@@ -103,8 +118,8 @@ engine = Build_and_run_explorer()
 if options.generate and not options.machines:
     engine.generate(options.config_spec)
 if options.generate and options.machines:
-    engine.generate_on_machines(options.config_spec, options.machines.split(" "), options.password, not options.print_only)
+    engine.generate_on_machines(options.config_spec, options.machines.split(";"), options.password, not options.print_only)
 if options.run and not options.machines:
-    engine.run(options.config_spec, options.run_spec, not options.print_only)
+    engine.run(options.config_spec, options.run_spec, options.num_repeat, not options.print_only)
 if options.run and options.machines:
-    engine.run_on_machines(options.config_spec, options.run_spec, options.machines.split(" "), options.password, not options.print_only)
+    engine.run_on_machines(options.config_spec, options.run_spec, options.machines.split(";"), options.password, options.num_repeat, not options.print_only)
