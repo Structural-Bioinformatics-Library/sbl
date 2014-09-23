@@ -1,0 +1,96 @@
+#! /usr/bin/python
+
+# script to build configuration files, input of explorer
+# algorithms
+
+import os
+import pdb
+import sys
+import re
+from Batch_manager import *
+from optparse import OptionParser
+
+def getenv_or_die(name):
+    if not(name in os.environ.keys()):
+        sys.exit(("The env. %s must be defined. exiting." % name))
+    else:
+        return os.environ.get(name)    
+
+#configuration options
+class Landscape_explorer_configuration_file_builder:
+
+    def ftoa(self, num):
+  
+      return re.sub("\.",'_', "%.5f" % num)
+        
+    def write_init_point(self, fp, point):
+
+        fp.write("%d" % len(point))
+        for coordinate in point:
+            fp.write(" %.5f" % coordinate)
+        fp.write("\n")
+
+    def run(self, options):
+
+        fp = open("config_file.txt", "w")
+
+        prefix = ""
+
+        if options.model:
+            prefix += "%s" % options.model
+        if options.nb_samples:
+            fp.write("nb_samples %d\n" % options.nb_samples)
+            prefix += "_%dsamples" % options.nb_samples
+        if options.delta:
+            fp.write("Delta %.5f\n" % options.delta)
+            prefix += "_delta_%s" % self.ftoa(options.delta)
+        if options.boltzk:
+            fp.write("BoltzK %.5f\n" % options.boltzk)
+        if options.itemp:
+            fp.write("TempInit %.5f\n" % options.itemp)
+        if options.fails_temp:
+            fp.write("FailsTemp %d\n" % options.fails_temp)
+        if options.lambda_temp:
+            fp.write("LambdaTmf %.5f\n" % options.lambda_temp)
+            prefix += "_lambda_%s" % self.ftoa(options.lambda_temp)
+        if options.fails_delta:
+            fp.write("FailsDelta %d\n" % options.fails_delta)
+        if options.tau_delta:
+            fp.write("TauDmf %.5f\n" % options.tau_delta)
+            
+        if options.init_points:
+            init_points_file = open(options.init_points, "r")
+            init_points = f.readlines()
+            if options.num_init_point:
+                self.write_init_point(fp, init_points[options.num_init_point])
+                prefix += "_start_%d" % options.num_init_point
+            else:
+                self.write_init_point(fp, init_points[0])
+
+        fp.write("prefix %s\n" % prefix)
+        fp.close()
+            
+
+  ## parsing the command line
+ #i################################################################################
+
+parser = OptionParser()
+
+parser.add_option("-m", "--model", dest="model", type="string", default="noname", help="Biological model name (ex: bln69)")
+parser.add_option("-n", "--number-samples", dest="nb_samples", type="int", default=10000, help="Number of samples to generate")
+parser.add_option("-d", "--delta", dest="delta", type="float", default=0.5, help="Step between two samples")
+parser.add_option("-B", "--Boltzmann", dest="boltzk", type="float", default=1., help="Boltzmann constant")
+parser.add_option("-t", "--temp-init", dest="itemp", type="float", default=1., help="Initial temperature")
+parser.add_option("-f", "--fails-temp", dest="fails_temp", type="int", default=10, help="Number of fails before increasing the temperature")
+parser.add_option("-l", "--lambda-temp", dest="lambda_temp", type="float", default=1.001, help="Multiplicative factor for increasing the temperature")
+parser.add_option("--fails-delta", dest="fails_delta", type="int", help="Number of fails before increasing delta")
+parser.add_option("--tau-delta", dest="tau_delta", type="float", help="Multiplicative factor for increasing delta")
+parser.add_option("--points-file", dest="init_points", type="string", help="File listing initial dD-points")
+parser.add_option("--num-point", dest="num_init_point", type="int", help="Index of the init point to take in the points file.")
+
+
+## Main
+#i################################################################################
+(options, args) = parser.parse_args()
+
+Landscape_explorer_configuration_file_builder().run(options)
