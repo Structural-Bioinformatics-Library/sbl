@@ -68,9 +68,9 @@ class Build_and_run_explorer:
         fp_fab = open("fabfile_%s_%s.py" % (executable_name, machine), "a")
 
         cmd_fabric = "\tcmd=\"mkdir -p %s_instance_%d\"\n\trun(cmd)\n" % (batch.get_output_directory(), rep)
-        cmd_fabric += "\tcd(\"%s_instance_%d\")\n" % (batch.get_output_directory(), rep)
+        cmd_fabric += "\twith cd(\"%s_instance_%d\"):\n" % (batch.get_output_directory(), rep)
         print "%s_instance_%d" % (batch.get_output_directory(), rep)
-        cmd_fabric += "\tcmd=\" %s \"\n\trun(cmd)\n\n" % (batch.build_run_commands()[0])
+        cmd_fabric += "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (batch.build_run_commands()[0])
         fp_fab.write(cmd_fabric)
 
         fp_fab.close()
