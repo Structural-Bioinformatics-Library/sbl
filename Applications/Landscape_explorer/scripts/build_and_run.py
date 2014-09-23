@@ -68,7 +68,7 @@ class Build_and_run_explorer:
         executable_name = re.search(r'/([^/\.-]+)[^/]+$', batch.executable_path).group(1)
         fp_fab = open("fabfile_%s_%s.py" % (executable_name, machine), "a")
 
-        cmd_fabric = "\t\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (batch.build_run_commands()[0])
+        cmd_fabric = "\tcmd=\" %s \"\n\t\trun(cmd)\n\n" % (batch.build_run_commands()[0])
         fp_fab.write(cmd_fabric)
 
         fp_fab.close()
