@@ -186,7 +186,7 @@ namespace SBL
       std::vector<Vertices_size_type> colouring_vec(boost::num_vertices(G));
       boost::iterator_property_map<Vertices_size_type*, Vertex_index_map>
 	colouring(&colouring_vec.front(), boost::get(boost::vertex_index, G));
-      // int graph_colour_number(boost::sequential_vertex_coloring(G, colouring));
+      boost::sequential_vertex_coloring(G, colouring);
     
       for(Vertices_iterator it = boost::vertices(G).first; it != boost::vertices(G).second; it++)
 	{
@@ -195,7 +195,6 @@ namespace SBL
 	    local_colours.insert(colouring_vec[boost::target(*jt, G)]);
     
 	  *out = std::make_pair(local_colours.size(), *it);
-	  out++;
 	}
 
       return out;
@@ -265,7 +264,7 @@ namespace SBL
     void T_Maximal_clique_finder<GraphType>::
     explore_from_root_of_exploration_tree(const std::set<std::size_t>& candidates, std::vector<Vertex>& current_clique)
     {  
-      std::set<std::size_t>::reverse_iterator it(candidates.rbegin());
+      // std::set<std::size_t>::reverse_iterator it(candidates.rbegin());
       for(typename std::set<std::size_t>::const_reverse_iterator 
 	    it = candidates.rbegin(); it != candidates.rend(); it++)
 	{
