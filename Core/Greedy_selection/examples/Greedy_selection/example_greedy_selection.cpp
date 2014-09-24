@@ -99,7 +99,7 @@ struct Get_volume
   }
 };
 
-typedef T_Greedy_selection<Medial_axis::Vertex_handle, Get_volume> Greedy_selection;
+typedef T_Greedy_selection<Medial_axis::Vertex_handle, Get_volume, Is_intersecting> Greedy_selection;
 
 int main(int argc, char *argv[])
 {
@@ -141,7 +141,7 @@ int main(int argc, char *argv[])
        it != medial_axis.vertices_end(); it++)
     vertices.push_back(it);
   std::cout << "Constructing preselection" << std::endl;
-  Greedy_selection selector(vertices.begin(), vertices.end(), Is_intersecting());
+  Greedy_selection selector(vertices.begin(), vertices.end());
   std::vector<Medial_axis::Vertex_handle> selection;
   std::cout << "Starting selection" << std::endl;
   for(unsigned i = 0; i < 20; i++)

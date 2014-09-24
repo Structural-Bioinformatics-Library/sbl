@@ -381,8 +381,8 @@ namespace SBL
     T_Greedy_selection(InputIterator begin, InputIterator end, 
 		       GetWeightOfArrangement* get_weight = NULL, 
 		       GetOverlappingArrangements* get_overlap = NULL)
-      : m_get_weight((get_weight == NULL) ? new GetWeightOfArrangement() : get_weight),
-	m_get_overlap((get_overlap == NULL) ? new GetOverlappingArrangements(begin, end) : get_overlap),
+      : m_get_weight((get_weight == NULL) ? (new GetWeightOfArrangement()) : get_weight),
+	m_get_overlap((get_overlap == NULL) ? (new GetOverlappingArrangements(begin, end)) : get_overlap),
 	m_is_internal_get_weight(get_weight == NULL),
 	m_is_internal_get_overlap(get_overlap == NULL),
 	m_priority_queue(this->m_graph),
