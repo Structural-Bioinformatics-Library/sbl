@@ -24,6 +24,7 @@ int main(int argv, char* argc[])
 	vertices.push_back(H.add_vertex(H.get_number_of_vertices()));
       H.add_edge(vertices[i], vertices[j]);
     }
+  in.close();
 
   std::ofstream out_ar("dag.xml");
   boost::archive::xml_oarchive* xml_out = new boost::archive::xml_oarchive(out_ar);

@@ -22,6 +22,7 @@ int main(int argv, char* argc[])
 	vertices.push_back(H.add_vertex(H.get_number_of_vertices()));
       H.add_edge(vertices[i], vertices[j]);
     }
+  in.close();
 
   //Store the minimal elements lower than the first vertex in the DAG and count them.
   std::vector<DAG::Vertex> mins;

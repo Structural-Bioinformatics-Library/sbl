@@ -30,6 +30,7 @@ int main(int argv, char* argc[])
 	if(Is_included()(sets[i], strs) && Is_included()(strs, sets[i])) is_duplicated = true;
       if(!is_duplicated) sets.push_back(strs);
     }
+  in.close();
   
   //Instantiate a DAG where the maximal elements are the roots of the DAG.
   DAG H(DAG::MAXIMAL_ROOT_ORIENTATION);

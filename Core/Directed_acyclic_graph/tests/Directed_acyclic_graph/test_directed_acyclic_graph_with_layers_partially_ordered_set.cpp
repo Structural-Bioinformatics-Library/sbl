@@ -45,6 +45,7 @@ int main(int argv, char* argc[])
 	if(Is_included()(sets[i].second, strs) && Is_included()(strs, sets[i].second)) is_duplicated = true;
       if(!is_duplicated) sets.push_back(std::make_pair(n, strs));
     }
+  in.close();
   
   //Instantiate a DAG where the maximal elements are the roots of the DAG.
   DAG H(DAG::MAXIMAL_ROOT_ORIENTATION);

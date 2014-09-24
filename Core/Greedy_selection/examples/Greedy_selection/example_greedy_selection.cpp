@@ -2,157 +2,89 @@
 #include <iostream>
 #include <fstream>
 
-//CGAL Kernels
-#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
-#include <CGAL/Exact_predicates_exact_constructions_kernel_with_sqrt.h>
-#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include <CGAL/Exact_spherical_kernel_3.h>
-
-//CGAL alpha complex
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
-#include <CGAL/Regular_triangulation_3.h>
-#include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
-#include <CGAL/Fixed_alpha_shape_cell_base_3.h>
-#include <CGAL/Fixed_alpha_shape_3.h>
-
-#include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
-#include <SBL/GT/Union_of_balls_boundary_3_builder.hpp>
-
-
-#include <CGAL/CORE_Expr.h>
-#include <SBL/GT/Union_of_balls_medial_axis_3_data_structure.hpp>
-#include <SBL/GT/Union_of_balls_medial_axis_3_builder.hpp>
-
-#include <SBL/GT/Union_of_balls_volume_3.hpp>
-
 #include <SBL/CADS/Greedy_selection.hpp>
 
-#include <SBL/GT/Betti_numbers_2.hpp>
-
-using namespace SBL;
-using namespace GT;
-using namespace CADS;
-
-//3 possibilities for kernels
-
-//-- inexact alpha-complex, exact spherical: epick / epeck
-typedef CGAL::Exact_predicates_inexact_constructions_kernel K;
-// typedef CGAL::Simple_cartesian<Interval_nt<false> >         K;
-
-
-typedef CGAL::Regular_triangulation_euclidean_traits_3<K>   Traits;
-typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>       Vb;
-typedef CGAL::Fixed_alpha_shape_cell_base_3<Traits>         Cb;
-typedef CGAL::Triangulation_data_structure_3<Vb, Cb>        Tds;
-typedef CGAL::Regular_triangulation_3<Traits, Tds>          Rt;
-typedef CGAL::Fixed_alpha_shape_3<Rt>                       Alpha_complex;
-
-typedef T_Union_of_balls_boundary_3_data_structure
-<Alpha_complex>                                              Boundary;
-typedef T_Union_of_balls_boundary_3_builder<Boundary>        Boundary_builder;
-
-typedef T_Union_of_balls_medial_axis_3_data_structure<Alpha_complex, K::FT> Medial_axis;
-typedef T_Union_of_balls_medial_axis_3_builder<Medial_axis> Medial_axis_builder;
-//Volume
-
-typedef CGAL::Algebraic_kernel_for_spheres_2_3<CGAL::Interval_nt<false> > AK;
-typedef CGAL::Spherical_kernel_3<CGAL::Simple_cartesian<CGAL::Interval_nt<false> >, AK > SK;
-typedef T_Union_of_balls_volume_3<Alpha_complex, SK>        Union_of_balls_volume_3;
-
-typedef K::Point_3                                          Point_3;
-typedef K::Sphere_3                                         Sphere_3;
-typedef std::vector<Sphere_3>                               Sphere_vector;
-
-
-
+typedef std::string    Cell;
+typedef std::set<Cell> Arrangement;
 
 //Selection
-
-struct Is_intersecting
+struct Get_overlap
 {
-  bool operator()(Medial_axis::Vertex_handle u, Medial_axis::Vertex_handle v)const
-  {
-    return CGAL::do_intersect(u->get_maximal_sphere(), v->get_maximal_sphere());
-  }
-};
-
-struct Get_volume
-{
-  typedef CGAL::Interval_nt<false> FT;
-  FT operator()(Medial_axis::Vertex_handle v)const
-  {
-    std::list<Sphere_3> spheres;
-    spheres.push_back(CGAL::Cartesian_converter<Medial_axis::Delaunay_triangulation_3::Geom_traits,
-		      K>()(v->get_maximal_sphere()));
-    Union_of_balls_volume_3 volume(spheres.begin(), spheres.end(), 0);
-    return volume.volume();
-  }
+  std::set<Arrangement> m_arrangements;
   template <class InputIterator>
-  FT operator()(InputIterator begin, InputIterator end)const
-  {
-    std::list<Sphere_3> spheres;
-    for(InputIterator it = begin; it != end; it++)
-    spheres.push_back(CGAL::Cartesian_converter<Medial_axis::Delaunay_triangulation_3::Geom_traits,
-		      K>()((*it)->get_maximal_sphere()));
-    Union_of_balls_volume_3 volume(spheres.begin(), spheres.end(), 0);
-    return volume.volume();
+  inline Get_overlap(InputIterator begin, InputIterator end)
+    : m_arrangements(begin, end){}
+
+  template <class OutputIterator>
+  inline OutputIterator operator()(OutputIterator out)const
+  {return std::copy(this->m_arrangements.begin(), this->m_arrangements.end(), out);}
+  template <class OutputIterator>
+  inline OutputIterator operator()(const Arrangement& A, OutputIterator out)const
+  { 
+    for(std::set<Arrangement>::const_iterator it = this->m_arrangements.begin(); it != this->m_arrangements.end(); it++)
+      {
+	std::list<Cell> intersection;
+	std::set_intersection(it->begin(), it->end(), A.begin(), A.end(), std::back_inserter(intersection));
+	if(!intersection.empty())
+	  *out = *it;
+      }
+    return out;
   }
-};
+};//end Get_overlap
 
-typedef T_Greedy_selection<Medial_axis::Vertex_handle, Get_volume, Is_intersecting> Greedy_selection;
-
-int main(int argc, char *argv[])
+struct Get_weight
 {
-  std::ifstream in(argv[1]);
-  if(!in.is_open())
-    return -1;
-  Sphere_vector spheres;
+  typedef unsigned  FT;
+  inline FT operator()(const Arrangement& A)const{return A.size();}
+  template <class InputIterator>
+  inline FT operator()(InputIterator begin, InputIterator end)const
+  {
+    std::set<Cell> unions;
+    for(InputIterator it = begin; it != end; it++)
+      std::copy(it->begin(), it->end(), std::inserter(unions, unions.begin()));
+    return unions.size();
+  }
+};//end Get_weight
+
+typedef SBL::CADS::T_Greedy_selection<Arrangement, Get_weight, Get_overlap> Greedy_selection;
+
+int main(int argv, char *argc[])
+{
+  if(argv < 2) return -1;
+
+  std::ifstream in(argc[1]);
+  std::vector<Arrangement> arrangements;
   while(!in.eof())
     {
-      double x, y, z, r;
-      in >> x >> y >> z >> r;
-      if(in.eof())
-	continue;
-      spheres.push_back(Sphere_3(Point_3(x, y, z), (r+1.4)*(r+1.4)));
+      unsigned n; in >> n;
+      if(in.eof()) continue;
+      Arrangement A;
+      for(unsigned i = 0; i < n; i++){Cell c; in >> c; A.insert(c);}
+      //do not insert if duplicated
+      bool is_duplicated = false;
+      for(unsigned i = 0; i < arrangements.size(); i++)
+	if(std::includes(A.begin(), A.end(), arrangements[i].begin(), arrangements[i].end()) &&
+	   std::includes(arrangements[i].begin(), arrangements[i].end(), A.begin(), A.end())) 
+	  is_duplicated = true;
+      if(!is_duplicated) arrangements.push_back(A);
     }
   in.close();
 
-  Boundary boundary(spheres.begin(), spheres.end());
-  Boundary_builder b_builder;
-  b_builder(boundary);
+  Get_weight get_weight;
+  Get_overlap get_overlap(arrangements.begin(), arrangements.end());
+  Greedy_selection selector(arrangements.begin(), arrangements.end(), &get_weight, &get_overlap);
 
-  T_Betti_numbers_2<Alpha_complex> Betti;
-  T_Betti_numbers_2<Alpha_complex>::result_type numbers = Betti(boundary.get_alpha_complex());
-  std::cout << "Betti numbers: " 
-	    << numbers.get<0>() << " " << numbers.get<1>() << " " << numbers.get<2>() << std::endl;
-  std::cout << "number of boundary points: " << std::distance(boundary.vertices_begin(), boundary.vertices_end()) << std::endl;
-  std::cout << "number of boundary points: " << boundary.size_of_vertices() << std::endl;
-  
-  Medial_axis medial_axis(boundary);
-  std::cout << "number of boundary points: " << medial_axis.get_Delaunay_triangulation().number_of_vertices() << std::endl;
-  std::cout << "number of Delaunay cells: " << medial_axis.get_Delaunay_triangulation().number_of_cells() << std::endl;
-  std::cout << "number of finite Delaunay cells: " << medial_axis.get_Delaunay_triangulation().number_of_finite_cells() << std::endl;
-  Medial_axis_builder ma_builder;
-  ma_builder(medial_axis);
-  std::cout << "number of medial axis vertices: " << medial_axis.size_of_vertices() << std::endl;
-
-  std::vector<Medial_axis::Vertex_handle> vertices;
-  for(Medial_axis::Vertex_iterator it = medial_axis.vertices_begin();
-       it != medial_axis.vertices_end(); it++)
-    vertices.push_back(it);
-  std::cout << "Constructing preselection" << std::endl;
-  Greedy_selection selector(vertices.begin(), vertices.end());
-  std::vector<Medial_axis::Vertex_handle> selection;
-  std::cout << "Starting selection" << std::endl;
-  for(unsigned i = 0; i < 20; i++)
+  long unsigned n = arrangements.size();
+  if(argv > 2) 
+    n = std::min((long unsigned)atol(argc[2]), arrangements.size());
+  std::cout << "Total weight: " << get_weight(arrangements.begin(), arrangements.end()) << std::endl;
+  for(long unsigned i = 0; i < n; i++)
     {
-      selection.push_back(selector());
-      std::cout << "Selected: " 
-		<< selection.back()->get_maximal_sphere().center() << " "
-		<< selection.back()->get_maximal_sphere().squared_radius() << std::endl;
+      Arrangement A = selector();
+      std::cout << selector.weight_of_selection() << ": ";
+      for(Arrangement::const_iterator it = A.begin(); it != A.end(); it++)
+	std::cout << *it << " ";
+      std::cout << std::endl;
     }
-
-  std::cout << "Number of ccs in selection: " 
-	    << selector.number_of_connected_components_in_selection() << std::endl;
   return 0;
 }

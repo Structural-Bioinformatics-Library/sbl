@@ -45,6 +45,11 @@
 #include <SBL/CADS/Union_find.hpp>
 #endif
 
+#ifndef _CGAL_UNCERTAIN_H_
+#define _CGAL_UNCERTAIN_H_
+#include <CGAL/Uncertain.h>
+#endif
+
 namespace SBL
 {
 
