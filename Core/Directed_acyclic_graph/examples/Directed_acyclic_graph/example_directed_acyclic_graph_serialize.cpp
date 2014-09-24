@@ -21,7 +21,7 @@ int main(int argv, char* argc[])
       in >> i; if(in.eof()) continue; 
       in >> j; if(in.eof()) continue; 
       while(H.get_number_of_vertices() <= std::max(i, j))
-	H.add_vertex(H.get_number_of_vertices());
+	vertices.push_back(H.add_vertex(H.get_number_of_vertices()));
       H.add_edge(vertices[i], vertices[j]);
     }
 

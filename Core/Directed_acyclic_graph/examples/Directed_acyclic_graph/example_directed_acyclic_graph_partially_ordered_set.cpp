@@ -6,10 +6,7 @@
 struct Is_included
 {
   bool operator()(const std::set<std::string>& S_1, const std::set<std::string>& S_2)const
-  {
-    return std::includes(S_2.begin(), S_2.end(), 
-			 S_1.begin(), S_1.end());
-  }
+  {return std::includes(S_2.begin(), S_2.end(), S_1.begin(), S_1.end());}
 };
 
 //Representation of the DAG, and data structure for the output in DOT format.
@@ -25,8 +22,13 @@ int main(int argv, char* argc[])
     {
       unsigned n; in >> n;
       if(in.eof()) continue;
-      sets.push_back(std::set<std::string>());
-      for(unsigned i = 0; i < n; i++){std::string str; in >> str; sets.back().insert(str);}
+      std::set<std::string> strs;
+      for(unsigned i = 0; i < n; i++){std::string str; in >> str; strs.insert(str);}
+      //do not insert if duplicated
+      bool is_duplicated = false;
+      for(unsigned i = 0; i < sets.size(); i++)
+	if(Is_included()(sets[i], strs) && Is_included()(strs, sets[i])) is_duplicated = true;
+      if(!is_duplicated) sets.push_back(strs);
     }
   
   //Instantiate a DAG where the maximal elements are the roots of the DAG.

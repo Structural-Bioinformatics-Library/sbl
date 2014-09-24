@@ -37,8 +37,13 @@ int main(int argv, char* argc[])
     {
       unsigned n; in >> n;
       if(in.eof()) continue;
-      sets.push_back(std::make_pair(n, std::set<std::string>()));
-      for(unsigned i = 0; i < n; i++){std::string str; in >> str; sets.back().second.insert(str);}
+      std::set<std::string> strs;
+      for(unsigned i = 0; i < n; i++){std::string str; in >> str; strs.insert(str);}
+      //do not insert if duplicated
+      bool is_duplicated = false;
+      for(unsigned i = 0; i < sets.size(); i++)
+	if(Is_included()(sets[i].second, strs) && Is_included()(strs, sets[i].second)) is_duplicated = true;
+      if(!is_duplicated) sets.push_back(std::make_pair(n, strs));
     }
   
   //Instantiate a DAG where the maximal elements are the roots of the DAG.

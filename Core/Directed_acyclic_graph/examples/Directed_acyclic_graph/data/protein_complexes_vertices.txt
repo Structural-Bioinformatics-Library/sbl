@@ -1,5 +1,3 @@
-21
-
 2 Rrp42 Mtr3
 2 Rrp46 Rrp43
 2 Rrp45 Rrp41
