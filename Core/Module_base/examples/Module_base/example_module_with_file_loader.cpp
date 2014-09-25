@@ -15,6 +15,8 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
        "Input file listing integers");
   }
 
+  const std::vector<unsigned>& get_numbers(void)const { return this->m_numbers;  }
+
   //Reimplement the load method of the base class
   bool load(bool verbose, std::ostream& out){
     std::ifstream in(this->m_file_name.c_str());
@@ -24,7 +26,15 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
     return true;
   }
 
-  const std::vector<unsigned>& get_numbers(void)const { return this->m_numbers;  }
+  std::string get_output_prefix(void)const {return "";}
+
+  bool check_options(std::string& message)const{ 
+    if(this->m_file_name.compare("") == 0)
+      message = "Error: you have to provide an input file name !";
+    return (this->m_file_name.compare("") != 0);}
+
+
+  std::string get_name(void)const {return "Numbers_file_loader";}
 
 };
 
