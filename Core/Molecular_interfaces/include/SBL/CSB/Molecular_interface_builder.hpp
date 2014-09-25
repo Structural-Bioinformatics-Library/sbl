@@ -46,7 +46,7 @@ namespace SBL
     class T_Molecular_interface_builder;   
     
     /**
-       \addPackageComponent{Molecular_interface_builder,
+       \addPackageComponent{Molecular_interfaces,
      
        \class T_Molecular_interface_builder
 

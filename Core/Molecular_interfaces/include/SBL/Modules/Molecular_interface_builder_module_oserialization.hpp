@@ -30,7 +30,7 @@ namespace SBL
     template <class MolecularInterfaceBuilder> class T_Tricolor_interface_oserialization;
 
     /**
-       \addPackageInternalComponent{Molecular_interface_builder, 
+       \addPackageInternalComponent{Molecular_interfaces, 
 
        \class T_Bicolor_interface_oserialization
 
@@ -60,11 +60,11 @@ namespace SBL
 
       typedef typename Interface_statistics::Alpha_complex                       Alpha_complex;
 
-      //! Serialize in a file high level information on a bicolor interface (see \refPackage{Molecular_interface_data_structures}).
+      //! Serialize in a file high level information on a bicolor interface.
       typedef SBL::CSB::T_Bicolor_interface_serialization_output
       <Bicolor_interface>                                                  Bicolor_interface_statistics_serialization;
       
-      //! Serialize in a file the particles and contacts involved in a bicolor interface (see \refPackage{Molecular_interface_data_structures}).
+      //! Serialize in a file the particles and contacts involved in a bicolor interface.
       typedef SBL::CSB::T_Molecular_interface_serialization_output
       <Bicolor_interface>                                                  Bicolor_interface_details_serialization;
 
@@ -113,7 +113,7 @@ namespace SBL
     };//end class T_Bicolor_interface_oserialization;
 
     /**
-       \addPackageInternalComponent{Space_filling_model_interface, 
+       \addPackageInternalComponent{Molecular_interfaces, 
 
        \class T_Mediated_interface_oserialization
 
@@ -145,11 +145,11 @@ namespace SBL
 
       typedef typename Interface_statistics::Alpha_complex                       Alpha_complex;
 
-      //! Serialize in a file high level information on a mediated interface (see \refPackage{Molecular_interface_data_structures}).
+      //! Serialize in a file high level information on a mediated interface.
       typedef SBL::CSB::T_Mediated_interface_serialization_output
       <Mediated_interface>                                                       Mediated_interface_statistics_serialization;
       
-      //! Serialize in a file the particles and contacts involved in a mediated interface (see \refPackage{Molecular_interface_data_structures}).
+      //! Serialize in a file the particles and contacts involved in a mediated interface.
       typedef SBL::CSB::T_Molecular_interface_serialization_output
       <Mediated_interface>                                                       Mediated_interface_details_serialization;
       
@@ -198,7 +198,7 @@ namespace SBL
     };//end class T_Mediated_interface_oserialization;
 
     /**
-       \addPackageInternalComponent{Space_filling_model_interface, 
+       \addPackageInternalComponent{Molecular_interfaces, 
 
        \class T_Tricolor_interface_oserialization
 
@@ -230,11 +230,11 @@ namespace SBL
 
       typedef typename Molecular_structure_classifier::Mediator_labels_traits         Mediator_labels_traits; 
       
-      //! Serialize in a file high level information on a tricolor interface (see \refPackage{Molecular_interface_data_structures}).
+      //! Serialize in a file high level information on a tricolor interface.
       typedef SBL::CSB::T_Tricolor_interface_serialization_output
       <Tricolor_interface>                                                 Tricolor_interface_statistics_serialization;
       
-      //! Serialize in a file the particles and contacts involved in a tricolor interface (see \refPackage{Molecular_interface_data_structures}).
+      //! Serialize in a file the particles and contacts involved in a tricolor interface.
       typedef SBL::CSB::T_Molecular_interface_serialization_output
       <Tricolor_interface>                                                 Tricolor_interface_details_serialization;
     

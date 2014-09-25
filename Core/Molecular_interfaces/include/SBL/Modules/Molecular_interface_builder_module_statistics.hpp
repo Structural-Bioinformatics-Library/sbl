@@ -24,7 +24,7 @@ namespace SBL
     class T_Molecular_interface_builder_module_statistics;
 
     /**
-       \addPackageInternalComponent{Molecular_interface_builder,
+       \addPackageInternalComponent{Molecular_interfaces,
        \class T_Molecular_interface_builder_module_statistics
 
        \brief Application's module_statistics for building the alpha-complex of a molecular model..

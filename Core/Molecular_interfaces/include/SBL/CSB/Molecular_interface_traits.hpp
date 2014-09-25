@@ -57,7 +57,7 @@ namespace SBL
     class T_Molecular_interface_traits;
     
     /**
-       \addPackageComponent{Molecular_interface_data_structures,
+       \addPackageComponent{Molecular_interfaces,
 
        \class T_Molecular_interface_traits
 

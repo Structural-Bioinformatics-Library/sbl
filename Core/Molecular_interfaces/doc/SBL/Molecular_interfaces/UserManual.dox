@@ -193,7 +193,7 @@ Primitive tricolor interface, Fig-intervor "1(a,d)":  \f$ABW\f$.}
 
    \subsection interface-ds-example-interface-ds Molecular_interface_data_structure example
 
-   \include "Molecular_interface_data_structures/example_molecular_interface_data_structures.cpp"
+   \include example_molecular_interface_data_structures.cpp
 
   \section interface-builder-intro Introduction
 
@@ -207,8 +207,7 @@ Primitive tricolor interface, Fig-intervor "1(a,d)":  \f$ABW\f$.}
    differently, an interface refers to two equivalent objects: a
    collection of interacting particles, each such pair being an edge
    in the Delaunay triangulation of the molecular complex, and the
-   Voronoi facets dual of these edges (see
-   \refPackage{Molecular_interface_data_structures}).
+   Voronoi facets dual of these edges.
 
    This package defines an algorithm for constructing such
    interfaces. In the following, we describe how we construct these

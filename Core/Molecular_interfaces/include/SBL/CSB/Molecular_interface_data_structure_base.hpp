@@ -76,7 +76,7 @@ namespace SBL
     class T_Molecular_interface_data_structure_base;
     
     /**
-       \addPackageInternalComponent{Molecular_interface_data_structures,
+       \addPackageInternalComponent{Molecular_interfaces,
      
        \class T_Molecular_interface_connected_component_data_structure
 
@@ -468,7 +468,7 @@ namespace SBL
     };
 
     /**
-       \addPackageInternalComponent{Molecular_interface_data_structures,
+       \addPackageInternalComponent{Molecular_interfaces,
      
        \class T_Molecular_interface_data_structure_base
 

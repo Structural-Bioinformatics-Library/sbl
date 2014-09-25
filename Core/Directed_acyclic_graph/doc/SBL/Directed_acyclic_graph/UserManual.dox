@@ -164,7 +164,7 @@ corresponding graph is printed on the standard output in the Dot file
 format. Note that the DAG is maximal-root oriented, meaning that the
 largest sets of proteins or at the roots of the DAG.
 
- \include example_directed_acyclic_graph_with_layers.cpp
+ \include example_directed_acyclic_graph_with_layers_partially_ordered_set.cpp
 
 \endPackageUserManual{Directed_acyclic_graph}
 */

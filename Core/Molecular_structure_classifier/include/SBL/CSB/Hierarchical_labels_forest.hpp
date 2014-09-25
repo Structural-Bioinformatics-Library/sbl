@@ -50,7 +50,7 @@ namespace SBL
     template <class HierarchicalLabelsTraits> class  T_Hierarchical_labels_forest;
 
     /**
-       \addPackageComponent{Molecular_structure_traits,
+       \addPackageComponent{Molecular_structure_classifier,
      
        \struct T_Hierarchical_labels_forest
 

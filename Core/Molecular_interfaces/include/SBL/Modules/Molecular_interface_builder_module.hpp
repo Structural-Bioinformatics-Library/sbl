@@ -55,7 +55,7 @@ namespace SBL
     class T_Molecular_interface_builder_module;
 
     /**
-       \addModule{Molecular_interface_builder, T_Molecular_interface_builder_module,
+       \addModule{Molecular_interfaces, T_Molecular_interface_builder_module,
        Module building the bicolor\, mediated and tricolor interfaces of a molecular structure.,
 
        \details It builds from a given structure classifier an object

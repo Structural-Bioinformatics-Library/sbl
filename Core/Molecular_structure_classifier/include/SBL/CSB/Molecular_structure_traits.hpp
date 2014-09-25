@@ -44,7 +44,7 @@ namespace SBL
 	      class MolecularModel>      struct T_Molecular_structure_traits;
     
     /**
-       \addPackageComponent{Molecular_structure_traits,
+       \addPackageComponent{Molecular_structure_classifier,
 
        \struct T_Molecular_structure_traits
 

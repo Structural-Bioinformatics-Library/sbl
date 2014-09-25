@@ -57,7 +57,7 @@ namespace SBL
     class T_Tricolor_interface_serialization_output;
     
     /**
-       \addPackageInternalComponent{Molecular_interface_data_structures,
+       \addPackageInternalComponent{Molecular_interfaces,
      
        \class T_Molecular_interface_connected_component_serialization_output
 
@@ -142,7 +142,7 @@ namespace SBL
     };//end class T_Molecular_interface_connected_component_serialization_output
     
     /**
-       \addPackageInternalComponent{Molecular_interface_data_structures,
+       \addPackageInternalComponent{Molecular_interfaces,
      
        \class T_Molecular_interface_serialization_output
 
@@ -214,7 +214,7 @@ namespace SBL
     };// end class T_Molecular_interface_serialization_output
         
     /**
-       \addPackageComponent{Molecular_interface_data_structures,
+       \addPackageComponent{Molecular_interfaces,
      
        \class T_Bicolor_interface_serialization_output
 
@@ -272,7 +272,7 @@ namespace SBL
     };// end class T_Bicolor_interface_serialization_output
         
     /**
-       \addPackageComponent{Molecular_interface_data_structures,
+       \addPackageComponent{Molecular_interfaces,
      
        \class T_Mediated_interface_serialization_output
 
@@ -330,7 +330,7 @@ namespace SBL
     };// end class T_Mediated_interface_serialization_output
         
     /**
-       \addPackageComponent{Molecular_interface_data_structures,
+       \addPackageComponent{Molecular_interfaces,
      
        \class T_Tricolor_interface_serialization_output
 

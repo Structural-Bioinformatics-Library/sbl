@@ -228,7 +228,7 @@ of two positive integers: if only one number was loaded, we compute
 the factorial; if two numbers were loaded, we compute the
 combinatorial.
 
-\include example_module_with_conditional_flow.cpp
+\include example_module_optional.cpp
 
 \subsection sec-application-module-base-using-repeated Example with a loop
 
@@ -297,7 +297,7 @@ This motivates the following remark: when several edges are incident
 to a module, first insert the ones corresponding to optional input,
 then insert the ones corresponding to mandatory input.
 
-\include example_module_alpha_complex.cpp
+\include example_alpha_complex_of_molecular_model_module.cpp
 
 \section sec-application-module-base-tricks Other tricks on the workflow
 
@@ -400,8 +400,7 @@ types are generally grouped into a field named
 <b>Requirements</b>. For example, the module
 SBL::Modules::T_Alpha_complex_of_molecular_model_module requires only
 one type that is
-SBL::Modules::T_Alpha_complex_of_molecular_model_module::Alpha_complex
-.
+SBL::Modules::T_Alpha_complex_of_molecular_model_module::Alpha_complex.
 
 Note that usually, a module has one template parameter, that is
 \TParam{ModuleTraits}. However, when a required type is specific to
@@ -489,7 +488,7 @@ the time took by each run in the order the modules were inserted.
 The following code shows how to write an application computing the
 alpha-complex of a given molecule using this framework:
 
-\include Module_base/example_module_alpha_complex.cpp
+\include example_alpha_complex_of_molecular_model_module.cpp
 
 
 \endPackageUserManual{Module_base}

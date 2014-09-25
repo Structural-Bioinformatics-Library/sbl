@@ -27,7 +27,7 @@ namespace SBL
     class T_Mediated_interface_data_structure_base;
         
     /**
-       \addPackageInternalComponent{Molecular_interface_data_structures,
+       \addPackageInternalComponent{Molecular_interfaces,
      
        \class T_Mediated_interface_data_structure_base
 
