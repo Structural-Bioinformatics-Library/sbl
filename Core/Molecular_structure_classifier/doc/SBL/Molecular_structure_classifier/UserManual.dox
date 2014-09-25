@@ -25,14 +25,31 @@
    \f$f_L^{(-1)}(P(l))\f$. Phrased differently, the system consists of
    the particles having the label \f$ l \f$.
 
+   This package provides a data structure representing the hierarchy
+   of labels. Used in the context of structural biology, a label
+   allows to group the particles of a molecular structure (e.g., atoms
+   of a chain of a protein), providing a data structure for
+   representing hierarchically the molecular structure.
+
    Using a system classifier and a geometric model classifier, as
    defined in the \refPackage{Molecular_model_classifier}, this
-   package defines a molecular structure classifier, allowing to
+   package also defines a molecular structure classifier, allowing to
    classify all the particles of a molecular structure following their
    neighborhood (from the geometry) and the system they belong (from
    the system's labels).
 
  \section sec-mol-model-classifier-impl Implementation
+
+  The hierarchy is represented with the
+  SBL::CSB::T_Hierarchical_labels_forest <\TParam{HierarchicalLabelTraits}>
+  class, that implements a SBL::CADS::T_Directed_acyclic_graph. The
+  template parameter is a traits class defining the labels. The
+  \refPackage{MolecularSystemLabelsTraits} concept defines the
+  requirements for \TParam{HierarchicalLabelTraits}.
+
+  For visualizing the forest, the
+  SBL::CSB::T_Hierarchical_labels_forest_dot_output allows to dump in a stream
+  the forest in the DOT file format.
 
    The class SBL::CSB::T_Molecular_structure_classifier
    <\TParam{MolecularSystemTraits}, \TParam{MolecularModelClassifier}
@@ -66,6 +83,14 @@
    An example is provided in the \ref sec-mol-model-classifier-example-classifier section.
 
 \section sec-mol-model-classifier-example Examples
+
+\subsection label-forest-examples-forest Hierarchical_labels_forest
+
+ This examples shows how to use the
+ SBL::CSB::T_Hierarchical_labels_forest. For a given hierarchy of labels,
+ it prints the corresponding forest with the DOT file format.
+
+ \include "Molecular_structure_traits/example_molecular_structure_traits.cpp"
 
 \subsection sec-mol-model-classifier-example-classifier Molecular_structure_classifier
 
