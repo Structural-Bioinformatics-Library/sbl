@@ -29,7 +29,7 @@ public:
   void run(bool verbose, std::ostream& out)
   {
     this->m_factorial = 1;
-    for(unsigned i = 1; i <= this->m_number; i++)
+    for(int i = 1; i <= this->m_number; i++)
       this->m_factorial *= i;
   }
 

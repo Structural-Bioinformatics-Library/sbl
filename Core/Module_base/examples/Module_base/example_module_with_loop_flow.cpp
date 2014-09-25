@@ -41,8 +41,8 @@ struct Numbers_file_loader : public SBL::Modules::Loader_base
 //Joint linking the loader to the module by setting up the input number of the factorial module.
 struct Set_input_number_for_factorial : SBL::Modules::Module_based_workflow::Loader_loop_specifier
 {
-  int it;//variable to increment
   int i;//variable used to update the values in the module
+  int it;//variable to increment
   int max;//maximal value of the increment
   Set_input_number_for_factorial(): i(0), it(0), max(0){}
 

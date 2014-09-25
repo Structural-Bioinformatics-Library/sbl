@@ -32,14 +32,14 @@ public:
 
   void run(bool verbose, std::ostream& out)
   {
-    unsigned f1 = 1;
-    for(unsigned i = 1; i <= this->m_number_1; i++)
+    int f1 = 1;
+    for(int i = 1; i <= this->m_number_1; i++)
       f1 *= i;
-    unsigned f2 = 1;
-    for(unsigned i = 1; i <= this->m_number_2; i++)
+    int f2 = 1;
+    for(int i = 1; i <= this->m_number_2; i++)
       f2 *= i;
-    unsigned f3 = 1;
-    for(unsigned i = 1; i <= (this->m_number_1 - this->m_number_2); i++)
+    int f3 = 1;
+    for(int i = 1; i <= (this->m_number_1 - this->m_number_2); i++)
       f3 *= i;
 
     this->m_combinatorial = f1 / (f2*f3);
