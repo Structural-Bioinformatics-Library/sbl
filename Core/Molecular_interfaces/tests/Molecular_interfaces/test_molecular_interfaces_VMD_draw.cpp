@@ -14,11 +14,14 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
-#include <SBL/CSB/Molecular_interface_builder.hpp>
+#include <SBL/CSB/Molecular_interfaces_builder.hpp>
 
-//serialization and archiving
-#include <boost/archive/xml_oarchive.hpp>
-#include <SBL/IO/Molecular_interface_data_structures_serialization_output.hpp>
+//VMD drawing
+#include <SBL/IO/VMD_drawer.hpp>
+//draw the particles at the interface
+#include <SBL/IO/Molecular_interfaces_VMD_draw.hpp>
+//draw the Voronoi interface using knowledges on the alpha-complex
+#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
 
 typedef SBL::Models::AB_label_traits                                           Partner_label_traits;
 typedef SBL::Models::Water_label_traits                                        Mediator_label_traits;
@@ -37,21 +40,20 @@ typedef Structure_classifier::Molecular_model_classifier                       M
 typedef Model_classifier::Molecular_model                                      Alpha_complex;
 typedef Alpha_complex::Triangulation_of_molecular_model                        Triangulation;
 
-typedef SBL::CSB::T_Molecular_interface_builder<Particle_traits>               Interface_builder;
+typedef SBL::CSB::T_Molecular_interfaces_builder<Particle_traits>               Interfaces_builder;
 
-typedef Interface_builder::Bicolor_interface                                   Bicolor_interface;
-typedef Interface_builder::Mediated_interface                                  Mediated_interface;
-typedef Interface_builder::Tricolor_interface                                  Tricolor_interface;
+typedef Interfaces_builder::Bicolor_interface                                   Bicolor_interface;
+typedef Interfaces_builder::Mediated_interface                                  Mediated_interface;
+typedef Interfaces_builder::Tricolor_interface                                  Tricolor_interface;
+
 
 int main(int argc, char *argv[])
 {
 
-  std::string partner_1, partner_2;
   if(argc < 4) return -1;
-  partner_1 = argv[2];
-  partner_2 = argv[3];
   
   PDB_file_loader loader;
+  loader.set_loaded_water(true);
   loader.add_input_file_name(argv[1]);
   loader.load(true, std::cout);
 
@@ -65,34 +67,43 @@ int main(int argc, char *argv[])
   Alpha_complex A(T);
 
   Partner_label_traits::Primitive_label_classifier  partner_classifier;
+  partner_classifier.add_partner(argv[2]);
+  partner_classifier.add_partner(argv[3]);
   Mediator_label_traits::Primitive_label_classifier mediator_classifier;
   Extra_label_traits::Primitive_label_classifier    extra_classifier;
 
   Model_classifier     model_classifier(A);
   Structure_classifier structure_classifier(model_classifier, partner_classifier, mediator_classifier, extra_classifier);
-  Interface_builder    interface_builder(structure_classifier);
+  Interfaces_builder    interfaces_builder(structure_classifier);
   
-
-  Bicolor_interface bicolor = 
-    interface_builder.get_bicolor_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL);
-  Mediated_interface mediated =
-    interface_builder.get_mediated_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL, Mediator_label_traits::W_LABEL);
-  Tricolor_interface tricolor = 
-    interface_builder.get_tricolor_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL, Mediator_label_traits::W_LABEL);
+  Tricolor_interface tricolor =  interfaces_builder.get_tricolor_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL, Mediator_label_traits::W_LABEL);
   
-  std::cout << "Number of (connected components, particles, contacts) in AB: (" 
-	    << bicolor.get_number_of_connected_components() << ", " 
-	    << bicolor.get_number_of_particles() << ", " 
-	    << bicolor.get_number_of_contacts() << ")" << std::endl;
-  std::cout << "Number of (connected components, particles, contacts) in AW-BW: (" 
-	    << mediated.get_number_of_connected_components() << ", " 
-	    << mediated.get_number_of_particles() << ", " 
-	    << mediated.get_number_of_contacts() << ")" << std::endl;
-  std::cout << "Number of (connected components, particles, contacts) in ABW: (" 
-	    << tricolor.get_number_of_connected_components() << ", " 
-	    << tricolor.get_number_of_particles() << ", " 
-	    << tricolor.get_number_of_contacts() << ")" << std::endl;
-
-
+  std::ofstream out("interface.vmd");
+   SBL::IO::VMD_drawer drawer(out);
+  drawer.set_cloning(true);
+  drawer.set_added_radius(loader.get_radius_of_water_probe());
+  drawer << std::make_pair("ABW Interface", tricolor);
+  std::vector<std::pair<const Alpha_complex*, Alpha_complex::Edge> > contacts;
+  for(Tricolor_interface::Contacts_iterator it = tricolor.contacts_begin(); it != tricolor.contacts_end(); it++)
+    {
+      typename Alpha_complex::Cell_handle c;
+      int i, j;
+      A.is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
+      contacts.push_back(std::make_pair(&A, Alpha_complex::Edge(c, i, j)));
+    }
+  std::vector<std::pair<const Alpha_complex*, Alpha_complex::Facet> > frontier;
+  for(Tricolor_interface::Frontier_iterator it = tricolor.frontier_begin(); it != tricolor.frontier_end(); it++)
+    {
+      typename Alpha_complex::Cell_handle c;
+      int i, j, k;
+      A.is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
+      frontier.push_back(std::make_pair(&A, Alpha_complex::Facet(c,  6 - (i + j + k))));
+    }
+  drawer.add_new_representation();
+  drawer.set_graphics_color("green");
+  drawer << std::make_pair(contacts.begin(), contacts.end());
+  drawer.set_graphics_color("gray");
+  drawer << std::make_pair(frontier.begin(), frontier.end());
+      
   return 0;
 }

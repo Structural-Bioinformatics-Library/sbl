@@ -1,8 +1,8 @@
-#ifndef _MOLECULAR_INTERFACE_BUILDER_MODULE_STATISTICS_HPP_
-#define _MOLECULAR_INTERFACE_BUILDER_MODULE_STATISTICS_HPP_
+#ifndef _MOLECULAR_INTERFACES_MODULE_STATISTICS_HPP_
+#define _MOLECULAR_INTERFACES_MODULE_STATISTICS_HPP_
 
 /**
-   \file Molecular_interface_builder_module_statistics.hpp
+   \file Molecular_interfaces_module_statistics.hpp
 
    \brief Statistics over components of a molecular interface:
 
@@ -21,24 +21,24 @@ namespace SBL
 
     //List of classes
     template <class MolecularStructureClassifier>
-    class T_Molecular_interface_builder_module_statistics;
+    class T_Molecular_interfaces_module_statistics;
 
     /**
        \addPackageInternalComponent{Molecular_interfaces,
-       \class T_Molecular_interface_builder_module_statistics
+       \class T_Molecular_interfaces_module_statistics
 
        \brief Application's module_statistics for building the alpha-complex of a molecular model..
        }
     */
     template <class MolecularStructureClassifier>
-    class T_Molecular_interface_builder_module_statistics
+    class T_Molecular_interfaces_module_statistics
     {
 
       //Types
 
     public:
 
-      typedef T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier> Self;
+      typedef T_Molecular_interfaces_module_statistics<MolecularStructureClassifier> Self;
 
       typedef typename MolecularStructureClassifier::Molecular_model_classifier             Molecular_model_classifier;
 
@@ -142,14 +142,14 @@ namespace SBL
 
       //! @}
       
-    };//end class T_Molecular_interface_builder_module_statistics
+    };//end class T_Molecular_interfaces_module_statistics
   
     //Implementation
       
     template<class MolecularStructureClassifier>
     template <class InputIterator>
     unsigned 
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     get_number_of_buried_particles(const Alpha_complex& A,
 				   InputIterator begin, InputIterator end)const
     {
@@ -163,7 +163,7 @@ namespace SBL
     template<class MolecularStructureClassifier>
     template <class InputIterator>
     double
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     compute_area(const Alpha_complex& A,
 		 InputIterator begin, InputIterator end,
 		 typename Partner_labels_traits::Label label)const
@@ -208,7 +208,7 @@ namespace SBL
     template<class MolecularStructureClassifier>
     template <class InputIterator>
     double
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     compute_perimeter(const Alpha_complex& A,
 		      InputIterator begin, InputIterator end)const
     {
@@ -229,7 +229,7 @@ namespace SBL
     template<class MolecularStructureClassifier>
     template <class Contact3>
     double
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     compute_curvature(const typename Partner_labels_traits::Label label,	
 		      const Contact3& v_edge,
 		      const Alpha_complex& A,
@@ -284,7 +284,7 @@ namespace SBL
     template<class MolecularStructureClassifier>
     template <class InputIterator, class OutputIterator>
     OutputIterator
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     compute_curvatures(const typename Partner_labels_traits::Label label,
 		       InputIterator begin, InputIterator end,
 		       const Alpha_complex& A,
@@ -320,7 +320,7 @@ namespace SBL
     template<class MolecularStructureClassifier>
     template <class InputIterator>
     double
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     compute_mean_signed_curvature(const typename Partner_labels_traits::Label label,
 				  InputIterator begin, InputIterator end,
 				  const Alpha_complex& A)const
@@ -333,7 +333,7 @@ namespace SBL
     template<class MolecularStructureClassifier>
     template <class InputIterator>
     double
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     compute_mean_unsigned_curvature(const typename Partner_labels_traits::Label label,
 				    InputIterator begin, InputIterator end,
 				    const Alpha_complex& A)const
@@ -346,7 +346,7 @@ namespace SBL
     template<class MolecularStructureClassifier>
     template <class Interface, class InputIterator, class Archive>
     void
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     dump_mean_curvatures_per_cc(const Interface& interface,
 				InputIterator begin, InputIterator end,
 				const Alpha_complex& A,
@@ -373,7 +373,7 @@ namespace SBL
     template<class MolecularStructureClassifier>
     template <class Interface, class Archive>
     void
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     dump_mean_curvatures(const Interface& interface,
 			 const Alpha_complex& A,
 			 Archive& ar)const
@@ -391,7 +391,7 @@ namespace SBL
     template<class MolecularStructureClassifier>
     template <class InputIterator, class Archive>
     void
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     dump_areas(const Alpha_complex& A,
 	       InputIterator begin, InputIterator end,
 	       typename Partner_labels_traits::Label label,
@@ -426,7 +426,7 @@ namespace SBL
     template<class MolecularStructureClassifier>
     template <class InputIterator, class Archive>
     void
-    T_Molecular_interface_builder_module_statistics<MolecularStructureClassifier>::
+    T_Molecular_interfaces_module_statistics<MolecularStructureClassifier>::
     dump_perimeters(const Alpha_complex& A,
 		    InputIterator begin, InputIterator end,
 		    Archive& ar)const

@@ -1,8 +1,8 @@
-#ifndef _SBL_CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
-#define _SBL_CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
+#ifndef _SBL_CSB_MOLECULAR_INTERFACES_BUILDER_HPP_
+#define _SBL_CSB_MOLECULAR_INTERFACES_BUILDER_HPP_
 
 /**
-   \file  Molecular_interface_builder.hpp
+   \file  Molecular_interfaces_builder.hpp
    \brief Construct all the primitive interfaces related to a molecular system, and give accesses to all the primitive and hierarchical interfaces.
    \author Tom Dreyfus
    \details
@@ -14,7 +14,7 @@
 
    \li SBL/CADS/Union_find.hpp
 
-   \li SBL/CSB/Molecular_interface_traits.hpp
+   \li SBL/CSB/Molecular_interfaces_traits.hpp
  
    <b>External Dependency list</b> : 
 
@@ -31,8 +31,8 @@
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #endif
 
-#ifndef _SBL_CSB_MOLECULAR_INTERFACE_TRAITS_HPP_
-#include <SBL/CSB/Molecular_interface_traits.hpp>
+#ifndef _SBL_CSB_MOLECULAR_INTERFACES_TRAITS_HPP_
+#include <SBL/CSB/Molecular_interfaces_traits.hpp>
 #endif
 
 namespace SBL
@@ -43,12 +43,12 @@ namespace SBL
     
     //List of classes
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
-    class T_Molecular_interface_builder;   
+    class T_Molecular_interfaces_builder;   
     
     /**
        \addPackageComponent{Molecular_interfaces,
      
-       \class T_Molecular_interface_builder
+       \class T_Molecular_interfaces_builder
 
        \brief Construct all the primitive and hierarchical interfaces associated to a molecular model represented by an alpha-complex.
 
@@ -69,10 +69,10 @@ namespace SBL
 	     T_Molecular_model_classifier_for_alpha_complex
 	     <CSB::T_Alpha_complex_of_molecular_model<ParticleWithSystemLabelTraits> >
 	     >
-    class T_Molecular_interface_builder
+    class T_Molecular_interfaces_builder
     {
 
-      typedef T_Molecular_interface_builder<ParticleWithSystemLabelTraits,
+      typedef T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits,
 					    MolecularModelClassifier> Self;
       
       //! \internal
@@ -99,13 +99,13 @@ namespace SBL
 
       //! \internal
       //! \brief Traits class defining the different interfaces. 
-      typedef T_Molecular_interface_traits
+      typedef T_Molecular_interfaces_traits
       <ParticleWithSystemLabelTraits,
-       typename MolecularModelClassifier::Molecular_model>                  Molecular_interface_traits;
+       typename MolecularModelClassifier::Molecular_model>                  Molecular_interfaces_traits;
 
       //! \internal
       //! \brief Wrapper for connected components of a bicolor interface.
-      typedef typename Molecular_interface_traits::
+      typedef typename Molecular_interfaces_traits::
       Molecular_interface_connected_component_data_structure           Molecular_interface_connected_component;
       
 
@@ -122,15 +122,15 @@ namespace SBL
       typedef typename Mediator_labels_traits::Label              Mediator_label;
       
       //! Wrapper for a bicolor interface. It provides iterators and queries.
-      typedef typename Molecular_interface_traits::
+      typedef typename Molecular_interfaces_traits::
       Bicolor_interface                                         Bicolor_interface;
       
       //! Wrapper for a mediated interface. It provides iterators and queries.
-      typedef typename Molecular_interface_traits::
+      typedef typename Molecular_interfaces_traits::
       Mediated_interface                                        Mediated_interface;
       
       //! Wrapper for a tricolor interface. It provides iterators and queries.
-      typedef typename Molecular_interface_traits::
+      typedef typename Molecular_interfaces_traits::
       Tricolor_interface                                        Tricolor_interface;
       
       //! @}
@@ -223,10 +223,10 @@ namespace SBL
     public:
       
       //! Default constructor, nothing is initialized.
-      inline T_Molecular_interface_builder(void);
+      inline T_Molecular_interfaces_builder(void);
       
       //! Build the builder for the given alpha-complex.
-      inline T_Molecular_interface_builder(Molecular_structure_classifier& classifier);
+      inline T_Molecular_interfaces_builder(Molecular_structure_classifier& classifier);
 
       //! @}
       //! \name Destructors
@@ -236,7 +236,7 @@ namespace SBL
       
       //! \brief When constructed internaly, delete the alpha-complex. 
       //! \details Note that in this case, the interfaces data structures are invalidated
-      inline ~T_Molecular_interface_builder(void);
+      inline ~T_Molecular_interfaces_builder(void);
       
       //! @}
       //! \name Accessors
@@ -363,13 +363,13 @@ namespace SBL
    
       //! @}
 
-    };//end class T_Molecular_interface_builder
+    };//end class T_Molecular_interfaces_builder
 
     //Implementation
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
-    T_Molecular_interface_builder(void)
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder(void)
       : m_primitive_interfaces(Partner_labels_traits::get_number_of_primitive_labels() * 
 			       Partner_labels_traits::get_number_of_primitive_labels() * 
 			       (Mediator_labels_traits::get_number_of_primitive_labels()+1))
@@ -377,8 +377,8 @@ namespace SBL
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
-    T_Molecular_interface_builder(Molecular_structure_classifier& classifier)
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder(Molecular_structure_classifier& classifier)
       : m_primitive_interfaces(Partner_labels_traits::get_number_of_primitive_labels() * 
 			       Partner_labels_traits::get_number_of_primitive_labels() * 
 			       (Mediator_labels_traits::get_number_of_primitive_labels()+1)),
@@ -389,23 +389,23 @@ namespace SBL
     }
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
-    ~T_Molecular_interface_builder(void)
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    ~T_Molecular_interfaces_builder(void)
     {   
       this->clear();
     }
       
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
-    const typename T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Molecular_structure_classifier&
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    const typename T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Molecular_structure_classifier&
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_structure_classifier(void)const
     {
       return this->m_classifier;
     }
       
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
-    typename T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Bicolor_interface
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    typename T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Bicolor_interface
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_bicolor_interface(Partner_label partner_1, Partner_label partner_2)
     {
       Merged_primitive_interface interface;
@@ -415,8 +415,8 @@ namespace SBL
     }
       
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
-    typename T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Mediated_interface
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    typename T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Mediated_interface
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_mediated_interface(Partner_label partner_1, Partner_label partner_2, Mediator_label mediator)
     {
       Merged_primitive_interface interface;
@@ -427,8 +427,8 @@ namespace SBL
     }
       
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
-    typename T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Tricolor_interface
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    typename T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::Tricolor_interface
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_tricolor_interface(Partner_label partner_1, Partner_label partner_2, Mediator_label mediator)
     {
       Merged_primitive_interface bicolor_interface;
@@ -464,7 +464,7 @@ namespace SBL
     
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     unsigned
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_index(Partner_label partner)const
     {
       assert(this->m_partner_forest.is_primitive_label(partner));
@@ -474,7 +474,7 @@ namespace SBL
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     unsigned
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_index(Mediator_label mediator)const
     {
       assert(this->m_mediator_forest.is_primitive_label(mediator));
@@ -485,7 +485,7 @@ namespace SBL
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     unsigned
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_index(Partner_label partner_1, Partner_label partner_2)const
     {
       assert(partner_1 != partner_2);
@@ -503,7 +503,7 @@ namespace SBL
 
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     unsigned
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_index(Partner_label partner_1, Partner_label partner_2, Mediator_label mediator)const
     {
       assert(this->m_mediator_forest.is_primitive_label(mediator));
@@ -517,7 +517,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     template<class InputIterator>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     get_contacts_order_3_boarding_contacts(UF_vertex* u, 
 					   InputIterator begin, InputIterator end, 
 					   Contact_order_3_to_UF_vertex_map& contacts_order_3_to_uf)const
@@ -541,7 +541,7 @@ namespace SBL
       
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     clear(void)
     {
       //todo: the delete does not work
@@ -559,7 +559,7 @@ namespace SBL
     
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     merge_interfaces(Union_find& uf)const
     {      
       Contact_order_3_to_UF_vertex_map contacts_order_3_to_uf;
@@ -590,7 +590,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     template <class OutputIterator>
     OutputIterator
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     fill_primitive_interface_connected_component(Contact_set& unvisited_contacts,
 						 Contact_stack& contacts_stack,
 						 OutputIterator out)const
@@ -638,7 +638,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     template <class InputIterator>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     initialize_primitive_bicolor_interface(Partner_label partner_1, Partner_label partner_2,
 					   InputIterator begin, InputIterator end)
     {
@@ -666,7 +666,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     template <class InputIterator>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     initialize_primitive_bicolor_interfaces(InputIterator begin, InputIterator end)
     {
       for(InputIterator it = begin; it != end; it++)
@@ -685,7 +685,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     template <class InputIterator>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     initialize_primitive_mediated_interface(Partner_label partner_1, Partner_label partner_2, 
 					    Mediator_label mediator,
 					    InputIterator begin, InputIterator end)
@@ -712,7 +712,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     template <class InputIteratorPartners, class InputIteratorMediators>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     initialize_primitive_mediated_interfaces(InputIteratorPartners partners_begin, 
 					     InputIteratorPartners partners_end,
 					     InputIteratorMediators mediators_begin, 
@@ -739,7 +739,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     template <class InputIterator>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     initialize_merged_interfaces(const InputIterator& begin, const InputIterator& end, 
 				 Merged_primitive_interface& bicolor_interface, 
 				 Merged_primitive_interface& mediated_interface)const
@@ -768,7 +768,7 @@ namespace SBL
             
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     initialize_primitive_tricolor_interface(Partner_label partner_1, Partner_label partner_2, 
 					    Mediator_label mediator)
     {
@@ -814,7 +814,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     template <class InputIteratorPartners, class InputIteratorMediators>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     initialize_primitive_tricolor_interfaces(InputIteratorPartners partners_begin, InputIteratorPartners partners_end,
 					     InputIteratorMediators mediators_begin, InputIteratorMediators mediators_end)
     {
@@ -830,7 +830,7 @@ namespace SBL
       
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     initialize(void)
     {
       this->initialize_primitive_bicolor_interfaces
@@ -856,7 +856,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     template <class OutputIterator>
     OutputIterator
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     build_hierarchical_bicolor_interface(Partner_label partner_1, Partner_label partner_2, OutputIterator out)
     {      
       Union_find uf;
@@ -898,7 +898,7 @@ namespace SBL
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     template <class OutputIterator>
     OutputIterator
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     build_hierarchical_mediated_interface(Partner_label partner_1, Partner_label partner_2, 
 					  Mediator_label mediator, OutputIterator out)
     {    
@@ -944,7 +944,7 @@ namespace SBL
             
     template <class ParticleWithSystemLabelTraits, class MolecularModelClassifier>
     void
-    T_Molecular_interface_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
+    T_Molecular_interfaces_builder<ParticleWithSystemLabelTraits, MolecularModelClassifier>::
     build_hierarchical_tricolor_interface(Partner_label partner_1, Partner_label partner_2, 
 					  Mediator_label mediator, 
 					  Merged_primitive_interface& bicolor_interface,

@@ -1,8 +1,8 @@
-#ifndef _SBL_MODULES_MOLECULAR_INTERFACE_BUILDER_MODULE_OSERIALIZATION_HPP_
-#define _SBL_MODULES_MOLECULAR_INTERFACE_BUILDER_MODULE_OSERIALIZATION_HPP_
+#ifndef _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_OSERIALIZATION_HPP_
+#define _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_OSERIALIZATION_HPP_
 
 /**
-\file Molecular_interface_builder_module_oserialization.hpp
+\file Molecular_interfaces_module_oserialization.hpp
 
    \brief Definition of the serialization of the interfaces.
 
@@ -10,12 +10,12 @@
 
  */
 
-#ifndef _SBL_IO_MOLECULAR_INTERFACE_DATA_STRUCTURES_SERIALIZATION_OUTPUT_HPP_
-#include <SBL/IO/Molecular_interface_data_structures_serialization_output.hpp>
+#ifndef _SBL_IO_MOLECULAR_INTERFACES_OSERIALIZATION_HPP_
+#include <SBL/IO/Molecular_interfaces_oserialization.hpp>
 #endif
 
-#ifndef _SBL_MODULES_MOLECULAR_INTERFACE_BUILDER_MODULE_STATISTICS_HPP_
-#include <SBL/Modules/Molecular_interface_builder_module_statistics.hpp>
+#ifndef _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_STATISTICS_HPP_
+#include <SBL/Modules/Molecular_interfaces_module_statistics.hpp>
 #endif
 
 namespace SBL
@@ -55,17 +55,17 @@ namespace SBL
 
       typedef typename Molecular_structure_classifier::Partner_labels_traits     Partner_labels_traits;
 
-      typedef SBL::Modules::T_Molecular_interface_builder_module_statistics
+      typedef SBL::Modules::T_Molecular_interfaces_module_statistics
       <Molecular_structure_classifier>                                           Interface_statistics;
 
       typedef typename Interface_statistics::Alpha_complex                       Alpha_complex;
 
       //! Serialize in a file high level information on a bicolor interface.
-      typedef SBL::CSB::T_Bicolor_interface_serialization_output
+      typedef SBL::CSB::T_Bicolor_interface_oserialization
       <Bicolor_interface>                                                  Bicolor_interface_statistics_serialization;
       
       //! Serialize in a file the particles and contacts involved in a bicolor interface.
-      typedef SBL::CSB::T_Molecular_interface_serialization_output
+      typedef SBL::CSB::T_Molecular_interface_oserialization
       <Bicolor_interface>                                                  Bicolor_interface_details_serialization;
 
       //! \name Attributes
@@ -140,17 +140,17 @@ namespace SBL
 
       typedef typename Molecular_structure_classifier::Mediator_labels_traits        Mediator_labels_traits;
 
-      typedef SBL::Modules::T_Molecular_interface_builder_module_statistics
+      typedef SBL::Modules::T_Molecular_interfaces_module_statistics
       <Molecular_structure_classifier>                                           Interface_statistics;
 
       typedef typename Interface_statistics::Alpha_complex                       Alpha_complex;
 
       //! Serialize in a file high level information on a mediated interface.
-      typedef SBL::CSB::T_Mediated_interface_serialization_output
+      typedef SBL::CSB::T_Mediated_interface_oserialization
       <Mediated_interface>                                                       Mediated_interface_statistics_serialization;
       
       //! Serialize in a file the particles and contacts involved in a mediated interface.
-      typedef SBL::CSB::T_Molecular_interface_serialization_output
+      typedef SBL::CSB::T_Molecular_interface_oserialization
       <Mediated_interface>                                                       Mediated_interface_details_serialization;
       
       //! \name Attributes
@@ -221,7 +221,7 @@ namespace SBL
 
       typedef typename MolecularInterfaceBuilder::Molecular_structure_classifier Molecular_structure_classifier;
 
-      typedef SBL::Modules::T_Molecular_interface_builder_module_statistics
+      typedef SBL::Modules::T_Molecular_interfaces_module_statistics
       <Molecular_structure_classifier>                                           Interface_statistics;
 
       typedef typename Interface_statistics::Alpha_complex                       Alpha_complex;
@@ -231,11 +231,11 @@ namespace SBL
       typedef typename Molecular_structure_classifier::Mediator_labels_traits         Mediator_labels_traits; 
       
       //! Serialize in a file high level information on a tricolor interface.
-      typedef SBL::CSB::T_Tricolor_interface_serialization_output
+      typedef SBL::CSB::T_Tricolor_interface_oserialization
       <Tricolor_interface>                                                 Tricolor_interface_statistics_serialization;
       
       //! Serialize in a file the particles and contacts involved in a tricolor interface.
-      typedef SBL::CSB::T_Molecular_interface_serialization_output
+      typedef SBL::CSB::T_Molecular_interface_oserialization
       <Tricolor_interface>                                                 Tricolor_interface_details_serialization;
     
 

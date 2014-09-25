@@ -14,11 +14,7 @@
 #include <SBL/Models/PDB_file_loader.hpp>
 
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
-#include <SBL/CSB/Molecular_interface_builder.hpp>
-
-//serialization and archiving
-#include <boost/archive/xml_oarchive.hpp>
-#include <SBL/IO/Molecular_interface_data_structures_serialization_output.hpp>
+#include <SBL/CSB/Molecular_interfaces_builder.hpp>
 
 typedef SBL::Models::AB_label_traits                                           Partner_label_traits;
 typedef SBL::Models::Water_label_traits                                        Mediator_label_traits;
@@ -37,12 +33,11 @@ typedef Structure_classifier::Molecular_model_classifier                       M
 typedef Model_classifier::Molecular_model                                      Alpha_complex;
 typedef Alpha_complex::Triangulation_of_molecular_model                        Triangulation;
 
-typedef SBL::CSB::T_Molecular_interface_builder<Particle_traits>               Interface_builder;
+typedef SBL::CSB::T_Molecular_interfaces_builder<Particle_traits>              Interfaces_builder;
 
-typedef Interface_builder::Bicolor_interface                                   Bicolor_interface;
-typedef Interface_builder::Mediated_interface                                  Mediated_interface;
-typedef Interface_builder::Tricolor_interface                                  Tricolor_interface;
-
+typedef Interfaces_builder::Bicolor_interface                                  Bicolor_interface;
+typedef Interfaces_builder::Mediated_interface                                 Mediated_interface;
+typedef Interfaces_builder::Tricolor_interface                                 Tricolor_interface;
 
 int main(int argc, char *argv[])
 {
@@ -71,32 +66,29 @@ int main(int argc, char *argv[])
 
   Model_classifier     model_classifier(A);
   Structure_classifier structure_classifier(model_classifier, partner_classifier, mediator_classifier, extra_classifier);
-  Interface_builder    interface_builder(structure_classifier);
+  Interfaces_builder   interfaces_builder(structure_classifier);
   
 
   Bicolor_interface bicolor = 
-    interface_builder.get_bicolor_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL);
+    interfaces_builder.get_bicolor_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL);
   Mediated_interface mediated =
-    interface_builder.get_mediated_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL, Mediator_label_traits::W_LABEL);
+    interfaces_builder.get_mediated_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL, Mediator_label_traits::W_LABEL);
   Tricolor_interface tricolor = 
-    interface_builder.get_tricolor_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL, Mediator_label_traits::W_LABEL);
+    interfaces_builder.get_tricolor_interface(Partner_label_traits::A_LABEL, Partner_label_traits::B_LABEL, Mediator_label_traits::W_LABEL);
   
-  std::ofstream out("interfaces.xml");
-  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-  SBL::CSB::T_Bicolor_interface_serialization_output<Bicolor_interface> bi1(bicolor);
-  SBL::CSB::T_Molecular_interface_serialization_output<Bicolor_interface> bi2(bicolor);
-  SBL::CSB::T_Mediated_interface_serialization_output<Mediated_interface> mi1(mediated);
-  SBL::CSB::T_Molecular_interface_serialization_output<Mediated_interface> mi2(mediated);
-  SBL::CSB::T_Tricolor_interface_serialization_output<Tricolor_interface> ti1(tricolor);
-  SBL::CSB::T_Molecular_interface_serialization_output<Tricolor_interface> ti2(tricolor);
-  *xml << boost::serialization::make_nvp("Bicolor_interface_stats", bi1);
-  *xml << boost::serialization::make_nvp("Bicolor_interface_details", bi2);
-  *xml << boost::serialization::make_nvp("Mediated_interface_stats", mi1);
-  *xml << boost::serialization::make_nvp("Mediated_interface_details", mi2);
-  *xml << boost::serialization::make_nvp("Tricolor_interface_stats", ti1);
-  *xml << boost::serialization::make_nvp("Tricolor_interface_details", ti2);
-  delete xml;
-  out.close();
+  std::cout << "Number of (connected components, particles, contacts) in AB: (" 
+	    << bicolor.get_number_of_connected_components() << ", " 
+	    << bicolor.get_number_of_particles() << ", " 
+	    << bicolor.get_number_of_contacts() << ")" << std::endl;
+  std::cout << "Number of (connected components, particles, contacts) in AW-BW: (" 
+	    << mediated.get_number_of_connected_components() << ", " 
+	    << mediated.get_number_of_particles() << ", " 
+	    << mediated.get_number_of_contacts() << ")" << std::endl;
+  std::cout << "Number of (connected components, particles, contacts) in ABW: (" 
+	    << tricolor.get_number_of_connected_components() << ", " 
+	    << tricolor.get_number_of_particles() << ", " 
+	    << tricolor.get_number_of_contacts() << ")" << std::endl;
+
 
   return 0;
 }

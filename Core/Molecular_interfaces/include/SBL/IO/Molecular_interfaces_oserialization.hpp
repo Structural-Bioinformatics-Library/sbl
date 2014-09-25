@@ -1,8 +1,8 @@
-#ifndef _SBL_CSB_MOLECULAR_INTERFACE_DATA_STRUCTURES_SERIALIZATION_OUTPUT_HPP_
-#define _SBL_CSB_MOLECULAR_INTERFACE_DATA_STRUCTURES_SERIALIZATION_OUTPUT_HPP_
+#ifndef _SBL_CSB_MOLECULAR_INTERFACES_OSERIALIZATION_HPP_
+#define _SBL_CSB_MOLECULAR_INTERFACES_OSERIALIZATION_HPP_
 
 /**
-   \file Molecular_interface_data_structures_serialization_output.hpp
+   \file Molecular_interfaces_oserialization.hpp
    \brief Serialize in an output archive any kind of interface.
    \author Tom Dreyfus
    \details
@@ -46,20 +46,20 @@ namespace SBL
 
     //List of classes
     template <class MolecularInterface> 
-    class T_Molecular_interface_connected_component_serialization_output;
+    class T_Molecular_interface_connected_component_oserialization;
     template <class MolecularInterface> 
-    class T_Molecular_interface_serialization_output;
+    class T_Molecular_interface_oserialization;
     template <class BicolorInterface> 
-    class T_Bicolor_interface_serialization_output;
+    class T_Bicolor_interface_oserialization;
     template <class MediatedInterface> 
-    class T_Mediated_interface_serialization_output;
+    class T_Mediated_interface_oserialization;
     template <class TricolorInterface> 
-    class T_Tricolor_interface_serialization_output;
+    class T_Tricolor_interface_oserialization;
     
     /**
        \addPackageInternalComponent{Molecular_interfaces,
      
-       \class T_Molecular_interface_connected_component_serialization_output
+       \class T_Molecular_interface_connected_component_oserialization
 
        \brief Serialization of a connected component of a molecular interface.
 
@@ -68,12 +68,12 @@ namespace SBL
        }
     */
     template<class MolecularInterface>
-    class T_Molecular_interface_connected_component_serialization_output
+    class T_Molecular_interface_connected_component_oserialization
     {
 
     public:
 
-      typedef T_Molecular_interface_connected_component_serialization_output
+      typedef T_Molecular_interface_connected_component_oserialization
       <MolecularInterface>                                               Self;
 
       //! \name Private Types
@@ -90,15 +90,15 @@ namespace SBL
 
       typedef typename MolecularInterface::Contact_order_3                Contact_order_3;
 
-      struct Contact_serialization_output;
+      struct Contact_oserialization;
 
-      struct Contact_order_3_serialization_output;
+      struct Contact_order_3_oserialization;
 
-      struct Particle_container_serialization_output;
+      struct Particle_container_oserialization;
 
-      struct Contact_container_serialization_output;
+      struct Contact_container_oserialization;
 
-      struct Contact_order_3_container_serialization_output;
+      struct Contact_order_3_container_oserialization;
 
       //! @}
       //! \name Attributes
@@ -116,7 +116,7 @@ namespace SBL
     public:
     
       //! Constructor initializing the interface to be serialized.
-      inline T_Molecular_interface_connected_component_serialization_output
+      inline T_Molecular_interface_connected_component_oserialization
       (const MolecularInterface& interface);
     
       //! @}
@@ -139,12 +139,12 @@ namespace SBL
       
       //! @}       
             
-    };//end class T_Molecular_interface_connected_component_serialization_output
+    };//end class T_Molecular_interface_connected_component_oserialization
     
     /**
        \addPackageInternalComponent{Molecular_interfaces,
      
-       \class T_Molecular_interface_serialization_output
+       \class T_Molecular_interface_oserialization
 
        \brief Serialization of a molecular interface.
        
@@ -152,12 +152,12 @@ namespace SBL
        }
     */
     template<class MolecularInterface>
-    class T_Molecular_interface_serialization_output
+    class T_Molecular_interface_oserialization
     {
       
     public:
 
-      typedef T_Molecular_interface_serialization_output<MolecularInterface> Self;
+      typedef T_Molecular_interface_oserialization<MolecularInterface> Self;
 
       //! \name Private Types
       //! @{
@@ -169,8 +169,8 @@ namespace SBL
       Connected_component                                Connected_component;
 
       //! Serialization of a the connected component of a molecular interface.
-      typedef T_Molecular_interface_connected_component_serialization_output
-      <Connected_component>                              Molecular_interface_connected_component_serialization_output;
+      typedef T_Molecular_interface_connected_component_oserialization
+      <Connected_component>                              Molecular_interface_connected_component_oserialization;
 
       //! @}
       //! \name Attributes
@@ -188,7 +188,7 @@ namespace SBL
     public:
     
       //! Constructor initializing the interface to be serialized.
-      inline T_Molecular_interface_serialization_output
+      inline T_Molecular_interface_oserialization
       (const MolecularInterface& interface);
                   
       //! @}
@@ -211,12 +211,12 @@ namespace SBL
       
       //! @}       
             
-    };// end class T_Molecular_interface_serialization_output
+    };// end class T_Molecular_interface_oserialization
         
     /**
        \addPackageComponent{Molecular_interfaces,
      
-       \class T_Bicolor_interface_serialization_output
+       \class T_Bicolor_interface_oserialization
 
        \brief Serialization of a bicolor interface.
 
@@ -224,12 +224,12 @@ namespace SBL
        }
     */
     template<class BicolorInterface>
-    class T_Bicolor_interface_serialization_output
+    class T_Bicolor_interface_oserialization
     {
 
     public:
 
-      typedef T_Bicolor_interface_serialization_output<BicolorInterface> Self;
+      typedef T_Bicolor_interface_oserialization<BicolorInterface> Self;
 
       //! @}
       //! \name Attributes
@@ -247,7 +247,7 @@ namespace SBL
     public:
 
       //! Constructor initializing the bicolor interface to be serialized.
-      inline T_Bicolor_interface_serialization_output(const BicolorInterface& interface);
+      inline T_Bicolor_interface_oserialization(const BicolorInterface& interface);
                   
       //! @}
       //! \name Serialization
@@ -269,12 +269,12 @@ namespace SBL
       
       //! @}       
             
-    };// end class T_Bicolor_interface_serialization_output
+    };// end class T_Bicolor_interface_oserialization
         
     /**
        \addPackageComponent{Molecular_interfaces,
      
-       \class T_Mediated_interface_serialization_output
+       \class T_Mediated_interface_oserialization
 
        \brief Serialization of a mediated interface.
 
@@ -282,12 +282,12 @@ namespace SBL
        }
     */        
     template<class MediatedInterface>
-    class T_Mediated_interface_serialization_output
+    class T_Mediated_interface_oserialization
     {
 
     public:
 
-      typedef T_Mediated_interface_serialization_output<MediatedInterface> Self;
+      typedef T_Mediated_interface_oserialization<MediatedInterface> Self;
 
       //! @}
       //! \name Attributes
@@ -305,7 +305,7 @@ namespace SBL
     public:
 
       //! Constructor initializing the mediated interface to be serialized.
-      inline T_Mediated_interface_serialization_output(const MediatedInterface& interface);
+      inline T_Mediated_interface_oserialization(const MediatedInterface& interface);
                   
       //! @}
       //! \name Serialization
@@ -327,12 +327,12 @@ namespace SBL
       
       //! @}       
             
-    };// end class T_Mediated_interface_serialization_output
+    };// end class T_Mediated_interface_oserialization
         
     /**
        \addPackageComponent{Molecular_interfaces,
      
-       \class T_Tricolor_interface_serialization_output
+       \class T_Tricolor_interface_oserialization
 
        \brief Serialization of a tricolor interface.
 
@@ -340,12 +340,12 @@ namespace SBL
        }
     */                
     template<class TricolorInterface>
-    class T_Tricolor_interface_serialization_output
+    class T_Tricolor_interface_oserialization
     {
 
     public:
 
-      typedef T_Tricolor_interface_serialization_output<TricolorInterface> Self;
+      typedef T_Tricolor_interface_oserialization<TricolorInterface> Self;
 
       //! @}
       //! \name Attributes
@@ -363,7 +363,7 @@ namespace SBL
     public:
 
       //! Constructor initializing the tricolor interface to be serialized.
-      inline T_Tricolor_interface_serialization_output(const TricolorInterface& interface);
+      inline T_Tricolor_interface_oserialization(const TricolorInterface& interface);
                   
       //! @}
       //! \name Serialization
@@ -385,13 +385,13 @@ namespace SBL
       
       //! @}       
             
-    };// end class T_Tricolor_interface_serialization_output
+    };// end class T_Tricolor_interface_oserialization
 
     //Implementation
 
     template <class MolecularInterface>
-    struct T_Molecular_interface_connected_component_serialization_output<MolecularInterface>::
-      Contact_serialization_output
+    struct T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+      Contact_oserialization
     {
 
     private:
@@ -400,7 +400,7 @@ namespace SBL
 
     public:
 
-      Contact_serialization_output(const Contact& contact)
+      Contact_oserialization(const Contact& contact)
 	: m_contact(contact)
       {
       }
@@ -429,8 +429,8 @@ namespace SBL
     };
 
     template <class MolecularInterface>
-    struct T_Molecular_interface_connected_component_serialization_output<MolecularInterface>::
-      Contact_order_3_serialization_output
+    struct T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+      Contact_order_3_oserialization
     {
 
     private:
@@ -439,7 +439,7 @@ namespace SBL
 
     public:
 
-      Contact_order_3_serialization_output(const Contact_order_3& contact_order_3)
+      Contact_order_3_oserialization(const Contact_order_3& contact_order_3)
 	: m_contact_order_3(contact_order_3)
       {
       }
@@ -470,8 +470,8 @@ namespace SBL
 
 
     template <class MolecularInterface>
-    struct T_Molecular_interface_connected_component_serialization_output<MolecularInterface>::
-      Particle_container_serialization_output
+    struct T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+      Particle_container_oserialization
     {
 
     private:
@@ -480,7 +480,7 @@ namespace SBL
 
     public:
 
-      Particle_container_serialization_output(const MolecularInterface* interface)
+      Particle_container_oserialization(const MolecularInterface* interface)
 	: m_interface(interface)
       {
       }
@@ -513,8 +513,8 @@ namespace SBL
     };
 
     template <class MolecularInterface>
-    struct T_Molecular_interface_connected_component_serialization_output<MolecularInterface>::
-      Contact_container_serialization_output
+    struct T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+      Contact_container_oserialization
     {
 
     private:
@@ -523,7 +523,7 @@ namespace SBL
 
     public:
 
-      Contact_container_serialization_output(const MolecularInterface* interface)
+      Contact_container_oserialization(const MolecularInterface* interface)
 	: m_interface(interface)
       {
       }
@@ -539,7 +539,7 @@ namespace SBL
 	      it = this->m_interface->contacts_begin(); 
 	    it != this->m_interface->contacts_end(); it++)
 	  {
-	    Contact_serialization_output cso(*it);
+	    Contact_oserialization cso(*it);
 	    ar << boost::serialization::make_nvp("contact", cso);
 	  }
       }
@@ -557,8 +557,8 @@ namespace SBL
     };
 
     template <class MolecularInterface>
-    struct T_Molecular_interface_connected_component_serialization_output<MolecularInterface>::
-      Contact_order_3_container_serialization_output
+    struct T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+      Contact_order_3_container_oserialization
     {
 
     private:
@@ -567,7 +567,7 @@ namespace SBL
 
     public:
 
-      Contact_order_3_container_serialization_output(const MolecularInterface* interface)
+      Contact_order_3_container_oserialization(const MolecularInterface* interface)
 	: m_interface(interface)
       {
       }
@@ -583,7 +583,7 @@ namespace SBL
 	      it = this->m_interface->frontier_begin(); 
 	    it != this->m_interface->frontier_end(); it++)
 	  {
-	    Contact_order_3_serialization_output tso(*it);
+	    Contact_order_3_oserialization tso(*it);
 	    ar << boost::serialization::make_nvp("contact_order_3", tso);
 	  }
       }
@@ -601,8 +601,8 @@ namespace SBL
     };
             
     template <class MolecularInterface>
-    T_Molecular_interface_connected_component_serialization_output<MolecularInterface>::
-    T_Molecular_interface_connected_component_serialization_output
+    T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
+    T_Molecular_interface_connected_component_oserialization
     (const MolecularInterface& interface)
       : m_interface(&interface)
     {
@@ -611,21 +611,21 @@ namespace SBL
     template <class MolecularInterface>
     template<class Archive>
     void
-    T_Molecular_interface_connected_component_serialization_output<MolecularInterface>::
+    T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
     save(Archive& ar, const unsigned version)const
     {      
-      Particle_container_serialization_output pcso(this->m_interface);
+      Particle_container_oserialization pcso(this->m_interface);
       ar << boost::serialization::make_nvp("particles", pcso);
-      Contact_container_serialization_output ccso(this->m_interface);
+      Contact_container_oserialization ccso(this->m_interface);
       ar << boost::serialization::make_nvp("contacts", ccso);
-      Contact_order_3_container_serialization_output tcso(this->m_interface);
+      Contact_order_3_container_oserialization tcso(this->m_interface);
       ar << boost::serialization::make_nvp("frontier", tcso);
     }
     
     template <class MolecularInterface>
     template<class Archive>
     void
-    T_Molecular_interface_connected_component_serialization_output<MolecularInterface>::
+    T_Molecular_interface_connected_component_oserialization<MolecularInterface>::
     load(Archive& ar, const unsigned version)
     {
       //no load
@@ -633,8 +633,8 @@ namespace SBL
     }    
 
     template <class MolecularInterface>
-    T_Molecular_interface_serialization_output<MolecularInterface>::
-    T_Molecular_interface_serialization_output
+    T_Molecular_interface_oserialization<MolecularInterface>::
+    T_Molecular_interface_oserialization
     (const MolecularInterface& interface)
       : m_interface(&interface)
     {
@@ -643,7 +643,7 @@ namespace SBL
     template <class MolecularInterface>
     template<class Archive>
     void
-    T_Molecular_interface_serialization_output<MolecularInterface>::
+    T_Molecular_interface_oserialization<MolecularInterface>::
     save(Archive& ar, const unsigned version)const
     {	
       unsigned n = this->m_interface->get_number_of_connected_components();
@@ -654,7 +654,7 @@ namespace SBL
 		it = this->m_interface->connected_components_begin(); 
 	      it != this->m_interface->connected_components_end(); it++)
 	    {
-	      Molecular_interface_connected_component_serialization_output ccs(*it);
+	      Molecular_interface_connected_component_oserialization ccs(*it);
 	      ar << boost::serialization::make_nvp("connected_component", ccs);	
 	    }
 	}
@@ -663,7 +663,7 @@ namespace SBL
     template <class MolecularInterface>
     template<class Archive>
     void
-    T_Molecular_interface_serialization_output<MolecularInterface>::
+    T_Molecular_interface_oserialization<MolecularInterface>::
     load(Archive& ar, const unsigned version)
     {
       //no load
@@ -671,8 +671,8 @@ namespace SBL
     }
 
     template <class BicolorInterface>
-    T_Bicolor_interface_serialization_output<BicolorInterface>::
-    T_Bicolor_interface_serialization_output(const BicolorInterface& interface)
+    T_Bicolor_interface_oserialization<BicolorInterface>::
+    T_Bicolor_interface_oserialization(const BicolorInterface& interface)
       : m_interface(&interface)
     {
     }
@@ -680,7 +680,7 @@ namespace SBL
     template <class BicolorInterface>
     template<class Archive>
     void
-    T_Bicolor_interface_serialization_output<BicolorInterface>::
+    T_Bicolor_interface_oserialization<BicolorInterface>::
     save(Archive& ar, const unsigned version)const
     {
       std::string str = 
@@ -709,15 +709,15 @@ namespace SBL
     template <class BicolorInterface>
     template<class Archive>
     void
-    T_Bicolor_interface_serialization_output<BicolorInterface>::
+    T_Bicolor_interface_oserialization<BicolorInterface>::
     load(Archive& ar, const unsigned version)
     {
       assert(false); 
     }
     
     template <class MediatedInterface>
-    T_Mediated_interface_serialization_output<MediatedInterface>::
-    T_Mediated_interface_serialization_output(const MediatedInterface& interface)
+    T_Mediated_interface_oserialization<MediatedInterface>::
+    T_Mediated_interface_oserialization(const MediatedInterface& interface)
       : m_interface(&interface)
     {      
     }
@@ -725,7 +725,7 @@ namespace SBL
     template <class MediatedInterface>
     template<class Archive>
     void
-    T_Mediated_interface_serialization_output<MediatedInterface>::
+    T_Mediated_interface_oserialization<MediatedInterface>::
     save(Archive& ar, const unsigned version)const
     {
       std::string str = 
@@ -766,15 +766,15 @@ namespace SBL
     template <class MediatedInterface>
     template<class Archive>
     void
-    T_Mediated_interface_serialization_output<MediatedInterface>::
+    T_Mediated_interface_oserialization<MediatedInterface>::
     load(Archive& ar, const unsigned version)
     {
       assert(false); 
     }
     
     template <class TricolorInterface>
-    T_Tricolor_interface_serialization_output<TricolorInterface>::
-    T_Tricolor_interface_serialization_output(const TricolorInterface& interface)
+    T_Tricolor_interface_oserialization<TricolorInterface>::
+    T_Tricolor_interface_oserialization(const TricolorInterface& interface)
       : m_interface(&interface)
     {      
     }
@@ -782,7 +782,7 @@ namespace SBL
     template <class TricolorInterface>
     template<class Archive>
     void
-    T_Tricolor_interface_serialization_output<TricolorInterface>::
+    T_Tricolor_interface_oserialization<TricolorInterface>::
     save(Archive& ar, const unsigned version)const
     {
       std::string str = 
@@ -825,7 +825,7 @@ namespace SBL
     template <class TricolorInterface>
     template<class Archive>
     void
-    T_Tricolor_interface_serialization_output<TricolorInterface>::
+    T_Tricolor_interface_oserialization<TricolorInterface>::
     load(Archive& ar, const unsigned version)
     {
       assert(false); 

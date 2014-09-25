@@ -1,7 +1,7 @@
-#ifndef _SBL_IO_MOLECULAR_INTERFACE_DATA_STRUCTURES_VMD_DRAW_HPP_
-#define _SBL_IO_MOLECULAR_INTERFACE_DATA_STRUCTURES_VMD_DRAW_HPP_
+#ifndef _SBL_IO_MOLECULAR_INTERFACES_VMD_DRAW_HPP_
+#define _SBL_IO_MOLECULAR_INTERFACES_VMD_DRAW_HPP_
 
-/** \file Molecular_interface_data_structures_VMD_draw.hpp
+/** \file Molecular_interfaces_VMD_draw.hpp
    \brief Draw a molecular interface on VMD
    \author Frederic Cazals and Tom Dreyfus
    \details 

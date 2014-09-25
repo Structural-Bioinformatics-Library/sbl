@@ -1,8 +1,8 @@
-#ifndef _SBL_CSB_MOLECULAR_INTERFACE_TRAITS_HPP_
-#define _SBL_CSB_MOLECULAR_INTERFACE_TRAITS_HPP_
+#ifndef _SBL_CSB_MOLECULAR_INTERFACES_TRAITS_HPP_
+#define _SBL_CSB_MOLECULAR_INTERFACES_TRAITS_HPP_
 
 /**
-   \file Molecular_interface_traits.hpp
+   \file Molecular_interfaces_traits.hpp
    \brief Traits class defining the data structures encoding the Voronoi interfaces.
    \author Tom Dreyfus
    \details
@@ -54,12 +54,12 @@ namespace SBL
 
     //List of classes
     template <class ParticleWithSystemLabelTraits, class MolecularModel> 
-    class T_Molecular_interface_traits;
+    class T_Molecular_interfaces_traits;
     
     /**
        \addPackageComponent{Molecular_interfaces,
 
-       \class T_Molecular_interface_traits
+       \class T_Molecular_interfaces_traits
 
        \brief Traits class defining the different kind of molecular interfaces.
 
@@ -72,12 +72,12 @@ namespace SBL
 	     class MolecularModel =
 	     CSB::T_Alpha_complex_of_molecular_model<ParticleWithSystemLabelTraits>
 	     >
-    class T_Molecular_interface_traits
+    class T_Molecular_interfaces_traits
     {
       
     public:
 
-      typedef T_Molecular_interface_traits<ParticleWithSystemLabelTraits, 
+      typedef T_Molecular_interfaces_traits<ParticleWithSystemLabelTraits, 
 					   MolecularModel>                Self;
 
       //! \internal
@@ -135,7 +135,7 @@ namespace SBL
 
       //! @}
             
-    };// end class T_Molecular_interface_traits
+    };// end class T_Molecular_interfaces_traits
 
   }//end namespace CSB
 
