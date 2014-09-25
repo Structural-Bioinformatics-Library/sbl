@@ -68,7 +68,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5492</index>
+			<index>8271</index>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>1</shelling_order_of_shell>
@@ -93,7 +93,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5489</index>
+			<index>8268</index>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>4</shelling_order_of_shell>
@@ -118,7 +118,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5445</index>
+			<index>8224</index>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>5</shelling_order_of_shell>
@@ -143,7 +143,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5399</index>
+			<index>8178</index>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>5</shelling_order_of_shell>
@@ -168,7 +168,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4721</index>
+			<index>7500</index>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>4</shelling_order_of_shell>
@@ -193,7 +193,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5470</index>
+			<index>8249</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -213,7 +213,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5438</index>
+			<index>8217</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -233,7 +233,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5436</index>
+			<index>8215</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -253,7 +253,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5435</index>
+			<index>8214</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -273,7 +273,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5411</index>
+			<index>8190</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -293,7 +293,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5403</index>
+			<index>8182</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -313,7 +313,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4723</index>
+			<index>7502</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -333,7 +333,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4722</index>
+			<index>7501</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -353,7 +353,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4712</index>
+			<index>7491</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -373,7 +373,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4703</index>
+			<index>7482</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -393,7 +393,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4693</index>
+			<index>7472</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -413,7 +413,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4692</index>
+			<index>7471</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -433,7 +433,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4691</index>
+			<index>7470</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -453,7 +453,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4684</index>
+			<index>7463</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -473,7 +473,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4687</index>
+			<index>7466</index>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>3</shelling_order_of_shell>
@@ -498,7 +498,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5472</index>
+			<index>8251</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -518,7 +518,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5444</index>
+			<index>8223</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -538,7 +538,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5443</index>
+			<index>8222</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -558,7 +558,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5442</index>
+			<index>8221</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -578,7 +578,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5441</index>
+			<index>8220</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -598,7 +598,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5437</index>
+			<index>8216</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -618,7 +618,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5430</index>
+			<index>8209</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -638,7 +638,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5418</index>
+			<index>8197</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -658,7 +658,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5414</index>
+			<index>8193</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -678,7 +678,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5413</index>
+			<index>8192</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -698,7 +698,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5412</index>
+			<index>8191</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -718,7 +718,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5407</index>
+			<index>8186</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -738,7 +738,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5404</index>
+			<index>8183</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -758,7 +758,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5363</index>
+			<index>8142</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -778,7 +778,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4711</index>
+			<index>7490</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -798,7 +798,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4708</index>
+			<index>7487</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -818,7 +818,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4704</index>
+			<index>7483</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -838,7 +838,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4702</index>
+			<index>7481</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -858,7 +858,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4698</index>
+			<index>7477</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -878,7 +878,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4696</index>
+			<index>7475</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -898,7 +898,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4695</index>
+			<index>7474</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -918,7 +918,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4694</index>
+			<index>7473</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -938,7 +938,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4685</index>
+			<index>7464</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -958,7 +958,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4683</index>
+			<index>7462</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -978,7 +978,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4673</index>
+			<index>7452</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -998,7 +998,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4674</index>
+			<index>7453</index>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>1</shelling_order_of_shell>
@@ -1023,7 +1023,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5513</index>
+			<index>8292</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1043,7 +1043,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5508</index>
+			<index>8287</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1063,7 +1063,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5507</index>
+			<index>8286</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1083,7 +1083,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5491</index>
+			<index>8270</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1103,7 +1103,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5486</index>
+			<index>8265</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1123,7 +1123,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5485</index>
+			<index>8264</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1143,7 +1143,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5484</index>
+			<index>8263</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1163,7 +1163,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5483</index>
+			<index>8262</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1183,7 +1183,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5481</index>
+			<index>8260</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1203,7 +1203,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5477</index>
+			<index>8256</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1223,7 +1223,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5429</index>
+			<index>8208</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1243,7 +1243,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5426</index>
+			<index>8205</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1263,7 +1263,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5424</index>
+			<index>8203</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1283,7 +1283,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5422</index>
+			<index>8201</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1303,7 +1303,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5419</index>
+			<index>8198</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1323,7 +1323,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5410</index>
+			<index>8189</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1343,7 +1343,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5388</index>
+			<index>8167</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1363,7 +1363,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5386</index>
+			<index>8165</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1383,7 +1383,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5380</index>
+			<index>8159</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1403,7 +1403,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5378</index>
+			<index>8157</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1423,7 +1423,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5372</index>
+			<index>8151</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1443,7 +1443,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5371</index>
+			<index>8150</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1463,7 +1463,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5369</index>
+			<index>8148</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1483,7 +1483,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5320</index>
+			<index>8099</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1503,7 +1503,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5300</index>
+			<index>8079</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1523,7 +1523,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5299</index>
+			<index>8078</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1543,7 +1543,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5298</index>
+			<index>8077</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1563,7 +1563,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5296</index>
+			<index>8075</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1583,7 +1583,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5295</index>
+			<index>8074</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1603,7 +1603,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5289</index>
+			<index>8068</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1623,7 +1623,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5282</index>
+			<index>8061</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1643,7 +1643,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4677</index>
+			<index>7456</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1663,7 +1663,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4671</index>
+			<index>7450</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1683,7 +1683,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4655</index>
+			<index>7434</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1703,7 +1703,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4654</index>
+			<index>7433</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1723,7 +1723,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4647</index>
+			<index>7426</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1743,7 +1743,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4646</index>
+			<index>7425</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1763,7 +1763,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4609</index>
+			<index>7388</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1783,7 +1783,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4607</index>
+			<index>7386</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1803,7 +1803,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4608</index>
+			<index>7387</index>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>2</shelling_order_of_shell>
@@ -1828,7 +1828,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5511</index>
+			<index>8290</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1848,7 +1848,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5482</index>
+			<index>8261</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1868,7 +1868,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5480</index>
+			<index>8259</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1888,7 +1888,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5479</index>
+			<index>8258</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1908,7 +1908,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5478</index>
+			<index>8257</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1928,7 +1928,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5474</index>
+			<index>8253</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1948,7 +1948,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5468</index>
+			<index>8247</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1968,7 +1968,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5428</index>
+			<index>8207</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -1988,7 +1988,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5427</index>
+			<index>8206</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2008,7 +2008,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5423</index>
+			<index>8202</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2028,7 +2028,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5421</index>
+			<index>8200</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2048,7 +2048,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5417</index>
+			<index>8196</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2068,7 +2068,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5416</index>
+			<index>8195</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2088,7 +2088,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5409</index>
+			<index>8188</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2108,7 +2108,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5408</index>
+			<index>8187</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2128,7 +2128,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5406</index>
+			<index>8185</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2148,7 +2148,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5405</index>
+			<index>8184</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2168,7 +2168,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5387</index>
+			<index>8166</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2188,7 +2188,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5379</index>
+			<index>8158</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2208,7 +2208,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5365</index>
+			<index>8144</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2228,7 +2228,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5364</index>
+			<index>8143</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2248,7 +2248,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5294</index>
+			<index>8073</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2268,7 +2268,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5292</index>
+			<index>8071</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2288,7 +2288,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5291</index>
+			<index>8070</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2308,7 +2308,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>5290</index>
+			<index>8069</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2328,7 +2328,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4699</index>
+			<index>7478</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2348,7 +2348,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4697</index>
+			<index>7476</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2368,7 +2368,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4682</index>
+			<index>7461</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2388,7 +2388,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4675</index>
+			<index>7454</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2408,7 +2408,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4672</index>
+			<index>7451</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2428,7 +2428,7 @@
 			<element>N</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4658</index>
+			<index>7437</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2448,7 +2448,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4657</index>
+			<index>7436</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2468,7 +2468,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4656</index>
+			<index>7435</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2488,7 +2488,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4650</index>
+			<index>7429</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2508,7 +2508,7 @@
 			<element>C</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4648</index>
+			<index>7427</index>
 		</item>
 		<item>
 			<is_atom>1</is_atom>
@@ -2528,7 +2528,7 @@
 			<element>O</element>
 			<charge>66</charge>
 			<system_index>1</system_index>
-			<index>4649</index>
+			<index>7428</index>
 		</item>
 	</cells_of_shell>
 </ball_shelling_forest>

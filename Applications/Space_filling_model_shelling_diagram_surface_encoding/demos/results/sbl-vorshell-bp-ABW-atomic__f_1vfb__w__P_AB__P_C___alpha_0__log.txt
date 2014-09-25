@@ -50,8 +50,8 @@ Shelling of Patch at Interface(A, AB)
 Statistics:
 Ball Shelling Forest:
 -- maximal shelling order: 5
--- number of connected components per shelling order: 3 1 1 2 1
--- number of cells per shelling order: 42 49 34 14 1
+-- number of connected components per shelling order: 2 1 1 1 2
+-- number of cells per shelling order: 37 39 35 26 3
 -- total number of cells: 140
 
 Report...
@@ -84,12 +84,12 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- PDB File Loader: 0.024
+-- PDB File Loader: 0.029
 -- Labels Loader: 0
--- Alpha Complex: 0.146
--- Structure Classifier: 0.04
--- Alpha Complex of Partner: 0.103
--- Boundary of Partner: 0.127
--- Shelling of Patch at Interface: 0.014
-Total: 0.454
+-- Alpha Complex: 0.174
+-- Structure Classifier: 0.048
+-- Alpha Complex of Partner: 0.131
+-- Boundary of Partner: 0.14
+-- Shelling of Patch at Interface: 0.451
+Total: 0.973
 
