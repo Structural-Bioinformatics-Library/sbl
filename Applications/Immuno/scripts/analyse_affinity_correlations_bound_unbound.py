@@ -13,6 +13,9 @@ if len(sys.argv) < 2:
 
 SAS_EXPANSION_RADIUS = 1.4
 
+
+###### start functions
+
 def get_packing(volume, radius):
     return volume / (4/3 * math.pi * (radius + SAS_EXPANSION_RADIUS) ** 3)
     
@@ -92,7 +95,15 @@ def fill_so_and_packing_bound(packing, shelling, res_dir):
         shelling[sernum] = shelling_order
 
 
-print("pdb_id ipl ipwso s_pack ipdwso iprwso opdwso oprwso s_diff_pack s_ratio_pack s_diff_pack_so1 s_ratio_pack_so1 s_diff_pack_sogt1 s_ratio_pack_sogt1")
+####### end functions
+
+
+out_fname = "data.txt"
+discarded_fname = "discarded.txt"
+out_fh = open(out_fname, "w")
+disc_fh = open(discarded_fname, "w")
+
+out_fh.write("pdb_id ipl ipwso s_pack ipdwso iprwso opdwso oprwso s_diff_pack s_abs_diff_pack s_ratio_pack s_ratio_inv_pack s_diff_pack_so1 s_abs_diff_pack_so1 s_ratio_pack_so1 s_ratio_inv_pack_so1 s_diff_pack_sogt1 s_abs_diff_pack_sogt1 s_ratio_pack_sogt1 s_ratio_inv_pack_sogt1\n")
 
 for res_dir in sorted(os.listdir(".")):
     if not os.path.isdir(res_dir) or res_dir == "old" or \
@@ -112,6 +123,8 @@ for res_dir in sorted(os.listdir(".")):
 
     # print("#i################################################################################")
     if not fill_matchings(matchings, res_dir, cutoff):
+        disc_fh.write("%s\n" % pdb_id)
+        # print("%s\n" % pdb_id)
         continue
     fill_volumes_unbound(packing_all_unbound, res_dir)
     fill_so_and_packing_bound(packing_interface_bound, shelling_interface_bound, res_dir)
@@ -124,11 +137,17 @@ for res_dir in sorted(os.listdir(".")):
     opdwso = 0
     oprwso = 0
     sum_difference_packing_bu = 0
+    sum_abs_difference_packing_bu = 0
     sum_ratio_packing_bu = 0
+    sum_ratio_inv_packing_bu = 0
     sum_difference_packing_bu_so1 = 0
+    sum_abs_difference_packing_bu_so1 = 0
     sum_ratio_packing_bu_so1 = 0
-    sum_difference_packing_bu_sogt1 = 0
+    sum_ratio_inv_packing_bu_so1 = 0
+    sum_difference_packing_bu_sogt1 = 0    
+    sum_abs_difference_packing_bu_sogt1 = 0
     sum_ratio_packing_bu_sogt1 = 0
+    sum_ratio_inv_packing_bu_sogt1 = 0
 
     # DEBUG
     # print(matchings)
@@ -136,6 +155,8 @@ for res_dir in sorted(os.listdir(".")):
 
     for key in packing_all_unbound:
         for u_ser_num in packing_all_unbound[key]:
+            if not key in matchings:
+                continue
             if not u_ser_num in matchings[key]:
                 # print("Nope ", key, u_ser_num)
                 continue
@@ -155,7 +176,9 @@ for res_dir in sorted(os.listdir(".")):
             ipwso += shelling_interface_bound[b_ser_num] / packing_interface_bound[b_ser_num]
 
             packing_unbound_diff = packing_interface_bound[b_ser_num] - packing_all_unbound[key][u_ser_num]
+            packing_unbound_diff_abs = abs(packing_interface_bound[b_ser_num] - packing_all_unbound[key][u_ser_num])
             packing_unbound_ratio = packing_interface_bound[b_ser_num] / packing_all_unbound[key][u_ser_num]
+            packing_unbound_ratio_inv = packing_all_unbound[key][u_ser_num] / packing_interface_bound[b_ser_num]
 
             # inverse-packing-difference-weighted SO
             ipdwso += shelling_interface_bound[b_ser_num] / packing_unbound_diff
@@ -169,14 +192,20 @@ for res_dir in sorted(os.listdir(".")):
             sum_packing += packing_interface_bound[b_ser_num]
             
             sum_difference_packing_bu += packing_unbound_diff
+            sum_abs_difference_packing_bu += packing_unbound_diff_abs
             sum_ratio_packing_bu += packing_unbound_ratio
+            sum_ratio_inv_packing_bu += packing_unbound_ratio_inv
 
             if (shelling_interface_bound[b_ser_num] == 1):
                 sum_difference_packing_bu_so1 += packing_unbound_diff
+                sum_abs_difference_packing_bu_so1 += packing_unbound_diff_abs
                 sum_ratio_packing_bu_so1 += packing_unbound_ratio
+                sum_ratio_inv_packing_bu_so1 += packing_unbound_ratio_inv
             else:
                 sum_difference_packing_bu_sogt1 += packing_unbound_diff
+                sum_abs_difference_packing_bu_sogt1 += packing_unbound_diff_abs
                 sum_ratio_packing_bu_sogt1 += packing_unbound_ratio
+                sum_ratio_inv_packing_bu_sogt1 += packing_unbound_ratio_inv
 
     nb_interface_atoms = len(packing_interface_bound.keys())
     # DEBUG
@@ -205,11 +234,30 @@ for res_dir in sorted(os.listdir(".")):
     #         sum_ratio_packing_bu))
     
        
-        print("%s %s %s %s %s %s %s %s %s %s %s %s %s %s" % 
-              (pdb_id, ipl, ipwso,
-               sum_packing, ipdwso, iprwso, opdwso, oprwso,
-               sum_difference_packing_bu, sum_ratio_packing_bu,
+        out_fh.write("%s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n" % 
+              (pdb_id, 
+               ipl, 
+               ipwso,
+               sum_packing, 
+               ipdwso, 
+               iprwso, 
+               opdwso, 
+               oprwso,
+               sum_difference_packing_bu, 
+               sum_abs_difference_packing_bu, 
+               sum_ratio_packing_bu,
+               sum_ratio_inv_packing_bu,
                sum_difference_packing_bu_so1,
+               sum_abs_difference_packing_bu_so1,
                sum_ratio_packing_bu_so1,
+               sum_ratio_inv_packing_bu_so1,
                sum_difference_packing_bu_sogt1, 
-               sum_ratio_packing_bu_sogt1))
+               sum_abs_difference_packing_bu_sogt1, 
+               sum_ratio_packing_bu_sogt1,
+               sum_ratio_inv_packing_bu_sogt1))
+    else:
+        disc_fh.write("%s\n" % pdb_id)
+        # print("%s\n" % pdb_id)
+
+out_fh.close()
+disc_fh.close()
