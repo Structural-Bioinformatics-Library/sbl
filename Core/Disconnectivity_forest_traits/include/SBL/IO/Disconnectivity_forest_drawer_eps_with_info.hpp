@@ -156,7 +156,7 @@ namespace SBL
         double x = this->m_embedder(v).first - width/2.;
         double y = m_info_y;
 
-        double h=500. * size/maxSize ;
+        double h=500. * (maxSize>0?size/maxSize:1) ;
         
         double xr=x+width;
         double yu=y+h;
