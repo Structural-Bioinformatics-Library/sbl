@@ -1205,7 +1205,11 @@ namespace SBL
 	      ccs[(*jt)->get_union_find_index()] = anchor;
 	  }
 
-	
+      unsigned n = 0;
+      for(unsigned i = 0; i < ccs.size(); i++)
+	if(ccs[i] == i && Self::is_leaf(ccs[i], G))
+	  n++;
+      std::cout << "nb ccs in anchors: " << n << " / " << ccs.size() << std::endl;
       return std::make_pair(Anchors_iterator(Is_anchor(G, level, ccs.begin(), ccs.end()), Self::leaves(G).first, Self::leaves(G).second),
 			    Anchors_iterator(Is_anchor(G, level, ccs.begin(), ccs.end()), Self::leaves(G).second, Self::leaves(G).second));
     }
@@ -1300,6 +1304,11 @@ namespace SBL
 	      ccs[(*jt)->get_union_find_index()] = l;
 	    }
 	}
+
+      unsigned n = 0;
+      for(unsigned i = 0; i < ccs.size(); i++)
+	if(ccs[i] == i && Self::is_leaf(ccs[i], G))
+	  n++;
 
       return std::make_pair(Connected_component_iterator(Is_in_connected_component(G, u, ccs.begin(), ccs.end()), Self::all_leaves(G).first, Self::all_leaves(G).second),
 			    Connected_component_iterator(Is_in_connected_component(G, u, ccs.begin(), ccs.end()), Self::all_leaves(G).second, Self::all_leaves(G).second));
