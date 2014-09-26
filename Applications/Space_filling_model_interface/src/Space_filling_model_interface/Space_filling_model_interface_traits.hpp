@@ -123,7 +123,7 @@ struct T_Space_filling_model_interface_traits
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
 						     Molecular_model_classifier>  Molecular_structure_classifier;
 
-  //! \copydoc SBL::CSB::T_Molecular_interface_builder
+  //! \copydoc SBL::CSB::T_Molecular_interfaces_builder
   typedef SBL::CSB::T_Molecular_interfaces_builder<Particle_traits, 
 						   Molecular_model_classifier>     Molecular_interfaces_builder;
 

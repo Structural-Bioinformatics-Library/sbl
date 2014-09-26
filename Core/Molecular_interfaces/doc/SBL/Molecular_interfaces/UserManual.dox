@@ -193,7 +193,7 @@ Primitive tricolor interface, Fig-intervor "1(a,d)":  \f$ABW\f$.}
 
    \subsection interface-ds-example-interface-ds Molecular_interface_data_structure example
 
-   \include example_molecular_interface_data_structures.cpp
+   \include example_molecular_interfaces_builder.cpp
 
   \section interface-builder-intro Introduction
 

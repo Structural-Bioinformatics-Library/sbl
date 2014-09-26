@@ -10,7 +10,7 @@ graph [ratio=0.5];
 4[fontsize=10, label=< <font color="black"><b>Alpha Complex</b></font><br/><font color="black">--alpha<br align="left"/></font> >, URL="\ref SBL::Modules::T_Alpha_complex_of_molecular_model_module"];
 5[fontsize=10, label=< <font color="black"><b>Structure Classifier</b></font>>, URL="\ref SBL::Modules::T_Molecular_structure_classifier_module"];
 6[fontsize=10, label=< <font color="black"><b>Buried Surface Area</b></font><br/><font color="black">--bsa-intervals<br align="left"/></font> >, style="dashed", URL="\ref SBL::Modules::T_Buried_surface_area_with_labels_module"];
-7[fontsize=10, label=< <font color="black"><b>Molecular Interfaces Builder</b></font><br/><font color="black">--extra-interfaces<br align="left"/>--interface-shelling<br align="left"/></font> >, URL="\ref SBL::Modules::T_Molecular_interface_builder_module"];
+7[fontsize=10, label=< <font color="black"><b>Molecular Interfaces Builder</b></font><br/><font color="black">--extra-interfaces<br align="left"/>--interface-shelling<br align="left"/></font> >, URL="\ref SBL::Modules::T_Molecular_interfaces_module"];
 0->2 ;
 0->3 ;
 2->4 [fontsize=10, label="particles and water probe radius"];

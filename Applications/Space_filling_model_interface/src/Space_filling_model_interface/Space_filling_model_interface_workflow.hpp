@@ -54,7 +54,7 @@ class T_Space_filling_model_interface_workflow;
 
     \li T_Space_filling_model_interface_workflow::BSA_module (optional): computes the Buried Surface Area of each input partner.
 
-    \li T_Space_filling_model_interface_workflow::Interfaces_builder_module: builds the binary interfaces between  each pair of partners having an interface.
+    \li T_Space_filling_model_interface_workflow::Interfaces_module: builds the binary interfaces between  each pair of partners having an interface.
 
     \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_interface} (see T_Space_filling_model_interface_traits).  
 
@@ -83,7 +83,7 @@ public:
   //! \copydoc SBL::Modules::T_Buried_surface_area_with_labels_module
   typedef SBL::Modules::T_Buried_surface_area_with_labels_module<Traits>  BSA_module;
 
-  //! \copydoc SBL::Modules::T_Molecular_interface_builder_module
+  //! \copydoc SBL::Modules::T_Molecular_interfaces_module
   typedef SBL::Modules::T_Molecular_interfaces_module<Traits>      Interfaces_module;
 
 private:
