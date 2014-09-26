@@ -1,4 +1,4 @@
-//Load a PDB file
+//Load a file listing the spheres
 #include <SBL/Models/Spheres_3_file_loader.hpp>
 //CGAL alpha complex
 #include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
