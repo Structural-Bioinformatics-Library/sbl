@@ -43,8 +43,8 @@
 #include <SBL/CSB/Molecular_structure_classifier.hpp>
 #endif
 
-#ifndef _SBL_CSB_MOLECULAR_INTERFACE_BUILDER_HPP_
-#include <SBL/CSB/Molecular_interface_builder.hpp>
+#ifndef _SBL_CSB_MOLECULAR_INTERFACES_BUILDER_HPP_
+#include <SBL/CSB/Molecular_interfaces_builder.hpp>
 #endif
 
 //VMD Output for molecular alpha-complex
@@ -123,9 +123,9 @@ struct T_Space_filling_model_interface_traits
   typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
 						     Molecular_model_classifier>  Molecular_structure_classifier;
 
-  //! \copydoc SBL::CSB::T_Molecular_interface_builder
-  typedef SBL::CSB::T_Molecular_interface_builder<Particle_traits, 
-						  Molecular_model_classifier>     Molecular_interface_builder;
+  //! \copydoc SBL::CSB::T_Molecular_interfaces_builder
+  typedef SBL::CSB::T_Molecular_interfaces_builder<Particle_traits, 
+						   Molecular_model_classifier>     Molecular_interfaces_builder;
 
 };//end struct T_Space_filling_model_interface_traits
 

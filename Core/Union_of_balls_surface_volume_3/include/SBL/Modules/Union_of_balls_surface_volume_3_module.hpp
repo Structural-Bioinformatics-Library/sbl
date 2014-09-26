@@ -138,9 +138,7 @@ namespace SBL
 
        }
     */
-    template <class ModuleTraits, 
-	      class OutputArchive = SBL::IO::T_Hierarchical_serialization_xml_oarchive<typename ModuleTraits::Alpha_complex::Vertex> 
-	      >
+    template <class ModuleTraits, class OutputArchive = boost::archive::xml_oarchive> 
     class T_Union_of_balls_surface_volume_3_module : public SBL::Modules::Module_base
     {
       
@@ -148,8 +146,7 @@ namespace SBL
 
     public:
 
-      typedef T_Union_of_balls_surface_volume_3_module<ModuleTraits, 
-						       OutputArchive>                          Self;
+      typedef T_Union_of_balls_surface_volume_3_module<ModuleTraits, OutputArchive>            Self;
 
       typedef SBL::Modules::Module_base                                                        Base;
 

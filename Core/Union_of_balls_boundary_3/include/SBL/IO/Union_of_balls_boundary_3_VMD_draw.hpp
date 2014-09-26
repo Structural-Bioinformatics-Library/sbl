@@ -48,26 +48,32 @@ namespace SBL
     private:
 
       //! 3D geometric kernel with interval arithmetics.
-      typedef CGAL::Simple_cartesian<double > K;
+      typedef CGAL::Simple_cartesian<double>                             K;
+
+#ifndef NDEBUG
+      //! Geometric kernel for computations over a 3D sphere with interval arithmetics.
+      typedef CGAL::Exact_spherical_kernel_3                             Spherical_kernel;
+#else
+      typedef CGAL::Simple_cartesian<double>                             KE;
 
       //! Kernel for algebraic computations over a 3D sphere with interval arithmetics.
-      typedef CGAL::Algebraic_kernel_for_spheres_2_3<typename K::FT>     AK;
+      typedef CGAL::Algebraic_kernel_for_spheres_2_3<typename KE::FT>     AK;
 
       //! Geometric kernel for computations over a 3D sphere with interval arithmetics.
-      typedef CGAL::Spherical_kernel_3<K, AK>               Spherical_kernel;
-      //typedef CGAL::Exact_spherical_kernel_3                Spherical_kernel;
+      typedef CGAL::Spherical_kernel_3<KE, AK>               Spherical_kernel;
+#endif
 
-      typedef typename Spherical_kernel::Circular_arc_3 Circular_arc_3;
+      typedef typename Spherical_kernel::Circular_arc_3      Circular_arc_3;
 
-      typedef typename Spherical_kernel::Sphere_3       Sphere_3;
+      typedef typename Spherical_kernel::Sphere_3            Sphere_3;
+     
+      typedef typename Spherical_kernel::Root_of_2           Root_of_2;
 
-      typedef typename Spherical_kernel::Root_of_2      Root_of_2;
+      typedef typename K::FT                                 FT;
 
-      typedef typename K::FT                            FT;
+      typedef typename K::Point_3                            Point_3;
 
-      typedef typename K::Point_3                       Point_3;
-
-      typedef typename K::Vector_3                      Vector_3; 
+      typedef typename K::Vector_3                           Vector_3; 
 
     public:
 
@@ -160,9 +166,9 @@ namespace SBL
 	Root_of_2 xt = C.target().x() - C.center().x();
 	Root_of_2 yt = C.target().y() - C.center().y();
 	Root_of_2 zt = C.target().z() - C.center().z();
-	FT xa = S_2.center().x() - S_1.center().x();
-	FT ya = S_2.center().y() - S_1.center().y();
-	FT za = S_2.center().z() - S_1.center().z();
+	typename Spherical_kernel::FT xa = S_2.center().x() - S_1.center().x();
+	typename Spherical_kernel::FT ya = S_2.center().y() - S_1.center().y();
+	typename Spherical_kernel::FT za = S_2.center().z() - S_1.center().z();
 
 	return SBL::GT::Union_of_balls_volume_3_determinant_two_roots()(xs, xt, xa, 
 									ys, yt, ya,

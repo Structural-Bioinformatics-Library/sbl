@@ -271,6 +271,15 @@ namespace SBL
       inline ESBTLMolecularSystem& get_data(void);
 
       //! @}
+      //! \name Modifiers
+      //! @{
+    
+    public:
+
+      //! Checks that water molecules are loaded.
+      inline void set_loaded_water(bool b);
+
+      //! @}
       //! \name Mandatory Requirements
       //! @{
     
@@ -554,6 +563,14 @@ namespace SBL
     {
       assert(this->get_number_of_data() == 1);
       return (*this->m_systems.front())[0];
+    }
+
+    template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>
+    void
+    T_PDB_file_loader<ESBTLMolecularSystem, PDBLineSelector, PDBLineFormat>::
+    set_loaded_water(bool b)
+    {
+      this->m_load_water = b;
     }
 
     template <class ESBTLMolecularSystem, class PDBLineSelector, class PDBLineFormat>

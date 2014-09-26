@@ -1,0 +1,1607 @@
+#ifndef _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_HPP_
+#define _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_HPP_
+
+/**
+   \file Molecular_interfaces_module.hpp
+
+   \brief Module building the bicolor\, mediated and tricolor interfaces of a molecular structure.,
+
+   \author Frederic Cazals and Tom Dreyfus
+   <b>Namespace</b>: Modules\n
+
+   <b>Dependency level</b>: 0\n
+
+   <b>Dependency list</b>: None\n
+ 
+   <b>External Dependency list</b> :
+ */
+
+#ifndef _SBL_MODULES_MODULE_BASE_HPP_
+#include <SBL/Modules/Module_base.hpp>
+#endif
+
+#ifndef _SBL_CADS_CELL_COMPLEX_SHELLING_DIAGRAM_HPP_
+#include <SBL/CADS/Cell_complex_shelling_diagram.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_STATISTICS_HPP_
+#include <SBL/Modules/Molecular_interfaces_module_statistics.hpp>
+#endif
+
+#ifndef _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_OSERIALIZATION_HPP_
+#include <SBL/Modules/Molecular_interfaces_module_oserialization.hpp>
+#endif
+
+#ifndef _SBL_IO_VMD_DRAWER_HPP_
+#include <SBL/IO/VMD_drawer.hpp>
+#endif
+
+#ifndef _SBL_IO_MOLECULAR_INTERFACES_VMD_DRAW_HPP_
+#include <SBL/IO/Molecular_interfaces_VMD_draw.hpp>
+#endif
+
+#ifndef _SBL_IO_ALPHA_COMPLEX_OF_MOLECULAR_MODEL_VMD_DRAW_HPP_
+#include <SBL/IO/Alpha_complex_of_molecular_model_VMD_draw.hpp>
+#endif
+
+namespace SBL
+{
+
+  namespace Modules
+  {
+
+    //List of classes
+    template <class ModuleTraits> 
+    class T_Molecular_interfaces_module;
+
+    /**
+       \addModule{Molecular_interfaces, T_Molecular_interfaces_module,
+       Module building the bicolor\, mediated and tricolor interfaces of a molecular structure.,
+
+       \details It builds from a given structure classifier an object
+       SBL::Modules::T_Molecular_interfaces_module::Molecular_interfaces_builder
+       that groups into data structures the contacts between two given
+       partners\, and possibly contacts mediated by a mediator:
+
+       \li SBL::Modules::T_Molecular_interfaces_module::Bicolor_interface accessible from SBL::Modules::T_Molecular_interfaces_module::get_bicolor_interface\,
+
+       \li SBL::Modules::T_Molecular_interfaces_module::Mediated_interface accessible from SBL::Modules::T_Molecular_interfaces_module::get_mediated_interface\,
+
+       \li SBL::Modules::T_Molecular_interfaces_module::Tricolor_interface accessible from SBL::Modules::T_Molecular_interfaces_module::get_tricolor_interface.
+
+       These data structures offer iterators over the different
+       components of the interfaces (particles of a partner or a
+       mediator\, contacts between two given partners\, or mediated
+       contacts\, connected components of adjacent contacts\,
+       etc...). Note that while the primitive interfaces are computed
+       at the construction of the
+       SBL::Modules::T_Molecular_interfaces_module::Molecular_interfaces_builder
+       object\, the hierarchical interfaces are computed when one wants
+       to access them.
+
+       Various statistics on the interfaces are dumped:
+
+       \li the particles: number of connected components\, number of particles per connected component\,
+
+       \li the contacts: number of contacts per connected component\, surface area\, perimeter and curvature of the interface\,
+
+       \li the interface shelling (optional): integer representing how much a contact is buried in the interface.
+
+       When reporting the results into files\, three files are created for each pair of partners:
+
+       \li an XML file containing the full description of all the
+       interfaces involving the two given partners\,
+
+       \li a VMD file for visualizing the interfaces involving the two
+       given partners; note that when the interface shelling is
+       computed\, the interfaces are colored following the burying of
+       the contacts\,
+
+       \li when computing the interface shelling\, a XML file
+       describing the shelling of the interfaces of the two given
+       partners with all possible mediators.
+
+       \tparam ModuleTraits Traits class defining the type SBL::Modules::T_Molecular_interfaces_module::Molecular_interfaces_builder.
+
+       }
+    */
+    template <class ModuleTraits>
+    class T_Molecular_interfaces_module : public SBL::Modules::Module_base
+    {
+
+      //Types
+
+    public:
+
+      typedef T_Molecular_interfaces_module<ModuleTraits>                       Self;
+
+      typedef SBL::Modules::Module_base                                                Base;
+
+      //! \name Traits Requirements
+      //! @{
+
+    public:
+
+      //! \copydoc SBL::CSB::T_Molecular_interfaces_builder
+      typedef typename ModuleTraits::Molecular_interfaces_builder                       Molecular_interfaces_builder;
+
+      //! @}
+      //! \name Other Types
+      //! @{
+
+    public:
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier
+      typedef typename Molecular_interfaces_builder::Molecular_structure_classifier     Molecular_structure_classifier;
+
+      //! \copydoc SBL::CSB::T_Molecular_interfaces_builder::Bicolor_interface
+      typedef typename Molecular_interfaces_builder::Bicolor_interface                  Bicolor_interface;
+
+      //! \copydoc SBL::CSB::T_Molecular_interfaces_builder::Mediated_interface
+      typedef typename Molecular_interfaces_builder::Mediated_interface                 Mediated_interface;
+
+      //! \copydoc SBL::CSB::T_Molecular_interfaces_builder::Tricolor_interface
+      typedef typename Molecular_interfaces_builder::Tricolor_interface                 Tricolor_interface;
+
+    private:
+
+      //! \cond INTERNAL_PUBLIC_METHODS
+
+      struct Cell_complex_2_traits;
+
+      //! \endcond
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Particle_traits
+      typedef typename Molecular_structure_classifier::Particle_traits                 Particle_traits;
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_classifier::Molecular_model_classifier
+      typedef typename Molecular_structure_classifier::Molecular_model_classifier      Molecular_model_classifier;
+
+      //! \copydoc SBL::CSB::T_Molecular_interfaces_builder::Molecular_structure_traits
+      typedef typename Molecular_interfaces_builder::Molecular_structure_traits         Molecular_structure_traits;
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Partner_labels_traits
+      typedef typename Molecular_structure_traits::Partner_labels_traits               Partner_labels_traits;
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Mediator_labels_traits
+      typedef typename Molecular_structure_traits::Mediator_labels_traits              Mediator_labels_traits;
+
+      //! System's label of partners.
+      typedef typename Partner_labels_traits::Label                                    Partner_label;
+
+      //! System's label of mediators.
+      typedef typename Mediator_labels_traits::Label                                   Mediator_label;
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Partner_labels_forest 
+      typedef typename Molecular_structure_traits::Partner_labels_forest               Partner_labels_forest;
+
+      //! \copydoc SBL::CSB::T_Molecular_structure_traits::Mediator_labels_forest 
+      typedef typename Molecular_structure_traits::Mediator_labels_forest              Mediator_labels_forest;
+
+      //! \copydoc SBL::CSB::T_Molecular_model_classifier_for_alpha_complex::Alpha_complex
+      typedef typename Molecular_model_classifier::Alpha_complex                       Alpha_complex;
+
+      //! \copydoc SBL::Modules::T_Molecular_interfaces_module_statistics
+      typedef SBL::Modules::T_Molecular_interfaces_module_statistics
+      <Molecular_structure_classifier>                                                 Interface_statistics;
+
+      //! \copydoc SBL::CADS::T_Cell_complex_shelling_diagram
+      typedef SBL::CADS::T_Cell_complex_shelling_diagram
+      <typename Cell_complex_2_traits::Cell>                                          Interface_shelling_forest;
+    
+      //! Map recording the bicolor interfaces for each pair of partners.
+      typedef std::map<boost::tuple<Partner_label, Partner_label>,
+		       Bicolor_interface>                                             Bicolor_interfaces_map;
+    
+      //! Map recording the mediated interfaces for each pair of partners with a given mediator.
+      typedef std::map<boost::tuple<Partner_label, Partner_label, Mediator_label>,
+		       Mediated_interface>                                            Mediated_interfaces_map;
+    
+      //! Map recording the tricolor interfaces for each pair of partners with a given mediator.
+      typedef std::map<boost::tuple<Partner_label, Partner_label, Mediator_label>,
+		       Tricolor_interface>                                            Tricolor_interfaces_map;
+
+      //! \copydoc SBL::Modules::T_Bicolor_interface_oserialization
+      typedef SBL::Modules::T_Bicolor_interface_oserialization<Molecular_interfaces_builder>  Bicolor_interface_oserialization;
+
+      //! \copydoc SBL::Modules::T_Mediated_interface_oserialization
+      typedef SBL::Modules::T_Mediated_interface_oserialization<Molecular_interfaces_builder> Mediated_interface_oserialization;
+
+      //! \copydoc SBL::Modules::T_Tricolor_interface_oserialization
+      typedef SBL::Modules::T_Tricolor_interface_oserialization<Molecular_interfaces_builder> Tricolor_interface_oserialization;
+    
+      //! \name Attributes
+      //! @{
+
+    private:
+
+      //! Input functor classifying the particles and contacts within a molecular structure.
+      Molecular_structure_classifier* m_structure_classifier;
+
+      //! Output functor building the primitive and hierarchical interfaces of a molecular structure.
+      Molecular_interfaces_builder* m_interfaces_builder;
+
+      //! Output bicolor interfaces.
+      Bicolor_interfaces_map       m_bicolor_interfaces;
+
+      //! Output mediated interfaces.
+      Mediated_interfaces_map      m_mediated_interfaces;
+
+      //! Output tricolor interfaces.
+      Tricolor_interfaces_map      m_tricolor_interfaces;
+
+      //! Parameter checking that only interfaces between labels with no common ancestors are constructed.
+      bool                         m_extra_interfaces;
+
+      //! Parameter checking that the shelling of the interfaces will be computed.
+      bool                         m_interface_shelling;
+
+      //! Hierarchy of partners' labels (constructed when the module is run).
+      Partner_labels_forest*       m_partners_forest;
+
+      //! Hierarchy of mediators' labels (constructed when the module is run).
+      Mediator_labels_forest*      m_mediators_forest;
+      
+      //! Toolbox for computing high-level statistics overthe interfaces.
+      Interface_statistics         m_statistics;
+
+      //! \cond INTERNAL_PUBLIC_METHODS
+      
+      //! @}
+      //! \name Constructors / Destructors
+      //! @{
+    
+    public:
+  
+      //! Constructs the module with default parameters, and no input / output..
+      inline T_Molecular_interfaces_module(void);
+  
+      //! Constructs the module by cloning the parameters but not the input / output.
+      inline T_Molecular_interfaces_module(const Self& other);
+
+      //! Destructs the interface builder and the labels' forests.
+      inline ~T_Molecular_interfaces_module(void);
+
+      //! \endcond
+
+      //! @}
+      //! \name Input Accessors
+      //! @{
+    
+    public:
+
+      //! Reference to a pointer to the input structure classifier.
+      inline Molecular_structure_classifier*& get_structure_classifier(void);
+
+      //! @}
+      //! \name Output Accessors
+      //! @{
+    
+    public:
+
+      //! Const reference to the output interface builder.
+      inline const Molecular_interfaces_builder& get_interfaces_builder(void)const;
+
+      //! Reference to the output interface builder.
+      inline Molecular_interfaces_builder& get_interfaces_builder(void);
+
+      //! Const reference to the output bicolor interface between the given partners.
+      inline const Bicolor_interface& get_bicolor_interface(Partner_label partner_1, Partner_label partner_2)const;
+
+      //! Reference to the output bicolor interface between the given partners.
+      inline Bicolor_interface& get_bicolor_interface(Partner_label partner_1, Partner_label partner_2);
+
+      //! Const reference to the output mediated interface between the given partners and mediator.
+      inline const Mediated_interface& get_mediated_interface(Partner_label partner_1, Partner_label partner_2, 
+							      Mediator_label mediator)const;
+
+      //! Reference to the output mediated interface between the given partners and mediator.
+      inline Mediated_interface& get_mediated_interface(Partner_label partner_1, Partner_label partner_2, 
+							Mediator_label mediator);
+
+      //! Const reference to the output tricolor interface between the given partners and mediator.
+      inline const Tricolor_interface& get_tricolor_interface(Partner_label partner_1, Partner_label partner_2, 
+							      Mediator_label mediator)const;
+
+      //! Reference to the output tricolor interface between the given partners and mediator.
+      inline Tricolor_interface& get_tricolor_interface(Partner_label partner_1, Partner_label partner_2, 
+							Mediator_label mediator);
+
+      //! @}
+      //! \name Mandatory Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::run
+      inline void run(bool verbose, std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::is_runnable
+      inline bool is_runnable(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::statistics
+      inline void statistics(std::ostream& out);
+
+      //! \copydoc SBL::Modules::Module_base::clone
+      inline Self* clone(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_name
+      inline std::string get_name(void)const;
+
+      //! @}
+      //! \name Optional Requirements
+      //! @{
+    
+    public:
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)const
+      inline const boost::program_options::options_description* get_options(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_options(void)
+      inline boost::program_options::options_description*& get_options(void);
+
+      //! \copydoc SBL::Modules::Module_base::check_options
+      inline bool check_options(std::string& message)const;
+
+      //! \copydoc SBL::Modules::Module_base::get_output_prefix
+      inline std::string get_output_prefix(void)const;
+
+      //! \copydoc SBL::Modules::Module_base::report
+      inline void report(const std::string& prefix);
+
+      //! @}
+      //! \name Internal Methods
+      //! @{
+
+    private:
+
+      //! Prints the number of particles per connected component of the input interface.
+      template <class Interface>
+      inline void print_interface_particles_statistics(const Interface& interface, std::ostream& out)const;
+
+      //! Prints the number of contacts, and the surface area of their dual, per connected component of the input interface.
+      template <class Interface>
+      inline void print_interface_area_statistics(const Interface& interface, std::ostream& out)const;
+
+      //! \copybrief print_interface_area_statistics(const Interface& interface, std::ostream& out)const
+      //! \details Same as previous, but for mediated and tricolor interfaces, and only for contacts incident to the first input partner's label.
+      template <class Interface>
+      inline void  print_interface_area_statistics(const Interface& interface, 
+						   Partner_label partner_1, Partner_label partner_2, Mediator_label mediator, 
+						   std::ostream& out)const;
+      
+      //! \copybrief print_interface_area_statistics(const Interface& interface, std::ostream& out)const
+      //! \details Same as previous, but for mediated and tricolor interfaces.
+      template <class Interface>
+      inline void print_interface_area_statistics(const Interface& interface, Mediator_label mediator, std::ostream& out)const;
+    
+      //! Prints the perimeter of the connected components of the input interface.
+      template <class Interface>
+      inline void print_interface_perimeter_statistics(const Interface& interface, std::ostream& out)const;
+
+      //! Prints the curvatures (signed or unsigned) of the connected components of the input interface.
+      template <class Interface>
+      inline void print_interface_curvature_statistics(const Interface& interface, std::ostream& out, bool is_signed)const;
+
+      //! Prints the signed curvatures of the connected components of the input interface.
+      template <class Interface>
+      inline void print_interface_signed_curvature_statistics(const Interface& interface, std::ostream& out)const;
+
+      //! Prints the unsigned curvatures of the connected components of the input interface.
+      template <class Interface>
+      inline void print_interface_unsigned_curvature_statistics(const Interface& interface, std::ostream& out)const;
+
+      //! Prints all high level statistics over the input bicolor interface.
+      inline void print_bicolor_interface_statistics(const Bicolor_interface& bi, std::ostream& out)const;
+      
+      //! Prints all high level statistics over the input mediated interface.
+      inline void print_mediated_interface_statistics(const Mediated_interface& mi, std::ostream& out)const;
+      
+      //! Prints all high level statistics over the input tricolor interface.
+      inline void print_tricolor_interface_statistics(const Tricolor_interface& ti, std::ostream& out)const;
+
+      //! Prints all high level statistics over the input interface's shelling.
+      inline void print_interface_shelling_statistics(const Interface_shelling_forest& shelling, std::ostream& out)const;
+
+      //! Draw in a file the input bicolor interface (particles and Voronoi interface).
+      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Bicolor_interface& interface);
+
+      //! Draw in a file the input mediated interface (particles and Voronoi interface).
+      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Mediated_interface& interface);
+
+      //! Draw in a file the input tricolor interface (particles and Voronoi interface).
+      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface);
+
+      //! Draw in a file the input tricolor interface (particles and Voronoi interface colored by the shelling order of its Voronoi faces).
+      inline void report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling);
+      
+      //! @}
+
+    };//end class T_Molecular_interfaces_module
+  
+    //Implementation
+
+    //! \cond INTERNAL_PUBLIC_METHODS
+
+    //! Traits class defining base types and static methods on a 2D cell complex representing a molecular interface (see \refPackage{Cell_complex_shelling_diagram}).
+    template <class ModuleTraits>
+    struct T_Molecular_interfaces_module<ModuleTraits>::
+      Cell_complex_2_traits
+    {
+
+      //Types
+
+    public:
+
+      typedef Cell_complex_2_traits                       Self;
+
+      //! \name Cell Complex Objects
+      //! @{
+
+    public:
+
+      //! The cell complex is a tricolor molecular interface.
+      typedef Tricolor_interface                          Cell_complex;
+
+      //! Wrapper for a contact, that is the cell of the cell complex, allowing to compare two contacts, and to serialize a contact.
+      struct Cell
+      {
+
+	//Types
+
+      public:
+
+	typedef Cell  Self;
+
+	//! \name Attributes
+	//! @{
+
+      public:
+
+	//! Contact of the wrapper.
+	typename Molecular_structure_classifier::Contact contact;
+    
+	//! @}
+	//! \name Constructors
+	//! @{
+
+      public:
+
+	//! Initialize with the input contact.
+	inline Cell(const typename Molecular_structure_classifier::Contact& c):contact(c){}
+
+	//! Copy constructor.
+	inline Cell(const Cell& cell):contact(cell.contact){}
+
+	//! Default constructor (contact not initialized).
+	inline Cell(void):contact(){}
+    
+	//! @}
+	//! \name Ordering
+	//! @{
+
+      public:
+
+	//! Compare two contacts lexicographically using the natural order over the particles.
+	inline friend bool operator<(const Cell& c, const Cell& d)
+	{
+	  typename Molecular_structure_classifier::Particle_handle_with_order c1 = c.contact.get<0>();
+	  typename Molecular_structure_classifier::Particle_handle_with_order c2 = c.contact.get<1>();
+	  if(c2 < c1)
+	    std::swap(c1, c2);
+	  typename Molecular_structure_classifier::Particle_handle_with_order d1 = d.contact.get<0>();
+	  typename Molecular_structure_classifier::Particle_handle_with_order d2 = d.contact.get<1>();
+	  if(d2 < d1)
+	    std::swap(d1, d2);
+	  return
+	    (c1 < d1) || (c1 == d1 && c2 < d2);
+	}
+    
+	//! @}
+	//! \name Serialization
+	//! @{
+
+      public:
+
+	//! Serialize the contact by saving the two incident particles.
+	template<class Archive> 
+	inline void save(Archive& ar, const unsigned version)const
+	{
+	  ar & boost::serialization::make_nvp("particle_1", *contact.get<0>());
+	  ar & boost::serialization::make_nvp("particle_2", *contact.get<1>());
+	}
+
+	//! Load a contact (not implemented).
+	template<class Archive> 
+	inline void load(Archive& ar, const unsigned version)
+	{
+	  assert(false);
+	}
+
+	BOOST_SERIALIZATION_SPLIT_MEMBER();
+    
+	//! @}
+
+      };//end struct Cell
+    
+      //! @}
+      //! \name Iterators
+      //! @{
+
+    public:
+
+      //! Functor creating a cell from a contact.
+      struct Get_cell_from_contact
+      {
+
+	//Types
+
+      public:
+
+	typedef Get_cell_from_contact Self;
+
+	//! Result of the functor, that is a cell.
+	typedef Cell result_type;
+    
+	//! @}
+	//! \name Functors
+	//! @{
+
+      public:
+
+	//! Simple functor returning the cell wrapper  of the input contact.
+	inline result_type operator()(const typename Molecular_structure_classifier::Contact& contact)const
+	{
+	  return Cell(contact);
+	}
+    
+	//! @}
+
+      };//end struct Get_cell_from_contact
+
+      //! Iterator over the cells of the complex, i.e the contacts, or Voronoi faces, of the interface.
+      typedef boost::transform_iterator<Get_cell_from_contact,
+					typename Cell_complex::Contacts_iterator>     Cells_iterator;
+
+      //! Iterator over the boundaries of all cells in a complex, i.e the Voronoi edges bounding the Voronoi faces (or contacts) in the interface.
+      struct Cell_boundaries_iterator : public std::iterator<std::input_iterator_tag,
+							     std::pair<Cell, Cell> >
+      {
+
+	//Types
+
+      public:
+
+	typedef Cell_boundaries_iterator                                       Self;
+
+	typedef std::iterator<std::input_iterator_tag, std::pair<Cell, Cell> > Base;
+
+	//! \name Attributes
+	//! @{
+
+      private:
+
+	//! Current iterator over the boundaries of cells that are not at the boundary of the interface.
+	typename Cell_complex::Not_frontier_iterator m_it;
+
+	//! End iterator over the boundaries of cells that are not at the boundary of the interface.
+	typename Cell_complex::Not_frontier_iterator m_end;
+    
+	//! @}
+	//! \name Constructors
+	//! @{
+
+      public:
+
+	//! Initialize the start and the end of the traversal over the boundaries of cells that are not at the boundary of the interface.
+	inline Cell_boundaries_iterator(typename Cell_complex::Not_frontier_iterator it,
+					typename Cell_complex::Not_frontier_iterator end)
+	  : m_it(it),
+	    m_end(end)
+	{
+	}
+
+	//! Copy constructor.
+	inline Cell_boundaries_iterator(const Cell_boundaries_iterator& other)
+	  : m_it(other.m_it),
+	    m_end(other.m_end)
+	{
+	}
+    
+	//! @}
+	//! \name Iterator Operators
+	//! @{
+      
+	//! Return a pair of cells from the triple of particles defining the boundary of two cells pointed by the current iterator.
+	inline std::pair<Cell, Cell> operator*(void)const
+	{
+	  assert(this->m_it != this->m_end);
+	  assert(this->m_it->second > 1);
+	  std::pair<Cell, Cell> p(Cell(boost::make_tuple(this->m_it->first.get<0>(),
+							 this->m_it->first.get<1>())),
+				  Cell(boost::make_tuple(this->m_it->first.get<1>(), 
+							 this->m_it->first.get<2>())));
+	  return p;
+	}
+      
+	//! Increment the current iterator to the next boundary.
+	inline Cell_boundaries_iterator& operator++(void)
+	{
+	  assert(this->m_it != this->m_end);
+	  this->m_it++;
+	  return *this;
+	}
+      
+	//! Increment the current iterator to the next boundary.
+	inline Cell_boundaries_iterator operator++(int)
+	{
+	  Cell_boundaries_iterator tmp(*this); 
+	  operator++() ;
+	  return tmp;
+	}
+
+	//! Equality test comparing the current and end iterators stored on two iterators.
+	inline bool operator==(const Cell_boundaries_iterator& other)
+	{
+	  return this->m_it == other.m_it && this->m_end == other.m_end;
+	}
+
+	//! Inequality test comparing the current and end iterators stored on two iterators.
+	inline bool operator!=(const Cell_boundaries_iterator& other)
+	{
+	  return this->m_it != other.m_it || this->m_end != other.m_end;
+	}
+    
+	//! @}
+
+      };//end struct Cell_boundaries_iterator
+    
+      //! @}
+      //! \name Static Methods
+      //! @{
+
+    public:
+
+      //! Check that a cell is at the boundary of the input cell complex.
+      static inline bool is_at_boundary(Cell_complex& complex, const Cell& cell)
+      {
+	return complex.is_at_frontier(cell.contact);
+      }
+
+      //! Iterator starting the set of cells in the input cell complex.
+      static inline Cells_iterator cells_begin(Cell_complex& complex)
+      {
+	return Cells_iterator(complex.contacts_begin(), Get_cell_from_contact());
+      }
+
+      //! Iterator ending the set of cells in the input cell complex.
+      static inline Cells_iterator cells_end(Cell_complex& complex)
+      {
+	return Cells_iterator(complex.contacts_end(), Get_cell_from_contact());
+      }
+
+      //! Iterator starting the set of boundaries in the input cell complex.
+      static inline Cell_boundaries_iterator cell_boundaries_begin(Cell_complex& complex)
+      {
+	return Cell_boundaries_iterator(complex.not_frontier_begin(), complex.not_frontier_end());
+      }
+
+      //! Iterator ending the set of boundaries in the input cell complex.
+      static inline Cell_boundaries_iterator cell_boundaries_end(Cell_complex& complex)
+      {
+	return Cell_boundaries_iterator(complex.not_frontier_end(), complex.not_frontier_end());
+      }
+    
+      //! @}
+
+
+    };//end struct Cell_complex_2_traits
+
+    template <class ModuleTraits>
+    T_Molecular_interfaces_module<ModuleTraits>::
+    T_Molecular_interfaces_module(void)
+      : Base("Molecular Interface Builder"),
+	m_interfaces_builder(NULL),
+	m_extra_interfaces(false),
+	m_interface_shelling(false),
+	m_partners_forest(NULL),
+	m_mediators_forest(NULL)
+    {
+      this->get_options()->add_options()
+	("extra-interfaces",
+	 boost::program_options::value<bool>(&this->m_extra_interfaces)->default_value(false)->implicit_value(true), "Report only interfaces between labels having no common ancestors")
+	("interface-shelling",
+	 boost::program_options::value<bool>(&this->m_interface_shelling)->default_value(false)->implicit_value(true), "Do the shelling of each non empty tricolor interface");
+    }
+
+    template <class ModuleTraits>
+    T_Molecular_interfaces_module<ModuleTraits>::
+    T_Molecular_interfaces_module(const Self& other)
+      : Base(),
+	m_interfaces_builder(NULL),
+	m_extra_interfaces(other.m_extra_interfaces),
+	m_interface_shelling(other.m_interface_shelling),
+	m_partners_forest(NULL),
+	m_mediators_forest(NULL)
+    {
+    }
+  
+    template <class ModuleTraits>
+    T_Molecular_interfaces_module<ModuleTraits>::
+    ~T_Molecular_interfaces_module(void)
+    {
+      if(this->m_interfaces_builder != NULL) 
+	delete this->m_interfaces_builder;
+      this->m_interfaces_builder = NULL;
+
+      if(this->m_partners_forest != NULL) 
+	delete this->m_partners_forest;
+      this->m_partners_forest = NULL;
+
+      if(this->m_mediators_forest != NULL) 
+	delete this->m_mediators_forest;
+      this->m_mediators_forest = NULL;
+    }
+
+    //! \endcond
+
+    template <class ModuleTraits>
+    typename T_Molecular_interfaces_module<ModuleTraits>::Molecular_structure_classifier*&
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_structure_classifier(void)
+    {
+      return this->m_structure_classifier;
+    }
+
+    template <class ModuleTraits>
+    const typename T_Molecular_interfaces_module<ModuleTraits>::Molecular_interfaces_builder&
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_interfaces_builder(void)const
+    {
+      assert(this->m_interfaces_builder != NULL);
+      return *this->m_interfaces_builder;
+    }
+
+    template <class ModuleTraits>
+    typename T_Molecular_interfaces_module<ModuleTraits>::Molecular_interfaces_builder&
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_interfaces_builder(void)
+    {
+      assert(this->m_interfaces_builder != NULL);
+      return *this->m_interfaces_builder;
+    }
+
+    template <class ModuleTraits>
+    const typename T_Molecular_interfaces_module<ModuleTraits>::Bicolor_interface&
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_bicolor_interface(Partner_label partner_1, Partner_label partner_2)const
+    {
+      if(partner_2 < partner_1)
+	std::swap(partner_1, partner_2);
+      assert(this->m_bicolor_interfaces.find(boost::make_tuple(partner_1, partner_2)) != this->m_bicolor_interfaces.end());
+      return this->m_bicolor_interfaces.find(boost::make_tuple(partner_1, partner_2))->second;
+    }
+
+    template <class ModuleTraits>
+    typename T_Molecular_interfaces_module<ModuleTraits>::Bicolor_interface&
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_bicolor_interface(Partner_label partner_1, Partner_label partner_2)
+    {
+      if(partner_2 < partner_1)
+	std::swap(partner_1, partner_2);
+      assert(this->m_bicolor_interfaces.find(boost::make_tuple(partner_1, partner_2)) != this->m_bicolor_interfaces.end());
+      return this->m_bicolor_interfaces.find(boost::make_tuple(partner_1, partner_2))->second;
+    }
+
+    template <class ModuleTraits>
+    const typename T_Molecular_interfaces_module<ModuleTraits>::Mediated_interface&
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_mediated_interface(Partner_label partner_1, Partner_label partner_2,  Mediator_label mediator)const
+    {
+      if(partner_2 < partner_1)
+	std::swap(partner_1, partner_2);
+      assert(this->m_mediated_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator)) != this->m_mediated_interfaces.end());
+      return this->m_mediated_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator))->second;
+    }
+
+    template <class ModuleTraits>
+    typename T_Molecular_interfaces_module<ModuleTraits>::Mediated_interface&
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_mediated_interface(Partner_label partner_1, Partner_label partner_2,  Mediator_label mediator)
+    {
+      if(partner_2 < partner_1)
+	std::swap(partner_1, partner_2);
+      assert(this->m_mediated_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator)) != this->m_mediated_interfaces.end());
+      return this->m_mediated_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator))->second;
+    }
+
+    template <class ModuleTraits>
+    const typename T_Molecular_interfaces_module<ModuleTraits>::Tricolor_interface&
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_tricolor_interface(Partner_label partner_1, Partner_label partner_2, Mediator_label mediator)const
+    {
+      if(partner_2 < partner_1)
+	std::swap(partner_1, partner_2);
+      assert(this->m_tricolor_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator)) != this->m_tricolor_interfaces.end());
+      return this->m_tricolor_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator))->second;
+    }
+
+    template <class ModuleTraits>
+    typename T_Molecular_interfaces_module<ModuleTraits>::Tricolor_interface&
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_tricolor_interface(Partner_label partner_1, Partner_label partner_2, Mediator_label mediator)
+    {
+      if(partner_2 < partner_1)
+	std::swap(partner_1, partner_2);
+      assert(this->m_tricolor_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator)) != this->m_tricolor_interfaces.end());
+      return this->m_tricolor_interfaces.find(boost::make_tuple(partner_1, partner_2, mediator))->second;
+    }
+
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    run(bool verbose, std::ostream& out)
+    {
+      this->m_bicolor_interfaces.clear();
+      this->m_mediated_interfaces.clear();
+      this->m_tricolor_interfaces.clear();
+
+      if(this->m_interfaces_builder != NULL)
+	delete this->m_interfaces_builder;
+      this->m_interfaces_builder = new Molecular_interfaces_builder(*this->get_structure_classifier());
+
+      if(this->m_partners_forest != NULL)
+	delete this->m_partners_forest;
+      this->m_partners_forest =new Partner_labels_forest();
+      if(this->m_mediators_forest != NULL)
+	delete this->m_mediators_forest;
+      this->m_mediators_forest =new Mediator_labels_forest();
+
+      for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest->labels_begin(); it != this->m_partners_forest->labels_end(); it++)
+	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest->labels_end(); jt++)
+	  if(it != jt)
+	    {
+	      Partner_label partner_1 = *it;
+	      Partner_label partner_2 = *jt;
+	      if(partner_2 < partner_1)
+		std::swap(partner_1, partner_2);
+	      
+	      if(this->m_partners_forest->is_ancestor(partner_1, partner_2) || this->m_partners_forest->is_ancestor(partner_2, partner_1))
+		continue;
+	      
+	      this->m_bicolor_interfaces.insert(std::make_pair(boost::make_tuple(partner_1, partner_2), 
+							       this->m_interfaces_builder->get_bicolor_interface(partner_1, partner_2)));
+	  
+	      for(typename Mediator_labels_forest::Labels_iterator kt = this->m_mediators_forest->labels_begin(); kt != this->m_mediators_forest->labels_end(); kt++)
+		{
+		  Mediator_label mediator = *kt;
+
+		  this->m_mediated_interfaces.insert(std::make_pair(boost::make_tuple(partner_1, partner_2, mediator), 
+								    this->m_interfaces_builder->get_mediated_interface(partner_1, partner_2, mediator)));
+		  
+		  this->m_tricolor_interfaces.insert(std::make_pair(boost::make_tuple(partner_1, partner_2, mediator), 
+								    this->m_interfaces_builder->get_tricolor_interface(partner_1, partner_2, mediator)));
+		}
+	    }
+    
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Molecular_interfaces_module<ModuleTraits>::
+    is_runnable(void)const
+    {
+      return this->m_structure_classifier != NULL;
+    }
+
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    statistics(std::ostream& out)
+    {
+      if(this->m_interfaces_builder == NULL)
+	return;
+
+      out << "Statistics on the interfaces..." << std::endl;
+
+      for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest->labels_begin(); it != this->m_partners_forest->labels_end(); it++)
+	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest->labels_end(); jt++)
+	  if(it != jt)
+	    {
+	      Partner_label partner_1 = *it;
+	      Partner_label partner_2 = *jt;
+	      if(partner_2 < partner_1)
+		std::swap(partner_1, partner_2);
+
+	      Partner_label it_root = partner_1;
+	      while(Partner_labels_traits::get_parent_of(it_root) != it_root && it_root != partner_2)
+		it_root = Partner_labels_traits::get_parent_of(it_root);
+		
+	      if(it_root == partner_2)
+		continue;
+
+	      Partner_label jt_root = partner_2;
+	      while(Partner_labels_traits::get_parent_of(jt_root) != jt_root && jt_root != partner_1)
+		jt_root = Partner_labels_traits::get_parent_of(jt_root);
+		
+	      if(jt_root == partner_1)
+		continue;
+	  
+	      if(this->m_extra_interfaces && it_root == jt_root)
+		continue;
+
+	      this->print_bicolor_interface_statistics(this->get_bicolor_interface(partner_1, partner_2), out);
+		
+
+	      for(typename Mediator_labels_forest::Labels_iterator kt = this->m_mediators_forest->labels_begin(); kt != this->m_mediators_forest->labels_end(); kt++)
+		{
+		  Mediator_label mediator = *kt;
+
+		  this->print_mediated_interface_statistics(this->get_mediated_interface(partner_1, partner_2, mediator), out);
+		  this->print_tricolor_interface_statistics(this->get_tricolor_interface(partner_1, partner_2, mediator), out);
+		  if(this->m_interface_shelling && !this->get_tricolor_interface(partner_1, partner_2, mediator).is_empty())
+		    {
+		      Interface_shelling_forest shelling;
+		      shelling.template build<Cell_complex_2_traits>(this->get_tricolor_interface(partner_1, partner_2, mediator));
+		      this->print_interface_shelling_statistics(shelling, out);
+		    }
+		}
+
+	    }
+
+    }
+    
+    template <class ModuleTraits>
+    T_Molecular_interfaces_module<ModuleTraits>*
+    T_Molecular_interfaces_module<ModuleTraits>::
+    clone(void)const
+    {
+      return new Self(*this);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_name(void)const
+    {
+      return "SBL::Modules::T_Molecular_interfaces_module";
+    }
+
+    template <class ModuleTraits>
+    const boost::program_options::options_description*
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_options(void)const
+    {
+      return Base::get_options();
+    }
+
+    template <class ModuleTraits>
+    boost::program_options::options_description*&
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_options(void)
+    {
+      return Base::get_options();
+    }
+
+    template <class ModuleTraits>
+    bool
+    T_Molecular_interfaces_module<ModuleTraits>::
+    check_options(std::string& message)const
+    {
+      return Base::check_options(message);
+    }
+
+    template <class ModuleTraits>
+    std::string
+    T_Molecular_interfaces_module<ModuleTraits>::
+    get_output_prefix(void)const
+    {
+      return "";
+    }
+
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    report(const std::string& prefix)
+    {
+      if(this->m_interfaces_builder == NULL)
+	return;
+      
+      const Alpha_complex& alpha_complex = this->m_interfaces_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
+
+      for(typename Partner_labels_forest::Labels_iterator it = this->m_partners_forest->labels_begin(); it != this->m_partners_forest->labels_end(); it++)
+	for(typename Partner_labels_forest::Labels_iterator jt = it; jt != this->m_partners_forest->labels_end(); jt++)
+	  if(it != jt)
+	    {
+	      Partner_label partner_1 = *it;
+	      Partner_label partner_2 = *jt;
+	      if(partner_2 < partner_1)
+		std::swap(partner_1, partner_2);
+
+	      std::string f_name_vmd =
+		prefix + "_" + 
+		Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) +
+		"__interfaces.vmd";
+	      std::ofstream* vmd_out = NULL;
+	      SBL::IO::VMD_drawer* drawer = NULL;
+
+	      Partner_label it_root = partner_1;
+	      while(Partner_labels_traits::get_parent_of(it_root) != it_root && it_root != partner_2)
+		it_root = Partner_labels_traits::get_parent_of(it_root);
+		
+	      if(it_root == partner_2)
+		continue;
+
+	      Partner_label jt_root = partner_2;
+	      while(Partner_labels_traits::get_parent_of(jt_root) != jt_root && jt_root != partner_1)
+		jt_root = Partner_labels_traits::get_parent_of(jt_root);
+		
+	      if(jt_root == partner_1)
+		continue;
+	  
+	      if(this->m_extra_interfaces && it_root == jt_root)
+		continue;
+	      
+	      Bicolor_interface_oserialization bio(this->get_bicolor_interface(partner_1, partner_2), alpha_complex);
+
+	      std::list<Mediated_interface_oserialization> mios;
+	      std::list<Tricolor_interface_oserialization> tios;
+	      bool is_existing = !this->get_bicolor_interface(partner_1, partner_2).is_empty();
+
+	      for(typename Mediator_labels_forest::Labels_iterator kt = this->m_mediators_forest->labels_begin(); kt != this->m_mediators_forest->labels_end(); kt++)
+		{
+		  Mediator_label mediator = *kt;
+		  
+		  mios.push_back(Mediated_interface_oserialization(this->get_mediated_interface(partner_1, partner_2, mediator), alpha_complex));
+		  tios.push_back(Tricolor_interface_oserialization(this->get_tricolor_interface(partner_1, partner_2, mediator), alpha_complex));
+		  
+		  if(!this->get_mediated_interface(partner_1, partner_2, mediator).is_empty() || 
+		     !this->get_tricolor_interface(partner_1, partner_2, mediator).is_empty())
+		    is_existing = true;
+		}
+
+	      if(is_existing)
+		{
+		  std::string f_name =
+		    prefix + "_" + 
+		    Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) +
+		    "__interfaces.xml";
+		  std::ofstream xml_out(f_name.c_str());
+		  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(xml_out);
+	  
+		  if(!this->get_bicolor_interface(partner_1, partner_2).is_empty())
+		    {
+		      std::string bio_name = Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) + "_interface_output";
+		      *xml << boost::serialization::make_nvp(bio_name.c_str(), bio);
+		      
+		      vmd_out = new std::ofstream(f_name_vmd.c_str());
+		      drawer = new SBL::IO::VMD_drawer(*vmd_out);
+		      drawer->set_cloning(true);
+		      drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
+		      this->report_VMD_interface(*drawer, this->get_bicolor_interface(partner_1, partner_2));
+		    }
+
+		  typename std::list<Mediated_interface_oserialization>::const_iterator mios_it = mios.begin();
+		  typename std::list<Tricolor_interface_oserialization>::const_iterator tios_it = tios.begin();
+		  for(; mios_it != mios.end() && tios_it != tios.end(); mios_it++, tios_it++)
+		    {
+		      if(!mios_it->interface.is_empty())
+			{
+			  std::string mio_name = 
+			    Partner_labels_traits::to_string(partner_1) + Mediator_labels_traits::to_string(mios_it->interface.get_mediator()) + "-" +
+			    Partner_labels_traits::to_string(partner_2) + Mediator_labels_traits::to_string(mios_it->interface.get_mediator()) +
+			    "_interface_output";
+			  *xml << boost::serialization::make_nvp(mio_name.c_str(), *mios_it);
+
+			  if(vmd_out == NULL)
+			    {
+			      vmd_out = new std::ofstream(f_name_vmd.c_str());
+			      drawer = new SBL::IO::VMD_drawer(*vmd_out);
+			      drawer->set_cloning(true);
+			      drawer->set_added_radius(CGAL::to_double(this->get_structure_classifier()->get_model_classifier().get_geometric_model().get_added_radius()));
+			    }
+			  this->report_VMD_interface(*drawer, mios_it->interface);
+			}
+		      if(!tios_it->interface.is_empty())
+			{
+			  std::string ti_name = 
+			    Partner_labels_traits::to_string(partner_1) + Partner_labels_traits::to_string(partner_2) +
+			    Mediator_labels_traits::to_string(tios_it->interface.get_mediator());
+			  std::string tio_name = ti_name + "_interface_output";
+			  *xml << boost::serialization::make_nvp(tio_name.c_str(), *tios_it);
+
+			  if(vmd_out == NULL)
+			    {
+			      vmd_out = new std::ofstream(f_name_vmd.c_str());
+			      drawer = new SBL::IO::VMD_drawer(*vmd_out);
+			      drawer->set_cloning(true);
+			    }
+
+			  if(!this->m_interface_shelling)
+			    {
+			      this->report_VMD_interface(*drawer, tios_it->interface);
+			    }
+			  else
+			    {
+			      std::string f_name_dot = prefix + ti_name + "_interface-shelling.dot";
+			      std::string f_name_so_xml = prefix + ti_name + "_interface-shelling.xml";
+			      std::ofstream dot_out(f_name_dot.c_str());
+			      std::ofstream so_xml_out(f_name_so_xml.c_str());
+			      boost::archive::xml_oarchive* so_xml = new boost::archive::xml_oarchive(so_xml_out);
+			      Interface_shelling_forest shelling;
+			      shelling.template build<Cell_complex_2_traits>(tios_it->interface);
+			      shelling.print(dot_out);
+			      std::string so_name = ti_name + "_interface_shelling";
+			      *so_xml <<  boost::serialization::make_nvp(so_name.c_str(), shelling);
+			      delete so_xml;
+			      so_xml_out.close();
+			      dot_out.close();
+
+			      this->report_VMD_interface(*drawer, tios_it->interface, shelling);
+			    }
+
+			}
+		    }
+
+		  delete vmd_out;
+		  delete drawer;
+		  delete xml;
+		  xml_out.close();
+		}
+
+	    }
+    }
+      
+    template <class ModuleTraits>
+    template <class Interface>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_interface_particles_statistics(const Interface& interface, std::ostream& out)const
+    {
+      out << "-- number of particles per connected component" << std::endl;
+      out << "-- --";
+      for(typename Interface::Connected_components_iterator
+	    it = interface.connected_components_begin();
+	  it !=  interface.connected_components_end(); it++)
+	out << " " << it->get_number_of_particles(); 
+      out << std::endl << "-- -- Total: " << interface.get_number_of_particles() << std::endl;
+    }
+      
+    template <class ModuleTraits>
+    template <class Interface>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_interface_area_statistics(const Interface& interface, std::ostream& out)const
+    {
+      const Alpha_complex& alpha_complex = this->m_interfaces_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
+
+      double total_area = 0;
+      out << "-- number of contacts per connected component with interface area (in squared Angstrom): " << std::endl;
+      out << "-- --";
+      for(typename Interface::Connected_components_iterator
+	    it = interface.connected_components_begin();
+	  it !=  interface.connected_components_end(); it++)
+	{
+	  double area = this->m_statistics.compute_area(alpha_complex, it->contacts_begin(), 
+							it->contacts_end(), interface.get_first_partner());
+	  total_area += area;
+	  out << " (" << it->get_number_of_contacts()
+	      << ", " << area << ")";
+	}
+      out << std::endl << "-- -- Total: (" << interface.get_number_of_contacts() 
+	  << ", " << total_area << ")" << std::endl;
+      
+    }
+      
+    template <class ModuleTraits>
+    template <class Interface>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_interface_area_statistics(const Interface& interface, Partner_label partner_1, Partner_label partner_2, Mediator_label mediator, std::ostream& out)const
+    {
+      const Alpha_complex& alpha_complex = this->m_interfaces_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
+      double total_area = 0;
+      out << "-- number of contacts (" 
+	  << Partner_labels_traits::to_string(partner_1) 
+	  << " side) per connected component with interface area (in squared Angstrom): " << std::endl;
+      out << "-- --";
+      for(typename Interface::Connected_components_iterator
+	    it = interface.connected_components_begin();
+	  it !=  interface.connected_components_end(); it++)
+	if(it->get_number_of_contacts(partner_1, mediator) > 0 || it->get_number_of_contacts(partner_1, partner_2) > 0) 
+	  {
+	    double area = this->m_statistics.compute_area(alpha_complex, it->contacts_begin(), 
+							  it->contacts_end(), partner_1);
+	    total_area += area;
+	    out << " (" << (it->get_number_of_contacts(partner_1, mediator) + it->get_number_of_contacts(partner_1, partner_2))
+		<< ", " << area
+		<< ")";
+	  }
+      out << std::endl << "-- -- Total: (" 
+	  << (interface.get_number_of_contacts(partner_1, mediator) + interface.get_number_of_contacts(partner_1, partner_2)) 
+	  << ", " << total_area << ")" << std::endl;      
+    }
+      
+    template <class ModuleTraits>
+    template <class Interface>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_interface_area_statistics(const Interface& interface, Mediator_label mediator, std::ostream& out)const
+    {
+      this->print_interface_area_statistics(interface, interface.get_first_partner(), interface.get_second_partner(), mediator, out);
+      this->print_interface_area_statistics(interface, interface.get_second_partner(), interface.get_first_partner(), mediator, out);    
+    }
+      
+    template <class ModuleTraits>
+    template <class Interface>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_interface_perimeter_statistics(const Interface& interface, std::ostream& out)const
+    {
+      const Alpha_complex& alpha_complex = this->m_interfaces_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
+      double total_perimeter = 0;
+      out << "-- size of frontier per connected component with perimeter (in Angstrom): " << std::endl;
+      out << "-- --";
+      for(typename Interface::Connected_components_iterator
+	    it = interface.connected_components_begin(); it !=  interface.connected_components_end(); it++)
+	{
+	  double perimeter = this->m_statistics.compute_perimeter(alpha_complex, it->frontier_begin(), 
+								  it->frontier_end());
+	  total_perimeter += perimeter;
+	  out << " (" << it->get_size_of_frontier()
+	      << ", " << perimeter << ")";
+	}
+      out << std::endl << "-- -- Total: (" << interface.get_size_of_frontier()
+	  << ", " << total_perimeter << ")" << std::endl;
+    
+    }
+      
+    template <class ModuleTraits>
+    template <class Interface>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_interface_curvature_statistics(const Interface& interface, std::ostream& out, bool is_signed)const
+    {    
+      const Alpha_complex& alpha_complex = this->m_interfaces_builder->get_structure_classifier().get_model_classifier().get_geometric_model();
+      double mean_curvatures_1 = 0;
+      double mean_curvatures_2 = 0;
+      if(is_signed)
+	out << "-- mean signed curvature per connected component (both sides): " << std::endl;
+      else
+	out << "-- mean unsigned curvature per connected component (both sides): " << std::endl;
+      out << "-- -- ";
+      
+      for(typename Interface::Connected_components_iterator
+	    it = interface.connected_components_begin(); it !=  interface.connected_components_end(); it++)
+	{
+	  double mean_curvature_cc_1, mean_curvature_cc_2;
+	  if(is_signed)
+	    {
+	      mean_curvature_cc_1 = this->m_statistics.compute_mean_signed_curvature(interface.get_first_partner(), 
+										      (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										      alpha_complex);
+	      mean_curvature_cc_2 = this->m_statistics.compute_mean_signed_curvature(interface.get_second_partner(), 
+										     (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										     alpha_complex);
+	    }
+	  else
+	    {
+	      mean_curvature_cc_1 = this->m_statistics.compute_mean_unsigned_curvature(interface.get_first_partner(), 
+										       (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										       alpha_complex);
+	      mean_curvature_cc_2 = this->m_statistics.compute_mean_unsigned_curvature(interface.get_second_partner(), 
+										       (*it).not_frontier_begin(), (*it).not_frontier_end(), 
+										       alpha_complex);
+	    }
+	  mean_curvatures_1 += mean_curvature_cc_1;
+	  mean_curvatures_2 += mean_curvature_cc_2;
+	  out << " (" << mean_curvature_cc_1 << ", " << mean_curvature_cc_2 << ")";
+	}
+      out << std::endl << "-- -- Total: (" 
+	  << mean_curvatures_1 << ", " << mean_curvatures_2 << ")" << std::endl;    
+    }
+
+    template <class ModuleTraits>
+    template <class Interface>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_interface_signed_curvature_statistics(const Interface& interface, std::ostream& out)const
+    {    
+      this->print_interface_curvature_statistics(interface, out, true);
+    }
+
+    template <class ModuleTraits>
+    template <class Interface>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_interface_unsigned_curvature_statistics(const Interface& interface, std::ostream& out)const
+    {    
+      this->print_interface_curvature_statistics(interface, out, false);
+    }
+      
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_bicolor_interface_statistics(const Bicolor_interface& bi, std::ostream& out)const
+    {
+      if(bi.is_empty())
+	{
+	  out  << std::endl << "Empty bicolor interface "
+	       << Partner_labels_traits::to_string(bi.get_first_partner())
+	       << Partner_labels_traits::to_string(bi.get_second_partner())
+	       << std::endl;
+	  return;
+	}
+
+      out  << std::endl << "Bicolor interface "
+	   << Partner_labels_traits::to_string(bi.get_first_partner())
+	   << Partner_labels_traits::to_string(bi.get_second_partner())
+	   << " statistics:" << std::endl;
+      out << "-- number of connected components: "
+			 << bi.get_number_of_connected_components() << std::endl;
+      
+      this->print_interface_particles_statistics(bi, out);
+      this->print_interface_area_statistics(bi, out);
+      this->print_interface_perimeter_statistics(bi, out);
+      this->print_interface_signed_curvature_statistics(bi, out);
+      this->print_interface_unsigned_curvature_statistics(bi, out);
+    
+
+  }
+      
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_mediated_interface_statistics(const Mediated_interface& mi, std::ostream& out)const
+    {
+
+      if(mi.is_empty())
+	{
+	  out  << std::endl << "Empty mediated interface "
+	       << Partner_labels_traits::to_string(mi.get_first_partner())
+	       << Mediator_labels_traits::to_string(mi.get_mediator())
+	       << "-"
+	       << Partner_labels_traits::to_string(mi.get_second_partner())
+	       << Mediator_labels_traits::to_string(mi.get_mediator())
+	       << std::endl;
+	  return;
+	}
+
+      out  << std::endl << "Mediated interface "
+	   << Partner_labels_traits::to_string(mi.get_first_partner())
+	   << Mediator_labels_traits::to_string(mi.get_mediator())
+	   << "-"
+	   << Partner_labels_traits::to_string(mi.get_second_partner())
+	   << Mediator_labels_traits::to_string(mi.get_mediator())
+	   << " statistics:" << std::endl;
+      out << "-- number of connected components: "
+			 << mi.get_number_of_connected_components() << std::endl;
+
+      this->print_interface_particles_statistics(mi, out);
+      this->print_interface_area_statistics(mi, mi.get_mediator(), out);
+      this->print_interface_perimeter_statistics(mi, out);
+      this->print_interface_signed_curvature_statistics(mi, out);
+      this->print_interface_unsigned_curvature_statistics(mi, out);
+
+    }
+      
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_tricolor_interface_statistics(const Tricolor_interface& ti, std::ostream& out)const
+    {
+
+      if(ti.is_empty())
+	{
+	  out  << std::endl << "Empty tricolor interface "
+	       << Partner_labels_traits::to_string(ti.get_first_partner())
+	       << Partner_labels_traits::to_string(ti.get_second_partner())
+	       << Mediator_labels_traits::to_string(ti.get_mediator())
+	       << std::endl;
+	  return;
+	}
+
+      out  << std::endl << "Tricolor interface "
+	   << Partner_labels_traits::to_string(ti.get_first_partner())
+	   << Partner_labels_traits::to_string(ti.get_second_partner())
+	   << Mediator_labels_traits::to_string(ti.get_mediator())
+	   << " statistics:" << std::endl;
+      out << "-- number of connected components: "
+			 << ti.get_number_of_connected_components() << std::endl;
+
+      this->print_interface_particles_statistics(ti, out);
+      this->print_interface_area_statistics(ti, ti.get_mediator(), out);
+      this->print_interface_perimeter_statistics(ti, out);
+      this->print_interface_signed_curvature_statistics(ti, out);
+      this->print_interface_unsigned_curvature_statistics(ti, out);
+    }
+      
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    print_interface_shelling_statistics(const Interface_shelling_forest& shelling, std::ostream& out)const
+    {
+      out << std::endl << "Interface Shelling: " << std::endl;
+      out << "-- maximal shelling order: " << shelling.get_maximal_shelling_order() << std::endl;
+      out << "-- number of connected components per shelling order: " << std::endl;
+      out << "-- --";
+      for(unsigned i = 1; i <= shelling.get_maximal_shelling_order(); i++)
+	out << " " << shelling.get_number_of_shells_of_same_order(i);
+      out << std::endl;
+      out << "-- number of cells per shelling order: " << std::endl;
+      out << "-- --";
+      unsigned n = 0;
+      for(unsigned i = 1; i <= shelling.get_maximal_shelling_order(); i++)
+	{
+	  n += shelling.get_number_of_cells_of_shelling_order(i);
+	  out << " " << shelling.get_number_of_cells_of_shelling_order(i);
+	}
+      out << std::endl;
+      out << "-- -- Total: " << n << std::endl;
+
+    }
+      
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Bicolor_interface& interface)
+    {
+      std::string vmd_label =
+	Partner_labels_traits::to_string(interface.get_first_partner()) + 
+	Partner_labels_traits::to_string(interface.get_second_partner()) + 
+	" Interface";
+      drawer << std::make_pair(vmd_label.c_str(), interface);
+		      
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
+      for(typename Bicolor_interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
+	{
+	  typename Alpha_complex::Cell_handle c;
+	  int i, j;
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
+	  contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Edge(c, i, j)));
+	}
+
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
+      for(typename Bicolor_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
+	{
+	  typename Alpha_complex::Cell_handle c;
+	  int i, j ,k;
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
+	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
+	}
+      
+      drawer.add_new_representation();
+      drawer.set_graphics_color("green");
+      drawer << std::make_pair(contacts.begin(), contacts.end());
+      
+      drawer.set_graphics_color("gray");
+      drawer << std::make_pair(frontier.begin(), frontier.end());
+    }
+      
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Mediated_interface& interface)
+    {
+      std::string vmd_label = 
+	Partner_labels_traits::to_string(interface.get_first_partner()) + Mediator_labels_traits::to_string(interface.get_mediator()) + "-" +
+	Partner_labels_traits::to_string(interface.get_second_partner()) + Mediator_labels_traits::to_string(interface.get_mediator()) + " Interface";
+      drawer << std::make_pair(vmd_label.c_str(), interface);
+		      
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
+      for(typename Mediated_interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
+	{
+	  typename Alpha_complex::Cell_handle c;
+	  int i, j;
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
+	  contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Edge(c, i, j)));
+	}
+
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
+      for(typename Mediated_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
+	{
+	  typename Alpha_complex::Cell_handle c;
+	  int i, j ,k;
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
+	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
+	}
+      
+      drawer.add_new_representation();
+      drawer.set_graphics_color("green");
+      drawer << std::make_pair(contacts.begin(), contacts.end());
+
+      drawer.set_graphics_color("gray");
+      drawer << std::make_pair(frontier.begin(), frontier.end());
+    }
+      
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface)
+    {
+      std::string vmd_label = 
+	Partner_labels_traits::to_string(interface.get_first_partner()) + 
+	Partner_labels_traits::to_string(interface.get_second_partner()) +
+	Mediator_labels_traits::to_string(interface.get_mediator()) + " Interface";
+      drawer << std::make_pair(vmd_label.c_str(), interface);
+		      
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
+      for(typename Tricolor_interface::Contacts_iterator it = interface.contacts_begin(); it != interface.contacts_end(); it++)
+	{
+	  typename Alpha_complex::Cell_handle c;
+	  int i, j;
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge((*it).get<0>(), (*it).get<1>(), c, i, j);
+	  contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Edge(c, i, j)));
+	}
+
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
+      for(typename Tricolor_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
+	{
+	  typename Alpha_complex::Cell_handle c;
+	  int i, j ,k;
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
+	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
+	}
+      
+      drawer.add_new_representation();
+      drawer.set_graphics_color("green");
+      drawer << std::make_pair(contacts.begin(), contacts.end());
+
+      drawer.set_graphics_color("gray");
+      drawer << std::make_pair(frontier.begin(), frontier.end());      
+    }
+      
+    template <class ModuleTraits>
+    void
+    T_Molecular_interfaces_module<ModuleTraits>::
+    report_VMD_interface(SBL::IO::VMD_drawer& drawer, Tricolor_interface& interface, Interface_shelling_forest& shelling)
+    {
+      std::string vmd_label = 
+	Partner_labels_traits::to_string(interface.get_first_partner()) + 
+	Partner_labels_traits::to_string(interface.get_second_partner()) +
+	Mediator_labels_traits::to_string(interface.get_mediator()) + " Interface";
+      drawer << std::make_pair(vmd_label.c_str(), interface);
+		      
+      drawer.add_new_representation();
+      //drawing Voronoi interface with shelling colors
+      for(typename Interface_shelling_forest::Shells_iterator it = shelling.shells_begin(); it != shelling.shells_end(); it++)
+	{
+	  //drawing Voronoi interface
+	  std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Edge> > contacts;
+	  for(typename Interface_shelling_forest::Cells_of_shell_iterator jt = shelling.cells_begin(*it); jt != shelling.cells_end(*it); jt++)
+	    {
+	      typename Alpha_complex::Cell_handle c;
+	      int i, j;
+	      this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_edge(jt->contact.get<0>(),
+												     jt->contact.get<1>(), c, i, j);
+	      contacts.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+						typename Alpha_complex::Edge(c, i, j)));
+	    }
+	  drawer.set_graphics_color(shelling.get_color_of_shell(*it));
+	  drawer << std::make_pair(contacts.begin(), contacts.end());
+	}
+
+      std::list<std::pair<const Alpha_complex*, typename Alpha_complex::Facet> > frontier;
+      for(typename Tricolor_interface::Frontier_iterator it = interface.frontier_begin(); it != interface.frontier_end(); it++)
+	{
+	  typename Alpha_complex::Cell_handle c;
+	  int i, j ,k;
+	  this->get_structure_classifier()->get_model_classifier().get_geometric_model().is_facet((*it).get<0>(), (*it).get<1>(), (*it).get<2>(), c, i, j, k);
+	  frontier.push_back(std::make_pair(&this->get_structure_classifier()->get_model_classifier().get_geometric_model(),
+					    typename Alpha_complex::Facet(c, 6 - (i + j + k))));
+	}
+      drawer.set_graphics_color("gray");
+      drawer << std::make_pair(frontier.begin(), frontier.end());  
+    }
+
+  }//end namespace Modules
+
+}//end namespace SBL
+
+#endif

@@ -1,23 +1,28 @@
 #include <iostream>
+#include <fstream>
 #include <cstdlib>
 #include <SBL/CADS/Union_find.hpp>
 
-typedef CADS::Union_find_default Union_find;
+typedef SBL::CADS::Union_find_default Union_find;
 
 int main(int argv, char** argc)
 {
-
-  unsigned n = 100;
-  if(argv > 1)
-    n = atoi(argc[1]);
+  if(argv < 2) return -1;
 
   Union_find uf;
-  for(unsigned i = 0; i < n; i++)
-    uf.make_set();
 
-  for(unsigned i = 0; i < uf.get_number_of_vertices(); i++)
-    if(i + 2 < uf.get_number_of_vertices())
-      uf.union_sets(uf[i], uf[i+2]);
+  std::ifstream in(argc[1]);
+  //Store all edges from the file. 
+  while(!in.eof()){
+    unsigned u, v; 
+    in >> u;
+    if(in.eof()) continue;
+    in >> v;
+    if(in.eof()) continue;
+    while(uf.get_number_of_vertices() <= std::max(u, v))
+      uf.make_set();
+    uf.union_sets(uf[u], uf[v]);
+  }
  
   std::cout << "Testing size of independent sets... " << std::endl;
   unsigned k = 0;

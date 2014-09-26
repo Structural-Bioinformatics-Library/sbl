@@ -102,6 +102,13 @@ namespace SBL
 
       public:
 
+	inline void add_partner(const std::string& partner)
+	{
+	  this->m_partners.push_back(partner);
+	}
+
+      public:
+
 	inline bool set_options(boost::program_options::options_description& options)
 	{
 	  options.add_options()

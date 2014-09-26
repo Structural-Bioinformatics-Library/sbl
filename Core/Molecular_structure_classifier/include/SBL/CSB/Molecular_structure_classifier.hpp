@@ -178,15 +178,15 @@ namespace SBL
 
       MolecularModelClassifier&                m_model_classifier;
 
+      Particle_to_contacts_map_by_labels       m_particles_to_contacts_map;
+
+      Counter_map                              m_contacts_counter_map;
+
       //! The forest of partners.
       Partner_labels_forest*                   m_partner_labels_forest;
 
       //! The forest of mediators.
       Mediator_labels_forest*                  m_mediator_labels_forest;
-
-      Particle_to_contacts_map_by_labels       m_particles_to_contacts_map;
-
-      Counter_map                              m_contacts_counter_map;
 
       //! @}
       //! \name Constructors

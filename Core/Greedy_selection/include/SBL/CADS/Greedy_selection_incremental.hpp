@@ -37,8 +37,12 @@
 #endif
 
 #ifndef _SBL_CADS_UNION_FIND_HPP_
-#define _SBL_CADS_UNION_FIND_HPP_
 #include <SBL/CADS/Union_find.hpp>
+#endif
+
+#ifndef _CGAL_UNCERTAIN_H_
+#define _CGAL_UNCERTAIN_H_
+#include <CGAL/Uncertain.h>
 #endif
 
 namespace SBL
@@ -232,9 +236,9 @@ namespace SBL
 
       Arrangement             m_A;
 
-      bool                    m_is_selected;
-
       FT                      m_weight;
+
+      bool                    m_is_selected;
     
       bool                    m_has_new_neighbors;
 
@@ -352,8 +356,8 @@ namespace SBL
 				   GetWeightOfArrangement* get_weight = NULL, 
 				   GetOverlappingArrangements* get_overlap = NULL)
       : m_get_weight((get_weight == NULL) ? new GetWeightOfArrangement() : get_weight),
-      m_is_internal_get_weight(get_weight == NULL),
 	m_get_overlap((get_overlap == NULL) ? new GetOverlappingArrangements(begin, end) : get_overlap),
+      m_is_internal_get_weight(get_weight == NULL),
 	m_is_internal_get_overlap(get_overlap == NULL),
 	m_priority_queue(this->m_graph),
 	m_selection_weight(0)

@@ -11,10 +11,10 @@ typedef SBL::Modules::Module_based_workflow Workflow;
 int main(int argc, char *argv[])
 {
   //Create an empty workflow
-  Workflow workflow("optional-application-name");
+  Workflow workflow("example_module_simple.exe");
 
   //Add the factorial module to the workflow
-  Workflow::Vertex u = workflow.register_module<Factorial_module>("Optional Module Name");
+  Workflow::Vertex u = workflow.register_module<Factorial_module>("Factorial");
 
   //Attach the factorial module to the Start vertex.
   workflow.set_start_module(u);

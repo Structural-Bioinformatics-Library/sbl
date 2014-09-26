@@ -17,7 +17,7 @@ public:
     : SBL::Modules::Module_base("Factorial Options"), m_number(-1), m_factorial(1)
   {
     SBL::Modules::Module_base::get_options()->add_options()
-      ("number,n", boost::program_options::value<int>(&this->m_number), "Input number whose factorial iis computed");
+      ("number,n", boost::program_options::value<int>(&this->m_number), "Input number whose factorial is computed");
   }
 
   Factorial_module(const Factorial_module& other)
@@ -26,11 +26,10 @@ public:
   }
 
   // Third, re-implement the required functions, which are virtual in the base class
-
   void run(bool verbose, std::ostream& out)
   {
     this->m_factorial = 1;
-    for(unsigned i = 1; i <= this->m_number; i++)
+    for(int i = 1; i <= this->m_number; i++)
       this->m_factorial *= i;
   }
 
@@ -47,6 +46,11 @@ public:
   Factorial_module* clone(void)const
   {
     return new Factorial_module(*this);
+  }
+
+  std::string get_name(void)const
+  {
+    return "Factorial_module";
   }
 
 };//end Factorial_module

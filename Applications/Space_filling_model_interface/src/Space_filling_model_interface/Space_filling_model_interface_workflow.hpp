@@ -29,8 +29,8 @@
 #include <SBL/Modules/Buried_surface_area_with_labels_module.hpp>
 #endif
 
-#ifndef _SBL_MODULES_MOLECULAR_INTERFACE_BUILDER_MODULE_HPP_
-#include <SBL/Modules/Molecular_interface_builder_module.hpp>
+#ifndef _SBL_MODULES_MOLECULAR_INTERFACES_MODULE_HPP_
+#include <SBL/Modules/Molecular_interfaces_module.hpp>
 #endif
 
 //List of classes
@@ -54,7 +54,7 @@ class T_Space_filling_model_interface_workflow;
 
     \li T_Space_filling_model_interface_workflow::BSA_module (optional): computes the Buried Surface Area of each input partner.
 
-    \li T_Space_filling_model_interface_workflow::Interfaces_builder_module: builds the binary interfaces between  each pair of partners having an interface.
+    \li T_Space_filling_model_interface_workflow::Interfaces_module: builds the binary interfaces between  each pair of partners having an interface.
 
     \tparam Traits Traits class defining the types used in the applications of \refPackage{Space_filling_model_interface} (see T_Space_filling_model_interface_traits).  
 
@@ -83,8 +83,8 @@ public:
   //! \copydoc SBL::Modules::T_Buried_surface_area_with_labels_module
   typedef SBL::Modules::T_Buried_surface_area_with_labels_module<Traits>  BSA_module;
 
-  //! \copydoc SBL::Modules::T_Molecular_interface_builder_module
-  typedef SBL::Modules::T_Molecular_interface_builder_module<Traits>      Interfaces_builder_module;
+  //! \copydoc SBL::Modules::T_Molecular_interfaces_module
+  typedef SBL::Modules::T_Molecular_interfaces_module<Traits>      Interfaces_module;
 
 private:
 
@@ -230,7 +230,7 @@ T_Space_filling_model_interface_workflow<Traits>::
 set_classifier_for_interfaces(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
 {
   Structure_classifier_module& classifier_module = (Structure_classifier_module&)module_in;
-  Interfaces_builder_module& interfaces_module = (Interfaces_builder_module&)module_out;
+  Interfaces_module& interfaces_module = (Interfaces_module&)module_out;
 
   interfaces_module.get_structure_classifier() = &classifier_module.get_classifier();
 }
@@ -257,7 +257,7 @@ initialize(void)
 
   this->m_workflow.set_end_module(bsa);
 
-  Workflow_vertex interfaces = this->m_workflow.template register_module<Interfaces_builder_module>("Molecular Interfaces Builder");
+  Workflow_vertex interfaces = this->m_workflow.template register_module<Interfaces_module>("Molecular Interfaces Builder");
   this->m_workflow.make_module_flow(sclassifier, interfaces, &set_classifier_for_interfaces, "classifier");
 
   this->m_workflow.set_end_module(interfaces);

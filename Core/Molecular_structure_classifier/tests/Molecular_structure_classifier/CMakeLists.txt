@@ -1,29 +1,27 @@
-cmake_minimum_required(VERSION 2.4.5)
+cmake_minimum_required(VERSION 2.6)
 
-set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
-
-if ( COMMAND cmake_policy )
-  cmake_policy( SET CMP0003 NEW )  
-endif()
-
+set(SBL_USE_LIBS CGAL)
 find_package(SBL)
-find_package(CGAL)
 
-if ( CGAL_FOUND AND SBL_FOUND )
+if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
-  include(${CGAL_USE_FILE}) 
 
-  add_executable(test_molecular_structure_classifier.exe
-		 test_molecular_structure_classifier.cpp)
+  create_sbl_program(test_molecular_structure_traits)
+  create_sbl_program(test_molecular_structure_classifier)
+  create_sbl_program(test_molecular_structure_classifier_module)
 
-  add_test(test_molecular_structure_classifier 
-           test_molecular_structure_classifier.exe ${CMAKE_CURRENT_SOURCE_DIR}/data/3sgb.pdb E I)
+  add_test(test_molecular_structure_traits test_molecular_structure_traits.exe)
+  file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*pdb")
+  foreach(f ${TEST_DATA_SET})
+    string(REGEX REPLACE ".pdb" "_partners.txt" PARTNERS_FILE ${f})
+    file(STRINGS "${CMAKE_CURRENT_SOURCE_DIR}/data/${PARTNERS_FILE}" PDB_PARTNERS)
+    list(GET PDB_PARTNERS 0 PDB_PARTNER_A)
+    list(GET PDB_PARTNERS 1 PDB_PARTNER_B)
+    add_test(test_molecular_structure_classifier_${f}_${PDB_PARTNER_A}_{PDB_PARTNER_B} test_molecular_structure_classifier.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" "${PDB_PARTNER_A}" "${PDB_PARTNER_B}")
+    add_test(test_molecular_structure_classifier_module_${f}_${PDB_PARTNER_A}_{PDB_PARTNER_B} test_molecular_structure_classifier_module.exe -f "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}" -P "${PDB_PARTNER_A}" -P "${PDB_PARTNER_B}" -v -o -l)
+  endforeach()
 
-include(CTest)
-
-else()
-
-  message(STATUS "This program requires the CGAL and the ESBTL libraries, and the ABS Software Suite, and will not be compiled.")
+  include(CTest)
 
 endif()

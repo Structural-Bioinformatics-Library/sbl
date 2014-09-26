@@ -69,22 +69,5 @@ int main()
   // Serialize the items in the xml.
   xml << boost::serialization::make_nvp("items", items);
 
-
-  // // Open the hierarchical archive.
-  // SBL::IO::T_Hierarchical_serialization_xml_oarchive<Item>*
-  //   xml = new SBL::IO::T_Hierarchical_serialization_xml_oarchive<Item>(out, sec_out);
-
-  // // Register the items in the internal map (and in the secondary archive, if any).
-  // // for(std::list<Item>::const_iterator it = items.list.begin(); it != items.list.end(); it++)
-  // //   xml->store_data(*it);
-
-  // // Serialize the items in the xml.
-  // *xml << boost::serialization::make_nvp("items", items);
-
-  // // Close the archives and the files.
-  // delete xml;
-  // out.close();
-  // sec_out.close();
-
   return 0;
 }

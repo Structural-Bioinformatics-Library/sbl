@@ -16,8 +16,11 @@ public:
   //Second, define the command line options of the module
 
   Combinatorial_module(void)
-    : m_number_1(-1), m_number_2(-1), m_combinatorial(1)
+    : SBL::Modules::Module_base("Combinatorial Options"), m_number_1(-1), m_number_2(-1), m_combinatorial(1)
   {
+    SBL::Modules::Module_base::get_options()->add_options()
+      ("upper", boost::program_options::value<int>(&this->m_number_1), "Input upper number")
+      ("lower", boost::program_options::value<int>(&this->m_number_2), "Input lower number");
   }
 
   Combinatorial_module(const Combinatorial_module& other)
@@ -29,14 +32,14 @@ public:
 
   void run(bool verbose, std::ostream& out)
   {
-    unsigned f1 = 1;
-    for(unsigned i = 1; i <= this->m_number_1; i++)
+    int f1 = 1;
+    for(int i = 1; i <= this->m_number_1; i++)
       f1 *= i;
-    unsigned f2 = 1;
-    for(unsigned i = 1; i <= this->m_number_2; i++)
+    int f2 = 1;
+    for(int i = 1; i <= this->m_number_2; i++)
       f2 *= i;
-    unsigned f3 = 1;
-    for(unsigned i = 1; i <= (this->m_number_1 - this->m_number_2); i++)
+    int f3 = 1;
+    for(int i = 1; i <= (this->m_number_1 - this->m_number_2); i++)
       f3 *= i;
 
     this->m_combinatorial = f1 / (f2*f3);
@@ -55,6 +58,11 @@ public:
   Combinatorial_module* clone(void)const
   {
     return new Combinatorial_module(*this);
+  }
+
+  std::string get_name(void)const
+  {
+    return "Combinatorial_module";
   }
 
 };//end Combinatorial_module

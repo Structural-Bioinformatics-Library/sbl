@@ -13,6 +13,11 @@ else()
    set(SBL_VERSION "\"1.0.0\"")
 endif()
 
+if(NOT CMAKE_BUILD_TYPE)
+  set(CMAKE_BUILD_TYPE Release)
+endif()
+message(STATUS "Building in ${CMAKE_BUILD_TYPE} mode...")
+
 configure_file ("${SBL_DIR}/cmake/Modules/SBLConfig.h.in" "${PROJECT_BINARY_DIR}/SBLConfig.h")
 include_directories("${PROJECT_BINARY_DIR}")
 

@@ -1,36 +1,18 @@
-cmake_minimum_required(VERSION 2.4.5)
+cmake_minimum_required(VERSION 2.6)
 
-set(CMAKE_ALLOW_LOOSE_LOOP_CONSTRUCTS true)
-
-if ( COMMAND cmake_policy )
-  cmake_policy( SET CMP0003 NEW )  
-endif()
-
+set(SBL_USE_LIBS CGAL)
 find_package(SBL)
-find_package(CGAL)
-
-if ( CGAL_FOUND AND SBL_FOUND )
+if(SBL_FOUND)
 
   include(${SBL_USE_FILE}) 
-  include(${CGAL_USE_FILE}) 
 
-
-
-  add_executable(test_molecular_model_classifier_for_alpha_complex.exe
-		 test_molecular_model_classifier_for_alpha_complex.cpp)
-
-
-
-  target_link_libraries(test_molecular_model_classifier_for_alpha_complex.exe boost_serialization)
-
-
+  create_sbl_program(test_molecular_model_classifier_for_alpha_complex)
  
-  add_test(test_molecular_model_classifier_for_alpha_complex test_molecular_model_classifier_for_alpha_complex.exe ${CMAKE_CURRENT_SOURCE_DIR}/data/3sgb.pdb)
+  file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*pdb")
+  foreach(f ${TEST_DATA_SET})
+    add_test(test_molecular_model_classifier_for_alpha_complex_${f} test_molecular_model_classifier_for_alpha_complex.exe ${CMAKE_CURRENT_SOURCE_DIR}/data/${f})
+  endforeach()
 
 include(CTest)
-
-else()
-
-  message(STATUS "This program requires the CGAL and the ESBTL libraries, and the ABS Software Suite, and will not be compiled.")
 
 endif()

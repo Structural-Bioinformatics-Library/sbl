@@ -45,7 +45,7 @@ namespace SBL
 	double x = CGAL::to_double(p.point().x());
 	double y = CGAL::to_double(p.point().y());
 	double z = CGAL::to_double(p.point().z());
-	double w = CGAL::sqrt(CGAL::to_double(p.weight()));
+	double w = CGAL::sqrt(CGAL::to_double(p.weight())) + drawer.get_added_radius();
 	drawer << "graphics top sphere {" << x << " " << y << " " << z << "} radius " << w << " resolution " << drawer.get_vertex_resolution()
 	       << "\n";
       }
