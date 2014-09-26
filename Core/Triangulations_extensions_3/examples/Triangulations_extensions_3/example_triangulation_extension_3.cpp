@@ -3,26 +3,19 @@
 #include <set>
 
 #include <SBL/GT/Triangulation_extension_3.hpp>
-#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/Triangulation_3.h>
-//serialization and archiving
-#include <SBL/GT/IO/Triangulation_3_serialized.hpp>
-#include <boost/archive/xml_oarchive.hpp>
-#include <boost/archive/xml_iarchive.hpp>
 
-//Instantiation of a 3D Triangulation with CGAL, using rational number
-//types.
-typedef CGAL::Exact_predicates_exact_constructions_kernel        K;
-typedef CGAL::Triangulation_3<K>                                 Triangulation_3_base;
-typedef GT::T_Triangulation_3_serialized<Triangulation_3_base>   Triangulation_3;
+typedef CGAL::Exact_predicates_inexact_constructions_kernel      K;
+typedef CGAL::Triangulation_3<K>                                 Triangulation_3;
 typedef Triangulation_3::Cell_handle                             Cell_handle;
 typedef Triangulation_3::Facet                                   Facet;
 
 //Extension for the 3D Triangulation.
-typedef GT::T_Triangulation_extension_3<Triangulation_3>  Extension;
+typedef SBL::GT::T_Triangulation_extension_3<Triangulation_3>    Extension;
 
 //Canonical representation of facets of the triangulation.
-typedef Extension::Canonical_facet                        Canonical_facet;
+typedef Extension::Canonical_facet                               Canonical_facet;
 
 int main(int argc, char *argv[])
 {
@@ -30,22 +23,17 @@ int main(int argc, char *argv[])
 
   //Read 3D point from an input file and insert them in the
   //triangulation.
-  if(argc < 2)
+  if(argc < 2) return -1;
+  std::ifstream in(argv[1]);
+  while(!in.eof())
     {
-      //Load from a xml archive the serialized vertices of the triangulation.
-      std::ifstream in("triangulation.xml");
-      boost::archive::xml_iarchive* xml = new boost::archive::xml_iarchive(in);
-      *xml >> boost::serialization::make_nvp("Triangulation", T);
-      delete xml;
-      in.close();
-    }
-  else
-    {
-      std::ifstream in(argv[1]);
+      K::Point_3 p;
+      in >> p;
+      if(in.eof()) continue;
       unsigned n; in >> n;
-      for(unsigned i = 0; i < n; i++){K::Point_3 p; in >> p; T.insert(p);}
-      in.close();
+      T.insert(p);
     }
+  in.close();
 
   //Collect the facets and sort them using their canonical representation.
   std::set<Canonical_facet> facets;
@@ -68,13 +56,6 @@ int main(int argc, char *argv[])
   Facet f = get_common_facet(c_1, c_2);
   std::cout << "Common facet of incident cells is the facet itself: " 
 	    << (Canonical_facet(f, T) == *facets.begin()) << std::endl;
-
-  //Store in a xml archive the serialized vertices of the triangulation.
-  std::ofstream out("triangulation.xml");
-  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-  *xml <<  boost::serialization::make_nvp("Triangulation", T);
-  delete xml;
-  out.close();
 
   return 0;
 }

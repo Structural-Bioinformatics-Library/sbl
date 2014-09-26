@@ -2,16 +2,16 @@
 #include <fstream>
 
 #include <SBL/GT/Delaunay_triangulation_extension_3.hpp>
-#include <CGAL/Exact_predicates_exact_constructions_kernel.h>
+#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
 #include <CGAL/Delaunay_triangulation_3.h>
 
 //Instantiation of a 3D Delaunay triangulation with CGAL, using
 //rational number types.
-typedef CGAL::Exact_predicates_exact_constructions_kernel          K;
-typedef CGAL::Delaunay_triangulation_3<K>                          Triangulation_3;
+typedef CGAL::Exact_predicates_inexact_constructions_kernel             K;
+typedef CGAL::Delaunay_triangulation_3<K>                               Triangulation_3;
 
 //Extension for the 3D Delaunay triangulation.
-typedef GT::T_Delaunay_triangulation_extension_3<Triangulation_3>  Extension;
+typedef SBL::GT::T_Delaunay_triangulation_extension_3<Triangulation_3>  Extension;
 
 int main(int argc, char *argv[])
 {
@@ -20,10 +20,15 @@ int main(int argc, char *argv[])
   //Read 3D point from an input file and insert them in the
   //triangulation.
   if(argc < 2) return -1;
-
   std::ifstream in(argv[1]);
-  unsigned n; in >> n;
-  for(unsigned i = 0; i < n; i++){K::Point_3 p;in >> p; T.insert(p);}
+  while(!in.eof())
+    {
+      K::Point_3 p;
+      in >> p;
+      if(in.eof()) continue;
+      unsigned n; in >> n;
+      T.insert(p);
+    }
   in.close();
 
   //Compute the area of the dual of all finite edges of the triangulation.
