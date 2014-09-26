@@ -43,7 +43,7 @@ MUL_FIG_HEIGHT = 7
 # Filling the dataset
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-col = igag.Igag_data_collector()# rsp="IMGT-1A")#, aid=True)
+col = igag.Igag_data_collector()#rsp="IMGT-1A")#, aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files (or complete files) found")
@@ -218,8 +218,10 @@ for entry in col.dataset.entries:
         ag_size_distrib[ag_key] = []
     ag_size_distrib[ag_key].append(entry.global_data["ag_size"])
     
+    #boube
+    """
 
-    # boxplot of BSA for all labels
+    # boxplot of BSA per label
     if entry_key not in area_bxp:
         area_bxp[entry_key] = []
         for i in range(len(entry.hierarchical_labels)):
@@ -228,6 +230,9 @@ for entry in col.dataset.entries:
     for lab in entry.hierarchical_labels:
         area_bxp[entry_key][i].append(entry.hierarchical_data_area[lab])
         i += 1
+
+    #boube
+    """
 
     # H/LCDR{1,2,3} vs each other. lengths
     # only one check because they are updated together
@@ -354,9 +359,7 @@ for entry in col.dataset.entries:
         # fill the remaining with 0 if necessary
         for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr_at_interface[entry_key][key])):
             shelling_order_by_cdr_at_interface[entry_key][key][i].append(0)
-    # boube
-    """
-
+   
     # frontiers
     if not entry_key in frontiers_lengths_at_interface: # or frontiers_lengths, same stuff
         frontiers_lengths_at_interface[entry_key] = {}
@@ -385,8 +388,6 @@ for entry in col.dataset.entries:
                 (entry.frontiers_between_cdr_lengths[key] - entry.frontiers_between_cdr_lengths_at_interface[key]) / \
                 entry.frontiers_between_cdr_lengths[key])
 
-    #boube
-    """
     # number of connected components per interface.
     if not entry_key in nb_cc:
         nb_cc[entry_key] = []
@@ -411,9 +412,6 @@ for entry in col.dataset.entries:
 
     curvature_Ag.append(cag)
     curvature_IG.append(cig)
-
-    # boube
-    """
     
     area_Ag.append(entry.hierarchical_data_area["Ag"])
     atoms_Ag.append(entry.hierarchical_data_atom_nb["Ag"])
@@ -432,8 +430,6 @@ for entry in col.dataset.entries:
         hierarchical_labels = entry.hierarchical_labels
 
     #boube
-    """
-
     """
     # output for affinity prediction
     ipl = sum(this_atoms_shelling_ig_side)
@@ -457,7 +453,9 @@ for entry in col.dataset.entries:
     print("%s %s %s %s %s %s %s %s %s %s %s" % 
           (entry.pdb_id, ipl, avg_shelling, avg_packing, sum_packing, avg_shelling_weighted_by_packing, avg_shelling_weighted_by_opposite_packing, avg_shelling_weighted_by_inverse_packing, sum_shelling_weighted_by_packing, sum_shelling_weighted_by_opposite_packing, sum_shelling_weighted_by_inverse_packing))
 
+    #boube
     """
+
 # output
 #i################################################################################
 # total number of complexes
@@ -483,7 +481,11 @@ plots.make_stats_common_ligand_names_between_species(lname_count, allowed_specie
 plots.make_stats_table_of_labels_contributions_to_bsa(area_bxp, hierarchical_labels)
 
 plots.make_fig_bsa_per_label_marginalized_over_the_keys(area_bxp, hierarchical_labels, key_names)
+"""
 
+plots.make_fig_bsa_per_label(area_bxp, hierarchical_labels)
+sys.exit()
+"""
 plots.make_fig_cdr_area_vs_each_others_marginalized_over_the_key(hcdr1_area, hcdr2_area, hcdr3_area, "H")
 plots.make_fig_cdr_area_vs_each_others_marginalized_over_the_key(lcdr1_area, lcdr2_area, lcdr3_area, "L")
 
