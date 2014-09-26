@@ -8,14 +8,14 @@
 
 //Base kernel for representing number types and geometric objects.
 
-typedef CGAL::Cartesian<double>                           KB;
+typedef CGAL::Cartesian<double>                       K;
 
 //Algebraic operations used for computations on a sphere.
-typedef CGAL::Algebraic_kernel_for_spheres_2_3<KB::FT> AK;
+typedef CGAL::Algebraic_kernel_for_spheres_2_3<K::FT> AK;
 
 //Kernel for representing geometric objects on a sphere, and for
 //computations on a sphere.
-typedef CGAL::Spherical_kernel_3<KB, AK>               K;
+typedef CGAL::Spherical_kernel_3<K, AK>               SK;
 
 //Extension of the Spherical Kernel.
 typedef GT::T_Spherical_kernel_extension_3<K> Extension;
