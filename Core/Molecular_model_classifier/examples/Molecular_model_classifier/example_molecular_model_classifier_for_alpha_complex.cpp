@@ -1,62 +1,47 @@
 #include <iostream>
 
-//The particle is the default atom of ESBTL. The coordinates of the
-//atom are represented using double, as defined in the EPICK kernel of
-//CGAL.
+//Representation of the atoms, with attached system's label
 #include <SBL/Models/Default_atom_traits.hpp>
 
-//Instantiation of the alpha-complex for that type of particle. Note
-//that we need to instantiate the functor for constructing the
-//alpha-complex.
+//Load a PDB file
+#include <SBL/Models/PDB_file_loader.hpp>
+
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #include <SBL/CSB/Molecular_model_classifier_for_alpha_complex.hpp>
 
-typedef CSB::T_Alpha_complex_of_molecular_model<Default_atom_with_epick_traits> Alpha_complex;
+typedef SBL::Models::Default_atom_with_epick_traits                            Particle_traits;
+typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>      PDB_file_loader;
+typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>          Alpha_complex;
+typedef Alpha_complex::Triangulation_of_molecular_model                        Triangulation;
+typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex>Model_classifier;
 
-//Serialization of the alpha-complex
-#include <boost/archive/xml_oarchive.hpp>
+int main(int argc, char *argv[])
+{
 
-typedef CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex>      Model_classifier;
-typedef Alpha_complex::Triangulation_of_molecular_model                         Triangulation;
-
-//Representation of a molecular system in ESBTL
-typedef Default_atom_with_epick_traits::Molecular_system            Molecular_system;
-
-int main(int argc, char *argv[]){
-
-  //Input is a PDB file.
-  if(argc < 2)
-      return -1;
+  if(argc < 2) return -1;
   
-  //Instantiation of the parser of PDB file. Here, two molecular
-  //systems will be constructed: the first one will contains all the
-  //atoms of the molecule, the second one all the hetero-atoms (e.g.
-  //the water molecules).
-  ESBTL::PDB_line_selector                         sel;
-  std::vector<Molecular_system>                    systems;
-  ESBTL::All_atom_system_builder<Molecular_system> builder(systems,sel.max_nb_systems());
-  ESBTL::read_a_pdb_file(argv[1], sel, builder, 
-			 ESBTL::Accept_all_occupancy_policy< ESBTL::PDB::Line_format<> >()); 
+  PDB_file_loader loader;
+  loader.set_loaded_water(true);
+  loader.add_input_file_name(argv[1]);
+  loader.load(true, std::cout);
 
-  //Construct the alpha-complex from the atoms in the first molecular
-  //system, with an expanded radius of 1.4 A, corresponding to the
-  //Solvent Accessible Surface model.
-  Triangulation T(systems[0].get_model(1).atoms_begin(), 
-		  systems[0].get_model(1).atoms_end(), 1.4);
-  Alpha_complex A(T);
-  Model_classifier classifier(A);
-  
-  std::vector<Model_classifier::Particle> particles;
-  classifier.get_particles(std::back_inserter(particles));
+  Particle_traits::FT r = 1.4;//VdW radius;
 
-  //Serialize in an output XML file the atoms represented in the
-  //alpha-complex.
-  std::ofstream out("model.xml");
-  boost::archive::xml_oarchive* xml = new boost::archive::xml_oarchive(out);
-  *xml << boost::serialization::make_nvp("model", A);    
-  delete xml;
-  out.close();
+  //classify vertices and edges in the alpha-complex
+  Triangulation    T;
+  T.set_added_radius(loader.get_radius_of_water_probe());
+  T.insert(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
+	   loader.get_data().get_model(loader.get_model_number()).atoms_end());
+  Alpha_complex    A(T);
+  Model_classifier model_classifier(A);
+
+  std::list<Model_classifier::Particle_handle> particles;
+  model_classifier.get_particles(std::back_inserter(particles));
+  std::list<boost::tuple<Model_classifier::Particle_handle, Model_classifier::Particle_handle> > contacts;
+  model_classifier.get_contacts_order_2(std::back_inserter(contacts));
+  std::cout << "Number of (particles, contacts) in molecule: (" 
+	    << particles.size() << ", " << contacts.size()  << ")" << std::endl;
+
 
   return 0;
 }
-

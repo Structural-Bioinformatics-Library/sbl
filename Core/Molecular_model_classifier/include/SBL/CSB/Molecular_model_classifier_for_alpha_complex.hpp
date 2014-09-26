@@ -29,6 +29,10 @@
 #include <boost/tuple/tuple.hpp>
 #endif
 
+#ifndef _SBL_GT_TRIANGULATION_EXTENSION_3_HPP_
+#include <SBL/GT/Triangulation_extension_3.hpp>
+#endif
+
 
 namespace SBL
 {
@@ -213,7 +217,6 @@ namespace SBL
 	  if(p_max < p_min)
 	    std::swap(p_min, p_max);
 	  *out = boost::make_tuple(*p_min, *p_max);
-	  out++;
 	}
 
       return out;
