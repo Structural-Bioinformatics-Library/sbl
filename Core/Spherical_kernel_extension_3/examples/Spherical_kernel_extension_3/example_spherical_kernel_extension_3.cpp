@@ -24,14 +24,14 @@ int main(int argc, char *argv[])
 {
 
   //Creation of 3 spheres intersecting at two points.
-  K::Sphere_3 S_1(K::Point_3(0, 0, 0), 1);
-  K::Sphere_3 S_2(K::Point_3(1, 0, 0), 1);
-  K::Sphere_3 S_3(K::Point_3(1, -1, 0), 1);
+  SK::Sphere_3 S_1(K::Point_3(0, 0, 0), 1);
+  SK::Sphere_3 S_2(K::Point_3(1, 0, 0), 1);
+  SK::Sphere_3 S_3(K::Point_3(1, -1, 0), 1);
 
   //Creation of two points on each side of the plane containing the
   //centers of the 3 spheres.
-  K::Point_3  p_ref_1(0, 0, 1);
-  K::Point_3  p_ref_2(0, 0, -1);
+  SK::Point_3  p_ref_1(0, 0, 1);
+  SK::Point_3  p_ref_2(0, 0, -1);
 
   //Check that seing an oriented circular arc from a side of the plane
   //containing the centers of the 3 spheres, is equivalent to see its
