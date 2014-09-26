@@ -1,21 +1,17 @@
 #include <SBL/CADS/Ordered_forest_edit_distance.hpp>
 #include <boost/graph/adjacency_list.hpp>
 #include <iostream>
+#include <fstream>
 
 typedef boost::adjacency_list<boost::vecS, boost::vecS, boost::bidirectionalS> Forest;
-typedef boost::graph_traits<Forest>::vertex_descriptor           Vertex;
+typedef boost::graph_traits<Forest>::vertex_descriptor                         Vertex;
 
 struct Get_cost
 { 
   typedef int FT;
 
-  FT operator()(Vertex u, const Forest& F)const
-  { 
-    return 1;
-  }
-
-  FT operator()(Vertex u, Vertex v, const Forest& F1, const Forest& F2)const
-  { 
+  FT operator()(Vertex u, const Forest& F)const{return 1;}
+  FT operator()(Vertex u, Vertex v, const Forest& F1, const Forest& F2)const{ 
     if(boost::out_degree(u, F1) < boost::out_degree(v, F2))
       return (boost::out_degree(v, F2) - boost::out_degree(u, F1));
     else
@@ -23,47 +19,43 @@ struct Get_cost
   }
 };
 
-typedef CADS::T_Ordered_forest_edit_distance<Forest, Get_cost> OFED;
+typedef SBL::CADS::T_Ordered_forest_edit_distance<Forest, Get_cost>             OFED;
 
-int main()
+int main(int argv, char* argc[])
 { 
+  if(argv < 3) return -1;
+
   Forest F1;
-  Vertex u1 = boost::add_vertex(F1);
-  Vertex v1 = boost::add_vertex(F1);
-  Vertex w1 = boost::add_vertex(F1);
-  Vertex t1 = boost::add_vertex(F1);
-  Vertex s1 = boost::add_vertex(F1);
-  boost::add_edge(u1, v1, F1);
-  boost::add_edge(u1, w1, F1);
-  boost::add_edge(t1, s1, F1);
+  std::vector<Vertex> vertices1;
+  std::ifstream in1(argc[1]);;
+  while(!in1.eof())
+    {
+      unsigned i, j;
+      in1 >> i; if(in1.eof()) continue; 
+      in1 >> j; if(in1.eof()) continue; 
+      while(boost::num_vertices(F1) <= std::max(i, j))
+	vertices1.push_back(boost::add_vertex(F1));
+      boost::add_edge(vertices1[i], vertices1[j], F1);
+    }
+  in1.close();
 
   Forest F2;
-  Vertex u2 = boost::add_vertex(F2);
-  Vertex v2 = boost::add_vertex(F2);
-  Vertex w2 = boost::add_vertex(F2);
-  Vertex t2 = boost::add_vertex(F2);
-  Vertex s2 = boost::add_vertex(F2);
-  boost::add_edge(u2, v2, F2);
-  boost::add_edge(u2, w2, F2);
-  boost::add_edge(v2, t2, F2);
-  boost::add_edge(v2, s2, F2);
-
-  // Forest F1;
-  // Vertex u1 = boost::add_vertex(F1);
-  // Vertex v1 = boost::add_vertex(F1);
-  // Vertex w1 = boost::add_vertex(F1);
-  // boost::add_edge(u1, v1, F1);
-  // boost::add_edge(u1, w1, F1);
-
-  // Forest F2;
-  // Vertex u2 = boost::add_vertex(F2);
-  // Vertex v2 = boost::add_vertex(F2);
-  // Vertex w2 = boost::add_vertex(F2);
+  std::vector<Vertex> vertices2;
+  std::ifstream in2(argc[2]);;
+  while(!in2.eof())
+    {
+      unsigned i, j;
+      in2 >> i; if(in2.eof()) continue; 
+      in2 >> j; if(in2.eof()) continue; 
+      while(boost::num_vertices(F2) <= std::max(i, j))
+	vertices2.push_back(boost::add_vertex(F2));
+      boost::add_edge(vertices2[i], vertices2[j], F2);
+    }
+  in2.close();
 
   OFED ofed;
 
   std::vector<OFED::Edit_unit_path> path;
-
   ofed(F1, F2, std::back_inserter(path));
   int total = 0;
   for(unsigned i = 0; i < path.size(); i++)
