@@ -40,8 +40,8 @@
 #include <SBL/CADS/Product_graph_builder.hpp>
 #endif
 
-#ifndef _SBL_CADS_MAXIMAL_CLIQUE_FINDER_HPP_
-#include <SBL/CADS/Maximal_clique_finder.hpp>
+#ifndef _SBL_CADS_MAXIMUM_CLIQUE_FINDER_HPP_
+#include <SBL/CADS/Maximum_clique_finder.hpp>
 #endif
 
 //Output
@@ -186,8 +186,8 @@ namespace SBL
 							SBL::CADS::Is_product_vertex_default,
 							Is_product_edge>                          Product_graph_builder;
 
-      //! \copydoc SBL::CADS::T_Maximal_clique_finder
-      typedef SBL::CADS::T_Maximal_clique_finder<Product_graph>                                   Maximal_clique_finder;
+      //! \copydoc SBL::CADS::T_Maximum_clique_finder
+      typedef SBL::CADS::T_Maximum_clique_finder<Product_graph>                                   Maximum_clique_finder;
 
     public:
 
@@ -478,7 +478,7 @@ namespace SBL
 	return G[u].get_number_of_cells();
       }
 
-      //! Morphing cost, that is the size of a maximal clique of the vertex product graph of distance matrices of the input shells.
+      //! Morphing cost, that is the size of a maximum clique of the vertex product graph of distance matrices of the input shells.
       FT operator()(Shell u, Shell v, const Graph& G1, const Graph& G2)const
       { 
 	//construct distances...
@@ -508,9 +508,9 @@ namespace SBL
 	Product_graph P;
 	builder(D1, D2, P);
       
-	//compute a maximal clique
-	std::vector<typename Maximal_clique_finder::Vertex> clique;
-	Maximal_clique_finder finder;
+	//compute a maximum clique
+	std::vector<typename Maximum_clique_finder::Vertex> clique;
+	Maximum_clique_finder finder;
 	finder(P, std::back_inserter(clique));
 
 	//return the number of particles not common to D1 and D2

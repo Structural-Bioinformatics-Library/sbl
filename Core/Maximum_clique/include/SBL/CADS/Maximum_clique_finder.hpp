@@ -1,9 +1,9 @@
-#ifndef _SBL_CADS_MAXIMAL_CLIQUE_FINDER_HPP_
-#define _SBL_CADS_MAXIMAL_CLIQUE_FINDER_HPP_
+#ifndef _SBL_CADS_MAXIMUM_CLIQUE_FINDER_HPP_
+#define _SBL_CADS_MAXIMUM_CLIQUE_FINDER_HPP_
 
 /**
-   \file Maximal_clique_finder.hpp
-   \brief Functor returning the vertices of a maximal clique of an input graph
+   \file Maximum_clique_finder.hpp
+   \brief Functor returning the vertices of a maximum clique of an input graph
    \author Noel Malod-Dognin
    \details
    <b>Namespace</b>: CADS\n
@@ -53,13 +53,13 @@ namespace SBL
 
     //List of classes
     template <class Graph>
-    class T_Maximal_clique_finder;
+    class T_Maximum_clique_finder;
 
     /**
-       \addPackageComponent{Maximal_clique_finder,
-       \class T_Maximal_clique_finder
+       \addPackageComponent{Maximum_clique,
+       \class T_Maximum_clique_finder
      
-       \brief Functor returning the vertices of a maximal clique of an input graph.
+       \brief Functor returning the vertices of a maximum clique of an input graph.
 
        \details  Given a boost graph\, will find a maximum cardinality clique using P.R.J Ostergard algorithm.
          
@@ -78,12 +78,12 @@ namespace SBL
        }
     */
     template <class GraphType>
-    class T_Maximal_clique_finder
+    class T_Maximum_clique_finder
     {  
 
     public:
 
-      typedef T_Maximal_clique_finder<GraphType>        Self;
+      typedef T_Maximum_clique_finder<GraphType>        Self;
 
       typedef GraphType                                 Graph;
 
@@ -112,7 +112,7 @@ namespace SBL
 
       std::vector<std::size_t>         m_vertices_id_clique_size;
 
-      std::vector<Vertex>              m_maximal_clique;
+      std::vector<Vertex>              m_maximum_clique;
 
     
     public:
@@ -133,25 +133,25 @@ namespace SBL
 
       inline void initialize(const Graph& G);
 
-      inline void store_maximal_clique(const std::vector<Vertex>& current_clique);
+      inline void store_maximum_clique(const std::vector<Vertex>& current_clique);
 
       inline void explore_from_root_of_exploration_tree(const std::set<std::size_t>& candidates, std::vector<Vertex>& current_clique);
 
-      inline void maximal_extension_of_clique_from_candidates(std::size_t depth, const std::set<std::size_t>& candidates, std::vector<Vertex>& current_clique);
+      inline void maximum_extension_of_clique_from_candidates(std::size_t depth, const std::set<std::size_t>& candidates, std::vector<Vertex>& current_clique);
 
-      inline void compute_maximal_clique(std::size_t depth, 
+      inline void compute_maximum_clique(std::size_t depth, 
 					 const std::set<std::size_t>& candidates, 
 					 std::vector<Vertex>& current_clique);
 
     
 
-    };//end class T_Maximal_clique_finder
+    };//end class T_Maximum_clique_finder
 
     //Implementation
 
     template <class GraphType>
     template <class OutputIterator>
-    OutputIterator T_Maximal_clique_finder<GraphType>::
+    OutputIterator T_Maximum_clique_finder<GraphType>::
     operator()(const Graph& G, OutputIterator out)
     {  
       this->initialize(G);
@@ -161,26 +161,26 @@ namespace SBL
       for(unsigned i = 0; i < boost::num_vertices(G); i++)
 	candidates.insert(i);
 
-      this->compute_maximal_clique(0, candidates, current_clique);
+      this->compute_maximum_clique(0, candidates, current_clique);
 
       assert(this->is_clique(G));
-      return std::copy(this->m_maximal_clique.begin(), this->m_maximal_clique.end(), out);
+      return std::copy(this->m_maximum_clique.begin(), this->m_maximum_clique.end(), out);
     }
 
     template <class GraphType>
-    bool T_Maximal_clique_finder<GraphType>::
+    bool T_Maximum_clique_finder<GraphType>::
     is_clique(const Graph& G)
     {  
-      for(unsigned i = 0; i < this->m_maximal_clique.size(); i++)
-	for(unsigned j = i + 1; j < this->m_maximal_clique.size(); j++)
-	  if(!boost::edge(this->m_maximal_clique[i], this->m_maximal_clique[j], G).second)
+      for(unsigned i = 0; i < this->m_maximum_clique.size(); i++)
+	for(unsigned j = i + 1; j < this->m_maximum_clique.size(); j++)
+	  if(!boost::edge(this->m_maximum_clique[i], this->m_maximum_clique[j], G).second)
 	    return false;
       return true;
     }
 
     template <class GraphType>
     template <class OutputIterator>
-    OutputIterator T_Maximal_clique_finder<GraphType>::
+    OutputIterator T_Maximum_clique_finder<GraphType>::
     collect_vertices_per_adjacent_colors(const Graph& G, OutputIterator out)const
     {  
       std::vector<Vertices_size_type> colouring_vec(boost::num_vertices(G));
@@ -201,7 +201,7 @@ namespace SBL
     }
 
     template <class GraphType>
-    void T_Maximal_clique_finder<GraphType>::
+    void T_Maximum_clique_finder<GraphType>::
     initialize_vertices_ordering(const Graph& G)
     {  
       std::multimap<Vertices_size_type, Vertex> vertices_per_adjacent_colors;
@@ -220,7 +220,7 @@ namespace SBL
     }
 
     template <class GraphType>
-    void T_Maximal_clique_finder<GraphType>::
+    void T_Maximum_clique_finder<GraphType>::
     initialize_successors(const Graph& G)
     {  
       this->m_successors.clear();
@@ -240,7 +240,7 @@ namespace SBL
     }
 
     template <class GraphType>
-    void T_Maximal_clique_finder<GraphType>::
+    void T_Maximum_clique_finder<GraphType>::
     initialize(const Graph& G)
     {  
       this->initialize_vertices_ordering(G);
@@ -248,20 +248,20 @@ namespace SBL
       this->m_vertices_id_clique_size.clear();
       this->m_vertices_id_clique_size.reserve(boost::num_vertices(G));
       this->m_vertices_id_clique_size.resize(boost::num_vertices(G), 0); 
-      this->m_maximal_clique.clear();
+      this->m_maximum_clique.clear();
     }
 
     template <class GraphType>
-    void T_Maximal_clique_finder<GraphType>::
-    store_maximal_clique(const std::vector<Vertex>& maximal_clique)
+    void T_Maximum_clique_finder<GraphType>::
+    store_maximum_clique(const std::vector<Vertex>& maximum_clique)
     {  
-      assert(maximal_clique.size() > this->m_maximal_clique.size());
-      this->m_maximal_clique.clear();
-      std::copy(maximal_clique.begin(), maximal_clique.end(), std::back_inserter(this->m_maximal_clique));
+      assert(maximum_clique.size() > this->m_maximum_clique.size());
+      this->m_maximum_clique.clear();
+      std::copy(maximum_clique.begin(), maximum_clique.end(), std::back_inserter(this->m_maximum_clique));
     }
 
     template <class GraphType>
-    void T_Maximal_clique_finder<GraphType>::
+    void T_Maximum_clique_finder<GraphType>::
     explore_from_root_of_exploration_tree(const std::set<std::size_t>& candidates, std::vector<Vertex>& current_clique)
     {  
       // std::set<std::size_t>::reverse_iterator it(candidates.rbegin());
@@ -269,38 +269,38 @@ namespace SBL
 	    it = candidates.rbegin(); it != candidates.rend(); it++)
 	{
 	  //if it can lead to a better clique, recursively extend it
-	  if(1 + this->m_vertices_id_colour[*it] > this->m_maximal_clique.size())
+	  if(1 + this->m_vertices_id_colour[*it] > this->m_maximum_clique.size())
 	    {
 	      current_clique.push_back(this->m_ordered_vertices[*it]);
-	      this->compute_maximal_clique(1, this->m_successors[*it], current_clique);
+	      this->compute_maximum_clique(1, this->m_successors[*it], current_clique);
 	      current_clique.pop_back();
 	    }
 	
 	  //update clique size of the vertex for later computation
-	  this->m_vertices_id_clique_size[*it] = this->m_maximal_clique.size();
+	  this->m_vertices_id_clique_size[*it] = this->m_maximum_clique.size();
 	}//end reversed ordered vertices
     }
 
     template <class GraphType>
-    void T_Maximal_clique_finder<GraphType>::
-    maximal_extension_of_clique_from_candidates(std::size_t depth, const std::set<std::size_t>& candidates, std::vector<Vertex>& current_clique)
+    void T_Maximum_clique_finder<GraphType>::
+    maximum_extension_of_clique_from_candidates(std::size_t depth, const std::set<std::size_t>& candidates, std::vector<Vertex>& current_clique)
     {  
       bool fertile = true;
       for(typename std::set<std::size_t>::const_iterator it = candidates.begin(); fertile && it != candidates.end(); it++)
-	if(depth + this->m_vertices_id_clique_size[*it] > this->m_maximal_clique.size())
+	if(depth + this->m_vertices_id_clique_size[*it] > this->m_maximum_clique.size())
 	  {
-	    if(depth + 1 + this->m_vertices_id_colour[*it] > this->m_maximal_clique.size())
+	    if(depth + 1 + this->m_vertices_id_colour[*it] > this->m_maximum_clique.size())
 	      {
 		std::set<size_t> new_candidates;
 		std::set_intersection(candidates.begin(), candidates.end(),
 				      this->m_successors[*it].begin(), this->m_successors[*it].end(),
 				      std::inserter(new_candidates, new_candidates.begin()));
 
-		if(depth + 1 + new_candidates.size() > this->m_maximal_clique.size())
+		if(depth + 1 + new_candidates.size() > this->m_maximum_clique.size())
 		  {
 		    //Fertile branch, making recursive call
 		    current_clique.push_back(this->m_ordered_vertices[*it]);
-		    this->compute_maximal_clique(depth + 1, new_candidates, current_clique);
+		    this->compute_maximum_clique(depth + 1, new_candidates, current_clique);
 		    current_clique.pop_back();
 		  }
 	      }
@@ -310,24 +310,24 @@ namespace SBL
     }
 
     template <class GraphType>
-    void T_Maximal_clique_finder<GraphType>::
-    compute_maximal_clique(std::size_t depth, 
+    void T_Maximum_clique_finder<GraphType>::
+    compute_maximum_clique(std::size_t depth, 
 			   const std::set<std::size_t>& candidates, 
 			   std::vector<Vertex>& current_clique)
     {  
-      // Current clique is maximal, and has current best cardinality;
+      // Current clique is maximum, and has current best cardinality;
       // - we need to update current best clique
-      if(candidates.empty() && current_clique.size() > this->m_maximal_clique.size())
-	this->store_maximal_clique(current_clique);
+      if(candidates.empty() && current_clique.size() > this->m_maximum_clique.size())
+	this->store_maximum_clique(current_clique);
 
       // We are at the root of exploration tree
       // - All vertices must be explored, but in reverse order (best first)
       else if(depth == 0)
 	this->explore_from_root_of_exploration_tree(candidates, current_clique);
 
-      // Otherwise, we maximally extend the current clique with each element of candidates
+      // Otherwise, we maximumly extend the current clique with each element of candidates
       else
-	this->maximal_extension_of_clique_from_candidates(depth, candidates, current_clique);
+	this->maximum_extension_of_clique_from_candidates(depth, candidates, current_clique);
     
     }
 
