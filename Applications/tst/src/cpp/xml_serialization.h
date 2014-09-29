@@ -124,6 +124,77 @@ void serialize(Archive & ar, T_mut_info_representative<Point_cloud_slice> & rep,
   ar & boost::serialization::make_nvp("lambda",lambda);
 }
 
+// template <class Archive, class Point_cloud_slice>
+// void serialize(Archive & ar, T_prob_representative<Point_cloud_slice> & rep, const unsigned int version){
+// 
+//   typedef typename Point_cloud_slice::K Kernel;
+//   typedef typename Kernel::FT FT;
+//   typedef typename Point_cloud_slice::point_d_iterator  point_d_iterator;
+// //  typedef typename Point_cloud_slice::Point_d Point_d;
+//   typedef typename Point_cloud_slice::size_type 		size_type;
+//   typedef typename T_prob_representative<Point_cloud_slice>::dist_type dist_type;
+//   typedef typename T_prob_representative<Point_cloud_slice>::dist_type_iterator dist_type_iterator;
+//   typedef typename T_prob_representative<Point_cloud_slice>::CountVec CountVec;
+// 
+//   if(rep.get_slice_ptr()->size()>1){
+// 
+//     point_d_iterator beg=rep.get_slice_ptr()->get_begin_point_d();
+//     point_d_iterator end=rep.get_slice_ptr()->get_end_point_d();
+// 
+//     T_avg_sq_diameter_d<Kernel, point_d_iterator> avgSqDiam;
+//     FT avg_sq_diam=avgSqDiam(beg,end);
+// 
+//     //*******PCA
+//     RInside & R=RInside::instance();          // get the R instance 
+//     size_type nrows=end-beg;
+//     size_type ncols=beg->dimension();
+//     Rcpp::NumericMatrix slice(nrows,ncols);
+//   
+//     point_d_iterator b=beg;
+//     for(size_type i=0;i<nrows;i++){
+//       for(size_type j=0;j<ncols;j++)
+// 	slice(i,j)=(*b)[j];
+//       b++;
+//     }
+//     R["slice"]=slice;
+//   
+//     std::string str0= "as.vector(prcomp(slice,scale=TRUE)[1]$sdev)";
+//   
+//     SEXP ans = R.parseEval(str0);
+// 
+//     Rcpp::NumericVector eigenvR(ans);
+// 
+//     vector<double> eigenvalues;
+//   
+//     std::copy(eigenvR.begin(),eigenvR.end(),std::back_inserter(eigenvalues));
+// 
+//     //*********PCA
+// 
+//     FT cell_weight=(FT)rep.get_slice_ptr()->size() / (FT)rep.get_slice_ptr()->get_whole_cloud_size() ;
+//     
+//     CountVec cellCounts=rep.get_counts();
+// 
+//     T_emp_entropy<Kernel,typename CountVec::iterator> entr;
+//     FT cond_entropy=entr(cellCounts.begin(),cellCounts.end());
+//     
+// 
+//     dist_type dist=rep.get_rep(); // this distribution corresponds to KT
+//     T_entropy<Kernel,dist_type_iterator> dist_entr;
+//     FT KT_cond_entropy=dist_entr(dist.begin(),dist.end());
+//   
+//     ar & boost::serialization::make_nvp("cell_counts",cellCounts);
+//     ar & boost::serialization::make_nvp("avg_sq_diam",avg_sq_diam);
+//     ar & boost::serialization::make_nvp("eigenvalues",eigenvalues);
+//     ar & boost::serialization::make_nvp("first_eigenvalue",eigenvalues[0]);
+//     if(eigenvalues.size()>1)
+//       ar & boost::serialization::make_nvp("second_eigenvalue",eigenvalues[1]);
+// 
+//     ar & boost::serialization::make_nvp("ML_cond_entropy",cond_entropy);
+//     ar & boost::serialization::make_nvp("KT_cond_entropy",KT_cond_entropy);
+//     ar & boost::serialization::make_nvp("cell_weight",cell_weight);
+//   }
+// }
+
 template <class Archive, class Point_cloud_slice>
 void serialize(Archive & ar, T_prob_representative<Point_cloud_slice> & rep, const unsigned int version){
 
@@ -131,7 +202,7 @@ void serialize(Archive & ar, T_prob_representative<Point_cloud_slice> & rep, con
   typedef typename Kernel::FT FT;
   typedef typename Point_cloud_slice::point_d_iterator  point_d_iterator;
 //  typedef typename Point_cloud_slice::Point_d Point_d;
-  typedef typename Point_cloud_slice::size_type 		size_type;
+  typedef typename Point_cloud_slice::size_type                 size_type;
   typedef typename T_prob_representative<Point_cloud_slice>::dist_type dist_type;
   typedef typename T_prob_representative<Point_cloud_slice>::dist_type_iterator dist_type_iterator;
   typedef typename T_prob_representative<Point_cloud_slice>::CountVec CountVec;
@@ -141,59 +212,13 @@ void serialize(Archive & ar, T_prob_representative<Point_cloud_slice> & rep, con
     point_d_iterator beg=rep.get_slice_ptr()->get_begin_point_d();
     point_d_iterator end=rep.get_slice_ptr()->get_end_point_d();
 
-    T_avg_sq_diameter_d<Kernel, point_d_iterator> avgSqDiam;
-    FT avg_sq_diam=avgSqDiam(beg,end);
-
-    //*******PCA
-    RInside & R=RInside::instance();          // get the R instance 
-    size_type nrows=end-beg;
-    size_type ncols=beg->dimension();
-    Rcpp::NumericMatrix slice(nrows,ncols);
-  
-    point_d_iterator b=beg;
-    for(size_type i=0;i<nrows;i++){
-      for(size_type j=0;j<ncols;j++)
-	slice(i,j)=(*b)[j];
-      b++;
-    }
-    R["slice"]=slice;
-  
-    std::string str0= "as.vector(prcomp(slice,scale=TRUE)[1]$sdev)";
-  
-    SEXP ans = R.parseEval(str0);
-
-    Rcpp::NumericVector eigenvR(ans);
-
-    vector<double> eigenvalues;
-  
-    std::copy(eigenvR.begin(),eigenvR.end(),std::back_inserter(eigenvalues));
-
-    //*********PCA
-
-    FT cell_weight=(FT)rep.get_slice_ptr()->size() / (FT)rep.get_slice_ptr()->get_whole_cloud_size() ;
-    
     CountVec cellCounts=rep.get_counts();
 
-    T_emp_entropy<Kernel,typename CountVec::iterator> entr;
-    FT cond_entropy=entr(cellCounts.begin(),cellCounts.end());
-    
-
-    dist_type dist=rep.get_rep(); // this distribution corresponds to KT
-    T_entropy<Kernel,dist_type_iterator> dist_entr;
-    FT KT_cond_entropy=dist_entr(dist.begin(),dist.end());
-  
     ar & boost::serialization::make_nvp("cell_counts",cellCounts);
-    ar & boost::serialization::make_nvp("avg_sq_diam",avg_sq_diam);
-    ar & boost::serialization::make_nvp("eigenvalues",eigenvalues);
-    ar & boost::serialization::make_nvp("first_eigenvalue",eigenvalues[0]);
-    if(eigenvalues.size()>1)
-      ar & boost::serialization::make_nvp("second_eigenvalue",eigenvalues[1]);
-
-    ar & boost::serialization::make_nvp("ML_cond_entropy",cond_entropy);
-    ar & boost::serialization::make_nvp("KT_cond_entropy",KT_cond_entropy);
-    ar & boost::serialization::make_nvp("cell_weight",cell_weight);
+ 
   }
 }
+
 
 
 template <class Archive, class NodeTraits, class Representative>
@@ -231,7 +256,7 @@ void serialize(Archive & ar, T_RPTree_node<NodeTraits, Representative> & rpn, co
 
   ar & boost::serialization::make_nvp("cell_counts", rpn.cell_counts);
 
-  //ar & boost::serialization::make_nvp("representative",rpn.rep);
+  ar & boost::serialization::make_nvp("representative",rpn.rep);
 
   //ar & boost::serialization::make_nvp("pruned",rpn.pruned);
 

@@ -1435,14 +1435,29 @@ void Application_manager_blind::pruning_application(){
 
   typedef RPTree_traits_level0<SplitType, Pruning_criterion > TreeTraits;
   typedef T_RPTree<TreeTraits> RPTree;
-  
+  typedef Point_cloud::FT FT;
+
   RPTree t;
   
   pc.set_npops(2);
   
   t.buildFromTreeFile(input_tree_fname,pc);
 
-  t.prune();
+  std::ofstream ofs((boost::filesystem::path(xml_path) /  boost::filesystem::path( "BEFORE_"+input_tree_fname+".xml")).string().c_str());
+    
+  boost::archive::xml_oarchive xml(ofs);
+
+  xml << boost::serialization::make_nvp("TREE",t);
+
+  
+  FT pruned_cost= t.prune();
+  
+  std::ofstream ofs2((boost::filesystem::path(xml_path) /  boost::filesystem::path( "PRUNED_"+input_tree_fname+".xml")).string().c_str());
+    
+  boost::archive::xml_oarchive xml2(ofs2);
+
+  xml2 << boost::serialization::make_nvp("TREE",t);
+  
   
   std::string ofname = input_tree_fname + "_connected_components.txt";
   

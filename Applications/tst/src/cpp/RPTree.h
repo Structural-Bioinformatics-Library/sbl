@@ -678,7 +678,7 @@ public:
   Dist_type predict_CTS_MAP(Point_d & c);
   
   void buildFromTreeFile(std::string & input_tree_fname, Point_cloud& pc);
-  size_type recursive_buildFromTreeFile(Tree_node* nodePtr, size_type left_bound ,std::istream & input_tree_stream, Point_cloud& pc);
+  size_type recursive_buildFromTreeFile(Tree_node*& nodePtr, size_type left_bound ,std::istream & input_tree_stream, Point_cloud& pc);
   
 };
 
@@ -690,7 +690,7 @@ public:
 
 template <class TreeTraits> 
 void T_RPTree<TreeTraits>::buildFromTreeFile(std::string & input_tree_fname, Point_cloud& pc){
-  CGAL_precondition(pc.get_size()!=NULL);
+  CGAL_precondition(pc.get_size() == 0);
   CGAL_precondition(root==NULL);
   
   std::ifstream fp;
@@ -704,14 +704,16 @@ void T_RPTree<TreeTraits>::buildFromTreeFile(std::string & input_tree_fname, Poi
 }
 
 template <class TreeTraits> 
-typename T_RPTree<TreeTraits>::size_type T_RPTree<TreeTraits>::recursive_buildFromTreeFile(Tree_node* nodePtr, size_type from_bound ,std::istream & input_tree_stream, Point_cloud& pc){
+typename T_RPTree<TreeTraits>::size_type T_RPTree<TreeTraits>::recursive_buildFromTreeFile(Tree_node* & nodePtr, size_type from_bound ,std::istream & input_tree_stream, Point_cloud& pc){
   //if we are here, there should be something to read (one node to be created)
   if(input_tree_stream.eof()){
     std::cerr << "recursive_buildFromTreeFile: Missing data in istream \n";
     exit(EXIT_FAILURE);
   }
   unsigned s ;
-  input_tree_stream >> s ;
+  char c[2];
+  input_tree_stream.read (c, 1);
+  s = atoi(c) ;
 
   nodePtr = new Tree_node();
   
@@ -720,7 +722,7 @@ typename T_RPTree<TreeTraits>::size_type T_RPTree<TreeTraits>::recursive_buildFr
   
   if(s){ //internal
     size_type n_left =  recursive_buildFromTreeFile(nodePtr->left, from_bound, input_tree_stream, pc);
-    size_type n_right =  recursive_buildFromTreeFile(nodePtr->right, from_bound+n_left+1, input_tree_stream, pc);
+    size_type n_right =  recursive_buildFromTreeFile(nodePtr->right, from_bound+n_left, input_tree_stream, pc);
     slice->set_bounds_of_slice(from_bound,from_bound+n_left+n_right);
     return n_left+n_right;
 
@@ -728,7 +730,8 @@ typename T_RPTree<TreeTraits>::size_type T_RPTree<TreeTraits>::recursive_buildFr
     //just stop here and set
     nodePtr->left=nodePtr->right=NULL;
     //read and insert symbol in pc
-    input_tree_stream >> s ;
+    input_tree_stream.read (c, 1);
+    s = atoi(c) ;
     typename Point_cloud::tuple t;
     t.template get<3>()=s; 
     pc.add_tuple(t);
