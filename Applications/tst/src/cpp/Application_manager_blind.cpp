@@ -1426,7 +1426,7 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     
 }
 
-void pruning_application(){
+void Application_manager_blind::pruning_application(){
   //no splitter will be used since tree comes as input
   //but i need to pass some type anyway
   typedef T_RP_splitter_functor<Point_cloud_slice> SplitType;
@@ -1438,7 +1438,9 @@ void pruning_application(){
   
   RPTree t;
   
-//t.buildFromTreeFile(input_tree_fname);
+  pc.set_npops(2);
+  
+  t.buildFromTreeFile(input_tree_fname,pc);
 
   t.prune();
   

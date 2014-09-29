@@ -211,6 +211,10 @@ public:
 //  T_point_cloud(unsigned int npops, unsigned int _dim) : dim(_dim), counts(npops) {gen.seed(std::time(0));   }
   T_point_cloud(unsigned int npops, unsigned int _dim, size_type res_size) : dim(_dim), counts(npops) {gen.seed(std::time(0)); points.reserve(res_size);   }
 
+  void set_npops(unsigned npops){
+    counts.resize(npops);
+  }
+  
   size_type get_dim() const {return dim;}
   size_type get_size() const {return points.size();}
 

@@ -126,6 +126,11 @@ public:
   
   
 public:
+  
+  T_RPTree_node() : 
+    left(NULL), right(NULL), slice(NULL),cut_geom(NULL),pruned(false), no_split_prob(0.5){}
+
+  
   T_RPTree_node(Point_cloud_slice* aslice) : 
     left(NULL), right(NULL), slice(aslice),cut_geom(NULL),pruned(false),rep(*aslice), no_split_prob(0.5)
     //classical CTW weights, otherwise use the algorithm for uniform weighting 
@@ -150,6 +155,7 @@ public:
   
   Point_cloud& get_whole_pc() {return slice->get_whole_pc();}
   Point_cloud_slice& get_slice() {return *slice;}
+  void set_slice(Point_cloud_slice* aslice) {slice=aslice; rep.set_slice_ptr(aslice);}
 
   
   void push_back_seenPoints(Point_d & p,unsigned sym){
@@ -671,7 +677,8 @@ public:
   Dist_type recursive_predict_CTS_MAP(Tree_node* node, Point_d & c);
   Dist_type predict_CTS_MAP(Point_d & c);
   
-  void buildFromTreeFile(std::string & input_tree_fname);
+  void buildFromTreeFile(std::string & input_tree_fname, Point_cloud& pc);
+  size_type recursive_buildFromTreeFile(Tree_node* nodePtr, size_type left_bound ,std::istream & input_tree_stream, Point_cloud& pc);
   
 };
 
@@ -682,25 +689,53 @@ public:
 
 
 template <class TreeTraits> 
-void buildFromTreeFile(std::string & input_tree_fname, Point_cloud& pc){
-  //otherwise call recursive_buildFromTreeFile
+void T_RPTree<TreeTraits>::buildFromTreeFile(std::string & input_tree_fname, Point_cloud& pc){
+  CGAL_precondition(pc.get_size()!=NULL);
+  CGAL_precondition(root==NULL);
+  
+  std::ifstream fp;
+  fp.open(input_tree_fname.c_str(), std::ios::in);
+  if (! fp.good()){
+    std::cerr << "Fatal error: Cannot open file <" << input_tree_fname << ">\n";
+    exit(EXIT_FAILURE);
+  }
+
+  recursive_buildFromTreeFile(root,0,fp,pc);
 }
 
 template <class TreeTraits> 
-size_type recursive_buildFromTreeFile(Tree_node* nodePtr, size_type left_bound ,std::iostream & input_tree_stream, Point_cloud& pc){
-  //read node type from file
-  //create node
-  
-  //if 0 (leaf) just stop here and set
-  //left,right=null
-  //insert symbol in pc
-  //slice=(left_bound,left_bound+1)
+typename T_RPTree<TreeTraits>::size_type T_RPTree<TreeTraits>::recursive_buildFromTreeFile(Tree_node* nodePtr, size_type from_bound ,std::istream & input_tree_stream, Point_cloud& pc){
+  //if we are here, there should be something to read (one node to be created)
+  if(input_tree_stream.eof()){
+    std::cerr << "recursive_buildFromTreeFile: Missing data in istream \n";
+    exit(EXIT_FAILURE);
+  }
+  unsigned s ;
+  input_tree_stream >> s ;
 
-  //else (internal)
-  //size_type n_left =  recursive_buildFromTreeFile(left, input_tree_stream, pc,left_bound)
-  //size_type n_right =  recursive_buildFromTreeFile(right, input_tree_stream, pc,left_bound+n_left)
-  //slice=(left_bound,left_bound+n_left+n_right)
+  nodePtr = new Tree_node();
   
+  Point_cloud_slice * slice = new Point_cloud_slice(pc); 
+  nodePtr->set_slice(slice);
+  
+  if(s){ //internal
+    size_type n_left =  recursive_buildFromTreeFile(nodePtr->left, from_bound, input_tree_stream, pc);
+    size_type n_right =  recursive_buildFromTreeFile(nodePtr->right, from_bound+n_left+1, input_tree_stream, pc);
+    slice->set_bounds_of_slice(from_bound,from_bound+n_left+n_right);
+    return n_left+n_right;
+
+  }else{ //leaf
+    //just stop here and set
+    nodePtr->left=nodePtr->right=NULL;
+    //read and insert symbol in pc
+    input_tree_stream >> s ;
+    typename Point_cloud::tuple t;
+    t.template get<3>()=s; 
+    pc.add_tuple(t);
+    slice->set_bounds_of_slice(from_bound,from_bound+1);
+    return 1;
+  }
+ 
   
 }
 

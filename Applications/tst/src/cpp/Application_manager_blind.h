@@ -141,6 +141,9 @@ public:
   
   void CTW_regressor_application();
 
+  
+  void pruning_application();
+  
   void switching_application();
   //void switching_application2(std::string typestr);
 

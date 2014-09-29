@@ -190,6 +190,8 @@ protected:
 
 
 public:
+    T_prob_representative(){}
+  
     T_prob_representative(Point_cloud_slice& slice){
       //CGAL_assertion(slice.size()>0);
       slice_ptr=&slice;
@@ -198,6 +200,11 @@ public:
   Point_cloud_slice * get_slice_ptr(){
     return slice_ptr;
   }
+
+  void set_slice_ptr(Point_cloud_slice* _slice_ptr){
+    slice_ptr=_slice_ptr;
+  }
+
   
   ///This returns the KT distribution
   dist_type get_rep(){
