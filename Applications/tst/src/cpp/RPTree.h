@@ -670,12 +670,42 @@ public:
 
   Dist_type recursive_predict_CTS_MAP(Tree_node* node, Point_d & c);
   Dist_type predict_CTS_MAP(Point_d & c);
+  
+  void buildFromTreeFile(std::string & input_tree_fname);
+  
 };
 
 
 
 
 //i===============================================================================
+
+
+template <class TreeTraits> 
+void buildFromTreeFile(std::string & input_tree_fname, Point_cloud& pc){
+  //otherwise call recursive_buildFromTreeFile
+}
+
+template <class TreeTraits> 
+size_type recursive_buildFromTreeFile(Tree_node* nodePtr, size_type left_bound ,std::iostream & input_tree_stream, Point_cloud& pc){
+  //read node type from file
+  //create node
+  
+  //if 0 (leaf) just stop here and set
+  //left,right=null
+  //insert symbol in pc
+  //slice=(left_bound,left_bound+1)
+
+  //else (internal)
+  //size_type n_left =  recursive_buildFromTreeFile(left, input_tree_stream, pc,left_bound)
+  //size_type n_right =  recursive_buildFromTreeFile(right, input_tree_stream, pc,left_bound+n_left)
+  //slice=(left_bound,left_bound+n_left+n_right)
+  
+  
+}
+
+
+
 
 template <class TreeTraits> 
 void T_RPTree<TreeTraits>::computeExpectedGainPerPoint(bool do_switch){//, bool removeGlobal,    bool knownroot

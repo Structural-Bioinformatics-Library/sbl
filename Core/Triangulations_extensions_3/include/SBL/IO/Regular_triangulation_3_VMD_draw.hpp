@@ -18,6 +18,11 @@
    \li CGAL
 */
 
+#ifndef _CGAL_WEIGHTED_POINT_H_
+#define _CGAL_WEIGHTED_POINT_H_
+#include <CGAL/Weighted_point.h>
+#endif
+
 #ifndef _CGAL_REGULAR_TRIANGULATION_3_H_
 #define _CGAL_REGULAR_TRIANGULATION_3_H_
 #include <CGAL/Regular_triangulation_3.h>

@@ -120,6 +120,9 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("unifWeighting,u","Use uniform tree weighting for makeProbGraph")
 
+      ("input_tree_fname,T", boost_po::value<std::string>(), "Input file describing a full binary tree to be pruned. Other input files are ignored if specified")
+
+
       ;
     
     //transfer command line to variable vm
@@ -429,9 +432,12 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     if (vm.count("filenamez"))  
       if_namez = vm["filenamez"].as<std::string>(); 
 
+    if (vm.count("input_tree_fname"))  
+      input_tree_fname = vm["input_tree_fname"].as<std::string>(); 
+    
 
     
-    if(! (vm.count("filename0") || vm.count("filename_mixed") || vm.count("filenamez") )) {
+    if(! (vm.count("filename0") || vm.count("filename_mixed") || vm.count("filenamez") || vm.count("input_tree_fname") )) {
       std::cerr << "No input filename; run with --help" << std::endl;
       exit(EXIT_FAILURE);
     }
@@ -1420,11 +1426,37 @@ void Application_manager_blind::nonSeqMutInfo_application() {
     
 }
 
+void pruning_application(){
+  //no splitter will be used since tree comes as input
+  //but i need to pass some type anyway
+  typedef T_RP_splitter_functor<Point_cloud_slice> SplitType;
+  
+  typedef T_Pruning_seqcodelength_functor<Point_cloud_slice,SplitType> Pruning_criterion;
+
+  typedef RPTree_traits_level0<SplitType, Pruning_criterion > TreeTraits;
+  typedef T_RPTree<TreeTraits> RPTree;
+  
+  RPTree t;
+  
+//t.buildFromTreeFile(input_tree_fname);
+
+  t.prune();
+  
+  std::string ofname = input_tree_fname + "_connected_components.txt";
+  
+  //t.saveClusters(ofname);
+  
+}
+
 
 
 void Application_manager_blind::run_application()
 {
+    if(!input_tree_fname.empty())
+      pruning_application();
+    else{       
 
+  
     // Create the R instance that will be used throughout the application
     //  RInside R(argv,argc);          // create an embedded R instance
     RInside R;          // create an embedded R instance
@@ -1599,13 +1631,13 @@ void Application_manager_blind::run_application()
       switching_application();
     }
       
-    if(1)       
+    if(1)
       CTW_regressor_application();
     
     //switching_application2(oss.str());
     //RP_KS_application(oss.str());
 
-
+}
 
 }
 

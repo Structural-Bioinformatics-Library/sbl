@@ -36,6 +36,11 @@
 #include <CGAL/Object.h>
 #endif
 
+#ifndef _CGAL_NT_CONVERTER_H_
+#define _CGAL_NT_CONVERTER_H_
+#include <CGAL/NT_converter.h>
+#endif
+
 #ifndef _SBL_GT_TRIGONOMETRIC_INTERVAL_KERNEL_HPP_
 #include <SBL/GT/Trigonometric_interval_kernel.hpp>
 #endif

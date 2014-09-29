@@ -110,7 +110,10 @@ protected:
   
   double startAt;
   
+  std::string input_tree_fname;// input(training) file name describing a preprocessed tree and samples
 
+  
+  
 public:
 
   Application_manager_blind() {}
