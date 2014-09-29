@@ -232,6 +232,10 @@ public:
 
     void load_map();
 
+    void saveTree(const std::string& prefix);
+
+    void recursive_saveTree(typename Disconnectivity_forest_traits::Vertex node,std::ofstream & out);
+
 
     //! @}
 
@@ -542,6 +546,44 @@ statistics(std::ostream& out)
 }
 
 template <class ModuleTraits>
+void T_Persistence_diagram_module<ModuleTraits>::
+saveTree(const std::string& prefix)
+{
+  std::ofstream out((prefix + "_tree.txt").c_str());
+  
+  typename Disconnectivity_forest_traits::Vertex root;
+  for(typename boost::graph_traits<typename Disconnectivity_forest_traits::Graph>::vertex_iterator it = boost::vertices(this->m_forest).first; it != boost::vertices(this->m_forest).second; it++)
+    if(boost::in_degree(*it, this->m_forest) == 0) {
+      root = *it;
+    }
+  
+  recursive_saveTree(root,out);
+  out << std::endl;
+}
+
+template <class ModuleTraits>
+void T_Persistence_diagram_module<ModuleTraits>::
+recursive_saveTree(typename Disconnectivity_forest_traits::Vertex node,std::ofstream & out)
+{
+  std::vector<typename Disconnectivity_forest_traits::Vertex> incident_vertices;
+  Disconnectivity_forest_traits::incident_vertices(node, this->m_forest, std::back_inserter(incident_vertices));
+  if(incident_vertices.empty()){//leaf : 0,id,bincolor
+    Index_type idx = Disconnectivity_forest_traits::get_data(node, this->m_forest);
+    out<<"0 "<<idx<<" "<<m_index_2_bincolor_size_list[idx].bincolor<<" ";
+//    std::cout << "0 "<<idx<<" "<<m_index_2_bincolor_size_list[idx].bincolor<<" \n";
+  }else
+  {
+      out << "1 ";
+//         std::cout << "1 \n";
+//       std::cout << "size: " << incident_vertices.size() << std::endl;
+    for (unsigned i = 0; i < incident_vertices.size(); i++){
+      recursive_saveTree(incident_vertices[i],out);
+    }
+  }   
+      
+}
+
+template <class ModuleTraits>
 void
 T_Persistence_diagram_module<ModuleTraits>::
 report(const std::string& prefix)
@@ -603,6 +645,8 @@ report(const std::string& prefix)
             out5 << Disconnectivity_forest_traits::get_data(*jt, this->m_forest) << " " << Disconnectivity_forest_traits::get_data(*it, this->m_forest) << std::endl;
 
     out5.close();
+    
+    saveTree(prefix);
 
 }
 
