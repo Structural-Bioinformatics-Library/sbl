@@ -1461,7 +1461,7 @@ void Application_manager_blind::pruning_application(){
   
   std::string ofname = input_tree_fname + "_connected_components.txt";
   
-  //t.saveClusters(ofname);
+  t.saveClusters(ofname);
   
 }
 

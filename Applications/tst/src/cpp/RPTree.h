@@ -679,13 +679,46 @@ public:
   
   void buildFromTreeFile(std::string & input_tree_fname, Point_cloud& pc);
   size_type recursive_buildFromTreeFile(Tree_node*& nodePtr, size_type left_bound ,std::istream & input_tree_stream, Point_cloud& pc);
-  
+
+  void saveClusters(std::string & ofname);  
+  void recursive_saveClusters(Tree_node* nodePtr, std::ofstream & fp, size_type & clusterId );  
 };
 
 
 
 
 //i===============================================================================
+
+
+template <class TreeTraits> 
+void T_RPTree<TreeTraits>::saveClusters(std::string & ofname){
+  std::ofstream fp;
+  fp.open(ofname.c_str(), std::ios::out);
+  if (! fp.good()){
+    std::cerr << "Fatal error: Cannot open file <" << ofname << ">\n";
+    exit(EXIT_FAILURE);
+  }
+
+  size_type clusterId=0;  //global variable to count clusters
+
+  recursive_saveClusters(root,fp,clusterId);
+
+}
+
+template <class TreeTraits> 
+void T_RPTree<TreeTraits>::recursive_saveClusters(Tree_node* nodePtr, std::ofstream & fp, T_RPTree<TreeTraits>::size_type & clusterId ){
+  CGAL_precondition(nodePtr!=NULL);
+  if((nodePtr->left==NULL) && (nodePtr->right==NULL) || nodePtr->pruned) {//leaf
+    for(typename Point_cloud_slice::iterator p=nodePtr->slice->begin(); p!=nodePtr->slice->end(); p++)
+      fp << p->template get<7>() << " " << clusterId << std::endl; 
+    clusterId++;
+  }else{
+    recursive_saveClusters(nodePtr->left, fp , clusterId);
+    recursive_saveClusters(nodePtr->right, fp , clusterId);
+  }
+
+  
+}
 
 
 template <class TreeTraits> 
@@ -703,39 +736,60 @@ void T_RPTree<TreeTraits>::buildFromTreeFile(std::string & input_tree_fname, Poi
   recursive_buildFromTreeFile(root,0,fp,pc);
 }
 
+//file format
+//nodetype 1=internal , 0=leaf
+//if leaf, follows id and population
+//builds subtree from nodePtr and returns the number of points contained
+//builds point_cloud at the same time
 template <class TreeTraits> 
 typename T_RPTree<TreeTraits>::size_type T_RPTree<TreeTraits>::recursive_buildFromTreeFile(Tree_node* & nodePtr, size_type from_bound ,std::istream & input_tree_stream, Point_cloud& pc){
+  CGAL_precondition(nodePtr==NULL);
   //if we are here, there should be something to read (one node to be created)
   if(input_tree_stream.eof()){
     std::cerr << "recursive_buildFromTreeFile: Missing data in istream \n";
     exit(EXIT_FAILURE);
   }
-  unsigned s ;
-  char c[2];
-  input_tree_stream.read (c, 1);
-  s = atoi(c) ;
+  unsigned  nodeType ;//0=leaf,1=internal
+  //char c[2];
+  //input_tree_stream.read (c, 1);
+  //nodeType = atoi(c) ;
+  input_tree_stream >> nodeType;
 
   nodePtr = new Tree_node();
   
   Point_cloud_slice * slice = new Point_cloud_slice(pc); 
   nodePtr->set_slice(slice);
   
-  if(s){ //internal
+  if(nodeType){ //internal
     size_type n_left =  recursive_buildFromTreeFile(nodePtr->left, from_bound, input_tree_stream, pc);
     size_type n_right =  recursive_buildFromTreeFile(nodePtr->right, from_bound+n_left, input_tree_stream, pc);
-    slice->set_bounds_of_slice(from_bound,from_bound+n_left+n_right);
+    //bounds: _beg=first element, _end=last element
+    slice->set_bounds_of_slice(from_bound,from_bound+n_left+n_right-1);
     return n_left+n_right;
 
   }else{ //leaf
     //just stop here and set
     nodePtr->left=nodePtr->right=NULL;
     //read and insert symbol in pc
-    input_tree_stream.read (c, 1);
-    s = atoi(c) ;
+    //input_tree_stream.read (c, 1);
+    //nodeType = atoi(c) ;
+    typename Point_cloud::NodeIdType id;
+    input_tree_stream >> id;
+
+    input_tree_stream >> nodeType;
+
+    if(nodeType>1){
+      std::cerr << "recursive_buildFromTreeFile: bad nodeType in file \n";
+      exit(EXIT_FAILURE);
+    }
+    
     typename Point_cloud::tuple t;
-    t.template get<3>()=s; 
+    t.template get<3>()=nodeType; 
+    t.template get<7>()=id; 
+    
     pc.add_tuple(t);
-    slice->set_bounds_of_slice(from_bound,from_bound+1);
+    //bounds: _beg=first element, _end=last element
+    slice->set_bounds_of_slice(from_bound,from_bound);
     return 1;
   }
  

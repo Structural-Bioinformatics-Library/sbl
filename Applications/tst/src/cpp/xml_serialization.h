@@ -94,7 +94,7 @@ template<class Archive, class Point_cloud>
 void serialize(Archive & ar, T_point_cloud_slice<Point_cloud> & sl, const unsigned int version)
 {
   for(typename T_point_cloud_slice<Point_cloud>::iterator it=sl.begin();it!=sl.end();it++)
-    ar & boost::serialization::make_nvp("cloud_tuple_0th", it->template get<0>() );
+    ar & boost::serialization::make_nvp("cloud_tuple_7th", it->template get<7>() );
 
   
 }
@@ -207,16 +207,14 @@ void serialize(Archive & ar, T_prob_representative<Point_cloud_slice> & rep, con
   typedef typename T_prob_representative<Point_cloud_slice>::dist_type_iterator dist_type_iterator;
   typedef typename T_prob_representative<Point_cloud_slice>::CountVec CountVec;
 
-  if(rep.get_slice_ptr()->size()>1){
 
-    point_d_iterator beg=rep.get_slice_ptr()->get_begin_point_d();
-    point_d_iterator end=rep.get_slice_ptr()->get_end_point_d();
+    ar & boost::serialization::make_nvp("slice",*(rep.get_slice_ptr()));
 
     CountVec cellCounts=rep.get_counts();
 
     ar & boost::serialization::make_nvp("cell_counts",cellCounts);
  
-  }
+  
 }
 
 
