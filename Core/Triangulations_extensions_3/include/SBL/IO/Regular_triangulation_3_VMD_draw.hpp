@@ -54,6 +54,13 @@ namespace SBL
 	drawer << "graphics top sphere {" << x << " " << y << " " << z << "} radius " << w << " resolution " << drawer.get_vertex_resolution()
 	       << "\n";
       }
+      
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	for(InputIterator it = range.first; it != range.second; it++)
+	  VMD_draw<Drawer, CGAL::Weighted_point<Point, Weight> >(drawer, *it);
+      }
     };
 
     template <class Drawer, class Point, class Weight>

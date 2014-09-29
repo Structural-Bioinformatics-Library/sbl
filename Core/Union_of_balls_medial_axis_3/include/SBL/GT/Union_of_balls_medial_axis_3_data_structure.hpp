@@ -260,6 +260,12 @@ namespace SBL
 
       typedef CGAL::HalfedgeDS_face_base<Refs>                              Base;
 
+      typedef typename Base::Vertex_handle                                  Vertex_handle;
+
+      typedef typename std::vector<Vertex_handle>                           Vertices_container;
+
+      typedef typename Vertices_container::const_iterator                   Vertices_iterator;
+
       //! \name Attributes
       //! @{
 
@@ -272,6 +278,8 @@ namespace SBL
       bool m_is_singular;
 
       bool m_is_full;
+
+      std::vector<Vertex_handle>            m_vertices;
 
       //! @}
       //! \name Constructors
@@ -298,6 +306,8 @@ namespace SBL
       
       inline void set_clipped_Voronoi_facet(void);
 
+      inline void add_vertex(Vertex_handle v);
+
       //! @}
       //! \name Queries
       //! @{
@@ -309,6 +319,10 @@ namespace SBL
       inline bool is_clipped_Voronoi_facet(void)const;
       
       inline bool is_singular(void)const;
+
+      inline Vertices_iterator vertices_begin(void)const;
+
+      inline Vertices_iterator vertices_end(void)const;
 
       //! @}
 
@@ -670,6 +684,14 @@ namespace SBL
     }
 
     template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
+    void
+    T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
+    add_vertex(Vertex_handle v)
+    {
+      this->m_vertices.push_back(v);
+    }
+
+    template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
     bool
     T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
     is_clipped_Voronoi_facet(void)const
@@ -691,6 +713,22 @@ namespace SBL
     is_singular(void)const
     {
       return this->m_is_singular;
+    }
+
+    template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
+    typename T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::Vertices_iterator
+    T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
+    vertices_begin(void)const
+    {
+      return this->m_vertices.begin();
+    }
+
+    template<class Refs, class WeightedAlphaComplex3, class DelaunayTriangulation3>
+    typename T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::Vertices_iterator
+    T_Union_of_balls_medial_axis_3_face<Refs, WeightedAlphaComplex3, DelaunayTriangulation3>::
+    vertices_end(void)const
+    {
+      return this->m_vertices.end();
     }
 
     template<class WeightedAlphaComplex3, class NTBoundary, class HalfedgeDSBase>

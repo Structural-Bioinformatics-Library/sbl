@@ -20,7 +20,9 @@
 #include <SBL/CSB/Alpha_complex_of_molecular_model.hpp>
 #endif
 
+#ifndef _SBL_IO_ALPHA_COMPLEX_3_VMD_DRAW_HPP_
 #include <SBL/IO/Alpha_complex_3_VMD_draw.hpp>
+#endif
 
 namespace SBL
 {
