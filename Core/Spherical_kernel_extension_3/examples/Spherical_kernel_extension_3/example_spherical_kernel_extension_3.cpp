@@ -2,31 +2,23 @@
 #include <fstream>
 
 #include <SBL/GT/Spherical_kernel_extension_3.hpp>
-#include <CGAL/Cartesian.h>
 #include <CGAL/Algebraic_kernel_for_spheres_2_3.h>
-#include <CGAL/Spherical_kernel_3.h>
-
-//Base kernel for representing number types and geometric objects.
-
-typedef CGAL::Cartesian<double>                       K;
-
-//Algebraic operations used for computations on a sphere.
-typedef CGAL::Algebraic_kernel_for_spheres_2_3<K::FT> AK;
+#include <CGAL/Exact_spherical_kernel_3.h>
 
 //Kernel for representing geometric objects on a sphere, and for
 //computations on a sphere.
-typedef CGAL::Spherical_kernel_3<K, AK>               SK;
+typedef CGAL::Exact_spherical_kernel_3 SK;
 
 //Extension of the Spherical Kernel.
-typedef GT::T_Spherical_kernel_extension_3<K> Extension;
+typedef SBL::GT::T_Spherical_kernel_extension_3<SK>   Extension;
 
 int main(int argc, char *argv[])
 {
 
   //Creation of 3 spheres intersecting at two points.
-  SK::Sphere_3 S_1(K::Point_3(0, 0, 0), 1);
-  SK::Sphere_3 S_2(K::Point_3(1, 0, 0), 1);
-  SK::Sphere_3 S_3(K::Point_3(1, -1, 0), 1);
+  SK::Sphere_3 S_1(SK::Point_3(0, 0, 0), 1);
+  SK::Sphere_3 S_2(SK::Point_3(1, 0, 0), 1);
+  SK::Sphere_3 S_3(SK::Point_3(1, -1, 0), 1);
 
   //Creation of two points on each side of the plane containing the
   //centers of the 3 spheres.
