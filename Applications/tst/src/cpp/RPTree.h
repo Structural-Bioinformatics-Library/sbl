@@ -734,6 +734,15 @@ void T_RPTree<TreeTraits>::buildFromTreeFile(std::string & input_tree_fname, Poi
   }
 
   recursive_buildFromTreeFile(root,0,fp,pc);
+
+  char c;
+  
+  if(fp>>c){
+    std::cerr << "recursive_buildFromTreeFile: something's wrong. file has not been totally consumed:"<<c<<" \n";
+    exit(EXIT_FAILURE);
+  }
+
+  
 }
 
 //file format
