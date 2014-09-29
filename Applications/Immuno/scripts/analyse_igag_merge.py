@@ -413,6 +413,9 @@ for entry in col.dataset.entries:
     curvature_Ag.append(cag)
     curvature_IG.append(cig)
     
+    # boube
+    """
+
     area_Ag.append(entry.hierarchical_data_area["Ag"])
     atoms_Ag.append(entry.hierarchical_data_atom_nb["Ag"])
     ag_size.append(entry.global_data["ag_size"])
@@ -422,8 +425,6 @@ for entry in col.dataset.entries:
     ag_type = entry.categories["ag_type"]
     ag_type_list.append(ag_type)
 
-    # boube
-    """
     ###
 
     if not hierarchical_labels:
@@ -481,11 +482,9 @@ plots.make_stats_common_ligand_names_between_species(lname_count, allowed_specie
 plots.make_stats_table_of_labels_contributions_to_bsa(area_bxp, hierarchical_labels)
 
 plots.make_fig_bsa_per_label_marginalized_over_the_keys(area_bxp, hierarchical_labels, key_names)
-"""
 
 plots.make_fig_bsa_per_label(area_bxp, hierarchical_labels)
-sys.exit()
-"""
+
 plots.make_fig_cdr_area_vs_each_others_marginalized_over_the_key(hcdr1_area, hcdr2_area, hcdr3_area, "H")
 plots.make_fig_cdr_area_vs_each_others_marginalized_over_the_key(lcdr1_area, lcdr2_area, lcdr3_area, "L")
 
@@ -540,12 +539,10 @@ plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(fronti
 plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(frontiers_lengths_ratio, 
                                                                           "Ratio",
                                                                           "_ratio", key_names)
-"""
+
 plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths_at_interface, "Interface")
 plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths, "All")
 
-# boube
-"""
 
 # for each pair of labels, plot frontier length vs ag size
 for key in frontiers_lengths_at_interface_all:
@@ -570,14 +567,14 @@ plots.make_fig_number_of_connected_components_marginalized_over_the_key(nb_cc, k
 ratio_IG = map(utils.safediv, area_IG, atoms_IG)
 ratio_Ag = map(utils.safediv, area_Ag, atoms_Ag)
 
-
+"""
 # print for classification
 print("# Dataset for classification for R")
 print("Avg_BSA_per_atom_IG_side Avg_BSA_per_atom_Ag_side ligand_type")
 for rig, rag, ltype in zip(ratio_IG, ratio_Ag, ag_type_list):
     print("%s %s %s" % (rig, rag, ltype))
 print("")
-sys.exit()
+"""
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = plots.prepare_3D_scatterplot(ratio_IG, ratio_Ag, ag_size, "", "BSA per atom, IG binding patch", 
@@ -593,6 +590,14 @@ plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom,
                                               ag_type_list,
                                               markers_map=markers_map)
 
+plots.make_fig_and_stats_general_correlations(ratio_IG, ratio_Ag, "BSA per atom, IG binding patch", 
+                                              "BSA per atom, Ag binding patch", 
+                                              "area_per_atom_IGside_vs_Agside_color", 
+                                              ag_type_list,
+                                              colors_map=colors_map)
+
+sys.exit()
+
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 minval = min(ag_size)
 maxval = max(ag_size)
@@ -601,6 +606,7 @@ ax = plots.prepare_scatterplot(ratio_IG, ratio_Ag, "", "BSA per atom, IG binding
                                "BSA per atom, Ag binding patch", fig, symbol='o', col=heat_colors, lab="")
 fig.tight_layout()
 fig.savefig("all__area_per_atom_IGside_vs_Agside_heatmap.pdf", type="pdf")
+
 
 # number of atoms at interface vs area of interface
 plots.make_fig_and_stats_general_correlations(area_IG, atoms_IG, r"BSA ($\AA^2$)", 

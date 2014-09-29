@@ -217,9 +217,9 @@ for res_dir in sorted(os.listdir(".")):
     # print which stat would cause the current complex to be discarded
     # given the proper threshold
     if (seq_identity < ratio_matched):
-        print(seq_identity)
+        print("%s %s" % (pdb_id, seq_identity))
     else:
-        print(ratio_matched)
+        print("%s %s" % (pdb_id, ratio_matched))
     
     if (ratio_matched) >= cutoff:
         #out_fh.write("%s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s %s\n" % 
