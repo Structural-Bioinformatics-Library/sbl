@@ -1326,7 +1326,7 @@ namespace SBL
 	  }
 	while(it != end);
 
-	// assert(nb_crossing_edges % 2 == 0);
+	assert(nb_crossing_edges % 2 == 0);
 	return nb_crossing_edges;
       }
     
