@@ -456,7 +456,7 @@ public:
 //! Functor allowing to write two properties associated to a vertex or an edge into a dot file representing a graph.
 template <class ModuleTraits>
 template <class Name1, class Name2>
-struct T_Space_filling_model_interface_finder_module<ModuleTraits>::
+class  T_Space_filling_model_interface_finder_module<ModuleTraits>::
   T_Double_label_writer
 {
   //Type
@@ -553,8 +553,8 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(void)
   : Base("Binary Interfaces Finder"),
     m_only_interchains_contacts(false),
-    m_added_radius(0),
     m_threshold(0),
+    m_added_radius(0),
     m_alpha_complex(NULL)
 {
   this->get_options()->add_options()
@@ -568,8 +568,8 @@ T_Space_filling_model_interface_finder_module<ModuleTraits>::
 T_Space_filling_model_interface_finder_module(const Self& other)
   : Base(other),
     m_only_interchains_contacts(other.m_only_interchains_contacts),
-    m_added_radius(1.4),
     m_threshold(0),
+    m_added_radius(1.4),
     m_alpha_complex(NULL)
 {
 }
