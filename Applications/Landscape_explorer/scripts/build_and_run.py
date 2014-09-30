@@ -1,6 +1,6 @@
 #!/usr/bin/python
 
-#example: ./build_and_run.py -c example_specifications/config_file_builder_explorer_trrt.spec -g -e example_specifications/run_explorer_trrt.spec -r -p
+#example: ./build_and_run.py -c example_specifications/config_file_builder_explorer_trrt.spec -g -e example_specifications/run_explorer_trrt.spec -r --machines "ascot;pecheur;cabestan" --password "pass"
 
 
 import os
@@ -19,12 +19,12 @@ class Build_and_run_explorer:
         self.output_dir = ""
 
     def generate(self, config_spec, running = True):
-
         self.batch_data = BM_Batch()
         self.batch_data.load_run_specification(config_spec)
+        self.output_dir = self.batch_data.get_output_directory()
+        os.system("rm -rf %s/*txt" % self.output_dir)
         if running:
             self.batch_data.run()
-        self.output_dir = self.batch_data.get_output_directory()
         print "OUTPUT DIR CONFIGS " + self.output_dir
 
     def generate_on_machines(self, config_spec, machines, password, running = True):

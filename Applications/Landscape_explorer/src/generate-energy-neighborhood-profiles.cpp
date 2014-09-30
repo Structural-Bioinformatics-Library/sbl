@@ -26,6 +26,7 @@
 #include "Sample_extenders.hpp"
 
 #include<boost/format.hpp>
+#include<boost/progress.hpp>
 
 using namespace SBL;
 using namespace Models;
@@ -35,14 +36,14 @@ typedef double NT;
 typedef CGAL::Cartesian_d<NT>          Kernel_d; 
 
 typedef T_BLN_conformation<Kernel_d>      Sample_rep; 
-typedef T_EL_sample<Sample_rep>*          EL_sample;
+typedef T_EL_sample<Sample_rep>           EL_sample_rep;
+typedef EL_sample_rep*                    EL_sample;
 
 
 typedef Kernel_d::Squared_distance_d      Squared_distance;      
 
-typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample>            LRMSD;
+typedef SBL::CSB::T_Least_RMSD_cartesian<EL_sample_rep>            LRMSD;
 
-typedef T_BLN_sample_extender<EL_sample, LRMSD>                 Sample_extender;
 typedef double NT;
 
 typedef T_BLN_quencher<EL_sample, NT>                                             Quencher;
@@ -62,12 +63,12 @@ private:
 
   
 public:
-  inline FT operator()(const EL_sample& p, const EL_sample& q)const
+  inline FT operator()(const EL_sample_rep& p, const EL_sample_rep& q)const
   {
-     return CGAL::sqrt(this->m_squared_distance(ELSampleConcept::get_sample(p).get_point(), 
-						ELSampleConcept::get_sample(q).get_point()));
+    return CGAL::sqrt(this->m_squared_distance(p.get_point(),q.get_point()));
   }
 };
+typedef T_BLN_sample_extender<EL_sample,Euclidean_distance >                 Sample_extender;
 
 typedef T_BLN_energy_evaluator<EL_sample, NT>              BLN_energy_evaluator;
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>  BLN_sample_generator;
@@ -102,6 +103,8 @@ struct Energy_cmp{
 struct Options
 {
   std::string filename_points;
+  std::string filename_minima;
+
   std::string filename_save_probes;
   double      delta_displace;
   unsigned    nb_neighbors;
@@ -115,7 +118,9 @@ void parse_command_line(int argc, char *argv[], Options& options)
   boost::program_options::options_description description("Options");
 
   description.add_options()
-    ("points-filename,f", boost::program_options::value<std::string>(&options.filename_points), "Output file of probes")
+    ("points-filename,f", boost::program_options::value<std::string>(&options.filename_points), "Input file of points")
+    ("minima-filename,m", boost::program_options::value<std::string>(&options.filename_minima), "Input file of minima")
+
     ("histograms-of-energies,h", boost::program_options::value<unsigned>(&options.nb_neighbors)->default_value(0), "Plots the histograms of energies around the samples; Precise the number of random points around a sample")
     ("delta-displace,d", boost::program_options::value<double>(&options.delta_displace)->default_value(-1), "Delta distance for generating energetic profile ")
 
@@ -175,14 +180,13 @@ OutputIterator load_points(const Options& options, OutputIterator out)
 	ELSampleConcept::get_sample(p).set_energy(energy);
 	*out = p;
 	out++;
-	std::cout<<"Loading point: "<<ELSampleConcept::get_sample(p).get_point()<<std::endl;
+	//	std::cout<<"Loading point: "<<ELSampleConcept::get_sample(p).get_point()<<std::endl;
       }
 
 
   }
   return out;
 }
-
 
 
 int main(int argc, char *argv[])
@@ -194,73 +198,106 @@ int main(int argc, char *argv[])
   Quencher quench;
   parse_command_line(argc, argv, options);
   std::vector<EL_sample> samples;
-
+  std::set<EL_sample, Energy_cmp> minima;
+  Euclidean_distance dist;
   if (options.filename_points.compare("")!= 0 ) load_points(options, std::back_inserter(samples));
+  boost::format sf("%s");sf % options.delta_displace;
+  std::string delta_string = sf.str();
+
+  std::replace( delta_string.begin(), delta_string.end(), '.', '_');
+
+  boost::progress_display show_progress(samples.size());
 
   for (unsigned i = 0 ; i < samples.size(); i++){
-    boost::format fp_a("near_point_min_%s_extend_a.txt");
-    fp_a % i;
-    boost::format fp_g("near_point_min_%s_extend_g.txt");
-    fp_g % i;
+    ++show_progress ;
+    boost::format fp_a("hist_nmin_%s_extend_a_delta_%s.txt");
+    fp_a % i % delta_string;
+
+    boost::format fp_g("hist_nmin_%s_extend_g_delta_%s.txt");
+    fp_g % i % delta_string;
+    
+    boost::format fp_i("hist_nmin_%s_extend_i_delta_%s.txt");
+    fp_i % i %  delta_string;
 
     std::ofstream out_a(fp_a.str().c_str());
     std::ofstream out_g(fp_g.str().c_str());
+    std::ofstream out_i(fp_i.str().c_str());
 
-
+    unsigned same_basin_a = 0;
+    unsigned same_basin_i = 0;
+    unsigned same_basin_g = 0;
+    bool same_basin_cond_a = false;
+    bool same_basin_cond_i = false;
+    bool same_basin_cond_g = false;
+    std::pair<bool,EL_sample> quench_nmin = quench(samples[i]);
+    double energy_quench_nmin = e_eval(quench_nmin.second);
     for(unsigned j = 0 ; j< options.nb_neighbors; j++){
-
+      //  std::ofstream out_conf("conformation.txt");
+      std::cout<<j<<" extended samples generated"<<std::endl;
       options.extend_mode = "a";
       extend.set_extend_mode(options.extend_mode);
       extend.set_delta(options.delta_displace);
       EL_sample q_a = extend(samples[i]);
-      bool same_basin_cond = false;
-
       double energy_min = e_eval(samples[i]);
+      bool same_basin_cond_a = false;
+      std::pair<bool,EL_sample> quench_a = quench(q_a);
+	if (quench_a.first)
+	  same_basin_cond_a =  abs(e_eval(quench_a.second) - energy_quench_nmin) < 0.01 ;
+      if (same_basin_cond_a) 
+	same_basin_a++;
+      // std::cout<<"Distance a"<<dist(*q_a, *samples[i])<<std::endl;
 
-				 
-      same_basin_cond =  e_eval(quench(q_a).second) - energy_min < 0.01 ;
-				
-      while(!same_basin_cond){
-
-	q_a = extend(samples[i]);
-	
-	if (!quench(q_a).first) continue;
-	EL_sample quench_a = quench(q_a).second;
-	same_basin_cond =  e_eval(quench_a) - energy_min < 0.01;
-	std::cout<<"Energy a : "<<e_eval(quench_a)<<std::endl;
-		  
-	}
-
-      out_a << ELSampleConcept::get_sample(q_a).get_point()<<std::endl;
+      out_a << e_eval(q_a)<<" ";
 
       double nb_atoms_norm = sqrt(ELSampleConcept::get_sample(samples[i]).dimension()/3);
       options.extend_mode = "g";
 
       extend.set_extend_mode(options.extend_mode);
-      extend.set_delta(nb_atoms_norm*options.delta_displace);
+      extend.set_delta(options.delta_displace);
       
       EL_sample q_g = extend(samples[i]);
-      
-      same_basin_cond =  e_eval(quench(q_g).second) - energy_min  < 0.01 ;
-				 
-      while(!same_basin_cond){
-	  q_g = extend(samples[i]);
-	  if (!quench(q_g).first) continue;
-	  EL_sample quench_g = quench(q_g).second;
-	  std::cout<<"Energy g : "<<e_eval(quench_g)<<std::endl;
-	  same_basin_cond =  e_eval(quench_g) - energy_min < 0.01;
-	  
-	}
-      out_g << ELSampleConcept::get_sample(q_g).get_point()<<std::endl;
+      bool same_basin_cond_g = false;
 
-      
-	//e_eval(q_g) <<std::endl;
+      std::pair<bool,EL_sample> quench_g = quench(q_g);
+	if (quench_g.first)
+	  same_basin_cond_g =  abs(e_eval(quench_g.second) - energy_quench_nmin)  < 0.01 ;
+      if (same_basin_cond_g) 
+	same_basin_g++;
+      // std::cout<<"Distance g"<<dist(*q_g, *samples[i])<<std::endl;
+ 
+      out_g << e_eval(q_g)<<" ";			 
+     
+      options.extend_mode = "i";
+      extend.set_extend_mode(options.extend_mode);
+      extend.set_delta(options.delta_displace);
+      BLN_sample_generator s_gen;
+      extend.set_last_generated_sample(s_gen());
+      EL_sample q_i = extend(samples[i]);
+      bool same_basin_cond_i = false;
+      std::pair<bool,EL_sample> quench_i = quench(q_i);
+	if (quench_i.first)
+	  same_basin_cond_i =  abs(e_eval(quench_i.second) - energy_quench_nmin)  < 0.01 ;
+      if (same_basin_cond_i) 
+	same_basin_i++;
+      //   std::cout<<"Distance i"<<dist(*q_i, *samples[i])<<std::endl;
+
+      out_i << e_eval(q_i)<<" ";
 
 
     }
+    out_a << std::endl;
+    out_a << same_basin_a<<" "<<options.nb_neighbors -same_basin_a<<std::endl ;
+
+    out_g << std::endl;
+    out_g << same_basin_g<<" "<<options.nb_neighbors -same_basin_g<<std::endl ;
+
+    out_i << std::endl;
+    out_i << same_basin_i<<" "<<options.nb_neighbors -same_basin_i<<std::endl ;
 
     out_a.close();
     out_g.close();
+    out_i.close();
+
   }
     
     
@@ -269,3 +306,89 @@ int main(int argc, char *argv[])
 
   return 0;
 }
+
+
+// int main(int argc, char *argv[])
+// {
+//   Options options;
+
+//   Sample_extender extend;
+//   BLN_energy_evaluator e_eval;
+//   Quencher quench;
+//   parse_command_line(argc, argv, options);
+//   std::vector<EL_sample> samples;
+
+//   if (options.filename_points.compare("")!= 0 ) load_points(options, std::back_inserter(samples));
+
+//   for (unsigned i = 0 ; i < samples.size(); i++){
+//     boost::format fp_a("near_point_min_%s_extend_a.txt");
+//     fp_a % i;
+//     boost::format fp_g("near_point_min_%s_extend_g.txt");
+//     fp_g % i;
+
+//     std::ofstream out_a(fp_a.str().c_str());
+//     std::ofstream out_g(fp_g.str().c_str());
+
+
+//     for(unsigned j = 0 ; j< options.nb_neighbors; j++){
+
+//       options.extend_mode = "a";
+//       extend.set_extend_mode(options.extend_mode);
+//       extend.set_delta(options.delta_displace);
+//       EL_sample q_a = extend(samples[i]);
+//       bool same_basin_cond = false;
+
+//       double energy_min = e_eval(samples[i]);
+
+				 
+//       same_basin_cond =  e_eval(quench(q_a).second) - energy_min < 0.01 ;
+				
+//       while(!same_basin_cond){
+
+// 	q_a = extend(samples[i]);
+	
+// 	if (!quench(q_a).first) continue;
+// 	EL_sample quench_a = quench(q_a).second;
+// 	same_basin_cond =  e_eval(quench_a) - energy_min < 0.01;
+// 	std::cout<<"Energy a : "<<e_eval(quench_a)<<std::endl;
+		  
+// 	}
+
+//       out_a << ELSampleConcept::get_sample(q_a).get_point()<<std::endl;
+
+//       double nb_atoms_norm = sqrt(ELSampleConcept::get_sample(samples[i]).dimension()/3);
+//       options.extend_mode = "g";
+
+//       extend.set_extend_mode(options.extend_mode);
+//       extend.set_delta(nb_atoms_norm*options.delta_displace);
+      
+//       EL_sample q_g = extend(samples[i]);
+      
+//       same_basin_cond =  e_eval(quench(q_g).second) - energy_min  < 0.01 ;
+				 
+//       while(!same_basin_cond){
+// 	  q_g = extend(samples[i]);
+// 	  if (!quench(q_g).first) continue;
+// 	  EL_sample quench_g = quench(q_g).second;
+// 	  std::cout<<"Energy g : "<<e_eval(quench_g)<<std::endl;
+// 	  same_basin_cond =  e_eval(quench_g) - energy_min < 0.01;
+	  
+// 	}
+//       out_g << ELSampleConcept::get_sample(q_g).get_point()<<std::endl;
+
+      
+// 	//e_eval(q_g) <<std::endl;
+
+
+//     }
+
+//     out_a.close();
+//     out_g.close();
+//   }
+    
+    
+    
+    
+
+//return 0;
+//}

@@ -69,6 +69,8 @@ endif()
   add_executable(bh-BLN.exe basin-hopping-BLN.cpp)
   add_executable(hybrid-trrt-bh-BLN.exe hybrid-TRRT-BH-BLN.cpp)
   add_executable(generate-energy-profiles.exe generate-energy-neighborhood-profiles.cpp)
+  add_executable(generate-random-points.exe generate-random-points.cpp)
+
 #  add_executable(convert-cartesian-to-internal.exe convert-cartesian-to-internal.cpp)
  # add_executable(assesment-landscape-explorer-BLN.exe assesment-landscape-explorer-BLN.cpp)
 
@@ -80,6 +82,7 @@ endif()
   target_link_libraries(hybrid-trrt-bh-BLN.exe ${LOCALLIBS})
 #  target_link_libraries(assesment-landscape-explorer-BLN.exe ${LOCALLIBS})
 target_link_libraries(generate-energy-profiles.exe ${LOCALLIBS})
+target_link_libraries(generate-random-points.exe ${LOCALLIBS})
 
 #  target_link_libraries(convert-cartesian-to-internal.exe ${LOCALLIBS})
 

@@ -21,7 +21,7 @@ class Landscape_explorer_configuration_file_builder:
 
     def ftoa(self, num):
   
-      return re.sub("\.",'_', "%.5f" % num)
+      return re.sub("\.",'_', "%.2f" % num)
         
     def write_init_point(self, fp, point):
 
