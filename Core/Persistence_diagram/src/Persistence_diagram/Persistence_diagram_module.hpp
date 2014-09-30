@@ -686,7 +686,7 @@ T_Persistence_diagram_module<ModuleTraits>::load_map() {
 
     if(m_cc_prob_estimation) {
 
-        std::set<Graph_vertex> vertices;
+//         std::set<Graph_vertex> vertices;
         //compute proportions and KL for each cc and save it in the size corresponding to each index contained in the cc
         for(typename Disconnectivity_forest_traits::Anchors_iterator it = Disconnectivity_forest_traits::anchors(this->m_levelset, this->m_forest).first; it != Disconnectivity_forest_traits::anchors(this->m_levelset, this->m_forest).second; it++) {
             double condTheta = 0;
@@ -696,15 +696,15 @@ T_Persistence_diagram_module<ModuleTraits>::load_map() {
                 Index_type ind = Disconnectivity_forest_traits::get_data(*jt, this->m_forest);
                 condTheta += m_index_2_bincolor_size_list[ind].bincolor;
                 n_of_cc++;
-                if(vertices.find(*jt) != vertices.end())
-                      std::cout <<  "WARNING 1: duplicated vertex !!!"<< std::endl;
-                vertices.insert(*jt);
+//                 if(vertices.find(*jt) != vertices.end())
+//                       std::cout <<  "WARNING 1: duplicated vertex !!!"<< std::endl;
+//                 vertices.insert(*jt);
             }
-	    std::cout << "TESTING: " << n_of_cc << std::endl;
-            for(typename Disconnectivity_forest_traits::Leaves_iterator jt = Disconnectivity_forest_traits::leaves(this->m_forest).first; jt != Disconnectivity_forest_traits::leaves(this->m_forest).second; jt++) {
-              if(vertices.find(*jt) == vertices.end())
-                std::cout <<  "Not in cc: " << Disconnectivity_forest_traits::get_data(*jt,this->m_forest) << std::endl;
-            }
+// 	    std::cout << "TESTING: " << n_of_cc << std::endl;
+//             for(typename Disconnectivity_forest_traits::Leaves_iterator jt = Disconnectivity_forest_traits::leaves(this->m_forest).first; jt != Disconnectivity_forest_traits::leaves(this->m_forest).second; jt++) {
+//               if(vertices.find(*jt) == vertices.end())
+//                 std::cout <<  "Not in cc: " << Disconnectivity_forest_traits::get_data(*jt,this->m_forest) << std::endl;
+//             }
             //normalize condTheta
 
             condTheta /= n_of_cc;
