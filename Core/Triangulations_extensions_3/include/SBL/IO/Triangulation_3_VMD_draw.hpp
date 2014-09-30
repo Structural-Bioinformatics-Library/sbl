@@ -46,9 +46,16 @@ namespace SBL
 	double x = CGAL::to_double(p.x());
 	double y = CGAL::to_double(p.y());
 	double z = CGAL::to_double(p.z());
-	drawer << "graphics top sphere {" << x << " " << y << " " << z 
-	       << "} radius " << drawer.get_vertex_radius() << " resolution " << drawer.get_vertex_resolution()
-	       << "\n";
+	//	drawer << "graphics top sphere {" << x << " " << y << " " << z 
+	//     << "} radius " << drawer.get_vertex_radius() << " resolution " << drawer.get_vertex_resolution()
+	//     << "\n";
+	drawer << "graphics top point {" << x << " " << y << " " << z << "}\n";
+      }
+      template <class InputIterator>
+      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
+      {
+	for(InputIterator it = range.first; it != range.second; it++)
+	  drawer << *it;
       }
     };
 

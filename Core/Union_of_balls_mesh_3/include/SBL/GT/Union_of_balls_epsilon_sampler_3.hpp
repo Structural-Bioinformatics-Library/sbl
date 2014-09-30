@@ -1,9 +1,9 @@
-#ifndef _SBL_GT_UNION_OF_BALLS_EPSILON_MESH_3_HPP_
-#define _SBL_GT_UNION_OF_BALLS_EPSILON_MESH_3_HPP_
+#ifndef _SBL_GT_UNION_OF_BALLS_EPSILON_SAMPLER_3_HPP_
+#define _SBL_GT_UNION_OF_BALLS_EPSILON_SAMPLER_3_HPP_
 
 /** \file Union_of_balls_epsilon_mesh_3.hpp
    \brief Construction of the mesh of the union of 3D balls such that any point at the surface of the union of balls has a point of the mesh in its epsilon-neighborhood.
-   \author Tom Dreyfus
+   \author Frederic Cazals and Tom Dreyfus
    \details 
    <b>Namespace</b>: GT\n
 
@@ -200,8 +200,6 @@ namespace SBL
       //! @{
 
     public:
-
-      inline C3t3 operator()(UnionOfBallsBoundary3& boundary, const FT& epsilon)const;
 
       template <class OutputIterator>
       inline OutputIterator operator()(UnionOfBallsBoundary3& boundary, const FT& epsilon,

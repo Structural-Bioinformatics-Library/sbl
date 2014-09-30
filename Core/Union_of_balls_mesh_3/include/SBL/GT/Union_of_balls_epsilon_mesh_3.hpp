@@ -35,6 +35,10 @@
 #include <cmath> 
 #endif
 
+#ifndef _SBL_GT_UNION_OF_BALLS_VOLUME_3_DETERMINANT_TWO_ROOTS_HPP_
+#include <SBL/GT/Union_of_balls_volume_3_determinant_two_roots.hpp>
+#endif
+
 #ifndef _SBL_GT_UNION_OF_BALLS_BOUNDARY_3_SIDE_HPP_
 #include <SBL/GT/Union_of_balls_boundary_3_side.hpp>
 #endif
@@ -213,7 +217,7 @@ namespace SBL
 					 Mesh_domain& domain)const;
   
       template <class OutputIterator>
-      inline  OutputIterator add_circular_1_feature(const Circular_arc_3& C,
+      inline  OutputIterator add_circular_1_feature(UnionOfBallsBoundary3& boundary, typename UnionOfBallsBoundary3::Halfedge_handle h,
 						    const FT& epsilon, OutputIterator out)const;
   
       template <class OutputIterator>
@@ -225,6 +229,9 @@ namespace SBL
       inline  OutputIterator add_circular_arc(UnionOfBallsBoundary3& boundary, 
 					      typename UnionOfBallsBoundary3::Halfedge_handle h,
 					      const FT& epsilon, OutputIterator out)const;
+
+      inline CGAL::Sign is_largest_part_of_circle(UnionOfBallsBoundary3& boundary, 
+						  typename UnionOfBallsBoundary3::Halfedge_handle h)const;
 
       //! @}
 
@@ -316,8 +323,10 @@ namespace SBL
     template <class OutputIterator>
     OutputIterator
     T_Union_of_balls_epsilon_mesh_3<UnionOfBallsBoundary3, EXTERIOR_TAG>::
-    add_circular_1_feature(const Circular_arc_3& C, const FT& epsilon, OutputIterator out)const
+    add_circular_1_feature(UnionOfBallsBoundary3& boundary, typename UnionOfBallsBoundary3::Halfedge_handle h, 
+			   const FT& epsilon, OutputIterator out)const
     {
+      Circular_arc_3 C = boundary.template get_circular_arc<Spherical_kernel>(h);
       Point_3 s(CGAL::to_double(C.source().x()), CGAL::to_double(C.source().y()), CGAL::to_double(C.source().z()));
       Point_3 t(CGAL::to_double(C.target().x()), CGAL::to_double(C.target().y()), CGAL::to_double(C.target().z()));
       Point_3 c(CGAL::to_double(C.center().x()), CGAL::to_double(C.center().y()), CGAL::to_double(C.center().z()));
@@ -326,6 +335,16 @@ namespace SBL
       double cosine = (s.x() - c.x())*(t.x() - c.x()) + (s.y() - c.y())*(t.y() - c.y()) + (s.z() - c.z())*(t.z() - c.z());
       cosine /= CGAL::to_double(C.supporting_circle().squared_radius());
       double angle = std::acos(cosine);
+
+      if(h->is_full_circle() || h->is_degenerated_full_circle())
+	angle = 2*CGAL_PI;
+      
+      bool is_largest = (this->is_largest_part_of_circle(boundary, h) == CGAL::NEGATIVE);
+      if(is_largest == (angle < CGAL_PI))
+	angle = 2*CGAL_PI - angle;
+      
+      if(angle == 0)
+	return;
 
       //number of points to generate on the circular arc
       double
@@ -372,6 +391,30 @@ namespace SBL
     }
 
     template <class UnionOfBallsBoundary3, bool EXTERIOR_TAG>
+    CGAL::Sign
+    T_Union_of_balls_epsilon_mesh_3<UnionOfBallsBoundary3, EXTERIOR_TAG>::
+    is_largest_part_of_circle(UnionOfBallsBoundary3& boundary, typename UnionOfBallsBoundary3::Halfedge_handle h)const
+    {
+	Circular_arc_3 C = boundary.template get_circular_arc<Spherical_kernel>(h);
+	Sphere_3 S_1 = boundary.template get_supporting_sphere<Spherical_kernel>(h->face());
+	Sphere_3 S_2 = boundary.template get_supporting_sphere<Spherical_kernel>(h->opposite()->face());
+
+	Root_of_2 xs = C.source().x() - C.center().x();
+	Root_of_2 ys = C.source().y() - C.center().y();
+	Root_of_2 zs = C.source().z() - C.center().z();
+	Root_of_2 xt = C.target().x() - C.center().x();
+	Root_of_2 yt = C.target().y() - C.center().y();
+	Root_of_2 zt = C.target().z() - C.center().z();
+	typename Spherical_kernel::FT xa = S_2.center().x() - S_1.center().x();
+	typename Spherical_kernel::FT ya = S_2.center().y() - S_1.center().y();
+	typename Spherical_kernel::FT za = S_2.center().z() - S_1.center().z();
+
+	return SBL::GT::Union_of_balls_volume_3_determinant_two_roots()(xs, xt, xa, 
+									ys, yt, ya,
+									zs, zt, za);
+    }
+
+    template <class UnionOfBallsBoundary3, bool EXTERIOR_TAG>
     template <class OutputIterator>
     OutputIterator
     T_Union_of_balls_epsilon_mesh_3<UnionOfBallsBoundary3, EXTERIOR_TAG>::
@@ -379,8 +422,7 @@ namespace SBL
 		     typename UnionOfBallsBoundary3::Halfedge_handle h, 
 		     const FT& epsilon, OutputIterator out)const
     {
-      return this->add_circular_1_feature(boundary.template get_circular_arc<Spherical_kernel>(h),
-					  epsilon, out);
+      return this->add_circular_1_feature(boundary, h, epsilon, out);
     }
 
     template <class UnionOfBallsBoundary3, bool EXTERIOR_TAG>
@@ -391,8 +433,7 @@ namespace SBL
 		    typename UnionOfBallsBoundary3::Halfedge_handle h, 
 		    const FT& epsilon, OutputIterator out)const
     {
-      return this->add_circular_1_feature(boundary.template get_supporting_circle<Spherical_kernel>(h),
-					  epsilon, out);
+      return this->add_circular_1_feature(boundary, h, epsilon, out);
     }
 
     template <class UnionOfBallsBoundary3, bool EXTERIOR_TAG>
