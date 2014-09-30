@@ -54,7 +54,7 @@ namespace SBL
 
 
     template <class AlphaComplex3, class SphericalKernel3, class LinearIntervalKernel3>
-    struct T_Alpha_complex_3_edge_dual_restriction
+    class T_Alpha_complex_3_edge_dual_restriction
     {
 
       //Public Types

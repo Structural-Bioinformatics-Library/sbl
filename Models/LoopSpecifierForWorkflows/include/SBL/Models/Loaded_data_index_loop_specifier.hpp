@@ -17,7 +17,7 @@
    \li ESBTL
 */
 
-#ifndef _SBL_MODULE_MODULE_BASED_WORKFLOW_HPP_
+#ifndef _SBL_MODULES_MODULE_BASED_WORKFLOW_HPP_
 #include <SBL/Modules/Module_based_workflow.hpp>
 #endif
 

@@ -131,9 +131,158 @@ namespace SBL
 
       struct Is_next_from_loader_default;
 
-      struct Vertex_property;
+      //! Bundle property attached to a vertex principally containing a module, or a loader, or nothing (as Start and End vertices).
+      struct Vertex_property
+      {
+	//! Check that the module or the loader was constructed in the workflow class.
+	bool             is_internal;
+	
+	//! Module representation
+	Module_base*     module;
+	
+	//! Loader representation
+	Loader_base*     loader;
 
-      struct Edge_property;
+	//! If the vertex is incident to a loop edge, it is at the start of a loop.
+	bool             is_at_start_of_loop;
+	
+	//! If the vertex is incident to a loop edge, this returns for each step of the loop an associated name.
+	Module_loop_name module_loop_name;
+	
+	inline Vertex_property(void)
+	: is_internal(false),
+	  module(NULL),
+	  loader(NULL),
+	  is_at_start_of_loop(false),
+	  module_loop_name()
+	{
+	}
+	
+	inline Vertex_property(Module_base* m)
+	: is_internal(false),
+	  module(m),
+	  loader(NULL),
+	  is_at_start_of_loop(false),
+	  module_loop_name()
+	{
+	}
+	
+	inline Vertex_property(Loader_base* l)
+	: is_internal(false),
+	  module(NULL),
+	  loader(l),
+	  is_at_start_of_loop(false),
+	  module_loop_name()
+	{
+	}
+	
+	inline void clear(void)
+	{
+	  if(this->is_internal)
+	    {
+	      if(module != NULL)
+		delete module;
+	      else if(loader == NULL)
+		delete loader;
+	    }
+	  
+	  module = NULL;
+	  loader = NULL;
+	}
+	
+      };//end struct Vertex_property;
+      
+      //! Bundled property attached to an edge principally containing the transformers from a module (or a loader) to another module.
+      struct Edge_property
+      {
+	
+	//! Predicate checking that the incident module will be inspected.
+	Is_next_from_module  is_next_from_module;
+	
+	//! Predicate checking that the incident module will be inspected.
+	Is_next_from_loader  is_next_from_loader;
+	
+	//! Transformer from the in module to the out module.
+	Module_transformer    join_modules;
+	
+	//! Transformer from the in loader to the out module.
+	Loader_transformer    join_loader_to_module;
+	
+	//! Tag checking that this edge is a loop edge.
+	bool            is_loop_edge;
+	
+	//! Tag checking that this edge is a loop edge.
+	bool            is_conditional_edge;
+	
+	inline Edge_property(const Is_next_from_module& next, const Module_transformer& join)
+	  : is_next_from_module(next),
+	    is_next_from_loader(Is_next_from_loader_default()),
+	    join_modules(join),
+	    join_loader_to_module(),
+	    is_loop_edge(false),
+	    is_conditional_edge(false)
+	{
+	}
+	
+	inline Edge_property(const Is_next_from_loader& next, const Loader_transformer& join)
+	  : is_next_from_module(Is_next_from_module_default()),
+	    is_next_from_loader(next),
+	    join_modules(),
+	    join_loader_to_module(join),
+	    is_loop_edge(false),
+	    is_conditional_edge(false)
+	{
+	}
+	
+	inline Edge_property(const Module_transformer& join)
+	: is_next_from_module(Is_next_from_module_default()),
+	  is_next_from_loader(Is_next_from_loader_default()),
+	  join_modules(join),
+	  join_loader_to_module(),
+	  is_loop_edge(false),
+	  is_conditional_edge(false)
+	{
+	}
+	
+	inline Edge_property(const Loader_transformer& join)
+	: is_next_from_module(Is_next_from_module_default()),
+	  is_next_from_loader(Is_next_from_loader_default()),
+	  join_modules(),
+	  join_loader_to_module(join),
+	  is_loop_edge(false),
+	  is_conditional_edge(false)
+	{
+	}
+	
+	inline Edge_property(void)
+	: is_next_from_module(Is_next_from_module_default()),
+	  is_next_from_loader(Is_next_from_loader_default()),
+	  join_modules(),
+	  join_loader_to_module(),
+	  is_loop_edge(false),
+	  is_conditional_edge(false)
+	{
+	}
+
+	inline bool is_next(Module_base& module)const
+	{
+	  return this->is_next_from_module(module);
+	}
+
+	inline bool is_next(Loader_base& loader)const
+	{
+	  return this->is_next_from_loader(loader);
+	}
+
+	inline void clear(void)
+	{
+	  if(!is_next_from_module.empty())
+	    is_next_from_module.clear();
+	  if(!is_next_from_loader.empty())
+	    is_next_from_loader.clear();
+	}
+		
+      };//end struct Edge_property
       
       //! Representation of the workflow as a directed graph.
       typedef boost::adjacency_list<boost::vecS, boost::vecS,
@@ -519,9 +668,11 @@ namespace SBL
 
     public:
 
+      typedef T_Module_based_workflow<> Base;
+
       //! Initialize this application with a name.
       inline Module_based_workflow(const std::string& application_name = "no-application-name")
-	: T_Module_based_workflow<>(application_name)
+	: Base(application_name)
       {
       }      
       
@@ -656,161 +807,6 @@ namespace SBL
 	return true;
       }
     };//end struct Is_next_from_loader_default
-    
-    //! Bundle property attached to a vertex principally containing a module, or a loader, or nothing (as Start and End vertices).
-    template <class Dummy>
-    struct T_Module_based_workflow<Dummy>::Vertex_property
-    {
-      //! Check that the module or the loader was constructed in the workflow class.
-      bool             is_internal;
-      
-      //! Module representation
-      Module_base*     module;
-      
-      //! Loader representation
-      Loader_base*     loader;
-
-      //! If the vertex is incident to a loop edge, it is at the start of a loop.
-      bool             is_at_start_of_loop;
-      
-      //! If the vertex is incident to a loop edge, this returns for each step of the loop an associated name.
-      Module_loop_name module_loop_name;
-
-      inline Vertex_property(void)
-	: is_internal(false),
-	  module(NULL),
-	  loader(NULL),
-	  is_at_start_of_loop(false),
-	  module_loop_name()
-      {
-      }
-      
-      inline Vertex_property(Module_base* m)
-	: is_internal(false),
-	  module(m),
-	  loader(NULL),
-	  is_at_start_of_loop(false),
-	  module_loop_name()
-      {
-      }
-      
-      inline Vertex_property(Loader_base* l)
-	: is_internal(false),
-	  module(NULL),
-	  loader(l),
-	  is_at_start_of_loop(false),
-	  module_loop_name()
-      {
-      }
-      
-      inline void clear(void)
-      {
-	if(this->is_internal)
-	  {
-	    if(module != NULL)
-	      delete module;
-	    else if(loader == NULL)
-	      delete loader;
-	  }
-
-	module = NULL;
-	loader = NULL;
-      }
-      
-    };//end struct Vertex_property
-
-    //! Bundled property attached to an edge principally containing the transformers from a module (or a loader) to another module.
-    template <class Dummy>
-    struct T_Module_based_workflow<Dummy>::Edge_property
-    {
-      
-      //! Predicate checking that the incident module will be inspected.
-      Is_next_from_module  is_next_from_module;
-      
-      //! Predicate checking that the incident module will be inspected.
-      Is_next_from_loader  is_next_from_loader;
-     
-      //! Transformer from the in module to the out module.
-      Module_transformer    join_modules;
-      
-      //! Transformer from the in loader to the out module.
-      Loader_transformer    join_loader_to_module;
-      
-      //! Tag checking that this edge is a loop edge.
-      bool            is_loop_edge;
-      
-      //! Tag checking that this edge is a loop edge.
-      bool            is_conditional_edge;
-      
-      inline Edge_property(const Is_next_from_module& next, const Module_transformer& join)
-	: is_next_from_module(next),
-	  is_next_from_loader(Is_next_from_loader_default()),
-	  join_modules(join),
-	  join_loader_to_module(),
-	  is_loop_edge(false),
-	  is_conditional_edge(false)
-      {
-      }
-
-      inline Edge_property(const Is_next_from_loader& next, const Loader_transformer& join)
-	: is_next_from_module(Is_next_from_module_default()),
-	  is_next_from_loader(next),
-	  join_modules(),
-	  join_loader_to_module(join),
-	  is_loop_edge(false),
-	  is_conditional_edge(false)
-      {
-      }
-	
-      inline Edge_property(const Module_transformer& join)
-	: is_next_from_module(Is_next_from_module_default()),
-	  is_next_from_loader(Is_next_from_loader_default()),
-	  join_modules(join),
-	  join_loader_to_module(),
-	  is_loop_edge(false),
-	  is_conditional_edge(false)
-      {
-      }
-	
-      inline Edge_property(const Loader_transformer& join)
-	: is_next_from_module(Is_next_from_module_default()),
-	  is_next_from_loader(Is_next_from_loader_default()),
-	  join_modules(),
-	  join_loader_to_module(join),
-	  is_loop_edge(false),
-	  is_conditional_edge(false)
-      {
-      }
-	
-      inline Edge_property(void)
-	: is_next_from_module(Is_next_from_module_default()),
-	  is_next_from_loader(Is_next_from_loader_default()),
-	  join_modules(),
-	  join_loader_to_module(),
-	  is_loop_edge(false),
-	  is_conditional_edge(false)
-      {
-      }
-
-      inline bool is_next(Module_base& module)const
-      {
-	return this->is_next_from_module(module);
-      }
-
-      inline bool is_next(Loader_base& loader)const
-      {
-	return this->is_next_from_loader(loader);
-      }
-
-      inline void clear(void)
-      {
-	if(!is_next_from_module.empty())
-	  is_next_from_module.clear();
-	if(!is_next_from_loader.empty())
-	  is_next_from_loader.clear();
-      }
-		
-    };//end struct Edge_property
       
     //! Writer of properties of a vertex of the graph in .dot format
     template <class Dummy>

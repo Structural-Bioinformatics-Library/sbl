@@ -158,7 +158,7 @@ namespace SBL
        }
     */
     template < typename FT,class SphereRep>
-    struct T_Delaunay_triangulation_spherical_traits_3
+    class T_Delaunay_triangulation_spherical_traits_3
       : public CGAL::Type_equality_wrapper<
       T_Delaunay_triangulation_spherical_traits_3_base<T_Delaunay_triangulation_spherical_traits_3<FT, SphereRep>, 
 						       CGAL::Cartesian<FT>,

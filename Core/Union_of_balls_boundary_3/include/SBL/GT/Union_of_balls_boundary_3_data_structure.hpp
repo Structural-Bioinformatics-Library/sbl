@@ -110,7 +110,7 @@ namespace SBL
      
     */
     template<class WeightedAlphaComplex3, class Simplex>
-    struct T_Union_of_balls_boundary_3_item_info
+    class T_Union_of_balls_boundary_3_item_info
     {
 
       template <typename WAC3, bool IS_CCW, typename HalfedgeDSBase>

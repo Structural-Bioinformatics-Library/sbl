@@ -28,7 +28,8 @@ include(${SBL_CMAKE_DIR}/SBL_CreateSBLProgram.cmake)
 
 if("${CMAKE_BUILD_TYPE}" STREQUAL "Debug")
 #Traits class defines types that are not used locally, so we desactive these warnings
-add_definitions(-Wall -Wno-unused-local-typedefs)
+#In the CGAL mesher, there are unused variables ?
+add_definitions(-Wall -Wno-unused-local-typedefs -Wno-unused-variable)
 endif()
 
 if(BUILD_STATIC_SBL)
