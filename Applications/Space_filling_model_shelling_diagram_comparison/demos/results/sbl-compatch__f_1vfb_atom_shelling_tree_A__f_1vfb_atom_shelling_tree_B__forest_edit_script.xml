@@ -21,7 +21,7 @@
 				<x>36.497999999999998</x>
 				<y>-1.3839999999999999</y>
 				<z>7.9059999999999997</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>20.309999999999999</temperature_factor>
 				<element>N</element>
@@ -41,7 +41,7 @@
 				<x>37.499000000000002</x>
 				<y>-0.96299999999999997</y>
 				<z>5.5979999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>16.670000000000002</temperature_factor>
 				<element>C</element>
@@ -61,7 +61,7 @@
 				<x>35.302</x>
 				<y>-1.5720000000000001</y>
 				<z>8.3889999999999993</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>18.5</temperature_factor>
 				<element>C</element>
@@ -81,7 +81,7 @@
 				<x>39.972000000000001</x>
 				<y>-3.617</y>
 				<z>2.6629999999999998</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.5</temperature_factor>
 				<element>C</element>
@@ -101,7 +101,7 @@
 				<x>49.222999999999999</x>
 				<y>-0.89300000000000002</y>
 				<z>-4.6379999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>21.309999999999999</temperature_factor>
 				<element>C</element>
@@ -121,7 +121,7 @@
 				<x>50.482999999999997</x>
 				<y>-1.399</y>
 				<z>-4.3659999999999997</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>24.309999999999999</temperature_factor>
 				<element>O</element>
@@ -141,7 +141,7 @@
 				<x>45.287999999999997</x>
 				<y>2.754</y>
 				<z>0.52100000000000002</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.44</temperature_factor>
 				<element>O</element>
@@ -161,7 +161,7 @@
 				<x>45.539999999999999</x>
 				<y>-0.11899999999999999</y>
 				<z>2.0299999999999998</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.550000000000001</temperature_factor>
 				<element>C</element>
@@ -181,7 +181,7 @@
 				<x>45.152999999999999</x>
 				<y>-0.51000000000000001</y>
 				<z>3.2989999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>18.199999999999999</temperature_factor>
 				<element>C</element>
@@ -201,7 +201,7 @@
 				<x>43.539999999999999</x>
 				<y>-1.464</y>
 				<z>4.7510000000000003</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>20.02</temperature_factor>
 				<element>O</element>
@@ -221,7 +221,7 @@
 				<x>48.136000000000003</x>
 				<y>4.8170000000000002</y>
 				<z>1.405</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>22.449999999999999</temperature_factor>
 				<element>O</element>
@@ -241,7 +241,7 @@
 				<x>49.488999999999997</x>
 				<y>2.181</y>
 				<z>-2.2850000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>21.120000000000001</temperature_factor>
 				<element>C</element>
@@ -261,7 +261,7 @@
 				<x>49.284999999999997</x>
 				<y>1.9430000000000001</y>
 				<z>-0.89800000000000002</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>24.75</temperature_factor>
 				<element>O</element>
@@ -281,7 +281,7 @@
 				<x>50.810000000000002</x>
 				<y>1.5640000000000001</y>
 				<z>-2.7010000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>22.510000000000002</temperature_factor>
 				<element>C</element>
@@ -301,7 +301,7 @@
 				<x>36.597999999999999</x>
 				<y>-4.1319999999999997</y>
 				<z>-1.5600000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>10.52</temperature_factor>
 				<element>O</element>
@@ -321,7 +321,7 @@
 				<x>32.639000000000003</x>
 				<y>-3.548</y>
 				<z>4.0170000000000003</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>16.809999999999999</temperature_factor>
 				<element>N</element>
@@ -341,7 +341,7 @@
 				<x>34.396999999999998</x>
 				<y>-4.6159999999999997</y>
 				<z>5.367</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.140000000000001</temperature_factor>
 				<element>C</element>
@@ -361,7 +361,7 @@
 				<x>35.762</x>
 				<y>-4.8840000000000003</y>
 				<z>5.4279999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.42</temperature_factor>
 				<element>C</element>
@@ -381,7 +381,7 @@
 				<x>33.613</x>
 				<y>-5.4409999999999998</y>
 				<z>-0.246</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>11.08</temperature_factor>
 				<element>N</element>
@@ -401,7 +401,7 @@
 				<x>32.670999999999999</x>
 				<y>-6.4480000000000004</y>
 				<z>-0.66200000000000003</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.18</temperature_factor>
 				<element>C</element>
@@ -421,7 +421,7 @@
 				<x>31.596</x>
 				<y>-6.5019999999999998</y>
 				<z>0.42699999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.32</temperature_factor>
 				<element>C</element>
@@ -441,7 +441,7 @@
 				<x>30.814</x>
 				<y>-7.6600000000000001</y>
 				<z>0.23699999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>17.579999999999998</temperature_factor>
 				<element>O</element>
@@ -461,7 +461,7 @@
 				<x>43.036999999999999</x>
 				<y>-18.018000000000001</y>
 				<z>-10.170999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>26.719999999999999</temperature_factor>
 				<element>O</element>
@@ -481,7 +481,7 @@
 				<x>45.125999999999998</x>
 				<y>-16.338000000000001</y>
 				<z>-10.518000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.23</temperature_factor>
 				<element>C</element>
@@ -501,7 +501,7 @@
 				<x>45.027000000000001</x>
 				<y>-14.212999999999999</y>
 				<z>-9.484</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.41</temperature_factor>
 				<element>O</element>
@@ -521,7 +521,7 @@
 				<x>43.195999999999998</x>
 				<y>-13.097</y>
 				<z>-11.238</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.68</temperature_factor>
 				<element>C</element>
@@ -541,7 +541,7 @@
 				<x>47.534999999999997</x>
 				<y>-13.058999999999999</y>
 				<z>-12.321</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>19.32</temperature_factor>
 				<element>C</element>
@@ -561,7 +561,7 @@
 				<x>47.200000000000003</x>
 				<y>-11.036</y>
 				<z>-11.012</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>18.329999999999998</temperature_factor>
 				<element>C</element>
@@ -581,7 +581,7 @@
 				<x>49.353999999999999</x>
 				<y>-12.005000000000001</y>
 				<z>-11.246</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>24.530000000000001</temperature_factor>
 				<element>O</element>
@@ -601,7 +601,7 @@
 				<x>41.064999999999998</x>
 				<y>-11.923999999999999</y>
 				<z>-11.044</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.65</temperature_factor>
 				<element>N</element>
@@ -621,7 +621,7 @@
 				<x>39.686</x>
 				<y>-11.73</y>
 				<z>-11.411</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.800000000000001</temperature_factor>
 				<element>C</element>
@@ -641,7 +641,7 @@
 				<x>35.954000000000001</x>
 				<y>-13.630000000000001</y>
 				<z>-7.3769999999999998</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.960000000000001</temperature_factor>
 				<element>C</element>
@@ -661,7 +661,7 @@
 				<x>34.591000000000001</x>
 				<y>-13.448</y>
 				<z>-7.3920000000000003</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.9</temperature_factor>
 				<element>C</element>
@@ -681,7 +681,7 @@
 				<x>34.372</x>
 				<y>-12.398</y>
 				<z>-6.6479999999999997</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.02</temperature_factor>
 				<element>N</element>
@@ -701,7 +701,7 @@
 				<x>37.874000000000002</x>
 				<y>-12.391999999999999</y>
 				<z>-6.2210000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>10.279999999999999</temperature_factor>
 				<element>C</element>
@@ -721,7 +721,7 @@
 				<x>35.738999999999997</x>
 				<y>-10.833</y>
 				<z>-5.3120000000000003</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.369999999999999</temperature_factor>
 				<element>C</element>
@@ -741,7 +741,7 @@
 				<x>38.076999999999998</x>
 				<y>-11.305999999999999</y>
 				<z>-5.391</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.199999999999999</temperature_factor>
 				<element>C</element>
@@ -761,7 +761,7 @@
 				<x>37.037999999999997</x>
 				<y>-10.522</y>
 				<z>-4.944</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.289999999999999</temperature_factor>
 				<element>C</element>
@@ -781,7 +781,7 @@
 				<x>39.427999999999997</x>
 				<y>-18.013999999999999</y>
 				<z>-10.135999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>17.739999999999998</temperature_factor>
 				<element>C</element>
@@ -801,7 +801,7 @@
 				<x>38.703000000000003</x>
 				<y>-18.199999999999999</y>
 				<z>-9.0310000000000006</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>19.469999999999999</temperature_factor>
 				<element>N</element>
@@ -821,7 +821,7 @@
 				<x>37.787999999999997</x>
 				<y>-19.562999999999999</y>
 				<z>-7.2320000000000002</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>20.350000000000001</temperature_factor>
 				<element>C</element>
@@ -841,7 +841,7 @@
 				<x>36.896999999999998</x>
 				<y>-18.497</y>
 				<z>-6.5880000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>20.039999999999999</temperature_factor>
 				<element>C</element>
@@ -861,7 +861,7 @@
 				<x>36.969999999999999</x>
 				<y>-18.356000000000002</y>
 				<z>-5.3760000000000003</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>21.879999999999999</temperature_factor>
 				<element>O</element>
@@ -881,7 +881,7 @@
 				<x>50.558999999999997</x>
 				<y>-7.5460000000000003</y>
 				<z>-7.851</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>35.060000000000002</temperature_factor>
 				<element>C</element>
@@ -901,7 +901,7 @@
 				<x>51.024000000000001</x>
 				<y>-6.4829999999999997</y>
 				<z>-8.5269999999999992</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>37.670000000000002</temperature_factor>
 				<element>N</element>
@@ -921,7 +921,7 @@
 				<x>51.335999999999999</x>
 				<y>-8.2249999999999996</y>
 				<z>-7.0179999999999998</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>37.390000000000001</temperature_factor>
 				<element>N</element>
@@ -941,7 +941,7 @@
 				<x>45.581000000000003</x>
 				<y>-7.7969999999999997</y>
 				<z>-4.4939999999999998</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>9.5500000000000007</temperature_factor>
 				<element>C</element>
@@ -961,7 +961,7 @@
 				<x>44.706000000000003</x>
 				<y>-8.3629999999999995</y>
 				<z>-2.3780000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.970000000000001</temperature_factor>
 				<element>O</element>
@@ -981,7 +981,7 @@
 				<x>38.829000000000001</x>
 				<y>-7.8070000000000004</y>
 				<z>-2.6419999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.699999999999999</temperature_factor>
 				<element>C</element>
@@ -1001,7 +1001,7 @@
 				<x>41.078000000000003</x>
 				<y>-8.4049999999999994</y>
 				<z>-1.9770000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>10.720000000000001</temperature_factor>
 				<element>C</element>
@@ -1021,7 +1021,7 @@
 				<x>48.901000000000003</x>
 				<y>-4.633</y>
 				<z>-5.6280000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>18.420000000000002</temperature_factor>
 				<element>N</element>
@@ -1041,7 +1041,7 @@
 				<x>39.734000000000002</x>
 				<y>-8.7110000000000003</y>
 				<z>-2.1320000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.73</temperature_factor>
 				<element>C</element>
@@ -1065,7 +1065,7 @@
 				<x>43.095999999999997</x>
 				<y>-1.248</y>
 				<z>10.005000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>45.460000000000001</temperature_factor>
 				<element>N</element>
@@ -1085,7 +1085,7 @@
 				<x>44.469999999999999</x>
 				<y>-1.7210000000000001</y>
 				<z>10.045999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>42.57</temperature_factor>
 				<element>C</element>
@@ -1105,7 +1105,7 @@
 				<x>49.316000000000003</x>
 				<y>-2.714</y>
 				<z>5.1420000000000003</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>20.420000000000002</temperature_factor>
 				<element>O</element>
@@ -1125,7 +1125,7 @@
 				<x>45.966000000000001</x>
 				<y>-3.3769999999999998</y>
 				<z>6.077</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>22.91</temperature_factor>
 				<element>C</element>
@@ -1145,7 +1145,7 @@
 				<x>45.448</x>
 				<y>-2.3519999999999999</y>
 				<z>6.5060000000000002</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>26.780000000000001</temperature_factor>
 				<element>O</element>
@@ -1165,7 +1165,7 @@
 				<x>48.665999999999997</x>
 				<y>-2.1669999999999998</y>
 				<z>2.3130000000000002</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>19.559999999999999</temperature_factor>
 				<element>C</element>
@@ -1185,7 +1185,7 @@
 				<x>49.039000000000001</x>
 				<y>-0.33200000000000002</y>
 				<z>0.71699999999999997</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>17.43</temperature_factor>
 				<element>N</element>
@@ -1205,7 +1205,7 @@
 				<x>52.015000000000001</x>
 				<y>-4.0060000000000002</y>
 				<z>-1.0369999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>16.93</temperature_factor>
 				<element>N</element>
@@ -1225,7 +1225,7 @@
 				<x>50.823</x>
 				<y>-4.0279999999999996</y>
 				<z>-1.8560000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.66</temperature_factor>
 				<element>C</element>
@@ -1245,7 +1245,7 @@
 				<x>49.890999999999998</x>
 				<y>-5.1929999999999996</y>
 				<z>-1.603</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.800000000000001</temperature_factor>
 				<element>C</element>
@@ -1265,7 +1265,7 @@
 				<x>50.155000000000001</x>
 				<y>-9.9049999999999994</y>
 				<z>-1.7170000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>16.460000000000001</temperature_factor>
 				<element>C</element>
@@ -1285,7 +1285,7 @@
 				<x>50.826999999999998</x>
 				<y>-10.646000000000001</y>
 				<z>-2.669</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>17.07</temperature_factor>
 				<element>C</element>
@@ -1305,7 +1305,7 @@
 				<x>52.213999999999999</x>
 				<y>-10.528</y>
 				<z>-2.7440000000000002</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>19.699999999999999</temperature_factor>
 				<element>C</element>
@@ -1325,7 +1325,7 @@
 				<x>52.893999999999998</x>
 				<y>-11.349</y>
 				<z>-3.621</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>20.699999999999999</temperature_factor>
 				<element>O</element>
@@ -1345,7 +1345,7 @@
 				<x>44.746000000000002</x>
 				<y>-7.3019999999999996</y>
 				<z>6.0289999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.880000000000001</temperature_factor>
 				<element>C</element>
@@ -1365,7 +1365,7 @@
 				<x>46.241999999999997</x>
 				<y>-12.178000000000001</y>
 				<z>-1.149</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>11.35</temperature_factor>
 				<element>O</element>
@@ -1385,7 +1385,7 @@
 				<x>46.359999999999999</x>
 				<y>-10.079000000000001</y>
 				<z>-0.42699999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>8.7300000000000004</temperature_factor>
 				<element>N</element>
@@ -1405,7 +1405,7 @@
 				<x>54.945999999999998</x>
 				<y>-7.5129999999999999</y>
 				<z>-4.7549999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>23.789999999999999</temperature_factor>
 				<element>C</element>
@@ -1425,7 +1425,7 @@
 				<x>53.506</x>
 				<y>-9.1300000000000008</y>
 				<z>-5.7290000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>29.02</temperature_factor>
 				<element>O</element>
@@ -1445,7 +1445,7 @@
 				<x>55.280000000000001</x>
 				<y>-10.523999999999999</y>
 				<z>-8.3859999999999992</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>41.219999999999999</temperature_factor>
 				<element>C</element>
@@ -1465,7 +1465,7 @@
 				<x>55.518000000000001</x>
 				<y>-9.3170000000000002</y>
 				<z>-8.5250000000000004</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>46.32</temperature_factor>
 				<element>O</element>
@@ -1485,7 +1485,7 @@
 				<x>54.356999999999999</x>
 				<y>-11.048</y>
 				<z>-9.1809999999999992</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>45.560000000000002</temperature_factor>
 				<element>N</element>
@@ -1505,7 +1505,7 @@
 				<x>44.003</x>
 				<y>-17.318999999999999</y>
 				<z>-6.4199999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>17.77</temperature_factor>
 				<element>O</element>
@@ -1525,7 +1525,7 @@
 				<x>46.795000000000002</x>
 				<y>-16.324999999999999</y>
 				<z>-5.6589999999999998</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>18.989999999999998</temperature_factor>
 				<element>C</element>
@@ -1545,7 +1545,7 @@
 				<x>47.073999999999998</x>
 				<y>-15.35</y>
 				<z>-6.7779999999999996</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>19.440000000000001</temperature_factor>
 				<element>C</element>
@@ -1565,7 +1565,7 @@
 				<x>48.343000000000004</x>
 				<y>-15.704000000000001</y>
 				<z>-7.5359999999999996</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>24.109999999999999</temperature_factor>
 				<element>C</element>
@@ -1585,7 +1585,7 @@
 				<x>48.637999999999998</x>
 				<y>-14.564</y>
 				<z>-8.4960000000000004</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>26.100000000000001</temperature_factor>
 				<element>C</element>
@@ -1605,7 +1605,7 @@
 				<x>49.651000000000003</x>
 				<y>-14.972</y>
 				<z>-9.4610000000000003</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>29.399999999999999</temperature_factor>
 				<element>N</element>
@@ -1625,7 +1625,7 @@
 				<x>43.606999999999999</x>
 				<y>-15.106999999999999</y>
 				<z>-6.2889999999999997</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.029999999999999</temperature_factor>
 				<element>N</element>
@@ -1645,7 +1645,7 @@
 				<x>40.436</x>
 				<y>-13.507</y>
 				<z>-3.6480000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.4</temperature_factor>
 				<element>O</element>
@@ -1665,7 +1665,7 @@
 				<x>39.838999999999999</x>
 				<y>-16.91</y>
 				<z>-3.6419999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.18</temperature_factor>
 				<element>C</element>
@@ -1685,7 +1685,7 @@
 				<x>40.372</x>
 				<y>-18.134</y>
 				<z>-4.3559999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.390000000000001</temperature_factor>
 				<element>C</element>
@@ -1705,7 +1705,7 @@
 				<x>38.359000000000002</x>
 				<y>-14.214</y>
 				<z>-3.1579999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.300000000000001</temperature_factor>
 				<element>N</element>
@@ -1725,7 +1725,7 @@
 				<x>38.634</x>
 				<y>-13.221</y>
 				<z>-0.95299999999999996</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.98</temperature_factor>
 				<element>C</element>
@@ -1745,7 +1745,7 @@
 				<x>36.521999999999998</x>
 				<y>-12.914</y>
 				<z>-2.3069999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>16.440000000000001</temperature_factor>
 				<element>C</element>
@@ -1765,7 +1765,7 @@
 				<x>34.875</x>
 				<y>-11.725</y>
 				<z>-1.0840000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>19.73</temperature_factor>
 				<element>O</element>
@@ -1785,7 +1785,7 @@
 				<x>42.542000000000002</x>
 				<y>-11.499000000000001</y>
 				<z>-0.44</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>11.09</temperature_factor>
 				<element>C</element>
@@ -1805,7 +1805,7 @@
 				<x>39.359000000000002</x>
 				<y>-7.3360000000000003</y>
 				<z>5.4690000000000003</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>24.329999999999998</temperature_factor>
 				<element>C</element>
@@ -1825,7 +1825,7 @@
 				<x>34.188000000000002</x>
 				<y>-8.9060000000000006</y>
 				<z>5.5359999999999996</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.9</temperature_factor>
 				<element>C</element>
@@ -1845,7 +1845,7 @@
 				<x>33.718000000000004</x>
 				<y>-9.8499999999999996</y>
 				<z>1.641</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.41</temperature_factor>
 				<element>C</element>
@@ -1865,7 +1865,7 @@
 				<x>33.091000000000001</x>
 				<y>-10.943</y>
 				<z>1.218</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.73</temperature_factor>
 				<element>N</element>
@@ -1885,7 +1885,7 @@
 				<x>33.857999999999997</x>
 				<y>-7.931</y>
 				<z>8.7579999999999991</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>17.120000000000001</temperature_factor>
 				<element>N</element>
@@ -1905,7 +1905,7 @@
 				<x>36.584000000000003</x>
 				<y>-5.7779999999999996</y>
 				<z>11.625999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>24.18</temperature_factor>
 				<element>O</element>
@@ -1925,7 +1925,7 @@
 				<x>39.134999999999998</x>
 				<y>-2.4079999999999999</y>
 				<z>11.098000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>62.359999999999999</temperature_factor>
 				<element>C</element>
@@ -1945,7 +1945,7 @@
 				<x>39.828000000000003</x>
 				<y>-1.5489999999999999</y>
 				<z>10.545</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>66.290000000000006</temperature_factor>
 				<element>O</element>
@@ -1965,7 +1965,7 @@
 				<x>38.039999999999999</x>
 				<y>-2.7389999999999999</y>
 				<z>10.596000000000002</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>65.269999999999996</temperature_factor>
 				<element>O</element>
@@ -1985,7 +1985,7 @@
 				<x>40.520000000000003</x>
 				<y>-5.3310000000000004</y>
 				<z>9.8719999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>48.240000000000002</temperature_factor>
 				<element>C</element>
@@ -2013,7 +2013,7 @@
 				<x>40.375999999999998</x>
 				<y>-3.2370000000000001</y>
 				<z>-0.074999999999999997</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.859999999999999</temperature_factor>
 				<element>C</element>
@@ -2033,7 +2033,7 @@
 				<x>39.465000000000003</x>
 				<y>-2.452</y>
 				<z>0.61399999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.529999999999999</temperature_factor>
 				<element>C</element>
@@ -2053,7 +2053,7 @@
 				<x>39.264000000000003</x>
 				<y>-2.6440000000000001</y>
 				<z>1.9690000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.109999999999999</temperature_factor>
 				<element>C</element>
@@ -2073,7 +2073,7 @@
 				<x>41.085999999999999</x>
 				<y>-4.2130000000000001</y>
 				<z>0.60799999999999998</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.279999999999999</temperature_factor>
 				<element>C</element>
@@ -2093,7 +2093,7 @@
 				<x>40.878</x>
 				<y>-4.4050000000000002</y>
 				<z>1.972</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.92</temperature_factor>
 				<element>C</element>
@@ -2113,7 +2113,7 @@
 				<x>41.537999999999997</x>
 				<y>-5.4320000000000004</y>
 				<z>2.6419999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.67</temperature_factor>
 				<element>O</element>
@@ -2133,7 +2133,7 @@
 				<x>48.215000000000003</x>
 				<y>-1.1879999999999999</y>
 				<z>-3.746</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>19.07</temperature_factor>
 				<element>C</element>
@@ -2153,7 +2153,7 @@
 				<x>45.088999999999999</x>
 				<y>0.17100000000000001</y>
 				<z>-0.42799999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.9</temperature_factor>
 				<element>C</element>
@@ -2173,7 +2173,7 @@
 				<x>44.695</x>
 				<y>-0.32200000000000001</y>
 				<z>0.96099999999999997</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.859999999999999</temperature_factor>
 				<element>C</element>
@@ -2193,7 +2193,7 @@
 				<x>43.463000000000001</x>
 				<y>-0.92200000000000004</y>
 				<z>1.1479999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>16.039999999999999</temperature_factor>
 				<element>C</element>
@@ -2213,7 +2213,7 @@
 				<x>43.917999999999999</x>
 				<y>-1.1000000000000001</y>
 				<z>3.4769999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>18.350000000000001</temperature_factor>
 				<element>C</element>
@@ -2233,7 +2233,7 @@
 				<x>34.588000000000001</x>
 				<y>-3.2480000000000002</y>
 				<z>0.032000000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.640000000000001</temperature_factor>
 				<element>C</element>
@@ -2253,7 +2253,7 @@
 				<x>34.753</x>
 				<y>-3.4950000000000001</y>
 				<z>3.2559999999999998</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.65</temperature_factor>
 				<element>C</element>
@@ -2273,7 +2273,7 @@
 				<x>33.902000000000001</x>
 				<y>-3.9199999999999999</y>
 				<z>4.2759999999999998</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>16.559999999999999</temperature_factor>
 				<element>C</element>
@@ -2293,7 +2293,7 @@
 				<x>36.112000000000002</x>
 				<y>-3.766</y>
 				<z>3.319</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.23</temperature_factor>
 				<element>C</element>
@@ -2313,7 +2313,7 @@
 				<x>36.603999999999999</x>
 				<y>-4.4589999999999996</y>
 				<z>4.4080000000000004</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>16.620000000000001</temperature_factor>
 				<element>C</element>
@@ -2333,7 +2333,7 @@
 				<x>45.613999999999997</x>
 				<y>-7.7850000000000001</y>
 				<z>-2.9790000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.58</temperature_factor>
 				<element>C</element>
@@ -2353,7 +2353,7 @@
 				<x>46.530999999999999</x>
 				<y>-7.2130000000000001</y>
 				<z>-2.4159999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.49</temperature_factor>
 				<element>O</element>
@@ -2373,7 +2373,7 @@
 				<x>39.279000000000003</x>
 				<y>-6.5449999999999999</y>
 				<z>-3.0449999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.15</temperature_factor>
 				<element>C</element>
@@ -2393,7 +2393,7 @@
 				<x>41.5</x>
 				<y>-7.1520000000000001</y>
 				<z>-2.3700000000000001</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>11.69</temperature_factor>
 				<element>C</element>
@@ -2413,7 +2413,7 @@
 				<x>46.991</x>
 				<y>-4.657</y>
 				<z>-4.29</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>19.280000000000001</temperature_factor>
 				<element>N</element>
@@ -2433,7 +2433,7 @@
 				<x>39.287999999999997</x>
 				<y>-9.9619999999999997</y>
 				<z>-1.788</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.75</temperature_factor>
 				<element>O</element>
@@ -2461,7 +2461,7 @@
 				<x>43.061</x>
 				<y>-1.3160000000000001</y>
 				<z>2.4129999999999998</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.76</temperature_factor>
 				<element>C</element>
@@ -2481,7 +2481,7 @@
 				<x>46.954000000000001</x>
 				<y>-0.68999999999999995</y>
 				<z>-3.964</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>16.09</temperature_factor>
 				<element>C</element>
@@ -2501,7 +2501,7 @@
 				<x>41.156999999999996</x>
 				<y>-4.9189999999999996</y>
 				<z>-3.48</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.470000000000001</temperature_factor>
 				<element>C</element>
@@ -2521,7 +2521,7 @@
 				<x>44.097000000000001</x>
 				<y>-5.4180000000000001</y>
 				<z>-4.1349999999999998</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>10.77</temperature_factor>
 				<element>O</element>
@@ -2545,7 +2545,7 @@
 				<x>48.768999999999998</x>
 				<y>-1.609</y>
 				<z>0.89400000000000002</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>17.329999999999998</temperature_factor>
 				<element>C</element>
@@ -2565,7 +2565,7 @@
 				<x>45.557000000000002</x>
 				<y>-3.9500000000000002</y>
 				<z>5.0620000000000003</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>25.379999999999999</temperature_factor>
 				<element>O</element>
@@ -2585,7 +2585,7 @@
 				<x>48.573999999999998</x>
 				<y>-2.3300000000000001</y>
 				<z>-0.085999999999999993</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>20.260000000000002</temperature_factor>
 				<element>O</element>
@@ -2605,7 +2605,7 @@
 				<x>48.850999999999999</x>
 				<y>-5.3079999999999998</y>
 				<z>-2.2719999999999998</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>17.120000000000001</temperature_factor>
 				<element>O</element>
@@ -2625,7 +2625,7 @@
 				<x>49.326000000000001</x>
 				<y>-7.1929999999999996</y>
 				<z>-0.31</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>18.18</temperature_factor>
 				<element>C</element>
@@ -2645,7 +2645,7 @@
 				<x>46.984999999999999</x>
 				<y>-6.9729999999999999</y>
 				<z>0.44500000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.699999999999999</temperature_factor>
 				<element>N</element>
@@ -2665,7 +2665,7 @@
 				<x>45.947000000000003</x>
 				<y>-6.6100000000000003</y>
 				<z>1.413</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.75</temperature_factor>
 				<element>C</element>
@@ -2685,7 +2685,7 @@
 				<x>44.558999999999997</x>
 				<y>-6.5839999999999996</y>
 				<z>0.76000000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.15</temperature_factor>
 				<element>C</element>
@@ -2705,7 +2705,7 @@
 				<x>44.094000000000001</x>
 				<y>-7.8609999999999998</y>
 				<z>0.34999999999999998</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.039999999999999</temperature_factor>
 				<element>O</element>
@@ -2725,7 +2725,7 @@
 				<x>45.527999999999999</x>
 				<y>-7.226</y>
 				<z>3.7330000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>16.579999999999998</temperature_factor>
 				<element>N</element>
@@ -2745,7 +2745,7 @@
 				<x>43.798000000000002</x>
 				<y>-9.6400000000000006</y>
 				<z>3.996</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.06</temperature_factor>
 				<element>N</element>
@@ -2765,7 +2765,7 @@
 				<x>44.299999999999997</x>
 				<y>-16.207000000000001</y>
 				<z>-5.9930000000000003</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.859999999999999</temperature_factor>
 				<element>C</element>
@@ -2785,7 +2785,7 @@
 				<x>42.497</x>
 				<y>-15.118</y>
 				<z>-7.2240000000000002</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.67</temperature_factor>
 				<element>C</element>
@@ -2805,7 +2805,7 @@
 				<x>41.137</x>
 				<y>-15.318</y>
 				<z>-6.5529999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>17.489999999999998</temperature_factor>
 				<element>C</element>
@@ -2825,7 +2825,7 @@
 				<x>40.118000000000002</x>
 				<y>-15.301</y>
 				<z>-7.2640000000000002</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>20.25</temperature_factor>
 				<element>O</element>
@@ -2845,7 +2845,7 @@
 				<x>39.787999999999997</x>
 				<y>-15.656000000000001</y>
 				<z>-4.5679999999999996</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.699999999999999</temperature_factor>
 				<element>C</element>
@@ -2865,7 +2865,7 @@
 				<x>39.533999999999999</x>
 				<y>-14.369</y>
 				<z>-3.7709999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.99</temperature_factor>
 				<element>C</element>
@@ -2885,7 +2885,7 @@
 				<x>38.042999999999999</x>
 				<y>-13.063000000000001</y>
 				<z>-2.3540000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.080000000000002</temperature_factor>
 				<element>C</element>
@@ -2905,7 +2905,7 @@
 				<x>36.014000000000003</x>
 				<y>-11.669999999999998</y>
 				<z>-1.54</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>18.059999999999999</temperature_factor>
 				<element>C</element>
@@ -2925,7 +2925,7 @@
 				<x>36.713000000000001</x>
 				<y>-10.659000000000001</y>
 				<z>-1.387</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.830000000000002</temperature_factor>
 				<element>O</element>
@@ -2945,7 +2945,7 @@
 				<x>39.953000000000003</x>
 				<y>-12.975</y>
 				<z>-0.84499999999999997</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.75</temperature_factor>
 				<element>N</element>
@@ -2965,7 +2965,7 @@
 				<x>39.642000000000003</x>
 				<y>-10.878</y>
 				<z>1.087</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.99</temperature_factor>
 				<element>N</element>
@@ -2985,7 +2985,7 @@
 				<x>38.957999999999998</x>
 				<y>-9.9329999999999998</y>
 				<z>1.95</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>11.25</temperature_factor>
 				<element>C</element>
@@ -3005,7 +3005,7 @@
 				<x>38.405000000000001</x>
 				<y>-8.7880000000000003</y>
 				<z>1.1040000000000001</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>9.4600000000000009</temperature_factor>
 				<element>C</element>
@@ -3025,7 +3025,7 @@
 				<x>37.942999999999998</x>
 				<y>-7.5750000000000002</y>
 				<z>1.917</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.449999999999999</temperature_factor>
 				<element>C</element>
@@ -3045,7 +3045,7 @@
 				<x>37.152000000000001</x>
 				<y>-8.4290000000000003</y>
 				<z>8.4949999999999992</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>18.149999999999999</temperature_factor>
 				<element>O</element>
@@ -3065,7 +3065,7 @@
 				<x>39.968000000000004</x>
 				<y>-8.7040000000000006</y>
 				<z>5.7670000000000003</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>19.859999999999999</temperature_factor>
 				<element>C</element>
@@ -3085,7 +3085,7 @@
 				<x>35.069000000000003</x>
 				<y>-8.6289999999999996</y>
 				<z>6.7569999999999997</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.859999999999999</temperature_factor>
 				<element>C</element>
@@ -3105,7 +3105,7 @@
 				<x>34.854999999999997</x>
 				<y>-8.3610000000000007</y>
 				<z>4.2469999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.09</temperature_factor>
 				<element>C</element>
@@ -3125,7 +3125,7 @@
 				<x>33.831000000000003</x>
 				<y>-7.9619999999999997</y>
 				<z>3.218</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>11.94</temperature_factor>
 				<element>C</element>
@@ -3145,7 +3145,7 @@
 				<x>34.807000000000002</x>
 				<y>-9.4770000000000003</y>
 				<z>0.98899999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.5</temperature_factor>
 				<element>N</element>
@@ -3165,7 +3165,7 @@
 				<x>33.189999999999998</x>
 				<y>-9.1240000000000006</y>
 				<z>2.6339999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.640000000000001</temperature_factor>
 				<element>N</element>
@@ -3193,7 +3193,7 @@
 				<x>41.710000000000001</x>
 				<y>-12.987</y>
 				<z>-11.52</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.32</temperature_factor>
 				<element>C</element>
@@ -3213,7 +3213,7 @@
 				<x>44.585000000000001</x>
 				<y>-14.933999999999999</y>
 				<z>-10.391</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>15.33</temperature_factor>
 				<element>C</element>
@@ -3233,7 +3233,7 @@
 				<x>36.631999999999998</x>
 				<y>-14.724</y>
 				<z>-8.1950000000000003</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.73</temperature_factor>
 				<element>C</element>
@@ -3253,7 +3253,7 @@
 				<x>36.593000000000004</x>
 				<y>-12.707000000000001</y>
 				<z>-6.6020000000000003</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>12.49</temperature_factor>
 				<element>C</element>
@@ -3273,7 +3273,7 @@
 				<x>35.529000000000003</x>
 				<y>-11.923999999999999</y>
 				<z>-6.149</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.57</temperature_factor>
 				<element>C</element>
@@ -3293,7 +3293,7 @@
 				<x>40.012999999999998</x>
 				<y>-16.626000000000001</y>
 				<z>-10.331</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.210000000000001</temperature_factor>
 				<element>C</element>
@@ -3313,7 +3313,7 @@
 				<x>39.103999999999999</x>
 				<y>-15.573</y>
 				<z>-9.8789999999999996</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.65</temperature_factor>
 				<element>N</element>
@@ -3337,7 +3337,7 @@
 				<x>35.938000000000002</x>
 				<y>-6.7400000000000002</y>
 				<z>0.878</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>14.41</temperature_factor>
 				<element>O</element>
@@ -3357,7 +3357,7 @@
 				<x>37.808999999999997</x>
 				<y>-5.6180000000000003</y>
 				<z>0.504</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>11.81</temperature_factor>
 				<element>N</element>
@@ -3377,7 +3377,7 @@
 				<x>37.149000000000001</x>
 				<y>-6.6180000000000003</y>
 				<z>1.0609999999999999</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>13.529999999999999</temperature_factor>
 				<element>C</element>
@@ -3405,7 +3405,7 @@
 				<x>48.011000000000003</x>
 				<y>-12.032</y>
 				<z>-11.532999999999999</z>
-				<radius>1.1161251236516764e-316</radius>
+				<radius>1.0940668712011898e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>21.5</temperature_factor>
 				<element>C</element>
@@ -3429,7 +3429,7 @@
 				<x>54.643999999999998</x>
 				<y>-8.8710000000000004</y>
 				<z>-5.3410000000000002</z>
-				<radius>1.1175243175606988e-316</radius>
+				<radius>1.0954660651102122e-316</radius>
 				<occupancy>1</occupancy>
 				<temperature_factor>25.129999999999999</temperature_factor>
 				<element>C</element>

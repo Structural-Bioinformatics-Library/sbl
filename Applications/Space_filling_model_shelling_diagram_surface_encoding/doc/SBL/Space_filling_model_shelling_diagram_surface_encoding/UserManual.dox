@@ -162,7 +162,7 @@ Fig. \reffig{fig-vorshell-workflow, User's workflow}. An example run
 of \vorshellE is given as follows:
 
 \verbatim
-> sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l
+> sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l --is-tree
 \endverbatim
 
 While the options <em> -P A -P BC </em> define the two sets of chains
