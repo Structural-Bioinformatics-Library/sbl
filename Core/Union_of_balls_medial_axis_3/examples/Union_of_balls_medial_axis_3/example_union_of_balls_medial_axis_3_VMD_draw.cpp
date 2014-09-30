@@ -27,13 +27,13 @@
 //3 possibilities for kernels
 
 //-- inexact alpha-complex, exact spherical: epick / epeck
-typedef CGAL::Exact_predicates_exact_constructions_kernel_with_sqrt           EK;
-typedef CGAL::Exact_predicates_exact_constructions_kernel_with_sqrt           MAK;
-typedef CGAL::Exact_predicates_inexact_constructions_kernel                   K;
-
-// typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> >                     EK;
-// typedef CGAL::Exact_predicates_inexact_constructions_kernel                   MAK;
+// typedef CGAL::Exact_predicates_exact_constructions_kernel_with_sqrt           EK;
+// typedef CGAL::Exact_predicates_exact_constructions_kernel_with_sqrt           MAK;
 // typedef CGAL::Exact_predicates_inexact_constructions_kernel                   K;
+
+ typedef CGAL::Simple_cartesian<CGAL::Interval_nt<false> >                     EK;
+ typedef CGAL::Exact_predicates_inexact_constructions_kernel                   MAK;
+ typedef CGAL::Exact_predicates_inexact_constructions_kernel                   K;
 
 typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                     Traits;
 typedef CGAL::Fixed_alpha_shape_vertex_base_3<Traits>                         Vb;

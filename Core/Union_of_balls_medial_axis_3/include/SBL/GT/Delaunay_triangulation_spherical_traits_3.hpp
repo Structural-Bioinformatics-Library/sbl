@@ -362,7 +362,8 @@ namespace SBL
       inline static int number_of_common_spheres(const Point_3& p, const Point_3& q, const Point_3& r)
       {
 
-	Sphere_list set1, set2; 
+	Sphere_list set1;
+	Sphere_list set2; 
 	std::set_intersection(p.spheres_begin(),p.spheres_end(),
 			      q.spheres_begin(),q.spheres_end(),
 			      std::back_inserter(set1));
@@ -378,7 +379,9 @@ namespace SBL
 						 const Point_3& r, const Point_3& s)
       {
       
-	Sphere_list set1, set2, set3; 
+	Sphere_list set1;
+	Sphere_list set2;
+	Sphere_list set3; 
 	std::set_intersection(p.spheres_begin(),p.spheres_end(),
 			      q.spheres_begin(),q.spheres_end(),
 			      std::back_inserter(set1));
@@ -398,7 +401,10 @@ namespace SBL
 						 const Point_3& t)
       {
   
-	Sphere_list set1, set2, set3, set4; 
+	Sphere_list set1; 
+	Sphere_list set2; 
+	Sphere_list set3; 
+	Sphere_list set4; 
 	std::set_intersection(p.spheres_begin(),p.spheres_end(),
 			      q.spheres_begin(),q.spheres_end(),
 			      std::back_inserter(set1));
@@ -590,11 +596,11 @@ namespace SBL
 	// if 4 points (not the first 4) are co-spherical then the 5th point does not matter either 
     
 	// the first points are not allowed to lie on the same circle 
-	CGAL_precondition(Point_3::number_of_common_spheres(p,q,r,s) <= 2);
-	if( Point_3::number_of_common_spheres(p,q,r,t) >= 2 ) return CGAL::ZERO; 
-	if( Point_3::number_of_common_spheres(p,q,t,s) >= 2 ) return CGAL::ZERO; 
-	if( Point_3::number_of_common_spheres(p,t,r,s) >= 2 ) return CGAL::ZERO; 
-	if( Point_3::number_of_common_spheres(t,q,r,s) >= 2 ) return CGAL::ZERO; 
+	CGAL_precondition(Point_3::number_of_common_spheres(p,q,r,s) < 2);
+	if( Point_3::number_of_common_spheres(p,q,r,t) >= 1 ) return CGAL::ZERO; 
+	if( Point_3::number_of_common_spheres(p,q,t,s) >= 1 ) return CGAL::ZERO; 
+	if( Point_3::number_of_common_spheres(p,t,r,s) >= 1 ) return CGAL::ZERO; 
+	if( Point_3::number_of_common_spheres(t,q,r,s) >= 1 ) return CGAL::ZERO; 
 
 	result_type result;
 	if(Point_3::number_of_common_spheres(p,q,r,s,t) >=1 )
@@ -645,7 +651,7 @@ namespace SBL
 	  result = CGAL::ZERO; 
 	else
 	  result = this->m_K.old_kernel().orientation_3_object()(p,q,r,s);
-      
+	
 	return result; 
       }
     
