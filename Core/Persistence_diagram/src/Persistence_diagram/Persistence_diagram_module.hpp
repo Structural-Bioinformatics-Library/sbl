@@ -691,7 +691,7 @@ T_Persistence_diagram_module<ModuleTraits>::load_map() {
         for(typename Disconnectivity_forest_traits::Anchors_iterator it = Disconnectivity_forest_traits::anchors(this->m_levelset, this->m_forest).first; it != Disconnectivity_forest_traits::anchors(this->m_levelset, this->m_forest).second; it++) {
             double condTheta = 0;
             size_type n_of_cc = 0; 
-	    std::cout << "TESTING" << std::endl;
+//	    std::cout << "TESTING" << std::endl;
             for(typename Disconnectivity_forest_traits::Connected_component_iterator jt = Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).first; jt != Disconnectivity_forest_traits::connected_component(this->m_levelset, *it, this->m_forest).second; jt++) {
                 Index_type ind = Disconnectivity_forest_traits::get_data(*jt, this->m_forest);
                 condTheta += m_index_2_bincolor_size_list[ind].bincolor;
