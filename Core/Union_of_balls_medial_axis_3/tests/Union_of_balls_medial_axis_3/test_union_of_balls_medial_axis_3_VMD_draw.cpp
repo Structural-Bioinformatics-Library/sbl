@@ -76,6 +76,9 @@ int main(int argc, char *argv[])
   boundary_builder(boundary);
 
   Medial_axis medial_axis(boundary);
+  Medial_axis_builder medial_axis_builder;
+  medial_axis_builder(medial_axis);
+
   std::ofstream out("medial_axis.vmd");
   SBL::IO::VMD_drawer drawer(out);
 

@@ -11,7 +11,7 @@ if(SBL_FOUND)
    
   file(GLOB TEST_DATA_SET RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}/data" "${CMAKE_CURRENT_SOURCE_DIR}/data/*")
   foreach(f ${TEST_DATA_SET})
-      add_test(test_union_of_balls_medial_axis_3_${f} test_union_of_balls_medial_axis_3.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
+      add_test(test_union_of_balls_medial_axis_3_builder_${f} test_union_of_balls_medial_axis_3_builder.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
       add_test(test_union_of_balls_medial_axis_3_VMD_draw_${f} test_union_of_balls_medial_axis_3_VMD_draw.exe "${CMAKE_CURRENT_SOURCE_DIR}/data/${f}")
   endforeach()
 
