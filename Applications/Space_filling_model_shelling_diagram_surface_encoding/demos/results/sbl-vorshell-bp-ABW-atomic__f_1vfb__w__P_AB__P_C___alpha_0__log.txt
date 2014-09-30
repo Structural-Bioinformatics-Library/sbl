@@ -1,4 +1,4 @@
-Running:  ../src/Space_filling_model_shelling_diagram_surface_encoding/build/sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l
+Running:  ./build/sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l
 
 Labels Loader
 Statistics:
@@ -84,12 +84,12 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- PDB File Loader: 0.029
+-- PDB File Loader: 0.025
 -- Labels Loader: 0
--- Alpha Complex: 0.174
--- Structure Classifier: 0.048
--- Alpha Complex of Partner: 0.131
--- Boundary of Partner: 0.14
--- Shelling of Patch at Interface: 0.451
-Total: 0.973
+-- Alpha Complex: 0.157
+-- Structure Classifier: 0.044
+-- Alpha Complex of Partner: 0.112
+-- Boundary of Partner: 0.129
+-- Shelling of Patch at Interface: 0.398
+Total: 0.865
 

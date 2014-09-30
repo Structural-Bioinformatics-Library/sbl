@@ -1,8 +1,8 @@
 lassign [molinfo top get filename] fname
 mol load pdb $fname
-set mol0 [molinfo top]
-set molid(0) $mol0
-mol rename top { HAg Interface}
+set mol6 [molinfo top]
+set molid(6) $mol6
+mol rename top {HAg Interface}
 mol representation vdw
 mol color "ColorID 0"
 graphics top color 0
@@ -655,9 +655,9 @@ graphics top cylinder {52.2922 -10.2716 -7.83855} {52.6325 -10.1399 -7.53514} ra
 graphics top cylinder {53.1239 -8.86632 -8.51096} {52.8538 -8.78227 -8.99788} radius 0.05
 lassign [molinfo top get filename] fname
 mol load pdb $fname
-set mol1 [molinfo top]
-set molid(1) $mol1
-mol rename top { HW-AgW Interface}
+set mol7 [molinfo top]
+set molid(7) $mol7
+mol rename top {HW-AgW Interface}
 mol representation vdw
 mol color "ColorID 0"
 graphics top color 0
@@ -1981,9 +1981,9 @@ graphics top cylinder {40.3788 -7.14676 2.98345} {40.5198 -6.89871 1.55073} radi
 graphics top cylinder {42.189 -7.08306 4.42164} {40.3788 -7.14676 2.98345} radius 0.05
 lassign [molinfo top get filename] fname
 mol load pdb $fname
-set mol2 [molinfo top]
-set molid(2) $mol2
-mol rename top { HAgW Interface}
+set mol8 [molinfo top]
+set molid(8) $mol8
+mol rename top {HAgW Interface}
 mol representation vdw
 mol color "ColorID 0"
 graphics top color 0

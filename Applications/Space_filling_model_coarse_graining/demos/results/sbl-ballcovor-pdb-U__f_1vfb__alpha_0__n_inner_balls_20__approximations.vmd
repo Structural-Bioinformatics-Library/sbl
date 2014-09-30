@@ -30,24 +30,24 @@ set molid(1) $mol1
 mol rename top {Outer Approximation}
 graphics top material Transparent
 graphics top color 7
-graphics top sphere {39.9608 6.83251 -10.2353} radius 20.0717 resolution 20
-graphics top sphere {31.6861 -9.49924 -13.4274} radius 15.607 resolution 20
-graphics top sphere {44.3061 -14.1505 7.00548} radius 14.0146 resolution 20
-graphics top sphere {34.7274 4.06148 -0.1491} radius 14.9549 resolution 20
-graphics top sphere {47.5305 19.2525 -12.6887} radius 15.4152 resolution 20
-graphics top sphere {22.4552 -3.43479 -26.1537} radius 18.884 resolution 20
-graphics top sphere {64.5418 -23.3686 8.87864} radius 20.2483 resolution 20
-graphics top sphere {42.8788 -7.86801 -14.8615} radius 16.6871 resolution 20
-graphics top sphere {55.0818 -9.65406 1.76676} radius 12.4238 resolution 20
-graphics top sphere {49.7341 -18.374 -1.82454} radius 15.0282 resolution 20
-graphics top sphere {38.0643 -15.7821 -21.8084} radius 12.5011 resolution 20
-graphics top sphere {46.8886 -19.6995 15.8316} radius 12.082 resolution 20
-graphics top sphere {26.1443 -6.59492 -15.3476} radius 14.7302 resolution 20
-graphics top sphere {35.3733 -1.18151 -23.5004} radius 16.6749 resolution 20
+graphics top sphere {39.9608 6.83251 -10.2353} radius 20.075 resolution 20
+graphics top sphere {31.6861 -9.49924 -13.4274} radius 15.5667 resolution 20
+graphics top sphere {44.3061 -14.1505 7.00548} radius 14.0144 resolution 20
+graphics top sphere {34.7274 4.06148 -0.1491} radius 14.9558 resolution 20
+graphics top sphere {47.5305 19.2525 -12.6887} radius 15.4353 resolution 20
+graphics top sphere {22.4552 -3.43479 -26.1537} radius 18.8812 resolution 20
+graphics top sphere {64.5418 -23.3686 8.87864} radius 20.2487 resolution 20
+graphics top sphere {42.8788 -7.86801 -14.8615} radius 16.6868 resolution 20
+graphics top sphere {55.0818 -9.65406 1.76676} radius 12.4234 resolution 20
+graphics top sphere {49.7341 -18.374 -1.82454} radius 15.03 resolution 20
+graphics top sphere {38.0643 -15.7821 -21.8084} radius 12.4993 resolution 20
+graphics top sphere {46.8886 -19.6995 15.8316} radius 12.0931 resolution 20
+graphics top sphere {26.1443 -6.59492 -15.3476} radius 14.7372 resolution 20
+graphics top sphere {35.3733 -1.18151 -23.5004} radius 16.6753 resolution 20
 graphics top sphere {57.7519 -13.2537 7.56669} radius 6.33172 resolution 20
-graphics top sphere {49.1968 -8.43062 11.9935} radius 17.9524 resolution 20
-graphics top sphere {38.2686 17.3936 -11.4881} radius 17.8685 resolution 20
-graphics top sphere {45.9228 5.80838 -7.31209} radius 15.2585 resolution 20
+graphics top sphere {49.1968 -8.43062 11.9935} radius 17.9518 resolution 20
+graphics top sphere {38.2686 17.3936 -11.4881} radius 17.8733 resolution 20
+graphics top sphere {45.9228 5.80838 -7.31209} radius 15.2565 resolution 20
 graphics top sphere {57.536 -25.0926 10.5541} radius 6.10893 resolution 20
 graphics top sphere {35.9676 -2.08923 -9.22004} radius 7.53951 resolution 20
 mol new
@@ -56,23 +56,23 @@ set molid(2) $mol2
 mol rename top {Interpolated Approximation}
 graphics top color 10
 graphics top material Transparent
-graphics top sphere {39.9608 6.83251 -10.2353} radius 13.86 resolution 20
-graphics top sphere {31.6861 -9.49924 -13.4274} radius 11.2074 resolution 20
-graphics top sphere {44.3061 -14.1505 7.00548} radius 10.4359 resolution 20
-graphics top sphere {34.7274 4.06148 -0.1491} radius 10.8934 resolution 20
-graphics top sphere {47.5305 19.2525 -12.6887} radius 10.8428 resolution 20
-graphics top sphere {22.4552 -3.43479 -26.1537} radius 12.5418 resolution 20
-graphics top sphere {64.5418 -23.3686 8.87864} radius 13.1955 resolution 20
-graphics top sphere {42.8788 -7.86801 -14.8615} radius 11.2877 resolution 20
-graphics top sphere {55.0818 -9.65406 1.76676} radius 9.1291 resolution 20
-graphics top sphere {49.7341 -18.374 -1.82454} radius 10.4009 resolution 20
-graphics top sphere {38.0643 -15.7821 -21.8084} radius 8.97093 resolution 20
-graphics top sphere {46.8886 -19.6995 15.8316} radius 8.64103 resolution 20
-graphics top sphere {26.1443 -6.59492 -15.3476} radius 10.4887 resolution 20
-graphics top sphere {35.3733 -1.18151 -23.5004} radius 10.7745 resolution 20
+graphics top sphere {39.9608 6.83251 -10.2353} radius 13.8611 resolution 20
+graphics top sphere {31.6861 -9.49924 -13.4274} radius 11.1879 resolution 20
+graphics top sphere {44.3061 -14.1505 7.00548} radius 10.4355 resolution 20
+graphics top sphere {34.7274 4.06148 -0.1491} radius 10.8935 resolution 20
+graphics top sphere {47.5305 19.2525 -12.6887} radius 10.8521 resolution 20
+graphics top sphere {22.4552 -3.43479 -26.1537} radius 12.5398 resolution 20
+graphics top sphere {64.5418 -23.3686 8.87864} radius 13.1951 resolution 20
+graphics top sphere {42.8788 -7.86801 -14.8615} radius 11.287 resolution 20
+graphics top sphere {55.0818 -9.65406 1.76676} radius 9.12863 resolution 20
+graphics top sphere {49.7341 -18.374 -1.82454} radius 10.4013 resolution 20
+graphics top sphere {38.0643 -15.7821 -21.8084} radius 8.96981 resolution 20
+graphics top sphere {46.8886 -19.6995 15.8316} radius 8.64599 resolution 20
+graphics top sphere {26.1443 -6.59492 -15.3476} radius 10.4917 resolution 20
+graphics top sphere {35.3733 -1.18151 -23.5004} radius 10.7742 resolution 20
 graphics top sphere {57.7519 -13.2537 7.56669} radius 6.33172 resolution 20
-graphics top sphere {49.1968 -8.43062 11.9935} radius 11.6085 resolution 20
-graphics top sphere {38.2686 17.3936 -11.4881} radius 11.6434 resolution 20
-graphics top sphere {45.9228 5.80838 -7.31209} radius 10.6902 resolution 20
+graphics top sphere {49.1968 -8.43062 11.9935} radius 11.6075 resolution 20
+graphics top sphere {38.2686 17.3936 -11.4881} radius 11.6453 resolution 20
+graphics top sphere {45.9228 5.80838 -7.31209} radius 10.6889 resolution 20
 graphics top sphere {57.536 -25.0926 10.5541} radius 6.10893 resolution 20
 graphics top sphere {35.9676 -2.08923 -9.22004} radius 7.53951 resolution 20

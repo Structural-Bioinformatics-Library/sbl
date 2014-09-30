@@ -1,4 +1,4 @@
-Running:  ../src/Space_filling_model_interface/build/sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -w -d results -v -o -l
+Running:  ./build/sbl-intervor-IGAgW-atomic.exe -f data/1vfb.pdb --igL A --igH B --ag C -w -d results -v -o -l
 
 Labels Loader
 Statistics:
@@ -292,10 +292,10 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- PDB File Loader: 0.028
+-- PDB File Loader: 0.031
 -- Labels Loader: 0
--- Alpha Complex: 0.181
--- Structure Classifier: 0.051
--- Molecular Interfaces Builder: 0.884
-Total: 1.144
+-- Alpha Complex: 0.169
+-- Structure Classifier: 0.049
+-- Molecular Interfaces Builder: 0.823
+Total: 1.072
 

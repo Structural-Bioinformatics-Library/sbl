@@ -1,4 +1,4 @@
-Running:  ../src/Space_filling_model_surface_volume/build/sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l
+Running:  ./build/sbl-vorlume-pdb.exe -f data/1vfb.pdb -d results -v -o -l
 
 Molecule File Loader
 Statistics:
@@ -38,9 +38,9 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- Molecule File Loader: 0.034
--- Alpha Complex: 0.167
--- Boundary: 1.34
--- Surface / Volume: 2.274
-Total: 3.815
+-- Molecule File Loader: 0.025
+-- Alpha Complex: 0.155
+-- Boundary: 1.302
+-- Surface / Volume: 2.302
+Total: 3.784
 

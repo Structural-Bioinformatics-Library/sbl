@@ -5,7 +5,6 @@ Dependencies (from Space_filling_model_coarse_graining):
       Core/Alpha_complex_of_molecular_model
       Core/Alpha_complexes_extensions
       Core/Betti_numbers
-      Core/Delaunay_triangulation_spherical_traits_3
       Core/Greedy_selection
       Core/Hierarchical_serialization
       Core/Module_base

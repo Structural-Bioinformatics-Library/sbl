@@ -2,7 +2,7 @@ lassign [molinfo top get filename] fname
 mol load pdb $fname
 set mol0 [molinfo top]
 set molid(0) $mol0
-mol rename top { LH Interface}
+mol rename top {LH Interface}
 mol representation vdw
 mol color "ColorID 0"
 graphics top color 0
@@ -1467,7 +1467,7 @@ lassign [molinfo top get filename] fname
 mol load pdb $fname
 set mol1 [molinfo top]
 set molid(1) $mol1
-mol rename top { LW-HW Interface}
+mol rename top {LW-HW Interface}
 mol representation vdw
 mol color "ColorID 0"
 graphics top color 0
@@ -1897,7 +1897,7 @@ lassign [molinfo top get filename] fname
 mol load pdb $fname
 set mol2 [molinfo top]
 set molid(2) $mol2
-mol rename top { LHW Interface}
+mol rename top {LHW Interface}
 mol representation vdw
 mol color "ColorID 0"
 graphics top color 0

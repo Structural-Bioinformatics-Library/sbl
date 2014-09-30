@@ -10,11 +10,9 @@ Dependencies (from Space_filling_model_interface):
       Core/Directed_acyclic_graph
       Core/Hierarchical_serialization
       Core/Module_base
-      Core/Molecular_interface_builder
-      Core/Molecular_interface_data_structures
+      Core/Molecular_interfaces
       Core/Molecular_model_classifier
       Core/Molecular_structure_classifier
-      Core/Molecular_structure_traits
       Core/Specialized_iterators
       Core/Spherical_kernel_extension_3
       Core/Triangulations_extensions_3
@@ -36,5 +34,5 @@ List of Modules:
 
       Alpha_complex_of_molecular_model_module
       Buried_surface_area_with_labels_module
-      Molecular_interface_builder_module
+      Molecular_interfaces_module
       Molecular_structure_classifier_module

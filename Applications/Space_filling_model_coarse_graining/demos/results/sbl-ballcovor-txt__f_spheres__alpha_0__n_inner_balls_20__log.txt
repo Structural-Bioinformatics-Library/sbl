@@ -1,4 +1,4 @@
-Running:  ../src/Space_filling_model_coarse_graining/build/sbl-ballcovor-txt.exe -f data/spheres.txt --n-inner-balls 20 --outer --interpolated -d results -v -o -l
+Running:  build/sbl-ballcovor-txt.exe -f data/spheres.txt --n-inner-balls 20 --outer --interpolated -d results -v -o -l
 
 Molecule File Loader
 Statistics:
@@ -47,11 +47,11 @@ End Run
 General Statistics:
 Times elapsed for computations (in seconds):
 -- Molecule File Loader: 0.001
--- Alpha Complex: 0.048
--- Boundary: 0.078
--- Surface / Volume: 1.202
--- Inner Approximation: 1.683
--- Outer Approximation: 16.842
--- Interpolated Approximation: 0.169
-Total: 20.023
+-- Alpha Complex: 0.047
+-- Boundary: 0.079
+-- Surface / Volume: 1.179
+-- Inner Approximation: 1.193
+-- Outer Approximation: 18.267
+-- Interpolated Approximation: 0.158
+Total: 20.924
 
