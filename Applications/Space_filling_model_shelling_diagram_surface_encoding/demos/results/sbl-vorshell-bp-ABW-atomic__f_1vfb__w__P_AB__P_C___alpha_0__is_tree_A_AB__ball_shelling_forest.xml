@@ -4,7 +4,7 @@
 <ball_shelling_forest class_id="0" tracking_level="0" version="0">
 	<shelling_diagram class_id="1" tracking_level="0" version="0">
 		<graph class_id="2" tracking_level="0" version="0">
-			<V>7</V>
+			<V>6</V>
 			<E>5</E>
 			<vertex_property class_id="3" tracking_level="0" version="0"></vertex_property>
 			<vertex_property></vertex_property>
@@ -12,27 +12,25 @@
 			<vertex_property></vertex_property>
 			<vertex_property></vertex_property>
 			<vertex_property></vertex_property>
-			<vertex_property></vertex_property>
-			<u>3</u>
+			<u>2</u>
 			<v>0</v>
 			<edge_property class_id="4" tracking_level="0" version="0"></edge_property>
+			<u>2</u>
+			<v>1</v>
+			<edge_property></edge_property>
 			<u>3</u>
 			<v>2</v>
 			<edge_property></edge_property>
 			<u>4</u>
-			<v>3</v>
+			<v>5</v>
 			<edge_property></edge_property>
 			<u>5</u>
-			<v>6</v>
-			<edge_property></edge_property>
-			<u>6</u>
-			<v>4</v>
+			<v>3</v>
 			<edge_property></edge_property>
 			<graph_property class_id="5" tracking_level="0" version="0"></graph_property>
 		</graph>
 		<orientation>1</orientation>
 		<height>4</height>
-		<height>0</height>
 		<height>4</height>
 		<height>3</height>
 		<height>2</height>
@@ -62,31 +60,6 @@
 			<charge>66</charge>
 			<system_index>1</system_index>
 			<index>6254</index>
-		</item>
-	</cells_of_shell>
-	<shelling_order_of_shell>1</shelling_order_of_shell>
-	<cells_of_shell>
-		<count>1</count>
-		<item_version>0</item_version>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>529</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>OD2</atom_name>
-			<residue_name>ASP</residue_name>
-			<chain_identifier>A</chain_identifier>
-			<residue_sequence_number>56</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>53.957000000000001</x>
-			<y>-1.6890000000000001</y>
-			<z>-10.206</z>
-			<radius>1.3999999999999999</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>50.200000000000003</temperature_factor>
-			<element>O</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>5989</index>
 		</item>
 	</cells_of_shell>
 	<shelling_order_of_shell>5</shelling_order_of_shell>

@@ -4,7 +4,7 @@
 <ball_shelling_forest class_id="0" tracking_level="0" version="0">
 	<shelling_diagram class_id="1" tracking_level="0" version="0">
 		<graph class_id="2" tracking_level="0" version="0">
-			<V>9</V>
+			<V>7</V>
 			<E>6</E>
 			<vertex_property class_id="3" tracking_level="0" version="0"></vertex_property>
 			<vertex_property></vertex_property>
@@ -13,31 +13,27 @@
 			<vertex_property></vertex_property>
 			<vertex_property></vertex_property>
 			<vertex_property></vertex_property>
-			<vertex_property></vertex_property>
-			<vertex_property></vertex_property>
-			<u>5</u>
-			<v>4</v>
+			<u>3</u>
+			<v>2</v>
 			<edge_property class_id="4" tracking_level="0" version="0"></edge_property>
-			<u>5</u>
+			<u>3</u>
+			<v>1</v>
+			<edge_property></edge_property>
+			<u>4</u>
+			<v>0</v>
+			<edge_property></edge_property>
+			<u>4</u>
 			<v>3</v>
 			<edge_property></edge_property>
-			<u>6</u>
-			<v>2</v>
-			<edge_property></edge_property>
-			<u>6</u>
-			<v>5</v>
-			<edge_property></edge_property>
-			<u>7</u>
-			<v>8</v>
-			<edge_property></edge_property>
-			<u>8</u>
+			<u>5</u>
 			<v>6</v>
+			<edge_property></edge_property>
+			<u>6</u>
+			<v>4</v>
 			<edge_property></edge_property>
 			<graph_property class_id="5" tracking_level="0" version="0"></graph_property>
 		</graph>
 		<orientation>1</orientation>
-		<height>0</height>
-		<height>0</height>
 		<height>3</height>
 		<height>4</height>
 		<height>4</height>
@@ -46,61 +42,11 @@
 		<height>0</height>
 		<height>1</height>
 	</shelling_diagram>
-	<shelling_order_of_shell>1</shelling_order_of_shell>
+	<shelling_order_of_shell>4</shelling_order_of_shell>
 	<cells_of_shell class_id="6" tracking_level="0" version="0">
 		<count>1</count>
 		<item_version>0</item_version>
 		<item class_id="7" tracking_level="0" version="0">
-			<is_atom>1</is_atom>
-			<atom_serial_number>3381</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CB</atom_name>
-			<residue_name>CYS</residue_name>
-			<chain_identifier>C</chain_identifier>
-			<residue_sequence_number>127</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>37.744</x>
-			<y>-8.6809999999999992</y>
-			<z>11.693</z>
-			<radius>1.8700000000000001</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>17.620000000000001</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>8271</index>
-		</item>
-	</cells_of_shell>
-	<shelling_order_of_shell>1</shelling_order_of_shell>
-	<cells_of_shell>
-		<count>1</count>
-		<item_version>0</item_version>
-		<item>
-			<is_atom>1</is_atom>
-			<atom_serial_number>3378</atom_serial_number>
-			<alternate_location>32</alternate_location>
-			<atom_name>CA</atom_name>
-			<residue_name>CYS</residue_name>
-			<chain_identifier>C</chain_identifier>
-			<residue_sequence_number>127</residue_sequence_number>
-			<insertion_code>32</insertion_code>
-			<x>36.426000000000002</x>
-			<y>-8.1150000000000002</y>
-			<z>12.119</z>
-			<radius>1.8700000000000001</radius>
-			<occupancy>1</occupancy>
-			<temperature_factor>20.48</temperature_factor>
-			<element>C</element>
-			<charge>66</charge>
-			<system_index>1</system_index>
-			<index>8268</index>
-		</item>
-	</cells_of_shell>
-	<shelling_order_of_shell>4</shelling_order_of_shell>
-	<cells_of_shell>
-		<count>1</count>
-		<item_version>0</item_version>
-		<item>
 			<is_atom>1</is_atom>
 			<atom_serial_number>3320</atom_serial_number>
 			<alternate_location>32</alternate_location>

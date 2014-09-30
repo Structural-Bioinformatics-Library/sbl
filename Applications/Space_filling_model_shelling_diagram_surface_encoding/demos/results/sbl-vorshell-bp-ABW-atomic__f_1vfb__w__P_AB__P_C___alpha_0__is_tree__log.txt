@@ -1,4 +1,4 @@
-Running:  ./build/sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l
+Running:  ./build/sbl-vorshell-bp-ABW-atomic.exe -f data/1vfb.pdb -P AB -P C -w -d results -v -o -l --is-tree
 
 Labels Loader
 Statistics:
@@ -50,9 +50,9 @@ Shelling of Patch at Interface(A, AB)
 Statistics:
 Ball Shelling Forest:
 -- maximal shelling order: 5
--- number of connected components per shelling order: 2 1 1 1 2
--- number of cells per shelling order: 37 39 35 26 3
--- total number of cells: 140
+-- number of connected components per shelling order: 1 1 1 1 2
+-- number of cells per shelling order: 36 39 35 26 3
+-- total number of cells: 139
 
 Report...
 
@@ -74,9 +74,9 @@ Shelling of Patch at Interface(B, BA)
 Statistics:
 Ball Shelling Forest:
 -- maximal shelling order: 5
--- number of connected components per shelling order: 3 1 1 2 2
--- number of cells per shelling order: 42 36 26 16 2
--- total number of cells: 122
+-- number of connected components per shelling order: 1 1 1 2 2
+-- number of cells per shelling order: 40 36 26 16 2
+-- total number of cells: 120
 
 Report...
 
@@ -84,12 +84,12 @@ End Run
 
 General Statistics:
 Times elapsed for computations (in seconds):
--- PDB File Loader: 0.025
+-- PDB File Loader: 0.027
 -- Labels Loader: 0
--- Alpha Complex: 0.157
--- Structure Classifier: 0.044
--- Alpha Complex of Partner: 0.112
--- Boundary of Partner: 0.129
--- Shelling of Patch at Interface: 0.398
-Total: 0.865
+-- Alpha Complex: 0.169
+-- Structure Classifier: 0.052
+-- Alpha Complex of Partner: 0.135
+-- Boundary of Partner: 0.149
+-- Shelling of Patch at Interface: 0.456
+Total: 0.988
 
