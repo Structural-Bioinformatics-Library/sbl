@@ -4,6 +4,8 @@
 #include <SBL/Models/AB_label_traits.hpp>
 #include <SBL/Models/Water_label_traits.hpp>
 
+#include <SBL/IO/Alpha_complex_3_serialize.hpp>
+
 #include "Space_filling_model_interface_traits.hpp"
 #include "Space_filling_model_interface_workflow.hpp"
 
