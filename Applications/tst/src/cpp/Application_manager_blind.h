@@ -112,7 +112,7 @@ protected:
   
   std::string input_tree_fname;// input(training) file name describing a preprocessed tree and samples
 
-  
+  bool twopass;
   
 public:
 
@@ -143,6 +143,8 @@ public:
 
   
   void pruning_application();
+
+  void twopass_application();
   
   void switching_application();
   //void switching_application2(std::string typestr);

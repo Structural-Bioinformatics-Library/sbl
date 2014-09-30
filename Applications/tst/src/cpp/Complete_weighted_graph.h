@@ -4,6 +4,7 @@
 #include <algorithm> // for sort
 #include <boost/pending/disjoint_sets.hpp>
 #include <boost/iterator/counting_iterator.hpp>
+#include <boost/graph/graph_concepts.hpp>
 
 template <class NodeIdType, class ProbType>
 class Complete_weighted_graph {
@@ -19,6 +20,8 @@ protected:
         NodeIdType node2;
         prob_vector tree_cond_prob;//one prob per tree
         ProbType total_prob;
+        unsigned long total_vote;
+
         ProbType normalizer;
 	NodeIdType connected_comp;//this field is for storing the result of union-find, max number=number of points
     };
@@ -92,19 +95,23 @@ public:
 		if(aposteriori_weights) //otherwise this is not necessary
 		  table[indx].tree_cond_prob.resize(num_trees,0.0);
 		table[indx].total_prob=0.0;
+                table[indx].total_vote=0.0;
 		table[indx].normalizer=0.0;
 		table[indx].connected_comp=0;
             }
     }
     
-    void print(std::ostream & os,bool filter=false){
+    void print(std::ostream & os,bool vote=false, bool filter=false){
       for(iterator it=table.begin();(it!=table.end())&&(!filter || (it->connected_comp >0));it++){
 	os<< it->node1 <<" "
 		 << it->node2 <<" ";
 	
 	////for(prob_vector_iterator itp=it->tree_cond_prob.begin();itp!=it->tree_cond_prob.end();itp++)
 	////  os<<*itp<<" ";
-	os<< it->total_prob <<" " << std::endl;
+        if(vote)
+          os<< it->total_vote <<" " << std::endl;
+        else
+          os<< it->total_prob <<" " << std::endl;
 	//<<  it->normalizer << " " 
 	////<< it->connected_comp << std::endl;
       }
@@ -129,6 +136,17 @@ public:
         //table[indx].total_prob = std::max(prob,table[indx].total_prob); // this doesnt work
     }
 
+    void addVote(NodeIdType node1, NodeIdType node2){
+      size_type indx=getIndex(node1,node2);
+      //SANITYCHECK
+      if((table[indx].node1!=std::min(node1,node2))||(table[indx].node2!=std::max(node1,node2))){
+        std::cerr<<"Something went wrong. Corrupted Table"<<std::endl;
+        exit(1);
+      }
+      table[indx].total_vote ++;
+    }
+
+    
     void addNormalizer(NodeIdType node1, NodeIdType node2, ProbType increment){
       size_type indx=getIndex(node1,node2);
       //SANITYCHECK

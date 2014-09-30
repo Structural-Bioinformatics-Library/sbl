@@ -265,8 +265,41 @@ public:
     }
 
 
+    void train_and_prune(RP_MDL_result & res,Point_Cloud & pc, int split_size_threshold,
+                         int iter_max, double delta, bool comp_expectedGain, std::string persistencefname) {
 
+        bool makeGraph=!persistencefname.empty();
 
+        bool apost_weights= false;
+        Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> *cwg;
+        if(makeGraph) {
+           cout<<"Initializing Complete graph's structure"<<endl;
+           cout<<"USING UNIFORM TREE WEIGHTS FOR PERSISTENCE"<<endl;
+           cwg= new Complete_weighted_graph<typename Point_Cloud::NodeIdType,WP> (pc.get_size(),iter_max,apost_weights);
+        }
+        for(int i=0; i<iter_max; i++) {
+            RPTree tree;
+            tree.bsize=split_size_threshold;
+            tree.recursive_split(pc);
+
+            double conditional_cost = tree.prune();
+            cout<<"pruned cost: "<<conditional_cost
+                <<"uncond cost: "<<CGAL::to_double(tree.get_root()->leaf_cost)<<endl;
+
+            if(makeGraph) {
+                //just go to the leaves and consider all pairs there, addProb(1)
+                tree.compute_votes(*cwg);
+            }
+
+        }
+
+        //TODO: expected gain: use representative Dist: but how do i mix the trees? uniform? weighted?
+
+        if(makeGraph) {
+          std::ofstream ofs(persistencefname.c_str());
+          cwg->print(ofs,true);//true for votes
+        }
+    }
 
 
 

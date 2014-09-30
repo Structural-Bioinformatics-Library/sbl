@@ -122,6 +122,7 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
 
       ("input_tree_fname,T", boost_po::value<std::string>(), "Input file describing a full binary tree to be pruned. Other input files are ignored if specified")
 
+      ("twopass", "twopass algorithm performed on each tree.")
 
       ;
     
@@ -394,6 +395,9 @@ void Application_manager_blind::parse_command_line(int argc, char *argv[])
     else 
       startAt =  0.0;
 
+
+    twopass=vm.count("twopass"); 
+    
     
 /*    if (vm.count("twosample")){  
       twosample = vm["twosample"].as<std::string>(); 
@@ -675,6 +679,71 @@ void Application_manager_blind::generate_mutinfo_output(string fname_base){//, s
 
 
  
+  
+}
+
+void Application_manager_blind::twopass_application(){
+#define RP
+#ifdef RP
+  typedef T_RP_splitter_functor<Point_cloud_slice> SplitType;
+#else
+  std::cout<<"USING KD TREES"<<std::endl;
+  //be careful : KD can yield different results on the same data, if ties are present (and things are scrambled by a previous tree)
+  typedef T_KD_splitter_functor<Point_cloud_slice> SplitType;
+#endif  
+  
+  typedef T_Pruning_seqcodelength_functor<Point_cloud_slice,SplitType> Pruning_criterion;
+
+  typedef RPTree_traits_level0<SplitType, Pruning_criterion > TreeTraits;
+  typedef T_RPTree<TreeTraits> RPTree;
+  
+    //****************simple VERSION
+#ifdef RP
+  CGAL::Random rng(rand_seed);
+  //for(int i=0;i<10;i++)
+  //  cout<<"i: "<<i<<" - "<<rng.uniform_real<double>()<<endl;
+  //CGAL::Random_points_on_sphere_d<typename Point_cloud::Point_d> random_unit_vec_gen(pc.get_dim(),1,rng);
+  //for(int i=0;i<10;i++)
+  //  cout<<"i: "<<i<<" - "<<*random_unit_vec_gen++<<endl;
+
+
+  SplitType::init_random_vec_gen(pc.get_dim(),rng); //rng is passed by ref
+  SplitType::set_constant_c(constant_c);
+  SplitType::set_proj_dir(proj_dir);
+#endif
+
+
+  std::string fname0,fname1;
+  if(!if_name_mixed.empty()){
+    fname0 = boost::filesystem::path(if_name_mixed).filename().string();
+  }else{
+    fname0 = boost::filesystem::path(if_name0).filename().string();
+    fname1 = boost::filesystem::path(if_name1).filename().string();
+  }
+
+  delta=0;
+  
+  stringstream ss;//create a stringstream for the base name
+  ss<< fname0+"_"+fname1+ "_J" 
+    << iter_max << "_delta"<< delta ;
+
+  std::string persistencefilename   = (makeProbGraph? (boost::filesystem::path(xml_path) / 
+                             boost::filesystem::path( ss.str()+".persistence.csv" )).string() : "");
+
+  T_CTW2<RPTree> ctw2;
+  
+  ctw2.train_and_prune(res,pc,split_size_threshold,iter_max,delta,compute_expectedGain,persistencefilename);
+  
+    std::string ofilename2 =(boost::filesystem::path(xml_path) /
+                             boost::filesystem::path(  ss.str()+".vertices" )).string();
+
+    std::ofstream ofs2(ofilename2.c_str());
+
+    for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+        ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<0<<endl; 
+    }
+
+  
   
 }
 
@@ -1451,6 +1520,7 @@ void Application_manager_blind::pruning_application(){
 
   
   FT pruned_cost= t.prune();
+  cout<<"pruned_cost: "<<pruned_cost<<endl;
   
   std::ofstream ofs2((boost::filesystem::path(xml_path) /  boost::filesystem::path( "PRUNED_"+input_tree_fname+".xml")).string().c_str());
     
@@ -1648,7 +1718,9 @@ void Application_manager_blind::run_application()
       switching_application();
     }
       
-    if(1)
+    if(twopass)
+      twopass_application();
+    else
       CTW_regressor_application();
     
     //switching_application2(oss.str());

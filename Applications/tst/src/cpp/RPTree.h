@@ -514,6 +514,13 @@ public:
   template <class NodeIdType, class ProbType>
   void recursive_compute_CTW_apost_CondProbs(Tree_node* node, WP probOfGettingHere, Complete_weighted_graph<NodeIdType, ProbType> & cwg, unsigned int treeIndx );
 
+
+  template <class NodeIdType, class ProbType>
+  void compute_votes(Complete_weighted_graph< NodeIdType, ProbType> & cwg);
+  
+  template <class NodeIdType, class ProbType>
+  void recursive_compute_votes(Tree_node* node, Complete_weighted_graph<NodeIdType, ProbType> & cwg);
+
   
   //this function updates the graph structure with the a posteriori probs as weights,
   //each edge gets the sum of the posterior probabilities of the cells in which the nodes are contained
@@ -708,7 +715,7 @@ void T_RPTree<TreeTraits>::saveClusters(std::string & ofname){
 template <class TreeTraits> 
 void T_RPTree<TreeTraits>::recursive_saveClusters(Tree_node* nodePtr, std::ofstream & fp, T_RPTree<TreeTraits>::size_type & clusterId ){
   CGAL_precondition(nodePtr!=NULL);
-  if((nodePtr->left==NULL) && (nodePtr->right==NULL) || nodePtr->pruned) {//leaf
+  if(((nodePtr->left==NULL) && (nodePtr->right==NULL)) || nodePtr->pruned) {//leaf
     for(typename Point_cloud_slice::iterator p=nodePtr->slice->begin(); p!=nodePtr->slice->end(); p++)
       fp << p->template get<7>() << " " << clusterId << std::endl; 
     clusterId++;
@@ -902,6 +909,29 @@ void T_RPTree<TreeTraits>::recursive_compute_CTW_apost_CondProbs(Tree_node* node
     }
 }
 
+template <class TreeTraits>
+template <class NodeIdType, class ProbType>
+void T_RPTree<TreeTraits>::compute_votes(Complete_weighted_graph< NodeIdType, ProbType> & cwg){
+    CGAL_precondition(root!=NULL);
+    recursive_compute_votes(root,cwg); 
+}
+
+template <class TreeTraits>  
+template <class NodeIdType, class ProbType>
+void T_RPTree<TreeTraits>::recursive_compute_votes(Tree_node* node, Complete_weighted_graph<NodeIdType, ProbType> & cwg){
+    CGAL_precondition(node!=NULL);
+
+    if((node->left!=NULL) && (node->right!=NULL) && !(node->pruned) ) {
+        recursive_compute_votes(node->left,cwg);
+        recursive_compute_votes(node->right,cwg);
+    }else
+      //all undirected pairs in the node
+      for(typename Point_cloud_slice::iterator p=node->slice->begin(); p!=node->slice->end(); p++)
+        for(typename Point_cloud_slice::iterator p2=p+1; p2!=node->slice->end(); p2++)
+          cwg.addVote(p->template get<7>(), p2->template get<7>());
+
+  
+}
 
 
 template <class TreeTraits> 

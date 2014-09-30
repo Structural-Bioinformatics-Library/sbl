@@ -198,13 +198,6 @@ void serialize(Archive & ar, T_mut_info_representative<Point_cloud_slice> & rep,
 template <class Archive, class Point_cloud_slice>
 void serialize(Archive & ar, T_prob_representative<Point_cloud_slice> & rep, const unsigned int version){
 
-  typedef typename Point_cloud_slice::K Kernel;
-  typedef typename Kernel::FT FT;
-  typedef typename Point_cloud_slice::point_d_iterator  point_d_iterator;
-//  typedef typename Point_cloud_slice::Point_d Point_d;
-  typedef typename Point_cloud_slice::size_type                 size_type;
-  typedef typename T_prob_representative<Point_cloud_slice>::dist_type dist_type;
-  typedef typename T_prob_representative<Point_cloud_slice>::dist_type_iterator dist_type_iterator;
   typedef typename T_prob_representative<Point_cloud_slice>::CountVec CountVec;
 
 
