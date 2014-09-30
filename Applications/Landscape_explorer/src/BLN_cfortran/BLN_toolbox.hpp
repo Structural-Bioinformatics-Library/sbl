@@ -418,7 +418,7 @@ void get_energy(
 }
 
  double get_energy_c( double cart_coords[3*NATOMS]){
-
+   std::ofstream out("test_coords.txt");
   
     double costor[NATOMS];
     double bond_angle[NATOMS], tor_angle[NATOMS], dist_prev[NATOMS];
@@ -426,15 +426,15 @@ void get_energy(
     double radii[NATOMS][NATOMS];
     double x[NATOMS], y[NATOMS], z[NATOMS];
     double energy;
-    
+    for (unsigned i = 0; i< 3*NATOMS;i++) out << cart_coords[i] <<" ";
+    out.close();
     get_int_coords(cart_coords, dist_prev, bond_angle, tor_angle, radii, costor);
     double qo[3*NATOMS];
     double bond_angle0[NATOMS], tor_angle0[NATOMS];
     int i;
     for ( i = 2; i < NATOMS; i++ ) { bond_angle0[i-1] = bond_angle[i]; }
     for ( i = 3; i < NATOMS; i++ ) { tor_angle0[i-2] = tor_angle[i]; }
-
-
+    
   // Call BLN.f90 routine
     
     calc_energybln(qo, energy, NATOMS, ljrep_bln, ljatt_bln, a_bln, b_bln, c_bln, d_bln, x, y, z, xr, yr, zr, dot_prod, x_prod, bond_angle0, tor_angle0, radii, NATOMS, rk_r, rk_theta, costor);

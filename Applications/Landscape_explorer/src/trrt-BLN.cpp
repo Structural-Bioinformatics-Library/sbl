@@ -120,7 +120,8 @@ typedef T_BLN_quencher<EL_sample, NT>                                           
 
 typedef T_BLN_sample_with_energy_generator<EL_sample, NT>                         Sample_generator;
 typedef T_Sample_selector_for_RRT<Kernel_d::Point_d, Sample_generator, NNG_query>     Sample_selector;
-typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
+//typedef T_BLN_sample_extender<EL_sample, Euclidean_distance>                 Sample_extender;
+typedef T_Adaptative_stepsize_sample_extender<EL_sample, Euclidean_distance, Quencher, Height_evaluator> Sample_extender;
 
 
 typedef Metropolis_test_with_temperature_tuning<NT>                                          Acceptance_test_1; 

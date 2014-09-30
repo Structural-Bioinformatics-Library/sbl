@@ -6,5 +6,7 @@ IFO-ASSOC-RULE unary
 
 IFO f ".*txt"
 
-
-NFO e g
+NFO e a
+NFO criterion-number 2
+NFO test-number 2
+NFO c ../checkpoint_gm.txt

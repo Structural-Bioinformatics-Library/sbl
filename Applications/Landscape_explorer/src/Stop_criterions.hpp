@@ -295,7 +295,7 @@ public:
       this->load_check_points();
 
     typename EL_sample_set_with_energy_cmp::iterator it = this->m_check_points.find(landscape.get_last_sample());
-    std::cout<<landscape.get_energy(landscape.get_last_sample())<<std::endl;
+    //  std::cout<<landscape.get_energy(landscape.get_last_sample())<<std::endl;
 
 
     
@@ -416,8 +416,10 @@ public:
 
   inline bool operator()()
   {
-    // if(!this->m_is_initialized)
-    //   this->load_check_points(landscape);
+    if(!this->m_is_initialized){
+       return false;
+    }
+
     return m_nb_check_points == 0 || m_nb_samples == m_current_nb_samples;
   }
 
@@ -430,16 +432,22 @@ public:
     inline void update(LandscapeRep& landscape)
   {
     if(!this->m_is_initialized){
+
       this->load_check_points(landscape);
+      std::cout<<"Stop criterion with checkpoints; nb checkpoints: "<< m_nb_check_points<<std::endl;
+      m_is_initialized = true;
+
     }
+      
     std::pair<bool, ELSample> p_quenched = quench(landscape.get_last_sample());
-    
+    //  std::cout<<"quench succes"<<p_quenched.first<<std::endl;
     if (p_quenched.first ){
       landscape.set_energy(p_quenched.second);
+      //    std::cout<<"quench energy "<<landscape.get_energy(p_quenched.second)<<std::endl;
 
     typename EL_sample_set_with_energy_cmp::iterator it = this->m_check_points.find(p_quenched.second);
 
-    std::cout<<landscape.get_energy(p_quenched.second)<<std::endl;
+    //  std::cout<<landscape.get_energy(p_quenched.second)<<std::endl;
 
 
     
@@ -462,14 +470,14 @@ public:
   //Internal Method: loading the check points
 
   private:
-  template <class LandscapeRep>
-
-  inline void load_check_points(LandscapeRep& landscape)
+  template <class LandscapRep>
+  inline void load_check_points(LandscapRep& landscape)
   {
     File_loader file_loader;
+    std::cout << "LOADING" << std::endl;
     file_loader.get_file_names().push_back(m_check_point_file_name.c_str());
     file_loader.load();
-  
+    std::cout << "LOADED" << std::endl;
     for(unsigned i = 0; i < file_loader.get_data().size(); i++)
       {
 	ELSample p;
