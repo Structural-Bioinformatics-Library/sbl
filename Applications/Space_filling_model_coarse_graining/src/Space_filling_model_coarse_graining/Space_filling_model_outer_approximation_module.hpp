@@ -27,8 +27,8 @@
 
 //Mandatory to put this header here for compiling using both CGAL
 //mesher and boost dijkstra shortest path
-#ifndef _SBL_GT_UNION_OF_BALLS_EPSILON_SAMPLER_3_HPP_
-#include <SBL/GT/Union_of_balls_epsilon_sampler_3.hpp>
+#ifndef _SBL_GT_UNION_OF_BALLS_EPSILON_MESH_3_HPP_
+#include <SBL/GT/Union_of_balls_epsilon_mesh_3.hpp>
 #endif
 
 #ifndef _SPACE_FILLING_MODEL_COARSE_GRAINING_OUTER_COVER_HPP_
