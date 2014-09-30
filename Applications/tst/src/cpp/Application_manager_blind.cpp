@@ -733,13 +733,20 @@ void Application_manager_blind::twopass_application(){
   T_CTW2<RPTree> ctw2;
   
   ctw2.train_and_prune(res,pc,split_size_threshold,iter_max,delta,compute_expectedGain,persistencefilename);
-  
+
+  std::string ofilename1 =(boost::filesystem::path(xml_path) /
+                             boost::filesystem::path(  ss.str()+".expec_gains.csv" )).string();
+
+          
+   std::ofstream ofs(ofilename1.c_str());                         
+                             
     std::string ofilename2 =(boost::filesystem::path(xml_path) /
                              boost::filesystem::path(  ss.str()+".vertices" )).string();
 
     std::ofstream ofs2(ofilename2.c_str());
 
     for(typename Point_cloud::iterator it= pc.get_begin(); it!=pc.get_end(); it++) {
+        ofs <<it->get<0>()<< " " << it->get<3>()<<" "<<0<<" "<<0<<endl;
         ofs2<<it->get<7>()<< " " << it->get<3>()<<" "<<0<<endl; 
     }
 

@@ -103,17 +103,22 @@ public:
     
     void print(std::ostream & os,bool vote=false, bool filter=false){
       for(iterator it=table.begin();(it!=table.end())&&(!filter || (it->connected_comp >0));it++){
-	os<< it->node1 <<" "
-		 << it->node2 <<" ";
-	
-	////for(prob_vector_iterator itp=it->tree_cond_prob.begin();itp!=it->tree_cond_prob.end();itp++)
-	////  os<<*itp<<" ";
-        if(vote)
-          os<< it->total_vote <<" " << std::endl;
-        else
-          os<< it->total_prob <<" " << std::endl;
-	//<<  it->normalizer << " " 
+        if(vote ){
+          if(it->total_vote)
+            os<< it->node1 <<" "
+              << it->node2 <<" "
+              << it->total_vote << std::endl;
+        }else
+            os<< it->node1 <<" "
+              << it->node2 <<" "
+                ////for(prob_vector_iterator itp=it->tree_cond_prob.begin();itp!=it->tree_cond_prob.end();itp++)
+        ////  os<<*itp<<" ";
+              << it->total_prob << std::endl;
+
+        //<<  it->normalizer << " " 
 	////<< it->connected_comp << std::endl;
+        
+          
       }
       
     }

@@ -283,7 +283,7 @@ public:
             tree.recursive_split(pc);
 
             double conditional_cost = tree.prune();
-            cout<<"pruned cost: "<<conditional_cost
+            cout<<i<<"\tpruned cost: "<<conditional_cost
                 <<"uncond cost: "<<CGAL::to_double(tree.get_root()->leaf_cost)<<endl;
 
             if(makeGraph) {
