@@ -107,7 +107,7 @@ namespace SBL
       typedef boost::transform_iterator<Get_cell_from_union_find_vertex, 
 					Independent_set_iterator>      Cells_of_shell_iterator;
 
-      friend T_Cell_complex_shelling_diagram<Cell, IsLowerCell>;
+      friend class T_Cell_complex_shelling_diagram<Cell, IsLowerCell>;
 
 
       //Attributes

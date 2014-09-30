@@ -69,6 +69,9 @@ namespace SBL
 
       typedef T_Hierarchical_labels_forest<HierarchicalLabelsTraits>  Self;   
 
+      //! System's label that can be either a partner, a mediator or a extra label.
+      typedef typename HierarchicalLabelsTraits::Label               Label;
+
       //! @}
       //! \internal
       //! \name Public Structures
@@ -138,9 +141,6 @@ namespace SBL
       //! @}
 
     public:
-
-      //! System's label that can be either a partner, a mediator or a extra label.
-      typedef typename HierarchicalLabelsTraits::Label               Label;
 
       //! Iterator over the labels of the forest.
       typedef boost::transform_iterator
