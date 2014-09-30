@@ -43,7 +43,7 @@ MUL_FIG_HEIGHT = 7
 # Filling the dataset
 #ii#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#-#
 
-col = igag.Igag_data_collector()#rsp="IMGT-1A")#, aid=True)
+col = igag.Igag_data_collector()# rsp="IMGT-1A")#, aid=True)
 col.fill_dataset()
 if (len(col.dataset.entries) == 0):
     sys.exit("No files (or complete files) found")
@@ -218,9 +218,6 @@ for entry in col.dataset.entries:
         ag_size_distrib[ag_key] = []
     ag_size_distrib[ag_key].append(entry.global_data["ag_size"])
     
-    #boube
-    """
-
     # boxplot of BSA per label
     if entry_key not in area_bxp:
         area_bxp[entry_key] = []
@@ -231,8 +228,6 @@ for entry in col.dataset.entries:
         area_bxp[entry_key][i].append(entry.hierarchical_data_area[lab])
         i += 1
 
-    #boube
-    """
 
     # H/LCDR{1,2,3} vs each other. lengths
     # only one check because they are updated together
@@ -359,7 +354,8 @@ for entry in col.dataset.entries:
         # fill the remaining with 0 if necessary
         for i in range(len(entry.cdr_shelling_order_at_interface[key]), len(shelling_order_by_cdr_at_interface[entry_key][key])):
             shelling_order_by_cdr_at_interface[entry_key][key][i].append(0)
-   
+  
+    """
     # frontiers
     if not entry_key in frontiers_lengths_at_interface: # or frontiers_lengths, same stuff
         frontiers_lengths_at_interface[entry_key] = {}
@@ -382,6 +378,7 @@ for entry in col.dataset.entries:
         frontiers_lengths_at_interface_all[key].append(entry.frontiers_between_cdr_lengths_at_interface[key])
         frontiers_lengths_all[key].append(entry.frontiers_between_cdr_lengths[key])
 
+    """
         # only compute the ratio if there are frontiers
         if entry.frontiers_between_cdr_lengths[key] != 0:
             frontiers_lengths_ratio[entry_key][key].append(
@@ -413,8 +410,6 @@ for entry in col.dataset.entries:
     curvature_Ag.append(cag)
     curvature_IG.append(cig)
     
-    # boube
-    """
 
     area_Ag.append(entry.hierarchical_data_area["Ag"])
     atoms_Ag.append(entry.hierarchical_data_atom_nb["Ag"])
@@ -430,8 +425,6 @@ for entry in col.dataset.entries:
     if not hierarchical_labels:
         hierarchical_labels = entry.hierarchical_labels
 
-    #boube
-    """
     # output for affinity prediction
     ipl = sum(this_atoms_shelling_ig_side)
     avg_shelling = np.mean(this_atoms_shelling_ig_side)
@@ -543,7 +536,11 @@ plots.make_fig_and_print_stats_frontier_length_marginalized_over_the_keys(fronti
 plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths_at_interface, "Interface")
 plots.make_tables_of_frontier_lengths_marginalized_over_the_keys(frontiers_lengths, "All")
 
+"""
+plots.make_tables_of_frontier_lengths(frontiers_lengths_at_interface, "Interface")
+plots.make_tables_of_frontier_lengths(frontiers_lengths, "All")
 
+"""
 # for each pair of labels, plot frontier length vs ag size
 for key in frontiers_lengths_at_interface_all:
     if sum(frontiers_lengths_at_interface_all[key]) != 0:
@@ -560,21 +557,17 @@ for key in frontiers_lengths_at_interface_all:
 # number of connected components at interface
 plots.make_fig_number_of_connected_components_marginalized_over_the_key(nb_cc, key_names)
 
-# boube
-"""
 
 # average area per atom stats and figures
 ratio_IG = map(utils.safediv, area_IG, atoms_IG)
 ratio_Ag = map(utils.safediv, area_Ag, atoms_Ag)
 
-"""
 # print for classification
 print("# Dataset for classification for R")
 print("Avg_BSA_per_atom_IG_side Avg_BSA_per_atom_Ag_side ligand_type")
 for rig, rag, ltype in zip(ratio_IG, ratio_Ag, ag_type_list):
     print("%s %s %s" % (rig, rag, ltype))
 print("")
-"""
 
 fig = plt.figure(figsize=(UNIT_FIG_WIDTH, UNIT_FIG_HEIGHT))
 ax = plots.prepare_3D_scatterplot(ratio_IG, ratio_Ag, ag_size, "", "BSA per atom, IG binding patch", 
@@ -668,7 +661,6 @@ plots.make_fig_and_stats_general_correlations(ratio_IG, curvature_IG, r"Average 
                                               ag_type_list,
                                               markers_map=markers_map)
 
-"""
 # output for R and classification trees
 print("\ndata.frame:")
 print("avg_BSA_Ag_side Avg_BSA_IG_side ligand_type")
