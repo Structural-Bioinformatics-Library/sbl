@@ -1,70 +1,116 @@
-//Load a file listing the spheres
-#include <SBL/Models/Spheres_3_file_loader.hpp>
-//CGAL alpha complex
-#include <CGAL/Exact_predicates_inexact_constructions_kernel.h>
-#include <CGAL/Regular_triangulation_euclidean_traits_3.h>
-#include <CGAL/Regular_triangulation_3.h>
-#include <CGAL/Fixed_alpha_shape_vertex_base_3.h>
-#include <CGAL/Fixed_alpha_shape_cell_base_3.h>
-#include <CGAL/Fixed_alpha_shape_3.h>
-//Boundary
+//Representation of the atoms, with attached system's label
+#include <SBL/Models/Default_atom_traits.hpp>
+#include <SBL/Models/Particle_with_system_label_traits.hpp>
+
+//There are two partners (A and B), one mediator (water) and no extra
+//label.
+#include <SBL/Models/AB_label_traits.hpp>
+#include <SBL/Models/Water_label_traits.hpp>
+#include <SBL/Models/No_label_traits.hpp>
+
+//Load a PDB file
+#include <SBL/Models/PDB_file_loader.hpp>
+//Load the labels
+#include <SBL/Models/Primitive_labels_loader.hpp>
+
+//Alpha-complex
+#include <SBL/Modules/Alpha_complex_of_molecular_model.hpp>
+
+//Classification
+#include <SBL/CSB/Molecular_structure_classifier.hpp>
+#include <SBL/CSB/Molecular_interfaces_builder.hpp>
+
+//Boundary and shelling
 #include <SBL/GT/Union_of_balls_boundary_3_data_structure.hpp>
-//Modules
-#include <SBL/Modules/Alpha_complex_of_molecular_model_module.hpp>
-#include <SBL/Modules/Union_of_balls_boundary_3_module.hpp>
-#include <SBL/Modules/Module_based_workflow.hpp>
+#include <SBL/Modules/Union_of_balls_boundary_patch_shelling_3.hpp>
 
-//Traits and Modules
-struct Traits
-{
-  typedef CGAL::Exact_predicates_inexact_constructions_kernel                K;
-  typedef SBL::Models::T_Spheres_3_file_loader
-  <CGAL::Weighted_point<K::Point_3, K::FT>, K::Point_3>                      File_loader;
-  typedef CGAL::Regular_triangulation_euclidean_traits_3<K>                  RTraits;
-  typedef CGAL::Fixed_alpha_shape_vertex_base_3<RTraits>                     Vb;
-  typedef CGAL::Fixed_alpha_shape_cell_base_3<RTraits>                       Cb;
-  typedef CGAL::Triangulation_data_structure_3<Vb, Cb>                       Tds;
-  typedef CGAL::Regular_triangulation_3<RTraits, Tds>                        Rt;
-  typedef CGAL::Fixed_alpha_shape_3<Rt>                                      Alpha_complex;
-  typedef std::vector<CGAL::Weighted_point<K::Point_3, K::FT> >              Particles_container;
-  typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex> Union_of_balls_boundary_3;
-};
-typedef SBL::Modules::T_Alpha_complex_of_molecular_model_module<Traits>      Alpha_complex_module;
-typedef SBL::Modules::T_Union_of_balls_boundary_3_module<Traits>             Boundary_module;
+typedef SBL::Models::AB_label_traits                                            Partner_label_traits;
+typedef SBL::Models::Water_label_traits                                         Mediator_label_traits;
+typedef SBL::Models::No_label_traits                                            Extra_label_traits;
+typedef SBL::Models::T_Primitive_labels_loader<Partner_label_traits, 
+					       Mediator_label_traits,
+					       Extra_label_traits>              Labels_loader;
 
-//Joints
-void set_spheres(SBL::Modules::Loader_base& loader, SBL::Modules::Module_base& module)
+typedef SBL::Models::Default_atom_with_epick_traits                             Particle_traits_base;
+typedef SBL::Models::T_Particle_with_system_label_traits<Particle_traits_base,
+							 Partner_label_traits,
+							 Mediator_label_traits,
+							 Extra_label_traits>    Particle_traits;
+
+typedef SBL::Models::T_PDB_file_loader<Particle_traits::Molecular_system>       File_loader;
+typedef SBL::CSB::T_Alpha_complex_of_molecular_model<Particle_traits>           Alpha_complex;
+typedef std::vector<Particle_traits::Particle_base>                             Particles_container;
+
+typedef SBL::CSB::T_Molecular_model_classifier_for_alpha_complex<Alpha_complex> Molecular_model_classifier;
+
+typedef SBL::CSB::T_Molecular_structure_classifier<Particle_traits,
+						   Molecular_model_classifier>  Molecular_structure_classifier;
+typedef SBL::CSB::T_Molecular_interfaces_builder<Particle_traits, 
+						 Molecular_model_classifier>    Molecular_interfaces_builder;
+
+typedef SBL::GT::T_Union_of_balls_boundary_3_data_structure<Alpha_complex>      Union_of_balls_boundary_3;
+
+struct Is_in_patch
 {
-  Traits::File_loader& file_loader = (Traits::File_loader&)loader;
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module;
-  
-  std::copy(file_loader.get_data().begin(), file_loader.get_data().end(),
-	    std::back_inserter(alpha_complex_module.get_particles()));
-}
-void set_alpha_complex(SBL::Modules::Module_base& module_in, SBL::Modules::Module_base& module_out)
-{
-  Alpha_complex_module& alpha_complex_module = (Alpha_complex_module&)module_in;
-  Boundary_module& boundary_module = (Boundary_module&)module_out;
-  
-  boundary_module.get_alpha_complex() = &alpha_complex_module.get_alpha_complex();
-}
+  Partner_label_traits::Label    m_label;
+  Partner_label_traits::Label    m_label_other;
+  std::set<Molecular_structure_classifier::Particle_handle_with_order> m_interface;
+  inline Is_in_patch(Molecular_structure_classifier* classifier = NULL,
+		     Partner_label_traits::Label label = Partner_label_traits::Label(), 
+		     Partner_label_traits::Label label_other = Partner_label_traits::Label())
+    : m_label(label),
+      m_label_other(label_other)
+  {
+    if(classifier != NULL)
+      this->build(*classifier, label, label_other);
+  }
+  inline void build(Molecular_structure_classifier& classifier, Partner_label_traits::Label label, Partner_label_traits::Label label_other)
+  {
+    classifier.get_particles_at_interface(label, label_other,
+					  std::inserter(this->m_interface, this->m_interface.begin()));
+    for(unsigned i = 1; i <= Mediator_label_traits::get_number_of_primitive_labels(); i++)
+      classifier.get_particles_at_interface(label, label_other, Mediator_label_traits::Label(i),
+					    std::inserter(this->m_interface, this->m_interface.begin()));
+  }
+    
+  inline bool operator()(Union_of_balls_boundary_3::Face_handle face)const
+  {return this->m_interface.find(face->get_dual_simplex()) != this->m_interface.end();}
+    
+};//end struct Is_in_patch
 
 int main(int argc, char *argv[]){
 
-  SBL::Modules::Module_based_workflow workflow;
-  SBL::Modules::Module_based_workflow::Vertex file_loader = workflow.register_loader<Traits::File_loader>("File Loader");
-  SBL::Modules::Module_based_workflow::Vertex alpha_complex_module = workflow.register_module<Alpha_complex_module>("Alpha Complex");
-  workflow.make_loader_flow(file_loader, alpha_complex_module, &set_spheres, "spheres");
+  if(argc < 4) return -1;
+  
+  PDB_file_loader loader;
+  loader.set_loaded_water(true);
+  loader.add_input_file_name(argv[1]);
+  loader.load(true, std::cout);
 
-  SBL::Modules::Module_based_workflow::Vertex boundary_module = workflow.register_module<Boundary_module>("Boundary");
-  workflow.make_module_flow(alpha_complex_module, boundary_module, &set_alpha_complex, "alpha-complex");
+  Particle_traits::FT r = 1.4;//VdW radius;
 
-  workflow.set_end_module(boundary_module);
+  //classify vertices and edges in the alpha-complex
+  Triangulation T;
+  T.set_added_radius(loader.get_radius_of_water_probe());
+  T.insert(loader.get_data().get_model(loader.get_model_number()).atoms_begin(),
+	   loader.get_data().get_model(loader.get_model_number()).atoms_end());
+  Alpha_complex A(T);
 
-  workflow.parse_command_line(argc, argv);
-  workflow.start();
+  Partner_label_traits::Primitive_label_classifier  partner_classifier;
+  partner_classifier.add_partner(argv[2]);
+  partner_classifier.add_partner(argv[3]);
+  Mediator_label_traits::Primitive_label_classifier mediator_classifier;
+  Extra_label_traits::Primitive_label_classifier    extra_classifier;
+
+  Model_classifier     model_classifier(A);
+  Structure_classifier structure_classifier(model_classifier, partner_classifier, mediator_classifier, extra_classifier);
+
+  for(unsigned i =  1; i <= Partner_label_traits::get_number_of_primitive_labels(); i++)
+    {
+      Partner_label_traits::
+
+    }
+
 
   return 0;
 }
-
-
