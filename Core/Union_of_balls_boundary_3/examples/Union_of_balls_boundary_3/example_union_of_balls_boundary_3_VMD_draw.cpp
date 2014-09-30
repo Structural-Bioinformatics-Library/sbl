@@ -57,8 +57,11 @@ int main(int argc, char *argv[])
   drawer.set_graphics_color("red");
   drawer.delete_first_representation();
   drawer.add_new_representation();
-  for(Boundary::Halfedge_iterator it = boundary.halfedges_begin(); it != boundary.halfedges_end(); it++)
-    drawer << std::make_pair((const Boundary*)(&boundary), (Boundary::Halfedge_handle)it);
+  for(Boundary::Halfedge_iterator it = boundary.halfedges_begin(); it != boundary.halfedges_end(); (it++)++)
+    {
+      drawer << std::make_pair((const Boundary*)(&boundary), (Boundary::Halfedge_handle)it);
+      out << std::endl;
+    }
   
   out.close();
 

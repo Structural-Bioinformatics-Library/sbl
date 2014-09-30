@@ -750,14 +750,11 @@ namespace SBL
       (InputIterator begin, InputIterator end, Delaunay_cell_handle& c,
        const Delaunay_triangulation_3& delaunay)const
       {
-	//std::cout << "inspecting" << std::endl;
 	for(InputIterator it = begin; it != end; it++)
 	  if(this->is_located(*it, delaunay))
 	    if(!this->has_incident_alpha_complex_edge(*it) &&
 	       !this->has_all_incident_crossing_edges(*it))
 	      {
-		//if(delaunay.is_infinite(*it))
-		//std::cout << " is infinite !" << std::endl;
 		c = *it;
 		return true;
 	      }
@@ -981,15 +978,6 @@ namespace SBL
 	  (v2, std::inserter(vertices_of_v2, vertices_of_v2.begin()));
 	this->collect_alpha_complex_vertices_of_delaunay_vertex
 	  (v3, std::inserter(vertices_of_v3, vertices_of_v3.begin()));
-	for(typename Weighted_alpha_complex_vertex_handle_set::const_iterator it = vertices_of_v1.begin(); it != vertices_of_v1.end(); it++)
-	  std::cout << "[" << (*it)->point().point() << "] ";
-	std::cout << std::endl;
-	for(typename Weighted_alpha_complex_vertex_handle_set::const_iterator it = vertices_of_v2.begin(); it != vertices_of_v2.end(); it++)
-	  std::cout << "[" << (*it)->point().point() << "] ";
-	std::cout << std::endl; 
-	for(typename Weighted_alpha_complex_vertex_handle_set::const_iterator it = vertices_of_v3.begin(); it != vertices_of_v3.end(); it++)
-	  std::cout << "[" << (*it)->point().point() << "] ";
-	std::cout << std::endl;
             
 	Weighted_alpha_complex_vertex_handle_set common_vertices_v1_v2;
 	std::set_intersection(vertices_of_v1.begin(),
@@ -997,7 +985,6 @@ namespace SBL
 			      vertices_of_v2.begin(),
 			      vertices_of_v2.end(),
 			      std::inserter(common_vertices_v1_v2, common_vertices_v1_v2.end()));
-	std::cout << "common 1 and 2 ? " << common_vertices_v1_v2.size() << std::endl;
 	return std::set_intersection(common_vertices_v1_v2.begin(),
 				     common_vertices_v1_v2.end(),
 				     vertices_of_v3.begin(),
@@ -1042,18 +1029,15 @@ namespace SBL
 	    this->collect_alpha_complex_vertices_of_delaunay_facet
 	      (*it, std::back_inserter(common_vertices));
 	    assert(common_vertices.size() <= 2);
-	    std::cout << "number of common balls of Delaunay facet: " << common_vertices.size() << std::endl;
 	    if(common_vertices.size() == 1)
-	      {
-		std::cout << "expecting only one common vertex " << std::endl;
-		this->insert_crossing_edge(*it, common_vertices.front());
-	      }
+	      this->insert_crossing_edge(*it, common_vertices.front());
 
 	    //see Amenta: when there are two common input balls (alias
 	    //vertices of alpha-complex), the center of one of them
 	    //possibly does not bound the dual edge, so its not an
-	    //alpha-complex edge but a crossing edge. Question: is it
-	    //possible to have none bounding the dual edge ?
+	    //alpha-complex edge but a crossing edge. Note that it is
+	    //not possible that none of the centers of the input ball
+	    //bounds the dual edge.
 	    else if(common_vertices.size() == 2)
 	      {
 		bool is_Voronoi_u = 
@@ -1074,7 +1058,9 @@ namespace SBL
 		else if(is_Voronoi_v)
 		  this->insert_crossing_edge(*it, common_vertices.back());
 		else
-		  assert(false);
+		  {
+		    assert(false);
+		  }
 	      
 	      }
 	  }
@@ -1204,12 +1190,10 @@ namespace SBL
 	//cannot determine if an adjacent Voronoi vertex is inside or
 	//outside
 	Delaunay_cell_handle start;
-	//std::cout << "poulpe"<< std::endl;
 	if(!this->has_a_not_boundary_located_Voronoi_vertex(delaunay, v, start))
 	  return false;
 	Delaunay_cell_set cells;
 	this->collect_Voronoi_vertices_from(start, v, cells);
-	//std::cout << "poulpe: " << cells.size() << std::endl;
 	
 	bool b1 = this->tag_same_all_unlabel_Voronoi_vertices_in_set(delaunay, 
 								     cells.begin(), cells.end(), start);
@@ -1247,10 +1231,6 @@ namespace SBL
 		b = true;
 	  }
 	while(b);
-
-	for(typename Delaunay_triangulation_3::Finite_cells_iterator it = delaunay.finite_cells_begin();
-	    it != delaunay.finite_cells_end(); it++)
-	  std::cout << delaunay.dual(it) << ": " << this->m_cells_to_locate.find(it)->second << std::endl;
     
 	//all remaining untagged Voronoi vertices are necessarily outside
 	if(!this->all_cells_are_located(delaunay))
@@ -1281,7 +1261,6 @@ namespace SBL
 	//f is the facet just before it
 	Circulator last = it; last--;
 	Delaunay_facet f = *last;
-	//std::cout << "visiting " << (std::distance(it, last) + 1) << " dual edges of the dual facet." << std::endl;
 	Medial_axis_vertex_handle added_vh;
 	//now, I should look at the vertices in the medial axis, and if
 	//not create it.
@@ -1291,32 +1270,25 @@ namespace SBL
 	    Delaunay_cell_handle c = this->get_common_cell(f, *it);
 	    Weighted_alpha_complex_vertex_handle v;
 	    Medial_axis_vertex_handle vh;
-	    //if(medial_axis.get_Delaunay_triangulation().is_infinite(c))
-	    //std::cout << "iterating over v (dual Del is infinite) " << std::endl;
-	    //else
-	    //std::cout << "iterating: " << medial_axis.get_Delaunay_triangulation().dual(c) << std::endl;
-
+	    
 	    //if the dual of f is a crossing edge, we store the
 	    //alpha-complex vertex stoping the dual of f.
 	    if(this->is_crossing_edge(f))
 	      {
 		v = this->m_crossing_edges.find(f)->second;
 		vh = this->insert_vertex_in_medial_axis(v, false, medial_axis);
-		//std::cout << "crossing edge" << std::endl;
 		if(vh != added_vh)
 		  {
-		    //std::cout << "inserting crossing edge" << std::endl;
 		    *out = vh;
 		    added_vh = vh;
 		  }
 		nb_crossing_edges++;
 	      }
-
+	    
 	    //if the dual of f is a alpha-complex vertex, we check that
 	    //the Voronoi center is inside the alpha-complex.
 	    if(this->is_inside(c, medial_axis.get_Delaunay_triangulation()))
 	      {
-		//std::cout << "is inside" << std::endl;
 		//if there is an input ball whose center is the dual of c, take it
 		if(this->is_unique_center_of_input_ball(c, v, medial_axis.get_Delaunay_triangulation()))
 		  vh = this->insert_vertex_in_medial_axis(v, false, medial_axis);
@@ -1326,18 +1298,18 @@ namespace SBL
 
 		if(vh != added_vh)
 		  {
-		    //std::cout << "inserting inside" << std::endl;
 		    *out = vh;
 		    added_vh = vh;
 		  }
 	      }
-      
+	      
 	    f = *it; 
 	    it++;
 	  }
 	while(it != end);
 
-	//	assert(nb_crossing_edges % 2 == 0);
+	//I do not know if in some cases, we can have a odd number of crossing edges ?
+	// assert(nb_crossing_edges % 2 == 0);
 	return nb_crossing_edges;
       }
     
@@ -1347,7 +1319,6 @@ namespace SBL
       inline void add_not_singular_facets_to_medial_axis
       (InputIterator begin, InputIterator end, UnionOfBallsMedialAxis3& medial_axis)
       {
-	//std::cout << "number of crossing edges: " << this->m_crossing_edges.size()<< std::endl;
 	for(InputIterator it = begin; it != end; it++)
 	  {	  
 	    std::vector<Medial_axis_vertex_handle> vertices;

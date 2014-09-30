@@ -22,18 +22,20 @@ typedef CGAL::Alpha_shape_3<Regular_triangulation_3>                       Alpha
 
 int main(int argc, char *argv[])
 {
-
-  if(argc < 2) return -1;
   std::ifstream in(argv[1]);
+  if(!in.is_open()) return -1;
+
   std::vector<CGAL::Weighted_point<K::Point_3, K::FT> > weighted_points;
   while(!in.eof())
     {
-      CGAL::Weighted_point<K::Point_3, K::FT> wp;
-      in >> wp;
-      if(!in.eof())
-	weighted_points.push_back(wp);
+      double x, y, z, r;
+      in >> x >> y >> z >> r;
+      if(in.eof())
+	continue;
+      weighted_points.push_back(CGAL::Weighted_point<K::Point_3, K::FT>(K::Point_3(x, y, z), r*r));
     }
   in.close();
+
   Alpha_complex_3 A(weighted_points.begin(), weighted_points.end());
 
   std::ofstream out("alpha_complex_3.xml");

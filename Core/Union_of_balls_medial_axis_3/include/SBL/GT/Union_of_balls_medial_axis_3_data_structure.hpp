@@ -744,6 +744,13 @@ namespace SBL
 	{
 	  try
 	    {
+	      //There are two possibilities: regular or singular. But
+	      //singular faces contribute only to singular faces of
+	      //the medial-axis, and does not change the combinatorial
+	      //aspect of the Delaunay whose dual is a part of the
+	      //medial-axis: we skip them.
+	      if(this->m_alpha_complex->classify(it->get_dual_simplex()) != WeightedAlphaComplex3::REGULAR)
+		continue;
 	      typename Delaunay_triangulation_spherical_traits_3::Point_3
 		p(boundary.template get_point<Spherical_kernel>(it));
 	      p.add_sphere(it->get_dual_simplex().first->
@@ -752,7 +759,15 @@ namespace SBL
 			   vertex((it->get_dual_simplex().second + 2) % 4));
 	      p.add_sphere(it->get_dual_simplex().first->
 			   vertex((it->get_dual_simplex().second + 3) % 4));
-	      this->m_Delaunay.insert(p);
+	      unsigned n = this->m_Delaunay.number_of_vertices();
+	      typename Delaunay_triangulation_3::Vertex_handle v = this->m_Delaunay.insert(p);
+	      //if the point already exists in the Delaunay, add the spheres to the existing vertex.
+	      if(n == this->m_Delaunay.number_of_vertices())
+		{
+		  v->point().add_sphere(it->get_dual_simplex().first->vertex((it->get_dual_simplex().second + 1) % 4));
+		  v->point().add_sphere(it->get_dual_simplex().first->vertex((it->get_dual_simplex().second + 2) % 4));
+		  v->point().add_sphere(it->get_dual_simplex().first->vertex((it->get_dual_simplex().second + 3) % 4));
+		}
 	    }
 	  catch(CGAL::Uncertain_conversion_exception e)
 	    {

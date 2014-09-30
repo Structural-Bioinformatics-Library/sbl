@@ -596,11 +596,11 @@ namespace SBL
 	// if 4 points (not the first 4) are co-spherical then the 5th point does not matter either 
     
 	// the first points are not allowed to lie on the same circle 
-	CGAL_precondition(Point_3::number_of_common_spheres(p,q,r,s) < 2);
-	if( Point_3::number_of_common_spheres(p,q,r,t) >= 1 ) return CGAL::ZERO; 
-	if( Point_3::number_of_common_spheres(p,q,t,s) >= 1 ) return CGAL::ZERO; 
-	if( Point_3::number_of_common_spheres(p,t,r,s) >= 1 ) return CGAL::ZERO; 
-	if( Point_3::number_of_common_spheres(t,q,r,s) >= 1 ) return CGAL::ZERO; 
+	CGAL_precondition(Point_3::number_of_common_spheres(p,q,r,s) <= 2);
+	if( Point_3::number_of_common_spheres(p,q,r,t) >= 2 ) return CGAL::ZERO; 
+	if( Point_3::number_of_common_spheres(p,q,t,s) >= 2 ) return CGAL::ZERO; 
+	if( Point_3::number_of_common_spheres(p,t,r,s) >= 2 ) return CGAL::ZERO; 
+	if( Point_3::number_of_common_spheres(t,q,r,s) >= 2 ) return CGAL::ZERO; 
 
 	result_type result;
 	if(Point_3::number_of_common_spheres(p,q,r,s,t) >=1 )

@@ -96,14 +96,13 @@ namespace SBL
 	FT angle = std::acos(CGAL::to_double(cosine));
 	if(p.second->is_full_circle() || p.second->is_degenerated_full_circle())
 	  angle = 2*CGAL_PI;
-	else if(!this->is_largest_part_of_circle(*p.first, p.second))
+	
+	CGAL::Sign sign = this->is_largest_part_of_circle(*p.first, p.second);
+	if((sign == CGAL::NEGATIVE) == (angle < CGAL_PI))
 	  angle = 2*CGAL_PI - angle;
 
 	if(angle == 0)
-	  {
-	    std::cout << "angle is 0 !!!" << std::endl;
-	    return;
-	  }
+	  return;
 
 	//Vector normal to the plane containing the circular arc
 	Vector_3 V(CGAL::to_double(C.supporting_plane().a()),
