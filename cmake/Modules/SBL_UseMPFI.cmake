@@ -1,10 +1,10 @@
 message(STATUS "Looking for MPFI library...")
 
-message(STATUS "${CMAKE_MODULE_PATH}")
 find_package(MPFI)
 
 if(MPFI_FOUND)
 
+  message(STATUS "MPFI library found: ${MPFI_LIBRARIES_DIR}")
   include_directories("${MPFI_INCLUDE_DIR}")
   link_directories("${MPFI_LIBRARIES_DIR}")
   if(SBL_COMMON_LIBS)

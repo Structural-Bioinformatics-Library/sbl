@@ -4,6 +4,7 @@ find_package(MPFR)
 
 if(MPFR_FOUND)
 
+  message(STATUS "MPFR library found: ${MPFR_LIBRARIES_DIR}")
   include_directories("${MPFR_INCLUDE_DIR}")
   link_directories("${MPFR_LIBRARIES_DIR}")
   if(SBL_COMMON_LIBS)
