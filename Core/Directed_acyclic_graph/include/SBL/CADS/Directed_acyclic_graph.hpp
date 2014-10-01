@@ -1261,7 +1261,7 @@ namespace SBL
 
       //First, insert the vertices
       for(InputIterator it = begin; it != end; it++)
-	Vertex v = this->add_vertex(*it);
+	this->add_vertex(*it);
 
       //Second, link all the parent-child vertices.
       for(Vertices_iterator it = this->vertices_begin(); it != this->vertices_end(); it++)

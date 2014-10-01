@@ -241,7 +241,7 @@ namespace SBL
 	       const IsLowerSiblingVertex& is_lower_sibling1, 
 	       const IsLowerSiblingVertex& is_lower_sibling2)
     {  
-      FT cost = (*this)(F1, F2, get_cost, is_lower_sibling1, is_lower_sibling2);
+      (*this)(F1, F2, get_cost, is_lower_sibling1, is_lower_sibling2);
 
       unsigned begin1 = this->postordered_vertices_begin(F1);
       unsigned end1 = this->postordered_vertices_end(F1);
