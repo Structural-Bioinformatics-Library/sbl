@@ -18,11 +18,6 @@
    \li CGAL
 */
 
-#ifndef _CGAL_WEIGHTED_POINT_H_
-#define _CGAL_WEIGHTED_POINT_H_
-#include <CGAL/Weighted_point.h>
-#endif
-
 #ifndef _CGAL_REGULAR_TRIANGULATION_3_H_
 #define _CGAL_REGULAR_TRIANGULATION_3_H_
 #include <CGAL/Regular_triangulation_3.h>
@@ -36,50 +31,15 @@
 #include <SBL/IO/Triangulation_3_VMD_draw.hpp>
 #endif
 
+#ifndef _SBL_IO_WEIGHTED_POINT_VMD_DRAW_HPP_
+#include <SBL/IO/Weighted_point_VMD_draw.hpp>
+#endif
+
 namespace SBL
 {
 
   namespace IO
   {
-
-    template <class Drawer, class Point, class Weight>
-    struct VMD_draw<Drawer, CGAL::Weighted_point<Point, Weight> >
-    {
-      inline VMD_draw(Drawer& drawer, const CGAL::Weighted_point<Point, Weight>& p)
-      {
-	double x = CGAL::to_double(p.point().x());
-	double y = CGAL::to_double(p.point().y());
-	double z = CGAL::to_double(p.point().z());
-	double w = CGAL::sqrt(CGAL::to_double(p.weight())) + drawer.get_added_radius();
-	drawer << "graphics top sphere {" << x << " " << y << " " << z << "} radius " << w << " resolution " << drawer.get_vertex_resolution()
-	       << "\n";
-      }
-      
-      template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	for(InputIterator it = range.first; it != range.second; it++)
-	  VMD_draw<Drawer, CGAL::Weighted_point<Point, Weight> >(drawer, *it);
-      }
-    };
-
-    template <class Drawer, class Point, class Weight>
-    struct VMD_draw<Drawer, std::pair<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> > >
-    {
-      inline VMD_draw(Drawer& drawer, const std::pair<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> >& p)
-      {
-	VMD_draw<Drawer, std::pair<Point, Point> >(drawer, std::make_pair(p.first.point(), p.second.point()));
-      }
-    };
-
-    template <class Drawer, class Point, class Weight>
-    struct VMD_draw<Drawer, CGAL::Triple<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> > >
-    {
-      inline VMD_draw(Drawer& drawer, const CGAL::Triple<CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight>, CGAL::Weighted_point<Point, Weight> >& p)
-      {
-	VMD_draw<Drawer, CGAL::Triple<Point, Point, Point> >(drawer, CGAL::make_triple(p.first.point(), p.second.point(), p.third.point()));
-      }
-    }; 
 
     template <class Drawer, class Gt, class Cb, class Allocator, bool Const>
     struct VMD_draw<Drawer, CGAL::Triple<CGAL::internal::CC_iterator<CGAL::Compact_container<CGAL::Regular_triangulation_cell_base_3<Gt, Cb>, Allocator>, Const>, int, int> >

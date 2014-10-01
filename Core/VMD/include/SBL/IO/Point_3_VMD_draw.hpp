@@ -1,5 +1,5 @@
-#ifndef _SBL_GT_IO_POINT_3_VMD_DRAW_HPP_
-#define _SBL_GT_IO_POINT_3_VMD_DRAW_HPP_
+#ifndef _SBL_IO_POINT_3_VMD_DRAW_HPP_
+#define _SBL_IO_POINT_3_VMD_DRAW_HPP_
 
 /** \file Point_3_VMD_draw.hpp
    \brief Draw a 3D point in VMD format.
@@ -87,22 +87,6 @@ namespace SBL
 	       << x1 << " " << y1 << " " << z1 << "} {" 
 	       << x2 << " " << y2 << " " << z2 << "} {" 
 	       << x3 << " " << y3 << " " << z3 << "}"  << "\n";
-      }
-    };
-
-    template <class Drawer, class Gt, class Vb>
-    struct VMD_draw<Drawer, CGAL::Triangulation_vertex_base_3<Gt, Vb> >
-    {
-      inline VMD_draw(Drawer& drawer, const CGAL::Triangulation_vertex_base_3<Gt, Vb>& v)
-      {
-	VMD_draw<Drawer, typename Gt::Point_3>(drawer, v.point());
-      }
-
-      template <class InputIterator>
-      inline VMD_draw(Drawer& drawer, const std::pair<InputIterator, InputIterator>& range)
-      {
-	for(InputIterator it = range.first; it != range.second; it++)
-	  VMD_draw<Drawer, typename InputIterator::value_type>(drawer, *it);
       }
     };
 

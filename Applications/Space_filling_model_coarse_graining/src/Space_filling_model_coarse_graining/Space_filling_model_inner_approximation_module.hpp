@@ -78,8 +78,8 @@
 #include <SBL/IO/VMD_drawer.hpp>
 #endif
 
-#ifndef  _SBL_IO_REGULAR_TRIANGULATION_3_VMD_DRAW_HPP_
-#include <SBL/IO/Regular_triangulation_3_VMD_draw.hpp>
+#ifndef  _SBL_IO_SPHERE_3_VMD_DRAW_HPP_
+#include <SBL/IO/Sphere_3_VMD_draw.hpp>
 #endif
 
 namespace SBL
@@ -871,11 +871,7 @@ namespace SBL
       drawer.set_graphics_transparent(false);
       
       for(unsigned j = 0; j < this->m_selection.size(); j++)
-      	drawer << typename Alpha_complex::Point
-	  (typename AC_kernel::Point_3(this->m_selection[j]->get_maximal_sphere().center().x(),
-				       this->m_selection[j]->get_maximal_sphere().center().y(),
-				       this->m_selection[j]->get_maximal_sphere().center().z()),
-	   this->m_selection[j]->get_maximal_sphere().squared_radius());
+      	drawer << this->m_selection[j]->get_maximal_sphere();
      
       out2.close();
     }

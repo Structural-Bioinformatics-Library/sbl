@@ -20,7 +20,7 @@
 #include <SBL/GT/Union_of_balls_epsilon_mesh_3.hpp>
 
 #include <SBL/IO/VMD_drawer.hpp>
-#include <SBL/IO/Triangulation_3_VMD_draw.hpp>
+#include <SBL/IO/Point_3_VMD_draw.hpp>
 
 typedef CGAL::Exact_predicates_inexact_constructions_kernel                   K;
 

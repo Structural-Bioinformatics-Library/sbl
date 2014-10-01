@@ -67,8 +67,8 @@
 #include <SBL/IO/VMD_drawer.hpp>
 #endif
 
-#ifndef  _SBL_IO_REGULAR_TRIANGULATION_3_VMD_DRAW_HPP_
-#include <SBL/IO/Regular_triangulation_3_VMD_draw.hpp>
+#ifndef  _SBL_IO_SPHERE_3_VMD_DRAW_HPP_
+#include <SBL/IO/Sphere_3_VMD_draw.hpp>
 #endif
 
 namespace SBL
@@ -452,11 +452,7 @@ namespace SBL
       drawer.set_graphics_color("green");
 
       for(unsigned j = 0; j < this->m_outer_approximation.size(); j++)
-      	drawer << Weighted_point
-	  (Point_3(this->m_outer_approximation[j].center().x(),
-		   this->m_outer_approximation[j].center().y(),
-		   this->m_outer_approximation[j].center().z()),
-	   this->m_outer_approximation[j].squared_radius());
+      	drawer << this->m_outer_approximation[j];
    
       out2.close();
     }

@@ -10,8 +10,6 @@
    <b>Dependency level</b>: 4\n
 
    <b>Dependency list</b>:
-
-   \li SBL/GT/Regular_triangulation_extension_3.hpp
  
    <b>External Dependency list</b> : 
 
