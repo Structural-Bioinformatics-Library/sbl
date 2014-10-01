@@ -15,11 +15,6 @@
    <b>External Dependency list</b> : None
 */
 
-#ifndef _STDLIB_H_
-#define _STDLIB_H_
-#include <stdlib.h> 
-#endif
-
 #ifndef _STL_STACK_
 #define _STL_STACK_
 #include <stack>
@@ -43,6 +38,11 @@
 #ifndef _STL_MAP_
 #define _STL_MAP_
 #include <map>
+#endif
+
+#ifndef _STDLIB_H_
+#define _STDLIB_H_
+#include <stdlib.h> 
 #endif
 
 namespace SBL

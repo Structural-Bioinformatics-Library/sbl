@@ -1,7 +1,8 @@
+
+#include <SBL/CADS/Union_find.hpp>
 #include <iostream>
 #include <fstream>
 
-#include <SBL/CADS/Union_find.hpp>
 
 //No data attached to a UF vertex
 typedef SBL::CADS::Union_find_default                                            Union_find;
