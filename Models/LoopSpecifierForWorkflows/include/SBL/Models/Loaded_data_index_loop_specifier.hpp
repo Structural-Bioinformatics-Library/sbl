@@ -74,8 +74,7 @@ namespace SBL
       
     private:
       
-      //Name associated to this step of the loop
-      inline std::string name(void)const
+      inline virtual std::string name(void)const
       {
 	std::ostringstream oss; oss << this->m_index;
 	return oss.str();
